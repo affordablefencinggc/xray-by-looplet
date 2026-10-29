@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import type { IndustryDraftPanelProps } from "../draftPanel";
 import { ConstructionDraftResult } from "./ConstructionDraftResult.tsx";
 import {
@@ -41,12 +41,21 @@ import {
   evaluateConstructionForm,
   type ConstructionForm,
 } from "./constructionForm.ts";
+import { EMPTY_PROJECT_RECORDS, projectRevisionLabel } from "../projectRecords.ts";
 
-export function ConstructionDraftPanel({ value, onChange, disabled }: IndustryDraftPanelProps<ConstructionForm>) {
+export function ConstructionDraftPanel({ value, onChange, disabled, projectRecords, openSourceDocument }: IndustryDraftPanelProps<ConstructionForm>) {
+  const records = projectRecords ?? EMPTY_PROJECT_RECORDS;
+  const registered = records.drawings.flatMap((drawing) => drawing.revisions.map((revision) => ({ drawing, revision })));
   const prefix = useId();
+  const [openError, setOpenError] = useState("");
+  const openIssue = (documentId: string) => {
+    if (!openSourceDocument) return;
+    setOpenError("");
+    Promise.resolve(openSourceDocument(documentId)).catch((failure: unknown) => setOpenError(failure instanceof Error ? failure.message : "That drawing issue could not be opened in Measure."));
+  };
   // Any edit clears the calculated flag, so a result never stays on screen after its inputs change.
   const change = (next: ConstructionForm) => { onChange({ ...next, calculated: false }); };
-  const evaluation = value.calculated ? evaluateConstructionForm(value) : null;
+  const evaluation = value.calculated ? evaluateConstructionForm(value, records) : null;
 
   const textField = (id: string, label: string, current: string, set: (next: string) => void) => (
     <label htmlFor={`${prefix}-${id}`} key={id}>{label}<input id={`${prefix}-${id}`} value={current} onChange={event => set(event.target.value)} /></label>
@@ -58,11 +67,12 @@ export function ConstructionDraftPanel({ value, onChange, disabled }: IndustryDr
     onChange({ ...value, calculated: true });
   }}>
     <p className="industry-note">Construction draft. Enter your records as they stand. Nothing here approves a response, releases work or replaces the project's own register.</p>
-    <p className="industry-note">This worksheet is not tied to a drawing yet: the values are the ones you type. Dates are YYYY-MM-DD.</p>
+    <p className="industry-note">{records.drawings.length > 0 ? `An RFI can be linked to one of the ${records.drawings.length} ${records.drawings.length === 1 ? "drawing" : "drawings"} in this project's drawing register; the register then decides that drawing's current issue. Other values are the ones you type.` : "This project's drawing register is empty, so RFIs name their drawing and revision as typed. Register drawings under Project to link them."} Dates are YYYY-MM-DD.</p>
 
     <fieldset disabled={disabled}>
       <legend>RFI register</legend>
-      <p className="industry-note">List the current revision of each drawing, then each RFI with the exact drawing and revision it is about. The check flags a question on a superseded revision, dates out of order and open questions past their due date.</p>
+      <p className="industry-note">Link each RFI to the drawing issue it is about in the project's drawing register, or type the drawing and revision. For a typed drawing that is not in the register, list its current revision here. The check flags a question on a superseded revision, dates out of order and open questions past their due date.</p>
+      {openError && <p className="industry-error" role="alert">{openError}</p>}
       {textField("rfi-asof", "RFI as-of date", value.asOf, next => change({ ...value, asOf: next }))}
       {value.currentRevisions.map((entry, index) => <fieldset key={index}>
         <legend>Current drawing {index + 1}</legend>
@@ -84,8 +94,20 @@ export function ConstructionDraftPanel({ value, onChange, disabled }: IndustryDr
             {textField(`rfi-${index}-on`, "RFI raised date", entry.raisedOn, next => setRfi({ raisedOn: next }))}
           </div>
           <div className="industry-fields">
+            <label htmlFor={`${prefix}-rfi-${index}-link`}>RFI project drawing issue<select id={`${prefix}-rfi-${index}-link`} aria-label="RFI project drawing issue" value={entry.sourceDocumentId} onChange={event => {
+              const picked = registered.find((option) => option.revision.documentId === event.target.value);
+              setRfi(picked ? { sourceDocumentId: picked.revision.documentId, drawingId: picked.drawing.label, drawingRevision: projectRevisionLabel(picked.revision) } : { sourceDocumentId: "" });
+            }}>
+              <option value="">Typed below (not in the project's drawing register)</option>
+              {entry.sourceDocumentId !== "" && !registered.some((option) => option.revision.documentId === entry.sourceDocumentId) && <option value={entry.sourceDocumentId}>No longer in the register ({entry.drawingId} {entry.drawingRevision})</option>}
+              {registered.map(({ drawing, revision }) => <option key={revision.documentId} value={revision.documentId}>{drawing.label} revision {projectRevisionLabel(revision)} ({revision.status === "current" ? "current" : revision.status === "superseded" ? "superseded" : "needs review"}){revision.fileName ? ` - ${revision.fileName}` : ""}</option>)}
+            </select></label>
+            {entry.sourceDocumentId !== "" && registered.some((option) => option.revision.documentId === entry.sourceDocumentId) && openSourceDocument && <button type="button" onClick={() => openIssue(entry.sourceDocumentId)}>Open RFI {index + 1} drawing issue in Measure</button>}
+          </div>
+          <div className="industry-fields">
+            {entry.sourceDocumentId !== "" ? <p className="industry-note" data-rfi-linked={entry.sourceDocumentId}>Drawing {entry.drawingId} revision {entry.drawingRevision}, linked to the project's drawing register.</p> : <>
             {textField(`rfi-${index}-dwg`, "RFI drawing", entry.drawingId, next => setRfi({ drawingId: next }))}
-            {textField(`rfi-${index}-rev`, "RFI drawing revision", entry.drawingRevision, next => setRfi({ drawingRevision: next }))}
+            {textField(`rfi-${index}-rev`, "RFI drawing revision", entry.drawingRevision, next => setRfi({ drawingRevision: next }))}</>}
             {textField(`rfi-${index}-due`, "RFI due date (optional)", entry.dueOn, next => setRfi({ dueOn: next }))}
             <label htmlFor={`${prefix}-rfi-${index}-status`}>RFI status<select aria-label="RFI status" id={`${prefix}-rfi-${index}-status`} value={entry.status} onChange={event => setRfi({ status: event.target.value === "closed" ? "closed" : event.target.value === "answered" ? "answered" : "open" })}><option value="open">Open</option><option value="answered">Answered</option><option value="closed">Closed</option></select></label>
           </div>

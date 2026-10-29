@@ -2,6 +2,7 @@ import type { IndustrySourceState } from "./sourceBinding.ts";
 import type { SourceAreaMeasurement } from "../domain.ts";
 import type { Calibration } from "../calibration.ts";
 import type { ContainmentPlanRouteState } from "./electrical/containmentRoute.ts";
+import type { IndustryProjectRecords } from "./projectRecords.ts";
 
 /** A real project entity that a worksheet may bind to. The geometry inputs are
  * hashed by the consumer; no verification verdict is stored here. */
@@ -42,4 +43,8 @@ export type IndustryDraftPanelProps<T> = {
   geometryEntities?: readonly IndustryGeometryEntitySource[];
   /** Current source-bound plan runs available to the electrical containment worksheet. */
   planRoutes?: ContainmentPlanRouteState;
+  /** The project's own records a worksheet may link to (its drawing register), built by the host from the project. */
+  projectRecords?: IndustryProjectRecords;
+  /** Opens one of the project's drawing issues in Measure. Supplied by the host; a panel never reads the store. */
+  openSourceDocument?: (documentId: string) => Promise<void>;
 };

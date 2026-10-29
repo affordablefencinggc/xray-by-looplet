@@ -13,6 +13,10 @@ export function constructionIssueSentence(issue: Issue): string {
     case "unknown-drawing":
       if (issue.redlineId !== undefined) return `Redline ${num(issue.redlineId)} marks up drawing ${num(issue.drawingId)}, which is not in the list of drawings. It is not linked.`;
       return `RFI ${num(issue.rfiId)} is about drawing ${num(issue.drawingId)}, which is not in the list of current drawings.`;
+    case "linked-revision-missing":
+      return `RFI ${num(issue.rfiId)} was linked to a drawing issue that is no longer in the project's drawing register, so the drawing and revision stored when it was linked are checked instead.`;
+    case "current-revision-unconfirmed":
+      return `RFI ${num(issue.rfiId)} is about drawing ${num(issue.drawingId)}, which has no confirmed current issue in the project's drawing register, so it cannot say whether the question is on the current revision.`;
     case "superseded-revision":
       if (issue.redlineId !== undefined) return `Redline ${num(issue.redlineId)} marks up drawing ${num(issue.drawingId)} revision ${num(issue.markedRevision)}, but the current revision is ${num(issue.currentRevision)}. It is not linked.`;
       return `RFI ${num(issue.rfiId)} was asked on drawing ${num(issue.drawingId)} revision ${num(issue.askedRevision)}, but the current revision is ${num(issue.currentRevision)}.`;

@@ -30,8 +30,9 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
     {result.rfiRegister && <div data-construction-section="rfi-register">
       <h3>RFI register</h3>
       <p>As of {result.rfiRegister.asOf}: {result.rfiRegister.counts.open} open, {result.rfiRegister.counts.answered} answered, {result.rfiRegister.counts.closed} closed.</p>
+      {result.rfiRegister.links.length > 0 && <ul data-rfi-links="true">{result.rfiRegister.links.map((link) => <li key={link.rfiId} data-rfi-link={link.rfiId} data-rfi-link-status={link.revisionStatus}>RFI {link.rfiId}: drawing {link.drawingLabel} revision {link.revisionLabel}{link.fileName ? ` (${link.fileName})` : ""}, {link.revisionStatus === "current" ? "the current issue" : link.revisionStatus === "superseded" ? "superseded in the project's drawing register" : "not confirmed in the project's drawing register"}.</li>)}</ul>}
       {issueList(result.rfiRegister.issues)}
-      <p className="industry-note">Drawing revisions are matched exactly as typed. The date used for overdue is the as-of date you entered, not today's date.</p>
+      <p className="industry-note">A linked RFI takes its drawing, revision and the current issue from the project's drawing register; a typed one is matched exactly as typed. The date used for overdue is the as-of date you entered, not today's date.</p>
     </div>}
 
     {result.submittalRegister && <div data-construction-section="submittal-register">

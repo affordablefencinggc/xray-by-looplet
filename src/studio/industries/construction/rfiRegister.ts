@@ -38,12 +38,16 @@ export const rfiRegisterInputSchema = z.object({
   asOf: calendarDate,
   // The current revision of each drawing, so a question on a superseded revision can be flagged.
   currentRevisions: z.array(drawingRef),
+  // Drawings the project's register holds but with no confirmed current issue: a question on one is reported as
+  // unconfirmed, never as an unknown drawing and never compared with a guessed current revision.
+  unconfirmedDrawingIds: z.array(text).default([]),
   rfis: z.array(rfiSchema).min(1),
 }).strict();
 
 export type RfiIssue =
   | { kind: "duplicate-rfi-id"; rfiId: string }
   | { kind: "unknown-drawing"; rfiId: string; drawingId: string }
+  | { kind: "current-revision-unconfirmed"; rfiId: string; drawingId: string }
   | { kind: "superseded-revision"; rfiId: string; drawingId: string; askedRevision: string; currentRevision: string }
   | { kind: "answered-before-raised"; rfiId: string }
   | { kind: "closed-before-answered"; rfiId: string }
@@ -61,6 +65,7 @@ export function checkRfiRegister(input: unknown) {
   const issues: RfiIssue[] = [];
   const current = new Map<string, string>();
   for (const entry of parsed.currentRevisions) current.set(entry.drawingId, entry.revision);
+  const unconfirmed = new Set(parsed.unconfirmedDrawingIds);
 
   const ids = new Set<string>();
   const counts = { open: 0, answered: 0, closed: 0 };
@@ -73,7 +78,9 @@ export function checkRfiRegister(input: unknown) {
     counts[rfi.status] += 1;
 
     const currentRevision = current.get(rfi.drawing.drawingId);
-    if (currentRevision === undefined) {
+    if (currentRevision === undefined && unconfirmed.has(rfi.drawing.drawingId)) {
+      issues.push({ kind: "current-revision-unconfirmed", rfiId: rfi.rfiId, drawingId: rfi.drawing.drawingId });
+    } else if (currentRevision === undefined) {
       issues.push({ kind: "unknown-drawing", rfiId: rfi.rfiId, drawingId: rfi.drawing.drawingId });
     } else if (currentRevision !== rfi.drawing.revision) {
       issues.push({ kind: "superseded-revision", rfiId: rfi.rfiId, drawingId: rfi.drawing.drawingId, askedRevision: rfi.drawing.revision, currentRevision });

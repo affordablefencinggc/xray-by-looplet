@@ -12,6 +12,7 @@ import { summariseTimesheets } from "./crewTimesheets.ts";
 import { checkDeliveryReceiving } from "./deliveryReceiving.ts";
 import { checkInspectionTestPlan } from "./inspectionTestPlan.ts";
 import { checkSubmittalRegister } from "./submittalRegister.ts";
+import { EMPTY_PROJECT_RECORDS, findProjectRevision, projectRevisionLabel, type IndustryProjectRecords } from "../projectRecords.ts";
 
 const text = z.string().max(2000);
 
@@ -29,6 +30,9 @@ const rfiForm = z.object({
   answeredOn: text,
   responseText: text,
   closedOn: text,
+  // The project's own drawing issue this question is about (a source drawing register document id). Empty means the
+  // drawing and revision are typed. A draft saved before RFIs could be linked opens unlinked.
+  sourceDocumentId: text.default(""),
 }).strict();
 
 const submittalForm = z.object({ submittalId: text, title: text, reviewRoute: text, reviewDueOn: text }).strict();
@@ -150,7 +154,7 @@ export type ConstructionRfiForm = ConstructionForm["rfis"][number];
 export const createEmptyConstructionDrawing = (): ConstructionDrawingForm => ({ drawingId: "", revision: "" });
 export const createEmptyConstructionRfi = (): ConstructionRfiForm => ({
   rfiId: "", subject: "", raisedBy: "", raisedOn: "", drawingId: "", drawingRevision: "", dueOn: "",
-  status: "open", answeredBy: "", answeredOn: "", responseText: "", closedOn: "",
+  status: "open", answeredBy: "", answeredOn: "", responseText: "", closedOn: "", sourceDocumentId: "",
 });
 export const createEmptyConstructionSubmittal = (): ConstructionForm["submittals"][number] => ({ submittalId: "", title: "", reviewRoute: "", reviewDueOn: "" });
 export const createEmptyConstructionSubmission = (): ConstructionForm["submissions"][number] => ({ submittalId: "", revisionNumber: "", submittedOn: "", fileSha256: "" });
@@ -328,8 +332,19 @@ function rowIsBlank(fields: readonly string[]): boolean {
   return fields.every((field) => field.trim() === "");
 }
 
+export type ConstructionRfiLink = {
+  rfiId: string; documentId: string; drawingLabel: string; revisionLabel: string;
+  revisionStatus: "current" | "superseded" | "needs-review"; fileName: string | null;
+};
+export type ConstructionRfiBindingIssue = { kind: "linked-revision-missing"; rfiId: string; documentId: string };
+export type ConstructionRfiResult = Omit<ReturnType<typeof checkRfiRegister>, "issues"> & {
+  issues: Array<ReturnType<typeof checkRfiRegister>["issues"][number] | ConstructionRfiBindingIssue>;
+  /** RFIs linked to an issue in the project's drawing register, with that issue's status from the register. */
+  links: ConstructionRfiLink[];
+};
+
 export type ConstructionFormResult = {
-  rfiRegister: ReturnType<typeof checkRfiRegister> | null;
+  rfiRegister: ConstructionRfiResult | null;
   submittalRegister: ReturnType<typeof checkSubmittalRegister> | null;
   inspectionTestPlan: ReturnType<typeof checkInspectionTestPlan> | null;
   asBuiltMarkup: ReturnType<typeof checkAsBuiltMarkup> | null;
@@ -346,20 +361,28 @@ export type ConstructionFormResult = {
 
 /** Run every check the user has entered inputs for. A worksheet with nothing entered reports nothing rather
  * than a zero. Throws an Error with a plain message for the first row that is wrong. */
-export function calculateConstructionForm(form: unknown): ConstructionFormResult {
+export function calculateConstructionForm(form: unknown, records: IndustryProjectRecords = EMPTY_PROJECT_RECORDS): ConstructionFormResult {
   const parsed = constructionFormSchema.parse(form);
   const drawings = parsed.currentRevisions.filter((entry) => !rowIsBlank([entry.drawingId, entry.revision]));
-  const rfis = parsed.rfis.filter((entry) => !rowIsBlank([entry.rfiId, entry.subject, entry.raisedBy, entry.raisedOn, entry.drawingId, entry.drawingRevision, entry.dueOn, entry.answeredBy, entry.answeredOn, entry.responseText, entry.closedOn]));
+  const rfis = parsed.rfis.filter((entry) => !rowIsBlank([entry.rfiId, entry.subject, entry.raisedBy, entry.raisedOn, entry.drawingId, entry.drawingRevision, entry.dueOn, entry.answeredBy, entry.answeredOn, entry.responseText, entry.closedOn, entry.sourceDocumentId]));
 
-  const rfiRegister = (): ReturnType<typeof checkRfiRegister> | null => {
+  const rfiRegister = (): ConstructionRfiResult | null => {
     if (drawings.length === 0 && rfis.length === 0 && parsed.asOf.trim() === "") return null;
     if (rfis.length === 0) throw Error("RFI register: enter at least one RFI.");
-    return checkRfiRegister({
+    // The project's register decides the current issue of every drawing it holds; a typed current revision for the
+    // same drawing is not used. A drawing with no confirmed current issue is passed as unconfirmed, never guessed.
+    const registerCurrent = records.drawings.filter((drawing) => drawing.currentRevisionLabel !== null).map((drawing) => ({ drawingId: drawing.label, revision: drawing.currentRevisionLabel! }));
+    const registerLabels = new Set(records.drawings.map((drawing) => drawing.label));
+    const typedCurrent = drawings.map((entry, index) => ({
+      drawingId: requiredText(entry.drawingId, `Current drawing ${index + 1} id`),
+      revision: requiredText(entry.revision, `Current drawing ${index + 1} revision`),
+    })).filter((entry) => !registerLabels.has(entry.drawingId));
+    const bindingIssues: ConstructionRfiBindingIssue[] = [];
+    const links: ConstructionRfiLink[] = [];
+    const checked = checkRfiRegister({
       asOf: dateFrom(parsed.asOf, "RFI register as-of date"),
-      currentRevisions: drawings.map((entry, index) => ({
-        drawingId: requiredText(entry.drawingId, `Current drawing ${index + 1} id`),
-        revision: requiredText(entry.revision, `Current drawing ${index + 1} revision`),
-      })),
+      currentRevisions: [...registerCurrent, ...typedCurrent],
+      unconfirmedDrawingIds: records.drawings.filter((drawing) => drawing.currentRevisionLabel === null).map((drawing) => drawing.label),
       rfis: rfis.map((entry, index) => {
         const label = `RFI ${index + 1}`;
         const answered = entry.answeredBy.trim() !== "" || entry.answeredOn.trim() !== "" || entry.responseText.trim() !== "";
@@ -374,7 +397,21 @@ export function calculateConstructionForm(form: unknown): ConstructionFormResult
           subject: requiredText(entry.subject, `${label} subject`),
           raisedBy: requiredText(entry.raisedBy, `${label} raised by`),
           raisedOn: dateFrom(entry.raisedOn, `${label} raised date`),
-          drawing: { drawingId: requiredText(entry.drawingId, `${label} drawing`), revision: requiredText(entry.drawingRevision, `${label} drawing revision`) },
+          drawing: (() => {
+            const documentId = entry.sourceDocumentId.trim();
+            if (documentId !== "") {
+              const found = findProjectRevision(records, documentId);
+              const rfiId = requiredText(entry.rfiId, `${label} id`);
+              if (found) {
+                const revisionLabel = projectRevisionLabel(found.revision);
+                links.push({ rfiId, documentId, drawingLabel: found.drawing.label, revisionLabel, revisionStatus: found.revision.status, fileName: found.revision.fileName });
+                return { drawingId: found.drawing.label, revision: revisionLabel };
+              }
+              // The linked issue is gone from the register: the copy stored when it was picked is checked instead.
+              bindingIssues.push({ kind: "linked-revision-missing", rfiId, documentId });
+            }
+            return { drawingId: requiredText(entry.drawingId, `${label} drawing`), revision: requiredText(entry.drawingRevision, `${label} drawing revision`) };
+          })(),
           ...(dueOn === undefined ? {} : { dueOn }),
           status: entry.status,
           ...(!answered ? {} : {
@@ -388,6 +425,7 @@ export function calculateConstructionForm(form: unknown): ConstructionFormResult
         };
       }),
     });
+    return { ...checked, issues: [...bindingIssues, ...checked.issues], links };
   };
   const submittalRows = parsed.submittals.filter((entry) => !rowIsBlank([entry.submittalId, entry.title, entry.reviewRoute, entry.reviewDueOn]));
   const submissionRows = parsed.submissions.filter((entry) => !rowIsBlank([entry.submittalId, entry.revisionNumber, entry.submittedOn, entry.fileSha256]));
@@ -899,9 +937,9 @@ export function calculateConstructionForm(form: unknown): ConstructionFormResult
 }
 
 /** The same calculation for a screen: never throws, and turns a schema refusal into one plain sentence. */
-export function evaluateConstructionForm(form: ConstructionForm): { result: ConstructionFormResult | null; error: string } {
+export function evaluateConstructionForm(form: ConstructionForm, records: IndustryProjectRecords = EMPTY_PROJECT_RECORDS): { result: ConstructionFormResult | null; error: string } {
   try {
-    return { result: calculateConstructionForm(form), error: "" };
+    return { result: calculateConstructionForm(form, records), error: "" };
   } catch (failure) {
     if (failure instanceof ZodError) {
       const first = failure.issues[0];
