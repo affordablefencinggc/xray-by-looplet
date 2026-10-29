@@ -7,9 +7,11 @@ This package records a narrow N-12 correction: a zero battery usable fraction an
 - Integration base when the feature was written: `51e2de37ea6f673bd87337d223a98fd49bdef172`.
 - H0 tests: `f7f09bb056681c42c1319fe967a19b0689eaf783`.
 - H1 code fix and underflow boundary: `80cc2d67ff8867ea0ce2e30d7be125cc9ecbda0c`.
+- H1 proof package: `0ae0d7b5963d704f3e4fd5c4c0dc5e2f814e1abd`.
+- Latest integration merged and re-proved: `3d714f1b46ca4f8ff9ba8fabca3076829f4a0947`; merge/reproof pin `aace740ab0b278802ad6bb993ea08cfcac2c7885`.
 - H0 rebroken focused run: `h0/rebroken-focused-tests.log` (79 pass, 2 fail, exit 1 as expected).
 - H0 browser run against the no-fix source: `h0/browser-expected-red/desktop-1280x800.json` and `tablet-834x1112.json`.
-- H1 browser run: `h1/browser-green/desktop-1280x800.json` and `tablet-834x1112.json`.
+- H1 browser run after the integration merge: `h1/browser-green/desktop-1280x800.json` and `tablet-834x1112.json`, pinned to `aace740a`.
 - H2 gate logs: `h2/`.
 
 The code accepts an explicit zero only when the fraction operand itself is zero. Negative and greater-than-one fractions remain invalid. Positive products that underflow to zero remain refused. Missing source references remain refused.
@@ -26,8 +28,18 @@ Headless Playwright dispatched real pointer and input events in fresh contexts a
 
 The direct tablet run at 834x1112 was editable and passed. The multi-view-audit phone and tablet frames displayed Read-Only Mode because the project was already open in the desktop window. Those frames prove the visible page state only; they do not prove editing in those frames.
 
+## Final merged-tip gates
+
+- Focused electrical tests: 81/81 pass.
+- Full source suite: 5,427 total, 5,426 pass, 0 fail, 1 skipped across 14 batches.
+- `npx tsc --noEmit`: exit 0.
+- Planning suites: 34/34 pass.
+- `node scripts/proof-expiry.mjs`: 19 verified current, 0 expired; 39 partial rows with pins, 3 fresh and 36 stale.
+- `node scripts/proof-expiry.mjs --register`: 48/48 ticked rows current, 0 expired. No ticked row expired.
+- `h2/verify.mjs` checks source pins, protected-path equality with integration, run totals, source hashes and every capture hash and dimension; `h2/verification.log` records its result.
+
 ## Limits
 
 N-12 stays partial and unchecked. This change does not add an equipment or manufacturer library, yield, shading, orientation, temperature, battery-life or grid-connection model, protection or earthing review, a wiring rule, or a qualified electrical review. Inputs remain typed and source-bound. No standards data was added. No production, native, hardware, safety or compliance claim is made.
 
-The register, coverage data, generated catalogue and test manifest are not changed by this package. Any final delivery wording belongs in `codex-work/deliveries/feature-electrical-n12-zero-fractions.md`; the chief owns the register.
+The branch merged integration commit `3d714f1b` without editing the register, coverage data, generated catalogue or test manifest; the verifier checks these protected paths against that integration tip. Any final delivery wording belongs in `codex-work/deliveries/feature-electrical-n12-zero-fractions.md`; the chief owns the register.
