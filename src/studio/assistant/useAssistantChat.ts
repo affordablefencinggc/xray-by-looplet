@@ -214,7 +214,8 @@ export function useAssistantChat(jobId: string) {
         turn: async (request, signal) => {
           // X-11: the provider's own reported tokens for this task are checked against the operator's cap before every further request.
           await governed!.assertReportedCap(readReportedTokenCap(localStorage));
-          const prepared = await governed!.prepare(request);
+          // X-11: and the request itself is bounded: its answer may use only what the cap leaves after its estimated input.
+          const prepared = await governed!.prepare(request, readReportedTokenCap(localStorage));
           // X-14: a provider outage is tried again a bounded number of times, each retry announced in the chat and saved in the task record.
           const response = await withProviderRetries({ retries: readRetryCount(localStorage), signal,
             send: () => governed!.dispatchModelRequest(() => assistantTurn(prepared, signal, provider)),
