@@ -1,0 +1,129 @@
+{
+  "schema": "xray.i10.referenced-files/v1",
+  "baseUrl": "http://127.0.0.1:8133/",
+  "mode": "red",
+  "startedAt": "2026-10-29T08:45:21.016Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "eddda7b00a384280cb2ac810379b1156e2ee98d4",
+    "subject": "feat(I-10): referenced files: every original drawing and photo the project refers to, its status (stored and verified, missing, not matching, unreadable) and what depends on it, in the Backups dialog; saving a backup checks them first and names every missing file at once",
+    "changes": "M src/studio/ProjectBackups.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "three-drawings-are-in-the-project",
+              "pass": true,
+              "text": "Synthetic-Ground-Plan.svg, Synthetic-Site-Survey.svg, Synthetic-Roof-Plan.svg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "three-drawings-are-in-the-project",
+              "pass": true,
+              "text": "Synthetic-Ground-Plan.svg, Synthetic-Site-Survey.svg, Synthetic-Roof-Plan.svg"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "what the page showed when the check failed: locator.waitFor: Timeout 20000ms exceeded.\nCall log:\n?[2m  - waiting for locator('section[aria-label=\"Referenced files\"]') to be visible?[22",
+      "file": "runs-red-not-mounted/desktop-1280x800/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 94391,
+      "sha256": "73e2a71a6b498033847d6d73f135ce0a049bbba9b6097139d44de25f8e4dbfc9"
+    },
+    {
+      "kind": "what the page showed when the check failed: locator.waitFor: Timeout 20000ms exceeded.\nCall log:\n?[2m  - waiting for locator('section[aria-label=\"Referenced files\"]') to be visible?[22",
+      "file": "runs-red-not-mounted/tablet-834x1112/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93387,
+      "sha256": "7b3e5a9ba1e2e1709fd2b341dcb99bb111e9608d0d50537442a5d7f4cc926854"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "three-drawings-are-in-the-project",
+          "pass": true,
+          "text": "Synthetic-Ground-Plan.svg, Synthetic-Site-Survey.svg, Synthetic-Roof-Plan.svg"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "three-drawings-are-in-the-project",
+          "pass": true,
+          "text": "Synthetic-Ground-Plan.svg, Synthetic-Site-Survey.svg, Synthetic-Roof-Plan.svg"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: locator.waitFor: Timeout 20000ms exceeded. Call log: ?[2m - waiting for locator('section[aria-label=\"Referenced files\"]') to be visible?[22m || tablet-834x1112: locator.waitFor: Timeout 20000ms exceeded. Call log: ?[2m - waiting for locator('section[aria-label=\"Referenced files\"]') to be visible?[22m",
+  "finishedAt": "2026-10-29T08:46:35.331Z"
+}
