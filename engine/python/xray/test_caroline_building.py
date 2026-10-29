@@ -1,4 +1,4 @@
-﻿"""Real-source Caroline geometry regressions; no synthetic building fixture."""
+"""Real-source Caroline geometry regressions; no synthetic building fixture."""
 import copy,hashlib,json,math,tempfile,unittest
 from pathlib import Path
 from xray.caroline_building import build_scene,validate_scene,Builder,FT
@@ -89,5 +89,15 @@ class CarolineTests(unittest.TestCase):
   for o in walls:self.assertAlmostEqual(min(o['positions'][1::3]),-.64);self.assertAlmostEqual(max(o['positions'][1::3]),-.254)
   self.assertTrue(all(o['level'] in ['ground','upper','roof'] for o in self.scene['objects']))
   self.assertEqual(self.scene['source']['license'],'CC BY-SA 4.0')
+ def test_roof_edge_flashing_is_not_doubled_on_shared_ridges_and_hips(self):
+  # R-06 (w-services, 2026-10-29): two roof planes that share a ridge or hip edge each used to emit a flashing strip along it, giving two
+  # coincident strips (hidden duplicate surfaces; the 3D Check mesh found 8). One strip per edge, whichever plane is first.
+  strips={}
+  for o in self.scene['objects']:
+   if o['label']!='Roof edge flashing':continue
+   key=tuple(sorted(tuple(round(v,4) for v in o['positions'][i:i+3]) for i in range(0,len(o['positions']),3)))
+   self.assertNotIn(key,strips,o['id']+' duplicates '+strips.get(key,''))
+   strips[key]=o['id']
+  self.assertGreater(len(strips),0)
 if __name__=='__main__':unittest.main()
 
