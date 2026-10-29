@@ -180,3 +180,13 @@ test("P-11: offers are refused from suppliers not asked, twice from one supplier
   assert.equal(lineAmountMinor("0.125", "3"), 38, "0.375 rounds half up to 0.38");
   assert.equal(lineAmountMinor("12.345678", "2.5"), 3086, "30.864195 rounds to 30.86");
 });
+
+test("P-11: a blank rate is a line not priced, and a stored offer from a supplier not asked is rejected on load", () => {
+  const library = addRfqOffer(withRfq(), rfqId, { supplier: "Supplier A", supplierReference: "A-7", exclusions: [], lines: [
+    { itemId, rate: "48", offered: POST }, { itemId: railId, rate: "  ", offered: {} }] }, () => "00000000-0000-4000-8000-000000000201", now);
+  assert.deepEqual(library.procurement!.rfqs![0].offers[0].lines.map(l => l.itemId), [itemId]);
+  assert.equal(compareRfqOffers(library.procurement!.rfqs![0]).offers[0].lines[1].status, "not-quoted");
+  const stranger = JSON.parse(JSON.stringify(library));
+  stranger.procurement.rfqs[0].offers[0].supplier = "Supplier Z";
+  assert.throws(() => priceBookLibrarySchema.parse(stranger), /Supplier Z was not asked in RFQ-001/);
+});
