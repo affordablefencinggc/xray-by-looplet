@@ -1,0 +1,500 @@
+[
+  [
+    "context",
+    "default"
+  ],
+  [
+    "init-script",
+    "default",
+    "Element.prototype.requestPointerLock = function () { return Promise.reject(new DOMException('Pointer lock is disabled in automated proof', 'NotSupportedError')); };"
+  ],
+  [
+    "viewport",
+    "default",
+    "1280",
+    "800"
+  ],
+  [
+    "expect-cancelled-fetch",
+    "http://127.0.0.1:8129/api/pricing-research",
+    2,
+    "The idle supplier-availability GET may be aborted when the initial pane unmounts during this worksheet journey; no search request is sent."
+  ],
+  [
+    "navigate",
+    "default",
+    "http://127.0.0.1:8129/"
+  ],
+  [
+    "wait",
+    "default",
+    "!!document.querySelector('[data-hydration-status=ready]')",
+    "60000"
+  ],
+  [
+    "click-selector",
+    "default",
+    "nav.workflow-nav .workflow-main-tabs button:nth-child(5)"
+  ],
+  [
+    "wait",
+    "default",
+    "!!document.querySelector('details.industry-workbench')",
+    "30000"
+  ],
+  [
+    "eval",
+    "default",
+    "(()=>{const d=document.querySelector('details.industry-workbench');if(d&&!d.open)d.querySelector(':scope > summary')?.click();return !!d?.open})()"
+  ],
+  [
+    "wait",
+    "default",
+    "!!document.querySelector('select[aria-label=\"Industry worksheet\"] option[value=electrical]')",
+    "30000"
+  ],
+  [
+    "select",
+    "default",
+    "select[aria-label=\"Industry worksheet\"]",
+    "electrical"
+  ],
+  [
+    "wait",
+    "default",
+    "!!document.querySelector('form[data-electrical-worksheet=\"true\"]')",
+    "30000"
+  ],
+  [
+    "assert",
+    "default",
+    "!!document.querySelector('[data-electrical-security-coverage]')",
+    "H0 shows the security, CCTV and access records section"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Add device record",
+    "--exact"
+  ],
+  [
+    "wait",
+    "default",
+    "document.querySelectorAll('[data-electrical-security-coverage-row]').length === 1",
+    "10000"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-security-0-id\"]",
+    "CAM-SYN-01"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-security-0-type\"]",
+    "CCTV camera"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-security-0-area\"]",
+    "Lobby"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-security-0-coverage\"]",
+    "Doorway view noted on supplied plan"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-security-0-source\"]",
+    "Synthetic plan A, sheet 1"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Add device record",
+    "--exact"
+  ],
+  [
+    "wait",
+    "default",
+    "document.querySelectorAll('[data-electrical-security-coverage-row]').length === 2",
+    "10000"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-security-1-id\"]",
+    "CAM-SYN-01"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-security-1-type\"]",
+    "CCTV camera"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-security-1-area\"]",
+    "Rear door"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-security-1-coverage\"]",
+    "Second supplied description for the same id"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-security-1-source\"]",
+    "Synthetic plan A, sheet 2"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Add device record",
+    "--exact"
+  ],
+  [
+    "wait",
+    "default",
+    "document.querySelectorAll('[data-electrical-security-coverage-row]').length === 3",
+    "10000"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-security-2-id\"]",
+    "ACCESS-SYN-01"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-security-2-type\"]",
+    "Access reader"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-security-2-area\"]",
+    "North entry"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-security-2-coverage\"]",
+    "Reader location noted on supplied schedule"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-security-2-source\"]",
+    "Synthetic access schedule, row 4"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Add device record",
+    "--exact"
+  ],
+  [
+    "wait",
+    "default",
+    "document.querySelectorAll('[data-electrical-security-coverage-row]').length === 4",
+    "10000"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-security-3-id\"]",
+    "CAM-SYN-03"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-security-3-type\"]",
+    "CCTV camera"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-security-3-coverage\"]",
+    "Area deliberately left blank"
+  ],
+  [
+    "fill",
+    "default",
+    "input[id$=\"-security-3-source\"]",
+    "Synthetic plan B, sheet 3"
+  ],
+  [
+    "eval",
+    "default",
+    "document.querySelector('[data-electrical-security-coverage]')?.scrollIntoView({block:'start'})"
+  ],
+  [
+    "screenshot",
+    "default",
+    "01-typed-device-records.png"
+  ],
+  [
+    "fill",
+    "default",
+    "[data-security-coverage-import] textarea",
+    "deviceid,devicetype,area,coverage,password\nCAM-SECRET,CCTV,Office,Description,TEST-ONLY-DO-NOT-STORE"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Import device records",
+    "--exact"
+  ],
+  [
+    "wait",
+    "default",
+    "document.querySelector('[data-security-coverage-import-status]')?.dataset.securityCoverageImportStatus === 'refused'",
+    "10000"
+  ],
+  [
+    "assert",
+    "default",
+    "(()=>{const box=document.querySelector('[data-security-coverage-import]');const values=[...document.querySelectorAll('input,textarea')].map(e=>e.value);const stored=Object.keys(localStorage).map(k=>localStorage.getItem(k)||'').join(' ');return document.querySelectorAll('[data-electrical-security-coverage-row]').length===4&&box?.querySelector('textarea')?.value===''&&!values.some(v=>v.includes('TEST-ONLY-DO-NOT-STORE'))&&!stored.includes('TEST-ONLY-DO-NOT-STORE')&&!document.documentElement.outerHTML.includes('TEST-ONLY-DO-NOT-STORE')})()",
+    "a credential column is refused atomically and its pasted text is cleared from the page"
+  ],
+  [
+    "screenshot",
+    "default",
+    "02-credential-column-refused-and-cleared.png"
+  ],
+  [
+    "fill",
+    "default",
+    "[data-security-coverage-import] textarea",
+    "deviceid,devicetype,area,coverage\nCAM-SYN-04,CCTV camera,Loading Bay,Description noted on supplied plan\nACCESS-SYN-02,Access reader,West entry,Reader location noted on supplied schedule"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Import device records",
+    "--exact"
+  ],
+  [
+    "wait",
+    "default",
+    "document.querySelector('[data-security-coverage-import-status]')?.dataset.securityCoverageImportStatus === 'imported'&&document.querySelectorAll('[data-electrical-security-coverage-row]').length===6",
+    "10000"
+  ],
+  [
+    "assert",
+    "default",
+    "[...document.querySelectorAll('[data-electrical-security-coverage-row] input')].some(i=>i.value==='Imported from pasted CSV 1, line 2')&&[...document.querySelectorAll('[data-electrical-security-coverage-row] input')].some(i=>i.value==='Imported from pasted CSV 1, line 3')",
+    "CSV rows retain their source filename and physical line"
+  ],
+  [
+    "find",
+    "role",
+    "checkbox",
+    "click",
+    "--name",
+    "A restricted credential record exists elsewhere (existence only; no credential details are stored here)",
+    "--exact"
+  ],
+  [
+    "screenshot",
+    "default",
+    "03-valid-csv-and-separate-record-flag.png"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Calculate electrical draft",
+    "--exact"
+  ],
+  [
+    "wait",
+    "default",
+    "!!document.querySelector('[data-electrical-section=\"security-coverage\"]')",
+    "20000"
+  ],
+  [
+    "assert",
+    "default",
+    "(()=>{const s=document.querySelector('[data-electrical-section=\"security-coverage\"]');const t=s?.innerText||'';return !!s&&document.querySelectorAll('[data-electrical-security-coverage-result] article').length===6&&t.includes('Status: draft, unverified.')&&t.includes('Device CAM-SYN-01 appears more than once')&&t.includes('Device CAM-SYN-03 needs area')&&t.includes('Imported from pasted CSV 1, line 2')&&t.includes('Imported from pasted CSV 1, line 3')&&t.includes('A restricted credential record exists elsewhere: Yes')&&!t.includes('TEST-ONLY-DO-NOT-STORE')&&!document.documentElement.outerHTML.includes('TEST-ONLY-DO-NOT-STORE')})()",
+    "typed and imported rows, cross-check findings, draft status, credential separation and source lines are visible"
+  ],
+  [
+    "eval",
+    "default",
+    "(()=>{const s=document.querySelector('[data-electrical-section=\"security-coverage\"]');s?.scrollIntoView({block:'start'});const r=document.querySelector('[data-electrical-security-coverage-result]')?.getBoundingClientRect();if(!r||r.left<0||r.right>innerWidth)throw Error('Security record cards leave the viewport');if(document.documentElement.scrollWidth>innerWidth)throw Error('Page has horizontal overflow');for(const c of document.querySelectorAll('[data-electrical-security-coverage-result] article')){const b=c.getBoundingClientRect();if(b.left<0||b.right>innerWidth)throw Error('Security record card leaves the viewport')}return {left:r.left,right:r.right,viewport:innerWidth,records:document.querySelectorAll('[data-electrical-security-coverage-result] article').length}})()"
+  ],
+  [
+    "screenshot",
+    "default",
+    "04-calculated-findings-and-status.png"
+  ],
+  [
+    "eval",
+    "default",
+    "document.querySelector('[data-electrical-security-coverage-result]')?.scrollIntoView({block:'start'})"
+  ],
+  [
+    "screenshot",
+    "default",
+    "05-calculated-device-records.png"
+  ],
+  [
+    "navigate",
+    "default",
+    "http://127.0.0.1:8129/"
+  ],
+  [
+    "wait",
+    "default",
+    "!!document.querySelector('[data-hydration-status=ready]')",
+    "60000"
+  ],
+  [
+    "click-selector",
+    "default",
+    "nav.workflow-nav .workflow-main-tabs button:nth-child(5)"
+  ],
+  [
+    "wait",
+    "default",
+    "!!document.querySelector('details.industry-workbench')",
+    "30000"
+  ],
+  [
+    "eval",
+    "default",
+    "(()=>{const d=document.querySelector('details.industry-workbench');if(d&&!d.open)d.querySelector(':scope > summary')?.click();return !!d?.open})()"
+  ],
+  [
+    "wait",
+    "default",
+    "!!document.querySelector('select[aria-label=\"Industry worksheet\"] option[value=electrical]')",
+    "30000"
+  ],
+  [
+    "select",
+    "default",
+    "select[aria-label=\"Industry worksheet\"]",
+    "electrical"
+  ],
+  [
+    "wait",
+    "default",
+    "!!document.querySelector('form[data-electrical-worksheet=\"true\"]')&&!!document.querySelector('[data-electrical-section=\"security-coverage\"]')",
+    "30000"
+  ],
+  [
+    "assert",
+    "default",
+    "(()=>{const s=document.querySelector('[data-electrical-section=\"security-coverage\"]');return !!s&&s.innerText.includes('A restricted credential record exists elsewhere: Yes')&&s.innerText.includes('Imported from pasted CSV 1, line 2')&&!document.documentElement.outerHTML.includes('TEST-ONLY-DO-NOT-STORE')})()",
+    "saved draft retains the separate boolean and source-linked rows without credential text"
+  ],
+  [
+    "eval",
+    "default",
+    "document.querySelector('[data-electrical-section=\"security-coverage\"]')?.scrollIntoView({block:'start'})"
+  ],
+  [
+    "screenshot",
+    "default",
+    "06-security-records-after-reload.png"
+  ],
+  [
+    "eval",
+    "default",
+    "// multi-view-audit: floats a draggable, red-outlined device frame over the current page showing the SAME page at\n// phone or tablet size, so desktop and device layouts can be seen at once. Look-only: it only adds this overlay.\n// Run again to bring it back; window.__mva.close() removes it. Same-origin pages only (the frame loads location.href).\n(() => {\n  const ID = '__multi_view_audit';\n  document.getElementById(ID)?.remove();\n\n  const DEVICES = {\n    phone: { label: 'Phone', w: 390, h: 844 },\n    tablet: { label: 'Tablet', w: 820, h: 1180 },\n  };\n  const state = { device: 'phone', landscape: false, minimized: false, x: null, y: 16 };\n  try { Object.assign(state, JSON.parse(sessionStorage.getItem(ID) || '{}')) } catch { /* private mode */ }\n  const save = () => { try { sessionStorage.setItem(ID, JSON.stringify(state)) } catch { /* ignore */ } };\n\n  const root = document.createElement('div');\n  root.id = ID;\n  root.style.cssText = 'position:fixed;z-index:2147483647;top:0;left:0;font:600 12px/1.2 system-ui,sans-serif;' +\n    'background:#fff;border:3px solid #dc2626;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.35);overflow:hidden;' +\n    'display:flex;flex-direction:column;user-select:none;';\n\n  const bar = document.createElement('div');\n  bar.style.cssText = 'display:flex;align-items:center;gap:6px;padding:6px 8px;background:#dc2626;color:#fff;cursor:move;';\n  const title = document.createElement('span');\n  title.style.cssText = 'flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';\n  const btn = (text, tip, onClick) => {\n    const b = document.createElement('button');\n    b.type = 'button'; b.textContent = text; b.title = tip;\n    b.style.cssText = 'all:unset;cursor:pointer;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.18);color:#fff;font:inherit;';\n    b.addEventListener('mousedown', (e) => e.stopPropagation());\n    b.addEventListener('pointerdown', (e) => e.stopPropagation()); // a button press never starts a drag\n    b.addEventListener('click', onClick);\n    return b;\n  };\n  const deviceBtn = btn('', 'Switch phone / tablet', () => { state.device = state.device === 'phone' ? 'tablet' : 'phone'; layout(); });\n  const rotateBtn = btn('⟲', 'Rotate', () => { state.landscape = !state.landscape; layout(); });\n  // Minimise to just the red title bar (click again, or double-click the bar, to restore).\n  const minBtn = btn('▁', 'Minimise / restore', () => { state.minimized = !state.minimized; layout(); });\n  const reloadBtn = btn('↻', 'Reload this view', () => { frame.src = location.href; });\n  const closeBtn = btn('✕', 'Close', () => api.close());\n  bar.append(title, minBtn, deviceBtn, rotateBtn, reloadBtn, closeBtn);\n  bar.addEventListener('dblclick', () => { state.minimized = !state.minimized; layout(); });\n\n  const viewport = document.createElement('div');\n  viewport.style.cssText = 'position:relative;overflow:hidden;background:#f1f5f9;';\n  const frame = document.createElement('iframe');\n  frame.src = location.href;\n  frame.title = 'Multi-view audit device frame';\n  frame.style.cssText = 'border:0;display:block;transform-origin:0 0;background:#fff;';\n  viewport.append(frame);\n  root.append(bar, viewport);\n  document.body.append(root);\n\n  function layout() {\n    const d = DEVICES[state.device];\n    const w = state.landscape ? d.h : d.w;\n    const h = state.landscape ? d.w : d.h;\n    // Real CSS size inside the frame (media queries see the true device width); scaled to fit the screen.\n    const maxW = Math.max(240, window.innerWidth * 0.45);\n    const maxH = Math.max(240, window.innerHeight - 70);\n    const scale = Math.min(1, maxW / w, maxH / h);\n    frame.style.width = w + 'px';\n    frame.style.height = h + 'px';\n    frame.style.transform = `scale(${scale})`;\n    viewport.style.width = Math.round(w * scale) + 'px';\n    viewport.style.height = Math.round(h * scale) + 'px';\n    // Minimised: hide the device view but keep the bar at the same width, so it stays easy to grab and restore.\n    viewport.style.display = state.minimized ? 'none' : '';\n    root.style.width = Math.round(w * scale) + 6 + 'px';\n    minBtn.textContent = state.minimized ? '▢' : '▁';\n    minBtn.title = state.minimized ? 'Restore' : 'Minimise';\n    title.textContent = `${d.label} ${w}×${h}${scale < 1 ? ` · ${Math.round(scale * 100)}%` : ''}${state.minimized ? ' · minimised' : ''}`;\n    deviceBtn.textContent = state.device === 'phone' ? 'Tablet' : 'Phone';\n    if (state.x === null) state.x = window.innerWidth - Math.round(w * scale) - 30;\n    clamp();\n    save();\n  }\n  function clamp() {\n    const r = root.getBoundingClientRect();\n    state.x = Math.min(Math.max(0, state.x), Math.max(0, window.innerWidth - r.width));\n    state.y = Math.min(Math.max(0, state.y), Math.max(0, window.innerHeight - 40));\n    root.style.transform = `translate(${state.x}px, ${state.y}px)`;\n  }\n\n  // Drag by the title bar (pointer events so it works with mouse, pen and touch).\n  let drag = null;\n  bar.addEventListener('pointerdown', (e) => {\n    drag = { dx: e.clientX - state.x, dy: e.clientY - state.y };\n    bar.setPointerCapture(e.pointerId);\n    frame.style.pointerEvents = 'none';\n  });\n  bar.addEventListener('pointermove', (e) => {\n    if (!drag) return;\n    state.x = e.clientX - drag.dx; state.y = e.clientY - drag.dy; clamp();\n  });\n  const endDrag = () => { if (drag) { drag = null; frame.style.pointerEvents = ''; save(); } };\n  bar.addEventListener('pointerup', endDrag);\n  bar.addEventListener('pointercancel', endDrag);\n  window.addEventListener('resize', layout);\n\n  // Keep the frame on the same page when the main page navigates (single-page apps).\n  let lastHref = location.href;\n  const follow = setInterval(() => {\n    if (location.href !== lastHref) { lastHref = location.href; frame.src = location.href; }\n  }, 800);\n\n  const api = {\n    phone() { state.device = 'phone'; layout(); },\n    tablet() { state.device = 'tablet'; layout(); },\n    rotate() { state.landscape = !state.landscape; layout(); },\n    minimize() { state.minimized = true; layout(); },\n    restore() { state.minimized = false; layout(); },\n    moveTo(x, y) { state.x = x; state.y = y; clamp(); save(); },\n    reload() { frame.src = location.href; },\n    close() { clearInterval(follow); window.removeEventListener('resize', layout); root.remove(); delete window.__mva; },\n    state: () => ({ ...state, frameUrl: frame.src }),\n  };\n  window.__mva = api;\n  layout();\n  return `multi-view audit on: ${title.textContent}`;\n})();"
+  ],
+  [
+    "wait",
+    "default",
+    "!!window.__mva && !!document.querySelector('#__multi_view_audit iframe')",
+    "10000"
+  ],
+  [
+    "eval",
+    "default",
+    "window.__mva.phone(); 'Phone device frame selected'"
+  ],
+  [
+    "wait",
+    "default",
+    "(()=>{const f=document.querySelector('#__multi_view_audit iframe');return !!f&&f.contentWindow.innerWidth===390&&f.contentWindow.innerHeight===844&&f.contentDocument?.readyState==='complete'&&f.contentDocument?.body?.innerText.includes('Read-Only Mode')})()",
+    "30000"
+  ],
+  [
+    "assert",
+    "default",
+    "(()=>{const f=document.querySelector('#__multi_view_audit iframe');const r=document.querySelector('#__multi_view_audit');return !!f&&f.contentWindow.innerWidth===390&&f.contentWindow.innerHeight===844&&f.contentDocument?.body?.innerText.includes('Read-Only Mode')&&!!r&&r.getBoundingClientRect().width>0})()",
+    "MVA phone frame displays the existing read-only session notice beside the desktop; no takeover action is used"
+  ],
+  [
+    "screenshot",
+    "default",
+    "07-mva-desktop-plus-phone-read-only.png"
+  ],
+  [
+    "eval",
+    "default",
+    "window.__mva.tablet(); 'Tablet device frame selected'"
+  ],
+  [
+    "wait",
+    "default",
+    "(()=>{const f=document.querySelector('#__multi_view_audit iframe');return !!f&&f.contentWindow.innerWidth===820&&f.contentWindow.innerHeight===1180&&f.contentDocument?.readyState==='complete'&&f.contentDocument?.body?.innerText.includes('Read-Only Mode')})()",
+    "30000"
+  ],
+  [
+    "assert",
+    "default",
+    "(()=>{const f=document.querySelector('#__multi_view_audit iframe');return !!f&&f.contentWindow.innerWidth===820&&f.contentWindow.innerHeight===1180&&f.contentDocument?.body?.innerText.includes('Read-Only Mode')})()",
+    "MVA tablet frame displays the existing read-only session notice beside the desktop; no takeover action is used"
+  ],
+  [
+    "screenshot",
+    "default",
+    "08-mva-desktop-plus-tablet-read-only.png"
+  ],
+  [
+    "eval",
+    "default",
+    "window.__mva.close(); 'MVA overlay closed'"
+  ],
+  [
+    "errors"
+  ],
+  [
+    "dispose",
+    "default"
+  ]
+]
