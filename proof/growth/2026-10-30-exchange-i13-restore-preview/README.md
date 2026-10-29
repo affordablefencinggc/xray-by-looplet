@@ -31,7 +31,8 @@ The preview presents the current and incoming design details and recovery-copy b
 - `npx tsc --noEmit`: exit 0; log: `tests/tsc-final.log`.
 - `npm run build`: exit 0; log: `tests/build-final.log`. The existing large-chunk and dynamic-import notices were non-fatal; migration setup used the PGLite fallback because DATABASE_URL was unset.
 - Planning tests: 70/70 pass; log: `tests/planning-final.log`.
-- The six ticked rows affected by the ArchitectWorkspace file change were rerun at this final source commit; see the six re-proof READMEs below.
+- `node scripts/proof-expiry.mjs`: 18 verified rows current, 0 expired; 40 partial rows with a pin, 2 fresh and 38 stale. Log: `tests/proof-expiry-final.log`.
+- `node scripts/proof-expiry.mjs --register`: 48 ticked rows outside the pricing package, 42 current and 6 expired: C-03, C-04, C-09, C-14, T-07, T-12. Each of those six was rerun successfully against this source commit; the chief re-pins the register from the six READMEs below. The register was not edited. Log: `tests/proof-expiry-register-final.log`.
 
 ## Remaining boundary and limits
 
@@ -51,4 +52,5 @@ Code commit `f4a90fc08fa7d78052f66d6b6cb4503afb72d346`. Code: `src/studio/archit
 - C-14: `proof/growth/2026-10-30-codex1-reprove-C-14/README.md`
 - T-07: `proof/growth/2026-10-30-codex1-reprove-T-07/README.md`
 - T-12: `proof/growth/2026-10-30-codex1-reprove-T-12/README.md`
+
 
