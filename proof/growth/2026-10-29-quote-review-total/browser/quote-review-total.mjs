@@ -84,7 +84,7 @@ try {
       // 1. Measured lines only: the line total is the estimate total.
       const plain = await review(page);
       note("measured-lines-only-the-line-total-is-shown-and-is-the-estimate", JSON.stringify(plain),
-        JSON.stringify(plain.lineTotals) === JSON.stringify(["AUD 1143.99 · including AUD 104.00 tax (subtotal 1039.99)"]) && plain.note === null && plain.total === "1143.99");
+        JSON.stringify(plain.lineTotals) === JSON.stringify(["AUD 1143.99 \u00b7 including AUD 104.00 tax (subtotal 1039.99)"]) && plain.note === null && plain.total === "1143.99");
       await draft.locator('[aria-label="Quote to issue"]').scrollIntoViewIfNeeded(); await shot(page, vp.name, "01-lines-only-total-shown.png", "measured lines only: AUD 1143.99 under the line table, the same as the breakdown total");
 
       // 2. With preliminaries: the line total is not the estimate, so it is not shown, and the review says so.
