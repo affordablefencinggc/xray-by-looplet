@@ -99,6 +99,7 @@ const expectedBrowserRuns = [
   [`${pkg}/h1/runs-red-r5/tablet-834x1112`, 55, 2, "tablet-834x1112-red-r5.scenario.json"],
 ];
 let captureCount = 0;
+const verifiedCaptures = [];
 for (const [dir, operations, count, scenarioName] of expectedBrowserRuns) {
   const resultPath = `${dir}/browser-results.json`;
   const result = json(resultPath);
@@ -116,6 +117,7 @@ for (const [dir, operations, count, scenarioName] of expectedBrowserRuns) {
     const bytes = read(path);
     assert.equal(bytes.byteLength, shot.bytes, `capture byte count ${path}`);
     assert.equal(sha(bytes), shot.sha256, `capture SHA-256 ${path}`);
+    verifiedCaptures.push(path.slice(`${pkg}/`.length));
     captureCount++;
   }
 }
@@ -148,6 +150,7 @@ for (const [result, operations, label] of [[desktopDetail, 97, "desktop readback
     const bytes = read(path);
     assert.equal(bytes.byteLength, shot.bytes, `capture byte count ${path}`);
     assert.equal(sha(bytes), shot.sha256, `capture SHA-256 ${path}`);
+    verifiedCaptures.push(path.slice(`${pkg}/`.length));
     captureCount++;
   }
 }
@@ -185,6 +188,11 @@ assert.equal(phoneLayout.horizontalOverflow, 10);
 assert.equal(phoneLayout.containmentFillVisible, true);
 assert.equal(phoneLayout.clearanceVisible, true);
 
+const captureReview = read(`${pkg}/h1/capture-review.md`).toString("utf8");
+for (const path of verifiedCaptures) {
+  assert.ok(captureReview.includes(`- [x] \`${path}\` -`), `capture review entry missing for ${path}`);
+}
+
 const mvaValues = json(`${pkg}/h1/runs-green-r5/desktop-1280x800/browser-results.json`).receipts
   .map((entry) => entry.value).filter((value) => value?.device === "phone" || value?.device === "tablet");
 assert.deepEqual(mvaValues.map((value) => value.device), ["phone", "tablet"]);
@@ -205,7 +213,7 @@ console.log(`proof branch descends from integration and changes stay in the N-08
 console.log(`source suite: 5513 passed, 1 skipped, 0 failed; planning/governance: 34 passed`);
 console.log(`browser: green 98/98 desktop, 93/93 tablet; expected-red 60/60 desktop, 55/55 tablet; direct readbacks 97/97 desktop and 94/94 tablet`);
 console.log(`manual arithmetic cross-check: desktop 10 + 9.175502445 = 19.175502445 m; tablet 9.977360850 + 9.113351099 = 19.090711949 m; cable area 157.079633 mm2; fill 31.42%; clearance margin 25 mm`);
-console.log(`capture files hash-checked: ${captureCount}`);
+console.log(`capture files hash-checked and review-indexed: ${captureCount}`);
 console.log(`expiry: 18/18 verified current; register 51/51 ticked current; expired ticked rows: 0`);
 console.log(`build: npm run build exit 0 under 20 percent hard cap; database migration skipped because DATABASE_URL is unset`);
 console.log(`register and source-test manifest unchanged; N-08 remains partial and unchecked`);

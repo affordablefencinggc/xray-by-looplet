@@ -28,7 +28,7 @@ The phone and tablet findings are recorded separately because the injected MVA f
 ## Evidence map
 
 - `h0/`: plan and focused integration test output.
-- `h1/`: green and expected-red browser runs, direct responsive readbacks, source-switch receipts, MVA injection evidence, and scenarios.
+- `h1/`: green and expected-red browser runs, direct responsive readbacks, source-switch receipts, MVA injection evidence, scenarios, and the per-capture visual read log in `capture-review.md`.
 - `h2/`: commit-pinned verifier, hand number check, exact test/typecheck/build logs, expiry reports, and final verification.
 - `steps/N-08.md`: step record with the requirement, evidence paths, calculations, and limits.
 
