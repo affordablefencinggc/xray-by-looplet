@@ -33,7 +33,7 @@ Headless Playwright Chromium (walk-lib), desktop 1280x800 and tablet 834x1112, a
 - Captures read: `runs/desktop-1280x800.png`, `runs/tablet-834x1112.png`, `runs/*-restored-issue.png` (author, due date 06/11/2026 in the
   date field's dd/mm/yyyy display, "Objects: opening-1", "Model revision: 687e7f12...", the comment by Sam Reviewer) and the red capture.
 
-The harness's middle-dot literal was replaced by the escape `·` after the green run (to keep the new proof text ASCII); the string is
+The harness's middle-dot literal was replaced by its JavaScript unicode escape (backslash u00b7) after the green run (to keep the new proof text ASCII); the string is
 the same. The package is re-run on the final branch code with the other R rows (see the lane README).
 
 ## Limits (unchanged by this package)
