@@ -46,6 +46,17 @@ pointer drag, and "Check mesh" pressed.
 - That the gables meet the roof planes is checked numerically (within 1 mm) in the unit test, not by eye; the capture shows the gable end.
 - Not a structural, fabrication or compliance check.
 
+## Re-run at the wave 12 merge (1d8b7ab31)
+
+Run at code commit `1d8b7ab31`: wave 12 (`05937e5d9`) merged into `feature/review3d-rows` (`ac9ad8855`) plus the designed-model PNG footer fix; clean source tree, fresh dev
+server 127.0.0.1:8131 started after the last branch change and warmed with two page loads. PASS at both sizes (`browser/r06-green.json`, `browser/green.log`): 1176 parts, "Checked 15,219 faces ... No possible floating
+faces or duplicate surfaces were found". Captures read again.
+
+## Citation for a tick
+
+Code commit `1d8b7ab31`. Code: `engine/python/xray/caroline_building.py`; `engine/python/xray/test_caroline_building.py`; `public/models/caroline/source-building.json`;
+`src/studio/modelIntegrity.ts`; `src/studio/ModelIntegrityControls.tsx`; `src/studio/modelIntegrity.test.ts`. Proof: `proof/growth/2026-10-29-review3d-R-06/README.md`.
+
 ## Proposed register wording (R-06)
 
 partial, proposed for the chief's decision on verified. "The bundled Caroline reconstruction, the model with real gables: every gable vertex

@@ -36,6 +36,16 @@ the source page region from a picked object. This run picks with real pointer cl
 - The highlight is a box on the bundled page image, not a mark or zoom on the original PDF.
 - Ruffles is a bundled public sample, not a customer plan. The authored design has no source drawing; its panel says so (codex-b's run).
 
+## Re-run at the wave 12 merge (1d8b7ab31)
+
+Run at code commit `1d8b7ab31`: wave 12 (`05937e5d9`) merged into `feature/review3d-rows` (`ac9ad8855`) plus the designed-model PNG footer fix; clean source tree, fresh dev
+server 127.0.0.1:8131 started after the last branch change and warmed with two page loads. PASS at both sizes (`browser/r05-green.json`, `browser/green.log`): the same three pointer picks, references, regions, notes and 8
+assumptions. Captures read again.
+
+## Citation for a tick
+
+Code commit `1d8b7ab31`. Code: `src/studio/SourceBuildingViewer.tsx`; `src/studio/sourceBuilding.ts`; `public/models/ruffles/source-building.json`. Proof: `proof/growth/2026-10-29-review3d-R-05/README.md`.
+
 ## Proposed register wording (R-05)
 
 partial, proposed for the chief's decision on verified. "On the bundled Ruffles reconstruction at desktop 1280x800 and tablet 834x1112,

@@ -56,6 +56,18 @@ real pointer drags and keyboard on the Visual settings sliders.
 - Seen in the R-14 exports, not changed here: the PNG footer of an authored design says "Curated approximate reconstruction / changes: source
   drawings converted to 3D", which is not accurate for a designed model.
 
+## Re-run at the wave 12 merge (1d8b7ab31)
+
+Run at code commit `1d8b7ab31`: wave 12 (`05937e5d9`) merged into `feature/review3d-rows` (`ac9ad8855`) plus the designed-model PNG footer fix; clean source tree, fresh dev
+server 127.0.0.1:8131 started after the last branch change and warmed with two page loads. PASS at both sizes (`browser/r07-settings-green.json`, `browser/green.log`): the 11 recorded settings restored, canvas pixel hash
+equal at record time and after restore (desktop 359024024, tablet 985744714) and equal in the exported PNG's model area. Captures and
+exports read again.
+
+## Citation for a tick
+
+Code commit `1d8b7ab31`. Code: `src/studio/modelViewSnapshot.ts`; `src/studio/SourceBuildingViewer.tsx`; `src/studio/buildingAppearance.ts`; `src/studio/RenderStudio.tsx`;
+`src/studio/recordedViewPng.ts`; `src/studio/modelViewSnapshot.test.ts`. Proof: `proof/growth/2026-10-29-review3d-R-07/README.md`.
+
 ## Proposed register wording (R-07)
 
 partial, proposed for the chief's decision on verified for the reconstruction. "On the bundled Ruffles reconstruction at desktop 1280x800 and

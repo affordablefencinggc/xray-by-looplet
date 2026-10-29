@@ -30,9 +30,20 @@ Re-run at aecf38d9b (branch tip with the R-06, R-07 and R-11 code; clean source 
 recorded wireframe view with "main east roof plane" selected, the record with the note "Check the north corner" and "Selected part:
 roof-main-east", the restored view, the record after reload, and the different drawing showing "Not recorded".
 
+## Re-run at the wave 12 merge (1d8b7ab31)
+
+Run at code commit `1d8b7ab31`: wave 12 (`05937e5d9`) merged into `feature/review3d-rows` (`ac9ad8855`) plus the designed-model PNG footer fix; clean source tree, fresh dev
+server 127.0.0.1:8131 started after the last branch change and warmed with two page loads. PASS, 2 walks, 48 checks, 14 captures, 2 PNG exports (`browser/r08-current-green.json`, `browser/green.log`). Captures read
+again, and the exported recorded view (Ruffles wireframe with its note "Check the north corner").
+
+## Citation for a tick
+
+Code commit `1d8b7ab31`. Code: `src/studio/modelViewSnapshot.ts`; `src/studio/RenderStudio.tsx`; `src/studio/SourceBuildingViewer.tsx`; `src/studio/SourceModelViewer.tsx`;
+`src/studio/traceRecord.ts`; `src/studio/modelViewSnapshot.test.ts`. Proof: `proof/growth/2026-10-29-review3d-R-08/README.md`.
+
 ## Proposed register wording (R-08)
 
 partial, proposed for the chief's decision on verified for the supported viewers. "On the bundled Ruffles reconstruction at desktop 1280x800
 and tablet 834x1112, a recorded view keeps the camera, the part selected with a pointer click, the display options, the model's scene SHA-256
-and the typed note; it is restored from the Render page, survives a reload and restores again; another drawing shows no record. Re-run on
-e36bd114: proof/growth/2026-10-29-review3d-R-08/README.md. Remaining: authored designs and the source-linked components cannot record a view."
+and the typed note; it is restored from the Render page, survives a reload and restores again; another drawing shows no record. Re-run at
+1d8b7ab31: proof/growth/2026-10-29-review3d-R-08/README.md. Remaining: authored designs and the source-linked components cannot record a view."

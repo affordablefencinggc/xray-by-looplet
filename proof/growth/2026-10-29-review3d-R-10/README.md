@@ -52,6 +52,17 @@ with `latestModelView()` returning null; the issue checks before it had passed. 
 camera reopened). The cause of the two stops was not established; a module loaded twice by the long-running dev server is suspected, not
 shown. All four captures read again.
 
+## Re-run at the wave 12 merge (1d8b7ab31)
+
+Run at code commit `1d8b7ab31`: wave 12 (`05937e5d9`) merged into `feature/review3d-rows` (`ac9ad8855`) plus the designed-model PNG footer fix; clean source tree, fresh dev
+server 127.0.0.1:8131 started after the last branch change and warmed with two page loads. PASS at both sizes on the first attempt (`r10-green.json`, `r10-green.log`): author, status, changed due date, object
+reference, model revision and comment author restored from the v4 backup; saved camera reopened. Captures read again.
+
+## Citation for a tick
+
+Code commit `1d8b7ab31`. Code: `src/studio/modelIssues.ts`; `src/studio/ModelReviewControls.tsx`; `src/studio/projectBackup.ts`; `src/studio/workspaceRestorePlan.ts`;
+`src/studio/projectBackup.test.ts`. Proof: `proof/growth/2026-10-29-review3d-R-10/README.md`.
+
 ## Proposed register wording (R-10)
 
 partial, proposed for the chief's decision on verified. "On the automatic plan trace of a synthetic plan, at desktop 1280x800 and tablet

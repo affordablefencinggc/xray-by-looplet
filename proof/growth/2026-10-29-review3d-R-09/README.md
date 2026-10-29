@@ -41,6 +41,18 @@ the keyboard and two pointer clicks pick points on the known 440-point wall.
   without printed overall dimensions still says the source uncertainty is not quantified.
 - Distances are point to point on the displayed mesh; no snapping to edges or vertices is claimed.
 
+## Re-run at the wave 12 merge (1d8b7ab31)
+
+Run at code commit `1d8b7ab31`: wave 12 (`05937e5d9`) merged into `feature/review3d-rows` (`ac9ad8855`) plus the designed-model PNG footer fix; clean source tree, fresh dev
+server 127.0.0.1:8131 started after the last branch change and warmed with two page loads. PASS at both sizes, 11 of 11 steps each (`r09-browser-green.json`, `browser/green.log`): desktop 14.926304 m, tablet
+14.979738 m, each equal to its coordinate difference; printed width 22578 mm and depth 15522 mm agree with the model (0 mm). Captures read
+again.
+
+## Citation for a tick
+
+Code commit `1d8b7ab31`. Code: `src/studio/modelMeasurement.ts`; `src/studio/SourceModelViewer.tsx`; `engine/python/xray/dimension_strings.py`;
+`src/studio/modelMeasurement.test.ts`. Proof: `proof/growth/2026-10-29-review3d-R-09/README.md`.
+
 ## Proposed register wording (R-09)
 
 partial, proposed for the chief's decision on verified. "On the automatic 3D trace of a synthetic 1:100 plan that prints its overall

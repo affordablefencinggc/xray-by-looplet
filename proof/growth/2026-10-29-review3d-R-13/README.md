@@ -42,6 +42,16 @@ Headless Playwright Chromium (walk-lib), desktop 1280x800 and tablet 834x1112, d
 Re-run at aecf38d9b (branch tip with the R-06, R-07 and R-11 code; clean source tree), dev server 127.0.0.1:8131: PASS (`browser/r11-r13-review-proof.json`, `r11-r13-green.log`), with the ASCII harness. The r13 captures
 read again: "not started" on the changed revision, and the record with its viewer comment and typed decision back on the presented revision.
 
+## Re-run at the wave 12 merge (1d8b7ab31)
+
+Run at code commit `1d8b7ab31`: wave 12 (`05937e5d9`) merged into `feature/review3d-rows` (`ac9ad8855`) plus the designed-model PNG footer fix; clean source tree, fresh dev
+server 127.0.0.1:8131 started after the last branch change and warmed with two page loads. PASS (`browser/r11-r13-review-proof.json`, `r11-r13-green.log`). The r13 captures read again: not started on the changed
+revision, the record with its viewer comment and typed decision back on the presented revision.
+
+## Citation for a tick
+
+Code commit `1d8b7ab31`. Code: `src/studio/modelPresentation.ts`; `src/studio/ModelReviewControls.tsx`; `src/studio/modelPresentation.test.ts`. Proof: `proof/growth/2026-10-29-review3d-R-13/README.md`.
+
 ## Proposed register wording (R-13)
 
 partial, proposed for the chief's decision on verified. "On the authored demonstration model at desktop 1280x800 and tablet 834x1112: a
