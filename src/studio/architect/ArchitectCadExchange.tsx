@@ -1,10 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useStudio } from "../store";
 import { exportDxf, importDxf } from "./exchange";
 import { exportIfc } from "./ifc";
 import { logExport } from "../exportLogBrowser";
 import type { ArchitectProject } from "./model";
 import { CAD_LIMIT, convertCad, getCadStatus, type CadStatus } from "./cadTransport";
+import { dwgReport, dxfReport, ifcReport, lossSummary } from "./conversionReport";
+import { ConversionReportDetails } from "./ConversionReportDetails";
+
+/** I-14: after an export, the notice names every loss the report detected and points at the full list. */
+const afterExport = (file: string, summary: string) => `Exported ${file}. ${summary} The full list is under What each export keeps and does not carry.`;
 
 type ImportResult = Awaited<ReturnType<typeof importDxf>>;
 type ArchitectCadExchangeScope = { projectId: string; revision: number; generation: number };
@@ -95,6 +100,7 @@ export function ArchitectCadExchange({
   const [importDiagnosticsState, setImportDiagnosticsState] = useState<ProjectScoped<string[]> | null>(null);
   const pending = useRef<{ controller: AbortController; scope: ArchitectCadExchangeScope } | null>(null);
   const latest = useRef(project);
+  const reports = useMemo(() => [dxfReport(project), dwgReport(project), ifcReport(project)], [project]);
   const mounted = useRef(true);
   const operationGeneration = useRef(0);
   latest.current = project;
@@ -223,7 +229,7 @@ export function ArchitectCadExchange({
                 download(dxf, "architect-design.dxf", "application/dxf");
                 logExport("architect-dxf", project.id, "architect-design.dxf", project.revision, dxf);
               },
-              undefined,
+              () => writeNotice(scope, afterExport("architect-design.dxf", lossSummary(dxfReport(project)))),
               (error) => reportError(scope, error),
             );
             if (!delivered && signal.aborted && operationIsCurrent(scope))
@@ -259,7 +265,8 @@ export function ArchitectCadExchange({
                   scope,
                   "DWG exported locally: " +
                     entityCount +
-                    " drawing entities. Keep a DXF or backup to retain editable assemblies.",
+                    " drawing entities. Keep a DXF or backup to retain editable assemblies. " +
+                    lossSummary(dwgReport(project)),
                 ),
               (error) => reportError(scope, error),
             );
@@ -350,6 +357,7 @@ export function ArchitectCadExchange({
             if (operationIsCurrent(scope)) {
               download(ifc, "architect-design.ifc", "application/x-step");
               logExport("architect-ifc", project.id, "architect-design.ifc", project.revision, ifc);
+              writeNotice(scope, afterExport("architect-design.ifc", lossSummary(ifcReport(project))));
             }
           } catch (error) {
             reportError(scope, error);
@@ -375,6 +383,7 @@ export function ArchitectCadExchange({
           <ul>{importDiagnostics.map((message, index) => <li key={index}>{message}</li>)}</ul>
         </details>
       )}
+      <ConversionReportDetails title="What each export keeps and does not carry" reports={reports} />
       <details>
         <summary>Exchange coverage</summary>
         <p>

@@ -28,6 +28,8 @@ import { activeSheetCallouts, savedCalloutData, useSheetCallouts } from "./useSh
 import { clampCalloutPlacements, placeCallout, placementRefusal } from "./sheetCalloutPlacements";
 import { calloutGlyph } from "./sheetCallouts";
 import { referenceStatus } from "./sheetReferenceRules";
+import { lossSummary, pdfReport } from "./conversionReport";
+import { ConversionReportDetails } from "./ConversionReportDetails";
 
 type ArchitectSheetsScope = { projectId: string; revision: number; generation: number };
 type ProjectScoped<T> = { projectId: string; value: T };
@@ -310,6 +312,7 @@ export function ArchitectSheets({
       const issueSnapshot = inspectingIssue ? structuredClone(inspectingIssue) : null;
       const sheetId = inspectingSheet?.sheetId ?? null;
       const filename = effectiveLayout.number + ".pdf";
+      let exportedSummary: string | null = null;
       setBusy(true);
       try {
         await exportArchitectSheetsInScope(
@@ -319,12 +322,14 @@ export function ArchitectSheets({
             if (issueSnapshot && sheetId) return exportIssuedDrawingPdf(issueSnapshot, sheetId);
             // D-12: the callouts placed on this sheet print in the PDF. If the saved record cannot be read, the sheet is exported without them and the person is told.
             const saved = savedCalloutData(projectSnapshot);
-            if (saved.problem) setNotice(`${saved.problem} The sheet was exported without callouts.`);
-            return { bytes: await exportDrawingPdf(projectSnapshot, { callouts: activeSheetCallouts(projectSnapshot, saved) }), filename };
+            const callouts = activeSheetCallouts(projectSnapshot, saved);
+            // I-14: the notice after the export names what this PDF does not carry, computed from the same design and callouts it was drawn from.
+            const summary = `Exported ${filename}. ${lossSummary(pdfReport(projectSnapshot, { callouts }))}${saved.problem ? ` ${saved.problem} The sheet was exported without callouts.` : ""}`;
+            return { bytes: await exportDrawingPdf(projectSnapshot, { callouts }), filename, summary };
           },
-          result => { saveDownload(result.bytes, result.filename, "application/pdf"); logExport("sheet-pdf", projectSnapshot.id, result.filename, projectSnapshot.revision, result.bytes as BlobPart); },
+          result => { saveDownload(result.bytes, result.filename, "application/pdf"); logExport("sheet-pdf", projectSnapshot.id, result.filename, projectSnapshot.revision, result.bytes as BlobPart); exportedSummary = "summary" in result ? result.summary : null; },
           undefined,
-          undefined,
+          () => { if (exportedSummary) setNotice(exportedSummary); },
           error => onError(String(error)),
         );
       } finally {
@@ -956,6 +961,7 @@ export function ArchitectSheets({
           </button>
         </div>
         {!inspectingSheet && <PlotStylesPanel key={p.id} project={p} onChange={onChange} disabled={disabled} />}
+        {!inspectingSheet && <ConversionReportDetails title="What the PDF keeps and does not carry" reports={[pdfReport(p, { callouts: previewCallouts })]} />}
         {inspectingSheet && (
           <div
             className={`arch-superseded-banner ${inspectingSheet.status === "superseded" ? "is-superseded" : "is-current"}`}
