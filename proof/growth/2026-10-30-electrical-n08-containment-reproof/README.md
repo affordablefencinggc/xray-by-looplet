@@ -1,0 +1,29 @@
+# N-08 containment reproof
+
+This package rechecks the integrated N-08 containment-route behavior at `5be54206920077775001420885303a06a025c9ab`. No application source, source-test manifest, register, or coverage file is changed in this branch. N-08 remains partial and unchecked; the chief owns the register.
+
+## Result
+
+- The focused electrical suite passed 81/81 on the integration source. Full source tests, TypeScript, planning/governance tests, the locally capped `npm run build`, and both proof-expiry reports are recorded under `h2/gates/`.
+- Headless real-pointer browser checks passed at 1280x800 and 834x1112. The green scenarios each passed 98/98 and 93/93 operations; the expected-red no-plan-link scenarios each passed 60/60 and 55/55. Each browser result has zero browser errors. All final captures were opened and read.
+- A synthetic calibrated PDF is used. The source hash is `c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198`; the locked calibration is 10 m over 477.2677595628415 source units, or 0.020952599038241357 m/unit.
+- The desktop route is 10 m + 9.175502445 m = 19.175502445 m, shown as 19.176 m and rounded up to a 20 m order length. The tablet route is 9.977360850 m + 9.113351099 m = 19.090711949 m, shown as 19.091 m and rounded up to 20 m. Responsive point snapping differs by about 84.8 mm between the two viewports; the calibration is the same.
+- Hand check: two 10 mm cables have area `2*pi*10^2/4 = 157.0796 mm2`, shown as 157.08 mm2. Against the supplied 500 mm2 containment area the fill is 31.4159%, shown as 31.42%, below the supplied 50% limit. The supplied 100 mm clearance exceeds the supplied 75 mm criterion by 25 mm.
+- The green run refuses an unlocked scale with `Set the scale first`. These results use entered synthetic inputs. No installed obstruction/support-spacing check, bend-radius check, encoded-standard evaluation, qualified engineering review, safety/compliance conclusion, or production/native/hardware claim is made.
+
+## Viewports and limits
+
+- Desktop: the actual electrical plan and result journey passed at 1280x800. The injected MVA phone and tablet frames rendered the application's exclusive-session read-only screen, so those frames do not show the electrical result. The look-only audit did not take over the editing lease.
+- Phone: the actual result journey was separately viewed at 390x844. The document width is 390 px and body width is 400 px, a 10 px horizontal overflow; the fill and clearance values remain visible. The phone MVA frame itself showed the read-only screen.
+- Tablet: the actual result journey passed at 834x1112 and the result was visible in the inspected captures. No separate numeric overflow measurement was recorded. The tablet MVA frame itself showed the read-only screen.
+
+The phone and tablet findings are recorded separately because the injected MVA frames were blocked by the existing exclusive-workspace lease. This is browser evidence for a synthetic local scenario only.
+
+## Evidence map
+
+- `h0/`: plan and focused integration test output.
+- `h1/`: green and expected-red browser runs, direct responsive readbacks, source-switch receipts, MVA injection evidence, and scenarios.
+- `h2/`: commit-pinned verifier, exact test/typecheck/build logs, expiry reports, and final verification.
+- `steps/N-08.md`: step record with the requirement, evidence paths, calculations, and limits.
+
+Historical failed harness-start attempts were preserved outside the clone at `C:\repos\xray-engine-codex-b-n13-n08-diagnostics-2026-10-30`. They are not included in the final proof package.
