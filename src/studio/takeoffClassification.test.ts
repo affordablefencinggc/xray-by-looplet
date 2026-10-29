@@ -88,6 +88,9 @@ test("T-15: quantities roll up through the hierarchy, and the residue lists what
   report = classificationReport(totalsOf([total(fence, 16.5, 2), total(frame, 7), total({ ...slab, classification: bind("k-a") }, 30)]), tree);
   assert.deepEqual([report.residue.items.length, report.residue.unassignedMeasurements, report.complete], [0, 0, true]);
   assert.deepEqual(report.nodes.find(entry => entry.code === "A")!.rollup, [{ unit: "m²", quantity: 30 }]);
+  // Every item classified but one run belongs to no item: still residue.
+  report = classificationReport(totalsOf([total(fence, 16.5, 2), total(frame, 7), total({ ...slab, classification: bind("k-a") }, 30)], [unassigned(4)]), tree);
+  assert.deepEqual([report.residue.items.length, report.residue.unassignedMeasurements, report.complete], [0, 1, false]);
   // Nothing measured is never "complete".
   assert.equal(classificationReport(totalsOf([]), tree).complete, false);
 });
@@ -119,7 +122,10 @@ test("T-15: both CSV exports carry the code and full path, mark the residue, and
   assert.deepEqual(tail(summary.find(row => row[1] === "(unassigned)")!), ["", "(unclassified)"]);
   assert.ok(summary.every(row => row.length === summary[0].length), "every row has the two cells");
   assert.equal(rows(takeoffItemsCsv(totals, "Synthetic drawing"))[0].includes("ClassificationPath"), false, "no hierarchy: the columns stay as they were");
-  const evidence = rows(takeoffEvidenceCsv(totals, { measurements: [], sourceLinks: new Map(), classification: cells }));
+  const assigned = { ...unassigned(12.5), entityId: "run-1", label: "Run 1", itemId: "i1" } as TakeoffMeasurement;
+  const evidence = rows(takeoffEvidenceCsv(totals, { measurements: [assigned, unassigned(4)], sourceLinks: new Map(), classification: cells }));
+  assert.deepEqual(tail(evidence.find(row => row[0] === "measurement" && row[3] === "Run 1")!), ["B.2.1", "B Superstructure > B.2 External walls > B.2.1 Fence panels"], "a measurement row carries its item's classification");
+  assert.deepEqual(tail(evidence.find(row => row[0] === "measurement" && row[3] === "Run 9")!), ["", "(unclassified)"]);
   assert.deepEqual(tail(evidence[0]), ["ClassificationCode", "ClassificationPath"]);
   assert.deepEqual(tail(evidence.find(row => row[0] === "item-total" && row[2] === "Boundary fence")!), ["B.2.1", "B Superstructure > B.2 External walls > B.2.1 Fence panels"]);
   assert.deepEqual(tail(evidence.find(row => row[0] === "unassigned-total")!), ["", "(unclassified)"]);
