@@ -88,6 +88,9 @@ test("U-05 Design: the Design plan is focusable, described, announces in a live 
   assert.match(source, /if \(!g\.dragging\) \{\s*pickAt\(g\.target, g\.how\);/);
   // The snap marker sits on the pick point; at small zoom its outline is within 2 px of it and took picks meant for the wall below.
   assert.match(source, /stroke="#287e75"\s*strokeWidth="14"\s*pointerEvents="none"/);
+  // A drag on the plan selected its "A" section labels, and the next drag became the browser's drag-and-drop, cancelling the marquee.
+  assert.match(readFileSync(new URL("./canvasKeyboard.css", import.meta.url), "utf8"), /\.architect-plan \{ -webkit-user-select: none; user-select: none; \}/);
+  assert.match(source, /import "\.\.\/canvasKeyboard\.css";/);
 });
 
 test("U-05: the plan canvas is focusable, described, announces in a live region and places through the click path", () => {
