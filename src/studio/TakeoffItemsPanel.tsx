@@ -10,6 +10,7 @@ import { getModelPartAssociationState, modelPartExportReferences } from "./takeo
 import { itemAreaBases } from "./takeoffAreaBasis.ts";
 import { WORKSHEET_PLACE, classificationFor, classificationReport, classificationTree, itemClassificationState, classificationCells, orderedTree, readClassificationHierarchy, type ClassificationRead } from "./takeoffClassification.ts";
 import "./takeoffClassification.css";
+import "./takeoffAreaBasis.css";
 import { industryDraftKey } from "./industries/draftStorage.ts";
 import { previewBulkAssign, previewBulkClassify } from "./takeoffBulk.ts";
 import { groupBreakdown, groupNames, previewReclassify } from "./takeoffTrades.ts";
