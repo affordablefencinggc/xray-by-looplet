@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { appendPriceBookRevision, emptyPriceBookLibrary, parsePriceBookLibrary, priceBookLibrarySchema, type PriceImport } from "./priceBooks.ts";
 import { checkProductMatch } from "./procurement.ts";
-import { acceptProductMatch, addRequestedItem, cleanAttributes, previewProductMatch, removeProductMatch, removeRequestedItem } from "./procurementActions.ts";
+import { acceptProductMatch, addRequestedItem, approveAlternative, cleanAttributes, previewProductMatch, removeProductMatch, removeRequestedItem } from "./procurementActions.ts";
 
 /** Synthetic procurement fixture: invented supplier, products and ids only. */
 const bookId = "00000000-0000-4000-8000-0000000000b1", itemId = "00000000-0000-4000-8000-0000000000c1", matchId = "00000000-0000-4000-8000-0000000000d1";
@@ -75,4 +75,42 @@ test("P-04: items and matches are managed explicitly", () => {
   assert.throws(() => addRequestedItem(base(), { description: "Post", quantity: "0", unit: "ea", attributes: {} }), /above zero/);
   // The pure check needs no library.
   assert.equal(checkProductMatch({ description: "x", unit: "m²", attributes: {} }, {}, "m2").ok, true);
+});
+
+test("P-13: an approved alternative keeps the original requirements, the reason and who approved it", () => {
+  const library = approveAlternative(withItem(), { ...input(3, { ...POST, grade: "C350" }) }, { reason: "C450 out of stock for six weeks; engineer accepts C350 for a 1.8 m fence.", approvedBy: "Site engineer" },
+    "Estimator", () => matchId, now, "In stock");
+  const reread = parsePriceBookLibrary(JSON.stringify(library), "job-p04");
+  const match = reread.procurement!.matches[0];
+  assert.deepEqual(match.substitution, { original: POST, reason: "C450 out of stock for six weeks; engineer accepts C350 for a 1.8 m fence.", approvedBy: "Site engineer", approvedAt: now });
+  assert.equal(match.offered.grade, "C350");
+  assert.equal(match.leadTime, "In stock");
+  assert.deepEqual(reread.procurement!.items[0].attributes, POST, "the item's own requirements are unchanged");
+});
+
+test("P-13: an alternative needs a reason and an approver, the same unit, and a real difference", () => {
+  const library = withItem(), decision = { reason: "Accepted", approvedBy: "Engineer" };
+  assert.throws(() => approveAlternative(library, input(3, { ...POST, grade: "C350" }), { ...decision, reason: " " }, "Estimator"), /why this alternative/);
+  assert.throws(() => approveAlternative(library, input(3, { ...POST, grade: "C350" }), { ...decision, approvedBy: "" }, "Estimator"), /who approved/);
+  assert.throws(() => approveAlternative(library, input(4, POST), decision, "Estimator"), /Unit differs: requested ea, the rate is per m\. An alternative must be priced in the same unit\./);
+  assert.throws(() => approveAlternative(library, input(2, POST), decision, "Estimator"), /meets every requirement, so it is a match, not an alternative/);
+  // An unstated requirement can be accepted as an alternative, and the record says so by keeping the requirement.
+  const unstated = approveAlternative(library, input(2, { grade: "C450", size: "65x65x2.5" }), decision, "Estimator", () => matchId, now);
+  assert.equal(unstated.procurement!.matches[0].substitution!.original.finish, "Galvanised");
+});
+
+test("P-13: a stored alternative whose original requirements or approval were altered is rejected on load", () => {
+  const library = approveAlternative(withItem(), input(3, { ...POST, grade: "C350" }), { reason: "Accepted", approvedBy: "Engineer" }, "Estimator", () => matchId, now);
+  const rewritten = JSON.parse(JSON.stringify(library));
+  rewritten.procurement.matches[0].substitution.original.grade = "C350";
+  assert.throws(() => priceBookLibrarySchema.parse(rewritten), /no longer records the item's original requirements/);
+  const unapproved = JSON.parse(JSON.stringify(library));
+  delete unapproved.procurement.matches[0].substitution;
+  assert.throws(() => priceBookLibrarySchema.parse(unapproved), /does not meet it: Grade differs/);
+  const blank = JSON.parse(JSON.stringify(library));
+  blank.procurement.matches[0].substitution.approvedBy = " ";
+  assert.throws(() => priceBookLibrarySchema.parse(blank));
+  // A plain match keeps its exact stored shape: no lead time or substitution fields unless given.
+  const plain = acceptProductMatch(withItem(), input(2, POST), "Estimator", () => matchId, now);
+  assert.deepEqual(Object.keys(plain.procurement!.matches[0]).sort(), ["bookId", "bookRevision", "id", "itemId", "matchedAt", "matchedBy", "offered", "sourceLine"]);
 });

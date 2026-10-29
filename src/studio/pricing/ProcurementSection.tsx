@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { priceBookError, type PriceBookLibrary } from "./priceBooks.ts";
-import { PROCUREMENT_ATTRIBUTES, PROCUREMENT_ATTRIBUTE_LABELS, type ProcurementAttribute, type ProcurementAttributes } from "./procurement.ts";
-import { acceptProductMatch, addRequestedItem, cleanAttributes, previewProductMatch, removeProductMatch, removeRequestedItem } from "./procurementActions.ts";
+import { PROCUREMENT_ATTRIBUTES, PROCUREMENT_ATTRIBUTE_LABELS, alternativeRefusal, type ProcurementAttribute, type ProcurementAttributes } from "./procurement.ts";
+import { acceptProductMatch, addRequestedItem, approveAlternative, cleanAttributes, previewProductMatch, removeProductMatch, removeRequestedItem } from "./procurementActions.ts";
 
 type AttributeDraft = Record<ProcurementAttribute, string>;
 const emptyDraft = (): AttributeDraft => ({ grade: "", size: "", finish: "" });
@@ -14,6 +14,8 @@ export function ProcurementSection({ library, disabled, onSave }: { library: Pri
   const [description, setDescription] = useState(""), [quantity, setQuantity] = useState(""), [unit, setUnit] = useState("ea"), [required, setRequired] = useState<AttributeDraft>(emptyDraft);
   const [itemId, setItemId] = useState(""), [rate, setRate] = useState(""), [offered, setOffered] = useState<AttributeDraft>(emptyDraft), [checkedBy, setCheckedBy] = useState("");
   const [checked, setChecked] = useState(false), [error, setError] = useState("");
+  const [leadTime, setLeadTime] = useState(""), [reason, setReason] = useState(""), [approvedBy, setApprovedBy] = useState("");
+  const resetMatch = () => { setChecked(false); setRate(""); setOffered(emptyDraft()); setLeadTime(""); setReason(""); setApprovedBy(""); };
   const rates = library.books.filter(b => !b.archived).flatMap(book => { const revision = book.revisions.at(-1)!;
     return revision.rows.map(row => ({ value: `${book.id}|${revision.revision}|${row.sourceLine}`, label: `${row.stockCode ? `${row.stockCode} · ` : ""}${row.description} · ${row.unit} (${book.name})` })); });
   const input = useMemo(() => { const [bookId, bookRevision, sourceLine] = rate.split("|");
@@ -39,7 +41,7 @@ export function ProcurementSection({ library, disabled, onSave }: { library: Pri
       <h3>{item.description}: {item.quantity} {item.unit}</h3>
       <p className="price-help" data-required={describe(item.attributes)}>Required: {describe(item.attributes)}</p>
       {matches.filter(m => m.itemId === item.id).map(m => { const row = library.books.find(b => b.id === m.bookId)?.revisions.find(r => r.revision === m.bookRevision)?.rows.find(r => r.sourceLine === m.sourceLine);
-        return <p key={m.id} data-matched-product={row?.description}>Matched: {row?.description ?? "missing rate"} · checked by {m.matchedBy} · {describe(m.offered)}
+        return <p key={m.id} data-matched-product={row?.description} data-alternative={m.substitution ? "approved" : undefined}>{m.substitution ? "Approved alternative" : "Matched"}: {row?.description ?? "missing rate"} · checked by {m.matchedBy} · {m.substitution ? <>supplied {describe(m.offered)} · original requirement {describe(m.substitution.original)} · approved by {m.substitution.approvedBy} on {m.substitution.approvedAt.slice(0, 10)} · reason: {m.substitution.reason}</> : describe(m.offered)} · lead time: {m.leadTime ?? "not stated"}
           <button className="pill" disabled={disabled} aria-label={`Remove match ${row?.description ?? m.id}`} onClick={() => run(() => removeProductMatch(library, m.id), "Product match removed.")}>Remove match</button></p>; })}
       <div className="price-actions"><button className="pill" disabled={disabled} aria-label={`Remove requested item ${item.description}`} onClick={() => run(() => removeRequestedItem(library, item.id), `Requested item ${item.description} removed.`)}>Remove item</button></div>
     </article>)}
@@ -50,6 +52,7 @@ export function ProcurementSection({ library, disabled, onSave }: { library: Pri
       </div>
       <p className="price-help">Type what the supplier states about this product, from its description or data sheet. Leave a value blank when the supplier does not state it.</p>
       {attributeInputs("Supplier states", offered, setOffered)}
+      <label>Supplier lead time (optional)<input aria-label="Supplier lead time" value={leadTime} maxLength={200} onChange={e => setLeadTime(e.target.value)} /></label>
       <label>Checked by<input aria-label="Checked by" value={checkedBy} maxLength={120} onChange={e => setCheckedBy(e.target.value)} /></label>
       <div className="price-actions"><button className="pill" disabled={!itemId || !rate} onClick={() => setChecked(true)}>Check match</button></div>
       {preview?.error && <p role="alert">{preview.error}</p>}
@@ -58,9 +61,16 @@ export function ProcurementSection({ library, disabled, onSave }: { library: Pri
           {preview.result.attributes.map(a => <tr key={a.attribute} data-attribute={a.attribute} data-status={a.status}><th scope="row">{PROCUREMENT_ATTRIBUTE_LABELS[a.attribute]}</th><td>{a.requested ?? "-"}</td><td>{a.offered ?? "-"}</td><td>{statusLabel[a.status]}</td></tr>)}
           <tr data-attribute="unit" data-status={preview.result.unit.status}><th scope="row">Unit</th><td>{preview.result.unit.requested}</td><td>{preview.result.unit.offered}</td><td>{preview.result.unit.status === "match" ? "Matches" : "Differs"}</td></tr>
         </tbody></table>
-        {!preview.result.ok && <p role="alert" data-match-problems>Not a match. {preview.result.problems.join(" ")} Choose a product that meets every requirement.</p>}
-        <div className="price-actions"><button className="pill primary" disabled={disabled || !preview.result.ok || !checkedBy.trim()} onClick={() => run(() => acceptProductMatch(library, input, checkedBy),
-          `${preview.result!.rateDescription} matched to ${preview.result!.description}.`, () => { setChecked(false); setRate(""); setOffered(emptyDraft()); })}>Accept match</button></div>
+        {!preview.result.ok && <p role="alert" data-match-problems>Not a match. {preview.result.problems.join(" ")} Choose a product that meets every requirement{alternativeRefusal(preview.result) ? "." : ", or record a named approval below."}</p>}
+        <div className="price-actions"><button className="pill primary" disabled={disabled || !preview.result.ok || !checkedBy.trim()} onClick={() => run(() => acceptProductMatch(library, input, checkedBy, undefined, undefined, leadTime),
+          `${preview.result!.rateDescription} matched to ${preview.result!.description}.`, resetMatch)}>Accept match</button></div>
+        {!alternativeRefusal(preview.result) && <fieldset aria-label="Approve an alternative"><legend>Approve as an alternative</legend>
+          <p className="price-help">Use this product in place of the requirement only with a named approval. The item keeps its original requirement, and this record keeps the requirement, what is supplied, the reason and who approved it.</p>
+          <label>Why this alternative is acceptable<textarea aria-label="Alternative reason" value={reason} maxLength={1000} rows={2} onChange={e => setReason(e.target.value)} /></label>
+          <label>Approved by<input aria-label="Alternative approved by" value={approvedBy} maxLength={120} onChange={e => setApprovedBy(e.target.value)} /></label>
+          <div className="price-actions"><button className="pill" disabled={disabled || !reason.trim() || !approvedBy.trim() || !checkedBy.trim()} onClick={() => run(() => approveAlternative(library, input, { reason, approvedBy }, checkedBy, undefined, undefined, leadTime),
+            `${preview.result!.rateDescription} approved as an alternative for ${preview.result!.description}.`, resetMatch)}>Approve alternative</button></div>
+        </fieldset>}
       </div>}
     </fieldset>}
     {error && <p role="alert">{error}</p>}

@@ -25,6 +25,12 @@ export const productMatchSchema = z.object({
   /** What the supplier states about the product, typed from their description or data sheet. */
   offered: procurementAttributesSchema,
   matchedAt: z.string().datetime(), matchedBy: z.string().trim().min(1).max(120),
+  /** P-13: the supplier's lead time in their own words. Absent means not stated. */
+  leadTime: z.string().trim().min(1).max(200).optional(),
+  /** P-13: present only on an approved alternative. It keeps the item's original requirements as they were when the
+   * alternative was approved, the reason and who approved it; the item's own requirements are never changed. */
+  substitution: z.object({ original: procurementAttributesSchema, reason: z.string().trim().min(1).max(1000),
+    approvedBy: z.string().trim().min(1).max(120), approvedAt: z.string().datetime() }).strict().optional(),
 }).strict();
 export type ProductMatch = z.infer<typeof productMatchSchema>;
 export const procurementSchema = z.object({
@@ -55,6 +61,16 @@ export function checkProductMatch(item: Pick<RequestedItem, "attributes" | "unit
   return { attributes, unit, ok: problems.length === 0, problems };
 }
 
+const sortedAttributes = (attributes: ProcurementAttributes) => PROCUREMENT_ATTRIBUTES.map(a => [a, attributes[a] ?? null]);
+/** P-13: why a product cannot be recorded as an approved alternative, or null when it can. An alternative is for a product that
+ * differs in grade, size or finish (or leaves one unstated); one that already matches needs no approval, and a different unit is
+ * a different quantity basis, not an alternative. */
+export function alternativeRefusal(check: MatchCheck): string | null {
+  if (check.unit.status === "differs") return `Unit differs: requested ${check.unit.requested}, the rate is per ${check.unit.offered}. An alternative must be priced in the same unit.`;
+  if (check.ok) return "This product meets every requirement, so it is a match, not an alternative.";
+  return null;
+}
+
 /** Cross-checks for the library schema: every match names an item and an existing rate, and still satisfies its item. */
 export function procurementIssues(procurement: Procurement, findRate: (bookId: string, bookRevision: number, sourceLine: number) => { unit: string } | undefined): string[] {
   const issues: string[] = [];
@@ -65,7 +81,12 @@ export function procurementIssues(procurement: Procurement, findRate: (bookId: s
     if (!item) { issues.push("A product match names a missing requested item."); continue; }
     if (!rate) { issues.push(`The product matched to ${item.description} references a missing source rate.`); continue; }
     const check = checkProductMatch(item, match.offered, rate.unit);
-    if (!check.ok) issues.push(`The product matched to ${item.description} does not meet it: ${check.problems.join(" ")}`);
+    if (match.substitution) {
+      const why = alternativeRefusal(check);
+      if (why) issues.push(`The approved alternative for ${item.description} is not valid: ${why}`);
+      else if (JSON.stringify(sortedAttributes(match.substitution.original)) !== JSON.stringify(sortedAttributes(item.attributes)))
+        issues.push(`The approved alternative for ${item.description} no longer records the item's original requirements.`);
+    } else if (!check.ok) issues.push(`The product matched to ${item.description} does not meet it: ${check.problems.join(" ")}`);
   }
   return issues;
 }

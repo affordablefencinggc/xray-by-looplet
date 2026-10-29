@@ -1,5 +1,5 @@
 import { priceBookLibrarySchema, type PriceBookLibrary } from "./priceBooks.ts";
-import { checkProductMatch, procurementAttributesSchema, requestedItemSchema, type MatchCheck, type Procurement, type ProcurementAttributes } from "./procurement.ts";
+import { alternativeRefusal, checkProductMatch, procurementAttributesSchema, requestedItemSchema, type MatchCheck, type Procurement, type ProcurementAttributes, type ProductMatch } from "./procurement.ts";
 
 /** Changes to the procurement records. Each one is a new library revision; the library schema re-checks every match. */
 const empty = (): Procurement => ({ items: [], matches: [] });
@@ -38,14 +38,31 @@ export function previewProductMatch(library: PriceBookLibrary, input: MatchInput
   return { ...checkProductMatch(item, procurementAttributesSchema.parse(input.offered), row.unit), description: item.description, rateDescription: row.description };
 }
 
-export function acceptProductMatch(library: PriceBookLibrary, input: MatchInput, matchedBy: string, makeId = () => crypto.randomUUID(), now = new Date().toISOString()): PriceBookLibrary {
+export function acceptProductMatch(library: PriceBookLibrary, input: MatchInput, matchedBy: string, makeId = () => crypto.randomUUID(), now = new Date().toISOString(), leadTime = ""): PriceBookLibrary {
   const check = previewProductMatch(library, input);
   if (!check.ok) throw Error(`${check.rateDescription} cannot be matched to ${check.description}. ${check.problems.join(" ")}`);
+  return addMatch(library, input, matchedBy, makeId, now, leadTime);
+}
+
+/** P-13: record a product that does not meet the item as an approved alternative. The reason and the approver are required;
+ * the item's requirements are copied into the record as they stand, and the item itself is not changed. */
+export function approveAlternative(library: PriceBookLibrary, input: MatchInput, decision: { reason: string; approvedBy: string }, matchedBy: string, makeId = () => crypto.randomUUID(), now = new Date().toISOString(), leadTime = ""): PriceBookLibrary {
+  const check = previewProductMatch(library, input);
+  const refusal = alternativeRefusal(check);
+  if (refusal) throw Error(`${check.rateDescription} cannot be recorded as an alternative for ${check.description}. ${refusal}`);
+  if (!decision.reason.trim()) throw Error("Enter why this alternative is acceptable.");
+  if (!decision.approvedBy.trim()) throw Error("Enter who approved this alternative.");
+  const item = library.procurement!.items.find(i => i.id === input.itemId)!;
+  return addMatch(library, input, matchedBy, makeId, now, leadTime, { original: item.attributes, reason: decision.reason.trim(), approvedBy: decision.approvedBy.trim(), approvedAt: now });
+}
+
+function addMatch(library: PriceBookLibrary, input: MatchInput, matchedBy: string, makeId: () => string, now: string, leadTime: string, substitution?: ProductMatch["substitution"]): PriceBookLibrary {
   if (!matchedBy.trim()) throw Error("Enter who checked this match.");
   return withProcurement(library, p => {
     if (p.matches.some(m => m.itemId === input.itemId && m.bookId === input.bookId && m.bookRevision === input.bookRevision && m.sourceLine === input.sourceLine))
       throw Error("That supplier rate is already matched to this item.");
-    return { ...p, matches: [...p.matches, { id: makeId(), ...input, offered: procurementAttributesSchema.parse(input.offered), matchedAt: now, matchedBy: matchedBy.trim() }] };
+    return { ...p, matches: [...p.matches, { id: makeId(), ...input, offered: procurementAttributesSchema.parse(input.offered), matchedAt: now, matchedBy: matchedBy.trim(),
+      ...(leadTime.trim() ? { leadTime: leadTime.trim() } : {}), ...(substitution ? { substitution } : {}) }] };
   });
 }
 
