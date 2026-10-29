@@ -84,3 +84,7 @@
 .arch-layer-message.is-ok {
   color: #2f5d3a;
 }
+/* architect.css shades every second button in a row darker; in this panel that would read as a state, so each button looks the same until it is pressed or pointed at. */
+.arch-layers button:nth-child(even):not(:hover):not([aria-pressed="true"]) {
+  background: linear-gradient(#fffefa, #e8ece9);
+}
