@@ -1,0 +1,15 @@
+New R-06 TS test at 7870a5e36, with the committed (unfixed) Caroline JSON
+ok 1 - a detached face in a mesh is reported with its owning object and face number
+ok 2 - coplanar overlapping triangles across duplicate wall meshes are reported within tolerance
+ok 3 - adjacent triangles in one wall face are not reported as a duplicate surface
+ok 4 - opposite-facing coplanar faces at a solid interface are not reported as duplicate surfaces
+ok 5 - the authored demonstration assembly does not flag joined wall and frame faces as duplicate surfaces
+ok 6 - the gable roof produced by architect geometry joins its slopes without floating or duplicate faces
+ok 7 - invalid mesh inputs fail closed with a named warning
+not ok 8 - Caroline: the gables meet the main roof slopes exactly, and the whole model has no floating faces or duplicate surfaces
+    +   'duplicate-surface:main-roof-north-flashing-2+main-roof-south-flashing-0',
+    +   'duplicate-surface:main-roof-north-flashing-2+main-roof-south-flashing-0',
+    +   'duplicate-surface:porch-roof-front-flashing-0+porch-roof-west-flashing-2',
+    +   'duplicate-surface:porch-roof-front-flashing-0+porch-roof-west-flashing-2',
+    +   'duplicate-surface:porch-roof-east-flashing-2+porch-roof-front-flashing-2',
+    +   'duplicate-surface:porch-roof-east-flashing-2+porch-roof-front-flashing-2',

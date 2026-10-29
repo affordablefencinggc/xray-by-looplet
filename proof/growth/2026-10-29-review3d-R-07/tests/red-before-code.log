@@ -1,0 +1,36 @@
+New R-07 tests at 1f3614b50, before any code change
+ok 1 - R-03: section boxes emit six inward clipping planes and an optional independent section plane
+ok 2 - R-03: a synthetic closed cube receives a triangulated cap on a section plane
+ok 3 - R-03: authored section settings are stored only for the exact project revision
+ok 4 - R-03: a migrated disabled placeholder section restores to the displayed model bounds
+ok 5 - high-rise floor identity survives camera recording and malformed IDs are rejected
+ok 6 - records actual structured camera only for the matching document and SHA
+ok 7 - published arrays are copied and immutable; recorded view stays separate from later orbit
+ok 8 - source replacement clears both views while same-source tab changes preserve them
+ok 9 - malformed projection, source or nonfinite camera cannot enter the session
+ok 10 - identical view does not republish while scene and options remain immutable
+ok 11 - same document and SHA from a copied project never shares a camera or viewer-session key
+ok 12 - R-08: a snapshot keeps the selected part and the note typed when it was recorded
+ok 13 - R-08: a note over the limit and a malformed selection are refused
+ok 14 - R-08: the designed scene publishes a view, but recording a camera for a source drawing is refused with the existing message and records nothing
+ok 15 - R-08(b): only validated records for the project's current drawing identities enter a backup
+ok 16 - R-07(b): the recorded note is exportable only while camera, scene, selection and display options still match
+ok 17 - R-07(b): camera, source and scene changes suppress the old recorded note
+ok 18 - R-07(b): a detached pixel-ratio-2 export keeps the note text at the renderer's pixel scale
+ok 19 - R-08: a recorded view written to storage reads back with its camera, selection, source identity and note
+ok 20 - R-08: a stored record is not adopted for another source, another project, a changed schema or a camera out of bounds
+ok 21 - R-08: unreadable stored bytes never throw and never change the store; a failed write leaves what was stored
+ok 22 - R-08: a restore request is held until the viewer takes it, and a source change cancels it
+ok 23 - R-08: the saved record is additive: other stored records are untouched, a store without it loads nothing, and a record at its largest stays far below the read cap
+ok 24 - R-08: a view that is oversized or outside the bounds is not written, and what was stored stays
+ok 25 - R-04: hidden layer and phase filters reproduce the exact visible identity set
+ok 26 - R-04: visibility controls list unique filters in stable kind, layer, phase order
+ok 27 - R-04: lifecycle phases keep shared elements visible until both stages are hidden
+ok 28 - R-04: Architect3D visibility settings persist by project and authored revision
+ok 29 - R-04: a stored visibility set round-trips and the old v3 view shape reads as no hidden facets
+not ok 30 - R-07: a recorded view keeps the Visual settings in force, and they read back from storage
+not ok 31 - R-07: the note is exportable only while the live Visual settings still match the record's
+not ok 32 - R-07: an older record without settings still reads and restores its camera; a record with damaged settings is not adopted
+not ok 33 - R-07: a restore request carries the recorded Visual settings, and the building viewer applies them before the camera
+# pass 29
+# fail 4

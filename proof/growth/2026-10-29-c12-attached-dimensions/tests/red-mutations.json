@@ -1,0 +1,181 @@
+{
+  "suites": [
+    "src/studio/architect/freeDimensions.test.ts",
+    "src/studio/architect/transforms.test.ts"
+  ],
+  "baseline": {
+    "pass": 31,
+    "fail": 0,
+    "failed": []
+  },
+  "mutations": [
+    {
+      "mutation": "a curve's end is taken at its start angle",
+      "file": "src/studio/architect/dimensionAnchors.ts",
+      "pass": 28,
+      "fail": 3,
+      "failed": [
+        "an anchor resolves to the end of a wall or a line, the centre of a circle, and the centre and ends of a curve, and to nothing for an end the element does not have",
+        "a picked point is matched to the element end under it, on its own level only, wall first, and a point the editor rounded still matches",
+        "C-12: a dimension may follow the end of a reference line, the centre of a circle and the ends of a curve"
+      ]
+    },
+    {
+      "mutation": "a point half a millimetre away still matches an element end",
+      "file": "src/studio/architect/dimensionAnchors.ts",
+      "pass": 30,
+      "fail": 1,
+      "failed": [
+        "a picked point is matched to the element end under it, on its own level only, wall first, and a point the editor rounded still matches"
+      ]
+    },
+    {
+      "mutation": "a point matches an element end on any level",
+      "file": "src/studio/architect/dimensionAnchors.ts",
+      "pass": 30,
+      "fail": 1,
+      "failed": [
+        "a picked point is matched to the element end under it, on its own level only, wall first, and a point the editor rounded still matches"
+      ]
+    },
+    {
+      "mutation": "a dimension may follow an element on another level",
+      "file": "src/studio/architect/dimensionAnchors.ts",
+      "pass": 29,
+      "fail": 2,
+      "failed": [
+        "following sets the dimension's points from the elements, leaves a fixed end alone, changes nothing a second time, and refuses a missing element or one on another level",
+        "C-12: a reference to an element that is not there, is on another level or has no such end is refused with a message, and so is an edit that would shrink a dimension below 1 mm"
+      ]
+    },
+    {
+      "mutation": "a reference to an element that is not in the design is ignored",
+      "file": "src/studio/architect/dimensionAnchors.ts",
+      "pass": 29,
+      "fail": 2,
+      "failed": [
+        "following sets the dimension's points from the elements, leaves a fixed end alone, changes nothing a second time, and refuses a missing element or one on another level",
+        "C-12: a reference to an element that is not there, is on another level or has no such end is refused with a message, and so is an edit that would shrink a dimension below 1 mm"
+      ]
+    },
+    {
+      "mutation": "only the first end of a dimension follows",
+      "file": "src/studio/architect/dimensionAnchors.ts",
+      "pass": 24,
+      "fail": 7,
+      "failed": [
+        "following sets the dimension's points from the elements, leaves a fixed end alone, changes nothing a second time, and refuses a missing element or one on another level",
+        "C-12: a free dimension whose ends follow a wall reads the wall's new length when the wall is edited, and still follows after save and reload",
+        "C-12: a free dimension with fixed points stays where it was picked when the wall moves, an end that follows moves, and a design with no references is unchanged by following",
+        "C-12: a dimension may follow the end of a reference line, the centre of a circle and the ends of a curve",
+        "C-12: a reference to an element that is not there, is on another level or has no such end is refused with a message, and so is an edit that would shrink a dimension below 1 mm",
+        "C-12: a drawing recreated from a saved issue keeps a following dimension at the reading it was issued with, though the live wall has since moved",
+        "C-08 with C-12: a dimension that follows a wall's ends goes with the wall when it is moved, turned or scaled, and the preview lists it as changed and does not call it loose"
+      ]
+    },
+    {
+      "mutation": "stopping a dimension following leaves its second reference",
+      "file": "src/studio/architect/dimensionAnchors.ts",
+      "pass": 29,
+      "fail": 2,
+      "failed": [
+        "what an end follows is told in words, the dimensions that follow an element are found, and detaching keeps the points and drops the references",
+        "C-12: stopping a dimension following keeps its points, and the next edit of the wall leaves it where it was"
+      ]
+    },
+    {
+      "mutation": "the dimensions that follow an element are found by their first end only",
+      "file": "src/studio/architect/dimensionAnchors.ts",
+      "pass": 29,
+      "fail": 2,
+      "failed": [
+        "what an end follows is told in words, the dimensions that follow an element are found, and detaching keeps the points and drops the references",
+        "C-12: deleting an element takes the dimensions that follow it and nothing else, in the single delete, the batch delete and the preview, and the wall delete counts them"
+      ]
+    },
+    {
+      "mutation": "validating the design does not follow the elements",
+      "file": "src/studio/architect/model.ts",
+      "pass": 25,
+      "fail": 6,
+      "failed": [
+        "C-12: a free dimension whose ends follow a wall reads the wall's new length when the wall is edited, and still follows after save and reload",
+        "C-12: a free dimension with fixed points stays where it was picked when the wall moves, an end that follows moves, and a design with no references is unchanged by following",
+        "C-12: a dimension may follow the end of a reference line, the centre of a circle and the ends of a curve",
+        "C-12: a reference to an element that is not there, is on another level or has no such end is refused with a message, and so is an edit that would shrink a dimension below 1 mm",
+        "C-12: a drawing recreated from a saved issue keeps a following dimension at the reading it was issued with, though the live wall has since moved",
+        "C-08 with C-12: a dimension that follows a wall's ends goes with the wall when it is moved, turned or scaled, and the preview lists it as changed and does not call it loose"
+      ]
+    },
+    {
+      "mutation": "deleting an element leaves the dimensions that follow it",
+      "file": "src/studio/architect/model.ts",
+      "pass": 30,
+      "fail": 1,
+      "failed": [
+        "C-12: deleting an element takes the dimensions that follow it and nothing else, in the single delete, the batch delete and the preview, and the wall delete counts them"
+      ]
+    },
+    {
+      "mutation": "the stored dimension has no second reference",
+      "file": "src/studio/architect/model.ts",
+      "pass": 22,
+      "fail": 9,
+      "failed": [
+        "C-12: a free dimension whose ends follow a wall reads the wall's new length when the wall is edited, and still follows after save and reload",
+        "C-12: a free dimension with fixed points stays where it was picked when the wall moves, an end that follows moves, and a design with no references is unchanged by following",
+        "C-12: a dimension may follow the end of a reference line, the centre of a circle and the ends of a curve",
+        "C-12: a reference to an element that is not there, is on another level or has no such end is refused with a message, and so is an edit that would shrink a dimension below 1 mm",
+        "C-12: deleting an element takes the dimensions that follow it and nothing else, in the single delete, the batch delete and the preview, and the wall delete counts them",
+        "C-12: a drawing recreated from a saved issue keeps a following dimension at the reading it was issued with, though the live wall has since moved",
+        "C-12: stopping a dimension following keeps its points, and the next edit of the wall leaves it where it was",
+        "C-08 with C-12: a dimension that follows a wall's ends goes with the wall when it is moved, turned or scaled, and the preview lists it as changed and does not call it loose",
+        "C-08 with C-12: a dimension that follows a wall is not moved on its own, moves with the wall when both are selected, and a copy of both follows the copy of the wall"
+      ]
+    },
+    {
+      "mutation": "the batch delete leaves the dimensions that follow what it removes",
+      "file": "src/studio/architect/batchEdit.ts",
+      "pass": 30,
+      "fail": 1,
+      "failed": [
+        "C-12: deleting an element takes the dimensions that follow it and nothing else, in the single delete, the batch delete and the preview, and the wall delete counts them"
+      ]
+    },
+    {
+      "mutation": "a dimension that follows an element that is not selected is moved on its own anyway",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 29,
+      "fail": 2,
+      "failed": [
+        "C-08: a dimension that follows an element is moved only with it, and a copy of one follows the copy of the element when both are copied and otherwise keeps fixed points",
+        "C-08 with C-12: a dimension that follows a wall is not moved on its own, moves with the wall when both are selected, and a copy of both follows the copy of the wall"
+      ]
+    },
+    {
+      "mutation": "a copied dimension keeps following the original's wall",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 29,
+      "fail": 2,
+      "failed": [
+        "C-08: a dimension that follows an element is moved only with it, and a copy of one follows the copy of the element when both are copied and otherwise keeps fixed points",
+        "C-08 with C-12: a dimension that follows a wall is not moved on its own, moves with the wall when both are selected, and a copy of both follows the copy of the wall"
+      ]
+    },
+    {
+      "mutation": "the wall delete confirmation does not count the dimensions that follow the wall",
+      "file": "src/studio/architect/editingFeedback.ts",
+      "pass": 30,
+      "fail": 1,
+      "failed": [
+        "C-12: deleting an element takes the dimensions that follow it and nothing else, in the single delete, the batch delete and the preview, and the wall delete counts them"
+      ]
+    }
+  ],
+  "restored": {
+    "pass": 31,
+    "fail": 0,
+    "failed": []
+  },
+  "everyMutationCaught": true
+}

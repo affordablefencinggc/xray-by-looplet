@@ -83,6 +83,13 @@ current, 45 of 45 ticked register rows current.
 - The same count-based naming is still used for new roofs, slabs and door/window marks in `src/studio/architect/ArchitectWorkspace.tsx` (claimed
   by w-quality, not changed here): after a deletion a new one can repeat an existing name or mark.
 
+## Re-run at the wave 12 merge (1d8b7ab31)
+
+Run at code commit `1d8b7ab31`: wave 12 (`05937e5d9`) merged into `feature/review3d-rows` (`ac9ad8855`) plus the designed-model PNG footer fix; clean source tree, fresh dev
+server 127.0.0.1:8131 started after the last branch change and warmed with two page loads. PASS at both sizes (`browser/r11-green.json`, `r11-green.log`): Wall 6's three parts added, Wall 2 removed, Wall 3 and Wall 1
+changed, the baseline list beside its Compare button, the highlight changes the drawn pixels. Captures read again; the derived crop
+regenerated.
+
 ## Proposed register wording (R-11)
 
 partial, proposed for the chief's decision on verified. "On the bundled demonstration design at desktop 1280x800 and tablet 834x1112: the

@@ -1,0 +1,37 @@
+baseline: pass 8, fail 0
+RED  a new roof or slab is named by counting only (no search for a free name): 3 tests failing
+      - a roof drawn after a deletion takes a name no other roof has, and the numbering is unchanged when nothing was deleted
+      - a slab drawn after a deletion takes a name no other slab has, and the numbering is unchanged when nothing was deleted
+      - a roof or slab someone renamed is respected, and a name used by a wall, slab or roof is never given twice
+RED  a name is checked against the same kind only, so a slab renamed like a roof is repeated by a roof: 1 tests failing
+      - a roof or slab someone renamed is respected, and a name used by a wall, slab or roof is never given twice
+RED  the numbering starts at 1 instead of counting up from the number of its kind: 3 tests failing
+      - a roof drawn after a deletion takes a name no other roof has, and the numbering is unchanged when nothing was deleted
+      - a slab drawn after a deletion takes a name no other slab has, and the numbering is unchanged when nothing was deleted
+      - a roof or slab someone renamed is respected, and a name used by a wall, slab or roof is never given twice
+RED  a new door or window is marked by counting only (no search for a free mark): 2 tests failing
+      - a door or window drawn after a deletion gets the next free mark, the same one every time, never a random one
+      - marks are compared without regard to case, as the design asks them to be unique that way
+RED  a taken mark is replaced by a random one: 2 tests failing
+      - a door or window drawn after a deletion gets the next free mark, the same one every time, never a random one
+      - marks are compared without regard to case, as the design asks them to be unique that way
+RED  marks are compared with their case, so d03 does not hold D03: 2 tests failing
+      - a door or window drawn after a deletion gets the next free mark, the same one every time, never a random one
+      - marks are compared without regard to case, as the design asks them to be unique that way
+RED  doors and windows are counted together: 1 tests failing
+      - a door or window drawn after a deletion gets the next free mark, the same one every time, never a random one
+RED  a new grid line is labelled by counting only (no search for a free label): 1 tests failing
+      - a grid line drawn after a deletion gets the next free label on its axis
+RED  grid letters run on into punctuation after Z: 1 tests failing
+      - grid letters carry on past Z instead of running into punctuation
+RED  vertical and horizontal grid lines swap their kinds of label: 2 tests failing
+      - a grid line drawn after a deletion gets the next free label on its axis
+      - grid letters carry on past Z instead of running into punctuation
+RED  the Roof and Slab tools name a new roof or slab by counting again: 1 tests failing
+      - the drawing workspace names what it draws with these helpers and holds no count-based name or random mark
+RED  the Door and Window tools choose the mark at random again when the counted one is taken: 1 tests failing
+      - the drawing workspace names what it draws with these helpers and holds no count-based name or random mark
+RED  the Grid tool labels a new line by counting again: 1 tests failing
+      - the drawing workspace names what it draws with these helpers and holds no count-based name or random mark
+restored: pass 8, fail 0
+exit 0

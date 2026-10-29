@@ -1,4 +1,5 @@
 import type { ArchitectProject } from "./model.ts";
+import { dimensionsFollowing } from "./dimensionAnchors.ts";
 
 type EntityRecord = { id: string; revision?: number; kind?: string };
 type EntityBucket = { key: keyof ArchitectProject; singular: string; plural: string };
@@ -101,7 +102,8 @@ export function wallDeletionEffects(project: ArchitectProject, wallId: string) {
     wallName: wall.name?.trim() || "this wall",
     doors: openings.filter(item => item.kind === "door").length,
     windows: openings.filter(item => item.kind === "window").length,
-    dimensions: project.dimensions.filter(item => item.wallId === wallId).length,
+    // The dimensions the wall hosts and the free dimensions that follow one of its ends: both go with it.
+    dimensions: project.dimensions.filter(item => item.wallId === wallId).length + dimensionsFollowing(project, new Set([wallId])).length,
     levelId: wall.levelId,
   };
 }
