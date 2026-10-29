@@ -626,6 +626,13 @@ test("C-07: a window takes what the plan draws wholly inside the rectangle, a cr
   assert.deepEqual(labelsOf(p, selectInRect(p, level, { x0: 1500, y0: -300, x1: 4500, y1: 300 }, "window")), ["W01"], "only the window opening is wholly inside a strip along wall 1");
   assert.deepEqual(labelsOf(p, selectInRect(p, level, { x0: 1500, y0: -300, x1: 4500, y1: 300 }, "crossing")), ["Grid 1", "Ground slab", "W01", "Wall 1"], "and the strip touches wall 1, the slab edge and a grid line besides");
   assert.deepEqual(labelsOf(p, selectInRect(p, level, { x0: 100, y0: 100, x1: 200, y1: 200 }, "crossing")), [], "a rectangle inside the slab that reaches none of its outline takes nothing: a slab is its outline");
+  // An object drawn in several parts is wholly inside only when every part is. Grid A is a line from y -1000 to y 7000 with a bubble at its top end, and a dimension is its lines and two ticks.
+  const bubbleOnly: Rect = { x0: -300, y0: -1300, x1: 300, y1: -700 };
+  assert.deepEqual(labelsOf(p, selectInRect(p, level, bubbleOnly, "window")), [], "this rectangle holds Grid A's bubble and the tick of a dimension but not the rest of either, so a window takes neither");
+  assert.deepEqual(labelsOf(p, selectInRect(p, level, bubbleOnly, "crossing")), ["Dimension", "Grid A"], "and a crossing takes both, because part of each touches it");
+  const gridA: Rect = { x0: -300, y0: -1300, x1: 300, y1: 7300 };
+  const takenWhole = labelsOf(p, selectInRect(p, level, gridA, "window"));
+  assert.ok(takenWhole.includes("Grid A") && !takenWhole.includes("Grid B"), "a window round the whole of Grid A, bubble and line, takes it and not Grid B: " + takenWhole.join(", "));
 });
 
 test("C-07: a room tag is its label's anchor point, so a rectangle takes it when the point is inside", () => {
