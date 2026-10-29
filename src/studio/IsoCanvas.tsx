@@ -518,6 +518,7 @@ export function PlanCanvas({
   const [kbCursor, setKbCursor] = useState<CanvasCursor | null>(null);
   const kbMoved = useRef(false);
   const kbPlaced = useRef<{ purpose: "calibration" | "measure"; count: number } | null>(null);
+  const kbPendingBefore = useRef(0);
   const [kbTick, setKbTick] = useState(0);
   const [kbAnnouncement, setKbAnnouncement] = useState("");
   const lineworkScope = lineworkSourceScope({
@@ -1272,6 +1273,10 @@ export function PlanCanvas({
     ref.current?.dispatchEvent(new window.PointerEvent(type, { ...kbClient(cursor), bubbles: true, cancelable: true, button: 0, buttons: type === "pointerdown" ? 1 : 0, pointerId: 1, pointerType: "mouse", isPrimary: true }));
   };
   useEffect(() => {
+    // A shape finished (Enter on the same spot, or a shape tool's last click) leaves no points in progress: say so instead of the last placement.
+    const finished = Boolean(kbCursor) && kbPendingBefore.current > 0 && s.pending.length === 0 && !calibrationCaptureActive;
+    kbPendingBefore.current = s.pending.length;
+    if (finished) kbPlaced.current = null;
     if (!kbCursor || !ref.current) return;
     const world = toWorld(kbClient(kbCursor));
     const point = hoverSnap?.point ?? world;
@@ -1281,7 +1286,7 @@ export function PlanCanvas({
     const last = placed ? points[points.length - 2] ?? null : points[points.length - 1] ?? null;
     // After a placement, say where the point went (the snapped spot), not where the cross-hair is.
     const placedPoint = placed && points.length === placed.count ? points[points.length - 1] : null;
-    setKbAnnouncement(describeCursor({ point: placedPoint ?? point, snapped: placedPoint ? false : Boolean(hoverSnap?.snapped), snapKind: hoverSnap?.kind ?? null,
+    setKbAnnouncement((finished ? "No points in progress: the shape is finished. " : "") + describeCursor({ point: placedPoint ?? point, snapped: placedPoint ? false : Boolean(hoverSnap?.snapped), snapKind: hoverSnap?.kind ?? null,
       metresPerUnit: s.currentCalibration?.locked ? s.currentCalibration.metresPerUnit : null, lastPoint: last,
       purpose, pointsSoFar: placed?.count ?? points.length, placed: Boolean(placed) }));
   }, [kbCursor, kbTick, hoverSnap, s.pending.length, calibrationPoints.length, calibrationCaptureActive, s.currentCalibration?.locked]);
