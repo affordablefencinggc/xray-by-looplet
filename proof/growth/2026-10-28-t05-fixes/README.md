@@ -41,9 +41,9 @@ journey JSON of 2026-10-27 (previous source, before T-05) was not re-run: nothin
 ## Limits (what this does not show)
 
 - No browser run drives the sample drawing: the fix is proved in unit tests and by the deliberate breaks, and the existing T-05 journey (imported synthetic sheet) was re-run on the fixed code as a regression.
-- The area editor's sentence "Unknown slope permits a projected footprint only. The true roof surface remains unverified." is still shown for every roof plane, also one with pitch evidence, beside a true roof
-  surface figure (finding 9). It is in `SourceAreaEditor.tsx` line 66, a file that T-04 (a verified row) lists as code, so changing it expires T-04's proof. I left it and named it in the corrected note. If the
-  chief wants it changed (show the sentence only while the roof has no checked pitch), it is a small change to one line of that file plus a test, and it would expire T-04.
+- The area editor's sentence "Unknown slope permits a projected footprint only. The true roof surface remains unverified." was shown for every roof plane, also one with pitch evidence, beside a true roof
+  surface figure (finding 9). This branch left it; it was changed afterwards (2026-10-29, code commit 64ea469da, `proof/growth/2026-10-29-roof-sentence/README.md`): the editor now says it only while the
+  roof plane has no checked pitch. The captures of the 2026-10-27 package were taken before that change and still show it.
 - Everything the 2026-10-27 note lists under Limits still holds: the Takeoff items row and the measurement lists do not print the basis next to a counted area, an item that mixes bases is not flagged,
   `quantity.ts` is unwired, the pitch is typed by a person.
 
@@ -56,14 +56,15 @@ journey JSON of 2026-10-27 (previous source, before T-05) was not re-run: nothin
 State: partial (T-05 area basis export, 2026-10-27, review fixes 2026-10-29; Jev review pending). The measured takeoff states which basis an area's quantity rests on. A room area is its net plan
 area. A roof plane is its plan area over the cosine of a typed, source-linked pitch; without that evidence it is not counted, its plan area is shown but is not the quantity, and its outline is not
 exported as an edge length. An area that cannot be measured at all (no calibration, a sample drawing, or no single active drawing) is counted at nothing and says "not established" with no plan area.
-The area editor shows "Projected net area" and "True roof surface" (or "Unverified"). The evidence CSV ("Download evidence CSV") carries four columns after the existing 32: Area basis ("plan area" or
+The area editor shows "Projected net area" and "True roof surface" (or "Unverified"), and says the true roof surface remains unverified only while the roof plane has no applied pitch evidence (2026-10-29, code
+commit 64ea469da). The evidence CSV ("Download evidence CSV") carries four columns after the existing 32: Area basis ("plan area" or
 "sloped roof surface", each with "(this is the quantity)"; "roof surface not established (the plan area is not the quantity)" for a roof plane that has a plan area but no pitch evidence; "not established"
 for an area that could not be measured), Plan (projected) area m2, Roof pitch degrees and Area formula; other rows leave them blank. In the browser at both viewports (20 checks each, re-run on the
 fixed code) a room, a pitched roof plane and an unpitched roof plane were drawn with real taps on a synthetic sheet that has no roof and the export read back against arithmetic on the stored corners:
 the sloped quantity over the plan area is 1 / cos(22.5 deg) to 1e-9, the unpitched roof has no quantity, the CSV and the editor agree to the cent, and the same file comes out after a reload; 16 deliberate
-breaks each turn a test red (13 original, 3 added with the fixes). Code commits 26e8c5d1 and f9c4ec8d7 (replace with the merge commit). Proof: `proof/growth/2026-10-27-t05-area-basis-csv/README.md`
-and `proof/growth/2026-10-28-t05-fixes/README.md`.
-Remaining: Partial: the area editor says "The true roof surface remains unverified" beside a true roof surface that has pitch evidence (the sentence is shown for every roof plane); the on-screen Takeoff
+breaks each turn a test red (13 original, 3 added with the fixes). Code commits 26e8c5d1, f9c4ec8d7 and 64ea469da (replace with the merge commit). Proof: `proof/growth/2026-10-27-t05-area-basis-csv/README.md`,
+`proof/growth/2026-10-28-t05-fixes/README.md` and `proof/growth/2026-10-29-roof-sentence/README.md`.
+Remaining: Partial: the on-screen Takeoff
 items row and measurement lists do not print the basis next to a counted area (the area editor does); an item that mixes plan areas and sloped surfaces is not flagged; `src/studio/construction/quantity.ts`
 has no caller in the app and its area is a plan polygon without a pitch input, so it was not changed; slabs and walls state no basis (flat and vertical by construction); volumes, elevations, ramps, sloped
 slabs and terrain are not modelled and have no basis; the architect's roof line states both areas as before; the fix for areas on a sample or ambiguous drawing is proved in unit tests, not in a browser.
