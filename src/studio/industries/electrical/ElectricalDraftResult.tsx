@@ -134,28 +134,41 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
     {result.lighting && <div data-electrical-section="lighting">
       <h3>Lighting</h3>
       {result.lighting.fixtureTable ? <p className="industry-note" data-electrical-lighting-fixture-table>Supplied fixture table {result.lighting.fixtureTable.tableId}, revision {result.lighting.fixtureTable.revision} ({result.lighting.fixtureTable.fixtureTypeCount} fixture types; source: {result.lighting.fixtureTable.sourceReference}). Any measured average and tolerance below were supplied by the user; this calculation does not take or calibrate a measurement.</p> : <p className="industry-note" data-electrical-lighting-fixture-table>No supplied fixture table revision is attached to this result; fixture data were entered manually.</p>}
-      {result.lighting.fixtureTypes.length > 0 && <div className="industry-table-wrap electrical-result-table-wrap" data-electrical-lighting-fixture-types role="region" aria-label="Supplied lighting fixture types" tabIndex={0}><table style={{ minWidth: 0, width: "100%", tableLayout: "fixed" }}>
-        <caption>Supplied fixture types and source references</caption>
-        <thead><tr><th>Fixture type</th><th>Light output (lumens)</th><th>Source</th></tr></thead>
-        <tbody>{result.lighting.fixtureTypes.map((fixture) => <tr key={fixture.fixtureTypeId}>
-          <td>{fixture.fixtureTypeId}</td><td>{fixture.luminousFluxLm}</td><td>{fixture.sourceReference}</td>
-        </tr>)}</tbody>
-      </table></div>}
-      <div className="industry-table-wrap electrical-result-table-wrap" data-electrical-lighting-room-results role="region" aria-label="Lighting room averages and supplied reference comparisons" tabIndex={0}><table style={{ minWidth: 0, width: "100%", tableLayout: "fixed" }}>
-        <caption>Average lux for each room against your target and any supplied reference</caption>
-        <thead><tr><th>Room</th><th>Calculated average (lux)</th><th>Your target (lux)</th><th>Meets your target</th><th>Supplied reference and tolerance</th></tr></thead>
-        <tbody>{result.lighting.rooms.map((room) => <tr key={room.roomId}>
-          <td>{room.roomId}</td><td>{room.averageLux === null ? "Unknown" : Number(room.averageLux.toFixed(1))}</td>
-          <td>{room.targetLux}</td><td>{room.meetsTarget === null ? "Unknown" : room.meetsTarget ? "Yes" : "No"}</td>
-          <td>{room.referenceComparison === null ? "Not supplied" : <>
-            <div>Measured: {room.referenceComparison.measuredAverageLux} lux — {room.referenceComparison.measuredSourceReference}</div>
-            <div>Tolerance: {room.referenceComparison.toleranceLux} lux — {room.referenceComparison.toleranceSourceReference}</div>
-            <div>{room.referenceComparison.withinTolerance === null
+      {result.lighting.fixtureTypes.length > 0 && <div className="electrical-schedule-cards" data-electrical-lighting-fixture-types role="region" aria-label="Supplied lighting fixture types and source references" tabIndex={0}>
+        <p className="industry-note">Supplied fixture types and source references</p>
+        {result.lighting.fixtureTypes.map((fixture, index) => <article className="electrical-schedule-card" key={fixture.fixtureTypeId + "-" + index}>
+          <h4>{fixture.fixtureTypeId}</h4>
+          <dl>
+            <div><dt>Light output</dt><dd>{fixture.luminousFluxLm} lumens</dd></div>
+            <div><dt>Source</dt><dd>{fixture.sourceReference}</dd></div>
+          </dl>
+        </article>)}
+      </div>}
+      <div className="electrical-schedule-cards" data-electrical-lighting-room-results role="region" aria-label="Lighting room averages and supplied reference comparisons" tabIndex={0}>
+        <p className="industry-note">Average lux for each room against your target and any supplied reference</p>
+        {result.lighting.rooms.map((room) => {
+          const reference = room.referenceComparison;
+          const difference = reference === null || reference.differenceLux === null
+            ? "Unknown"
+            : Number(reference.differenceLux.toFixed(1)) + " lux";
+          const comparison = reference === null
+            ? "Not supplied"
+            : reference.withinTolerance === null
               ? "Cannot compare: the calculated average is unknown."
-              : (room.referenceComparison.withinTolerance ? "Within" : "Outside") + " supplied tolerance; difference " + Number(Number(room.referenceComparison.differenceLux).toFixed(1)) + " lux."}</div>
-          </>}</td>
-        </tr>)}</tbody>
-      </table></div>
+              : (reference.withinTolerance ? "Within" : "Outside") + " supplied tolerance; difference " + difference + ".";
+          return <article className="electrical-schedule-card" data-electrical-lighting-room-row key={room.roomId}>
+            <h4>{room.roomId}</h4>
+            <dl>
+              <div><dt>Calculated average</dt><dd>{room.averageLux === null ? "Unknown" : Number(room.averageLux.toFixed(1)) + " lux"}</dd></div>
+              <div><dt>Your target</dt><dd>{room.targetLux} lux</dd></div>
+              <div><dt>Meets your target</dt><dd>{room.meetsTarget === null ? "Unknown" : room.meetsTarget ? "Yes" : "No"}</dd></div>
+              <div><dt>Supplied measured average</dt><dd>{reference ? reference.measuredAverageLux + " lux — " + reference.measuredSourceReference : "Not supplied"}</dd></div>
+              <div><dt>Supplied tolerance</dt><dd>{reference ? reference.toleranceLux + " lux — " + reference.toleranceSourceReference : "Not supplied"}</dd></div>
+              <div><dt>Reference comparison</dt><dd>{comparison}</dd></div>
+            </dl>
+          </article>;
+        })}
+      </div>
       <p className="industry-note">{result.lighting.formula.charAt(0).toUpperCase() + result.lighting.formula.slice(1)}. The comparison uses the supplied tolerance inclusively. This is an average over the room, not a layout: it says nothing about evenness or glare. Not included: {result.lighting.exclusions.join(", ")}.</p>
       {issueList(result.lighting.issues)}
     </div>}
