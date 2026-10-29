@@ -1,0 +1,128 @@
+{
+  "schema": "xray.e15.percent-items/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "red",
+  "startedAt": "2026-10-29T12:11:44.272Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "6007838b189b578ae5b4e02d0e6c5049022dabd7",
+    "subject": "fix(e15): preliminary item rows are indented muted detail in the estimate breakdown table; the \"not already inside a measured rate\" checkbox is sized like the keep checkboxes (it drew as a 44 px box); test # checkpoint: e15-percent-items-h0b",
+    "changes": "M src/studio/pricing/preliminaries.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "the-percentage-item-shows-its-amount-and-basis",
+              "pass": false,
+              "text": "Scaffolding allowance: AUD 34.63 Percentage of measured cost: 3.33% of measured AUD 1039.99 | tax excluded (10%) | source: Synthetic allowance sheet Remove"
+            }
+          ],
+          "failure": "desktop-1280x800: the-percentage-item-shows-its-amount-and-basis: Scaffolding allowance: AUD 34.63 Percentage of measured cost: 3.33% of measured AUD 1039.99 | tax excluded (10%) | source: Synthetic allowance sheet Remove"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "the-percentage-item-shows-its-amount-and-basis",
+              "pass": false,
+              "text": "Scaffolding allowance: AUD 34.63 Percentage of measured cost: 3.33% of measured AUD 1039.99 | tax excluded (10%) | source: Synthetic allowance sheet Remove"
+            }
+          ],
+          "failure": "tablet-834x1112: the-percentage-item-shows-its-amount-and-basis: Scaffolding allowance: AUD 34.63 Percentage of measured cost: 3.33% of measured AUD 1039.99 | tax excluded (10%) | source: Synthetic allowance sheet Remove"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-percent-rounds-down/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 118667,
+      "sha256": "7da60c17329ef3d77ce4c1d2e5ceaad858f51bd4bc36582d760adf9ba4830f0e"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-percent-rounds-down/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 105805,
+      "sha256": "1d1669a63de7c8513149a181196bec827a3c08e36f62f7264148a771e3a4e235"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "the-percentage-item-shows-its-amount-and-basis",
+          "pass": false,
+          "text": "Scaffolding allowance: AUD 34.63 Percentage of measured cost: 3.33% of measured AUD 1039.99 | tax excluded (10%) | source: Synthetic allowance sheet Remove"
+        }
+      ],
+      "failure": "desktop-1280x800: the-percentage-item-shows-its-amount-and-basis: Scaffolding allowance: AUD 34.63 Percentage of measured cost: 3.33% of measured AUD 1039.99 | tax excluded (10%) | source: Synthetic allowance sheet Remove"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "the-percentage-item-shows-its-amount-and-basis",
+          "pass": false,
+          "text": "Scaffolding allowance: AUD 34.63 Percentage of measured cost: 3.33% of measured AUD 1039.99 | tax excluded (10%) | source: Synthetic allowance sheet Remove"
+        }
+      ],
+      "failure": "tablet-834x1112: the-percentage-item-shows-its-amount-and-basis: Scaffolding allowance: AUD 34.63 Percentage of measured cost: 3.33% of measured AUD 1039.99 | tax excluded (10%) | source: Synthetic allowance sheet Remove"
+    }
+  ],
+  "failure": "desktop-1280x800: the-percentage-item-shows-its-amount-and-basis: Scaffolding allowance: AUD 34.63 Percentage of measured cost: 3.33% of measured AUD 1039.99 | tax excluded (10%) | source: Synthetic allowance sheet Remove || tablet-834x1112: the-percentage-item-shows-its-amount-and-basis: Scaffolding allowance: AUD 34.63 Percentage of measured cost: 3.33% of measured AUD 1039.99 | tax excluded (10%) | source: Synthetic allowance sheet Remove",
+  "finishedAt": "2026-10-29T12:12:08.329Z"
+}

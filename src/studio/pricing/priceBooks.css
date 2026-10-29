@@ -50,6 +50,9 @@
 /* E-06 apply-revision keep-rate choice */
 .price-book-card label.price-keep, .price-review label.price-keep { display: flex; flex-direction: row; align-items: center; gap: 10px; min-height: 44px; }
 .price-book-card label.price-keep input[type="checkbox"], .price-review label.price-keep input[type="checkbox"] { width: 22px; height: 22px; min-height: 0; flex: 0 0 auto; padding: 0; }
+/* E-15: a preliminary item is detail under its subtotal, not another amount to add: indented and in the muted text colour. */
+.price-table-wrap tr[data-row-kind="item"] td { color: var(--color-muted); }
+.price-table-wrap tr[data-row-kind="item"] td:first-child { padding-left: 28px; }
 
 /* E-07 supplier comparison facts */
 .price-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 0.5rem 1rem; margin: 0.4rem 0; }

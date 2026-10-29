@@ -164,7 +164,8 @@ export async function quoteDraftPdf(draft: QuoteDraft): Promise<Uint8Array> {
       const { rows } = breakdownRows(group);
       // A factor that is nothing (0 percent, +0.00) adds no line to what a customer reads; the rows still add to the total without it.
       const shown = rows.filter((row, index) => index === 0 || !/^[+-]?0+(\.0+)?$/.test(row.amount));
-      for (const row of shown) { ensure(14); text(row.label.replace(/^(Subtotal|Total) [A-Z]{3}$/, "$1"), PAGE.margin, 9); text(`${group.currency} ${row.amount}`, cols[4].x, 9); y -= 13; }
+      // E-15: a preliminary item is detail under its subtotal, indented, in its own currency when it was converted.
+      for (const row of shown) { ensure(14); text(row.label.replace(/^(Subtotal|Total) [A-Z]{3}$/, "$1"), PAGE.margin + (row.kind === "item" ? 12 : 0), 9); text(`${row.currency ?? group.currency} ${row.amount}`, cols[4].x, 9); y -= 13; }
       // The rule over the 11 pt bold Total line sits ruleOver(11) above its baseline and the line is 4 pt lower than the last row, so the rule is clear of the capitals under it and of the row above.
       y -= 4; ensure(24); page.drawLine({ start: { x: PAGE.margin, y: y + ruleOver(11) }, end: { x: PAGE.margin + width, y: y + ruleOver(11) }, thickness: 0.7, color: grey });
       text(`Total${severalGroups || group.taxBasis === "unspecified" ? ` (${inBrackets(quoteTaxLabel(group.taxBasis as "inclusive" | "exclusive" | "unspecified", group.taxPercent))})` : ""}`, PAGE.margin, 11, bold); text(`${group.currency} ${group.total}`, cols[4].x, 11, bold); y -= 18;
