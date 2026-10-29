@@ -1,0 +1,37 @@
+{
+  "schema": "xray.q12.backup-import-refusal/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "red",
+  "startedAt": "2026-10-29T10:14:58.012Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "2cd5f5a2f6c193aefa5fdab1c9465c6ed0b1fe56",
+    "subject": "fix(q12): a file that is not a backup, opened through Import backup, is refused in plain words instead of the JSON parser's sentence; nothing is imported # checkpoint: q12-h0",
+    "changes": "M src/studio/ProjectBackups.tsx"
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "Import backup refuses shopping-list.json in words",
+      "file": "runs-red/tablet-834x1112/01-text-file-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 87075,
+      "sha256": "74481887c38323b89a216a02707c8715fc66497da6dcb8f17f1b3e2015c236ca"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "failure": "shopping-list.json is refused in plain words\n+ actual - expected\n\n+ `Unexpected token 'm', \"milk, brea\"... is not valid JSON`\n- 'This file is not an X-Ray backup package (it is not a backup file). Nothing was imported and your backups are unchanged.'\n @ q12-backup-import-refusal.mjs:61:14",
+  "finishedAt": "2026-10-29T10:15:06.329Z"
+}

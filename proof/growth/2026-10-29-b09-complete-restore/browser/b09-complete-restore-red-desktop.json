@@ -1,0 +1,56 @@
+{
+  "schema": "xray.b09.complete-restore/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "red",
+  "startedAt": "2026-10-29T10:08:19.040Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "rates": {
+      "path": "proof/growth/2026-10-22-b03-duplicate-price-books/fixtures/b03-rates.csv",
+      "sha256": "ec7e6a50031093d7a69efed645ad8007f375b28732fd11eb4b0adb578631d807"
+    },
+    "plan": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "496dd3f486c7ef14080aade7d294e3923af01bad",
+    "subject": "fix(b09): the backup contents list names industry drafts instead of an empty bullet; the labels are typed by backup record so a new record kind cannot be added without a name # checkpoint: b09-h0b",
+    "changes": "M src/studio/projectBackup.ts"
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "sender: the backup saved and what the package includes and does not",
+      "file": "runs-red/desktop-1280x800/01-sender-backup-saved-and-scope.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 111820,
+      "sha256": "748ce92fb09fcc957d16a6f02a2e2f8837217279eccd5a964333f2e9474d780a"
+    },
+    {
+      "kind": "recipient (fresh profile): the downloaded package imported and reviewed before restoring",
+      "file": "runs-red/desktop-1280x800/02-recipient-imported-package-reviewed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 122157,
+      "sha256": "89416ce7a3125708e9ea3bf61cf33240ce075264369e446944d85aa588e54758"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "failure": "what the backup left behind is named on the Backups screen: xray.model-section/v1:<id>:... (screen: What this package includes Current job, document workspaces, calibration, measurements, annotations and evidence; saved design, sheet layout, quantities, recipes, reviews, materials, reference rates and recorded model views; every referenced original plan and photo. Missing or corrupt originals or recorded views block the backup. Not included: Assistant conversations and tool history (existing con) @ b09-complete-restore.mjs:240:58",
+  "finishedAt": "2026-10-29T10:08:53.692Z"
+}
