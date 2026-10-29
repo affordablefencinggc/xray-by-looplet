@@ -150,11 +150,6 @@ export function constrainPoint(
     len = lengthMm ?? distance(anchor, p);
   return [anchor[0] + Math.cos(a) * len, anchor[1] + Math.sin(a) * len];
 }
-/**
- * A distance or coordinate as the screens show it: to a thousandth of a millimetre, which is how finely the editor places points. A length worked out from two points (the length of a wall that is not
- * square to the sheet) carries the noise of the arithmetic, and a person should read 4676.226, not 4676.225999999999.
- */
-export const shownMm = (value: number) => Math.round(value * 1000) / 1000;
 export function offsetSegment(a: Point, b: Point, offset: number) {
   const d = unit(a, b),
     normal: Point = [-d[1], d[0]];

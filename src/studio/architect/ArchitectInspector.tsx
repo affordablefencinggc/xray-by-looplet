@@ -25,7 +25,7 @@ import { rooms, designQuantities } from "./geometry";
 import { AlterationPanel } from "./AlterationPanel";
 import { MultiSelectionPanel, SelectAllOfKind } from "./MultiSelectionPanel";
 import { TransformPanel } from "./TransformPanel";
-import { shownMm } from "./precision.ts";
+import { shownMm } from "./displayNumbers.ts";
 import { combineSelection, designObjects } from "./selection.ts";
 import "./designProblems.css";
 

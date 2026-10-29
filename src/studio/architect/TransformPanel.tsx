@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import "./transformPanel.css";
 import { AffectedItemsPreview } from "../AffectedItemsPreview";
 import type { ArchitectProject, Point } from "./model.ts";
 import { previewDraft } from "./batchEdit.ts";
