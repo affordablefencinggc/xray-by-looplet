@@ -1,0 +1,38 @@
+import type { TakeoffMeasurement, TakeoffTotals } from "./takeoffItems.ts";
+import { takeoffOverlapDisposition } from "./takeoffOverlapReview.ts";
+
+/**
+ * T-05: what the counted areas of one area item rest on. A plan area is a projected net area; a sloped roof surface is a
+ * plan area over the cosine of its recorded pitch. Both are square metres, so an item can add them, but they are not the
+ * same measure: an item that does is flagged so the person can check it is meant to.
+ */
+export type ItemAreaBasis = {
+  plan: { count: number; areaM2: number };
+  sloped: { count: number; areaM2: number };
+  /** Plan areas and sloped roof surfaces are both counted in this one item. */
+  mixed: boolean;
+};
+
+/**
+ * The basis of the areas each item counts, for the items that count at least one measured area. An area counts as the
+ * item's total does: it has a quantity, and no overlap review holds or excludes it. An area whose basis is not established
+ * has no quantity, so it is never counted here.
+ */
+export function itemAreaBases(totals: Pick<TakeoffTotals, "items" | "overlapPairs" | "overlapIssues">, measurements: readonly TakeoffMeasurement[]): Map<string, ItemAreaBasis> {
+  const known = new Set(totals.items.map((total) => total.item.id));
+  const out = new Map<string, ItemAreaBasis>();
+  for (const measurement of measurements) {
+    if (measurement.entityType !== "area" || measurement.quantity === null || !measurement.itemId || !known.has(measurement.itemId)) continue;
+    const basis = measurement.areaBasis?.basis;
+    if (basis !== "plan" && basis !== "sloped-surface") continue;
+    const status = takeoffOverlapDisposition(totals, measurement).status;
+    if (status !== "clear" && status !== "reviewed-included") continue;
+    const entry = out.get(measurement.itemId) ?? { plan: { count: 0, areaM2: 0 }, sloped: { count: 0, areaM2: 0 }, mixed: false };
+    const side = basis === "plan" ? entry.plan : entry.sloped;
+    side.count += 1;
+    side.areaM2 += measurement.quantity;
+    entry.mixed = entry.plan.count > 0 && entry.sloped.count > 0;
+    out.set(measurement.itemId, entry);
+  }
+  return out;
+}

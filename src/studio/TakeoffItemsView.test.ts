@@ -410,3 +410,39 @@ describe("U-09: a refused add keeps what was typed", () => {
     assert.match(panel, /onAdd=\{\(draft\) => addTakeoffItem\(draft\) !== null\}/);
   });
 });
+
+// T-05 (2026-10-30): the basis an area's quantity rests on is printed beside it in the measurement list, and the item row says what
+// its counted areas rest on; an item that adds plan areas and sloped roof surfaces is flagged.
+describe("T-05: the basis beside each counted area", () => {
+  const roof: TakeoffItem = { id: "i-roof", name: "Roof", kind: "area", wastePercent: 0, note: "" };
+  const areaRow = (id: string, itemId: string | null, basis: "plan" | "sloped-surface" | "not-established", quantity: number | null, projected: number | null, pitch: number | null) =>
+    measurement({ entityType: "area", entityId: id, label: id, kind: "area", unit: "m²", quantity, itemId, reason: quantity === null ? "Roof pitch evidence is required" : null,
+      areaBasis: { basis, projectedAreaM2: projected, pitchDegrees: pitch, formula: "" } });
+
+  it("prints each area's basis under its quantity in the measurement list", () => {
+    const html = render({}, [slab, roof], [
+      areaRow("Room A", slab.id, "plan", 20, 20, null),
+      areaRow("Roof plane 1", roof.id, "sloped-surface", 32.47, 30, 22.5),
+      areaRow("Roof plane 2", roof.id, "not-established", null, 30, null),
+      areaRow("Area 4", null, "not-established", null, null, null),
+    ]);
+    assert.match(html, /20\.00 m²<small class="takeoff-muted" data-area-basis="plan">Plan area<\/small>/);
+    assert.match(html, /32\.47 m²<small class="takeoff-muted" data-area-basis="sloped-surface">Sloped roof surface at 22\.5° pitch<\/small>/);
+    assert.match(html, /not counted<\/span><small class="takeoff-warning" data-area-basis="not-established">Roof surface not established: the plan area is not the quantity<\/small>/);
+    assert.match(html, /not counted<\/span><small class="takeoff-warning" data-area-basis="not-established">Basis not established<\/small>/);
+  });
+
+  it("says in the item row what its counted areas rest on, and flags an item that adds plan areas and sloped roof surfaces", () => {
+    const html = render({
+      areaBases: new Map([
+        [slab.id, { plan: { count: 2, areaM2: 32.5 }, sloped: { count: 0, areaM2: 0 }, mixed: false }],
+        [roof.id, { plan: { count: 1, areaM2: 20 }, sloped: { count: 1, areaM2: 32.47 }, mixed: true }],
+      ]),
+    }, [slab, roof], [areaRow("Room A", slab.id, "plan", 20, 20, null)]);
+    assert.match(html, /<span class="takeoff-muted" data-item-area-basis="plan">Basis: plan area<\/span>/);
+    assert.match(html, /<span class="takeoff-warning" data-item-area-basis="mixed">Adds 1 plan area \(20\.00 m²\) and 1 sloped roof surface \(32\.47 m²\)\. A plan area and a sloped roof surface are different measures: check that this item should add them\.<\/span>/);
+    const sloped = render({ areaBases: new Map([[roof.id, { plan: { count: 0, areaM2: 0 }, sloped: { count: 3, areaM2: 90 }, mixed: false }]]) }, [roof], []);
+    assert.match(sloped, /data-item-area-basis="sloped-surface">Basis: sloped roof surface<\/span>/);
+    assert.doesNotMatch(render({}, [slab], []), /data-item-area-basis/, "nothing is said without the bases");
+  });
+});
