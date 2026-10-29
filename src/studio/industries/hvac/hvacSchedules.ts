@@ -1,5 +1,6 @@
 import { isFittingKind } from "./hvacFittings.ts";
-import { PDFDocument, StandardFonts } from "pdf-lib";
+import { PDFDocument } from "pdf-lib";
+import { textKit } from "../../architect/pdfFonts.ts";
 import { advanceDelivery, deliveryRecordSchema, DELIVERY_RECORD_SCHEMA, type DeliveryRecord } from "../deliveryRecord.ts";
 import { evaluateHvacNetwork, hvacNetworkSchema, isPipeNode } from "./hvacNetwork.ts";
 import type { IndustrySourceBinding } from "../sourceBinding.ts";
@@ -167,12 +168,13 @@ export async function hvacPackageCsv(value: HvacPackage) {
 }
 export async function hvacPackagePdf(value: HvacPackage) {
   await verifyHvacPackage(value);
-  const pdf = await PDFDocument.create(), font = await pdf.embedFont(StandardFonts.Helvetica);
+  // The font subset is named after the package it belongs to (see subsetTag in pdfFonts.ts).
+  const pdf = await PDFDocument.create(), kit = await textKit(pdf, { key: `hvac|${value.delivery.contentSha256}` });
   let page = pdf.addPage([595, 842]), y = 796;
   const line = (text: string) => {
-    // Built-in font has no arbitrary Unicode glyphs. JSON attachment retains original text.
-    const printable = text.replace(/[^\x20-\x7e]/g, "?");
-    for (let i = 0; i < Math.max(1, printable.length); i += 88) { if (y < 48) { page = pdf.addPage([595, 842]); y = 796; } page.drawText(printable.slice(i, i + 88), { x: 36, y, size: 10, font }); y -= 16; }
+    // The PDF fonts have no arbitrary Unicode glyphs: a character neither has prints as a question mark. The JSON attachment retains the original text.
+    const printable = kit.printable(text);
+    for (let i = 0; i < Math.max(1, printable.length); i += 88) { if (y < 48) { page = pdf.addPage([595, 842]); y = 796; } kit.draw(page, printable.slice(i, i + 88), { x: 36, y, size: 10 }); y -= 16; }
   };
   const s = value.content.schedules;
   const issued = value.delivery.state === "issued-deliverable";
@@ -205,5 +207,6 @@ export async function hvacPackagePdf(value: HvacPackage) {
   for (const i of s.issues) line(`${i.target}: ${i.code} - ${i.message}`);
   line("Beam checks use conservative envelopes. Full source schedule is attached as JSON.");
   await pdf.attach(new TextEncoder().encode(JSON.stringify(value, null, 2)), "hvac-draft-package.json", { mimeType: "application/json", description: "Original inputs, schedules, provenance and SHA-256 delivery record" });
+  await kit.finish();
   return pdf.save();
 }

@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { z } from "zod";
-import { PDFArray, PDFDocument, PDFRawStream, decodePDFRawStream } from "pdf-lib";
+import { PDFDocument } from "pdf-lib";
+import { pdfTextRuns } from "../../architect/pdfTestReader.ts";
 import { unzipSync, zipSync } from "fflate";
 import { calculateQsCostPlan, canonicalQsJson, qsCostInputSchema, type QsCostSnapshot } from "./qsRateBook.ts";
 import { qsItemBindingSchema } from "./qsItemBinding.ts";
@@ -79,19 +80,11 @@ async function reseal(files: Record<string, Uint8Array>) {
   files["manifest.json"] = encodeJson({ ...core, sealSha256: await qsPackageDigest(canonicalQsJson(core)) });
   return zipSync(files, { level: 0 });
 }
-function pdfStrings(doc: PDFDocument, index: number) {
-  const contents = doc.getPage(index).node.Contents();
-  const entries = contents instanceof PDFArray ? contents.asArray() : contents ? [contents] : [];
-  return entries.map(entry => {
-    const stream = doc.context.lookup(entry);
-    assert.ok(stream instanceof PDFRawStream);
-    const operators = new TextDecoder().decode(decodePDFRawStream(stream).decode());
-    return [...operators.matchAll(/<([0-9a-f]+)>\s*Tj/gi)].map(match => {
-      const bytes = match[1].match(/../g)!.map(pair => Number.parseInt(pair, 16));
-      return String.fromCharCode(...bytes);
-    }).join("\n");
-  }).join("\n");
+/** The words drawn on one page, one string per line of the PDF, read the way a viewer reads them (the PDF holds glyph numbers of an embedded font, not characters). */
+async function pdfStrings(bytes: Uint8Array, index: number) {
+  return (await pdfTextRuns(bytes, index)).map(run => run.text).join("\n");
 }
+const allPages = (bytes: Uint8Array, doc: PDFDocument) => Promise.all(Array.from({ length: doc.getPageCount() }, (_, i) => pdfStrings(bytes, i)));
 function csvRows(text: string) {
   const rows: string[][] = []; let row: string[] = [], field = "", quoted = false;
   for (let i = 0; i < text.length; i++) {
@@ -117,7 +110,7 @@ test("plant, yield and labour hours reach the CSV, the PDF audit trail and the r
   assert.equal(rows[1][col("Plant rate")], "100");
   assert.match(rows[1][col("Plant basis")], /excavator/);
   const doc = await PDFDocument.load(exported.pdf);
-  const text = Array.from({ length: doc.getPageCount() }, (_, i) => pdfStrings(doc, i)).join(" ");
+  const text = (await allPages(exported.pdf, doc)).join(" ");
   assert.match(text, /Plant:/);
   assert.match(text, /supplier units used per measured unit 1\.05/);
   assert.match(text, /plant 0\.25 h per\s+measured unit/);
@@ -130,7 +123,7 @@ test("E-08: each assembly component reaches the PDF audit trail with its source 
   const worksheet = parseWorksheet({ ...base.worksheet, pricing: { ...base.worksheet.pricing, rateBook: current.input.rateBook, snapshots: [current] } });
   const { exported } = await build({ ...base, worksheet, current });
   const doc = await PDFDocument.load(exported.pdf);
-  const text = Array.from({ length: doc.getPageCount() }, (_, i) => pdfStrings(doc, i)).join(" ").replace(new RegExp("\\s+", "g"), " ");
+  const text = (await allPages(exported.pdf, doc)).join(" ").replace(new RegExp("\\s+", "g"), " ");
   // 3 m x 0.5 = 1.5 ea x 1.10 = 1.65 ea x 12.50 = 20.625 -> 20.63; markup 20% -> 4.13.
   assert.ok(text.includes("Assembly component Rails (material): 0.5 ea per measured unit; basis: One rail for every 2 m of wall."), text.slice(-1500));
   assert.ok(text.includes("line 5; rate 12.5 AUD/ea"));

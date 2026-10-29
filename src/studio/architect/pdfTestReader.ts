@@ -1,4 +1,4 @@
-import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream, decodePDFRawStream } from "pdf-lib";
+import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFRawStream, PDFString, decodePDFRawStream } from "pdf-lib";
 
 /**
  * Test support: the text of a PDF read the way a viewer reads it (pdf.js), and the fonts and drawing operators behind it. A PDF written with an embedded TrueType font holds glyph numbers, not
@@ -67,6 +67,17 @@ export async function pdfFontNames(bytes: Uint8Array): Promise<string[]> {
     }
   }
   return [...names].sort();
+}
+
+/** The files attached to a PDF, by file name (a package PDF carries its original data as a JSON attachment). pdf.js does not list the attachments pdf-lib writes, so this reads the file specifications through pdf-lib. */
+export async function pdfAttachments(bytes: Uint8Array): Promise<Record<string, Uint8Array>> {
+  const doc = await PDFDocument.load(bytes), out: Record<string, Uint8Array> = {};
+  for (const [, object] of doc.context.enumerateIndirectObjects()) {
+    if (!(object instanceof PDFDict) || object.get(PDFName.of("Type"))?.toString() !== "/Filespec") continue;
+    const name = object.lookup(PDFName.of("UF")) ?? object.lookup(PDFName.of("F")), stream = object.lookupMaybe(PDFName.of("EF"), PDFDict)?.lookup(PDFName.of("F"));
+    if (name instanceof PDFString || name instanceof PDFHexString) if (stream instanceof PDFRawStream) out[name.decodeText()] = decodePDFRawStream(stream).decode();
+  }
+  return out;
 }
 
 /**
