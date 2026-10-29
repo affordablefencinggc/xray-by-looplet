@@ -236,6 +236,11 @@ test("E-15 percent: the form offers the percentage kind and is complete only wit
   assert.match(form, /<option value="percent-of-measured">Percentage of measured cost<\/option>/);
   assert.match(form, /aria-label="Preliminary percent of measured cost"/);
   assert.match(form, /preliminaryAmounts\(library\)/, "each item shows the amount it works out to");
+  // The declaration checkbox drew as a 44 px box; it now takes the keep-checkbox size. Item rows are indented detail in the breakdown table.
+  assert.match(form, /<label className="price-help price-keep"><input type="checkbox" aria-label="Not already in measured rates"/);
+  const css = readFileSync(new URL("./priceBooks.css", import.meta.url), "utf8");
+  assert.match(css, /\.price-review label\.price-keep input\[type="checkbox"\] \{ width: 22px; height: 22px;/);
+  assert.match(css, /\.price-table-wrap tr\[data-row-kind="item"\] td:first-child \{ padding-left: 28px; \}/);
 });
 
 test("an unchosen tax basis is refused by the model too, not only by the form", () => {

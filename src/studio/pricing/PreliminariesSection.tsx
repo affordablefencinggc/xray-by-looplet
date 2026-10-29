@@ -56,7 +56,7 @@ export function PreliminariesSection({ library, disabled, onSave }: { library: P
       {kind === "percent-of-measured" && <label>Percent of measured cost<input aria-label="Preliminary percent of measured cost" {...field("percent")} value={percent} onChange={e => setPercent(e.target.value)} /></label>}
       <label>Source<input aria-label="Preliminary source" value={source} onChange={e => setSource(e.target.value)} /></label>
     </div>
-    <label className="price-help"><input type="checkbox" aria-label="Not already in measured rates" checked={declared} onChange={e => setDeclared(e.target.checked)} /> This cost is not already inside a measured rate.</label>
+    <label className="price-help price-keep"><input type="checkbox" aria-label="Not already in measured rates" checked={declared} onChange={e => setDeclared(e.target.checked)} /> This cost is not already inside a measured rate.</label>
     <div className="price-actions"><button className="pill primary" disabled={disabled || !complete} onClick={add}>Add preliminary</button></div>
     <FormProblems id="preliminary-problems" problems={refused.length ? refused.map(r => r.message) : error ? [error] : []} />
   </div>;
