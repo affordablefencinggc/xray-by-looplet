@@ -1,0 +1,255 @@
+{
+  "schemaVersion": 1,
+  "host": "Daniels",
+  "startedAt": "2026-10-29T11:39:21.471Z",
+  "baseUrl": "http://127.0.0.1:8112/",
+  "sourceCommit": "96104fb3fff60265a4c282c17e04522c325eeb8a",
+  "sourceTreeClean": false,
+  "expectedRed": false,
+  "redMutation": null,
+  "mvaInjectionSha256": "1f71253a71afe5f00bb7d664ecbefafc774698d5cad853b259b522eecc05cc89",
+  "viewports": [
+    {
+      "name": "desktop-1280x800",
+      "width": 1280,
+      "height": 800,
+      "checks": [
+        {
+          "name": "desktop empty circuit table fits its region",
+          "pass": true,
+          "actual": {
+            "clientWidth": 496,
+            "scrollWidth": 496,
+            "tableWidth": 496,
+            "documentWidth": 1280,
+            "viewportWidth": 1280,
+            "noteDisplay": "none"
+          }
+        },
+        {
+          "name": "voltage drop table matches hand-checked synthetic arithmetic",
+          "pass": true,
+          "actual": {
+            "circuit": "SYN-LOOP-01",
+            "runDropV": "1",
+            "totalDrop": "1 V",
+            "totalPercent": "0.4348%",
+            "enteredLimit": "2",
+            "withinEnteredLimit": "Yes"
+          }
+        },
+        {
+          "name": "desktop voltage drop columns use an in-page horizontal scroller",
+          "pass": true,
+          "actual": {
+            "clientWidth": 496,
+            "scrollWidth": 640,
+            "scrollLeft": 0,
+            "documentWidth": 1280,
+            "viewportWidth": 1280
+          }
+        },
+        {
+          "name": "real horizontal pointer wheel moves the voltage drop result region",
+          "pass": true,
+          "actual": {
+            "scrollLeft": 144,
+            "maxScrollLeft": 144
+          }
+        },
+        {
+          "name": "voltage result region can receive pointer focus for keyboard scrolling",
+          "pass": true,
+          "actual": {
+            "focused": true
+          }
+        },
+        {
+          "name": "keyboard reaches the final voltage drop column",
+          "pass": true,
+          "actual": {
+            "beforeEnd": {
+              "left": 144,
+              "max": 144
+            },
+            "scrollLeft": 144,
+            "maxScrollLeft": 144,
+            "lastColumnVisible": true
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "path": "desktop-1280x800/01-desktop-with-tablet-frame.png",
+          "bytes": 121514,
+          "sha256": "3d661f2e4ec1826bdf29e5ac32b3b0998fcd908ef8d830b701d7779213e58cf2"
+        },
+        {
+          "path": "desktop-1280x800/02-circuit-entry-layout.png",
+          "bytes": 136848,
+          "sha256": "246c903694b4b3540a51028e6b993a935ed41ed05abce5be44decd682c569449"
+        },
+        {
+          "path": "desktop-1280x800/03-voltage-drop-left-columns.png",
+          "bytes": 146499,
+          "sha256": "c5e2c127d811b923ea662e1ca16f2eeb2f5b2928894b98286b4c5f9e9d47354e"
+        },
+        {
+          "path": "desktop-1280x800/04-voltage-drop-final-columns.png",
+          "bytes": 127140,
+          "sha256": "9107124c0b47e15e0d2b2c10ba54845626efc19919cc4bd1a232b4c5b701ebe8"
+        }
+      ],
+      "circuitLayout": {
+        "clientWidth": 496,
+        "scrollWidth": 496,
+        "tableWidth": 496,
+        "documentWidth": 1280,
+        "viewportWidth": 1280,
+        "noteDisplay": "none"
+      },
+      "arithmetic": {
+        "inputs": {
+          "nominalVoltageV": 230,
+          "currentA": 10,
+          "powerFactor": 1,
+          "routeLengthM": 10,
+          "cableMvPerAmpM": 10,
+          "allowedPercent": 2
+        },
+        "displayed": {
+          "circuit": "SYN-LOOP-01",
+          "runDropV": "1",
+          "totalDrop": "1 V",
+          "totalPercent": "0.4348%",
+          "enteredLimit": "2",
+          "withinEnteredLimit": "Yes"
+        },
+        "handCheck": "10 mV/A/m * 10 A * 10 m / 1000 = 1 V; 1 / 230 * 100 = 0.4347826...%, rounded to 0.4348%."
+      },
+      "voltageScrollBefore": {
+        "clientWidth": 496,
+        "scrollWidth": 640,
+        "scrollLeft": 0,
+        "documentWidth": 1280,
+        "viewportWidth": 1280
+      },
+      "browserErrorCount": 0
+    },
+    {
+      "name": "tablet-834x1112",
+      "width": 834,
+      "height": 1112,
+      "checks": [
+        {
+          "name": "tablet circuit table scrolls inside its region without page overflow",
+          "pass": true,
+          "actual": {
+            "clientWidth": 726,
+            "scrollWidth": 1120,
+            "tableWidth": 1120,
+            "documentWidth": 834,
+            "viewportWidth": 834,
+            "noteDisplay": "block"
+          }
+        },
+        {
+          "name": "tablet circuit table responds to a real horizontal wheel event",
+          "pass": true,
+          "actual": {
+            "scrollLeft": 394
+          }
+        },
+        {
+          "name": "voltage drop table matches hand-checked synthetic arithmetic",
+          "pass": true,
+          "actual": {
+            "circuit": "SYN-LOOP-01",
+            "runDropV": "1",
+            "totalDrop": "1 V",
+            "totalPercent": "0.4348%",
+            "enteredLimit": "2",
+            "withinEnteredLimit": "Yes"
+          }
+        },
+        {
+          "name": "tablet voltage drop columns fit their result region without page overflow",
+          "pass": true,
+          "actual": {
+            "clientWidth": 726,
+            "scrollWidth": 726,
+            "scrollLeft": 0,
+            "documentWidth": 834,
+            "viewportWidth": 834
+          }
+        },
+        {
+          "name": "all voltage-drop columns fit in the tablet result region",
+          "pass": true,
+          "actual": {
+            "clientWidth": 726,
+            "scrollWidth": 726,
+            "scrollLeft": 0,
+            "lastHeaderVisible": true
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "path": "tablet-834x1112/02-circuit-entry-layout.png",
+          "bytes": 110068,
+          "sha256": "d724310cb7a8ea573d1bdb2f5a28f87bc20eb070de5a0abaff91d2de17171504"
+        },
+        {
+          "path": "tablet-834x1112/03-voltage-drop-left-columns.png",
+          "bytes": 110678,
+          "sha256": "617f64649f2fe4a3dc16987f66453ef93f5407820bfea4857007f483b3f62385"
+        },
+        {
+          "path": "tablet-834x1112/04-voltage-drop-final-columns.png",
+          "bytes": 110678,
+          "sha256": "617f64649f2fe4a3dc16987f66453ef93f5407820bfea4857007f483b3f62385"
+        }
+      ],
+      "circuitLayout": {
+        "clientWidth": 726,
+        "scrollWidth": 1120,
+        "tableWidth": 1120,
+        "documentWidth": 834,
+        "viewportWidth": 834,
+        "noteDisplay": "block"
+      },
+      "arithmetic": {
+        "inputs": {
+          "nominalVoltageV": 230,
+          "currentA": 10,
+          "powerFactor": 1,
+          "routeLengthM": 10,
+          "cableMvPerAmpM": 10,
+          "allowedPercent": 2
+        },
+        "displayed": {
+          "circuit": "SYN-LOOP-01",
+          "runDropV": "1",
+          "totalDrop": "1 V",
+          "totalPercent": "0.4348%",
+          "enteredLimit": "2",
+          "withinEnteredLimit": "Yes"
+        },
+        "handCheck": "10 mV/A/m * 10 A * 10 m / 1000 = 1 V; 1 / 230 * 100 = 0.4347826...%, rounded to 0.4348%."
+      },
+      "voltageScrollBefore": {
+        "clientWidth": 726,
+        "scrollWidth": 726,
+        "scrollLeft": 0,
+        "documentWidth": 834,
+        "viewportWidth": 834
+      },
+      "browserErrorCount": 0
+    }
+  ],
+  "expectedFailures": [],
+  "browserErrors": [],
+  "completedAt": "2026-10-29T11:39:33.919Z",
+  "verdict": "PASS"
+}

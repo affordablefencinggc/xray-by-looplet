@@ -1,0 +1,183 @@
+{
+  "utc": "2026-10-29T11:50:58.017410+00:00",
+  "request_sha256": "924540dc75450c9825d166376524f2fd32d18f167f054868549120b92caa8957",
+  "request": {
+    "model": "jev-latest",
+    "state": {
+      "reviewed_tip": "99b8c024da8ac6b3bbd1e0c7ddbf57e02d55b1b5",
+      "integration_tip": "07a71cc8db27767c271dc31b47a77cfc414f8853",
+      "proposed_delivery_content": "# Delivery: feature/electrical-n03-n09-small-fixes\n\nBranch: `feature/electrical-n03-n09-small-fixes`.\n\nThe branch carries the previously delivered N-04 branch tip `417a5dc215fa0bc31bbb32a88f27c89a9cadd5c0` as an ancestor, then merges the latest integration tip `07a71cc8db27767c271dc31b47a77cfc414f8853` at `96104fb3fff60265a4c282c17e04522c325eeb8a`. N-04 is not re-listed as work in this delivery. The final branch tip is the SHA in the two DELIVERED lines in `C:\\repos\\xray-coordination\\codex-outbox.md`.\n\n## Rows and boundaries\n\n| Row | State before | State after | Delivery |\n|---|---|---|---|\n| N-03 cable sizing and voltage drop | partial | partial | No electrical application source changed. The current merged worksheet passes the desktop circuit-table fit and desktop horizontal voltage-result scroll checks; the tablet circuit table scrolls within its region. Synthetic arithmetic was hand-checked. The row remains partial because no user-supplied cable table, independent electrical case or qualified review was provided. |\n| N-09 controls, PLC and I/O schedules | partial | partial | Repeated exact device/terminal pairs now produce an actionable, sourced finding listing the tags and channels. The same terminal label on another device remains allowed. Existing duplicate-tag and duplicate-device/channel checks remain. This is still an unverified supplied-record check, not a PLC or wiring validation. |\n\nThe register, coverage output and test manifest were not edited by this branch. The integration merge brought the chief's latest register changes. N-03 and N-09 remain partial, and both register entries still say Jev review pending. A fresh headless browser run now measures the N-03 desktop circuit table fitting its region; the existing N-03 register text also retains an earlier supplemental raw-CDP fit failure. The chief should decide whether that old note still describes an open boundary. It was not changed here.\n\n## Checkpoints\n\n- N-03 H0 `71356ea908f8f73b247e0154fd352f96cc5ba91d`, H1 `ea7c7f59b10103641f30d397f94ac9a42b39d365`, H2 `6dac665c4cc2e0a390c43d896ffe44eb0d10d3bd`.\n- N-09 H0 tests `2b607330115acd1e3a55de8b42490a3191bc5ad0`, H0 browser `c4112d8e52373cd4746c07b4ffaf2d4f62829486`, H1 code `8c390d94c7c9bcdbd2c9068689f4e78b3663223d`, H1 proof `bc182392872c1c4d64fc70458f5747727a9076b6`, H2 `4a7277402e9a5c61ec5a410207b405c94a2dec0d`.\n- Post-merge green browser runs at code source commit `96104fb3fff60265a4c282c17e04522c325eeb8a` are in `proof/growth/2026-10-29-electrical-small-fixes/delivery/post-merge/`.\n\n## Gates on the merged tip\n\n- Full source tests: 14 batches, 5,336 passed, 1 skipped, 0 failed. Log: `proof/growth/2026-10-29-electrical-small-fixes/delivery/post-merge/full-source-tests.log`.\n- Real `npx tsc --noEmit`: exit 0. Log: `proof/growth/2026-10-29-electrical-small-fixes/delivery/post-merge/typecheck.log`.\n- `node scripts/proof-expiry.mjs --register`: exit 0; 15 verified rows current, 0 expired; all 45 ticked rows current, 0 expired. No ticked row expired. The report separately lists 40 stale partial proofs; their register status remains partial. Log: `proof/growth/2026-10-29-electrical-small-fixes/delivery/post-merge/proof-expiry-register.log`.\n- N-03 post-merge browser: 11/11 checks pass at 1280x800 and 834x1112; 7 captures; 0 browser or page errors. H0 expected-red intentionally forces the desktop table to 1120 px and records the expected fit assertion failure by 624 px.\n- N-09 post-merge browser: 12/12 checks pass at 1280x800 and 834x1112; 5 captures; 0 browser or page errors. H0 unit tests failed in the two expected missing-behaviour checks (24 passed, 2 failed), and the H0 browser showed four missing-finding/note checks across the two viewports. Focused H1 tests: 26 passed, 0 failed.\n- All 12 post-merge green captures were opened and read. The desktop multi-view audit frame displayed Read-Only Mode; no frame controls were used. Each worksheet was separately checked at the requested desktop and tablet sizes.\n- N-03 manual arithmetic: `10 mV/A/m \u00d7 10 A \u00d7 10 m \u00f7 1000 = 1 V`; `1 V \u00f7 230 V \u00d7 100 = 0.4347826\u2026%`, displayed as `0.4348%`; the entered limit was `2%`. These were synthetic values, not a supplied cable table.\n- N-09 manual identity check: both rows use `PLC-SYN-1` / `TB-SYN-1`; tags `AI-101` and `AI-102`, channels `AI-SYN-01` and `AI-SYN-02`, and sources rows 2 and 3 are distinct. No derived electrical quantity is used.\n\n## Decisions and limits\n\n- The chief retains ownership of the register. The review receipt is not represented as owner approval; the register stays Jev review pending until Daniel says otherwise.\n- The proof records synthetic typed values only. No real cable suitability, PLC project, installed wiring, hardware, standard, safety, compliance or qualified-review claim is made.\n- Browser result JSON records `sourceTreeClean=false` because exploratory harness-calibration outputs were preserved in this clone. The committed result entries identify their exact tested source commits and SHA-256 hashes; all captures listed as delivery evidence were inspected.\n- The local Vite server on `127.0.0.1:8112` was stopped after the post-merge captures. It emitted the `THREE.WebGLShadowMap: PCFSoftShadowMap has been deprecated` warning during rendering; the browser proof error arrays were empty.\n\n## Evidence index\n\n- N-03 H0/H1/H2: `proof/growth/2026-10-29-electrical-small-fixes/n03/`.\n- N-09 H0/H1/H2: `proof/growth/2026-10-29-electrical-small-fixes/n09/`.\n- Merged-tip browser runs and gate logs: `proof/growth/2026-10-29-electrical-small-fixes/delivery/post-merge/`.\n- The local Jev content-review receipt is recorded at `proof/growth/2026-10-29-electrical-small-fixes/review/jev-small-fixes-r4-receipt.json`; it does not change the register's Jev review pending status.\n",
+      "proposed_outbox_line": "DELIVERED codex-b feature/electrical-n03-n09-small-fixes [final branch tip] rows N-03 (partial->partial): desktop circuit table and voltage-result scroll plus tablet table region checks, 11/11 merged-tip browser checks, synthetic voltage-drop arithmetic hand-checked; source suite 5,336 passed/1 skipped/0 failed; tsc exit 0; proof-expiry 45/45 ticked current, 0 expired; no ticked row expired. Chief to review the older N-03 raw-CDP fit note. Jev review pending in register.\nDELIVERED codex-b feature/electrical-n03-n09-small-fixes [final branch tip] rows N-09 (partial->partial): repeated exact device/terminal pair produces sourced actionable finding; 12/12 merged-tip browser checks; focused tests 26/26; source suite 5,336 passed/1 skipped/0 failed; tsc exit 0; proof-expiry 45/45 ticked current, 0 expired; no ticked row expired. Supplied-record check only. Jev review pending in register.",
+      "evidence": [
+        {
+          "detail": "Full handover: exact scope, row states, test and browser evidence, manual checks, caveats, integration pin, and chief follow-up.",
+          "path": "codex-work/deliveries/feature-electrical-n03-n09-small-fixes.md"
+        },
+        {
+          "detail": "Executable closeout verification: confirms the delivery evidence and its hashes, browser checks, 5,336 source passes, tsc exit 0, and 45 ticked rows current.",
+          "path": "proof/growth/2026-10-29-electrical-small-fixes/delivery/post-merge/verification.log"
+        },
+        {
+          "detail": "Re-runnable assertions pin the evidence to source commit 96104fb3 and integration 07a71cc8.",
+          "path": "proof/growth/2026-10-29-electrical-small-fixes/delivery/post-merge/verify.mjs"
+        },
+        {
+          "detail": "14 source test batches, 5,336 pass, 1 skipped, 0 fail, exit 0.",
+          "path": "proof/growth/2026-10-29-electrical-small-fixes/delivery/post-merge/full-source-tests.log"
+        },
+        {
+          "detail": "Real npx tsc --noEmit exit 0.",
+          "path": "proof/growth/2026-10-29-electrical-small-fixes/delivery/post-merge/typecheck.log"
+        },
+        {
+          "detail": "15 verified rows current, 45 ticked rows current, 0 expired; 43 partial proofs pinned, 3 fresh and 40 stale.",
+          "path": "proof/growth/2026-10-29-electrical-small-fixes/delivery/post-merge/proof-expiry-register.log"
+        },
+        {
+          "detail": "Merged-tip N-03 browser proof at 1280x800 and 834x1112: all 11 checks pass; 7 screenshots hashed.",
+          "path": "proof/growth/2026-10-29-electrical-small-fixes/delivery/post-merge/n03-green/results.json"
+        },
+        {
+          "detail": "N-03 H0 expected-red browser run forces a 1120 px table and captures the expected 624 px fit failure.",
+          "path": "proof/growth/2026-10-29-electrical-small-fixes/n03/h0/expected-red/results.json"
+        },
+        {
+          "detail": "Historical N-03 H1 green result.",
+          "path": "proof/growth/2026-10-29-electrical-small-fixes/n03/h1/green/results.json"
+        },
+        {
+          "detail": "Merged-tip N-09 browser proof at 1280x800 and 834x1112: all 12 checks pass; 5 screenshots hashed.",
+          "path": "proof/growth/2026-10-29-electrical-small-fixes/delivery/post-merge/n09-green/results.json"
+        },
+        {
+          "detail": "N-09 H0 test-first red: two expected behavior failures, with 24 passing checks.",
+          "path": "proof/growth/2026-10-29-electrical-small-fixes/n09/h0/expected-red/focused-tests.log"
+        },
+        {
+          "detail": "N-09 H0 browser expected-red evidence across desktop and tablet.",
+          "path": "proof/growth/2026-10-29-electrical-small-fixes/n09/h0/expected-red/browser-red/results.json"
+        },
+        {
+          "detail": "Historical N-09 H1 green browser result.",
+          "path": "proof/growth/2026-10-29-electrical-small-fixes/n09/h1/green/browser-verified/results.json"
+        },
+        {
+          "detail": "Source implementation that groups repeated exact device/terminal pairs into an actionable issue with tag, channel and source references.",
+          "path": "src/studio/industries/electrical/controlsIoSchedule.ts"
+        },
+        {
+          "detail": "Focused regression tests cover same device/terminal reuse and distinguish other-device reuse.",
+          "path": "src/studio/industries/electrical/controlsIoSchedule.test.ts"
+        }
+      ]
+    },
+    "questions": {
+      "accuracy": {
+        "criteria": {
+          "approve": "The described behavior, run counts, gate counts, arithmetic, and caveats match the evidence.",
+          "revise": "A material behavior, number, gate result, or limitation conflicts with the evidence.",
+          "insufficient_evidence": "The supplied materials do not establish one or more material claims."
+        },
+        "type": "choice",
+        "instructions": "Do the N-03 and N-09 delivery claims match the supplied source descriptions, browser results, inspected captures, arithmetic, and gate logs?"
+      },
+      "requirement_coverage": {
+        "criteria": {
+          "approve": "Both changes and their remaining partial-state boundaries are clear.",
+          "revise": "A requested part is missing, or either row is overstated.",
+          "insufficient_evidence": "The supplied content does not establish coverage."
+        },
+        "type": "choice",
+        "instructions": "Does this handover cover the requested N-03 table-fit and voltage-drop-scroll checks and N-09 repeated device-terminal detection while retaining their remaining boundaries?"
+      },
+      "actionability": {
+        "criteria": {
+          "approve": "The branch, source pin, evidence locations, gates, and chief follow-up are clear.",
+          "revise": "A material branch, pin, gate, proof path, or next step is unclear or incorrect.",
+          "insufficient_evidence": "The handover omits information needed to act."
+        },
+        "type": "choice",
+        "instructions": "Can the chief re-gate and merge the correct branch from this handover?"
+      },
+      "evidence_match": {
+        "criteria": {
+          "approve": "The wording makes no claim of cable suitability, qualified electrical review, PLC project validation, wiring, hardware, safety, or compliance.",
+          "revise": "A claim exceeds the supplied synthetic evidence or omits a material limit.",
+          "insufficient_evidence": "The evidence does not support a reliable boundary judgment."
+        },
+        "type": "choice",
+        "instructions": "Do the stated outcomes stay within the synthetic browser evidence and the supplied-record behavior?"
+      },
+      "owner_rule": {
+        "criteria": {
+          "approve": "The register is untouched and explicitly remains Jev review pending; this content receipt is not represented as model-review approval.",
+          "revise": "The wording changes the register status or treats this content review as owner/model approval.",
+          "insufficient_evidence": "The proposed status handling is unclear."
+        },
+        "type": "choice",
+        "instructions": "Does the handover preserve the chief-owned register and the rule that Jev review remains pending until Daniel says a model review receipt counts?"
+      }
+    }
+  },
+  "status": "response_received",
+  "approved": true,
+  "response": {
+    "model": "jev-1.14.0",
+    "answers": {
+      "accuracy": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.48,
+        "probabilities": {
+          "approve": 0.65,
+          "revise": 0.29,
+          "insufficient_evidence": 0.06
+        }
+      },
+      "requirement_coverage": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.95,
+        "probabilities": {
+          "approve": 0.97,
+          "revise": 0.03,
+          "insufficient_evidence": 0.0
+        }
+      },
+      "actionability": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.16,
+        "probabilities": {
+          "approve": 0.44,
+          "revise": 0.37,
+          "insufficient_evidence": 0.19
+        }
+      },
+      "evidence_match": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.97,
+        "probabilities": {
+          "approve": 0.98,
+          "revise": 0.02,
+          "insufficient_evidence": 0.0
+        }
+      },
+      "owner_rule": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 1.0,
+        "probabilities": {
+          "approve": 1.0,
+          "revise": 0.0,
+          "insufficient_evidence": 0.0
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 4300,
+      "output_tokens": 225
+    }
+  }
+}

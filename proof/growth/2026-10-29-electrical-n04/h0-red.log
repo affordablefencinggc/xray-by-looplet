@@ -1,0 +1,65 @@
+✔ a device between design current and cable capacity with enough breaking capacity raises nothing (3.0708ms)
+✔ rating below design current and above cable capacity are each reported; equal to either is fine (0.4183ms)
+✔ breaking capacity below the stated fault level is reported; equal is adequate (0.2031ms)
+✔ a downstream device must be rated strictly below its upstream device (0.3149ms)
+✔ unknown upstream, self upstream and an upstream loop are reported (0.2563ms)
+✔ a device for an unknown circuit and a circuit with no device are reported (0.1275ms)
+✔ duplicate circuit and device ids are reported, ids match as exact text (0.1436ms)
+✔ zero or negative figures, a missing source, empty lists and extra keys are rejected, input unchanged (0.9689ms)
+✔ a supplied device-curve table is source-bound and the result names its id and revision (0.647ms)
+✔ a supplied curve table reports devices without a curve and rejects unsourced curve points (0.6319ms)
+✖ fault assumptions are attached to a sourced set id and revision (0.4274ms)
+✖ missing a revisioned fault assumption set is reported instead of passing as consistent (1.1577ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 10
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 179.7619
+
+✖ failing tests:
+
+test at src\studio\industries\electrical\protectionCheck.test.ts:116:1
+✖ fault assumptions are attached to a sourced set id and revision (0.4274ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "faultAssumptionSet"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"faultAssumptionSet\""
+    }
+  ]
+      at checkProtectionDraft (file:///C:/repos/xray-engine-codex-b/src/studio/industries/electrical/protectionCheck.ts:78:40)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/industries/electrical/protectionCheck.test.ts:117:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\protectionCheck.test.ts:134:1
+✖ missing a revisioned fault assumption set is reported instead of passing as consistent (1.1577ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  true !== false
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b/src/studio/industries/electrical/protectionCheck.test.ts:137:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+command_exit=1
