@@ -1,0 +1,179 @@
+{
+  "schema": "xray.ux.units-calibration/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "expectRed": true,
+  "startedAt": "2026-10-29T09:15:19.524Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixture": {
+    "path": "proof/growth/2026-10-29-ux-units-calibration/fixture/synthetic-imperial-two-sheet.pdf",
+    "bytes": 1197,
+    "sha256": "2a2a803fc86ff77bd16008e1e363f0f24e61205f7132ddd2dc58cd845cfdf4ad",
+    "generator": "proof/growth/2026-10-29-ux-units-calibration/fixture/make-imperial-fixture.mjs"
+  },
+  "source": {
+    "commit": "0c4d122347dc6d34a487669489c43416b038f021",
+    "subject": "test(proof): U-11 delivery 3 journey captures the found-scale note before checking it; green re-run",
+    "srcChanges": "M src/studio/CalibrationPanel.tsx"
+  },
+  "input": "real file chooser, Playwright locator clicks, page.mouse picks on the drawing canvas, keyboard typing; headless installed Chrome; fresh on-disk profile per viewport",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "imperial-printed-scale",
+          "pass": true,
+          "found": "Scale text found on this sheet: 1/4\" = 1'-0\" (1:48). It is in the field; check it against the drawing, then apply it.",
+          "field": "48",
+          "ready": "Scale set: 1:48 · Sheet 1",
+          "run1": "Run 01 · sheet 1 20' 0\"×"
+        },
+        {
+          "id": "typed-imperial-scale",
+          "pass": true,
+          "readsAs": "1/8\" = 1'-0\" reads as 1:96."
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red-feet-inches-distance/desktop-1280x800/01-printed-scale-found.png",
+          "label": "Page 1: the card found 1/4\" = 1'-0\" (1:48) and put 48 in the field",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 132391,
+          "sha256": "b10bb196970ac9e918caa5ed66de3fca5033457eaacafdf8ed89474620f04ac7",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red-feet-inches-distance/desktop-1280x800/02-run-20ft.png",
+          "label": "Page 1 at 1:48: the 20'-0\" line measures 20' 0\"",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 122490,
+          "sha256": "d48bc26eb37f61470e7c90eb8a8fe58ddb728ddeef025d095d7a02464fdf5027",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red-feet-inches-distance/desktop-1280x800/03-typed-imperial-scale.png",
+          "label": "Typing 1/8\" = 1'-0\" says it reads as 1:96 (not applied)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 127371,
+          "sha256": "4910806a93b1e0f04b40eda7a4e58a475b05c7ed83673963956d33947669ae40",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red-feet-inches-distance/desktop-1280x800/04-known-distance-feet-inches.png",
+          "label": "Known distance typed as 13' 1 1/2\" in a ft Unit box",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 131047,
+          "sha256": "6dfe5e95e66b316e76606f7b9ebdeea3edb3ff30c728f6a8f425330f73284eea",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "imperial-printed-scale",
+          "pass": true,
+          "found": "Scale text found on this sheet: 1/4\" = 1'-0\" (1:48). It is in the field; check it against the drawing, then apply it.",
+          "field": "48",
+          "ready": "Scale set: 1:48 · Sheet 1",
+          "run1": "Run 01 · sheet 1 20' 0\"×"
+        },
+        {
+          "id": "typed-imperial-scale",
+          "pass": true,
+          "readsAs": "1/8\" = 1'-0\" reads as 1:96."
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red-feet-inches-distance/tablet-834x1112/01-printed-scale-found.png",
+          "label": "Page 1: the card found 1/4\" = 1'-0\" (1:48) and put 48 in the field",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 95492,
+          "sha256": "56e914934625a4fa1c3bca50bbd9ba568e3b689c751b67e012e5bdfd48d71ac9",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red-feet-inches-distance/tablet-834x1112/02-run-20ft.png",
+          "label": "Page 1 at 1:48: the 20'-0\" line measures 20' 0\"",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 83888,
+          "sha256": "916160958ba8c91e09726c9b8b7a9809bd27af096b8b226f07d783055a323635",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red-feet-inches-distance/tablet-834x1112/03-typed-imperial-scale.png",
+          "label": "Typing 1/8\" = 1'-0\" says it reads as 1:96 (not applied)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 99165,
+          "sha256": "4b2d1ca1fe2473c19aea0e93561ea8b2b71be911b4e79b50483990e5a975b007",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red-feet-inches-distance/tablet-834x1112/04-known-distance-feet-inches.png",
+          "label": "Known distance typed as 13' 1 1/2\" in a ft Unit box",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 113497,
+          "sha256": "7f2ba78bf8788c9c80ce6a8a9a448b7f453704f8337b7b8ce706157932bd0ca1",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [
+    {
+      "run": "desktop-1280x800",
+      "error": "locator.click: Timeout 30000ms exceeded. Call log: \u001b[2m  - waiting for getByRole('button', { name: 'Pick two points', exact: true }).first()\u001b[22m \u001b[2m    - locator resolved to <button disabled type=\"button\" class=\"button button-secondary calibration-action\">Pick two points</button>\u001b[22m \u001b[2m  - attempting click action\u001b[22m \u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m"
+    },
+    {
+      "run": "tablet-834x1112",
+      "error": "locator.click: Timeout 30000ms exceeded. Call log: \u001b[2m  - waiting for getByRole('button', { name: 'Pick two points', exact: true }).first()\u001b[22m \u001b[2m    - locator resolved to <button disabled type=\"button\" class=\"button button-secondary calibration-action\">Pick two points</button>\u001b[22m \u001b[2m  - attempting click action\u001b[22m \u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m"
+    }
+  ],
+  "finishedAt": "2026-10-29T09:17:03.017Z",
+  "result": "RED-AS-EXPECTED"
+}
