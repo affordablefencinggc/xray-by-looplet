@@ -10,6 +10,8 @@ import { FIELD_SECTIONS, fieldSectionLabel } from "./fieldSections.ts";
  * replaced or unchosen version stays in the kept copies. There is no live sync and no team storage: copies are files.
  */
 const FORMAT = "xray.construction-field-copy/1";
+/** A worksheet draft is at most 2,000,000 characters, so a larger file is not a field copy; checked before the file is read. */
+export const FIELD_COPY_MAX_BYTES = 4_000_000;
 type Kept = ConstructionForm["fieldKept"][number];
 type Exchange = ConstructionForm["fieldExchanges"][number];
 type Print = { sectionId: string; sha256: string };
@@ -92,6 +94,7 @@ export async function saveFieldCopy(form: ConstructionForm, options: { projectId
 
 /** Reads a field copy or a return. Another project's copy, a damaged file or one whose sections are not valid is refused. */
 export function parseFieldCopyFile(text: string, projectId: string): FieldCopyFile {
+  if (text.length > FIELD_COPY_MAX_BYTES) throw Error("This file is not a worksheet field copy: it is larger than a worksheet can be.");
   let raw: unknown;
   try { raw = JSON.parse(text); } catch { throw Error("This file is not a worksheet field copy: it is not readable."); }
   const parsed = fileSchema.safeParse(raw);

@@ -12,7 +12,7 @@ import { constructionIssueSentence } from "./constructionIssueText.ts";
 import { createHash } from "node:crypto";
 import { createEmptyConstructionDsrReport, createEmptyConstructionPunchTask, createEmptyConstructionRfi } from "./constructionForm.ts";
 import { FIELD_DEVICE_LOCAL_KEYS, FIELD_SECTIONS } from "./fieldSections.ts";
-import { bringBackFieldCopy, fieldSectionDifferences, fieldSectionText, openFieldCopy, parseFieldCopyFile, resolveFieldConflict, saveFieldCopy } from "./fieldCopies.ts";
+import { FIELD_COPY_MAX_BYTES, bringBackFieldCopy, fieldSectionDifferences, fieldSectionText, openFieldCopy, parseFieldCopyFile, resolveFieldConflict, saveFieldCopy } from "./fieldCopies.ts";
 
 const h = (c: string) => c.repeat(64);
 const server = (over = {}) => ({ ...createEmptyConstructionSyncServer(), recordId: "R1", version: "3", sha256: h("a"), ...over });
@@ -206,4 +206,21 @@ test("F-14: a field copy is not brought back as a return, nor a return opened as
   const { saved, returned, officeEdited } = await roundTrip();
   await assert.rejects(bringBackFieldCopy(officeEdited, parseFieldCopyFile(saved.text, "project-1"), { now: at(9) }), /is a field copy to open on another device, not a return/);
   await assert.rejects(openFieldCopy(officeEdited, parseFieldCopyFile(returned.text, "project-1"), { now: at(9) }), /is a field copy coming back/);
+});
+
+test("F-14: a hostile or oversized file is refused in words, never in the parser's voice, and pollutes nothing", async () => {
+  const saved = await saveFieldCopy(office(), { ...PROJECT, now: at(0) });
+  const hostile: Array<[string, string]> = [
+    ["empty", ""], ["an open brace", "{"], ["the literal null", "null"], ["an empty array", "[]"], ["a number", "7"], ["a string", '"x"'],
+    ["NUL bytes", "\u0000\u0001\u0002 not a file"],
+    ["a prototype-pollution attempt", '{"__proto__":{"polluted":"yes"},"constructor":{"prototype":{"polluted":"yes"}}}'],
+    ["wrong field types", JSON.stringify({ ...saved.file, base: "none", sections: 5 })],
+    ["cut in half", saved.text.slice(0, saved.text.length >> 1)],
+    ["too large", " ".repeat(FIELD_COPY_MAX_BYTES + 1)],
+  ];
+  for (const [label, text] of hostile) {
+    assert.throws(() => parseFieldCopyFile(text, "project-1"), (error: unknown) => error instanceof Error && /^This file is not a worksheet field copy/.test(error.message)
+      && !/Unexpected (token|end)|in JSON at position|is not valid JSON|Cannot read properties|undefined/.test(error.message), label);
+    assert.equal(({} as Record<string, unknown>).polluted, undefined, `${label}: Object.prototype is not polluted`);
+  }
 });

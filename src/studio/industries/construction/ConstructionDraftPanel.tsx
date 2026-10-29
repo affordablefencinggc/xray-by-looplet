@@ -47,7 +47,7 @@ import {
   type ConstructionForm,
 } from "./constructionForm.ts";
 import { EMPTY_PROJECT_RECORDS, projectRevisionLabel } from "../projectRecords.ts";
-import { bringBackFieldCopy, fieldExchangeSentence, fieldKeptStateText, fieldSectionDifferences, openFieldCopy, parseFieldCopyFile, resolveFieldConflict, saveFieldCopy } from "./fieldCopies.ts";
+import { FIELD_COPY_MAX_BYTES, bringBackFieldCopy, fieldExchangeSentence, fieldKeptStateText, fieldSectionDifferences, openFieldCopy, parseFieldCopyFile, resolveFieldConflict, saveFieldCopy } from "./fieldCopies.ts";
 import { fieldSectionLabel } from "./fieldSections.ts";
 
 /** Hands the person a file to keep or carry to another device. */
@@ -92,6 +92,7 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectId, p
   };
   const openCopy = (file: File) => {
     if (!projectId || fieldBusy) return;
+    if (file.size > FIELD_COPY_MAX_BYTES) { setFieldError("This file is not a worksheet field copy: it is larger than a worksheet can be."); return; }
     setFieldBusy(true); setFieldError(""); setFieldMessage("");
     file.text()
       .then(async (text) => {
