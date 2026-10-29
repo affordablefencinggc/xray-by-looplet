@@ -1,0 +1,27 @@
+✔ CSV handles BOM, quoted commas, escaped quotes and physical multiline provenance (4.102ms)
+✔ separator is explicit; malformed CSV and ambiguous mapping are blocked (1.1749ms)
+✔ invalid prices, missing units, duplicate SKU and irregular row lengths fail without partial save (0.6227ms)
+✔ provenance metadata and source mapping are validated, including leap dates (3.4153ms)
+✔ revisions preserve original rates and applied worksheet references (5.8532ms)
+✔ money calculation uses exact decimal arithmetic and explicit half-up rounding (0.411ms)
+✔ storage is job-scoped, preserves legacy rates and rejects stale writes (1.1845ms)
+✔ corrupt and quota-failed storage is preserved; no phantom saved revision (0.6498ms)
+✔ export records provenance and escapes spreadsheet formulas (0.5027ms)
+✔ worksheet totals sum rounded lines and keep currencies and tax bases separate (2.2842ms)
+✔ E-02: each bad row is reported once by its physical line in plain words, with no schema jargon (0.388ms)
+✔ P-05: pack size, stock and delivery are read in the supplier's own words, and a blank cell stays not stated (1.2487ms)
+✔ P-05: sheets without condition columns import and export exactly as before (0.3646ms)
+✔ P-05: conditions are validated and never inferred (0.6913ms)
+✔ P-04: an exact grade, size and finish is matched, and the match survives a save and reload (15.7839ms)
+✔ P-04: a different grade, size or finish is refused and names what differs (2.1116ms)
+✔ P-04: a requirement the supplier does not state, or a different unit, is refused; unrequested attributes are ignored (1.7786ms)
+✔ P-04: a stored match that no longer meets its item is rejected on load (3.4867ms)
+✔ P-04: items and matches are managed explicitly (6.1544ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 246.5581

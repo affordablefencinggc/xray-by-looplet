@@ -1,0 +1,123 @@
+{
+  "commit": "1bc407bc2",
+  "allRed": true,
+  "mutations": [
+    {
+      "file": "src/studio/pricing/procurement.ts",
+      "name": "differing line counted as matched",
+      "failCount": 1,
+      "failing": [
+        "P-11: a different grade is not matched scope, and different exclusions are not like for like"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurement.ts",
+      "name": "partial offer ranked",
+      "failCount": 2,
+      "failing": [
+        "P-11: an RFQ freezes its lines, and offers are compared over matched scope",
+        "P-11: a different grade is not matched scope, and different exclusions are not like for like"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurement.ts",
+      "name": "exclusions ignored",
+      "failCount": 1,
+      "failing": [
+        "P-11: a different grade is not matched scope, and different exclusions are not like for like"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurement.ts",
+      "name": "exclusions compared with case",
+      "failCount": 1,
+      "failing": [
+        "P-11: an RFQ freezes its lines, and offers are compared over matched scope"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurement.ts",
+      "name": "amount rounded down",
+      "failCount": 1,
+      "failing": [
+        "P-11: offers are refused from suppliers not asked, twice from one supplier, or for items not asked; amounts round half up"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurement.ts",
+      "name": "offer from unasked supplier accepted on load",
+      "failCount": 1,
+      "failing": [
+        "P-11: a blank rate is a line not priced, and a stored offer from a supplier not asked is rejected on load"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurement.ts",
+      "name": "stray offer line accepted",
+      "failCount": 1,
+      "failing": [
+        "P-11: offers are refused from suppliers not asked, twice from one supplier, or for items not asked; amounts round half up"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurement.ts",
+      "name": "duplicate reference accepted",
+      "failCount": 1,
+      "failing": [
+        "P-11: offers are refused from suppliers not asked, twice from one supplier, or for items not asked; amounts round half up"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurement.ts",
+      "name": "duplicate supplier accepted",
+      "failCount": 1,
+      "failing": [
+        "P-11: offers are refused from suppliers not asked, twice from one supplier, or for items not asked; amounts round half up"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurementActions.ts",
+      "name": "lines read from live items, not frozen",
+      "failCount": 2,
+      "failing": [
+        "P-11: an RFQ freezes its lines, and offers are compared over matched scope",
+        "P-11: a different grade is not matched scope, and different exclusions are not like for like"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurementActions.ts",
+      "name": "past reply date accepted",
+      "failCount": 1,
+      "failing": [
+        "P-11: offers are refused from suppliers not asked, twice from one supplier, or for items not asked; amounts round half up"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurementActions.ts",
+      "name": "second offer from a supplier accepted",
+      "failCount": 1,
+      "failing": [
+        "P-11: offers are refused from suppliers not asked, twice from one supplier, or for items not asked; amounts round half up"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurementActions.ts",
+      "name": "blank rate kept as a line",
+      "failCount": 1,
+      "failing": [
+        "P-11: a blank rate is a line not priced, and a stored offer from a supplier not asked is rejected on load"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurementActions.ts",
+      "name": "currency not upper-cased",
+      "failCount": 4,
+      "failing": [
+        "P-11: an RFQ freezes its lines, and offers are compared over matched scope",
+        "P-11: a different grade is not matched scope, and different exclusions are not like for like",
+        "P-11: offers are refused from suppliers not asked, twice from one supplier, or for items not asked; amounts round half up",
+        "P-11: a blank rate is a line not priced, and a stored offer from a supplier not asked is rejected on load"
+      ]
+    }
+  ]
+}

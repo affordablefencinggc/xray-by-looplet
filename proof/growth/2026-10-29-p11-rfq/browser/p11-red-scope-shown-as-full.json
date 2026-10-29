@@ -1,0 +1,188 @@
+{
+  "schema": "xray.p11.rfq/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "red",
+  "startedAt": "2026-10-29T05:24:30.494Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "138b271eecb427ec8efb3c3cc7e7e94f14895213",
+    "subject": "fix(p11): the request text wraps and the item checkboxes keep their labels, so the RFQ card fits its column",
+    "changes": "M src/studio/pricing/RfqSection.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "reply-date-typed",
+              "pass": true,
+              "text": "2026-11-05"
+            },
+            {
+              "id": "the-request-text-lists-each-item-with-its-requirements",
+              "pass": true,
+              "text": "Request for quotation RFQ-001\nPrepared by QA estimator on 2026-10-29. Reply by 2026-11-05.\nPrices in AUD, tax excluded, per the unit shown. Please state the grade, size and finish of each product offered, its lead time, and any exclusions.\n\n1. Fence post: 24 ea. Grade C450, Size 65x65x2.5, Finish Galvanised.\n2. Fence rail: 40 ea. Size 2.4 m, Finish Galvanised."
+            },
+            {
+              "id": "each-offer-shows-its-matched-scope-and-total",
+              "pass": false,
+              "text": "[[\"Supplier A\",\"yes\",\"165200\"],[\"Supplier B\",\"yes\",\"160000\"],[\"Supplier C\",\"yes\",\"96000\"]]"
+            }
+          ],
+          "failure": "desktop-1280x800: each-offer-shows-its-matched-scope-and-total: [[\"Supplier A\",\"yes\",\"165200\"],[\"Supplier B\",\"yes\",\"160000\"],[\"Supplier C\",\"yes\",\"96000\"]]"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "reply-date-typed",
+              "pass": true,
+              "text": "2026-11-05"
+            },
+            {
+              "id": "the-request-text-lists-each-item-with-its-requirements",
+              "pass": true,
+              "text": "Request for quotation RFQ-001\nPrepared by QA estimator on 2026-10-29. Reply by 2026-11-05.\nPrices in AUD, tax excluded, per the unit shown. Please state the grade, size and finish of each product offered, its lead time, and any exclusions.\n\n1. Fence post: 24 ea. Grade C450, Size 65x65x2.5, Finish Galvanised.\n2. Fence rail: 40 ea. Size 2.4 m, Finish Galvanised."
+            },
+            {
+              "id": "each-offer-shows-its-matched-scope-and-total",
+              "pass": false,
+              "text": "[[\"Supplier A\",\"yes\",\"165200\"],[\"Supplier B\",\"yes\",\"160000\"],[\"Supplier C\",\"yes\",\"96000\"]]"
+            }
+          ],
+          "failure": "tablet-834x1112: each-offer-shows-its-matched-scope-and-total: [[\"Supplier A\",\"yes\",\"165200\"],[\"Supplier B\",\"yes\",\"160000\"],[\"Supplier C\",\"yes\",\"96000\"]]"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "RFQ-001 prepared: the request text lists both items with grade, size and finish",
+      "file": "runs-red-scope-shown-as-full/desktop-1280x800/01-rfq-request-text.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 119902,
+      "sha256": "dec04bec5ce2ae9f27c53105a95dac5c3e9f985dda3d795514c6023528a1cac1"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-scope-shown-as-full/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 128615,
+      "sha256": "659d39c7d0be39d7c43d504589bf6da71ae90966da600d70cf8915d261887430"
+    },
+    {
+      "kind": "RFQ-001 prepared: the request text lists both items with grade, size and finish",
+      "file": "runs-red-scope-shown-as-full/tablet-834x1112/01-rfq-request-text.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 75143,
+      "sha256": "043224bafec5b967fa6315b0af6ee4876ff507d44a46b6e2a04dddfba36db8f1"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-scope-shown-as-full/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 104984,
+      "sha256": "d4facef7171493513005f43e3087d2fac28e508ccc3dcae4267d593778db798c"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "reply-date-typed",
+          "pass": true,
+          "text": "2026-11-05"
+        },
+        {
+          "id": "the-request-text-lists-each-item-with-its-requirements",
+          "pass": true,
+          "text": "Request for quotation RFQ-001\nPrepared by QA estimator on 2026-10-29. Reply by 2026-11-05.\nPrices in AUD, tax excluded, per the unit shown. Please state the grade, size and finish of each product offered, its lead time, and any exclusions.\n\n1. Fence post: 24 ea. Grade C450, Size 65x65x2.5, Finish Galvanised.\n2. Fence rail: 40 ea. Size 2.4 m, Finish Galvanised."
+        },
+        {
+          "id": "each-offer-shows-its-matched-scope-and-total",
+          "pass": false,
+          "text": "[[\"Supplier A\",\"yes\",\"165200\"],[\"Supplier B\",\"yes\",\"160000\"],[\"Supplier C\",\"yes\",\"96000\"]]"
+        }
+      ],
+      "failure": "desktop-1280x800: each-offer-shows-its-matched-scope-and-total: [[\"Supplier A\",\"yes\",\"165200\"],[\"Supplier B\",\"yes\",\"160000\"],[\"Supplier C\",\"yes\",\"96000\"]]"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "reply-date-typed",
+          "pass": true,
+          "text": "2026-11-05"
+        },
+        {
+          "id": "the-request-text-lists-each-item-with-its-requirements",
+          "pass": true,
+          "text": "Request for quotation RFQ-001\nPrepared by QA estimator on 2026-10-29. Reply by 2026-11-05.\nPrices in AUD, tax excluded, per the unit shown. Please state the grade, size and finish of each product offered, its lead time, and any exclusions.\n\n1. Fence post: 24 ea. Grade C450, Size 65x65x2.5, Finish Galvanised.\n2. Fence rail: 40 ea. Size 2.4 m, Finish Galvanised."
+        },
+        {
+          "id": "each-offer-shows-its-matched-scope-and-total",
+          "pass": false,
+          "text": "[[\"Supplier A\",\"yes\",\"165200\"],[\"Supplier B\",\"yes\",\"160000\"],[\"Supplier C\",\"yes\",\"96000\"]]"
+        }
+      ],
+      "failure": "tablet-834x1112: each-offer-shows-its-matched-scope-and-total: [[\"Supplier A\",\"yes\",\"165200\"],[\"Supplier B\",\"yes\",\"160000\"],[\"Supplier C\",\"yes\",\"96000\"]]"
+    }
+  ],
+  "failure": "desktop-1280x800: each-offer-shows-its-matched-scope-and-total: [[\"Supplier A\",\"yes\",\"165200\"],[\"Supplier B\",\"yes\",\"160000\"],[\"Supplier C\",\"yes\",\"96000\"]] || tablet-834x1112: each-offer-shows-its-matched-scope-and-total: [[\"Supplier A\",\"yes\",\"165200\"],[\"Supplier B\",\"yes\",\"160000\"],[\"Supplier C\",\"yes\",\"96000\"]]",
+  "finishedAt": "2026-10-29T05:25:10.338Z"
+}
