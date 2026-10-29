@@ -24,7 +24,9 @@ The review found things in this note, and in the code it describes, that were wr
   and CSV columns are the same as before (25.066, 21.102 m2, no quantity for the unpitched roof); only the random entity ids and the times differ. The red journey JSON is from 2026-10-27 and was not re-run.
 - **Capture 01 shows a sentence the note left out** (finding 9). The area editor says "Unknown slope permits a projected footprint only. The true roof surface remains unverified." for every roof plane,
   also one with pitch evidence, directly above "True roof surface 21.10 m2" (desktop) or "11.46 m2" (tablet). The sentence is older than this branch (`SourceAreaEditor.tsx` line 66, unchanged from e6fe47a5)
-  but it is in the capture the proof relies on, and it contradicts the figure beside it. It is not changed here: that file is listed by T-04, a verified row, so a change would expire T-04's proof.
+  but it is in the capture the proof relies on, and it contradicts the figure beside it. Captures 01 and 02 below are of that editor and still show the sentence. This work did not change it; it was
+  changed afterwards (2026-10-29, code commit 64ea469da): the editor now says it only while a roof plane has no checked pitch (`proof/growth/2026-10-29-roof-sentence/README.md`, which also names the
+  verified rows that change expired, T-03 and T-04).
 - **"Captures 01 to 03 below show it" cited new-code captures as proof of old behaviour** (finding 42). The red run produced only 01 and 02 (the same git blobs as the green ones: the editor is unchanged)
   and stopped at check 9, before the Takeoff items step, so there is no red capture 03 and no red check of the "Assigned but not counted" part. That part holds by reading the base code (at e6fe47a5
   `measureSourceArea` returned value null for a roof plane without pitch), and capture 03 was made on 26e8c5d1.
