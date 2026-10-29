@@ -2,7 +2,7 @@
 
 ## Scope and finding
 
-This is an evidence-only recheck of the existing N-10 telecommunications and fibre worksheet at product commit `b614b730c6094de2b12fa9868b89c87b63eecc19`. No product source, test file, package manifest, register, coverage output, or test manifest changed on this branch.
+This is an evidence-only recheck of the existing N-10 telecommunications and fibre worksheet. The existing register row names implementation commit `f04a118f2fd692dcab6a9f1edf1a96555f5d81e1`; this recheck tested the integrated product tree at `b614b730c6094de2b12fa9868b89c87b63eecc19`. No product source, test file, package manifest, register, coverage output, or test manifest changed on this branch.
 
 No new product defect was found in the exercised scenarios. The expected-red run used the historical no-N-10 review baseline `cb536986c4137eb01f38643a32e10b5779ad7cc8`; it confirms the tested N-10 flows were absent there. It is not a counterfactual removal from the current integration commit.
 
@@ -23,7 +23,7 @@ Hand checks for the supplied examples:
 - F-01: `2.5 km * 0.2 dB/km = 0.50 dB`; two splices at `0.05 dB` each add `0.10 dB`; total `0.60 dB`.
 - F-02: `2.5 km * 0.2 dB/km = 0.50 dB`; one splice at `0.05 dB` gives `0.55 dB`.
 
-These values were supplied by the synthetic scenario; they are not defaults or a calibrated attenuation table.
+The `0.60 dB` F-01 value is from the base scenario before adding the duplicate S-01 record. After that duplicate is added, F-01 is marked ambiguous and its budget is withheld; F-02 remains calculated at `0.55 dB`. These values were supplied by the synthetic scenario; they are not defaults or a calibrated attenuation table.
 
 ## Viewport limits
 

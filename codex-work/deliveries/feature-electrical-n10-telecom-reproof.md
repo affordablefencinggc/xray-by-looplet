@@ -3,7 +3,8 @@
 ## Branch and state
 
 - Branch: `feature/electrical-n10-telecom-reproof`.
-- Tested product commit: `b614b730c6094de2b12fa9868b89c87b63eecc19`.
+- Existing N-10 implementation commit named by the register row: `f04a118f2fd692dcab6a9f1edf1a96555f5d81e1`.
+- Tested integrated product commit: `b614b730c6094de2b12fa9868b89c87b63eecc19`.
 - H2 evidence checkpoint: `d4a6aef93`.
 - Row: N-10 remains partial and unchecked; this branch is a proof-only recheck. No register state changed.
 - No source, test, manifest, coverage, package manifest, or lockfile changed on this branch. No dependency was installed.
@@ -29,8 +30,8 @@ Multi-view-audit results are separate from the direct viewport runs:
 
 ## Hand-checked figures
 
-- F-01: `2.5 km * 0.2 dB/km = 0.50 dB`; two splices at `0.05 dB` each add `0.10 dB`; total `0.60 dB`.
-- F-02: the same route loss is `0.50 dB`; one splice adds `0.05 dB`; total `0.55 dB`.
+- Base scenario before adding the duplicate S-01 record: F-01 is `2.5 km * 0.2 dB/km + 2 * 0.05 dB = 0.60 dB`; F-02 is `2.5 km * 0.2 dB/km + 1 * 0.05 dB = 0.55 dB`.
+- After duplicate S-01 is added, F-01 is marked ambiguous and its budget is withheld; F-02 remains calculated at `0.55 dB`.
 
 The route lengths, per-kilometre losses and per-splice losses are synthetic or user-entered values. No default factor or licensed attenuation table is asserted.
 
