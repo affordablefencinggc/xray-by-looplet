@@ -6,7 +6,7 @@ Owner decision (Daniel, 2026-10-29, relayed by the chief): stop every page loadi
 
 The script came from one place: `grokExtensionsHeadTags` in `scripts/grok-pwa-shared.mjs`, which `injectGrokPwaHead` and the streaming `createHeadInjector` add to every HTML document. Both the dev/preview Vite plugin (`scripts/grok-pwa-plugin.mjs`) and the deployed Nitro middleware (`server/middleware/grok-pwa.ts`) call that shared code, so one change covers both. `vite.config.ts` only registers the plugin and `index.html` does not name the script; neither needed a change, and neither did the plugin or the middleware.
 
-Removed (commit ce91a4b3): the `<script src="https://grok.com/grok-app-builder/extensions.js" defer>` tag (the "Created with Grok" pill) and the `GROK_EXTENSIONS_SCRIPT_SRC` constant (also from `scripts/grok-pwa-shared.d.mts`). `grokExtensionsHeadTags` now returns only the project-id meta.
+Removed (commit 1bf36462): the `<script src="https://grok.com/grok-app-builder/extensions.js" defer>` tag (the "Created with Grok" pill) and the `GROK_EXTENSIONS_SCRIPT_SRC` constant (also from `scripts/grok-pwa-shared.d.mts`). `grokExtensionsHeadTags` now returns only the project-id meta.
 
 Kept, because the app or its sharing uses them and none makes a request to another host:
 - the web manifest link and `/__grok/manifest.webmanifest` (install as an app, standalone display);
