@@ -146,6 +146,11 @@ export const constructionFormSchema = z.object({
   offlineRequired: z.array(offlineRequiredForm).max(20000).default([]),
   offlineBundled: z.array(offlineBundledForm).max(20000).default([]),
   offlineExpected: z.array(offlineExpectedForm).max(20000).default([]),
+  // From the project: the required list is the project's current drawings and confirmed documents, and what is held is what this
+  // device's own storage held when it was last checked. Older drafts open typed.
+  offlineFromProject: z.boolean().default(false),
+  offlineDeviceCheckedAt: text.default(""),
+  offlineDeviceCopies: z.array(z.object({ documentId: text, sha256: text, sizeBytes: text }).strict()).max(20000).default([]),
   twItems: z.array(twItemForm).max(5000).default([]),
   twCranes: z.array(twCraneForm).max(500).default([]),
   twChart: z.array(twChartForm).max(20000).default([]),
@@ -246,6 +251,9 @@ export const createEmptyConstructionForm = (): ConstructionForm => ({
   offlineRequired: [],
   offlineBundled: [],
   offlineExpected: [],
+  offlineFromProject: false,
+  offlineDeviceCheckedAt: "",
+  offlineDeviceCopies: [],
   twItems: [],
   twCranes: [],
   twChart: [],
@@ -498,6 +506,29 @@ export type ConstructionSafetyResult = Omit<ReturnType<typeof checkSiteSafety>, 
   observationPhotos: Array<{ observationId: string; photoId: string; name: string; sha256: string }>;
 };
 
+/** One file the crew needs offline, read from the project's records. */
+export type OfflineProjectItem = { itemId: string; kind: "drawing" | "checklist"; revision: string; documentId: string; sha256: string; fileName: string | null };
+export type ConstructionOfflineBindingIssue =
+  | { kind: "offline-not-on-device"; itemId: string; itemKind: "drawing" | "checklist"; revision: string }
+  | { kind: "offline-device-not-checked" }
+  | { kind: "offline-drawing-unconfirmed"; itemId: string };
+export type ConstructionOfflineResult = Omit<ReturnType<typeof checkOfflinePackage>, "issues"> & {
+  issues: Array<ReturnType<typeof checkOfflinePackage>["issues"][number] | ConstructionOfflineBindingIssue>;
+  deviceCheck: { checkedAt: string; items: Array<{ itemId: string; kind: "drawing" | "checklist"; revision: string; fileName: string | null; onDevice: boolean }> } | null;
+};
+
+/** The current issue of every drawing in the project's register and every supporting document confirmed current there. */
+export function offlineProjectItems(records: IndustryProjectRecords): OfflineProjectItem[] {
+  const drawings = records.drawings.flatMap((drawing) => {
+    const current = drawing.revisions.find((revision) => revision.documentId === drawing.currentDocumentId && revision.status === "current");
+    return current ? [{ itemId: drawing.label, kind: "drawing" as const, revision: projectRevisionLabel(current), documentId: current.documentId, sha256: current.sha256, fileName: current.fileName }] : [];
+  });
+  const documents = records.supportingDocuments.filter((entry) => entry.reviewState === "confirmed-current").map((entry) => ({
+    itemId: entry.title, kind: "checklist" as const, revision: "as registered", documentId: entry.documentId, sha256: entry.sha256, fileName: entry.fileName,
+  }));
+  return [...drawings, ...documents];
+}
+
 export type ConstructionFormResult = {
   rfiRegister: ConstructionRfiResult | null;
   submittalRegister: ConstructionSubmittalResult | null;
@@ -508,7 +539,7 @@ export type ConstructionFormResult = {
   siteSafety: ConstructionSafetyResult | null;
   progressClaims: ConstructionClaimsResult | null;
   temporaryWorksAndLifts: ConstructionTemporaryWorksResult | null;
-  offlinePackage: ReturnType<typeof checkOfflinePackage> | null;
+  offlinePackage: ConstructionOfflineResult | null;
   syncConflicts: ReturnType<typeof checkSyncConflicts> | null;
   dailySiteReports: ConstructionDsrResult | null;
   punchList: ConstructionPunchResult | null;
@@ -1141,10 +1172,44 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
   const offlineRequiredRows = parsed.offlineRequired.filter((entry) => !rowIsBlank([entry.itemId, entry.revision]));
   const offlineBundledRows = parsed.offlineBundled.filter((entry) => !rowIsBlank([entry.itemId, entry.revision, entry.sha256, entry.sizeBytes]));
   const offlineExpectedRows = parsed.offlineExpected.filter((entry) => !rowIsBlank([entry.itemId, entry.sha256]));
-  const offlinePackage = (): ReturnType<typeof checkOfflinePackage> | null => {
+  const offlinePackage = (): ConstructionOfflineResult | null => {
+    if (parsed.offlineFromProject) {
+      const items = offlineProjectItems(records);
+      const offlineIssues: ConstructionOfflineBindingIssue[] = records.drawings
+        .filter((drawing) => !items.some((item) => item.kind === "drawing" && item.itemId === drawing.label))
+        .map((drawing) => ({ kind: "offline-drawing-unconfirmed" as const, itemId: drawing.label }));
+      if (items.length === 0) throw Error("Offline package: this project has no current drawing or confirmed document to take offline yet.");
+      const checkedAt = parsed.offlineDeviceCheckedAt.trim();
+      const copies = new Map(parsed.offlineDeviceCopies.map((copy) => [copy.documentId, copy]));
+      const held = checkedAt === "" ? [] : items.filter((item) => copies.has(item.documentId));
+      const checked = checkOfflinePackage({
+        required: items.map((item) => ({ itemId: item.itemId, kind: item.kind, revision: item.revision })),
+        bundled: held.map((item) => {
+          const copy = copies.get(item.documentId)!;
+          return { itemId: item.itemId, revision: item.revision, sha256: fingerprintFrom(copy.sha256, `Device copy of ${item.itemId} fingerprint`), sizeBytes: Number(copy.sizeBytes) || 0 };
+        }),
+        expectedHashes: items.map((item) => ({ itemId: item.itemId, sha256: item.sha256 })),
+      });
+      // A file the check did not find on this device is said as such; before any check, one sentence says so instead.
+      const engineIssues = checkedAt === ""
+        ? []
+        : checked.issues.map((issue) => {
+          if (issue.kind !== "missing-from-package") return issue;
+          const item = items.find((candidate) => candidate.itemId === issue.itemId)!;
+          return { kind: "offline-not-on-device" as const, itemId: item.itemId, itemKind: item.kind, revision: item.revision };
+        });
+      if (checkedAt === "") offlineIssues.unshift({ kind: "offline-device-not-checked" });
+      const issues = [...offlineIssues, ...engineIssues];
+      return {
+        ...checked,
+        complete: issues.length === 0,
+        issues,
+        deviceCheck: checkedAt === "" ? null : { checkedAt, items: items.map((item) => ({ itemId: item.itemId, kind: item.kind, revision: item.revision, fileName: item.fileName, onDevice: copies.has(item.documentId) })) },
+      };
+    }
     if (offlineRequiredRows.length === 0 && offlineBundledRows.length === 0 && offlineExpectedRows.length === 0) return null;
     if (offlineRequiredRows.length === 0) throw Error("Offline package: enter at least one required item.");
-    return checkOfflinePackage({
+    const typedPackage = checkOfflinePackage({
       required: offlineRequiredRows.map((entry, index) => ({
         itemId: requiredText(entry.itemId, `Required item ${index + 1} id`),
         kind: entry.kind,
@@ -1162,6 +1227,7 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
         sha256: fingerprintFrom(entry.sha256, `Expected fingerprint ${index + 1}`),
       })),
     });
+    return { ...typedPackage, deviceCheck: null };
   };
   const syncServerRows = parsed.syncServer.filter((entry) => !rowIsBlank([entry.recordId, entry.version, entry.sha256]));
   const syncPushRows = parsed.syncPushes.filter((entry) => !rowIsBlank([entry.device, entry.recordId, entry.baseVersion, entry.sha256, entry.editedAt]));
