@@ -1,0 +1,13 @@
+diff --git a/src/studio/modelViewSnapshot.ts b/src/studio/modelViewSnapshot.ts
+index 95dd234f5..d32cabe0e 100644
+--- a/src/studio/modelViewSnapshot.ts
++++ b/src/studio/modelViewSnapshot.ts
+@@ -285,7 +285,7 @@ export function pruneStoredModelViews(projectId: string, documents: ReadonlyArra
+       // An authored design's record is not a drawing's: it goes only when the design now shown is a later revision (see DESIGNED_VIEW_DOCUMENT_ID).
+       const parts = recordKeyParts(key);
+       if (!parts || parts[0] !== projectId) continue;
+-      if (parts[1] !== DESIGNED_VIEW_DOCUMENT_ID) mine.push(key);
++      if (true) mine.push(key); // BREAK (R-07/R-08 red): the drawings' clean-up removes the design record
+       else if (validSha(currentDesignSha256) && parts[2] !== currentDesignSha256) mine.push(key);
+     }
+   } catch { return { removed: 0 }; }

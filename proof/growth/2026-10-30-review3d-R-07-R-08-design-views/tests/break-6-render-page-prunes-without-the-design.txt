@@ -1,0 +1,184 @@
+break: src/studio/RenderStudio.tsx
+  - sha256: d.sha256 })), boundDesignSha); }
+  + sha256: d.sha256 }))); }
+exit 1
+
+▶ which model the Render page records
+  ✔ is the authored design while it is the model last shown in Model (1.9226ms)
+  ✔ is the open drawing otherwise: its own model shown, a design of another drawing, an earlier design revision, another project (0.3108ms)
+✔ which model the Render page records (2.7976ms)
+▶ a recorded design view on this device
+  ✔ is recorded under the design, read back after the session forgets it, and kept by the drawing clean-up (0.8012ms)
+  ✔ an earlier design revision's record goes once a later revision is the design shown; another project's, and the drawing's, stay (0.4196ms)
+✔ a recorded design view on this device (1.3346ms)
+▶ the Render page
+  ✖ records, reads back and restores the target model, and says when it is the authored design (1.1736ms)
+✖ the Render page (1.2746ms)
+ℹ tests 5
+ℹ suites 3
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 129.0299
+
+✖ failing tests:
+
+test at src\studio\renderViewTarget.test.ts:98:3
+✖ records, reads back and restores the target model, and says when it is the authored design (1.1736ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /pruneStoredModelViews\(s\.job\.id, s\.job\.documents\.map\(\(d\) => \(\{ id: d\.id, sha256: d\.sha256 \}\)\), boundDesignSha\)/. Input:
+  
+  'import {SiteImport} from "./SiteImport";\n' +
+    'import { useEffect, useState, useSyncExternalStore } from "react";\n' +
+    'import { Bot, Camera, Download, Image as ImageIcon, Shield, Sliders } from "lucide-react";\n' +
+    'import { renderMaterialsForProject, useStudio } from "./store";\n' +
+    'import { latestModelView, loadRecordedModelView, recordedModelView, recordedViewIsSaved, matchingModelView, recordModelView, requestViewRestore, subscribeModelViews, ANNOTATION_MAX, annotationLength, annotationProblem, pruneStoredModelViews, recordBlockedReason, storedViewIsUnreadable, type ModelViewSnapshot } from "./modelViewSnapshot";\n' +
+    'import { McpChatDialog } from "./McpChatDialog";\n' +
+    'import { activePlanForCurrentProject } from "./activePlanScope";\n' +
+    'import { renderDesignSha256, renderViewTarget } from "./renderViewTarget";\n' +
+    'import { clearLatestRender, currentRenderDisplayScope, latestRenderMatchesScope, storedArchitectDesignRevision, useLatestRender } from "./assistant/renderTool";\n' +
+    '\n' +
+    'const emptyView = () => null;\n' +
+    'const cameraSummary = (snapshot: ModelViewSnapshot) => `${snapshot.camera.projection} · position ${snapshot.camera.position.map(value => value.toFixed(2)).join(", ")} · zoom ${snapshot.camera.zoom.toFixed(2)}`;\n' +
+    '\n' +
+    'export function RenderStudio() {\n' +
+    '  const s = useStudio();\n' +
+    '  const [statusMsg, setStatusMsg] = useState<string | null>(null);\n' +
+    '  const [mcpOpen, setMcpOpen] = useState(false);\n' +
+    '  const [snapshotNote, setSnapshotNote] = useState("");\n' +
+    '  const [unreadable, setUnreadable] = useState(false);\n' +
+    '  const materials = renderMaterialsForProject(s);\n' +
+    '  const latest = useSyncExternalStore(subscribeModelViews, latestModelView, emptyView);\n' +
+    '  const saved = useSyncExternalStore(subscribeModelViews, recordedModelView, emptyView);\n' +
+    '  const source = activePlanForCurrentProject(s);\n' +
+    "  // R-07/R-08: the open drawing's model, or the authored design while it is the model last shown in Model (renderViewTarget.ts).\n" +
+    '  const target = renderViewTarget({ projectId: s.job.id, activeDocumentId: s.job.activeDocumentId, source, design: s.designedBuilding, designScope: s.designedBuildingScope, latest });\n' +
+    '  const blockedReason = useSyncExternalStore(subscribeModelViews, recordBlockedReason, recordBlockedReason);\n' +
+    '  const noteProblem = annotationProblem(snapshotNote);\n' +
+    '  const available = !blockedReason && matchingModelView(latest, s.job.id, target?.documentId, target?.sha256);\n' +
+    '  const captured = matchingModelView(saved, s.job.id, target?.documentId, target?.sha256);\n' +
+    '  // Why Record camera is off, in words on the page (a hover title does not exist on a tablet), whatever the cause.\n' +
+    `  const offReason = blockedReason ?? noteProblem ?? (!target ? "Open a drawing first. Then show its model in Model, adjust the view and come back to record it." : !available ? "The model on screen in Model is not this drawing's. Show this drawing's model in Model (Visualise > 3D viewer), adjust the view, then come back to record it." : null);\n` +
+    '  // R-08: a view recorded earlier for this project and source is read back from this device (a reload empties the session).\n' +
+    '  // A stored record that cannot be read is said on the page and left in storage (it is replaced only when a new view is recorded).\n' +
+    '  useEffect(() => {\n' +
+    '    if (!target) { setUnreadable(false); return; }\n' +
+    '    const loaded = loadRecordedModelView(s.job.id, target.documentId, target.sha256);\n' +
+    '    setUnreadable(!loaded && storedViewIsUnreadable(s.job.id, target.documentId, target.sha256));\n' +
+    '  }, [s.job.id, target?.documentId, target?.sha256]);\n' +
+    '  // A record is dropped only when its own drawing is no longer in this project or its source bytes changed; never on a switch of drawing or project, and never before the project has loaded.\n' +
+    '  // R-07/R-08: while a design is shown with this drawing, a record of an earlier revision of it is dropped too (its view can no longer be restored).\n' +
+    '  const boundDesignSha = renderDesignSha256({ projectId: s.job.id, activeDocumentId: s.job.activeDocumentId, source, design: s.designedBuilding, designScope: s.designedBuildingScope });\n' +
+    '  useEffect(() => { if (s.persistenceHydrated) pruneStoredModelViews(s.job.id, s.job.documents.map((d) => ({ id: d.id, sha256: d.sha256 }))); }, [s.persistenceHydrated, s.job.id, s.job.documents, boundDesignSha]);\n' +
+    '  const latestRender = useLatestRender((state) => state.latest);\n' +
+    '  const renderScope = currentRenderDisplayScope(s, storedArchitectDesignRevision(s.job.id));\n' +
+    '  const renderMatches = renderScope !== null && latestRenderMatchesScope(latestRender, renderScope);\n' +
+    '\n' +
+    '  const handleCaptureCamera = () => {\n' +
+    '    if (!target || !available) return;\n' +
+    '    if (noteProblem) { setStatusMsg(noteProblem); return; }\n' +
+    '    try {\n' +
+    '      const view = recordModelView(s.job.id, target.documentId, target.sha256, snapshotNote);\n' +
+    '      setUnreadable(false);\n' +
+    '      setStatusMsg(`Model camera recorded: ${cameraSummary(view)}`);\n' +
+    '    } catch (error) {\n' +
+    '      setStatusMsg(error instanceof Error ? error.message : "The camera could not be recorded.");\n' +
+    '    }\n' +
+    '  };\n' +
+    '\n' +
+    '  const handleRestoreCamera = () => {\n' +
+    '    if (!captured) return;\n' +
+    '    requestViewRestore(captured);\n' +
+    '    s.setPane("model");\n' +
+    '  };\n' +
+    '\n' +
+    '  const handleExportBrief = () => {\n' +
+    '    if (!target || !captured) return;\n' +
+    '    const brief = {\n' +
+    '      kind: "xray-local-render-brief",\n' +
+    '      planName: target.name,\n' +
+    '      sourceDocumentId: target.documentId,\n' +
+    '      sourceSha256: target.sha256,\n' +
+    '      sheet: s.sheet + 1,\n' +
+    '      camera: captured.camera,\n' +
+    '      modelView: captured,\n' +
+    '      appearanceDirection: materials,\n' +
+    '      provider: null,\n' +
+    '      renderStatus: "unavailable",\n' +
+    '      note: "This local brief contains no generated image and makes no geometry-verification claim.",\n' +
+    '    };\n' +
+    '    const url = URL.createObjectURL(new Blob([JSON.stringify(brief, null, 2)], { type: "application/json" }));\n' +
+    '    const anchor = document.createElement("a");\n' +
+    '    anchor.href = url;\n' +
+    '    anchor.download = `xray-render-brief-sheet-${s.sheet + 1}.json`;\n' +
+    '    anchor.click();\n' +
+    '    URL.revokeObjectURL(url);\n' +
+    '    setStatusMsg("Local camera/reference brief downloaded.");\n' +
+    '  };\n' +
+    '\n' +
+    '  const handleDownloadRender = () => {\n' +
+    '    if (!latestRender || !renderMatches) return;\n' +
+    '    const [, base64 = ""] = latestRender.imageDataUrl.split(",", 2);\n' +
+    '    const binary = atob(base64), bytes = new Uint8Array(binary.length);\n' +
+    '    for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);\n' +
+    '    const url = URL.createObjectURL(new Blob([bytes], { type: latestRender.mimeType }));\n' +
+    '    const anchor = document.createElement("a");\n' +
+    '    anchor.href = url;\n' +
+    '    anchor.download = `xray-ai-render-sheet-${latestRender.view.sheet}.${latestRender.mimeType === "image/jpeg" ? "jpg" : latestRender.mimeType === "image/webp" ? "webp" : "png"}`;\n' +
+    '    anchor.click();\n' +
+    '    URL.revokeObjectURL(url);\n' +
+    '    setStatusMsg("AI render image downloaded. It is an illustration, not evidence.");\n' +
+    '  };\n' +
+    '\n' +
+    '  return (\n' +
+    '    <div className="render-workspace flex flex-1 flex-col gap-3 overflow-y-auto pr-1">\n' +
+    '      <SiteImport key={s.job.id} projectId={s.job.id} />\n' +
+    '      <div>\n' +
+    '        <div className="kicker">Camera / reference brief</div>\n' +
+    '        <h1 className="mt-0.5 text-2xl font-semibold tracking-tight">Render</h1>\n' +
+    '        <p className="mt-1 max-w-3xl text-xs leading-relaxed text-muted">\n' +
+    '          Record the last source-matched Model camera and an appearance direction. This brief contains structured\n' +
+    '          camera data and source identity. This page does not generate images and reference-photo import is unavailable; the\n' +
+    "          assistant's render tool can place an AI visualisation of a captured 3D view below when the operator has enabled it.\n" +
+    '        </p>\n' +
+    '      </div>\n' +
+    '\n' +
+    '      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">\n' +
+    '        <StatusCard label="Verified plan bytes" value={source ? "Ready" : "Missing"} note={source?.name ?? "Open a plan first"} />\n' +
+    '        <StatusCard label="Selected sheet" value={`Sheet ${s.sheet + 1}`} note="Local workbench selection" />\n' +
+    '        <StatusCard label="Camera brief" value={captured ? "Recorded" : "Not recorded"} note={(target?.designed ? "Authored design · " : "") + (captured ? cameraSummary(captured) : "Visit Model with this source, then record its camera")} />\n' +
+    '        <StatusCard label="Image renderer" value={renderMatches && latestRender ? "AI visualisation via assistant" : "Unavailable"} note={renderMatches && latestRender ? `${latestRender.model} · ${new Date(latestRender.at).toLocaleTimeString()} · session memory only` : "No image renderer is implemented on this page"} />\n' +
+    '      </div>\n' +
+    '\n' +
+    '      <div className="flex flex-wrap items-center gap-2">\n' +
+    '        <button type="button" className="pill inline-flex items-center gap-1.5" onClick={() => s.setPane("model")}>\n' +
+    '          <Sliders className="size-3.5 text-blue" /> Adjust Model camera\n' +
+    '        </button>\n' +
+    '        <label className="flex items-center gap-1.5 text-xs text-muted">Snapshot note\n' +
+    '          <input type="text" className="w-64 rounded border border-line bg-paper px-2 py-1 text-xs text-ink" value={snapshotNote} aria-invalid={noteProblem ? true : undefined} aria-describedby="snapshot-note-count" onChange={(e) => setSnapshotNote(e.target.value)} placeholder="Optional, kept with the recorded view" />\n' +
+    '        </label>\n' +
+    '        <button type="button" className="pill inline-flex items-center gap-1.5" onClick={handleCaptureCamera} disabled={!available || !!noteProblem} title={blockedReason ?? noteProblem ?? (available ? "Record the last source-matched Model camera" : "Open this source in Model first")}>\n' +
+    '          <Camera className="size-3.5 text-blue" /> Record camera\n' +
+    '        </button>\n' +
+    '        <span id="snapshot-note-count" data-testid="snapshot-note-count" className={`font-mono text-[11px] ${noteProblem ? "text-red-700" : "text-muted"}`} aria-live="polite">{annotationLength(snapshotNote)} / {ANNOTATION_MAX}</span>\n' +
+    '        {target?.designed && <p className="basis-full text-xs text-muted" data-testid="render-view-target">The model in Model is your authored design, {target.name}: its view is recorded and restored here, and kept on this device (one per project).</p>}\n' +
+    '        {offReason && <p '... 9647 more characters
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/renderViewTarget.test.ts:107:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at node:internal/test_runner/test:1867:71
+      at node:internal/per_context/primordials:504:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:478:3)
+      at node:internal/per_context/primordials:504:9
+      at Array.map (<anonymous>) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'import {SiteImport} from "./SiteImport";\nimport { useEffect, useState, useSyncExternalStore } from "react";\nimport { Bot, Camera, Download, Image as ImageIcon, Shield, Sliders } from "lucide-react";\nimport { renderMaterialsForProject, useStudio } from "./store";\nimport { latestModelView, loadRecordedModelView, recordedModelView, recordedViewIsSaved, matchingModelView, recordModelView, requestViewRestore, subscribeModelViews, ANNOTATION_MAX, annotationLength, annotationProblem, pruneStoredModelViews, recordBlockedReason, storedViewIsUnreadable, type ModelViewSnapshot } from "./modelViewSnapshot";\nimport { McpChatDialog } from "./McpChatDialog";\nimport { activePlanForCurrentProject } from "./activePlanScope";\nimport { renderDesignSha256, renderViewTarget } from "./renderViewTarget";\nimport { clearLatestRender, currentRenderDisplayScope, latestRenderMatchesScope, storedArchitectDesignRevision, useLatestRender } from "./assistant/renderTool";\n\nconst emptyView = () => null;\nconst cameraSummary = (snapshot: ModelViewSnapshot) => `${snapshot.camera.projection} · position ${snapshot.camera.position.map(value => value.toFixed(2)).join(", ")} · zoom ${snapshot.camera.zoom.toFixed(2)}`;\n\nexport function RenderStudio() {\n  const s = useStudio();\n  const [statusMsg, setStatusMsg] = useState<string | null>(null);\n  const [mcpOpen, setMcpOpen] = useState(false);\n  const [snapshotNote, setSnapshotNote] = useState("");\n  const [unreadable, setUnreadable] = useState(false);\n  const materials = renderMaterialsForProject(s);\n  const latest = useSyncExternalStore(subscribeModelViews, latestModelView, emptyView);\n  const saved = useSyncExternalStore(subscribeModelViews, recordedModelView, emptyView);\n  const source = activePlanForCurrentProject(s);\n  // R-07/R-08: the open drawing\'s model, or the authored design while it is the model last shown in Model (renderViewTarget.ts).\n  const target = renderViewTarget({ projectId: s.job.id, activeDocumentId: s.job.activeDocumentId, source, design: s.designedBuilding, designScope: s.designedBuildingScope, latest });\n  const blockedReason = useSyncExternalStore(subscribeModelViews, recordBlockedReason, recordBlockedReason);\n  const noteProblem = annotationProblem(snapshotNote);\n  const available = !blockedReason && matchingModelView(latest, s.job.id, target?.documentId, target?.sha256);\n  const captured = matchingModelView(saved, s.job.id, target?.documentId, target?.sha256);\n  // Why Record camera is off, in words on the page (a hover title does not exist on a tablet), whatever the cause.\n  const offReason = blockedReason ?? noteProblem ?? (!target ? "Open a drawing first. Then show its model in Model, adjust the view and come back to record it." : !available ? "The model on screen in Model is not this drawing\'s. Show this drawing\'s model in Model (Visualise > 3D viewer), adjust the view, then come back to record it." : null);\n  // R-08: a view recorded earlier for this project and source is read back from this device (a reload empties the session).\n  // A stored record that cannot be read is said on the page and left in storage (it is replaced only when a new view is recorded).\n  useEffect(() => {\n    if (!target) { setUnreadable(false); return; }\n    const loaded = loadRecordedModelView(s.job.id, target.documentId, target.sha256);\n    setUnreadable(!loaded && storedViewIsUnreadable(s.job.id, target.documentId, target.sha256));\n  }, [s.job.id, target?.documentId, target?.sha256]);\n  // A record is dropped only when its own drawing is no longer in this project or its source bytes changed; never on a switch of drawing or project, and never before the project has loaded.\n  // R-07/R-08: while a design is shown with this drawing, a record of an earlier revision of it is dropped too (its view can no longer be restored).\n  const boundDesignSha = renderDesignSha256({ projectId: s.job.id, activeDocumentId: s.job.activeDocumentId, source, design: s.designedBuilding, designScope: s.designedBuildingScope });\n  useEffect(() => { if (s.persistenceHydrated) pruneStoredModelViews(s.job.id, s.job.documents.map((d) => ({ id: d.id, sha256: d.sha256 }))); }, [s.persistenceHydrated, s.job.id, s.job.documents, boundDesignSha]);\n  const latestRender = useLatestRender((state) => state.latest);\n  const renderScope = currentRenderDisplayScope(s, storedArchitectDesignRevision(s.job.id));\n  const renderMatches = renderScope !== null && latestRenderMatchesScope(latestRender, renderScope);\n\n  const handleCaptureCamera = () => {\n    if (!target || !available) return;\n    if (noteProblem) { setStatusMsg(noteProblem); return; }\n    try {\n      const view = recordModelView(s.job.id, target.documentId, target.sha256, snapshotNote);\n      setUnreadable(false);\n      setStatusMsg(`Model camera recorded: ${cameraSummary(view)}`);\n    } catch (error) {\n      setStatusMsg(error instanceof Error ? error.message : "The camera could not be recorded.");\n    }\n  };\n\n  const handleRestoreCamera = () => {\n    if (!captured) return;\n    requestViewRestore(captured);\n    s.setPane("model");\n  };\n\n  const handleExportBrief = () => {\n    if (!target || !captured) return;\n    const brief = {\n      kind: "xray-local-render-brief",\n      planName: target.name,\n      sourceDocumentId: target.documentId,\n      sourceSha256: target.sha256,\n      sheet: s.sheet + 1,\n      camera: captured.camera,\n      modelView: captured,\n      appearanceDirection: materials,\n      provider: null,\n      renderStatus: "unavailable",\n      note: "This local brief contains no generated image and makes no geometry-verification claim.",\n    };\n    const url = URL.createObjectURL(new Blob([JSON.stringify(brief, null, 2)], { type: "application/json" }));\n    const anchor = document.createElement("a");\n    anchor.href = url;\n    anchor.download = `xray-render-brief-sheet-${s.sheet + 1}.json`;\n    anchor.click();\n    URL.revokeObjectURL(url);\n    setStatusMsg("Local camera/reference brief downloaded.");\n  };\n\n  const handleDownloadRender = () => {\n    if (!latestRender || !renderMatches) return;\n    const [, base64 = ""] = latestRender.imageDataUrl.split(",", 2);\n    const binary = atob(base64), bytes = new Uint8Array(binary.length);\n    for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);\n    const url = URL.createObjectURL(new Blob([bytes], { type: latestRender.mimeType }));\n    const anchor = document.createElement("a");\n    anchor.href = url;\n    anchor.download = `xray-ai-render-sheet-${latestRender.view.sheet}.${latestRender.mimeType === "image/jpeg" ? "jpg" : latestRender.mimeType === "image/webp" ? "webp" : "png"}`;\n    anchor.click();\n    URL.revokeObjectURL(url);\n    setStatusMsg("AI render image downloaded. It is an illustration, not evidence.");\n  };\n\n  return (\n    <div className="render-workspace flex flex-1 flex-col gap-3 overflow-y-auto pr-1">\n      <SiteImport key={s.job.id} projectId={s.job.id} />\n      <div>\n        <div className="kicker">Camera / reference brief</div>\n        <h1 className="mt-0.5 text-2xl font-semibold tracking-tight">Render</h1>\n        <p className="mt-1 max-w-3xl text-xs leading-relaxed text-muted">\n          Record the last source-matched Model camera and an appearance direction. This brief contains structured\n          camera data and source identity. This page does not generate images and reference-photo import is unavailable; the\n          assistant\'s render tool can place an AI visualisation of a captured 3D view below when the operator has enabled it.\n        </p>\n      </div>\n\n      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">\n        <StatusCard label="Verified plan bytes" value={source ? "Ready" : "Missing"} note={source?.name ?? "Open a plan first"} />\n        <StatusCard label="Selected sheet" value={`Sheet ${s.sheet + 1}`} note="Local workbench selection" />\n        <StatusCard label="Camera brief" value={captured ? "Recorded" : "Not recorded"} note={(target?.designed ? "Authored design · " : "") + (captured ? cameraSummary(captured) : "Visit Model with this source, then record its camera")} />\n        <StatusCard label="Image renderer" value={renderMatches && latestRender ? "AI visualisation via assistant" : "Unavailable"} note={renderMatches && latestRender ? `${latestRender.model} · ${new Date(latestRender.at).toLocaleTimeString()} · session memory only` : "No image renderer is implemented on this page"} />\n      </div>\n\n      <div className="flex flex-wrap items-center gap-2">\n        <button type="button" className="pill inline-flex items-center gap-1.5" onClick={() => s.setPane("model")}>\n          <Sliders className="size-3.5 text-blue" /> Adjust Model camera\n        </button>\n        <label className="flex items-center gap-1.5 text-xs text-muted">Snapshot note\n          <input type="text" className="w-64 rounded border border-line bg-paper px-2 py-1 text-xs text-ink" value={snapshotNote} aria-invalid={noteProblem ? true : undefined} aria-describedby="snapshot-note-count" onChange={(e) => setSnapshotNote(e.target.value)} placeholder="Optional, kept with the recorded view" />\n        </label>\n        <button type="button" className="pill inline-flex items-center gap-1.5" onClick={handleCaptureCamera} disabled={!available || !!noteProblem} title={blockedReason ?? noteProblem ?? (available ? "Record the last source-matched Model camera" : "Open this source in Model first")}>\n          <Camera className="size-3.5 text-blue" /> Record camera\n        </button>\n        <span id="snapshot-note-count" data-testid="snapshot-note-count" className={`font-mono text-[11px] ${noteProblem ? "text-red-700" : "text-muted"}`} aria-live="polite">{annotationLength(snapshotNote)} / {ANNOTATION_MAX}</span>\n        {target?.designed && <p className="basis-full text-xs text-muted" data-testid="render-view-target">The model in Model is your authored design, {target.name}: its view is recorded and restored here, and kept on this device (one per project).</p>}\n        {offReason && <p '... 9647 more characters,
+    expected: /pruneStoredModelViews\(s\.job\.id, s\.job\.documents\.map\(\(d\) => \(\{ id: d\.id, sha256: d\.sha256 \}\)\), boundDesignSha\)/,
+    operator: 'match',
+    diff: 'simple'
+  }
