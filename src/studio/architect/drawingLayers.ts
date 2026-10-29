@@ -237,3 +237,44 @@ export function placeOnCurrentLayer(previous: ArchitectProject, draft: Architect
   for (const key of OWN) for (const r of records(q, key)) if (!before.has(r.id) && r.layerId === undefined) { r.layerId = layerId; touched = true; }
   return touched ? q : draft;
 }
+
+// ---- what the layers panel shows -----------------------------------------------------------------------------------------------------------------------------------------------
+
+/** The layer new objects are drawn on: the one asked for when the design has it, otherwise the default layer (a layer that was deleted, a design that was replaced). */
+export const currentLayerOf = (p: ArchitectProject, id: string | undefined): string => (id && layersOf(p).some((l) => l.id === id) ? id : DEFAULT_LAYER_ID);
+
+export type LayerRow = {
+  layer: DrawingLayer;
+  /** How many objects the layer holds. */
+  objects: number;
+  /** How many of the selected objects are on it. */
+  selected: number;
+  /** New objects are drawn on it. */
+  current: boolean;
+  /** It is the only layer shown, and the design has more than one. */
+  isolated: boolean;
+};
+export function layerRows(p: ArchitectProject, selection: readonly string[], currentLayerId?: string): LayerRow[] {
+  const table = layersOf(p), counts = layerCounts(p), index = layerIndex(p), current = currentLayerOf(p, currentLayerId), shown = table.filter((l) => l.visible), picked = new Map<string, number>();
+  for (const id of new Set(selection)) {
+    const layer = id === SECTION_ID ? undefined : index.get(id);
+    if (layer) picked.set(layer, (picked.get(layer) ?? 0) + 1);
+  }
+  return table.map((layer) => ({ layer, objects: counts.get(layer.id) ?? 0, selected: picked.get(layer.id) ?? 0, current: layer.id === current, isolated: table.length > 1 && shown.length === 1 && shown[0]!.id === layer.id }));
+}
+
+/** Why drawing on the current layer would not do what a person expects, or null: a hidden layer shows nothing that is drawn on it, and nothing can be added to a locked one. */
+export function currentLayerWarning(p: ArchitectProject, currentLayerId?: string): string | null {
+  const layer = layersOf(p).find((l) => l.id === currentLayerOf(p, currentLayerId))!;
+  if (!layer.visible) return `New objects are going onto the hidden layer "${layer.name}", so they will not show. Show the layer or make another one current.`;
+  if (layer.locked) return `The current layer "${layer.name}" is locked, so nothing can be added to it. Unlock it or make another layer current.`;
+  return null;
+}
+
+/** Move the selected objects to a layer. `moved` counts every object that changes layer, the doors and dimensions that follow a moved wall included; it is 0 when they are all there already. */
+export function moveSelectionToLayer(p: ArchitectProject, selection: readonly string[], layerId: string): { draft: ArchitectProject; moved: number } {
+  const before = layerIndex(p), draft = moveToLayer(p, [...selection], layerId), after = layerIndex(draft);
+  let moved = 0;
+  for (const [id, layer] of before) if (id !== SECTION_ID && after.get(id) !== layer) moved++;
+  return { draft, moved };
+}

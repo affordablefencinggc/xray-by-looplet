@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { demonstration, removeEntity, revise, validateProject, type ArchitectProject } from "./model.ts";
 import {
   DEFAULT_LAYER_ID, addLayer, defaultLayer, describeLockedViolations, hiddenIds, isolateLayer, layerCounts, layerIdOf, layersOf, lockedIds, lockedViolations, moveToLayer, placeOnCurrentLayer, removeLayer,
-  renameLayer, setLayerLocked, setLayerVisible, showAllLayers, withoutHidden,
+  renameLayer, setLayerLocked, setLayerVisible, showAllLayers, withoutHidden, currentLayerOf, currentLayerWarning, layerRows, moveSelectionToLayer,
 } from "./drawingLayers.ts";
 import { primitives } from "./drawing.ts";
 import { rooms } from "./geometry.ts";
@@ -271,4 +271,36 @@ test("C-06: a layer change is worded for undo and for the preview: 'change layer
   const locked = revise(p, setLayerLocked(p, existing, true));
   const refused = previewDraft(locked, moveToLayer(locked, [wallNamed(p, "Wall 1").id], DEFAULT_LAYER_ID));
   assert.match(refused.refusal ?? "", /Wall 1 is on the locked layer "Existing"/, "the preview says why a batch edit is refused");
+});
+
+test("C-06: the layers panel's rows count what each layer holds and what is selected on it, a hidden or locked current layer is warned about, and a move says how many objects changed layer", () => {
+  const { p, existing } = withExisting(), wall1 = wallNamed(p, "Wall 1"), wall3 = wallNamed(p, "Wall 3"), door = openingTagged(p, "D01");
+  const total = [...layerCounts(p).values()].reduce((a, b) => a + b, 0);
+  const rows = layerRows(p, [wall1.id, wall3.id, "section", "not-an-object"], existing);
+  assert.deepEqual(rows.map((r) => [r.layer.name, r.objects, r.selected, r.current, r.isolated]), [["General", total - 5, 1, false, false], ["Existing", 5, 1, true, false]], "Wall 1 is on Existing, Wall 3 on General, and the section line and an id that is no object are not counted");
+  assert.equal(currentLayerOf(p, "deleted-layer"), DEFAULT_LAYER_ID, "a layer that is gone falls back to the default layer");
+  assert.equal(layerRows(p, [], "deleted-layer").find((r) => r.current)!.layer.id, DEFAULT_LAYER_ID);
+  assert.deepEqual(layerRows(demonstration("none"), [], undefined).map((r) => [r.layer.name, r.current, r.isolated]), [["General", true, false]], "a design with no table shows its one default layer, and one layer is not isolated");
+
+  const alone = isolateLayer(p, existing);
+  assert.deepEqual(layerRows(alone, [], existing).map((r) => r.isolated), [false, true], "the only layer shown is the isolated one");
+  assert.deepEqual(layerRows(showAllLayers(alone), [], existing).map((r) => r.isolated), [false, false], "show all ends the isolation");
+  assert.deepEqual(layerRows(setLayerVisible(setLayerVisible(p, existing, false), DEFAULT_LAYER_ID, false), [], existing).map((r) => r.isolated), [false, false], "nothing shown is not isolation either");
+
+  assert.equal(currentLayerWarning(p, existing), null);
+  assert.match(currentLayerWarning(setLayerVisible(p, existing, false), existing)!, /going onto the hidden layer "Existing", so they will not show/);
+  assert.match(currentLayerWarning(setLayerLocked(p, existing, true), existing)!, /current layer "Existing" is locked, so nothing can be added to it/);
+  assert.match(currentLayerWarning(setLayerLocked(setLayerVisible(p, existing, false), existing, true), existing)!, /hidden layer/, "hidden is said first");
+
+  const moved = moveSelectionToLayer(p, [wall3.id], existing);
+  assert.ok(moved.moved >= 2, "Wall 3 and the door D01 that follows it");
+  assert.equal(layerIdOf(moved.draft, wall3.id), existing);
+  assert.equal(layerIdOf(moved.draft, door.id), existing, "the door follows its wall");
+  assert.equal(moved.moved, layerCounts(moved.draft).get(existing)! - layerCounts(p).get(existing)!, "every object that changed layer is counted once");
+  const again = moveSelectionToLayer(moved.draft, [wall3.id], existing);
+  assert.equal(again.moved, 0, "they are there already");
+  assert.equal(objects(again.draft), objects(moved.draft));
+  const back = moveSelectionToLayer(p, [wall1.id], DEFAULT_LAYER_ID);
+  assert.equal(back.draft.walls.find((w) => w.id === wall1.id)!.layerId, undefined, "the default layer is stored as no layer id");
+  assert.equal(moveSelectionToLayer(p, ["section"], existing).moved, 0, "the section line has no layer of its own");
 });
