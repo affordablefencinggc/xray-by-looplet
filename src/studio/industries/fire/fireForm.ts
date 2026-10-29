@@ -137,7 +137,9 @@ function checkedInputs(form: unknown) {
 export function calculateFireForm(form: unknown): FireFormResult {
   const checked = checkedInputs(form);
   if (checked === null) return { fireServices: null, demand: null };
-  const review = fireFormSchema.parse(form).review ?? null;
+  // A review is of figures: with no schedule and no demand there is nothing it can have reviewed, so a
+  // stored one (an earlier build let a basis alone be reviewed) is not reported as reviewed.
+  const review = hasFigures(checked) ? fireFormSchema.parse(form).review ?? null : null;
   return {
     fireServices: checked.schedule === null ? null : checkFireServicesDraft(checked.schedule),
     demand: checkFireDemandDraft({ basis: checked.basis, demand: checked.demand, fingerprint: checked.fingerprint, review }),
@@ -147,15 +149,20 @@ export function calculateFireForm(form: unknown): FireFormResult {
 /** The fingerprint a review of these inputs would carry. Throws when the inputs cannot be checked. */
 export function fireReviewFingerprint(form: unknown): string {
   const checked = checkedInputs(form);
-  if (checked === null) throw Error("Enter the figures before recording a review.");
+  if (checked === null || !hasFigures(checked)) throw Error("Enter the figures before recording a review.");
   return checked.fingerprint;
+}
+
+/** Figures are a coverage schedule or a demand; a design basis on its own is not something to review. */
+function hasFigures(checked: NonNullable<ReturnType<typeof checkedInputs>>): boolean {
+  return checked.schedule !== null || checked.demand !== null;
 }
 
 /** Records that the named person reviewed exactly these inputs on this basis. The name is typed, not
  * a signed-in identity. Any later change to an input or to the basis puts the review out of date. */
 export function recordFireReview(form: FireForm, reviewer: string, reviewedAt: string): FireForm {
   const checked = checkedInputs(form);
-  if (checked === null) throw Error("Enter the figures before recording a review.");
+  if (checked === null || !hasFigures(checked)) throw Error("Enter the figures before recording a review.");
   if (checked.basis === null) throw Error("State the standard, edition and jurisdiction before recording a review.");
   if (reviewer.trim() === "") throw Error("Enter the reviewer's name before recording a review.");
   if (reviewedAt.trim() === "") throw Error("Enter the review date before recording a review.");
