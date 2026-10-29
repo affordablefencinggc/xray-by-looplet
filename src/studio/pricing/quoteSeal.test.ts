@@ -171,3 +171,52 @@ test("an unsealed quote keeps today's PDF text exactly (golden generated from th
   assert.deepEqual(await pdfText(await quoteDraftPdf(draft)), golden.draft);
   assert.deepEqual(await pdfText(await quoteDraftPdf(issued)), golden.issued);
 });
+
+// Draft quote total (chief, 2026-10-29, decision a): the draft prints the composed breakdown like the sealed quote. The sealed PDF must stay
+// byte for byte as it was: these hashes were taken from quotePdf.ts at 05937e5d9 (fixtures/sealed-quote-pdf-bytes.golden.json), with the clock
+// frozen so pdf-lib's creation and modification dates do not vary.
+async function frozenClock<T>(run: () => Promise<T>): Promise<T> {
+  const Real = Date, fixed = Real.parse("2027-01-05T10:00:00.000Z");
+  globalThis.Date = class extends Real { constructor(...args: unknown[]) { if (args.length) super(...(args as [string])); else super(fixed); } static now() { return fixed; } } as DateConstructor;
+  try { return await run(); } finally { globalThis.Date = Real; }
+}
+async function sealedPdfHashes(): Promise<Record<string, string>> {
+  const { quoteDraftPdf } = await import("./quotePdf.ts");
+  const { addPreliminary } = await import("./preliminaries.ts");
+  const { createHash } = await import("node:crypto");
+  let ids = 7000;
+  const fixedId = () => `00000000-0000-4000-8000-${String(ids++).padStart(12, "0")}` as `${string}-${string}-${string}-${string}-${string}`;
+  const when = new Date("2027-01-05T10:00:00.000Z");
+  // Built here with their own ids, reset for each fixture, so the bytes do not depend on which tests ran before.
+  const build = (specs: [string, number, string][], extras: boolean) => {
+    let lib = emptyPriceBookLibrary("job-e13");
+    specs.forEach(([currency, rate, qty], i) => {
+      lib = appendPriceBookRevision(lib, book(currency, rate), `Book ${i}`, null, fixedId, "2026-10-22T00:00:00.000Z");
+      lib = addPricedLine(lib, lib.books[i].id, 1, 2, qty, fixedId, "2026-10-22T00:00:00.000Z");
+    });
+    if (!extras) return lib;
+    lib = addReviewedEscalation(lib, { label: "Supplier increase", percent: "4", bookId: null, ratesDatedOnOrBefore: "2026-12-31", effectiveDate: "2027-01-01", source: "Synthetic notice", reviewedBy: "QA reviewer" }, fixedId, "2026-12-01T00:00:00.000Z");
+    lib = addReviewedConversion(lib, { from: "USD", to: "AUD", rate: "1.5", toDecimals: 2, source: "Synthetic treasury sheet", effectiveDate: "2026-12-01", reviewedBy: "QA reviewer" }, fixedId, "2026-12-01T00:00:00.000Z");
+    return setEstimateAdjustments(lib, { discountPercent: "10", contingencyPercent: "5", marginPercent: "12", note: "Synthetic" });
+  };
+  const two: [string, number, string][] = [["AUD", 100, "10"], ["USD", 20, "10"]];
+  const withPrelims = (lib: PriceBookLibrary) => {
+    lib = addPreliminary(lib, { label: "Site establishment", kind: "fixed", currency: "AUD", taxBasis: "exclusive", taxPercent: 10, amount: "500.00", source: "Synthetic", notInMeasuredRates: true }, fixedId, "2027-01-02T00:00:00.000Z");
+    lib = addPreliminary(lib, { label: "Scaffolding allowance", kind: "percent-of-measured", currency: "AUD", taxBasis: "exclusive", taxPercent: 10, percent: "3.33", source: "Synthetic", notInMeasuredRates: true }, fixedId, "2027-01-02T00:00:00.000Z");
+    return addPreliminary(lib, { label: "Crane hire", kind: "fixed", currency: "USD", taxBasis: "exclusive", taxPercent: 10, amount: "100.00", source: "Synthetic", notInMeasuredRates: true }, fixedId, "2027-01-02T00:00:00.000Z"); };
+  const fixtures: Record<string, () => PriceBookLibrary> = { converted: () => build(two, true), preliminaries: () => withPrelims(build(two, true)), separate: () => build(two, false) };
+  const out: Record<string, string> = {};
+  for (const [name, make] of Object.entries(fixtures)) {
+    ids = 7000;
+    const lib = make();
+    const quote = issueQuote(lib, details(`Q-BYTES-${name}`), null, when, fixedId, seal({ targetCurrency: name === "separate" ? null : "AUD" })).issuedQuotes!.at(-1)!;
+    out[name] = createHash("sha256").update(await frozenClock(() => quoteDraftPdf(quote))).digest("hex");
+  }
+  return out;
+}
+
+test("draft quote total: a sealed quote PDF is byte for byte the PDF made at 05937e5d9", async () => {
+  const { readFileSync } = await import("node:fs");
+  const golden = JSON.parse(readFileSync(new URL("./fixtures/sealed-quote-pdf-bytes.golden.json", import.meta.url), "utf8")) as { sha256: Record<string, string> };
+  assert.deepEqual(await sealedPdfHashes(), golden.sha256);
+});
