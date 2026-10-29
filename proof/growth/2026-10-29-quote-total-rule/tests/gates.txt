@@ -1,0 +1,41 @@
+Quote PDF total rule: gates on the branch tip
+=============================================
+
+Tip: 16c20378a on feature/editor-quote-total-rule (the integration tip 07a71cc8d and one commit).
+Run: 2026-10-29, 22:04 to 22:07 Brisbane, one gate after another by a script, each log kept. The tracked tree was clean before and after (git status --short without untracked files was empty).
+
+01  The 9 suites around the quote and the PDF writers
+    node --experimental-strip-types --test --test-reporter=tap
+      src/studio/pricing/quotePdf.test.ts quoteSeal.test.ts bomPricing.test.ts typedRate.test.ts priceBookRevision.test.ts
+      src/studio/industries/quantity-surveying/qsPackageExport.test.ts src/studio/industries/hvac/hvacSchedules.test.ts
+      src/studio/architect/issuedDrawingPdf.test.ts src/studio/architect/sheetExport.test.ts
+    tests 146, pass 146, fail 0, skipped 0, cancelled 0.  exit 0
+
+02  node scripts/run-src-tests.mjs (the whole source suite, 14 batches)
+    tests 5331, pass 5330, fail 0, skipped 1, cancelled 0.  exit 0    (no new test file: the test is in the registered quotePdf.test.ts)
+
+03  node node_modules/typescript/bin/tsc --noEmit (what npm run typecheck runs)
+    no output.  exit 0
+
+04  npm run build
+    vite build, .vercel/output written, db:migrate skipped (DATABASE_URL not set, as in every local build).  exit 0
+
+05  node --test planning/professional-coverage/assessment.test.mjs audit-crosswalk.test.mjs audit-reference-lock.test.mjs evidence-paths.test.mjs planning/industry-work/coordination.test.mjs
+    tests 34, pass 34, fail 0.  exit 0
+
+06  node scripts/proof-expiry.mjs --register
+    exit 1: E-13 and E-03 are expired (changed since ea5de14b: src/studio/pricing/quotePdf.ts). tests/newly-expired.txt: expired at the branch tip 2, already expired at 07a71cc8d 0, newly expired by this branch 2 (E-13, E-03).
+    Nothing else changes state.
+
+07  node proof/growth/2026-10-29-quote-total-rule/tests/red-mutations.mjs
+    previous quotePdf.ts with this branch's tests: 1 test red (the new one). Baseline pass 22, fail 0; 5 mutations, every one turned the new test red; restored pass 22, fail 0.
+
+08  Capture script, headless Chromium at 1280x800 and 834x1112 (browser/total-rule.mjs, dev server on 127.0.0.1:8127 serving this clone)
+    green on 16c20378a with a clean tracked tree: 5 checks at each size, 0 browser errors, 2 captures at each.
+    red with the previous quotePdf.ts put back: the sealed check fails at both sizes (the rule is 0.08 pt clear of the capitals).
+
+Not run
+-------
+    The Python suite (engine/python was not touched).
+    node planning/professional-coverage/generate.mjs (it rewrites public/industry-coverage, a shared folder; this branch edits no register row).
+    The E-13 and E-03 browser re-runs (the chief re-pins them); no native, installed-app or hardware check.
