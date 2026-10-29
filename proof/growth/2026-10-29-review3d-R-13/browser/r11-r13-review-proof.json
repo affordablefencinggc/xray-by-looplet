@@ -1,0 +1,584 @@
+{
+  "schema": "xray-r11-r13-review-proof/v1",
+  "baseUrl": "http://127.0.0.1:8131",
+  "mode": "green-and-expected-red",
+  "startedAt": "2026-10-29T09:43:32.026Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "2a2a33511ee03245fe9925263f4e8d87569e131f",
+    "subject": "test(proof): R-10 re-proof on integration e36bd114: author, changed due date, object reference, model revision and comment author checked after backup restore; red when references are lost",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "row": "R-11",
+          "scenario": "source-linked plan model saves a baseline by stable source object identity",
+          "checks": [
+            {
+              "name": "source-model-review-controls-mounted",
+              "result": "PASS"
+            },
+            {
+              "name": "source-model-baseline-stores-source-object-signatures",
+              "result": "PASS",
+              "sceneId": "plan-trace",
+              "revisionCount": 1,
+              "objectCount": 12
+            },
+            {
+              "name": "source-model-revision-control-presence-assertion",
+              "result": "EXPECTED-FAIL",
+              "assertion": "source-model revision controls are available"
+            }
+          ]
+        },
+        {
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "row": "R-11/R-12/R-13",
+          "scenario": "synthetic authored model identity diff, two bundled model extents, and exact revision-bound presentation",
+          "checks": [
+            {
+              "name": "presentation-revision-binding",
+              "result": "PASS",
+              "sceneSha256": "169ba589f31ec243bdf4edb13a619fe840f8b146dc9493ebbdb5e0249c269225"
+            },
+            {
+              "name": "presentation-comment-and-typed-decision-survive-reload",
+              "result": "PASS",
+              "comments": 1,
+              "decisions": 1
+            },
+            {
+              "name": "presentation-absent-on-changed-revision",
+              "result": "PASS",
+              "changedSceneSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "summary": "Client presentation · not started"
+            },
+            {
+              "name": "presentation-returns-on-presented-revision",
+              "result": "PASS",
+              "sceneSha256": "169ba589f31ec243bdf4edb13a619fe840f8b146dc9493ebbdb5e0249c269225"
+            },
+            {
+              "name": "two-model-shared-coordinate-alignment",
+              "result": "PASS",
+              "originDeltaMetres": [
+                2,
+                0,
+                0
+              ],
+              "models": 2
+            },
+            {
+              "name": "identity-based-object-diff-and-highlight",
+              "result": "PASS",
+              "mutation": {
+                "changedId": "wall-f2b815e5-231c-4013-af2b-ec2584827a69-brick",
+                "removedId": "wall-5c010ea2-d668-4b41-b228-71dc90bb3f0b-brick",
+                "addedId": "proof-added-wall",
+                "nextSha": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "objectCount": 15
+              }
+            },
+            {
+              "name": "presentation-control-presence-assertion",
+              "result": "EXPECTED-FAIL",
+              "assertion": "revision-bound presentation controls are available"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "row": "R-11",
+          "scenario": "source-linked plan model saves a baseline by stable source object identity",
+          "checks": [
+            {
+              "name": "source-model-review-controls-mounted",
+              "result": "PASS"
+            },
+            {
+              "name": "source-model-baseline-stores-source-object-signatures",
+              "result": "PASS",
+              "sceneId": "plan-trace",
+              "revisionCount": 1,
+              "objectCount": 12
+            },
+            {
+              "name": "source-model-revision-control-presence-assertion",
+              "result": "EXPECTED-FAIL",
+              "assertion": "source-model revision controls are available"
+            }
+          ]
+        },
+        {
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "row": "R-11/R-12/R-13",
+          "scenario": "synthetic authored model identity diff, two bundled model extents, and exact revision-bound presentation",
+          "checks": [
+            {
+              "name": "presentation-revision-binding",
+              "result": "PASS",
+              "sceneSha256": "6dbcd84223e4c047550d10726b6263750280366e32f8d6511a937b8641abeb36"
+            },
+            {
+              "name": "presentation-comment-and-typed-decision-survive-reload",
+              "result": "PASS",
+              "comments": 1,
+              "decisions": 1
+            },
+            {
+              "name": "presentation-absent-on-changed-revision",
+              "result": "PASS",
+              "changedSceneSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "summary": "Client presentation · not started"
+            },
+            {
+              "name": "presentation-returns-on-presented-revision",
+              "result": "PASS",
+              "sceneSha256": "6dbcd84223e4c047550d10726b6263750280366e32f8d6511a937b8641abeb36"
+            },
+            {
+              "name": "two-model-shared-coordinate-alignment",
+              "result": "PASS",
+              "originDeltaMetres": [
+                2,
+                0,
+                0
+              ],
+              "models": 2
+            },
+            {
+              "name": "identity-based-object-diff-and-highlight",
+              "result": "PASS",
+              "mutation": {
+                "changedId": "wall-3aea39d7-2b96-4e2e-a1e6-c6e89f0280d5-brick",
+                "removedId": "wall-fa307c72-c061-4247-957b-1a14a3870b73-brick",
+                "addedId": "proof-added-wall",
+                "nextSha": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "objectCount": 15
+              }
+            },
+            {
+              "name": "presentation-control-presence-assertion",
+              "result": "EXPECTED-FAIL",
+              "assertion": "revision-bound presentation controls are available"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "file": "r11-r13/runs/desktop-1280x800/r11-source-model-baseline.png",
+      "kind": "green-r11-source-model-baseline",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 86774,
+      "sha256": "150a023bfeb418b9c9b81b451c49daf640a6018029091a63572dffbe39a3fb80"
+    },
+    {
+      "file": "r11-r13/runs-red/desktop-1280x800/r11-source-model-controls-hidden-expected-red.png",
+      "kind": "expected-red-r11-source-model-controls-missing",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 96360,
+      "sha256": "80991850d29551fdb9a3ee6c11883d57514ea30d1c9216ff3ccb6680bd67d0e3"
+    },
+    {
+      "file": "r11-r13/runs/desktop-1280x800/r13-revision-bound-presentation.png",
+      "kind": "green-r13-view-comment-decision",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 130123,
+      "sha256": "abdc9f7935a89cef1c714518dcb5d7ea2be181990a47b0eb467137c7d3cbc8c2"
+    },
+    {
+      "file": "r11-r13/runs/desktop-1280x800/r12-two-model-alignment.png",
+      "kind": "green-r12-explicit-federation",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 131947,
+      "sha256": "09fbb4dc589a127a85f5193f19e0004cec6ce5bfddaebfa6924ada7047bb3971"
+    },
+    {
+      "file": "r11-r13/runs/desktop-1280x800/r11-object-diff-highlight.png",
+      "kind": "green-r11-identity-diff-highlight",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 140593,
+      "sha256": "8d30860c6fe61daead9ded6bf2429ec5793924c2199349040dae0843d8890e3c"
+    },
+    {
+      "file": "r11-r13/runs/desktop-1280x800/r11-highlighted-model-canvas.png",
+      "kind": "green-r11-highlighted-model-canvas",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 168005,
+      "sha256": "880e37d08acf1ca2d23e28fa19896e3470b158ffd256a6f5c005e58e5b680fff"
+    },
+    {
+      "file": "r11-r13/runs/desktop-1280x800/r13-changed-revision-not-presented.png",
+      "kind": "green-r13-changed-revision-has-no-presentation",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 175528,
+      "sha256": "55655acac12c606c4a8fa04b85550fad550b56831fba3bf5232fa398d3f71c40"
+    },
+    {
+      "file": "r11-r13/runs/desktop-1280x800/r13-presented-revision-back.png",
+      "kind": "green-r13-presented-revision-record-returns",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 136612,
+      "sha256": "7d0bcb31574bb7e84526223840935bc6fa71ed59111917fc458245c22049c80b"
+    },
+    {
+      "file": "r11-r13/runs-red/desktop-1280x800/r13-presentation-hidden-expected-red.png",
+      "kind": "expected-red-r13-controls-missing",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 138201,
+      "sha256": "73d218cc0d948beee6eb95dc911f83e43e387ffd7646c976a3a12a6b6b25874a"
+    },
+    {
+      "file": "r11-r13/runs/tablet-834x1112/r11-source-model-baseline.png",
+      "kind": "green-r11-source-model-baseline",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 106808,
+      "sha256": "340bf1211f9c685d66e44f0fde3112b8152e8b1162ef47f1a763b9b8ecb99e79"
+    },
+    {
+      "file": "r11-r13/runs-red/tablet-834x1112/r11-source-model-controls-hidden-expected-red.png",
+      "kind": "expected-red-r11-source-model-controls-missing",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 119958,
+      "sha256": "d35e1903da15be1764036bc7750fe3045051dc701832998c0148b3d5ea3eaa41"
+    },
+    {
+      "file": "r11-r13/runs/tablet-834x1112/r13-revision-bound-presentation.png",
+      "kind": "green-r13-view-comment-decision",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 123212,
+      "sha256": "21f83487b11bab426422e01efef2f00b256c907d7c5604118cbca71a70f0fb1b"
+    },
+    {
+      "file": "r11-r13/runs/tablet-834x1112/r12-two-model-alignment.png",
+      "kind": "green-r12-explicit-federation",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 100646,
+      "sha256": "75e68ebd2f2281ccef78983573dfd60adfc0ccf4ccb89218ec5d3e15a4cc7b8d"
+    },
+    {
+      "file": "r11-r13/runs/tablet-834x1112/r11-object-diff-highlight.png",
+      "kind": "green-r11-identity-diff-highlight",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 136062,
+      "sha256": "e74429e660ec8136cf13028806156d7fb12d0a918221d42cd59aa5972d4a07bb"
+    },
+    {
+      "file": "r11-r13/runs/tablet-834x1112/r11-highlighted-model-canvas.png",
+      "kind": "green-r11-highlighted-model-canvas",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 141035,
+      "sha256": "601c5e31821481733d69ea048b6aa99bc97e640b41060e39d7cf5ad0034f5408"
+    },
+    {
+      "file": "r11-r13/runs/tablet-834x1112/r13-changed-revision-not-presented.png",
+      "kind": "green-r13-changed-revision-has-no-presentation",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 139173,
+      "sha256": "22fd5c9aa4751799e0843fded52b19d32cf75d316419d3f782f22fff5206bc48"
+    },
+    {
+      "file": "r11-r13/runs/tablet-834x1112/r13-presented-revision-back.png",
+      "kind": "green-r13-presented-revision-record-returns",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 120623,
+      "sha256": "b02f33584d95fe7657b9eaa1d4c859a8efba8e5d315ee5a76274cab763bb0a81"
+    },
+    {
+      "file": "r11-r13/runs-red/tablet-834x1112/r13-presentation-hidden-expected-red.png",
+      "kind": "expected-red-r13-controls-missing",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 121125,
+      "sha256": "2cd94b04ff8440c26c9f95b692a88c75e629fe329c0629340507ff65a62deed4"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "name": "desktop-and-tablet-green-plus-expected-red",
+      "result": "PASS",
+      "viewports": [
+        {
+          "name": "desktop-1280x800",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "name": "tablet-834x1112",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "row": "R-11",
+      "scenario": "source-linked plan model saves a baseline by stable source object identity",
+      "checks": [
+        {
+          "name": "source-model-review-controls-mounted",
+          "result": "PASS"
+        },
+        {
+          "name": "source-model-baseline-stores-source-object-signatures",
+          "result": "PASS",
+          "sceneId": "plan-trace",
+          "revisionCount": 1,
+          "objectCount": 12
+        },
+        {
+          "name": "source-model-revision-control-presence-assertion",
+          "result": "EXPECTED-FAIL",
+          "assertion": "source-model revision controls are available"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "row": "R-11/R-12/R-13",
+      "scenario": "synthetic authored model identity diff, two bundled model extents, and exact revision-bound presentation",
+      "checks": [
+        {
+          "name": "presentation-revision-binding",
+          "result": "PASS",
+          "sceneSha256": "169ba589f31ec243bdf4edb13a619fe840f8b146dc9493ebbdb5e0249c269225"
+        },
+        {
+          "name": "presentation-comment-and-typed-decision-survive-reload",
+          "result": "PASS",
+          "comments": 1,
+          "decisions": 1
+        },
+        {
+          "name": "presentation-absent-on-changed-revision",
+          "result": "PASS",
+          "changedSceneSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "summary": "Client presentation · not started"
+        },
+        {
+          "name": "presentation-returns-on-presented-revision",
+          "result": "PASS",
+          "sceneSha256": "169ba589f31ec243bdf4edb13a619fe840f8b146dc9493ebbdb5e0249c269225"
+        },
+        {
+          "name": "two-model-shared-coordinate-alignment",
+          "result": "PASS",
+          "originDeltaMetres": [
+            2,
+            0,
+            0
+          ],
+          "models": 2
+        },
+        {
+          "name": "identity-based-object-diff-and-highlight",
+          "result": "PASS",
+          "mutation": {
+            "changedId": "wall-f2b815e5-231c-4013-af2b-ec2584827a69-brick",
+            "removedId": "wall-5c010ea2-d668-4b41-b228-71dc90bb3f0b-brick",
+            "addedId": "proof-added-wall",
+            "nextSha": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "objectCount": 15
+          }
+        },
+        {
+          "name": "presentation-control-presence-assertion",
+          "result": "EXPECTED-FAIL",
+          "assertion": "revision-bound presentation controls are available"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "row": "R-11",
+      "scenario": "source-linked plan model saves a baseline by stable source object identity",
+      "checks": [
+        {
+          "name": "source-model-review-controls-mounted",
+          "result": "PASS"
+        },
+        {
+          "name": "source-model-baseline-stores-source-object-signatures",
+          "result": "PASS",
+          "sceneId": "plan-trace",
+          "revisionCount": 1,
+          "objectCount": 12
+        },
+        {
+          "name": "source-model-revision-control-presence-assertion",
+          "result": "EXPECTED-FAIL",
+          "assertion": "source-model revision controls are available"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "row": "R-11/R-12/R-13",
+      "scenario": "synthetic authored model identity diff, two bundled model extents, and exact revision-bound presentation",
+      "checks": [
+        {
+          "name": "presentation-revision-binding",
+          "result": "PASS",
+          "sceneSha256": "6dbcd84223e4c047550d10726b6263750280366e32f8d6511a937b8641abeb36"
+        },
+        {
+          "name": "presentation-comment-and-typed-decision-survive-reload",
+          "result": "PASS",
+          "comments": 1,
+          "decisions": 1
+        },
+        {
+          "name": "presentation-absent-on-changed-revision",
+          "result": "PASS",
+          "changedSceneSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "summary": "Client presentation · not started"
+        },
+        {
+          "name": "presentation-returns-on-presented-revision",
+          "result": "PASS",
+          "sceneSha256": "6dbcd84223e4c047550d10726b6263750280366e32f8d6511a937b8641abeb36"
+        },
+        {
+          "name": "two-model-shared-coordinate-alignment",
+          "result": "PASS",
+          "originDeltaMetres": [
+            2,
+            0,
+            0
+          ],
+          "models": 2
+        },
+        {
+          "name": "identity-based-object-diff-and-highlight",
+          "result": "PASS",
+          "mutation": {
+            "changedId": "wall-3aea39d7-2b96-4e2e-a1e6-c6e89f0280d5-brick",
+            "removedId": "wall-fa307c72-c061-4247-957b-1a14a3870b73-brick",
+            "addedId": "proof-added-wall",
+            "nextSha": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "objectCount": 15
+          }
+        },
+        {
+          "name": "presentation-control-presence-assertion",
+          "result": "EXPECTED-FAIL",
+          "assertion": "revision-bound presentation controls are available"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-29T09:44:53.182Z"
+}

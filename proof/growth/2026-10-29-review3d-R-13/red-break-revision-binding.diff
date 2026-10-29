@@ -1,0 +1,5 @@
+-  return `${MODEL_PRESENTATION_STORAGE_PREFIX}${encodeURIComponent(identity.projectId)}:${encodeURIComponent(identity.documentId)}:${identity.sourceSha256}:${encodeURIComponent(identity.sceneId)}:${identity.sceneSha256}`;
++  return `${MODEL_PRESENTATION_STORAGE_PREFIX}${encodeURIComponent(identity.projectId)}:${encodeURIComponent(identity.documentId)}:${encodeURIComponent(identity.sceneId)}`; // BREAK: not bound to the revision
+-  if (record.projectId !== expected.projectId || record.documentId !== expected.documentId || record.sourceSha256 !== expected.sourceSha256 ||
+-      record.sceneId !== expected.sceneId || record.sceneSha256 !== expected.sceneSha256)
++  if (record.projectId !== expected.projectId || record.documentId !== expected.documentId || record.sceneId !== expected.sceneId) // BREAK: revision not checked
