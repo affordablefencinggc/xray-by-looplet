@@ -20,6 +20,7 @@ import {
   type MultiPolygon,
 } from "./geometry.ts";
 import type { PlotRole } from "./plotStyles.ts";
+import { hiddenIds } from "./drawingLayers.ts";
 export type View = "plan" | "north" | "south" | "east" | "west" | "section" | "schedule";
 export type Primitive = {
   kind: "path" | "line" | "circle" | "text" | "arc";
@@ -78,7 +79,7 @@ export function projectBounds(p: ArchitectProject) {
       }
     : { min: [0, 0] as Point, max: [9000, 6000] as Point };
 }
-export function primitives(p: ArchitectProject, levelId: string, view: View = "plan"): Primitive[] {
+function drawPrimitives(p: ArchitectProject, levelId: string, view: View): Primitive[] {
   const out: Primitive[] = [],
     level = p.levels.find((l) => l.id === levelId)!,
     bounds = projectBounds(p),
@@ -425,6 +426,16 @@ export function primitives(p: ArchitectProject, levelId: string, view: View = "p
   }
   text([(min + max) / 2, 800], view.toUpperCase() + " ELEVATION", 190);
   return out;
+}
+/**
+ * What a view of the design draws. C-06: the marks of an object on a hidden layer are left out of the plan, the section and the elevations, so the plan, the picks, the marquee and the sheets do not
+ * show it; the schedule lists what the design holds whatever is hidden, and nothing that is computed from the design (rooms, quantities) reads this.
+ */
+export function primitives(p: ArchitectProject, levelId: string, view: View = "plan"): Primitive[] {
+  const out = drawPrimitives(p, levelId, view);
+  if (view === "schedule") return out;
+  const hidden = hiddenIds(p);
+  return hidden.size ? out.filter((mark) => !mark.id || !hidden.has(mark.id)) : out;
 }
 
 /**

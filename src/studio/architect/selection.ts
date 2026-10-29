@@ -1,5 +1,6 @@
 import { primitives, type Primitive } from "./drawing.ts";
 import type { ArchitectProject, Point } from "./model.ts";
+import { hiddenIds } from "./drawingLayers.ts";
 
 /**
  * C-07: what a selection holds. A selection is a list of stable ids; this module knows what each id is, which level it is on, what the plan draws for it, and which ids a rectangle on the plan
@@ -105,10 +106,10 @@ export function idsOnLevel(p: ArchitectProject, levelId: string): string[] {
   out.push(SECTION_ID);
   return out;
 }
-/** Select all of a kind: the ids of one kind on a level, in design order. */
+/** Select all of a kind: the ids of one kind on a level, in design order. C-06: what is on a hidden layer is not taken, as the marquee does not take it. */
 export function idsOfKind(p: ArchitectProject, kind: EntityKind, levelId: string): string[] {
-  const kinds = kindIndex(p);
-  return idsOnLevel(p, levelId).filter((id) => kinds.get(id) === kind);
+  const kinds = kindIndex(p), hidden = hiddenIds(p);
+  return idsOnLevel(p, levelId).filter((id) => kinds.get(id) === kind && !hidden.has(id));
 }
 
 /** The objects of a selection grouped by kind, in the order of ENTITY_KINDS; ids that are not in the design are dropped. */

@@ -7,12 +7,14 @@ import { alterationIssueRecordSchema } from "./alterationIssueSchema.ts";
 import { validateAlterationIssues } from "./alterationIssues.ts";
 import { plotStylesSchema } from "./plotStyles.ts";
 import { followAnchors } from "./dimensionAnchors.ts";
+import { describeLockedViolations, drawingLayerSchema, lockedViolations, validateDrawingLayers } from "./drawingLayers.ts";
 export type Point = [number, number];
 const n = z.number().finite().min(-1e6).max(1e6),
   positive = z.number().finite().positive().max(1e6),
   id = z.string().min(1).max(100),
   point = z.tuple([n, n]);
-const entity = { id, revision: z.number().int().positive() };
+// C-06: layerId (optional, so earlier records stay valid and are on the default layer) puts an object on a drawing layer. Not the wall's `layers`, which are its material layers.
+const entity = { id, revision: z.number().int().positive(), layerId: id.optional() };
 const anchorRefSchema = z.object({ id, end: z.enum(["a", "b", "center", "start", "end"]) }).strict();
 const lifecycle = z.object({
   status: z.enum(["existing", "new", "demolished", "repaired"]),
@@ -183,6 +185,8 @@ const schema = z
     // C-12: a linear dimension between two picked points, not hosted by a wall. Optional so earlier records stay valid.
     // aRef and bRef (optional too): the wall or line end, circle or curve centre, or curve end that the point was picked on. The point is read from that element again whenever the design is validated (dimensionAnchors.ts).
     freeDimensions: z.array(z.object({ ...entity, levelId: id, a: point, b: point, offset: n, aRef: anchorRefSchema.optional(), bRef: anchorRefSchema.optional() }).strict()).max(3000).optional(),
+    // C-06: the drawing layers (name, visible, locked); the default layer is always in it. Optional so earlier records stay valid: no table means the one default layer.
+    drawingLayers: z.array(drawingLayerSchema).min(1).max(100).optional(),
     // C-13: a pen colour and a paper line weight per drawing role, honoured by the sheet preview and the PDF. Optional so earlier records stay valid.
     plotStyles: plotStylesSchema.optional(),
     section: z.object({ a: point, b: point }).strict(),
@@ -275,6 +279,7 @@ export function validateProject(value: unknown): ArchitectProject {
       if ("levelId" in e && !levels.has(e.levelId))
         throw Error("Entity refers to a missing level.");
     }
+  validateDrawingLayers(p);
   for (const w of p.walls) {
     if (distance(w.a, w.b) < 1) throw Error("A wall must be at least 1 mm long.");
     // A before-alteration shape is meaningless unless the wall is authored as
@@ -482,7 +487,15 @@ export function newWall(
     layers: structuredClone(layers),
   };
 }
-export function revise(previous: ArchitectProject, draft: ArchitectProject) {
+/**
+ * The next revision of a design. A change to an object on a locked layer (C-06), a delete included, is refused with a message naming the object and the layer; `ignoreLocks` is for undo and redo,
+ * which put an earlier state back whatever the layers say now.
+ */
+export function revise(previous: ArchitectProject, draft: ArchitectProject, options: { ignoreLocks?: boolean } = {}) {
+  if (!options.ignoreLocks) {
+    const refused = lockedViolations(previous, draft);
+    if (refused.length) throw Error(describeLockedViolations(refused));
+  }
   const p = structuredClone(draft);
   p.id = previous.id;
   p.revision = previous.revision + 1;
