@@ -34,6 +34,7 @@ import {
 import { FENCING_JOB_STORAGE_KEY, loadOrCreateBrowserProject, saveFencingJob, type JobPersistenceResult } from "./persistence.ts";
 import type { ImportedPlan, PlanBinary, ProjectStoredPlanContent, StoredPlanContent } from "./documentContract.ts";
 import { polygonProblem } from "./polygon.ts";
+import { assignMeasurements, mergeTakeoff, TakeoffHistoryConflict, type MeasurementRef, type TakeoffSnapshot } from "./takeoffBulk.ts";
 import {
   addTakeoffItem as addItemToList,
   assignMeasurement,
@@ -187,7 +188,9 @@ export type StoreTraceCommand =
   /** A source annotation (area, trace, marker) was added, edited or removed. */
   | { type: "annotation-change"; summary: string }
   /** Several runs, gates and annotations were removed in one step. */
-  | { type: "remove-many"; ids: string[] };
+  | { type: "remove-many"; ids: string[] }
+  /** T-14: takeoff items or their assignments changed (one item, or a bulk edit); the trace is untouched. */
+  | { type: "takeoff-change"; summary: string };
 
 export type AnnotationSnapshot = NonNullable<FencingJob["annotations"]>;
 
@@ -199,6 +202,8 @@ export type TraceHistoryEntry = {
   annotations?: { previous: AnnotationSnapshot; next: AnnotationSnapshot };
   /** Takeoff assignments that pointed at items this step removed, put back when it is undone. */
   assignments?: TakeoffAssignment[];
+  /** T-14: every takeoff item and assignment before and after a takeoff change, so undo puts back exactly what the step changed. */
+  takeoff?: { previous: TakeoffSnapshot; next: TakeoffSnapshot };
   /** What the step did and on which sheet, for the note shown after an undo or redo. */
   summary?: string;
   sheet?: number;
@@ -497,6 +502,10 @@ type StudioState = {
   removeTakeoffItem: (id: string) => boolean;
   /** itemId null removes the assignment. Returns false with takeoffItemError set when refused. */
   assignTakeoffItem: (entityType: MeasurementEntityType, entityId: string, itemId: string | null) => boolean;
+  /** T-14: assign (or, with null, unassign) several measurements in one undoable step. All or nothing. */
+  bulkAssignTakeoff: (targets: MeasurementRef[], itemId: string | null) => boolean;
+  /** T-14: set (or, with null, clear) the classification of several items in one undoable step. */
+  bulkClassifyTakeoffItems: (itemIds: string[], classification: TakeoffItem["classification"] | null) => boolean;
   /** Resolves one exact current-source overlap pair, or reopens its review when decision is null. */
   reviewTakeoffOverlap: (pairId: string, decision: TakeoffOverlapDecision | null) => boolean;
   /** Explicitly links a current-source model part to an existing takeoff measurement; quantity is untouched. */
@@ -1033,7 +1042,7 @@ function applyHistoryEntry(
   const other = side === "previous" ? "next" : "previous";
   let job = state.job;
   let trace = traceStateFromJob(job);
-  if (entry.command.type !== "annotation-change") {
+  if (entry.command.type !== "annotation-change" && entry.command.type !== "takeoff-change") {
     const target: TraceState = {
       runs: mergeById(trace.runs, entry[other].runs, entry[side].runs, "run"),
       gates: mergeById(trace.gates, entry[other].gates, entry[side].gates, "gate"),
@@ -1046,6 +1055,20 @@ function applyHistoryEntry(
       action: "update",
       summary: `${verb} a trace change.`,
     });
+  }
+  if (entry.takeoff) {
+    let merged: TakeoffSnapshot;
+    try {
+      merged = mergeTakeoff({ items: job.takeoffItems ?? [], assignments: job.takeoffAssignments ?? [] }, entry.takeoff[other], entry.takeoff[side]);
+    } catch (error) {
+      if (error instanceof TakeoffHistoryConflict) throw new HistoryConflict(error.message);
+      throw error;
+    }
+    const withItems = { ...job, takeoffItems: merged.items, takeoffAssignments: merged.assignments };
+    job = appendJobRevision(
+      { ...withItems, takeoffAssignments: pruneAssignments(withItems) },
+      { entityType: "job", entityId: job.id, action: "update", summary: `${verb} a takeoff change.` },
+    );
   }
   if (entry.annotations) {
     const target = mergeById(job.annotations ?? [], entry.annotations[other], entry.annotations[side], "drawing item");
@@ -1132,6 +1155,18 @@ function historyEntryFor(
     summary: after.revisionHistory.at(-1)?.summary,
     sheet: sheetOf(),
   };
+}
+
+/** T-14: one undoable step for a change to takeoff items or their assignments. */
+function takeoffHistory(stack: TraceHistoryEntry[], before: FencingJob, after: FencingJob, summary: string) {
+  const snapshot = (job: FencingJob): TakeoffSnapshot => ({ items: job.takeoffItems ?? [], assignments: job.takeoffAssignments ?? [] });
+  const entry: TraceHistoryEntry = {
+    command: { type: "takeoff-change", summary },
+    previous: traceStateFromJob(before), next: traceStateFromJob(after),
+    takeoff: { previous: snapshot(before), next: snapshot(after) },
+    summary,
+  };
+  return { traceUndoStack: boundedHistory([...stack, entry]), traceRedoStack: [] as TraceHistoryEntry[] };
 }
 
 /** One undoable step for a change that touched source annotations (and, optionally, traces). */
@@ -2756,6 +2791,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         ...entry,
         previous: traceStateFromJob(applied.job),
         ...(entry.annotations ? { annotations: { previous: applied.job.annotations ?? [], next: entry.annotations.next } } : {}),
+        ...(entry.takeoff ? { takeoff: { previous: { items: applied.job.takeoffItems ?? [], assignments: applied.job.takeoffAssignments ?? [] }, next: entry.takeoff.next } } : {}),
       };
       set({
         ...applied,
@@ -2783,6 +2819,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         ...entry,
         next: traceStateFromJob(applied.job),
         ...(entry.annotations ? { annotations: { previous: entry.annotations.previous, next: applied.job.annotations ?? [] } } : {}),
+        ...(entry.takeoff ? { takeoff: { previous: entry.takeoff.previous, next: { items: applied.job.takeoffItems ?? [], assignments: applied.job.takeoffAssignments ?? [] } } } : {}),
       };
       set({
         ...applied,
@@ -2981,13 +3018,11 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
     try {
       const { job } = get();
       const result = addItemToList(job.takeoffItems ?? [], draft);
-      set({
-        job: appendJobRevision(
-          { ...job, takeoffItems: result.items },
-          { entityType: "job", entityId: job.id, action: "create", summary: `Added takeoff item "${result.item.name}".` },
-        ),
-        takeoffItemError: null,
-      });
+      const nextJob = appendJobRevision(
+        { ...job, takeoffItems: result.items },
+        { entityType: "job", entityId: job.id, action: "create", summary: `Added takeoff item "${result.item.name}".` },
+      );
+      set({ job: nextJob, takeoffItemError: null, ...takeoffHistory(get().traceUndoStack, job, nextJob, `Added takeoff item "${result.item.name}".`) });
       return result.item.id;
     } catch (error) {
       set({ takeoffItemError: takeoffItemMessage(error) });
@@ -3000,13 +3035,11 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       const items = updateItemInList(job.takeoffItems ?? [], job.takeoffAssignments ?? [], id, patch);
       const renamed = patch.name !== undefined ? ` and renamed it to "${patch.name.trim()}"` : "";
       const classified = patch.classification === null ? " and removed its classification" : patch.classification ? ` and classified it as ${patch.classification.pathAtBinding.slice(0, 200)}` : "";
-      set({
-        job: appendJobRevision(
-          { ...job, takeoffItems: items },
-          { entityType: "job", entityId: job.id, action: "update", summary: `Updated takeoff item${renamed}${classified}.` },
-        ),
-        takeoffItemError: null,
-      });
+      const nextJob = appendJobRevision(
+        { ...job, takeoffItems: items },
+        { entityType: "job", entityId: job.id, action: "update", summary: `Updated takeoff item${renamed}${classified}.` },
+      );
+      set({ job: nextJob, takeoffItemError: null, ...takeoffHistory(get().traceUndoStack, job, nextJob, `Updated takeoff item${renamed}${classified}.`) });
       return true;
     } catch (error) {
       set({ takeoffItemError: takeoffItemMessage(error) });
@@ -3018,13 +3051,11 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       const { job } = get();
       const name = (job.takeoffItems ?? []).find((item) => item.id === id)?.name ?? "item";
       const result = removeItemFromList(job.takeoffItems ?? [], job.takeoffAssignments ?? [], id);
-      set({
-        job: appendJobRevision(
-          { ...job, takeoffItems: result.items, takeoffAssignments: result.assignments },
-          { entityType: "job", entityId: job.id, action: "delete", summary: `Removed takeoff item "${name}".` },
-        ),
-        takeoffItemError: null,
-      });
+      const nextJob = appendJobRevision(
+        { ...job, takeoffItems: result.items, takeoffAssignments: result.assignments },
+        { entityType: "job", entityId: job.id, action: "delete", summary: `Removed takeoff item "${name}".` },
+      );
+      set({ job: nextJob, takeoffItemError: null, ...takeoffHistory(get().traceUndoStack, job, nextJob, `Removed takeoff item "${name}" and its assignments.`) });
       return true;
     } catch (error) {
       set({ takeoffItemError: takeoffItemMessage(error) });
@@ -3036,16 +3067,50 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       const { job } = get();
       const assignments = assignMeasurement(job.takeoffItems ?? [], job.takeoffAssignments ?? [], entityType, entityId, itemId);
       const withoutOrphans = pruneAssignments({ ...job, takeoffAssignments: assignments });
-      set({
-        job: appendJobRevision(
-          { ...job, takeoffAssignments: withoutOrphans },
-          {
-            entityType: "job", entityId: job.id, action: itemId === null ? "unlink" : "link",
-            summary: itemId === null ? `Unassigned a ${entityType} from its takeoff item.` : `Assigned a ${entityType} to a takeoff item.`,
-          },
-        ),
-        takeoffItemError: null,
-      });
+      const summary = itemId === null ? `Unassigned a ${entityType} from its takeoff item.` : `Assigned a ${entityType} to a takeoff item.`;
+      const nextJob = appendJobRevision(
+        { ...job, takeoffAssignments: withoutOrphans },
+        { entityType: "job", entityId: job.id, action: itemId === null ? "unlink" : "link", summary },
+      );
+      set({ job: nextJob, takeoffItemError: null, ...takeoffHistory(get().traceUndoStack, job, nextJob, summary) });
+      return true;
+    } catch (error) {
+      set({ takeoffItemError: takeoffItemMessage(error) });
+      return false;
+    }
+  },
+  bulkAssignTakeoff: (targets, itemId) => {
+    try {
+      const { job } = get();
+      const assignments = assignMeasurements(job.takeoffItems ?? [], job.takeoffAssignments ?? [], targets, itemId);
+      const withoutOrphans = pruneAssignments({ ...job, takeoffAssignments: assignments });
+      const name = itemId === null ? null : (job.takeoffItems ?? []).find((item) => item.id === itemId)?.name;
+      const summary = itemId === null ? `Unassigned ${targets.length} measurements from their takeoff items.` : `Assigned ${targets.length} measurements to "${name}".`;
+      const nextJob = appendJobRevision(
+        { ...job, takeoffAssignments: withoutOrphans },
+        { entityType: "job", entityId: job.id, action: itemId === null ? "unlink" : "link", summary },
+      );
+      set({ job: nextJob, takeoffItemError: null, ...takeoffHistory(get().traceUndoStack, job, nextJob, summary) });
+      return true;
+    } catch (error) {
+      set({ takeoffItemError: takeoffItemMessage(error) });
+      return false;
+    }
+  },
+  bulkClassifyTakeoffItems: (itemIds, classification) => {
+    try {
+      const { job } = get();
+      if (!itemIds.length) throw new TakeoffItemError("Choose at least one item.");
+      let items = job.takeoffItems ?? [];
+      for (const id of itemIds) items = updateItemInList(items, job.takeoffAssignments ?? [], id, { classification });
+      const summary = classification === null
+        ? `Removed the classification of ${itemIds.length} takeoff items.`
+        : `Classified ${itemIds.length} takeoff items as ${classification!.pathAtBinding.slice(0, 200)}.`;
+      const nextJob = appendJobRevision(
+        { ...job, takeoffItems: items },
+        { entityType: "job", entityId: job.id, action: "update", summary },
+      );
+      set({ job: nextJob, takeoffItemError: null, ...takeoffHistory(get().traceUndoStack, job, nextJob, summary) });
       return true;
     } catch (error) {
       set({ takeoffItemError: takeoffItemMessage(error) });

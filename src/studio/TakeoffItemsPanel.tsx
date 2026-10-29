@@ -10,6 +10,7 @@ import { getModelPartAssociationState, modelPartExportReferences } from "./takeo
 import { WORKSHEET_PLACE, classificationFor, classificationReport, classificationTree, itemClassificationState, classificationCells, orderedTree, readClassificationHierarchy, type ClassificationRead } from "./takeoffClassification.ts";
 import "./takeoffClassification.css";
 import { industryDraftKey } from "./industries/draftStorage.ts";
+import { previewBulkAssign, previewBulkClassify } from "./takeoffBulk.ts";
 import type { TakeoffCsvClassification } from "./takeoffItems.ts";
 import type { TakeoffItem } from "./domain.ts";
 import { calibrationLineageForSheet } from "./calibrationRevision.ts";
@@ -50,6 +51,12 @@ export function TakeoffItemsPanel() {
   const updateTakeoffItem = useStudio(state => state.updateTakeoffItem);
   const removeTakeoffItem = useStudio(state => state.removeTakeoffItem);
   const assignTakeoffItem = useStudio(state => state.assignTakeoffItem);
+  const bulkAssignTakeoff = useStudio(state => state.bulkAssignTakeoff);
+  const bulkClassifyTakeoffItems = useStudio(state => state.bulkClassifyTakeoffItems);
+  const undoTrace = useStudio(state => state.undoTrace);
+  // T-14: the last step is offered for undo here when it was a takeoff change; Ctrl+Z and the Trace details Undo do the same.
+  const lastStep = useStudio(state => state.traceUndoStack.at(-1));
+  const takeoffUndo = lastStep?.command.type === "takeoff-change" ? { summary: lastStep.command.summary } : null;
   const reviewTakeoffOverlap = useStudio(state => state.reviewTakeoffOverlap);
   const clearError = useStudio(state => state.clearTakeoffItemError);
   const associateTakeoffModelPart = useStudio(state => state.associateTakeoffModelPart);
@@ -96,6 +103,13 @@ export function TakeoffItemsPanel() {
     const item = itemId ? items.find((candidate) => candidate.id === itemId) : undefined;
     return classificationCells(item ? itemClassificationState(item, classificationNodes) : null);
   } : undefined;
+  function bulkClassify(itemIds: string[], nodeKey: string | null): boolean {
+    if (classificationRead.state !== "ready" || !classificationNodes) return false;
+    try {
+      const value = nodeKey === null ? null : classificationFor(classificationNodes, classificationRead.hierarchy, nodeKey, new Date().toISOString());
+      return bulkClassifyTakeoffItems(itemIds, value);
+    } catch (cause) { useStudio.setState({ takeoffItemError: cause instanceof Error ? cause.message : "That classification could not be used." }); return false; }
+  }
   function classify(itemId: string, nodeKey: string | null) {
     if (classificationRead.state !== "ready" || !classificationNodes) return;
     try {
@@ -288,6 +302,13 @@ export function TakeoffItemsPanel() {
       classification={classification}
       onClassify={classify}
       onRefreshClassification={() => setClassificationTick((tick) => tick + 1)}
+      previewBulkAssign={(targets, itemId) => previewBulkAssign(job.takeoffItems ?? [], measurements, targets, itemId)}
+      onBulkAssign={(targets, itemId) => bulkAssignTakeoff(targets, itemId)}
+      previewBulkClassify={(itemIds, nodeKey) => previewBulkClassify(job.takeoffItems ?? [], itemIds,
+        nodeKey && classificationNodes?.get(nodeKey) ? { nodeKey, path: classificationNodes.get(nodeKey)!.path } : null)}
+      onBulkClassify={bulkClassify}
+      takeoffUndo={takeoffUndo}
+      onUndoTakeoff={undoTrace}
       onRemove={(id) => { removeTakeoffItem(id); }}
       onAssign={(entityType, entityId, itemId) => { assignTakeoffItem(entityType, entityId, itemId); }}
       onReviewOverlap={(pairId, decision) => { reviewTakeoffOverlap(pairId, decision); }}

@@ -15,6 +15,7 @@ import type { TakeoffSourceTarget } from "./takeoffSourceLink.ts";
 import type { ModelPartAssociationState } from "./takeoffModelPartAssociation.ts";
 import type { CalibrationLineage } from "./calibrationRevision.ts";
 import type { ClassificationRead, ClassificationReport, ItemClassificationState, TreeNode, UnitQuantity } from "./takeoffClassification.ts";
+import type { BulkAssignPreview, BulkClassifyRow, MeasurementRef } from "./takeoffBulk.ts";
 
 const KIND_LABEL: Record<MeasurementKind, string> = { length: "Length (m)", area: "Area (m²)", count: "Count (ea)" };
 const ENTITY_LABEL: Record<MeasurementEntityType, string> = {
@@ -81,6 +82,14 @@ export type TakeoffItemsViewProps = {
   classificationPlace?: string;
   onClassify?: (itemId: string, nodeKey: string | null) => void;
   onRefreshClassification?: () => void;
+  /** T-14: bulk edits with a preview of everything they change, each applied as one undoable step. Optional so older callers still render. */
+  previewBulkAssign?: (targets: MeasurementRef[], itemId: string | null) => BulkAssignPreview;
+  onBulkAssign?: (targets: MeasurementRef[], itemId: string | null) => boolean;
+  previewBulkClassify?: (itemIds: string[], nodeKey: string | null) => { rows: BulkClassifyRow[]; changed: number; problems: string[] };
+  onBulkClassify?: (itemIds: string[], nodeKey: string | null) => boolean;
+  /** The last takeoff change that can be undone, in words, or null. */
+  takeoffUndo?: { summary: string } | null;
+  onUndoTakeoff?: () => void;
   onReviewOverlap: (pairId: string, decision: TakeoffOverlapDecision | null) => void;
   onOpenSource: (target: TakeoffSourceTarget) => void;
   onAssociateModelPart: (measurement: TakeoffMeasurement, part: SourceModelPartOption) => void;
@@ -108,6 +117,17 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
   const [kind, setKind] = useState<MeasurementKind>("length");
   const [waste, setWaste] = useState("0");
   const [pack, setPack] = useState("");
+  // T-14: what is chosen for a bulk edit, and the preview shown before it is applied.
+  const [chosenMeasurements, setChosenMeasurements] = useState<string[]>([]);
+  const [bulkItem, setBulkItem] = useState("");
+  const [assignPreview, setAssignPreview] = useState<BulkAssignPreview | null>(null);
+  const [chosenItems, setChosenItems] = useState<string[]>([]);
+  const [bulkNode, setBulkNode] = useState("");
+  const [classifyPreview, setClassifyPreview] = useState<{ rows: BulkClassifyRow[]; changed: number; problems: string[] } | null>(null);
+  const [bulkNote, setBulkNote] = useState("");
+  const refOf = (key: string): MeasurementRef => { const at = key.indexOf(":"); return { entityType: key.slice(0, at) as MeasurementEntityType, entityId: key.slice(at + 1) }; };
+  const liveMeasurements = chosenMeasurements.filter((key) => measurements.some((m) => `${m.entityType}:${m.entityId}` === key));
+  const liveItems = chosenItems.filter((id) => items.some((item) => item.id === id));
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -138,6 +158,13 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
       )}
 
       {sourceNavigationStatus && <p className="takeoff-source-status" role="status">{sourceNavigationStatus}</p>}
+      {props.onUndoTakeoff && props.takeoffUndo && (
+        <div className="takeoff-undo" data-takeoff-undo>
+          <span>Last change: {props.takeoffUndo.summary}</span>
+          <button type="button" className="pill" onClick={() => { props.onUndoTakeoff!(); setBulkNote(""); }}>Undo last takeoff change</button>
+        </div>
+      )}
+      {bulkNote && <p className="takeoff-source-status" role="status" data-bulk-note>{bulkNote}</p>}
 
       <section className="takeoff-origin-summary" aria-label="Quantity origin key">
         <h3>Quantity origins</h3>
@@ -227,11 +254,13 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
         <table className="takeoff-items-table">
           <caption className="sr-only">Quantities by item</caption>
           <thead>
-            <tr><th>Item</th><th>By sheet</th><th>Quantity</th><th>With waste</th><th><span className="sr-only">Actions</span></th></tr>
+            <tr>{props.onBulkClassify && <th><span className="sr-only">Choose</span></th>}<th>Item</th><th>By sheet</th><th>Quantity</th><th>With waste</th><th><span className="sr-only">Actions</span></th></tr>
           </thead>
           <tbody>
             {totals.items.map((total) => (
               <tr key={total.item.id}>
+                {props.onBulkClassify && <td><input type="checkbox" aria-label={`Choose item ${total.item.name}`} checked={liveItems.includes(total.item.id)}
+                  onChange={(event) => { setClassifyPreview(null); setChosenItems(event.target.checked ? [...liveItems, total.item.id] : liveItems.filter((id) => id !== total.item.id)); }} /></td>}
                 <td>
                   <ItemNameField item={total.item} onCommit={(value) => props.onUpdate(total.item.id, { name: value })} />
                   <small>{KIND_LABEL[total.item.kind]} · {total.measurements} {total.measurements === 1 ? "measurement" : "measurements"}</small>
@@ -300,6 +329,26 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
         </ScrollableTable>
       )}
 
+      {props.onBulkClassify && props.previewBulkClassify && liveItems.length > 0 && props.classificationRead?.state === "ready" && (
+        <section className="takeoff-bulk" aria-label="Classify the chosen items">
+          <strong>{liveItems.length} {liveItems.length === 1 ? "item" : "items"} chosen</strong>
+          <label>
+            <span>Classify as</span>
+            <select aria-label="Classify the chosen items as" value={bulkNode} onChange={(event) => { setBulkNode(event.target.value); setClassifyPreview(null); }}>
+              <option value="">Not classified</option>
+              {(props.classificationOptions ?? []).map((node) => <option key={node.key} value={node.key} disabled={Boolean(node.problem)}>{"\u00a0\u00a0".repeat(node.depth)}{node.code} {node.label}</option>)}
+            </select>
+          </label>
+          <button type="button" className="pill" onClick={() => setClassifyPreview(props.previewBulkClassify!(liveItems, bulkNode || null))}>Preview</button>
+          {classifyPreview && <AffectedPreview
+            title={`Classify ${classifyPreview.rows.length} ${classifyPreview.rows.length === 1 ? "item" : "items"}`}
+            rows={classifyPreview.rows.map((row) => ({ key: row.itemId, text: `${row.name}: ${row.from} -> ${row.to}`, changed: row.changed }))}
+            totals={[]} problems={classifyPreview.problems} changed={classifyPreview.changed}
+            onApply={() => { if (props.onBulkClassify!(liveItems, bulkNode || null)) { setBulkNote(`Classified ${classifyPreview.changed} ${classifyPreview.changed === 1 ? "item" : "items"} in one step. Undo puts every one back.`); setChosenItems([]); setClassifyPreview(null); } }}
+            onCancel={() => setClassifyPreview(null)} />}
+        </section>
+      )}
+
       {props.classificationRead && props.classification && (
         <ClassificationSummary read={props.classificationRead} report={props.classification} options={props.classificationOptions ?? []} place={props.classificationPlace ?? "the Quantity classification worksheet"} hasItems={items.length > 0} onRefresh={props.onRefreshClassification} />
       )}
@@ -320,7 +369,7 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
         ) : (
           <div className="takeoff-measurements-table-scroll" role="region" aria-label="Measurements table" tabIndex={0}>
             <table className="takeoff-items-table takeoff-measurements-table">
-              <thead><tr><th>Measurement</th><th>Sheet</th><th>Calibration</th><th>Quantity</th><th>Item</th><th>Source</th><th>Model parts</th></tr></thead>
+              <thead><tr>{props.onBulkAssign && <th><span className="sr-only">Choose</span></th>}<th>Measurement</th><th>Sheet</th><th>Calibration</th><th>Quantity</th><th>Item</th><th>Source</th><th>Model parts</th></tr></thead>
               <tbody>
                 {measurements.map((measurement) => {
                   const compatible = items.filter((item) => item.kind === measurement.kind);
@@ -338,6 +387,8 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
                   };
                   return (
                     <tr key={`${measurement.entityType}:${measurement.entityId}`}>
+                      {props.onBulkAssign && <td><input type="checkbox" aria-label={`Choose ${measurement.label}`} checked={liveMeasurements.includes(`${measurement.entityType}:${measurement.entityId}`)}
+                        onChange={(event) => { const key = `${measurement.entityType}:${measurement.entityId}`; setAssignPreview(null); setChosenMeasurements(event.target.checked ? [...liveMeasurements, key] : liveMeasurements.filter((entry) => entry !== key)); }} /></td>}
                       <td>
                         {measurement.label} <small>{ENTITY_LABEL[measurement.entityType]}</small>
                         <span className={`takeoff-origin-badge takeoff-origin-${origin}`} aria-label={`Origin: ${ORIGIN_LABEL[origin]}`} title={ORIGIN_DETAIL[origin]}>
@@ -399,6 +450,26 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
               </tbody>
             </table>
           </div>
+        )}
+        {props.onBulkAssign && props.previewBulkAssign && liveMeasurements.length > 0 && (
+          <section className="takeoff-bulk" aria-label="Assign the chosen measurements">
+            <strong>{liveMeasurements.length} {liveMeasurements.length === 1 ? "measurement" : "measurements"} chosen</strong>
+            <label>
+              <span>Assign to</span>
+              <select aria-label="Assign the chosen measurements to" value={bulkItem} onChange={(event) => { setBulkItem(event.target.value); setAssignPreview(null); }}>
+                <option value="">Not assigned</option>
+                {items.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+              </select>
+            </label>
+            <button type="button" className="pill" onClick={() => setAssignPreview(props.previewBulkAssign!(liveMeasurements.map(refOf), bulkItem || null))}>Preview</button>
+            {assignPreview && <AffectedPreview
+              title={`Assign ${assignPreview.rows.length} ${assignPreview.rows.length === 1 ? "measurement" : "measurements"}`}
+              rows={assignPreview.rows.map((row) => ({ key: row.key, text: `${row.label}${row.quantity === null ? " (not counted yet)" : ` (${format(row.quantity, row.unit)} ${row.unit})`}: ${row.from ?? "not assigned"} -> ${row.to ?? "not assigned"}`, changed: row.change !== "unchanged" }))}
+              totals={assignPreview.itemTotals.map((total) => `${total.name}: ${format(total.before, total.unit)} ${total.unit} -> ${format(total.after, total.unit)} ${total.unit}`)}
+              problems={assignPreview.problems} changed={assignPreview.changed}
+              onApply={() => { if (props.onBulkAssign!(liveMeasurements.map(refOf), bulkItem || null)) { setBulkNote(`Assigned ${assignPreview.changed} ${assignPreview.changed === 1 ? "measurement" : "measurements"} in one step. Undo puts every one back.`); setChosenMeasurements([]); setAssignPreview(null); } }}
+              onCancel={() => setAssignPreview(null)} />}
+          </section>
         )}
         {totals.unassigned.length > 0 && items.length > 0 && (
           <p className="takeoff-muted">
@@ -483,6 +554,22 @@ function ModelPartLinkControl({
         <button type="button" className="pill" onClick={onOpenModel}>Open Model</button>
       </div>}
     </details>
+  </div>;
+}
+
+/** T-14: everything a bulk edit would change, shown before it is applied. Nothing changes until Apply. */
+function AffectedPreview({ title, rows, totals, problems, changed, onApply, onCancel }: {
+  title: string; rows: { key: string; text: string; changed: boolean }[]; totals: string[]; problems: string[]; changed: number; onApply: () => void; onCancel: () => void;
+}) {
+  return <div className="takeoff-affected" role="region" aria-label="Affected items" data-affected-count={changed}>
+    <strong>{title}: {changed} {changed === 1 ? "change" : "changes"}</strong>
+    <ul>{rows.map((row) => <li key={row.key} data-affected-row={row.changed ? "changed" : "unchanged"}>{row.text}{row.changed ? "" : " (no change)"}</li>)}</ul>
+    {totals.length > 0 && <ul aria-label="Item totals">{totals.map((line) => <li key={line} data-affected-total>{line}</li>)}</ul>}
+    {problems.map((problem) => <p key={problem} className="takeoff-warning" role="alert">{problem}</p>)}
+    <div className="takeoff-affected-actions">
+      <button type="button" className="pill-dark" disabled={problems.length > 0 || changed === 0} onClick={onApply}>Apply {changed} {changed === 1 ? "change" : "changes"}</button>
+      <button type="button" className="pill" onClick={onCancel}>Cancel</button>
+    </div>
   </div>;
 }
 

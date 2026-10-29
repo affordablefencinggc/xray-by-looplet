@@ -385,11 +385,14 @@ describe("undo keeps takeoff assignments", () => {
     S().assignTakeoffItem("marker", a, posts);
     S().removeMarkup(a);
     S().assignTakeoffItem("marker", b, posts);
+    // T-14: assigning b is now a step of its own, so the first undo takes it back and the second restores the marker.
+    S().undoTrace();
+    assert.equal((S().job.takeoffAssignments ?? []).some((x) => x.entityId === b), false, "the later assignment is undone first");
     S().undoTrace();
     const mine = (S().job.takeoffAssignments ?? []).filter((x) => x.entityId === a);
     assert.equal(mine.length, 1, "the marker is back on its takeoff line");
     assert.equal(mine[0].itemId, posts);
-    assert.equal((S().job.takeoffAssignments ?? []).length, 2);
+    assert.equal((S().job.takeoffAssignments ?? []).length, 1);
   });
   it("a group delete restores every assignment", () => {
     marker(10, 10); marker(60, 60);
