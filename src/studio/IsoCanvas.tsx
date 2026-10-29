@@ -1286,9 +1286,11 @@ export function PlanCanvas({
     const last = placed ? points[points.length - 2] ?? null : points[points.length - 1] ?? null;
     // After a placement, say where the point went (the snapped spot), not where the cross-hair is.
     const placedPoint = placed && points.length === placed.count ? points[points.length - 1] : null;
+    // Say "placed" only when the point was really recorded (the second calibration point ends the capture and records the scale evidence).
+    const confirmed = Boolean(placed) && (placedPoint !== null || (placed!.purpose === "calibration" && placed!.count === 2 && !calibrationCaptureActive));
     setKbAnnouncement((finished ? "No points in progress: the shape is finished. " : "") + describeCursor({ point: placedPoint ?? point, snapped: placedPoint ? false : Boolean(hoverSnap?.snapped), snapKind: hoverSnap?.kind ?? null,
       metresPerUnit: s.currentCalibration?.locked ? s.currentCalibration.metresPerUnit : null, lastPoint: last,
-      purpose, pointsSoFar: placed?.count ?? points.length, placed: Boolean(placed) }));
+      purpose, pointsSoFar: placed?.count ?? points.length, placed: confirmed }));
   }, [kbCursor, kbTick, hoverSnap, s.pending.length, calibrationPoints.length, calibrationCaptureActive, s.currentCalibration?.locked]);
 
   return (
