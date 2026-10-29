@@ -14,6 +14,7 @@ import type { TakeoffSourceTarget } from "./takeoffSourceLink.ts";
 import type { PublishedSourceModel, SourceModelPartOption } from "./SourceModelPartsContext.tsx";
 import type { ModelPartAssociationDisplay } from "./TakeoffItemsView.tsx";
 import type { CalibrationLineage } from "./calibrationRevision.ts";
+import { groupBreakdown } from "./takeoffTrades.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const cacheRoot = resolve("node_modules/.cache");
@@ -370,6 +371,34 @@ describe("TakeoffItemsView", () => {
     const html = render({}, [evil], []);
     assert.doesNotMatch(html, /<img src=x/);
     assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
+  });
+});
+
+describe("T-06: trade and work package", () => {
+  const carpentry: TakeoffItem = { ...fence, trade: "Carpentry", workPackage: "WP-1 Boundary" };
+  const posts: TakeoffItem = { id: "i-posts", name: "Posts", kind: "count", wastePercent: 0, note: "", trade: "Carpentry" };
+  const ms = [measurement({ entityId: "r1", itemId: "i-fence", quantity: 12.5 }), measurement({ entityId: "r2", itemId: "i-fence", quantity: 2.5 }),
+    measurement({ entityType: "gate", entityId: "g1", label: "Gate 1", kind: "count", unit: "ea", quantity: 1, itemId: "i-posts" }),
+    measurement({ entityId: "r3", label: "Run 03", quantity: 4 })];
+  const props = (items: TakeoffItem[]): Partial<TakeoffItemsViewProps> => {
+    const totals = totalsFor(items, ms);
+    return { totals, groupBreakdowns: { trade: groupBreakdown(totals, "trade"), workPackage: groupBreakdown(totals, "workPackage") },
+      groupNames: { trade: ["Carpentry"], workPackage: ["WP-1 Boundary"] }, previewReclassify: () => { throw Error("not in a static render"); }, onReclassify: () => true };
+  };
+  it("shows each item's trade and work package fields, and the totals by each with the check that they add up", () => {
+    const html = render(props([carpentry, posts, slab]), [carpentry, posts, slab], ms);
+    assert.match(html, /aria-label="Trade for Boundary fence"[^>]*value="Carpentry"/);
+    assert.match(html, /aria-label="Work package for Posts"[^>]*value=""/);
+    assert.match(html, /<datalist id="takeoff-trade-names"><option value="Carpentry"><\/option><\/datalist>/);
+    assert.match(html, /aria-label="Rename trade Carpentry"/);
+    assert.match(html, /<td>Boundary fence, Posts<\/td><td class="takeoff-number">3<\/td><td class="takeoff-number" data-group-quantity="true">15\.00 m \+ 1 ea<\/td>/);
+    assert.match(html, /No work package<\/span><\/td><td>Posts, Slab<\/td>/);
+    assert.match(html, /data-group-check="balanced"[^>]*>Check: the trade rows add up to the item totals \(15\.00 m \+ 0\.00 m² \+ 1 ea\), and each of the 3 counted measurements is in one row only\.</);
+    assert.match(html, /1 counted measurement belongs to no item \(4\.00 m\), so to no trade either\./);
+  });
+  it("shows nothing of it to a caller that does not offer reclassification", () => {
+    const html = render({}, [carpentry], ms);
+    assert.doesNotMatch(html, /Trade for|Trades and work packages|takeoff-trade-names/);
   });
 });
 

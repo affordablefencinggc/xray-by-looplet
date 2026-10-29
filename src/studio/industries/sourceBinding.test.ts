@@ -184,6 +184,10 @@ test("re-locking a sheet at a new scale changes the calibration identity", () =>
   assert.notEqual(calibrationIdentity(locked), calibrationIdentity({ ...locked, selectedCandidateId: "c-2" }));
   assert.notEqual(calibrationIdentity(locked), calibrationIdentity({ ...locked, source: "declared" }));
   assert.equal(calibrationIdentity(locked), calibrationIdentity({ ...locked }));
+  // T-02: separate scales across and down are part of what the sheet was locked at.
+  const stretched = { ...locked, axisScales: { x: 0.0125, y: 0.0129, candidateIds: ["c-1", "c-2"] as [string, string] } };
+  assert.notEqual(calibrationIdentity(stretched), calibrationIdentity(locked));
+  assert.notEqual(calibrationIdentity(stretched), calibrationIdentity({ ...stretched, axisScales: { ...stretched.axisScales, y: 0.013 } }));
 });
 
 test("a re-locked calibration invalidates a binding that named the previous one", () => {

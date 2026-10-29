@@ -8,7 +8,7 @@ import { computeFaces } from "./faces";
 import { buildElevationStack } from "./elevationStack";
 import { buildWtcGeometry } from "./wtcModel";
 import { buildFencingGeometry } from "./fencingModel";
-import { canvasPointToDocument, documentPointToCanvas, type CalibrationPoint } from "./calibration";
+import { areaM2, canvasPointToDocument, documentLengthM, documentPointToCanvas, type CalibrationPoint } from "./calibration";
 import type { FenceRun } from "./domain";
 import { sourceViewport, sourceToCanvas, canvasToSource, pointOnSource, snapSourcePoint, type SourceBounds, type SourcePoint } from "./documentViewport";
 import { sourceFocusTransform } from "./takeoffSourceLink.ts";
@@ -1062,7 +1062,11 @@ export function PlanCanvas({
         ctx.restore();
 
         // Draw active segment length label along the line
-        const dist = Math.hypot(hoverSnap.point.x - lastPt.x, hoverSnap.point.y - lastPt.y) * s.scaleM;
+        // T-02: on a sheet locked with separate scales across and down, the live length uses each axis.
+        const stretchedCal = s.currentCalibration?.locked && s.currentCalibration.axisScales ? s.currentCalibration : null;
+        const dist = stretchedCal
+          ? documentLengthM(canvasPointToDocument(lastPt, stretchedCal.transform), canvasPointToDocument(hoverSnap.point, stretchedCal.transform), stretchedCal)
+          : Math.hypot(hoverSnap.point.x - lastPt.x, hoverSnap.point.y - lastPt.y) * s.scaleM;
         ctx.save();
         ctx.font = `bold ${Math.max(9, 10 / drawZoom)}px monospace`;
         const text = `${dist.toFixed(2)} m`;
@@ -1106,7 +1110,12 @@ export function PlanCanvas({
               });
               if (built.type === "ring") { ctx.closePath(); ctx.fill(); }
               ctx.stroke();
-              text = built.type === "ring"
+              // T-02: a stretched sheet has no single diameter or radius; its area and arc length use each axis.
+              text = cal.axisScales
+                ? built.type === "ring"
+                  ? `${areaM2(built.areaDoc, cal).toFixed(2)} m²`
+                  : `${built.points.slice(1).reduce((sum, point, index) => sum + documentLengthM(built.points[index], point, cal), 0).toFixed(2)} m`
+                : built.type === "ring"
                 ? built.tool === "circle" ? `Ø ${(2 * (built.radiusDoc ?? 0) * mpu).toFixed(2)} m · ${(built.areaDoc * mpu * mpu).toFixed(2)} m²` : `${(built.areaDoc * mpu * mpu).toFixed(2)} m²`
                 : `R ${(built.radiusDoc * mpu).toFixed(2)} m · ${(built.lengthDoc * mpu).toFixed(2)} m`;
             }
@@ -1290,6 +1299,7 @@ export function PlanCanvas({
     const confirmed = Boolean(placed) && (placedPoint !== null || (placed!.purpose === "calibration" && placed!.count === 2 && !calibrationCaptureActive));
     setKbAnnouncement((finished ? "No points in progress: the shape is finished. " : "") + describeCursor({ point: placedPoint ?? point, snapped: placedPoint ? false : Boolean(hoverSnap?.snapped), snapKind: hoverSnap?.kind ?? null,
       metresPerUnit: s.currentCalibration?.locked ? s.currentCalibration.metresPerUnit : null, lastPoint: last,
+      axisScales: s.currentCalibration?.locked ? s.currentCalibration.axisScales ?? null : null,
       purpose, pointsSoFar: placed?.count ?? points.length, placed: confirmed }));
   }, [kbCursor, kbTick, hoverSnap, s.pending.length, calibrationPoints.length, calibrationCaptureActive, s.currentCalibration?.locked]);
 

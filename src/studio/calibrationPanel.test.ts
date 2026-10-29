@@ -29,7 +29,12 @@ writeFileSync(join(compiledDir, "units.cjs"), ts.transpileModule(readFileSync(jo
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, esModuleInterop: true },
   fileName: "units.ts",
 }).outputText);
-writeFileSync(compiledPath, compiled.replaceAll('require("./units")', 'require("./units.cjs")'));
+// T-02: the panel works out the separate-scales offer with calibrationAxes.ts (no runtime imports), compiled beside it.
+writeFileSync(join(compiledDir, "calibrationAxes.cjs"), ts.transpileModule(readFileSync(join(here, "calibrationAxes.ts"), "utf8"), {
+  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, esModuleInterop: true },
+  fileName: "calibrationAxes.ts",
+}).outputText);
+writeFileSync(compiledPath, compiled.replaceAll('require("./units")', 'require("./units.cjs")').replaceAll('require("./calibrationAxes")', 'require("./calibrationAxes.cjs")'));
 const require = createRequire(import.meta.url);
 const { CalibrationPanel, deriveCalibrationPanelState, checkKnownDistance, MAX_KNOWN_DISTANCE } = require(compiledPath) as typeof import("./CalibrationPanel");
 
@@ -266,5 +271,46 @@ describe("known distance in feet and inches (U-11 delivery 3)", () => {
     assert.match(markup, /placeholder="e.g. 13&#x27; 6&quot; or 13.5"/);
     const metric = render(null, { unit: "m" });
     assert.match(metric, /<option value="m" selected="">m<\/option><option value="cm">cm<\/option>/);
+  });
+});
+
+describe("T-02: a second reference and separate scales across and down", () => {
+  const twoPoint = (id: string, points: [{ x: number; y: number }, { x: number; y: number }], metres: number, units: number) => ({
+    ...secondCandidate, id, metresPerUnit: metres / units, inputDistance: { value: metres, unit: "m" as const }, knownDistanceM: metres, points,
+    provenance: { method: id === "manual-sheet-0" ? "two-point" : "two-point (second reference)", evidence: "Sheet 1 manual known distance", documentId: "plan-1" },
+  });
+  // 500 units across are 5 m; 300 units down are 3.09 m.
+  const across = twoPoint("manual-sheet-0", [{ x: 100, y: 100 }, { x: 600, y: 100 }], 5, 500);
+  const down = twoPoint("manual-sheet-0-second", [{ x: 100, y: 100 }, { x: 100, y: 400 }], 3.09, 300);
+  const conflicting = calibration({ candidates: [across, down], conflict: { candidateIds: [across.id, down.id], maxRelativeDifference: 0.03 } });
+
+  it("offers a second reference once a two-point reference exists", () => {
+    assert.doesNotMatch(render(calibration(), { distanceValue: "3.09" }), /Pick a second reference/);
+    const one = render(calibration({ candidates: [across], selectedCandidateId: across.id }), { distanceValue: "3.09" });
+    assert.match(one, /<button type="button" class="button button-secondary calibration-action calibration-second-reference">Pick a second reference<\/button>/);
+    assert.match(one, /scanned sheet that may be stretched/);
+  });
+
+  it("when the two conflict, offers separate scales across and down beside choosing one, with the scales it would use", () => {
+    const markup = render(conflicting, { onLockAxes: noop });
+    assert.match(markup, /Scale evidence conflicts/);
+    assert.match(markup, /If this is a scanned sheet stretched across or down, the two references give separate scales: across 1 unit = 0\.01 m, down 1 unit = 0\.0103 m \(3% apart\)\./);
+    assert.match(markup, /<button type="button" class="button button-secondary calibration-action calibration-lock-axes">Lock with separate scales across and down<\/button>/);
+    assert.doesNotMatch(render(conflicting), /Lock with separate scales/, "nothing is offered without the action");
+  });
+
+  it("says why separate scales cannot be used when the two references run the same way", () => {
+    const along = twoPoint("manual-sheet-0-second", [{ x: 0, y: 500 }, { x: 300, y: 500 }], 3.09, 300);
+    const markup = render(calibration({ candidates: [across, along], conflict: { candidateIds: [across.id, along.id], maxRelativeDifference: 0.03 } }), { onLockAxes: noop });
+    assert.match(markup, /Separate scales across and down cannot be used: For separate scales, one reference must run mostly across the page and the other mostly down it\./);
+    assert.doesNotMatch(markup, /Lock with separate scales/);
+  });
+
+  it("shows both locked scales and says which tools take one scale and are not given this sheet", () => {
+    const locked = calibration({ locked: true, source: "manual", confidence: 1, metresPerUnit: 0.01, candidates: [across, down], selectedCandidateId: across.id,
+      knownDistanceM: 5, points: across.points, inputDistance: across.inputDistance, axisScales: { x: 0.01, y: 0.0103, candidateIds: [across.id, down.id] } });
+    const markup = render(locked, { onLockAxes: noop });
+    assert.match(markup, /<span>Locked scales<\/span><strong>across 1 unit = 0\.01 m, down 1 unit = 0\.0103 m<\/strong>/);
+    assert.match(markup, /data-stretched-sheet-note="true"[^>]*>Takeoff lengths, areas and perimeters on this sheet use both scales\. The automatic plan trace and the fencing bill of materials take one scale, so they are not given this sheet\. A circle or arc drawn here has no single diameter or radius\./);
   });
 });

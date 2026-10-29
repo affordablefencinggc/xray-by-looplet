@@ -2,7 +2,8 @@ import { useState } from "react";
 import type { ArchitectProject } from "./model";
 import { clampCalloutPlacements, removeCalloutPlacement } from "./sheetCalloutPlacements";
 import { paperSize } from "./sheets";
-import type { SheetCalloutData } from "./useSheetCallouts";
+import { shiftNote } from "./sheetCalloutSpacing";
+import { activeSheetCallouts, type SheetCalloutData } from "./useSheetCallouts";
 import "./sheetCallouts.css";
 
 /**
@@ -29,6 +30,8 @@ export function SheetCalloutPlacer({
 }) {
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const mine = data.references.filter((r) => r.fromSheetId === sheetId);
+  // Where each callout prints: a callout that would print on top of another prints at the nearest clear place (sheetCalloutSpacing.ts), and the person is told.
+  const printed = new Map(activeSheetCallouts(project, data).map((c) => [c.referenceId, c]));
   // Where the callout is on the sheet: a saved place beyond this paper (a design saved before the paper was made smaller) prints at the nearest place inside its frame, and that is the place shown.
   const placeOf = (referenceId: string) => {
     const saved = data.placements.find((p) => p.referenceId === referenceId);
@@ -57,12 +60,14 @@ export function SheetCalloutPlacer({
       {mine.length > 0 && (
         <ul>
           {mine.map((ref) => {
-            const at = placeOf(ref.id), armed = placing === ref.id;
+            const at = placeOf(ref.id), armed = placing === ref.id, shown = printed.get(ref.id);
             return (
               <li key={ref.id} data-callout-reference={ref.id} data-placed={at ? "yes" : "no"}>
                 <span className="arch-callout-name">
                   <strong>{ref.label}</strong>
                   <small>{at ? `Placed ${Math.round(at.x)} mm across, ${Math.round(at.y)} mm down` : "Not placed: it is not printed on the sheet"}</small>
+                  {shown?.placedAt && <small data-callout-spacing="moved">{shiftNote(shown.placedAt, shown)}</small>}
+                  {shown?.crowded && <small role="alert" data-callout-spacing="crowded">There is no clear place left on this paper, so it prints on top of another callout. Remove one, or use a larger paper.</small>}
                 </span>
                 <span className="arch-sheet-actions">
                   <button type="button" disabled={disabled || Boolean(data.problem)} aria-pressed={armed} onClick={() => { onPlacing(armed ? null : ref.id); setMessage(null); }}>

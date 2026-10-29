@@ -1,0 +1,91 @@
+▶ job-to-BOM compiler
+  ✔ rejects general runs even when retained fence attributes match a valid recipe (38.0966ms)
+  ✔ rejects preserved imported legacy calibration even when locked and approved (0.9354ms)
+  ✖ T-02: refuses a sheet locked with separate scales across and down, and says why (4.682ms)
+  ✔ rejects a run when its document ID is reused for changed source bytes (1.506ms)
+  ✔ compiles an approved, verified job into sorted integer-millimetre input (2.0196ms)
+  ✔ fails closed for runtime originals and stale lengths (0.8639ms)
+  ✔ rejects structurally invalid approval attribution before compilation (0.9703ms)
+  ✔ blocks unresolved recipe assumptions instead of applying a default (1.2202ms)
+  ✔ treats the approved bay width as input and the recipe maximum as a hard capability (0.8807ms)
+  ✔ copies exact typed gate hardware facts from one supported recipe model (3.6674ms)
+  ✔ shares exact same-sheet endpoints and T-junction vertices independent of run order (5.0678ms)
+✖ job-to-BOM compiler (61.5158ms)
+✔ accepts a complete traced page binding (3.0977ms)
+✔ rejects fabricated, trimmed or wrongly shaped identity instead of defaulting (2.6494ms)
+✔ free user wording is trimmed and visible, not silently rejected (0.1387ms)
+✔ a document locator carries no calibration and a declared reference is never calibrated (0.4839ms)
+✔ source-derived evidence cannot be bound without its calibration (0.4121ms)
+✔ an unbound worksheet reports unbound rather than current (0.566ms)
+✔ each edit or replacement of the source invalidates the binding (0.2934ms)
+✔ multiple reasons are reported in a stable order without mutating the binding (0.1731ms)
+✔ a stale binding is refused with every reason named (0.4081ms)
+✔ only traced and dimensioned evidence counts as source-verified (0.2269ms)
+✔ a typed reference stays a typed reference even while its binding is current (0.1917ms)
+✖ re-locking a sheet at a new scale changes the calibration identity (0.5882ms)
+✔ a re-locked calibration invalidates a binding that named the previous one (0.1825ms)
+✔ only a hashed document can anchor a binding, and only the active document's calibrations are offered (0.1687ms)
+✔ project state is derived from the live record, not from a remembered copy (0.1311ms)
+✔ the state carries the document's own label, bounded, and never invents one (0.3478ms)
+file:///C:/repos/xray-engine-w-reprove/src/studio/planTraceGate.test.ts:3
+import { SCALE_NEEDED_MESSAGE, STRETCHED_SHEET_TRACE_NOTE, lockedTraceScales, noModelStatusLine } from "./planTraceGate.ts";
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+SyntaxError: The requested module './planTraceGate.ts' does not provide an export named 'STRETCHED_SHEET_TRACE_NOTE'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:327:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:431:5)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.19.0
+✖ src\studio\planTraceGate.test.ts (101.5621ms)
+ℹ tests 28
+ℹ suites 1
+ℹ pass 25
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 272.3899
+
+✖ failing tests:
+
+test at src\studio\bomCompiler.test.ts:148:3
+✖ T-02: refuses a sheet locked with separate scales across and down, and says why (4.682ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/bomCompiler.test.ts:158:12)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\sourceBinding.test.ts:180:1
+✖ re-locking a sheet at a new scale changes the calibration identity (0.5882ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
+  
+  'cal:2:manual:0.0125:c-1'
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/sourceBinding.test.ts:189:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'cal:2:manual:0.0125:c-1',
+    expected: 'cal:2:manual:0.0125:c-1',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\planTraceGate.test.ts:1:1
+✖ src\studio\planTraceGate.test.ts (101.5621ms)
+  'test failed'

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { createDefaultJob, createGateSpecification, createRunSpecification, type FencingJob } from "./domain.ts";
-import { createTwoPointCalibrationCandidate, lockCalibration } from "./calibration.ts";
+import { createTwoPointCalibrationCandidate, lockCalibration, lockCalibrationAxes, reconcileCalibrationCandidates } from "./calibration.ts";
 import { compileBomRequest } from "./bomCompiler.ts";
 import { verifyBomInputDigest, type BomRecipeSet } from "./bomContract.ts";
 
@@ -144,6 +144,19 @@ describe("job-to-BOM compiler", () => {
     const job=approvedJob();delete job.calibrations[0].coordinateSpace;const before=JSON.stringify(job);
     const result=await compileBomRequest({job,recipeSet:recipeSet(),runtimeAssets:READY,hydrationSettled:true,requestId:"legacy-rejected"});
     assert.equal(result.ok,false);if(!result.ok)assert.ok(result.issues.some(issue=>/legacy source coordinates/i.test(issue.message)));assert.equal(JSON.stringify(job),before);
+  });
+  it("T-02: refuses a sheet locked with separate scales across and down, and says why", async () => {
+    const job = approvedJob();
+    const reference = (id: string, end: { x: number; y: number }, metres: number) => createTwoPointCalibrationCandidate({
+      id, source: "manual", points: [{ x: 0, y: 0 }, end], distance: { value: metres, unit: "m" }, transform: job.calibrations[0].transform, confidence: 1,
+      provenance: { method: "two-point", evidence: "Known boundary", documentId: "doc-plan", sourceSha256: HASH_A },
+    });
+    const candidates = [reference("across", { x: 4.8, y: 0 }, 4.8), reference("down", { x: 0, y: 4.8 }, 4.944)];
+    const reconciled = reconcileCalibrationCandidates(candidates);
+    job.calibrations = [lockCalibrationAxes({ ...job.calibrations[0], coordinateSpace: "source-page-v1", candidates, conflict: reconciled.conflict, selectedCandidateId: null }, ["across", "down"])];
+    const result = await compileBomRequest({ job, recipeSet: recipeSet(), runtimeAssets: READY, hydrationSettled: true, requestId: "stretched" });
+    assert.equal(result.ok, false);
+    if (!result.ok) assert.ok(result.issues.some((issue) => /Sheet 1 has separate scales across and down/.test(issue.message) && /takes one scale per sheet/.test(issue.message)), JSON.stringify(result.issues));
   });
   it("rejects a run when its document ID is reused for changed source bytes", async () => {
     const job = approvedJob();

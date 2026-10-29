@@ -1,0 +1,236 @@
+{
+  "schema": "xray.t02.stretched-scan/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "mode": "red",
+  "startedAt": "2026-10-29T13:52:24.748Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "8197379403cf00b72f0f215a78088f2b42235d6a",
+    "srcChanges": "M src/studio/calibration.ts\n M src/studio/tracing.ts"
+  },
+  "fixture": {
+    "name": "Synthetic-T02-Stretched-Scan.pdf",
+    "bytes": 1780,
+    "sha256": "766593434f7ae60bd288f2c3451e97dc3762c3c3bc80778c08088f1aca22de56",
+    "expected": {
+      "diagonalM": 7.0710678118654755,
+      "areaM2": 25,
+      "perimeterM": 20,
+      "acrossOnly": {
+        "diagonalM": 7.177917525299382,
+        "areaM2": 25.75,
+        "perimeterM": 20.3
+      },
+      "downOnly": {
+        "diagonalM": 6.968851966310078,
+        "areaM2": 24.271844660194173,
+        "perimeterM": 19.70873786407767
+      },
+      "stretch": 0.030000000000000027
+    }
+  },
+  "input": "Playwright page.mouse (CDP Input.dispatchMouseEvent) for every point on the sheet; locator clicks and typing for controls",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "first-reference",
+          "pass": true,
+          "candidates": [
+            "manual-sheet-0"
+          ]
+        },
+        {
+          "id": "second-reference-conflicts-and-offers-separate-scales",
+          "pass": true,
+          "candidates": [
+            "manual-sheet-0",
+            "manual-sheet-0-second"
+          ],
+          "conflict": {
+            "candidateIds": [
+              "manual-sheet-0",
+              "manual-sheet-0-second"
+            ],
+            "maxRelativeDifference": 0.02912621359223308
+          },
+          "offer": "If this is a scanned sheet stretched across or down, the two references give separate scales: across 1 unit = 0.025 m, down 1 unit = 0.024272 m (3% apart)."
+        },
+        {
+          "id": "one-scale-not-lockable-while-they-conflict",
+          "pass": true,
+          "lockScaleDisabled": true
+        },
+        {
+          "id": "locked-with-both-scales",
+          "pass": true,
+          "axisScales": {
+            "x": 0.025,
+            "y": 0.024271844660194174,
+            "candidateIds": [
+              "manual-sheet-0",
+              "manual-sheet-0-second"
+            ]
+          },
+          "lockedScales": "Locked scales across 1 unit = 0.025 m, down 1 unit = 0.024272 m",
+          "note": "Takeoff lengths, areas and perimeters on this sheet use both scales. The automatic plan trace and the fencing bill of materials take one scale, so they are not given this sheet. A circle or arc drawn here has no single diameter or radius."
+        },
+        {
+          "id": "diagonal-run-uses-both-scales",
+          "pass": false,
+          "runM": 7.177917525299382,
+          "expected": 7.0710678118654755,
+          "acrossOnly": 7.177917525299382,
+          "downOnly": 6.968851966310078
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red-one-scale/desktop-1280x800/01-first-reference.png",
+          "label": "The dimension across picked as the first reference (5 m over 200 pt); the panel offers Pick a second reference",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 119169,
+          "sha256": "d0df65068bad0b386de80a3ba3cd8464ccc47480667db6384afcda8b4c5d6a70",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red-one-scale/desktop-1280x800/02-conflict-offer.png",
+          "label": "The second reference (5 m over 206 pt) conflicts by 3%; the panel names both scales and offers Lock with separate scales across and down",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 120857,
+          "sha256": "fdcfd00dbe53901ffdd08790d60edf6b134d54fd0fd0989aea20360588d02b80",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red-one-scale/desktop-1280x800/03-locked-separate-scales.png",
+          "label": "Locked with separate scales: across 1 unit = 0.025 m, down 1 unit = 0.024272 m, and which tools take one scale",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 114882,
+          "sha256": "9bedb68ec5b92df4bf868ae5f54d3204685c937a06281f7fc158431a85717396",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "failure": "desktop-1280x800: diagonal-run-uses-both-scales: {\"runM\":7.177917525299382,\"expected\":7.0710678118654755,\"acrossOnly\":7.177917525299382,\"downOnly\":6.968851966310078}"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "first-reference",
+          "pass": true,
+          "candidates": [
+            "manual-sheet-0"
+          ]
+        },
+        {
+          "id": "second-reference-conflicts-and-offers-separate-scales",
+          "pass": true,
+          "candidates": [
+            "manual-sheet-0",
+            "manual-sheet-0-second"
+          ],
+          "conflict": {
+            "candidateIds": [
+              "manual-sheet-0",
+              "manual-sheet-0-second"
+            ],
+            "maxRelativeDifference": 0.02912621359223308
+          },
+          "offer": "If this is a scanned sheet stretched across or down, the two references give separate scales: across 1 unit = 0.025 m, down 1 unit = 0.024272 m (3% apart)."
+        },
+        {
+          "id": "one-scale-not-lockable-while-they-conflict",
+          "pass": true,
+          "lockScaleDisabled": true
+        },
+        {
+          "id": "locked-with-both-scales",
+          "pass": true,
+          "axisScales": {
+            "x": 0.025,
+            "y": 0.024271844660194174,
+            "candidateIds": [
+              "manual-sheet-0",
+              "manual-sheet-0-second"
+            ]
+          },
+          "lockedScales": "Locked scales across 1 unit = 0.025 m, down 1 unit = 0.024272 m",
+          "note": "Takeoff lengths, areas and perimeters on this sheet use both scales. The automatic plan trace and the fencing bill of materials take one scale, so they are not given this sheet. A circle or arc drawn here has no single diameter or radius."
+        },
+        {
+          "id": "diagonal-run-uses-both-scales",
+          "pass": false,
+          "runM": 7.177917525299382,
+          "expected": 7.0710678118654755,
+          "acrossOnly": 7.177917525299382,
+          "downOnly": 6.968851966310078
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red-one-scale/tablet-834x1112/01-first-reference.png",
+          "label": "The dimension across picked as the first reference (5 m over 200 pt); the panel offers Pick a second reference",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 101108,
+          "sha256": "64fd8144a75ca4705f677796a4ab2e2bd3fc7ac65cd5653b0b21e4377b605b86",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red-one-scale/tablet-834x1112/02-conflict-offer.png",
+          "label": "The second reference (5 m over 206 pt) conflicts by 3%; the panel names both scales and offers Lock with separate scales across and down",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 96385,
+          "sha256": "f0af3623ae641472e2e0553305077c101751d4fc580fd9164539174b9e4888e2",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red-one-scale/tablet-834x1112/03-locked-separate-scales.png",
+          "label": "Locked with separate scales: across 1 unit = 0.025 m, down 1 unit = 0.024272 m, and which tools take one scale",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 90390,
+          "sha256": "9b546fc3420438fdd1eced86c2b8cb1e012e8f58dc713f1d82a7c52a2cc0f50e",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "failure": "tablet-834x1112: diagonal-run-uses-both-scales: {\"runM\":7.177917525299382,\"expected\":7.0710678118654755,\"acrossOnly\":7.177917525299382,\"downOnly\":6.968851966310078}"
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-29T13:52:41.636Z",
+  "result": "FAIL",
+  "failure": "desktop-1280x800: diagonal-run-uses-both-scales: {\"runM\":7.177917525299382,\"expected\":7.0710678118654755,\"acrossOnly\":7.177917525299382,\"downOnly\":6.968851966310078}"
+}

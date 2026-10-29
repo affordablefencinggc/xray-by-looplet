@@ -110,9 +110,11 @@ function captureTimeFromTiff(tiff: Uint8Array): string | null {
   const when = ascii(original), zone = ascii(offsetTag);
   const parts = when?.match(/^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})$/);
   // Review finding 8: an offset no clock uses (+24:00, +10:60) is malformed, so the time is unknown and the photo still imports.
-  // Real offsets run from -12:00 to +14:00.
+  // Real offsets run from -12:00 to +14:00. Review finding 13: the whole offset is bounded, not the hour and the minutes apart,
+  // so +14:30 and -12:30 are malformed while +05:45 and +12:45 are kept.
   const offset = zone?.match(/^([+-])(\d{2}):(\d{2})$/);
-  if (!parts || !offset || Number(offset[2]) > (offset[1] === "+" ? 14 : 12) || Number(offset[3]) > 59) return null;
+  const offsetMinutes = offset ? Number(offset[2]) * 60 + Number(offset[3]) : Number.NaN;
+  if (!parts || !offset || Number(offset[3]) > 59 || !(offsetMinutes <= (offset[1] === "+" ? 14 * 60 : 12 * 60))) return null;
   const iso = `${parts[1]}-${parts[2]}-${parts[3]}T${parts[4]}:${parts[5]}:${parts[6]}${zone}`;
   // Reject an impossible calendar date or time (2026-02-30, 25:00) rather than letting the clock roll it over.
   const check = new Date(`${parts[1]}-${parts[2]}-${parts[3]}T${parts[4]}:${parts[5]}:${parts[6]}Z`);

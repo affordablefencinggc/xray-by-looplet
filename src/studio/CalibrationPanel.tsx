@@ -1,6 +1,7 @@
 import type { Calibration, CalibrationCandidate, CalibrationInputUnit } from "./calibration";
 import type { CalibrationLineage } from "./calibrationRevision.ts";
 import { parseFeetAndInches, useUnitSystem } from "./units";
+import { axisLockOffer } from "./calibrationAxes";
 
 export type CalibrationPanelProps = {
   /** Human-facing sheet number (normally one-based). */
@@ -12,11 +13,14 @@ export type CalibrationPanelProps = {
   unit: CalibrationInputUnit;
   onDistanceValueChange: (value: string) => void;
   onUnitChange: (unit: CalibrationInputUnit) => void;
-  onStartCapture: () => void;
+  /** With { secondReference: true } the capture is a second reference, kept beside the first (T-02). */
+  onStartCapture: (options?: { secondReference: true }) => void;
   onCancelCapture: () => void;
   onSelectCandidate: (candidateId: string) => void;
   onLock: () => void;
   onUnlock: () => void;
+  /** T-02: lock separate scales across and down from the two references that conflict. Without it, nothing of this is offered. */
+  onLockAxes?: (candidateIds: [string, string]) => void;
   disabled?: boolean;
   compatibilityBlocked?: boolean;
   error?: string | null;
@@ -91,6 +95,7 @@ export function CalibrationPanel({
   onSelectCandidate,
   onLock,
   onUnlock,
+  onLockAxes,
   disabled = false,
   compatibilityBlocked = false,
   error = null,
@@ -105,6 +110,11 @@ export function CalibrationPanel({
   const distanceProblem = distanceCheck.ok ? null : distanceCheck.message;
   const canLock = !disabled && !lineage?.issue && lineage?.state !== "conflict" && !captureActive && Boolean(selectedCandidateId) && !calibration?.locked;
   const captured = Math.min(2, Math.max(0, Math.floor(capturedPoints)));
+  // T-02: separate scales are only ever offered while two references measured between two points conflict.
+  const axisOffer = onLockAxes ? axisLockOffer(calibration) : null;
+  const canLockAxes = !disabled && !lineage?.issue && !captureActive && !calibration?.locked;
+  const hasTwoPointReference = candidates.some((candidate) => candidate.points !== null);
+  const axes = calibration?.locked ? calibration.axisScales : undefined;
 
   return (
     <section className={`calibration-panel is-${panelState}`} aria-labelledby="calibration-heading" aria-busy={disabled || undefined}>
@@ -182,10 +192,14 @@ export function CalibrationPanel({
               <button type="button" className="button button-secondary calibration-action" onClick={onCancelCapture} disabled={disabled}>Cancel</button>
             </div>
           ) : (
-            <button type="button" className="button button-secondary calibration-action" onClick={onStartCapture} disabled={disabled || !validDistance}>
+            <button type="button" className="button button-secondary calibration-action" onClick={() => onStartCapture()} disabled={disabled || !validDistance}>
               Pick two points
             </button>
           )}
+          {!captureActive && hasTwoPointReference ? <div className="calibration-second">
+            <p className="calibration-second-hint">For a scanned sheet that may be stretched: type a second known distance running the other way (across or down), then pick it as a second reference. It is kept beside the first.</p>
+            <button type="button" className="button button-secondary calibration-action calibration-second-reference" onClick={() => onStartCapture({ secondReference: true })} disabled={disabled || !validDistance}>Pick a second reference</button>
+          </div> : null}
         </div>
       ) : null}
 
@@ -197,6 +211,10 @@ export function CalibrationPanel({
               ? `Candidate scales differ by up to ${formatPercent(calibration.conflict.maxRelativeDifference)}. Locking will explicitly resolve the conflict with your selected evidence.`
               : `Candidate scales differ by up to ${formatPercent(calibration.conflict.maxRelativeDifference)}. Select the evidence you trust before locking.`}
           </span>
+          {axisOffer && "x" in axisOffer ? <>
+            <span className="calibration-axes-offer">{`If this is a scanned sheet stretched across or down, the two references give separate scales: across 1 unit = ${formatScale(axisOffer.x)} m, down 1 unit = ${formatScale(axisOffer.y)} m (${Math.round(axisOffer.stretch * 1000) / 10}% apart).`}</span>
+            <button type="button" className="button button-secondary calibration-action calibration-lock-axes" onClick={() => onLockAxes!(axisOffer.candidateIds)} disabled={!canLockAxes}>Lock with separate scales across and down</button>
+          </> : axisOffer ? <span className="calibration-axes-offer">{`Separate scales across and down cannot be used: ${axisOffer.reason}`}</span> : null}
         </div>
       ) : null}
 
@@ -222,13 +240,18 @@ export function CalibrationPanel({
         </div>
       )}
 
+      {axes ? <p className="calibration-stretched-note" data-stretched-sheet-note="true">Takeoff lengths, areas and perimeters on this sheet use both scales. The automatic plan trace and the fencing bill of materials take one scale, so they are not given this sheet. A circle or arc drawn here has no single diameter or radius.</p> : null}
+
       <footer className="calibration-footer">
         {calibration?.locked ? (
           <>
-            <div className="calibration-locked-scale">
+            {axes ? <div className="calibration-locked-scale">
+              <span>Locked scales</span>
+              <strong>{`across 1 unit = ${formatScale(axes.x)} m, down 1 unit = ${formatScale(axes.y)} m`}</strong>
+            </div> : <div className="calibration-locked-scale">
               <span>Locked scale</span>
               <strong>1 unit = {formatScale(calibration.metresPerUnit)} m</strong>
-            </div>
+            </div>}
             <button type="button" className="button button-secondary calibration-action" onClick={onUnlock} disabled={disabled}>Unlock to change</button>
           </>
         ) : (
