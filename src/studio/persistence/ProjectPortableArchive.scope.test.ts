@@ -84,6 +84,8 @@ type Harness = {
     revokeObjectUrl: (url: string) => void,
     reportNotice: (message: string) => void,
     scheduleRevoke: (callback: () => void) => void,
+    stopped?: () => boolean,
+    onStep?: (step: "collecting" | "packing") => void,
   ): Promise<boolean>;
 };
 
@@ -244,5 +246,51 @@ describe("Portable archive project scope", () => {
     assert.match(componentSource, /if \(!current\(\)\) return;\s*setPreview\(\{ projectId: operation\.projectId, \.\.\.parsed \}\);/);
     assert.match(componentSource, /await withProjectActivity\(async \(\) => \{/);
     assert.match(componentSource, /releasePortableArchiveBusyInScope\(scope, operation, useStudio\.getState, onBusyChange\);/);
+  });
+
+  // U-08 remainder (2026-10-29): with a 45 MB drawing the archive export took 2.9 s and offered no stop.
+  it("names each step, and a stop during packing downloads nothing and says nothing was downloaded", async () => {
+    const scope = harness.createPortableArchiveOperationScope(backupA.job.id);
+    const operation = scope.capture();
+    const steps: string[] = [];
+    let stop = false, urls = 0, clicks = 0, notices = 0;
+    const result = await harness.exportPortableArchiveInScope(
+      scope, operation, () => ({ job: { id: backupA.job.id } }),
+      async () => backupA,
+      async () => { stop = true; return { bytes: new Uint8Array([1]) }; },
+      () => { urls += 1; return "blob:unexpected"; },
+      () => { clicks += 1; },
+      () => undefined,
+      () => { notices += 1; },
+      () => undefined,
+      () => stop,
+      step => { steps.push(step); },
+    );
+    assert.equal(result, false);
+    assert.deepEqual(steps, ["collecting", "packing"]);
+    assert.equal(urls + clicks + notices, 0, "a stopped export creates no file, no download and no success notice");
+  });
+
+  it("a stop during collecting never starts packing", async () => {
+    const scope = harness.createPortableArchiveOperationScope(backupA.job.id);
+    const operation = scope.capture();
+    let stop = false, builds = 0;
+    const result = await harness.exportPortableArchiveInScope(
+      scope, operation, () => ({ job: { id: backupA.job.id } }),
+      async () => { stop = true; return backupA; },
+      async () => { builds += 1; return { bytes: new Uint8Array([1]) }; },
+      () => "blob:unexpected", () => undefined, () => undefined, () => undefined, () => undefined,
+      () => stop,
+    );
+    assert.equal(result, false);
+    assert.equal(builds, 0);
+  });
+
+  it("the panel shows the step and a Stop export button while exporting, and says when a stop downloaded nothing", () => {
+    assert.match(componentSource, /aria-label="Stop archive export"/);
+    assert.match(componentSource, /collecting saved records and original drawings/);
+    assert.match(componentSource, /packing and checking the files/);
+    assert.match(componentSource, /Archive export stopped\. No file was downloaded\./);
+    assert.match(componentSource, /\(\) => stopRequested\.current === operation/);
   });
 });
