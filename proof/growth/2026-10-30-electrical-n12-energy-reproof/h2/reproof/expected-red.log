@@ -1,0 +1,110 @@
+Current integration pin: 19ee645067289a553ddfc9fd1d1abbae9447a329
+Temporary source baseline: 6ae725d7df36eda02d2f30e1fa6071bdd59c6234
+
+RUN: N-12 calculation tests
+Command: node --experimental-strip-types --test src/studio/industries/electrical/energySystemCheck.test.ts
+EXIT 1
+\u2714 a string and array inside the supplied limits raise nothing; DC/AC ratio is reported, not judged (4.065ms)
+\u2714 a cold string voltage above the inverter limit is reported; exactly the limit is within it (0.3892ms)
+\u2714 array power above the inverter DC limit is reported without rounding supplied fractions; equal is within it (0.2336ms)
+\u2714 an inverter with no strings has an unknown array power, never zero; a string on an unknown inverter is reported (0.2025ms)
+\u2714 battery usable energy is nominal times the supplied usable fraction (1.0337ms)
+\u2714 charger load is rating times the supplied simultaneity; no simultaneity leaves it unknown, never full rating or zero (0.4167ms)
+\u2714 charger load above the supply is reported; equal to the supply is within it (0.188ms)
+\u2716 fractional positive differences above supplied limits are not rounded away (0.8245ms)
+\u2716 derived energy figures outside the supported calculation range fail closed (0.2185ms)
+\u2714 no chargers means no charger figures, not zero (0.2021ms)
+\u2714 duplicate inverter, string, battery and charger ids are reported and counted once (0.2093ms)
+\u2714 zero or negative figures, a fractional series count, a missing source and extra keys are rejected, input unchanged (0.6266ms)
+\u2139 tests 12
+\u2139 suites 0
+\u2139 pass 10
+\u2139 fail 2
+\u2139 cancelled 0
+\u2139 skipped 0
+\u2139 todo 0
+\u2139 duration_ms 149.0338
+
+\u2716 failing tests:
+
+test at src\studio\industries\electrical\energySystemCheck.test.ts:63:1
+\u2716 fractional positive differences above supplied limits are not rounded away (0.8245ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + []
+  - [
+  -   'string-voltage-above-inverter-limit'
+  - ]
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-n13/src/studio/industries/electrical/energySystemCheck.test.ts:67:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'string-voltage-above-inverter-limit' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\energySystemCheck.test.ts:87:1
+\u2716 derived energy figures outside the supported calculation range fail closed (0.2185ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-n13/src/studio/industries/electrical/energySystemCheck.test.ts:88:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /Energy system: String S1 cold string voltage exceeds the supported calculation range\./,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+
+RUN: N-12 solar issue wording test
+Command: node --experimental-strip-types --test --test-name-pattern solar, battery and charging issues read as plain sentences too src/studio/industries/electrical/electricalIssueText.test.ts
+EXIT 1
+\u2716 the solar, battery and charging issues read as plain sentences too (2.2504ms)
+\u2139 tests 1
+\u2139 suites 0
+\u2139 pass 0
+\u2139 fail 1
+\u2139 cancelled 0
+\u2139 skipped 0
+\u2139 todo 0
+\u2139 duration_ms 89.5155
+
+\u2716 failing tests:
+
+test at src\studio\industries\electrical\electricalIssueText.test.ts:107:1
+\u2716 the solar, battery and charging issues read as plain sentences too (2.2504ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'String S1: 600 V at the coldest temperature is above the inverter maximum of 600 V.'
+  - 'String S1: 600.0012 V at the coldest temperature is above the inverter maximum of 600 V.'
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-n13/src/studio/industries/electrical/electricalIssueText.test.ts:114:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'String S1: 600 V at the coldest temperature is above the inverter maximum of 600 V.',
+    expected: 'String S1: 600.0012 V at the coldest temperature is above the inverter maximum of 600 V.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+SOURCE FILES RESTORED BYTE-FOR-BYTE

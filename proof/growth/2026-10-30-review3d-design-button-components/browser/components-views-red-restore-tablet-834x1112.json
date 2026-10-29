@@ -1,0 +1,182 @@
+{
+  "schema": "xray.r07-r08.components-views/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "mode": "red",
+  "startedAt": "2026-10-29T22:20:48.127Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "demo-house.dxf (engine synthetic fixture)": {
+      "path": "engine/fixtures/cad/demo-house.dxf",
+      "sha256": "bda7a0519a14d9eb29120dc52a4a052c5c0e3c48dace417de0c2adf041d8b3ae"
+    }
+  },
+  "source": {
+    "commit": "18612d62538813d9dd5f12bf35bbcb848d709901",
+    "subject": "feat(R-07/R-08/R-11): a \"Show my design\" button on Visualise > 3D viewer shows the person's design and selects it, doing what the assistant's show_design_in_model does (same refusals, scene and mount; logic in showDesignInViewer.ts, button in ShowDesignButton.tsx). The source-linked components record, keep and restore a view like the other models (componentsRecord.ts; traceRecord components mode). A flat or empty source-linked model no longer takes the page down (viewerSectionBounds.ts) # checkpoint: design-button-components-h0",
+    "changes": "M src/studio/traceRecord.ts"
+  },
+  "runs": [
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "the source-linked components of the synthetic demo-house.dxf",
+          "steps": [
+            {
+              "id": "a-click-on-the-canvas-selects-a-component",
+              "pass": true,
+              "text": "selected (the Component panel): A2; panel: DRAWING demo-house.dxf COMPONENT DOOR_900MM · A-DOOR · A2 Height: display assumption. Geometry is for viewing and does not change takeoff qu"
+            },
+            {
+              "id": "the-viewer-publishes-the-components-view",
+              "pass": true,
+              "text": "{\"scene\":\"source-components\",\"selection\":\"A2\",\"wireframe\":true,\"position\":[21417.06,19368.77,-9119.47]}"
+            },
+            {
+              "id": "record-camera-is-offered-for-the-components",
+              "pass": true,
+              "text": "disabled: false; reason: \"\""
+            },
+            {
+              "id": "the-record-keeps-the-selection-and-the-collapsed-note",
+              "pass": true,
+              "text": "Selected part: A2 · Note: Check the front door"
+            },
+            {
+              "id": "the-page-names-the-components-scene-and-where-it-is-kept",
+              "pass": true,
+              "text": "Scene source-components · 08:21:06 · saved with this project on this device LATEST A"
+            },
+            {
+              "id": "the-record-keeps-the-camera-and-the-model-revision",
+              "pass": true,
+              "text": "saved camera 21417.06,19368.77,-9119.47 vs viewer 21417.06,19368.77,-9119.47; scene 7b5a61ea081d8335; stored 1"
+            },
+            {
+              "id": "everything-is-changed-after-recording",
+              "pass": true,
+              "text": "camera 6100,34928,-4399.93; selection null; plan true; wireframe false; record is export: false"
+            },
+            {
+              "id": "restore-reopens-the-components",
+              "pass": true,
+              "text": "scene source-components 7b5a61ea081d8335"
+            },
+            {
+              "id": "restore-puts-the-camera-back",
+              "pass": false,
+              "text": "position 24618.625,15214.625,15910.75 vs 21417.06,19368.769,-9119.47"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Source-linked components before recording: a component selected, wireframe, orbited and zoomed",
+      "file": "runs-components-red-restore/tablet-834x1112/01-components-recorded-state.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 111147,
+      "sha256": "ca492138096e84210dba16aab93c8371384d317200ff7d7d343db4e6b8e12f7d"
+    },
+    {
+      "kind": "Render page after Record camera: the components' record with its selection, note and scene",
+      "file": "runs-components-red-restore/tablet-834x1112/02-components-recorded-on-render-page.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 120628,
+      "sha256": "fea7af12c3a68fdc60a6c8cca71e681813afdaf96cb1e5211084f9ef50bb0d84"
+    },
+    {
+      "kind": "The components after the record: camera and view changed",
+      "file": "runs-components-red-restore/tablet-834x1112/03-components-changed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 64131,
+      "sha256": "9a73649d01a4d50fdfd58dea3720e974f0ecd5aad5d95890d25c92ab18d842a7"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "the source-linked components of the synthetic demo-house.dxf",
+      "steps": [
+        {
+          "id": "a-click-on-the-canvas-selects-a-component",
+          "pass": true,
+          "text": "selected (the Component panel): A2; panel: DRAWING demo-house.dxf COMPONENT DOOR_900MM · A-DOOR · A2 Height: display assumption. Geometry is for viewing and does not change takeoff qu"
+        },
+        {
+          "id": "the-viewer-publishes-the-components-view",
+          "pass": true,
+          "text": "{\"scene\":\"source-components\",\"selection\":\"A2\",\"wireframe\":true,\"position\":[21417.06,19368.77,-9119.47]}"
+        },
+        {
+          "id": "record-camera-is-offered-for-the-components",
+          "pass": true,
+          "text": "disabled: false; reason: \"\""
+        },
+        {
+          "id": "the-record-keeps-the-selection-and-the-collapsed-note",
+          "pass": true,
+          "text": "Selected part: A2 · Note: Check the front door"
+        },
+        {
+          "id": "the-page-names-the-components-scene-and-where-it-is-kept",
+          "pass": true,
+          "text": "Scene source-components · 08:21:06 · saved with this project on this device LATEST A"
+        },
+        {
+          "id": "the-record-keeps-the-camera-and-the-model-revision",
+          "pass": true,
+          "text": "saved camera 21417.06,19368.77,-9119.47 vs viewer 21417.06,19368.77,-9119.47; scene 7b5a61ea081d8335; stored 1"
+        },
+        {
+          "id": "everything-is-changed-after-recording",
+          "pass": true,
+          "text": "camera 6100,34928,-4399.93; selection null; plan true; wireframe false; record is export: false"
+        },
+        {
+          "id": "restore-reopens-the-components",
+          "pass": true,
+          "text": "scene source-components 7b5a61ea081d8335"
+        },
+        {
+          "id": "restore-puts-the-camera-back",
+          "pass": false,
+          "text": "position 24618.625,15214.625,15910.75 vs 21417.06,19368.769,-9119.47"
+        }
+      ]
+    }
+  ],
+  "failure": "tablet-834x1112: restore-puts-the-camera-back: position 24618.625,15214.625,15910.75 vs 21417.06,19368.769,-9119.47",
+  "finishedAt": "2026-10-29T22:21:26.423Z"
+}

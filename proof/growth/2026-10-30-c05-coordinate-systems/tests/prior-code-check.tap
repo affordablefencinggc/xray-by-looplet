@@ -1,0 +1,132 @@
+TAP version 13
+# Subtest: C-05: a design point is in the world at the project origin plus its offset, east for x and north against y, and the local origin reads it along its own axes with y up the plan
+ok 1 - C-05: a design point is in the world at the project origin plus its offset, east for x and north against y, and the local origin reads it along its own axes with y up the plan
+  ---
+  duration_ms: 1.0521
+  type: 'test'
+  ...
+# Subtest: C-05: no drift: a point goes world to design to local and back, and local to design to world and back, within 1e-6 m in the world and 1e-6 mm in the design and the local frame
+ok 2 - C-05: no drift: a point goes world to design to local and back, and local to design to world and back, within 1e-6 m in the world and 1e-6 mm in the design and the local frame
+  ---
+  duration_ms: 3.0578
+  type: 'test'
+  ...
+# Subtest: C-05: the project origin and local origins are set, changed and removed as one undo step each, with sentences for what is refused, and a design that uses none is stored as it was
+not ok 3 - C-05: the project origin and local origins are set, changed and removed as one undo step each, with sentences for what is refused, and a design that uses none is stored as it was
+  ---
+  duration_ms: 10.2621
+  type: 'test'
+  location: 'src\\studio\\architect\\coordinateSystems.test.ts:90:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:255:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:509:10)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/coordinateSystems.test.ts:96:15)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: C-05: the cursor reads in the design always, in the world when the project origin is set and in the local origin picked, and a point on an axis reads 0.0, not -0.0
+not ok 4 - C-05: the cursor reads in the design always, in the world when the project origin is set and in the local origin picked, and a point on an axis reads 0.0, not -0.0
+  ---
+  duration_ms: 0.517
+  type: 'test'
+  location: 'src\\studio\\architect\\coordinateSystems.test.ts:128:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:255:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:509:10)
+    surveyed (file:///C:/repos/xray-engine-w-editor/src/studio/architect/coordinateSystems.test.ts:43:22)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/coordinateSystems.test.ts:129:20)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was
+not ok 5 - C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was
+  ---
+  duration_ms: 0.5676
+  type: 'test'
+  location: 'src\\studio\\architect\\coordinateSystems.test.ts:141:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:255:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:509:10)
+    surveyed (file:///C:/repos/xray-engine-w-editor/src/studio/architect/coordinateSystems.test.ts:43:22)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/coordinateSystems.test.ts:142:23)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world position and angle
+not ok 6 - C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world position and angle
+  ---
+  duration_ms: 0.3539
+  type: 'test'
+  location: 'src\\studio\\architect\\coordinateSystems.test.ts:169:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:255:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:509:10)
+    surveyed (file:///C:/repos/xray-engine-w-editor/src/studio/architect/coordinateSystems.test.ts:43:22)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/coordinateSystems.test.ts:170:17)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: C-05: a survey DXF in metres beyond the design's reach is brought back to the origin with the project origin set, and one within reach is left where it is
+not ok 7 - C-05: a survey DXF in metres beyond the design's reach is brought back to the origin with the project origin set, and one within reach is left where it is
+  ---
+  duration_ms: 1.654
+  type: 'test'
+  location: 'src\\studio\\architect\\coordinateSystems.test.ts:207:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:255:20)
+    importDxf (file:///C:/repos/xray-engine-w-editor/src/studio/architect/exchange.ts:264:21)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/coordinateSystems.test.ts:210:24)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: C-05: a UCS of a file becomes a local origin, CAD's own and repeated names and too many are left out and counted
+ok 8 - C-05: a UCS of a file becomes a local origin, CAD's own and repeated names and too many are left out and counted
+  ---
+  duration_ms: 0.394
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 3
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 355.7462
+

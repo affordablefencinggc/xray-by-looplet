@@ -1,6 +1,10 @@
 ﻿import DxfParser from "dxf-parser";
 import { emptyProject, validateProject, uuid, type ArchitectProject, type Point } from "./model.ts";
 import { primitives } from "./drawing.ts";
+import { DEFAULT_LAYER_ID, layerIndex } from "./drawingLayers.ts";
+import { dxfLayerNames, dxfLayerTable, importedLayers, readDxfLayerTable, withEveryLayerShown } from "./dxfLayers.ts";
+import { dxfShift, localOriginsFromUcs, readDxfUcsTable, rebaseFor, ucsTable } from "./dxfOrigins.ts";
+import { curveEntities, readSpline } from "./dxfCurves.ts";
 const hash = async (s: string) =>
   Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))))
     .map((b) => b.toString(16).padStart(2, "0"))
@@ -9,10 +13,20 @@ export async function exportDxf(project: ArchitectProject) {
   const p = validateProject(project),
     out: string[] = [],
     put = (...values: (string | number)[]) => out.push(...values.map(String));
+  // C-06: a design with a layer table is written one DXF layer per drawing layer (a hidden layer too, as a frozen one); without one, one LEVEL_ layer per level, as it always was.
+  const names = dxfLayerNames(p),
+    drawn = withEveryLayerShown(p),
+    onLayer = layerIndex(p),
+    // C-05: with a project origin the drawing is written in world coordinates (millimetres east, north and up); without one the shift is zero and the file is as it always was.
+    shift = dxfShift(p),
+    layerFor = (id: string | undefined, level: { name: string }) => (names ? names.get(onLayer.get(id ?? "") ?? DEFAULT_LAYER_ID)! : "LEVEL_" + level.name.replace(/[^a-z0-9_-]/gi, "_")),
+    // C-01 and C-02: a polyline and a spline are written as their own entities below, not as the straight pieces the plan draws them with.
+    curves = new Set([...(p.polylines ?? []), ...(p.splines ?? [])].map((e) => e.id));
   for (const l of p.levels)
-    for (const item of primitives(p, l.id, "plan")) {
-      const layer = "LEVEL_" + l.name.replace(/[^a-z0-9_-]/gi, "_"),
-        at = (pt: Point) => [10, pt[0], 20, -pt[1], 30, l.elevation];
+    for (const item of primitives(drawn, l.id, "plan")) {
+      if (item.id && curves.has(item.id)) continue;
+      const layer = layerFor(item.id, l),
+        at = (pt: Point) => [10, shift.dx + pt[0], 20, shift.dy - pt[1], 30, shift.dz + l.elevation];
       if (item.kind === "line")
         put(
           0,
@@ -25,11 +39,11 @@ export async function exportDxf(project: ArchitectProject) {
           "AcDbLine",
           ...at(item.points![0]),
           11,
-          item.points![1][0],
+          shift.dx + item.points![1][0],
           21,
-          -item.points![1][1],
+          shift.dy - item.points![1][1],
           31,
-          l.elevation,
+          shift.dz + l.elevation,
         );
       else if (item.kind === "path") {
         for (const ring of item.rings!) {
@@ -37,8 +51,8 @@ export async function exportDxf(project: ArchitectProject) {
             ring.length > 1 && ring[0][0] === ring.at(-1)![0] && ring[0][1] === ring.at(-1)![1]
               ? ring.slice(0, -1)
               : ring;
-          put(0, "LWPOLYLINE", 100, "AcDbEntity", 8, layer, 100, "AcDbPolyline", 90, pts.length, 70, 1, 38, l.elevation);
-          for (const pt of pts) put(10, pt[0], 20, -pt[1]);
+          put(0, "LWPOLYLINE", 100, "AcDbEntity", 8, layer, 100, "AcDbPolyline", 90, pts.length, 70, 1, 38, shift.dz + l.elevation);
+          for (const pt of pts) put(10, shift.dx + pt[0], 20, shift.dy - pt[1]);
         }
       } else if (item.kind === "circle")
         put(0, "CIRCLE", 100, "AcDbEntity", 8, layer, 100, "AcDbCircle", ...at(item.center!), 40, item.radius!);
@@ -82,11 +96,12 @@ export async function exportDxf(project: ArchitectProject) {
           (item.text ?? "").replace(/[\r\n]/g, " "),
         );
     }
+  out.push(...curveEntities(p, layerFor, shift));
   const body = out.join("\n") + "\n",
     payload = JSON.stringify({ hash: await hash(body), project: p }),
     encoded = btoa(unescape(encodeURIComponent(payload))),
     chunks = encoded.match(/.{1,180}/g) ?? [],
-    layers = [...new Set(p.levels.map((l) => "LEVEL_" + l.name.replace(/[^a-z0-9_-]/gi, "_")))];
+    layers = dxfLayerTable(p, names);
   return [
     "0",
     "SECTION",
@@ -145,7 +160,7 @@ export async function exportDxf(project: ArchitectProject) {
     "AcDbSymbolTable",
     "70",
     String(layers.length),
-    ...layers.flatMap((name) => [
+    ...layers.flatMap(({ name, flags, colour }) => [
       "0",
       "LAYER",
       "100",
@@ -155,14 +170,15 @@ export async function exportDxf(project: ArchitectProject) {
       "2",
       name,
       "70",
-      "0",
+      String(flags),
       "62",
-      "7",
+      String(colour),
       "6",
       "CONTINUOUS",
     ]),
     "0",
     "ENDTAB",
+    ...ucsTable(p, shift),
     "0",
     "ENDSEC",
     "0",
@@ -222,6 +238,12 @@ export async function importDxf(text: string, jobId: string) {
     warnings.add(
       "DXF vectors changed: embedded design discarded. Imported actual geometry as references.",
     );
+  // C-06: each object is put on the drawing layer of its DXF layer once all of them are read (see importedLayers).
+  const fromLayer = new Map<{ id: string; layerId?: string }, string | undefined>(),
+    keep = <T extends { id: string; layerId?: string }>(list: T[], item: T, layer: unknown) => {
+      list.push(item);
+      fromLayer.set(item, typeof layer === "string" ? layer : undefined);
+    };
   const pt = (v: { x: number; y: number }): Point => [v.x * factor, -v.y * factor];
   for (const entity of doc.entities) {
     const e = entity as any;
@@ -235,31 +257,71 @@ export async function importDxf(text: string, jobId: string) {
         const a = pt(vertices[i]),
           b = pt(vertices[(i + 1) % vertices.length]);
         if (Math.hypot(a[0] - b[0], a[1] - b[1]) >= 1)
-          p.lines.push({ id: uuid(), revision: 1, levelId: level, a, b });
+          keep(p.lines, { id: uuid(), revision: 1, levelId: level, a, b }, e.layer);
       }
     } else if (e.type === "CIRCLE")
-      p.circles.push({
-        id: uuid(),
-        revision: 1,
-        levelId: level,
-        center: pt(e.center),
-        radius: e.radius * factor,
-      });
+      keep(
+        p.circles,
+        {
+          id: uuid(),
+          revision: 1,
+          levelId: level,
+          center: pt(e.center),
+          radius: e.radius * factor,
+        },
+        e.layer,
+      );
     else if (e.type === "ARC")
-      p.arcs.push({
-        id: uuid(),
-        revision: 1,
-        levelId: level,
-        center: pt(e.center),
-        radius: e.radius * factor,
-        startAngle: -e.endAngle,
-        endAngle: -e.startAngle,
-        clockwise: false,
-      });
-    else warnings.add(e.type + " entities are not editable reference geometry and were skipped.");
+      keep(
+        p.arcs,
+        {
+          id: uuid(),
+          revision: 1,
+          levelId: level,
+          center: pt(e.center),
+          radius: e.radius * factor,
+          startAngle: -e.endAngle,
+          endAngle: -e.startAngle,
+          clockwise: false,
+        },
+        e.layer,
+      );
+    else if (e.type === "SPLINE") {
+      // C-02: read as straight segments within a millimetre of the curve (see dxfCurves.ts); one that cannot be evaluated is named and left out.
+      const curve = readSpline(e, factor);
+      if (typeof curve === "string") warnings.add(curve);
+      else {
+        warnings.add("Splines were read as straight segments within 1 mm of the curve; X-Ray keeps spline control points only in a drawing it wrote and that has not changed.");
+        for (let i = 1; i < curve.length; i++) if (Math.hypot(curve[i]![0] - curve[i - 1]![0], curve[i]![1] - curve[i - 1]![1]) >= 1) keep(p.lines, { id: uuid(), revision: 1, levelId: level, a: curve[i - 1]!, b: curve[i]! }, e.layer);
+      }
+    } else warnings.add(e.type + " entities are not editable reference geometry and were skipped.");
   }
   if (!p.lines.length && !p.circles.length && !p.arcs.length)
     throw Error("No supported reference geometry found.");
+  // C-05: a drawing farther from the origin than a design reaches (a survey DXF) is brought back to it, and the project origin records where it was; a UCS becomes a local origin.
+  const far = rebaseFor([...p.lines.flatMap((l) => [l.a, l.b]), ...p.circles.map((c) => c.center), ...p.arcs.map((a) => a.center)]),
+    move = far ?? { moveX: 0, moveY: 0 },
+    moved = (q: Point): Point => [q[0] + move.moveX, q[1] + move.moveY];
+  if (far) {
+    for (const l of p.lines) [l.a, l.b] = [moved(l.a), moved(l.b)];
+    for (const c of p.circles) c.center = moved(c.center);
+    for (const a of p.arcs) a.center = moved(a.center);
+    p.coordinateSystems = { project: { easting: far.easting, northing: far.northing, height: 0 }, local: [] };
+    warnings.add(`The drawing lies farther from the origin than a design reaches, so it was moved back to the origin and the project origin set to E ${far.easting} m, N ${far.northing} m. Exporting it puts it back where it is in the file.`);
+  }
+  const ucs = localOriginsFromUcs(readDxfUcsTable(normalized), factor, move, uuid);
+  if (ucs.origins.length) {
+    p.coordinateSystems = { ...p.coordinateSystems, local: ucs.origins };
+    warnings.add(`${ucs.origins.length} user coordinate ${ucs.origins.length === 1 ? "system" : "systems"} read as local ${ucs.origins.length === 1 ? "origin" : "origins"}: ${ucs.origins.slice(0, 3).map((o) => o.name).join(", ")}${ucs.origins.length > 3 ? ` and ${ucs.origins.length - 3} more` : ""}.`);
+  }
+  if (ucs.skipped) warnings.add(`${ucs.skipped} user coordinate ${ucs.skipped === 1 ? "system was" : "systems were"} not read (CAD's own, a repeated name, or too far out).`);
+  const layers = importedLayers(readDxfLayerTable(normalized), [...fromLayer.values()], parts.length > 0, uuid);
+  for (const [item, name] of fromLayer) {
+    const layerId = layers.layerIdFor(name);
+    if (layerId) item.layerId = layerId;
+  }
+  if (layers.drawingLayers) p.drawingLayers = layers.drawingLayers;
+  for (const warning of layers.warnings) warnings.add(warning);
   warnings.add("External CAD vectors are references, not inferred wall assemblies.");
   return { project: validateProject(p), warnings: [...warnings], parametric: false };
 }
