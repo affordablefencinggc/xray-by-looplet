@@ -1,0 +1,40 @@
+✔ explicit landscape materials render distinctly without changing geometry or evidence (10.1934ms)
+✔ synchronous sha256 matches node:crypto across block and padding boundaries (0.7514ms)
+✔ an empty design is refused; a designed house becomes a valid, fully inferred Model scene (36.6189ms)
+✔ geometry follows the authored design: wall heights, hosted openings, slab and roof levels (12.3351ms)
+✔ the scene is deterministic for a project revision and changes identity with the revision or project (57.2925ms)
+✔ upper storeys carry their level identity, floor elevations and the upper level band (12.5734ms)
+✔ reserved or colliding level identities fall back safely instead of producing an invalid scene (23.1201ms)
+✔ the bundled demonstration design renders as a designed scene (6.6161ms)
+✖ a wall drawn after a deletion gets a name no other wall has, so the 3D parts and a revision comparison name it once (3.5109ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 672.4361
+
+✖ failing tests:
+
+test at src\studio\architect\designedScene.test.ts:139:1
+✖ a wall drawn after a deletion gets a name no other wall has, so the 3D parts and a revision comparison name it once (3.5109ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'Wall 5' !== 'Wall 6'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/architect/designedScene.test.ts:145:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Wall 5',
+    expected: 'Wall 6',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
