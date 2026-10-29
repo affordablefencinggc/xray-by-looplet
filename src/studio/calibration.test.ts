@@ -16,9 +16,14 @@ import {
   rotatePageRotationDeg,
   sourceBoundCalibrationIssue,
   unlockCalibration,
+  areaM2,
+  axisScalesOf,
+  documentLengthM,
+  lockCalibrationAxes,
   type CalibrationCandidate,
   type DocumentToCanvasTransform,
 } from "./calibration.ts";
+import { axisLockOffer, solveAxisScales } from "./calibrationAxes.ts";
 import { createDefaultJob, fencingJobSchema, parseFencingJob } from "./domain.ts";
 
 const provenance = { method: "dimension-label", evidence: "Dimension line reads 10 m", documentId: "doc-1" };
@@ -259,3 +264,103 @@ describe("page-specific job calibration contract", () => {
     assert.equal(migrated.candidates[0].provenance.method, "legacy-v1-migration");
   });
 });
+
+// ---------------------------------------------------------------------------------------------------------------------
+// T-02: a scanned sheet stretched across or down. Two references, one roughly across and one roughly down, give one scale
+// for each page axis. They are only used when the person chooses them after the two references conflict.
+describe("T-02 separate scales across and down a stretched scan", () => {
+  const identity = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
+  const bound = { ...provenance, sourceSha256: "a".repeat(64) };
+  const reference = (id: string, points: [{ x: number; y: number }, { x: number; y: number }], metres: number, at = identity) =>
+    createTwoPointCalibrationCandidate({ id, source: "manual", points, distance: { value: metres, unit: "m" }, transform: at, confidence: 1, provenance: { ...bound, method: `two-point ${id}` } });
+  // A synthetic scan stretched 3% down the page: 1 unit across is 0.01 m, 1 unit down is 0.0103 m.
+  const across = reference("across", [{ x: 100, y: 100 }, { x: 600, y: 100 }], 5);
+  const down = reference("down", [{ x: 100, y: 100 }, { x: 100, y: 400 }], 3.09);
+  const stretched = () => ({ ...createUnverifiedCalibration(0), coordinateSpace: "source-page-v1" as const, candidates: [across, down] });
+  const close = (actual: number, expected: number, what: string) => assert.ok(Math.abs(actual - expected) <= 1e-12 * Math.max(1, Math.abs(expected)), `${what}: ${actual} vs ${expected}`);
+
+  it("solves one scale across and one down from a reference along each", () => {
+    const solved = solveAxisScales(across, down, identity);
+    close(solved.x, 0.01, "across"); close(solved.y, 0.0103, "down"); close(solved.stretch, 0.03, "stretch");
+  });
+
+  it("also solves references that are not square to the page, and through a rotated view", () => {
+    const sx = 0.0125, sy = 0.0121, real = (dx: number, dy: number) => Math.hypot(dx * sx, dy * sy);
+    const a = reference("a", [{ x: 10, y: 20 }, { x: 410, y: 166 }], real(400, 146));
+    const b = reference("b", [{ x: 50, y: 30 }, { x: 140, y: 380 }], real(90, 350));
+    const solved = solveAxisScales(a, b, identity);
+    close(solved.x, sx, "across"); close(solved.y, sy, "down");
+    // The same two references picked on a view turned a quarter turn: the scales stay those of the page itself.
+    const quarter = { a: 0, b: 1, c: -1, d: 0, e: 800, f: 0 };
+    const onView = (points: [{ x: number; y: number }, { x: number; y: number }]) => points.map((p) => documentPointToCanvas(p, quarter)) as [{ x: number; y: number }, { x: number; y: number }];
+    const turned = solveAxisScales(reference("a", onView([{ x: 10, y: 20 }, { x: 410, y: 166 }]), real(400, 146), quarter),
+      reference("b", onView([{ x: 50, y: 30 }, { x: 140, y: 380 }]), real(90, 350), quarter), quarter);
+    close(turned.x, sx, "across, turned view"); close(turned.y, sy, "down, turned view");
+  });
+
+  it("refuses references that run the same way, distances no stretch can explain, and a stretch over 10%", () => {
+    const along = reference("along", [{ x: 0, y: 500 }, { x: 300, y: 500 }], 3.06);
+    assert.throws(() => solveAxisScales(across, along, identity), /mostly across the page and the other mostly down it/);
+    const diagonal = reference("diag", [{ x: 0, y: 0 }, { x: 300, y: 300 }], 4.3);
+    const otherDiagonal = reference("diag2", [{ x: 0, y: 300 }, { x: 300, y: 0 }], 4.3);
+    assert.throws(() => solveAxisScales(diagonal, otherDiagonal, identity), /mostly across the page and the other mostly down it/);
+    const steep = reference("steep", [{ x: 0, y: 0 }, { x: 100, y: 173.2 }], 0.5);
+    assert.throws(() => solveAxisScales(across, steep, identity), /cannot both be right/);
+    const far = reference("far", [{ x: 0, y: 0 }, { x: 0, y: 300 }], 3.6);
+    assert.throws(() => solveAxisScales(across, far, identity), /20% apart, more than a scanned sheet is stretched/);
+    assert.throws(() => solveAxisScales(across, { ...across, id: "declared", source: "declared", points: null, knownDistanceM: null, inputDistance: null }, identity), /measured between two points/);
+  });
+
+  it("offers the choice only while two two-point references conflict", () => {
+    const offer = axisLockOffer(reconciled(stretched()));
+    assert.ok(offer && "x" in offer, JSON.stringify(offer));
+    assert.deepEqual(offer.candidateIds, ["across", "down"]);
+    close(offer.y, 0.0103, "down");
+    assert.equal(axisLockOffer(reconciled({ ...stretched(), candidates: [across] })), null, "one reference: nothing to offer");
+    const agree = reference("agree", [{ x: 100, y: 100 }, { x: 100, y: 400 }], 3);
+    assert.equal(axisLockOffer(reconciled({ ...stretched(), candidates: [across, agree] })), null, "references that agree do not conflict");
+    const unusable = axisLockOffer(reconciled({ ...stretched(), candidates: [across, reference("along", [{ x: 0, y: 500 }, { x: 300, y: 500 }], 3.09)] }));
+    assert.ok(unusable && "reason" in unusable && /mostly down/.test(unusable.reason), JSON.stringify(unusable));
+  });
+
+  it("locks both scales; lengths and areas then use each axis, and the lock checks itself against both references", () => {
+    const calibration = reconciled(stretched());
+    assert.throws(() => lockCalibration(calibration), /conflict/);
+    const locked = lockCalibrationAxes(calibration, ["across", "down"]);
+    assert.equal(locked.locked, true);
+    assert.equal(locked.selectedCandidateId, "across");
+    assert.equal(locked.conflict, null);
+    assert.equal(locked.metresPerUnit, across.metresPerUnit);
+    close(locked.axisScales!.x, 0.01, "across"); close(locked.axisScales!.y, 0.0103, "down");
+    assert.deepEqual(locked.axisScales!.candidateIds, ["across", "down"]);
+    close(measureCanvasDistanceM({ x: 0, y: 0 }, { x: 100, y: 0 }, locked), 1, "100 units across");
+    close(measureCanvasDistanceM({ x: 0, y: 0 }, { x: 0, y: 100 }, locked), 1.03, "100 units down");
+    close(measureCanvasDistanceM({ x: 0, y: 0 }, { x: 300, y: 400 }, locked), Math.hypot(3, 4.12), "a diagonal");
+    close(documentLengthM({ x: 0, y: 0 }, { x: 0, y: 500 }, locked), 5.15, "document length down");
+    close(areaM2(250000, locked), 25.75, "500 x 500 units");
+    close(areaM2(250000, lockCalibration({ ...createUnverifiedCalibration(0), candidates: [across] })), 25, "one scale squares it");
+    assert.deepEqual(axisScalesOf(locked), { x: locked.axisScales!.x, y: locked.axisScales!.y });
+    const expected = { sheet: 0, documentId: "doc-1", sourceSha256: "a".repeat(64) };
+    assert.equal(sourceBoundCalibrationIssue(locked, expected), null);
+    assert.match(sourceBoundCalibrationIssue({ ...locked, axisScales: { ...locked.axisScales!, y: 0.0104 } }, expected) ?? "", /separate scales no longer match their two references/);
+    const otherSource = { ...down, provenance: { ...down.provenance, sourceSha256: "b".repeat(64) } };
+    assert.match(sourceBoundCalibrationIssue({ ...locked, candidates: [across, otherSource] }, expected) ?? "", /both references/);
+  });
+
+  it("keeps the record honest: an ordinary lock, an unlock and a choice of one reference clear the two scales", () => {
+    const locked = lockCalibrationAxes(reconciled(stretched()), ["across", "down"]);
+    assert.equal("axisScales" in unlockCalibration(locked), false);
+    assert.equal("axisScales" in lockCalibration(locked, "down"), false);
+    const parsed = calibrationSchema.parse(JSON.parse(JSON.stringify(locked)));
+    close(parsed.axisScales!.y, 0.0103, "survives a save and load");
+    assert.equal(calibrationSchema.safeParse({ ...locked, axisScales: { ...locked.axisScales!, candidateIds: ["across", "missing"] } }).success, false);
+    assert.equal(calibrationSchema.safeParse({ ...locked, selectedCandidateId: "down" }).success, false, "the first reference is the selected one");
+    assert.equal(calibrationSchema.safeParse({ ...locked, axisScales: { ...locked.axisScales!, x: -1 } }).success, false);
+    assert.equal("axisScales" in lockCalibration({ ...createUnverifiedCalibration(0), candidates: [across] }), false, "an ordinary lock adds no field");
+  });
+});
+
+function reconciled<T extends ReturnType<typeof createUnverifiedCalibration>>(calibration: T): T {
+  const result = reconcileCalibrationCandidates(calibration.candidates);
+  return { ...calibration, selectedCandidateId: result.selectedCandidateId, conflict: result.conflict };
+}

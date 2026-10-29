@@ -6,8 +6,11 @@
 export const SCALE_NEEDED_MESSAGE = "Set and verify the scale in Takeoff (Measure, Pick two points, Lock scale) to see the traced building. Nothing is guessed.";
 
 /** What a locked Takeoff scale needs to be sent to the tracer: the sheet it belongs to and its size in millimetres per PDF point. */
-export type LockedScaleCalibration = { sheet: number; locked: boolean; metresPerUnit: number; coordinateSpace?: string };
+export type LockedScaleCalibration = { sheet: number; locked: boolean; metresPerUnit: number; coordinateSpace?: string; axisScales?: { x: number; y: number } };
 export type LockedTraceScale = { page: number; mmPerPt: number; value: string };
+
+/** T-02: why a sheet locked with separate scales across and down is not given to the automatic plan trace. */
+export const STRETCHED_SHEET_TRACE_NOTE = "This sheet has separate scales across and down (a stretched scan). The automatic plan trace takes one scale, so it is not given this sheet's scale; measure it in Takeoff, where both scales are used.";
 
 /**
  * The scales the person locked in Takeoff, as the tracer accepts them. Only a locked scale in source-page coordinates counts: there one unit is
@@ -17,6 +20,8 @@ export function lockedTraceScales(calibrations: readonly LockedScaleCalibration[
   const scales: LockedTraceScale[] = [];
   for (const calibration of calibrations) {
     if (!calibration.locked || calibration.coordinateSpace !== "source-page-v1") continue;
+    // A stretched sheet has no one scale to send; the calibration panel says so (STRETCHED_SHEET_TRACE_NOTE).
+    if (calibration.axisScales) continue;
     const mmPerPt = calibration.metresPerUnit * 1000;
     if (!Number.isFinite(mmPerPt) || mmPerPt < 0.01 || mmPerPt > 5000) continue;
     const page = calibration.sheet + 1;

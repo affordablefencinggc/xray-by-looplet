@@ -118,6 +118,10 @@ export async function compileBomRequest(
       continue;
     }
     if (!calibration?.locked || !calibration.selectedCandidateId) continue;
+    if (calibration.axisScales) {
+      issues.push(problem("calibration", `Sheet ${sheet + 1} has separate scales across and down (a stretched scan). The bill of materials takes one scale per sheet, so this sheet's runs are not compiled; their lengths are measured in Takeoff, where both scales are used.`, `sheet-${sheet}`, "calibrations.axisScales"));
+      continue;
+    }
     const candidate = calibration.candidates.find((entry) => entry.id === calibration.selectedCandidateId);
     if (!candidate || candidate.provenance.documentId !== document?.id ||
         candidate.provenance.sourceSha256 !== document?.sha256 ||

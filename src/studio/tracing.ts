@@ -1,5 +1,5 @@
 import type { Calibration, CalibrationPoint } from "./calibration.ts";
-import { canvasPointToDocument, documentPointToCanvas, getCalibrationForSheet, measureCanvasDistanceM } from "./calibration.ts";
+import { canvasPointToDocument, documentLengthM, documentPointToCanvas, getCalibrationForSheet, measureCanvasDistanceM } from "./calibration.ts";
 import type { FenceRun, GateRecord, QuantityOrigin, ReviewDecision, RunSpecification } from "./domain.ts";
 
 const GEOMETRY_EPSILON_M = 1e-9;
@@ -420,8 +420,9 @@ function projectPointToRun(point: CalibrationPoint, points: readonly Calibration
     const dy = end.y - start.y;
     const t = Math.max(0, Math.min(1, ((documentPoint.x - start.x) * dx + (documentPoint.y - start.y) * dy) / (dx * dx + dy * dy)));
     const projectedDocument = { x: start.x + t * dx, y: start.y + t * dy };
-    const distanceM = Math.hypot(documentPoint.x - projectedDocument.x, documentPoint.y - projectedDocument.y) * calibration.metresPerUnit;
-    const segmentLengthM = Math.hypot(dx, dy) * calibration.metresPerUnit;
+    // T-02: on a stretched sheet each axis has its own scale; with one scale these are the same products as before.
+    const distanceM = documentLengthM(documentPoint, projectedDocument, calibration);
+    const segmentLengthM = documentLengthM(start, end, calibration);
     const candidate = {
       point: documentPointToCanvas(projectedDocument, calibration.transform),
       segmentIndex: index,

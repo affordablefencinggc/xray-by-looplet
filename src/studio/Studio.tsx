@@ -755,6 +755,7 @@ function MeasureInspector({ selectedRun, sourceReady = false, legacyReadOnly = f
         onSelectCandidate={s.resolveCalibrationCandidate}
         onLock={() => s.lockCurrentCalibration()}
         onUnlock={s.unlockCurrentCalibration}
+        onLockAxes={s.lockCalibrationAxes}
       />
       <PrintedScaleAction part="apply" />
       {s.tool !== "none" ? <p className="text-xs text-muted" role="status">Drawing tool active; choose an edit mode to leave drawing.</p> : null}
