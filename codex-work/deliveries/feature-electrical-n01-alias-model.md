@@ -26,4 +26,4 @@ The N-01 code fix is `00bb53ac65667738f2f238d311d05e4722540506`. The final brows
 
 Full logs and browser results are under `proof/growth/2026-10-30-electrical-n01-alias-model/h1/`. The task-owned Vite server was stopped and port 8121 verified free. No package was installed. The register, coverage output and test manifest were not edited. No source drawing was read; no standards, safety, compliance, production, native or hardware behavior is claimed. The chief re-gates and merges.
 
-Jev review receipt: pending. The register remains `Jev review pending`.
+Jev content review receipt r1: approve, lowest confidence 0.23 (accuracy), request SHA-256 `26b27b8580f2aabca294600ea3c0f9b7fc5730377be21e4d53b89901d141654c`. Request and response are in `proof/growth/2026-10-30-electrical-n01-alias-model/review/jev-review-request-r1.json` and `proof/growth/2026-10-30-electrical-n01-alias-model/review/jev-review-receipt-r1.json`. This is a content review, not owner approval. The exact final DELIVERED line will receive its own review before posting. The register remains `Jev review pending` unless Daniel says a model receipt counts.

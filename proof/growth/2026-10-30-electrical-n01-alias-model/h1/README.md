@@ -56,4 +56,4 @@ The full command logs are in `gates/`. The script assertion that the alias table
 
 The two task-owned Vite runs used port 8121 and were stopped after the browser captures. Listener command lines, parent processes, PIDs and the closed-port checks are recorded in `browser/server-process.json`.
 
-Jev review is pending. Any future delivery line must retain the exact Jev receipt wording and the register remains `Jev review pending` unless Daniel says a model receipt counts.
+Jev content review receipt r1: approve, lowest confidence 0.23 (accuracy). The request hash is `26b27b8580f2aabca294600ea3c0f9b7fc5730377be21e4d53b89901d141654c`; the request and response are preserved in `../review/jev-review-request-r1.json` and `../review/jev-review-receipt-r1.json`. The receipt is a content review, not owner approval. The exact final DELIVERED line is being reviewed separately; the chief-owned register remains `Jev review pending` unless Daniel says a model receipt counts.
