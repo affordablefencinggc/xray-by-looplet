@@ -1,0 +1,8 @@
+/* U-05: keyboard point placement on the plan canvas. */
+.plan-keyboard-canvas:focus-visible { outline: 3px solid #0b5cad; outline-offset: -3px; }
+.canvas-keyboard-crosshair { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 6; }
+.canvas-keyboard-crosshair::before, .canvas-keyboard-crosshair::after { content: ""; position: absolute; background: #b42318; box-shadow: 0 0 0 1px #ffffff; }
+.canvas-keyboard-crosshair::before { left: -16px; top: -1px; width: 32px; height: 2px; }
+.canvas-keyboard-crosshair::after { left: -1px; top: -16px; width: 2px; height: 32px; }
+.canvas-keyboard-status { position: absolute; left: 8px; top: 8px; max-width: min(70%, 520px); margin: 0; padding: 4px 8px; border-radius: 4px; background: rgba(13, 27, 42, 0.92); color: #ffffff; font-size: 12px; line-height: 1.4; pointer-events: none; z-index: 7; }
+.canvas-keyboard-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

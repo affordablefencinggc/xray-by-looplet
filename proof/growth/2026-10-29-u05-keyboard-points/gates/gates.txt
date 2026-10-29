@@ -1,0 +1,17 @@
+Gates for feature/ux-keyboard-points at 3f5c15251 (code 770255f25, 28cae449e, 3f5c15251; branched from 9c3887642), 2026-10-29, clone C:\repos\xray-engine-w-quality
+
+run-src-tests                    With src/studio/canvasKeyboard.test.ts added to the list, because the chief registers it at merge
+                                 (scratchpad copy of the repo runner, which edits nothing): 513 files, 5058 tests, 0 fail.
+npx tsc --noEmit                 exit 0
+npm run build                    exit 0 (build.log keeps the tail)
+planning suites                  34 tests, 0 fail (planning.log)
+node scripts/proof-expiry.mjs    pricing-rows package: 15 verified rows, 15 current, 0 expired.
+node scripts/proof-expiry.mjs --register
+                                 Register-wide: 44 ticked rows outside the pricing package, 43 current, 1 expired:
+                                 T-10, whose register text names src/studio/IsoCanvas.tsx.
+                                 No other ticked row names a file this branch changed.
+unit                             canvasKeyboard, calibrationCanvas, tracingCanvas and focusContrast tests: 22/22 (unit.log).
+                                 8 break-on-purpose mutations of canvasKeyboard.ts, all red (mutations.json).
+browser                          browser/u05.json: PASS, 2 runs, 24 checks, 8 captures, 0 browser errors, source 3f5c15251 with no uncommitted changes.
+red runs                         browser/u05-red-canvas-not-focusable.json and browser/u05-red-enter-does-not-press.json fail at both sizes, as expected.
+NEW TEST FILE TO REGISTER        src/studio/canvasKeyboard.test.ts
