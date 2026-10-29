@@ -11,7 +11,7 @@ import { createEmptyInventory } from "./construction/inventory.ts";
 import { changeAuthoredSheets, reviewAuthoredSheetArchive } from "./architect/authoredSheetSet.ts";
 import { createSheetLifecycle, changeSheetLifecycle, sheetSourceIdentity } from "./sheetLifecycle.ts";
 import { emptyPriceBookLibrary } from "./pricing/priceBooks.ts";
-import { BACKUP_FORMAT, backupContents, backupDigest, captureProjectBackup, decodeBackupBytes, emptyBackupRecords, parseProjectBackup, validateProjectBackup, type BackupCapturePort } from "./projectBackup.ts";
+import { BACKUP_EXCLUSIONS, BACKUP_FORMAT, backupContents, backupDigest, captureProjectBackup, decodeBackupBytes, emptyBackupRecords, parseProjectBackup, validateProjectBackup, type BackupCapturePort } from "./projectBackup.ts";
 import { addModelIssueComment, createModelIssue, filterModelIssues, modelIssueArchive, modelIssueStorageKey, modelIssuesCsv, parseModelIssueArchive, readModelIssues, writeModelIssues } from "./modelIssues.ts";
 import { parseStoredModelViewRecord } from "./modelViewSnapshot.ts";
 import { browserRestorePorts } from "./workspaceRestoreStorage.ts";
@@ -462,4 +462,27 @@ it("captures industry drafts, validates project identity and retains omitted leg
   await assert.rejects(validateProjectBackup(wrong), /another project/);
   delete backup.records.industryDrafts;
   assert.equal(Object.hasOwn((await parseProjectBackup(JSON.stringify(backup))).records, "industryDrafts"), false);
+});
+
+// B-09: a backup restored into a fresh profile was measured in a real browser (proof/growth/2026-10-29-b09-complete-restore). Every record
+// family the sender had and the recipient did not get is listed here with the words the Backups screen must use for it, so the
+// "Not included" list cannot again leave out something a backup does not carry.
+describe("B-09 the Not included list names every record family a backup leaves behind", () => {
+  const leftBehind: Array<[family: string, words: RegExp]> = [
+    ["assistant conversations (IndexedDB xray-chat-history-v1)", /assistant conversations/i],
+    ["assistant context notes (IndexedDB xray-assistant-context-v1)", /context notes/i],
+    ["assistant files (IndexedDB xray-assistant-files-v1)", /attached files/i],
+    ["assistant task records (IndexedDB xray-governed-work-v1)", /task records/i],
+    ["saved site models (IndexedDB xray-project-sites-v1)", /saved site models/i],
+    ["framing defaults (xray:framing-defaults:v3:<id>)", /framing defaults/i],
+    ["workspace colour and layout (xray:project-workspace-settings:v1:<id>, xray:top-row:v2:...)", /workspace colour/i],
+    ["the last screen shown (xray:last-pane:v1:<id>, xray:design-mode:v1:<id>)", /last screen shown/i],
+    ["3D view display settings (xray.model-section/v1, xray.model-visibility/v1)", /3D view display settings/i],
+    ["the design's undo history (xray:architect:history:v1:<id>)", /undo history/i],
+    ["project reference rates unless chosen in the restore review (xray:reference-price-sheet:v2:<id>)", /reference rates, unless you choose to restore them/i],
+    ["source-model location notes and appearance settings", /location notes and appearance settings/i],
+  ];
+  for (const [family, words] of leftBehind) it(`names ${family}`, () => {
+    assert.ok(BACKUP_EXCLUSIONS.some((line) => words.test(line)), `Not included must name ${family}: ${BACKUP_EXCLUSIONS.join(" | ")}`);
+  });
 });

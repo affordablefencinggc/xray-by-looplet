@@ -23,11 +23,20 @@ export const BACKUP_PREVIOUS_V2_FORMAT = "xray.workspace-backup/v2";
 export const BACKUP_LEGACY_FORMAT = "xray.workspace-backup/v1";
 export const isRestorableBackupFormat = (format: string) => format === BACKUP_FORMAT || format === BACKUP_PREVIOUS_FORMAT || format === BACKUP_PREVIOUS_V2_FORMAT;
 export const MAX_BACKUP_BYTES = 200 * 1024 * 1024;
+/**
+ * What a backup does not carry, in the person's words. Measured by restoring a full project into a fresh browser profile
+ * (B-09, proof/growth/2026-10-29-b09-complete-restore); projectBackup.test.ts names every family left behind.
+ */
 export const BACKUP_EXCLUSIONS = [
-  "Assistant conversations and tool history (existing conversations stay on this device)",
+  "Assistant conversations, tool history, task records, attached files and context notes (they stay on this device)",
   "Separate construction-runtime jobs and their history",
+  "Saved site models",
+  "Framing defaults (set them again after restoring)",
+  "The workspace colour, panel layout and the last screen shown",
+  "3D view display settings (section cuts and hidden layers)",
   "Source-model location notes and appearance settings",
-  "Unsaved form edits, undo history, accounts and credentials",
+  "Project reference rates, unless you choose to restore them in the restore review",
+  "Unsaved form edits, the design's undo history, accounts and credentials",
 ] as const;
 const text = z.string().min(1).max(300);
 const raw = z.string().max(30 * 1024 * 1024).nullable();
