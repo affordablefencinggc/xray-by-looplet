@@ -243,6 +243,29 @@ test("E-15 percent: the form offers the percentage kind and is complete only wit
   assert.match(css, /\.price-table-wrap tr\[data-row-kind="item"\] td:first-child \{ padding-left: 28px; \}/);
 });
 
+// Chief, 2026-10-29: the quote review showed "AUD 1143.99 including AUD 104.00 tax", the measured lines only, above a breakdown totalling 1732.09.
+test("quote review: the line totals are shown only when they are the estimate total; otherwise they are called measured lines only", async () => {
+  const { buildQuoteDraft } = await import("./quotePdf.ts");
+  const { lineTotalsAreTheEstimate } = await import("./estimateComposition.ts");
+  const details = { from: "QA Fencing Co", customer: "QA customer", siteAddress: "Synthetic site", reference: "Q-REVIEW", validDays: 30, notes: "" };
+  const when = new Date("2027-01-05T10:00:00.000Z");
+  let plain = appendPriceBookRevision(emptyPriceBookLibrary("job-review"), book("AUD", 148.57), "Book", null, makeId, NOW);
+  plain = addPricedLine(plain, plain.books[0].id, 1, 2, "7", makeId, NOW);
+  const draft = (lib: PriceBookLibrary) => buildQuoteDraft(lib, details, null, when);
+  assert.deepEqual(draft(plain).totals.map(t => t.totalWithTax), ["1143.99"]);
+  assert.equal(lineTotalsAreTheEstimate(draft(plain).totals, composeEstimate(plain, null)), true, "measured lines only: the line total is the estimate");
+  const withPrelims = addPreliminary(plain, fixed, makeId, NOW);
+  assert.equal(composeEstimate(withPrelims, null).groups[0].total, "1693.99");
+  assert.equal(lineTotalsAreTheEstimate(draft(withPrelims).totals, composeEstimate(withPrelims, null)), false, "preliminaries make the estimate more than the lines");
+  const escalated = measured();
+  assert.equal(lineTotalsAreTheEstimate(draft(escalated).totals, composeEstimate(escalated, "AUD")), false, "escalation, conversion and adjustments too");
+  const { readFileSync } = await import("node:fs");
+  const panel = readFileSync(new URL("./PriceBookPanel.tsx", import.meta.url), "utf8");
+  assert.match(panel, /hideTotals=\{!linesAreTheTotal\}/, "the review hides the line totals unless they are the estimate total");
+  assert.match(panel, /const linesAreTheTotal = !!currentReview && !!composedPreview && lineTotalsAreTheEstimate\(currentReview\.totals, composedPreview\)/);
+  assert.match(panel, /These are the measured lines only\. The total to approve is the estimate breakdown below\./);
+});
+
 test("an unchosen tax basis is refused by the model too, not only by the form", () => {
   const base = { label: "Scaffold", kind: "fixed" as const, currency: "AUD", taxPercent: null, amount: "500.00", source: "Synthetic quote", notInMeasuredRates: true };
   assert.throws(() => addPreliminary(emptyPriceBookLibrary("job-e15"), { ...base, taxBasis: "" as unknown as "inclusive" }));

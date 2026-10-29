@@ -104,6 +104,17 @@ function buildGroup(entry: Merged, a: EstimateAdjustments): ComposedGroup {
     formula: `${format(base, d)} before escalation -> ${format(converted, d)} after escalation${entry.conversions.length ? " and conversion" : ""}${prelim > 0n ? ` (includes preliminaries ${format(prelim, d)}, not escalated)` : ""} - discount ${a.discountPercent}% (${format(step.discount, d)}) + contingency ${a.contingencyPercent}% (${format(step.contingency, d)}) + margin ${a.marginPercent}% (${format(step.margin, d)}) = ${format(step.net, d)}${taxText} = ${format(total, d)}` };
 }
 
+/**
+ * Whether a quote's line totals (the measured lines, taxed per group) ARE the estimate total. They are not when preliminaries, escalation,
+ * conversion or an adjustment change the composed total, and then a total of the lines alone must not be shown as the quote's total.
+ * Compared by value, so anything added to the composed estimate later is caught without a list of what can change it.
+ */
+export function lineTotalsAreTheEstimate(totals: readonly { currency: string; amount: string; totalWithTax: string | null }[], composed: ComposedEstimate): boolean {
+  if (composed.unconverted.length || composed.groups.length !== totals.length) return false;
+  const lines = totals.map(t => `${t.currency} ${t.totalWithTax ?? t.amount}`).sort(), estimate = composed.groups.map(g => `${g.currency} ${g.total}`).sort();
+  return lines.every((value, i) => value === estimate[i]);
+}
+
 /** Independent check: re-derives conversion, adjustments, tax and total from the recorded components and percentages. */
 export function verifyComposedGroup(group: ComposedGroup): boolean {
   let converted = 0n;
