@@ -1,0 +1,183 @@
+{
+  "schema": "xray.show-design-button.capture/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "mode": "green",
+  "startedAt": "2026-10-29T22:31:17.326Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "18612d62538813d9dd5f12bf35bbcb848d709901",
+    "subject": "feat(R-07/R-08/R-11): a \"Show my design\" button on Visualise > 3D viewer shows the person's design and selects it, doing what the assistant's show_design_in_model does (same refusals, scene and mount; logic in showDesignInViewer.ts, button in ShowDesignButton.tsx). The source-linked components record, keep and restore a view like the other models (componentsRecord.ts; traceRecord components mode). A flat or empty source-linked model no longer takes the page down (viewerSectionBounds.ts) # checkpoint: design-button-components-h0",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "no-design-no-button",
+              "pass": true,
+              "text": "buttons: 0"
+            },
+            {
+              "id": "the-button-sits-in-the-model-source-row",
+              "pass": true,
+              "text": "Project: Untitled project Live model generation needs a matching PDF up to 30 MB in the local preview. Show my design"
+            },
+            {
+              "id": "one-press-shows-the-design",
+              "pass": true,
+              "text": "Authored design pressed: true; button left: 0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "no-design-no-button",
+              "pass": true,
+              "text": "buttons: 0"
+            },
+            {
+              "id": "the-button-sits-in-the-model-source-row",
+              "pass": true,
+              "text": "Project: Untitled project Live model generation needs a matching PDF up to 30 MB in the local preview. Show my design"
+            },
+            {
+              "id": "one-press-shows-the-design",
+              "pass": true,
+              "text": "Authored design pressed: true; button left: 0"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Visualise > 3D viewer with a design in Design: the Show my design button in the model source row",
+      "file": "runs/desktop-1280x800/00-show-my-design-button.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 77502,
+      "sha256": "d890b6cc946841488dcbb33ecb21f5032347c56384d0ab134e7b1632f7ba769e"
+    },
+    {
+      "kind": "After one press: the Authored design is shown and selected; the button is gone because that revision is on screen",
+      "file": "runs/desktop-1280x800/00b-design-shown-by-the-button.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 131653,
+      "sha256": "0d186ca6cea17ee20d6c4aa79c5ed2a48ed07fbc5412c0dd73db08983af11b30"
+    },
+    {
+      "kind": "Visualise > 3D viewer with a design in Design: the Show my design button in the model source row",
+      "file": "runs/tablet-834x1112/00-show-my-design-button.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 77039,
+      "sha256": "d1275ab9eb2133248156fcc5c435b47653e70100b6e55e3d4de3c39a3f62ce27"
+    },
+    {
+      "kind": "After one press: the Authored design is shown and selected; the button is gone because that revision is on screen",
+      "file": "runs/tablet-834x1112/00b-design-shown-by-the-button.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 152264,
+      "sha256": "39a73177ff989a76d4f0356428be7eb703391c8d56665987d513de3850839c18"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "no-design-no-button",
+          "pass": true,
+          "text": "buttons: 0"
+        },
+        {
+          "id": "the-button-sits-in-the-model-source-row",
+          "pass": true,
+          "text": "Project: Untitled project Live model generation needs a matching PDF up to 30 MB in the local preview. Show my design"
+        },
+        {
+          "id": "one-press-shows-the-design",
+          "pass": true,
+          "text": "Authored design pressed: true; button left: 0"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "no-design-no-button",
+          "pass": true,
+          "text": "buttons: 0"
+        },
+        {
+          "id": "the-button-sits-in-the-model-source-row",
+          "pass": true,
+          "text": "Project: Untitled project Live model generation needs a matching PDF up to 30 MB in the local preview. Show my design"
+        },
+        {
+          "id": "one-press-shows-the-design",
+          "pass": true,
+          "text": "Authored design pressed: true; button left: 0"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-29T22:32:04.198Z"
+}

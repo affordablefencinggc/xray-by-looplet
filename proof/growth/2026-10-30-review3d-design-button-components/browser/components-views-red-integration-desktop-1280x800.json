@@ -1,0 +1,81 @@
+{
+  "schema": "xray.r07-r08.components-views/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "mode": "red",
+  "startedAt": "2026-10-29T22:18:02.098Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "demo-house.dxf (engine synthetic fixture)": {
+      "path": "engine/fixtures/cad/demo-house.dxf",
+      "sha256": "bda7a0519a14d9eb29120dc52a4a052c5c0e3c48dace417de0c2adf041d8b3ae"
+    }
+  },
+  "source": {
+    "commit": "18612d62538813d9dd5f12bf35bbcb848d709901",
+    "subject": "feat(R-07/R-08/R-11): a \"Show my design\" button on Visualise > 3D viewer shows the person's design and selects it, doing what the assistant's show_design_in_model does (same refusals, scene and mount; logic in showDesignInViewer.ts, button in ShowDesignButton.tsx). The source-linked components record, keep and restore a view like the other models (componentsRecord.ts; traceRecord components mode). A flat or empty source-linked model no longer takes the page down (viewerSectionBounds.ts) # checkpoint: design-button-components-h0",
+    "changes": "M src/studio/SourceModelViewer.tsx\n M src/studio/modelViewSnapshot.ts\n M src/studio/traceRecord.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "the source-linked components of the synthetic demo-house.dxf",
+          "steps": [
+            {
+              "id": "a-click-on-the-canvas-selects-a-component",
+              "pass": true,
+              "text": "selected (the Component panel): A4; panel: DRAWING demo-house.dxf COMPONENT DOOR_900MM · A-DOOR · A4 Height: display assumption. Geometry is for viewing and does not change takeoff qu"
+            },
+            {
+              "id": "the-viewer-publishes-the-components-view",
+              "pass": false,
+              "text": "{}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "the source-linked components of the synthetic demo-house.dxf",
+      "steps": [
+        {
+          "id": "a-click-on-the-canvas-selects-a-component",
+          "pass": true,
+          "text": "selected (the Component panel): A4; panel: DRAWING demo-house.dxf COMPONENT DOOR_900MM · A-DOOR · A4 Height: display assumption. Geometry is for viewing and does not change takeoff qu"
+        },
+        {
+          "id": "the-viewer-publishes-the-components-view",
+          "pass": false,
+          "text": "{}"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: the-viewer-publishes-the-components-view: {}",
+  "finishedAt": "2026-10-29T22:18:21.083Z"
+}

@@ -1,0 +1,188 @@
+{
+  "schema": "xray.source-components.flat-dxf/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "mode": "green",
+  "startedAt": "2026-10-29T22:15:32.201Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "synthetic-shed-outline.dxf": {
+      "path": "proof/growth/2026-10-29-exchange-i13/fixtures/synthetic-shed-outline.dxf",
+      "sha256": "4098e2253792ffa7e7211fb7b03bce894e471d73d091718807fec03a40ca7b7b"
+    }
+  },
+  "source": {
+    "commit": "18612d62538813d9dd5f12bf35bbcb848d709901",
+    "subject": "feat(R-07/R-08/R-11): a \"Show my design\" button on Visualise > 3D viewer shows the person's design and selects it, doing what the assistant's show_design_in_model does (same refusals, scene and mount; logic in showDesignInViewer.ts, button in ShowDesignButton.tsx). The source-linked components record, keep and restore a view like the other models (componentsRecord.ts; traceRecord components mode). A flat or empty source-linked model no longer takes the page down (viewerSectionBounds.ts) # checkpoint: design-button-components-h0",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "the-page-did-not-fail",
+              "pass": true,
+              "text": "no failure page"
+            },
+            {
+              "id": "the-viewer-says-there-are-no-placed-components",
+              "pass": true,
+              "text": "No placed CAD components to show This drawing contains no source-linked placed components. The model stays empty"
+            },
+            {
+              "id": "the-app-is-still-usable",
+              "pass": true,
+              "text": "Drawings tab visible: true"
+            },
+            {
+              "id": "no-page-error",
+              "pass": true,
+              "text": "none"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "the-page-did-not-fail",
+              "pass": true,
+              "text": "no failure page"
+            },
+            {
+              "id": "the-viewer-says-there-are-no-placed-components",
+              "pass": true,
+              "text": "No placed CAD components to show This drawing contains no source-linked placed components. The model stays empty"
+            },
+            {
+              "id": "the-app-is-still-usable",
+              "pass": true,
+              "text": "Drawings tab visible: true"
+            },
+            {
+              "id": "no-page-error",
+              "pass": true,
+              "text": "none"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Source-linked components of a flat CAD outline",
+      "file": "runs/desktop-1280x800/01-flat-outline.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 55317,
+      "sha256": "9ab8cfa4c914acc3e5a3f673d98a9eb492d2668cb9a68d8f6778c35f5fa1f1b4"
+    },
+    {
+      "kind": "Source-linked components of a flat CAD outline",
+      "file": "runs/tablet-834x1112/01-flat-outline.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 53061,
+      "sha256": "0af8d06a464aef9721dfceb350087f99e8171ef4227079daa3f8712a2290bc66"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "the-page-did-not-fail",
+          "pass": true,
+          "text": "no failure page"
+        },
+        {
+          "id": "the-viewer-says-there-are-no-placed-components",
+          "pass": true,
+          "text": "No placed CAD components to show This drawing contains no source-linked placed components. The model stays empty"
+        },
+        {
+          "id": "the-app-is-still-usable",
+          "pass": true,
+          "text": "Drawings tab visible: true"
+        },
+        {
+          "id": "no-page-error",
+          "pass": true,
+          "text": "none"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "the-page-did-not-fail",
+          "pass": true,
+          "text": "no failure page"
+        },
+        {
+          "id": "the-viewer-says-there-are-no-placed-components",
+          "pass": true,
+          "text": "No placed CAD components to show This drawing contains no source-linked placed components. The model stays empty"
+        },
+        {
+          "id": "the-app-is-still-usable",
+          "pass": true,
+          "text": "Drawings tab visible: true"
+        },
+        {
+          "id": "no-page-error",
+          "pass": true,
+          "text": "none"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-29T22:16:24.328Z"
+}

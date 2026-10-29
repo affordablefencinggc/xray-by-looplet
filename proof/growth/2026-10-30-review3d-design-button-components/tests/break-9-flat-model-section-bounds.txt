@@ -1,0 +1,70 @@
+break: src/studio/viewerSectionBounds.ts
+  -   if (min.some((value, axis) => value >= max[axis]!)) return null;
+
+  + 
+exit 1
+
+▶ a recorded view of the source-linked components
+  ✔ belongs to the open CAD drawing, and only while the model on screen is that drawing's (1.065ms)
+  ✔ is a view the record store accepts, with its own scene id, which a trace viewer never takes and the components viewer always does (1.3762ms)
+  ✔ its model revision is what the engine read: the same reading gives the same digest, another reading another (5.822ms)
+  ✔ the viewer records the components under that binding, and the page no longer says they cannot be recorded (0.6985ms)
+✔ a recorded view of the source-linked components (9.7382ms)
+▶ Show my design
+  ✔ mounts the same scene the assistant's tool builds, from the saved design when Design is not open (45.4581ms)
+  ✔ reads the open Design workspace first, so unsaved live state is what is shown (5.6616ms)
+  ✔ refuses with the tool's sentences and mounts nothing (6.0448ms)
+  ✔ the button is offered only while there is a design the viewer does not already show (1.0463ms)
+  ✔ the sentences are the assistant tool's, and the viewer renders the button in its model source row (1.9183ms)
+✔ Show my design (61.171ms)
+▶ the section bounds of a source-linked model
+  ✔ are the model's bounds in the viewer's axes, and a section box can be made from them (1.2253ms)
+  ✖ are none for a model with no parts, a flat model or non-finite bounds, which createModelSection would refuse (1.1873ms)
+  ✔ the viewer uses it (0.5004ms)
+✖ the section bounds of a source-linked model (3.6813ms)
+ℹ tests 12
+ℹ suites 3
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 392.8455
+
+✖ failing tests:
+
+test at src\studio\viewerSectionBounds.test.ts:16:3
+✖ are none for a model with no parts, a flat model or non-finite bounds, which createModelSection would refuse (1.1873ms)
+  AssertionError [ERR_ASSERTION]: no height (lines only)
+  + actual - expected
+  
+  + {
+  +   max: [
+  +     10,
+  +     0,
+  +     -0
+  +   ],
+  +   min: [
+  +     0,
+  +     0,
+  +     -8
+  +   ]
+  + }
+  - null
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/viewerSectionBounds.test.ts:19:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1869:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { min: [ 0, 0, -8 ], max: [ 10, 0, -0 ] },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
