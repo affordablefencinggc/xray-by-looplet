@@ -48,8 +48,8 @@ Each listed circuit appears once in both supplied documents, so the reported cir
 - `npm run build`: exit 0; migration skipped because `DATABASE_URL` is not set.
 - Planning and governance test command: 78 pass, 0 failed.
 - `node scripts/proof-expiry.mjs`: 18 verified rows current, 0 expired or unpinned; among 40 pinned partial rows, 2 fresh and 38 stale.
-- `node scripts/proof-expiry.mjs --register`: 50 ticked rows current, 0 expired; 0 missing code commits, 0 missing file lists and 0 unknown code commits.
-- No ticked row expired. No register state was changed.
+- `node scripts/proof-expiry.mjs --register`: 50 ticked rows outside the pricing-rows package current, 0 expired; 0 missing code commits, 0 missing file lists and 0 unknown code commits. No ticked row in that checked set expired.
+- N-01 made no direct register-state changes; wave 22's chief-owned register and coverage updates are inherited from integration.
 
 The full command logs are in `gates/`. The script assertion that the alias table fits failed before the CSS correction (`browser/alias-table-fit-red.log`); the missing scrolling hint failed before the result copy and accessibility description were added (`browser/alias-table-scroll-red.log`).
 

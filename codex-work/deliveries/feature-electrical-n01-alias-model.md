@@ -22,7 +22,7 @@ The N-01 code fix is `00bb53ac65667738f2f238d311d05e4722540506`. The final brows
 - `npm run build`: exit 0; database migration skipped because `DATABASE_URL` is unset.
 - Planning and governance tests: 78/78 passed.
 - `node scripts/proof-expiry.mjs`: 18 verified rows current, 0 expired or unpinned; 2 of 40 pinned partial rows fresh and 38 stale.
-- `node scripts/proof-expiry.mjs --register`: 50 ticked rows current, 0 expired, 0 missing code commits, 0 missing file lists and 0 unknown code commits. No ticked row expired.
+- `node scripts/proof-expiry.mjs --register`: 50 ticked rows outside the pricing-rows package current, 0 expired, 0 missing code commits, 0 missing file lists and 0 unknown code commits. No ticked row in that checked set expired.
 
 Full logs and browser results are under `proof/growth/2026-10-30-electrical-n01-alias-model/h1/`, including the final rerun logs `browser/expected-red-run-wave22.log` and `browser/green-run-wave22.log`. The task-owned Vite server was stopped and port 8121 verified free. No package was installed. N-01 made no direct edit to the chief-owned register, coverage output or test manifest; wave 22 integration changes to register and coverage are inherited. No source drawing was read; no standards, safety, compliance, production, native or hardware behavior is claimed. The chief re-gates and merges.
 
