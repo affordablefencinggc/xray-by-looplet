@@ -1,27 +1,30 @@
-✔ CSV handles BOM, quoted commas, escaped quotes and physical multiline provenance (3.2957ms)
-✔ separator is explicit; malformed CSV and ambiguous mapping are blocked (0.9275ms)
-✔ invalid prices, missing units, duplicate SKU and irregular row lengths fail without partial save (0.5864ms)
-✔ provenance metadata and source mapping are validated, including leap dates (2.8435ms)
-✔ revisions preserve original rates and applied worksheet references (3.9985ms)
-✔ money calculation uses exact decimal arithmetic and explicit half-up rounding (0.33ms)
-✔ storage is job-scoped, preserves legacy rates and rejects stale writes (2.1714ms)
-✔ corrupt and quota-failed storage is preserved; no phantom saved revision (1.0532ms)
-✔ export records provenance and escapes spreadsheet formulas (0.4707ms)
-✔ worksheet totals sum rounded lines and keep currencies and tax bases separate (2.5337ms)
-✔ E-02: each bad row is reported once by its physical line in plain words, with no schema jargon (0.3509ms)
-✔ real XLSX selects the requested worksheet and header row with physical row provenance (26.409ms)
-✔ formula, shared/array formula, cached-result and spreadsheet errors never become mapped rates (10.6011ms)
-✔ formula in an unmapped note column is never used, while mapped constants can be reviewed (4.9222ms)
-✔ numeric SKU display padding is retained while price uses raw unrounded numeric value (6.8606ms)
-✔ merged mapped cells, date-formatted rates and header formulas block with cell-level explanation (19.6572ms)
-✔ truncated, non-workbook, CRC-corrupted and macro archives fail before price parsing (12.6179ms)
-✔ ZIP expansion limit rejects oversized content and worksheets exceeding supported dimensions (173.4756ms)
-✔ CSV header-row selection remains explicit and old CSV snapshots still validate unchanged (6.79ms)
-ℹ tests 19
+✔ CSV handles BOM, quoted commas, escaped quotes and physical multiline provenance (4.9142ms)
+✔ separator is explicit; malformed CSV and ambiguous mapping are blocked (1.399ms)
+✔ invalid prices, missing units, duplicate SKU and irregular row lengths fail without partial save (1.0081ms)
+✔ provenance metadata and source mapping are validated, including leap dates (5.5636ms)
+✔ revisions preserve original rates and applied worksheet references (6.7233ms)
+✔ money calculation uses exact decimal arithmetic and explicit half-up rounding (0.2817ms)
+✔ storage is job-scoped, preserves legacy rates and rejects stale writes (0.8679ms)
+✔ corrupt and quota-failed storage is preserved; no phantom saved revision (0.5678ms)
+✔ export records provenance and escapes spreadsheet formulas (0.6339ms)
+✔ worksheet totals sum rounded lines and keep currencies and tax bases separate (4.3041ms)
+✔ E-02: each bad row is reported once by its physical line in plain words, with no schema jargon (0.9621ms)
+✔ P-05: pack size, stock and delivery are read in the supplier's own words, and a blank cell stays not stated (2.2483ms)
+✔ P-05: sheets without condition columns import and export exactly as before (0.4658ms)
+✔ P-05: conditions are validated and never inferred (0.9292ms)
+✔ real XLSX selects the requested worksheet and header row with physical row provenance (41.8116ms)
+✔ formula, shared/array formula, cached-result and spreadsheet errors never become mapped rates (15.2867ms)
+✔ formula in an unmapped note column is never used, while mapped constants can be reviewed (7.8337ms)
+✔ numeric SKU display padding is retained while price uses raw unrounded numeric value (7.0255ms)
+✔ merged mapped cells, date-formatted rates and header formulas block with cell-level explanation (25.5434ms)
+✔ truncated, non-workbook, CRC-corrupted and macro archives fail before price parsing (13.628ms)
+✔ ZIP expansion limit rejects oversized content and worksheets exceeding supported dimensions (194.0818ms)
+✔ CSV header-row selection remains explicit and old CSV snapshots still validate unchanged (12.3176ms)
+ℹ tests 22
 ℹ suites 0
-ℹ pass 19
+ℹ pass 22
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 490.6067
+ℹ duration_ms 617.6758
