@@ -12,7 +12,9 @@ export type CalloutPlacement = { referenceId: string; x: number; y: number };
 
 /**
  * Put a reference's callout at a point on a sheet of this paper size (millimetres). A reference has one place; placing it again moves it. When the ids of the
- * references that still exist are given, the places of references that have been removed are dropped from the result.
+ * references that still exist are given, the places of references that have been removed are dropped from the result. The callout just placed goes last in the
+ * list: where two callouts would print on top of each other the later one gives way (sheetCalloutSpacing.ts), so the one a person has just put somewhere is the
+ * one that prints beside what was already there.
  */
 export function placeCallout(
   list: readonly CalloutPlacement[],
@@ -26,9 +28,9 @@ export function placeCallout(
     throw Error("Place the callout inside the sheet's frame, above the title block.");
   const placement = { referenceId, x: Math.round(at.x * 10) / 10, y: Math.round(at.y * 10) / 10 };
   const kept = existingReferenceIds ? list.filter((p) => p.referenceId === referenceId || existingReferenceIds.has(p.referenceId)) : [...list];
-  if (kept.some((p) => p.referenceId === referenceId)) return kept.map((p) => (p.referenceId === referenceId ? placement : p));
-  if (kept.length >= CALLOUT_PLACEMENT_LIMIT) throw Error("The design has the maximum number of placed callouts.");
-  return [...kept, placement];
+  const others = kept.filter((p) => p.referenceId !== referenceId);
+  if (others.length === kept.length && kept.length >= CALLOUT_PLACEMENT_LIMIT) throw Error("The design has the maximum number of placed callouts.");
+  return [...others, placement];
 }
 
 export function removeCalloutPlacement(list: readonly CalloutPlacement[], referenceId: string): CalloutPlacement[] {

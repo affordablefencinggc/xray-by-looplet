@@ -1,0 +1,667 @@
+{
+  "schema": "xray.d12.reader-links/v1",
+  "baseUrl": "http://127.0.0.1:<ephemeral>/reader.html",
+  "mode": "tampered-copy",
+  "startedAt": "2026-10-29T15:22:44.964Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "1632721d7b6bdac8668582318f5af673f9b938ff",
+    "subject": "merge integration 8ed455d98 (wave 14) into feature/editor-callout-spacing",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "scenario": "reader-pdfjs-tampered",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the exported PDF holds a register page and two sheets, with two link annotations on A-101's page and none elsewhere",
+              "ok": true,
+              "detail": "[0,2,0]"
+            },
+            {
+              "name": "the reader opened the PDF: three pages",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the reader is on A-101's page, whose own sheet number is in its text",
+              "ok": true,
+              "detail": "Ground slab D01 W01 D02 STUDIO 34.31 m? | P 23.43 m CL 2.700 m WORKSHOP 16.79 m? | P 17.43 m CL 2.700 m 9000 6000 9000 6000 A B 1 2 A A PLAN / Ground / 1:50 Det"
+            },
+            {
+              "name": "the reader made two link elements over A-101's page, and none over the third callout",
+              "ok": true,
+              "detail": "[{\"x\":532.3125,\"y\":416.5,\"w\":68.015625,\"h\":67.984375,\"href\":\"#%5B%7B%22num%22%3A21%2C%22gen%22%3A0%7D%2C%7B%22name%22%3A%22Fit%22%7D%5D\"},{\"x\":532.3125,\"y\":518.5,\"w\":68.015625,\"h\":67.984375,\"href\":\"#%5B%7B%22num%22%3A18%2C%22gen%22%3A0%7D%2C%7B%22name%22%3A%22Fit%22%7D%5D\"}]"
+            },
+            {
+              "name": "link 1: the reader put its element where the PDF's box is (within 1.5 px)",
+              "ok": true,
+              "detail": "{\"placed\":{\"x\":532.3125,\"y\":416.5,\"w\":68.015625,\"h\":67.984375,\"href\":\"#%5B%7B%22num%22%3A21%2C%22gen%22%3A0%7D%2C%7B%22name%22%3A%22Fit%22%7D%5D\"},\"expected\":{\"x\":532.3235714285714,\"y\":416.5,\"w\":68.02857142857152,\"h\":67.99999999999999}}"
+            },
+            {
+              "name": "link 1: the bubble the reader drew on its canvas is under it (the ring's centre is the box's centre within 0.5 pt, its size 12 mm within 1.5 pt)",
+              "ok": true,
+              "detail": "{\"ring\":{\"k\":1.999914021164021,\"centreX\":283.26217727613954,\"centreY\":616.6300799968253,\"widthPts\":34.501483198682486,\"heightPts\":34.501483198682486},\"cx\":283.1811023622048,\"cy\":616.5354330708662}"
+            },
+            {
+              "name": "link 2: the reader put its element where the PDF's box is (within 1.5 px)",
+              "ok": true,
+              "detail": "{\"placed\":{\"x\":532.3125,\"y\":518.5,\"w\":68.015625,\"h\":67.984375,\"href\":\"#%5B%7B%22num%22%3A18%2C%22gen%22%3A0%7D%2C%7B%22name%22%3A%22Fit%22%7D%5D\"},\"expected\":{\"x\":532.3235714285714,\"y\":518.5,\"w\":68.02857142857152,\"h\":67.99999999999999}}"
+            },
+            {
+              "name": "link 2: the bubble the reader drew on its canvas is under it (the ring's centre is the box's centre within 0.5 pt, its size 12 mm within 1.5 pt)",
+              "ok": true,
+              "detail": "{\"ring\":{\"k\":1.999914021164021,\"centreX\":283.26217727613954,\"centreY\":565.6278874422512,\"widthPts\":34.501483198682486,\"heightPts\":34.501483198682486},\"cx\":283.1811023622048,\"cy\":565.5118110236222}"
+            },
+            {
+              "name": "the two bubbles are 18 mm apart on the page (the second callout was printed clear of the first)",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a real click on the upper link takes the reader to the page of S-002, whose own sheet number is in its text",
+              "ok": false,
+              "detail": "{\"page\":1,\"text\":\"DRAWING ISSUE REGISTER Courtyard studio / demonstration Purpose: For construction Design revision A / model revision 9 / issued 2026-10-29T15:14:32.894Z 2 drawi\"}"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "a real click on the upper link takes the reader to the page of S-002, whose own sheet number is in its text",
+          "failure": "a real click on the upper link takes the reader to the page of S-002, whose own sheet number is in its text: {\"page\":1,\"text\":\"DRAWING ISSUE REGISTER Courtyard studio / demonstration Purpose: For construction Design revision A / model revision 9 / issued 2026-10-29T15:14:32.894Z 2 drawi\"}",
+          "browser": "151.0.7922.34"
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "reader-chrome-tampered",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "Chrome opened the PDF in its own viewer (the PDF viewer extension page and its page selector are there)",
+              "ok": true,
+              "detail": "http://127.0.0.1:50426/document.pdf | chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.ht | http://127.0.0.1:50426/document.pdf"
+            },
+            {
+              "name": "the zoom is 100%",
+              "ok": true,
+              "detail": "100%"
+            },
+            {
+              "name": "the viewer shows page 1 of 3",
+              "ok": true,
+              "detail": "1"
+            },
+            {
+              "name": "it is on page 2, A-101's page",
+              "ok": true,
+              "detail": "2"
+            },
+            {
+              "name": "Chrome drew three callout bubbles on A-101's page, one under another at the left (the two Detail callouts, then Section A further left and lower)",
+              "ok": true,
+              "detail": "[{\"cx\":683.5,\"cy\":359.5,\"w\":47,\"h\":47},{\"cx\":683.5,\"cy\":427.5,\"w\":47,\"h\":47},{\"cx\":531.5,\"cy\":548.5,\"w\":47,\"h\":47}]"
+            },
+            {
+              "name": "the two at the left are one above the other, 18 mm apart as Chrome drew them (within 2 px)",
+              "ok": true,
+              "detail": "{\"upper\":{\"cx\":683.5,\"cy\":359.5,\"w\":47,\"h\":47},\"lower\":{\"cx\":683.5,\"cy\":427.5,\"w\":47,\"h\":47},\"mmToPx\":3.8333333333333335}"
+            },
+            {
+              "name": "Section A is the lowest of the three, 50 mm lower than the first callout and 40 mm further left (within 4 px)",
+              "ok": true,
+              "detail": "{\"third\":{\"cx\":531.5,\"cy\":548.5,\"w\":47,\"h\":47},\"mmToPx\":3.8333333333333335}"
+            },
+            {
+              "name": "a real click on the upper callout takes Chrome's viewer to page 3, the page of S-002",
+              "ok": false,
+              "detail": "1"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "a real click on the upper callout takes Chrome's viewer to page 3, the page of S-002",
+          "failure": "a real click on the upper callout takes Chrome's viewer to page 3, the page of S-002: 1",
+          "browser": "155.0.8059.82"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "scenario": "reader-pdfjs-tampered",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the exported PDF holds a register page and two sheets, with two link annotations on A-101's page and none elsewhere",
+              "ok": true,
+              "detail": "[0,2,0]"
+            },
+            {
+              "name": "the reader opened the PDF: three pages",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the reader is on A-101's page, whose own sheet number is in its text",
+              "ok": true,
+              "detail": "Ground slab D01 W01 D02 STUDIO 34.31 m? | P 23.43 m CL 2.700 m WORKSHOP 16.79 m? | P 17.43 m CL 2.700 m 9000 6000 9000 6000 A B 1 2 A A PLAN / Ground / 1:50 Det"
+            },
+            {
+              "name": "the reader made two link elements over A-101's page, and none over the third callout",
+              "ok": true,
+              "detail": "[{\"x\":530.609375,\"y\":417.0625,\"w\":68.015625,\"h\":67.984375,\"href\":\"#%5B%7B%22num%22%3A21%2C%22gen%22%3A0%7D%2C%7B%22name%22%3A%22Fit%22%7D%5D\"},{\"x\":530.609375,\"y\":519.0625,\"w\":68.015625,\"h\":67.984375,\"href\":\"#%5B%7B%22num%22%3A18%2C%22gen%22%3A0%7D%2C%7B%22name%22%3A%22Fit%22%7D%5D\"}]"
+            },
+            {
+              "name": "link 1: the reader put its element where the PDF's box is (within 1.5 px)",
+              "ok": true,
+              "detail": "{\"placed\":{\"x\":530.609375,\"y\":417.0625,\"w\":68.015625,\"h\":67.984375,\"href\":\"#%5B%7B%22num%22%3A21%2C%22gen%22%3A0%7D%2C%7B%22name%22%3A%22Fit%22%7D%5D\"},\"expected\":{\"x\":530.6228571428571,\"y\":417.0666666666668,\"w\":68.02857142857152,\"h\":67.99999999999999}}"
+            },
+            {
+              "name": "link 1: the bubble the reader drew on its canvas is under it (the ring's centre is the box's centre within 0.5 pt, its size 12 mm within 1.5 pt)",
+              "ok": true,
+              "detail": "{\"ring\":{\"k\":1.999914021164021,\"centreX\":282.2621342848734,\"centreY\":616.1300585011923,\"widthPts\":34.501483198682486,\"heightPts\":34.501483198682486},\"cx\":282.33070866141736,\"cy\":616.2519685039371}"
+            },
+            {
+              "name": "link 2: the reader put its element where the PDF's box is (within 1.5 px)",
+              "ok": true,
+              "detail": "{\"placed\":{\"x\":530.609375,\"y\":519.0625,\"w\":68.015625,\"h\":67.984375,\"href\":\"#%5B%7B%22num%22%3A18%2C%22gen%22%3A0%7D%2C%7B%22name%22%3A%22Fit%22%7D%5D\"},\"expected\":{\"x\":530.6228571428571,\"y\":519.0666666666667,\"w\":68.02857142857152,\"h\":67.99999999999999}}"
+            },
+            {
+              "name": "link 2: the bubble the reader drew on its canvas is under it (the ring's centre is the box's centre within 0.5 pt, its size 12 mm within 1.5 pt)",
+              "ok": true,
+              "detail": "{\"ring\":{\"k\":1.999914021164021,\"centreX\":282.2621342848734,\"centreY\":565.1278659466182,\"widthPts\":34.501483198682486,\"heightPts\":34.501483198682486},\"cx\":282.33070866141736,\"cy\":565.228346456693}"
+            },
+            {
+              "name": "the two bubbles are 18 mm apart on the page (the second callout was printed clear of the first)",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a real click on the upper link takes the reader to the page of S-002, whose own sheet number is in its text",
+              "ok": false,
+              "detail": "{\"page\":1,\"text\":\"DRAWING ISSUE REGISTER Courtyard studio / demonstration Purpose: For construction Design revision A / model revision 9 / issued 2026-10-29T15:16:50.859Z 2 drawi\"}"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "a real click on the upper link takes the reader to the page of S-002, whose own sheet number is in its text",
+          "failure": "a real click on the upper link takes the reader to the page of S-002, whose own sheet number is in its text: {\"page\":1,\"text\":\"DRAWING ISSUE REGISTER Courtyard studio / demonstration Purpose: For construction Design revision A / model revision 9 / issued 2026-10-29T15:16:50.859Z 2 drawi\"}",
+          "browser": "151.0.7922.34"
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "reader-chrome-tampered",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "Chrome opened the PDF in its own viewer (the PDF viewer extension page and its page selector are there)",
+              "ok": true,
+              "detail": "http://127.0.0.1:60515/document.pdf | chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.ht | http://127.0.0.1:60515/document.pdf"
+            },
+            {
+              "name": "the zoom is 100%",
+              "ok": true,
+              "detail": "100%"
+            },
+            {
+              "name": "the viewer shows page 1 of 3",
+              "ok": true,
+              "detail": "1"
+            },
+            {
+              "name": "it is on page 2, A-101's page",
+              "ok": true,
+              "detail": "2"
+            },
+            {
+              "name": "Chrome drew three callout bubbles on A-101's page, one under another at the left (the two Detail callouts, then Section A further left and lower)",
+              "ok": true,
+              "detail": "[{\"cx\":682.5,\"cy\":359.5,\"w\":47,\"h\":47},{\"cx\":682.5,\"cy\":427.5,\"w\":47,\"h\":47},{\"cx\":531.5,\"cy\":549.5,\"w\":47,\"h\":47}]"
+            },
+            {
+              "name": "the two at the left are one above the other, 18 mm apart as Chrome drew them (within 2 px)",
+              "ok": true,
+              "detail": "{\"upper\":{\"cx\":682.5,\"cy\":359.5,\"w\":47,\"h\":47},\"lower\":{\"cx\":682.5,\"cy\":427.5,\"w\":47,\"h\":47},\"mmToPx\":3.8333333333333335}"
+            },
+            {
+              "name": "Section A is the lowest of the three, 50 mm lower than the first callout and 40 mm further left (within 4 px)",
+              "ok": true,
+              "detail": "{\"third\":{\"cx\":531.5,\"cy\":549.5,\"w\":47,\"h\":47},\"mmToPx\":3.8333333333333335}"
+            },
+            {
+              "name": "a real click on the upper callout takes Chrome's viewer to page 3, the page of S-002",
+              "ok": false,
+              "detail": "1"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "a real click on the upper callout takes Chrome's viewer to page 3, the page of S-002",
+          "failure": "a real click on the upper callout takes Chrome's viewer to page 3, the page of S-002: 1",
+          "browser": "155.0.8059.82"
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "kind": "the issue-set PDF with its first link pointed at the register page",
+      "file": "runs-reader-red/desktop-1280x800/issue-set-spacing-first-link-to-register.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 61643,
+      "sha256": "a5be557219ed1be0d0b3363f5392e41f5139c876bb45b64abb064a8d3ce620dd"
+    },
+    {
+      "kind": "Chrome's own PDF viewer on A-101's page of the issue-set PDF",
+      "file": "runs-reader-red/desktop-1280x800/c1-chrome-viewer-a101.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 55933,
+      "sha256": "23e28acba5a3d902f7a00e5b9f15c7a645c214357eda64adbb6305d092dc8844"
+    },
+    {
+      "kind": "Chrome's own PDF viewer after the click on the upper callout",
+      "file": "runs-reader-red/desktop-1280x800/c2-chrome-viewer-after-first-click.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 56677,
+      "sha256": "7ced191604017f0d6675e5a0e50b618580c4c6b735ef2654ec7126ed32b747b0"
+    },
+    {
+      "kind": "Chrome's viewer at the check that failed",
+      "file": "runs-reader-red/desktop-1280x800/c-red-state.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 56677,
+      "sha256": "7ced191604017f0d6675e5a0e50b618580c4c6b735ef2654ec7126ed32b747b0"
+    },
+    {
+      "kind": "the issue-set PDF with its first link pointed at the register page",
+      "file": "runs-reader-red/tablet-834x1112/issue-set-spacing-first-link-to-register.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 61484,
+      "sha256": "7e7a69988e6e34c040cda43dfec325ec0e949558eb50401a319d62154bdfbd5f"
+    },
+    {
+      "kind": "Chrome's own PDF viewer on A-101's page of the issue-set PDF",
+      "file": "runs-reader-red/tablet-834x1112/c1-chrome-viewer-a101.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 49070,
+      "sha256": "f78891529eac0b15b925fb0827f9908b45a721adbe95e258d2c9227a0001a6d5"
+    },
+    {
+      "kind": "Chrome's own PDF viewer after the click on the upper callout",
+      "file": "runs-reader-red/tablet-834x1112/c2-chrome-viewer-after-first-click.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 53208,
+      "sha256": "7a5c27fb2877d372eef52f8f9085cca55dba7ee7b73dee045afc86a047b3252a"
+    },
+    {
+      "kind": "Chrome's viewer at the check that failed",
+      "file": "runs-reader-red/tablet-834x1112/c-red-state.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 53208,
+      "sha256": "7a5c27fb2877d372eef52f8f9085cca55dba7ee7b73dee045afc86a047b3252a"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "pdf.js viewer on A-101's page of the issue-set PDF: the two callout bubbles one above the other (tag over S-002), each with the viewer's link element outlined in red",
+      "file": "runs-reader-red/desktop-1280x800/r1-reader-a101-links.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 41288,
+      "sha256": "de03edbdaf92a35430a72ddc1a5b8ea5e77011f25438b753b00614cfcf6367a3"
+    },
+    {
+      "kind": "the reader at the check that failed",
+      "file": "runs-reader-red/desktop-1280x800/r-red-state.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 19391,
+      "sha256": "df54395d01a401387baed58d50304fbab0c7f56fa1077b155a6db2f73ddc955c"
+    },
+    {
+      "kind": "pdf.js viewer on A-101's page of the issue-set PDF: the two callout bubbles one above the other (tag over S-002), each with the viewer's link element outlined in red",
+      "file": "runs-reader-red/tablet-834x1112/r1-reader-a101-links.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 32364,
+      "sha256": "5646697c5068ded4154dfb6abc67bbce272d019f4c8403bec452c64e78046902"
+    },
+    {
+      "kind": "the reader at the check that failed",
+      "file": "runs-reader-red/tablet-834x1112/r-red-state.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 40468,
+      "sha256": "11f45bae7eb2d8d9ac09325f58c7e2b75fc99d00e9231173476ac14c140b9f18"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "readers": [
+    {
+      "name": "pdf.js viewer",
+      "library": "pdfjs-dist",
+      "version": "6.3.289",
+      "components": "PDFViewer, PDFLinkService, EventBus (web/pdf_viewer.mjs)",
+      "browser": "Playwright chromium, headless"
+    },
+    {
+      "name": "Chrome's built-in PDF viewer",
+      "browser": "the installed Chrome (channel chrome), headless",
+      "note": "driven through its page selector and real mouse clicks; the page it lands on is read back from its page selector"
+    }
+  ],
+  "notRun": [
+    "Acrobat",
+    "Preview",
+    "Edge",
+    "Firefox",
+    "a phone or tablet reader app"
+  ],
+  "sources": [
+    {
+      "file": "runs/desktop-1280x800/issue-set-spacing.pdf",
+      "bytes": 61635,
+      "sha256": "f6e5dd1e689f8087e8b090489ada3ae89ec997693f9c7ad7c332b06d15629d17"
+    },
+    {
+      "file": "runs/tablet-834x1112/issue-set-spacing.pdf",
+      "bytes": 61475,
+      "sha256": "f643e01f19901611cec4792aafe53de9416cdebf421b0dfdf7aad323a30654bd"
+    }
+  ],
+  "redFailures": [
+    {
+      "vp": "desktop-1280x800",
+      "reader": "pdf.js",
+      "failedAt": "a real click on the upper link takes the reader to the page of S-002, whose own sheet number is in its text"
+    },
+    {
+      "vp": "desktop-1280x800",
+      "reader": "Chrome",
+      "failedAt": "a real click on the upper callout takes Chrome's viewer to page 3, the page of S-002"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "reader": "pdf.js",
+      "failedAt": "a real click on the upper link takes the reader to the page of S-002, whose own sheet number is in its text"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "reader": "Chrome",
+      "failedAt": "a real click on the upper callout takes Chrome's viewer to page 3, the page of S-002"
+    }
+  ],
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "scenario": "reader-pdfjs-tampered",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the exported PDF holds a register page and two sheets, with two link annotations on A-101's page and none elsewhere",
+          "ok": true,
+          "detail": "[0,2,0]"
+        },
+        {
+          "name": "the reader opened the PDF: three pages",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the reader is on A-101's page, whose own sheet number is in its text",
+          "ok": true,
+          "detail": "Ground slab D01 W01 D02 STUDIO 34.31 m? | P 23.43 m CL 2.700 m WORKSHOP 16.79 m? | P 17.43 m CL 2.700 m 9000 6000 9000 6000 A B 1 2 A A PLAN / Ground / 1:50 Det"
+        },
+        {
+          "name": "the reader made two link elements over A-101's page, and none over the third callout",
+          "ok": true,
+          "detail": "[{\"x\":532.3125,\"y\":416.5,\"w\":68.015625,\"h\":67.984375,\"href\":\"#%5B%7B%22num%22%3A21%2C%22gen%22%3A0%7D%2C%7B%22name%22%3A%22Fit%22%7D%5D\"},{\"x\":532.3125,\"y\":518.5,\"w\":68.015625,\"h\":67.984375,\"href\":\"#%5B%7B%22num%22%3A18%2C%22gen%22%3A0%7D%2C%7B%22name%22%3A%22Fit%22%7D%5D\"}]"
+        },
+        {
+          "name": "link 1: the reader put its element where the PDF's box is (within 1.5 px)",
+          "ok": true,
+          "detail": "{\"placed\":{\"x\":532.3125,\"y\":416.5,\"w\":68.015625,\"h\":67.984375,\"href\":\"#%5B%7B%22num%22%3A21%2C%22gen%22%3A0%7D%2C%7B%22name%22%3A%22Fit%22%7D%5D\"},\"expected\":{\"x\":532.3235714285714,\"y\":416.5,\"w\":68.02857142857152,\"h\":67.99999999999999}}"
+        },
+        {
+          "name": "link 1: the bubble the reader drew on its canvas is under it (the ring's centre is the box's centre within 0.5 pt, its size 12 mm within 1.5 pt)",
+          "ok": true,
+          "detail": "{\"ring\":{\"k\":1.999914021164021,\"centreX\":283.26217727613954,\"centreY\":616.6300799968253,\"widthPts\":34.501483198682486,\"heightPts\":34.501483198682486},\"cx\":283.1811023622048,\"cy\":616.5354330708662}"
+        },
+        {
+          "name": "link 2: the reader put its element where the PDF's box is (within 1.5 px)",
+          "ok": true,
+          "detail": "{\"placed\":{\"x\":532.3125,\"y\":518.5,\"w\":68.015625,\"h\":67.984375,\"href\":\"#%5B%7B%22num%22%3A18%2C%22gen%22%3A0%7D%2C%7B%22name%22%3A%22Fit%22%7D%5D\"},\"expected\":{\"x\":532.3235714285714,\"y\":518.5,\"w\":68.02857142857152,\"h\":67.99999999999999}}"
+        },
+        {
+          "name": "link 2: the bubble the reader drew on its canvas is under it (the ring's centre is the box's centre within 0.5 pt, its size 12 mm within 1.5 pt)",
+          "ok": true,
+          "detail": "{\"ring\":{\"k\":1.999914021164021,\"centreX\":283.26217727613954,\"centreY\":565.6278874422512,\"widthPts\":34.501483198682486,\"heightPts\":34.501483198682486},\"cx\":283.1811023622048,\"cy\":565.5118110236222}"
+        },
+        {
+          "name": "the two bubbles are 18 mm apart on the page (the second callout was printed clear of the first)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a real click on the upper link takes the reader to the page of S-002, whose own sheet number is in its text",
+          "ok": false,
+          "detail": "{\"page\":1,\"text\":\"DRAWING ISSUE REGISTER Courtyard studio / demonstration Purpose: For construction Design revision A / model revision 9 / issued 2026-10-29T15:14:32.894Z 2 drawi\"}"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "a real click on the upper link takes the reader to the page of S-002, whose own sheet number is in its text",
+      "failure": "a real click on the upper link takes the reader to the page of S-002, whose own sheet number is in its text: {\"page\":1,\"text\":\"DRAWING ISSUE REGISTER Courtyard studio / demonstration Purpose: For construction Design revision A / model revision 9 / issued 2026-10-29T15:14:32.894Z 2 drawi\"}",
+      "browser": "151.0.7922.34"
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "reader-chrome-tampered",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "Chrome opened the PDF in its own viewer (the PDF viewer extension page and its page selector are there)",
+          "ok": true,
+          "detail": "http://127.0.0.1:50426/document.pdf | chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.ht | http://127.0.0.1:50426/document.pdf"
+        },
+        {
+          "name": "the zoom is 100%",
+          "ok": true,
+          "detail": "100%"
+        },
+        {
+          "name": "the viewer shows page 1 of 3",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "name": "it is on page 2, A-101's page",
+          "ok": true,
+          "detail": "2"
+        },
+        {
+          "name": "Chrome drew three callout bubbles on A-101's page, one under another at the left (the two Detail callouts, then Section A further left and lower)",
+          "ok": true,
+          "detail": "[{\"cx\":683.5,\"cy\":359.5,\"w\":47,\"h\":47},{\"cx\":683.5,\"cy\":427.5,\"w\":47,\"h\":47},{\"cx\":531.5,\"cy\":548.5,\"w\":47,\"h\":47}]"
+        },
+        {
+          "name": "the two at the left are one above the other, 18 mm apart as Chrome drew them (within 2 px)",
+          "ok": true,
+          "detail": "{\"upper\":{\"cx\":683.5,\"cy\":359.5,\"w\":47,\"h\":47},\"lower\":{\"cx\":683.5,\"cy\":427.5,\"w\":47,\"h\":47},\"mmToPx\":3.8333333333333335}"
+        },
+        {
+          "name": "Section A is the lowest of the three, 50 mm lower than the first callout and 40 mm further left (within 4 px)",
+          "ok": true,
+          "detail": "{\"third\":{\"cx\":531.5,\"cy\":548.5,\"w\":47,\"h\":47},\"mmToPx\":3.8333333333333335}"
+        },
+        {
+          "name": "a real click on the upper callout takes Chrome's viewer to page 3, the page of S-002",
+          "ok": false,
+          "detail": "1"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "a real click on the upper callout takes Chrome's viewer to page 3, the page of S-002",
+      "failure": "a real click on the upper callout takes Chrome's viewer to page 3, the page of S-002: 1",
+      "browser": "155.0.8059.82"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "reader-pdfjs-tampered",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the exported PDF holds a register page and two sheets, with two link annotations on A-101's page and none elsewhere",
+          "ok": true,
+          "detail": "[0,2,0]"
+        },
+        {
+          "name": "the reader opened the PDF: three pages",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the reader is on A-101's page, whose own sheet number is in its text",
+          "ok": true,
+          "detail": "Ground slab D01 W01 D02 STUDIO 34.31 m? | P 23.43 m CL 2.700 m WORKSHOP 16.79 m? | P 17.43 m CL 2.700 m 9000 6000 9000 6000 A B 1 2 A A PLAN / Ground / 1:50 Det"
+        },
+        {
+          "name": "the reader made two link elements over A-101's page, and none over the third callout",
+          "ok": true,
+          "detail": "[{\"x\":530.609375,\"y\":417.0625,\"w\":68.015625,\"h\":67.984375,\"href\":\"#%5B%7B%22num%22%3A21%2C%22gen%22%3A0%7D%2C%7B%22name%22%3A%22Fit%22%7D%5D\"},{\"x\":530.609375,\"y\":519.0625,\"w\":68.015625,\"h\":67.984375,\"href\":\"#%5B%7B%22num%22%3A18%2C%22gen%22%3A0%7D%2C%7B%22name%22%3A%22Fit%22%7D%5D\"}]"
+        },
+        {
+          "name": "link 1: the reader put its element where the PDF's box is (within 1.5 px)",
+          "ok": true,
+          "detail": "{\"placed\":{\"x\":530.609375,\"y\":417.0625,\"w\":68.015625,\"h\":67.984375,\"href\":\"#%5B%7B%22num%22%3A21%2C%22gen%22%3A0%7D%2C%7B%22name%22%3A%22Fit%22%7D%5D\"},\"expected\":{\"x\":530.6228571428571,\"y\":417.0666666666668,\"w\":68.02857142857152,\"h\":67.99999999999999}}"
+        },
+        {
+          "name": "link 1: the bubble the reader drew on its canvas is under it (the ring's centre is the box's centre within 0.5 pt, its size 12 mm within 1.5 pt)",
+          "ok": true,
+          "detail": "{\"ring\":{\"k\":1.999914021164021,\"centreX\":282.2621342848734,\"centreY\":616.1300585011923,\"widthPts\":34.501483198682486,\"heightPts\":34.501483198682486},\"cx\":282.33070866141736,\"cy\":616.2519685039371}"
+        },
+        {
+          "name": "link 2: the reader put its element where the PDF's box is (within 1.5 px)",
+          "ok": true,
+          "detail": "{\"placed\":{\"x\":530.609375,\"y\":519.0625,\"w\":68.015625,\"h\":67.984375,\"href\":\"#%5B%7B%22num%22%3A18%2C%22gen%22%3A0%7D%2C%7B%22name%22%3A%22Fit%22%7D%5D\"},\"expected\":{\"x\":530.6228571428571,\"y\":519.0666666666667,\"w\":68.02857142857152,\"h\":67.99999999999999}}"
+        },
+        {
+          "name": "link 2: the bubble the reader drew on its canvas is under it (the ring's centre is the box's centre within 0.5 pt, its size 12 mm within 1.5 pt)",
+          "ok": true,
+          "detail": "{\"ring\":{\"k\":1.999914021164021,\"centreX\":282.2621342848734,\"centreY\":565.1278659466182,\"widthPts\":34.501483198682486,\"heightPts\":34.501483198682486},\"cx\":282.33070866141736,\"cy\":565.228346456693}"
+        },
+        {
+          "name": "the two bubbles are 18 mm apart on the page (the second callout was printed clear of the first)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a real click on the upper link takes the reader to the page of S-002, whose own sheet number is in its text",
+          "ok": false,
+          "detail": "{\"page\":1,\"text\":\"DRAWING ISSUE REGISTER Courtyard studio / demonstration Purpose: For construction Design revision A / model revision 9 / issued 2026-10-29T15:16:50.859Z 2 drawi\"}"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "a real click on the upper link takes the reader to the page of S-002, whose own sheet number is in its text",
+      "failure": "a real click on the upper link takes the reader to the page of S-002, whose own sheet number is in its text: {\"page\":1,\"text\":\"DRAWING ISSUE REGISTER Courtyard studio / demonstration Purpose: For construction Design revision A / model revision 9 / issued 2026-10-29T15:16:50.859Z 2 drawi\"}",
+      "browser": "151.0.7922.34"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "reader-chrome-tampered",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "Chrome opened the PDF in its own viewer (the PDF viewer extension page and its page selector are there)",
+          "ok": true,
+          "detail": "http://127.0.0.1:60515/document.pdf | chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.ht | http://127.0.0.1:60515/document.pdf"
+        },
+        {
+          "name": "the zoom is 100%",
+          "ok": true,
+          "detail": "100%"
+        },
+        {
+          "name": "the viewer shows page 1 of 3",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "name": "it is on page 2, A-101's page",
+          "ok": true,
+          "detail": "2"
+        },
+        {
+          "name": "Chrome drew three callout bubbles on A-101's page, one under another at the left (the two Detail callouts, then Section A further left and lower)",
+          "ok": true,
+          "detail": "[{\"cx\":682.5,\"cy\":359.5,\"w\":47,\"h\":47},{\"cx\":682.5,\"cy\":427.5,\"w\":47,\"h\":47},{\"cx\":531.5,\"cy\":549.5,\"w\":47,\"h\":47}]"
+        },
+        {
+          "name": "the two at the left are one above the other, 18 mm apart as Chrome drew them (within 2 px)",
+          "ok": true,
+          "detail": "{\"upper\":{\"cx\":682.5,\"cy\":359.5,\"w\":47,\"h\":47},\"lower\":{\"cx\":682.5,\"cy\":427.5,\"w\":47,\"h\":47},\"mmToPx\":3.8333333333333335}"
+        },
+        {
+          "name": "Section A is the lowest of the three, 50 mm lower than the first callout and 40 mm further left (within 4 px)",
+          "ok": true,
+          "detail": "{\"third\":{\"cx\":531.5,\"cy\":549.5,\"w\":47,\"h\":47},\"mmToPx\":3.8333333333333335}"
+        },
+        {
+          "name": "a real click on the upper callout takes Chrome's viewer to page 3, the page of S-002",
+          "ok": false,
+          "detail": "1"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "a real click on the upper callout takes Chrome's viewer to page 3, the page of S-002",
+      "failure": "a real click on the upper callout takes Chrome's viewer to page 3, the page of S-002: 1",
+      "browser": "155.0.8059.82"
+    }
+  ],
+  "finishedAt": "2026-10-29T15:23:09.018Z"
+}

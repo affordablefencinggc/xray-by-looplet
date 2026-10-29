@@ -1,0 +1,301 @@
+{
+  "suites": [
+    "src/studio/architect/sheetCalloutSpacing.test.ts",
+    "src/studio/architect/sheetExport.test.ts"
+  ],
+  "baseline": {
+    "pass": 52,
+    "fail": 0,
+    "failed": []
+  },
+  "mutations": [
+    {
+      "mutation": "side-by-side footprints that only touch count as an overlap",
+      "file": "src/studio/architect/sheetCalloutSpacing.ts",
+      "pass": 47,
+      "fail": 5,
+      "failed": [
+        "D-12 spacing: callouts that have room print exactly where they were placed, and footprints that only touch are not an overlap",
+        "D-12 spacing: a callout that would print on top of one placed before it prints at the nearest clear place; the first keeps its place and the same places always give the same result",
+        "D-12 spacing: the nearest clear place is the nearest, nothing printed overlaps another or leaves the frame, and a callout that has room never moves (seeded layouts on A3 and A4 against a 0.5 mm grid)",
+        "D-12 spacing: a callout near the lowest place goes up and never down into the title block, and one at the edge of the frame stays inside it",
+        "D-12 spacing: when the paper has no room the callout prints where it was placed and says so, and the callouts before it are not disturbed"
+      ]
+    },
+    {
+      "mutation": "footprints one above the other that only touch count as an overlap",
+      "file": "src/studio/architect/sheetCalloutSpacing.ts",
+      "pass": 44,
+      "fail": 8,
+      "failed": [
+        "D-12 spacing: callouts that have room print exactly where they were placed, and footprints that only touch are not an overlap",
+        "D-12 spacing: a callout that would print on top of one placed before it prints at the nearest clear place; the first keeps its place and the same places always give the same result",
+        "D-12 spacing: the nearest clear place is the nearest, nothing printed overlaps another or leaves the frame, and a callout that has room never moves (seeded layouts on A3 and A4 against a 0.5 mm grid)",
+        "D-12 spacing: a callout near the lowest place goes up and never down into the title block, and one at the edge of the frame stays inside it",
+        "D-12 spacing: when the paper has no room the callout prints where it was placed and says so, and the callouts before it are not disturbed",
+        "D-12 spacing: the callouts of a sheet print apart when they were placed together, keep where they were placed in the record, and are left as placed when no paper is given or they are on different sheets",
+        "D-12 spacing: placing a callout again puts it last in the list, so it is the one that gives way; the limit still counts only new callouts",
+        "D-12 spacing: the sheet PDF and the issue-set PDF print the second callout beside the first, and the link over each is where its bubble is printed"
+      ]
+    },
+    {
+      "mutation": "the sideways distance is ignored: only height decides an overlap",
+      "file": "src/studio/architect/sheetCalloutSpacing.ts",
+      "pass": 47,
+      "fail": 5,
+      "failed": [
+        "D-12 spacing: callouts that have room print exactly where they were placed, and footprints that only touch are not an overlap",
+        "D-12 spacing: a callout that would print on top of one placed before it prints at the nearest clear place; the first keeps its place and the same places always give the same result",
+        "D-12 spacing: a callout near the lowest place goes up and never down into the title block, and one at the edge of the frame stays inside it",
+        "D-12 spacing: when the paper has no room the callout prints where it was placed and says so, and the callouts before it are not disturbed",
+        "D-12 spacing: placing a callout again puts it last in the list, so it is the one that gives way; the limit still counts only new callouts"
+      ]
+    },
+    {
+      "mutation": "the room a callout keeps is 10 mm across instead of 20",
+      "file": "src/studio/architect/sheetCalloutGeometry.ts",
+      "pass": 44,
+      "fail": 8,
+      "failed": [
+        "D-12 spacing: callouts that have room print exactly where they were placed, and footprints that only touch are not an overlap",
+        "D-12 spacing: a callout that would print on top of one placed before it prints at the nearest clear place; the first keeps its place and the same places always give the same result",
+        "D-12 spacing: the nearest clear place is the nearest, nothing printed overlaps another or leaves the frame, and a callout that has room never moves (seeded layouts on A3 and A4 against a 0.5 mm grid)",
+        "D-12 spacing: a callout near the lowest place goes up and never down into the title block, and one at the edge of the frame stays inside it",
+        "D-12 spacing: when the paper has no room the callout prints where it was placed and says so, and the callouts before it are not disturbed",
+        "D-12 spacing: the callouts of a sheet print apart when they were placed together, keep where they were placed in the record, and are left as placed when no paper is given or they are on different sheets",
+        "D-12 spacing: placing a callout again puts it last in the list, so it is the one that gives way; the limit still counts only new callouts",
+        "D-12 spacing: the sheet PDF and the issue-set PDF print the second callout beside the first, and the link over each is where its bubble is printed"
+      ]
+    },
+    {
+      "mutation": "the room a callout keeps leaves out its bubble",
+      "file": "src/studio/architect/sheetCalloutGeometry.ts",
+      "pass": 44,
+      "fail": 8,
+      "failed": [
+        "D-12 spacing: callouts that have room print exactly where they were placed, and footprints that only touch are not an overlap",
+        "D-12 spacing: a callout that would print on top of one placed before it prints at the nearest clear place; the first keeps its place and the same places always give the same result",
+        "D-12 spacing: the nearest clear place is the nearest, nothing printed overlaps another or leaves the frame, and a callout that has room never moves (seeded layouts on A3 and A4 against a 0.5 mm grid)",
+        "D-12 spacing: a callout near the lowest place goes up and never down into the title block, and one at the edge of the frame stays inside it",
+        "D-12 spacing: when the paper has no room the callout prints where it was placed and says so, and the callouts before it are not disturbed",
+        "D-12 spacing: the callouts of a sheet print apart when they were placed together, keep where they were placed in the record, and are left as placed when no paper is given or they are on different sheets",
+        "D-12 spacing: placing a callout again puts it last in the list, so it is the one that gives way; the limit still counts only new callouts",
+        "D-12 spacing: the sheet PDF and the issue-set PDF print the second callout beside the first, and the link over each is where its bubble is printed"
+      ]
+    },
+    {
+      "mutation": "the room under a bubble leaves out the clearance below the last caption",
+      "file": "src/studio/architect/sheetCalloutGeometry.ts",
+      "pass": 44,
+      "fail": 8,
+      "failed": [
+        "D-12 spacing: callouts that have room print exactly where they were placed, and footprints that only touch are not an overlap",
+        "D-12 spacing: a callout that would print on top of one placed before it prints at the nearest clear place; the first keeps its place and the same places always give the same result",
+        "D-12 spacing: a callout near the lowest place goes up and never down into the title block, and one at the edge of the frame stays inside it",
+        "D-12 spacing: when the paper has no room the callout prints where it was placed and says so, and the callouts before it are not disturbed",
+        "D-12 spacing: the callouts of a sheet print apart when they were placed together, keep where they were placed in the record, and are left as placed when no paper is given or they are on different sheets",
+        "D-12 spacing: placing a callout again puts it last in the list, so it is the one that gives way; the limit still counts only new callouts",
+        "D-12 spacing: the sheet PDF and the issue-set PDF print the second callout beside the first, and the link over each is where its bubble is printed",
+        "D-12: the lowest place a callout can be put keeps its caption lines above the title block, on A3 and on A1"
+      ]
+    },
+    {
+      "mutation": "a callout is moved to the farthest candidate instead of the nearest",
+      "file": "src/studio/architect/sheetCalloutSpacing.ts",
+      "pass": 46,
+      "fail": 6,
+      "failed": [
+        "D-12 spacing: a callout that would print on top of one placed before it prints at the nearest clear place; the first keeps its place and the same places always give the same result",
+        "D-12 spacing: the nearest clear place is the nearest, nothing printed overlaps another or leaves the frame, and a callout that has room never moves (seeded layouts on A3 and A4 against a 0.5 mm grid)",
+        "D-12 spacing: a callout near the lowest place goes up and never down into the title block, and one at the edge of the frame stays inside it",
+        "D-12 spacing: the callouts of a sheet print apart when they were placed together, keep where they were placed in the record, and are left as placed when no paper is given or they are on different sheets",
+        "D-12 spacing: placing a callout again puts it last in the list, so it is the one that gives way; the limit still counts only new callouts",
+        "D-12 spacing: the sheet PDF and the issue-set PDF print the second callout beside the first, and the link over each is where its bubble is printed"
+      ]
+    },
+    {
+      "mutation": "a tie in distance goes to the top of the paper instead of the foot",
+      "file": "src/studio/architect/sheetCalloutSpacing.ts",
+      "pass": 48,
+      "fail": 4,
+      "failed": [
+        "D-12 spacing: a callout that would print on top of one placed before it prints at the nearest clear place; the first keeps its place and the same places always give the same result",
+        "D-12 spacing: the callouts of a sheet print apart when they were placed together, keep where they were placed in the record, and are left as placed when no paper is given or they are on different sheets",
+        "D-12 spacing: placing a callout again puts it last in the list, so it is the one that gives way; the limit still counts only new callouts",
+        "D-12 spacing: the sheet PDF and the issue-set PDF print the second callout beside the first, and the link over each is where its bubble is printed"
+      ]
+    },
+    {
+      "mutation": "a tie in height goes to the right instead of the left",
+      "file": "src/studio/architect/sheetCalloutSpacing.ts",
+      "pass": 51,
+      "fail": 1,
+      "failed": [
+        "D-12 spacing: a callout that would print on top of one placed before it prints at the nearest clear place; the first keeps its place and the same places always give the same result"
+      ]
+    },
+    {
+      "mutation": "a place below the lowest the frame allows (into the title block) is accepted",
+      "file": "src/studio/architect/sheetCalloutSpacing.ts",
+      "pass": 49,
+      "fail": 3,
+      "failed": [
+        "D-12 spacing: a callout near the lowest place goes up and never down into the title block, and one at the edge of the frame stays inside it",
+        "D-12 spacing: when the paper has no room the callout prints where it was placed and says so, and the callouts before it are not disturbed",
+        "D-12 spacing: the callouts of a sheet print apart when they were placed together, keep where they were placed in the record, and are left as placed when no paper is given or they are on different sheets"
+      ]
+    },
+    {
+      "mutation": "a place left of the frame is accepted",
+      "file": "src/studio/architect/sheetCalloutSpacing.ts",
+      "pass": 49,
+      "fail": 3,
+      "failed": [
+        "D-12 spacing: a callout near the lowest place goes up and never down into the title block, and one at the edge of the frame stays inside it",
+        "D-12 spacing: when the paper has no room the callout prints where it was placed and says so, and the callouts before it are not disturbed",
+        "D-12 spacing: the callouts of a sheet print apart when they were placed together, keep where they were placed in the record, and are left as placed when no paper is given or they are on different sheets"
+      ]
+    },
+    {
+      "mutation": "a place is accepted even when it overlaps a callout already kept",
+      "file": "src/studio/architect/sheetCalloutSpacing.ts",
+      "pass": 45,
+      "fail": 7,
+      "failed": [
+        "D-12 spacing: a callout that would print on top of one placed before it prints at the nearest clear place; the first keeps its place and the same places always give the same result",
+        "D-12 spacing: the nearest clear place is the nearest, nothing printed overlaps another or leaves the frame, and a callout that has room never moves (seeded layouts on A3 and A4 against a 0.5 mm grid)",
+        "D-12 spacing: a callout near the lowest place goes up and never down into the title block, and one at the edge of the frame stays inside it",
+        "D-12 spacing: when the paper has no room the callout prints where it was placed and says so, and the callouts before it are not disturbed",
+        "D-12 spacing: the callouts of a sheet print apart when they were placed together, keep where they were placed in the record, and are left as placed when no paper is given or they are on different sheets",
+        "D-12 spacing: placing a callout again puts it last in the list, so it is the one that gives way; the limit still counts only new callouts",
+        "D-12 spacing: the sheet PDF and the issue-set PDF print the second callout beside the first, and the link over each is where its bubble is printed"
+      ]
+    },
+    {
+      "mutation": "a callout that was moved is not remembered, so the next one can land on it",
+      "file": "src/studio/architect/sheetCalloutSpacing.ts",
+      "pass": 48,
+      "fail": 4,
+      "failed": [
+        "D-12 spacing: a callout that would print on top of one placed before it prints at the nearest clear place; the first keeps its place and the same places always give the same result",
+        "D-12 spacing: the nearest clear place is the nearest, nothing printed overlaps another or leaves the frame, and a callout that has room never moves (seeded layouts on A3 and A4 against a 0.5 mm grid)",
+        "D-12 spacing: a callout near the lowest place goes up and never down into the title block, and one at the edge of the frame stays inside it",
+        "D-12 spacing: when the paper has no room the callout prints where it was placed and says so, and the callouts before it are not disturbed"
+      ]
+    },
+    {
+      "mutation": "a callout that has room is searched for a new place anyway",
+      "file": "src/studio/architect/sheetCalloutSpacing.ts",
+      "pass": 46,
+      "fail": 6,
+      "failed": [
+        "D-12 spacing: callouts that have room print exactly where they were placed, and footprints that only touch are not an overlap",
+        "D-12 spacing: a callout that would print on top of one placed before it prints at the nearest clear place; the first keeps its place and the same places always give the same result",
+        "D-12 spacing: a callout near the lowest place goes up and never down into the title block, and one at the edge of the frame stays inside it",
+        "D-12 spacing: when the paper has no room the callout prints where it was placed and says so, and the callouts before it are not disturbed",
+        "D-12 spacing: the callouts of a sheet print apart when they were placed together, keep where they were placed in the record, and are left as placed when no paper is given or they are on different sheets",
+        "D-12 spacing: placing a callout again puts it last in the list, so it is the one that gives way; the limit still counts only new callouts"
+      ]
+    },
+    {
+      "mutation": "a callout with no clear place is not marked crowded",
+      "file": "src/studio/architect/sheetCalloutSpacing.ts",
+      "pass": 50,
+      "fail": 2,
+      "failed": [
+        "D-12 spacing: when the paper has no room the callout prints where it was placed and says so, and the callouts before it are not disturbed",
+        "D-12 spacing: the callouts of a sheet print apart when they were placed together, keep where they were placed in the record, and are left as placed when no paper is given or they are on different sheets"
+      ]
+    },
+    {
+      "mutation": "the search never gives up, so a full paper is never reported",
+      "file": "src/studio/architect/sheetCalloutSpacing.ts",
+      "pass": 50,
+      "fail": 2,
+      "failed": [
+        "D-12 spacing: when the paper has no room the callout prints where it was placed and says so, and the callouts before it are not disturbed",
+        "D-12 spacing: the callouts of a sheet print apart when they were placed together, keep where they were placed in the record, and are left as placed when no paper is given or they are on different sheets"
+      ]
+    },
+    {
+      "mutation": "the note swaps lower and higher",
+      "file": "src/studio/architect/sheetCalloutSpacing.ts",
+      "pass": 51,
+      "fail": 1,
+      "failed": [
+        "D-12 spacing: the sheet panel says how far and which way a callout prints from where it was placed"
+      ]
+    },
+    {
+      "mutation": "the note leaves out a vertical shift of less than 5 mm",
+      "file": "src/studio/architect/sheetCalloutSpacing.ts",
+      "pass": 51,
+      "fail": 1,
+      "failed": [
+        "D-12 spacing: the sheet panel says how far and which way a callout prints from where it was placed"
+      ]
+    },
+    {
+      "mutation": "a sheet's callouts are returned as placed when a paper is given",
+      "file": "src/studio/architect/sheetCallouts.ts",
+      "pass": 50,
+      "fail": 2,
+      "failed": [
+        "D-12 spacing: the callouts of a sheet print apart when they were placed together, keep where they were placed in the record, and are left as placed when no paper is given or they are on different sheets",
+        "D-12 spacing: the sheet PDF and the issue-set PDF print the second callout beside the first, and the link over each is where its bubble is printed"
+      ]
+    },
+    {
+      "mutation": "a moved callout is returned at the place it was placed",
+      "file": "src/studio/architect/sheetCallouts.ts",
+      "pass": 50,
+      "fail": 2,
+      "failed": [
+        "D-12 spacing: the callouts of a sheet print apart when they were placed together, keep where they were placed in the record, and are left as placed when no paper is given or they are on different sheets",
+        "D-12 spacing: the sheet PDF and the issue-set PDF print the second callout beside the first, and the link over each is where its bubble is printed"
+      ]
+    },
+    {
+      "mutation": "a moved callout does not record where it was placed",
+      "file": "src/studio/architect/sheetCallouts.ts",
+      "pass": 51,
+      "fail": 1,
+      "failed": [
+        "D-12 spacing: the callouts of a sheet print apart when they were placed together, keep where they were placed in the record, and are left as placed when no paper is given or they are on different sheets"
+      ]
+    },
+    {
+      "mutation": "a crowded callout is not reported",
+      "file": "src/studio/architect/sheetCallouts.ts",
+      "pass": 51,
+      "fail": 1,
+      "failed": [
+        "D-12 spacing: the callouts of a sheet print apart when they were placed together, keep where they were placed in the record, and are left as placed when no paper is given or they are on different sheets"
+      ]
+    },
+    {
+      "mutation": "placing a callout again leaves it where it was in the list, so the older one keeps priority",
+      "file": "src/studio/architect/sheetCalloutPlacements.ts",
+      "pass": 51,
+      "fail": 1,
+      "failed": [
+        "D-12 spacing: placing a callout again puts it last in the list, so it is the one that gives way; the limit still counts only new callouts"
+      ]
+    },
+    {
+      "mutation": "moving one of the 200 placed callouts is refused as a 201st",
+      "file": "src/studio/architect/sheetCalloutPlacements.ts",
+      "pass": 51,
+      "fail": 1,
+      "failed": [
+        "D-12 spacing: placing a callout again puts it last in the list, so it is the one that gives way; the limit still counts only new callouts"
+      ]
+    }
+  ],
+  "restored": {
+    "pass": 52,
+    "fail": 0,
+    "failed": []
+  },
+  "everyMutationCaught": true
+}
