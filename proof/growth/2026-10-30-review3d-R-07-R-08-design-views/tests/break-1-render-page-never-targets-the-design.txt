@@ -1,0 +1,60 @@
+break: src/studio/renderViewTarget.ts
+  -   if (designBound && latest && latest.projectId === projectId
+  +   if (false && designBound && latest && latest.projectId === projectId
+exit 1
+
+▶ which model the Render page records
+  ✖ is the authored design while it is the model last shown in Model (2.4762ms)
+  ✔ is the open drawing otherwise: its own model shown, a design of another drawing, an earlier design revision, another project (0.3358ms)
+✖ which model the Render page records (3.391ms)
+▶ a recorded design view on this device
+  ✔ is recorded under the design, read back after the session forgets it, and kept by the drawing clean-up (0.7953ms)
+  ✔ an earlier design revision's record goes once a later revision is the design shown; another project's, and the drawing's, stay (0.4056ms)
+✔ a recorded design view on this device (1.3189ms)
+▶ the Render page
+  ✔ records, reads back and restores the target model, and says when it is the authored design (0.5682ms)
+✔ the Render page (0.6513ms)
+ℹ tests 5
+ℹ suites 3
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 131.2366
+
+✖ failing tests:
+
+test at src\studio\renderViewTarget.test.ts:35:3
+✖ is the authored design while it is the model last shown in Model (2.4762ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   designed: false,
+  +   documentId: 'plan-a',
+  +   name: 'viewpoint-source.svg',
+  +   sha256: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+  -   designed: true,
+  -   documentId: 'designed',
+  -   name: 'Courtyard studio',
+  -   sha256: 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'
+    }
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/renderViewTarget.test.ts:37:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at node:internal/test_runner/test:1867:71
+      at node:internal/per_context/primordials:504:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:478:3)
+      at node:internal/per_context/primordials:504:9
+      at Array.map (<anonymous>) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { documentId: 'plan-a', sha256: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', name: 'viewpoint-source.svg', designed: false },
+    expected: { documentId: 'designed', sha256: 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', name: 'Courtyard studio', designed: true },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

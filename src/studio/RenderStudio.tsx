@@ -5,6 +5,7 @@ import { renderMaterialsForProject, useStudio } from "./store";
 import { latestModelView, loadRecordedModelView, recordedModelView, recordedViewIsSaved, matchingModelView, recordModelView, requestViewRestore, subscribeModelViews, ANNOTATION_MAX, annotationLength, annotationProblem, pruneStoredModelViews, recordBlockedReason, storedViewIsUnreadable, type ModelViewSnapshot } from "./modelViewSnapshot";
 import { McpChatDialog } from "./McpChatDialog";
 import { activePlanForCurrentProject } from "./activePlanScope";
+import { renderDesignSha256, renderViewTarget } from "./renderViewTarget";
 import { clearLatestRender, currentRenderDisplayScope, latestRenderMatchesScope, storedArchitectDesignRevision, useLatestRender } from "./assistant/renderTool";
 
 const emptyView = () => null;
@@ -20,30 +21,34 @@ export function RenderStudio() {
   const latest = useSyncExternalStore(subscribeModelViews, latestModelView, emptyView);
   const saved = useSyncExternalStore(subscribeModelViews, recordedModelView, emptyView);
   const source = activePlanForCurrentProject(s);
+  // R-07/R-08: the open drawing's model, or the authored design while it is the model last shown in Model (renderViewTarget.ts).
+  const target = renderViewTarget({ projectId: s.job.id, activeDocumentId: s.job.activeDocumentId, source, design: s.designedBuilding, designScope: s.designedBuildingScope, latest });
   const blockedReason = useSyncExternalStore(subscribeModelViews, recordBlockedReason, recordBlockedReason);
   const noteProblem = annotationProblem(snapshotNote);
-  const available = !blockedReason && matchingModelView(latest, s.job.id, source?.documentId, source?.sha256);
-  const captured = matchingModelView(saved, s.job.id, source?.documentId, source?.sha256);
+  const available = !blockedReason && matchingModelView(latest, s.job.id, target?.documentId, target?.sha256);
+  const captured = matchingModelView(saved, s.job.id, target?.documentId, target?.sha256);
   // Why Record camera is off, in words on the page (a hover title does not exist on a tablet), whatever the cause.
-  const offReason = blockedReason ?? noteProblem ?? (!source ? "Open a drawing first. Then show its model in Model, adjust the view and come back to record it." : !available ? "The model on screen in Model is not this drawing's. Show this drawing's model in Model (Visualise > 3D viewer), adjust the view, then come back to record it." : null);
+  const offReason = blockedReason ?? noteProblem ?? (!target ? "Open a drawing first. Then show its model in Model, adjust the view and come back to record it." : !available ? "The model on screen in Model is not this drawing's. Show this drawing's model in Model (Visualise > 3D viewer), adjust the view, then come back to record it." : null);
   // R-08: a view recorded earlier for this project and source is read back from this device (a reload empties the session).
   // A stored record that cannot be read is said on the page and left in storage (it is replaced only when a new view is recorded).
   useEffect(() => {
-    if (!source) { setUnreadable(false); return; }
-    const loaded = loadRecordedModelView(s.job.id, source.documentId, source.sha256);
-    setUnreadable(!loaded && storedViewIsUnreadable(s.job.id, source.documentId, source.sha256));
-  }, [s.job.id, source?.documentId, source?.sha256]);
+    if (!target) { setUnreadable(false); return; }
+    const loaded = loadRecordedModelView(s.job.id, target.documentId, target.sha256);
+    setUnreadable(!loaded && storedViewIsUnreadable(s.job.id, target.documentId, target.sha256));
+  }, [s.job.id, target?.documentId, target?.sha256]);
   // A record is dropped only when its own drawing is no longer in this project or its source bytes changed; never on a switch of drawing or project, and never before the project has loaded.
-  useEffect(() => { if (s.persistenceHydrated) pruneStoredModelViews(s.job.id, s.job.documents.map((d) => ({ id: d.id, sha256: d.sha256 }))); }, [s.persistenceHydrated, s.job.id, s.job.documents]);
+  // R-07/R-08: while a design is shown with this drawing, a record of an earlier revision of it is dropped too (its view can no longer be restored).
+  const boundDesignSha = renderDesignSha256({ projectId: s.job.id, activeDocumentId: s.job.activeDocumentId, source, design: s.designedBuilding, designScope: s.designedBuildingScope });
+  useEffect(() => { if (s.persistenceHydrated) pruneStoredModelViews(s.job.id, s.job.documents.map((d) => ({ id: d.id, sha256: d.sha256 })), boundDesignSha); }, [s.persistenceHydrated, s.job.id, s.job.documents, boundDesignSha]);
   const latestRender = useLatestRender((state) => state.latest);
   const renderScope = currentRenderDisplayScope(s, storedArchitectDesignRevision(s.job.id));
   const renderMatches = renderScope !== null && latestRenderMatchesScope(latestRender, renderScope);
 
   const handleCaptureCamera = () => {
-    if (!source || !available) return;
+    if (!target || !available) return;
     if (noteProblem) { setStatusMsg(noteProblem); return; }
     try {
-      const view = recordModelView(s.job.id, source.documentId, source.sha256, snapshotNote);
+      const view = recordModelView(s.job.id, target.documentId, target.sha256, snapshotNote);
       setUnreadable(false);
       setStatusMsg(`Model camera recorded: ${cameraSummary(view)}`);
     } catch (error) {
@@ -58,12 +63,12 @@ export function RenderStudio() {
   };
 
   const handleExportBrief = () => {
-    if (!source || !captured) return;
+    if (!target || !captured) return;
     const brief = {
       kind: "xray-local-render-brief",
-      planName: source.name,
-      sourceDocumentId: source.documentId,
-      sourceSha256: source.sha256,
+      planName: target.name,
+      sourceDocumentId: target.documentId,
+      sourceSha256: target.sha256,
       sheet: s.sheet + 1,
       camera: captured.camera,
       modelView: captured,
@@ -111,7 +116,7 @@ export function RenderStudio() {
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         <StatusCard label="Verified plan bytes" value={source ? "Ready" : "Missing"} note={source?.name ?? "Open a plan first"} />
         <StatusCard label="Selected sheet" value={`Sheet ${s.sheet + 1}`} note="Local workbench selection" />
-        <StatusCard label="Camera brief" value={captured ? "Recorded" : "Not recorded"} note={captured ? cameraSummary(captured) : "Visit Model with this source, then record its camera"} />
+        <StatusCard label="Camera brief" value={captured ? "Recorded" : "Not recorded"} note={(target?.designed ? "Authored design · " : "") + (captured ? cameraSummary(captured) : "Visit Model with this source, then record its camera")} />
         <StatusCard label="Image renderer" value={renderMatches && latestRender ? "AI visualisation via assistant" : "Unavailable"} note={renderMatches && latestRender ? `${latestRender.model} · ${new Date(latestRender.at).toLocaleTimeString()} · session memory only` : "No image renderer is implemented on this page"} />
       </div>
 
@@ -126,6 +131,7 @@ export function RenderStudio() {
           <Camera className="size-3.5 text-blue" /> Record camera
         </button>
         <span id="snapshot-note-count" data-testid="snapshot-note-count" className={`font-mono text-[11px] ${noteProblem ? "text-red-700" : "text-muted"}`} aria-live="polite">{annotationLength(snapshotNote)} / {ANNOTATION_MAX}</span>
+        {target?.designed && <p className="basis-full text-xs text-muted" data-testid="render-view-target">The model in Model is your authored design, {target.name}: its view is recorded and restored here, and kept on this device (one per project).</p>}
         {offReason && <p className="basis-full text-xs text-red-700" role="status" data-testid="record-blocked-reason">{offReason}</p>}
         {unreadable && !captured && <p className="basis-full text-xs text-red-700" role="status" data-testid="record-unreadable">The saved view for this drawing could not be read and was left in place. Recording a new view replaces it.</p>}
         <button type="button" className="pill inline-flex items-center gap-1.5" onClick={handleRestoreCamera} disabled={!captured} title={captured ? "Reopen the recorded camera, selection and display options in Model" : "Record a camera first"}>

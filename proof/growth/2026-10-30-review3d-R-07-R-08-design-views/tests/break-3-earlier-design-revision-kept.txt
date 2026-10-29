@@ -1,0 +1,49 @@
+break: src/studio/modelViewSnapshot.ts
+  - else if (validSha(currentDesignSha256) && parts[2] !== currentDesignSha256) mine.push(key);
+  + else if (false) mine.push(key);
+exit 1
+
+▶ which model the Render page records
+  ✔ is the authored design while it is the model last shown in Model (1.8577ms)
+  ✔ is the open drawing otherwise: its own model shown, a design of another drawing, an earlier design revision, another project (0.2894ms)
+✔ which model the Render page records (2.7001ms)
+▶ a recorded design view on this device
+  ✔ is recorded under the design, read back after the session forgets it, and kept by the drawing clean-up (1.2181ms)
+  ✖ an earlier design revision's record goes once a later revision is the design shown; another project's, and the drawing's, stay (0.8236ms)
+✖ a recorded design view on this device (2.1901ms)
+▶ the Render page
+  ✔ records, reads back and restores the target model, and says when it is the authored design (0.4844ms)
+✔ the Render page (0.5579ms)
+ℹ tests 5
+ℹ suites 3
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 132.1046
+
+✖ failing tests:
+
+test at src\studio\renderViewTarget.test.ts:76:3
+✖ an earlier design revision's record goes once a later revision is the design shown; another project's, and the drawing's, stay (0.8236ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/renderViewTarget.test.ts:83:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1869:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
