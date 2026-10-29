@@ -1,4 +1,4 @@
-// Pricing-rows copy (2026-10-29, w-assistant) of proof/growth/2026-10-29-assistant-x12/browser/x12-rejection-recorded.mjs, so this row's commit-pinned verifier reads its newest journey from this package. Outputs go to this package. One change: capture 01 is the viewport (the receipt scrolled to the centre of the chat) instead of the receipt element, because the verifier requires every capture at its viewport size.
+// Pricing-rows copy (2026-10-29, w-assistant) of proof/growth/2026-10-29-assistant-x12/browser/x12-rejection-recorded.mjs, so this row's commit-pinned verifier reads its newest journey from this package. Outputs go to this package. One change: capture 01 is the viewport, with the rejected receipt scrolled to the top of the chat, instead of the receipt element, because the verifier requires every capture at its viewport size.
 // X-12: a rejected proposal leaves the authoritative design unchanged, and a rejection of an applied change is part of the task's audit record.
 // At 1280x800 and 834x1112, real pointer events, a scripted stand-in provider behind the app's own route (no live model):
 //   1. the assistant proposes two walls and a door; the prompt draws the result; Deny: the saved design is byte-identical;
@@ -82,8 +82,10 @@ try {
     const restored = JSON.parse(await storedDesign(page, jobId));
     step("the-design-content-is-back-exactly", `walls ${applied.walls.length} -> ${restored.walls.length}`, designContent(JSON.stringify(restored)) === designContent(before));
     step("the-receipt-says-it-is-recorded-in-the-task-record", row, /Rejected by you\./.test(row) && /Recorded in the task record\./.test(row));
-    await page.locator("[data-rejected]").first().evaluate((el) => el.scrollIntoView({ block: "center" }));
-    await shot(page, vp.name, "01-rejected-and-recorded.png", "the receipt after Reject this change, centred in the chat: rejected, design back, recorded in the task record");
+    const receipt = page.locator("article.assistant-chat-entry", { has: page.locator("[data-rejected]") }).first();
+    await receipt.evaluate((el) => el.scrollIntoView({ block: "start" })); await page.waitForTimeout(600);
+    await receipt.evaluate((el) => el.scrollIntoView({ block: "start" }));
+    await shot(page, vp.name, "01-rejected-and-recorded.png", "the receipt after Reject this change, at the top of the chat: rejected, design back, recorded in the task record");
 
     // 3. Export the task record with the panel's own button and check the journal independently.
     const summary = page.locator("details.assistant-work-packet summary");

@@ -1,4 +1,4 @@
-// Pricing-rows copy (2026-10-29, w-assistant) of proof/growth/2026-10-29-assistant-x11/browser/x11-cap-bounds-request.mjs, so this row's commit-pinned verifier reads its newest journey from this package. Outputs go to this package. Nothing else changed.
+// Pricing-rows copy (2026-10-29, w-assistant) of proof/growth/2026-10-29-assistant-x11/browser/x11-cap-bounds-request.mjs, so this row's commit-pinned verifier reads its newest journey from this package. Outputs go to this package. One change: before capture 01 the cap box is scrolled back into view (Tab had moved the settings to the next field, so at 834x1112 the typed cap was off screen).
 // X-11: provider usage is capped per operation, the first request of a task included. At 1280x800 and 834x1112, real pointer and
 // keyboard events, a scripted stand-in provider behind the app's own route (no live model):
 //   1. a probe task with no cap: the harness measures the first request the app sends (its contents and declarations, plus the
@@ -75,6 +75,7 @@ try {
     const field = capBox.getByLabel("Reported token cap per task", { exact: true });
     await field.click(); await field.fill(String(cap)); await page.keyboard.press("Tab");
     step("the-cap-is-saved", clean(await capBox.innerText()), clean(await capBox.innerText()).includes(`reported ${cap.toLocaleString("en-US")} tokens`));
+    await capBox.evaluate((el) => el.scrollIntoView({ block: "center" })); await page.waitForTimeout(400);
     await shot(page, vp.name, "01-cap-set.png", `the cap on reported tokens set to ${cap.toLocaleString("en-US")}`);
     await openSettings(page);
 
