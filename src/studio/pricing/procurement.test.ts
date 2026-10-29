@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { appendPriceBookRevision, emptyPriceBookLibrary, parsePriceBookLibrary, priceBookLibrarySchema, type PriceImport } from "./priceBooks.ts";
-import { checkProductMatch, compareRfqOffers, lineAmountMinor } from "./procurement.ts";
-import { acceptProductMatch, addRequestedItem, addRfqOffer, approveAlternative, cleanAttributes, prepareRfq, previewProductMatch, removeProductMatch, removeRequestedItem, removeRfqOffer, rfqText } from "./procurementActions.ts";
+import { checkProductMatch, compareRfqOffers, lineAmountMinor, orderTotalMinor } from "./procurement.ts";
+import { acceptProductMatch, addRequestedItem, addRfqOffer, approveAlternative, approvePurchaseOrder, cleanAttributes, createPurchaseOrder, issuePurchaseOrder, prepareRfq, previewProductMatch, purchaseOrderText, removeProductMatch, removePurchaseOrder, removeRequestedItem, removeRfqOffer, rfqText, setPurchaseOrderQuantities } from "./procurementActions.ts";
 
 /** Synthetic procurement fixture: invented supplier, products and ids only. */
 const bookId = "00000000-0000-4000-8000-0000000000b1", itemId = "00000000-0000-4000-8000-0000000000c1", matchId = "00000000-0000-4000-8000-0000000000d1";
@@ -189,4 +189,64 @@ test("P-11: a blank rate is a line not priced, and a stored offer from a supplie
   const stranger = JSON.parse(JSON.stringify(library));
   stranger.procurement.rfqs[0].offers[0].supplier = "Supplier Z";
   assert.throws(() => priceBookLibrarySchema.parse(stranger), /Supplier Z was not asked in RFQ-001/);
+});
+
+/** P-12 fixture: RFQ-001 with offers from A (both lines), B (both lines) and C (post as C350, rail). */
+const orderId = "00000000-0000-4000-8000-0000000000f1", order2Id = "00000000-0000-4000-8000-0000000000f2";
+const offers = () => {
+  let library = offer(withRfq(), "Supplier A", { rate: "48" }, "12.5", []);
+  library = offer(library, "Supplier B", { rate: "45" }, "13", []);
+  return offer(library, "Supplier C", { rate: "30", grade: "C350" }, "11", []);
+};
+const offerId = (library: ReturnType<typeof offers>, supplier: string) => library.procurement!.rfqs![0].offers.find(o => o.supplier === supplier)!.id;
+const draft = (library: ReturnType<typeof offers>, supplier = "Supplier B", post = "24", rail = "40", id = orderId, number = "PO-001") =>
+  createPurchaseOrder(library, { number, rfqId, offerId: offerId(library, supplier), createdBy: "Estimator", lines: [{ itemId, quantity: post }, { itemId: railId, quantity: rail }] }, () => id, now);
+
+test("P-12: an order takes the offer's rates, is approved as it stands, and only then issued", () => {
+  let library = draft(offers());
+  let order = library.procurement!.orders![0];
+  assert.deepEqual(order.lines.map(l => [l.description, l.quantity, l.unit, l.rate]), [["Fence post", "24", "ea", "45"], ["Fence rail", "40", "ea", "13"]]);
+  assert.equal(orderTotalMinor(order), 160000);
+  assert.throws(() => issuePurchaseOrder(library, orderId, "Buyer"), /Approve PO-001 before issuing it\. Only approved quantities and rates are issued\./);
+  library = approvePurchaseOrder(library, orderId, "Project manager", now);
+  library = issuePurchaseOrder(library, orderId, "Buyer", now);
+  const reread = parsePriceBookLibrary(JSON.stringify(library), "job-p04");
+  order = reread.procurement!.orders![0];
+  assert.deepEqual([order.approval?.approvedBy, order.issue?.issuedBy], ["Project manager", "Buyer"]);
+  assert.deepEqual(order.approval?.lines, order.lines);
+  assert.match(purchaseOrderText(order, "AUD"), /^Purchase order PO-001 to Supplier B\nIssued by Buyer on 2026-10-29; approved by Project manager\.\n\n1\. Fence post: 24 ea at 45 = AUD 1080\.00\n2\. Fence rail: 40 ea at 13 = AUD 520\.00\nTotal AUD 1600\.00$/);
+  assert.throws(() => setPurchaseOrderQuantities(reread, orderId, { [railId]: "10" }), /issued and cannot be changed/);
+  assert.throws(() => removePurchaseOrder(reread, orderId), /kept as issued/);
+});
+
+test("P-12: changing a quantity withdraws the approval, and a stored order whose lines left its approval is rejected", () => {
+  let library = approvePurchaseOrder(draft(offers()), orderId, "Project manager", now);
+  library = setPurchaseOrderQuantities(library, orderId, { [railId]: "30" });
+  assert.equal(library.procurement!.orders![0].approval, undefined);
+  assert.throws(() => issuePurchaseOrder(library, orderId, "Buyer"), /Approve PO-001 before issuing it/);
+  const tampered = JSON.parse(JSON.stringify(approvePurchaseOrder(library, orderId, "Project manager", now)));
+  tampered.procurement.orders[0].lines[1].quantity = "35";
+  assert.throws(() => priceBookLibrarySchema.parse(tampered), /PO-001: the approval does not cover the order's current lines/);
+  const rated = JSON.parse(JSON.stringify(library));
+  rated.procurement.orders[0].lines[0].rate = "40";
+  assert.throws(() => priceBookLibrarySchema.parse(rated), /the order rate 40 is not the offered rate 45/);
+  const unapproved = JSON.parse(JSON.stringify(library));
+  unapproved.procurement.orders[0].issue = { issuedBy: "Buyer", issuedAt: now };
+  assert.throws(() => priceBookLibrarySchema.parse(unapproved), /PO-001 is issued without an approval/);
+});
+
+test("P-12: quantities cannot exceed what is still to order, and a product that differs cannot be ordered", () => {
+  assert.throws(() => draft(offers(), "Supplier B", "25"), /Fence post: 25 ea is more than the 24 ea still to order of the 24 asked/);
+  let library = approvePurchaseOrder(draft(offers(), "Supplier B", "20", "40"), orderId, "Project manager", now);
+  assert.throws(() => draft(library, "Supplier A", "5", "", order2Id, "PO-002"), /Fence post: 5 ea is more than the 4 ea still to order of the 24 asked/);
+  library = draft(library, "Supplier A", "4", "", order2Id, "PO-002");
+  assert.deepEqual(library.procurement!.orders![1].lines.map(l => [l.description, l.quantity, l.rate]), [["Fence post", "4", "48"]]);
+  // Two drafts may each ask for the full quantity, but only one can be approved.
+  let race = draft(draft(offers(), "Supplier B", "24", "", orderId, "PO-001"), "Supplier A", "24", "", order2Id, "PO-002");
+  race = approvePurchaseOrder(race, orderId, "Project manager", now);
+  assert.throws(() => approvePurchaseOrder(race, order2Id, "Project manager", now), /24 ea is more than the 0 ea still to order/);
+  assert.throws(() => draft(offers(), "Supplier C", "24", ""), /Fence post: the offered product does not meet the request, so it cannot be ordered\./);
+  assert.throws(() => draft(library, "Supplier B", "1", "", "00000000-0000-4000-8000-0000000000f3", "po-001"), /own identity and number/);
+  assert.throws(() => approvePurchaseOrder(draft(offers()), orderId, " "), /who approved/);
+  assert.throws(() => removeRfqOffer(draft(offers()), rfqId, offerId(offers(), "Supplier B")), /offer no longer exists/);
 });

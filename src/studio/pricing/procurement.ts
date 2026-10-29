@@ -50,10 +50,22 @@ export const rfqSchema = z.object({
 }).strict();
 export type Rfq = z.infer<typeof rfqSchema>;
 export type RfqOffer = z.infer<typeof rfqOfferSchema>;
+/** P-12: a purchase order made from one supplier's offer to an RFQ. Each line carries the offer's rate and the quantity ordered.
+ * An approval keeps the exact lines it approved; an order is issued only while its lines are exactly those approved, and an
+ * issued order never changes. */
+export const purchaseOrderLineSchema = z.object({ itemId: z.string().uuid(), description: z.string().trim().min(1).max(300), quantity, unit: z.string().trim().min(1).max(40), rate }).strict();
+export const purchaseOrderSchema = z.object({
+  id: z.string().uuid(), number: z.string().trim().min(1).max(60), rfqId: z.string().uuid(), offerId: z.string().uuid(), supplier: z.string().trim().min(1).max(200),
+  lines: z.array(purchaseOrderLineSchema).min(1).max(500), createdAt: z.string().datetime(), createdBy: z.string().trim().min(1).max(120),
+  approval: z.object({ approvedBy: z.string().trim().min(1).max(120), approvedAt: z.string().datetime(), lines: z.array(purchaseOrderLineSchema).min(1).max(500) }).strict().optional(),
+  issue: z.object({ issuedBy: z.string().trim().min(1).max(120), issuedAt: z.string().datetime() }).strict().optional(),
+}).strict();
+export type PurchaseOrder = z.infer<typeof purchaseOrderSchema>;
 export const procurementSchema = z.object({
   items: z.array(requestedItemSchema).max(500),
   matches: z.array(productMatchSchema).max(2000),
   rfqs: z.array(rfqSchema).max(100).optional(),
+  orders: z.array(purchaseOrderSchema).max(500).optional(),
 }).strict();
 export type Procurement = z.infer<typeof procurementSchema>;
 
@@ -138,7 +150,50 @@ export function compareRfqOffers(rfq: Rfq): RfqComparison {
     lowest: lowest ? { supplier: lowest.supplier, totalMinor: lowest.matchedTotalMinor } : null, warnings };
 }
 
-const sortedAttributes =(attributes: ProcurementAttributes) => PROCUREMENT_ATTRIBUTES.map(a => [a, attributes[a] ?? null]);
+/** P-12: the quantity of an item already committed by other approved or issued orders against the same RFQ. */
+export function committedQuantity(orders: PurchaseOrder[], rfqId: string, itemId: string, exceptOrderId?: string): bigint {
+  return orders.filter(o => o.rfqId === rfqId && o.id !== exceptOrderId && (o.approval || o.issue))
+    .reduce((sum, o) => sum + o.lines.filter(l => l.itemId === itemId).reduce((s, l) => s + micro(l.quantity), 0n), 0n);
+}
+export const micro = (value: string) => { const [whole, fraction = ""] = value.split("."); return BigInt(whole) * 1000000n + BigInt(fraction.padEnd(6, "0")); };
+export const fromMicro = (value: bigint) => { const whole = value / 1000000n, fraction = (value % 1000000n).toString().padStart(6, "0").replace(/0+$/, ""); return fraction ? `${whole}.${fraction}` : `${whole}`; };
+export const sameOrderLines = (a: PurchaseOrder["lines"], b: PurchaseOrder["lines"]) => JSON.stringify(a) === JSON.stringify(b);
+export const orderTotalMinor = (order: Pick<PurchaseOrder, "lines">) => order.lines.reduce((sum, l) => sum + lineAmountMinor(l.rate, l.quantity), 0);
+
+/** P-12: an order line must be a matched line of its offer, at the offer's rate, in the RFQ's unit, within the quantity asked less what
+ * other approved orders commit. */
+export function orderLineProblems(order: Pick<PurchaseOrder, "id" | "rfqId" | "offerId" | "lines">, rfqs: Rfq[], orders: PurchaseOrder[], checkQuantity = true): string[] {
+  const rfq = rfqs.find(r => r.id === order.rfqId), offer = rfq?.offers.find(o => o.id === order.offerId);
+  if (!rfq || !offer) return ["The order's request for quotation or offer no longer exists."];
+  const problems: string[] = [], ids = order.lines.map(l => l.itemId);
+  if (new Set(ids).size !== ids.length) problems.push("An order lists an item twice.");
+  for (const line of order.lines) {
+    const asked = rfq.lines.find(l => l.itemId === line.itemId), quoted = offer.lines.find(l => l.itemId === line.itemId);
+    if (!asked || !quoted) { problems.push(`${line.description} was not priced in this offer.`); continue; }
+    if (!checkProductMatch(asked, quoted.offered, asked.unit).ok) problems.push(`${line.description}: the offered product does not meet the request, so it cannot be ordered.`);
+    if (line.rate !== quoted.rate) problems.push(`${line.description}: the order rate ${line.rate} is not the offered rate ${quoted.rate}.`);
+    if (line.unit !== asked.unit || line.description !== asked.description) problems.push(`${line.description}: the description or unit differs from the request.`);
+    const available = micro(asked.quantity) - committedQuantity(orders, rfq.id, line.itemId, order.id);
+    if (checkQuantity && micro(line.quantity) > available) problems.push(`${line.description}: ${line.quantity} ${line.unit} is more than the ${fromMicro(available < 0n ? 0n : available)} ${line.unit} still to order of the ${asked.quantity} asked.`);
+  }
+  return problems;
+}
+/** P-12: load checks for every order. An approval must cover exactly the current lines, and an issued order must be approved. */
+export function orderIssues(orders: PurchaseOrder[], rfqs: Rfq[]): string[] {
+  const issues: string[] = [];
+  if (new Set(orders.map(o => o.id)).size !== orders.length || new Set(orders.map(o => o.number.toLowerCase())).size !== orders.length) issues.push("Each purchase order needs its own identity and number.");
+  for (const order of orders) {
+    const offer = rfqs.find(r => r.id === order.rfqId)?.offers.find(o => o.id === order.offerId);
+    if (offer && offer.supplier !== order.supplier) issues.push(`${order.number} names a supplier other than the offer's.`);
+    // A draft may ask for more than is left; it is held to the limit when it is approved, and approved or issued orders always are.
+    issues.push(...orderLineProblems(order, rfqs, orders, !!(order.approval || order.issue)).map(p => `${order.number}: ${p}`));
+    if (order.approval && !sameOrderLines(order.approval.lines, order.lines)) issues.push(`${order.number}: the approval does not cover the order's current lines.`);
+    if (order.issue && !order.approval) issues.push(`${order.number} is issued without an approval.`);
+  }
+  return issues;
+}
+
+const sortedAttributes = (attributes: ProcurementAttributes) => PROCUREMENT_ATTRIBUTES.map(a => [a, attributes[a] ?? null]);
 /** P-13: why a product cannot be recorded as an approved alternative, or null when it can. An alternative is for a product that
  * differs in grade, size or finish (or leaves one unstated); one that already matches needs no approval, and a different unit is
  * a different quantity basis, not an alternative. */
@@ -156,6 +211,7 @@ export function procurementIssues(procurement: Procurement, findRate: (bookId: s
   const rfqs = procurement.rfqs ?? [];
   if (new Set(rfqs.map(r => r.id)).size !== rfqs.length || new Set(rfqs.map(r => r.reference.toLowerCase())).size !== rfqs.length) issues.push("Each request for quotation needs its own identity and reference.");
   for (const rfq of rfqs) issues.push(...rfqIssues(rfq));
+  issues.push(...orderIssues(procurement.orders ?? [], rfqs));
   for (const match of procurement.matches) {
     const item = procurement.items.find(i => i.id === match.itemId), rate = findRate(match.bookId, match.bookRevision, match.sourceLine);
     if (!item) { issues.push("A product match names a missing requested item."); continue; }

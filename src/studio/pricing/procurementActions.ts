@@ -1,5 +1,5 @@
 import { priceBookLibrarySchema, type PriceBookLibrary } from "./priceBooks.ts";
-import { PROCUREMENT_ATTRIBUTES, PROCUREMENT_ATTRIBUTE_LABELS, alternativeRefusal, checkProductMatch, procurementAttributesSchema, requestedItemSchema, rfqOfferSchema, rfqSchema, type MatchCheck, type Procurement, type ProcurementAttributes, type ProductMatch, type Rfq } from "./procurement.ts";
+import { PROCUREMENT_ATTRIBUTES, PROCUREMENT_ATTRIBUTE_LABELS, alternativeRefusal, checkProductMatch, lineAmountMinor, orderLineProblems, orderTotalMinor, procurementAttributesSchema, purchaseOrderSchema, requestedItemSchema, rfqOfferSchema, rfqSchema, sameOrderLines, type MatchCheck, type Procurement, type ProcurementAttributes, type ProductMatch, type PurchaseOrder, type Rfq } from "./procurement.ts";
 
 /** Changes to the procurement records. Each one is a new library revision; the library schema re-checks every match. */
 const empty = (): Procurement => ({ items: [], matches: [] });
@@ -123,4 +123,78 @@ export function rfqText(rfq: Rfq): string {
     `Prices in ${rfq.currency}, tax ${rfq.taxBasis === "exclusive" ? "excluded" : "included"}, per the unit shown. Please state the grade, size and finish of each product offered, its lead time, and any exclusions.`, "",
     ...rfq.lines.map((l, i) => `${i + 1}. ${l.description}: ${l.quantity} ${l.unit}. ${PROCUREMENT_ATTRIBUTES.filter(a => l.attributes[a]).map(a => `${PROCUREMENT_ATTRIBUTE_LABELS[a]} ${l.attributes[a]}`).join(", ") || "No grade, size or finish specified"}.`),
   ].join(nl);
+}
+
+/** P-12: a draft purchase order from one offer. Each line takes the offer's rate and the RFQ's description and unit; only the
+ * quantity is chosen, and it cannot exceed what is still to order. */
+export function createPurchaseOrder(library: PriceBookLibrary, input: { number: string; rfqId: string; offerId: string; lines: { itemId: string; quantity: string }[]; createdBy: string },
+  makeId: () => string = () => crypto.randomUUID(), now = new Date().toISOString()): PriceBookLibrary {
+  const rfq = library.procurement?.rfqs?.find(r => r.id === input.rfqId), offer = rfq?.offers.find(o => o.id === input.offerId);
+  if (!rfq || !offer) throw Error("Choose an offer to order from.");
+  const chosen = input.lines.filter(l => l.quantity.trim());
+  if (!chosen.length) throw Error("Enter a quantity for at least one line.");
+  const lines = chosen.map(l => { const asked = rfq.lines.find(a => a.itemId === l.itemId), quoted = offer.lines.find(q => q.itemId === l.itemId);
+    if (!asked || !quoted) throw Error("That line was not priced in this offer.");
+    return { itemId: asked.itemId, description: asked.description, quantity: l.quantity.trim(), unit: asked.unit, rate: quoted.rate }; });
+  const order = purchaseOrderSchema.parse({ id: makeId(), number: input.number, rfqId: rfq.id, offerId: offer.id, supplier: offer.supplier, lines, createdAt: now, createdBy: input.createdBy });
+  const problems = orderLineProblems(order, library.procurement?.rfqs ?? [], library.procurement?.orders ?? []);
+  if (problems.length) throw Error(problems.join(" "));
+  return withProcurement(library, p => ({ ...p, orders: [...(p.orders ?? []), order] }));
+}
+
+const findOrder = (p: Procurement, orderId: string) => { const order = (p.orders ?? []).find(o => o.id === orderId); if (!order) throw Error("That purchase order no longer exists."); return order; };
+const replaceOrder = (p: Procurement, order: PurchaseOrder): Procurement => ({ ...p, orders: (p.orders ?? []).map(o => o.id === order.id ? order : o) });
+
+/** P-12: change the quantities of a draft. Any approval is withdrawn, because it no longer covers the lines. */
+export function setPurchaseOrderQuantities(library: PriceBookLibrary, orderId: string, quantities: Record<string, string>): PriceBookLibrary {
+  return withProcurement(library, p => {
+    const order = findOrder(p, orderId);
+    if (order.issue) throw Error(`${order.number} is issued and cannot be changed.`);
+    const lines = order.lines.map(l => ({ ...l, quantity: (quantities[l.itemId] ?? l.quantity).trim() }));
+    const { approval: _approval, ...rest } = order;
+    const next = purchaseOrderSchema.parse({ ...rest, lines });
+    const problems = orderLineProblems(next, p.rfqs ?? [], p.orders ?? []);
+    if (problems.length) throw Error(problems.join(" "));
+    return replaceOrder(p, next);
+  });
+}
+
+/** P-12: approve the order's current lines, exactly as they stand. */
+export function approvePurchaseOrder(library: PriceBookLibrary, orderId: string, approvedBy: string, now = new Date().toISOString()): PriceBookLibrary {
+  if (!approvedBy.trim()) throw Error("Enter who approved this order.");
+  return withProcurement(library, p => {
+    const order = findOrder(p, orderId);
+    if (order.issue) throw Error(`${order.number} is already issued.`);
+    if (order.approval) throw Error(`${order.number} is already approved.`);
+    const problems = orderLineProblems(order, p.rfqs ?? [], p.orders ?? []);
+    if (problems.length) throw Error(problems.join(" "));
+    return replaceOrder(p, { ...order, approval: { approvedBy: approvedBy.trim(), approvedAt: now, lines: order.lines } });
+  });
+}
+
+/** P-12: issue an approved order. After this it never changes. */
+export function issuePurchaseOrder(library: PriceBookLibrary, orderId: string, issuedBy: string, now = new Date().toISOString()): PriceBookLibrary {
+  if (!issuedBy.trim()) throw Error("Enter who issued this order.");
+  return withProcurement(library, p => {
+    const order = findOrder(p, orderId);
+    if (order.issue) throw Error(`${order.number} is already issued.`);
+    if (!order.approval || !sameOrderLines(order.approval.lines, order.lines)) throw Error(`Approve ${order.number} before issuing it. Only approved quantities and rates are issued.`);
+    return replaceOrder(p, { ...order, issue: { issuedBy: issuedBy.trim(), issuedAt: now } });
+  });
+}
+
+export function removePurchaseOrder(library: PriceBookLibrary, orderId: string): PriceBookLibrary {
+  return withProcurement(library, p => {
+    const order = findOrder(p, orderId);
+    if (order.issue) throw Error(`${order.number} is issued and is kept as issued.`);
+    return { ...p, orders: (p.orders ?? []).filter(o => o.id !== orderId) };
+  });
+}
+
+/** P-12: the issued order as plain text. */
+export function purchaseOrderText(order: PurchaseOrder, currency: string): string {
+  const nl = String.fromCharCode(10), money = (minor: number) => `${Math.floor(minor / 100)}.${String(minor % 100).padStart(2, "0")}`;
+  return [`Purchase order ${order.number} to ${order.supplier}`, order.issue ? `Issued by ${order.issue.issuedBy} on ${order.issue.issuedAt.slice(0, 10)}; approved by ${order.approval!.approvedBy}.` : "Draft: not issued.", "",
+    ...order.lines.map((l, i) => `${i + 1}. ${l.description}: ${l.quantity} ${l.unit} at ${l.rate} = ${currency} ${money(lineAmountMinor(l.rate, l.quantity))}`),
+    `Total ${currency} ${money(orderTotalMinor(order))}`].join(nl);
 }
