@@ -110,9 +110,11 @@ X-11 (partial; it replaces the whole row):
 > documented bound on an image's token cost (the task record marks it not guaranteed), and Gemini web search adds input not counted
 > beforehand; the byte bound rests on a byte-level tokenizer and a template within the allowance, neither published by MiniMax; it is
 > about 7 times the real input for this app, so with MiniMax a cap below about 200,000 tokens refuses every request; the Gemini route and
-> the desktop app were not run in the browser. No production, native or customer-data claim. [section 03]
+> the desktop app were not run in the browser. What would close it: a provider's own count of the input before sending on every path
+> (MiniMax offers none today), or, when a cap is set, refusing a request whose input cannot be counted or guaranteed (images, Gemini web
+> search). No production, native or customer-data claim. [section 03]
 
-The verified alternative, if text requests and Gemini counts are accepted as the scope: the same text with `- [x]`, "State: verified", and "Remaining:" replaced by "Limits:".
+The chief decided X-11 stays partial (2026-10-29): a cap that cannot be guaranteed for image requests, or for MiniMax with no published tokenizer, does not meet "Provider usage is capped". The honest bound stays as built, with guaranteed true or false in the task record.
 
 X-12 (verified; it replaces the whole row):
 
