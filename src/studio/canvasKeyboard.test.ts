@@ -36,6 +36,9 @@ test("U-05: the announcement says where the cross-hair is, what it snaps to and 
     "Cross-hair at 400.0, 200.0 on the drawing. 4.00 m from the last point.");
   assert.equal(describeCursor({ point: { x: 3, y: 4 }, snapped: false, metresPerUnit: null, lastPoint: { x: 0, y: 0 }, purpose: "calibration", pointsSoFar: 2, placed: true }),
     "Calibration point 2 of 2 placed. Cross-hair at 3.0, 4.0 on the drawing. 5.0 drawing units from the last point.");
+  // T-02: on a sheet locked with separate scales, the distance said uses the scale of each axis.
+  assert.equal(describeCursor({ point: { x: 300, y: 400 }, snapped: false, metresPerUnit: 0.01, axisScales: { x: 0.01, y: 0.0103 }, lastPoint: { x: 0, y: 0 }, purpose: "measure", pointsSoFar: 1 }),
+    "Cross-hair at 300.0, 400.0 on the drawing. 5.10 m from the last point.");
 });
 
 test("U-05 Design: a key step is screen pixels, so the same step is fewer millimetres when zoomed in; the cross-hair stays on the visible plan", () => {

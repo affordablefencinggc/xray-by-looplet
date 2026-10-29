@@ -49,12 +49,19 @@ const SNAP_WORDS: Record<string, string> = {
 export function describeCursor(input: {
   point: { x: number; y: number }; snapKind?: string | null; snapped: boolean;
   metresPerUnit: number | null; lastPoint: { x: number; y: number } | null;
+  /** T-02: a sheet locked with separate scales across (x) and down (y); the distance said then uses each axis. */
+  axisScales?: { x: number; y: number } | null;
   purpose: "calibration" | "measure"; pointsSoFar: number; placed?: boolean;
 }): string {
-  const unit = (value: number) => input.metresPerUnit ? `${(value * input.metresPerUnit).toFixed(2)} m` : `${value.toFixed(1)} drawing units`;
   const where = `Cross-hair at ${input.point.x.toFixed(1)}, ${input.point.y.toFixed(1)} on the drawing`;
   const snap = input.snapped ? `, snapped to ${SNAP_WORDS[input.snapKind ?? ""] ?? "a point"}` : "";
-  const from = input.lastPoint ? `. ${unit(Math.hypot(input.point.x - input.lastPoint.x, input.point.y - input.lastPoint.y))} from the last point` : "";
+  const distance = (from: { x: number; y: number }) => {
+    const dx = input.point.x - from.x, dy = input.point.y - from.y;
+    if (input.metresPerUnit && input.axisScales) return `${Math.hypot(dx * input.axisScales.x, dy * input.axisScales.y).toFixed(2)} m`;
+    const value = Math.hypot(dx, dy);
+    return input.metresPerUnit ? `${(value * input.metresPerUnit).toFixed(2)} m` : `${value.toFixed(1)} drawing units`;
+  };
+  const from = input.lastPoint ? `. ${distance(input.lastPoint)} from the last point` : "";
   const head = input.placed
     ? input.purpose === "calibration" ? `Calibration point ${input.pointsSoFar} of 2 placed. ` : `Point ${input.pointsSoFar} placed. `
     : "";

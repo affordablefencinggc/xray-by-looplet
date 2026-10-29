@@ -85,7 +85,7 @@ export function describeTakeoffEvidence(job: FencingJob, sheet?: number, sourceR
       const calibration = job.calibrations.find(c => c.sheet === index);
       return {
         sheet: index, originalPage: index + 1,
-        calibration: calibration ? { locked: calibration.locked, source: calibration.source, confidence: calibration.confidence, coordinateSpace: calibration.coordinateSpace ?? "legacy-procedural-v0", metresPerUnit: calibration.metresPerUnit, knownDistanceM: calibration.knownDistanceM, candidates: calibration.candidates.length, conflict: calibration.conflict !== null } : null,
+        calibration: calibration ? { locked: calibration.locked, source: calibration.source, confidence: calibration.confidence, coordinateSpace: calibration.coordinateSpace ?? "legacy-procedural-v0", metresPerUnit: calibration.metresPerUnit, ...(calibration.axisScales ? { axisScales: { acrossMetresPerUnit: calibration.axisScales.x, downMetresPerUnit: calibration.axisScales.y } } : {}), knownDistanceM: calibration.knownDistanceM, candidates: calibration.candidates.length, conflict: calibration.conflict !== null } : null,
         traces: job.runs.filter(r => r.sheet === index).map(run => {
           const measured = measurements.find(item => item.entityType === "run" && item.entityId === run.id);
           const verified = measuredQuantity(measured);

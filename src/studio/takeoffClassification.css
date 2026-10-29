@@ -14,3 +14,16 @@
 .takeoff-affected-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .takeoff-measurements-table .takeoff-choose { width: 18px; height: 18px; margin: 0 6px 0 0; vertical-align: middle; }
 .takeoff-undo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 8px 0; }
+/* T-06: trade and work package on each item, and the totals by each. */
+.takeoff-group-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+.takeoff-group-field { display: grid; gap: 2px; font-size: 12px; min-width: 0; }
+.takeoff-group-field input, .takeoff-group-rename { min-height: 36px; min-width: 0; width: 100%; box-sizing: border-box; padding: 4px 8px; border: 1px solid var(--color-line); border-radius: 8px; background: var(--color-paper); color: var(--color-ink); font: inherit; }
+.takeoff-group-field input:focus-visible, .takeoff-group-rename:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 1px; }
+.takeoff-groups { display: grid; gap: 8px; margin: 12px 0; }
+.takeoff-groups h3, .takeoff-groups h4 { margin: 0; }
+.takeoff-groups p { margin: 0; overflow-wrap: anywhere; }
+.takeoff-group-table { display: grid; gap: 6px; }
+.takeoff-group-totals td { overflow-wrap: anywhere; vertical-align: middle; }
+.takeoff-group-rename { min-width: 120px; }
+.takeoff-group-total td { border-top: 2px solid var(--color-line, #c9c2b3); }
+.takeoff-affected [data-affected-overall] { margin: 0; }
