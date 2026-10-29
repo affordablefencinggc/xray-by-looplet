@@ -1,0 +1,32 @@
+# D-07 re-proof on wave 13 (2026-10-29, w-editor)
+
+Row: **D-07 Title blocks and templates**
+
+Why: the wave 13 branch changes a file this row lists since its last re-proof at `36ca2052`: src/studio/architect/ArchitectInspector.tsx (C-12 part 1, `ce67b548e`: the inspector of a free dimension says what each end follows and offers Stop following the drawing).
+
+Result: **PASS** at desktop 1280x800 and tablet 834x1112, 0 browser errors.
+
+## What was run
+
+- Code commit `e6295c94a`. Clone `C:\repos\xray-engine-w-editor`, branch `feature/editor-entity-names`: C-12 part 1 (`c5d248f88`, on the wave 11 integration `bdf0a98ce`), integration `51e2de37e` (wave 12) merged in (`75a067f9a`, no conflicts), and the naming fix (`e6295c94a`). Nothing installed (no dependency list changed). No product code was changed for this re-proof; the tracked tree was clean before and after the run (the run log of the delivery, `proof/growth/2026-10-29-new-element-names/tests/run-log.txt`) (the evidence records {commit:e6295c94a9af2c83607b1267e3663cc465a296d4,srcChanges:}). Own vite dev server on 127.0.0.1:8127, restarted after the last branch switch and started through `scripts/with-app-env.mjs`, warm from the naming journey's earlier runs; installed Chrome, headless; real pointer and keyboard input. The harness process's TEMP pointed at a scratch folder outside the repository, emptied after the run.
+- Harness: `browser/d07-title-blocks.mjs`, copied unchanged from proof/growth/2026-10-29-wave11-reprove-D-07/browser (`cmp` finds it byte-identical).
+- Command: `node proof/growth/2026-10-29-wave13-reprove-D-07/browser/d07-title-blocks.mjs http://127.0.0.1:8127/`; exit 0, first attempt; log `browser/d07-title-blocks.log`; evidence `browser/d07-title-blocks.json`.
+- What this harness reaches of the changed code: this harness works on the drawing sheet and its fields; no free dimension exists in its design, so the inspector section that changed is not shown.
+
+## Results and hand checks
+
+Both sizes: the typed name, address and revision B update the title block ("A-101 / REV B / A3"); the 145 character name and 278 character address are shortened with an ellipsis and end before the sheet number; the A3 PDF page is 1191 x 842 pt, carries "A-101 | REV B | A3" and the shortened name (136 characters) and address (227); on A1 (2384 x 1684 pt) the full 145 and 278 characters fit and the PDF reads "A-101 | REV B | A1"; values persist after a reload.
+
+Against the previous evidence (`proof/growth/2026-10-29-wave11-reprove-D-07`): no difference once times, hosts, ports, commits and hashes are set aside.
+
+## Captures
+
+10 captures in `runs/` (5 per size) and the two exported sheets at each size (`sheet-a3.pdf`, `sheet-a1.pdf`); opened: desktop 02-long-values-a3 (name and address end in an ellipsis before "A-101 / REV B / A3"), tablet 05-after-reload (REV B kept, A-101 / REV B / A3).
+
+## Proposed register text (append to the row)
+
+Code commit `e6295c94a`. Code: `src/studio/architect/titleBlock.ts`; `src/studio/architect/ArchitectSheets.tsx`; `src/studio/architect/ArchitectInspector.tsx`; `src/studio/architect/titleBlock.test.ts`. Re-proof: `proof/growth/2026-10-29-wave13-reprove-D-07/README.md`.
+
+## Limits
+
+As in the row. Headless Chrome on a development server. No production, native, hardware or customer-data claim. Jev review pending; not an approval.

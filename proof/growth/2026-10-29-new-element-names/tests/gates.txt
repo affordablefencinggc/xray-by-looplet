@@ -1,0 +1,50 @@
+Naming of new objects (with the wave 13 re-proofs): gates on the branch tip
+============================================================================
+
+Tip: e6295c94a on feature/editor-entity-names (the C-12 part 1 tip c5d248f88, integration 51e2de37e merged in as 75a067f9a, and the naming fix e6295c94a). The proof packages are committed after this tip and change no source file.
+Run: 2026-10-29, 23:26 to 23:42 Brisbane, one step after another by a script (tests/run-log.txt is its log), each step's output kept. The tracked tree was clean at the start, after the gates, after each of the seven re-proofs, after the green browser run and after the deliberate breaks; the previous workspace file of the red browser run was put back from HEAD at the end (the last line of tests/run-log.txt).
+git merge-tree --write-tree of the branch against integration 51e2de37e reports no conflict (checked again before the delivery message).
+
+01  The 16 suites around the editor
+    node --experimental-strip-types --test --test-reporter=tap
+      src/studio/architect/entityNames.test.ts freeDimensions.test.ts architect.test.ts modelCheck.test.ts history.test.ts issueHistory.test.ts issuedDrawing.test.ts pdfStyleParity.test.ts conversionReport.test.ts
+      importPreview.test.ts ArchitectInspector.scope.test.ts ArchitectWorkspace.scope.test.ts transforms.test.ts precisionSnap.test.ts typedEntry.test.ts   (all under src/studio/architect), src/studio/canvasKeyboard.test.ts
+    tests 185, pass 185, fail 0, skipped 0, cancelled 0.  exit 0
+
+02  node scripts/run-src-tests.mjs (the whole source suite, 14 batches)
+    tests 5404, pass 5403, fail 0, skipped 1, cancelled 0.  exit 0
+    entityNames.test.ts is a new suite and scripts/src-test-files.json is the chief's file: run-src-tests refuses a manifest that does not list a test file on disk. For this one run the line
+    "src/studio/architect/entityNames.test.ts" was added to the manifest by the gate script (the log of that step is the first line of the step's output) and the manifest was put back from HEAD straight afterwards (it is not changed in any commit).
+    Without that line the gate fails with "Source test manifest is out of date. Not listed in scripts/src-test-files.json: src/studio/architect/entityNames.test.ts", which is the answer to give.
+
+03  node node_modules/typescript/bin/tsc --noEmit (what npm run typecheck runs)
+    no output.  exit 0
+
+04  npm run build
+    vite build, db:migrate skipped (DATABASE_URL not set, as in every local build).  exit 0
+
+05  node --test planning/professional-coverage/assessment.test.mjs audit-crosswalk.test.mjs audit-reference-lock.test.mjs evidence-paths.test.mjs planning/industry-work/coordination.test.mjs
+    tests 34, pass 34, fail 0.  exit 0
+
+06  node scripts/proof-expiry.mjs --register
+    exit 0. Pricing rows package: 19 verified rows, 19 current, 0 expired. Ticked rows outside it: 45, 38 current, 7 expired (C-03, C-04, C-09, C-14, T-07, T-12, D-07: the seven this delivery re-runs).
+    tests/newly-expired.txt (node tests/newly-expired.mjs 51e2de37e): expired at the branch tip 7, already expired at 51e2de37e 0, newly expired by this branch 7: C-03, C-04, C-09, C-14, T-07, T-12 (ArchitectWorkspace.tsx) and D-07 (ArchitectInspector.tsx), all pinned at 36ca2052.
+    tests/newly-expired-over-c12.txt (node tests/newly-expired.mjs c5d248f88): newly expired by the naming fix on top of C-12: 0 (the same seven were expired by C-12 already).
+    After the chief pins the seven rows at e6295c94a (the wave 13 packages give the pin lines) they are current again: every file they list is unchanged since e6295c94a.
+
+07  node proof/growth/2026-10-29-new-element-names/tests/red-mutations.mjs
+    baseline pass 8, fail 0; 13 mutations, every one turned at least one test red (the fewest failing: 1; the most: 3); restored pass 8, fail 0.  exit 0
+
+08  Browser, headless Chromium at 1280x800 and 834x1112 (browser/new-element-names.mjs, dev server on 127.0.0.1:8127 serving this clone, restarted after the last branch switch)
+    green on e6295c94a with a clean tracked tree: roofs 11 checks, slabs 11, marks 10, grids 10 at each size, 0 browser errors, 8 captures, all opened and read.
+    red with the previous ArchitectWorkspace.tsx put back from 75a067f9a (it counts instead of looking for a free name): every scenario at both sizes fails a check (README); one capture per failure in runs-red/.
+
+09  The seven re-proofs (proof/growth/2026-10-29-wave13-reprove-<row>/): C-03, C-04, C-09, C-14, T-07, T-12 and D-07, each harness copied unchanged from the wave 11 package and run once against the dev server of this clone.
+    All seven exit 0 on the first attempt; each evidence file equals wave 11's once times, hosts, ports, commits and hashes are set aside; two captures per row (one per size) opened and read.
+
+Not run
+-------
+    The Python suite (engine/python was not touched).
+    node planning/professional-coverage/generate.mjs (it rewrites public/industry-coverage, a shared folder; the chief applies the register text).
+    No native, installed-app or hardware check; none was claimed.
+    No design other than the demonstration and the harnesses' own synthetic fixtures; no paper print.

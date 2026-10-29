@@ -1,0 +1,1139 @@
+{
+  "schema": "xray.new-element-names/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-10-29T13:32:21.470Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "e6295c94a9af2c83607b1267e3663cc465a296d4",
+    "subject": "fix(design): a roof, slab, door, window or grid line drawn after a deletion or a rename gets the first unused name (it repeated Roof 4, Slab 4 and grid B, and a door got a random mark)",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "scenario": "roofs",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the demonstration design has one roof and the names of the new ones will count from it",
+              "ok": true,
+              "detail": "[\"Main roof\"]"
+            },
+            {
+              "name": "the first roof drawn is called Roof 2",
+              "ok": true,
+              "detail": "Roof 2"
+            },
+            {
+              "name": "and the inspector shows it: Roof name Roof 2",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the second roof drawn is called Roof 3",
+              "ok": true,
+              "detail": "Roof 3"
+            },
+            {
+              "name": "Roof 2 is the selection",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Roof 2 was deleted and roofs left are Main roof and Roof 3",
+              "ok": true,
+              "detail": "[\"Main roof\",\"Roof 3\"]"
+            },
+            {
+              "name": "the roof drawn after the deletion is called Roof 4, not a second Roof 3",
+              "ok": true,
+              "detail": "[\"Main roof\",\"Roof 3\",\"Roof 4\"]"
+            },
+            {
+              "name": "and the inspector shows Roof 4",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no two entries of the Design objects list read the same",
+              "ok": true,
+              "detail": "Wall 1 | Wall 2 | Wall 3 | Wall 4 | Wall 5 | D01 | W01 | D02 | Ground slab | Main roof | Roof 3 | Roof 4 | Grid A | Grid B | Grid 1 | Grid 2 | STUDIO | WORKSHOP | Dimension d0605a | Dimension 4b1a37 | Dimension cb391e | Dimension bc56e3"
+            },
+            {
+              "name": "the saved design validates and every roof name in it is different",
+              "ok": true,
+              "detail": "[\"Main roof\",\"Roof 3\",\"Roof 4\"]"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "slabs",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the demonstration design has one slab and the names of the new ones will count from it",
+              "ok": true,
+              "detail": "[\"Ground slab\"]"
+            },
+            {
+              "name": "the first slab drawn is called Slab 2",
+              "ok": true,
+              "detail": "Slab 2"
+            },
+            {
+              "name": "and the inspector shows it: Slab name Slab 2",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the second slab drawn is called Slab 3",
+              "ok": true,
+              "detail": "Slab 3"
+            },
+            {
+              "name": "Slab 2 is the selection",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Slab 2 was deleted and slabs left are Ground slab and Slab 3",
+              "ok": true,
+              "detail": "[\"Ground slab\",\"Slab 3\"]"
+            },
+            {
+              "name": "the slab drawn after the deletion is called Slab 4, not a second Slab 3",
+              "ok": true,
+              "detail": "[\"Ground slab\",\"Slab 3\",\"Slab 4\"]"
+            },
+            {
+              "name": "and the inspector shows Slab 4",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no two entries of the Design objects list read the same",
+              "ok": true,
+              "detail": "Wall 1 | Wall 2 | Wall 3 | Wall 4 | Wall 5 | D01 | W01 | D02 | Ground slab | Slab 3 | Slab 4 | Main roof | Grid A | Grid B | Grid 1 | Grid 2 | STUDIO | WORKSHOP | Dimension 2014db | Dimension 9f6c66 | Dimension 7551e4 | Dimension 732e2a"
+            },
+            {
+              "name": "the saved design validates and every slab name in it is different",
+              "ok": true,
+              "detail": "[\"Ground slab\",\"Slab 3\",\"Slab 4\"]"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "marks",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the demonstration design has the marks D01, W01 and D02",
+              "ok": true,
+              "detail": "[\"D01\",\"W01\",\"D02\"]"
+            },
+            {
+              "name": "D01 is the selection",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "D01 was deleted: W01 and D02 are left",
+              "ok": true,
+              "detail": "[\"W01\",\"D02\"]"
+            },
+            {
+              "name": "the door placed on the east wall is D03: the next free mark, not a mark chosen at random",
+              "ok": true,
+              "detail": "[\"W01\",\"D02\",\"D03\"]"
+            },
+            {
+              "name": "and the inspector shows Opening tag D03",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the window placed after it is W02",
+              "ok": true,
+              "detail": "[\"W01\",\"D02\",\"D03\",\"W02\"]"
+            },
+            {
+              "name": "the saved design validates and no two marks are the same, whatever their case",
+              "ok": true,
+              "detail": "[\"W01\",\"D02\",\"D03\",\"W02\"]"
+            },
+            {
+              "name": "the Design objects list shows each mark once: W01, D02, D03 and W02",
+              "ok": true,
+              "detail": "Wall 1 | Wall 2 | Wall 3 | Wall 4 | Wall 5 | W01 | D02 | D03 | W02 | Ground slab | Main roof | Grid A | Grid B | Grid 1 | Grid 2 | STUDIO | WORKSHOP | Dimension 52ccb8 | Dimension 5a4364 | Dimension 3430ec | Dimension 7a70fc"
+            },
+            {
+              "name": "the plan prints D03 and W02 beside their openings",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "grids",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the demonstration design has grid lines A and B (vertical) and 1 and 2 (horizontal)",
+              "ok": true,
+              "detail": "[\"A\",\"B\",\"1\",\"2\"]"
+            },
+            {
+              "name": "grid line A is the selection",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "grid line 1 is the selection",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "A and 1 were deleted: B and 2 are left",
+              "ok": true,
+              "detail": "[\"B\",\"2\"]"
+            },
+            {
+              "name": "the next vertical grid line is C, not a second B",
+              "ok": true,
+              "detail": "[[\"B\",\"x\"],[\"2\",\"y\"],[\"C\",\"x\"]]"
+            },
+            {
+              "name": "and the inspector shows Grid label C",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the next horizontal grid line is 3, not a second 2",
+              "ok": true,
+              "detail": "[[\"B\",\"x\"],[\"2\",\"y\"],[\"C\",\"x\"],[\"3\",\"y\"]]"
+            },
+            {
+              "name": "the saved design validates and no two grid lines carry the same label",
+              "ok": true,
+              "detail": "[\"B\",\"2\",\"C\",\"3\"]"
+            },
+            {
+              "name": "the Design objects list shows each grid line once: Grid B, Grid 2, Grid C and Grid 3",
+              "ok": true,
+              "detail": "Wall 1 | Wall 2 | Wall 3 | Wall 4 | Wall 5 | D01 | W01 | D02 | Ground slab | Main roof | Grid B | Grid 2 | Grid C | Grid 3 | STUDIO | WORKSHOP | Dimension f7e531 | Dimension 879ce5 | Dimension dd5ced | Dimension 8c22f5"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "scenario": "roofs",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the demonstration design has one roof and the names of the new ones will count from it",
+              "ok": true,
+              "detail": "[\"Main roof\"]"
+            },
+            {
+              "name": "the first roof drawn is called Roof 2",
+              "ok": true,
+              "detail": "Roof 2"
+            },
+            {
+              "name": "and the inspector shows it: Roof name Roof 2",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the second roof drawn is called Roof 3",
+              "ok": true,
+              "detail": "Roof 3"
+            },
+            {
+              "name": "Roof 2 is the selection",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Roof 2 was deleted and roofs left are Main roof and Roof 3",
+              "ok": true,
+              "detail": "[\"Main roof\",\"Roof 3\"]"
+            },
+            {
+              "name": "the roof drawn after the deletion is called Roof 4, not a second Roof 3",
+              "ok": true,
+              "detail": "[\"Main roof\",\"Roof 3\",\"Roof 4\"]"
+            },
+            {
+              "name": "and the inspector shows Roof 4",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no two entries of the Design objects list read the same",
+              "ok": true,
+              "detail": "Wall 1 | Wall 2 | Wall 3 | Wall 4 | Wall 5 | D01 | W01 | D02 | Ground slab | Main roof | Roof 3 | Roof 4 | Grid A | Grid B | Grid 1 | Grid 2 | STUDIO | WORKSHOP | Dimension dfeb81 | Dimension 4a2cbc | Dimension 076dca | Dimension 1e6299"
+            },
+            {
+              "name": "the saved design validates and every roof name in it is different",
+              "ok": true,
+              "detail": "[\"Main roof\",\"Roof 3\",\"Roof 4\"]"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "slabs",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the demonstration design has one slab and the names of the new ones will count from it",
+              "ok": true,
+              "detail": "[\"Ground slab\"]"
+            },
+            {
+              "name": "the first slab drawn is called Slab 2",
+              "ok": true,
+              "detail": "Slab 2"
+            },
+            {
+              "name": "and the inspector shows it: Slab name Slab 2",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the second slab drawn is called Slab 3",
+              "ok": true,
+              "detail": "Slab 3"
+            },
+            {
+              "name": "Slab 2 is the selection",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Slab 2 was deleted and slabs left are Ground slab and Slab 3",
+              "ok": true,
+              "detail": "[\"Ground slab\",\"Slab 3\"]"
+            },
+            {
+              "name": "the slab drawn after the deletion is called Slab 4, not a second Slab 3",
+              "ok": true,
+              "detail": "[\"Ground slab\",\"Slab 3\",\"Slab 4\"]"
+            },
+            {
+              "name": "and the inspector shows Slab 4",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no two entries of the Design objects list read the same",
+              "ok": true,
+              "detail": "Wall 1 | Wall 2 | Wall 3 | Wall 4 | Wall 5 | D01 | W01 | D02 | Ground slab | Slab 3 | Slab 4 | Main roof | Grid A | Grid B | Grid 1 | Grid 2 | STUDIO | WORKSHOP | Dimension 2e8ca7 | Dimension 41d29d | Dimension 1fcd65 | Dimension a7382d"
+            },
+            {
+              "name": "the saved design validates and every slab name in it is different",
+              "ok": true,
+              "detail": "[\"Ground slab\",\"Slab 3\",\"Slab 4\"]"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "marks",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the demonstration design has the marks D01, W01 and D02",
+              "ok": true,
+              "detail": "[\"D01\",\"W01\",\"D02\"]"
+            },
+            {
+              "name": "D01 is the selection",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "D01 was deleted: W01 and D02 are left",
+              "ok": true,
+              "detail": "[\"W01\",\"D02\"]"
+            },
+            {
+              "name": "the door placed on the east wall is D03: the next free mark, not a mark chosen at random",
+              "ok": true,
+              "detail": "[\"W01\",\"D02\",\"D03\"]"
+            },
+            {
+              "name": "and the inspector shows Opening tag D03",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the window placed after it is W02",
+              "ok": true,
+              "detail": "[\"W01\",\"D02\",\"D03\",\"W02\"]"
+            },
+            {
+              "name": "the saved design validates and no two marks are the same, whatever their case",
+              "ok": true,
+              "detail": "[\"W01\",\"D02\",\"D03\",\"W02\"]"
+            },
+            {
+              "name": "the Design objects list shows each mark once: W01, D02, D03 and W02",
+              "ok": true,
+              "detail": "Wall 1 | Wall 2 | Wall 3 | Wall 4 | Wall 5 | W01 | D02 | D03 | W02 | Ground slab | Main roof | Grid A | Grid B | Grid 1 | Grid 2 | STUDIO | WORKSHOP | Dimension 815f2a | Dimension 8510bf | Dimension f7173d | Dimension 1cc4ff"
+            },
+            {
+              "name": "the plan prints D03 and W02 beside their openings",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "grids",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the demonstration design has grid lines A and B (vertical) and 1 and 2 (horizontal)",
+              "ok": true,
+              "detail": "[\"A\",\"B\",\"1\",\"2\"]"
+            },
+            {
+              "name": "grid line A is the selection",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "grid line 1 is the selection",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "A and 1 were deleted: B and 2 are left",
+              "ok": true,
+              "detail": "[\"B\",\"2\"]"
+            },
+            {
+              "name": "the next vertical grid line is C, not a second B",
+              "ok": true,
+              "detail": "[[\"B\",\"x\"],[\"2\",\"y\"],[\"C\",\"x\"]]"
+            },
+            {
+              "name": "and the inspector shows Grid label C",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the next horizontal grid line is 3, not a second 2",
+              "ok": true,
+              "detail": "[[\"B\",\"x\"],[\"2\",\"y\"],[\"C\",\"x\"],[\"3\",\"y\"]]"
+            },
+            {
+              "name": "the saved design validates and no two grid lines carry the same label",
+              "ok": true,
+              "detail": "[\"B\",\"2\",\"C\",\"3\"]"
+            },
+            {
+              "name": "the Design objects list shows each grid line once: Grid B, Grid 2, Grid C and Grid 3",
+              "ok": true,
+              "detail": "Wall 1 | Wall 2 | Wall 3 | Wall 4 | Wall 5 | D01 | W01 | D02 | Ground slab | Main roof | Grid B | Grid 2 | Grid C | Grid 3 | STUDIO | WORKSHOP | Dimension 75e1b2 | Dimension 219f89 | Dimension fb6740 | Dimension 0cb16a"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the Design objects list with Roof 4 selected: the roofs are listed as Main roof, Roof 3 and Roof 4, each once (the status line says Selected: 1 roof)",
+      "file": "runs/desktop-1280x800/01-roofs-named.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 146595,
+      "sha256": "7b19e1c02de0bede8401b341d259767e3db31a34cf98d7d75ccf7dfdb36dc407"
+    },
+    {
+      "kind": "the Design objects list with Slab 4 selected: the slabs are listed as Ground slab, Slab 3 and Slab 4, each once (the status line says Selected: 1 slab)",
+      "file": "runs/desktop-1280x800/02-slabs-named.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 146509,
+      "sha256": "985ddb6f6693e416fc62fe1f6a620ac0475e27367bca073168838b649906b161"
+    },
+    {
+      "kind": "the plan with D03 and W02 on the east wall beside the existing W01 and D02, and the Design objects list with each mark once; D03 is the selection and the inspector's Opening tag field reads D03",
+      "file": "runs/desktop-1280x800/03-marks-named.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 146503,
+      "sha256": "e1a369606553ec48c70489f19415aeeec78769415225bded7ada780086b51e8e"
+    },
+    {
+      "kind": "the plan with grid lines B and 2 from the design and the new C and 3 in the margins, each label once, and the Design objects list with Grid B, Grid 2, Grid C and Grid 3; the inspector's Grid label reads C",
+      "file": "runs/desktop-1280x800/04-grids-named.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 149690,
+      "sha256": "9983c175edbe3b4fd52bf3f8e14b1b0d3e63927c947ac46db6e52ae33e3446ba"
+    },
+    {
+      "kind": "the Design objects list with Roof 4 selected: the roofs are listed as Main roof, Roof 3 and Roof 4, each once (the status line says Selected: 1 roof)",
+      "file": "runs/tablet-834x1112/01-roofs-named.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 150750,
+      "sha256": "4927de024485b8ffb686b26ba79a2e3c34116f6be7460e0a8c612ab3483a0e3e"
+    },
+    {
+      "kind": "the Design objects list with Slab 4 selected: the slabs are listed as Ground slab, Slab 3 and Slab 4, each once (the status line says Selected: 1 slab)",
+      "file": "runs/tablet-834x1112/02-slabs-named.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 151557,
+      "sha256": "3de7f5dd4dc9a9cb84f38fd79a6d0378eb973d8c845c7652e17fe46ad0a68980"
+    },
+    {
+      "kind": "the plan with D03 and W02 on the east wall beside the existing W01 and D02, and the Design objects list with each mark once; D03 is the selection and the inspector's Opening tag field reads D03",
+      "file": "runs/tablet-834x1112/03-marks-named.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 150188,
+      "sha256": "422dad2618dcc380ec3f1f6c36e2b172b7c910469e6e6addf47b8f984a12c370"
+    },
+    {
+      "kind": "the plan with grid lines B and 2 from the design and the new C and 3 in the margins, each label once, and the Design objects list with Grid B, Grid 2, Grid C and Grid 3; the inspector's Grid label reads C",
+      "file": "runs/tablet-834x1112/04-grids-named.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 152398,
+      "sha256": "71a0ea0d9c7046de9743b28a2b1bb27156725adebcef3bfeb2b941e9542637d7"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "scenario": "roofs",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the demonstration design has one roof and the names of the new ones will count from it",
+          "ok": true,
+          "detail": "[\"Main roof\"]"
+        },
+        {
+          "name": "the first roof drawn is called Roof 2",
+          "ok": true,
+          "detail": "Roof 2"
+        },
+        {
+          "name": "and the inspector shows it: Roof name Roof 2",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the second roof drawn is called Roof 3",
+          "ok": true,
+          "detail": "Roof 3"
+        },
+        {
+          "name": "Roof 2 is the selection",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Roof 2 was deleted and roofs left are Main roof and Roof 3",
+          "ok": true,
+          "detail": "[\"Main roof\",\"Roof 3\"]"
+        },
+        {
+          "name": "the roof drawn after the deletion is called Roof 4, not a second Roof 3",
+          "ok": true,
+          "detail": "[\"Main roof\",\"Roof 3\",\"Roof 4\"]"
+        },
+        {
+          "name": "and the inspector shows Roof 4",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no two entries of the Design objects list read the same",
+          "ok": true,
+          "detail": "Wall 1 | Wall 2 | Wall 3 | Wall 4 | Wall 5 | D01 | W01 | D02 | Ground slab | Main roof | Roof 3 | Roof 4 | Grid A | Grid B | Grid 1 | Grid 2 | STUDIO | WORKSHOP | Dimension d0605a | Dimension 4b1a37 | Dimension cb391e | Dimension bc56e3"
+        },
+        {
+          "name": "the saved design validates and every roof name in it is different",
+          "ok": true,
+          "detail": "[\"Main roof\",\"Roof 3\",\"Roof 4\"]"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "slabs",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the demonstration design has one slab and the names of the new ones will count from it",
+          "ok": true,
+          "detail": "[\"Ground slab\"]"
+        },
+        {
+          "name": "the first slab drawn is called Slab 2",
+          "ok": true,
+          "detail": "Slab 2"
+        },
+        {
+          "name": "and the inspector shows it: Slab name Slab 2",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the second slab drawn is called Slab 3",
+          "ok": true,
+          "detail": "Slab 3"
+        },
+        {
+          "name": "Slab 2 is the selection",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Slab 2 was deleted and slabs left are Ground slab and Slab 3",
+          "ok": true,
+          "detail": "[\"Ground slab\",\"Slab 3\"]"
+        },
+        {
+          "name": "the slab drawn after the deletion is called Slab 4, not a second Slab 3",
+          "ok": true,
+          "detail": "[\"Ground slab\",\"Slab 3\",\"Slab 4\"]"
+        },
+        {
+          "name": "and the inspector shows Slab 4",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no two entries of the Design objects list read the same",
+          "ok": true,
+          "detail": "Wall 1 | Wall 2 | Wall 3 | Wall 4 | Wall 5 | D01 | W01 | D02 | Ground slab | Slab 3 | Slab 4 | Main roof | Grid A | Grid B | Grid 1 | Grid 2 | STUDIO | WORKSHOP | Dimension 2014db | Dimension 9f6c66 | Dimension 7551e4 | Dimension 732e2a"
+        },
+        {
+          "name": "the saved design validates and every slab name in it is different",
+          "ok": true,
+          "detail": "[\"Ground slab\",\"Slab 3\",\"Slab 4\"]"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "marks",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the demonstration design has the marks D01, W01 and D02",
+          "ok": true,
+          "detail": "[\"D01\",\"W01\",\"D02\"]"
+        },
+        {
+          "name": "D01 is the selection",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "D01 was deleted: W01 and D02 are left",
+          "ok": true,
+          "detail": "[\"W01\",\"D02\"]"
+        },
+        {
+          "name": "the door placed on the east wall is D03: the next free mark, not a mark chosen at random",
+          "ok": true,
+          "detail": "[\"W01\",\"D02\",\"D03\"]"
+        },
+        {
+          "name": "and the inspector shows Opening tag D03",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the window placed after it is W02",
+          "ok": true,
+          "detail": "[\"W01\",\"D02\",\"D03\",\"W02\"]"
+        },
+        {
+          "name": "the saved design validates and no two marks are the same, whatever their case",
+          "ok": true,
+          "detail": "[\"W01\",\"D02\",\"D03\",\"W02\"]"
+        },
+        {
+          "name": "the Design objects list shows each mark once: W01, D02, D03 and W02",
+          "ok": true,
+          "detail": "Wall 1 | Wall 2 | Wall 3 | Wall 4 | Wall 5 | W01 | D02 | D03 | W02 | Ground slab | Main roof | Grid A | Grid B | Grid 1 | Grid 2 | STUDIO | WORKSHOP | Dimension 52ccb8 | Dimension 5a4364 | Dimension 3430ec | Dimension 7a70fc"
+        },
+        {
+          "name": "the plan prints D03 and W02 beside their openings",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "grids",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the demonstration design has grid lines A and B (vertical) and 1 and 2 (horizontal)",
+          "ok": true,
+          "detail": "[\"A\",\"B\",\"1\",\"2\"]"
+        },
+        {
+          "name": "grid line A is the selection",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "grid line 1 is the selection",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "A and 1 were deleted: B and 2 are left",
+          "ok": true,
+          "detail": "[\"B\",\"2\"]"
+        },
+        {
+          "name": "the next vertical grid line is C, not a second B",
+          "ok": true,
+          "detail": "[[\"B\",\"x\"],[\"2\",\"y\"],[\"C\",\"x\"]]"
+        },
+        {
+          "name": "and the inspector shows Grid label C",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the next horizontal grid line is 3, not a second 2",
+          "ok": true,
+          "detail": "[[\"B\",\"x\"],[\"2\",\"y\"],[\"C\",\"x\"],[\"3\",\"y\"]]"
+        },
+        {
+          "name": "the saved design validates and no two grid lines carry the same label",
+          "ok": true,
+          "detail": "[\"B\",\"2\",\"C\",\"3\"]"
+        },
+        {
+          "name": "the Design objects list shows each grid line once: Grid B, Grid 2, Grid C and Grid 3",
+          "ok": true,
+          "detail": "Wall 1 | Wall 2 | Wall 3 | Wall 4 | Wall 5 | D01 | W01 | D02 | Ground slab | Main roof | Grid B | Grid 2 | Grid C | Grid 3 | STUDIO | WORKSHOP | Dimension f7e531 | Dimension 879ce5 | Dimension dd5ced | Dimension 8c22f5"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "roofs",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the demonstration design has one roof and the names of the new ones will count from it",
+          "ok": true,
+          "detail": "[\"Main roof\"]"
+        },
+        {
+          "name": "the first roof drawn is called Roof 2",
+          "ok": true,
+          "detail": "Roof 2"
+        },
+        {
+          "name": "and the inspector shows it: Roof name Roof 2",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the second roof drawn is called Roof 3",
+          "ok": true,
+          "detail": "Roof 3"
+        },
+        {
+          "name": "Roof 2 is the selection",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Roof 2 was deleted and roofs left are Main roof and Roof 3",
+          "ok": true,
+          "detail": "[\"Main roof\",\"Roof 3\"]"
+        },
+        {
+          "name": "the roof drawn after the deletion is called Roof 4, not a second Roof 3",
+          "ok": true,
+          "detail": "[\"Main roof\",\"Roof 3\",\"Roof 4\"]"
+        },
+        {
+          "name": "and the inspector shows Roof 4",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no two entries of the Design objects list read the same",
+          "ok": true,
+          "detail": "Wall 1 | Wall 2 | Wall 3 | Wall 4 | Wall 5 | D01 | W01 | D02 | Ground slab | Main roof | Roof 3 | Roof 4 | Grid A | Grid B | Grid 1 | Grid 2 | STUDIO | WORKSHOP | Dimension dfeb81 | Dimension 4a2cbc | Dimension 076dca | Dimension 1e6299"
+        },
+        {
+          "name": "the saved design validates and every roof name in it is different",
+          "ok": true,
+          "detail": "[\"Main roof\",\"Roof 3\",\"Roof 4\"]"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "slabs",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the demonstration design has one slab and the names of the new ones will count from it",
+          "ok": true,
+          "detail": "[\"Ground slab\"]"
+        },
+        {
+          "name": "the first slab drawn is called Slab 2",
+          "ok": true,
+          "detail": "Slab 2"
+        },
+        {
+          "name": "and the inspector shows it: Slab name Slab 2",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the second slab drawn is called Slab 3",
+          "ok": true,
+          "detail": "Slab 3"
+        },
+        {
+          "name": "Slab 2 is the selection",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Slab 2 was deleted and slabs left are Ground slab and Slab 3",
+          "ok": true,
+          "detail": "[\"Ground slab\",\"Slab 3\"]"
+        },
+        {
+          "name": "the slab drawn after the deletion is called Slab 4, not a second Slab 3",
+          "ok": true,
+          "detail": "[\"Ground slab\",\"Slab 3\",\"Slab 4\"]"
+        },
+        {
+          "name": "and the inspector shows Slab 4",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no two entries of the Design objects list read the same",
+          "ok": true,
+          "detail": "Wall 1 | Wall 2 | Wall 3 | Wall 4 | Wall 5 | D01 | W01 | D02 | Ground slab | Slab 3 | Slab 4 | Main roof | Grid A | Grid B | Grid 1 | Grid 2 | STUDIO | WORKSHOP | Dimension 2e8ca7 | Dimension 41d29d | Dimension 1fcd65 | Dimension a7382d"
+        },
+        {
+          "name": "the saved design validates and every slab name in it is different",
+          "ok": true,
+          "detail": "[\"Ground slab\",\"Slab 3\",\"Slab 4\"]"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "marks",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the demonstration design has the marks D01, W01 and D02",
+          "ok": true,
+          "detail": "[\"D01\",\"W01\",\"D02\"]"
+        },
+        {
+          "name": "D01 is the selection",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "D01 was deleted: W01 and D02 are left",
+          "ok": true,
+          "detail": "[\"W01\",\"D02\"]"
+        },
+        {
+          "name": "the door placed on the east wall is D03: the next free mark, not a mark chosen at random",
+          "ok": true,
+          "detail": "[\"W01\",\"D02\",\"D03\"]"
+        },
+        {
+          "name": "and the inspector shows Opening tag D03",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the window placed after it is W02",
+          "ok": true,
+          "detail": "[\"W01\",\"D02\",\"D03\",\"W02\"]"
+        },
+        {
+          "name": "the saved design validates and no two marks are the same, whatever their case",
+          "ok": true,
+          "detail": "[\"W01\",\"D02\",\"D03\",\"W02\"]"
+        },
+        {
+          "name": "the Design objects list shows each mark once: W01, D02, D03 and W02",
+          "ok": true,
+          "detail": "Wall 1 | Wall 2 | Wall 3 | Wall 4 | Wall 5 | W01 | D02 | D03 | W02 | Ground slab | Main roof | Grid A | Grid B | Grid 1 | Grid 2 | STUDIO | WORKSHOP | Dimension 815f2a | Dimension 8510bf | Dimension f7173d | Dimension 1cc4ff"
+        },
+        {
+          "name": "the plan prints D03 and W02 beside their openings",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "grids",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the demonstration design has grid lines A and B (vertical) and 1 and 2 (horizontal)",
+          "ok": true,
+          "detail": "[\"A\",\"B\",\"1\",\"2\"]"
+        },
+        {
+          "name": "grid line A is the selection",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "grid line 1 is the selection",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "A and 1 were deleted: B and 2 are left",
+          "ok": true,
+          "detail": "[\"B\",\"2\"]"
+        },
+        {
+          "name": "the next vertical grid line is C, not a second B",
+          "ok": true,
+          "detail": "[[\"B\",\"x\"],[\"2\",\"y\"],[\"C\",\"x\"]]"
+        },
+        {
+          "name": "and the inspector shows Grid label C",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the next horizontal grid line is 3, not a second 2",
+          "ok": true,
+          "detail": "[[\"B\",\"x\"],[\"2\",\"y\"],[\"C\",\"x\"],[\"3\",\"y\"]]"
+        },
+        {
+          "name": "the saved design validates and no two grid lines carry the same label",
+          "ok": true,
+          "detail": "[\"B\",\"2\",\"C\",\"3\"]"
+        },
+        {
+          "name": "the Design objects list shows each grid line once: Grid B, Grid 2, Grid C and Grid 3",
+          "ok": true,
+          "detail": "Wall 1 | Wall 2 | Wall 3 | Wall 4 | Wall 5 | D01 | W01 | D02 | Ground slab | Main roof | Grid B | Grid 2 | Grid C | Grid 3 | STUDIO | WORKSHOP | Dimension 75e1b2 | Dimension 219f89 | Dimension fb6740 | Dimension 0cb16a"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-10-29T13:37:28.828Z"
+}
