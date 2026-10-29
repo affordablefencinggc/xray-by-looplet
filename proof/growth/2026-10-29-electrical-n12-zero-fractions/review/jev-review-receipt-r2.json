@@ -1,0 +1,191 @@
+{
+  "utc": "2026-10-29T14:41:44.715766+00:00",
+  "request_sha256": "0ce314d71fb6ae1b6baa2298bf958ca640c99f1db00e25f6d385586a3142b451",
+  "request": {
+    "model": "jev-latest",
+    "state": {
+      "reviewed_tip": "24191a425a3e43cb905f454416fe9cabeb0a94c1",
+      "integration_tip": "8ed455d98f3d61c2ec01333390cbb00406bc0b9a",
+      "proposed_delivery_content": "# Delivery: N-12 sourced zero fractions\n\nBranch: `feature/electrical-n12-zero-fractions`.\n\nThe feature source is pinned at `80cc2d67ff8867ea0ce2e30d7be125cc9ecbda0c`. The H1 proof commit is `0ae0d7b5963d704f3e4fd5c4c0dc5e2f814e1abd`. Integration `3d714f1b` was merged at `aace740a`; wave 14 integration `8ed455d98f3d61c2ec01333390cbb00406bc0b9a` was then merged at final proof tip `ed743b3949bb0b73c4fe0570d16f497127c5aa29`. Wave 14 changed no electrical source files; the final browser run and gates use the wave 14 merge tip. The `h2/` package contains the refreshed verifier and gate logs.\n\n## Row and change\n\n| Row | Before | After | Register checkbox |\n|---|---|---|---|\n| N-12 | Partial | Partial | Unchecked |\n\nWhen a person supplies source references, an explicitly entered zero battery usable fraction now produces 0 kWh usable energy, and an explicitly entered zero EV charger simultaneity produces 0 kW coincident load. Missing simultaneity remains Unknown. Negative values, values above one, and missing sources remain refused. Positive values whose product underflows to zero remain refused; only an exactly zero fraction can produce a valid zero result.\n\nThe source changes are limited to `src/studio/industries/electrical/energySystemCheck.ts`, `electricalForm.ts`, `energySystemCheck.test.ts` and `electricalForm.test.ts`. H0 adds tests before the fix; the H0 baseline has expected failures. A later test first failed on positive underflow before the final guard was committed. The test and fix commit pins are recorded in `proof/growth/2026-10-29-electrical-n12-zero-fractions/README.md` and `steps/N-12.md`.\n\n## Browser and calculation evidence\n\n- H0 expected-red at desktop 1280x800 and tablet 834x1112: each baseline run refused both sourced zero inputs. Each had 3/3 checks, zero browser errors and two captures. The four captures were opened.\n- H1 green on `ed743b39` at desktop 1280x800: 5/5 checks; at tablet 834x1112: 4/4 checks. A sourced zero gives 0 kWh and 0 kW; missing simultaneity stays Unknown. Both had zero browser errors. The four final captures were opened.\n- The desktop multi-view-audit capture shows the phone and tablet frames. Both displayed Read-Only Mode because the project was already open in the desktop window. The direct 834x1112 tablet run was editable and passed. No phone editing claim is made.\n- Hand checks: `10 kWh x 0 = 0 kWh`; `7.4 kW x 0 = 0 kW`; `1e-200 x 1e-200` underflows to zero and is refused by the range guard.\n\nProof package: `proof/growth/2026-10-29-electrical-n12-zero-fractions/`. The commit-pinned verifier is `h2/verify.mjs`; its passing output is `h2/verification.log`.\n\n## Merged-tip gates\n\n- Focused electrical tests: 81/81 passed.\n- Full source suite: 5,453 total; 5,452 passed, 0 failed, 1 skipped across 14 batches.\n- Real `npx tsc --noEmit`: exit 0.\n- Planning suites: 34/34 passed.\n- `node scripts/proof-expiry.mjs`: 18 verified rows current, 0 expired; 40 pinned partial rows, 2 fresh and 38 stale.\n- `node scripts/proof-expiry.mjs --register`: 48/48 ticked rows current, 0 expired. No ticked row expired.\n- The H2 verifier checks all eight red/green captures for SHA-256, file length and PNG dimensions; checks their source pins and run results; and confirms the register, coverage outputs and test manifest match wave 14 integration.\n\nThe full web build was not run. The project requires the DANS1 build worker, which runs `npm ci` in its isolated snapshot. The current install authorization covered this clone only if its dependencies were missing; the dependencies were present, so I did not start the worker. No local build was started because no 20 percent aggregate CPU cap was established.\n\n## Remaining boundary\n\nN-12 remains partial and unchecked. Inputs remain typed and source-bound; there is no equipment or manufacturer library, yield, shading, orientation, temperature, battery-life or grid-connection model, protection or earthing review, wiring rule, or qualified electrical review. No standards data was added. No safety, compliance, production, native or hardware claim is made.\n\nThe register, coverage files and test manifest are unchanged relative to wave 14 integration `8ed455d9`; the verifier checks that diff. The first content review receipt is preserved at `proof/growth/2026-10-29-electrical-n12-zero-fractions/review/jev-review-receipt-r1.json`; it reviewed the pre-wave-14 note snapshot. The current content review receipt is `proof/growth/2026-10-29-electrical-n12-zero-fractions/review/jev-review-receipt-r2.json`. This content review does not count as owner/model approval. The register must keep `Jev review pending` until Daniel says a Jev model review receipt counts.\n",
+      "proposed_outbox_line": "DELIVERED codex-b feature/electrical-n12-zero-fractions [final branch tip] row N-12 (partial->partial, unchecked): sourced zero battery fraction and charger simultaneity produce 0 kWh and 0 kW; missing simultaneity remains Unknown; H0 expected-red and H1 green at 1280x800 and 834x1112; all eight captures read; focused 81/81; source 5452 pass, 1 skipped, 0 fail; npx tsc --noEmit exit 0; planning 34/34; proof-expiry 48/48 ticked current, 0 expired; no ticked row expired; register remains Jev review pending.",
+      "evidence": [
+        {
+          "detail": "Current step record with wave 14 reproof pin ed743b39, sources, red/green captures, hand calculations and limits.",
+          "path": "proof/growth/2026-10-29-electrical-n12-zero-fractions/steps/N-12.md"
+        },
+        {
+          "detail": "Executable checks for H0/H1 pins, wave 14 merge ancestry, all capture hashes and dimensions, current gate totals, and chief-owned path equality.",
+          "path": "proof/growth/2026-10-29-electrical-n12-zero-fractions/h2/verify.mjs"
+        },
+        {
+          "detail": "Passing H2 verifier output after wave 14 integration.",
+          "path": "proof/growth/2026-10-29-electrical-n12-zero-fractions/h2/verification.log"
+        },
+        {
+          "detail": "H0 baseline refuses sourced zero simultaneity and battery usable fraction at desktop, with two capture hashes and no browser errors.",
+          "path": "proof/growth/2026-10-29-electrical-n12-zero-fractions/h0/browser-expected-red/desktop-1280x800.json"
+        },
+        {
+          "detail": "H0 baseline refuses both sourced zeros at tablet, with two capture hashes and no browser errors.",
+          "path": "proof/growth/2026-10-29-electrical-n12-zero-fractions/h0/browser-expected-red/tablet-834x1112.json"
+        },
+        {
+          "detail": "Wave 14 merged-tip browser run: zero outputs, missing simultaneity Unknown, MVA phone and tablet read-only frames, zero browser errors.",
+          "path": "proof/growth/2026-10-29-electrical-n12-zero-fractions/h1/browser-green/desktop-1280x800.json"
+        },
+        {
+          "detail": "Wave 14 merged-tip direct tablet run at 834x1112: zero outputs and missing-value Unknown, zero browser errors.",
+          "path": "proof/growth/2026-10-29-electrical-n12-zero-fractions/h1/browser-green/tablet-834x1112.json"
+        },
+        {
+          "detail": "Focused electrical suites: 81/81 passed.",
+          "path": "proof/growth/2026-10-29-electrical-n12-zero-fractions/h2/focused-tests.log"
+        },
+        {
+          "detail": "Current full source suite: 5,453 total, 5,452 passed, 1 skipped, 0 failed across 14 batches.",
+          "path": "proof/growth/2026-10-29-electrical-n12-zero-fractions/h2/source-tests.log"
+        },
+        {
+          "detail": "Actual npx tsc --noEmit run, exit 0.",
+          "path": "proof/growth/2026-10-29-electrical-n12-zero-fractions/h2/tsc-noEmit.log"
+        },
+        {
+          "detail": "Current planning suite: 34/34 passed.",
+          "path": "proof/growth/2026-10-29-electrical-n12-zero-fractions/h2/planning-tests.log"
+        },
+        {
+          "detail": "Current register expiry report: 48/48 ticked rows current, 0 expired; no ticked row expired.",
+          "path": "proof/growth/2026-10-29-electrical-n12-zero-fractions/h2/proof-expiry-register.log"
+        },
+        {
+          "detail": "18 verified rows current, 0 expired; 40 pinned partial rows, 2 fresh and 38 stale; row states remain unchanged.",
+          "path": "proof/growth/2026-10-29-electrical-n12-zero-fractions/h2/proof-expiry.log"
+        },
+        {
+          "detail": "Task-owned dev server cleanup with verified process chain and port closure.",
+          "path": "proof/growth/2026-10-29-electrical-n12-zero-fractions/h2/cleanup.log"
+        },
+        {
+          "detail": "Preserved prior receipt for the earlier note snapshot; this request r2 supplies the current wave 14 delivery content.",
+          "path": "proof/growth/2026-10-29-electrical-n12-zero-fractions/review/jev-review-receipt-r1.json"
+        },
+        {
+          "detail": "Exactly-zero fraction handling with positive underflow refusal.",
+          "path": "src/studio/industries/electrical/energySystemCheck.ts"
+        },
+        {
+          "detail": "Source-required form validation for battery and charger fractions.",
+          "path": "src/studio/industries/electrical/electricalForm.ts"
+        }
+      ]
+    },
+    "questions": {
+      "accuracy": {
+        "type": "choice",
+        "instructions": "Do the N-12 behavior, browser outputs, hand calculations, latest gate counts and stated limits match the supplied evidence?",
+        "criteria": {
+          "approve": "All material claims match the evidence.",
+          "revise": "A behavior, number, gate result or limit conflicts with the evidence.",
+          "insufficient_evidence": "The supplied materials do not establish a material claim."
+        }
+      },
+      "requirement_coverage": {
+        "type": "choice",
+        "instructions": "Does the delivery cover sourced zero battery usability and charger simultaneity while preserving Unknown for missing simultaneity and keeping N-12 partial?",
+        "criteria": {
+          "approve": "The change and remaining partial-state boundary are clear.",
+          "revise": "A requested behavior is absent or status is overstated.",
+          "insufficient_evidence": "Evidence does not establish coverage."
+        }
+      },
+      "actionability": {
+        "type": "choice",
+        "instructions": "Can the chief re-gate and merge this exact branch from its pins, proof paths and gate results?",
+        "criteria": {
+          "approve": "Branch, pins, paths and follow-up are clear.",
+          "revise": "A branch, pin, path, gate or next step is materially wrong or unclear.",
+          "insufficient_evidence": "The handover omits information required to act."
+        }
+      },
+      "evidence_match": {
+        "type": "choice",
+        "instructions": "Does the delivery remain within synthetic typed inputs and avoid unproven equipment, standards, qualified-review, safety, compliance, production, native and hardware claims?",
+        "criteria": {
+          "approve": "Claims remain inside the evidence and stated limitations.",
+          "revise": "A claim exceeds evidence or omits a material limitation.",
+          "insufficient_evidence": "The evidence does not establish a reliable boundary."
+        }
+      },
+      "owner_rule": {
+        "type": "choice",
+        "instructions": "Does the delivery keep N-12 partial and unchecked, leave chief-owned register paths unchanged, and keep Jev review pending until Daniel says a model receipt counts?",
+        "criteria": {
+          "approve": "The register remains pending; this content review is not owner/model approval.",
+          "revise": "The delivery changes the register or treats this receipt as owner/model approval.",
+          "insufficient_evidence": "The owner-status handling is unclear."
+        }
+      }
+    }
+  },
+  "status": "response_received",
+  "approved": true,
+  "response": {
+    "model": "jev-1.14.0",
+    "answers": {
+      "accuracy": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.69,
+        "probabilities": {
+          "approve": 0.79,
+          "revise": 0.18,
+          "insufficient_evidence": 0.03
+        }
+      },
+      "requirement_coverage": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.97,
+        "probabilities": {
+          "approve": 0.98,
+          "revise": 0.02,
+          "insufficient_evidence": 0.0
+        }
+      },
+      "actionability": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.25,
+        "probabilities": {
+          "approve": 0.5,
+          "revise": 0.33,
+          "insufficient_evidence": 0.17
+        }
+      },
+      "evidence_match": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.98,
+        "probabilities": {
+          "approve": 0.99,
+          "revise": 0.01,
+          "insufficient_evidence": 0.0
+        }
+      },
+      "owner_rule": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 1.0,
+        "probabilities": {
+          "approve": 1.0,
+          "revise": 0.0,
+          "insufficient_evidence": 0.0
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 3717,
+      "output_tokens": 225
+    }
+  }
+}
