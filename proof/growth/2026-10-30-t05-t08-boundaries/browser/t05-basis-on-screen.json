@@ -2,7 +2,7 @@
   "schema": "xray.t05.basis-on-screen/v1",
   "baseUrl": "http://127.0.0.1:8137/",
   "mode": "green",
-  "startedAt": "2026-10-29T15:14:17.800Z",
+  "startedAt": "2026-10-29T15:38:10.572Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {
@@ -12,9 +12,9 @@
     }
   },
   "source": {
-    "commit": "09cf7f18e46bb3e73c91486bfce921d2a5aa2877",
-    "subject": "feat(T-05): the Takeoff items measurement list prints each area's basis under its quantity (plan area, sloped roof surface with its pitch, or why it is not established), the item row says what its counted areas rest on, and an item that adds plan areas and sloped roof surfaces is flagged # checkpoint: t05-basis-h0",
-    "changes": "M src/studio/TakeoffItemsPanel.tsx"
+    "commit": "88cea253ff9b8f076778f3dc2d7a771c7f35f8c5",
+    "subject": "test(T-05): the takeoffAreaBasis tests live in TakeoffItemsView.test.ts, so the shared suite manifest is unchanged (it is listed by E-03); breaks re-run against the one suite # checkpoint: t05-basis-h0c",
+    "changes": ""
   },
   "runs": [
     {
@@ -215,8 +215,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 149356,
-      "sha256": "9afdc9ff8e6d54d8a0414d0d417dbad22ddfd10b9a31c300429aca7c710d3688"
+      "bytes": 158292,
+      "sha256": "f431d2e582f5a4a2d1b1d4d01af77f8f652fea316fe5cd858c85dec3e78bdacd"
     },
     {
       "kind": "the item rows: Floors on plan area, Roofing on sloped roof surface",
@@ -225,8 +225,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 128927,
-      "sha256": "d54e3f6104921560409b8645b020ed1b45db93fd26588487892db8ef0dc58ac3"
+      "bytes": 128976,
+      "sha256": "f34fa0ef41116526e34dcf3c10b9369338bf99ac4d0b4706fd628a3708494715"
     },
     {
       "kind": "the Roofing row flagged: it adds a plan area and a sloped roof surface",
@@ -235,8 +235,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 133373,
-      "sha256": "2de9120d6ebdbba0d9fd40a1112fd824d42a9af47b018e55aefb3b8eb4c14f6c"
+      "bytes": 133458,
+      "sha256": "debe6745768df85fe0c190253b99549f0ed5382baec57aa061b062e76fd2b674"
     },
     {
       "kind": "after a reload: the Roofing row is still flagged",
@@ -626,5 +626,5 @@
       "browserErrors": []
     }
   ],
-  "finishedAt": "2026-10-29T15:15:24.837Z"
+  "finishedAt": "2026-10-29T15:39:06.381Z"
 }

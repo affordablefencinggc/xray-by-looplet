@@ -232,10 +232,10 @@ async function journey(browser, vp, evidence, shot) {
     ok("a basis that is not established is shown in the warning colour", warnColour === dangerColour, warnColour + " vs " + dangerColour);
     ok("the roof without a pitch is not counted, and says its surface is not established and its plan area is not the quantity", JSON.stringify(bare) === JSON.stringify([{ basis: "not-established", text: "Roof surface not established: the plan area is not the quantity", warning: true }]) && (await quantityText("Roof no pitch")).startsWith("not counted"), JSON.stringify(bare));
     // The measurement table scrolls sideways inside its own region; bring its first columns back, then the quantity cells into view.
-    await page.locator(".takeoff-measurements-table-scroll").first().evaluate((el) => { el.scrollLeft = 0; });
+    await page.locator("table.takeoff-measurements-table").evaluate((table) => { table.closest(".takeoff-measurements-table-scroll").scrollLeft = 0; });
     await showCell(measurementRow("Roof 22.5").locator("td.takeoff-number"));
     // Keep the measurement names in the picture: the quantity column is within the first 520 px of the table.
-    await page.locator(".takeoff-measurements-table-scroll").first().evaluate((el) => { el.scrollLeft = 0; }); await page.waitForTimeout(200);
+    await page.locator("table.takeoff-measurements-table").evaluate((table) => { table.closest(".takeoff-measurements-table-scroll").scrollLeft = 0; }); await page.waitForTimeout(200);
     await shot(page, vp.name, "01-measurement-list-basis.png", "the measurement list: each area's basis printed under its quantity");
 
     // 5. The item rows say what their counted areas rest on.
