@@ -1,0 +1,1279 @@
+{
+  "schema": "xray.c07.selection-batch/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-10-29T07:00:52.481Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "76d66abd0eea9c48050115ae993899bf6cb562ba",
+    "subject": "feat(C-07, U-10): window and crossing selection on the plan, shift to add and control to toggle, Select all of a kind, batch edit and batch delete that list what they will change before they change it",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "scenario": "marquee",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "while the pointer is dragged to the right a solid window rectangle is drawn",
+              "ok": true,
+              "detail": "window"
+            },
+            {
+              "name": "the window took wall 2, wall 5, the door in wall 5 and the WORKSHOP tag, and nothing else",
+              "ok": true,
+              "detail": "[\"D02\",\"WORKSHOP\",\"Wall 2\",\"Wall 5\"]"
+            },
+            {
+              "name": "the status line and the inspector say the same",
+              "ok": true,
+              "detail": "Selected: 2 walls, 1 opening, 1 room tag | 4 objects selected"
+            },
+            {
+              "name": "the marquee is gone when the button is up",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a click on the empty plan clears the selection",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "while the pointer is dragged to the left a dashed crossing rectangle is drawn",
+              "ok": true,
+              "detail": "crossing"
+            },
+            {
+              "name": "the same rectangle dragged to the left took walls 1, 2, 3 and 5, the door, the slab, the WORKSHOP tag, three grid lines and the three dimensions on walls 1, 2 and 3",
+              "ok": true,
+              "detail": "[\"D02\",\"Dimension\",\"Dimension\",\"Dimension\",\"Grid 1\",\"Grid 2\",\"Grid B\",\"Ground slab\",\"WORKSHOP\",\"Wall 1\",\"Wall 2\",\"Wall 3\",\"Wall 5\"]"
+            },
+            {
+              "name": "and the section line, which has no entry in the list, so the status line counts it",
+              "ok": true,
+              "detail": "Selected: 4 walls, 1 opening, 1 slab, 3 grid lines, 1 room tag, 3 dimensions, 1 section line"
+            },
+            {
+              "name": "it left wall 4, the STUDIO tag, the window W01 and the door D01 alone",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a window dragged with shift held added the STUDIO tag to the four already selected",
+              "ok": true,
+              "detail": "Selected: 2 walls, 1 opening, 2 room tags"
+            },
+            {
+              "name": "the same window dragged with control held toggled it out again",
+              "ok": true,
+              "detail": "[\"D02\",\"WORKSHOP\",\"Wall 2\",\"Wall 5\"]"
+            },
+            {
+              "name": "control and a click on the slab toggled the slab in",
+              "ok": true,
+              "detail": "[\"D02\",\"Ground slab\",\"WORKSHOP\",\"Wall 2\",\"Wall 5\"]"
+            },
+            {
+              "name": "and a second control click toggled it out",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Escape clears a selection of several objects",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Select all walls took all five walls",
+              "ok": true,
+              "detail": "Selected: 5 walls"
+            },
+            {
+              "name": "with shift held Select all openings added the three openings to them",
+              "ok": true,
+              "detail": "Selected: 5 walls, 3 openings"
+            },
+            {
+              "name": "a plain click on the slab selects the slab alone and the inspector shows it as one object",
+              "ok": true,
+              "detail": "Ground slab"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "batch",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the demonstration has all five walls at 2700 mm",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the two selected walls share a height, so the field shows it and is not marked mixed",
+              "ok": true,
+              "detail": "2700"
+            },
+            {
+              "name": "setting the height shows the preview, which lists exactly the two walls by id",
+              "ok": true,
+              "detail": "[\"d42ea937-b92b-4c1e-9668-0259a5f997a2\",\"dd2888d1-6c8c-42fc-b3b4-255c4b833d43\"]"
+            },
+            {
+              "name": "it counts them and says nothing has changed yet",
+              "ok": true,
+              "detail": "Set Wall height mm to 3000 on 2 walls\n\n2 items will change. Nothing has changed yet.\n\ndd2888d1 Wall 2 height 2700 -> 3000\nd42ea937 Wall 5 height 2700 -> 3000\nApply\nCancel"
+            },
+            {
+              "name": "and it shows what happens to each",
+              "ok": true,
+              "detail": "Set Wall height mm to 3000 on 2 walls\n\n2 items will change. Nothing has changed yet.\n\ndd2888d1 Wall 2 height 2700 -> 3000\nd42ea937 Wall 5 height 2700 -> 3000\nApply\nCancel"
+            },
+            {
+              "name": "while the preview is shown the saved design has not changed",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Cancel removes the preview and leaves the design exactly as it was",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Apply set walls 2 and 5 to 3000 mm and left the other three at 2700",
+              "ok": true,
+              "detail": "[[\"Wall 1\",2700],[\"Wall 2\",3000],[\"Wall 3\",2700],[\"Wall 4\",2700],[\"Wall 5\",3000]]"
+            },
+            {
+              "name": "it was one saved change",
+              "ok": true,
+              "detail": "2 to 3"
+            },
+            {
+              "name": "the preview is gone and the two walls are still selected",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Undo names the change",
+              "ok": true,
+              "detail": "Undo: edit 2 walls"
+            },
+            {
+              "name": "one Undo gives back the design as it was before the batch",
+              "ok": true,
+              "detail": "[2700,2700,2700,2700,2700]"
+            },
+            {
+              "name": "the three openings have different widths, so the field is empty and reads mixed",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a width of zero is previewed with the design's own refusal in words, listing the three openings it would have changed",
+              "ok": true,
+              "detail": "Set Opening width mm to 0 on 3 openings\n\n3 items will change. Nothing has changed yet.\n\nb97e5d41 D01 width 1800 -> 0\n3a474dda W01 width 2400 -> 0\n8b84d85d D02 width 870 -> 0\n\nOpening D01 width must be greater than 0 mm (2 more problems after this). The design was not changed.\n\nApply\nCancel"
+            },
+            {
+              "name": "Apply is not offered for it",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "and the saved design is unchanged",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a width of 900 is previewed without a refusal for the same three openings",
+              "ok": true,
+              "detail": "Set Opening width mm to 900 on 3 openings\n\n3 items will change. Nothing has changed yet.\n\nb97e5d41 D01 width 1800 -> 900\n3a474dda W01 width 2400 -> 900\n8b84d85d D02 width 870 -> 900\nApply\nCancel"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "delete",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "Delete with four objects selected shows a preview instead of deleting",
+              "ok": true,
+              "detail": "1"
+            },
+            {
+              "name": "it lists the four selected objects and the dimension on wall 2, which goes with its wall",
+              "ok": true,
+              "detail": "[\"08006880-4ce3-4ecd-a869-9355cf689b8a\",\"7400ee93-f578-4ef2-b358-ad0d7e5e01b4\",\"7da24478-e21f-4bed-999a-49eef078387e\",\"a84d78e4-c116-4ec7-a55f-2dfbe637d574\",\"ce741972-1f4e-4785-9b5d-31e5dc9c48da\"]"
+            },
+            {
+              "name": "Cancel leaves everything in place",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Delete removed walls 2 and 5, the door D02, the WORKSHOP tag and the dimension on wall 2, and nothing else",
+              "ok": true,
+              "detail": "[3,2,1,3]"
+            },
+            {
+              "name": "it was one saved change, and the selection is empty",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Undo names it",
+              "ok": true,
+              "detail": "Undo: remove 2 walls, door, room tag and dimension"
+            },
+            {
+              "name": "one Undo brings back all five objects: the design equals the one before the delete",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "heading",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the Design objects list holds every stored object of the design",
+              "ok": true,
+              "detail": "20 listed, 20 stored"
+            },
+            {
+              "name": "and its heading counts what it lists",
+              "ok": true,
+              "detail": "Design objects (20)"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "scenario": "marquee",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "while the pointer is dragged to the right a solid window rectangle is drawn",
+              "ok": true,
+              "detail": "window"
+            },
+            {
+              "name": "the window took wall 2, wall 5, the door in wall 5 and the WORKSHOP tag, and nothing else",
+              "ok": true,
+              "detail": "[\"D02\",\"WORKSHOP\",\"Wall 2\",\"Wall 5\"]"
+            },
+            {
+              "name": "the status line and the inspector say the same",
+              "ok": true,
+              "detail": "Selected: 2 walls, 1 opening, 1 room tag | 4 objects selected"
+            },
+            {
+              "name": "the marquee is gone when the button is up",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a click on the empty plan clears the selection",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "while the pointer is dragged to the left a dashed crossing rectangle is drawn",
+              "ok": true,
+              "detail": "crossing"
+            },
+            {
+              "name": "the same rectangle dragged to the left took walls 1, 2, 3 and 5, the door, the slab, the WORKSHOP tag, three grid lines and the three dimensions on walls 1, 2 and 3",
+              "ok": true,
+              "detail": "[\"D02\",\"Dimension\",\"Dimension\",\"Dimension\",\"Grid 1\",\"Grid 2\",\"Grid B\",\"Ground slab\",\"WORKSHOP\",\"Wall 1\",\"Wall 2\",\"Wall 3\",\"Wall 5\"]"
+            },
+            {
+              "name": "and the section line, which has no entry in the list, so the status line counts it",
+              "ok": true,
+              "detail": "Selected: 4 walls, 1 opening, 1 slab, 3 grid lines, 1 room tag, 3 dimensions, 1 section line"
+            },
+            {
+              "name": "it left wall 4, the STUDIO tag, the window W01 and the door D01 alone",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a window dragged with shift held added the STUDIO tag to the four already selected",
+              "ok": true,
+              "detail": "Selected: 2 walls, 1 opening, 2 room tags"
+            },
+            {
+              "name": "the same window dragged with control held toggled it out again",
+              "ok": true,
+              "detail": "[\"D02\",\"WORKSHOP\",\"Wall 2\",\"Wall 5\"]"
+            },
+            {
+              "name": "control and a click on the slab toggled the slab in",
+              "ok": true,
+              "detail": "[\"D02\",\"Ground slab\",\"WORKSHOP\",\"Wall 2\",\"Wall 5\"]"
+            },
+            {
+              "name": "and a second control click toggled it out",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Escape clears a selection of several objects",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Select all walls took all five walls",
+              "ok": true,
+              "detail": "Selected: 5 walls"
+            },
+            {
+              "name": "with shift held Select all openings added the three openings to them",
+              "ok": true,
+              "detail": "Selected: 5 walls, 3 openings"
+            },
+            {
+              "name": "a plain click on the slab selects the slab alone and the inspector shows it as one object",
+              "ok": true,
+              "detail": "Ground slab"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "batch",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the demonstration has all five walls at 2700 mm",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the two selected walls share a height, so the field shows it and is not marked mixed",
+              "ok": true,
+              "detail": "2700"
+            },
+            {
+              "name": "setting the height shows the preview, which lists exactly the two walls by id",
+              "ok": true,
+              "detail": "[\"2f637804-8ba9-4adc-bfdb-680a2412b079\",\"3d8e3820-f488-44df-9774-7f2b562f2a7a\"]"
+            },
+            {
+              "name": "it counts them and says nothing has changed yet",
+              "ok": true,
+              "detail": "Set Wall height mm to 3000 on 2 walls\n\n2 items will change. Nothing has changed yet.\n\n2f637804 Wall 2 height 2700 -> 3000\n3d8e3820 Wall 5 height 2700 -> 3000\nApply\nCancel"
+            },
+            {
+              "name": "and it shows what happens to each",
+              "ok": true,
+              "detail": "Set Wall height mm to 3000 on 2 walls\n\n2 items will change. Nothing has changed yet.\n\n2f637804 Wall 2 height 2700 -> 3000\n3d8e3820 Wall 5 height 2700 -> 3000\nApply\nCancel"
+            },
+            {
+              "name": "while the preview is shown the saved design has not changed",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Cancel removes the preview and leaves the design exactly as it was",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Apply set walls 2 and 5 to 3000 mm and left the other three at 2700",
+              "ok": true,
+              "detail": "[[\"Wall 1\",2700],[\"Wall 2\",3000],[\"Wall 3\",2700],[\"Wall 4\",2700],[\"Wall 5\",3000]]"
+            },
+            {
+              "name": "it was one saved change",
+              "ok": true,
+              "detail": "2 to 3"
+            },
+            {
+              "name": "the preview is gone and the two walls are still selected",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Undo names the change",
+              "ok": true,
+              "detail": "Undo: edit 2 walls"
+            },
+            {
+              "name": "one Undo gives back the design as it was before the batch",
+              "ok": true,
+              "detail": "[2700,2700,2700,2700,2700]"
+            },
+            {
+              "name": "the three openings have different widths, so the field is empty and reads mixed",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a width of zero is previewed with the design's own refusal in words, listing the three openings it would have changed",
+              "ok": true,
+              "detail": "Set Opening width mm to 0 on 3 openings\n\n3 items will change. Nothing has changed yet.\n\n80d5079f D01 width 1800 -> 0\n40921f58 W01 width 2400 -> 0\nbfbd4a40 D02 width 870 -> 0\n\nOpening D01 width must be greater than 0 mm (2 more problems after this). The design was not changed.\n\nApply\nCancel"
+            },
+            {
+              "name": "Apply is not offered for it",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "and the saved design is unchanged",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a width of 900 is previewed without a refusal for the same three openings",
+              "ok": true,
+              "detail": "Set Opening width mm to 900 on 3 openings\n\n3 items will change. Nothing has changed yet.\n\n80d5079f D01 width 1800 -> 900\n40921f58 W01 width 2400 -> 900\nbfbd4a40 D02 width 870 -> 900\nApply\nCancel"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "delete",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "Delete with four objects selected shows a preview instead of deleting",
+              "ok": true,
+              "detail": "1"
+            },
+            {
+              "name": "it lists the four selected objects and the dimension on wall 2, which goes with its wall",
+              "ok": true,
+              "detail": "[\"20391848-a2ab-4601-9e45-2eaf24c9f750\",\"6050f509-679b-45f4-90ef-31c22e305983\",\"b2b0c17e-4931-46e4-9acf-e05cfe3c4798\",\"c847d408-463b-4dd9-a519-3d5f9e0d4d2c\",\"eeca1b52-0bb6-4db6-b64e-b6854db770c8\"]"
+            },
+            {
+              "name": "Cancel leaves everything in place",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Delete removed walls 2 and 5, the door D02, the WORKSHOP tag and the dimension on wall 2, and nothing else",
+              "ok": true,
+              "detail": "[3,2,1,3]"
+            },
+            {
+              "name": "it was one saved change, and the selection is empty",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Undo names it",
+              "ok": true,
+              "detail": "Undo: remove 2 walls, door, room tag and dimension"
+            },
+            {
+              "name": "one Undo brings back all five objects: the design equals the one before the delete",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "heading",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the Design objects list holds every stored object of the design",
+              "ok": true,
+              "detail": "20 listed, 20 stored"
+            },
+            {
+              "name": "and its heading counts what it lists",
+              "ok": true,
+              "detail": "Design objects (20)"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the plan with a window rectangle being dragged to the right across the right half of the demonstration, the button still down",
+      "file": "runs/desktop-1280x800/01-window-in-progress.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 145843,
+      "sha256": "0c9761588e19538c187e8e00d2f470d80d41b281fbf3227b4501314510ac2d79"
+    },
+    {
+      "kind": "the demonstration after the crossing was released: every object it touched is drawn in the selection colour, the status line counts them, and the inspector lists them by kind",
+      "file": "runs/desktop-1280x800/02-crossing-selection.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 154294,
+      "sha256": "d80b94347b8b7b06d11fd4406a7e1b93ce3b40b8bd6649ea465594790dea141e"
+    },
+    {
+      "kind": "the inspector with a batch edit waiting: Wall height 3000 for the two selected walls, the preview listing the two walls by id and label with what changes, the count, and the Apply and Cancel buttons; nothing has changed yet",
+      "file": "runs/desktop-1280x800/03-batch-preview.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 159708,
+      "sha256": "8cdbee6102a979a540f9338e7559b7aff76aafe1e4d992099bfee6f16302c74e"
+    },
+    {
+      "kind": "the inspector with all three openings selected: the Opening width field is empty with the word mixed because the widths differ (1800, 870 and 2400 mm)",
+      "file": "runs/desktop-1280x800/04-mixed-values.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 158353,
+      "sha256": "20605a945040918b6872cf1bb6420e78fedce8d10988d63588865da1e6f4fbda"
+    },
+    {
+      "kind": "the inspector with a batch delete waiting: the preview lists wall 2, wall 5, the door D02, the WORKSHOP tag and the dimension on wall 2 (which was not selected but goes with its wall), the count and the Delete and Cancel buttons",
+      "file": "runs/desktop-1280x800/05-delete-preview.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 163457,
+      "sha256": "22ed3ba8831172114d4ecf1fc344cb40de525f1b5c6a0dba45f4a6907fe6ea91"
+    },
+    {
+      "kind": "the Design objects list opened in the inspector: its heading and the objects under it, every wall, opening, slab, roof, dimension, grid line and room tag of the design",
+      "file": "runs/desktop-1280x800/06-design-objects-heading.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 145133,
+      "sha256": "e9835f84aaf55de5e910b207e7f19cc8ecae1f56477d59b953e56251ebf2739d"
+    },
+    {
+      "kind": "the plan with a window rectangle being dragged to the right across the right half of the demonstration, the button still down",
+      "file": "runs/tablet-834x1112/01-window-in-progress.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 152218,
+      "sha256": "6f526820125181cd81bc6dcc38579d5a23a6d980041123dc1521fa83f1ae48e6"
+    },
+    {
+      "kind": "the demonstration after the crossing was released: every object it touched is drawn in the selection colour, the status line counts them, and the inspector lists them by kind",
+      "file": "runs/tablet-834x1112/02-crossing-selection.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 154783,
+      "sha256": "e9582b75cebab4680da54aad6cb0d5de2006e87273a8e9031e5cd9418f9a0ff2"
+    },
+    {
+      "kind": "the inspector with a batch edit waiting: Wall height 3000 for the two selected walls, the preview listing the two walls by id and label with what changes, the count, and the Apply and Cancel buttons; nothing has changed yet",
+      "file": "runs/tablet-834x1112/03-batch-preview.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 146123,
+      "sha256": "6f60d60804c954c01fa34a232228b6c1d873dd1b23a3b6995be176d6b1979ba8"
+    },
+    {
+      "kind": "the inspector with all three openings selected: the Opening width field is empty with the word mixed because the widths differ (1800, 870 and 2400 mm)",
+      "file": "runs/tablet-834x1112/04-mixed-values.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 153484,
+      "sha256": "9709b7d0eb67a4ad1aa01148eaf22f959742809c92f7ac9e8da8def6c982a510"
+    },
+    {
+      "kind": "the inspector with a batch delete waiting: the preview lists wall 2, wall 5, the door D02, the WORKSHOP tag and the dimension on wall 2 (which was not selected but goes with its wall), the count and the Delete and Cancel buttons",
+      "file": "runs/tablet-834x1112/05-delete-preview.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 147435,
+      "sha256": "88ebcb81fc90c9521b4ff283a97ef801fe14cf5d65d4672fe9d9ab592d925062"
+    },
+    {
+      "kind": "the Design objects list opened in the inspector: its heading and the objects under it, every wall, opening, slab, roof, dimension, grid line and room tag of the design",
+      "file": "runs/tablet-834x1112/06-design-objects-heading.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 139763,
+      "sha256": "255edff02d38a9f5781a19ef9612bd089fa7e9c7c36fb77ecaed039f4c2c6119"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "scenario": "marquee",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "while the pointer is dragged to the right a solid window rectangle is drawn",
+          "ok": true,
+          "detail": "window"
+        },
+        {
+          "name": "the window took wall 2, wall 5, the door in wall 5 and the WORKSHOP tag, and nothing else",
+          "ok": true,
+          "detail": "[\"D02\",\"WORKSHOP\",\"Wall 2\",\"Wall 5\"]"
+        },
+        {
+          "name": "the status line and the inspector say the same",
+          "ok": true,
+          "detail": "Selected: 2 walls, 1 opening, 1 room tag | 4 objects selected"
+        },
+        {
+          "name": "the marquee is gone when the button is up",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a click on the empty plan clears the selection",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "while the pointer is dragged to the left a dashed crossing rectangle is drawn",
+          "ok": true,
+          "detail": "crossing"
+        },
+        {
+          "name": "the same rectangle dragged to the left took walls 1, 2, 3 and 5, the door, the slab, the WORKSHOP tag, three grid lines and the three dimensions on walls 1, 2 and 3",
+          "ok": true,
+          "detail": "[\"D02\",\"Dimension\",\"Dimension\",\"Dimension\",\"Grid 1\",\"Grid 2\",\"Grid B\",\"Ground slab\",\"WORKSHOP\",\"Wall 1\",\"Wall 2\",\"Wall 3\",\"Wall 5\"]"
+        },
+        {
+          "name": "and the section line, which has no entry in the list, so the status line counts it",
+          "ok": true,
+          "detail": "Selected: 4 walls, 1 opening, 1 slab, 3 grid lines, 1 room tag, 3 dimensions, 1 section line"
+        },
+        {
+          "name": "it left wall 4, the STUDIO tag, the window W01 and the door D01 alone",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a window dragged with shift held added the STUDIO tag to the four already selected",
+          "ok": true,
+          "detail": "Selected: 2 walls, 1 opening, 2 room tags"
+        },
+        {
+          "name": "the same window dragged with control held toggled it out again",
+          "ok": true,
+          "detail": "[\"D02\",\"WORKSHOP\",\"Wall 2\",\"Wall 5\"]"
+        },
+        {
+          "name": "control and a click on the slab toggled the slab in",
+          "ok": true,
+          "detail": "[\"D02\",\"Ground slab\",\"WORKSHOP\",\"Wall 2\",\"Wall 5\"]"
+        },
+        {
+          "name": "and a second control click toggled it out",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Escape clears a selection of several objects",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Select all walls took all five walls",
+          "ok": true,
+          "detail": "Selected: 5 walls"
+        },
+        {
+          "name": "with shift held Select all openings added the three openings to them",
+          "ok": true,
+          "detail": "Selected: 5 walls, 3 openings"
+        },
+        {
+          "name": "a plain click on the slab selects the slab alone and the inspector shows it as one object",
+          "ok": true,
+          "detail": "Ground slab"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "batch",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the demonstration has all five walls at 2700 mm",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the two selected walls share a height, so the field shows it and is not marked mixed",
+          "ok": true,
+          "detail": "2700"
+        },
+        {
+          "name": "setting the height shows the preview, which lists exactly the two walls by id",
+          "ok": true,
+          "detail": "[\"d42ea937-b92b-4c1e-9668-0259a5f997a2\",\"dd2888d1-6c8c-42fc-b3b4-255c4b833d43\"]"
+        },
+        {
+          "name": "it counts them and says nothing has changed yet",
+          "ok": true,
+          "detail": "Set Wall height mm to 3000 on 2 walls\n\n2 items will change. Nothing has changed yet.\n\ndd2888d1 Wall 2 height 2700 -> 3000\nd42ea937 Wall 5 height 2700 -> 3000\nApply\nCancel"
+        },
+        {
+          "name": "and it shows what happens to each",
+          "ok": true,
+          "detail": "Set Wall height mm to 3000 on 2 walls\n\n2 items will change. Nothing has changed yet.\n\ndd2888d1 Wall 2 height 2700 -> 3000\nd42ea937 Wall 5 height 2700 -> 3000\nApply\nCancel"
+        },
+        {
+          "name": "while the preview is shown the saved design has not changed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Cancel removes the preview and leaves the design exactly as it was",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Apply set walls 2 and 5 to 3000 mm and left the other three at 2700",
+          "ok": true,
+          "detail": "[[\"Wall 1\",2700],[\"Wall 2\",3000],[\"Wall 3\",2700],[\"Wall 4\",2700],[\"Wall 5\",3000]]"
+        },
+        {
+          "name": "it was one saved change",
+          "ok": true,
+          "detail": "2 to 3"
+        },
+        {
+          "name": "the preview is gone and the two walls are still selected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Undo names the change",
+          "ok": true,
+          "detail": "Undo: edit 2 walls"
+        },
+        {
+          "name": "one Undo gives back the design as it was before the batch",
+          "ok": true,
+          "detail": "[2700,2700,2700,2700,2700]"
+        },
+        {
+          "name": "the three openings have different widths, so the field is empty and reads mixed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a width of zero is previewed with the design's own refusal in words, listing the three openings it would have changed",
+          "ok": true,
+          "detail": "Set Opening width mm to 0 on 3 openings\n\n3 items will change. Nothing has changed yet.\n\nb97e5d41 D01 width 1800 -> 0\n3a474dda W01 width 2400 -> 0\n8b84d85d D02 width 870 -> 0\n\nOpening D01 width must be greater than 0 mm (2 more problems after this). The design was not changed.\n\nApply\nCancel"
+        },
+        {
+          "name": "Apply is not offered for it",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "and the saved design is unchanged",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a width of 900 is previewed without a refusal for the same three openings",
+          "ok": true,
+          "detail": "Set Opening width mm to 900 on 3 openings\n\n3 items will change. Nothing has changed yet.\n\nb97e5d41 D01 width 1800 -> 900\n3a474dda W01 width 2400 -> 900\n8b84d85d D02 width 870 -> 900\nApply\nCancel"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "delete",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "Delete with four objects selected shows a preview instead of deleting",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "name": "it lists the four selected objects and the dimension on wall 2, which goes with its wall",
+          "ok": true,
+          "detail": "[\"08006880-4ce3-4ecd-a869-9355cf689b8a\",\"7400ee93-f578-4ef2-b358-ad0d7e5e01b4\",\"7da24478-e21f-4bed-999a-49eef078387e\",\"a84d78e4-c116-4ec7-a55f-2dfbe637d574\",\"ce741972-1f4e-4785-9b5d-31e5dc9c48da\"]"
+        },
+        {
+          "name": "Cancel leaves everything in place",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Delete removed walls 2 and 5, the door D02, the WORKSHOP tag and the dimension on wall 2, and nothing else",
+          "ok": true,
+          "detail": "[3,2,1,3]"
+        },
+        {
+          "name": "it was one saved change, and the selection is empty",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Undo names it",
+          "ok": true,
+          "detail": "Undo: remove 2 walls, door, room tag and dimension"
+        },
+        {
+          "name": "one Undo brings back all five objects: the design equals the one before the delete",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "heading",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the Design objects list holds every stored object of the design",
+          "ok": true,
+          "detail": "20 listed, 20 stored"
+        },
+        {
+          "name": "and its heading counts what it lists",
+          "ok": true,
+          "detail": "Design objects (20)"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "marquee",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "while the pointer is dragged to the right a solid window rectangle is drawn",
+          "ok": true,
+          "detail": "window"
+        },
+        {
+          "name": "the window took wall 2, wall 5, the door in wall 5 and the WORKSHOP tag, and nothing else",
+          "ok": true,
+          "detail": "[\"D02\",\"WORKSHOP\",\"Wall 2\",\"Wall 5\"]"
+        },
+        {
+          "name": "the status line and the inspector say the same",
+          "ok": true,
+          "detail": "Selected: 2 walls, 1 opening, 1 room tag | 4 objects selected"
+        },
+        {
+          "name": "the marquee is gone when the button is up",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a click on the empty plan clears the selection",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "while the pointer is dragged to the left a dashed crossing rectangle is drawn",
+          "ok": true,
+          "detail": "crossing"
+        },
+        {
+          "name": "the same rectangle dragged to the left took walls 1, 2, 3 and 5, the door, the slab, the WORKSHOP tag, three grid lines and the three dimensions on walls 1, 2 and 3",
+          "ok": true,
+          "detail": "[\"D02\",\"Dimension\",\"Dimension\",\"Dimension\",\"Grid 1\",\"Grid 2\",\"Grid B\",\"Ground slab\",\"WORKSHOP\",\"Wall 1\",\"Wall 2\",\"Wall 3\",\"Wall 5\"]"
+        },
+        {
+          "name": "and the section line, which has no entry in the list, so the status line counts it",
+          "ok": true,
+          "detail": "Selected: 4 walls, 1 opening, 1 slab, 3 grid lines, 1 room tag, 3 dimensions, 1 section line"
+        },
+        {
+          "name": "it left wall 4, the STUDIO tag, the window W01 and the door D01 alone",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a window dragged with shift held added the STUDIO tag to the four already selected",
+          "ok": true,
+          "detail": "Selected: 2 walls, 1 opening, 2 room tags"
+        },
+        {
+          "name": "the same window dragged with control held toggled it out again",
+          "ok": true,
+          "detail": "[\"D02\",\"WORKSHOP\",\"Wall 2\",\"Wall 5\"]"
+        },
+        {
+          "name": "control and a click on the slab toggled the slab in",
+          "ok": true,
+          "detail": "[\"D02\",\"Ground slab\",\"WORKSHOP\",\"Wall 2\",\"Wall 5\"]"
+        },
+        {
+          "name": "and a second control click toggled it out",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Escape clears a selection of several objects",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Select all walls took all five walls",
+          "ok": true,
+          "detail": "Selected: 5 walls"
+        },
+        {
+          "name": "with shift held Select all openings added the three openings to them",
+          "ok": true,
+          "detail": "Selected: 5 walls, 3 openings"
+        },
+        {
+          "name": "a plain click on the slab selects the slab alone and the inspector shows it as one object",
+          "ok": true,
+          "detail": "Ground slab"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "batch",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the demonstration has all five walls at 2700 mm",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the two selected walls share a height, so the field shows it and is not marked mixed",
+          "ok": true,
+          "detail": "2700"
+        },
+        {
+          "name": "setting the height shows the preview, which lists exactly the two walls by id",
+          "ok": true,
+          "detail": "[\"2f637804-8ba9-4adc-bfdb-680a2412b079\",\"3d8e3820-f488-44df-9774-7f2b562f2a7a\"]"
+        },
+        {
+          "name": "it counts them and says nothing has changed yet",
+          "ok": true,
+          "detail": "Set Wall height mm to 3000 on 2 walls\n\n2 items will change. Nothing has changed yet.\n\n2f637804 Wall 2 height 2700 -> 3000\n3d8e3820 Wall 5 height 2700 -> 3000\nApply\nCancel"
+        },
+        {
+          "name": "and it shows what happens to each",
+          "ok": true,
+          "detail": "Set Wall height mm to 3000 on 2 walls\n\n2 items will change. Nothing has changed yet.\n\n2f637804 Wall 2 height 2700 -> 3000\n3d8e3820 Wall 5 height 2700 -> 3000\nApply\nCancel"
+        },
+        {
+          "name": "while the preview is shown the saved design has not changed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Cancel removes the preview and leaves the design exactly as it was",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Apply set walls 2 and 5 to 3000 mm and left the other three at 2700",
+          "ok": true,
+          "detail": "[[\"Wall 1\",2700],[\"Wall 2\",3000],[\"Wall 3\",2700],[\"Wall 4\",2700],[\"Wall 5\",3000]]"
+        },
+        {
+          "name": "it was one saved change",
+          "ok": true,
+          "detail": "2 to 3"
+        },
+        {
+          "name": "the preview is gone and the two walls are still selected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Undo names the change",
+          "ok": true,
+          "detail": "Undo: edit 2 walls"
+        },
+        {
+          "name": "one Undo gives back the design as it was before the batch",
+          "ok": true,
+          "detail": "[2700,2700,2700,2700,2700]"
+        },
+        {
+          "name": "the three openings have different widths, so the field is empty and reads mixed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a width of zero is previewed with the design's own refusal in words, listing the three openings it would have changed",
+          "ok": true,
+          "detail": "Set Opening width mm to 0 on 3 openings\n\n3 items will change. Nothing has changed yet.\n\n80d5079f D01 width 1800 -> 0\n40921f58 W01 width 2400 -> 0\nbfbd4a40 D02 width 870 -> 0\n\nOpening D01 width must be greater than 0 mm (2 more problems after this). The design was not changed.\n\nApply\nCancel"
+        },
+        {
+          "name": "Apply is not offered for it",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "and the saved design is unchanged",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a width of 900 is previewed without a refusal for the same three openings",
+          "ok": true,
+          "detail": "Set Opening width mm to 900 on 3 openings\n\n3 items will change. Nothing has changed yet.\n\n80d5079f D01 width 1800 -> 900\n40921f58 W01 width 2400 -> 900\nbfbd4a40 D02 width 870 -> 900\nApply\nCancel"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "delete",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "Delete with four objects selected shows a preview instead of deleting",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "name": "it lists the four selected objects and the dimension on wall 2, which goes with its wall",
+          "ok": true,
+          "detail": "[\"20391848-a2ab-4601-9e45-2eaf24c9f750\",\"6050f509-679b-45f4-90ef-31c22e305983\",\"b2b0c17e-4931-46e4-9acf-e05cfe3c4798\",\"c847d408-463b-4dd9-a519-3d5f9e0d4d2c\",\"eeca1b52-0bb6-4db6-b64e-b6854db770c8\"]"
+        },
+        {
+          "name": "Cancel leaves everything in place",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Delete removed walls 2 and 5, the door D02, the WORKSHOP tag and the dimension on wall 2, and nothing else",
+          "ok": true,
+          "detail": "[3,2,1,3]"
+        },
+        {
+          "name": "it was one saved change, and the selection is empty",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Undo names it",
+          "ok": true,
+          "detail": "Undo: remove 2 walls, door, room tag and dimension"
+        },
+        {
+          "name": "one Undo brings back all five objects: the design equals the one before the delete",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "heading",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the Design objects list holds every stored object of the design",
+          "ok": true,
+          "detail": "20 listed, 20 stored"
+        },
+        {
+          "name": "and its heading counts what it lists",
+          "ok": true,
+          "detail": "Design objects (20)"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-10-29T07:11:34.351Z"
+}
