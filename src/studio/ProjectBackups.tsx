@@ -6,7 +6,7 @@ import { BackupRestoreReview } from "./BackupRestoreReview";
 import { useStudio } from "./store";
 import { createBrowserPlanStore } from "./documents";
 import { createBrowserPhotoStore } from "./evidence";
-import { BACKUP_EXCLUSIONS, MAX_BACKUP_BYTES, backupContents, captureProjectBackup, parseProjectBackup, type BackupRecords, type ProjectBackup } from "./projectBackup";
+import { BACKUP_EXCLUSIONS, MAX_BACKUP_BYTES, backupContents, backupImportProblem, captureProjectBackup, parseProjectBackup, type BackupRecords, type ProjectBackup } from "./projectBackup";
 import { projectBackupAccessForProject, readBackupRecords, storeProjectBackup, storeProjectBackupForProject, updateProjectBackupSummaryForProject, type BackupSummary } from "./projectBackupStorage";
 import "./projectBackups.css";
 
@@ -103,7 +103,9 @@ function BackupLibrary({ onClose }: { onClose: () => void }) {
     await run(projectId, async () => {
       assertBackupScope(projectId);
       if (file.size > MAX_BACKUP_BYTES) throw Error("Backup exceeds the 200 MB package limit.");
-      const value = await parseProjectBackup(await file.text());
+      let value: ProjectBackup;
+      try { value = await parseProjectBackup(await file.text()); }
+      catch (failure) { throw Error(backupImportProblem(failure)); }
       assertBackupScope(projectId);
       setPreview({ projectId, value, imported: true, label: value.name });
     });

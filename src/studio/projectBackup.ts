@@ -210,6 +210,18 @@ export async function validateProjectBackup(input: unknown): Promise<ProjectBack
   }
   return value;
 }
+/**
+ * Q-12: why a file opened through Import backup was refused, in the person's words. The parser's own sentence ("Unexpected token
+ * ...", a schema path) is never shown; a refusal that is already a plain sentence (the size limit, an older format) is kept.
+ */
+export function backupImportProblem(error: unknown): string {
+  const tail = "Nothing was imported and your backups are unchanged.";
+  if (error instanceof SyntaxError) return `This file is not an X-Ray backup package (it is not a backup file). ${tail}`;
+  if (error instanceof Error && (error.name === "ZodError" || /^\s*\[\s*\{/.test(error.message)))
+    return `This file is not an X-Ray backup package X-Ray can read (it does not match the backup format). ${tail}`;
+  if (error instanceof Error && error.message.trim()) return error.message;
+  return `The file could not be read as a backup. ${tail}`;
+}
 export async function parseProjectBackup(serialized: string): Promise<ProjectBackup> {
   if (serialized.length > MAX_BACKUP_BYTES || new Blob([serialized]).size > MAX_BACKUP_BYTES) throw Error("Backup exceeds the 200 MB package limit.");
   return validateProjectBackup(JSON.parse(serialized));

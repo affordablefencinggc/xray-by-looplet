@@ -11,7 +11,7 @@ import { createEmptyInventory } from "./construction/inventory.ts";
 import { changeAuthoredSheets, reviewAuthoredSheetArchive } from "./architect/authoredSheetSet.ts";
 import { createSheetLifecycle, changeSheetLifecycle, sheetSourceIdentity } from "./sheetLifecycle.ts";
 import { emptyPriceBookLibrary } from "./pricing/priceBooks.ts";
-import { BACKUP_EXCLUSIONS, BACKUP_FORMAT, backupContents, backupDigest, captureProjectBackup, decodeBackupBytes, emptyBackupRecords, parseProjectBackup, validateProjectBackup, type BackupCapturePort } from "./projectBackup.ts";
+import { BACKUP_EXCLUSIONS, BACKUP_FORMAT, backupContents, backupImportProblem, backupDigest, captureProjectBackup, decodeBackupBytes, emptyBackupRecords, parseProjectBackup, validateProjectBackup, type BackupCapturePort } from "./projectBackup.ts";
 import { addModelIssueComment, createModelIssue, filterModelIssues, modelIssueArchive, modelIssueStorageKey, modelIssuesCsv, parseModelIssueArchive, readModelIssues, writeModelIssues } from "./modelIssues.ts";
 import { parseStoredModelViewRecord } from "./modelViewSnapshot.ts";
 import { browserRestorePorts } from "./workspaceRestoreStorage.ts";
@@ -484,5 +484,30 @@ describe("B-09 the Not included list names every record family a backup leaves b
   ];
   for (const [family, words] of leftBehind) it(`names ${family}`, () => {
     assert.ok(BACKUP_EXCLUSIONS.some((line) => words.test(line)), `Not included must name ${family}: ${BACKUP_EXCLUSIONS.join(" | ")}`);
+  });
+});
+
+// Q-12: a file that is not a backup, opened through Backups > Import backup, is refused in words, never with the parser's own sentence.
+describe("Q-12 importing a file that is not a backup says so in words", () => {
+  const refuse = async (text: string) => { try { await parseProjectBackup(text); } catch (error) { return backupImportProblem(error); } return "accepted"; };
+  it("a text file named .json", async () => {
+    const message = await refuse("hello, this is a shopping list");
+    assert.equal(message, "This file is not an X-Ray backup package (it is not a backup file). Nothing was imported and your backups are unchanged.");
+  });
+  it("a JSON file that is not a backup", async () => {
+    const message = await refuse(JSON.stringify({ hello: 1 }));
+    assert.equal(message, "This file is not an X-Ray backup package X-Ray can read (it does not match the backup format). Nothing was imported and your backups are unchanged.");
+  });
+  it("an empty file", async () => {
+    assert.match(await refuse(""), /^This file is not an X-Ray backup package \(it is not a backup file\)/);
+  });
+  it("a refusal that is already in plain words is kept", () => {
+    assert.equal(backupImportProblem(Error("Backup exceeds the 200 MB package limit.")), "Backup exceeds the 200 MB package limit.");
+  });
+  it("never shows the parser's own sentence", async () => {
+    for (const text of ["{", "[1,2", String.fromCharCode(0, 1), "<html></html>"]) {
+      const message = await refuse(text);
+      assert.doesNotMatch(message, /Unexpected|JSON|token|position|Zod|expected/i, text);
+    }
   });
 });
