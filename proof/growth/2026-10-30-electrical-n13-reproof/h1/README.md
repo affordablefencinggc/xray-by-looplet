@@ -37,7 +37,7 @@ The MVA phone and tablet states are separately named in the final desktop captur
 
 ## Executed checks
 
-- Historical tests-first red evidence for the H0 source change: [red instrumentation tests](../2026-10-27-electrical-loops/h0/red-instrumentation-tests.log). Current focused N-13 source tests passed 13/13 on the current branch: [focused test log](../h0/focused-tests-current-integration.log).
+- Historical tests-first red evidence for the H0 source change: [red instrumentation tests](../../2026-10-27-electrical-loops/h0/red-instrumentation-tests.log). Current focused N-13 source tests passed 13/13 on the current branch: [focused test log](../h0/focused-tests-current-integration.log).
 - `node scripts/run-src-tests.mjs`: exit 0; 5,514 tests across 14 suite summaries, 5,513 passed, 1 skipped, 0 failed: [source suite log](../h2/gates/source-tests.log).
 - Exact `npx tsc --noEmit`: exit 0: [TypeScript log](../h2/gates/tsc-noEmit.log).
 - `npm run build`: exit 0 under a Windows Job Object 20% hard CPU cap, read back before resume. The cap log records 32 logical processors and zero active job processes after exit. `DATABASE_URL` was unset, so the migration script reports its local skip. Vite emitted chunk-size and ineffective dynamic-import warnings: [build stdout](../h2/gates/npm-build.stdout.log), [build stderr](../h2/gates/npm-build.stderr.log), [cap record](../h2/gates/npm-build-cap.json).
@@ -49,3 +49,4 @@ The MVA phone and tablet states are separately named in the final desktop captur
 ## Remaining limits
 
 Inputs are synthetic or typed by the user. There is no drawing-file or native loop-diagram parsing, installed instrument or wiring check, process validation, encoded standard, safety or compliance conclusion, or qualified engineering review. The result remains draft and unverified. No production, native-app or hardware claim is made.
+

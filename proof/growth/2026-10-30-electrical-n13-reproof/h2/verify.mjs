@@ -127,8 +127,16 @@ assert.ok(screenshotLinks.every(existsSync), "one or more linked screenshots are
 const focused = read(rel("h0/focused-tests-current-integration.log"));
 assert.match(focused, /tests 13[\s\S]*pass 13[\s\S]*fail 0/);
 check("step record", "all 20 final captures linked; focused N-13 tests passed 13/13");
+for (const document of [rel("h1/README.md"), rel("h1/steps/N-13.md")]) {
+  const markdown = read(document);
+  const links = [...markdown.matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]).filter((href) => !/^https?:/.test(href));
+  const missing = links.filter((href) => !existsSync(resolve(root, dirname(document), href.split("#")[0])));
+  assert.deepEqual(missing, [], `${document} has missing relative links: ${missing.join(", ")}`);
+}
+check("proof links", "all relative links in the H1 README and N-13 step resolve");
 
 console.log(`N-13 H2 verification passed at ${git("rev-parse", "HEAD")}. No application source, test manifest, register, or public coverage changed on this branch.`);
+
 
 
 
