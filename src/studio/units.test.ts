@@ -120,3 +120,60 @@ test("exports say their units: values stay metric whatever is shown", () => {
   assert.equal(unitsNote("metric"), "Units: metric (lengths in m, areas in m², counts each).");
   assert.equal(unitsNote("imperial"), "Units: metric (lengths in m, areas in m², counts each). The screen was set to imperial; exported values stay metric.");
 });
+
+// U-11 delivery 2 (chief, 2026-10-29): rates are stored metric and shown and typed per ft, sq ft or cu yd when imperial is chosen.
+// The conversions are exact decimal arithmetic, not floating point: a rate per ft is the rate per m x 0.3048 exactly, and back.
+import { rateToImperial, rateToMetric, quantityToImperial, quantityToMetric, imperialUnitOf, metricUnitOf, roundDecimal } from "./units.ts";
+
+test("a stored metric rate shown per imperial unit is the exact product", () => {
+  assert.equal(rateToImperial("45", "m"), "13.716");          // 45 x 0.3048
+  assert.equal(rateToImperial("12.34", "m"), "3.761232");     // 12.34 x 0.3048
+  assert.equal(rateToImperial("100", "m2"), "9.290304");      // 100 x 0.09290304
+  assert.equal(rateToImperial("50", "m3"), "38.2277428992");  // 50 x 0.764554857984
+  assert.equal(rateToImperial("0.000001", "m"), "0.0000003048");
+});
+
+test("a rate typed per imperial unit is stored per metric unit, exactly when it divides and rounded half-up to 6 decimals when it does not", () => {
+  assert.equal(rateToMetric("13.716", "ft"), "45");
+  assert.equal(rateToMetric("9.290304", "sq ft"), "100");
+  assert.equal(rateToMetric("38.2277428992", "cu yd"), "50");
+  assert.equal(rateToMetric("13", "ft"), "42.650919");        // 13 / 0.3048 = 42.6509186351...
+  assert.equal(rateToMetric("1", "sq ft"), "10.76391");       // 1 / 0.09290304 = 10.7639104167... -> 10.763910
+  assert.equal(rateToMetric("1", "cu yd"), "1.307951");       // 1 / 0.764554857984 = 1.3079506193...
+  assert.equal(rateToMetric("$13.716", "ft"), "45", "a leading dollar sign is not part of the number");
+  assert.equal(rateToMetric("1,000", "ft"), null, "separators are not guessed");
+});
+
+test("round trips leave the stored metric rate unchanged, and a typed imperial rate reads back as typed", () => {
+  const metric = ["45", "12.34", "0.01", "999999.999999", "85.5", "3.333333", "0.000001", "100"];
+  for (const unit of ["m", "m2", "m3"] as const) for (const rate of metric) {
+    assert.equal(rateToMetric(rateToImperial(rate, unit)!, imperialUnitOf(unit)!), rate, `${rate} per ${unit}`);
+  }
+  const typed = ["13", "13.5", "13.72", "7.25", "0.99", "1234.5678", "2.000001", "0.5"];
+  for (const unit of ["ft", "sq ft", "cu yd"] as const) for (const rate of typed) {
+    const decimals = rate.includes(".") ? rate.split(".")[1].length : 0;
+    const back = roundDecimal(rateToImperial(rateToMetric(rate, unit)!, metricUnitOf(unit)!)!, decimals);
+    assert.equal(back, rate, `${rate} per ${unit} -> ${rateToMetric(rate, unit)} per ${metricUnitOf(unit)} -> ${back}`);
+  }
+});
+
+test("quantities convert to 6 decimals, and a takeoff quantity survives the trip to feet and back", () => {
+  assert.equal(quantityToImperial("4", "m"), "13.12336");     // 4 / 0.3048 = 13.1233595801...
+  assert.equal(quantityToMetric("13.12336", "ft"), "4");      // 13.12336 x 0.3048 = 4.000000128 -> 4.000000
+  assert.equal(quantityToImperial("20", "m2"), "215.278208"); // 20 / 0.09290304 = 215.2782083...
+  assert.equal(quantityToMetric("215.278208", "sq ft"), "20");
+  assert.equal(quantityToMetric("100", "sq ft"), "9.290304");
+  for (const q of ["4", "4.4", "12.35", "0.01", "99.99", "1234.56"]) {
+    for (const unit of ["m", "m2", "m3"] as const) assert.equal(quantityToMetric(quantityToImperial(q, unit)!, imperialUnitOf(unit)!), q, `${q} ${unit}`);
+  }
+});
+
+test("unit names: metric m, m2, m3 pair with ft, sq ft, cu yd; common spellings are read; anything else has no pair", () => {
+  assert.equal(imperialUnitOf("m"), "ft"); assert.equal(imperialUnitOf("m²"), "sq ft"); assert.equal(imperialUnitOf("M2"), "sq ft"); assert.equal(imperialUnitOf("m3"), "cu yd");
+  assert.equal(imperialUnitOf("each"), null); assert.equal(imperialUnitOf("hour"), null);
+  for (const name of ["ft", "feet", "LF", "lin ft"]) assert.equal(metricUnitOf(name), "m", name);
+  for (const name of ["sq ft", "sqft", "ft2", "ft²", "SF"]) assert.equal(metricUnitOf(name), "m2", name);
+  for (const name of ["cu yd", "yd3", "yd³", "CY"]) assert.equal(metricUnitOf(name), "m3", name);
+  assert.equal(metricUnitOf("m"), null, "a metric unit is not an imperial one");
+  assert.equal(roundDecimal("3.7612325", 6), "3.761233"); assert.equal(roundDecimal("13.7159999", 2), "13.72"); assert.equal(roundDecimal("45.000", 2), "45");
+});

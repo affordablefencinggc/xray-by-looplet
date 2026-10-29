@@ -167,3 +167,76 @@ export function unitsNote(system: UnitSystem): string {
   const base = "Units: metric (lengths in m, areas in m², counts each).";
   return system === "imperial" ? `${base} The screen was set to imperial; exported values stay metric.` : base;
 }
+
+/*
+ * U-11 delivery 2: rates and quantities in pricing are decimal strings (a rate may have up to 6 decimals). They convert with exact decimal
+ * arithmetic, never floating point: per ft = per m x 0.3048 exactly, and per m = per ft / 0.3048 rounded half-up to 6 decimals only when the
+ * division does not end. A stored metric rate shown per ft and read back is therefore the same stored rate, digit for digit.
+ */
+type Dec = { n: bigint; s: number };
+const DECIMAL = /^(\d+)(?:\.(\d+))?$/;
+function parseDecimal(text: string): Dec | null {
+  const match = text.trim().replace(/^\$\s*/, "").match(DECIMAL);
+  if (!match) return null;
+  const fraction = match[2] ?? "";
+  return { n: BigInt(match[1] + fraction), s: fraction.length };
+}
+function decimalText(value: Dec): string {
+  const digits = value.n.toString().padStart(value.s + 1, "0");
+  const whole = digits.slice(0, digits.length - value.s), fraction = digits.slice(digits.length - value.s).replace(/0+$/, "");
+  return fraction ? `${whole}.${fraction}` : whole;
+}
+const pow10 = (k: number) => 10n ** BigInt(k);
+/** a / b, rounded half-up to the given number of decimals (both positive). */
+function divideRounded(a: Dec, b: Dec, places: number): Dec {
+  const numerator = a.n * pow10(b.s + places), denominator = b.n * pow10(a.s);
+  return { n: (2n * numerator + denominator) / (2n * denominator), s: places };
+}
+const multiply = (a: Dec, b: Dec): Dec => ({ n: a.n * b.n, s: a.s + b.s });
+
+export type MetricPricingUnit = "m" | "m2" | "m3";
+export type ImperialPricingUnit = "ft" | "sq ft" | "cu yd";
+const FACTOR: Record<MetricPricingUnit, Dec> = { m: parseDecimal("0.3048")!, m2: parseDecimal("0.09290304")!, m3: parseDecimal("0.764554857984")! };
+const PAIR: Record<MetricPricingUnit, ImperialPricingUnit> = { m: "ft", m2: "sq ft", m3: "cu yd" };
+const unitKey = (unit: string) => unit.trim().toLowerCase().replace(/\s+/g, " ").replace("²", "2").replace("³", "3");
+
+/** The imperial unit shown for a stored metric pricing unit (m, m2, m3 and their spellings), or null for units with no pair (each, hour, kg ...). */
+export function imperialUnitOf(unit: string): ImperialPricingUnit | null {
+  const key = unitKey(unit);
+  return key === "m" ? "ft" : key === "m2" || key === "sq m" ? "sq ft" : key === "m3" || key === "cu m" ? "cu yd" : null;
+}
+/** The metric unit an imperial pricing unit is stored in, reading the common spellings; null when the unit is not imperial. */
+export function metricUnitOf(unit: string): MetricPricingUnit | null {
+  const key = unitKey(unit);
+  if (["ft", "feet", "foot", "lf", "lin ft", "linear ft"].includes(key)) return "m";
+  if (["sq ft", "sqft", "ft2", "sf", "square feet"].includes(key)) return "m2";
+  if (["cu yd", "yd3", "cy", "cubic yards", "cubic yard"].includes(key)) return "m3";
+  return null;
+}
+const metricKey = (unit: string): MetricPricingUnit | null => { const imperial = imperialUnitOf(unit); return imperial ? (Object.keys(PAIR) as MetricPricingUnit[]).find((k) => PAIR[k] === imperial)! : null; };
+
+/** A rate per metric unit, shown per the paired imperial unit: the exact product with the factor. Null when it is not a plain number or has no pair. */
+export function rateToImperial(rate: string, metricUnit: string): string | null {
+  const value = parseDecimal(rate), key = metricKey(metricUnit);
+  return value && key ? decimalText(multiply(value, FACTOR[key])) : null;
+}
+/** A rate typed per imperial unit, as the rate per metric unit to store: exact, or rounded half-up to 6 decimals when the division does not end. */
+export function rateToMetric(rate: string, imperialUnit: string): string | null {
+  const value = parseDecimal(rate), key = metricUnitOf(imperialUnit);
+  return value && key ? decimalText(divideRounded(value, FACTOR[key], 6)) : null;
+}
+/** A metric quantity in the paired imperial unit, to 6 decimals. */
+export function quantityToImperial(quantity: string, metricUnit: string): string | null {
+  const value = parseDecimal(quantity), key = metricKey(metricUnit);
+  return value && key ? decimalText(divideRounded(value, FACTOR[key], 6)) : null;
+}
+/** An imperial quantity as the metric quantity to store, to 6 decimals. */
+export function quantityToMetric(quantity: string, imperialUnit: string): string | null {
+  const value = parseDecimal(quantity), key = metricUnitOf(imperialUnit);
+  return value && key ? decimalText(divideRounded(multiply(value, FACTOR[key]), { n: 1n, s: 0 }, 6)) : null;
+}
+/** A decimal string rounded half-up to the given places, trailing zeros dropped. */
+export function roundDecimal(text: string, places: number): string {
+  const value = parseDecimal(text);
+  return value ? decimalText(divideRounded(value, { n: 1n, s: 0 }, places)) : text;
+}
