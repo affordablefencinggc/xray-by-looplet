@@ -67,6 +67,7 @@ test("a duplicated circuit is counted once and reported", () => {
 
 test("negative, over-1 factors and extra keys are rejected", () => {
   assert.throws(() => calculateLoadScheduleDraft({ loads: [load("C1", 0)] }));
+  assert.throws(() => calculateLoadScheduleDraft({ loads: [load("C1", 1, "DB-1", -0.1)] }));
   assert.throws(() => calculateLoadScheduleDraft({ loads: [load("C1", 1, "DB-1", 1.2)] }));
   assert.throws(() => calculateLoadScheduleDraft({ loads: [load("C1", 1)], extra: true }));
 });

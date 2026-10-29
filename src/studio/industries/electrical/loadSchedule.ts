@@ -7,6 +7,10 @@ const operand = (max = Number.MAX_SAFE_INTEGER) => z.object({
   value: z.number().finite().positive().max(max),
   sourceReference: text,
 }).strict();
+const diversityFactorOperand = z.object({
+  value: z.number().finite().min(0).max(1),
+  sourceReference: text,
+}).strict();
 const nonnegativeOperand = (max = Number.MAX_SAFE_INTEGER) => z.object({
   value: z.number().finite().min(0).max(max),
   sourceReference: text,
@@ -23,7 +27,7 @@ const loadSchema = z.object({
   phase: circuitPhaseSchema.default("not stated"),
   connectedKw: operand(Number.MAX_SAFE_INTEGER),
   // Supplied by the designer from a cited basis; never defaulted here. 1 means no diversity.
-  diversityFactor: operand(1).optional(),
+  diversityFactor: diversityFactorOperand.optional(),
 }).strict();
 
 const declaredTotalSchema = z.object({
@@ -47,7 +51,7 @@ const boardFeedSchema = z.object({
   boardId: text,
   feedType: z.enum(["not stated", "supply", "board"]),
   feedFromBoardId: z.string().trim().max(200),
-  diversityFactor: operand(1).optional(),
+  diversityFactor: diversityFactorOperand.optional(),
   submainDropV: nonnegativeOperand().optional(),
 }).strict();
 
