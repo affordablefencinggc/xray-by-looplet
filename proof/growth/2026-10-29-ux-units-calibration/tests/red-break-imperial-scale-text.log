@@ -1,0 +1,8 @@
+Break A at a86fbdacf: imperial scales printed on a sheet are not read
+-  for (const match of plain.matchAll(IMPERIAL_SCALE)) { const ratio = parseImperialScale(match[0]); if (ratio !== null && Number.isInteger(ratio)) add(ratio, match[0].trim()); }
++  if (false) for (const match of plain.matchAll(IMPERIAL_SCALE)) { const ratio = parseImperialScale(match[0]); if (ratio !== null && Number.isInteger(ratio)) add(ratio, match[0].trim()); }
+== src/studio/printedScaleText.test.ts
+not ok 4 - imperial scales printed on a sheet are found as ratios: 1/4" = 1'-0" is 1:48
+not ok 6 - typographic feet and inch marks in PDF text are read as ' and "
+# pass 4
+# fail 2

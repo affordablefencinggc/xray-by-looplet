@@ -177,3 +177,26 @@ test("unit names: metric m, m2, m3 pair with ft, sq ft, cu yd; common spellings 
   assert.equal(metricUnitOf("m"), null, "a metric unit is not an imperial one");
   assert.equal(roundDecimal("3.7612325", 6), "3.761233"); assert.equal(roundDecimal("13.7159999", 2), "13.72"); assert.equal(roundDecimal("45.000", 2), "45");
 });
+
+// U-11 delivery 3: calibration. A known distance can be typed in feet and inches, and an imperial printed scale reads as a ratio.
+import { parseFeetAndInches, readPrintedScale } from "./units.ts";
+test("feet and inches read as a whole number of inches, exactly", () => {
+  // 13' 1 1/2" = 13 x 12 + 1.5 = 157.5 in (13.125 ft).
+  for (const text of ["13' 1 1/2\"", "13'-1 1/2\"", "13' 1-1/2\"", "13ft 1.5in", "13 ft 1.5 in"]) assert.deepEqual(parseFeetAndInches(text), { ok: true, inches: 157.5 }, text);
+  assert.deepEqual(parseFeetAndInches("13'"), { ok: true, inches: 156 });
+  assert.deepEqual(parseFeetAndInches("6\""), { ok: true, inches: 6 });
+  assert.deepEqual(parseFeetAndInches("3/8\""), { ok: true, inches: 0.375 });
+  assert.deepEqual(parseFeetAndInches("12.5'"), { ok: true, inches: 150 });
+  // A plain number has no mark, so the Unit box decides what it means; malformed or zero figures are refused.
+  for (const text of ["13.5", "", "abc", "12' 13\"", "1/0\"", "0'", "-3'"]) assert.equal(parseFeetAndInches(text).ok, false, text);
+});
+
+test("a printed scale reads as a ratio from 1:n, a bare n, or an imperial scale", () => {
+  assert.deepEqual(readPrintedScale("100"), { ok: true, denominator: 100, imperial: null });
+  assert.deepEqual(readPrintedScale("1:100"), { ok: true, denominator: 100, imperial: null });
+  assert.deepEqual(readPrintedScale(" 1 : 50 "), { ok: true, denominator: 50, imperial: null });
+  // 1/4" on paper = 1'-0" = 12" real: 12 / 0.25 = 48.
+  assert.deepEqual(readPrintedScale("1/4\" = 1'-0\""), { ok: true, denominator: 48, imperial: "1/4\" = 1'-0\"" });
+  assert.deepEqual(readPrintedScale("1\" = 20'"), { ok: true, denominator: 240, imperial: "1\" = 20'" });
+  for (const text of ["", "0", "1:0", "abc", "1:100000000", "1/4\" = 0'"]) assert.equal(readPrintedScale(text).ok, false, text);
+});

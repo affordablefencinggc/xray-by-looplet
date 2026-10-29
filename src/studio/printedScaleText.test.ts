@@ -26,3 +26,24 @@ test("the Apply printed scale card reads the sheet, fills the field, names what 
   // The scale is applied only by the person's click: reading the sheet never calls apply.
   assert.equal((source.match(/applyPrintedSheetScale/g) ?? []).length, 1);
 });
+
+// U-11 delivery 3: an imperial scale printed on a sheet is found too, and named as printed with its ratio.
+test("imperial scales printed on a sheet are found as ratios: 1/4\" = 1'-0\" is 1:48", () => {
+  assert.deepEqual(printedScalesIn("FLOOR PLAN  SCALE: 1/4\" = 1'-0\""), [{ denominator: 48, count: 1, printed: "1/4\" = 1'-0\"" }]);
+  assert.deepEqual(printedScalesIn("SITE PLAN 1\" = 20'-0\"   DETAIL 3/4\"=1'-0\"   ELEVATION 1/4\" = 1'-0\"  SECTION 1/4\" = 1'-0\""),
+    [{ denominator: 48, count: 2, printed: "1/4\" = 1'-0\"" }, { denominator: 16, count: 1, printed: "3/4\"=1'-0\"" }, { denominator: 240, count: 1, printed: "1\" = 20'-0\"" }]);
+  // Metric and imperial on one sheet: each is kept with its own count.
+  assert.deepEqual(printedScalesIn("1:100 and 1/8\" = 1'-0\""), [{ denominator: 96, count: 1, printed: "1/8\" = 1'-0\"" }, { denominator: 100, count: 1 }]);
+  assert.equal(printedScaleFoundNote([{ denominator: 48, count: 1, printed: "1/4\" = 1'-0\"" }]),
+    "Scale text found on this sheet: 1/4\" = 1'-0\" (1:48). It is in the field; check it against the drawing, then apply it.");
+});
+
+test("the ratio field reads 1:n and imperial scales as well as a plain number, and says what an imperial one reads as", () => {
+  const source = readFileSync(new URL("./PrintedScaleAction.tsx", import.meta.url), "utf8");
+  assert.match(source, /readPrintedScale\(ratio\)/);
+  assert.match(source, /data-testid="printed-scale-reads-as"/);
+});
+
+test("typographic feet and inch marks in PDF text are read as ' and \"", () => {
+  assert.deepEqual(printedScalesIn("SCALE: 1/4″ = 1′-0″"), [{ denominator: 48, count: 1, printed: "1/4\" = 1'-0\"" }]);
+});
