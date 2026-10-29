@@ -1,0 +1,124 @@
+{
+  "schema": "xray.electrical.n12-zero-fractions-browser/v1",
+  "baseUrl": "http://127.0.0.1:8113/",
+  "mode": "green",
+  "startedAt": "2026-10-29T14:09:39.006Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "80cc2d67ff8867ea0ce2e30d7be125cc9ecbda0c",
+    "subject": "fix(N-12): preserve positive energy range checks",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "id": "sourced-zero-fractions-calculate-zero",
+              "pass": true,
+              "batteryKwh": 0,
+              "chargerLoadKw": 0,
+              "text": "Solar, battery and EV charging Usable battery energy: BAT-SYN-1 0 kWh. Chargers: 7.4 kW rated in total. Load at your simultaneity: 0 kW. No issues reported by this check. The DC to AC ratio is shown, not judged. This compares your figures with each other. It is not a design or a yield estimate. Not included: energy yield, shading and orientation, temperature derating, battery cycle life, grid connection requirements, protection and earthing."
+            },
+            {
+              "id": "missing-simultaneity-remains-unknown",
+              "pass": true,
+              "text": "Solar, battery and EV charging Usable battery energy: BAT-SYN-1 0 kWh. Chargers: 7.4 kW rated in total. Load at your simultaneity: Unknown, because no simultaneity was entered. No issues reported by this check. The DC to AC ratio is shown, not judged. This compares your figures with each other. It is not a design or a yield estimate. Not included: energy yield, shading and orientation, temperature derating, battery cycle life, grid connection requirements, protection and earthing."
+            },
+            {
+              "id": "zero-fraction-result-restored-for-capture",
+              "pass": true,
+              "text": "Solar, battery and EV charging Usable battery energy: BAT-SYN-1 0 kWh. Chargers: 7.4 kW rated in total. Load at your simultaneity: 0 kW. No issues reported by this check. The DC to AC ratio is shown, not judged. This compares your figures with each other. It is not a design or a yield estimate. Not included: energy yield, shading and orientation, temperature derating, battery cycle life, grid connection requirements, protection and earthing."
+            },
+            {
+              "id": "no-browser-errors",
+              "pass": true,
+              "browserErrors": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "A sourced zero produces 0 kWh usable battery energy and 0 kW charger load.",
+      "file": "runs/tablet-834x1112/zero-fractions-result.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 122024,
+      "sha256": "f828b514c6a63cf9f3e8beb45e5b42063a35b9732a881f3122925dd94344e142"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "testedSourceCommit": "80cc2d67ff8867ea0ce2e30d7be125cc9ecbda0c",
+  "sourceFileSha256": {
+    "src/studio/industries/electrical/energySystemCheck.ts": "5973d2c4ff280304e4a4b8b900f104c32266ae27b65fe6512fdbc2bef2544a98",
+    "src/studio/industries/electrical/electricalForm.ts": "cbacf235fb332afebcad2415545a6e097d031576efc99b7fed1ee65a4e4fb5e3"
+  },
+  "inputMethod": "Headless Playwright clicks and fills dispatch real mouse and input events; pressSequentially types ids with keyboard events; fresh browser context per viewport run.",
+  "viewport": {
+    "name": "tablet-834x1112",
+    "width": 834,
+    "height": 1112
+  },
+  "mva": [],
+  "finishedSourceFileSha256": {
+    "src/studio/industries/electrical/energySystemCheck.ts": "5973d2c4ff280304e4a4b8b900f104c32266ae27b65fe6512fdbc2bef2544a98",
+    "src/studio/industries/electrical/electricalForm.ts": "cbacf235fb332afebcad2415545a6e097d031576efc99b7fed1ee65a4e4fb5e3"
+  },
+  "walks": [
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "sourced-zero-fractions-calculate-zero",
+          "pass": true,
+          "batteryKwh": 0,
+          "chargerLoadKw": 0,
+          "text": "Solar, battery and EV charging Usable battery energy: BAT-SYN-1 0 kWh. Chargers: 7.4 kW rated in total. Load at your simultaneity: 0 kW. No issues reported by this check. The DC to AC ratio is shown, not judged. This compares your figures with each other. It is not a design or a yield estimate. Not included: energy yield, shading and orientation, temperature derating, battery cycle life, grid connection requirements, protection and earthing."
+        },
+        {
+          "id": "missing-simultaneity-remains-unknown",
+          "pass": true,
+          "text": "Solar, battery and EV charging Usable battery energy: BAT-SYN-1 0 kWh. Chargers: 7.4 kW rated in total. Load at your simultaneity: Unknown, because no simultaneity was entered. No issues reported by this check. The DC to AC ratio is shown, not judged. This compares your figures with each other. It is not a design or a yield estimate. Not included: energy yield, shading and orientation, temperature derating, battery cycle life, grid connection requirements, protection and earthing."
+        },
+        {
+          "id": "zero-fraction-result-restored-for-capture",
+          "pass": true,
+          "text": "Solar, battery and EV charging Usable battery energy: BAT-SYN-1 0 kWh. Chargers: 7.4 kW rated in total. Load at your simultaneity: 0 kW. No issues reported by this check. The DC to AC ratio is shown, not judged. This compares your figures with each other. It is not a design or a yield estimate. Not included: energy yield, shading and orientation, temperature derating, battery cycle life, grid connection requirements, protection and earthing."
+        },
+        {
+          "id": "no-browser-errors",
+          "pass": true,
+          "browserErrors": 0
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-29T14:09:50.538Z"
+}

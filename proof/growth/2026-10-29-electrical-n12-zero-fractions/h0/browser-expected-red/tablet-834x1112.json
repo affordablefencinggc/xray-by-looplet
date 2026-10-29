@@ -1,0 +1,120 @@
+{
+  "schema": "xray.electrical.n12-zero-fractions-browser/v1",
+  "baseUrl": "http://127.0.0.1:8113/",
+  "mode": "expected-red",
+  "startedAt": "2026-10-29T14:08:29.677Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "80cc2d67ff8867ea0ce2e30d7be125cc9ecbda0c",
+    "subject": "fix(N-12): preserve positive energy range checks",
+    "changes": "M src/studio/industries/electrical/electricalForm.ts\n M src/studio/industries/electrical/energySystemCheck.ts"
+  },
+  "runs": [
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "id": "h0-baseline-rejects-sourced-zero-charger-simultaneity",
+              "pass": true,
+              "message": "Charger simultaneity: enter a value greater than zero."
+            },
+            {
+              "id": "h0-baseline-rejects-sourced-zero-battery-fraction",
+              "pass": true,
+              "message": "Battery 1 usable fraction: enter a value greater than zero."
+            },
+            {
+              "id": "no-browser-errors",
+              "pass": true,
+              "browserErrors": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "The baseline rejects a sourced zero simultaneity.",
+      "file": "runs/tablet-834x1112/expected-red-zero-simultaneity.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 88022,
+      "sha256": "97a388683d1554abe5ff8608dfb90ed50b53898d4bb820500b954e5f0cee4412"
+    },
+    {
+      "kind": "The baseline rejects a sourced zero battery usable fraction.",
+      "file": "runs/tablet-834x1112/expected-red-zero-battery-fraction.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 88194,
+      "sha256": "d6280ea3cc54cf4072f62b3fdf41d54f7d2a1ffec5de6d36917fa298a0a19517"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "testedSourceCommit": "f7f09bb056681c42c1319fe967a19b0689eaf783",
+  "sourceFileSha256": {
+    "src/studio/industries/electrical/energySystemCheck.ts": "8b16e5e67fcf2bacc4303f65933fa6af1acb13c2392caeb271e122146be1fd4c",
+    "src/studio/industries/electrical/electricalForm.ts": "3cd80ebc2f400778f8db87cd2f392edc464cdb25cabb91d425e1bae478847330"
+  },
+  "inputMethod": "Headless Playwright clicks and fills dispatch real mouse and input events; pressSequentially types ids with keyboard events; fresh browser context per viewport run.",
+  "viewport": {
+    "name": "tablet-834x1112",
+    "width": 834,
+    "height": 1112
+  },
+  "mva": [],
+  "finishedSourceFileSha256": {
+    "src/studio/industries/electrical/energySystemCheck.ts": "8b16e5e67fcf2bacc4303f65933fa6af1acb13c2392caeb271e122146be1fd4c",
+    "src/studio/industries/electrical/electricalForm.ts": "3cd80ebc2f400778f8db87cd2f392edc464cdb25cabb91d425e1bae478847330"
+  },
+  "walks": [
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "h0-baseline-rejects-sourced-zero-charger-simultaneity",
+          "pass": true,
+          "message": "Charger simultaneity: enter a value greater than zero."
+        },
+        {
+          "id": "h0-baseline-rejects-sourced-zero-battery-fraction",
+          "pass": true,
+          "message": "Battery 1 usable fraction: enter a value greater than zero."
+        },
+        {
+          "id": "no-browser-errors",
+          "pass": true,
+          "browserErrors": 0
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-29T14:08:37.069Z"
+}

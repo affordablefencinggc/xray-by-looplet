@@ -1,29 +1,29 @@
-✔ a string and array inside the supplied limits raise nothing; DC/AC ratio is reported, not judged (3.7385ms)
-✔ a cold string voltage above the inverter limit is reported; exactly the limit is within it (0.4364ms)
-✔ array power above the inverter DC limit is reported without rounding supplied fractions; equal is within it (0.2488ms)
-✔ an inverter with no strings has an unknown array power, never zero; a string on an unknown inverter is reported (0.2171ms)
-✔ battery usable energy is nominal times the supplied usable fraction (1.1251ms)
-✖ a sourced zero usable fraction and zero simultaneity produce zero, not a validation error (0.7955ms)
-✔ charger load is rating times the supplied simultaneity; no simultaneity leaves it unknown, never full rating or zero (0.2512ms)
-✔ charger load above the supply is reported; equal to the supply is within it (0.204ms)
-✔ fractional positive differences above supplied limits are not rounded away (0.2641ms)
-✔ derived energy figures outside the supported calculation range fail closed (0.5143ms)
-✔ no chargers means no charger figures, not zero (0.1473ms)
-✔ duplicate inverter, string, battery and charger ids are reported and counted once (0.1559ms)
-✔ zero or negative figures, a fractional series count, a missing source and extra keys are rejected, input unchanged (0.7613ms)
-ℹ tests 13
-ℹ suites 0
-ℹ pass 12
-ℹ fail 1
-ℹ cancelled 0
-ℹ skipped 0
-ℹ todo 0
-ℹ duration_ms 170.5627
+PASS a string and array inside the supplied limits raise nothing; DC/AC ratio is reported, not judged (3.7385ms)
+PASS a cold string voltage above the inverter limit is reported; exactly the limit is within it (0.4364ms)
+PASS array power above the inverter DC limit is reported without rounding supplied fractions; equal is within it (0.2488ms)
+PASS an inverter with no strings has an unknown array power, never zero; a string on an unknown inverter is reported (0.2171ms)
+PASS battery usable energy is nominal times the supplied usable fraction (1.1251ms)
+FAIL a sourced zero usable fraction and zero simultaneity produce zero, not a validation error (0.7955ms)
+PASS charger load is rating times the supplied simultaneity; no simultaneity leaves it unknown, never full rating or zero (0.2512ms)
+PASS charger load above the supply is reported; equal to the supply is within it (0.204ms)
+PASS fractional positive differences above supplied limits are not rounded away (0.2641ms)
+PASS derived energy figures outside the supported calculation range fail closed (0.5143ms)
+PASS no chargers means no charger figures, not zero (0.1473ms)
+PASS duplicate inverter, string, battery and charger ids are reported and counted once (0.1559ms)
+PASS zero or negative figures, a fractional series count, a missing source and extra keys are rejected, input unchanged (0.7613ms)
+INFO tests 13
+INFO suites 0
+INFO pass 12
+INFO fail 1
+INFO cancelled 0
+INFO skipped 0
+INFO todo 0
+INFO duration_ms 170.5627
 
-✖ failing tests:
+FAIL failing tests:
 
 test at src\studio\industries\electrical\energySystemCheck.test.ts:46:1
-✖ a sourced zero usable fraction and zero simultaneity produce zero, not a validation error (0.7955ms)
+FAIL a sourced zero usable fraction and zero simultaneity produce zero, not a validation error (0.7955ms)
   ZodError: [
     {
       "origin": "number",
