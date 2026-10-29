@@ -188,3 +188,17 @@ test("instrumentation schedule findings read as actionable sentences", () => {
     assert.ok(!sentence.includes(issue.kind) && !sentence.includes("{"), `${issue.kind}: ${sentence}`);
   }
 });
+
+test("a reused controls terminal identifies its device, terminal, mappings, sources and next step", () => {
+  assert.equal(
+    electricalIssueSentence({
+      kind: "duplicate-control-terminal",
+      device: "PLC-SYN-1",
+      terminal: "TB-SYN-1",
+      tags: ["AI-101", "AI-102"],
+      channels: ["AI-SYN-01", "AI-SYN-02"],
+      sourceReferences: ["Synthetic I/O table, row 2", "Synthetic I/O table, row 3"],
+    }),
+    "Device PLC-SYN-1 terminal TB-SYN-1 is mapped more than once to tags AI-101, AI-102 on channels AI-SYN-01, AI-SYN-02 in Synthetic I/O table, row 2; Synthetic I/O table, row 3. Check the supplied mapping.",
+  );
+});
