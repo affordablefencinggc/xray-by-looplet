@@ -3,12 +3,14 @@ import test from "node:test";
 import { summariseTimesheets } from "./crewTimesheets.ts";
 
 const entry = (entryId: string, worker: string, workDate: string, costCode: string, hours: number) => ({ entryId, worker, workDate, costCode, hours });
+// F-10: hours count towards productivity only once approved by someone else, on or after the day worked.
+const approved = (base: ReturnType<typeof entry>, approvedBy = "Foreman", approvedOn = base.workDate) => ({ ...base, approvedBy, approvedOn });
 const input = (entries: unknown[], outputs: unknown[] = []) => ({ entries, outputs });
 const code = (result: ReturnType<typeof summariseTimesheets>, costCode: string) => result.byCostCode.find((row) => row.costCode === costCode)!;
 
-test("hours total per cost code and overall, and productivity is quantity per hour", () => {
+test("hours total per cost code and overall, and productivity is quantity per approved hour", () => {
   const result = summariseTimesheets(input(
-    [entry("E1", "Ann", "2026-10-20", "FRAME", 8), entry("E2", "Bob", "2026-10-20", "FRAME", 7.5), entry("E3", "Ann", "2026-10-21", "LINING", 4)],
+    [approved(entry("E1", "Ann", "2026-10-20", "FRAME", 8)), approved(entry("E2", "Bob", "2026-10-20", "FRAME", 7.5)), approved(entry("E3", "Ann", "2026-10-21", "LINING", 4))],
     [{ costCode: "FRAME", unit: "m2", installedQty: 31 }],
   ));
   assert.equal(result.totalHours, 19.5);
@@ -73,4 +75,40 @@ test("zero or over-24 hours, three-decimal hours, impossible dates, empty entrie
   const snapshot = JSON.stringify(given);
   summariseTimesheets(given);
   assert.equal(JSON.stringify(given), snapshot);
+});
+
+test("F-10: unapproved hours are counted and shown but productivity uses approved hours only", () => {
+  const result = summariseTimesheets(input(
+    [approved(entry("E1", "Ann", "2026-10-20", "FRAME", 8)), entry("E2", "Bob", "2026-10-20", "FRAME", 7.5)],
+    [{ costCode: "FRAME", unit: "m2", installedQty: 31 }],
+  ));
+  const frame = code(result, "FRAME");
+  assert.deepEqual([frame.totalHours, frame.approvedHours, frame.unapprovedHours], [15.5, 8, 7.5]);
+  assert.equal(frame.productivityPerHour, 31 / 8);
+  assert.deepEqual([result.totalHours, result.approvedHours], [15.5, 8]);
+  assert.deepEqual(result.issues, []);
+});
+
+test("F-10: an approval dated before the work, a worker approving their own hours and a half-entered approval are reported and not counted as approved", () => {
+  const result = summariseTimesheets(input([
+    approved(entry("E1", "Ann", "2026-10-20", "FRAME", 8), "Foreman", "2026-10-19"),
+    approved(entry("E2", "Bob", "2026-10-20", "FRAME", 4), "Bob"),
+    { ...entry("E3", "Cy", "2026-10-20", "FRAME", 2), approvedBy: "Foreman" },
+    approved(entry("E4", "Di", "2026-10-20", "FRAME", 1), "Foreman", "2026-10-20"),
+  ], [{ costCode: "FRAME", unit: "m2", installedQty: 5 }]));
+  assert.deepEqual(result.issues, [
+    { kind: "approved-before-worked", entryId: "E1", workDate: "2026-10-20", approvedOn: "2026-10-19" },
+    { kind: "self-approved", entryId: "E2", worker: "Bob" },
+    { kind: "approval-incomplete", entryId: "E3" },
+  ]);
+  const frame = code(result, "FRAME");
+  assert.deepEqual([frame.totalHours, frame.approvedHours, frame.unapprovedHours], [15, 1, 14]);
+  assert.equal(frame.productivityPerHour, 5, "5 m2 over the 1 approved hour, approved on the day worked");
+});
+
+test("F-10: with no approved hours productivity is null, never a figure from unapproved hours", () => {
+  const result = summariseTimesheets(input([entry("E1", "Ann", "2026-10-20", "FRAME", 8)], [{ costCode: "FRAME", unit: "m2", installedQty: 31 }]));
+  assert.equal(code(result, "FRAME").approvedHours, 0);
+  assert.equal(code(result, "FRAME").productivityPerHour, null);
+  assert.throws(() => summariseTimesheets(input([{ ...entry("E1", "Ann", "2026-10-20", "A", 1), approvedOn: "2026-02-30", approvedBy: "F" }])));
 });

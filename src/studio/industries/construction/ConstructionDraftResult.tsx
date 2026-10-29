@@ -30,8 +30,9 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
     {result.rfiRegister && <div data-construction-section="rfi-register">
       <h3>RFI register</h3>
       <p>As of {result.rfiRegister.asOf}: {result.rfiRegister.counts.open} open, {result.rfiRegister.counts.answered} answered, {result.rfiRegister.counts.closed} closed.</p>
+      {result.rfiRegister.links.length > 0 && <ul data-rfi-links="true">{result.rfiRegister.links.map((link) => <li key={link.rfiId} data-rfi-link={link.rfiId} data-rfi-link-status={link.revisionStatus}>RFI {link.rfiId}: drawing {link.drawingLabel} revision {link.revisionLabel}{link.fileName ? ` (${link.fileName})` : ""}, {link.revisionStatus === "current" ? "the current issue" : link.revisionStatus === "superseded" ? "superseded in the project's drawing register" : "not confirmed in the project's drawing register"}.</li>)}</ul>}
       {issueList(result.rfiRegister.issues)}
-      <p className="industry-note">Drawing revisions are matched exactly as typed. The date used for overdue is the as-of date you entered, not today's date.</p>
+      <p className="industry-note">A linked RFI takes its drawing, revision and the current issue from the project's drawing register; a typed one is matched exactly as typed. The date used for overdue is the as-of date you entered, not today's date.</p>
     </div>}
 
     {result.submittalRegister && <div data-construction-section="submittal-register">
@@ -64,32 +65,44 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
 
     {result.deliveryReceiving && <div data-construction-section="delivery-receiving">
       <h3>Delivery receiving</h3>
-      {result.deliveryReceiving.orders.map((order) => <div className="industry-table-wrap" key={order.orderId} tabIndex={0} role="region" aria-label={`Order ${order.orderId} receiving table`}><table>
-        <caption>Order {order.orderId}: what was ordered, delivered, rejected and accepted</caption>
-        <thead><tr><th>Item</th><th>Unit</th><th>Ordered</th><th>Delivered</th><th>Rejected</th><th>Accepted</th><th>Outstanding</th><th>Position</th></tr></thead>
-        <tbody>{order.lines.map((line) => <tr key={line.itemCode}>
-          <td>{line.itemCode}</td><td>{line.unit}</td><td>{line.orderedQty}</td><td>{line.deliveredQty}</td><td>{line.rejectedQty}</td><td>{line.acceptedQty}</td><td>{line.outstandingQty}</td>
-          <td>{line.position === "complete" ? "Complete" : line.position === "short" ? "Short" : "Over"}</td>
-        </tr>)}</tbody>
-      </table></div>)}
+      {result.deliveryReceiving.orders.map((order) => <div key={order.orderId}>
+        <div className="industry-table-wrap" tabIndex={0} role="region" aria-label={`Order ${order.orderId} receiving table`}><table>
+          <caption>Order {order.orderId}: what was ordered, delivered, rejected, returned and kept</caption>
+          <thead><tr><th>Item</th><th>Unit</th><th>Ordered</th><th>Delivered</th><th>Rejected</th><th>Accepted</th><th>Returned</th><th>Kept</th><th>Position</th></tr></thead>
+          <tbody>{order.lines.map((line) => <tr key={line.itemCode} data-delivery-item={`${order.orderId}/${line.itemCode}`}>
+            <td>{line.itemCode}</td><td>{line.unit}</td><td>{line.orderedQty}</td><td>{line.deliveredQty}</td><td>{line.rejectedQty}</td><td>{line.acceptedQty}</td><td>{line.returnedQty}</td><td>{line.keptQty}</td>
+            {/* Short carries the outstanding quantity; over carries how much more was kept than ordered. */}
+            <td>{line.position === "complete" ? "Complete" : line.position === "short" ? `Short by ${line.outstandingQty}` : `Over by ${(Math.round(line.keptQty * 1000) - Math.round(line.orderedQty * 1000)) / 1000}`}</td>
+          </tr>)}</tbody>
+        </table></div>
+        <div className="industry-table-wrap" tabIndex={0} role="region" aria-label={`Order ${order.orderId} invoicing table`}><table>
+          <caption>Order {order.orderId}: what was kept against what was invoiced (invoices minus credit notes)</caption>
+          <thead><tr><th>Item</th><th>Unit</th><th>Kept</th><th>Invoiced</th><th>Invoice</th></tr></thead>
+          <tbody>{order.lines.map((line) => <tr key={line.itemCode} data-delivery-invoice={`${order.orderId}/${line.itemCode}`}>
+            <td>{line.itemCode}</td><td>{line.unit}</td><td>{line.keptQty}</td><td>{line.invoicedQty}</td>
+            <td>{line.invoicePosition === "matched" ? "Matches kept" : line.invoicePosition === "over-invoiced" ? `Over by ${line.overInvoicedQty}` : `${line.uninvoicedQty} not invoiced yet`}</td>
+          </tr>)}</tbody>
+        </table></div>
+      </div>)}
+      {result.deliveryReceiving.rejections.length > 0 && <ul data-delivery-rejections="true">{result.deliveryReceiving.rejections.map((rejection, index) => <li key={index}>Docket {rejection.docketNumber} ({rejection.deliveredOn}, received by {rejection.receivedBy}): {rejection.rejectedQty} {rejection.unit} of {rejection.itemCode} rejected, {rejection.reason === null ? "no reason recorded" : `reason: ${rejection.reason}`}.</li>)}</ul>}
       {issueList(result.deliveryReceiving.issues)}
-      <p className="industry-note">Accepted is delivered minus rejected, added in exact thousandths. Short and over are shown, not judged. A line in another unit is reported and never converted. These compare your typed order and docket figures; they do not inspect the goods.</p>
+      <p className="industry-note">Accepted is delivered minus rejected, kept is accepted minus returned, and invoiced is invoices minus credit notes, all added in exact thousandths. Short and over are shown, not judged; invoicing more than was kept is reported. A line in another unit is reported and never converted. These compare your typed order, docket, return and invoice figures; they do not inspect the goods or read a supplier system.</p>
     </div>}
 
     {result.crewTimesheets && <div data-construction-section="crew-timesheets">
       <h3>Crew timesheets</h3>
-      <p>{result.crewTimesheets.totalHours} hours in total.</p>
+      <p>{result.crewTimesheets.totalHours} hours in total, {result.crewTimesheets.approvedHours} approved.</p>
       <div className="industry-table-wrap" tabIndex={0} role="region" aria-label="Hours by cost code"><table>
         <caption>Hours and productivity for each cost code</caption>
-        <thead><tr><th>Cost code</th><th>Hours</th><th>Unit</th><th>Installed</th><th>Per hour</th></tr></thead>
-        <tbody>{result.crewTimesheets.byCostCode.map((row) => <tr key={row.costCode}>
-          <td>{row.costCode}</td><td>{row.totalHours}</td><td>{row.unit ?? "Unknown"}</td>
-          <td>{row.installedQty === null ? "Unknown" : row.installedQty}</td>
+        <thead><tr><th>Cost code</th><th>Hours</th><th>Approved</th><th>Not approved</th><th>Unit</th><th>Installed</th><th>Per approved hour</th></tr></thead>
+        <tbody>{result.crewTimesheets.byCostCode.map((row) => <tr key={row.costCode} data-timesheet-code={row.costCode}>
+          <td>{row.costCode}</td><td>{row.totalHours}</td><td>{row.approvedHours}</td><td>{row.unapprovedHours}</td><td>{row.unit ?? "Unknown"}</td>
+          <td>{row.installedQty === null ? "Unknown" : row.installedQty}{row.installedFrom ? ` (measured: ${row.installedFrom.takeoffName})` : ""}</td>
           <td>{row.productivityPerHour === null ? "Unknown" : Number(row.productivityPerHour.toFixed(3))}</td>
         </tr>)}</tbody>
       </table></div>
       {issueList(result.crewTimesheets.issues)}
-      <p className="industry-note">Hours are added in exact hundredths. Productivity is the installed quantity divided by the hours and only appears where you entered an installed quantity: otherwise it is Unknown, not zero. These total what you typed; they do not verify attendance or work done.</p>
+      <p className="industry-note">Hours are added in exact hundredths. Productivity is the installed quantity divided by the approved hours: it is Unknown, not zero, without an installed quantity or approved hours. A linked cost code reads its installed quantity from the project's takeoff, counting only measurements on a locked scale on the verified source drawing. An approval is a typed name and date, not a sign-in; nothing verifies attendance or work done.</p>
     </div>}
 
     {result.siteSafety && <div data-construction-section="site-safety">
@@ -108,8 +121,15 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
           <td>{row.itemCode}</td><td>{row.unit}</td><td>{row.cumulativeQty}</td><td>{row.thisClaimQty}</td><td>{row.percentComplete}%</td><td>{money(row.cumulativeMinor)}</td><td>{money(row.thisClaimMinor)}</td>
         </tr>)}</tbody>
       </table></div>)}
+      {result.progressClaims.measured.length > 0 && <div className="industry-table-wrap" tabIndex={0} role="region" aria-label="Claimed against measured table"><table data-claim-measured="true">
+        <caption>Latest claim against the project's measured takeoff{result.progressClaims.measured[0]?.documentName ? ` on ${result.progressClaims.measured[0].documentName}` : ""}</caption>
+        <thead><tr><th>Item</th><th>Takeoff item</th><th>Unit</th><th>Claimed to date</th><th>Measured now</th><th>Counted measurements</th><th>Not counted</th></tr></thead>
+        <tbody>{result.progressClaims.measured.map((row) => <tr key={row.itemCode} data-claim-measured-item={row.itemCode}>
+          <td>{row.itemCode}</td><td>{row.takeoffName}</td><td>{row.unit}</td><td>{row.claimedQty} (claim {row.claimNumber})</td><td>{row.measuredQty}</td><td>{row.countedMeasurements}</td><td>{row.notCounted}</td>
+        </tr>)}</tbody>
+      </table></div>}
       {issueList(result.progressClaims.issues)}
-      <p className="industry-note">Each item's cumulative amount is the quantity times the rate, rounded half up to the cent once. A claim's amount is the difference of cumulative amounts, so rounding never builds up. Amounts are in the same currency units as the rates you typed; no currency is assumed. These are arithmetic over your figures, not an assessed or certified claim.</p>
+      <p className="industry-note">A contract item measured by a takeoff item is checked on its latest claim against what that item measures now, in thousandths; only counted measurements (a locked scale on the verified source drawing, no overlap left to review) are included. Each item's cumulative amount is the quantity times the rate, rounded half up to the cent once. A claim's amount is the difference of cumulative amounts, so rounding never builds up. Amounts are in the same currency units as the rates you typed; no currency is assumed. These are arithmetic over your figures, not an assessed or certified claim.</p>
     </div>}
 
     {result.temporaryWorksAndLifts && <div data-construction-section="temporary-works-lifts">

@@ -1,0 +1,171 @@
+✖ accepted is delivered minus rejected, summed over several dockets, and position follows ordered (4.6557ms)
+✔ short and over are reported as positions with the outstanding quantity (0.4309ms)
+✔ quantities add exactly in thousandths, not as floats (0.1806ms)
+✔ a quantity that is inexact in floating point (1.005) is still read as exactly 1005 thousandths (0.1556ms)
+✔ a unit different from the order is reported and not counted or converted (0.6758ms)
+✔ unknown order, item not on the order and an item listed twice are reported (0.3231ms)
+✔ delivery before the order date, duplicate dockets and duplicate orders are reported (0.2828ms)
+✔ rejecting more than delivered, four decimals, negatives, zero order quantity and extra keys are refused, input unchanged (0.7773ms)
+✔ an item ordered twice in different units is reported and the second line is not added to the first (0.1882ms)
+✖ P-14: kept is accepted minus returned; invoiced is invoices minus credit notes; each reconciles with what was kept (0.3096ms)
+✖ P-14: invoicing more than was kept is reported; invoicing less is shown as not yet invoiced (0.3029ms)
+✖ P-14: returning more than was accepted, a return dated before any delivery and a credit beyond what was invoiced are reported (0.2278ms)
+✖ P-14: duplicate numbers, unknown orders, items not on the order and other units are reported and not counted (0.1663ms)
+✖ F-09: a rejection with no reason recorded is reported, and the rejected quantity still counts (0.1142ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 8
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 159.8894
+
+✖ failing tests:
+
+test at src\studio\industries\construction\deliveryReceiving.test.ts:11:1
+✖ accepted is delivered minus rejected, summed over several dockets, and position follows ordered (4.6557ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "rejectionReason"
+      ],
+      "path": [
+        "dockets",
+        0,
+        "lines",
+        0
+      ],
+      "message": "Unrecognized key: \"rejectionReason\""
+    }
+  ]
+      at checkDeliveryReceiving (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/deliveryReceiving.ts:55:38)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/deliveryReceiving.test.ts:12:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at src\studio\industries\construction\deliveryReceiving.test.ts:115:1
+✖ P-14: kept is accepted minus returned; invoiced is invoices minus credit notes; each reconciles with what was kept (0.3096ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "rejectionReason"
+      ],
+      "path": [
+        "dockets",
+        0,
+        "lines",
+        0
+      ],
+      "message": "Unrecognized key: \"rejectionReason\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "returns",
+        "invoices"
+      ],
+      "path": [],
+      "message": "Unrecognized keys: \"returns\", \"invoices\""
+    }
+  ]
+      at checkDeliveryReceiving (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/deliveryReceiving.ts:55:38)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/deliveryReceiving.test.ts:116:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\construction\deliveryReceiving.test.ts:131:1
+✖ P-14: invoicing more than was kept is reported; invoicing less is shown as not yet invoiced (0.3029ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "returns",
+        "invoices"
+      ],
+      "path": [],
+      "message": "Unrecognized keys: \"returns\", \"invoices\""
+    }
+  ]
+      at checkDeliveryReceiving (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/deliveryReceiving.ts:55:38)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/deliveryReceiving.test.ts:132:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\construction\deliveryReceiving.test.ts:141:1
+✖ P-14: returning more than was accepted, a return dated before any delivery and a credit beyond what was invoiced are reported (0.2278ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "returns",
+        "invoices"
+      ],
+      "path": [],
+      "message": "Unrecognized keys: \"returns\", \"invoices\""
+    }
+  ]
+      at checkDeliveryReceiving (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/deliveryReceiving.ts:55:38)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/deliveryReceiving.test.ts:142:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\construction\deliveryReceiving.test.ts:156:1
+✖ P-14: duplicate numbers, unknown orders, items not on the order and other units are reported and not counted (0.1663ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "returns",
+        "invoices"
+      ],
+      "path": [],
+      "message": "Unrecognized keys: \"returns\", \"invoices\""
+    }
+  ]
+      at checkDeliveryReceiving (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/deliveryReceiving.ts:55:38)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/deliveryReceiving.test.ts:157:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\construction\deliveryReceiving.test.ts:169:1
+✖ F-09: a rejection with no reason recorded is reported, and the rejected quantity still counts (0.1142ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "returns",
+        "invoices"
+      ],
+      "path": [],
+      "message": "Unrecognized keys: \"returns\", \"invoices\""
+    }
+  ]
+      at checkDeliveryReceiving (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/deliveryReceiving.ts:55:38)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/deliveryReceiving.test.ts:170:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)

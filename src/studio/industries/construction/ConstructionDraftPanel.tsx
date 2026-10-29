@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import type { IndustryDraftPanelProps } from "../draftPanel";
 import { ConstructionDraftResult } from "./ConstructionDraftResult.tsx";
 import {
@@ -9,6 +9,10 @@ import {
   createEmptyConstructionClaimLine,
   createEmptyConstructionDeliveryDocket,
   createEmptyConstructionDeliveryDocketLine,
+  createEmptyConstructionDeliveryInvoice,
+  createEmptyConstructionDeliveryInvoiceLine,
+  createEmptyConstructionDeliveryReturn,
+  createEmptyConstructionDeliveryReturnLine,
   createEmptyConstructionDeliveryOrder,
   createEmptyConstructionDeliveryOrderLine,
   createEmptyConstructionAsBuiltSource,
@@ -41,12 +45,22 @@ import {
   evaluateConstructionForm,
   type ConstructionForm,
 } from "./constructionForm.ts";
+import { EMPTY_PROJECT_RECORDS, projectRevisionLabel } from "../projectRecords.ts";
 
-export function ConstructionDraftPanel({ value, onChange, disabled }: IndustryDraftPanelProps<ConstructionForm>) {
+export function ConstructionDraftPanel({ value, onChange, disabled, projectRecords, openSourceDocument }: IndustryDraftPanelProps<ConstructionForm>) {
+  const records = projectRecords ?? EMPTY_PROJECT_RECORDS;
+  const registered = records.drawings.flatMap((drawing) => drawing.revisions.map((revision) => ({ drawing, revision })));
+  const takeoffItems = records.takeoff?.items ?? [];
   const prefix = useId();
+  const [openError, setOpenError] = useState("");
+  const openIssue = (documentId: string) => {
+    if (!openSourceDocument) return;
+    setOpenError("");
+    Promise.resolve(openSourceDocument(documentId)).catch((failure: unknown) => setOpenError(failure instanceof Error ? failure.message : "That drawing issue could not be opened in Measure."));
+  };
   // Any edit clears the calculated flag, so a result never stays on screen after its inputs change.
   const change = (next: ConstructionForm) => { onChange({ ...next, calculated: false }); };
-  const evaluation = value.calculated ? evaluateConstructionForm(value) : null;
+  const evaluation = value.calculated ? evaluateConstructionForm(value, records) : null;
 
   const textField = (id: string, label: string, current: string, set: (next: string) => void) => (
     <label htmlFor={`${prefix}-${id}`} key={id}>{label}<input id={`${prefix}-${id}`} value={current} onChange={event => set(event.target.value)} /></label>
@@ -58,11 +72,12 @@ export function ConstructionDraftPanel({ value, onChange, disabled }: IndustryDr
     onChange({ ...value, calculated: true });
   }}>
     <p className="industry-note">Construction draft. Enter your records as they stand. Nothing here approves a response, releases work or replaces the project's own register.</p>
-    <p className="industry-note">This worksheet is not tied to a drawing yet: the values are the ones you type. Dates are YYYY-MM-DD.</p>
+    <p className="industry-note">{records.drawings.length > 0 ? `An RFI can be linked to one of the ${records.drawings.length} ${records.drawings.length === 1 ? "drawing" : "drawings"} in this project's drawing register; the register then decides that drawing's current issue. Other values are the ones you type.` : "This project's drawing register is empty, so RFIs name their drawing and revision as typed. Register drawings under Project to link them."} Dates are YYYY-MM-DD.</p>
 
     <fieldset disabled={disabled}>
       <legend>RFI register</legend>
-      <p className="industry-note">List the current revision of each drawing, then each RFI with the exact drawing and revision it is about. The check flags a question on a superseded revision, dates out of order and open questions past their due date.</p>
+      <p className="industry-note">Link each RFI to the drawing issue it is about in the project's drawing register, or type the drawing and revision. For a typed drawing that is not in the register, list its current revision here. The check flags a question on a superseded revision, dates out of order and open questions past their due date.</p>
+      {openError && <p className="industry-error" role="alert">{openError}</p>}
       {textField("rfi-asof", "RFI as-of date", value.asOf, next => change({ ...value, asOf: next }))}
       {value.currentRevisions.map((entry, index) => <fieldset key={index}>
         <legend>Current drawing {index + 1}</legend>
@@ -84,8 +99,20 @@ export function ConstructionDraftPanel({ value, onChange, disabled }: IndustryDr
             {textField(`rfi-${index}-on`, "RFI raised date", entry.raisedOn, next => setRfi({ raisedOn: next }))}
           </div>
           <div className="industry-fields">
+            <label htmlFor={`${prefix}-rfi-${index}-link`}>RFI project drawing issue<select id={`${prefix}-rfi-${index}-link`} aria-label="RFI project drawing issue" value={entry.sourceDocumentId} onChange={event => {
+              const picked = registered.find((option) => option.revision.documentId === event.target.value);
+              setRfi(picked ? { sourceDocumentId: picked.revision.documentId, drawingId: picked.drawing.label, drawingRevision: projectRevisionLabel(picked.revision) } : { sourceDocumentId: "" });
+            }}>
+              <option value="">Typed below (not in the project's drawing register)</option>
+              {entry.sourceDocumentId !== "" && !registered.some((option) => option.revision.documentId === entry.sourceDocumentId) && <option value={entry.sourceDocumentId}>No longer in the register ({entry.drawingId} {entry.drawingRevision})</option>}
+              {registered.map(({ drawing, revision }) => <option key={revision.documentId} value={revision.documentId}>{drawing.label} revision {projectRevisionLabel(revision)} ({revision.status === "current" ? "current" : revision.status === "superseded" ? "superseded" : "needs review"}){revision.fileName ? ` - ${revision.fileName}` : ""}</option>)}
+            </select></label>
+            {entry.sourceDocumentId !== "" && registered.some((option) => option.revision.documentId === entry.sourceDocumentId) && openSourceDocument && <button type="button" onClick={() => openIssue(entry.sourceDocumentId)}>Open RFI {index + 1} drawing issue in Measure</button>}
+          </div>
+          <div className="industry-fields">
+            {entry.sourceDocumentId !== "" ? <p className="industry-note" data-rfi-linked={entry.sourceDocumentId}>Drawing {entry.drawingId} revision {entry.drawingRevision}, linked to the project's drawing register.</p> : <>
             {textField(`rfi-${index}-dwg`, "RFI drawing", entry.drawingId, next => setRfi({ drawingId: next }))}
-            {textField(`rfi-${index}-rev`, "RFI drawing revision", entry.drawingRevision, next => setRfi({ drawingRevision: next }))}
+            {textField(`rfi-${index}-rev`, "RFI drawing revision", entry.drawingRevision, next => setRfi({ drawingRevision: next }))}</>}
             {textField(`rfi-${index}-due`, "RFI due date (optional)", entry.dueOn, next => setRfi({ dueOn: next }))}
             <label htmlFor={`${prefix}-rfi-${index}-status`}>RFI status<select aria-label="RFI status" id={`${prefix}-rfi-${index}-status`} value={entry.status} onChange={event => setRfi({ status: event.target.value === "closed" ? "closed" : event.target.value === "answered" ? "answered" : "open" })}><option value="open">Open</option><option value="answered">Answered</option><option value="closed">Closed</option></select></label>
           </div>
@@ -222,7 +249,7 @@ export function ConstructionDraftPanel({ value, onChange, disabled }: IndustryDr
 
     <fieldset disabled={disabled}>
       <legend>Delivery receiving</legend>
-      <p className="industry-note">List each order with its lines, then each delivery docket with its lines. Quantities have at most three decimals. Enter 0 for a rejected quantity when nothing was rejected. The check compares dockets with the order they name, in the unit the order uses.</p>
+      <p className="industry-note">List each order with its lines, then each delivery docket with its lines. Quantities have at most three decimals. Enter 0 for a rejected quantity when nothing was rejected, and say why when something was. Then any returns to the supplier and any supplier invoices or credit notes, each with its lines. The check compares every document with the order it names, in the unit the order uses.</p>
       {value.deliveryOrders.map((entry, index) => {
         const setItem = (patch: Partial<typeof entry>) => change({ ...value, deliveryOrders: value.deliveryOrders.map((row, i) => i === index ? { ...row, ...patch } : row) });
         return <fieldset key={index}>
@@ -273,16 +300,76 @@ export function ConstructionDraftPanel({ value, onChange, disabled }: IndustryDr
             {textField(`ddl-${index}-unit`, "Docket line unit", entry.unit, next => setItem({ unit: next }))}
             {textField(`ddl-${index}-del`, "Docket line delivered quantity", entry.deliveredQty, next => setItem({ deliveredQty: next }))}
             {textField(`ddl-${index}-rej`, "Docket line rejected quantity", entry.rejectedQty, next => setItem({ rejectedQty: next }))}
+            {textField(`ddl-${index}-why`, "Docket line rejection reason", entry.rejectionReason, next => setItem({ rejectionReason: next }))}
           </div>
           <button type="button" onClick={() => change({ ...value, deliveryDocketLines: value.deliveryDocketLines.filter((_, i) => i !== index) })}>Remove docket line {index + 1}</button>
         </fieldset>;
       })}
       <div className="industry-actions"><button type="button" disabled={value.deliveryDocketLines.length >= 100000} onClick={() => change({ ...value, deliveryDocketLines: [...value.deliveryDocketLines, createEmptyConstructionDeliveryDocketLine()] })}>Add docket line</button></div>
+      {value.deliveryReturns.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, deliveryReturns: value.deliveryReturns.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Return {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`dr-${index}-no`, "Return", entry.returnNumber, next => setItem({ returnNumber: next }))}
+            {textField(`dr-${index}-order`, "Return order", entry.orderId, next => setItem({ orderId: next }))}
+            {textField(`dr-${index}-on`, "Return date", entry.returnedOn, next => setItem({ returnedOn: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, deliveryReturns: value.deliveryReturns.filter((_, i) => i !== index) })}>Remove return {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.deliveryReturns.length >= 20000} onClick={() => change({ ...value, deliveryReturns: [...value.deliveryReturns, createEmptyConstructionDeliveryReturn()] })}>Add return</button></div>
+      {value.deliveryReturnLines.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, deliveryReturnLines: value.deliveryReturnLines.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Return line {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`drl-${index}-no`, "Return line return", entry.returnNumber, next => setItem({ returnNumber: next }))}
+            {textField(`drl-${index}-item`, "Return line item", entry.itemCode, next => setItem({ itemCode: next }))}
+            {textField(`drl-${index}-unit`, "Return line unit", entry.unit, next => setItem({ unit: next }))}
+            {textField(`drl-${index}-qty`, "Return line returned quantity", entry.returnedQty, next => setItem({ returnedQty: next }))}
+            {textField(`drl-${index}-why`, "Return line reason", entry.reason, next => setItem({ reason: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, deliveryReturnLines: value.deliveryReturnLines.filter((_, i) => i !== index) })}>Remove return line {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.deliveryReturnLines.length >= 100000} onClick={() => change({ ...value, deliveryReturnLines: [...value.deliveryReturnLines, createEmptyConstructionDeliveryReturnLine()] })}>Add return line</button></div>
+      {value.deliveryInvoices.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, deliveryInvoices: value.deliveryInvoices.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Invoice {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`di-${index}-no`, "Invoice", entry.invoiceNumber, next => setItem({ invoiceNumber: next }))}
+            {textField(`di-${index}-order`, "Invoice order", entry.orderId, next => setItem({ orderId: next }))}
+            {textField(`di-${index}-on`, "Invoice date", entry.invoicedOn, next => setItem({ invoicedOn: next }))}
+            <label htmlFor={`${prefix}-di-${index}-kind`}>Invoice type<select aria-label="Invoice type" id={`${prefix}-di-${index}-kind`} value={entry.kind} onChange={event => setItem({ kind: event.target.value === "credit-note" ? "credit-note" : "invoice" })}><option value="invoice">Invoice</option><option value="credit-note">Credit note</option></select></label>
+          </div>
+          <button type="button" onClick={() => change({ ...value, deliveryInvoices: value.deliveryInvoices.filter((_, i) => i !== index) })}>Remove invoice {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.deliveryInvoices.length >= 20000} onClick={() => change({ ...value, deliveryInvoices: [...value.deliveryInvoices, createEmptyConstructionDeliveryInvoice()] })}>Add invoice or credit note</button></div>
+      {value.deliveryInvoiceLines.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, deliveryInvoiceLines: value.deliveryInvoiceLines.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Invoice line {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`dil-${index}-no`, "Invoice line invoice", entry.invoiceNumber, next => setItem({ invoiceNumber: next }))}
+            {textField(`dil-${index}-item`, "Invoice line item", entry.itemCode, next => setItem({ itemCode: next }))}
+            {textField(`dil-${index}-unit`, "Invoice line unit", entry.unit, next => setItem({ unit: next }))}
+            {textField(`dil-${index}-qty`, "Invoice line quantity", entry.qty, next => setItem({ qty: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, deliveryInvoiceLines: value.deliveryInvoiceLines.filter((_, i) => i !== index) })}>Remove invoice line {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.deliveryInvoiceLines.length >= 100000} onClick={() => change({ ...value, deliveryInvoiceLines: [...value.deliveryInvoiceLines, createEmptyConstructionDeliveryInvoiceLine()] })}>Add invoice line</button></div>
     </fieldset>
 
     <fieldset disabled={disabled}>
       <legend>Crew timesheets</legend>
-      <p className="industry-note">List each entry with the worker, date, cost code and hours (up to two decimals, no more than 24 in one entry). Then, for each cost code you want productivity for, the unit and the installed quantity from the progress record. Leave the installed quantity blank if you do not have it: productivity then shows Unknown, not zero.</p>
+      <p className="industry-note">List each entry with the worker, date, cost code and hours (up to two decimals, no more than 24 in one entry), and who approved the hours and when. Only hours approved by someone other than the worker, on or after the day worked, count towards productivity; the rest are shown as not approved. Then, for each cost code you want productivity for, link the takeoff item that measures the installed work, or type the unit and installed quantity. Without an installed quantity or approved hours, productivity shows Unknown, not zero.</p>
+      <p className="industry-note" data-timesheet-takeoff-note="true">{takeoffItems.length > 0
+        ? `A cost code can take its installed quantity from one of the ${takeoffItems.length} takeoff ${takeoffItems.length === 1 ? "item" : "items"} in this project${records.takeoff?.documentName ? `, as measured on ${records.takeoff.documentName}` : ""}.`
+        : "This project has no takeoff items yet, so installed quantities are typed."}</p>
       {value.timesheetEntries.map((entry, index) => {
         const setItem = (patch: Partial<typeof entry>) => change({ ...value, timesheetEntries: value.timesheetEntries.map((row, i) => i === index ? { ...row, ...patch } : row) });
         return <fieldset key={index}>
@@ -293,6 +380,8 @@ export function ConstructionDraftPanel({ value, onChange, disabled }: IndustryDr
             {textField(`te-${index}-date`, "Timesheet date", entry.workDate, next => setItem({ workDate: next }))}
             {textField(`te-${index}-code`, "Timesheet cost code", entry.costCode, next => setItem({ costCode: next }))}
             {textField(`te-${index}-hours`, "Timesheet hours", entry.hours, next => setItem({ hours: next }))}
+            {textField(`te-${index}-appby`, "Timesheet approved by", entry.approvedBy, next => setItem({ approvedBy: next }))}
+            {textField(`te-${index}-appon`, "Timesheet approved date", entry.approvedOn, next => setItem({ approvedOn: next }))}
           </div>
           <button type="button" onClick={() => change({ ...value, timesheetEntries: value.timesheetEntries.filter((_, i) => i !== index) })}>Remove timesheet entry {index + 1}</button>
         </fieldset>;
@@ -304,8 +393,20 @@ export function ConstructionDraftPanel({ value, onChange, disabled }: IndustryDr
           <legend>Output {index + 1}</legend>
           <div className="industry-fields">
             {textField(`to-${index}-code`, "Output cost code", entry.costCode, next => setItem({ costCode: next }))}
-            {textField(`to-${index}-unit`, "Output unit", entry.unit, next => setItem({ unit: next }))}
-            {textField(`to-${index}-qty`, "Output installed quantity (optional)", entry.installedQty, next => setItem({ installedQty: next }))}
+            <label htmlFor={`${prefix}-to-${index}-takeoff`}>Output measured by<select id={`${prefix}-to-${index}-takeoff`} aria-label="Output measured by" value={entry.takeoffItemId} onChange={event => {
+              const picked = takeoffItems.find((candidate) => candidate.itemId === event.target.value);
+              setItem(picked ? { takeoffItemId: picked.itemId, unit: picked.unit, installedQty: "" } : { takeoffItemId: "" });
+            }}>
+              <option value="">Typed below (not from the project's takeoff)</option>
+              {entry.takeoffItemId !== "" && !takeoffItems.some((candidate) => candidate.itemId === entry.takeoffItemId) && <option value={entry.takeoffItemId}>A takeoff item no longer in the project</option>}
+              {takeoffItems.map((candidate) => <option key={candidate.itemId} value={candidate.itemId}>{candidate.name} ({candidate.unit})</option>)}
+            </select></label>
+            {entry.takeoffItemId !== "" && takeoffItems.some((candidate) => candidate.itemId === entry.takeoffItemId)
+              ? <p className="industry-note" data-output-linked={entry.takeoffItemId}>Unit {entry.unit} and the installed quantity come from the linked takeoff item.</p>
+              : <>
+                {textField(`to-${index}-unit`, "Output unit", entry.unit, next => setItem({ unit: next }))}
+                {textField(`to-${index}-qty`, "Output installed quantity (optional)", entry.installedQty, next => setItem({ installedQty: next }))}
+              </>}
           </div>
           <button type="button" onClick={() => change({ ...value, timesheetOutputs: value.timesheetOutputs.filter((_, i) => i !== index) })}>Remove output {index + 1}</button>
         </fieldset>;
@@ -375,13 +476,26 @@ export function ConstructionDraftPanel({ value, onChange, disabled }: IndustryDr
     <fieldset disabled={disabled}>
       <legend>Progress claims</legend>
       <p className="industry-note">List each contract item with its unit, contract quantity and rate (in whole currency units, at most two decimals, like 12.50). Then each claim with its number (1, 2, 3 in order) and period end, and for each claim the cumulative quantity complete to that date for each item. An item left out of a later claim is carried at its previous figure and flagged, not treated as zero.</p>
+      <p className="industry-note" data-claim-takeoff-note="true">{takeoffItems.length > 0
+        ? `A contract item can be measured by one of the ${takeoffItems.length} takeoff ${takeoffItems.length === 1 ? "item" : "items"} in this project (for example, one whose runs mark the installed work); the latest claim is then checked against what that item measures now${records.takeoff?.documentName ? ` on ${records.takeoff.documentName}` : ""}.`
+        : "This project has no takeoff items yet, so claims are not checked against a measurement. Name items under Takeoff and assign measurements to them to link them here."}</p>
       {value.claimItems.map((entry, index) => {
         const setItem = (patch: Partial<typeof entry>) => change({ ...value, claimItems: value.claimItems.map((row, i) => i === index ? { ...row, ...patch } : row) });
         return <fieldset key={index}>
           <legend>Contract item {index + 1}</legend>
           <div className="industry-fields">
             {textField(`ci-${index}-code`, "Contract item", entry.itemCode, next => setItem({ itemCode: next }))}
-            {textField(`ci-${index}-unit`, "Contract item unit", entry.unit, next => setItem({ unit: next }))}
+            <label htmlFor={`${prefix}-ci-${index}-takeoff`}>Contract item measured by<select id={`${prefix}-ci-${index}-takeoff`} aria-label="Contract item measured by" value={entry.takeoffItemId} onChange={event => {
+              const picked = takeoffItems.find((candidate) => candidate.itemId === event.target.value);
+              setItem(picked ? { takeoffItemId: picked.itemId, unit: picked.unit } : { takeoffItemId: "" });
+            }}>
+              <option value="">Not linked to the project's takeoff</option>
+              {entry.takeoffItemId !== "" && !takeoffItems.some((candidate) => candidate.itemId === entry.takeoffItemId) && <option value={entry.takeoffItemId}>A takeoff item no longer in the project</option>}
+              {takeoffItems.map((candidate) => <option key={candidate.itemId} value={candidate.itemId}>{candidate.name} ({candidate.unit})</option>)}
+            </select></label>
+            {entry.takeoffItemId !== "" && takeoffItems.some((candidate) => candidate.itemId === entry.takeoffItemId)
+              ? <p className="industry-note" data-claim-item-linked={entry.takeoffItemId}>Unit {entry.unit}, from the linked takeoff item.</p>
+              : textField(`ci-${index}-unit`, "Contract item unit", entry.unit, next => setItem({ unit: next }))}
             {textField(`ci-${index}-qty`, "Contract item contract quantity", entry.contractQty, next => setItem({ contractQty: next }))}
             {textField(`ci-${index}-rate`, "Contract item rate", entry.rate, next => setItem({ rate: next }))}
           </div>

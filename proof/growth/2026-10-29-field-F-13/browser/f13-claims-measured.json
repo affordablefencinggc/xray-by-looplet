@@ -1,0 +1,258 @@
+{
+  "schema": "xray.field.f13-claims-measured/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "startedAt": "2026-10-29T07:44:21.167Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "6b7636b2e93834b7f91d5bb1591adf65e9456927",
+    "srcChanges": ""
+  },
+  "fixture": {
+    "name": "Synthetic-T11-Room.pdf",
+    "from": "proof/growth/2026-10-22-t11-stock-lengths-packs/fixture/",
+    "bytes": 1716,
+    "sha256": "665319350285a0316ab3b155b79a313267c73c970afacdf677cdfa4cdfa2e06d",
+    "mPerPt": 0.025,
+    "topWallM": 10,
+    "rightWallM": 7.5
+  },
+  "input": "Playwright page.mouse (trusted pointer events) on the drawing for the scale and the runs; locator clicks, typing and native select choice for the forms; installed Chrome, headless, a fresh on-disk profile per run.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "top-wall-measured-and-assigned",
+          "pass": true,
+          "run": "Run 01",
+          "expectedM": 10
+        },
+        {
+          "id": "contract-item-linked-by-choice",
+          "pass": true,
+          "options": [
+            "Not linked to the project's takeoff",
+            "Pipe installed (m)"
+          ],
+          "unit": "m"
+        },
+        {
+          "id": "over-claim-against-measured",
+          "pass": true,
+          "claimed": 12,
+          "measured": 10,
+          "claim2": "75.00 this claim, 150.00 cumulative"
+        },
+        {
+          "id": "claim-within-measured-after-more-evidence",
+          "pass": true,
+          "claimed": 12,
+          "measured": 17.5
+        },
+        {
+          "id": "link-survives-reload",
+          "pass": true,
+          "measured": 17.5
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-takeoff-top-wall.png",
+          "label": "Takeoff: the scale locked on the synthetic room drawing and Run 1 traced along the 10 m top wall, assigned to Pipe installed",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 101242,
+          "sha256": "09704259b8427baf0075dc86767820a3e477d36876a133c3d752a1d97be2e83c",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-contract-item-linked.png",
+          "label": "Contract item PIPE linked to the project's takeoff item Pipe installed by choosing it; its unit comes from the takeoff",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 104962,
+          "sha256": "67533307d74d9b48716dde3db2dd51000f2034d31b321d8b3831232dc9929a7f",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-over-claim.png",
+          "label": "Claim 2 (12 m to date) is reported as more than the 10 m measured for Pipe installed; the claim arithmetic is unchanged",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 148959,
+          "sha256": "15bc731ae3615a9f81bd17a2798cf5f963d1f34cdcc3a16648347e2a77dcaaab",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-takeoff-right-wall.png",
+          "label": "Takeoff: Run 2 traced along the 7.5 m right wall and assigned to Pipe installed",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 100407,
+          "sha256": "1547a15aa2bd4a4262d5181ee4c42ad19cef88020b92f2b9733bc46364fb3f7b",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/05-within-measured.png",
+          "label": "With the right wall measured too, Pipe installed measures 17.5 m and claim 2 (12 m) raises nothing",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 146170,
+          "sha256": "4041344a652e701f2cf907256512e2a51fae5a5f771cefa6af6b13de2225f80c",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/06-after-reload.png",
+          "label": "After a reload: PIPE is still measured by Pipe installed and the comparison is the same",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 146170,
+          "sha256": "4041344a652e701f2cf907256512e2a51fae5a5f771cefa6af6b13de2225f80c",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "top-wall-measured-and-assigned",
+          "pass": true,
+          "run": "Run 01",
+          "expectedM": 10
+        },
+        {
+          "id": "contract-item-linked-by-choice",
+          "pass": true,
+          "options": [
+            "Not linked to the project's takeoff",
+            "Pipe installed (m)"
+          ],
+          "unit": "m"
+        },
+        {
+          "id": "over-claim-against-measured",
+          "pass": true,
+          "claimed": 12,
+          "measured": 10,
+          "claim2": "75.00 this claim, 150.00 cumulative"
+        },
+        {
+          "id": "claim-within-measured-after-more-evidence",
+          "pass": true,
+          "claimed": 12,
+          "measured": 17.5
+        },
+        {
+          "id": "link-survives-reload",
+          "pass": true,
+          "measured": 17.5
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-takeoff-top-wall.png",
+          "label": "Takeoff: the scale locked on the synthetic room drawing and Run 1 traced along the 10 m top wall, assigned to Pipe installed",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 71112,
+          "sha256": "b8b124b348d797d5b564924f25d311d2e45499ae1b24f9c27305c280afd6ee6b",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-contract-item-linked.png",
+          "label": "Contract item PIPE linked to the project's takeoff item Pipe installed by choosing it; its unit comes from the takeoff",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 54272,
+          "sha256": "b32f7e9246bb2264cc665402db2d536e80d5a53a14876fbe57c75670f402ba28",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-over-claim.png",
+          "label": "Claim 2 (12 m to date) is reported as more than the 10 m measured for Pipe installed; the claim arithmetic is unchanged",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 112339,
+          "sha256": "1ed5b61808975366d532a4aaa8c09c230aae60b9ecec3db2b78a236781e09777",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-takeoff-right-wall.png",
+          "label": "Takeoff: Run 2 traced along the 7.5 m right wall and assigned to Pipe installed",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 66619,
+          "sha256": "a74e42a006946a1ec4e9613aaa67e4ca6877f3f6675e69120ce73e3a9c0807c9",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/05-within-measured.png",
+          "label": "With the right wall measured too, Pipe installed measures 17.5 m and claim 2 (12 m) raises nothing",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 110040,
+          "sha256": "245a9c212c7cd6d0f925f7d2fff02ea18a746df4f9dcf69ea64deab8c3bef5dc",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/06-after-reload.png",
+          "label": "After a reload: PIPE is still measured by Pipe installed and the comparison is the same",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 110040,
+          "sha256": "245a9c212c7cd6d0f925f7d2fff02ea18a746df4f9dcf69ea64deab8c3bef5dc",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-10-29T07:45:07.327Z",
+  "result": "PASS"
+}

@@ -13,6 +13,10 @@ export function constructionIssueSentence(issue: Issue): string {
     case "unknown-drawing":
       if (issue.redlineId !== undefined) return `Redline ${num(issue.redlineId)} marks up drawing ${num(issue.drawingId)}, which is not in the list of drawings. It is not linked.`;
       return `RFI ${num(issue.rfiId)} is about drawing ${num(issue.drawingId)}, which is not in the list of current drawings.`;
+    case "linked-revision-missing":
+      return `RFI ${num(issue.rfiId)} was linked to a drawing issue that is no longer in the project's drawing register, so the drawing and revision stored when it was linked are checked instead.`;
+    case "current-revision-unconfirmed":
+      return `RFI ${num(issue.rfiId)} is about drawing ${num(issue.drawingId)}, which has no confirmed current issue in the project's drawing register, so it cannot say whether the question is on the current revision.`;
     case "superseded-revision":
       if (issue.redlineId !== undefined) return `Redline ${num(issue.redlineId)} marks up drawing ${num(issue.drawingId)} revision ${num(issue.markedRevision)}, but the current revision is ${num(issue.currentRevision)}. It is not linked.`;
       return `RFI ${num(issue.rfiId)} was asked on drawing ${num(issue.drawingId)} revision ${num(issue.askedRevision)}, but the current revision is ${num(issue.currentRevision)}.`;
@@ -118,6 +122,58 @@ export function constructionIssueSentence(issue: Issue): string {
       return `Claim ${num(issue.claimNumber)} states less complete for item ${num(issue.itemCode)} than the claim before it. The fall is shown as a negative amount.`;
     case "claimed-more-than-contract":
       return `Claim ${num(issue.claimNumber)} states more complete for item ${num(issue.itemCode)} than the contract quantity. It is shown, not capped.`;
+    case "rejection-without-reason":
+      return `Docket ${num(issue.docketNumber)} rejects ${num(issue.rejectedQty)} of ${num(issue.itemCode)} with no reason recorded.`;
+    case "returned-more-than-accepted":
+      return `Order ${num(issue.orderId)} has ${num(issue.returnedQty)} ${num(issue.unit)} of ${num(issue.itemCode)} returned, more than the ${num(issue.acceptedQty)} ${num(issue.unit)} accepted. The figure is shown, not capped.`;
+    case "returned-before-delivered":
+      return `Return ${num(issue.returnNumber)} is dated before any delivery on order ${num(issue.orderId)}.`;
+    case "credited-more-than-invoiced":
+      return `Order ${num(issue.orderId)} has ${num(issue.creditedQty)} ${num(issue.unit)} of ${num(issue.itemCode)} credited, more than the ${num(issue.invoicedQty)} ${num(issue.unit)} invoiced.`;
+    case "invoiced-more-than-kept":
+      return `Order ${num(issue.orderId)} is invoiced for ${num(issue.invoicedQty)} ${num(issue.unit)} of ${num(issue.itemCode)}, more than the ${num(issue.keptQty)} ${num(issue.unit)} kept after rejections and returns.`;
+    case "duplicate-return-number":
+      return `Return ${num(issue.returnNumber)} is listed more than once. Only the first is counted.`;
+    case "return-for-unknown-order":
+      return `Return ${num(issue.returnNumber)} is for order ${num(issue.orderId)}, which is not in the list of orders. It is not counted.`;
+    case "return-item-not-on-order":
+      return `Return ${num(issue.returnNumber)} lists ${num(issue.itemCode)}, which is not on its order. It is not counted.`;
+    case "return-unit-differs-from-order":
+      return `Return ${num(issue.returnNumber)} gives ${num(issue.itemCode)} in ${num(issue.returnUnit)} but the order is in ${num(issue.orderUnit)}. It is not counted and nothing is converted.`;
+    case "duplicate-invoice-number":
+      return `Invoice ${num(issue.invoiceNumber)} is listed more than once. Only the first is counted.`;
+    case "invoice-for-unknown-order":
+      return `Invoice ${num(issue.invoiceNumber)} is for order ${num(issue.orderId)}, which is not in the list of orders. It is not counted.`;
+    case "invoice-item-not-on-order":
+      return `Invoice ${num(issue.invoiceNumber)} lists ${num(issue.itemCode)}, which is not on its order. It is not counted.`;
+    case "invoice-unit-differs-from-order":
+      return `Invoice ${num(issue.invoiceNumber)} gives ${num(issue.itemCode)} in ${num(issue.invoiceUnit)} but the order is in ${num(issue.orderUnit)}. It is not counted and nothing is converted.`;
+    case "approved-before-worked":
+      return `Timesheet entry ${num(issue.entryId)} is dated as approved on ${num(issue.approvedOn)}, before the work on ${num(issue.workDate)}. Its hours are not counted as approved.`;
+    case "self-approved":
+      return `Timesheet entry ${num(issue.entryId)} is approved by ${num(issue.worker)}, the worker it is for. Its hours are not counted as approved.`;
+    case "approval-incomplete":
+      return `Timesheet entry ${num(issue.entryId)} has only part of an approval: enter both who approved it and the date. Its hours are not counted as approved.`;
+    case "output-takeoff-item-missing":
+      return `Cost code ${num(issue.costCode)} was linked to a takeoff item that is no longer in the project, so its installed quantity is unknown.`;
+    case "output-unit-differs-from-takeoff":
+      return `Cost code ${num(issue.costCode)} is in ${num(issue.unit)} but takeoff item ${num(issue.takeoffName)} measures in ${num(issue.takeoffUnit)}, so its installed quantity is not used and nothing is converted.`;
+    case "output-measured-evidence-unavailable":
+      return `Cost code ${num(issue.costCode)} cannot read its installed quantity from the project's takeoff: ${num(issue.reason)}`;
+    case "output-nothing-measured":
+      return `Takeoff item ${num(issue.takeoffName)} measures nothing yet, so the installed quantity for cost code ${num(issue.costCode)} is unknown.`;
+    case "output-measurements-not-counted":
+      return `Takeoff item ${num(issue.takeoffName)} has ${num(issue.count)} ${Number(issue.count) === 1 ? "measurement that is" : "measurements that are"} not counted yet, so the installed quantity for cost code ${num(issue.costCode)} leaves ${Number(issue.count) === 1 ? "it" : "them"} out.`;
+    case "claimed-more-than-measured":
+      return `Claim ${num(issue.claimNumber)} claims ${num(issue.claimedQty)} ${num(issue.unit)} of item ${num(issue.itemCode)} to date, more than the ${num(issue.measuredQty)} ${num(issue.unit)} measured for takeoff item ${num(issue.takeoffName)} in the project's takeoff.`;
+    case "takeoff-item-missing":
+      return `Contract item ${num(issue.itemCode)} was linked to a takeoff item that is no longer in the project, so its claims are not checked against a measurement.`;
+    case "unit-differs-from-takeoff":
+      return `Contract item ${num(issue.itemCode)} is in ${num(issue.unit)} but takeoff item ${num(issue.takeoffName)} measures in ${num(issue.takeoffUnit)}, so they are not compared and nothing is converted.`;
+    case "measured-evidence-unavailable":
+      return `Contract item ${num(issue.itemCode)} cannot be checked against the project's takeoff: ${num(issue.reason)}`;
+    case "measurements-not-counted":
+      return `Takeoff item ${num(issue.takeoffName)} has ${num(issue.count)} ${Number(issue.count) === 1 ? "measurement that is" : "measurements that are"} not counted yet, so the measured figure for contract item ${num(issue.itemCode)} leaves ${Number(issue.count) === 1 ? "it" : "them"} out.`;
     case "item-not-restated":
       return `Claim ${num(issue.claimNumber)} does not restate item ${num(issue.itemCode)}. It is carried at the previous claim's figure, not treated as zero.`;
     case "duplicate-item-id":

@@ -1,0 +1,24 @@
+✔ a claim is the difference of cumulative amounts, in exact whole cents from rates typed in currency units (11.4852ms)
+✔ an item left out of a later claim is carried at its previous figure and flagged, never treated as zero (1.0253ms)
+✔ rates of 0.29 and 0.01 are read exactly and a half cent rounds up once per item (0.5596ms)
+✔ a rate with one decimal or none is read as cents correctly: 12.5 is 12.50, not 12.05 (1.1224ms)
+✔ claiming more than the contract or less than before is shown and reported, not capped or hidden (0.8405ms)
+✔ a period that does not move on, an unknown item and a repeated line are reported (0.4854ms)
+✔ bad values are refused in plain words naming the row and field (7.5583ms)
+✔ blank rows are skipped and an older saved draft without claim fields still opens (0.5286ms)
+✔ each progress claim issue reads as one plain sentence (0.561ms)
+✔ F-13: the latest claim's cumulative quantity is checked against the linked takeoff item's measured quantity (0.4703ms)
+✔ F-13: a claim within the measured quantity raises nothing, and only the latest claim is compared (0.3422ms)
+✔ F-13: the measured quantity is compared in thousandths, so float noise is not an over-claim (0.2354ms)
+✔ F-13: measured evidence that cannot be counted, a missing takeoff item and a unit mismatch are each reported, never compared (0.6656ms)
+✔ F-13: measurements of the linked item that are not counted yet are said, because the measured figure leaves them out (0.2103ms)
+✔ F-13: an older draft without takeoff links opens unlinked and an unlinked item is never compared (0.1924ms)
+✔ F-13: the project's takeoff is read as the Takeoff screen counts it, and a sample or unverified drawing counts nothing (5.3496ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 328.9595

@@ -12,6 +12,7 @@ import { summariseTimesheets } from "./crewTimesheets.ts";
 import { checkDeliveryReceiving } from "./deliveryReceiving.ts";
 import { checkInspectionTestPlan } from "./inspectionTestPlan.ts";
 import { checkSubmittalRegister } from "./submittalRegister.ts";
+import { EMPTY_PROJECT_RECORDS, findProjectRevision, projectRevisionLabel, type IndustryProjectRecords } from "../projectRecords.ts";
 
 const text = z.string().max(2000);
 
@@ -29,6 +30,9 @@ const rfiForm = z.object({
   answeredOn: text,
   responseText: text,
   closedOn: text,
+  // The project's own drawing issue this question is about (a source drawing register document id). Empty means the
+  // drawing and revision are typed. A draft saved before RFIs could be linked opens unlinked.
+  sourceDocumentId: text.default(""),
 }).strict();
 
 const submittalForm = z.object({ submittalId: text, title: text, reviewRoute: text, reviewDueOn: text }).strict();
@@ -52,10 +56,17 @@ const asBuiltRedlineForm = z.object({
 const deliveryOrderForm = z.object({ orderId: text, orderedOn: text }).strict();
 const deliveryOrderLineForm = z.object({ orderId: text, itemCode: text, unit: text, orderedQty: text }).strict();
 const deliveryDocketForm = z.object({ docketNumber: text, orderId: text, deliveredOn: text, receivedBy: text }).strict();
-const deliveryDocketLineForm = z.object({ docketNumber: text, itemCode: text, unit: text, deliveredQty: text, rejectedQty: text }).strict();
+const deliveryDocketLineForm = z.object({ docketNumber: text, itemCode: text, unit: text, deliveredQty: text, rejectedQty: text, rejectionReason: text.default("") }).strict();
+// Returns to the supplier and supplier invoices or credit notes, each a header with lines, like dockets. Older drafts open with none.
+const deliveryReturnForm = z.object({ returnNumber: text, orderId: text, returnedOn: text }).strict();
+const deliveryReturnLineForm = z.object({ returnNumber: text, itemCode: text, unit: text, returnedQty: text, reason: text }).strict();
+const deliveryInvoiceForm = z.object({ invoiceNumber: text, orderId: text, invoicedOn: text, kind: z.enum(["invoice", "credit-note"]) }).strict();
+const deliveryInvoiceLineForm = z.object({ invoiceNumber: text, itemCode: text, unit: text, qty: text }).strict();
 
-const timesheetEntryForm = z.object({ entryId: text, worker: text, workDate: text, costCode: text, hours: text }).strict();
-const timesheetOutputForm = z.object({ costCode: text, unit: text, installedQty: text }).strict();
+// approvedBy and approvedOn record who approved the hours and when; takeoffItemId links a cost code's installed quantity to
+// one of the project's takeoff items. All default to empty so a draft saved before them opens unapproved and unlinked.
+const timesheetEntryForm = z.object({ entryId: text, worker: text, workDate: text, costCode: text, hours: text, approvedBy: text.default(""), approvedOn: text.default("") }).strict();
+const timesheetOutputForm = z.object({ costCode: text, unit: text, installedQty: text, takeoffItemId: text.default("") }).strict();
 
 const safetyPermitForm = z.object({
   permitId: text, permitType: text, holder: text, validFrom: text, validTo: text, conditions: text, acknowledgedConditions: text, issuedBy: text,
@@ -66,7 +77,9 @@ const safetyObservationForm = z.object({
   correctiveActionDueOn: text, closedOn: text, closedBy: text, evidenceSha256: text,
 }).strict();
 
-const claimItemForm = z.object({ itemCode: text, unit: text, contractQty: text, rate: text }).strict();
+// takeoffItemId links a contract item to one of the project's takeoff items (its measured evidence). Empty means not
+// linked; a draft saved before items could be linked opens unlinked.
+const claimItemForm = z.object({ itemCode: text, unit: text, contractQty: text, rate: text, takeoffItemId: text.default("") }).strict();
 const claimForm = z.object({ claimNumber: text, periodEnd: text }).strict();
 const claimLineForm = z.object({ claimNumber: text, itemCode: text, cumulativeQty: text }).strict();
 
@@ -135,6 +148,10 @@ export const constructionFormSchema = z.object({
   deliveryOrderLines: z.array(deliveryOrderLineForm).max(20000).default([]),
   deliveryDockets: z.array(deliveryDocketForm).max(20000).default([]),
   deliveryDocketLines: z.array(deliveryDocketLineForm).max(100000).default([]),
+  deliveryReturns: z.array(deliveryReturnForm).max(20000).default([]),
+  deliveryReturnLines: z.array(deliveryReturnLineForm).max(100000).default([]),
+  deliveryInvoices: z.array(deliveryInvoiceForm).max(20000).default([]),
+  deliveryInvoiceLines: z.array(deliveryInvoiceLineForm).max(100000).default([]),
   asBuiltSources: z.array(asBuiltSourceForm).max(2000).default([]),
   asBuiltRedlines: z.array(asBuiltRedlineForm).max(20000).default([]),
   itpPlanId: text.default(""),
@@ -150,7 +167,7 @@ export type ConstructionRfiForm = ConstructionForm["rfis"][number];
 export const createEmptyConstructionDrawing = (): ConstructionDrawingForm => ({ drawingId: "", revision: "" });
 export const createEmptyConstructionRfi = (): ConstructionRfiForm => ({
   rfiId: "", subject: "", raisedBy: "", raisedOn: "", drawingId: "", drawingRevision: "", dueOn: "",
-  status: "open", answeredBy: "", answeredOn: "", responseText: "", closedOn: "",
+  status: "open", answeredBy: "", answeredOn: "", responseText: "", closedOn: "", sourceDocumentId: "",
 });
 export const createEmptyConstructionSubmittal = (): ConstructionForm["submittals"][number] => ({ submittalId: "", title: "", reviewRoute: "", reviewDueOn: "" });
 export const createEmptyConstructionSubmission = (): ConstructionForm["submissions"][number] => ({ submittalId: "", revisionNumber: "", submittedOn: "", fileSha256: "" });
@@ -163,13 +180,17 @@ export const createEmptyConstructionAsBuiltRedline = (): ConstructionForm["asBui
 export const createEmptyConstructionDeliveryOrder = (): ConstructionForm["deliveryOrders"][number] => ({ orderId: "", orderedOn: "" });
 export const createEmptyConstructionDeliveryOrderLine = (): ConstructionForm["deliveryOrderLines"][number] => ({ orderId: "", itemCode: "", unit: "", orderedQty: "" });
 export const createEmptyConstructionDeliveryDocket = (): ConstructionForm["deliveryDockets"][number] => ({ docketNumber: "", orderId: "", deliveredOn: "", receivedBy: "" });
-export const createEmptyConstructionDeliveryDocketLine = (): ConstructionForm["deliveryDocketLines"][number] => ({ docketNumber: "", itemCode: "", unit: "", deliveredQty: "", rejectedQty: "" });
-export const createEmptyConstructionTimesheetEntry = (): ConstructionForm["timesheetEntries"][number] => ({ entryId: "", worker: "", workDate: "", costCode: "", hours: "" });
-export const createEmptyConstructionTimesheetOutput = (): ConstructionForm["timesheetOutputs"][number] => ({ costCode: "", unit: "", installedQty: "" });
+export const createEmptyConstructionDeliveryDocketLine = (): ConstructionForm["deliveryDocketLines"][number] => ({ docketNumber: "", itemCode: "", unit: "", deliveredQty: "", rejectedQty: "", rejectionReason: "" });
+export const createEmptyConstructionDeliveryReturn = (): ConstructionForm["deliveryReturns"][number] => ({ returnNumber: "", orderId: "", returnedOn: "" });
+export const createEmptyConstructionDeliveryReturnLine = (): ConstructionForm["deliveryReturnLines"][number] => ({ returnNumber: "", itemCode: "", unit: "", returnedQty: "", reason: "" });
+export const createEmptyConstructionDeliveryInvoice = (): ConstructionForm["deliveryInvoices"][number] => ({ invoiceNumber: "", orderId: "", invoicedOn: "", kind: "invoice" });
+export const createEmptyConstructionDeliveryInvoiceLine = (): ConstructionForm["deliveryInvoiceLines"][number] => ({ invoiceNumber: "", itemCode: "", unit: "", qty: "" });
+export const createEmptyConstructionTimesheetEntry = (): ConstructionForm["timesheetEntries"][number] => ({ entryId: "", worker: "", workDate: "", costCode: "", hours: "", approvedBy: "", approvedOn: "" });
+export const createEmptyConstructionTimesheetOutput = (): ConstructionForm["timesheetOutputs"][number] => ({ costCode: "", unit: "", installedQty: "", takeoffItemId: "" });
 export const createEmptyConstructionSafetyPermit = (): ConstructionForm["safetyPermits"][number] => ({ permitId: "", permitType: "", holder: "", validFrom: "", validTo: "", conditions: "", acknowledgedConditions: "", issuedBy: "" });
 export const createEmptyConstructionSafetyWork = (): ConstructionForm["safetyWork"][number] => ({ workId: "", description: "", workDate: "", requiredPermitTypes: "" });
 export const createEmptyConstructionSafetyObservation = (): ConstructionForm["safetyObservations"][number] => ({ observationId: "", raisedOn: "", raisedBy: "", severity: "low", description: "", correctiveActionDueOn: "", closedOn: "", closedBy: "", evidenceSha256: "" });
-export const createEmptyConstructionClaimItem = (): ConstructionForm["claimItems"][number] => ({ itemCode: "", unit: "", contractQty: "", rate: "" });
+export const createEmptyConstructionClaimItem = (): ConstructionForm["claimItems"][number] => ({ itemCode: "", unit: "", contractQty: "", rate: "", takeoffItemId: "" });
 export const createEmptyConstructionClaim = (): ConstructionForm["claims"][number] => ({ claimNumber: "", periodEnd: "" });
 export const createEmptyConstructionClaimLine = (): ConstructionForm["claimLines"][number] => ({ claimNumber: "", itemCode: "", cumulativeQty: "" });
 export const createEmptyConstructionTwItem = (): ConstructionForm["twItems"][number] => ({ itemId: "", description: "", designedBy: "", checkedBy: "", approvedBy: "", approvedOn: "", inUseFrom: "" });
@@ -226,6 +247,10 @@ export const createEmptyConstructionForm = (): ConstructionForm => ({
   deliveryOrderLines: [],
   deliveryDockets: [],
   deliveryDocketLines: [],
+  deliveryReturns: [],
+  deliveryReturnLines: [],
+  deliveryInvoices: [],
+  deliveryInvoiceLines: [],
   asBuiltSources: [],
   asBuiltRedlines: [],
   itpPlanId: "",
@@ -328,15 +353,56 @@ function rowIsBlank(fields: readonly string[]): boolean {
   return fields.every((field) => field.trim() === "");
 }
 
+export type ConstructionRfiLink = {
+  rfiId: string; documentId: string; drawingLabel: string; revisionLabel: string;
+  revisionStatus: "current" | "superseded" | "needs-review"; fileName: string | null;
+};
+export type ConstructionRfiBindingIssue = { kind: "linked-revision-missing"; rfiId: string; documentId: string };
+export type ConstructionRfiResult = Omit<ReturnType<typeof checkRfiRegister>, "issues"> & {
+  issues: Array<ReturnType<typeof checkRfiRegister>["issues"][number] | ConstructionRfiBindingIssue>;
+  /** RFIs linked to an issue in the project's drawing register, with that issue's status from the register. */
+  links: ConstructionRfiLink[];
+};
+
+/** A contract item linked to a takeoff item: the latest claim's cumulative quantity beside what the takeoff measures now. */
+export type ConstructionClaimMeasured = {
+  itemCode: string; takeoffItemId: string; takeoffName: string; unit: string; measuredQty: number;
+  countedMeasurements: number; notCounted: number; claimNumber: number; claimedQty: number; documentName: string | null;
+};
+export type ConstructionClaimBindingIssue =
+  | { kind: "claimed-more-than-measured"; claimNumber: number; itemCode: string; claimedQty: number; measuredQty: number; unit: string; takeoffName: string }
+  | { kind: "takeoff-item-missing"; itemCode: string; takeoffItemId: string }
+  | { kind: "unit-differs-from-takeoff"; itemCode: string; unit: string; takeoffUnit: string; takeoffName: string }
+  | { kind: "measured-evidence-unavailable"; itemCode: string; reason: string }
+  | { kind: "measurements-not-counted"; itemCode: string; takeoffName: string; count: number };
+export type ConstructionClaimsResult = Omit<ReturnType<typeof summariseProgressClaims>, "issues"> & {
+  issues: Array<ReturnType<typeof summariseProgressClaims>["issues"][number] | ConstructionClaimBindingIssue>;
+  measured: ConstructionClaimMeasured[];
+};
+
+/** Where a cost code's installed quantity came from when it is read from the project's takeoff. */
+export type ConstructionTimesheetInstalledFrom = { takeoffItemId: string; takeoffName: string; documentName: string | null; countedMeasurements: number };
+export type ConstructionTimesheetBindingIssue =
+  | { kind: "output-takeoff-item-missing"; costCode: string; takeoffItemId: string }
+  | { kind: "output-unit-differs-from-takeoff"; costCode: string; unit: string; takeoffUnit: string; takeoffName: string }
+  | { kind: "output-measured-evidence-unavailable"; costCode: string; reason: string }
+  | { kind: "output-nothing-measured"; costCode: string; takeoffName: string }
+  | { kind: "output-measurements-not-counted"; costCode: string; takeoffName: string; count: number };
+type TimesheetSummary = ReturnType<typeof summariseTimesheets>;
+export type ConstructionTimesheetResult = Omit<TimesheetSummary, "issues" | "byCostCode"> & {
+  issues: Array<TimesheetSummary["issues"][number] | ConstructionTimesheetBindingIssue>;
+  byCostCode: Array<TimesheetSummary["byCostCode"][number] & { installedFrom: ConstructionTimesheetInstalledFrom | null }>;
+};
+
 export type ConstructionFormResult = {
-  rfiRegister: ReturnType<typeof checkRfiRegister> | null;
+  rfiRegister: ConstructionRfiResult | null;
   submittalRegister: ReturnType<typeof checkSubmittalRegister> | null;
   inspectionTestPlan: ReturnType<typeof checkInspectionTestPlan> | null;
   asBuiltMarkup: ReturnType<typeof checkAsBuiltMarkup> | null;
   deliveryReceiving: ReturnType<typeof checkDeliveryReceiving> | null;
-  crewTimesheets: ReturnType<typeof summariseTimesheets> | null;
+  crewTimesheets: ConstructionTimesheetResult | null;
   siteSafety: ReturnType<typeof checkSiteSafety> | null;
-  progressClaims: ReturnType<typeof summariseProgressClaims> | null;
+  progressClaims: ConstructionClaimsResult | null;
   temporaryWorksAndLifts: ReturnType<typeof checkTemporaryWorksAndLifts> | null;
   offlinePackage: ReturnType<typeof checkOfflinePackage> | null;
   syncConflicts: ReturnType<typeof checkSyncConflicts> | null;
@@ -346,20 +412,28 @@ export type ConstructionFormResult = {
 
 /** Run every check the user has entered inputs for. A worksheet with nothing entered reports nothing rather
  * than a zero. Throws an Error with a plain message for the first row that is wrong. */
-export function calculateConstructionForm(form: unknown): ConstructionFormResult {
+export function calculateConstructionForm(form: unknown, records: IndustryProjectRecords = EMPTY_PROJECT_RECORDS): ConstructionFormResult {
   const parsed = constructionFormSchema.parse(form);
   const drawings = parsed.currentRevisions.filter((entry) => !rowIsBlank([entry.drawingId, entry.revision]));
-  const rfis = parsed.rfis.filter((entry) => !rowIsBlank([entry.rfiId, entry.subject, entry.raisedBy, entry.raisedOn, entry.drawingId, entry.drawingRevision, entry.dueOn, entry.answeredBy, entry.answeredOn, entry.responseText, entry.closedOn]));
+  const rfis = parsed.rfis.filter((entry) => !rowIsBlank([entry.rfiId, entry.subject, entry.raisedBy, entry.raisedOn, entry.drawingId, entry.drawingRevision, entry.dueOn, entry.answeredBy, entry.answeredOn, entry.responseText, entry.closedOn, entry.sourceDocumentId]));
 
-  const rfiRegister = (): ReturnType<typeof checkRfiRegister> | null => {
+  const rfiRegister = (): ConstructionRfiResult | null => {
     if (drawings.length === 0 && rfis.length === 0 && parsed.asOf.trim() === "") return null;
     if (rfis.length === 0) throw Error("RFI register: enter at least one RFI.");
-    return checkRfiRegister({
+    // The project's register decides the current issue of every drawing it holds; a typed current revision for the
+    // same drawing is not used. A drawing with no confirmed current issue is passed as unconfirmed, never guessed.
+    const registerCurrent = records.drawings.filter((drawing) => drawing.currentRevisionLabel !== null).map((drawing) => ({ drawingId: drawing.label, revision: drawing.currentRevisionLabel! }));
+    const registerLabels = new Set(records.drawings.map((drawing) => drawing.label));
+    const typedCurrent = drawings.map((entry, index) => ({
+      drawingId: requiredText(entry.drawingId, `Current drawing ${index + 1} id`),
+      revision: requiredText(entry.revision, `Current drawing ${index + 1} revision`),
+    })).filter((entry) => !registerLabels.has(entry.drawingId));
+    const bindingIssues: ConstructionRfiBindingIssue[] = [];
+    const links: ConstructionRfiLink[] = [];
+    const checked = checkRfiRegister({
       asOf: dateFrom(parsed.asOf, "RFI register as-of date"),
-      currentRevisions: drawings.map((entry, index) => ({
-        drawingId: requiredText(entry.drawingId, `Current drawing ${index + 1} id`),
-        revision: requiredText(entry.revision, `Current drawing ${index + 1} revision`),
-      })),
+      currentRevisions: [...registerCurrent, ...typedCurrent],
+      unconfirmedDrawingIds: records.drawings.filter((drawing) => drawing.currentRevisionLabel === null).map((drawing) => drawing.label),
       rfis: rfis.map((entry, index) => {
         const label = `RFI ${index + 1}`;
         const answered = entry.answeredBy.trim() !== "" || entry.answeredOn.trim() !== "" || entry.responseText.trim() !== "";
@@ -374,7 +448,21 @@ export function calculateConstructionForm(form: unknown): ConstructionFormResult
           subject: requiredText(entry.subject, `${label} subject`),
           raisedBy: requiredText(entry.raisedBy, `${label} raised by`),
           raisedOn: dateFrom(entry.raisedOn, `${label} raised date`),
-          drawing: { drawingId: requiredText(entry.drawingId, `${label} drawing`), revision: requiredText(entry.drawingRevision, `${label} drawing revision`) },
+          drawing: (() => {
+            const documentId = entry.sourceDocumentId.trim();
+            if (documentId !== "") {
+              const found = findProjectRevision(records, documentId);
+              const rfiId = requiredText(entry.rfiId, `${label} id`);
+              if (found) {
+                const revisionLabel = projectRevisionLabel(found.revision);
+                links.push({ rfiId, documentId, drawingLabel: found.drawing.label, revisionLabel, revisionStatus: found.revision.status, fileName: found.revision.fileName });
+                return { drawingId: found.drawing.label, revision: revisionLabel };
+              }
+              // The linked issue is gone from the register: the copy stored when it was picked is checked instead.
+              bindingIssues.push({ kind: "linked-revision-missing", rfiId, documentId });
+            }
+            return { drawingId: requiredText(entry.drawingId, `${label} drawing`), revision: requiredText(entry.drawingRevision, `${label} drawing revision`) };
+          })(),
           ...(dueOn === undefined ? {} : { dueOn }),
           status: entry.status,
           ...(!answered ? {} : {
@@ -388,6 +476,7 @@ export function calculateConstructionForm(form: unknown): ConstructionFormResult
         };
       }),
     });
+    return { ...checked, issues: [...bindingIssues, ...checked.issues], links };
   };
   const submittalRows = parsed.submittals.filter((entry) => !rowIsBlank([entry.submittalId, entry.title, entry.reviewRoute, entry.reviewDueOn]));
   const submissionRows = parsed.submissions.filter((entry) => !rowIsBlank([entry.submittalId, entry.revisionNumber, entry.submittedOn, entry.fileSha256]));
@@ -511,9 +600,29 @@ export function calculateConstructionForm(form: unknown): ConstructionFormResult
   const orderRows = parsed.deliveryOrders.filter((entry) => !rowIsBlank([entry.orderId, entry.orderedOn]));
   const orderLineRows = parsed.deliveryOrderLines.filter((entry) => !rowIsBlank([entry.orderId, entry.itemCode, entry.unit, entry.orderedQty]));
   const docketRows = parsed.deliveryDockets.filter((entry) => !rowIsBlank([entry.docketNumber, entry.orderId, entry.deliveredOn, entry.receivedBy]));
-  const docketLineRows = parsed.deliveryDocketLines.filter((entry) => !rowIsBlank([entry.docketNumber, entry.itemCode, entry.unit, entry.deliveredQty, entry.rejectedQty]));
+  const docketLineRows = parsed.deliveryDocketLines.filter((entry) => !rowIsBlank([entry.docketNumber, entry.itemCode, entry.unit, entry.deliveredQty, entry.rejectedQty, entry.rejectionReason]));
+  const returnRows = parsed.deliveryReturns.filter((entry) => !rowIsBlank([entry.returnNumber, entry.orderId, entry.returnedOn]));
+  const returnLineRows = parsed.deliveryReturnLines.filter((entry) => !rowIsBlank([entry.returnNumber, entry.itemCode, entry.unit, entry.returnedQty, entry.reason]));
+  // kind always has a value, so it does not make an invoice row count as started.
+  const invoiceRows = parsed.deliveryInvoices.filter((entry) => !rowIsBlank([entry.invoiceNumber, entry.orderId, entry.invoicedOn]));
+  const invoiceLineRows = parsed.deliveryInvoiceLines.filter((entry) => !rowIsBlank([entry.invoiceNumber, entry.itemCode, entry.unit, entry.qty]));
+  /** Header-and-lines documents (returns, invoices): unique numbers, every line names a listed header, every header has lines. */
+  const documentsWithLines = <H, L>(headers: readonly H[], lines: readonly L[], numberOf: (row: H | L) => string, headerLabel: string, lineLabel: string, field: string) => {
+    const numbers = headers.map((entry, index) => requiredText(numberOf(entry), `${headerLabel} ${index + 1} number`));
+    numbers.forEach((id, index) => { if (numbers.indexOf(id) !== index) throw Error(`${headerLabel} ${index + 1}: ${id} is listed more than once.`); });
+    lines.forEach((entry, index) => {
+      const id = numberOf(entry).trim();
+      if (id === "") throw Error(`${lineLabel} ${index + 1} ${field}: enter the identifier.`);
+      if (!numbers.includes(id)) throw Error(`${lineLabel} ${index + 1} ${field}: ${id} is not in the list of ${field}s.`);
+    });
+    return numbers.map((id, index) => {
+      const own = lines.filter((line) => numberOf(line).trim() === id);
+      if (own.length === 0) throw Error(`${headerLabel} ${index + 1}: add at least one ${lineLabel.toLowerCase()} for ${id}.`);
+      return { id, header: headers[index], lines: own.map((line) => ({ line, n: lines.indexOf(line) + 1 })) };
+    });
+  };
   const deliveryReceiving = (): ReturnType<typeof checkDeliveryReceiving> | null => {
-    if (orderRows.length === 0 && orderLineRows.length === 0 && docketRows.length === 0 && docketLineRows.length === 0) return null;
+    if (orderRows.length === 0 && orderLineRows.length === 0 && docketRows.length === 0 && docketLineRows.length === 0 && returnRows.length === 0 && returnLineRows.length === 0 && invoiceRows.length === 0 && invoiceLineRows.length === 0) return null;
     if (orderRows.length === 0) throw Error("Delivery receiving: enter at least one order before listing lines or dockets.");
     const orderIds = orderRows.map((entry, index) => requiredText(entry.orderId, `Order ${index + 1} id`));
     orderIds.forEach((id, index) => { if (orderIds.indexOf(id) !== index) throw Error(`Order ${index + 1}: ${id} is listed more than once.`); });
@@ -555,38 +664,83 @@ export function calculateConstructionForm(form: unknown): ConstructionFormResult
             const deliveredQty = quantityFrom(line.deliveredQty, `Docket line ${n} delivered quantity`, true);
             const rejectedQty = quantityFrom(line.rejectedQty, `Docket line ${n} rejected quantity`, true);
             if (Math.round(rejectedQty * 1000) > Math.round(deliveredQty * 1000)) throw Error(`Docket line ${n} rejected quantity: more than the ${deliveredQty} delivered.`);
-            return { itemCode: requiredText(line.itemCode, `Docket line ${n} item`), unit: requiredText(line.unit, `Docket line ${n} unit`), deliveredQty, rejectedQty };
+            const rejectionReason = line.rejectionReason.trim();
+            return { itemCode: requiredText(line.itemCode, `Docket line ${n} item`), unit: requiredText(line.unit, `Docket line ${n} unit`), deliveredQty, rejectedQty, ...(rejectionReason === "" ? {} : { rejectionReason }) };
           }),
         };
       }),
+      returns: documentsWithLines(returnRows, returnLineRows, (row) => row.returnNumber, "Return", "Return line", "return").map(({ id, header, lines }, index) => ({
+        returnNumber: id,
+        orderId: requiredText(header.orderId, `Return ${index + 1} order`),
+        returnedOn: dateFrom(header.returnedOn, `Return ${index + 1} returned date`),
+        lines: lines.map(({ line, n }) => ({
+          itemCode: requiredText(line.itemCode, `Return line ${n} item`),
+          unit: requiredText(line.unit, `Return line ${n} unit`),
+          returnedQty: quantityFrom(line.returnedQty, `Return line ${n} returned quantity`, false),
+          reason: requiredText(line.reason, `Return line ${n} reason`),
+        })),
+      })),
+      invoices: documentsWithLines(invoiceRows, invoiceLineRows, (row) => row.invoiceNumber, "Invoice", "Invoice line", "invoice").map(({ id, header, lines }, index) => ({
+        invoiceNumber: id,
+        orderId: requiredText(header.orderId, `Invoice ${index + 1} order`),
+        invoicedOn: dateFrom(header.invoicedOn, `Invoice ${index + 1} date`),
+        kind: header.kind,
+        lines: lines.map(({ line, n }) => ({
+          itemCode: requiredText(line.itemCode, `Invoice line ${n} item`),
+          unit: requiredText(line.unit, `Invoice line ${n} unit`),
+          qty: quantityFrom(line.qty, `Invoice line ${n} quantity`, false),
+        })),
+      })),
     });
   };
-  const timesheetEntryRows = parsed.timesheetEntries.filter((entry) => !rowIsBlank([entry.entryId, entry.worker, entry.workDate, entry.costCode, entry.hours]));
-  const timesheetOutputRows = parsed.timesheetOutputs.filter((entry) => !rowIsBlank([entry.costCode, entry.unit, entry.installedQty]));
-  const crewTimesheets = (): ReturnType<typeof summariseTimesheets> | null => {
+  const timesheetEntryRows = parsed.timesheetEntries.filter((entry) => !rowIsBlank([entry.entryId, entry.worker, entry.workDate, entry.costCode, entry.hours, entry.approvedBy, entry.approvedOn]));
+  const timesheetOutputRows = parsed.timesheetOutputs.filter((entry) => !rowIsBlank([entry.costCode, entry.unit, entry.installedQty, entry.takeoffItemId]));
+  const crewTimesheets = (): ConstructionTimesheetResult | null => {
     if (timesheetEntryRows.length === 0 && timesheetOutputRows.length === 0) return null;
     if (timesheetEntryRows.length === 0) throw Error("Crew timesheets: enter at least one timesheet entry.");
-    return summariseTimesheets({
+    const bindingIssues: ConstructionTimesheetBindingIssue[] = [];
+    const installedFrom = new Map<string, ConstructionTimesheetInstalledFrom>();
+    const summary = summariseTimesheets({
       entries: timesheetEntryRows.map((entry, index) => {
         const label = `Timesheet entry ${index + 1}`;
+        const approvedBy = entry.approvedBy.trim();
+        const approvedOn = entry.approvedOn.trim() === "" ? undefined : dateFrom(entry.approvedOn, `${label} approved date`);
         return {
           entryId: requiredText(entry.entryId, `${label} id`),
           worker: requiredText(entry.worker, `${label} worker`),
           workDate: dateFrom(entry.workDate, `${label} date`),
           costCode: requiredText(entry.costCode, `${label} cost code`),
           hours: hoursFrom(entry.hours, `${label} hours`),
+          ...(approvedBy === "" ? {} : { approvedBy }),
+          ...(approvedOn === undefined ? {} : { approvedOn }),
         };
       }),
       outputs: timesheetOutputRows.map((entry, index) => {
         const label = `Output ${index + 1}`;
+        const costCode = requiredText(entry.costCode, `${label} cost code`);
+        const unit = requiredText(entry.unit, `${label} unit`);
+        const takeoffItemId = entry.takeoffItemId.trim();
+        if (takeoffItemId !== "") {
+          // A linked cost code takes its installed quantity from the project's takeoff only: what is typed is not used.
+          const found = records.takeoff?.items.find((candidate) => candidate.itemId === takeoffItemId);
+          if (!records.takeoff || !found) { bindingIssues.push({ kind: "output-takeoff-item-missing", costCode, takeoffItemId }); return { costCode, unit }; }
+          if (found.unit !== unit) { bindingIssues.push({ kind: "output-unit-differs-from-takeoff", costCode, unit, takeoffUnit: found.unit, takeoffName: found.name }); return { costCode, unit }; }
+          if (records.takeoff.unavailableReason) { bindingIssues.push({ kind: "output-measured-evidence-unavailable", costCode, reason: records.takeoff.unavailableReason }); return { costCode, unit }; }
+          const measuredMilli = Math.round(found.measuredQty * 1000);
+          if (found.notCounted > 0) bindingIssues.push({ kind: "output-measurements-not-counted", costCode, takeoffName: found.name, count: found.notCounted });
+          if (measuredMilli <= 0) { bindingIssues.push({ kind: "output-nothing-measured", costCode, takeoffName: found.name }); return { costCode, unit }; }
+          installedFrom.set(costCode, { takeoffItemId, takeoffName: found.name, documentName: records.takeoff.documentName, countedMeasurements: found.countedMeasurements });
+          return { costCode, unit, installedQty: measuredMilli / 1000 };
+        }
         const installed = entry.installedQty.trim() === "" ? undefined : quantityFrom(entry.installedQty, `${label} installed quantity`, false);
-        return {
-          costCode: requiredText(entry.costCode, `${label} cost code`),
-          unit: requiredText(entry.unit, `${label} unit`),
-          ...(installed === undefined ? {} : { installedQty: installed }),
-        };
+        return { costCode, unit, ...(installed === undefined ? {} : { installedQty: installed }) };
       }),
     });
+    return {
+      ...summary,
+      issues: [...summary.issues, ...bindingIssues],
+      byCostCode: summary.byCostCode.map((row) => ({ ...row, installedFrom: installedFrom.get(row.costCode) ?? null })),
+    };
   };
   const permitRows = parsed.safetyPermits.filter((entry) => !rowIsBlank([entry.permitId, entry.permitType, entry.holder, entry.validFrom, entry.validTo, entry.conditions, entry.acknowledgedConditions, entry.issuedBy]));
   const workRows = parsed.safetyWork.filter((entry) => !rowIsBlank([entry.workId, entry.description, entry.workDate, entry.requiredPermitTypes]));
@@ -639,10 +793,10 @@ export function calculateConstructionForm(form: unknown): ConstructionFormResult
       }),
     });
   };
-  const claimItemRows = parsed.claimItems.filter((entry) => !rowIsBlank([entry.itemCode, entry.unit, entry.contractQty, entry.rate]));
+  const claimItemRows = parsed.claimItems.filter((entry) => !rowIsBlank([entry.itemCode, entry.unit, entry.contractQty, entry.rate, entry.takeoffItemId]));
   const claimRows = parsed.claims.filter((entry) => !rowIsBlank([entry.claimNumber, entry.periodEnd]));
   const claimLineRows = parsed.claimLines.filter((entry) => !rowIsBlank([entry.claimNumber, entry.itemCode, entry.cumulativeQty]));
-  const progressClaims = (): ReturnType<typeof summariseProgressClaims> | null => {
+  const progressClaims = (): ConstructionClaimsResult | null => {
     if (claimItemRows.length === 0 && claimRows.length === 0 && claimLineRows.length === 0) return null;
     if (claimItemRows.length === 0) throw Error("Progress claims: enter at least one contract item before listing claims.");
     if (claimRows.length === 0) throw Error("Progress claims: enter at least one claim.");
@@ -654,7 +808,7 @@ export function calculateConstructionForm(form: unknown): ConstructionFormResult
       const number = revisionFrom(entry.claimNumber, `Claim line ${index + 1} claim`);
       if (!claimNumbers.includes(number)) throw Error(`Claim line ${index + 1} claim: ${number} is not in the list of claims.`);
     });
-    return summariseProgressClaims({
+    const summary = summariseProgressClaims({
       items: claimItemRows.map((entry, index) => ({
         itemCode: itemCodes[index],
         unit: requiredText(entry.unit, `Contract item ${index + 1} unit`),
@@ -670,6 +824,36 @@ export function calculateConstructionForm(form: unknown): ConstructionFormResult
         }),
       })),
     });
+    // Reconcile linked items with the project's measured takeoff. The latest claim (highest number) is cumulative to
+    // date, so it is the one compared with what is measured now. Quantities are compared in exact thousandths.
+    const bindingIssues: ConstructionClaimBindingIssue[] = [];
+    const measured: ConstructionClaimMeasured[] = [];
+    const latest = summary.claims.reduce<(typeof summary.claims)[number] | null>((best, claim) => best === null || claim.claimNumber > best.claimNumber ? claim : best, null);
+    const thousandths = (value: number) => Math.round(value * 1000);
+    claimItemRows.forEach((entry, index) => {
+      const takeoffItemId = entry.takeoffItemId.trim();
+      if (takeoffItemId === "") return;
+      const itemCode = itemCodes[index];
+      const unit = entry.unit.trim();
+      const found = records.takeoff?.items.find((candidate) => candidate.itemId === takeoffItemId);
+      if (!records.takeoff || !found) { bindingIssues.push({ kind: "takeoff-item-missing", itemCode, takeoffItemId }); return; }
+      if (found.unit !== unit) { bindingIssues.push({ kind: "unit-differs-from-takeoff", itemCode, unit, takeoffUnit: found.unit, takeoffName: found.name }); return; }
+      if (records.takeoff.unavailableReason) { bindingIssues.push({ kind: "measured-evidence-unavailable", itemCode, reason: records.takeoff.unavailableReason }); return; }
+      const row = latest?.rows.find((candidate) => candidate.itemCode === itemCode);
+      if (!latest || !row) return;
+      const measuredMilli = thousandths(found.measuredQty);
+      const claimedMilli = thousandths(row.cumulativeQty);
+      measured.push({
+        itemCode, takeoffItemId, takeoffName: found.name, unit, measuredQty: measuredMilli / 1000,
+        countedMeasurements: found.countedMeasurements, notCounted: found.notCounted, claimNumber: latest.claimNumber,
+        claimedQty: claimedMilli / 1000, documentName: records.takeoff.documentName,
+      });
+      if (claimedMilli > measuredMilli) {
+        bindingIssues.push({ kind: "claimed-more-than-measured", claimNumber: latest.claimNumber, itemCode, claimedQty: claimedMilli / 1000, measuredQty: measuredMilli / 1000, unit, takeoffName: found.name });
+      }
+      if (found.notCounted > 0) bindingIssues.push({ kind: "measurements-not-counted", itemCode, takeoffName: found.name, count: found.notCounted });
+    });
+    return { ...summary, issues: [...summary.issues, ...bindingIssues], measured };
   };
   const twItemRows = parsed.twItems.filter((entry) => !rowIsBlank([entry.itemId, entry.description, entry.designedBy, entry.checkedBy, entry.approvedBy, entry.approvedOn, entry.inUseFrom]));
   const twCraneRows = parsed.twCranes.filter((entry) => !rowIsBlank([entry.craneId]));
@@ -899,9 +1083,9 @@ export function calculateConstructionForm(form: unknown): ConstructionFormResult
 }
 
 /** The same calculation for a screen: never throws, and turns a schema refusal into one plain sentence. */
-export function evaluateConstructionForm(form: ConstructionForm): { result: ConstructionFormResult | null; error: string } {
+export function evaluateConstructionForm(form: ConstructionForm, records: IndustryProjectRecords = EMPTY_PROJECT_RECORDS): { result: ConstructionFormResult | null; error: string } {
   try {
-    return { result: calculateConstructionForm(form), error: "" };
+    return { result: calculateConstructionForm(form, records), error: "" };
   } catch (failure) {
     if (failure instanceof ZodError) {
       const first = failure.issues[0];
