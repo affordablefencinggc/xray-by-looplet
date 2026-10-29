@@ -32,4 +32,6 @@ The phone and tablet findings are recorded separately because the injected MVA f
 - `h2/`: commit-pinned verifier, hand number check, exact test/typecheck/build logs, expiry reports, and final verification.
 - `steps/N-08.md`: step record with the requirement, evidence paths, calculations, and limits.
 
+Integration advanced to `b614b730c6094de2b12fa9868b89c87b63eecc19` after the tested N-08 source pin. The recorded comparison in `h2/latest-integration-scope.json` shows no change to the N-08 implementation/test paths or the N-08 register row; wave 25 does add the separate `renderViewTarget.test.ts` manifest entry with the R-07/R-08 work. This branch stays pinned to the code it tested for the chief to re-gate at current integration.
+
 Historical failed harness-start attempts were preserved outside the clone at `C:\repos\xray-engine-codex-b-n13-n08-diagnostics-2026-10-30`. They are not included in the final proof package.

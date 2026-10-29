@@ -92,6 +92,16 @@ assert.match(registerExpiry, /0 name no code commit/);
 assert.equal(read(`${pkg}/h2/gates/proof-expiry.exit.txt`).toString("utf8").trim(), "0");
 assert.equal(read(`${pkg}/h2/gates/proof-expiry-register.exit.txt`).toString("utf8").trim(), "0");
 
+const integrationScope = json(`${pkg}/h2/latest-integration-scope.json`);
+assert.equal(integrationScope.testedCodeCommit, base);
+assert.equal(integrationScope.latestIntegrationCommit, "b614b730c6094de2b12fa9868b89c87b63eecc19");
+assert.equal(integrationScope.latestIntegrationFileDeltaCount, 92);
+assert.deepEqual(integrationScope.n08ChangedPaths, []);
+assert.deepEqual(integrationScope.sourceTestManifestChangedPaths, ["scripts/src-test-files.json"]);
+assert.equal(integrationScope.wave25ManifestEntry, "src/studio/renderViewTarget.test.ts");
+assert.equal(integrationScope.n08RegisterRowUnchanged, true);
+assert.equal(integrationScope.integrationMergeIntoFeatureBranch, false);
+
 const expectedBrowserRuns = [
   [`${pkg}/h1/runs-green-r5/desktop-1280x800`, 98, 5, "desktop-1280x800-green-r5.scenario.json"],
   [`${pkg}/h1/runs-green-r5/tablet-834x1112`, 93, 3, "tablet-834x1112-green-r5.scenario.json"],
@@ -215,5 +225,6 @@ console.log(`browser: green 98/98 desktop, 93/93 tablet; expected-red 60/60 desk
 console.log(`manual arithmetic cross-check: desktop 10 + 9.175502445 = 19.175502445 m; tablet 9.977360850 + 9.113351099 = 19.090711949 m; cable area 157.079633 mm2; fill 31.42%; clearance margin 25 mm`);
 console.log(`capture files hash-checked and review-indexed: ${captureCount}`);
 console.log(`expiry: 18/18 verified current; register 51/51 ticked current; expired ticked rows: 0`);
+console.log(`latest integration b614b730: N-08 source/test paths and register row unchanged; separate R-07 manifest entry recorded for chief re-gate`);
 console.log(`build: npm run build exit 0 under 20 percent hard cap; database migration skipped because DATABASE_URL is unset`);
-console.log(`register and source-test manifest unchanged; N-08 remains partial and unchecked`);
+console.log(`feature branch leaves register and source-test manifest unchanged; N-08 remains partial and unchecked`);
