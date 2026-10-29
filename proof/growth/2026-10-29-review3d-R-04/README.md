@@ -27,6 +27,11 @@ Captures read: all under `runs/` and `runs-red/`.
 - Source layers are raw labels and catalogue categories, not disciplines; phase filtering does not rebuild separate geometry.
 - The design walk was not run at tablet size.
 
+## Final re-run on the branch code
+
+Re-run at aecf38d9b (branch tip with the R-06, R-07 and R-11 code; clean source tree), dev server 127.0.0.1:8131: plan, reconstruction and design all PASS at both sizes (`browser/green-*.log`). All captures in `runs/`
+read again (three of them differ in bytes from the committed ones; they show the same states).
+
 ## Proposed register wording (R-04)
 
 partial. "On the plan trace and the prepared reconstruction at desktop 1280x800 and tablet 834x1112, hiding object kinds or layers changes

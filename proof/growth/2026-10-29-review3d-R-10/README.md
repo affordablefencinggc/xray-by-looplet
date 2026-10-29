@@ -43,6 +43,15 @@ the same. The package is re-run on the final branch code with the other R rows (
 - Objects are chosen through the object search box and the selection, not by a click on the 3D model in this run.
 - Issues live on this device and in its project backups; they are not shared between people.
 
+## Final re-run on the branch code
+
+Re-run at aecf38d9b (branch tip with the R-06, R-07 and R-11 code; clean source tree), dev server 127.0.0.1:8131. The first two attempts (`r10-final-rerun-attempt-1.log`, `-2.log`), on a dev server that had been running
+through branch switches for hours, stopped at the harness's own precondition "reload starts at a camera different from the saved issue view"
+with `latestModelView()` returning null; the issue checks before it had passed. After a dev server restart the run PASSED at both sizes
+(`r10-green.json`, `r10-green.log`: author, object reference, model revision, changed due date, status and comment author restored; saved
+camera reopened). The cause of the two stops was not established; a module loaded twice by the long-running dev server is suspected, not
+shown. All four captures read again.
+
 ## Proposed register wording (R-10)
 
 partial, proposed for the chief's decision on verified. "On the automatic plan trace of a synthetic plan, at desktop 1280x800 and tablet

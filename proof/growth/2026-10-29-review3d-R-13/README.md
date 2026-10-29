@@ -37,6 +37,11 @@ Headless Playwright Chromium (walk-lib), desktop 1280x800 and tablet 834x1112, d
 - A typed approval is a recorded review decision, not a signature or legal acceptance (the panel says so).
 - The model revision is changed by a script step in this run, not by a Design edit.
 
+## Final re-run on the branch code
+
+Re-run at aecf38d9b (branch tip with the R-06, R-07 and R-11 code; clean source tree), dev server 127.0.0.1:8131: PASS (`browser/r11-r13-review-proof.json`, `r11-r13-green.log`), with the ASCII harness. The r13 captures
+read again: "not started" on the changed revision, and the record with its viewer comment and typed decision back on the presented revision.
+
 ## Proposed register wording (R-13)
 
 partial, proposed for the chief's decision on verified. "On the authored demonstration model at desktop 1280x800 and tablet 834x1112: a

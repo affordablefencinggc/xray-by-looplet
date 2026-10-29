@@ -74,6 +74,12 @@ There is no button that puts a Design into the 3D viewer; as in walk-lib's openD
 - The same count-based naming is still used for new roofs, slabs and door/window marks in `src/studio/architect/ArchitectWorkspace.tsx` (claimed
   by w-quality, not changed here): after a deletion a new one can repeat an existing name or mark.
 
+## Final re-run on the branch code
+
+Re-run at aecf38d9b (branch tip with the R-06, R-07 and R-11 code; clean source tree), dev server 127.0.0.1:8131: PASS at both sizes (`browser/r11-green.json`, `r11-green.log`), with the ASCII harness: added Wall 6's three
+parts, removed Wall 2, changed Wall 3 and Wall 1, highlight changes the drawn pixels. All ten captures read again and the derived crop
+regenerated from them.
+
 ## Proposed register wording (R-11)
 
 partial, proposed for the chief's decision on verified. "On the bundled demonstration design at desktop 1280x800 and tablet 834x1112: the

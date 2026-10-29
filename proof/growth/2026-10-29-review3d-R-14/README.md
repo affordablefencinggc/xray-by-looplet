@@ -22,6 +22,12 @@ viewer and the Design workspace's 3D view are each reached and driven with the k
 - Screen-reader use was not exercised.
 - "Legible" is judged by the PNG's structure (canvas-width PNG, model inside it) and by eye on the exports.
 
+## Final re-run on the branch code
+
+Re-run at aecf38d9b (branch tip with the R-06, R-07 and R-11 code; clean source tree), dev server 127.0.0.1:8131: PASS, 6 walks, 126 checks, 24 captures, 6 PNG exports (`browser/green.log`). Captures and the two changed
+exports read again. Seen in the authored-design export: its footer says "Curated approximate reconstruction / changes: source drawings
+converted to 3D", which does not describe a designed model (reported, not changed here).
+
 ## Proposed register wording (R-14)
 
 partial. "On the plan trace, the authored design in the 3D viewer and the Design 3D view, at desktop 1280x800 and tablet 834x1112, the canvas

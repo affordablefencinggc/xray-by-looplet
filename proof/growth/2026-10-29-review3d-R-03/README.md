@@ -31,6 +31,12 @@ pixels more than by eye. No close-up of a cap is taken.
 - Open or non-manifold cuts are left uncapped (the panel says so).
 - The authored viewer saves its section per project revision, not in the shared camera snapshot.
 
+## Final re-run on the branch code
+
+Re-run at aecf38d9b (branch tip with the R-06, R-07 and R-11 code; clean source tree), dev server 127.0.0.1:8131: plan, reconstruction and design all PASS at both sizes (`browser/green-*.log`: 12, 272 and 10 source
+identities; 26, 40 and 115 caps; restored after navigation or remount and reload). The 24 captures in `runs/` came out byte-identical to
+the committed ones and were read again.
+
 ## Proposed register wording (R-03)
 
 partial. "Section box (six faces) and an independent clipping plane, set by number, range handle and keyboard, on the automatic plan trace,

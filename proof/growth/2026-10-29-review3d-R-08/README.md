@@ -24,6 +24,12 @@ different source drawing shows no record.
   cannot (Record camera says why).
 - "Model revision" is the scene SHA-256 of the model shown, not a revision number.
 
+## Final re-run on the branch code
+
+Re-run at aecf38d9b (branch tip with the R-06, R-07 and R-11 code; clean source tree), dev server 127.0.0.1:8131: PASS, 2 walks, 48 checks, 14 captures, 2 PNG exports (`browser/green.log`). All 14 captures read again: the
+recorded wireframe view with "main east roof plane" selected, the record with the note "Check the north corner" and "Selected part:
+roof-main-east", the restored view, the record after reload, and the different drawing showing "Not recorded".
+
 ## Proposed register wording (R-08)
 
 partial, proposed for the chief's decision on verified for the supported viewers. "On the bundled Ruffles reconstruction at desktop 1280x800
