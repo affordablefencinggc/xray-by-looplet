@@ -57,6 +57,19 @@ const voltageRun = (over: Partial<ReturnType<typeof createEmptyElectricalVoltage
 });
 const form = (over: Partial<ElectricalForm> = {}): ElectricalForm => ({ ...createEmptyElectricalForm(), voltageRuns: [], protectionFaultAssumptionSet: faultAssumptionSet, ...over });
 
+test("N-12 form accepts sourced zero battery usability and charger simultaneity", () => {
+  const evaluation = evaluateElectricalForm(form({
+    energyBatteries: [{ batteryId: "BAT-SYN-1", nominalCapacityKwh: op("10", "SYNTHETIC BATTERY BASIS, revision A"), usableFraction: op("0", "SYNTHETIC USABLE FRACTION, revision A") }],
+    energyChargers: [{ chargerId: "EV-SYN-1", ratedKw: op("7.4", "SYNTHETIC CHARGER BASIS, revision A") }],
+    chargerSupplyKw: op("10", "SYNTHETIC SUPPLY BASIS, revision A"),
+    chargerSimultaneity: op("0", "SYNTHETIC SIMULTANEITY BASIS, revision A"),
+  }));
+  assert.equal(evaluation.error, "");
+  assert.equal(evaluation.result?.energySystem?.batteries[0]?.usableKwh, 0);
+  assert.equal(evaluation.result?.energySystem?.chargerLoadKw, 0);
+  assert.deepEqual(evaluation.result?.energySystem?.issues, []);
+});
+
 test("voltage-drop section names every missing source reference and calculates independently", () => {
   const incomplete = voltageRun({
     circuitId: "RG1",
