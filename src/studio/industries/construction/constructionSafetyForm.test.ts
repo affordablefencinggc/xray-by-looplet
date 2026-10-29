@@ -188,6 +188,8 @@ test("F-11 finding 6: a permit whose confirmed document is missing or changed on
     assert.equal(constructionIssueSentence(result.siteSafety!.issues.find((issue) => issue.kind === "permit-document-file-changed")!), permitSentence);
     assert.equal(constructionIssueSentence(result.siteSafety!.issues.find((issue) => issue.kind === "observation-photo-unverified")!), observationSentence);
   }
+  const unreadable = calculateConstructionForm(work, records(new Map([["doc-p1", { state: "present" as const, sha256: H }]]), "unverified"));
+  assert.equal(constructionIssueSentence(unreadable.siteSafety!.issues.find((issue) => issue.kind === "observation-photo-unverified")!), "Observation O1's closing photo could not be read back and checked on this device, so the observation is not closed.");
   // Read back and matching on this device: the permit covers its work and the observation closes, as before.
   const verified = calculateConstructionForm(work, records(new Map([["doc-p1", { state: "present" as const, sha256: H }]]), "ready"));
   assert.deepEqual(verified.siteSafety!.issues, []);

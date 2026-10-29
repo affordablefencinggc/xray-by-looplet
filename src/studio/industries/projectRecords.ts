@@ -97,7 +97,7 @@ export type ProjectPhoto = {
    * Review finding 6: whether this device holds the photo's bytes, checked against its fingerprint when the project opened.
    * Records built by industryProjectRecordsFrom always say; a photo without it is read as before.
    */
-  bytes?: "verified" | "missing" | "corrupt" | "unchecked";
+  bytes?: "verified" | "missing" | "corrupt" | "unreadable" | "unchecked";
 };
 
 export type IndustryProjectRecords = { drawings: ProjectDrawing[]; takeoff: ProjectTakeoff | null; supportingDocuments: ProjectSupportingDocument[]; photos: ProjectPhoto[] };
@@ -155,7 +155,8 @@ export function industryProjectRecordsFrom(input: {
 }): IndustryProjectRecords {
   const photoBytes = (id: string): NonNullable<ProjectPhoto["bytes"]> => {
     const state = input.photoStates?.[id];
-    return state === "ready" ? "verified" : state === "missing" ? "missing" : state === "corrupt" ? "corrupt" : "unchecked";
+    // "unverified" is a check that failed to read the stored record at all; idle or loading has not run yet.
+    return state === "ready" ? "verified" : state === "missing" ? "missing" : state === "corrupt" ? "corrupt" : state === "unverified" ? "unreadable" : "unchecked";
   };
   const photos = (input.photos ?? []).map((photo): ProjectPhoto => ({
     photoId: photo.id, name: photo.name, sha256: photo.sha256, capturedAt: photo.capturedAt, addedAt: photo.addedAt, caption: photo.caption, bytes: photoBytes(photo.id),

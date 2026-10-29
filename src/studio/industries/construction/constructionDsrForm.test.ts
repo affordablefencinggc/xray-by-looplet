@@ -128,7 +128,7 @@ test("F-04: the project records list stored photos with their fingerprint and ca
   // Review finding 6: each photo says whether this device holds its verified bytes; unchecked until the project's photos are verified.
   assert.deepEqual(records.photos, [{ photoId: "ph-9", name: "Synthetic-frame-L1.png", sha256: PHOTO_SHA, capturedAt: null, addedAt: "2026-10-20T00:00:00.000Z", caption: "x", bytes: "unchecked" }]);
   const states = (state: string) => industryProjectRecordsFrom({ documents: [], photos: [{ id: "ph-9", name: "Synthetic-frame-L1.png", sha256: PHOTO_SHA, capturedAt: null, addedAt: "2026-10-20T00:00:00.000Z", caption: "x" }], photoStates: { "ph-9": state } }).photos[0].bytes;
-  assert.deepEqual(["ready", "missing", "corrupt", "loading"].map(states), ["verified", "missing", "corrupt", "unchecked"]);
+  assert.deepEqual(["ready", "missing", "corrupt", "unverified", "loading"].map(states), ["verified", "missing", "corrupt", "unreadable", "unchecked"]);
   const { photoId, ...older } = createEmptyConstructionDsrAttachment();
   void photoId;
   assert.equal(constructionFormSchema.parse({ ...createEmptyConstructionForm(), dsrAttachments: [older] }).dsrAttachments[0].photoId, "");

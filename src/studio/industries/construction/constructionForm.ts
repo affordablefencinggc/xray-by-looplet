@@ -529,7 +529,7 @@ export type ConstructionSafetyBindingIssue =
   | { kind: "permit-document-missing"; permitId: string; entryId: string }
   | { kind: "observation-photo-missing"; observationId: string; photoId: string }
   /** Review finding 6: the chosen photo is listed in the project but this device does not hold its verified bytes, so the observation is not closed. */
-  | { kind: "observation-photo-unverified"; observationId: string; photoId: string; bytes: "missing" | "corrupt" | "unchecked" };
+  | { kind: "observation-photo-unverified"; observationId: string; photoId: string; bytes: "missing" | "corrupt" | "unreadable" | "unchecked" };
 export type ConstructionSafetyResult = Omit<ReturnType<typeof checkSiteSafety>, "issues"> & {
   issues: Array<ReturnType<typeof checkSiteSafety>["issues"][number] | ConstructionSafetyBindingIssue>;
   permitDocuments: ConstructionPermitDocument[];

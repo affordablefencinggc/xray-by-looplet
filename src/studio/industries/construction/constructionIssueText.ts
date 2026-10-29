@@ -147,7 +147,7 @@ export function constructionIssueSentence(issue: Issue): string {
     case "permit-document-missing":
       return `Permit ${num(issue.permitId)} rests on a document that is no longer in the project's supporting documents, so it covers no work.`;
     case "observation-photo-unverified":
-      return `Observation ${num(issue.observationId)}'s closing photo ${issue.bytes === "missing" ? "is not in this device's storage" : issue.bytes === "corrupt" ? "no longer matches the fingerprint recorded with it" : "has not yet been checked on this device"}, so the observation is not closed.`;
+      return `Observation ${num(issue.observationId)}'s closing photo ${issue.bytes === "missing" ? "is not in this device's storage" : issue.bytes === "corrupt" ? "no longer matches the fingerprint recorded with it" : issue.bytes === "unreadable" ? "could not be read back and checked on this device" : "has not yet been checked on this device"}, so the observation is not closed.`;
     case "observation-photo-missing":
       return `Observation ${num(issue.observationId)}'s closing photo is no longer in the project, so the fingerprint stored when it was chosen is kept instead.`;
     case "release-record-not-confirmed":
