@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { angledWallsNote, dimensionCheckNote, glazingWindowsNote, openingsNote, openingsText, planTraceReadNotes, sheetsNotReadAdvice, sheetsNotReadText, thinnedOutlineNote } from "./planTraceNotes.ts";
+import { openingTagHighlight, openingTagLabel, openingTagRows } from "./openingTagReadoutModel.ts";
+import type { SourceBuilding } from "./sourceBuilding.ts";
 
 const summary = (extra: Record<string, unknown>) => ({ wallRuns: 8, openings: 3, roofFaces: 4, objects: 12, visibleNamedRooms: 0, method: "m", status: "automatic-approximate", ...extra }) as Parameters<typeof planTraceReadNotes>[0];
 
@@ -194,4 +196,80 @@ test("the view shows the dimension line under the openings line and only when th
   assert.match(viewer, /data-testid="live-trace-dimension-check"/);
   assert.ok(viewer.indexOf('data-testid="live-trace-openings"') < viewer.indexOf('data-testid="live-trace-dimension-check"'));
   assert.match(viewer, /\{trace && dimensionCheckNote\(trace\.scene\.summary\) && \(/);
+});
+
+// ---- The tags a sheet prints, each beside the opening it sized (openingTagReadoutModel.ts). A synthetic shed page in the forms Ruffles page 20 prints: "12-30asw" and
+// "30-30roller door" (read from turned text as "30-30rollerdoor"). Only the fields the readout reads are filled in.
+const ref = (page: number, region: [number, number, number, number], extra: Record<string, unknown> = {}) => ({ page, region, evidenceState: "inferred", note: "n", ...extra });
+const opening = (id: string, info: Record<string, unknown>, refs: unknown[]) => ({ id, category: "opening", label: id, positions: [], indices: [], material: "opening", sourceRefs: refs, evidenceState: "inferred", opening: info });
+const tagScene = {
+  summary: { wallHeightM: 2.7 },
+  objects: [
+    { id: "wall-h-1", category: "wall", sourceRefs: [ref(2, [0, 0, 10, 10])] },
+    opening("opening-1", { kind: "window", source: "tag", widthMm: 2997.2, headMm: 2100, sillMm: 900, statedWidthMm: 3000, statedHeightMm: 1200, tag: "12-30asw", tagForm: "shorthand", tagCode: "ASW", tagType: "sliding window" },
+      [ref(2, [384.7, 241.0, 475.6, 249.5]), ref(2, [413.7, 233.2, 447.4, 245.1], { evidenceState: "dimensioned", dimension: { value: 3000, unit: "mm", text: "12-30asw" } })]),
+    opening("opening-2", { kind: "door", source: "arc", widthMm: 899.6, headMm: 2100, sillMm: 0 }, [ref(2, [516.7, 241.0, 548.2, 249.5])]),
+    opening("opening-3", { kind: "door", source: "tag", widthMm: 2999.3, headMm: 2600, sillMm: 0, statedWidthMm: 3000, statedHeightMm: 3000, tag: "30-30rollerdoor", tagForm: "shorthand", tagCode: "ROLLER DOOR", tagType: "roller door" },
+      [ref(2, [559.2, 270.2, 567.7, 361.2]), ref(2, [570.0, 300.0, 580.0, 340.0], { evidenceState: "dimensioned", dimension: { value: 3000, unit: "mm", text: "30-30rollerdoor" } })]),
+    opening("opening-4", { kind: "unclassified", source: "none", widthMm: 1000, headMm: 2100, sillMm: 0 }, [ref(2, [600, 241, 628, 249])]),
+    { id: "window-1", category: "window", sourceRefs: [ref(2, [384.7, 241.0, 475.6, 249.5])] },
+  ],
+} as unknown as SourceBuilding;
+
+test("each opening a tag sized is listed with the tag as printed, what it states and how its code was read, and how the opening is drawn; nothing else is listed", () => {
+  const rows = openingTagRows(tagScene);
+  assert.deepEqual(rows.map((row) => [row.id, row.kind, row.tag, row.page]), [["opening-1", "window", "12-30asw", 2], ["opening-3", "door", "30-30rollerdoor", 2]]);
+  assert.equal(rows[0]!.stated, "a window, 3000 mm wide and 1200 mm high as stated (the sheet's shorthand: height and width in decimetres, then a code); its code ASW usually means a sliding window, and the sheet prints no legend.");
+  assert.equal(rows[0]!.drawn, "The opening measures 2997 mm. Drawn with its head at 2100 mm and its sill at 900 mm.");
+  assert.equal(rows[1]!.stated, "a door, 3000 mm wide and 3000 mm high as stated (the sheet's shorthand: height and width in decimetres, then a code); its code ROLLER DOOR usually means a roller door, and the sheet prints no legend.");
+  // A roller door taller than the walls the model assumes is drawn under their top, and the row says so instead of calling 2600 mm its height.
+  assert.equal(rows[1]!.drawn, "The opening measures 2999 mm. Drawn 2600 mm high: the stated 3000 mm is taller than the walls, which are drawn 2700 mm high (an assumption, not read from the sheet).");
+  assert.deepEqual(rows[0]!.printedAt, [413.7, 233.2, 447.4, 245.1]);
+});
+
+test("a printed size tag, a schedule mark and a door with no stated height read in their own words", () => {
+  const one = (info: Record<string, unknown>) => openingTagRows({ summary: { wallHeightM: 2.7 }, objects: [opening("opening-1", { source: "tag", widthMm: 1508, headMm: 2100, sillMm: 0, ...info }, [ref(1, [0, 0, 40, 8])])] } as unknown as SourceBuilding)[0]!;
+  assert.equal(one({ kind: "window", sillMm: 900, statedWidthMm: 1510, statedHeightMm: 1200, tag: "1200H -1510W ASW", tagForm: "printed", tagCode: "ASW" }).stated, "a window, 1510 mm wide and 1200 mm high as stated (code ASW).");
+  assert.equal(one({ kind: "door", statedWidthMm: 820, statedHeightMm: 2040, tag: "D1", tagForm: "schedule", tagCode: "D1" }).stated, "a door: the sheet's opening schedule lists this mark as 820 mm wide and 2040 mm high.");
+  const csd = one({ kind: "door", statedWidthMm: 870, tag: "870 CSD", tagForm: "shorthand", tagCode: "CSD", tagType: "cavity sliding door" });
+  assert.equal(csd.stated, "a door, 870 mm wide as stated, no height stated (the sheet's shorthand: a width in millimetres, then a code); its code CSD usually means a cavity sliding door, and the sheet prints no legend.");
+  assert.equal(csd.drawn, "The opening measures 1508 mm. Drawn 2100 mm high; the tag states no height.");
+  assert.equal(one({ kind: "window", sillMm: 0, statedWidthMm: 1510, statedHeightMm: 2100, tag: "2100H -1510W ASW", tagForm: "printed", tagCode: "ASW" }).drawn, "The opening measures 1508 mm. Drawn from the floor to its head at 2100 mm.");
+});
+
+test("Show on plan marks the tagged opening on its sheet, and the 2D outline writes the tag where the sheet prints it with a line to its opening", () => {
+  const [window, door] = openingTagRows(tagScene);
+  assert.deepEqual(openingTagHighlight(window!), { page: 2, region: [384.7, 241.0, 475.6, 249.5], label: 'the opening tagged "12-30asw"' });
+  assert.equal(openingTagHighlight({ ...window!, opening: [10, 10, 5, 5] }), null, "a region with no area is not offered");
+  const round = (values: readonly number[]) => values.map((v) => Math.round(v * 100) / 100);
+  // An A3 sheet (1191 points wide): text 1191 / 80 = 14.89 points, kept 0.3 of that (4.47) clear of what it labels.
+  const label = openingTagLabel(window!, 1191);
+  assert.equal(Math.round(label.size * 100) / 100, 14.89);
+  // The window's gap is in a horizontal wall and the sheet prints its tag above it (the printed box overlaps the gap): the tag goes above both, starting where it is
+  // printed, so neither the opening nor its highlight covers it.
+  assert.deepEqual([label.x, Math.round(label.y * 100) / 100, label.anchor], [413.7, 228.73, "start"]);
+  assert.ok(label.y < 233.2 && label.y < 241.0, "clear above the printed box and the opening");
+  // The line leaves the tag's lower edge above the opening's centre and runs down to it.
+  assert.deepEqual(round(label.line), [430.15, 230.97, 430.15, 245.25]);
+  // The roller door's gap is in a vertical wall and its tag is printed to the right: the tag goes to the right of the gap, level with where it is printed.
+  const doorLabel = openingTagLabel(door!, 1191);
+  assert.deepEqual([Math.round(doorLabel.x * 100) / 100, Math.round(doorLabel.y * 100) / 100, doorLabel.anchor], [574.47, 325.21, "start"]);
+  assert.deepEqual(round(doorLabel.line), [574.47, 320, 563.45, 315.7]);
+  // Printed to the left of a vertical gap: the tag ends where the sheet prints it (556), less the clearance, left of the gap (559.2).
+  const left = openingTagLabel({ ...door!, printedAt: [530, 300, 556, 340] }, 1191);
+  assert.deepEqual([Math.round(left.x * 100) / 100, left.anchor], [551.53, "end"]);
+  // A tag whose printed place is not known is written just above its opening.
+  const above = openingTagLabel({ ...window!, printedAt: null }, 1191);
+  assert.deepEqual([above.x, Math.round(above.y * 100) / 100], [384.7, 221.65]);
+  // A small sheet keeps the text at least 7 points; a very large one at most 16.
+  assert.equal(openingTagLabel(window!, 400).size, 7);
+  assert.equal(openingTagLabel(window!, 3370).size, 16);
+});
+
+test("the live viewer lists the tags under the model, writes them on the 2D outline, and Show on plan goes to the outline with the opening marked", () => {
+  const viewer = readFileSync(new URL("./LiveWireframeViewer.tsx", import.meta.url), "utf8");
+  assert.match(viewer, /const tagRows = useMemo\(\(\) => \(trace \? openingTagRows\(trace\.scene\) : \[\]\), \[trace\]\);/);
+  assert.match(viewer, /<OpeningTagReadout\s+rows=\{tagRows\}/);
+  assert.match(viewer, /const target = openingTagHighlight\(row\);\s*if \(target\) \{ setPlanHighlight\(target\); setViewMode\("outlines"\); \}/);
+  assert.match(viewer, /<OpeningTagPlanLabels rows=\{tagRows\} page=\{drawingPage\.page\} pageWidthPt=\{drawingPage\.widthPt\} \/>/);
 });

@@ -2,6 +2,10 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import { RotateCcw, RotateCw } from "lucide-react";
 import type { PlanBinary } from "./documentContract";
 import { combinedPageRotationDegrees, parseSvgViewBox, svgSourceBounds, sourceViewport, sourceToCanvas, type PageRotationDegrees, type SourcePage, type SourcePoint } from "./documentViewport";
+import { createBlobUrlRelease } from "./blobUrlRelease";
+
+// A rendered page's blob: URL is revoked only once no image is still loading it (blobUrlRelease.ts): the <img> is removed in the commit whose clean-up revokes it.
+const pageUrls = createBlobUrlRelease();
 
 
 export const SourceScopeContext = createContext<((context: CanvasRenderingContext2D) => void) | null>(null);
@@ -305,7 +309,7 @@ export function DocumentPreview({ binary: sourceBinary, pageIndex = 0, pageCount
       }
     }
     void prepare().catch(reason=>{if(!cancelled)setFailure({key,message:reason instanceof Error?reason.message:"Source preview failed."});});
-    return()=>{cancelled=true;if(url)URL.revokeObjectURL(url);void destroy?.().catch(()=>{});};
+    return()=>{cancelled=true;if(url)pageUrls.release(url);void destroy?.().catch(()=>{});};
   }, [binary,pageIndex,pageCount,pageRotationDeg,loading,error,key,dxf]);
 
   const viewport=ready?sourceViewport(ready.page.bounds,size.width,size.height,zoom,pan):null;
@@ -375,7 +379,7 @@ export function DocumentPreview({ binary: sourceBinary, pageIndex = 0, pageCount
     <div className="document-preview-viewport" ref={viewportRef}>
       <div className="document-preview-source" aria-live="polite">
         {ready && viewport && ready.kind === "dxf" && dxf ? <svg className="document-source-page" style={style} viewBox={dxf.viewBox} role="img" aria-label={`${binary?.name}, DXF linework`} preserveAspectRatio="none"><g>{dxf.paths.map((path,index)=><path key={index} d={path.d}/>)}</g></svg> : null}
-        {ready?.url && viewport ? <img ref={sourceImageRef} className="document-source-page" style={style} src={ready.url} alt={`${binary?.name} source plan`} data-source-rotation={ready.page.rotation} data-source-crop={ready.page.crop?.join(",")} onLoad={()=>setLoadedKey(key)} onError={()=>setFailure({key,message:"The source image could not be rendered. Original bytes remain attached."})}/> : null}
+        {ready?.url && viewport ? <img ref={(element)=>{sourceImageRef.current=element;if(element&&ready.url)pageUrls.watch(element,ready.url);}} className="document-source-page" style={style} src={ready.url} alt={`${binary?.name} source plan`} data-source-rotation={ready.page.rotation} data-source-crop={ready.page.crop?.join(",")} onLoad={()=>setLoadedKey(key)} onError={()=>setFailure({key,message:"The source image could not be rendered. Original bytes remain attached."})}/> : null}
         {ready && viewport && evidenceBoxes?.length ? (
           <svg
             className="document-source-page document-evidence-layer"

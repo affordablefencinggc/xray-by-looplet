@@ -2228,6 +2228,36 @@ class ShorthandOpeningSceneTests(unittest.TestCase):
         self.assertIn('the tag states no height', note)
         self.assertEqual(summary['openingTags']['shorthand'], 1)
 
+    def test_the_opening_carries_how_the_sheet_tagged_it_its_code_and_the_type_the_code_usually_means(self):
+        # So the view can show each tag beside its opening (Ruffles page 20: "12-30asw" and "30-30roller door").
+        window = opening_of(self.read(shorthand_page(('12-10asw', 1400, 400))))['opening']
+        self.assertEqual((window['tag'], window['tagForm'], window['tagCode'], window['tagType']), ('12-10asw', 'shorthand', 'ASW', 'sliding window'))
+        door = opening_of(self.read(shorthand_page(('21-10SD', 1400, 400))))['opening']
+        self.assertEqual((door['tagForm'], door['tagCode'], door['tagType']), ('shorthand', 'SD', 'sectional door'))
+        printed_page = door_page([])
+        printed_page['openingTags'] = tags_from_lines([{'text': '1200H -1000W ASW', 'box': (1400.0, 400.0, 1460.0, 408.0)}])
+        printed = opening_of(self.read(printed_page))['opening']
+        self.assertEqual((printed['tagForm'], printed['tagCode']), ('printed', 'ASW'))
+        self.assertNotIn('tagType', printed)
+        marked_page = door_page([])
+        marked_page['openingTags'] = tags_from_marks([{'text': 'D1', 'box': (1400.0, 400.0, 1412.0, 408.0)}], {'D1': {'kind': 'door', 'widthMm': 1000.0, 'heightMm': 2100.0, 'type': 'HINGED DOOR'}})
+        marked = opening_of(self.read(marked_page))['opening']
+        self.assertEqual((marked['tagForm'], marked['tagCode']), ('schedule', 'D1'))
+        plain = opening_of(self.read(shorthand_page()))['opening']
+        for key in ('tag', 'tagForm', 'tagCode', 'tagType'):
+            self.assertNotIn(key, plain)
+
+    def test_a_roller_door_taller_than_the_walls_keeps_its_stated_height_and_its_note_says_the_head_is_drawn_under_their_top(self):
+        scene = self.read(shorthand_page(('30-10roller door', 1400, 400)))
+        info = opening_of(scene)['opening']
+        self.assertEqual((info['kind'], info['statedHeightMm'], info['headMm'], info['tagType']), ('door', 3000.0, 2600.0, 'roller door'))
+        note = ' '.join(ref['note'] for ref in opening_of(scene)['sourceRefs'])
+        self.assertIn('Head 2600 mm: the stated 3000 mm is taller than the walls, which are drawn 2700 mm high', note)
+        self.assertNotIn('the stated door height', note)
+        # A door no taller than the walls keeps the old wording.
+        ordinary = ' '.join(ref['note'] for ref in opening_of(self.read(shorthand_page(('21-10SD', 1400, 400))))['sourceRefs'])
+        self.assertIn('Head 2100 mm, the stated door height.', ordinary)
+
     def test_a_shorthand_tag_never_makes_an_opening_where_the_wall_reader_saw_none(self):
         # the same wall piece and gap that a printed door tag brings back (see TaggedOpeningRecoveryTests)
         stub = stub_page()
