@@ -1,0 +1,138 @@
+{
+  "schema": "xray.e12.escalation/v1",
+  "baseUrl": "http://127.0.0.1:8136/",
+  "startedAt": "2026-10-29T19:32:04.329Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixture": {
+    "path": "proof/growth/2026-10-22-e12-escalation/fixtures/e12-rates.csv",
+    "sha256": "cb10a3dfa23aae0899ebd29da3e4461b96d59f65921ebfb94c4abfee2feacfee"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "jobId": "job-d91050e1-fe22-49cc-8987-034be6b8bbc8",
+      "saved": {
+        "blocked": false,
+        "error": null,
+        "revision": 4,
+        "escalations": [
+          {
+            "percent": "4",
+            "effectiveDate": "2027-01-01"
+          },
+          {
+            "percent": "3",
+            "effectiveDate": "2027-07-01"
+          }
+        ],
+        "lines": 1
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "jobId": "job-fb321e89-bce8-4c09-910f-538631ecf018",
+      "saved": {
+        "blocked": false,
+        "error": null,
+        "revision": 4,
+        "escalations": [
+          {
+            "percent": "4",
+            "effectiveDate": "2027-01-01"
+          },
+          {
+            "percent": "3",
+            "effectiveDate": "2027-07-01"
+          }
+        ],
+        "lines": 1
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "4 percent reviewed escalation takes 1000.00 to 1040.00 with its source, effective date and reviewer",
+      "file": "runs/desktop-1280x800/01-first-escalation.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 134835,
+      "sha256": "31ed2d23e29173a2f46693021afd6b60ef9725633836f1ab194e7756ba6518be"
+    },
+    {
+      "kind": "two escalations compound to 1071.20 in effective-date order",
+      "file": "runs/desktop-1280x800/02-compounded.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 135982,
+      "sha256": "873711f6417a82c498c361739f30c09ad48ebf649c255217846a4a2715f06b98"
+    },
+    {
+      "kind": "after removing one factor and reloading only the 4 percent factor remains",
+      "file": "runs/desktop-1280x800/03-after-removal-and-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 134039,
+      "sha256": "9f0a2f10d508adb5549422cdf1342141fb165923c5ed5eb58c9a436c2f2cbba9"
+    },
+    {
+      "kind": "4 percent reviewed escalation takes 1000.00 to 1040.00 with its source, effective date and reviewer",
+      "file": "runs/tablet-834x1112/01-first-escalation.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 103720,
+      "sha256": "cdaf7a9c460d88445cbbfff64252ceca05d9aee5d1f22340c026f9481a1bfe5b"
+    },
+    {
+      "kind": "two escalations compound to 1071.20 in effective-date order",
+      "file": "runs/tablet-834x1112/02-compounded.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 114669,
+      "sha256": "e4e51e2ea64209830ae83fab5df71b172ee4b3b5d0cdced3d1cd42d1868f15c2"
+    },
+    {
+      "kind": "after removing one factor and reloading only the 4 percent factor remains",
+      "file": "runs/tablet-834x1112/03-after-removal-and-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102993,
+      "sha256": "ad35eee0981ce49cc0be3b58255a1edee3829132044416e2623f8f53f503fdd0"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "c6f26bfe2a41b232723e5cec924eba11367e45e1",
+    "subject": "feat(i-09): export typed tabular XLSX workbooks",
+    "changes": ""
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "finishedAt": "2026-10-29T19:32:29.228Z"
+}

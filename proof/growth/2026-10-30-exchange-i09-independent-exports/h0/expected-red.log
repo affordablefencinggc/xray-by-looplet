@@ -1,0 +1,67 @@
+✔ CSV parser handles BOM, CRLF, embedded commas/newlines and doubled quotes (1.3244ms)
+✖ new exported CSV round-trips formula escapes and literal apostrophes losslessly (4.6206ms)
+✔ template, unknowns and all supported units import without inferring numbers (3.0971ms)
+✖ CSV rejects duplicate codes/headers, unknown columns and other drawing identity (0.8449ms)
+✔ invalid CSV fails the entire import with record-specific errors (5.2239ms)
+✔ CSV additions preserve counts; explicit updates retain IDs and advance changed revisions (1.0501ms)
+✔ a changed local session or stored snapshot cannot be overwritten by an old CSV preview (0.8152ms)
+✔ backup roundtrip and legacy exports retain notes, counts, references and IDs (9.1139ms)
+✔ unsupported, foreign, extra or corrupt backup data is rejected (1.0048ms)
+✔ restore preview remaps same-drawing project, resets review and shows removals (0.5228ms)
+✔ explicit backup restore archives unreadable saved bytes before releasing recovery lock (0.6645ms)
+✔ archive write failure prevents restore, and primary write failure preserves saved bytes (0.6227ms)
+✔ restore refuses changed saved bytes and existing recovery archive IDs (0.3969ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 11
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 331.7256
+
+✖ failing tests:
+
+test at src\studio\construction\takeoffTransfer.test.ts:17:1
+✖ new exported CSV round-trips formula escapes and literal apostrophes losslessly (4.6206ms)
+  Error: Unknown CSV column: broken quantity alias. Use the template headings.
+      at parseMaterialCsv (file:///C:/repos/xray-engine-codex-1/src/studio/construction/takeoffTransfer.ts:54:77)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-1/src/studio/construction/takeoffTransfer.test.ts:20:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at src\studio\construction\takeoffTransfer.test.ts:29:1
+✖ CSV rejects duplicate codes/headers, unknown columns and other drawing identity (0.8449ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Duplicate/. Input:
+  
+  'Error: Unknown CSV column: broken quantity alias. Use the template headings.'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-1/src/studio/construction/takeoffTransfer.test.ts:31:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Unknown CSV column: broken quantity alias. Use the template headings.
+        at parseMaterialCsv (file:///C:/repos/xray-engine-codex-1/src/studio/construction/takeoffTransfer.ts:54:77)
+        at file:///C:/repos/xray-engine-codex-1/src/studio/construction/takeoffTransfer.test.ts:31:23
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-1/src/studio/construction/takeoffTransfer.test.ts:31:10)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1382:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+        at Test.postRun (node:internal/test_runner/test:1522:19)
+        at Test.run (node:internal/test_runner/test:1447:12),
+    expected: /Duplicate/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+node_exit=1
