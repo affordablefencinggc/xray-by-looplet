@@ -1,0 +1,50 @@
+▶ photo evidence import
+  ✔ hashes real bytes and produces matching v2 metadata/content (4.4299ms)
+  ✔ generates a unique ID for each import (2.2952ms)
+  ✔ accepts declared WebP content with a matching RIFF/WEBP signature (0.4094ms)
+  ✔ accepts the exact 25 MiB boundary and rejects one byte beyond it before reading (46.8834ms)
+  ✔ fails closed for empty, unsupported, malformed, and type-mismatched files (0.47ms)
+  ✔ rejects invalid ordering and timestamps (0.209ms)
+✔ photo evidence import (55.5226ms)
+▶ photo content stores
+  ✔ rehashes retrieved bytes instead of trusting stored hash metadata (4.9ms)
+  ✔ scopes memory CRUD and listing to the owning project (1.1048ms)
+  ✔ keeps colliding photo IDs isolated and rejects content tagged for another project (0.578ms)
+  ✔ fails clearly when browser IndexedDB is unavailable (0.4366ms)
+  ✔ creates a revocable object URL for verified content (0.4172ms)
+✔ photo content stores (7.7598ms)
+▶ F-07 photo capture time
+  ✔ keeps the EXIF capture time with its own offset, in either byte order (1.4622ms)
+  ✔ leaves the capture time unknown when the camera recorded no offset, rather than guessing a zone (0.3ms)
+  ✔ leaves it unknown for an impossible date, a truncated block or no EXIF, and still imports the photo (0.5535ms)
+  ✖ review finding 8: a malformed offset such as +24:00 leaves the capture time unknown and the photo still imports (2.7744ms)
+✖ F-07 photo capture time (5.5745ms)
+ℹ tests 15
+ℹ suites 3
+ℹ pass 14
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 240.7385
+
+✖ failing tests:
+
+test at src\studio\evidence.test.ts:289:3
+✖ review finding 8: a malformed offset such as +24:00 leaves the capture time unknown and the photo still imports (2.7744ms)
+  AssertionError [ERR_ASSERTION]: +15:00
+  + actual - expected
+  
+  + '2026-10-20T09:30:15+15:00'
+  - null
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/evidence.test.ts:293:75)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '2026-10-20T09:30:15+15:00',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

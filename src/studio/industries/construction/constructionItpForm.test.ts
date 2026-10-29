@@ -8,7 +8,7 @@ import {
   type ConstructionForm,
 } from "./constructionForm.ts";
 import { constructionIssueSentence } from "./constructionIssueText.ts";
-import { EMPTY_PROJECT_RECORDS, type IndustryProjectRecords, type ProjectSupportingDocument } from "../projectRecords.ts";
+import { EMPTY_PROJECT_RECORDS, industryProjectRecordsFrom, type IndustryProjectRecords, type ProjectSupportingDocument } from "../projectRecords.ts";
 
 const step = (over = {}) => ({ ...createEmptyConstructionItpStep(), stepId: "S1", description: "Check formwork", kind: "surveillance" as const, ...over });
 const hold = (over = {}) => step({ stepId: "H1", description: "Pre-pour hold", kind: "hold", completedAt: "2026-10-20T08:00:00+10:00", completedBy: "Foreman", releasedBy: "Engineer", releasedAt: "2026-10-20T09:00:00+10:00", ...over });
@@ -120,4 +120,28 @@ test("F-06: a typed release with no record behaves as before, and an older draft
   void releaseRecordEntryId;
   assert.equal(constructionFormSchema.parse({ ...createEmptyConstructionForm(), itpSteps: [older] }).itpSteps[0].releaseRecordEntryId, "");
   assert.throws(() => calculateConstructionForm(form({ itpSteps: [step({ releaseRecordEntryId: "sup-h1" })] }), withRecords(record())), /Step 1: only a hold point can be released/);
+});
+
+// Review finding 6 (2026-10-29): a release rests on a file this device holds, read back and hash-checked; metadata alone never releases a hold.
+test("F-06 finding 6: a confirmed inspection record whose file is missing, changed or not yet checked on this device does not release the hold", () => {
+  const H = "d".repeat(64);
+  const records = (files?: ReadonlyMap<string, { state: "missing" } | { state: "present"; sha256: string }>) => industryProjectRecordsFrom({
+    documents: [{ id: "doc-h1", name: "Synthetic-H1-release.pdf", sha256: H }],
+    supportingDocumentRegister: { schemaVersion: 1, requirements: [], entries: [{ id: "sup-h1", documentId: "doc-h1", sourceSha256: H, type: "approval", title: "H1 pre-pour inspection record", reviewState: "confirmed-current", scope: { kind: "project" }, drawingReferences: [], note: "" }] },
+    ...(files ? { documentFiles: files } : {}),
+  });
+  const cases: Array<[ReadonlyMap<string, { state: "missing" } | { state: "present"; sha256: string }> | undefined, string, string]> = [
+    [new Map([["doc-h1", { state: "missing" as const }]]), "missing", "Hold point H1's release rests on H1 pre-pour inspection record, whose file is not in this device's storage, so the release is not counted."],
+    [new Map([["doc-h1", { state: "present" as const, sha256: "a".repeat(64) }]]), "changed", "Hold point H1's release rests on H1 pre-pour inspection record, whose file no longer matches the fingerprint recorded when it was added, so the release is not counted."],
+    [undefined, "unchecked", "Hold point H1's release rests on H1 pre-pour inspection record, whose file has not yet been read back and checked on this device, so the release is not counted."],
+  ];
+  for (const [files, fileState, sentence] of cases) {
+    const result = calculateConstructionForm(recorded(), records(files));
+    assert.equal(result.inspectionTestPlan!.releaseRecords[0].status, "file-changed", fileState);
+    assert.equal(result.inspectionTestPlan!.blockedAtHold, "H1", `${fileState}: later work is past an unreleased hold`);
+    assert.equal(constructionIssueSentence(result.inspectionTestPlan!.issues.find((issue) => issue.kind === "release-record-file-changed")!), sentence);
+  }
+  const verified = calculateConstructionForm(recorded(), records(new Map([["doc-h1", { state: "present" as const, sha256: H }]])));
+  assert.equal(verified.inspectionTestPlan!.releaseRecords[0].status, "confirmed");
+  assert.equal(verified.inspectionTestPlan!.blockedAtHold, null);
 });

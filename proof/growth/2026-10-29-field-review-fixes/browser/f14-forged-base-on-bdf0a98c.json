@@ -1,0 +1,123 @@
+{
+  "schema": "xray.field.f14-forged-base/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "startedAt": "2026-10-29T12:40:40.955Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "d527f4f6a40103bdc4ab447e5adf0379628f179b",
+    "srcChanges": "M src/studio/industries/construction/constructionForm.ts\n M src/studio/industries/construction/fieldCopies.ts"
+  },
+  "devices": "two separate browser contexts in one headless Chromium (separate cookies, localStorage and IndexedDB): the office and the site tablet",
+  "input": "Playwright locator clicks (trusted mouse events), typing, native select choices, real downloads and the file input",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "office-field-copy-saved",
+          "pass": true,
+          "copyId": "6e1f6055-65f8-4d78-9f5d-2756a818e2be"
+        },
+        {
+          "id": "tablet-opened-field-copy",
+          "pass": true
+        },
+        {
+          "id": "tablet-return-saved",
+          "pass": true
+        },
+        {
+          "id": "return-file-forged",
+          "pass": true,
+          "issuedPunchListBase": "150d39d517f78c91ca2ad7419fe40b85de4888d8693cd7d98050c2ee87927d87",
+          "forgedPunchListBase": "ac872c3a34f83b58049c80b725f2dd77d918a5a6118a654189a580c6401c48b0",
+          "bytes": 4487,
+          "sha256": "de98e6c58caef5b95d991ba5b966ea1f828091443b1e08d8078a0ee6adf2fae5"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-f14-forged-base-on-bdf0a98c/desktop-1280x800/01-office-field-copy-saved.png",
+          "label": "Office: the worksheet's field copy saved as a file",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 137758,
+          "sha256": "4299813faacfc46fae0f31fda4c12f25e64cf67a84dd40f840530d60f708f023",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f14-forged-base-on-bdf0a98c/desktop-1280x800/02-tablet-field-copy-opened.png",
+          "label": "Site tablet: the project restored from the handoff backup and the field copy opened",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 146617,
+          "sha256": "b5ff18466f25088e8e9f3945495e8350f7e2aa37a4bb421c19cf5a023c0912c3",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f14-forged-base-on-bdf0a98c/desktop-1280x800/03-tablet-return-saved.png",
+          "label": "Site tablet: T1 reassigned, a daily site report added, and the field copy saved to return it",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 140086,
+          "sha256": "03461dff178820fdbf968b21c261b4a6bd90d6eaf7afe66ec79cf3deef0c5e34",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f14-forged-base-on-bdf0a98c/desktop-1280x800/04a-office-brought-back-message.png",
+          "label": "Office: the return brought back; what was taken, kept, the same and changed on both",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 140783,
+          "sha256": "4f61215b0faaeee4f0f28bd29b3e6574bd609a6c65d1ff874c8a07e5f95de011",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "found": {
+        "projectId": "job-f7308c57-d459-4ce3-8ae9-7911eba0052d",
+        "handoffBackup": {
+          "bytes": 3544,
+          "sha256": "7facda81f457f21ce33f04665585c9f738af219db2870ede27019c89ad1acea9"
+        },
+        "fieldCopy": {
+          "suggested": "New project field copy 202610291240.xray-field-copy.json",
+          "bytes": 4059,
+          "sha256": "ed850ddb7420d771e0055d57546778e3036009e222bbd0abc3cdc912594a32de",
+          "copyId": "6e1f6055-65f8-4d78-9f5d-2756a818e2be"
+        },
+        "fieldReturn": {
+          "suggested": "New project field copy return 202610291241.xray-field-copy.json",
+          "bytes": 4487,
+          "sha256": "4ac0a0a37a67cdd8b988dafa5eaccaac4090ef25e8c4854406b0dd0a798a46ea"
+        },
+        "forged": {
+          "issuedPunchListBase": "150d39d517f78c91ca2ad7419fe40b85de4888d8693cd7d98050c2ee87927d87",
+          "forgedPunchListBase": "ac872c3a34f83b58049c80b725f2dd77d918a5a6118a654189a580c6401c48b0",
+          "bytes": 4487,
+          "sha256": "de98e6c58caef5b95d991ba5b966ea1f828091443b1e08d8078a0ee6adf2fae5"
+        }
+      }
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-10-29T12:41:02.577Z",
+  "result": "FAIL",
+  "failure": "AssertionError [ERR_ASSERTION]: The field copy from Site tablet was brought back at 2026-10-29T12:41:01.711Z. Taken from the field copy: Daily site reports, Punch list. Kept from this device: RFI register. Changed on both, both versions kept for your choice: none. The same on both: 10 sections.\n    at runOne (file:///C:/repos/xray-engine-w-reprove/proof/growth/2026-10-29-field-review-fixes/browser/f14-forged-base.mjs:225:12)\n    at async file:///C:/repos/xray-engine-w-reprove/proof/growth/2026-10-29-field-review-fixes/browser/f14-forged-base.mjs:256:28"
+}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { decideVariation, proposeVariation, reconcileCosts, recordCost, verifyReconciliation } from "./costControl.ts";
+import { decideVariation, proposeVariation, reconcileCosts, recordCost, recordForecast, verifyReconciliation } from "./costControl.ts";
 import { priceBookError, type PriceBookLibrary } from "./priceBooks.ts";
 import { checkMoney } from "../formChecks.ts";
 import { FormProblems } from "../FormProblems.tsx";
@@ -14,7 +14,8 @@ export function CostControlSection({ library, disabled, onSave }: { library: Pri
   const [label, setLabel] = useState(""), [amount, setAmount] = useState(""), [reason, setReason] = useState(""), [source, setSource] = useState("");
   const [costLabel, setCostLabel] = useState(""), [costAmount, setCostAmount] = useState(""), [costDate, setCostDate] = useState(""), [costSource, setCostSource] = useState("");
   const [decidedBy, setDecidedBy] = useState(""), [decisionSource, setDecisionSource] = useState("");
-  useEffect(() => { setProblem(null); setError(null); }, [label, amount, reason, source, costLabel, costAmount, costDate, costSource, decidedBy, decisionSource, quoteId, currency]);
+  const [etc, setEtc] = useState(""), [asOf, setAsOf] = useState(""), [basis, setBasis] = useState(""), [forecastBy, setForecastBy] = useState("");
+  useEffect(() => { setProblem(null); setError(null); }, [label, amount, reason, source, costLabel, costAmount, costDate, costSource, decidedBy, decisionSource, etc, asOf, basis, forecastBy, quoteId, currency]);
   const selected = sealed.find(q => q.issue.id === quoteId) ?? sealed.at(-1);
   const currencies = [...new Set(selected?.seal?.composed.groups.map(g => g.currency) ?? [])];
   const activeCurrency = currency && currencies.includes(currency) ? currency : currencies.length === 1 ? currencies[0] : "";
@@ -45,7 +46,14 @@ export function CostControlSection({ library, disabled, onSave }: { library: Pri
         <div><dt>Cost to complete</dt><dd><strong>{r.costToComplete}</strong></dd></div>
         <div><dt>Proposed (not counted)</dt><dd>{r.proposedTotal}</dd></div>
         <div><dt>Rejected (not counted)</dt><dd>{r.rejectedTotal}</dd></div>
+        <div><dt>Forecast final cost</dt><dd data-forecast-final>{r.forecast ? <strong>{r.forecast.forecastFinal}</strong> : "No forecast yet"}</dd></div>
+        <div><dt>Forecast variance</dt><dd data-forecast-variance>{r.forecast ? `${r.forecast.variance} (${r.forecast.overApproved ? "over" : "within"} the approved total)` : "-"}</dd></div>
       </dl>
+      {r.forecast && <p className="price-help" data-forecast-basis>Forecast as of {r.forecast.asOf} by {r.forecast.forecastBy}: cost to date then {r.forecast.costToDateAtForecast} + estimate to complete {r.forecast.estimateToComplete} = {r.forecast.forecastFinal}. Basis: {r.forecast.basis}</p>}
+      {r.forecast?.overApproved && <p role="alert">The forecast final cost is above the approved total by {r.forecast.variance.replace("-", "")}.</p>}
+      {!!r.forecast?.costsSinceForecast && <p role="status" data-forecast-stale>{r.forecast.costsSinceForecast} cost{r.forecast.costsSinceForecast === 1 ? " has" : "s have"} been recorded since this forecast and {r.forecast.costsSinceForecast === 1 ? "is" : "are"} not in it. Record a new forecast to include {r.forecast.costsSinceForecast === 1 ? "it" : "them"}.</p>}
+      {r.forecasts.length > 1 && <details><summary>Earlier forecasts ({r.forecasts.length - 1})</summary>
+        {r.forecasts.slice(0, -1).reverse().map(f => <p key={f.id} className="price-help">{f.asOf} by {f.forecastBy}: {f.costToDateAtForecast} + {f.estimateToComplete} = {f.forecastFinal} (variance {f.variance}). Basis: {f.basis}</p>)}</details>}
       <p className="price-help">Quote hash <code>{r.quoteSha256}</code>{verifyReconciliation(r) ? "" : " | DOES NOT RECONCILE"}</p>
       {r.overrun && <p role="alert">Cost to date is above the approved total: the cost to complete is negative.</p>}
       {r.variations.map(v => <article key={v.id} className="price-book-card" data-variation-status={v.status}>
@@ -83,5 +91,17 @@ export function CostControlSection({ library, disabled, onSave }: { library: Pri
           run("cost", () => recordCost(library, selected!.issue.id, { label: costLabel, amount: costAmount.trim(), incurredOn: costDate, source: costSource, currency: activeCurrency || undefined }), `Cost ${costLabel} recorded.`, () => { setCostLabel(""); setCostAmount(""); setCostSource(""); }); }}>Record cost</button>
     </div>
     <FormProblems id="cost-problems" problems={problemsFor("cost")} />
+    <h3>Forecast the final cost</h3>
+    <p className="price-help">Type what is still to be spent. The forecast final cost is the cost to date now plus this estimate to complete, and its variance is the approved total less that forecast. Each forecast is kept; the latest counts.</p>
+    <div className="price-actions">
+      <label>Estimate to complete<input aria-label="Estimate to complete" inputMode="decimal" value={etc} aria-invalid={problem?.where === "forecast" || undefined} aria-describedby={problem?.where === "forecast" ? "forecast-problems" : undefined} onChange={e => setEtc(e.target.value)} /></label>
+      <label>As of<input aria-label="Forecast as of" type="date" value={asOf} onChange={e => setAsOf(e.target.value)} /></label>
+      <label>Basis (what it is based on)<input aria-label="Forecast basis" value={basis} maxLength={1000} onChange={e => setBasis(e.target.value)} /></label>
+      <label>Forecast by<input aria-label="Forecast by" value={forecastBy} maxLength={200} onChange={e => setForecastBy(e.target.value)} /></label>
+      <button className="pill primary" disabled={disabled || !selected || !etc || !asOf || !basis.trim() || !forecastBy.trim() || (currencies.length > 1 && !activeCurrency)}
+        onClick={() => { const found = checkMoney("Estimate to complete", etc); if (found) { setProblem({ where: "forecast", messages: [found] }); return; }
+          run("forecast", () => recordForecast(library, selected!.issue.id, { estimateToComplete: etc.trim(), asOf, basis, forecastBy, currency: activeCurrency || undefined }), `Forecast recorded: ${etc.trim()} to complete as of ${asOf}.`, () => { setEtc(""); setBasis(""); }); }}>Record forecast</button>
+    </div>
+    <FormProblems id="forecast-problems" problems={problemsFor("forecast")} />
   </div>;
 }

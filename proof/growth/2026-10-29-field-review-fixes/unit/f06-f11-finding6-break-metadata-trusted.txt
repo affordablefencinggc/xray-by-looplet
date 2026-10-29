@@ -1,0 +1,82 @@
+✔ a released hold lets later work proceed with no issues (74.0138ms)
+✔ work past an unreleased hold, a release by someone not on the list, and a release before completion are reported and the hold stays (4.2686ms)
+✔ times in different time zones are compared as moments (1.4805ms)
+✔ bad values are refused in plain words naming the row and field (13.7845ms)
+✔ blank step rows are skipped and an older saved draft without them still opens (0.6777ms)
+✔ each inspection issue reads as one plain sentence (1.288ms)
+✔ F-06: a release resting on a confirmed, unchanged inspection record lets later work proceed, and the record is listed (1.2402ms)
+✔ F-06: a release whose record is not confirmed, is marked older, has changed or is gone does not count, so later work is past an unreleased hold (2.0574ms)
+✔ F-06: a typed release with no record behaves as before, and an older draft opens without records (0.9498ms)
+✖ F-06 finding 6: a confirmed inspection record whose file is missing, changed or not yet checked on this device does not release the hold (49.4844ms)
+✔ work covered by a fully acknowledged permit raises nothing, and a permit covers its first and last day (16.309ms)
+✔ work that relies on a permit with an unacknowledged condition cannot rely on it yet (0.9262ms)
+✔ an acknowledgement of a condition the permit does not have is reported (0.9861ms)
+✔ observations are counted, an open high-severity one is always reported, and overdue is by the typed date (4.0097ms)
+✔ closing before raising is reported (1.0995ms)
+✔ bad values are refused in plain words naming the row and field (56.8581ms)
+✔ blank rows are skipped and an older saved draft without safety fields still opens (0.8246ms)
+✔ each site safety issue reads as one plain sentence (1.1969ms)
+✔ F-11: a permit resting on its confirmed, unchanged document covers its work, and the document is listed (1.0516ms)
+✔ F-11: a permit whose document is not confirmed, changed or gone does not cover work, so the work is reported (1.0853ms)
+✔ F-11: an observation closes with a photo stored in the project; a photo no longer there is said and the stored fingerprint kept (1.7922ms)
+✔ F-11: typed permits and evidence behave as before, and an older draft opens unlinked (0.6539ms)
+✖ F-11 finding 6: a permit whose confirmed document is missing or changed on this device covers no work; an observation whose photo is missing or damaged is not closed (1.9298ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 21
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2970.8603
+
+✖ failing tests:
+
+test at src\studio\industries\construction\constructionItpForm.test.ts:126:1
+✖ F-06 finding 6: a confirmed inspection record whose file is missing, changed or not yet checked on this device does not release the hold (49.4844ms)
+  AssertionError [ERR_ASSERTION]: missing
+  + actual - expected
+  
+  + 'confirmed'
+  - 'file-changed'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionItpForm.test.ts:140:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'confirmed',
+    expected: 'file-changed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\construction\constructionSafetyForm.test.ts:157:1
+✖ F-11 finding 6: a permit whose confirmed document is missing or changed on this device covers no work; an observation whose photo is missing or damaged is not closed (1.9298ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   true,
+  -   false,
+      'missing'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionSafetyForm.test.ts:181:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ true, 'missing' ],
+    expected: [ false, 'missing' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,7 @@
+Break at de654c7c0: Restore does not put the recorded Visual settings back
+-    if (pending.appearance) restoreAppearance(pending.appearance);
++    if (false && pending.appearance) restoreAppearance(pending.appearance); // BREAK: settings not put back
+== src/studio/modelViewSnapshot.test.ts
+not ok 33 - R-07: a restore request carries the recorded Visual settings, and the building viewer applies them before the camera
+# pass 32
+# fail 1

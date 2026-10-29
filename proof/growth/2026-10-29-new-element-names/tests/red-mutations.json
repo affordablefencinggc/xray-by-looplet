@@ -1,0 +1,143 @@
+{
+  "suites": [
+    "src/studio/architect/entityNames.test.ts"
+  ],
+  "baseline": {
+    "pass": 8,
+    "fail": 0,
+    "failed": []
+  },
+  "mutations": [
+    {
+      "mutation": "a new roof or slab is named by counting only (no search for a free name)",
+      "file": "src/studio/architect/entityNames.ts",
+      "pass": 5,
+      "fail": 3,
+      "failed": [
+        "a roof drawn after a deletion takes a name no other roof has, and the numbering is unchanged when nothing was deleted",
+        "a slab drawn after a deletion takes a name no other slab has, and the numbering is unchanged when nothing was deleted",
+        "a roof or slab someone renamed is respected, and a name used by a wall, slab or roof is never given twice"
+      ]
+    },
+    {
+      "mutation": "a name is checked against the same kind only, so a slab renamed like a roof is repeated by a roof",
+      "file": "src/studio/architect/entityNames.ts",
+      "pass": 7,
+      "fail": 1,
+      "failed": [
+        "a roof or slab someone renamed is respected, and a name used by a wall, slab or roof is never given twice"
+      ]
+    },
+    {
+      "mutation": "the numbering starts at 1 instead of counting up from the number of its kind",
+      "file": "src/studio/architect/entityNames.ts",
+      "pass": 5,
+      "fail": 3,
+      "failed": [
+        "a roof drawn after a deletion takes a name no other roof has, and the numbering is unchanged when nothing was deleted",
+        "a slab drawn after a deletion takes a name no other slab has, and the numbering is unchanged when nothing was deleted",
+        "a roof or slab someone renamed is respected, and a name used by a wall, slab or roof is never given twice"
+      ]
+    },
+    {
+      "mutation": "a new door or window is marked by counting only (no search for a free mark)",
+      "file": "src/studio/architect/entityNames.ts",
+      "pass": 6,
+      "fail": 2,
+      "failed": [
+        "a door or window drawn after a deletion gets the next free mark, the same one every time, never a random one",
+        "marks are compared without regard to case, as the design asks them to be unique that way"
+      ]
+    },
+    {
+      "mutation": "a taken mark is replaced by a random one",
+      "file": "src/studio/architect/entityNames.ts",
+      "pass": 6,
+      "fail": 2,
+      "failed": [
+        "a door or window drawn after a deletion gets the next free mark, the same one every time, never a random one",
+        "marks are compared without regard to case, as the design asks them to be unique that way"
+      ]
+    },
+    {
+      "mutation": "marks are compared with their case, so d03 does not hold D03",
+      "file": "src/studio/architect/entityNames.ts",
+      "pass": 6,
+      "fail": 2,
+      "failed": [
+        "a door or window drawn after a deletion gets the next free mark, the same one every time, never a random one",
+        "marks are compared without regard to case, as the design asks them to be unique that way"
+      ]
+    },
+    {
+      "mutation": "doors and windows are counted together",
+      "file": "src/studio/architect/entityNames.ts",
+      "pass": 7,
+      "fail": 1,
+      "failed": [
+        "a door or window drawn after a deletion gets the next free mark, the same one every time, never a random one"
+      ]
+    },
+    {
+      "mutation": "a new grid line is labelled by counting only (no search for a free label)",
+      "file": "src/studio/architect/entityNames.ts",
+      "pass": 7,
+      "fail": 1,
+      "failed": [
+        "a grid line drawn after a deletion gets the next free label on its axis"
+      ]
+    },
+    {
+      "mutation": "grid letters run on into punctuation after Z",
+      "file": "src/studio/architect/entityNames.ts",
+      "pass": 7,
+      "fail": 1,
+      "failed": [
+        "grid letters carry on past Z instead of running into punctuation"
+      ]
+    },
+    {
+      "mutation": "vertical and horizontal grid lines swap their kinds of label",
+      "file": "src/studio/architect/entityNames.ts",
+      "pass": 6,
+      "fail": 2,
+      "failed": [
+        "a grid line drawn after a deletion gets the next free label on its axis",
+        "grid letters carry on past Z instead of running into punctuation"
+      ]
+    },
+    {
+      "mutation": "the Roof and Slab tools name a new roof or slab by counting again",
+      "file": "src/studio/architect/ArchitectWorkspace.tsx",
+      "pass": 7,
+      "fail": 1,
+      "failed": [
+        "the drawing workspace names what it draws with these helpers and holds no count-based name or random mark"
+      ]
+    },
+    {
+      "mutation": "the Door and Window tools choose the mark at random again when the counted one is taken",
+      "file": "src/studio/architect/ArchitectWorkspace.tsx",
+      "pass": 7,
+      "fail": 1,
+      "failed": [
+        "the drawing workspace names what it draws with these helpers and holds no count-based name or random mark"
+      ]
+    },
+    {
+      "mutation": "the Grid tool labels a new line by counting again",
+      "file": "src/studio/architect/ArchitectWorkspace.tsx",
+      "pass": 7,
+      "fail": 1,
+      "failed": [
+        "the drawing workspace names what it draws with these helpers and holds no count-based name or random mark"
+      ]
+    }
+  ],
+  "restored": {
+    "pass": 8,
+    "fail": 0,
+    "failed": []
+  },
+  "everyMutationCaught": true
+}

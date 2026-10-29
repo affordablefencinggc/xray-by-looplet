@@ -12,7 +12,7 @@ import { constructionIssueSentence } from "./constructionIssueText.ts";
 import { createHash } from "node:crypto";
 import { createEmptyConstructionDsrReport, createEmptyConstructionPunchTask, createEmptyConstructionRfi } from "./constructionForm.ts";
 import { FIELD_DEVICE_LOCAL_KEYS, FIELD_SECTIONS } from "./fieldSections.ts";
-import { FIELD_COPY_MAX_BYTES, bringBackFieldCopy, fieldSectionDifferences, fieldSectionText, openFieldCopy, parseFieldCopyFile, resolveFieldConflict, saveFieldCopy } from "./fieldCopies.ts";
+import { FIELD_COPY_MAX_BYTES, bringBackFieldCopy, fieldExchangeSentence, fieldSectionDifferences, fieldSectionText, openFieldCopy, parseFieldCopyFile, resolveFieldConflict, saveFieldCopy } from "./fieldCopies.ts";
 
 const h = (c: string) => c.repeat(64);
 const server = (over = {}) => ({ ...createEmptyConstructionSyncServer(), recordId: "R1", version: "3", sha256: h("a"), ...over });
@@ -200,6 +200,38 @@ test("F-14: a second return from the same copy takes what changed since the firs
   assert.deepEqual(exchange.taken, ["daily-site-reports"]);
   assert.deepEqual(exchange.conflicts, []);
   assert.equal(again.form.dsrReports[0]!.siteId, "S2");
+});
+
+// Review finding 11 (2026-10-29): a return file's base hashes are not trusted. Bringing a return back compares each section with
+// the base this device recorded when it issued the copy; a base edited in the file can never make the field's version win.
+test("F-14 finding 11: a return whose punch-list base was changed to this device's own edit is a conflict that keeps both", async () => {
+  const { fieldEdited, officeEdited } = await roundTrip();
+  const returned = await saveFieldCopy(fieldEdited, { ...PROJECT, now: at(3) });
+  const officePrint = createHash("sha256").update(fieldSectionText(officeEdited, "punch-list"), "utf8").digest("hex");
+  const forgedBase = returned.file.base.map((entry) => entry.sectionId === "punch-list" ? { ...entry, sha256: officePrint } : entry);
+  const forged = parseFieldCopyFile(JSON.stringify({ ...returned.file, base: forgedBase }), "project-1");
+  const back = await bringBackFieldCopy(officeEdited, forged, { now: at(4) });
+  const exchange = back.form.fieldExchanges.at(-1)!;
+  assert.deepEqual(exchange.conflicts, ["punch-list"], "never taken");
+  assert.deepEqual(exchange.taken, ["daily-site-reports"], "a section the field alone changed is still taken");
+  assert.equal(back.form.punchTasks[0]!.assignee, "Lee (office)", "the office edit stays in place");
+  const awaiting = back.form.fieldKept.filter((entry) => entry.state === "awaiting-review");
+  assert.equal(JSON.parse(awaiting[0]!.value).punchTasks[0].assignee, "Sam", "the field version is kept for a choice");
+  assert.deepEqual(exchange.unmatched, ["punch-list"]);
+  assert.match(fieldExchangeSentence(exchange), /The base this return carries does not match the copy this device issued for: Punch list; this device's own record was used\.$/);
+});
+
+test("F-14 finding 11: a return of a copy this device has no record of issuing keeps every differing section twice", async () => {
+  const { fieldEdited, officeEdited } = await roundTrip();
+  const returned = await saveFieldCopy(fieldEdited, { ...PROJECT, now: at(3) });
+  const noRecord: ConstructionForm = { ...officeEdited, fieldExchanges: officeEdited.fieldExchanges.filter((entry) => entry.kind !== "saved-copy") };
+  const back = await bringBackFieldCopy(noRecord, parseFieldCopyFile(returned.text, "project-1"), { now: at(4) });
+  const exchange = back.form.fieldExchanges.at(-1)!;
+  assert.deepEqual(exchange.taken, [], "nothing is taken on the file's word alone");
+  assert.deepEqual(exchange.conflicts, ["rfi-register", "daily-site-reports", "punch-list"]);
+  assert.equal(back.form.rfis[0]!.status, "answered");
+  assert.deepEqual(back.form.dsrReports, noRecord.dsrReports);
+  assert.match(fieldExchangeSentence(exchange), /This device has no record of issuing this field copy, so every section that differs is kept twice for your choice\.$/);
 });
 
 test("F-14: a field copy is not brought back as a return, nor a return opened as a copy", async () => {
