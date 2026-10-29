@@ -4,7 +4,7 @@
 
 N-01 remains partial and unchecked. This H1 adds a bounded, user-entered alias model: one alternate circuit id in one listed drawing or schedule can point to one listed circuit id. The original mention remains visible. The alias and its source reference are shown with the result. Alias targets follow a listed-circuit rename; an alias cannot be reused as a listed circuit id.
 
-This does not read or extract source drawings or CAD, independently reconcile drawing files, verify an alias, apply an electrical standard, or provide qualified electrical review. It makes no compliance, production, native or hardware claim. No register, coverage file or source-test manifest was edited.
+This does not read or extract source drawings or CAD, independently reconcile drawing files, verify an alias, apply an electrical standard, or provide qualified electrical review. It makes no compliance, production, native or hardware claim. N-01 made no direct edit to the chief-owned register, coverage output or source-test manifest; wave 22's register and coverage updates are inherited from integration.
 
 ## Code and test checkpoints
 
@@ -12,8 +12,9 @@ This does not read or extract source drawings or CAD, independently reconcile dr
 - H0 alias implementation: `dd2aac77d6136c7315c9a7183ed4e6e6f19b7951`.
 - H1 tests-first browser assertions and red logs: `591db44d9`.
 - H1 narrow-table and provenance-hint fix: `00bb53ac65667738f2f238d311d05e4722540506`.
-- Latest integration merge used for final gates and browser proof: `28ec9f495024c6afe785a342fc13a22c3091ad32`.
-- The browser result JSON pins the H1 code tip and latest integration proof tip, and records the source-file SHA-256.
+- Latest integration wave 22: `d39b1ab417829f0332b68ac2ad2c8b7823e1dca2`.
+- N-01 merge of wave 22: `9bd24dc80bac49862f9f5d6ca1adb990c3437b15`.
+- The browser result JSON pins H1 code tip `00bb53ac65667738f2f238d311d05e4722540506` and latest integration proof tip `9bd24dc80bac49862f9f5d6ca1adb990c3437b15`, and records the source-file SHA-256.
 
 ## Browser proof
 
@@ -28,7 +29,7 @@ The headless Playwright harness uses real clicks, fills and Tab events to enter 
 
 Every final red and green capture in `browser/expected-red/` and `browser/green/` was opened and inspected. On the phone frame, the circuit alias table fits. The MVA phone run also records a 10 px body-width excess in the surrounding workspace header/navigation (`bodyWidth` 400, document width 390); the alias result itself has no horizontal overflow. This is outside the N-01 table change.
 
-The expected-red run temporarily removed the document-scoped lookup. It then reported `E-101 mentions circuit OLD-C1, which is not in the circuit list` and that `C1 does not appear on any drawing`. The committed resolver was restored before the green run. The browser output pins H1 code tip `00bb53ac65667738f2f238d311d05e4722540506` and proof tip `28ec9f495024c6afe785a342fc13a22c3091ad32`.
+The expected-red run temporarily removed the document-scoped lookup. It then reported `E-101 mentions circuit OLD-C1, which is not in the circuit list` and that `C1 does not appear on any drawing`. The committed resolver was restored before the green run. Final browser output pins H1 code tip `00bb53ac65667738f2f238d311d05e4722540506` and proof tip `9bd24dc80bac49862f9f5d6ca1adb990c3437b15`. Wave 22's register and coverage updates are inherited from integration; N-01 made no direct edit to those chief-owned files or the test manifest.
 
 ## Hand check
 
@@ -54,6 +55,6 @@ The full command logs are in `gates/`. The script assertion that the alias table
 
 ## Process and review
 
-The two task-owned Vite runs used port 8121 and were stopped after the browser captures. Listener command lines, parent processes, PIDs and the closed-port checks are recorded in `browser/server-process.json`.
+The task-owned Vite runs used port 8121 and were stopped after the browser captures. Listener command lines, parent processes, PIDs and the closed-port checks are recorded in `browser/server-process.json`. The final rerun commands are recorded in `browser/expected-red-run-wave22.log` and `browser/green-run-wave22.log`.
 
-Jev content review receipt r1: approve, lowest confidence 0.23 (accuracy). The request hash is `26b27b8580f2aabca294600ea3c0f9b7fc5730377be21e4d53b89901d141654c`; the request and response are preserved in `../review/jev-review-request-r1.json` and `../review/jev-review-receipt-r1.json`. The receipt is a content review, not owner approval. The exact final DELIVERED line is being reviewed separately; the chief-owned register remains `Jev review pending` unless Daniel says a model receipt counts.
+Jev content receipt r1 approved the earlier handoff on proof tip `28ec9f495024c6afe785a342fc13a22c3091ad32`; it remains in the review folder for history and is not the final review for the wave 22 refresh. Its request hash is `26b27b8580f2aabca294600ea3c0f9b7fc5730377be21e4d53b89901d141654c`. A fresh review of the updated handoff and exact DELIVERED line is pending. The receipts are content reviews, not owner approval. The chief-owned register remains `Jev review pending` unless Daniel says a model receipt counts.

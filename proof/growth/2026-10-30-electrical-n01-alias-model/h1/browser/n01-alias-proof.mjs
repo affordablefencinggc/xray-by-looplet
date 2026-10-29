@@ -16,12 +16,12 @@ const runRoot = resolve(packageRoot, `h1/browser/${mode}`);
 const mvaScript = readFileSync("C:/Users/danie/.agents/skills/multi-view-audit/inject.js", "utf8");
 const h0 = "dd2aac77d6136c7315c9a7183ed4e6e6f19b7951";
 const codeTip = "00bb53ac65667738f2f238d311d05e4722540506";
-const proofTip = "28ec9f495024c6afe785a342fc13a22c3091ad32";
+const proofTip = "9bd24dc80bac49862f9f5d6ca1adb990c3437b15";
 const sourcePath = "src/studio/industries/electrical/circuitRegistry.ts";
 const source = readFileSync(resolve(repoRoot, sourcePath), "utf8");
 const git = args => execFileSync("git", args, { cwd: repoRoot, encoding: "utf8", timeout: 30000 }).trim();
 const head = git(["rev-parse", "HEAD"]);
-assert.equal(head, proofTip, "browser proof must run from the committed N-01 tip after latest-integration merge");
+assert.equal(head, proofTip, "browser proof must run from the committed N-01 tip after wave-22 integration merge");
 if (red) assert.match(source, /const matchedCircuitId = reference\.circuitId;/, "expected-red mode requires the deliberate alias-resolution break");
 else assert.match(source, /aliasToCircuit\.get\(aliasKey\(document\.documentId, reference\.circuitId\)\)/, "green mode requires the restored alias resolver");
 

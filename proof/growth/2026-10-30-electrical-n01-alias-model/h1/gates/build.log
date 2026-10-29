@@ -1,12 +1,12 @@
 command: npm run build
-tested_branch_tip: 28ec9f495024c6afe785a342fc13a22c3091ad32
-started: 2026-10-30 03:28:29 +10:00
+tested_branch_tip: 9bd24dc80bac49862f9f5d6ca1adb990c3437b15
+started: 2026-10-30 03:40:49 +10:00
 
 > build
 > node scripts/with-app-env.mjs vite build && npm run db:migrate
 
 [build-resources] Local Windows build: below-normal priority; Rayon workers=6.
-(node:119400) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(node:106500) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 [nitro:vercel] ℹ Using nodejs24.x runtime.
 [nitro:vercel] ℹ Using web entry format.
@@ -57,7 +57,7 @@ computing gzip size...
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 [INEFFECTIVE_DYNAMIC_IMPORT] src/studio/assistant/workPacketStore.ts is dynamically imported by src/studio/assistant/rejectionJournal.ts but also statically imported by src/studio/assistant/WorkPacketPanel.tsx, src/studio/assistant/appTools.ts, src/studio/assistant/useAssistantChat.ts, src/studio/assistant/workPacketRuntime.ts, dynamic import will not move module into another chunk.
 
-✓ built in 1.86s
+✓ built in 2.03s
 vite v8.2.2 building ssr environment for production...
 transforming...
 ✓ 934 modules transformed.
@@ -114,7 +114,7 @@ node_modules/.nitro/vite/services/ssr/assets/routes-ZhPfFH7r.js                 
 
 [INEFFECTIVE_DYNAMIC_IMPORT] src/studio/assistant/workPacketStore.ts is dynamically imported by src/studio/assistant/rejectionJournal.ts but also statically imported by src/studio/assistant/WorkPacketPanel.tsx, src/studio/assistant/appTools.ts, src/studio/assistant/useAssistantChat.ts, src/studio/assistant/workPacketRuntime.ts, dynamic import will not move module into another chunk.
 
-✓ built in 1.30s
+✓ built in 1.35s
 
 [nitro] ◐ Building [Nitro] (preset: vercel, compatibility: 2026-10-30)
 [nitro] ✔ Generated public .vercel/output/static
@@ -123,7 +123,7 @@ transforming...
 ✓ 2347 modules transformed.
 ℹ Tracing dependencies:
 - tslib (1.14.1)
-✔ Traced 1 dependencies (4 files) in 22ms.
+✔ Traced 1 dependencies (4 files) in 28ms.
 ℹ Ensure your production environment matches the builder OS and architecture (win32-x64) to avoid native module issues.
 rendering chunks...
 computing gzip size...
@@ -199,7 +199,7 @@ computing gzip size...
 .vercel/output/functions/__server.func/_libs/three.mjs                             2,038.64 kB │ gzip:   404.16 kB
 .vercel/output/functions/__server.func/_ssr/routes-ZhPfFH7r.mjs                    5,644.11 kB │ gzip: 1,221.51 kB
 
-✓ built in 835ms
+✓ built in 878ms
 ℹ Generated .vercel/output/nitro.json
 
 [nitro] ✔ You can preview this build using npx vite preview
@@ -210,4 +210,4 @@ computing gzip size...
 
 [migrate] DATABASE_URL not set — skipping (the PGLite fallback migrates itself).
 exit_code: 0
-finished: 2026-10-30 03:28:35 +10:00
+finished: 2026-10-30 03:40:55 +10:00
