@@ -29,4 +29,3 @@ Re-proof: `proof/growth/2026-10-30-codex1-reprove-R-02/README.md`.
 ## Proposed register action
 
 Keep R-02 verified and ticked. The chief can re-pin the row to code commit `618394d131c77f08f407de4282e641a8ba9e4096` and the current-tip evidence in this package.
-
