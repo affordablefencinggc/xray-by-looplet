@@ -245,7 +245,7 @@ async function runOne(spec) {
   } finally {
     await context.close();
     // The throwaway profile is removed once the browser has closed (added 2026-10-29 after leftover profiles filled the disk).
-    rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
+    try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch { console.warn(`profile not removed: ${profile}`); }
   }
 }
 

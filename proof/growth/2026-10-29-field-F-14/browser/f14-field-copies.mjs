@@ -255,7 +255,7 @@ async function runOne(browser, spec) {
     await o.shot("07-office-after-reload.png", "Office after a reload: both versions still kept, nothing waiting", form.locator('[data-construction-section="field-copies"]'));
   } finally {
     for (const context of contexts) await context.close().catch(() => {});
-    rmSync(scratch, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
+    try { rmSync(scratch, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch { console.warn(`scratch folder not removed: ${scratch}`); }
   }
 }
 

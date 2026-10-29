@@ -255,7 +255,8 @@ async function runOne(spec) {
   } finally {
     await context.close().catch(() => {});
     if (proxy) await proxy.close().catch(() => {});
-    rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
+    // Removing the throwaway profile never decides the run: Chrome can hold a file for a moment after closing.
+    try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch { console.warn(`profile not removed: ${profile}`); }
   }
 }
 
