@@ -214,7 +214,7 @@ export function PhotoEvidencePanel({
                     {formatFileSize(photo.sizeBytes)} · {photo.source} ·{" "}
                     {photo.sha256 ? `SHA ${photo.sha256.slice(0, 10)}…` : "Hash pending"}
                   </span>
-                  {photo.capturedAt ? <span className="photo-card-meta" data-photo-captured={photo.id}>Taken {photo.capturedAt}</span> : null}
+                  {photo.capturedAt ? <span className="photo-card-meta" data-photo-captured={photo.id} style={{ display: "block" }}>Taken {photo.capturedAt}</span> : null}
                   {photo.sha256 ? (
                     <code className="photo-card-hash" title={photo.sha256} style={{ display: "block", overflowWrap: "anywhere" }}>
                       SHA-256 {photo.sha256}
