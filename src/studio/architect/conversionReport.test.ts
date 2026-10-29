@@ -91,15 +91,17 @@ test("the PDF report of the demonstration keeps the sheet and loses only the edi
 
 test("the PDF report detects text the PDF font cannot draw, levels with no plan on the sheet, and drawing cut off by a viewport frame", () => {
   const p = structuredClone(demo()) as ArchitectProject;
-  p.roomTags[0].name = "Kōwhai room";
-  p.address = "1 Māori Street";
+  // Since the Unicode PDF font (2026-10-29) a macron prints as itself; only characters neither embedded font has (Liberation Sans, ZapfDingbats) still print as "?", so the test uses CJK names.
+  p.roomTags[0].name = "Room 会议";
+  p.address = "1 東京 Street";
   const upper = { id: uuid(), name: "Level 1", elevation: 3000, height: 2700 };
   p.levels.push(upper);
   p.walls.push({ ...structuredClone(p.walls[0]), id: uuid(), levelId: upper.id, name: "Upper wall" });
   const report = pdfReport(validateProject(p)), lost = counts(report.lost);
   assert.equal(lost.characters, 2, "two texts hold a character the font has not got");
   const characters = report.lost.find(e => e.id === "characters")!.detail;
-  assert.ok(characters.includes("\"Kōwhai room\" prints as \"" + printable("Kōwhai room") + "\"") && characters.includes("K?whai room"), "the report shows how the text will print: " + characters);
+  assert.ok(characters.includes("\"Room 会议\" prints as \"" + printable("Room 会议") + "\"") && characters.includes("Room ??"), "the report shows how the text will print: " + characters);
+  assert.equal(printable("Kōwhai room"), "Kōwhai room", "a macron is drawn by the embedded font, so it is not a loss");
   assert.equal(lost.levels, 1, "Level 1 has a wall and no plan on this sheet");
   assert.match(report.lost.find(e => e.id === "levels")!.detail, /Level 1/);
   assert.equal(lost.clipped ?? 0, 0, "nothing is cut off yet");
