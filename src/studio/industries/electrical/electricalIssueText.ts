@@ -227,6 +227,12 @@ export function electricalIssueSentence(issue: Issue): string {
       const sources = Array.isArray(issue.sourceReferences) ? issue.sourceReferences.filter(Boolean).join("; ") : "";
       return `Device ${num(issue.device)} channel ${num(issue.channel)} is assigned more than once${tags ? ` to tags ${tags}` : ""}${sources ? ` in ${sources}` : ""}. Check the supplied mapping.`;
     }
+    case "duplicate-control-terminal": {
+      const tags = Array.isArray(issue.tags) ? issue.tags.filter(Boolean).join(", ") : "";
+      const channels = Array.isArray(issue.channels) ? issue.channels.filter(Boolean).join(", ") : "";
+      const sources = Array.isArray(issue.sourceReferences) ? issue.sourceReferences.filter(Boolean).join("; ") : "";
+      return `Device ${num(issue.device)} terminal ${num(issue.terminal)} is mapped more than once${tags ? ` to tags ${tags}` : ""}${channels ? ` on channels ${channels}` : ""}${sources ? ` in ${sources}` : ""}. Check the supplied mapping.`;
+    }
     case "incomplete-instrumentation-tag": {
       const fields = Array.isArray(issue.missingFields) ? issue.missingFields.join(", ") : "device, area or tag id";
       return `Instrument tag ${num(issue.tagId) || "(blank)"} needs ${fields} before its supplied record is complete.${typeof issue.sourceReference === "string" && issue.sourceReference ? ` Source: ${issue.sourceReference}.` : ""}`;

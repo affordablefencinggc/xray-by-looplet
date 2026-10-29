@@ -926,7 +926,7 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
 
     <fieldset disabled={disabled} data-electrical-controls-io>
       <legend>Controls and I/O tag schedule</legend>
-      <p className="industry-note">List each supplied tag with the device, terminal and channel it maps to, and keep a source reference on every row. A complete channel with no tag is shown as unmapped. These exact identifiers are cross-checked for duplicate tags and duplicate device/channel assignments; no aliases, PLC catalogue or protocol rules are applied. This is an unverified draft and does not check a PLC project or hardware.</p>
+      <p className="industry-note">List each supplied tag with the device, terminal and channel it maps to, and keep a source reference on every row. A complete channel with no tag is shown as unmapped. These exact identifiers are cross-checked for duplicate tags, duplicate device/channel assignments and duplicate device/terminal assignments; no aliases, PLC catalogue or protocol rules are applied. This is an unverified draft and does not check a PLC project or hardware.</p>
       {value.controlsIoEntries.map((entry, index) => <fieldset key={index} data-electrical-controls-io-row>
         <legend>Mapping {index + 1}</legend>
         <div className="industry-fields">
