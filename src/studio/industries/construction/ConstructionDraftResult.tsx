@@ -65,16 +65,25 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
 
     {result.deliveryReceiving && <div data-construction-section="delivery-receiving">
       <h3>Delivery receiving</h3>
-      {result.deliveryReceiving.orders.map((order) => <div className="industry-table-wrap" key={order.orderId} tabIndex={0} role="region" aria-label={`Order ${order.orderId} receiving table`}><table>
-        <caption>Order {order.orderId}: what was ordered, delivered, rejected, returned, kept and invoiced</caption>
-        <thead><tr><th>Item</th><th>Unit</th><th>Ordered</th><th>Delivered</th><th>Rejected</th><th>Accepted</th><th>Returned</th><th>Kept</th><th>Outstanding</th><th>Position</th><th>Invoiced</th><th>Invoice</th></tr></thead>
-        <tbody>{order.lines.map((line) => <tr key={line.itemCode} data-delivery-item={`${order.orderId}/${line.itemCode}`}>
-          <td>{line.itemCode}</td><td>{line.unit}</td><td>{line.orderedQty}</td><td>{line.deliveredQty}</td><td>{line.rejectedQty}</td><td>{line.acceptedQty}</td><td>{line.returnedQty}</td><td>{line.keptQty}</td><td>{line.outstandingQty}</td>
-          <td>{line.position === "complete" ? "Complete" : line.position === "short" ? "Short" : "Over"}</td>
-          <td>{line.invoicedQty}</td>
-          <td>{line.invoicePosition === "matched" ? "Matches kept" : line.invoicePosition === "over-invoiced" ? `Over by ${line.overInvoicedQty}` : `${line.uninvoicedQty} not invoiced yet`}</td>
-        </tr>)}</tbody>
-      </table></div>)}
+      {result.deliveryReceiving.orders.map((order) => <div key={order.orderId}>
+        <div className="industry-table-wrap" tabIndex={0} role="region" aria-label={`Order ${order.orderId} receiving table`}><table>
+          <caption>Order {order.orderId}: what was ordered, delivered, rejected, returned and kept</caption>
+          <thead><tr><th>Item</th><th>Unit</th><th>Ordered</th><th>Delivered</th><th>Rejected</th><th>Accepted</th><th>Returned</th><th>Kept</th><th>Position</th></tr></thead>
+          <tbody>{order.lines.map((line) => <tr key={line.itemCode} data-delivery-item={`${order.orderId}/${line.itemCode}`}>
+            <td>{line.itemCode}</td><td>{line.unit}</td><td>{line.orderedQty}</td><td>{line.deliveredQty}</td><td>{line.rejectedQty}</td><td>{line.acceptedQty}</td><td>{line.returnedQty}</td><td>{line.keptQty}</td>
+            {/* Short carries the outstanding quantity; over carries how much more was kept than ordered. */}
+            <td>{line.position === "complete" ? "Complete" : line.position === "short" ? `Short by ${line.outstandingQty}` : `Over by ${(Math.round(line.keptQty * 1000) - Math.round(line.orderedQty * 1000)) / 1000}`}</td>
+          </tr>)}</tbody>
+        </table></div>
+        <div className="industry-table-wrap" tabIndex={0} role="region" aria-label={`Order ${order.orderId} invoicing table`}><table>
+          <caption>Order {order.orderId}: what was kept against what was invoiced (invoices minus credit notes)</caption>
+          <thead><tr><th>Item</th><th>Unit</th><th>Kept</th><th>Invoiced</th><th>Invoice</th></tr></thead>
+          <tbody>{order.lines.map((line) => <tr key={line.itemCode} data-delivery-invoice={`${order.orderId}/${line.itemCode}`}>
+            <td>{line.itemCode}</td><td>{line.unit}</td><td>{line.keptQty}</td><td>{line.invoicedQty}</td>
+            <td>{line.invoicePosition === "matched" ? "Matches kept" : line.invoicePosition === "over-invoiced" ? `Over by ${line.overInvoicedQty}` : `${line.uninvoicedQty} not invoiced yet`}</td>
+          </tr>)}</tbody>
+        </table></div>
+      </div>)}
       {result.deliveryReceiving.rejections.length > 0 && <ul data-delivery-rejections="true">{result.deliveryReceiving.rejections.map((rejection, index) => <li key={index}>Docket {rejection.docketNumber} ({rejection.deliveredOn}, received by {rejection.receivedBy}): {rejection.rejectedQty} {rejection.unit} of {rejection.itemCode} rejected, {rejection.reason === null ? "no reason recorded" : `reason: ${rejection.reason}`}.</li>)}</ul>}
       {issueList(result.deliveryReceiving.issues)}
       <p className="industry-note">Accepted is delivered minus rejected, kept is accepted minus returned, and invoiced is invoices minus credit notes, all added in exact thousandths. Short and over are shown, not judged; invoicing more than was kept is reported. A line in another unit is reported and never converted. These compare your typed order, docket, return and invoice figures; they do not inspect the goods or read a supplier system.</p>
