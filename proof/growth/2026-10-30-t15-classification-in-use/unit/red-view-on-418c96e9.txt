@@ -1,0 +1,44 @@
+✔ real worksheet renders separated report totals, item rows, filters and expandable hierarchy (18.2657ms)
+✔ stale or invalid form never exposes a downloadable result (4.4582ms)
+✔ locked worksheet cannot download while host writes are unavailable (6.0759ms)
+✔ a project with no current source revision disables binding with a readable explanation (8.1952ms)
+✔ an unbound worksheet shows explicit, unpopulated binding inputs from the live source (8.6066ms)
+✔ a bound worksheet shows its reference, evidence, source and current status (9.2409ms)
+✔ a stale binding withholds the report and names the reason instead of showing totals (2.9397ms)
+✔ an unbound worksheet still presents its unverified report exactly as before (7.1714ms)
+✔ SC11 package panel is mounted inside the real measured worksheet and shares source/storage locks (32.9507ms)
+✔ SC10 real quantity panel mounts supplier-backed cost controls and withholds unbound pricing (11.7935ms)
+✔ SC10 source loading keeps cost changes disabled while exposing the reason (12.724ms)
+✔ SC10 unreadable or loading price books never mount recovered-empty supplier pricing (18.6352ms)
+✔ SC10 project switches cannot expose prior-project cost controls or saved choices (17.8283ms)
+✔ SC10 host storage errors keep mounted cost mutations disabled (15.3116ms)
+✔ SC10 measured-copy action is distinct from bind-only and disabled before current geometry is ready (51.9797ms)
+✖ T-15: Remove is refused for a classification that takeoff items use, and the row says which items (19.372ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 15
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1135.9788
+
+✖ failing tests:
+
+test at src\studio\industries\quantity-surveying\QuantityReportView.test.ts:180:1
+✖ T-15: Remove is refused for a classification that takeoff items use, and the row says which items (19.372ms)
+  AssertionError [ERR_ASSERTION]: two takeoff items use it: Remove is disabled
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/quantity-surveying/QuantityReportView.test.ts:187:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: ' title="Reassign child classifications and quantities before removing this classification"',
+    expected: /disabled=""/,
+    operator: 'match',
+    diff: 'simple'
+  }

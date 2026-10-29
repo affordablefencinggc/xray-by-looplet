@@ -79,6 +79,21 @@ export function classificationFor(tree: ReadonlyMap<string, TreeNode>, hierarchy
   return { nodeKey, hierarchyId: hierarchy.hierarchyId.slice(0, 240), pathAtBinding: node.path.slice(0, 2000), boundAt };
 }
 
+/**
+ * T-15: the takeoff items classified under each node of the worksheet, by name, in the takeoff's order. The worksheet uses it to refuse
+ * to remove a node that items still use (removing it would leave them pointing at a classification that is gone). A parent is not in
+ * use because a child is: the worksheet already refuses to remove a node that has children.
+ */
+export function classificationUse(items: readonly Pick<TakeoffItem, "name" | "classification">[]): Map<string, string[]> {
+  const use = new Map<string, string[]>();
+  for (const item of items) {
+    const key = item.classification?.nodeKey;
+    if (!key) continue;
+    use.set(key, [...(use.get(key) ?? []), item.name]);
+  }
+  return use;
+}
+
 export type ItemClassificationState = { itemId: string; state: "classified" | "unclassified" | "missing"; code: string; path: string; message: string };
 /** Where an item stands now. "missing" means it was classified, but the node is gone or broken in the worksheet. */
 export function itemClassificationState(item: TakeoffItem, tree: ReadonlyMap<string, TreeNode> | null): ItemClassificationState {
