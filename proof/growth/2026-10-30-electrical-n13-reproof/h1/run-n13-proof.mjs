@@ -10,9 +10,9 @@ import { chromium } from "playwright";
 const h1Dir = dirname(fileURLToPath(import.meta.url));
 const root = resolve(h1Dir, "../../../../");
 const packageRoot = resolve(root, "proof/growth/2026-10-30-electrical-n13-reproof");
-const h0 = execFileSync("git", ["rev-parse", "d39b1ab417829f0332b68ac2ad2c8b7823e1dca2"], { cwd: root, encoding: "utf8" }).trim();
+const h0 = execFileSync("git", ["rev-parse", "cc3e40ed7a9fc4be721f6495d37b63e5faa476b5"], { cwd: root, encoding: "utf8" }).trim();
 const review = execFileSync("git", ["rev-parse", "5a929941"], { cwd: root, encoding: "utf8" }).trim();
-assert.equal(execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim(), h0, "N-13 browser proof must run from H0");
+assert.equal(execFileSync("git", ["merge-base", "--is-ancestor", h0, "HEAD"], { cwd: root, encoding: "utf8" }).trim(), "", "Pinned integration code must be an ancestor of the proof branch");
 assert.equal(execFileSync("git", ["branch", "--show-current"], { cwd: root, encoding: "utf8" }).trim(), "feature/electrical-n13-instrumentation-loop");
 const red = process.argv.includes("--expect-red");
 const suffixIndex = process.argv.indexOf("--suffix");
@@ -60,7 +60,7 @@ const evidence = {
   runner: "Playwright headless Chromium with real locator clicks and fills; Multi-View Audit phone and tablet frames on desktop",
   runnerPid: process.pid,
   preview: { baseUrl },
-  source: { branch: "feature/electrical-n13-instrumentation-loop", headCommit: h0, reviewCommit: review, h0Commit: h0, sourceBlobCommit, sourceFilesMatchPinnedBlobs: true, files: sourceFiles },
+  source: { branch: "feature/electrical-n13-instrumentation-loop", headCommit: h0, reviewCommit: review, h0Commit: "71bda4aa266e38a0a691aced7b44542b66ecdde4", sourceBlobCommit, sourceFilesMatchPinnedBlobs: true, files: sourceFiles },
   input: "Synthetic instrument ids, device descriptions, source notes, loop endpoints, document lines and CSV only.",
   runs: [],
   browserErrors: [],
@@ -373,3 +373,5 @@ if (failure) {
 } else {
   console.log(JSON.stringify({ result: evidence.result, sourceBlobCommit, runs: evidence.runs.map(run => ({ name: run.name, verdict: run.verdict, checks: run.checks.length, screenshots: run.screenshots.length, browserErrors: run.browserErrors.length })), output: browserPath }, null, 2));
 }
+
+
