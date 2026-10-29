@@ -430,15 +430,17 @@ export const createEmptyElectricalForm = (): ElectricalForm => ({
   calculated: false,
 });
 
-/** A supplied operand: an explicit positive decimal with a source reference. A number with no origin
- * is refused rather than calculated. */
-function operandFrom(form: OperandForm, label: string): { value: number; sourceReference: string } {
+/** A supplied operand with a source reference. Positive values are the default; only energy fractions
+ * opt into zero. A number with no origin is refused rather than calculated. */
+function operandFrom(form: OperandForm, label: string, allowZero = false): { value: number; sourceReference: string } {
   const raw = form.value.trim();
   if (raw === "") throw Error(`${label}: enter the value.`);
   if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)) throw Error(`${label}: enter an explicit decimal value.`);
   const value = Number(raw);
   if (!Number.isFinite(value)) throw Error(`${label}: value is outside the supported numeric range.`);
-  if (!(value > 0)) throw Error(`${label}: enter a value greater than zero.`);
+  if (allowZero ? value < 0 : !(value > 0)) {
+    throw Error(allowZero ? `${label}: enter a value of zero or greater.` : `${label}: enter a value greater than zero.`);
+  }
   const sourceReference = form.sourceReference.trim();
   if (sourceReference === "") throw Error(`${label}: enter the source reference for this value.`);
   return { value, sourceReference };
@@ -568,9 +570,9 @@ function seriesCountFrom(value: string, label: string): number {
   return number;
 }
 
-/** A fraction between 0 and 1 (a usable share of battery capacity, a simultaneity). Zero is not accepted. */
-function fractionFrom(form: OperandForm, label: string): { value: number; sourceReference: string } {
-  const operand = operandFrom(form, label);
+/** A supplied fraction; energy fractions may be zero, while the other electrical fractions stay positive. */
+function fractionFrom(form: OperandForm, label: string, allowZero = false): { value: number; sourceReference: string } {
+  const operand = operandFrom(form, label, allowZero);
   if (operand.value > 1) throw Error(`${label}: enter a value between 0 and 1.`);
   return operand;
 }
@@ -932,7 +934,7 @@ export function calculateElectricalForm(form: unknown, planRoutes?: ContainmentP
   const energyChargers = parsed.energyChargers.filter((entry) => !rowIsBlank([entry.chargerId, entry.ratedKw]));
   const energySystem = (): ReturnType<typeof checkEnergySystemDraft> | null => {
     const supply = optionalOperandFrom(parsed.chargerSupplyKw, "Charger supply");
-    const simultaneity = parsed.chargerSimultaneity.value.trim() === "" && parsed.chargerSimultaneity.sourceReference.trim() === "" ? undefined : fractionFrom(parsed.chargerSimultaneity, "Charger simultaneity");
+    const simultaneity = parsed.chargerSimultaneity.value.trim() === "" && parsed.chargerSimultaneity.sourceReference.trim() === "" ? undefined : fractionFrom(parsed.chargerSimultaneity, "Charger simultaneity", true);
     if (energyInverters.length === 0 && energyStrings.length === 0 && energyBatteries.length === 0 && energyChargers.length === 0 && supply === undefined && simultaneity === undefined) return null;
     if (energyInverters.length === 0 && (energyStrings.length > 0)) throw Error("Energy system: enter at least one inverter before listing strings.");
     return checkEnergySystemDraft({
@@ -952,7 +954,7 @@ export function calculateElectricalForm(form: unknown, planRoutes?: ContainmentP
       batteries: energyBatteries.map((entry, index) => ({
         batteryId: requiredText(entry.batteryId, `Battery ${index + 1} id`),
         nominalCapacityKwh: operandFrom(entry.nominalCapacityKwh, `Battery ${index + 1} nominal capacity`),
-        usableFraction: fractionFrom(entry.usableFraction, `Battery ${index + 1} usable fraction`),
+        usableFraction: fractionFrom(entry.usableFraction, `Battery ${index + 1} usable fraction`, true),
       })),
       chargers: energyChargers.map((entry, index) => ({
         chargerId: requiredText(entry.chargerId, `Charger ${index + 1} id`),

@@ -7,7 +7,7 @@ const operand = z.object({
   sourceReference: text,
 }).strict();
 const fraction = z.object({
-  value: z.number().finite().positive().max(1),
+  value: z.number().finite().min(0).max(1),
   sourceReference: text,
 }).strict();
 
@@ -73,7 +73,8 @@ export type EnergyIssue =
  * is within it); an inverter's array power (sum of module watts) is compared with its DC input limit and
  * its DC/AC ratio is reported, not judged. Battery usable energy is nominal x the supplied usable
  * fraction. Charger load is the total rating x the supplied simultaneity, compared with the supply; with
- * no simultaneity entered the load is unknown (null), never the full rating and never zero. Comparisons
+ * no simultaneity entered the load is unknown (null), never the full rating. A sourced zero fraction
+ * produces zero usable energy or charger load. Comparisons
  * use supplied fractional values without rounding them to display units. Intermediate values beyond the
  * supported finite, safe-number range are refused. Not a design, a yield estimate or a compliance statement.
  */
@@ -131,7 +132,7 @@ export function checkEnergySystemDraft(input: unknown) {
       return [];
     }
     batteryIds.add(battery.batteryId);
-    const usableKwh = checkedProduct(battery.nominalCapacityKwh.value, battery.usableFraction.value, `Battery ${battery.batteryId} usable energy`, true);
+    const usableKwh = checkedProduct(battery.nominalCapacityKwh.value, battery.usableFraction.value, `Battery ${battery.batteryId} usable energy`);
     return [{ batteryId: battery.batteryId, usableKwh }];
   });
 
@@ -147,7 +148,7 @@ export function checkEnergySystemDraft(input: unknown) {
   }
   const chargerRatedKw = chargerIds.size === 0 ? null : chargerRatedKwTotal;
   const chargerLoadKw = chargerRatedKw !== null && parsed.chargerSimultaneity
-    ? checkedProduct(chargerRatedKw, parsed.chargerSimultaneity.value, "charger load", true)
+    ? checkedProduct(chargerRatedKw, parsed.chargerSimultaneity.value, "charger load")
     : null;
   if (chargerLoadKw !== null && parsed.chargerSupplyKw && chargerLoadKw > parsed.chargerSupplyKw.value) {
     issues.push({ kind: "charger-load-above-supply", chargerLoadKw, chargerSupplyKw: parsed.chargerSupplyKw.value });
