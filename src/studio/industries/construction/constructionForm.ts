@@ -118,6 +118,8 @@ const fieldExchangeForm = z.object({
   at: text, kind: z.enum(["saved-copy", "saved-return", "opened", "brought-back"]), from: text, copyId: text,
   taken: z.array(text).max(100), kept: z.array(text).max(100), same: z.array(text).max(100), conflicts: z.array(text).max(100),
   prints: z.array(fieldPrintForm).max(100).default([]),
+  /** Review finding 11: on a return brought back, the sections whose base in the file did not match what this device issued. */
+  unmatched: z.array(text).max(100).default([]),
 }).strict();
 
 const dsrReportForm = z.object({
