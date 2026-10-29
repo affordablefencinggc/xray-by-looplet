@@ -459,3 +459,30 @@ test("R-07: a restore request carries the recorded Visual settings, and the buil
   assert.match(viewer, /if \(pending\.appearance\) restoreAppearance\(pending\.appearance\);[\s\S]*api\.current\.restoreCamera\(pending\.camera\)/, "settings are put back before the camera");
   assert.match(viewer, /appearance: currentAppearance/, "the viewer publishes the settings it is showing");
 });
+
+// (w-services, 2026-10-29) The model PNG's footer says what the model is. A model drawn in Design has no source drawing, so its PNG must not
+// call it a reconstruction converted from source drawings or print its synthetic digest as a source SHA-256; it names the model revision
+// (the scene SHA-256 that issues and comparisons cite). A reconstruction's footer is unchanged.
+import { modelExportFooterLines } from "./modelExportFooter.ts";
+test("the model PNG footer describes a designed model as designed with no source drawing, and keeps a reconstruction's wording", async () => {
+  const revision = "d".repeat(64);
+  const designed = modelExportFooterLines({ name: "Designed model (no source drawing)", sha256: "e".repeat(64), title: "Courtyard studio / demonstration" }, { designed: true, sceneSha256: revision });
+  assert.deepEqual(designed, [
+    "Courtyard studio / demonstration",
+    "Authored design / designed in X-Ray, no source drawing / approximate, not measured from a PDF / not for construction",
+    `Model revision: ${revision}`,
+  ]);
+  assert.ok(designed.every((line) => !/reconstruction|converted|Source SHA-256/i.test(line)), designed.join(" | "));
+  const reconstruction = modelExportFooterLines({ name: "residential-ruffles-seeka.pdf", sha256: "7".repeat(64) }, { designed: false, sceneSha256: revision });
+  assert.deepEqual(reconstruction, [
+    "residential-ruffles-seeka.pdf",
+    "Curated approximate reconstruction / changes: source drawings converted to 3D / not for construction",
+    `Source SHA-256: ${"7".repeat(64)}`,
+  ]);
+  const licensed = modelExportFooterLines({ name: "source.pdf", sha256: "8".repeat(64), title: "Caroline's Farmhouse", author: "Jay Osborne / FreeFarmhouse", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/" }, { designed: false, sceneSha256: revision });
+  assert.deepEqual(licensed, ["Caroline's Farmhouse / Jay Osborne / FreeFarmhouse / CC BY-SA 4.0", "Curated approximate reconstruction / changes: source drawings converted to 3D / not for construction", "https://creativecommons.org/licenses/by-sa/4.0/"]);
+  const { readFileSync } = await import("node:fs");
+  const viewer = readFileSync(new URL("./SourceBuildingViewer.tsx", import.meta.url), "utf8");
+  assert.match(viewer, /modelExportFooterLines\(model\.source, \{ designed: designedScene, sceneSha256: binding\.sceneSha256 \}\)/, "the viewer's PNG footer comes from these lines");
+  assert.ok(!viewer.includes("source drawings converted to 3D"), "the viewer no longer prints the reconstruction sentence for every model");
+});

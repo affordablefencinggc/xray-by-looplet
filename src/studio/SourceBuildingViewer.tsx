@@ -64,6 +64,7 @@ import { createModelSection, modelSectionPlanes, sectionCapSurfaces, sectionForM
 import { ModelSectionControls } from "./ModelSectionControls.tsx";
 import { ModelIntegrityControls } from "./ModelIntegrityControls.tsx";
 import { ModelFederationControls } from "./ModelFederationControls.tsx";
+import { modelExportFooterLines } from "./modelExportFooter.ts";
 import type { ModelIntegrityFinding } from "./modelIntegrity.ts";
 
 type ViewOptions = {
@@ -719,31 +720,9 @@ function createBuildingScene(
       context.fillRect(0, source.height, output.width, footer);
       context.fillStyle = "#25372f";
       context.font = `${11 * scale}px sans-serif`;
-      const attribution = [
-        model.source.title ?? model.source.name,
-        model.source.author,
-        model.source.license,
-      ]
-        .filter(Boolean)
-        .join(" / ");
-      context.fillText(
-        attribution,
-        16 * scale,
-        source.height + 20 * scale,
-        output.width - 32 * scale,
-      );
-      context.fillText(
-        "Curated approximate reconstruction / changes: source drawings converted to 3D / not for construction",
-        16 * scale,
-        source.height + 38 * scale,
-        output.width - 32 * scale,
-      );
-      context.fillText(
-        model.source.licenseUrl ?? `Source SHA-256: ${model.source.sha256}`,
-        16 * scale,
-        source.height + 54 * scale,
-        output.width - 32 * scale,
-      );
+      // A designed model is described as designed, with its model revision; a reconstruction keeps its source wording (modelExportFooter.ts).
+      const footerLines = modelExportFooterLines(model.source, { designed: designedScene, sceneSha256: binding.sceneSha256 });
+      footerLines.forEach((line, index) => context.fillText(line, 16 * scale, source.height + [20, 38, 54][index]! * scale, output.width - 32 * scale));
       const exported = recordedView ? withRecordedViewNote(output, recordedView.annotation, scale) : output;
       if (!exported) { onError("The recorded-view note could not be added to this image export."); return; }
       anchor.href = exported.toDataURL("image/png");
