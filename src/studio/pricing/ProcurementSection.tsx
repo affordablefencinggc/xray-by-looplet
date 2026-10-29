@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { priceBookError, type PriceBookLibrary } from "./priceBooks.ts";
+import { RfqSection } from "./RfqSection.tsx";
 import { PROCUREMENT_ATTRIBUTES, PROCUREMENT_ATTRIBUTE_LABELS, alternativeRefusal, type ProcurementAttribute, type ProcurementAttributes } from "./procurement.ts";
 import { acceptProductMatch, addRequestedItem, approveAlternative, cleanAttributes, previewProductMatch, removeProductMatch, removeRequestedItem } from "./procurementActions.ts";
 
@@ -74,5 +75,6 @@ export function ProcurementSection({ library, disabled, onSave }: { library: Pri
       </div>}
     </fieldset>}
     {error && <p role="alert">{error}</p>}
+    <RfqSection library={library} disabled={disabled} onSave={onSave} />
   </div>;
 }

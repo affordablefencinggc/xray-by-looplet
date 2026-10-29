@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { appendPriceBookRevision, emptyPriceBookLibrary, parsePriceBookLibrary, priceBookLibrarySchema, type PriceImport } from "./priceBooks.ts";
-import { checkProductMatch } from "./procurement.ts";
-import { acceptProductMatch, addRequestedItem, approveAlternative, cleanAttributes, previewProductMatch, removeProductMatch, removeRequestedItem } from "./procurementActions.ts";
+import { checkProductMatch, compareRfqOffers, lineAmountMinor } from "./procurement.ts";
+import { acceptProductMatch, addRequestedItem, addRfqOffer, approveAlternative, cleanAttributes, prepareRfq, previewProductMatch, removeProductMatch, removeRequestedItem, removeRfqOffer, rfqText } from "./procurementActions.ts";
 
 /** Synthetic procurement fixture: invented supplier, products and ids only. */
 const bookId = "00000000-0000-4000-8000-0000000000b1", itemId = "00000000-0000-4000-8000-0000000000c1", matchId = "00000000-0000-4000-8000-0000000000d1";
@@ -116,4 +116,67 @@ test("P-13: a stored alternative whose original requirements or approval were al
   // A plain match keeps its exact stored shape: no lead time or substitution fields unless given.
   const plain = acceptProductMatch(withItem(), input(2, POST), "Estimator", () => matchId, now);
   assert.deepEqual(Object.keys(plain.procurement!.matches[0]).sort(), ["bookId", "bookRevision", "id", "itemId", "matchedAt", "matchedBy", "offered", "sourceLine"]);
+});
+
+/** P-11 fixture: two requested items and an RFQ to three invented suppliers. */
+const railId = "00000000-0000-4000-8000-0000000000c2", rfqId = "00000000-0000-4000-8000-0000000000e1";
+const withRfq = () => {
+  const items = addRequestedItem(withItem(), { description: "Fence rail", quantity: "40", unit: "ea", attributes: { size: "2.4 m", finish: "Galvanised" } }, () => railId, now);
+  return prepareRfq(items, { reference: "RFQ-001", currency: "aud", taxBasis: "exclusive", dueDate: "2026-11-05", suppliers: ["Supplier A", "Supplier B", "Supplier C"], itemIds: [itemId, railId], preparedBy: "Estimator" }, () => rfqId, now);
+};
+let offerNo = 0;
+const offer = (library: ReturnType<typeof withRfq>, supplier: string, post: { rate: string; grade?: string } | null, rail: string | null, exclusions: string[]) =>
+  addRfqOffer(library, rfqId, { supplier, supplierReference: `${supplier} Q1`, exclusions, lines: [
+    ...(post ? [{ itemId, rate: post.rate, offered: { ...POST, grade: post.grade ?? "C450" }, leadTime: "5 days" }] : []),
+    ...(rail ? [{ itemId: railId, rate: rail, offered: { size: "2.4 m", finish: "Galvanised" } }] : []),
+  ] }, () => `00000000-0000-4000-8000-0000000001${String(++offerNo).padStart(2, "0")}`, now);
+
+test("P-11: an RFQ freezes its lines, and offers are compared over matched scope", () => {
+  let library = withRfq();
+  const rfq = library.procurement!.rfqs![0];
+  assert.deepEqual(rfq.lines.map(l => [l.description, l.quantity, l.unit, l.attributes]), [["Fence post", "24", "ea", POST], ["Fence rail", "40", "ea", { size: "2.4 m", finish: "Galvanised" }]]);
+  assert.equal(rfq.currency, "AUD");
+  assert.match(rfqText(rfq), /^Request for quotation RFQ-001\nPrepared by Estimator on 2026-10-29\. Reply by 2026-11-05\./);
+  assert.match(rfqText(rfq), /1\. Fence post: 24 ea\. Grade C450, Size 65x65x2\.5, Finish Galvanised\.\n2\. Fence rail: 40 ea\. Size 2\.4 m, Finish Galvanised\.$/);
+  library = offer(library, "Supplier A", { rate: "48" }, "12.5", ["Delivery"]);
+  library = offer(library, "Supplier B", { rate: "45" }, "13", ["delivery "]);
+  library = offer(library, "Supplier C", { rate: "40" }, null, []);
+  const reread = parsePriceBookLibrary(JSON.stringify(library), "job-p04");
+  const result = compareRfqOffers(reread.procurement!.rfqs![0]);
+  assert.deepEqual(result.offers.map(o => [o.supplier, o.matchedLines, o.fullScope, o.matchedTotalMinor]), [["Supplier A", 2, true, 165200], ["Supplier B", 2, true, 160000], ["Supplier C", 1, false, 96000]]);
+  assert.deepEqual(result.likeForLike, ["Supplier A", "Supplier B"]);
+  assert.deepEqual(result.lowest, { supplier: "Supplier B", totalMinor: 160000 }, "the cheaper partial offer from C is never ranked lowest");
+  assert.deepEqual(result.warnings, ["Supplier C covers 1 of 2 lines as asked, so it is not compared on price."]);
+  assert.deepEqual(result.offers[2].lines.map(l => [l.status, l.problems]), [["matched", []], ["not-quoted", ["Not priced in this offer."]]]);
+  // Later changes to the requested items do not change what was asked.
+  const removed = removeRequestedItem(reread, railId);
+  assert.equal(removed.procurement!.rfqs![0].lines.length, 2);
+});
+
+test("P-11: a different grade is not matched scope, and different exclusions are not like for like", () => {
+  let library = offer(withRfq(), "Supplier A", { rate: "48" }, "12.5", ["Delivery"]);
+  library = offer(library, "Supplier B", { rate: "30", grade: "C350" }, "12", ["Delivery"]);
+  let result = compareRfqOffers(library.procurement!.rfqs![0]);
+  assert.deepEqual(result.offers[1].lines[0], { itemId, description: "Fence post", status: "differs", amountMinor: 72000, problems: ["Grade differs: requested C450, offered C350."], leadTime: "5 days" });
+  assert.deepEqual(result.lowest, { supplier: "Supplier A", totalMinor: 165200 });
+  library = removeRfqOffer(library, rfqId, library.procurement!.rfqs![0].offers[1].id);
+  library = offer(library, "Supplier B", { rate: "45" }, "13", []);
+  result = compareRfqOffers(library.procurement!.rfqs![0]);
+  assert.equal(result.lowest, null);
+  assert.deepEqual(result.likeForLike, []);
+  assert.ok(result.warnings.includes("Full-scope offers state different exclusions, so they are not like for like. Price is compared only within one set of exclusions."));
+});
+
+test("P-11: offers are refused from suppliers not asked, twice from one supplier, or for items not asked; amounts round half up", () => {
+  const library = offer(withRfq(), "Supplier A", { rate: "48" }, "12.5", []);
+  assert.throws(() => offer(library, "Supplier Z", { rate: "1" }, null, []), /Supplier Z was not asked in RFQ-001/);
+  assert.throws(() => offer(library, "supplier a", { rate: "1" }, null, []), /already holds an offer from supplier a/);
+  const stray = JSON.parse(JSON.stringify(library));
+  stray.procurement.rfqs[0].offers[0].lines[0].itemId = "00000000-0000-4000-8000-0000000000ff";
+  assert.throws(() => priceBookLibrarySchema.parse(stray), /prices an item that RFQ-001 did not ask for/);
+  assert.throws(() => prepareRfq(withRfq(), { reference: "rfq-001", currency: "AUD", taxBasis: "exclusive", dueDate: "2026-11-05", suppliers: ["A"], itemIds: [itemId], preparedBy: "E" }, undefined, now), /own identity and reference/);
+  assert.throws(() => prepareRfq(withItem(), { reference: "RFQ-2", currency: "AUD", taxBasis: "exclusive", dueDate: "2026-10-01", suppliers: ["A"], itemIds: [itemId], preparedBy: "E" }, undefined, now), /already past/);
+  assert.throws(() => prepareRfq(withItem(), { reference: "RFQ-2", currency: "AUD", taxBasis: "exclusive", dueDate: "2026-11-05", suppliers: ["A", "a"], itemIds: [itemId], preparedBy: "E" }, undefined, now), /names a supplier twice/);
+  assert.equal(lineAmountMinor("0.125", "3"), 38, "0.375 rounds half up to 0.38");
+  assert.equal(lineAmountMinor("12.345678", "2.5"), 3086, "30.864195 rounds to 30.86");
 });
