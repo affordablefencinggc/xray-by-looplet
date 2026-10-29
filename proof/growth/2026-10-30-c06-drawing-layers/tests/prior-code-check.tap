@@ -1,0 +1,415 @@
+TAP version 13
+# Subtest: C-06: an earlier design has the one default layer implied, round-trips byte for byte, and a design that adds a layer and removes it again is stored as it was
+ok 1 - C-06: an earlier design has the one default layer implied, round-trips byte for byte, and a design that adds a layer and removes it again is stored as it was
+  ---
+  duration_ms: 18.4472
+  type: 'test'
+  ...
+# Subtest: C-06: a layer needs a name that no other layer has (without regard to case), at most 60 characters and at most 100 layers; the default layer cannot be deleted and a layer that holds objects cannot either
+not ok 2 - C-06: a layer needs a name that no other layer has (without regard to case), at most 60 characters and at most 100 layers; the default layer cannot be deleted and a layer that holds objects cannot either
+  ---
+  duration_ms: 3.5548
+  type: 'test'
+  location: 'src\\studio\\architect\\drawingLayers.test.ts:53:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:255:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:509:10)
+    withExisting (file:///C:/repos/xray-engine-w-editor/src/studio/architect/drawingLayers.test.ts:31:11)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/drawingLayers.test.ts:54:27)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: C-06: an object is on the layer its record says; a door and a hosted dimension follow their wall until they are given a layer of their own
+not ok 3 - C-06: an object is on the layer its record says; a door and a hosted dimension follow their wall until they are given a layer of their own
+  ---
+  duration_ms: 2.6334
+  type: 'test'
+  location: 'src\\studio\\architect\\drawingLayers.test.ts:70:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:255:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:509:10)
+    withExisting (file:///C:/repos/xray-engine-w-editor/src/studio/architect/drawingLayers.test.ts:31:11)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/drawingLayers.test.ts:71:27)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: C-06: hiding, showing, locking, unlocking, isolating and renaming a layer change no object: every record is byte for byte what it was, and so is every layer id
+not ok 4 - C-06: hiding, showing, locking, unlocking, isolating and renaming a layer change no object: every record is byte for byte what it was, and so is every layer id
+  ---
+  duration_ms: 2.726
+  type: 'test'
+  location: 'src\\studio\\architect\\drawingLayers.test.ts:94:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:255:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:509:10)
+    withExisting (file:///C:/repos/xray-engine-w-editor/src/studio/architect/drawingLayers.test.ts:31:11)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/drawingLayers.test.ts:95:25)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: C-06: the plan does not draw what is on a hidden layer, and nothing that is computed from the design changes: rooms, quantities and the schedule are the same
+not ok 5 - C-06: the plan does not draw what is on a hidden layer, and nothing that is computed from the design changes: rooms, quantities and the schedule are the same
+  ---
+  duration_ms: 2.0426
+  type: 'test'
+  location: 'src\\studio\\architect\\drawingLayers.test.ts:109:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:255:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:509:10)
+    withExisting (file:///C:/repos/xray-engine-w-editor/src/studio/architect/drawingLayers.test.ts:31:11)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/drawingLayers.test.ts:110:27)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: C-06: isolate shows one layer and hides the rest, show all puts every layer back, and the locks are left as they were
+not ok 6 - C-06: isolate shows one layer and hides the rest, show all puts every layer back, and the locks are left as they were
+  ---
+  duration_ms: 1.5846
+  type: 'test'
+  location: 'src\\studio\\architect\\drawingLayers.test.ts:134:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:255:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:509:10)
+    withExisting (file:///C:/repos/xray-engine-w-editor/src/studio/architect/drawingLayers.test.ts:31:11)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/drawingLayers.test.ts:135:27)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: C-06: the marquee, a click and Select all of a kind do not take what is on a hidden layer, and a locked object is still taken; snaps do not land on a hidden wall
+not ok 7 - C-06: the marquee, a click and Select all of a kind do not take what is on a hidden layer, and a locked object is still taken; snaps do not land on a hidden wall
+  ---
+  duration_ms: 1.3621
+  type: 'test'
+  location: 'src\\studio\\architect\\drawingLayers.test.ts:149:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:255:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:509:10)
+    withExisting (file:///C:/repos/xray-engine-w-editor/src/studio/architect/drawingLayers.test.ts:31:11)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/drawingLayers.test.ts:150:27)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: C-06: an object on a locked layer cannot be changed, moved to another layer or deleted, the refusal names the object and the layer, and nothing else is refused
+not ok 8 - C-06: an object on a locked layer cannot be changed, moved to another layer or deleted, the refusal names the object and the layer, and nothing else is refused
+  ---
+  duration_ms: 0.829
+  type: 'test'
+  location: 'src\\studio\\architect\\drawingLayers.test.ts:171:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:255:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:509:10)
+    withExisting (file:///C:/repos/xray-engine-w-editor/src/studio/architect/drawingLayers.test.ts:31:11)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/drawingLayers.test.ts:172:27)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: C-06: validation refuses a layer id that is not in the table, a table without the default layer, a repeated id or name; objects keep their layer id through save and reload
+not ok 9 - C-06: validation refuses a layer id that is not in the table, a table without the default layer, a repeated id or name; objects keep their layer id through save and reload
+  ---
+  duration_ms: 0.9706
+  type: 'test'
+  location: 'src\\studio\\architect\\drawingLayers.test.ts:208:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:255:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:509:10)
+    withExisting (file:///C:/repos/xray-engine-w-editor/src/studio/architect/drawingLayers.test.ts:31:11)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/drawingLayers.test.ts:209:27)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: C-06: objects drawn with the tools go on the current layer, doors and hosted dimensions follow their wall, and a copy keeps the layer of what it was copied from
+not ok 10 - C-06: objects drawn with the tools go on the current layer, doors and hosted dimensions follow their wall, and a copy keeps the layer of what it was copied from
+  ---
+  duration_ms: 1.2661
+  type: 'test'
+  location: 'src\\studio\\architect\\drawingLayers.test.ts:237:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:255:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:509:10)
+    withExisting (file:///C:/repos/xray-engine-w-editor/src/studio/architect/drawingLayers.test.ts:31:11)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/drawingLayers.test.ts:238:27)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: C-06: a layer change is worded for undo and for the preview: 'change layers' when only the table changed, and a move to a layer names both layers
+not ok 11 - C-06: a layer change is worded for undo and for the preview: 'change layers' when only the table changed, and a move to a layer names both layers
+  ---
+  duration_ms: 2.5293
+  type: 'test'
+  location: 'src\\studio\\architect\\drawingLayers.test.ts:267:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:255:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:509:10)
+    withExisting (file:///C:/repos/xray-engine-w-editor/src/studio/architect/drawingLayers.test.ts:31:11)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/drawingLayers.test.ts:268:27)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: C-06: the layers panel's rows count what each layer holds and what is selected on it, a hidden or locked current layer is warned about, and a move says how many objects changed layer
+not ok 12 - C-06: the layers panel's rows count what each layer holds and what is selected on it, a hidden or locked current layer is warned about, and a move says how many objects changed layer
+  ---
+  duration_ms: 1.2621
+  type: 'test'
+  location: 'src\\studio\\architect\\drawingLayers.test.ts:279:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:255:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:509:10)
+    withExisting (file:///C:/repos/xray-engine-w-editor/src/studio/architect/drawingLayers.test.ts:31:11)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/drawingLayers.test.ts:280:27)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: C-06 DXF: a design with no layer table is written exactly as it was before layers (the recorded hashes are of the earlier exporter's output)
+ok 13 - C-06 DXF: a design with no layer table is written exactly as it was before layers (the recorded hashes are of the earlier exporter's output)
+  ---
+  duration_ms: 38.4425
+  type: 'test'
+  ...
+# Subtest: C-06 DXF: a design with layers is written one DXF layer per layer, each object on the layer it is on, a hidden layer frozen and a locked layer locked
+not ok 14 - C-06 DXF: a design with layers is written one DXF layer per layer, each object on the layer it is on, a hidden layer frozen and a locked layer locked
+  ---
+  duration_ms: 2.0649
+  type: 'test'
+  location: 'src\\studio\\architect\\dxfLayers.test.ts:76:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:255:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:509:10)
+    layeredDemonstration (file:///C:/repos/xray-engine-w-editor/src/studio/architect/dxfLayers.test.ts:41:11)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/dxfLayers.test.ts:77:37)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: C-06 DXF: an unchanged drawing restores the whole design, layers, their states and what is on each, and the hidden and locked states are the design's own
+not ok 15 - C-06 DXF: an unchanged drawing restores the whole design, layers, their states and what is on each, and the hidden and locked states are the design's own
+  ---
+  duration_ms: 0.9485
+  type: 'test'
+  location: 'src\\studio\\architect\\dxfLayers.test.ts:96:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:255:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:509:10)
+    layeredDemonstration (file:///C:/repos/xray-engine-w-editor/src/studio/architect/dxfLayers.test.ts:41:11)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/dxfLayers.test.ts:97:37)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: C-06 DXF: a changed drawing brings each object back on the layer of its DXF layer's name, with the hidden and locked states, and the geometry as it was
+not ok 16 - C-06 DXF: a changed drawing brings each object back on the layer of its DXF layer's name, with the hidden and locked states, and the geometry as it was
+  ---
+  duration_ms: 1.4146
+  type: 'test'
+  location: 'src\\studio\\architect\\dxfLayers.test.ts:105:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:255:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:509:10)
+    drafted (file:///C:/repos/xray-engine-w-editor/src/studio/architect/dxfLayers.test.ts:58:17)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/dxfLayers.test.ts:106:17)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: C-06 DXF: a file from another CAD application: layer 0 and General are the default layer, other names become layers, frozen and off are hidden, locked is locked
+not ok 17 - C-06 DXF: a file from another CAD application: layer 0 and General are the default layer, other names become layers, frozen and off are hidden, locked is locked
+  ---
+  duration_ms: 1.5654
+  type: 'test'
+  location: 'src\\studio\\architect\\dxfLayers.test.ts:126:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'map')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/dxfLayers.test.ts:134:34)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: C-06 DXF: a file with no layer other than 0 imports as it did before layers: no layer table
+not ok 18 - C-06 DXF: a file with no layer other than 0 imports as it did before layers: no layer table
+  ---
+  duration_ms: 1.1022
+  type: 'test'
+  location: 'src\\studio\\architect\\dxfLayers.test.ts:144:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'map')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/dxfLayers.test.ts:149:48)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: C-06 DXF: X-Ray's own LEVEL_ layers are the default layer when the file carries an X-Ray design, so a changed drawing of a design without layers imports as it did before
+ok 19 - C-06 DXF: X-Ray's own LEVEL_ layers are the default layer when the file carries an X-Ray design, so a changed drawing of a design without layers imports as it did before
+  ---
+  duration_ms: 12.8558
+  type: 'test'
+  ...
+# Subtest: C-06 DXF: at most 100 layers are made, a name is at most 60 characters and names that differ only in case are one layer, and the warnings say what happened
+not ok 20 - C-06 DXF: at most 100 layers are made, a name is at most 60 characters and names that differ only in case are one layer, and the warnings say what happened
+  ---
+  duration_ms: 2.0086
+  type: 'test'
+  location: 'src\\studio\\architect\\dxfLayers.test.ts:159:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'length')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/dxfLayers.test.ts:162:43)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: C-06 DXF: layer names are made safe for a CAD reader and kept apart, and the table lists each once
+not ok 21 - C-06 DXF: layer names are made safe for a CAD reader and kept apart, and the table lists each once
+  ---
+  duration_ms: 0.7273
+  type: 'test'
+  location: 'src\\studio\\architect\\dxfLayers.test.ts:174:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:255:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:509:10)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/dxfLayers.test.ts:180:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: C-06 DXF: the layer table is read from the text: names, frozen, off and locked, in any line ending, and not from anywhere else in the file
+ok 22 - C-06 DXF: the layer table is read from the text: names, frozen, off and locked, in any line ending, and not from anywhere else in the file
+  ---
+  duration_ms: 0.3354
+  type: 'test'
+  ...
+# Subtest: C-06 DXF: the report words the layer rule for a design with layers and leaves a design without them as it was; the PDF report counts what a hidden layer leaves off the sheet
+not ok 23 - C-06 DXF: the report words the layer rule for a design with layers and leaves a design without them as it was; the PDF report counts what a hidden layer leaves off the sheet
+  ---
+  duration_ms: 0.6191
+  type: 'test'
+  location: 'src\\studio\\architect\\dxfLayers.test.ts:207:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:255:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:509:10)
+    layeredDemonstration (file:///C:/repos/xray-engine-w-editor/src/studio/architect/dxfLayers.test.ts:41:11)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/dxfLayers.test.ts:208:27)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 4
+# fail 19
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 522.3303
+

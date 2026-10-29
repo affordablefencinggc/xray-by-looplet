@@ -1,0 +1,10 @@
+previous code (9 files put back as 5edefd562): 3 pass, 5 fail
+  RED   C-05: the project origin and local origins are set, changed and removed as one undo step each, with sentences for what is refused, and a design that uses none is stored a
+  RED   C-05: the cursor reads in the design always, in the world when the project origin is set and in the local origin picked, and a point on an axis reads 0.0, not -0.0
+  RED   C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was
+  RED   C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world position and angle
+  RED   C-05: a survey DXF in metres beyond the design's reach is brought back to the origin with the project origin set, and one within reach is left where it is
+  green C-05: a design point is in the world at the project origin plus its offset, east for x and north against y, and the local origin reads it along its own axes with y up the
+  green C-05: no drift: a point goes world to design to local and back, and local to design to world and back, within 1e-6 m in the world and 1e-6 mm in the design and the local 
+  green C-05: a UCS of a file becomes a local origin, CAD's own and repeated names and too many are left out and counted
+restored: 8 pass, 0 fail
