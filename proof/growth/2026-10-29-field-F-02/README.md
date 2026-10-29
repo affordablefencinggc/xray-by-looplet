@@ -137,3 +137,16 @@ The F-13 branch (stacked on this one) changes `constructionForm.ts`, the panel a
 journey was re-run on `6b7636b2`: **PASS**, 9 checks and 9 captures at each size, 0 browser errors, `srcChanges` empty
 (`browser/f02-rfi-register-at-6b7636b2.json`, captures under `runs-f02-rfi-register-at-6b7636b2/`; `05-result-superseded.png`
 read at both sizes). If F-02 and F-13 are merged together, cite Code commit `6b7636b2` for F-02 with this re-run.
+
+## Re-run and re-pin on `cd1ef9e8` (after F-02 was ticked)
+
+F-08's branch changes four files F-02 lists, so `proof-expiry --register` marks F-02 expired there. The same journey was re-run on
+`cd1ef9e8` (integration `6344ffb9` merged with the F-08 work): **PASS**, 9 checks and 9 captures at each size, 0 browser errors,
+`srcChanges` empty (`browser/f02-rfi-register-at-cd1ef9e8.json`, captures under `runs-f02-rfi-register-at-cd1ef9e8/`;
+`05-result-superseded.png` read at both sizes: RFI-1 asked on P1 against current P2, 10 days overdue; RFI-2 on the current issue).
+Proposed re-pin text for the row: Re-run and pinned 2026-10-29 (w-field): PASS in headless Chrome at desktop 1280x800 and tablet
+834x1112 with real pointer and keyboard events, 0 browser errors. Code commit `cd1ef9e8`. Code:
+`src/studio/industries/projectRecords.ts`; `src/studio/industries/IndustryDraftWorkbench.tsx`;
+`src/studio/industries/construction/rfiRegister.ts`; `src/studio/industries/construction/constructionForm.ts`;
+`src/studio/industries/construction/ConstructionDraftPanel.tsx`; `src/studio/industries/construction/ConstructionDraftResult.tsx`;
+`src/studio/industries/construction/constructionForm.test.ts`. Re-proof: `proof/growth/2026-10-29-field-F-02/README.md`.
