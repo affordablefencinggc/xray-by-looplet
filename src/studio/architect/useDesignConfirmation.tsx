@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { WorkspaceDialog } from "../WorkspaceDialog";
 
 export function useDesignConfirmation() {
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ text: string; detail?: ReactNode } | null>(null);
   const pending = useRef<((accepted: boolean) => void) | null>(null);
   useEffect(() => () => { pending.current?.(false); }, []);
   const finish = (accepted: boolean) => {
@@ -10,15 +10,17 @@ export function useDesignConfirmation() {
     pending.current = null;
     setMessage(null);
   };
-  const confirmDesign = (text: string) => new Promise<boolean>(resolve => {
+  /** I-13: `detail` is shown under the sentence and above the two choices, for example a drawn preview of what an import would bring. */
+  const confirmDesign = (text: string, detail?: ReactNode) => new Promise<boolean>(resolve => {
     pending.current?.(false);
     pending.current = resolve;
-    setMessage(text);
+    setMessage({ text, detail });
   });
   const confirmation = message === null ? null : (
     <WorkspaceDialog title="Review design change" onClose={() => finish(false)}>
       <div className="arch-confirmation">
-        <p>{message}</p>
+        <p>{message.text}</p>
+        {message.detail}
         <div className="arch-button-row">
           <button autoFocus onClick={() => finish(false)}>Cancel change</button>
           <button onClick={() => finish(true)}>Confirm design change</button>

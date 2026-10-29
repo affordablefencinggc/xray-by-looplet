@@ -1,0 +1,129 @@
+{
+  "schema": "xray.q05.information-requirements/v1",
+  "baseUrl": "http://127.0.0.1:8133/",
+  "mode": "red",
+  "startedAt": "2026-10-29T07:54:09.256Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "e835f93e01a2c670e1c55394bca0553845412057",
+    "subject": "feat(Q-05): versioned information-requirement rule sets; the selected set is checked against the saved design in Checks > Review issues and each missing property is named with its element and rule; the choice is kept per project",
+    "changes": "M src/studio/ModelCheckPanel.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "the-demonstration-design-is-saved",
+              "pass": true,
+              "text": "5 walls; address \"\"; revision \"A\"; slab materials [\"Concrete\"]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "the-demonstration-design-is-saved",
+              "pass": true,
+              "text": "5 walls; address \"\"; revision \"A\"; slab materials [\"Concrete\"]"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "what the page showed when the check failed: locator.waitFor: Timeout 20000ms exceeded.\nCall log:\n?[2m  - waiting for locator('section[aria-label=\"Information requirements\"]') to be vis",
+      "file": "runs-red-not-mounted/desktop-1280x800/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 108236,
+      "sha256": "c0bff7c82189b219ff5aaa192030f8008d04d71661c32d67c95946dee82bd41b"
+    },
+    {
+      "kind": "what the page showed when the check failed: locator.waitFor: Timeout 20000ms exceeded.\nCall log:\n?[2m  - waiting for locator('section[aria-label=\"Information requirements\"]') to be vis",
+      "file": "runs-red-not-mounted/tablet-834x1112/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 66202,
+      "sha256": "d54019536d34e4a6628d7e60e62903dd3db9f5896c5e34b6de7da7fb41cd9c81"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "the-demonstration-design-is-saved",
+          "pass": true,
+          "text": "5 walls; address \"\"; revision \"A\"; slab materials [\"Concrete\"]"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "the-demonstration-design-is-saved",
+          "pass": true,
+          "text": "5 walls; address \"\"; revision \"A\"; slab materials [\"Concrete\"]"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: locator.waitFor: Timeout 20000ms exceeded. Call log: ?[2m - waiting for locator('section[aria-label=\"Information requirements\"]') to be visible?[22m || tablet-834x1112: locator.waitFor: Timeout 20000ms exceeded. Call log: ?[2m - waiting for locator('section[aria-label=\"Information requirements\"]') to be visible?[22m",
+  "finishedAt": "2026-10-29T07:57:44.839Z"
+}

@@ -1,0 +1,169 @@
+{
+  "schema": "xray.i13.import-preview/v1",
+  "baseUrl": "http://127.0.0.1:8133/",
+  "mode": "red",
+  "startedAt": "2026-10-29T08:12:27.015Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "external": {
+      "path": "proof/growth/2026-10-29-exchange-i13/fixtures/synthetic-shed-outline.dxf",
+      "sha256": "4098e2253792ffa7e7211fb7b03bce894e471d73d091718807fec03a40ca7b7b"
+    },
+    "noUnits": {
+      "path": "proof/growth/2026-10-29-exchange-i13/fixtures/synthetic-no-units.dxf",
+      "sha256": "7596e7192db8dabc43490dcc05dd4327c15b2230ffad19e963226a6c09b78060"
+    }
+  },
+  "source": {
+    "commit": "09bccde0113b27035e8df678b848f221686ad485",
+    "subject": "fix(I-13): the CAD footer was left busy after a confirmed import (its clear required the starting revision, which the import changes); counts in words; the preview keeps the choices in view; the sentence no longer repeats what the preview lists",
+    "changes": "M src/studio/architect/ArchitectCadExchange.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "the-demonstration-design-is-saved",
+              "pass": true,
+              "text": "5 walls, 3 openings"
+            },
+            {
+              "id": "an-x-ray-dxf-was-exported",
+              "pass": true,
+              "text": "30682 bytes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "the-demonstration-design-is-saved",
+              "pass": true,
+              "text": "5 walls, 3 openings"
+            },
+            {
+              "id": "an-x-ray-dxf-was-exported",
+              "pass": true,
+              "text": "30682 bytes"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "what the page showed when the check failed: locator.evaluate: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('dialog[open]').filter({ has: locator('.arch-confirmation'",
+      "file": "runs-red-no-preview/desktop-1280x800/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 108899,
+      "sha256": "ce7416ddcae8d83330a380b9fe5de4ccfeadae13e61e0d592286452a82d6461e"
+    },
+    {
+      "kind": "what the page showed when the check failed: locator.evaluate: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('dialog[open]').filter({ has: locator('.arch-confirmation'",
+      "file": "runs-red-no-preview/tablet-834x1112/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 127308,
+      "sha256": "924f8a0f7ecb34bb47593d63a8e0c235cb79a199eb1e3b99067416c85accbea5"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "expectedFromFixture": {
+    "lines": 4,
+    "circles": 1,
+    "arcs": 1,
+    "skipped": [
+      "POINT",
+      "TEXT"
+    ],
+    "width": 6000,
+    "height": 4000
+  },
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "the-demonstration-design-is-saved",
+          "pass": true,
+          "text": "5 walls, 3 openings"
+        },
+        {
+          "id": "an-x-ray-dxf-was-exported",
+          "pass": true,
+          "text": "30682 bytes"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "the-demonstration-design-is-saved",
+          "pass": true,
+          "text": "5 walls, 3 openings"
+        },
+        {
+          "id": "an-x-ray-dxf-was-exported",
+          "pass": true,
+          "text": "30682 bytes"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: locator.evaluate: Timeout 60000ms exceeded. Call log: ?[2m - waiting for locator('dialog[open]').filter({ has: locator('.arch-confirmation') }).locator('figure.import-preview')?[22m || tablet-834x1112: locator.evaluate: Timeout 60000ms exceeded. Call log: ?[2m - waiting for locator('dialog[open]').filter({ has: locator('.arch-confirmation') }).locator('figure.import-preview')?[22m",
+  "finishedAt": "2026-10-29T08:15:11.999Z"
+}
