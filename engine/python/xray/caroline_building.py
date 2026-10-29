@@ -157,6 +157,7 @@ def build_scene(source,trace_path):
   run=(rear_ridge-y)/(.25*b.scale);left=max(378,522-run);right=min(665,522+run)
   b.beam('rear-gable-clapboard-'+str(i),'roof-trim','Rear gable clapboard reveal',[left,368],[right,368],.025,y-.006,y+.006,'siding-line','roof',rf)
  # Standing seam lines lie on each existing roof surface (no raised unrelated panels).
+ flashed=set()
  for roof in list(b.parts):
   if roof['category']!='roof':continue
   p=[roof['positions'][i:i+3] for i in range(0,len(roof['positions']),3)]
@@ -164,6 +165,10 @@ def build_scene(source,trace_path):
   for j,(a,c) in enumerate(zip(p,p[1:]+p[:1])):
    dx=c[0]-a[0];dz=c[2]-a[2];ll=math.hypot(dx,dz)
    if ll<1e-8:continue
+   # R-06: a ridge or hip is an edge of two planes; it gets one strip (from the first plane), not two coincident ones.
+   edge=tuple(sorted((tuple(round(v,6) for v in a),tuple(round(v,6) for v in c))))
+   if edge in flashed:continue
+   flashed.add(edge)
    nx=-dz/ll*.025;nz=dx/ll*.025
    vv=[[a[0]+nx,a[1]+.015,a[2]+nz],[c[0]+nx,c[1]+.015,c[2]+nz],[c[0]-nx,c[1]+.015,c[2]-nz],[a[0]-nx,a[1]+.015,a[2]-nz]]
    b.mesh(roof['id']+'-flashing-'+str(j),'roof-trim','Roof edge flashing',vv,[0,2,1,0,3,2],'roof-edge','roof',roof['sourceRefs'],'inferred')

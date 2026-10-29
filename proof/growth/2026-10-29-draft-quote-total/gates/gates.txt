@@ -1,0 +1,28 @@
+Gates for feature/pricing-draft-quote-total at f5fc21bdd (branched from wave 12's code 05937e5d9), 2026-10-29
+Code commits: 990601844 (sealed PDF bytes pinned at 05937e5d9, before any change), 67c62ef1e (the change), 49113cf1f and f5fc21bdd
+(tests completed). The tree had no uncommitted source changes (head.txt). No browser run overlapped this gate run.
+
+GOLDEN UPDATED ON PURPOSE    src/studio/pricing/fixtures/unsealed-quote-pdf-text.golden.json, entry "draft" only: its totals block
+                             "Subtotal (plus tax 10%) AUD 55.50 Tax AUD 5.55 Total AUD 61.05" is now "Estimate - draft, not yet approved
+                             Subtotal AUD 55.50 Tax 10% (once, on the final net) AUD +5.55 Total AUD 61.05" (same total; the draft prints the
+                             composed breakdown, decision a). Entry "issued" unchanged. Edited as text in the raw file; no other byte changed.
+SEALED PDF UNCHANGED         src/studio/pricing/fixtures/sealed-quote-pdf-bytes.golden.json: SHA-256 of three sealed quote PDFs made at
+                             05937e5d9 (frozen clock). The test passes at 05937e5d9 (tests-before-fix-at-05937e5d.log) and at f5fc21bdd.
+
+run-src-tests                node scripts/run-src-tests.mjs (no new test file): 527 files, 5391 tests, 0 fail (src-tests.log).
+npx tsc --noEmit             exit 0 (tsc.log is empty)
+npm run build                exit 0 (build.log keeps the tail)
+planning suites              34 tests, 0 fail (planning.log)
+node scripts/proof-expiry.mjs --register   (proof-expiry-register.log; exit 1)
+                             At 05937e5d9 the E rows are still pinned before wave 12 (the chief's re-pins follow it), so the log lists them
+                             as expired by wave 12's own changes too. This branch changes quotePdf.ts and PriceBookPanel.tsx, which list:
+                             verified E-01 E-02 E-04 E-05 E-07 E-10 E-11 E-12 E-13 and ticked E-03 - the same ten rows as E-15.
+                             Verified rows outside E stay current (19 verified: 10 current, 9 expired, all E).
+before the fix               tests-before-fix-at-05937e5d.log: quoteSeal.test.ts at its final form against the 05937e5d9 quotePdf.ts and
+                             PriceBookPanel.tsx: 14 tests, 10 pass (the sealed-bytes test among them), 4 fail.
+unit                         preliminaries, quoteSeal (14), quotePdf, costControl, estimateComposition, estimateFirstScreen: 74/74.
+                             7 break-on-purpose mutations of quotePdf.ts and PriceBookPanel.tsx, all red (mutations.json).
+browser                      browser/draft-total.json: PASS, 2 runs, 6 checks, 4 captures (PDF pages drawn with pdf.js), 0 browser errors.
+red run                      browser/draft-total-red-estimate-not-passed.json: the panel does not hand the estimate over; fails at both
+                             sizes and its captures show the old draft (Total AUD 1143.99, no preliminaries).
+LOGS                         Tool output kept as ASCII: check marks became "ok", the info sign "#", box lines "|" and dashes "-".

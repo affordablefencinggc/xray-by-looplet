@@ -56,6 +56,7 @@ import {
   createEmptyElectricalCharger,
   createEmptyElectricalInverter,
   createEmptyElectricalProtectionCircuit,
+  createEmptyElectricalProtectionFaultAssumptionSet,
   createEmptyElectricalProtectionCurvePoint,
   createEmptyElectricalProtectionCurveTable,
   createEmptyElectricalProtectionDeviceCurve,
@@ -70,9 +71,12 @@ import {
   evaluateElectricalForm,
   evaluateVoltageDropSection,
   protectionCurveTableIsStale,
+  protectionFaultAssumptionSetIsStale,
   snapshotProtectionCurveTable,
+  snapshotProtectionFaultAssumptionSet,
   type ElectricalForm,
   type ElectricalProtectionCurveTableForm,
+  type ElectricalProtectionFaultAssumptionSetForm,
   type ElectricalFormResult,
 } from "./electricalForm.ts";
 
@@ -209,6 +213,7 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
     ? previewInstrumentationTagRename(instrumentationScheduleInput, instrumentationRenameFrom, instrumentationRenameTo)
     : null;
   const protectionCurveStale = protectionCurveTableIsStale(value.protectionCurveTable, value.protectionCurveLastUsed);
+  const protectionFaultAssumptionStale = protectionFaultAssumptionSetIsStale(value.protectionFaultAssumptionSet, value.protectionCircuits, value.protectionFaultAssumptionLastUsed);
   const summary = useMemo(() => {
     if (!value.calculated || !evaluation?.result || otherSectionsArePrevious) return null;
     const generatedAt = new Date().toISOString();
@@ -385,6 +390,9 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
       protectionCurveLastUsed: fullCalculation.result
         ? snapshotProtectionCurveTable(fullCalculation.result.protection?.curveTable ? submitted.protectionCurveTable : null)
         : submitted.protectionCurveLastUsed,
+      protectionFaultAssumptionLastUsed: fullCalculation.result?.protection
+        ? snapshotProtectionFaultAssumptionSet(submitted.protectionFaultAssumptionSet, submitted.protectionCircuits)
+        : submitted.protectionFaultAssumptionLastUsed,
     };
     if (fullCalculation.result) {
       setLastCompleteResult(fullCalculation.result);
@@ -708,6 +716,10 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
         <button type="button" onClick={() => change({ ...value, protectionDevices: value.protectionDevices.filter((_, i) => i !== index) })}>Remove device {index + 1}</button>
       </fieldset>)}
       <div className="industry-actions"><button type="button" disabled={value.protectionDevices.length >= 500} onClick={() => change({ ...value, protectionDevices: [...value.protectionDevices, createEmptyElectricalProtectionDevice()] })}>Add device</button></div>
+      <p className="industry-note">The fault-level values above are supplied assumptions. Attach their set id, revision and source before treating a comparison as version-bound. Recalculation snapshots the set together with each circuit fault value and source; edits make the last result stale.</p>
+      {value.protectionFaultAssumptionSet === null ? <div className="industry-actions">
+        <button type="button" onClick={() => change({ ...value, protectionFaultAssumptionSet: createEmptyElectricalProtectionFaultAssumptionSet() })}>Add supplied fault assumption set</button>
+      </div> : <ProtectionFaultAssumptionSetEditor value={value.protectionFaultAssumptionSet} onChange={protectionFaultAssumptionSet => change({ ...value, protectionFaultAssumptionSet })} />}
       <p className="industry-note">A supplied curve table is recorded by its id and revision and linked to device ids. Curve points and source references are retained as supplied; this check does not analyze curve shape, discrimination, back-up, or device selection.</p>
       {value.protectionCurveTable === null ? <div className="industry-actions">
         <button type="button" onClick={() => change({ ...value, protectionCurveTable: createEmptyElectricalProtectionCurveTable() })}>Add supplied curve table</button>
@@ -715,6 +727,9 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
     </fieldset>
     {protectionCurveStale && value.protectionCurveLastUsed && <p className="industry-error" role="status" data-electrical-protection-curve-stale>
       The protection curve data changed after the last calculation. Last used table {value.protectionCurveLastUsed.tableId}, revision {value.protectionCurveLastUsed.revision}; current table {value.protectionCurveTable?.tableId.trim() || "removed"}, revision {value.protectionCurveTable?.revision.trim() || "not stated"}. Recalculate to record the current table revision.
+    </p>}
+    {protectionFaultAssumptionStale && value.protectionFaultAssumptionLastUsed && <p className="industry-error" role="status" data-electrical-protection-fault-assumption-stale>
+      The fault assumption set or a circuit fault value changed after the last calculation. Last used set {value.protectionFaultAssumptionLastUsed.setId}, revision {value.protectionFaultAssumptionLastUsed.revision}; current set {value.protectionFaultAssumptionSet?.setId.trim() || "removed"}, revision {value.protectionFaultAssumptionSet?.revision.trim() || "not stated"}. Recalculate to record the current supplied assumptions.
     </p>}
 
     <fieldset disabled={disabled}>
@@ -911,7 +926,7 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
 
     <fieldset disabled={disabled} data-electrical-controls-io>
       <legend>Controls and I/O tag schedule</legend>
-      <p className="industry-note">List each supplied tag with the device, terminal and channel it maps to, and keep a source reference on every row. A complete channel with no tag is shown as unmapped. These exact identifiers are cross-checked for duplicate tags and duplicate device/channel assignments; no aliases, PLC catalogue or protocol rules are applied. This is an unverified draft and does not check a PLC project or hardware.</p>
+      <p className="industry-note">List each supplied tag with the device, terminal and channel it maps to, and keep a source reference on every row. A complete channel with no tag is shown as unmapped. These exact identifiers are cross-checked for duplicate tags, duplicate device/channel assignments and duplicate device/terminal assignments; no aliases, PLC catalogue or protocol rules are applied. This is an unverified draft and does not check a PLC project or hardware.</p>
       {value.controlsIoEntries.map((entry, index) => <fieldset key={index} data-electrical-controls-io-row>
         <legend>Mapping {index + 1}</legend>
         <div className="industry-fields">
@@ -1240,5 +1255,17 @@ function ProtectionCurveTableEditor({ value, onChange }: { value: ElectricalProt
     </fieldset>)}
     <div className="industry-actions"><button type="button" disabled={value.deviceCurves.length >= 100} onClick={() => setTable({ deviceCurves: [...value.deviceCurves, createEmptyElectricalProtectionDeviceCurve()] })}>Add device curve</button></div>
     <button type="button" onClick={() => onChange(null)}>Remove curve table</button>
+  </div>;
+}
+
+function ProtectionFaultAssumptionSetEditor({ value, onChange }: { value: ElectricalProtectionFaultAssumptionSetForm; onChange: (value: ElectricalProtectionFaultAssumptionSetForm | null) => void }) {
+  const set = (patch: Partial<ElectricalProtectionFaultAssumptionSetForm>) => onChange({ ...value, ...patch });
+  return <div data-electrical-protection-fault-assumption-set>
+    <div className="industry-fields">
+      <label htmlFor="protection-fault-assumption-set-id">Fault assumption set id<input id="protection-fault-assumption-set-id" value={value.setId} onChange={event => set({ setId: event.currentTarget.value })} /></label>
+      <label htmlFor="protection-fault-assumption-set-revision">Fault assumption set revision<input id="protection-fault-assumption-set-revision" value={value.revision} onChange={event => set({ revision: event.currentTarget.value })} /></label>
+      <label htmlFor="protection-fault-assumption-set-source">Fault assumption set source reference<input id="protection-fault-assumption-set-source" value={value.sourceReference} onChange={event => set({ sourceReference: event.currentTarget.value })} /></label>
+    </div>
+    <button type="button" onClick={() => onChange(null)}>Remove fault assumption set</button>
   </div>;
 }

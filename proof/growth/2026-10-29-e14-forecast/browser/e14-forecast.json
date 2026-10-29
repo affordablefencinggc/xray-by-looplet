@@ -1,0 +1,283 @@
+{
+  "schema": "xray.e14.forecast/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "green",
+  "startedAt": "2026-10-29T13:22:07.028Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "4d70e4bde139dc40cb9fd8af2bf935f5a979cd89",
+    "subject": "Merge wave 12 code 05937e5d9 into feature/pricing-e14-forecast # checkpoint: e14-forecast-merge-wave12",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "setup-sealed-quote-is-the-original-budget",
+              "pass": true,
+              "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"0.00\",\"Approved total\":\"1143.99\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"1143.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"No forecast yet\",\"Forecast variance\":\"-\"}"
+            },
+            {
+              "id": "setup-approved-total-and-cost-to-date",
+              "pass": true,
+              "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"200.00\",\"Approved total\":\"1343.99\",\"Cost to date\":\"450.00\",\"Cost to complete\":\"893.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"No forecast yet\",\"Forecast variance\":\"-\"}"
+            },
+            {
+              "id": "a-forecast-over-the-approved-total-is-shown-and-flagged",
+              "pass": true,
+              "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"200.00\",\"Approved total\":\"1343.99\",\"Cost to date\":\"450.00\",\"Cost to complete\":\"893.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"1550.00\",\"Forecast variance\":\"-206.01 (over the approved total)\"} | Forecast as of 2027-01-20 by QA estimator: cost to date then 450.00 + estimate to complete 1100.00 = 1550.00. Basis: Remaining panels and labour, site meeting 20 Jan | The forecast final cost is above the approved total by 206.01."
+            },
+            {
+              "id": "the-latest-forecast-counts-and-the-earlier-one-is-kept",
+              "pass": true,
+              "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"200.00\",\"Approved total\":\"1343.99\",\"Cost to date\":\"450.00\",\"Cost to complete\":\"893.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"1250.00\",\"Forecast variance\":\"93.99 (within the approved total)\"} | Earlier forecasts (1)"
+            },
+            {
+              "id": "a-later-cost-is-flagged-and-the-forecast-stays-as-recorded",
+              "pass": true,
+              "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"200.00\",\"Approved total\":\"1343.99\",\"Cost to date\":\"750.00\",\"Cost to complete\":\"593.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"1250.00\",\"Forecast variance\":\"93.99 (within the approved total)\"} | 1 cost has been recorded since this forecast and is not in it. Record a new forecast to include it."
+            },
+            {
+              "id": "after-a-reload-the-same",
+              "pass": true,
+              "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"200.00\",\"Approved total\":\"1343.99\",\"Cost to date\":\"750.00\",\"Cost to complete\":\"593.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"1250.00\",\"Forecast variance\":\"93.99 (within the approved total)\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "setup-sealed-quote-is-the-original-budget",
+              "pass": true,
+              "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"0.00\",\"Approved total\":\"1143.99\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"1143.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"No forecast yet\",\"Forecast variance\":\"-\"}"
+            },
+            {
+              "id": "setup-approved-total-and-cost-to-date",
+              "pass": true,
+              "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"200.00\",\"Approved total\":\"1343.99\",\"Cost to date\":\"450.00\",\"Cost to complete\":\"893.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"No forecast yet\",\"Forecast variance\":\"-\"}"
+            },
+            {
+              "id": "a-forecast-over-the-approved-total-is-shown-and-flagged",
+              "pass": true,
+              "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"200.00\",\"Approved total\":\"1343.99\",\"Cost to date\":\"450.00\",\"Cost to complete\":\"893.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"1550.00\",\"Forecast variance\":\"-206.01 (over the approved total)\"} | Forecast as of 2027-01-20 by QA estimator: cost to date then 450.00 + estimate to complete 1100.00 = 1550.00. Basis: Remaining panels and labour, site meeting 20 Jan | The forecast final cost is above the approved total by 206.01."
+            },
+            {
+              "id": "the-latest-forecast-counts-and-the-earlier-one-is-kept",
+              "pass": true,
+              "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"200.00\",\"Approved total\":\"1343.99\",\"Cost to date\":\"450.00\",\"Cost to complete\":\"893.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"1250.00\",\"Forecast variance\":\"93.99 (within the approved total)\"} | Earlier forecasts (1)"
+            },
+            {
+              "id": "a-later-cost-is-flagged-and-the-forecast-stays-as-recorded",
+              "pass": true,
+              "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"200.00\",\"Approved total\":\"1343.99\",\"Cost to date\":\"750.00\",\"Cost to complete\":\"593.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"1250.00\",\"Forecast variance\":\"93.99 (within the approved total)\"} | 1 cost has been recorded since this forecast and is not in it. Record a new forecast to include it."
+            },
+            {
+              "id": "after-a-reload-the-same",
+              "pass": true,
+              "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"200.00\",\"Approved total\":\"1343.99\",\"Cost to date\":\"750.00\",\"Cost to complete\":\"593.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"1250.00\",\"Forecast variance\":\"93.99 (within the approved total)\"}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "forecast 1100.00 to complete: forecast final 1550.00, variance -206.01 over the approved total 1343.99, with the alert",
+      "file": "runs/desktop-1280x800/01-forecast-over.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 145544,
+      "sha256": "90701093d8063e1500bb287269a3319187e9a3a407dea8e81c9738ca535d1c39"
+    },
+    {
+      "kind": "forecast 800.00 to complete: final 1250.00, variance 93.99 within; Earlier forecasts (1)",
+      "file": "runs/desktop-1280x800/02-forecast-within.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 137899,
+      "sha256": "594bf7fcdb2a87fa3645136ecb72fc3a7ec6084262fffdb12a375764c567b4d0"
+    },
+    {
+      "kind": "a 300.00 cost after the forecast: cost to date 750.00, forecast still 1250.00, with the note to record a new forecast",
+      "file": "runs/desktop-1280x800/03-cost-since-forecast.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 139939,
+      "sha256": "1e17cd5bfc8e584a5c0aa23021fcdb02b849f71eec2c2aa7e2f808a239cff2af"
+    },
+    {
+      "kind": "after a reload: the same figures and note",
+      "file": "runs/desktop-1280x800/04-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 139879,
+      "sha256": "94de58a32b996cee607db836d83649d28c2759edd816b63ca362c7fdc62f1e55"
+    },
+    {
+      "kind": "forecast 1100.00 to complete: forecast final 1550.00, variance -206.01 over the approved total 1343.99, with the alert",
+      "file": "runs/tablet-834x1112/01-forecast-over.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 99707,
+      "sha256": "c50e789e9b1304c5e7090fe31200bd4ca71dcfc735ee7a55fd9a4cbf1e5af427"
+    },
+    {
+      "kind": "forecast 800.00 to complete: final 1250.00, variance 93.99 within; Earlier forecasts (1)",
+      "file": "runs/tablet-834x1112/02-forecast-within.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 96769,
+      "sha256": "4f053fb5f6610c0dc65daa0ac2bed0c4424298bac92c91c29f87eeced0a2c9da"
+    },
+    {
+      "kind": "a 300.00 cost after the forecast: cost to date 750.00, forecast still 1250.00, with the note to record a new forecast",
+      "file": "runs/tablet-834x1112/03-cost-since-forecast.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 103095,
+      "sha256": "7e5cdc059077cf0bf762118470697e25d7ee1a2d0b7a2a4b5402500beefcb044"
+    },
+    {
+      "kind": "after a reload: the same figures and note",
+      "file": "runs/tablet-834x1112/04-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 103078,
+      "sha256": "576fa7d9689a5019babe5c134426e8b8f67d455e06895835efc8680942317626"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "setup-sealed-quote-is-the-original-budget",
+          "pass": true,
+          "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"0.00\",\"Approved total\":\"1143.99\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"1143.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"No forecast yet\",\"Forecast variance\":\"-\"}"
+        },
+        {
+          "id": "setup-approved-total-and-cost-to-date",
+          "pass": true,
+          "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"200.00\",\"Approved total\":\"1343.99\",\"Cost to date\":\"450.00\",\"Cost to complete\":\"893.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"No forecast yet\",\"Forecast variance\":\"-\"}"
+        },
+        {
+          "id": "a-forecast-over-the-approved-total-is-shown-and-flagged",
+          "pass": true,
+          "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"200.00\",\"Approved total\":\"1343.99\",\"Cost to date\":\"450.00\",\"Cost to complete\":\"893.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"1550.00\",\"Forecast variance\":\"-206.01 (over the approved total)\"} | Forecast as of 2027-01-20 by QA estimator: cost to date then 450.00 + estimate to complete 1100.00 = 1550.00. Basis: Remaining panels and labour, site meeting 20 Jan | The forecast final cost is above the approved total by 206.01."
+        },
+        {
+          "id": "the-latest-forecast-counts-and-the-earlier-one-is-kept",
+          "pass": true,
+          "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"200.00\",\"Approved total\":\"1343.99\",\"Cost to date\":\"450.00\",\"Cost to complete\":\"893.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"1250.00\",\"Forecast variance\":\"93.99 (within the approved total)\"} | Earlier forecasts (1)"
+        },
+        {
+          "id": "a-later-cost-is-flagged-and-the-forecast-stays-as-recorded",
+          "pass": true,
+          "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"200.00\",\"Approved total\":\"1343.99\",\"Cost to date\":\"750.00\",\"Cost to complete\":\"593.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"1250.00\",\"Forecast variance\":\"93.99 (within the approved total)\"} | 1 cost has been recorded since this forecast and is not in it. Record a new forecast to include it."
+        },
+        {
+          "id": "after-a-reload-the-same",
+          "pass": true,
+          "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"200.00\",\"Approved total\":\"1343.99\",\"Cost to date\":\"750.00\",\"Cost to complete\":\"593.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"1250.00\",\"Forecast variance\":\"93.99 (within the approved total)\"}"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "setup-sealed-quote-is-the-original-budget",
+          "pass": true,
+          "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"0.00\",\"Approved total\":\"1143.99\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"1143.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"No forecast yet\",\"Forecast variance\":\"-\"}"
+        },
+        {
+          "id": "setup-approved-total-and-cost-to-date",
+          "pass": true,
+          "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"200.00\",\"Approved total\":\"1343.99\",\"Cost to date\":\"450.00\",\"Cost to complete\":\"893.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"No forecast yet\",\"Forecast variance\":\"-\"}"
+        },
+        {
+          "id": "a-forecast-over-the-approved-total-is-shown-and-flagged",
+          "pass": true,
+          "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"200.00\",\"Approved total\":\"1343.99\",\"Cost to date\":\"450.00\",\"Cost to complete\":\"893.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"1550.00\",\"Forecast variance\":\"-206.01 (over the approved total)\"} | Forecast as of 2027-01-20 by QA estimator: cost to date then 450.00 + estimate to complete 1100.00 = 1550.00. Basis: Remaining panels and labour, site meeting 20 Jan | The forecast final cost is above the approved total by 206.01."
+        },
+        {
+          "id": "the-latest-forecast-counts-and-the-earlier-one-is-kept",
+          "pass": true,
+          "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"200.00\",\"Approved total\":\"1343.99\",\"Cost to date\":\"450.00\",\"Cost to complete\":\"893.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"1250.00\",\"Forecast variance\":\"93.99 (within the approved total)\"} | Earlier forecasts (1)"
+        },
+        {
+          "id": "a-later-cost-is-flagged-and-the-forecast-stays-as-recorded",
+          "pass": true,
+          "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"200.00\",\"Approved total\":\"1343.99\",\"Cost to date\":\"750.00\",\"Cost to complete\":\"593.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"1250.00\",\"Forecast variance\":\"93.99 (within the approved total)\"} | 1 cost has been recorded since this forecast and is not in it. Record a new forecast to include it."
+        },
+        {
+          "id": "after-a-reload-the-same",
+          "pass": true,
+          "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"200.00\",\"Approved total\":\"1343.99\",\"Cost to date\":\"750.00\",\"Cost to complete\":\"593.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"1250.00\",\"Forecast variance\":\"93.99 (within the approved total)\"}"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-29T13:23:11.695Z"
+}

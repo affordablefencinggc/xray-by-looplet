@@ -124,15 +124,20 @@ export const costEventSchema = z.discriminatedUnion("type", [
   z.object({ ...costBase, type: z.literal("variation-proposed"), label: z.string().trim().min(1).max(200), amount: variationMoney, reason: z.string().trim().min(1).max(1000), source: z.string().trim().min(1).max(1000) }).strict(),
   z.object({ ...costBase, type: z.literal("variation-decided"), variationId: z.string().uuid(), decision: z.enum(["approved", "rejected"]), decidedBy: z.string().trim().min(1).max(200), source: z.string().trim().min(1).max(1000) }).strict(),
   z.object({ ...costBase, type: z.literal("cost-recorded"), label: z.string().trim().min(1).max(200), amount: costMoney, incurredOn: date, source: z.string().trim().min(1).max(1000) }).strict(),
+  /** E-14: the estimator's typed estimate of the cost still to come, as of a date, with its basis and who made it. The latest one counts. */
+  z.object({ ...costBase, type: z.literal("forecast-recorded"), estimateToComplete: costMoney, asOf: date, basis: z.string().trim().min(1).max(1000), forecastBy: z.string().trim().min(1).max(200) }).strict(),
 ]);
 /** E-15: a preliminary or site allowance, typed by the estimator. Fixed amount, or weekly rate times weeks. Never defaulted. */
 const prelimMoney = z.string().regex(/^(?:0|[1-9]\d{0,11})(?:\.\d{1,2})?$/, "Enter an amount in dollars and cents.");
 const prelimWeeks = z.string().regex(/^(?:0|[1-9]\d{0,2})(?:\.\d{1,2})?$/, "Enter weeks with up to two decimal places.");
-export const preliminarySchema = z.object({ id: z.string().uuid(), label: z.string().trim().min(1).max(200), kind: z.enum(["fixed", "time-related"]),
+/** E-15: a percentage of the measured cost, up to two decimals, at most 100. */
+const prelimPercent = z.string().regex(/^(?:0|[1-9]\d{0,2})(?:\.\d{1,2})?$/, "Enter a percentage with up to two decimal places.").refine(v => Number(v) <= 100, "A percentage of the measured cost is at most 100.");
+export const preliminarySchema = z.object({ id: z.string().uuid(), label: z.string().trim().min(1).max(200), kind: z.enum(["fixed", "time-related", "percent-of-measured"]),
   currency: z.string().regex(/^[A-Z]{3}$/), taxBasis: z.enum(["exclusive", "inclusive"]), taxPercent: z.number().finite().min(0).max(100).nullable(),
-  amount: prelimMoney.optional(), weeklyRate: prelimMoney.optional(), weeks: prelimWeeks.optional(),
+  amount: prelimMoney.optional(), weeklyRate: prelimMoney.optional(), weeks: prelimWeeks.optional(), percent: prelimPercent.optional(),
   source: z.string().trim().min(1).max(1000), notInMeasuredRates: z.literal(true, { message: "Confirm this cost is not already inside a measured rate." }), addedAt: z.string().datetime() }).strict()
-  .refine(v => v.kind === "fixed" ? v.amount !== undefined : v.weeklyRate !== undefined && v.weeks !== undefined, "A fixed item needs an amount; a time-related item needs a weekly rate and weeks.")
+  .refine(v => v.kind === "fixed" ? v.amount !== undefined : v.kind === "time-related" ? v.weeklyRate !== undefined && v.weeks !== undefined : v.percent !== undefined,
+    "A fixed item needs an amount; a time-related item needs a weekly rate and weeks; a percentage item needs its percentage.")
   .refine(v => v.taxBasis !== "exclusive" || v.taxPercent !== null, "A tax-excluded item needs its tax percentage.");
 /** E-11: a tender alternate or option: extra priced lines and omitted base lines, evaluated in memory, never written into the worksheet. */
 const scenarioDecisionSchema = z.object({ decision: z.enum(["accepted", "rejected"]), decidedBy: z.string().trim().min(1).max(200), source: z.string().trim().min(1).max(1000), at: z.string().datetime() }).strict();

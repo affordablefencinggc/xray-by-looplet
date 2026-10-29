@@ -1,0 +1,595 @@
+{
+  "schema": "xray.c12.attached-dimensions/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "expect-red",
+  "startedAt": "2026-10-29T12:54:18.607Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "378286fd8acbb401ed6e3bc81fd96aa628505611",
+    "subject": "test(C-08, C-12): a dimension that follows a wall goes with it when the wall is moved, turned, scaled or copied, and is not moved on its own",
+    "changes": "M src/studio/architect/ArchitectInspector.tsx\n M src/studio/architect/ArchitectWorkspace.tsx\n M src/studio/architect/batchEdit.ts\n M src/studio/architect/editingFeedback.ts\n M src/studio/architect/model.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "scenario": "follow",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "two clicks with the Free dimension tool on the two ends of wall 1 make one free dimension",
+              "ok": true,
+              "detail": "{\"id\":\"4afa9d7b-04e6-403a-bb3a-5aa3d2a812e6\",\"revision\":1,\"levelId\":\"e20c28da-4c03-4167-b797-97e4148b5867\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650}"
+            },
+            {
+              "name": "it keeps a reference to each end: the start of wall 1 and the end of wall 1",
+              "ok": false,
+              "detail": "[null,null]"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "it keeps a reference to each end: the start of wall 1 and the end of wall 1",
+          "failure": "it keeps a reference to each end: the start of wall 1 and the end of wall 1: [null,null]"
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "delete",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "a dimension is placed on the ends of wall 1",
+              "ok": false,
+              "detail": "{\"id\":\"dc35821d-916f-490c-a0d9-c43d5f9ab7e1\",\"revision\":1,\"levelId\":\"6a1e4bd9-a821-475f-9099-e18b08f0e521\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650}"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "a dimension is placed on the ends of wall 1",
+          "failure": "a dimension is placed on the ends of wall 1: {\"id\":\"dc35821d-916f-490c-a0d9-c43d5f9ab7e1\",\"revision\":1,\"levelId\":\"6a1e4bd9-a821-475f-9099-e18b08f0e521\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650}"
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "stop",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the dimension is selected and its inspector offers Stop following the drawing",
+              "ok": false,
+              "detail": ""
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the dimension is selected and its inspector offers Stop following the drawing",
+          "failure": "the dimension is selected and its inspector offers Stop following the drawing"
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "fixed",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "two clicks on empty paper make a dimension with fixed points and no references",
+              "ok": true,
+              "detail": "{\"id\":\"fb2155c3-b0d2-4e58-9aac-da97028135c6\",\"revision\":1,\"levelId\":\"bc14e2f5-f9d1-4af7-a6d0-0371a8602041\",\"a\":[1500,2000],\"b\":[4500,2000],\"offset\":650}"
+            },
+            {
+              "name": "it reads 3000 and its inspector says both points are fixed numbers",
+              "ok": false,
+              "detail": "3000 | "
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "it reads 3000 and its inspector says both points are fixed numbers",
+          "failure": "it reads 3000 and its inspector says both points are fixed numbers: 3000 | "
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "moved",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "a dimension is placed on the ends of wall 1",
+              "ok": false,
+              "detail": "{\"id\":\"f1c42bdc-c278-4f0e-87b3-798592def1fb\",\"revision\":1,\"levelId\":\"08a2f63f-3232-452d-9265-673f3599772c\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650}"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "a dimension is placed on the ends of wall 1",
+          "failure": "a dimension is placed on the ends of wall 1: {\"id\":\"f1c42bdc-c278-4f0e-87b3-798592def1fb\",\"revision\":1,\"levelId\":\"08a2f63f-3232-452d-9265-673f3599772c\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650}"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "scenario": "follow",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "two clicks with the Free dimension tool on the two ends of wall 1 make one free dimension",
+              "ok": true,
+              "detail": "{\"id\":\"f8b9cf23-a7f8-4415-863d-fd4fa57f02c0\",\"revision\":1,\"levelId\":\"df47c821-a7b1-4c15-91db-a7179e3b400b\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650}"
+            },
+            {
+              "name": "it keeps a reference to each end: the start of wall 1 and the end of wall 1",
+              "ok": false,
+              "detail": "[null,null]"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "it keeps a reference to each end: the start of wall 1 and the end of wall 1",
+          "failure": "it keeps a reference to each end: the start of wall 1 and the end of wall 1: [null,null]"
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "delete",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "a dimension is placed on the ends of wall 1",
+              "ok": false,
+              "detail": "{\"id\":\"03d0f75c-89ca-42a9-90d7-2f994c9b57ba\",\"revision\":1,\"levelId\":\"1b401bd7-4d3e-4d42-8542-f7e959c1f118\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650}"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "a dimension is placed on the ends of wall 1",
+          "failure": "a dimension is placed on the ends of wall 1: {\"id\":\"03d0f75c-89ca-42a9-90d7-2f994c9b57ba\",\"revision\":1,\"levelId\":\"1b401bd7-4d3e-4d42-8542-f7e959c1f118\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650}"
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "stop",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the dimension is selected and its inspector offers Stop following the drawing",
+              "ok": false,
+              "detail": ""
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the dimension is selected and its inspector offers Stop following the drawing",
+          "failure": "the dimension is selected and its inspector offers Stop following the drawing"
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "fixed",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "two clicks on empty paper make a dimension with fixed points and no references",
+              "ok": true,
+              "detail": "{\"id\":\"17eba631-01e2-424e-a245-b1d34f369db1\",\"revision\":1,\"levelId\":\"86711a71-c1d5-43c9-8252-5d82b42b728b\",\"a\":[1500,2000],\"b\":[4500,2000],\"offset\":650}"
+            },
+            {
+              "name": "it reads 3000 and its inspector says both points are fixed numbers",
+              "ok": false,
+              "detail": "3000 | "
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "it reads 3000 and its inspector says both points are fixed numbers",
+          "failure": "it reads 3000 and its inspector says both points are fixed numbers: 3000 | "
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "moved",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "a dimension is placed on the ends of wall 1",
+              "ok": false,
+              "detail": "{\"id\":\"130d5d3e-4642-4afd-bea6-05bad5a86f32\",\"revision\":1,\"levelId\":\"867f1380-6656-4876-a49b-ddb6b37cccf8\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650}"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "a dimension is placed on the ends of wall 1",
+          "failure": "a dimension is placed on the ends of wall 1: {\"id\":\"130d5d3e-4642-4afd-bea6-05bad5a86f32\",\"revision\":1,\"levelId\":\"867f1380-6656-4876-a49b-ddb6b37cccf8\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650}"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/desktop-1280x800/red-state-follow.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 150163,
+      "sha256": "200cf17628a828ad752473aaf50560d2fd333181a53abed9b5909464dd43e656"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/desktop-1280x800/red-state-delete.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 150221,
+      "sha256": "35f9fd65e1effd6d8248303f7e8ec72f7d68973c16099ece993eb69a0146a888"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/desktop-1280x800/red-state-stop.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 149789,
+      "sha256": "a2a1b6799b9dd1878e493f0b3ccf09bb386b6b88726e71e8df3cafd8e6acbd12"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/desktop-1280x800/red-state-fixed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 150342,
+      "sha256": "5080485565c46d54939b331cadd33502f2db965a4d0fab4e4fdf10655913fe6f"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/desktop-1280x800/red-state-moved.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 150119,
+      "sha256": "f5823155a16d546f14fad54082b59bf1f1ea1d48f0925823e3636d1373173cd2"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/tablet-834x1112/red-state-follow.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 146135,
+      "sha256": "862150f0090087fb01f9aa0a5668715fd94f669df4ae284371b84b0db943297d"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/tablet-834x1112/red-state-delete.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 146166,
+      "sha256": "e3244d286d69d8581c6ede4750028ed8c046cc18b8aadc79f925d88cb39026ec"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/tablet-834x1112/red-state-stop.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 151963,
+      "sha256": "648213c2484ffb2fbb1df599d28c38f27b4a0f3aca138c0a06c0d1df8f7625ca"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/tablet-834x1112/red-state-fixed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 145944,
+      "sha256": "d493d57b6a6a061d434540bcb2d4c1f8dc40e3c03b0fcaba084ccb3700bbc80d"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/tablet-834x1112/red-state-moved.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 146140,
+      "sha256": "4fef46196834f60b8acf4a8d2f4ad64662de47195275ac5db9f1c83d808d36c7"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "redFailures": [
+    {
+      "vp": "desktop-1280x800",
+      "name": "follow",
+      "failedAt": "it keeps a reference to each end: the start of wall 1 and the end of wall 1"
+    },
+    {
+      "vp": "desktop-1280x800",
+      "name": "delete",
+      "failedAt": "a dimension is placed on the ends of wall 1"
+    },
+    {
+      "vp": "desktop-1280x800",
+      "name": "stop",
+      "failedAt": "the dimension is selected and its inspector offers Stop following the drawing"
+    },
+    {
+      "vp": "desktop-1280x800",
+      "name": "fixed",
+      "failedAt": "it reads 3000 and its inspector says both points are fixed numbers"
+    },
+    {
+      "vp": "desktop-1280x800",
+      "name": "moved",
+      "failedAt": "a dimension is placed on the ends of wall 1"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "follow",
+      "failedAt": "it keeps a reference to each end: the start of wall 1 and the end of wall 1"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "delete",
+      "failedAt": "a dimension is placed on the ends of wall 1"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "stop",
+      "failedAt": "the dimension is selected and its inspector offers Stop following the drawing"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "fixed",
+      "failedAt": "it reads 3000 and its inspector says both points are fixed numbers"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "moved",
+      "failedAt": "a dimension is placed on the ends of wall 1"
+    }
+  ],
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "scenario": "follow",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "two clicks with the Free dimension tool on the two ends of wall 1 make one free dimension",
+          "ok": true,
+          "detail": "{\"id\":\"4afa9d7b-04e6-403a-bb3a-5aa3d2a812e6\",\"revision\":1,\"levelId\":\"e20c28da-4c03-4167-b797-97e4148b5867\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650}"
+        },
+        {
+          "name": "it keeps a reference to each end: the start of wall 1 and the end of wall 1",
+          "ok": false,
+          "detail": "[null,null]"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "it keeps a reference to each end: the start of wall 1 and the end of wall 1",
+      "failure": "it keeps a reference to each end: the start of wall 1 and the end of wall 1: [null,null]"
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "delete",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "a dimension is placed on the ends of wall 1",
+          "ok": false,
+          "detail": "{\"id\":\"dc35821d-916f-490c-a0d9-c43d5f9ab7e1\",\"revision\":1,\"levelId\":\"6a1e4bd9-a821-475f-9099-e18b08f0e521\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650}"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "a dimension is placed on the ends of wall 1",
+      "failure": "a dimension is placed on the ends of wall 1: {\"id\":\"dc35821d-916f-490c-a0d9-c43d5f9ab7e1\",\"revision\":1,\"levelId\":\"6a1e4bd9-a821-475f-9099-e18b08f0e521\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650}"
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "stop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the dimension is selected and its inspector offers Stop following the drawing",
+          "ok": false,
+          "detail": ""
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the dimension is selected and its inspector offers Stop following the drawing",
+      "failure": "the dimension is selected and its inspector offers Stop following the drawing"
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "fixed",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "two clicks on empty paper make a dimension with fixed points and no references",
+          "ok": true,
+          "detail": "{\"id\":\"fb2155c3-b0d2-4e58-9aac-da97028135c6\",\"revision\":1,\"levelId\":\"bc14e2f5-f9d1-4af7-a6d0-0371a8602041\",\"a\":[1500,2000],\"b\":[4500,2000],\"offset\":650}"
+        },
+        {
+          "name": "it reads 3000 and its inspector says both points are fixed numbers",
+          "ok": false,
+          "detail": "3000 | "
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "it reads 3000 and its inspector says both points are fixed numbers",
+      "failure": "it reads 3000 and its inspector says both points are fixed numbers: 3000 | "
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "moved",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "a dimension is placed on the ends of wall 1",
+          "ok": false,
+          "detail": "{\"id\":\"f1c42bdc-c278-4f0e-87b3-798592def1fb\",\"revision\":1,\"levelId\":\"08a2f63f-3232-452d-9265-673f3599772c\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650}"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "a dimension is placed on the ends of wall 1",
+      "failure": "a dimension is placed on the ends of wall 1: {\"id\":\"f1c42bdc-c278-4f0e-87b3-798592def1fb\",\"revision\":1,\"levelId\":\"08a2f63f-3232-452d-9265-673f3599772c\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650}"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "follow",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "two clicks with the Free dimension tool on the two ends of wall 1 make one free dimension",
+          "ok": true,
+          "detail": "{\"id\":\"f8b9cf23-a7f8-4415-863d-fd4fa57f02c0\",\"revision\":1,\"levelId\":\"df47c821-a7b1-4c15-91db-a7179e3b400b\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650}"
+        },
+        {
+          "name": "it keeps a reference to each end: the start of wall 1 and the end of wall 1",
+          "ok": false,
+          "detail": "[null,null]"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "it keeps a reference to each end: the start of wall 1 and the end of wall 1",
+      "failure": "it keeps a reference to each end: the start of wall 1 and the end of wall 1: [null,null]"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "delete",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "a dimension is placed on the ends of wall 1",
+          "ok": false,
+          "detail": "{\"id\":\"03d0f75c-89ca-42a9-90d7-2f994c9b57ba\",\"revision\":1,\"levelId\":\"1b401bd7-4d3e-4d42-8542-f7e959c1f118\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650}"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "a dimension is placed on the ends of wall 1",
+      "failure": "a dimension is placed on the ends of wall 1: {\"id\":\"03d0f75c-89ca-42a9-90d7-2f994c9b57ba\",\"revision\":1,\"levelId\":\"1b401bd7-4d3e-4d42-8542-f7e959c1f118\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650}"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "stop",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the dimension is selected and its inspector offers Stop following the drawing",
+          "ok": false,
+          "detail": ""
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the dimension is selected and its inspector offers Stop following the drawing",
+      "failure": "the dimension is selected and its inspector offers Stop following the drawing"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "fixed",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "two clicks on empty paper make a dimension with fixed points and no references",
+          "ok": true,
+          "detail": "{\"id\":\"17eba631-01e2-424e-a245-b1d34f369db1\",\"revision\":1,\"levelId\":\"86711a71-c1d5-43c9-8252-5d82b42b728b\",\"a\":[1500,2000],\"b\":[4500,2000],\"offset\":650}"
+        },
+        {
+          "name": "it reads 3000 and its inspector says both points are fixed numbers",
+          "ok": false,
+          "detail": "3000 | "
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "it reads 3000 and its inspector says both points are fixed numbers",
+      "failure": "it reads 3000 and its inspector says both points are fixed numbers: 3000 | "
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "moved",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "a dimension is placed on the ends of wall 1",
+          "ok": false,
+          "detail": "{\"id\":\"130d5d3e-4642-4afd-bea6-05bad5a86f32\",\"revision\":1,\"levelId\":\"867f1380-6656-4876-a49b-ddb6b37cccf8\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650}"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "a dimension is placed on the ends of wall 1",
+      "failure": "a dimension is placed on the ends of wall 1: {\"id\":\"130d5d3e-4642-4afd-bea6-05bad5a86f32\",\"revision\":1,\"levelId\":\"867f1380-6656-4876-a49b-ddb6b37cccf8\",\"a\":[0,0],\"b\":[9000,0],\"offset\":650}"
+    }
+  ],
+  "finishedAt": "2026-10-29T13:03:24.957Z"
+}

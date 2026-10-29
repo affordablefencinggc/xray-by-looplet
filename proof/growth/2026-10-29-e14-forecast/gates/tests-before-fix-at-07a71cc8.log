@@ -1,0 +1,84 @@
+ok the baseline is the sealed total and cost-to-complete starts equal to it (48.1699ms)
+ok approved variations and costs reconcile: cost-to-complete is the approved total minus cost to date (61.1751ms)
+ok an issued quote is byte-identical after a variation, a decision and a cost are added (8.1405ms)
+ok each event references the quote's hash and the events are append-only through persistence (37.7813ms)
+ok a variation is decided once, and only a proposed one can be decided (28.0347ms)
+ok only an intact sealed quote can be a baseline (15.6063ms)
+ok every input is typed and sourced: label, reason, source, decider, amount and date are required and bounded (71.127ms)
+ok spending beyond the approved total is flagged as an overrun with a negative cost-to-complete (5.7151ms)
+ok a sealed quote with several currencies needs an explicit currency, which must exist (5.49ms)
+ok the independent check catches a tampered reconciliation (7.4525ms)
+ok a sealed quote with two tax groups in one currency measures against both: 1650.00 + 3000.00 = 4650.00, with the parts listed (50.5829ms)
+ok the independent check refuses an original budget that is not the sum of its listed parts (2.3375ms)
+ok the cost control panel shows the parts of an original budget made of several tax groups (1.6632ms)
+ok J-09: a proposed variation is outside the approved total until a named decision; a rejected one never enters (7.7526ms)
+ok J-09: a stored record cannot smuggle an approval in: a decision without its proposal, a decision before its proposal, a second decision, or a decision citing another quote's hash is refused when the library is read (7.742ms)
+not ok E-14 forecast: forecast final cost is the cost to date plus the estimate to complete, and the variance is against the approved total (9.3601ms)
+not ok E-14 forecast: the latest forecast counts and earlier ones are kept; a cost recorded after it is flagged, not counted twice (9.1433ms)
+not ok E-14 forecast: every figure is typed and sourced; zero to complete is allowed; the record cites the quote and survives a reload (5.5175ms)
+not ok E-14 forecast: the independent check catches a tampered forecast (8.6673ms)
+not ok E-14 forecast: the cost control panel records a forecast and shows the forecast final cost and its variance (0.7047ms)
+# tests 20
+# suites 0
+# pass 15
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1811.2345
+
+not ok failing tests:
+
+test at src\studio\pricing\costControl.test.ts:247:1
+not ok E-14 forecast: forecast final cost is the cost to date plus the estimate to complete, and the variance is against the approved total (9.3601ms)
+  AssertionError [ERR_ASSERTION]: no forecast until one is recorded
+  + actual - expected
+  
+  + undefined
+  - null
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/pricing/costControl.test.ts:250:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\pricing\costControl.test.ts:261:1
+not ok E-14 forecast: the latest forecast counts and earlier ones are kept; a cost recorded after it is flagged, not counted twice (9.1433ms)
+  TypeError: recordForecast is not a function
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/pricing/costControl.test.ts:264:9)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\pricing\costControl.test.ts:277:1
+not ok E-14 forecast: every figure is typed and sourced; zero to complete is allowed; the record cites the quote and survives a reload (5.5175ms)
+  TypeError: recordForecast is not a function
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/pricing/costControl.test.ts:283:16)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\pricing\costControl.test.ts:295:1
+not ok E-14 forecast: the independent check catches a tampered forecast (8.6673ms)
+  TypeError: recordForecast is not a function
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/pricing/costControl.test.ts:298:9)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\pricing\costControl.test.ts:307:1
+not ok E-14 forecast: the cost control panel records a forecast and shows the forecast final cost and its variance (0.7047ms)
+  AssertionError [ERR_ASSERTION]: aria-label="Estimate to complete"
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/pricing/costControl.test.ts:311:131)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

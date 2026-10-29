@@ -1,0 +1,187 @@
+{
+  "schema": "xray.quote-total-rule/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "expect-red",
+  "startedAt": "2026-10-29T12:03:11.725Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "16c20378ae9150e488a3e67a9d223602a1276291",
+    "subject": "fix(quote PDF): the rule over the totals clears the letters: 11 pt bold Total was 0.4 pt under it in an issued quote and the 10 pt Subtotal 0.8 pt in a draft; a test measures the gap from the font's own capital height and descender",
+    "changes": "M src/studio/pricing/quotePdf.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "scenario": "rules",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "sealed: the rule over the totals is at least 2.5 pt clear of the capitals under it",
+              "ok": false,
+              "detail": "0.08 pt over \"Total AUD 61.05\" (11 pt, baseline 560.89), rule at 568.89"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "sealed: the rule over the totals is at least 2.5 pt clear of the capitals under it",
+          "failure": "sealed: the rule over the totals is at least 2.5 pt clear of the capitals under it: 0.08 pt over \"Total AUD 61.05\" (11 pt, baseline 560.89), rule at 568.89"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "scenario": "rules",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "sealed: the rule over the totals is at least 2.5 pt clear of the capitals under it",
+              "ok": false,
+              "detail": "0.08 pt over \"Total AUD 61.05\" (11 pt, baseline 560.89), rule at 568.89"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "sealed: the rule over the totals is at least 2.5 pt clear of the capitals under it",
+          "failure": "sealed: the rule over the totals is at least 2.5 pt clear of the capitals under it: 0.08 pt over \"Total AUD 61.05\" (11 pt, baseline 560.89), rule at 568.89"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the issued (sealed) quote drawn by pdf.js, two regions stacked: left, the Tax row, the rule and the bold Total line; right, the amounts on the same three lines",
+      "file": "runs-red/desktop-1280x800/01-issued-quote-total-rule.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 19828,
+      "sha256": "d171866c3c7f01fdeaf23fd359ad62d260fc4620c5597abfc41064b78119c6aa"
+    },
+    {
+      "kind": "the draft quote drawn by pdf.js, two regions stacked: left, the last line item, the rule over the totals and the bold Subtotal line; right, the amounts on the same lines",
+      "file": "runs-red/desktop-1280x800/02-draft-quote-subtotal-rule.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 19597,
+      "sha256": "f6e0277f19476b1c2439c6b0478ee60579bf545442818734a2799748a4ba146a"
+    },
+    {
+      "kind": "the issued (sealed) quote drawn by pdf.js, two regions stacked: left, the Tax row, the rule and the bold Total line; right, the amounts on the same three lines",
+      "file": "runs-red/tablet-834x1112/01-issued-quote-total-rule.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 19828,
+      "sha256": "d171866c3c7f01fdeaf23fd359ad62d260fc4620c5597abfc41064b78119c6aa"
+    },
+    {
+      "kind": "the draft quote drawn by pdf.js, two regions stacked: left, the last line item, the rule over the totals and the bold Subtotal line; right, the amounts on the same lines",
+      "file": "runs-red/tablet-834x1112/02-draft-quote-subtotal-rule.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 19597,
+      "sha256": "f6e0277f19476b1c2439c6b0478ee60579bf545442818734a2799748a4ba146a"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "measurements": [
+    {
+      "viewport": "desktop-1280x800",
+      "what": "sealed: rule at 568.89, 0.08 pt clear of the capitals of \"Total AUD 61.05\" (11 pt, baseline 560.89), 2.74 pt clear of the descenders of \"Tax 10% (once, on the final net) AUD +5.\" (9 pt, baseline 573.89)",
+      "pdfBytes": 31652
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "what": "draft: rule at 631.89, 0.77 pt clear of the capitals of \"Subtotal (plus tax 10%) AUD 55.50\" (10 pt, baseline 623.89), 9.74 pt clear of the descenders of \"Treated pine post (FEN-M002) 3 ea 18.50 \" (9 pt, baseline 643.89)",
+      "pdfBytes": 29634
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "what": "sealed: rule at 568.89, 0.08 pt clear of the capitals of \"Total AUD 61.05\" (11 pt, baseline 560.89), 2.74 pt clear of the descenders of \"Tax 10% (once, on the final net) AUD +5.\" (9 pt, baseline 573.89)",
+      "pdfBytes": 31651
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "what": "draft: rule at 631.89, 0.77 pt clear of the capitals of \"Subtotal (plus tax 10%) AUD 55.50\" (10 pt, baseline 623.89), 9.74 pt clear of the descenders of \"Treated pine post (FEN-M002) 3 ea 18.50 \" (9 pt, baseline 643.89)",
+      "pdfBytes": 29634
+    }
+  ],
+  "redFailures": [
+    {
+      "vp": "desktop-1280x800",
+      "failedAt": "sealed: the rule over the totals is at least 2.5 pt clear of the capitals under it"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "failedAt": "sealed: the rule over the totals is at least 2.5 pt clear of the capitals under it"
+    }
+  ],
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "scenario": "rules",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "sealed: the rule over the totals is at least 2.5 pt clear of the capitals under it",
+          "ok": false,
+          "detail": "0.08 pt over \"Total AUD 61.05\" (11 pt, baseline 560.89), rule at 568.89"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "sealed: the rule over the totals is at least 2.5 pt clear of the capitals under it",
+      "failure": "sealed: the rule over the totals is at least 2.5 pt clear of the capitals under it: 0.08 pt over \"Total AUD 61.05\" (11 pt, baseline 560.89), rule at 568.89"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "rules",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "sealed: the rule over the totals is at least 2.5 pt clear of the capitals under it",
+          "ok": false,
+          "detail": "0.08 pt over \"Total AUD 61.05\" (11 pt, baseline 560.89), rule at 568.89"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "sealed: the rule over the totals is at least 2.5 pt clear of the capitals under it",
+      "failure": "sealed: the rule over the totals is at least 2.5 pt clear of the capitals under it: 0.08 pt over \"Total AUD 61.05\" (11 pt, baseline 560.89), rule at 568.89"
+    }
+  ],
+  "finishedAt": "2026-10-29T12:03:16.142Z"
+}

@@ -64,6 +64,7 @@ import { createModelSection, modelSectionPlanes, sectionCapSurfaces, sectionForM
 import { ModelSectionControls } from "./ModelSectionControls.tsx";
 import { ModelIntegrityControls } from "./ModelIntegrityControls.tsx";
 import { ModelFederationControls } from "./ModelFederationControls.tsx";
+import { modelExportFooterLines } from "./modelExportFooter.ts";
 import type { ModelIntegrityFinding } from "./modelIntegrity.ts";
 
 type ViewOptions = {
@@ -173,6 +174,8 @@ function createBuildingScene(
   let camera: THREE.PerspectiveCamera | THREE.OrthographicCamera = perspective;
   let controls: OrbitControls<THREE.PerspectiveCamera | THREE.OrthographicCamera> =
     new OrbitControls(camera, renderer.domElement);
+  // R-07: the Visual settings this scene is showing, published with every view so a recorded view keeps them.
+  let currentAppearance: BuildingAppearance | undefined;
   let options: ViewOptions = {
     wireframe: false,
     roof: true,
@@ -214,6 +217,7 @@ function createBuildingScene(
       visibility: options.visibility,
       section: options.section ?? createModelSection(model.bounds),
       selection: selected,
+      appearance: currentAppearance,
       camera: {
         projection: camera instanceof THREE.PerspectiveCamera ? "perspective" : "orthographic",
         position: camera.position.toArray() as [number, number, number],
@@ -606,6 +610,7 @@ function createBuildingScene(
       invalidate();
     },
     appearance(value) {
+      currentAppearance = value;
       environment.set(value);
       const palette = MODEL_PALETTES.find(p => p.id === value.modelPalette);
       for (const material of materials.values()) {
@@ -690,7 +695,7 @@ function createBuildingScene(
     },
     png() {
       renderer.render(scene, camera);
-      publishModelView({ ...binding, sourceSha256: model.source.sha256, view: { wireframe: options.wireframe, roof: options.roof, cutaway: options.cutaway, explode: options.explode, plan: options.plan, level: options.level }, visibility: options.visibility, section: options.section ?? createModelSection(model.bounds), selection: selected,
+      publishModelView({ ...binding, sourceSha256: model.source.sha256, view: { wireframe: options.wireframe, roof: options.roof, cutaway: options.cutaway, explode: options.explode, plan: options.plan, level: options.level }, visibility: options.visibility, section: options.section ?? createModelSection(model.bounds), selection: selected, appearance: currentAppearance,
         camera: { projection: camera instanceof THREE.PerspectiveCamera ? "perspective" : "orthographic",
           position: camera.position.toArray() as [number, number, number], target: controls.target.toArray() as [number, number, number],
           up: camera.up.toArray() as [number, number, number], zoom: camera.zoom, near: camera.near, far: camera.far,
@@ -715,31 +720,9 @@ function createBuildingScene(
       context.fillRect(0, source.height, output.width, footer);
       context.fillStyle = "#25372f";
       context.font = `${11 * scale}px sans-serif`;
-      const attribution = [
-        model.source.title ?? model.source.name,
-        model.source.author,
-        model.source.license,
-      ]
-        .filter(Boolean)
-        .join(" / ");
-      context.fillText(
-        attribution,
-        16 * scale,
-        source.height + 20 * scale,
-        output.width - 32 * scale,
-      );
-      context.fillText(
-        "Curated approximate reconstruction / changes: source drawings converted to 3D / not for construction",
-        16 * scale,
-        source.height + 38 * scale,
-        output.width - 32 * scale,
-      );
-      context.fillText(
-        model.source.licenseUrl ?? `Source SHA-256: ${model.source.sha256}`,
-        16 * scale,
-        source.height + 54 * scale,
-        output.width - 32 * scale,
-      );
+      // A designed model is described as designed, with its model revision; a reconstruction keeps its source wording (modelExportFooter.ts).
+      const footerLines = modelExportFooterLines(model.source, { designed: designedScene, sceneSha256: binding.sceneSha256 });
+      footerLines.forEach((line, index) => context.fillText(line, 16 * scale, source.height + [20, 38, 54][index]! * scale, output.width - 32 * scale));
       const exported = recordedView ? withRecordedViewNote(output, recordedView.annotation, scale) : output;
       if (!exported) { onError("The recorded-view note could not be added to this image export."); return; }
       anchor.href = exported.toDataURL("image/png");
@@ -991,6 +974,8 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
   const appearance = appearanceForCurrentProject(appearanceSession, job.id);
   const appearanceLoaded = appearanceSessionIsCurrent(appearanceSession, job.id);
   const preferenceWarning = appearanceWarning.projectId === job.id ? appearanceWarning.value : null;
+  // R-07: restoring a recorded view applies its Visual settings to the scene at once and makes them the project's settings.
+  const restoreAppearance = (value: Readonly<BuildingAppearance>) => { const next = { ...value }; api.current?.appearance(next); setAppearance(next); };
   const setAppearance = (value: BuildingAppearance) => {
     const projectId = job.id;
     setAppearanceSession((current) => current.projectId === projectId
@@ -1207,6 +1192,8 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
     const pending = pendingViewRestore();
     if (!pending || !api.current || !model || !sceneDigest || (!matched && !previewMode && !designed)) return;
     if (pending.projectId !== job.id || pending.sceneSha256 !== sceneDigest || pending.documentId !== (designed ? "designed" : binary?.documentId ?? config.id)) return;
+    // R-07: a record that kept Visual settings puts them back too (they are the project's settings again from here), before the camera.
+    if (pending.appearance) restoreAppearance(pending.appearance);
     const restoredOptions: ViewOptions = { ...pending.view, visibility: pending.visibility ?? EMPTY_MODEL_VISIBILITY, section: pending.section ? sectionForModelBounds(pending.section, model.bounds) : createModelSection(model.bounds), sectionScope: optionsScope };
     api.current.options(restoredOptions);
     setOptions(restoredOptions);

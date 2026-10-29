@@ -1,0 +1,111 @@
+{
+  "note": "Each break was applied alone to the committed costControl.ts at 4d70e4bde (the E-14 code at 3829570fa merged with wave 12's 05937e5d9), costControl.test.ts was run (20/20 green before each), and the file was restored. Every break turned at least one test red.",
+  "total": 9,
+  "red": 9,
+  "mutations": [
+    {
+      "file": "src/studio/pricing/costControl.ts",
+      "test": "src/studio/pricing/costControl.test.ts",
+      "name": "the forecast leaves out the cost to date",
+      "from": "    if (e.type === \"cost-recorded\") { costsSoFar += toMinor(e.amount); costCount++; continue; }",
+      "to": "    if (e.type === \"cost-recorded\") { costCount++; continue; }",
+      "failCount": 3,
+      "failingTests": [
+        "E-14 forecast: forecast final cost is the cost to date plus the estimate to complete, and the variance is against the approved total",
+        "E-14 forecast: the latest forecast counts and earlier ones are kept; a cost recorded after it is flagged, not counted twice",
+        "E-14 forecast: every figure is typed and sourced; zero to complete is allowed; the record cites the quote and survives a reload"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/costControl.ts",
+      "test": "src/studio/pricing/costControl.test.ts",
+      "name": "a cost recorded after the forecast is counted in it (counted twice)",
+      "from": "const etc = toMinor(e.estimateToComplete), final = costsSoFar + etc, variance = total - final;",
+      "to": "const etc = toMinor(e.estimateToComplete), final = spent + etc, variance = total - final;",
+      "failCount": 1,
+      "failingTests": [
+        "E-14 forecast: the latest forecast counts and earlier ones are kept; a cost recorded after it is flagged, not counted twice"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/costControl.ts",
+      "test": "src/studio/pricing/costControl.test.ts",
+      "name": "the variance is taken the wrong way round",
+      "from": "const etc = toMinor(e.estimateToComplete), final = costsSoFar + etc, variance = total - final;",
+      "to": "const etc = toMinor(e.estimateToComplete), final = costsSoFar + etc, variance = final - total;",
+      "failCount": 2,
+      "failingTests": [
+        "E-14 forecast: forecast final cost is the cost to date plus the estimate to complete, and the variance is against the approved total",
+        "E-14 forecast: the latest forecast counts and earlier ones are kept; a cost recorded after it is flagged, not counted twice"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/costControl.ts",
+      "test": "src/studio/pricing/costControl.test.ts",
+      "name": "the variance ignores approved variations",
+      "from": "const etc = toMinor(e.estimateToComplete), final = costsSoFar + etc, variance = total - final;",
+      "to": "const etc = toMinor(e.estimateToComplete), final = costsSoFar + etc, variance = original - final;",
+      "failCount": 2,
+      "failingTests": [
+        "E-14 forecast: forecast final cost is the cost to date plus the estimate to complete, and the variance is against the approved total",
+        "E-14 forecast: the latest forecast counts and earlier ones are kept; a cost recorded after it is flagged, not counted twice"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/costControl.ts",
+      "test": "src/studio/pricing/costControl.test.ts",
+      "name": "the first forecast counts instead of the latest",
+      "from": "return { forecasts, forecast: forecasts.at(-1) ?? null, quoteId,",
+      "to": "return { forecasts, forecast: forecasts[0] ?? null, quoteId,",
+      "failCount": 1,
+      "failingTests": [
+        "E-14 forecast: the latest forecast counts and earlier ones are kept; a cost recorded after it is flagged, not counted twice"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/costControl.ts",
+      "test": "src/studio/pricing/costControl.test.ts",
+      "name": "costs since the forecast are not counted",
+      "from": "  for (const f of forecasts) f.costsSinceForecast += costCount;",
+      "to": "  for (const f of forecasts) f.costsSinceForecast = 0;",
+      "failCount": 1,
+      "failingTests": [
+        "E-14 forecast: the latest forecast counts and earlier ones are kept; a cost recorded after it is flagged, not counted twice"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/costControl.ts",
+      "test": "src/studio/pricing/costControl.test.ts",
+      "name": "over the approved total is not flagged",
+      "from": "overApproved: variance < 0n,",
+      "to": "overApproved: false,",
+      "failCount": 2,
+      "failingTests": [
+        "E-14 forecast: forecast final cost is the cost to date plus the estimate to complete, and the variance is against the approved total",
+        "E-14 forecast: the latest forecast counts and earlier ones are kept; a cost recorded after it is flagged, not counted twice"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/costControl.ts",
+      "test": "src/studio/pricing/costControl.test.ts",
+      "name": "the check does not tie the forecast to the latest",
+      "from": "    && JSON.stringify(r.forecast) === JSON.stringify(r.forecasts.at(-1) ?? null);",
+      "to": "    && true;",
+      "failCount": 1,
+      "failingTests": [
+        "E-14 forecast: the independent check catches a tampered forecast"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/costControl.ts",
+      "test": "src/studio/pricing/costControl.test.ts",
+      "name": "the check does not re-derive the forecast final",
+      "from": "r.forecasts.every(f => f.forecastFinalMinor === f.costToDateAtForecastMinor + f.estimateToCompleteMinor && ",
+      "to": "r.forecasts.every(f => ",
+      "failCount": 1,
+      "failingTests": [
+        "E-14 forecast: the independent check catches a tampered forecast"
+      ]
+    }
+  ]
+}

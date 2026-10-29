@@ -63,6 +63,7 @@ test("the lighting issues read as plain sentences too", () => {
 });
 
 test("the protection issues read as plain sentences too", () => {
+  assert.equal(electricalIssueSentence({ kind: "fault-assumption-set-not-recorded" }), "No revisioned fault assumption set is attached. Add the supplied set id, revision and source reference before treating this comparison as version-bound.");
   assert.equal(electricalIssueSentence({ kind: "duplicate-circuit-id", circuitId: "C1" }), "Circuit C1 is listed more than once. Only the first entry is used.");
   assert.equal(electricalIssueSentence({ kind: "duplicate-device-id", deviceId: "D1" }), "Device D1 is listed more than once. Only the first entry is used.");
   assert.equal(electricalIssueSentence({ kind: "device-for-unknown-circuit", deviceId: "D1", circuitId: "C9" }), "Device D1 protects circuit C9, which is not in the list of circuits.");
@@ -186,4 +187,18 @@ test("instrumentation schedule findings read as actionable sentences", () => {
     assert.ok(sentence.length > 20, sentence);
     assert.ok(!sentence.includes(issue.kind) && !sentence.includes("{"), `${issue.kind}: ${sentence}`);
   }
+});
+
+test("a reused controls terminal identifies its device, terminal, mappings, sources and next step", () => {
+  assert.equal(
+    electricalIssueSentence({
+      kind: "duplicate-control-terminal",
+      device: "PLC-SYN-1",
+      terminal: "TB-SYN-1",
+      tags: ["AI-101", "AI-102"],
+      channels: ["AI-SYN-01", "AI-SYN-02"],
+      sourceReferences: ["Synthetic I/O table, row 2", "Synthetic I/O table, row 3"],
+    }),
+    "Device PLC-SYN-1 terminal TB-SYN-1 is mapped more than once to tags AI-101, AI-102 on channels AI-SYN-01, AI-SYN-02 in Synthetic I/O table, row 2; Synthetic I/O table, row 3. Check the supplied mapping.",
+  );
 });

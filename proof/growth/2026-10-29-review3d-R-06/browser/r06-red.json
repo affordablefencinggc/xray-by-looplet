@@ -1,0 +1,101 @@
+{
+  "schema": "xray.r06.caroline-gables-integrity/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "mode": "expected-red",
+  "startedAt": "2026-10-29T10:12:28.322Z",
+  "source": {
+    "commit": "70c7d9f423644731a3771c6e6c5eb3c64823bdcb",
+    "changes": "M public/models/caroline/source-building.json"
+  },
+  "fixtures": {
+    "model": {
+      "path": "public/models/caroline/source-building.json",
+      "sha256": "c8451663dcb5430dfe7fdaa0dec40e31785c3943eb7c9b4d9ad3ccc28d23e0f8",
+      "objects": 1180,
+      "faces": 15227
+    }
+  },
+  "input": "Playwright bundled Chromium headless; real clicks and a real pointer drag",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "caroline-shown",
+          "meshCount": 1180
+        },
+        {
+          "id": "check-mesh",
+          "text": "Checked 15,227 faces; skipped 0 degenerate or invalid faces. Tolerance: 0.001 m. Same-facing coplanar triangle faces in Roof edge flashing, face 1, and Roof edge flashing, face 0, have matching corners within 0.001 model units. Isolate both affected parts and review the model. Isolate and highlight Same-facing coplanar triangle faces in Roof edge flashing, face 0, and Roof edge flashing, face 1, h",
+          "checkedFaces": 15227,
+          "findings": 8
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "checks": [
+        {
+          "id": "caroline-shown",
+          "meshCount": 1180
+        },
+        {
+          "id": "check-mesh",
+          "text": "Checked 15,227 faces; skipped 0 degenerate or invalid faces. Tolerance: 0.001 m. Same-facing coplanar triangle faces in Roof edge flashing, face 1, and Roof edge flashing, face 0, have matching corners within 0.001 model units. Isolate both affected parts and review the model. Isolate and highlight Same-facing coplanar triangle faces in Roof edge flashing, face 0, and Roof edge flashing, face 1, h",
+          "checkedFaces": 15227,
+          "findings": 8
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs-red/desktop-1280x800/01-caroline.png",
+      "label": "Caroline in the 3D viewer",
+      "bytes": 181501,
+      "sha256": "9553ec90f5b1ffca09976a97d54f91eaf6c61bec5c50c6af9f00feda04d8eacf"
+    },
+    {
+      "file": "runs-red/desktop-1280x800/02-caroline-gable-end.png",
+      "label": "Turned toward a gable end: the gable meets the roof slopes",
+      "bytes": 167581,
+      "sha256": "fd545b216e77dd72cbd8613ebf6c95767c75be03b233a9b153d6cc304cc1b02d"
+    },
+    {
+      "file": "runs-red/desktop-1280x800/03-check-mesh.png",
+      "label": "Check mesh on Caroline",
+      "bytes": 164164,
+      "sha256": "f12a5fe1a126abfdde049e7bbe20f9e8dddcb7d82cc6a30278eb3d7a11d98601"
+    },
+    {
+      "file": "runs-red/tablet-834x1112/01-caroline.png",
+      "label": "Caroline in the 3D viewer",
+      "bytes": 154623,
+      "sha256": "f83fd0f52f771bc1fc8eb63cb947ea4819e89c02251003702d893e0fe6b57509"
+    },
+    {
+      "file": "runs-red/tablet-834x1112/02-caroline-gable-end.png",
+      "label": "Turned toward a gable end: the gable meets the roof slopes",
+      "bytes": 143067,
+      "sha256": "ffc37c249af553be7a8dd3bda0f28b511edd86a40be1b0d8d21f71f0c8fc7988"
+    },
+    {
+      "file": "runs-red/tablet-834x1112/03-check-mesh.png",
+      "label": "Check mesh on Caroline",
+      "bytes": 123259,
+      "sha256": "6d54c194792d21395531a122fb893b02e5e2a8c8c1cdb81a95d69d905d81d38d"
+    }
+  ],
+  "failures": [
+    {
+      "viewport": "desktop-1280x800",
+      "error": "no findings  8 !== 0 "
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "error": "no findings  8 !== 0 "
+    }
+  ],
+  "browserErrors": [],
+  "result": "RED-AS-EXPECTED"
+}
