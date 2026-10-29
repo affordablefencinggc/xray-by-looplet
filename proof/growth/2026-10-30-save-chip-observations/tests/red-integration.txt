@@ -1,0 +1,207 @@
+▶ Resolve before generating
+  ✔ drops an assumption the reviewer has accepted since the check, and keeps everything else (1.0261ms)
+  ✔ once every listed assumption is accepted the list is empty, so the panel leaves its issue list (0.7125ms)
+  ✖ the panel is given the current list, and a missing reviewer is a recipe notice, not a failed build (1.3785ms)
+✖ Resolve before generating (4.0943ms)
+file:///C:/repos/xray-engine-w-reprove/src/studio/saveChip.ts:2
+import { moduleFailureSentence, saveStateOf } from "./projectIdentity.ts";
+         ^^^^^^^^^^^^^^^^^^^^^
+SyntaxError: The requested module './projectIdentity.ts' does not provide an export named 'moduleFailureSentence'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:327:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:431:5)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.19.0
+Assertion failed: !(handle->flags & UV_HANDLE_CLOSING), file src\win\async.c, line 94
+✖ src\studio\saveChip.test.ts (229.3907ms)
+ℹ tests 4
+ℹ suites 1
+ℹ pass 2
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 245.9501
+
+✖ failing tests:
+
+test at src\studio\bomCurrentIssues.test.ts:34:3
+✖ the panel is given the current list, and a missing reviewer is a recipe notice, not a failed build (1.3785ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /compileIssues=\{currentBomIssues\(compileIssues, activeRecipes\)\}/. Input:
+  
+  "import {ArchitectWorkspace} from './architect/ArchitectWorkspace';\n" +
+    "import { McpConnectionButton } from './McpConnectionButton';\n" +
+    "import { PrintedScaleAction } from './PrintedScaleAction';\n" +
+    'import { measureNotice } from "./measureNotice";\n' +
+    'import { showScaleCard } from "./scaleCardLink";\n' +
+    'import { measuringBlockedReason } from "./measureGate";\n' +
+    "import { CadViewScaleAction } from './CadViewScaleAction';\n" +
+    "import { CadEngineQuantities } from './CadEngineQuantities';\n" +
+    "import { TakeoffItemsPanel } from './TakeoffItemsPanel';\n" +
+    "import { EvidenceHighlightNotice } from './CadSheetProvider';\n" +
+    'import { CLOSE_SETTINGS_EVENT } from "./railLayout";\n' +
+    'import { WorkspaceRails } from "./WorkspaceRails";\n' +
+    'import { WorkflowNavigation } from "./WorkflowNavigation";\n' +
+    'import { WorkspaceDialog } from "./WorkspaceDialog";\n' +
+    'import { AdjustableTopRow } from "./AdjustableTopRow";\n' +
+    'import { LoopletMark } from "./LoopletMark";\n' +
+    'import { useAnyBusy, useReportBusy } from "./busyIndicator";\n' +
+    'import { SourceComponentsProvider, SourceComponentsList, SourceComponentsInspector, useSourceComponents } from "./SourceComponents";\n' +
+    'import { SourceModelPartsProvider } from "./SourceModelPartsContext.tsx";\n' +
+    'import { CapabilitiesChecklist } from "./CapabilitiesChecklist";\n' +
+    'import { SettingsRail, AccountButton, type SettingsSection } from "./SettingsRail";\n' +
+    'import "./workspacePanels.css";\n' +
+    'import "./surfaceContrast.css";\n' +
+    'import { useEffect, useMemo, useRef, useState } from "react";\n' +
+    'import { summarizeProfessionalCoverage, type ProfessionalCoverageSummary } from "./professionalCoverageSummary";\n' +
+    'import { AlertTriangle, ArrowUpRight, Check, ChevronDown, ChevronRight, ChevronUp, Download, ExternalLink, FileUp, FolderOpen, Pencil, Ruler, ScanLine, Search } from "lucide-react";\n' +
+    'import { HOUSE } from "./geometry";\n' +
+    'import { IsoCanvas, PlanCanvas } from "./IsoCanvas";\n' +
+    'import { detectHost, pickAndImportPlans, PlanImportCancelledError } from "./engine";\n' +
+    'import { inspectPlanBytes } from "./documents";\n' +
+    'import { useStudio, type Pane } from "./store";\n' +
+    'import { GettingStarted } from "./GettingStarted";\n' +
+    'import { NextSteps } from "./NextStepsCard";\n' +
+    'import { currentUnitSystem, formatLength, useUnitSystem } from "./units";\n' +
+    'import { installPageKeyScroll } from "./pageKeyScroll";\n' +
+    'import { getImportState, importStatusText, setImportState, useImportState } from "./importProgress";\n' +
+    'import { readLastPane, writeLastPane } from "./lastPane";\n' +
+    'import { requestWorksheet } from "./industries/industryChoice";\n' +
+    'import { EVIDENCE_LAYERS_HINT, GLOSSARY, MODEL_VIEWS_HINT } from "./glossary";\n' +
+    'import { initialDesignMode, readDesignMode, writeDesignMode } from "./designMode";\n' +
+    'import { isAuthoredDesignExportName } from "./authoredExport";\n' +
+    'import { projectNameLabel, saveStateOf } from "./projectIdentity";\n' +
+    'import { useModuleSaveFailures } from "./persistence/moduleSaveStatus";\n' +
+    'import { ExportLogPanel } from "./ExportLogPanel";\n' +
+    'import { ModelCheckPanel } from "./ModelCheckPanel";\n' +
+    'import { logExport } from "./exportLogBrowser";\n' +
+    'import { CommandPalette } from "./CommandPalette";\n' +
+    'import { landingPane, loadRolePreset } from "./rolePreset";\n' +
+    'import { isPaletteShortcut } from "./paletteCommands";\n' +
+    'import { handleStudioKeyDown, shouldIgnoreShortcuts } from "./shortcuts";\n' +
+    'import { WorkspaceDiagnostics } from "./WorkspaceDiagnostics.tsx";\n' +
+    'import { ProjectPlanSwitcher } from "./ProjectPlanSwitcher";\n' +
+    'import { ProjectLibrary } from "./ProjectLibrary";\n' +
+    'import { ProjectBackups } from "./ProjectBackups";\n' +
+    'import { ProjectDetails } from "./ProjectDetails";\n' +
+    'import { SourceDrawingRegister } from "./SourceDrawingRegister";\n' +
+    'import { SupportingDocumentRegister } from "./SupportingDocumentRegister";\n' +
+    'import { ProjectRecoveryNotice, ProjectSaveFailure } from "./ProjectRecoveryNotice";\n' +
+    'import { SheetManager } from "./SheetManager";\n' +
+    'import { ResizablePlan } from "./SheetsResize";\n' +
+    'import { useSheetLifecycle } from "./useSheetLifecycle.ts";\n' +
+    'import { PriceBookPanel } from "./pricing/PriceBookPanel";\n' +
+    'import { bomLineKey } from "./pricing/bomPricing";\n' +
+    'import { sheetDisplayName } from "./sourceSheetTitles";\n' +
+    'import type { PriceBookSession } from "./pricing/priceBooks";\n' +
+    'import { IndustryDraftWorkbench } from "./industries/IndustryDraftWorkbench";\n' +
+    'import { readIndustryDraftLibrary } from "./industries/draftStorage.ts";\n' +
+    'import { electricalFormSchema, evaluateElectricalForm } from "./industries/electrical/electricalForm.ts";\n' +
+    'import { buildElectricalSummary, localElectricalSummaryDate } from "./industries/electrical/electricalSummary.ts";\n' +
+    'import { QS_HIGHLIGHT_EVENT, qsHighlightRequestSchema } from "./industries/quantity-surveying/qsEntityHighlight";\n' +
+    'import { QsMeasuredGeometryPreview } from "./industries/quantity-surveying/QsMeasuredGeometryPreview";\n' +
+    'import { QsMeasuredGeometryScope } from "./industries/quantity-surveying/QsMeasuredGeometryScope";\n' +
+    'import { qsMeasuredGeometry } from "./industries/quantity-surveying/qsMeasuredGeometry";\n' +
+    'import { SourceAreaEditor } from "./SourceAreaEditor";\n' +
+    'import { measureSourceArea, measureSourcePerimeter } from "./sourceAreaMeasurement";\n' +
+    'import { computeTakeoffTotals, listTakeoffMeasurements } from "./takeoffItems.ts";\n' +
+    'import { MarkupAreaBasis } from "./takeoffAreaBasis.ts";\n' +
+    'import { takeoffQuantityOffers } from "./pricing/takeoffQuantities.ts";\n' +
+    'import { MarkupQuantity, markupQuantityMeasurements } from "./MarkupQuantity.tsx";\n' +
+    'import { invalidateModelViews, markModelShown } from "./modelViewSnapshot";\n' +
+    'import { SourceBuildingViewer } from "./SourceBuildingViewer";\n' +
+    'import { SourceModelViewer } from "./SourceModelViewer";\n' +
+    'import { useCadViewFor } from "./useCadView";\n' +
+    'import { SourceTakeoffPanel } from "./SourceTakeoffPanel";\n' +
+    'import { ConnectionTrialPanel, OpenConnectionTrial } from "./ConnectionTrialPanel";\n' +
+    'import { ProjectMaterialsPanel } from "./ProjectMaterialsPanel";\n' +
+    'import { assistantReviewForProject, useLiveAssistant } from "./liveAssistantState";\n' +
+    'import { isProjectActivityBusy, PROJECT_ACTIVITY_BUSY_MESSAGE, useProjectActivity } from "./projectActivity.ts";\n' +
+    'import { CONNECTION_SOURCE } from "./construction/connectionTrial";\n' +
+    'import { ALTITUDE_SHA } from "./construction/altitudeTakeoff";\n' +
+    'import { RenderStudio } from "./RenderStudio";\n' +
+    'import { CalibrationPanel, checkKnownDistance } from "./CalibrationPanel";\n' +
+    'import { calibrationLineageForSheet } from "./calibrationRevision.ts";\n' +
+    'import type { CalibrationLineage } from "./calibrationRevision.ts";\n' +
+    'import { DocumentPreview, SourcePageRotationContext } from "./DocumentPreview";\n' +
+    'import { SheetBookmarks } from "./SourceSheetBookmarks";\n' +
+    'import { PhotoEvidencePanel } from "./PhotoEvidencePanel";\n' +
+    'import { SpecificationPanel } from "./SpecificationPanel";\n' +
+    'import { constructionRunQuantity } from "./construction/runQuantity";\n' +
+    'import { TraceEditorPanel, type TraceEditMode, type TraceMergeEndpoint } from "./TraceEditorPanel";\n' +
+    'import { getQuoteReadiness } from "./quoteReadiness";\n' +
+    'import type { CalibrationInputUnit } from "./calibration";\n' +
+    'import type { GateRecord } from "./domain";\n' +
+    'import type { EditableFenceRun, PlacedGate } from "./tracing";\n' +
+    'import { BomPanel, type BomEvidenceRef, type BomTransportStatus } from "./BomPanel";\n' +
+    'import { compileBomRequest } from "./bomCompiler";\n' +
+    'import type { BomIssue, BomRecipeSet, BomBuildRequest } from "./bomContract";\n' +
+    'import { acceptRecipeAssumption, changeRecipeBayLayout, createCandidateFencingRecipeSet, reopenRecipeAssumption } from "./fencingRecipes";\n' +
+    'import { createTauriBomAdapter } from "./bomTauriAdapter";\n' +
+    'import { runBomTransport, sameBomSourceBinding } from "./bomTransport";\n' +
+    'import { loadFencingRecipeSet, saveFencingRecipeSet } from "./fencingRecipePersistence";\n' +
+    'import { storeFailureText } from "../lib/storageFailure";\n' +
+    '// [PROVENANCE] Header "New" button: starts a genuinely empty project.\n' +
+    'import { switchProject } from "./assistant/projectSwitch";\n' +
+    'import { saveFencingJob } from "./persistence";\n' +
+    'import { LineworkStatus } from "./LineworkStatus";\n' +
+    'import { selectionIds } from "./store";\n' +
+    'import { POLAR_STEPS } from "./linework.ts";\n' +
+    'import { isShapeTool, SHAPE_CLICKS } from "./shapes.ts";\n' +
+    'import { activePlanForCurrentProject } from "./activePlanScope.ts";\n' +
+    'import { defaultModelPaneMode } from "./modelPaneMode.ts";\n' +
+    '\n' +
+    'const PANES: { id: Pane; label: string }[] = [\n' +
+    '  { id: "overview", label: "Overview" },\n' +
+    '  { id: "sheets", label: "Sheets" },\n' +
+    '  { id: "measure", label: "Measure" },\n' +
+    '  { id: "sketch", label: "Sketch" },\n' +
+    '  { id: "components", label: "Components" },\n' +
+    '  { id: "model", label: "Model" },\n' +
+    '  { id: "render", label: "Render" },\n' +
+    '  { id: "review", label: "Review" },\n' +
+    '  { id: "cost", label: "Cost" },\n' +
+    '  { id: "proof", label: "Proof" },\n' +
+    '];\n' +
+    '\n' +
+    'export function Studio() {\n' +
+    '  const pane = useStudio(s => s.pane);\n' +
+    '  return <WorkspaceRails pane={pane}><SourceComponentsProvider><SourceModelPartsProvider><StudioContent /></SourceModelPartsProvider></SourceComponentsProvider></WorkspaceRails>;\n' +
+    '}\n' +
+    '\n' +
+    'function StudioContent() {\n' +
+    '  const s = useStudio();\n' +
+    '  // B-02: module records of the open project whose last write did not land; the save chip names them instead of saying "Saved".\n' +
+    '  const moduleSaveFailures = useModuleSaveFailures(s.job.id);\n' +
+    '  const projectActivityBusy = useProjectActivity(state => state.activeActivities > 0 || state.switching);\n' +
+    '  const hydrating = (!s.persistenceHydrated && s.hydrationStatus !== "error") || s.hydrationStatus === "loading";\n' +
+    '  const busy = useAnyBusy() || projectActivityBusy || hydrating;\n' +
+    '  const [projectMenuOpen, setProjectMenuOpen] = useState(false);\n' +
+    '  const [renameOnOpen, setRenameOnOpen] = useState(false);\n' +
+    '  // U-13: the page never scrolls, the main panel does, so page keys with nothing focused go to it.\n' +
+    '  useEffect(() => installPageKeyScroll(document, () => document.querySelector(".workspace-central-content")), []);\n' +
+    '  // The screen the person was on is remembered per project, so reopening the app lands there and not on Drawings.\n' +
+    '  // The first run after loading only lets the opening screen be chosen (below); every later change of screen is remembered.\n' +
+    '  const paneOpened = useRef(false);\n' +
+    '  useEffect(() => {\n' +
+    '    if (s.hydrationStatus !== "ready")'... 135466 more characters
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/bomCurrentIssues.test.ts:36:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `import {ArchitectWorkspace} from './architect/ArchitectWorkspace';\nimport { McpConnectionButton } from './McpConnectionButton';\nimport { PrintedScaleAction } from './PrintedScaleAction';\nimport { measureNotice } from "./measureNotice";\nimport { showScaleCard } from "./scaleCardLink";\nimport { measuringBlockedReason } from "./measureGate";\nimport { CadViewScaleAction } from './CadViewScaleAction';\nimport { CadEngineQuantities } from './CadEngineQuantities';\nimport { TakeoffItemsPanel } from './TakeoffItemsPanel';\nimport { EvidenceHighlightNotice } from './CadSheetProvider';\nimport { CLOSE_SETTINGS_EVENT } from "./railLayout";\nimport { WorkspaceRails } from "./WorkspaceRails";\nimport { WorkflowNavigation } from "./WorkflowNavigation";\nimport { WorkspaceDialog } from "./WorkspaceDialog";\nimport { AdjustableTopRow } from "./AdjustableTopRow";\nimport { LoopletMark } from "./LoopletMark";\nimport { useAnyBusy, useReportBusy } from "./busyIndicator";\nimport { SourceComponentsProvider, SourceComponentsList, SourceComponentsInspector, useSourceComponents } from "./SourceComponents";\nimport { SourceModelPartsProvider } from "./SourceModelPartsContext.tsx";\nimport { CapabilitiesChecklist } from "./CapabilitiesChecklist";\nimport { SettingsRail, AccountButton, type SettingsSection } from "./SettingsRail";\nimport "./workspacePanels.css";\nimport "./surfaceContrast.css";\nimport { useEffect, useMemo, useRef, useState } from "react";\nimport { summarizeProfessionalCoverage, type ProfessionalCoverageSummary } from "./professionalCoverageSummary";\nimport { AlertTriangle, ArrowUpRight, Check, ChevronDown, ChevronRight, ChevronUp, Download, ExternalLink, FileUp, FolderOpen, Pencil, Ruler, ScanLine, Search } from "lucide-react";\nimport { HOUSE } from "./geometry";\nimport { IsoCanvas, PlanCanvas } from "./IsoCanvas";\nimport { detectHost, pickAndImportPlans, PlanImportCancelledError } from "./engine";\nimport { inspectPlanBytes } from "./documents";\nimport { useStudio, type Pane } from "./store";\nimport { GettingStarted } from "./GettingStarted";\nimport { NextSteps } from "./NextStepsCard";\nimport { currentUnitSystem, formatLength, useUnitSystem } from "./units";\nimport { installPageKeyScroll } from "./pageKeyScroll";\nimport { getImportState, importStatusText, setImportState, useImportState } from "./importProgress";\nimport { readLastPane, writeLastPane } from "./lastPane";\nimport { requestWorksheet } from "./industries/industryChoice";\nimport { EVIDENCE_LAYERS_HINT, GLOSSARY, MODEL_VIEWS_HINT } from "./glossary";\nimport { initialDesignMode, readDesignMode, writeDesignMode } from "./designMode";\nimport { isAuthoredDesignExportName } from "./authoredExport";\nimport { projectNameLabel, saveStateOf } from "./projectIdentity";\nimport { useModuleSaveFailures } from "./persistence/moduleSaveStatus";\nimport { ExportLogPanel } from "./ExportLogPanel";\nimport { ModelCheckPanel } from "./ModelCheckPanel";\nimport { logExport } from "./exportLogBrowser";\nimport { CommandPalette } from "./CommandPalette";\nimport { landingPane, loadRolePreset } from "./rolePreset";\nimport { isPaletteShortcut } from "./paletteCommands";\nimport { handleStudioKeyDown, shouldIgnoreShortcuts } from "./shortcuts";\nimport { WorkspaceDiagnostics } from "./WorkspaceDiagnostics.tsx";\nimport { ProjectPlanSwitcher } from "./ProjectPlanSwitcher";\nimport { ProjectLibrary } from "./ProjectLibrary";\nimport { ProjectBackups } from "./ProjectBackups";\nimport { ProjectDetails } from "./ProjectDetails";\nimport { SourceDrawingRegister } from "./SourceDrawingRegister";\nimport { SupportingDocumentRegister } from "./SupportingDocumentRegister";\nimport { ProjectRecoveryNotice, ProjectSaveFailure } from "./ProjectRecoveryNotice";\nimport { SheetManager } from "./SheetManager";\nimport { ResizablePlan } from "./SheetsResize";\nimport { useSheetLifecycle } from "./useSheetLifecycle.ts";\nimport { PriceBookPanel } from "./pricing/PriceBookPanel";\nimport { bomLineKey } from "./pricing/bomPricing";\nimport { sheetDisplayName } from "./sourceSheetTitles";\nimport type { PriceBookSession } from "./pricing/priceBooks";\nimport { IndustryDraftWorkbench } from "./industries/IndustryDraftWorkbench";\nimport { readIndustryDraftLibrary } from "./industries/draftStorage.ts";\nimport { electricalFormSchema, evaluateElectricalForm } from "./industries/electrical/electricalForm.ts";\nimport { buildElectricalSummary, localElectricalSummaryDate } from "./industries/electrical/electricalSummary.ts";\nimport { QS_HIGHLIGHT_EVENT, qsHighlightRequestSchema } from "./industries/quantity-surveying/qsEntityHighlight";\nimport { QsMeasuredGeometryPreview } from "./industries/quantity-surveying/QsMeasuredGeometryPreview";\nimport { QsMeasuredGeometryScope } from "./industries/quantity-surveying/QsMeasuredGeometryScope";\nimport { qsMeasuredGeometry } from "./industries/quantity-surveying/qsMeasuredGeometry";\nimport { SourceAreaEditor } from "./SourceAreaEditor";\nimport { measureSourceArea, measureSourcePerimeter } from "./sourceAreaMeasurement";\nimport { computeTakeoffTotals, listTakeoffMeasurements } from "./takeoffItems.ts";\nimport { MarkupAreaBasis } from "./takeoffAreaBasis.ts";\nimport { takeoffQuantityOffers } from "./pricing/takeoffQuantities.ts";\nimport { MarkupQuantity, markupQuantityMeasurements } from "./MarkupQuantity.tsx";\nimport { invalidateModelViews, markModelShown } from "./modelViewSnapshot";\nimport { SourceBuildingViewer } from "./SourceBuildingViewer";\nimport { SourceModelViewer } from "./SourceModelViewer";\nimport { useCadViewFor } from "./useCadView";\nimport { SourceTakeoffPanel } from "./SourceTakeoffPanel";\nimport { ConnectionTrialPanel, OpenConnectionTrial } from "./ConnectionTrialPanel";\nimport { ProjectMaterialsPanel } from "./ProjectMaterialsPanel";\nimport { assistantReviewForProject, useLiveAssistant } from "./liveAssistantState";\nimport { isProjectActivityBusy, PROJECT_ACTIVITY_BUSY_MESSAGE, useProjectActivity } from "./projectActivity.ts";\nimport { CONNECTION_SOURCE } from "./construction/connectionTrial";\nimport { ALTITUDE_SHA } from "./construction/altitudeTakeoff";\nimport { RenderStudio } from "./RenderStudio";\nimport { CalibrationPanel, checkKnownDistance } from "./CalibrationPanel";\nimport { calibrationLineageForSheet } from "./calibrationRevision.ts";\nimport type { CalibrationLineage } from "./calibrationRevision.ts";\nimport { DocumentPreview, SourcePageRotationContext } from "./DocumentPreview";\nimport { SheetBookmarks } from "./SourceSheetBookmarks";\nimport { PhotoEvidencePanel } from "./PhotoEvidencePanel";\nimport { SpecificationPanel } from "./SpecificationPanel";\nimport { constructionRunQuantity } from "./construction/runQuantity";\nimport { TraceEditorPanel, type TraceEditMode, type TraceMergeEndpoint } from "./TraceEditorPanel";\nimport { getQuoteReadiness } from "./quoteReadiness";\nimport type { CalibrationInputUnit } from "./calibration";\nimport type { GateRecord } from "./domain";\nimport type { EditableFenceRun, PlacedGate } from "./tracing";\nimport { BomPanel, type BomEvidenceRef, type BomTransportStatus } from "./BomPanel";\nimport { compileBomRequest } from "./bomCompiler";\nimport type { BomIssue, BomRecipeSet, BomBuildRequest } from "./bomContract";\nimport { acceptRecipeAssumption, changeRecipeBayLayout, createCandidateFencingRecipeSet, reopenRecipeAssumption } from "./fencingRecipes";\nimport { createTauriBomAdapter } from "./bomTauriAdapter";\nimport { runBomTransport, sameBomSourceBinding } from "./bomTransport";\nimport { loadFencingRecipeSet, saveFencingRecipeSet } from "./fencingRecipePersistence";\nimport { storeFailureText } from "../lib/storageFailure";\n// [PROVENANCE] Header "New" button: starts a genuinely empty project.\nimport { switchProject } from "./assistant/projectSwitch";\nimport { saveFencingJob } from "./persistence";\nimport { LineworkStatus } from "./LineworkStatus";\nimport { selectionIds } from "./store";\nimport { POLAR_STEPS } from "./linework.ts";\nimport { isShapeTool, SHAPE_CLICKS } from "./shapes.ts";\nimport { activePlanForCurrentProject } from "./activePlanScope.ts";\nimport { defaultModelPaneMode } from "./modelPaneMode.ts";\n\nconst PANES: { id: Pane; label: string }[] = [\n  { id: "overview", label: "Overview" },\n  { id: "sheets", label: "Sheets" },\n  { id: "measure", label: "Measure" },\n  { id: "sketch", label: "Sketch" },\n  { id: "components", label: "Components" },\n  { id: "model", label: "Model" },\n  { id: "render", label: "Render" },\n  { id: "review", label: "Review" },\n  { id: "cost", label: "Cost" },\n  { id: "proof", label: "Proof" },\n];\n\nexport function Studio() {\n  const pane = useStudio(s => s.pane);\n  return <WorkspaceRails pane={pane}><SourceComponentsProvider><SourceModelPartsProvider><StudioContent /></SourceModelPartsProvider></SourceComponentsProvider></WorkspaceRails>;\n}\n\nfunction StudioContent() {\n  const s = useStudio();\n  // B-02: module records of the open project whose last write did not land; the save chip names them instead of saying "Saved".\n  const moduleSaveFailures = useModuleSaveFailures(s.job.id);\n  const projectActivityBusy = useProjectActivity(state => state.activeActivities > 0 || state.switching);\n  const hydrating = (!s.persistenceHydrated && s.hydrationStatus !== "error") || s.hydrationStatus === "loading";\n  const busy = useAnyBusy() || projectActivityBusy || hydrating;\n  const [projectMenuOpen, setProjectMenuOpen] = useState(false);\n  const [renameOnOpen, setRenameOnOpen] = useState(false);\n  // U-13: the page never scrolls, the main panel does, so page keys with nothing focused go to it.\n  useEffect(() => installPageKeyScroll(document, () => document.querySelector(".workspace-central-content")), []);\n  // The screen the person was on is remembered per project, so reopening the app lands there and not on Drawings.\n  // The first run after loading only lets the opening screen be chosen (below); every later change of screen is remembered.\n  const paneOpened = useRef(false);\n  useEffect(() => {\n    if (s.hydrationStatus !== "ready")`... 135466 more characters,
+    expected: /compileIssues=\{currentBomIssues\(compileIssues, activeRecipes\)\}/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\studio\saveChip.test.ts:1:1
+✖ src\studio\saveChip.test.ts (229.3907ms)
+  'test failed'
