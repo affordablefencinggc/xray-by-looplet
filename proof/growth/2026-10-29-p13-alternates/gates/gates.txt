@@ -1,0 +1,14 @@
+Gates for feature/procurement-p04-p13 at 24c4e27b2 (P-13 code 41d0c9612 and test 326315199, on top of the P-04 delivery fb9949e06), 2026-10-29
+
+run-src-tests                    With src/studio/pricing/procurement.test.ts added to the list, because the chief registers it at merge
+                                 (scratchpad copy of the repo runner, which edits nothing): 513 files, 5057 tests, 0 fail.
+npx tsc --noEmit                 exit 0
+npm run build                    exit 0 (build.log keeps the tail)
+planning suites                  34 tests, 0 fail (planning.log)
+node scripts/proof-expiry.mjs    P-13 adds no expiry of its own: it changes only procurement.ts, procurementActions.ts, procurement.test.ts and ProcurementSection.tsx,
+                                 and no verified row names those files. The 10 expired rows in the log come from the base and P-04 (see the P-04 gates).
+unit                             procurement.test.ts: 8/8 (5 P-04 tests and 3 P-13 tests) (unit.log).
+                                 9 break-on-purpose mutations, all red (mutations.json).
+browser                          browser/p13.json: PASS, 2 runs, 16 checks, 6 captures, 0 browser errors, source 326315199 with no uncommitted changes.
+red runs                         browser/p13-red-original-requirement-not-kept.json and browser/p13-red-approval-offered-for-different-unit.json fail at both sizes, as expected.
+new test file                    none beyond procurement.test.ts (already listed for P-04)

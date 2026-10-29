@@ -1,0 +1,81 @@
+{
+  "commit": "326315199",
+  "allRed": true,
+  "mutations": [
+    {
+      "file": "src/studio/pricing/procurement.ts",
+      "name": "alternative allowed with a different unit",
+      "failCount": 1,
+      "failing": [
+        "P-13: an alternative needs a reason and an approver, the same unit, and a real difference"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurement.ts",
+      "name": "alternative allowed for an exact match",
+      "failCount": 2,
+      "failing": [
+        "P-13: an alternative needs a reason and an approver, the same unit, and a real difference",
+        "P-13: a stored alternative whose original requirements or approval were altered is rejected on load"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurement.ts",
+      "name": "original requirement not re-checked on load",
+      "failCount": 1,
+      "failing": [
+        "P-13: a stored alternative whose original requirements or approval were altered is rejected on load"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurement.ts",
+      "name": "substitution not validated on load",
+      "failCount": 1,
+      "failing": [
+        "P-13: a stored alternative whose original requirements or approval were altered is rejected on load"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurementActions.ts",
+      "name": "reason not required",
+      "failCount": 1,
+      "failing": [
+        "P-13: an alternative needs a reason and an approver, the same unit, and a real difference"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurementActions.ts",
+      "name": "approver not required",
+      "failCount": 1,
+      "failing": [
+        "P-13: an alternative needs a reason and an approver, the same unit, and a real difference"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurementActions.ts",
+      "name": "original requirement not kept",
+      "failCount": 3,
+      "failing": [
+        "P-13: an approved alternative keeps the original requirements, the reason and who approved it",
+        "P-13: an alternative needs a reason and an approver, the same unit, and a real difference",
+        "P-13: a stored alternative whose original requirements or approval were altered is rejected on load"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurementActions.ts",
+      "name": "lead time dropped",
+      "failCount": 1,
+      "failing": [
+        "P-13: an approved alternative keeps the original requirements, the reason and who approved it"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurementActions.ts",
+      "name": "refusal ignored",
+      "failCount": 1,
+      "failing": [
+        "P-13: an alternative needs a reason and an approver, the same unit, and a real difference"
+      ]
+    }
+  ]
+}

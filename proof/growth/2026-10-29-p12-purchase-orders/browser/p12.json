@@ -1,0 +1,343 @@
+{
+  "schema": "xray.p12.purchase-orders/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "green",
+  "startedAt": "2026-10-29T05:36:15.619Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "14edad08b27df01bfdb4e938e4b249fa6fd69572",
+    "subject": "feat(p12): purchase orders from matched offer lines at the offered rate; issued only with an approval of the exact quantities and rates, then kept as issued",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "reply-date-typed",
+              "pass": true,
+              "text": "2026-11-05"
+            },
+            {
+              "id": "the-request-text-lists-each-item-with-its-requirements",
+              "pass": true,
+              "text": "Request for quotation RFQ-001\nPrepared by QA estimator on 2026-10-29. Reply by 2026-11-05.\nPrices in AUD, tax excluded, per the unit shown. Please state the grade, size and finish of each product offered, its lead time, and any exclusions.\n\n1. Fence post: 24 ea. Grade C450, Size 65x65x2.5, Finish Galvanised.\n2. Fence rail: 40 ea. Size 2.4 m, Finish Galvanised."
+            },
+            {
+              "id": "more-than-was-asked-is-refused",
+              "pass": true,
+              "text": "Fence rail: 50 ea is more than the 40 ea still to order of the 40 asked."
+            },
+            {
+              "id": "a-draft-cannot-be-issued",
+              "pass": true,
+              "text": "status draft | issue enabled false | Approve this order before issuing it. Only approved quantities and rates are issued."
+            },
+            {
+              "id": "approval-records-who-and-the-lines",
+              "pass": true,
+              "text": "approved | Approved by Project manager on 2026-10-29 for exactly these quantities and rates."
+            },
+            {
+              "id": "a-changed-quantity-withdraws-the-approval",
+              "pass": true,
+              "text": "draft | total 147000 | approval shown 0"
+            },
+            {
+              "id": "the-approved-order-is-issued-and-locked",
+              "pass": true,
+              "text": "issued | Issued by Buyer on 2026-10-29. This order is kept as issued. | edit controls 0"
+            },
+            {
+              "id": "the-order-text-carries-the-approved-lines",
+              "pass": true,
+              "text": "Purchase order PO-001 to Supplier B\nIssued by Buyer on 2026-10-29; approved by Project manager.\n\n1. Fence post: 24 ea at 45 = AUD 1080.00\n2. Fence rail: 30 ea at 13 = AUD 390.00\nTotal AUD 1470.00"
+            },
+            {
+              "id": "after-a-reload-the-order-is-still-issued",
+              "pass": true,
+              "text": "issued | 147000"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "reply-date-typed",
+              "pass": true,
+              "text": "2026-11-05"
+            },
+            {
+              "id": "the-request-text-lists-each-item-with-its-requirements",
+              "pass": true,
+              "text": "Request for quotation RFQ-001\nPrepared by QA estimator on 2026-10-29. Reply by 2026-11-05.\nPrices in AUD, tax excluded, per the unit shown. Please state the grade, size and finish of each product offered, its lead time, and any exclusions.\n\n1. Fence post: 24 ea. Grade C450, Size 65x65x2.5, Finish Galvanised.\n2. Fence rail: 40 ea. Size 2.4 m, Finish Galvanised."
+            },
+            {
+              "id": "more-than-was-asked-is-refused",
+              "pass": true,
+              "text": "Fence rail: 50 ea is more than the 40 ea still to order of the 40 asked."
+            },
+            {
+              "id": "a-draft-cannot-be-issued",
+              "pass": true,
+              "text": "status draft | issue enabled false | Approve this order before issuing it. Only approved quantities and rates are issued."
+            },
+            {
+              "id": "approval-records-who-and-the-lines",
+              "pass": true,
+              "text": "approved | Approved by Project manager on 2026-10-29 for exactly these quantities and rates."
+            },
+            {
+              "id": "a-changed-quantity-withdraws-the-approval",
+              "pass": true,
+              "text": "draft | total 147000 | approval shown 0"
+            },
+            {
+              "id": "the-approved-order-is-issued-and-locked",
+              "pass": true,
+              "text": "issued | Issued by Buyer on 2026-10-29. This order is kept as issued. | edit controls 0"
+            },
+            {
+              "id": "the-order-text-carries-the-approved-lines",
+              "pass": true,
+              "text": "Purchase order PO-001 to Supplier B\nIssued by Buyer on 2026-10-29; approved by Project manager.\n\n1. Fence post: 24 ea at 45 = AUD 1080.00\n2. Fence rail: 30 ea at 13 = AUD 390.00\nTotal AUD 1470.00"
+            },
+            {
+              "id": "after-a-reload-the-order-is-still-issued",
+              "pass": true,
+              "text": "issued | 147000"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "setup: RFQ-001 prepared for the two items",
+      "file": "runs/desktop-1280x800/00-setup-rfq-request-text.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 119902,
+      "sha256": "dec04bec5ce2ae9f27c53105a95dac5c3e9f985dda3d795514c6023528a1cac1"
+    },
+    {
+      "kind": "PO-001 with 50 rails against 40 asked: refused with the reason",
+      "file": "runs/desktop-1280x800/01-over-quantity-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 129815,
+      "sha256": "66232af9ba4cd318a0a77135d247fe23a1ebc4064a2d67772cac90fed19d2f77"
+    },
+    {
+      "kind": "PO-001 draft at the offered rates, 1,600.00: Issue order disabled until approved",
+      "file": "runs/desktop-1280x800/02-draft-cannot-issue.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 111259,
+      "sha256": "436c30e971ddd74798e2c7fb3e36e2876d1ee0a7e89f94b7ee25ccd35ed3754f"
+    },
+    {
+      "kind": "PO-001 issued by Buyer after approval: 24 posts and 30 rails, 1,470.00, no edit controls",
+      "file": "runs/desktop-1280x800/03-issued-order.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 117853,
+      "sha256": "293db0aa9430a97e6b597f712bd9901fb98ff7bbdd321545b14e87c8569b2af3"
+    },
+    {
+      "kind": "setup: RFQ-001 prepared for the two items",
+      "file": "runs/tablet-834x1112/00-setup-rfq-request-text.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 75143,
+      "sha256": "043224bafec5b967fa6315b0af6ee4876ff507d44a46b6e2a04dddfba36db8f1"
+    },
+    {
+      "kind": "PO-001 with 50 rails against 40 asked: refused with the reason",
+      "file": "runs/tablet-834x1112/01-over-quantity-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 94243,
+      "sha256": "441c07adbc0427ce9cedea236549b65200450dfbe063aae18a924fd3e642c69e"
+    },
+    {
+      "kind": "PO-001 draft at the offered rates, 1,600.00: Issue order disabled until approved",
+      "file": "runs/tablet-834x1112/02-draft-cannot-issue.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 71833,
+      "sha256": "18b4fdc5a87ee984c6bdbebbb850cf454ce85c95fc40ea8f4a8a89334aa1391d"
+    },
+    {
+      "kind": "PO-001 issued by Buyer after approval: 24 posts and 30 rails, 1,470.00, no edit controls",
+      "file": "runs/tablet-834x1112/03-issued-order.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 85002,
+      "sha256": "bb04959a5d0836bb83baa08469f97907922a0d9966c4ff714dd74de0f3b2077c"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "reply-date-typed",
+          "pass": true,
+          "text": "2026-11-05"
+        },
+        {
+          "id": "the-request-text-lists-each-item-with-its-requirements",
+          "pass": true,
+          "text": "Request for quotation RFQ-001\nPrepared by QA estimator on 2026-10-29. Reply by 2026-11-05.\nPrices in AUD, tax excluded, per the unit shown. Please state the grade, size and finish of each product offered, its lead time, and any exclusions.\n\n1. Fence post: 24 ea. Grade C450, Size 65x65x2.5, Finish Galvanised.\n2. Fence rail: 40 ea. Size 2.4 m, Finish Galvanised."
+        },
+        {
+          "id": "more-than-was-asked-is-refused",
+          "pass": true,
+          "text": "Fence rail: 50 ea is more than the 40 ea still to order of the 40 asked."
+        },
+        {
+          "id": "a-draft-cannot-be-issued",
+          "pass": true,
+          "text": "status draft | issue enabled false | Approve this order before issuing it. Only approved quantities and rates are issued."
+        },
+        {
+          "id": "approval-records-who-and-the-lines",
+          "pass": true,
+          "text": "approved | Approved by Project manager on 2026-10-29 for exactly these quantities and rates."
+        },
+        {
+          "id": "a-changed-quantity-withdraws-the-approval",
+          "pass": true,
+          "text": "draft | total 147000 | approval shown 0"
+        },
+        {
+          "id": "the-approved-order-is-issued-and-locked",
+          "pass": true,
+          "text": "issued | Issued by Buyer on 2026-10-29. This order is kept as issued. | edit controls 0"
+        },
+        {
+          "id": "the-order-text-carries-the-approved-lines",
+          "pass": true,
+          "text": "Purchase order PO-001 to Supplier B\nIssued by Buyer on 2026-10-29; approved by Project manager.\n\n1. Fence post: 24 ea at 45 = AUD 1080.00\n2. Fence rail: 30 ea at 13 = AUD 390.00\nTotal AUD 1470.00"
+        },
+        {
+          "id": "after-a-reload-the-order-is-still-issued",
+          "pass": true,
+          "text": "issued | 147000"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "reply-date-typed",
+          "pass": true,
+          "text": "2026-11-05"
+        },
+        {
+          "id": "the-request-text-lists-each-item-with-its-requirements",
+          "pass": true,
+          "text": "Request for quotation RFQ-001\nPrepared by QA estimator on 2026-10-29. Reply by 2026-11-05.\nPrices in AUD, tax excluded, per the unit shown. Please state the grade, size and finish of each product offered, its lead time, and any exclusions.\n\n1. Fence post: 24 ea. Grade C450, Size 65x65x2.5, Finish Galvanised.\n2. Fence rail: 40 ea. Size 2.4 m, Finish Galvanised."
+        },
+        {
+          "id": "more-than-was-asked-is-refused",
+          "pass": true,
+          "text": "Fence rail: 50 ea is more than the 40 ea still to order of the 40 asked."
+        },
+        {
+          "id": "a-draft-cannot-be-issued",
+          "pass": true,
+          "text": "status draft | issue enabled false | Approve this order before issuing it. Only approved quantities and rates are issued."
+        },
+        {
+          "id": "approval-records-who-and-the-lines",
+          "pass": true,
+          "text": "approved | Approved by Project manager on 2026-10-29 for exactly these quantities and rates."
+        },
+        {
+          "id": "a-changed-quantity-withdraws-the-approval",
+          "pass": true,
+          "text": "draft | total 147000 | approval shown 0"
+        },
+        {
+          "id": "the-approved-order-is-issued-and-locked",
+          "pass": true,
+          "text": "issued | Issued by Buyer on 2026-10-29. This order is kept as issued. | edit controls 0"
+        },
+        {
+          "id": "the-order-text-carries-the-approved-lines",
+          "pass": true,
+          "text": "Purchase order PO-001 to Supplier B\nIssued by Buyer on 2026-10-29; approved by Project manager.\n\n1. Fence post: 24 ea at 45 = AUD 1080.00\n2. Fence rail: 30 ea at 13 = AUD 390.00\nTotal AUD 1470.00"
+        },
+        {
+          "id": "after-a-reload-the-order-is-still-issued",
+          "pass": true,
+          "text": "issued | 147000"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-29T05:37:12.977Z"
+}

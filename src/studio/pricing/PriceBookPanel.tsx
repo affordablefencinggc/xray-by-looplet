@@ -5,6 +5,7 @@ import { ConversionSection } from "./ConversionSection.tsx";
 import { AdjustmentsSection } from "./AdjustmentsSection.tsx";
 import { EscalationSection } from "./EscalationSection.tsx";
 import { SupplierComparisonSection } from "./SupplierComparisonSection.tsx";
+import { ProcurementSection } from "./ProcurementSection.tsx";
 import { CostControlSection } from "./CostControlSection.tsx";
 import { PreliminariesSection } from "./PreliminariesSection.tsx";
 import { ScenariosSection } from "./ScenariosSection.tsx";
@@ -289,6 +290,7 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
       {value && <ScenariosSection library={value} disabled={!!disabled || busy} onSave={save} />}
       {value && <CostControlSection library={value} disabled={!!disabled || busy} onSave={save} />}
       {value && <SupplierComparisonSection library={value} disabled={!!disabled || busy} onSave={save} />}
+      {value && <ProcurementSection library={value} disabled={!!disabled || busy} onSave={save} />}
       {value && <EscalationSection library={value} disabled={!!disabled || busy} onSave={save} />}
       {value && <AdjustmentsSection library={value} disabled={!!disabled || busy} onSave={save} />}
       {value && <ConversionSection library={value} disabled={!!disabled || busy} onSave={save} />}
