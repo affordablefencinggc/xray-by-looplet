@@ -1,0 +1,66 @@
+{
+  "schema": "xray.i01-i03.independent-readers/v1",
+  "baseUrl": "http://127.0.0.1:8136/",
+  "startedAt": "2026-10-29T20:10:14.419Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "b614b730c6094de2b12fa9868b89c87b63eecc19",
+    "srcChanges": ""
+  },
+  "readers": {},
+  "input": "Playwright real mouse clicks on the Export DXF and Export IFC buttons; the downloaded files are read by ezdxf and web-ifc",
+  "runs": [
+    {
+      "name": "phone-390x844",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "checks": [],
+      "screenshots": [
+        {
+          "file": "runs-red-wrong-units/phone-390x844/01-cad-exchange-buttons.png",
+          "label": "The CAD exchange footer with Export DXF and Export IFC",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "bytes": 26656,
+          "sha256": "7fd3b6c516fba3bd969cf715e30fffe0bb296beddfe915d29ad4733d0132f585",
+          "width": 390,
+          "height": 844
+        },
+        {
+          "file": "runs-red-wrong-units/phone-390x844/red-at-wrong-units.png",
+          "label": "Expected-red control: deliberately expect units 3 when independent reader reports the actual units",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "bytes": 33062,
+          "sha256": "8c5194bbf78eb79160a12f98013f59c07213ef8a7c4c2e753229418f7053fde1",
+          "width": 390,
+          "height": 844
+        }
+      ],
+      "files": [
+        {
+          "file": "runs-red-wrong-units/phone-390x844/architect-design.dxf",
+          "suggested": "architect-design.dxf",
+          "bytes": 30682,
+          "sha256": "4ff93713372b124be3f638746abbba805ef8d812ef0448a7036ea34ffba5c9cd"
+        }
+      ],
+      "inputEvents": [
+        "pointer: click Export DXF"
+      ],
+      "expectedRedInput": {
+        "intentionallyExpectedUnits": 3,
+        "observedUnits": 4
+      }
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-29T20:10:19.131Z"
+}

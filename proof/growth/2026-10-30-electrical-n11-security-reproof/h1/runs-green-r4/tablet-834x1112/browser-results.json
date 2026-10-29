@@ -1,0 +1,919 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-29T21:10:28.511Z",
+  "completedAt": "2026-10-29T21:10:35.308Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "b614b730c6094de2b12fa9868b89c87b63eecc19",
+  "origin": "http://127.0.0.1:8129",
+  "sourceTreeClean": false,
+  "sourceHashes": {
+    "fast-cdp.mjs": "3c4c1b00f32d589fa2fe2808315edf5c45977d3091ec37b240fb2aa5cc201930",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:tablet-834x1112-green-r4.scenario.json": "41704c0adb71191cc1a7e24fdfb2f325fc444dc46c661ef82873bfd2811b4c3a"
+  },
+  "scenarioSha256": "41704c0adb71191cc1a7e24fdfb2f325fc444dc46c661ef82873bfd2811b4c3a",
+  "plannedOperations": 73,
+  "completedOperations": 73,
+  "elapsedMs": 6795.5429,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [
+    {
+      "url": "http://127.0.0.1:8129/api/pricing-research",
+      "maximum": 2,
+      "reason": "The idle supplier-availability GET may be aborted when the initial pane unmounts during this worksheet journey; no search request is sent.",
+      "observed": 2
+    }
+  ],
+  "observedCancellations": [
+    {
+      "context": "default",
+      "url": "http://127.0.0.1:8129/api/pricing-research",
+      "reason": "The idle supplier-availability GET may be aborted when the initial pane unmounts during this worksheet journey; no search request is sent.",
+      "event": {
+        "requestId": "66020.1056",
+        "timestamp": 1143138.833461,
+        "type": "Fetch",
+        "errorText": "net::ERR_ABORTED",
+        "canceled": true
+      },
+      "timestamp": "2026-10-29T21:10:32.878Z"
+    },
+    {
+      "context": "default",
+      "url": "http://127.0.0.1:8129/api/pricing-research",
+      "reason": "The idle supplier-availability GET may be aborted when the initial pane unmounts during this worksheet journey; no search request is sent.",
+      "event": {
+        "requestId": "66020.2120",
+        "timestamp": 1143141.081533,
+        "type": "Fetch",
+        "errorText": "net::ERR_ABORTED",
+        "canceled": true
+      },
+      "timestamp": "2026-10-29T21:10:35.125Z"
+    }
+  ],
+  "screenshots": [
+    {
+      "eventId": "c42140f3-aa00-4733-90f8-313130f77a0c",
+      "context": "default",
+      "targetId": "80316C6E435D8C7625D62EB6EB3E9370",
+      "file": "01-typed-device-records.png",
+      "bytes": 71457,
+      "sha256": "3c7d3949c9cde44c25dffdc2a2aa638739c6ce68f0e6267c23d3daa3e51a4731"
+    },
+    {
+      "eventId": "18bc4907-ada7-468d-86f7-e7a2ff91bac7",
+      "context": "default",
+      "targetId": "80316C6E435D8C7625D62EB6EB3E9370",
+      "file": "02-credential-column-refused-and-cleared.png",
+      "bytes": 87702,
+      "sha256": "5ed7f054467e3651195f657b9347d0c8798bc3e731357a0c8cdf74cb48c176f1"
+    },
+    {
+      "eventId": "34947248-fea1-4406-b4cd-425e1fb09036",
+      "context": "default",
+      "targetId": "80316C6E435D8C7625D62EB6EB3E9370",
+      "file": "03-valid-csv-and-separate-record-flag.png",
+      "bytes": 91678,
+      "sha256": "650e30cc25cd5546edff06582a064895032103eaec1357dd4cbc8ac38835ba7c"
+    },
+    {
+      "eventId": "b7013165-dccf-4ada-b7d7-3bd3857288d1",
+      "context": "default",
+      "targetId": "80316C6E435D8C7625D62EB6EB3E9370",
+      "file": "04-calculated-findings-and-status.png",
+      "bytes": 100827,
+      "sha256": "4579e72889263b0a348989739a3fbde2bbdbb4d9a013a02dc959196c60e2a499"
+    },
+    {
+      "eventId": "94cb3a0d-e657-4b22-9d21-468d584f78b8",
+      "context": "default",
+      "targetId": "80316C6E435D8C7625D62EB6EB3E9370",
+      "file": "05-calculated-device-records.png",
+      "bytes": 92431,
+      "sha256": "6ec02e6af31affa7c9770d8c08be8121ed9958fe45b4257156cedcbe4ae52ac3"
+    },
+    {
+      "eventId": "0c35c51d-9ba7-4709-bbfc-6969499fafc7",
+      "context": "default",
+      "targetId": "80316C6E435D8C7625D62EB6EB3E9370",
+      "file": "06-security-records-after-reload.png",
+      "bytes": 100828,
+      "sha256": "3b9ec2dad4ce481ef23662da75ad3936ba6e49b8bcc38534103742ca4af6fdcc"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "default",
+      "elapsedMs": 80.9234,
+      "value": {
+        "created": "default",
+        "targetId": "80316C6E435D8C7625D62EB6EB3E9370"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "init-script",
+      "context": "default",
+      "elapsedMs": 2.5097000000000094,
+      "value": {
+        "identifier": "1"
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 3.0471999999999753,
+      "value": {
+        "width": 834,
+        "height": 1112,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "expect-cancelled-fetch",
+      "context": "http://127.0.0.1:8129/api/pricing-research",
+      "elapsedMs": 0.06229999999999336,
+      "value": {
+        "url": "http://127.0.0.1:8129/api/pricing-research",
+        "maximum": 2,
+        "reason": "The idle supplier-availability GET may be aborted when the initial pane unmounts during this worksheet journey; no search request is sent."
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 19.506500000000017,
+      "value": {
+        "frameId": "80316C6E435D8C7625D62EB6EB3E9370",
+        "url": "http://127.0.0.1:8129/"
+      }
+    },
+    {
+      "index": 5,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 3989.4407,
+      "value": true
+    },
+    {
+      "index": 6,
+      "opcode": "click-selector",
+      "context": "default",
+      "elapsedMs": 230.2534000000005,
+      "value": {
+        "selector": "nav.workflow-nav .workflow-main-tabs button:nth-child(5)",
+        "count": 1,
+        "x": 612,
+        "y": 99,
+        "label": "Estimate",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 7,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 73.15139999999974,
+      "value": true
+    },
+    {
+      "index": 8,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 3.2794999999996435,
+      "value": true
+    },
+    {
+      "index": 9,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 27.54370000000017,
+      "value": true
+    },
+    {
+      "index": 10,
+      "opcode": "select",
+      "context": "default",
+      "elapsedMs": 45.63289999999961,
+      "value": {
+        "selector": "select[aria-label=\"Industry worksheet\"]",
+        "value": "electrical",
+        "tagName": "select",
+        "action": "select"
+      }
+    },
+    {
+      "index": 11,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 29.26009999999951,
+      "value": true
+    },
+    {
+      "index": 12,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 5.760599999999613,
+      "value": true
+    },
+    {
+      "index": 13,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 53.5599000000002,
+      "value": {
+        "role": "button",
+        "name": "Add device record",
+        "exact": true,
+        "backendDOMNodeId": 2784,
+        "point": {
+          "x": 115.546875,
+          "y": 623
+        }
+      }
+    },
+    {
+      "index": 14,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 3.3890000000001237,
+      "value": true
+    },
+    {
+      "index": 15,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 9.789600000000064,
+      "value": {
+        "selector": "input[id$=\"-security-0-id\"]",
+        "value": "CAM-SYN-01",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 16,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 9.746900000000096,
+      "value": {
+        "selector": "input[id$=\"-security-0-type\"]",
+        "value": "CCTV camera",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 17,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 19.76010000000042,
+      "value": {
+        "selector": "input[id$=\"-security-0-area\"]",
+        "value": "Lobby",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 18,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 25.346700000000055,
+      "value": {
+        "selector": "input[id$=\"-security-0-coverage\"]",
+        "value": "Doorway view noted on supplied plan",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 19,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 11.914400000000569,
+      "value": {
+        "selector": "input[id$=\"-security-0-source\"]",
+        "value": "Synthetic plan A, sheet 1",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 20,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 59.80989999999929,
+      "value": {
+        "role": "button",
+        "name": "Add device record",
+        "exact": true,
+        "backendDOMNodeId": 2784,
+        "point": {
+          "x": 115.546875,
+          "y": 623.34375
+        }
+      }
+    },
+    {
+      "index": 21,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 0.6180999999996857,
+      "value": true
+    },
+    {
+      "index": 22,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 3.4290000000000873,
+      "value": {
+        "selector": "input[id$=\"-security-1-id\"]",
+        "value": "CAM-SYN-01",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 23,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 8.12880000000041,
+      "value": {
+        "selector": "input[id$=\"-security-1-type\"]",
+        "value": "CCTV camera",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 24,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 11.61830000000009,
+      "value": {
+        "selector": "input[id$=\"-security-1-area\"]",
+        "value": "Rear door",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 25,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 10.965000000000146,
+      "value": {
+        "selector": "input[id$=\"-security-1-coverage\"]",
+        "value": "Second supplied description for the same id",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 26,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 11.331700000000637,
+      "value": {
+        "selector": "input[id$=\"-security-1-source\"]",
+        "value": "Synthetic plan A, sheet 2",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 27,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 56.1209000000008,
+      "value": {
+        "role": "button",
+        "name": "Add device record",
+        "exact": true,
+        "backendDOMNodeId": 2784,
+        "point": {
+          "x": 115.546875,
+          "y": 622.6875
+        }
+      }
+    },
+    {
+      "index": 28,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 10.616100000000188,
+      "value": true
+    },
+    {
+      "index": 29,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 9.802299999999377,
+      "value": {
+        "selector": "input[id$=\"-security-2-id\"]",
+        "value": "ACCESS-SYN-01",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 30,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 10.114700000000084,
+      "value": {
+        "selector": "input[id$=\"-security-2-type\"]",
+        "value": "Access reader",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 31,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 10.769200000000637,
+      "value": {
+        "selector": "input[id$=\"-security-2-area\"]",
+        "value": "North entry",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 32,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 10.664999999999964,
+      "value": {
+        "selector": "input[id$=\"-security-2-coverage\"]",
+        "value": "Reader location noted on supplied schedule",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 33,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 13.95220000000063,
+      "value": {
+        "selector": "input[id$=\"-security-2-source\"]",
+        "value": "Synthetic access schedule, row 4",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 34,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 82.08389999999963,
+      "value": {
+        "role": "button",
+        "name": "Add device record",
+        "exact": true,
+        "backendDOMNodeId": 2784,
+        "point": {
+          "x": 115.546875,
+          "y": 623.03125
+        }
+      }
+    },
+    {
+      "index": 35,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 0.7099000000007436,
+      "value": true
+    },
+    {
+      "index": 36,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 3.507300000000214,
+      "value": {
+        "selector": "input[id$=\"-security-3-id\"]",
+        "value": "CAM-SYN-03",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 37,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 8.414499999999862,
+      "value": {
+        "selector": "input[id$=\"-security-3-type\"]",
+        "value": "CCTV camera",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 38,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 12.322100000000319,
+      "value": {
+        "selector": "input[id$=\"-security-3-coverage\"]",
+        "value": "Area deliberately left blank",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 39,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 11.856200000000172,
+      "value": {
+        "selector": "input[id$=\"-security-3-source\"]",
+        "value": "Synthetic plan B, sheet 3",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 40,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 10.687399999999798,
+      "value": {
+        "interrupted": false
+      }
+    },
+    {
+      "index": 41,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 110.18289999999979,
+      "value": {
+        "eventId": "c42140f3-aa00-4733-90f8-313130f77a0c",
+        "context": "default",
+        "targetId": "80316C6E435D8C7625D62EB6EB3E9370",
+        "file": "01-typed-device-records.png",
+        "bytes": 71457,
+        "sha256": "3c7d3949c9cde44c25dffdc2a2aa638739c6ce68f0e6267c23d3daa3e51a4731"
+      }
+    },
+    {
+      "index": 42,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 4.454999999999927,
+      "value": {
+        "selector": "[data-security-coverage-import] textarea",
+        "value": "deviceid,devicetype,area,coverage,password\nCAM-SECRET,CCTV,Office,Description,TEST-ONLY-DO-NOT-STORE",
+        "tagName": "textarea",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 43,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 70.67020000000048,
+      "value": {
+        "role": "button",
+        "name": "Import device records",
+        "exact": true,
+        "backendDOMNodeId": 2793,
+        "point": {
+          "x": 139.4765625,
+          "y": 814.5
+        }
+      }
+    },
+    {
+      "index": 44,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 0.7507000000005064,
+      "value": true
+    },
+    {
+      "index": 45,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 3.047599999999875,
+      "value": true
+    },
+    {
+      "index": 46,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 66.96280000000024,
+      "value": {
+        "eventId": "18bc4907-ada7-468d-86f7-e7a2ff91bac7",
+        "context": "default",
+        "targetId": "80316C6E435D8C7625D62EB6EB3E9370",
+        "file": "02-credential-column-refused-and-cleared.png",
+        "bytes": 87702,
+        "sha256": "5ed7f054467e3651195f657b9347d0c8798bc3e731357a0c8cdf74cb48c176f1"
+      }
+    },
+    {
+      "index": 47,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 3.2494000000006054,
+      "value": {
+        "selector": "[data-security-coverage-import] textarea",
+        "value": "deviceid,devicetype,area,coverage\nCAM-SYN-04,CCTV camera,Loading Bay,Description noted on supplied plan\nACCESS-SYN-02,Access reader,West entry,Reader location noted on supplied schedule",
+        "tagName": "textarea",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 48,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 77.39859999999953,
+      "value": {
+        "role": "button",
+        "name": "Import device records",
+        "exact": true,
+        "backendDOMNodeId": 2793,
+        "point": {
+          "x": 139.4765625,
+          "y": 814.5
+        }
+      }
+    },
+    {
+      "index": 49,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 5.099899999999252,
+      "value": true
+    },
+    {
+      "index": 50,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 26.912000000000262,
+      "value": true
+    },
+    {
+      "index": 51,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 67.41930000000048,
+      "value": {
+        "role": "checkbox",
+        "name": "A restricted credential record exists elsewhere (existence only; no credential details are stored here)",
+        "exact": true,
+        "backendDOMNodeId": 2785,
+        "point": {
+          "x": 63,
+          "y": 479.0625
+        }
+      }
+    },
+    {
+      "index": 52,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 115.87810000000081,
+      "value": {
+        "eventId": "34947248-fea1-4406-b4cd-425e1fb09036",
+        "context": "default",
+        "targetId": "80316C6E435D8C7625D62EB6EB3E9370",
+        "file": "03-valid-csv-and-separate-record-flag.png",
+        "bytes": 91678,
+        "sha256": "650e30cc25cd5546edff06582a064895032103eaec1357dd4cbc8ac38835ba7c"
+      }
+    },
+    {
+      "index": 53,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 105.79149999999936,
+      "value": {
+        "role": "button",
+        "name": "Calculate electrical draft",
+        "exact": true,
+        "backendDOMNodeId": 2850,
+        "point": {
+          "x": 119.8515625,
+          "y": 623.4375
+        }
+      }
+    },
+    {
+      "index": 54,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 8.296599999999671,
+      "value": true
+    },
+    {
+      "index": 55,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 27.888500000000022,
+      "value": true
+    },
+    {
+      "index": 56,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 0.7608000000000175,
+      "value": {
+        "left": 54,
+        "right": 765,
+        "viewport": 834,
+        "records": 6
+      }
+    },
+    {
+      "index": 57,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 72.46429999999964,
+      "value": {
+        "eventId": "b7013165-dccf-4ada-b7d7-3bd3857288d1",
+        "context": "default",
+        "targetId": "80316C6E435D8C7625D62EB6EB3E9370",
+        "file": "04-calculated-findings-and-status.png",
+        "bytes": 100827,
+        "sha256": "4579e72889263b0a348989739a3fbde2bbdbb4d9a013a02dc959196c60e2a499"
+      }
+    },
+    {
+      "index": 58,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 0.756399999999303,
+      "value": {
+        "interrupted": false
+      }
+    },
+    {
+      "index": 59,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 72.9319000000005,
+      "value": {
+        "eventId": "94cb3a0d-e657-4b22-9d21-468d584f78b8",
+        "context": "default",
+        "targetId": "80316C6E435D8C7625D62EB6EB3E9370",
+        "file": "05-calculated-device-records.png",
+        "bytes": 92431,
+        "sha256": "6ec02e6af31affa7c9770d8c08be8121ed9958fe45b4257156cedcbe4ae52ac3"
+      }
+    },
+    {
+      "index": 60,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 13.577800000000025,
+      "value": {
+        "frameId": "80316C6E435D8C7625D62EB6EB3E9370",
+        "url": "http://127.0.0.1:8129/"
+      }
+    },
+    {
+      "index": 61,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 549.5707999999995,
+      "value": true
+    },
+    {
+      "index": 62,
+      "opcode": "click-selector",
+      "context": "default",
+      "elapsedMs": 233.22019999999975,
+      "value": {
+        "selector": "nav.workflow-nav .workflow-main-tabs button:nth-child(5)",
+        "count": 1,
+        "x": 612,
+        "y": 99,
+        "label": "Estimate",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 63,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 9.009500000000116,
+      "value": true
+    },
+    {
+      "index": 64,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 0.45049999999991996,
+      "value": true
+    },
+    {
+      "index": 65,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 0.29899999999997817,
+      "value": true
+    },
+    {
+      "index": 66,
+      "opcode": "select",
+      "context": "default",
+      "elapsedMs": 11.323300000000017,
+      "value": {
+        "selector": "select[aria-label=\"Industry worksheet\"]",
+        "value": "electrical",
+        "tagName": "select",
+        "action": "select"
+      }
+    },
+    {
+      "index": 67,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 3.3825999999999112,
+      "value": true
+    },
+    {
+      "index": 68,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 9.03939999999966,
+      "value": true
+    },
+    {
+      "index": 69,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 0.6322000000000116,
+      "value": {
+        "interrupted": false
+      }
+    },
+    {
+      "index": 70,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 66.59849999999915,
+      "value": {
+        "eventId": "0c35c51d-9ba7-4709-bbfc-6969499fafc7",
+        "context": "default",
+        "targetId": "80316C6E435D8C7625D62EB6EB3E9370",
+        "file": "06-security-records-after-reload.png",
+        "bytes": 100828,
+        "sha256": "3b9ec2dad4ce481ef23662da75ad3936ba6e49b8bcc38534103742ca4af6fdcc"
+      }
+    },
+    {
+      "index": 71,
+      "opcode": "errors",
+      "context": null,
+      "elapsedMs": 0.012600000000020373,
+      "value": {
+        "count": 0
+      }
+    },
+    {
+      "index": 72,
+      "opcode": "dispose",
+      "context": "default",
+      "elapsedMs": 8.230899999999565,
+      "value": {
+        "disposed": "default"
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

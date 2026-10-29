@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { takeoffItemSchema, type TakeoffItem } from "./domain.ts";
 import { takeoffEvidenceCsv, takeoffItemsCsv, updateTakeoffItem, type ItemTotal, type TakeoffMeasurement, type TakeoffTotals } from "./takeoffItems.ts";
+import { parseCsv } from "./construction/takeoffTransfer.ts";
 import {
   classificationCells, classificationFor, classificationReport, classificationTree, classificationUse, itemClassificationState, orderedTree, readClassificationHierarchy,
   type ClassificationNode,
@@ -111,8 +112,8 @@ test("T-15: both CSV exports carry the code and full path, mark the residue, and
   const slab = item("i3", "Slab", "area");
   const totals = totalsOf([total(fence, 12.5), total(slab, 30)], [unassigned(4)]);
   const cells = (itemId: string | null) => classificationCells(itemId === "i1" ? itemClassificationState(fence, tree) : itemId === "i3" ? itemClassificationState(slab, tree) : null);
-  // Every cell is quoted and these fixtures hold no quote or comma, so a row splits on the quoted separators.
-  const rows = (csv: string) => csv.replace(/^﻿/, "").trim().split("\r\n").map(line => line.slice(1, -1).split('","'));
+  // Typed numeric CSV cells are plain decimals rather than quoted text.
+  const rows = (csv: string) => parseCsv(csv);
   const tail = (row: string[]) => row.slice(-2);
   const summary = rows(takeoffItemsCsv(totals, "Synthetic drawing", cells));
   assert.deepEqual(tail(summary[0]), ["ClassificationCode", "ClassificationPath"]);
