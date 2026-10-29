@@ -1,0 +1,16 @@
+Break 2 at 58c9e286c: no turn for the input queue before each check
+-  const queueTurn = () => new Promise<void>(resolve => { setTimeout(resolve, 0); });
++  const queueTurn = () => Promise.resolve();
+    ok 1 - does not let a stale Project A completion release Project B's busy lease
+    ok 2 - drops a deferred Project A capture before object URL, click or notice when Project B opens
+    ok 3 - drops a deferred Project A ZIP build before object URL, click or notice when Project B opens
+    ok 4 - revokes a URL and refuses its click if the project changes at the object URL boundary
+    ok 5 - downloads a same-project archive and reports its confirmation
+    ok 6 - keeps the component's visible archive state bound to the current project
+    ok 7 - names each step, and a stop during packing downloads nothing and says nothing was downloaded
+    ok 8 - a stop during collecting never starts packing
+    not ok 9 - a Stop click queued while collecting held the page still counts before packing starts
+    ok 10 - the panel shows the step and a Stop export button while exporting, and says when a stop downloaded nothing
+not ok 1 - Portable archive project scope
+# pass 9
+# fail 1

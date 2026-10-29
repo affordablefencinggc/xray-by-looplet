@@ -1,0 +1,172 @@
+{
+  "schema": "xray.ux.export-stop/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "expectRed": false,
+  "startedAt": "2026-10-29T05:17:48.642Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixture": {
+    "name": "synthetic-large-a.pdf",
+    "bytes": 47186625,
+    "sha256": "f0c27a7597955d595528ee77e277c7a6430d614940beb5ba473b905931e39488",
+    "generator": "proof/growth/2026-10-29-ux-import-progress/fixture/make-large-synthetic-pdf.mjs <out> 45 a"
+  },
+  "source": {
+    "commit": "301b0ac197c5f899562b128b8aeaf64b68b9add8",
+    "subject": "feat(archive): U-08 the portable archive export names its step and can be stopped; a stop downloads nothing",
+    "srcChanges": "M src/studio/persistence/ProjectPortableArchive.scope.test.ts\n M src/studio/persistence/ProjectPortableArchive.tsx"
+  },
+  "input": "real file chooser, Playwright locator clicks; headless installed Chrome; fresh on-disk profile per viewport",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "stop-downloads-nothing",
+          "pass": true,
+          "statusLog": [
+            "Preparing and verifying project files…",
+            "Exporting the archive: collecting saved records and original drawings. Nothing is downloaded until it is packed. Stop export",
+            "Stopping the archive export: the step under way finishes, then nothing is downloaded.",
+            "Archive export stopped. No file was downloaded."
+          ],
+          "downloadsAfterStop": 0
+        },
+        {
+          "id": "finishes-when-left-alone",
+          "pass": true,
+          "file": "New project.xray",
+          "bytes": 47190674,
+          "archiveMs": 2865,
+          "manifestMs": 27
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-exporting.png",
+          "label": "Exporting the archive: the step and Stop export",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 77258,
+          "sha256": "2c49141e1e751dd2e6bfa964fbdf1b15aa077d365d8e3643242454b34974ca2f",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-stopped.png",
+          "label": "After Stop export: nothing downloaded",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 81304,
+          "sha256": "15bf52c05fef178b2fc0f79168806ef6bf4a34dd65d6869edd70457a98fe2ce8",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-downloaded.png",
+          "label": "Left alone: the archive downloads",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 82592,
+          "sha256": "fe2e211a8e8cbee275d4e6bcd5e58343f0e27f0e6e8c745e98c5cf2a570e6876",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "manifestMs": 27,
+      "statusLog": [
+        "Preparing and verifying project files…",
+        "Exporting the archive: collecting saved records and original drawings. Nothing is downloaded until it is packed. Stop export",
+        "Stopping the archive export: the step under way finishes, then nothing is downloaded.",
+        "Archive export stopped. No file was downloaded."
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "stop-downloads-nothing",
+          "pass": true,
+          "statusLog": [
+            "Preparing and verifying project files…",
+            "Exporting the archive: collecting saved records and original drawings. Nothing is downloaded until it is packed. Stop export",
+            "Stopping the archive export: the step under way finishes, then nothing is downloaded.",
+            "Archive export stopped. No file was downloaded."
+          ],
+          "downloadsAfterStop": 0
+        },
+        {
+          "id": "finishes-when-left-alone",
+          "pass": true,
+          "file": "New project.xray",
+          "bytes": 47190674,
+          "archiveMs": 3085,
+          "manifestMs": 44
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-exporting.png",
+          "label": "Exporting the archive: the step and Stop export",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 106093,
+          "sha256": "eaf685a538efa7497959351f1578c62d21ce25751db3fa223021123cbf8c12e2",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-stopped.png",
+          "label": "After Stop export: nothing downloaded",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 103582,
+          "sha256": "e5ce78943e1f50050355d8a900c832ec9c4100cf082d1b7492501482b927411a",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-downloaded.png",
+          "label": "Left alone: the archive downloads",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 104892,
+          "sha256": "294cc315eedcf65f058302ad3438e30ad3def535c922c711838fd651f02eee93",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "manifestMs": 44,
+      "statusLog": [
+        "Preparing and verifying project files…",
+        "Exporting the archive: collecting saved records and original drawings. Nothing is downloaded until it is packed. Stop export",
+        "Stopping the archive export: the step under way finishes, then nothing is downloaded.",
+        "Archive export stopped. No file was downloaded."
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [],
+  "finishedAt": "2026-10-29T05:18:21.447Z",
+  "result": "PASS"
+}

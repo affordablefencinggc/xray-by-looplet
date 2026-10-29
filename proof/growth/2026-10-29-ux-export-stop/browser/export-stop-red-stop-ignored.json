@@ -1,0 +1,119 @@
+{
+  "schema": "xray.ux.export-stop/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "expectRed": true,
+  "startedAt": "2026-10-29T05:19:18.700Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixture": {
+    "name": "synthetic-large-a.pdf",
+    "bytes": 47186625,
+    "sha256": "f0c27a7597955d595528ee77e277c7a6430d614940beb5ba473b905931e39488",
+    "generator": "proof/growth/2026-10-29-ux-import-progress/fixture/make-large-synthetic-pdf.mjs <out> 45 a"
+  },
+  "source": {
+    "commit": "58c9e286c91c311cb97ec47479b57fe1ba0e4a78",
+    "subject": "fix(archive): U-08 a Stop click queued while the export holds the page counts at the next boundary; browser journey green",
+    "srcChanges": "M src/studio/persistence/ProjectPortableArchive.tsx"
+  },
+  "input": "real file chooser, Playwright locator clicks; headless installed Chrome; fresh on-disk profile per viewport",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [],
+      "screenshots": [
+        {
+          "file": "runs-red-stop-ignored/desktop-1280x800/01-exporting.png",
+          "label": "Exporting the archive: the step and Stop export",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 67799,
+          "sha256": "8c02191e15652f575e04480b9509c79c1af68af5f0dfea9d0d3e6e53bb1aa55f",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red-stop-ignored/desktop-1280x800/02-stopped.png",
+          "label": "After Stop export: nothing downloaded",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 72136,
+          "sha256": "c494ea4cb45dd842f24b2434ab8f8d50411cfa42fdf71597f73c4b6c9518fc3e",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "manifestMs": 21,
+      "statusLog": [
+        "Preparing and verifying project files…",
+        "Exporting the archive: collecting saved records and original drawings. Nothing is downloaded until it is packed. Stop export",
+        "Stopping the archive export: the step under way finishes, then nothing is downloaded.",
+        "Exporting the archive: packing and checking the files. Nothing is downloaded until it is packed. Stop export",
+        "Archive prepared for New project, revision 2. Download requested; retain the file outside this app."
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [],
+      "screenshots": [
+        {
+          "file": "runs-red-stop-ignored/tablet-834x1112/01-exporting.png",
+          "label": "Exporting the archive: the step and Stop export",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 106127,
+          "sha256": "525c6703c83c4c7d62bd2edc5b6890605d5b893ccf0457d81c8d2aeb2aa8f742",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red-stop-ignored/tablet-834x1112/02-stopped.png",
+          "label": "After Stop export: nothing downloaded",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 104924,
+          "sha256": "1652039d929ec441cc8873e68a5c2e3543b6d9df90bbde75bad431e6d9cd2f0a",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "manifestMs": 47,
+      "statusLog": [
+        "Preparing and verifying project files…",
+        "Exporting the archive: collecting saved records and original drawings. Nothing is downloaded until it is packed. Stop export",
+        "Stopping the archive export: the step under way finishes, then nothing is downloaded.",
+        "Exporting the archive: packing and checking the files. Nothing is downloaded until it is packed. Stop export",
+        "Archive prepared for New project, revision 2. Download requested; retain the file outside this app."
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [
+    {
+      "run": "desktop-1280x800",
+      "error": "The input did not match the regular expression /Archive export stopped\\. No file was downloaded\\./. Input:  'Portable project archive Keep saved design, measurements, schedules and stored original drawings together in a .xray file. Client for archive (optional) Export Portable Archive (.xray) Import Archive Archive contents and limits Archive prepared for New project, revision 2. Download requested; retain the file outside this app.' "
+    },
+    {
+      "run": "tablet-834x1112",
+      "error": "The input did not match the regular expression /Archive export stopped\\. No file was downloaded\\./. Input:  'Portable project archive Keep saved design, measurements, schedules and stored original drawings together in a .xray file. Client for archive (optional) Export Portable Archive (.xray) Import Archive Archive contents and limits Archive prepared for New project, revision 2. Download requested; retain the file outside this app.' "
+    }
+  ],
+  "finishedAt": "2026-10-29T05:20:58.022Z",
+  "result": "RED-AS-EXPECTED"
+}
