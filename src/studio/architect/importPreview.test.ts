@@ -1,0 +1,62 @@
+// I-13: a CAD import shows what it would bring before anything is replaced, and cancelling leaves the design as it was.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { demonstration } from "./model.ts";
+import { exportDxf, importDxf } from "./exchange.ts";
+import { importPreview } from "./importPreview.ts";
+
+/** A synthetic external DXF in millimetres: a 6000 x 4000 outline of four lines, one circle, one arc, and a TEXT and a POINT that are not reference geometry. */
+export const SYNTHETIC_DXF = [
+  "0", "SECTION", "2", "HEADER", "9", "$INSUNITS", "70", "4", "0", "ENDSEC",
+  "0", "SECTION", "2", "ENTITIES",
+  ...[[0, 0, 6000, 0], [6000, 0, 6000, 4000], [6000, 4000, 0, 4000], [0, 4000, 0, 0]].flatMap(([x1, y1, x2, y2]) => ["0", "LINE", "8", "OUTLINE", "10", String(x1), "20", String(y1), "30", "0", "11", String(x2), "21", String(y2), "31", "0"]),
+  "0", "CIRCLE", "8", "FIXTURES", "10", "1500", "20", "2000", "30", "0", "40", "400",
+  "0", "ARC", "8", "FIXTURES", "10", "4500", "20", "2000", "30", "0", "40", "800", "50", "0", "51", "90",
+  "0", "TEXT", "8", "NOTES", "10", "100", "20", "100", "30", "0", "40", "250", "1", "SYNTHETIC SHED",
+  "0", "POINT", "8", "NOTES", "10", "3000", "20", "2000", "30", "0",
+  "0", "ENDSEC", "0", "EOF", "",
+].join("\n");
+
+test("an external DXF is previewed as reference geometry: what it holds, its extent, what was skipped and what it replaces", async () => {
+  const current = demonstration("i13-current");
+  const candidate = await importDxf(SYNTHETIC_DXF, current.id);
+  const preview = importPreview(candidate, current, "DXF");
+  assert.equal(preview.kind, "reference");
+  assert.deepEqual(preview.holds, [{ label: "lines", count: 4 }, { label: "circles", count: 1 }, { label: "arcs", count: 1 }]);
+  assert.deepEqual([preview.extent?.widthMm, preview.extent?.heightMm], [6000, 4000], "the outline is 6000 x 4000 mm; the circle and arc lie inside it");
+  assert.ok(preview.skipped.some((s) => /^TEXT entities .* skipped\.$/.test(s)) && preview.skipped.some((s) => /^POINT entities .* skipped\.$/.test(s)), "skipped: " + preview.skipped.join(" | "));
+  assert.equal(preview.replaces, "It replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.");
+  assert.equal(preview.items.length, 6, "only what the file brought is drawn: no default section line or grid");
+  assert.ok(preview.items.every((i) => i.role === "drawn"));
+});
+
+test("an unchanged X-Ray DXF is previewed as the design it restores", async () => {
+  const source = demonstration("i13-source"), current = demonstration("i13-current");
+  current.walls = current.walls.slice(0, 2); current.openings = current.openings.filter((o) => current.walls.some((w) => w.id === o.wallId));
+  const candidate = await importDxf(await exportDxf(source), current.id);
+  const preview = importPreview(candidate, current, "DXF");
+  assert.equal(preview.kind, "design");
+  assert.deepEqual(Object.fromEntries(preview.holds.map((h) => [h.label, h.count])), { levels: 1, walls: 5, "doors and windows": 3, slabs: 1, roofs: 1, "room tags": 2, dimensions: 4 });
+  assert.equal(preview.skipped.length, 0);
+  assert.match(preview.replaces, /^It replaces the current design \(2 walls, 1 opening, 1 slab, 1 roof\)\./);
+  assert.ok(preview.extent && preview.extent.widthMm >= 9000 && preview.extent.heightMm >= 6000, "the 9000 x 6000 plan with its dimensions and grids");
+});
+
+test("previewing changes nothing: the current design and the candidate are left as they were", async () => {
+  const current = demonstration("i13-current"), before = JSON.stringify(current);
+  const candidate = await importDxf(SYNTHETIC_DXF, current.id), candidateBefore = JSON.stringify(candidate);
+  importPreview(candidate, current, "DXF");
+  assert.equal(JSON.stringify(current), before);
+  assert.equal(JSON.stringify(candidate), candidateBefore);
+});
+
+test("the import confirmation carries the drawn preview, and the dialog shows it above the two choices", () => {
+  const exchange = readFileSync(new URL("./ArchitectCadExchange.tsx", import.meta.url), "utf8");
+  const dialog = readFileSync(new URL("./useDesignConfirmation.tsx", import.meta.url), "utf8");
+  assert.match(exchange, /const preview = importPreview\(result, snapshot, isDwg \? "DWG" : "DXF"\);/);
+  assert.match(exchange, /<ImportPreviewFigure preview=\{preview\} \/>/);
+  assert.match(exchange, /confirm: \(message: string, detail\?: ReactNode\) => Promise<boolean>;/);
+  assert.match(dialog, /const confirmDesign = \(text: string, detail\?: ReactNode\) =>/);
+  assert.match(dialog, /<p>\{message\.text\}<\/p>\s*\{message\.detail\}/);
+});

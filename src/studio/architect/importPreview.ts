@@ -1,0 +1,67 @@
+/**
+ * I-13: what a CAD import would put in the design, shown before anything is replaced.
+ *
+ * importDxf (exchange.ts) reads the file into a candidate design without touching the current one. This turns that candidate into a preview:
+ * the drawing it would show, its size, what it holds by kind, what was skipped, and what of the current design it would replace. The person
+ * then confirms or cancels; cancelling leaves the saved design exactly as it was (the candidate is simply dropped).
+ */
+import type { ArchitectProject, Point } from "./model.ts";
+import { primitives, type Primitive } from "./drawing.ts";
+
+export type ImportSource = "DXF" | "DWG";
+export type ImportCandidate = { project: ArchitectProject; warnings: string[]; parametric: boolean };
+export type ImportPreview = {
+  source: ImportSource;
+  /** "design": an unchanged X-Ray DXF restores its full parametric design; "reference": external vectors become reference lines, circles and arcs. */
+  kind: "design" | "reference";
+  holds: { label: string; count: number }[];
+  /** The drawing's extent in millimetres, or null when it holds nothing drawable. */
+  extent: { min: Point; max: Point; widthMm: number; heightMm: number } | null;
+  skipped: string[];
+  replaces: string;
+  items: Primitive[];
+};
+
+const plural = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
+
+/** Only what the file brought: the reference geometry, never the empty project's default section line or grids. */
+function referenceItems(p: ArchitectProject): Primitive[] {
+  return [
+    ...p.lines.map((l): Primitive => ({ kind: "line", id: l.id, points: [l.a, l.b], stroke: "#2f5f8a", width: 12, role: "drawn" })),
+    ...p.circles.map((c): Primitive => ({ kind: "circle", id: c.id, center: c.center, radius: c.radius, stroke: "#2f5f8a", width: 12, role: "drawn" })),
+    ...p.arcs.map((a): Primitive => ({ kind: "arc", id: a.id, center: a.center, radius: a.radius, startAngle: a.startAngle, endAngle: a.endAngle, clockwise: a.clockwise, stroke: "#2f5f8a", width: 12, role: "drawn" })),
+  ];
+}
+
+function extentOf(items: Primitive[]): ImportPreview["extent"] {
+  const pts: Point[] = items.flatMap((i) => i.rings?.flat() ?? i.points ?? (i.center ? (i.radius ? [[i.center[0] - i.radius, i.center[1] - i.radius], [i.center[0] + i.radius, i.center[1] + i.radius]] as Point[] : [i.center]) : []));
+  if (!pts.length) return null;
+  const min: Point = [Math.min(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1]))];
+  const max: Point = [Math.max(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[1]))];
+  return { min, max, widthMm: Math.round(max[0] - min[0]), heightMm: Math.round(max[1] - min[1]) };
+}
+
+function describe(p: ArchitectProject) {
+  const drafted = p.lines.length + p.circles.length + p.arcs.length;
+  const parts = [p.walls.length && plural(p.walls.length, "wall"), p.openings.length && plural(p.openings.length, "opening"), p.slabs.length && plural(p.slabs.length, "slab"),
+    p.roofs.length && plural(p.roofs.length, "roof"), drafted && plural(drafted, "drafted element")].filter((x): x is string => !!x);
+  return parts.length ? parts.join(", ") : "nothing drawn";
+}
+
+export function importPreview(candidate: ImportCandidate, current: ArchitectProject, source: ImportSource): ImportPreview {
+  const p = candidate.project;
+  const items = candidate.parametric ? p.levels.flatMap((l) => primitives(p, l.id, "plan")) : referenceItems(p);
+  const holds = candidate.parametric
+    ? [{ label: "levels", count: p.levels.length }, { label: "walls", count: p.walls.length }, { label: "doors and windows", count: p.openings.length }, { label: "slabs", count: p.slabs.length },
+      { label: "roofs", count: p.roofs.length }, { label: "room tags", count: p.roomTags.length }, { label: "dimensions", count: p.dimensions.length + (p.freeDimensions?.length ?? 0) }]
+    : [{ label: "lines", count: p.lines.length }, { label: "circles", count: p.circles.length }, { label: "arcs", count: p.arcs.length }];
+  return {
+    source,
+    kind: candidate.parametric ? "design" : "reference",
+    holds,
+    extent: extentOf(items),
+    skipped: candidate.warnings,
+    replaces: `It replaces the current design (${describe(current)}). Undo remains available.`,
+    items,
+  };
+}

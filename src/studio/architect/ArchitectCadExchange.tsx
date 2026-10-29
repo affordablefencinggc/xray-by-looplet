@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useStudio } from "../store";
 import { exportDxf, importDxf } from "./exchange";
 import { exportIfc } from "./ifc";
@@ -7,6 +7,8 @@ import type { ArchitectProject } from "./model";
 import { CAD_LIMIT, convertCad, getCadStatus, type CadStatus } from "./cadTransport";
 import { dwgReport, dxfReport, ifcReport, lossSummary } from "./conversionReport";
 import { ConversionReportDetails } from "./ConversionReportDetails";
+import { importPreview } from "./importPreview";
+import { ImportPreviewFigure } from "./ImportPreviewFigure";
 
 /** I-14: after an export, the notice names every loss the report detected and points at the full list. */
 const afterExport = (file: string, summary: string) => `Exported ${file}. ${summary} The full list is under What each export keeps and does not carry.`;
@@ -90,7 +92,7 @@ export function ArchitectCadExchange({
   onError,
 }: {
   project: ArchitectProject;
-  confirm: (message: string) => Promise<boolean>;
+  confirm: (message: string, detail?: ReactNode) => Promise<boolean>;
   onImport: (result: ImportResult) => void;
   onError: (message: string) => void;
 }) {
@@ -334,10 +336,13 @@ export function ArchitectCadExchange({
                   result.project.arcs.length +
                   " arcs. " +
                   result.warnings.join(" ");
+              // I-13: the confirmation shows what the file would bring, drawn, before anything is replaced; Cancel drops the candidate and the design stays as it was.
+              const preview = importPreview(result, snapshot, isDwg ? "DWG" : "DXF");
               if (
                 !(await confirm(
                   summary +
                     "\n\nReplace the current design? Export a backup first if needed. Undo remains available.",
+                  <ImportPreviewFigure preview={preview} />,
                 ))
               )
                 return;
