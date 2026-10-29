@@ -1,0 +1,73 @@
+{
+  "tip": "698d87664311dba524194d236b0b965bfd834b6a",
+  "results": [
+    {
+      "kind": "browser",
+      "tag": "not-journalled",
+      "file": "src/studio/assistant/useAssistantChat.ts",
+      "what": "the rejection is not recorded in the task journal (the code before this row)",
+      "red": true,
+      "said": "X-12 red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: the-receipt-says-it-is-recorded-in-the-task-record: Rejected by you. The design is back to what it was before this change (design revision 4). Recorded in this chat only: the task that made it is not in this device's task records. || tablet-834x1112: tablet-834x1112: the-receipt-says-it-is-recorded-in-the-task-record: Rejected by you. The design is back to what it was before this change (design revision 4). Re"
+    },
+    {
+      "kind": "browser",
+      "tag": "stale-task-copy",
+      "file": "src/studio/assistant/useAssistantChat.ts",
+      "what": "the chat keeps its old copy of the task record after the journal grows",
+      "red": true,
+      "said": "X-12 red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: the-hash-chain-verifies-to-the-packet-head: {\"events\":24,\"sequence\":23,\"chain\":true,\"head\":false} || tablet-834x1112: tablet-834x1112: the-hash-chain-verifies-to-the-packet-head: {\"events\":24,\"sequence\":23,\"chain\":true,\"head\":false}"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/assistant/rejectionJournal.ts",
+      "what": "a failed tool result is taken as the change",
+      "red": true,
+      "said": "a failed tool result, another tool or another revision does not match; with no matching task nothing is written"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/assistant/rejectionJournal.ts",
+      "what": "the design revision is not compared",
+      "red": true,
+      "said": "the rejection is recorded in the task whose tool result left the rejected design revision"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/assistant/rejectionJournal.ts",
+      "what": "the tool is not compared",
+      "red": true,
+      "said": "a failed tool result, another tool or another revision does not match; with no matching task nothing is written"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/assistant/rejectionJournal.ts",
+      "what": "the event does not carry the revisions",
+      "red": true,
+      "said": "the rejection is recorded in the task whose tool result left the rejected design revision"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/assistant/useAssistantChat.ts",
+      "what": "the chat does not journal the rejection",
+      "red": true,
+      "said": "the chat records the rejection in the task journal after the undo, and keeps its own copy of the task record current"
+    },
+    {
+      "kind": "unit",
+      "tag": null,
+      "file": "src/studio/assistant/ConversationView.tsx",
+      "what": "the receipt does not say where it is recorded",
+      "red": true,
+      "said": "the receipt says where the rejection is recorded, and the saved chat keeps that"
+    }
+  ],
+  "summary": {
+    "breaks": 8,
+    "red": 8
+  }
+}
