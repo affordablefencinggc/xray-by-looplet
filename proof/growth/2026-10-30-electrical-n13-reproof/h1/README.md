@@ -4,15 +4,15 @@
 
 Acceptance: tag and loop changes propagate through affected documents.
 
-Result remains partial and unchecked. This is a proof-only branch. It began at integration `d39b1ab417829f0332b68ac2ad2c8b7823e1dca2`; wave 23 integration `cc3e40ed7a9fc4be721f6495d37b63e5faa476b5` arrived during the work and was merged as `4997be5b175566d11aeec3b68d54625bf8e01a18` before final proof. Inspection found no N-13 source-file changes between d39 and cc3. Final r5 browser evidence pins the current N-13 source files to cc3. The inherited final H0 source commit remains `71bda4aa266e38a0a691aced7b44542b66ecdde4` (schedule implementation `5d0d62c96d1f4cdd7c7c82a88d3131680d5415e7`; strict-input correction `df39999fcb75f2be632f1115327f507e204ae01e`).
+Result remains partial and unchecked. This branch began at integration `d39b1ab417829f0332b68ac2ad2c8b7823e1dca2`; wave 23 integration `cc3e40ed7a9fc4be721f6495d37b63e5faa476b5` arrived during the work and was merged as `4997be5b175566d11aeec3b68d54625bf8e01a18` before final proof. The N-13 delta after cc3 is proof-only: H2 verifies its 107 added paths are confined to `proof/growth/2026-10-30-electrical-n13-reproof`. Inspection found no N-13 source-file changes between d39 and cc3. Final r5 browser evidence pins the current N-13 source files to cc3. The inherited final H0 source commit remains `71bda4aa266e38a0a691aced7b44542b66ecdde4` (schedule implementation `5d0d62c96d1f4cdd7c7c82a88d3131680d5415e7`; strict-input correction `df39999fcb75f2be632f1115327f507e204ae01e`).
 
-The chief-owned checklist still records N-13 as partial and unchecked. This branch changes no application source, source-test manifest, checklist or public coverage.
+The chief-owned checklist still records N-13 as partial and unchecked. The N-13 delta after cc3 changes no application source, source-test manifest, checklist or public coverage.
 
 ## Browser journey and hand check
 
 The synthetic journey enters two typed instrument tags and one fixed-header CSV tag, records one loop and two typed document lines in two documents, previews `LT-101` to `LT-101A`, applies the exact rename and reloads. The preview names two affected lines across two documents. The replacement appears in the tag list, loop endpoint and both document lines; `LT-101X` remains distinct. The result remains draft and unverified.
 
-Hand check: 2 typed tags + 1 imported tag = 3 tags; 1 loop; 2 lines in 2 documents; rename preview affects those same 2 lines in 2 documents. No engineering numeric calculation is made.
+Hand check: 2 typed tags + 1 imported tag = 3 tags; 1 loop; 2 lines in 2 documents; rename preview affects those same 2 lines in 2 documents. This is a count and propagation check; it does not validate an engineering calculation.
 
 The final r5 expected-red run switches the five shared worksheet files to review parent `5a929941281d5a9770e71aaad9fa58a7abe50d8b`, which predates the N-13 schedule. The schedule-absent assertion passes at both required viewports. The green run restores files pinned to integration `cc3e40ed7a9fc4be721f6495d37b63e5faa476b5`; each source file hash matches its pinned blob.
 
@@ -37,7 +37,7 @@ The MVA phone and tablet states are separately named in the final desktop captur
 
 ## Executed checks
 
-- Historical tests-first red evidence for the H0 source change: [red instrumentation tests](../../2026-10-27-electrical-loops/h0/red-instrumentation-tests.log). Current focused N-13 source tests passed 13/13 on the current branch: [focused test log](../h0/focused-tests-current-integration.log).
+- Historical red record: both instrumentation test files stopped at import with `ERR_MODULE_NOT_FOUND` because their implementation modules were absent; no behavior assertions ran in that record: [red instrumentation tests](../../2026-10-27-electrical-loops/h0/red-instrumentation-tests.log). The focused N-13 source tests passed 13/13 against the merged source pin: [focused test log](../h0/focused-tests-current-integration.log).
 - `node scripts/run-src-tests.mjs`: exit 0; 5,514 tests across 14 suite summaries, 5,513 passed, 1 skipped, 0 failed: [source suite log](../h2/gates/source-tests.log).
 - Exact `npx tsc --noEmit`: exit 0: [TypeScript log](../h2/gates/tsc-noEmit.log).
 - `npm run build`: exit 0 under a Windows Job Object 20% hard CPU cap, read back before resume. The cap log records 32 logical processors and zero active job processes after exit. `DATABASE_URL` was unset, so the migration script reports its local skip. Vite emitted chunk-size and ineffective dynamic-import warnings: [build stdout](../h2/gates/npm-build.stdout.log), [build stderr](../h2/gates/npm-build.stderr.log), [cap record](../h2/gates/npm-build-cap.json).

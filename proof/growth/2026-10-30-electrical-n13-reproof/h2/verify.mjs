@@ -135,7 +135,7 @@ for (const document of [rel("h1/README.md"), rel("h1/steps/N-13.md")]) {
 }
 check("proof links", "all relative links in the H1 README and N-13 step resolve");
 
-console.log(`N-13 H2 verification passed at ${git("rev-parse", "HEAD")}. No application source, test manifest, register, or public coverage changed on this branch.`);
+console.log(`N-13 H2 verification passed at ${git("rev-parse", "HEAD")}. The N-13 delta after integration ${base} changes no application source, test manifest, register, or public coverage.`);
 
 
 
