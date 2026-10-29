@@ -305,6 +305,11 @@ test("E-14 forecast: the independent check catches a tampered forecast", async (
   // The same change in both copies: only re-deriving each forecast from its own figures catches it.
   for (const changed of [{ ...f, forecastFinalMinor: f.forecastFinalMinor + 1 }, { ...f, estimateToCompleteMinor: f.estimateToCompleteMinor + 1 }, { ...f, costToDateAtForecastMinor: f.costToDateAtForecastMinor + 1 }])
     assert.equal(verifyReconciliation({ ...r, forecast: changed, forecasts: [changed] }), false);
+  // A coherent forgery: final and variance moved together with their texts. Only the sum of cost to date and estimate to complete catches it.
+  const cents = (m: number) => `${m < 0 ? "-" : ""}${(Math.abs(m) / 100).toFixed(2)}`;
+  const forged = { ...f, forecastFinalMinor: f.forecastFinalMinor - 10000, forecastFinal: cents(f.forecastFinalMinor - 10000), varianceMinor: f.varianceMinor + 10000, variance: cents(f.varianceMinor + 10000) };
+  forged.overApproved = forged.varianceMinor < 0;
+  assert.equal(verifyReconciliation({ ...r, forecast: forged, forecasts: [forged] }), false, "a final 100.00 lower than its own parts");
 });
 
 test("E-14 forecast: the cost control panel records a forecast and shows the forecast final cost and its variance", async () => {
