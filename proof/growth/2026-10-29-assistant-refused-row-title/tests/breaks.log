@@ -1,0 +1,7 @@
+RED browser done-title rows that have not completed keep the done title (the code before this change) -> refused-row title red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: while-the-prompt-waits-the-row-says-what-is-attempted: prompt "The assistant wants to: Import a price book" | row "Imported a price book" | Imported a price book Working... || tablet-834x1112: tablet-
+RED unit  a refused row keeps the done title -> a refused row says what was attempted, not that it was done; a completed row keeps the done title
+RED unit  a running row keeps the done title -> running, failed and plain-text results are described without dumping the text
+RED unit  a tool with a done title has no attempt title -> a refused row says what was attempted, not that it was done; a completed row keeps the done title
+RED unit  the attempt words differ from the permission prompt's -> a refused row says what was attempted, not that it was done; a completed row keeps the done title
+{"breaks":5,"red":5,"notRed":[]}
+exit=0
