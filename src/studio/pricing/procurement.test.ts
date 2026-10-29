@@ -92,8 +92,8 @@ test("P-13: an alternative needs a reason and an approver, the same unit, and a 
   const library = withItem(), decision = { reason: "Accepted", approvedBy: "Engineer" };
   assert.throws(() => approveAlternative(library, input(3, { ...POST, grade: "C350" }), { ...decision, reason: " " }, "Estimator"), /why this alternative/);
   assert.throws(() => approveAlternative(library, input(3, { ...POST, grade: "C350" }), { ...decision, approvedBy: "" }, "Estimator"), /who approved/);
-  assert.throws(() => approveAlternative(library, input(4, POST), decision, "Estimator"), /Unit differs: requested ea, the rate is per m\. An alternative must be priced in the same unit\./);
-  assert.throws(() => approveAlternative(library, input(2, POST), decision, "Estimator"), /meets every requirement, so it is a match, not an alternative/);
+  assert.throws(() => approveAlternative(library, input(4, POST), decision, "Estimator"), /cannot be recorded as an alternative for Fence post\. Unit differs: requested ea, the rate is per m\. An alternative must be priced in the same unit\./);
+  assert.throws(() => approveAlternative(library, input(2, POST), decision, "Estimator"), /cannot be recorded as an alternative for Fence post\. This product meets every requirement, so it is a match, not an alternative/);
   // An unstated requirement can be accepted as an alternative, and the record says so by keeping the requirement.
   const unstated = approveAlternative(library, input(2, { grade: "C450", size: "65x65x2.5" }), decision, "Estimator", () => matchId, now);
   assert.equal(unstated.procurement!.matches[0].substitution!.original.finish, "Galvanised");
@@ -107,6 +107,9 @@ test("P-13: a stored alternative whose original requirements or approval were al
   const unapproved = JSON.parse(JSON.stringify(library));
   delete unapproved.procurement.matches[0].substitution;
   assert.throws(() => priceBookLibrarySchema.parse(unapproved), /does not meet it: Grade differs/);
+  const nowExact = JSON.parse(JSON.stringify(library));
+  nowExact.procurement.matches[0].offered.grade = "C450";
+  assert.throws(() => priceBookLibrarySchema.parse(nowExact), /approved alternative for Fence post is not valid: This product meets every requirement/);
   const blank = JSON.parse(JSON.stringify(library));
   blank.procurement.matches[0].substitution.approvedBy = " ";
   assert.throws(() => priceBookLibrarySchema.parse(blank));
