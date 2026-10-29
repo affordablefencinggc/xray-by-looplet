@@ -131,15 +131,19 @@ test("F-11: a permit whose document is not confirmed, changed or gone does not c
   assert.equal(constructionIssueSentence({ kind: "permit-document-missing", permitId: "P1", entryId: "sup-p1" }), "Permit P1 rests on a document that is no longer in the project's supporting documents, so it covers no work.");
 });
 
-test("F-11: an observation closes with a photo stored in the project; a photo no longer there is said and the stored fingerprint kept", () => {
+test("F-11: an observation closes with a photo stored in the project; a photo no longer there is said and closes nothing", () => {
   const closed = observation({ severity: "high" as const, closedOn: "2026-10-21", closedBy: "Supervisor", evidencePhotoId: "ph-o1", evidenceSha256: "f".repeat(64) });
   const result = calculateConstructionForm(form({ safetyObservations: [closed] }), recordsWith([], [photo]));
   assert.deepEqual(result.siteSafety!.issues, []);
   assert.deepEqual(result.siteSafety!.observationPhotos, [{ observationId: "O1", photoId: "ph-o1", name: "Synthetic-cable-fixed.png", sha256: "f".repeat(64) }]);
+  // Chief point 2 (2026-10-29): evidence that no longer exists proves nothing, so the fingerprint stored when the photo was chosen
+  // does not close the observation. It stays open, and a high-severity one is flagged as open.
   const gone = calculateConstructionForm(form({ safetyObservations: [closed] }), recordsWith([], []));
+  assert.ok(gone.siteSafety!.issues.some((issue) => issue.kind === "open-high-severity-observation"), "the observation stays open");
+  assert.deepEqual(gone.siteSafety!.observationPhotos, []);
   const missing = gone.siteSafety!.issues.find((issue) => issue.kind === "observation-photo-missing");
   assert.deepEqual(missing, { kind: "observation-photo-missing", observationId: "O1", photoId: "ph-o1" });
-  assert.equal(constructionIssueSentence(missing!), "Observation O1's closing photo is no longer in the project, so the fingerprint stored when it was chosen is kept instead.");
+  assert.equal(constructionIssueSentence(missing!), "Observation O1's closing photo is no longer in the project, so the observation is not closed.");
 });
 
 test("F-11: typed permits and evidence behave as before, and an older draft opens unlinked", () => {

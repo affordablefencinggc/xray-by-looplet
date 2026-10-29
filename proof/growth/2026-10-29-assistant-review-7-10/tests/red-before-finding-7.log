@@ -1,0 +1,413 @@
+# tip bdf0a98ce (integration bdf0a98c): rejectionJournal.ts and the chat as there; rejectionJournal.test.ts as written first for finding 7
+✖ the rejection is recorded in the task whose tool result left the rejected design revision (1.5599ms)
+✖ a failed tool result, another tool or another revision does not match; with no matching task nothing is written (0.6699ms)
+✖ finding 7: after a compare-and-swap conflict the task is read again and the rejection is recorded on top of the other window's event (0.2284ms)
+✖ finding 7: a conflict on every attempt ends after a bounded number of tries, and says the task was found but the rejection could not be recorded (0.1675ms)
+✖ a rejection another window already recorded is not recorded twice (0.437ms)
+✖ task records that cannot be read are not reported as 'no task' (0.1841ms)
+✖ the chat records the rejection in the task journal after the undo, keeps its own copy of the task record current, and says what happened (1.3399ms)
+✖ the receipt says where the rejection is recorded, and the saved chat keeps that (1.1662ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 0
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 125.2707
+
+✖ failing tests:
+
+test at src\studio\assistant\rejectionJournal.test.ts:43:1
+✖ the rejection is recorded in the task whose tool result left the rejected design revision (1.5599ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'recorded'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-assistant/src/studio/assistant/rejectionJournal.test.ts:50:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'recorded',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\assistant\rejectionJournal.test.ts:55:1
+✖ a failed tool result, another tool or another revision does not match; with no matching task nothing is written (0.6699ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + null
+  - {
+  -   status: 'no-task'
+  - }
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-assistant/src/studio/assistant/rejectionJournal.test.ts:63:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: { status: 'no-task' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\assistant\rejectionJournal.test.ts:70:1
+✖ finding 7: after a compare-and-swap conflict the task is read again and the rejection is recorded on top of the other window's event (0.2284ms)
+  Error: Work packet changed in another action/window. Refresh before continuing.
+      at Object.saveWorkEvent (file:///C:/repos/xray-engine-w-assistant/src/studio/assistant/rejectionJournal.test.ts:32:57)
+      at recordRejectionInJournal (file:///C:/repos/xray-engine-w-assistant/src/studio/assistant/rejectionJournal.ts:42:15)
+      at async TestContext.<anonymous> (file:///C:/repos/xray-engine-w-assistant/src/studio/assistant/rejectionJournal.test.ts:73:23)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\assistant\rejectionJournal.test.ts:81:1
+✖ finding 7: a conflict on every attempt ends after a bounded number of tries, and says the task was found but the rejection could not be recorded (0.1675ms)
+  Error: Work packet changed in another action/window. Refresh before continuing.
+      at Object.saveWorkEvent (file:///C:/repos/xray-engine-w-assistant/src/studio/assistant/rejectionJournal.test.ts:32:57)
+      at recordRejectionInJournal (file:///C:/repos/xray-engine-w-assistant/src/studio/assistant/rejectionJournal.ts:42:15)
+      at async TestContext.<anonymous> (file:///C:/repos/xray-engine-w-assistant/src/studio/assistant/rejectionJournal.test.ts:84:23)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\assistant\rejectionJournal.test.ts:94:1
+✖ a rejection another window already recorded is not recorded twice (0.437ms)
+  Error: Work packet changed in another action/window. Refresh before continuing.
+      at Object.saveWorkEvent (file:///C:/repos/xray-engine-w-assistant/src/studio/assistant/rejectionJournal.test.ts:32:57)
+      at recordRejectionInJournal (file:///C:/repos/xray-engine-w-assistant/src/studio/assistant/rejectionJournal.ts:42:15)
+      at async TestContext.<anonymous> (file:///C:/repos/xray-engine-w-assistant/src/studio/assistant/rejectionJournal.test.ts:99:23)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\assistant\rejectionJournal.test.ts:105:1
+✖ task records that cannot be read are not reported as 'no task' (0.1841ms)
+  Error: blocked
+      at Object.listWorkPackets (file:///C:/repos/xray-engine-w-assistant/src/studio/assistant/rejectionJournal.test.ts:106:70)
+      at recordRejectionInJournal (file:///C:/repos/xray-engine-w-assistant/src/studio/assistant/rejectionJournal.ts:37:33)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-assistant/src/studio/assistant/rejectionJournal.test.ts:107:29)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\assistant\rejectionJournal.test.ts:114:1
+✖ the chat records the rejection in the task journal after the undo, keeps its own copy of the task record current, and says what happened (1.3399ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /const journal = await recordRejectionInJournal\(jobId, applied, \{ fromRevision: applied\.designRevision, toRevision: toRevision as number, at, chatEntryId: entryId \}\);/. Input:
+  
+  "import { readExecutionBudget } from './executionBudget';\n" +
+    "import { readReportedTokenCap } from './usageCost';\n" +
+    "import { readRetryCount, withProviderRetries, type RetryNotice } from './providerRetry';\n" +
+    "import { requestArchitectTool } from './architectBridge';\n" +
+    "import { latestRejectableChange, appliedDesignChange, rejectionNote, type RejectedMark } from './rejectChange';\n" +
+    "import { recordRejectionInJournal } from './rejectionJournal';\n" +
+    "import { prohibitsAllTools } from './discussionOnly.ts';\n" +
+    "import { useEffect } from 'react';\n" +
+    "import { create } from 'zustand';\n" +
+    "import { browserSingleton } from '../browserSingleton';\n" +
+    "import { withProjectActivity } from '../projectActivity.ts';\n" +
+    "import { useStudio } from '../store';\n" +
+    "import { assistantTurn } from './transport';\n" +
+    "import { providerSupportsTool, useAssistantProvider } from './provider';\n" +
+    "import { callAssistantTool, getAssistantMcp } from './session';\n" +
+    "import { appendChatEvent, runConversation, recordActions, type ChatEvent, type ChatImage, type GuardedState } from './conversation';\n" +
+    "import { readBrowserPriceBooks } from '../pricing/priceBooks';\n" +
+    "import type { AssistantContent } from './contract';\n" +
+    "import { assistantToolAllowed } from './skills';\n" +
+    "import { safeErrorText } from '../../lib/credentialShapes';\n" +
+    "import { gateToolCall, usePermissions } from './permissions';\n" +
+    "import { HANDOVER_CONTINUED_PREFIX, applyContextFloor, buildHandover, contextState, measureContext, readContextFloor, type ContextMeasure, type ContextState } from './contextBudget';\n" +
+    '// [SC-22 context] begin\n' +
+    "import { beginGovernedWork, readLiveProjectSnapshot, shortInteraction } from './workPacketRuntime';\n" +
+    "import type { WorkPacket } from './workPacket';\n" +
+    "import { assembleTurn, chooseBase, readCarriedContext } from './contextTurn';\n" +
+    "import { readContextLog, readContextProfile } from './contextLogStore';\n" +
+    '\n' +
+    '/** Shown when the carried profile and digest could not be read, so the loss is visible not silent. */\n' +
+    "export const CONTEXT_CARRIED_UNAVAILABLE = 'Carried context (your saved profile and project digest) could not be read, so this message was sent without it. Your message was still sent.';\n" +
+    '// [SC-22 context] end\n' +
+    '// [SC-22 capture] begin\n' +
+    "import { captureTurn } from './contextCapture';\n" +
+    "import { captureScreenContext } from './screenContext';\n" +
+    "import { useDeveloperMode } from './developerPreferences';\n" +
+    "import { developerReviewInstruction, hasDeveloperReview } from './developerMode';\n" +
+    "import { worksheetExplanationGuidance } from './worksheetExplanationGuidance';\n" +
+    "import { archiveChat, chatTitle, putChat, readChatArchive, recoverTaskChat, restoreChat, saveChatArchive, type ChatArchive, type SavedChat } from './chatHistory';\n" +
+    "import { listWorkPackets, readWorkEvents, verifyWorkJournal } from './workPacketStore';\n" +
+    '// [SC-22 capture] end\n' +
+    "export type ChatEntry = Omit<ChatEvent, 'kind'> & { id: string; kind: 'user' | 'assistant' | 'tool';\n" +
+    '  timestamp?: string;\n' +
+    '  /** [PROVENANCE] The project a tool row acted on, stamped when the row is created. */\n' +
+    '  projectName?: string; projectRevision?: number;\n' +
+    '  /** X-12: set when the person rejected this applied design change and the app undid it. */\n' +
+    '  rejected?: RejectedMark };\n' +
+    '/** `tokens`/`context` are derived from `contents` on every update so the panel can meter the provider transcript. */\n' +
+    '/** `notice` is the visible wait before an automatic retry after a provider outage (X-14); it is never saved with the chat. */\n' +
+    'type Conversation = SavedChat & { estimate: ContextMeasure; tokens: number; context: ContextState; notice?: string | null };\n' +
+    'export const retryNoticeText = (notice: RetryNotice) => `The provider was unavailable: ${notice.reason} Trying again in ${Math.round(notice.delayMs / 100) / 10} s (attempt ${notice.attempt} of ${notice.of}). Press Stop to cancel.`;\n' +
+    'const empty = (): Conversation => ({ id: crypto.randomUUID(), startedAt: new Date().toISOString(), updatedAt: new Date().toISOString(), entries: [], contents: [], busy: false, error: null, estimate: { tokens: 0, bytes: 0, count: 0 }, tokens: 0, context: contextState(0) });\n' +
+    'const blank = empty();\n' +
+    '// A panel remount or hot module replacement must not create a second, empty chat\n' +
+    '// store while the original model request is still writing to the first one.\n' +
+    "const runtime = browserSingleton('xray.assistant-chat-runtime.v1', () => ({\n" +
+    '  useChats: create<{ records: Record<string, Conversation>; ready: Record<string, boolean> }>(() => ({ records: {}, ready: {} })),\n' +
+    '  controllers: new Map<string, AbortController>(),\n' +
+    '  histories: new Map<string, { archive: ChatArchive; revision: number; queue: Promise<void>; failure: string | null }>(),\n' +
+    '  loads: new Map<string, Promise<void>>(),\n' +
+    '  changingChats: new Set<string>(),\n' +
+    '}));\n' +
+    'const { useChats, controllers, histories, loads, changingChats } = runtime.value;\n' +
+    "if (runtime.created && typeof window !== 'undefined') {\n" +
+    '  useStudio.subscribe(state => {\n' +
+    '    for (const [projectId, controller] of controllers) {\n' +
+    '      if (state.job.id !== projectId || state.persistenceRecoveryBlocked) controller.abort();\n' +
+    '    }\n' +
+    '  });\n' +
+    '}\n' +
+    '/**\n' +
+    ' * X-14: the live revision of the state a guarded action changes (conversation.ts REPLAY_GUARDS): the design, the project record\n' +
+    " * or the project's price book library. Null when the library cannot be read, so nothing is refused on a guess.\n" +
+    ' */\n' +
+    'function liveRevision(projectId: string, state: GuardedState): number | null {\n' +
+    "  if (state === 'library') { const books = readBrowserPriceBooks(projectId); return books.blocked ? null : books.value.revision; }\n" +
+    '  const snapshot = readLiveProjectSnapshot(projectId);\n' +
+    "  return state === 'design' ? snapshot.designRevision : snapshot.projectRevision;\n" +
+    '}\n' +
+    'const saved = (value: Conversation): SavedChat => ({id:value.id,startedAt:value.startedAt,updatedAt:new Date().toISOString(),entries:value.entries,contents:value.contents,busy:value.busy,error:value.error,...(value.workPacket?{workPacket:value.workPacket}:{}),...(value.actions?{actions:value.actions}:{})});\n' +
+    'const restored = (value: SavedChat): Conversation => {\n' +
+    '  const thread = restoreChat(value), estimate = measureContext(thread.contents);\n' +
+    '  return {...thread,estimate,tokens:estimate.tokens,context:contextState(estimate.tokens,{count:estimate.count,bytes:estimate.bytes})};\n' +
+    '};\n' +
+    'function persistenceError(jobId: string, error: unknown) {\n' +
+    "  const message = error instanceof Error ? error.message : 'Chat history could not be saved.';\n" +
+    '  const h = histories.get(jobId); if(h) h.failure = message;\n' +
+    '  useChats.setState(s => ({records:{...s.records,[jobId]:{...(s.records[jobId]||empty()),error:message}}}));\n' +
+    '}\n' +
+    'async function ensureChat(jobId: string) {\n' +
+    '  if(useChats.getState().ready[jobId]) return;\n' +
+    '  if(loads.has(jobId)) return loads.get(jobId)!;\n' +
+    '  const loading = (async()=>{\n' +
+    '    let archive = await readChatArchive(jobId);\n' +
+    '    if(!archive) {\n' +
+    '      const threads: SavedChat[] = [];\n' +
+    '      for(const packet of (await listWorkPackets(jobId)).reverse()) {\n' +
+    '        const events = await readWorkEvents(packet.id);\n' +
+    "        if(!await verifyWorkJournal(packet,events)) throw Error('Saved task history failed its integrity check. Original records have been preserved.');\n" +
+    '        threads.push(recoverTaskChat(packet,events));\n' +
+    '      }\n' +
+    '      if(!threads.length) threads.push(saved(empty()));\n' +
+    '      archive = {projectId:jobId,revision:0,activeId:threads.at(-1)!.id,threads};\n' +
+    '    }\n' +
+    '    histories.set(jobId,{archive,revision:archive.revision,queue:Promise.resolve(),failure:null});\n' +
+    '    useChats.setState(s=>({records:{...s.records,[jobId]:restored(archive!.threads.find(t=>t.id===archive!.activeId)!)},ready:{...s.ready,[jobId]:true}}));\n' +
+    '  })();\n' +
+    '  loads.set(jobId,loading);\n' +
+    '  try { await loading; } catch(e) { persistenceError(jobId,e); throw e; } finally { loads.delete(jobId); }\n' +
+    '}\n' +
+    'function persist(jobId: string, value: Conversation) {\n' +
+    '  const h = histories.get(jobId); if(!h || h.failure) return;\n' +
+    '  h.archive = putChat(h.archive,saved(value));\n' +
+    '  const snapshot = structuredClone(h.archive);\n' +
+    '  h.queue = h.queue.then(async()=>{ if(h.failure)return; h.revision = await saveChatArchive(snapshot,h.revision); }).catch(e=>persistenceError(jobId,e));\n' +
+    '}\n' +
+    'async function flushChat(jobId: string) {\n' +
+    "  const h=histories.get(jobId); if(!h)throw Error('Chat history is still loading.');\n" +
+    '  await h.queue; if(h.failure)throw Error(h.failure);\n' +
+    '}\n' +
+    'async function activateChat(jobId: string, next: Conversation): Promise<boolean> {\n' +
+    '  if(changingChats.has(jobId)||controllers.has(jobId))return false;\n' +
+    '  changingChats.add(jobId);\n' +
+    '  try {\n' +
+    '    await flushChat(jobId);\n' +
+    '    const h=histories.get(jobId)!;\n' +
+    '    const archive=putChat(h.archive,saved(next));\n' +
+    '    const revision=await saveChatArchive(archive,h.revision);\n' +
+    '    h.archive={...archive,revision};h.revision=revision;\n' +
+    '    // Only replace the visible conversation once the new active thread is durable.\n' +
+    '    useChats.setState(s=>({records:{...s.records,[jobId]:restored(next)}}));\n' +
+    '    return true;\n' +
+    '  } catch(e) { persistenceError(jobId,e);throw e; }\n' +
+    '  finally {changingChats.delete(jobId);}\n' +
+    '}\n' +
+    'function update(jobId: string, action: (record: Conversation) => Conversation) {\n' +
+    '  useChats.setState(state => {\n' +
+    '    const previous = state.records[jobId] || empty();\n' +
+    '    const next = action(previous);\n' +
+    '    if (next.entries !== previous.entries) {\n' +
+    '      const existing = new Set(previous.entries.map(entry => entry.id));\n' +
+    '      const now = new Date().toISOString();\n' +
+    '      next.entries = next.entries.map(entry => existing.has(entry.id) || entry.timestamp ? entry : {...entry, timestamp: now});\n' +
+    '    }\n' +
+    '    const estimate = next.contents === previous.contents ? previous.estimate : measureContext(next.contents);\n' +
+    '    // The QA floor (localStorage) can only raise the estimate; see contextBudget.ts.\n' +
+    "    const tokens = applyContextFloor(estimate.tokens, readContextFloor(typeof localStorage === 'undefined' ? null : localStorage));\n" +
+    '    return { records: { ...state.records, [jobId]: { ...next, estimate, tokens, context: contextState(tokens, { count: estimate.count, bytes: estimate.bytes }) } } };\n' +
+    '  });\n' +
+    '  persist(jobId,useChats.getState().records[jobId]);\n' +
+    '}\n' +
+    'export const HANDOVER_ACKNOWLEDGEMENT = '... 19405 more characters
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-assistant/src/studio/assistant/rejectionJournal.test.ts:116:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "import { readExecutionBudget } from './executionBudget';\nimport { readReportedTokenCap } from './usageCost';\nimport { readRetryCount, withProviderRetries, type RetryNotice } from './providerRetry';\nimport { requestArchitectTool } from './architectBridge';\nimport { latestRejectableChange, appliedDesignChange, rejectionNote, type RejectedMark } from './rejectChange';\nimport { recordRejectionInJournal } from './rejectionJournal';\nimport { prohibitsAllTools } from './discussionOnly.ts';\nimport { useEffect } from 'react';\nimport { create } from 'zustand';\nimport { browserSingleton } from '../browserSingleton';\nimport { withProjectActivity } from '../projectActivity.ts';\nimport { useStudio } from '../store';\nimport { assistantTurn } from './transport';\nimport { providerSupportsTool, useAssistantProvider } from './provider';\nimport { callAssistantTool, getAssistantMcp } from './session';\nimport { appendChatEvent, runConversation, recordActions, type ChatEvent, type ChatImage, type GuardedState } from './conversation';\nimport { readBrowserPriceBooks } from '../pricing/priceBooks';\nimport type { AssistantContent } from './contract';\nimport { assistantToolAllowed } from './skills';\nimport { safeErrorText } from '../../lib/credentialShapes';\nimport { gateToolCall, usePermissions } from './permissions';\nimport { HANDOVER_CONTINUED_PREFIX, applyContextFloor, buildHandover, contextState, measureContext, readContextFloor, type ContextMeasure, type ContextState } from './contextBudget';\n// [SC-22 context] begin\nimport { beginGovernedWork, readLiveProjectSnapshot, shortInteraction } from './workPacketRuntime';\nimport type { WorkPacket } from './workPacket';\nimport { assembleTurn, chooseBase, readCarriedContext } from './contextTurn';\nimport { readContextLog, readContextProfile } from './contextLogStore';\n\n/** Shown when the carried profile and digest could not be read, so the loss is visible not silent. */\nexport const CONTEXT_CARRIED_UNAVAILABLE = 'Carried context (your saved profile and project digest) could not be read, so this message was sent without it. Your message was still sent.';\n// [SC-22 context] end\n// [SC-22 capture] begin\nimport { captureTurn } from './contextCapture';\nimport { captureScreenContext } from './screenContext';\nimport { useDeveloperMode } from './developerPreferences';\nimport { developerReviewInstruction, hasDeveloperReview } from './developerMode';\nimport { worksheetExplanationGuidance } from './worksheetExplanationGuidance';\nimport { archiveChat, chatTitle, putChat, readChatArchive, recoverTaskChat, restoreChat, saveChatArchive, type ChatArchive, type SavedChat } from './chatHistory';\nimport { listWorkPackets, readWorkEvents, verifyWorkJournal } from './workPacketStore';\n// [SC-22 capture] end\nexport type ChatEntry = Omit<ChatEvent, 'kind'> & { id: string; kind: 'user' | 'assistant' | 'tool';\n  timestamp?: string;\n  /** [PROVENANCE] The project a tool row acted on, stamped when the row is created. */\n  projectName?: string; projectRevision?: number;\n  /** X-12: set when the person rejected this applied design change and the app undid it. */\n  rejected?: RejectedMark };\n/** `tokens`/`context` are derived from `contents` on every update so the panel can meter the provider transcript. */\n/** `notice` is the visible wait before an automatic retry after a provider outage (X-14); it is never saved with the chat. */\ntype Conversation = SavedChat & { estimate: ContextMeasure; tokens: number; context: ContextState; notice?: string | null };\nexport const retryNoticeText = (notice: RetryNotice) => `The provider was unavailable: ${notice.reason} Trying again in ${Math.round(notice.delayMs / 100) / 10} s (attempt ${notice.attempt} of ${notice.of}). Press Stop to cancel.`;\nconst empty = (): Conversation => ({ id: crypto.randomUUID(), startedAt: new Date().toISOString(), updatedAt: new Date().toISOString(), entries: [], contents: [], busy: false, error: null, estimate: { tokens: 0, bytes: 0, count: 0 }, tokens: 0, context: contextState(0) });\nconst blank = empty();\n// A panel remount or hot module replacement must not create a second, empty chat\n// store while the original model request is still writing to the first one.\nconst runtime = browserSingleton('xray.assistant-chat-runtime.v1', () => ({\n  useChats: create<{ records: Record<string, Conversation>; ready: Record<string, boolean> }>(() => ({ records: {}, ready: {} })),\n  controllers: new Map<string, AbortController>(),\n  histories: new Map<string, { archive: ChatArchive; revision: number; queue: Promise<void>; failure: string | null }>(),\n  loads: new Map<string, Promise<void>>(),\n  changingChats: new Set<string>(),\n}));\nconst { useChats, controllers, histories, loads, changingChats } = runtime.value;\nif (runtime.created && typeof window !== 'undefined') {\n  useStudio.subscribe(state => {\n    for (const [projectId, controller] of controllers) {\n      if (state.job.id !== projectId || state.persistenceRecoveryBlocked) controller.abort();\n    }\n  });\n}\n/**\n * X-14: the live revision of the state a guarded action changes (conversation.ts REPLAY_GUARDS): the design, the project record\n * or the project's price book library. Null when the library cannot be read, so nothing is refused on a guess.\n */\nfunction liveRevision(projectId: string, state: GuardedState): number | null {\n  if (state === 'library') { const books = readBrowserPriceBooks(projectId); return books.blocked ? null : books.value.revision; }\n  const snapshot = readLiveProjectSnapshot(projectId);\n  return state === 'design' ? snapshot.designRevision : snapshot.projectRevision;\n}\nconst saved = (value: Conversation): SavedChat => ({id:value.id,startedAt:value.startedAt,updatedAt:new Date().toISOString(),entries:value.entries,contents:value.contents,busy:value.busy,error:value.error,...(value.workPacket?{workPacket:value.workPacket}:{}),...(value.actions?{actions:value.actions}:{})});\nconst restored = (value: SavedChat): Conversation => {\n  const thread = restoreChat(value), estimate = measureContext(thread.contents);\n  return {...thread,estimate,tokens:estimate.tokens,context:contextState(estimate.tokens,{count:estimate.count,bytes:estimate.bytes})};\n};\nfunction persistenceError(jobId: string, error: unknown) {\n  const message = error instanceof Error ? error.message : 'Chat history could not be saved.';\n  const h = histories.get(jobId); if(h) h.failure = message;\n  useChats.setState(s => ({records:{...s.records,[jobId]:{...(s.records[jobId]||empty()),error:message}}}));\n}\nasync function ensureChat(jobId: string) {\n  if(useChats.getState().ready[jobId]) return;\n  if(loads.has(jobId)) return loads.get(jobId)!;\n  const loading = (async()=>{\n    let archive = await readChatArchive(jobId);\n    if(!archive) {\n      const threads: SavedChat[] = [];\n      for(const packet of (await listWorkPackets(jobId)).reverse()) {\n        const events = await readWorkEvents(packet.id);\n        if(!await verifyWorkJournal(packet,events)) throw Error('Saved task history failed its integrity check. Original records have been preserved.');\n        threads.push(recoverTaskChat(packet,events));\n      }\n      if(!threads.length) threads.push(saved(empty()));\n      archive = {projectId:jobId,revision:0,activeId:threads.at(-1)!.id,threads};\n    }\n    histories.set(jobId,{archive,revision:archive.revision,queue:Promise.resolve(),failure:null});\n    useChats.setState(s=>({records:{...s.records,[jobId]:restored(archive!.threads.find(t=>t.id===archive!.activeId)!)},ready:{...s.ready,[jobId]:true}}));\n  })();\n  loads.set(jobId,loading);\n  try { await loading; } catch(e) { persistenceError(jobId,e); throw e; } finally { loads.delete(jobId); }\n}\nfunction persist(jobId: string, value: Conversation) {\n  const h = histories.get(jobId); if(!h || h.failure) return;\n  h.archive = putChat(h.archive,saved(value));\n  const snapshot = structuredClone(h.archive);\n  h.queue = h.queue.then(async()=>{ if(h.failure)return; h.revision = await saveChatArchive(snapshot,h.revision); }).catch(e=>persistenceError(jobId,e));\n}\nasync function flushChat(jobId: string) {\n  const h=histories.get(jobId); if(!h)throw Error('Chat history is still loading.');\n  await h.queue; if(h.failure)throw Error(h.failure);\n}\nasync function activateChat(jobId: string, next: Conversation): Promise<boolean> {\n  if(changingChats.has(jobId)||controllers.has(jobId))return false;\n  changingChats.add(jobId);\n  try {\n    await flushChat(jobId);\n    const h=histories.get(jobId)!;\n    const archive=putChat(h.archive,saved(next));\n    const revision=await saveChatArchive(archive,h.revision);\n    h.archive={...archive,revision};h.revision=revision;\n    // Only replace the visible conversation once the new active thread is durable.\n    useChats.setState(s=>({records:{...s.records,[jobId]:restored(next)}}));\n    return true;\n  } catch(e) { persistenceError(jobId,e);throw e; }\n  finally {changingChats.delete(jobId);}\n}\nfunction update(jobId: string, action: (record: Conversation) => Conversation) {\n  useChats.setState(state => {\n    const previous = state.records[jobId] || empty();\n    const next = action(previous);\n    if (next.entries !== previous.entries) {\n      const existing = new Set(previous.entries.map(entry => entry.id));\n      const now = new Date().toISOString();\n      next.entries = next.entries.map(entry => existing.has(entry.id) || entry.timestamp ? entry : {...entry, timestamp: now});\n    }\n    const estimate = next.contents === previous.contents ? previous.estimate : measureContext(next.contents);\n    // The QA floor (localStorage) can only raise the estimate; see contextBudget.ts.\n    const tokens = applyContextFloor(estimate.tokens, readContextFloor(typeof localStorage === 'undefined' ? null : localStorage));\n    return { records: { ...state.records, [jobId]: { ...next, estimate, tokens, context: contextState(tokens, { count: estimate.count, bytes: estimate.bytes }) } } };\n  });\n  persist(jobId,useChats.getState().records[jobId]);\n}\nexport const HANDOVER_ACKNOWLEDGEMENT = "... 19405 more characters,
+    expected: /const journal = await recordRejectionInJournal\(jobId, applied, \{ fromRevision: applied\.designRevision, toRevision: toRevision as number, at, chatEntryId: entryId \}\);/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\studio\assistant\rejectionJournal.test.ts:122:1
+✖ the receipt says where the rejection is recorded, and the saved chat keeps that (1.1662ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /rejectionRecordNote\(/. Input:
+  
+  "import { NccResultCards } from './NccResultCards';\n" +
+    "import type { NccMatch } from './nccReferences';\n" +
+    "import { readNccMatches } from './nccResultReferences';\n" +
+    "import { useEffect, useMemo, useRef, useState } from 'react';\n" +
+    "import { AlertTriangle, CheckCircle2, LoaderCircle } from 'lucide-react';\n" +
+    "import type { ChatEntry } from './useAssistantChat';\n" +
+    "import type { ChatImage } from './conversation';\n" +
+    "import { SELECT_SHAPE_SUGGESTION, USE_IMAGE_SUGGESTION, latestReplyImage, parseReplyOptions, hasCurrentReplyChoices, type ReplyOption } from './richReply';\n" +
+    "import { HANDOVER_CONTINUED_PREFIX } from './contextBudget';\n" +
+    "import { useCanvasPick } from './canvasReference';\n" +
+    "import { ReplyBlocks } from './ReplyBlocks';\n" +
+    "import { describeToolReceipt } from './toolReceipt';\n" +
+    "import { quoteIntoComposer, referenceEntityById } from './referenceById';\n" +
+    "import '../liveAssistant.css';\n" +
+    "import './retryNotice.css';\n" +
+    '\n' +
+    'export type ConversationViewProps = {\n' +
+    '  startedAt?: string;\n' +
+    '  selectedNcc?: NccMatch[]; onSelectNcc?: (match: NccMatch) => void;\n' +
+    '  entries: ChatEntry[]; busy: boolean; error: string | null; loadingHistory?: boolean;\n' +
+    '  /** The wait before an automatic retry after a provider outage (X-14), shown while it lasts. */\n' +
+    '  notice?: string | null;\n' +
+    '  /** The one applied design change that may be rejected now (rejectChange.ts), and the action that rejects it (X-12). */\n' +
+    '  rejectableChangeId?: string | null; onRejectChange?: (entryId: string) => Promise<{ ok: boolean; message: string }>;\n' +
+    '  /** Sends the clicked pill or inline text immediately (same attachments and permission as the composer). */\n' +
+    '  onAction?: (text: string) => void;\n' +
+    '  /** Adds a chat image to the pending attachments as a "Reference". */\n' +
+    '  onAttachImage?: (image: ChatImage) => void;\n' +
+    '  /** Context-aware next-step pills from `suggestionsFor`; rendered below the last assistant entry. */\n' +
+    '  suggestions?: string[];\n' +
+    '  /** True while the composer is unavailable (busy, reading images or the context is full). */\n' +
+    '  disabled?: boolean;\n' +
+    '};\n' +
+    '\n' +
+    "const SELECT_SHAPE_PROMPT = 'Click a wall, opening, room, slab, roof or model part to reference it in the chat.';\n" +
+    '\n' +
+    '/** Clickable choices under one assistant reply; the last reply also gets the inline "Other…" input. */\n' +
+    'function ReplyOptions({ options, stale, disabled, inline, onAction }: { options: ReplyOption[]; stale: boolean; disabled: boolean; inline: boolean; onAction?: (text: string) => void }) {\n' +
+    '  const [open, setOpen] = useState(false);\n' +
+    "  const [text, setText] = useState('');\n" +
+    '  const input = useRef<HTMLInputElement>(null);\n' +
+    '  useEffect(() => { if (open) input.current?.focus(); }, [open]);\n' +
+    '  const submit = () => {\n' +
+    '    const value = text.trim();\n' +
+    '    if (!value || disabled) return;\n' +
+    '    onAction?.(value);\n' +
+    "    setText(''); setOpen(false);\n" +
+    '  };\n' +
+    `  return <div className="assistant-reply-options" role="group" aria-label={stale ? 'Earlier reply options' : 'Reply options'} data-stale={stale || undefined}>\n` +
+    '    {options.map((option, index) => <button key={`${index}-${option.send}`} type="button" className="assistant-pill assistant-pill-option" title={stale ? `Earlier choice: ${option.send}` : option.send} disabled={disabled || stale} onClick={() => onAction?.(option.send)}><span className="assistant-pill-index" aria-hidden="true">{index + 1}</span>{option.label}</button>)}\n' +
+    '    {inline && !open && <button type="button" className="assistant-pill assistant-pill-other" disabled={disabled} aria-label="Type another answer" onClick={() => setOpen(true)}>Other…</button>}\n' +
+    '    {inline && open && <div className="assistant-inline-reply">\n' +
+    '      <label className="sr-only" htmlFor="assistant-inline-input">Type another answer</label>\n' +
+    '      <input ref={input} id="assistant-inline-input" className="assistant-inline-input" type="text" maxLength={1500} value={text} placeholder="Type your answer… Enter sends, Esc closes" disabled={disabled}\n' +
+    '        onChange={event => setText(event.target.value)}\n' +
+    '        onKeyDown={event => {\n' +
+    "          if (event.key === 'Enter' && !event.nativeEvent.isComposing) { event.preventDefault(); event.stopPropagation(); submit(); }\n" +
+    "          else if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setText(''); setOpen(false); }\n" +
+    '        }} />\n' +
+    '      <button type="button" className="assistant-pill" aria-label="Send inline answer" disabled={disabled || !text.trim()} onClick={submit}>Send</button>\n' +
+    '    </div>}\n' +
+    '  </div>;\n' +
+    '}\n' +
+    '\n' +
+    '/**\n' +
+    ' * A tool receipt in plain words: title, status and a one-line summary. The raw receipt stays in the\n' +
+    ' * DOM but hidden (never displayed, skipped by assistive technology) so automated checks keep their contract.\n' +
+    ' */\n' +
+    'function ToolRow({ entry, canReject = false, onRejectChange }: { entry: ChatEntry; canReject?: boolean; onRejectChange?: (entryId: string) => Promise<{ ok: boolean; message: string }> }) {\n' +
+    '  const view = describeToolReceipt(entry);\n' +
+    '  // X-12: rejecting an applied design change from its own receipt. The outcome stays beside the receipt it belongs to.\n' +
+    '  const [working, setWorking] = useState(false), [outcome, setOutcome] = useState<{ ok: boolean; message: string } | null>(null);\n' +
+    '  const reject = async () => { if (!onRejectChange) return; setWorking(true); try { setOutcome(await onRejectChange(entry.id)); } finally { setWorking(false); } };\n' +
+    "  const Icon = view.status === 'running' ? LoaderCircle : view.status === 'failed' ? AlertTriangle : CheckCircle2;\n" +
+    '  return <div className={`assistant-tool-row is-${view.status}`}>\n' +
+    '    <strong className="assistant-tool-name" hidden>{entry.toolName}</strong>\n' +
+    '    <Icon size={14} className={`assistant-tool-icon${view.status === \'running\' ? \' is-spinning\' : \'\'}`} aria-hidden="true" />\n' +
+    '    <span className="assistant-tool-title">{view.title}</span>\n' +
+    '    <span className="assistant-tool-summary">{view.summary}</span>\n' +
+    '    {/* [PROVENANCE] Which project this action landed in, and the revision it left behind. Shown on\n' +
+    '        completed rows so the transcript itself answers "whose work did this touch?". */}\n' +
+    "    {view.status !== 'running' && entry.projectName && (\n" +
+    '      <span className="assistant-tool-project" title="The project this action was recorded against">\n' +
+    '        in {entry.projectName}\n' +
+    "        {typeof entry.projectRevision === 'number' ? ` · revision ${entry.projectRevision}` : ''}\n" +
+    '      </span>\n' +
+    '    )}\n' +
+    `    {entry.rejected && <span className="assistant-tool-rejected" data-rejected>Rejected by you. The design is back to what it was before this change (design revision {entry.rejected.toRevision}).{entry.rejected.recordedInTask === true ? ' Recorded in the task record.' : entry.rejected.recordedInTask === false ? " Recorded in this chat only: the task that made it is not in this device's task records." : ''}</span>}\n` +
+    '    {canReject && !entry.rejected && onRejectChange && <button type="button" className="assistant-pill assistant-reject-change" aria-label="Reject this change" disabled={working} onClick={() => void reject()}>Reject this change</button>}\n' +
+    '    {outcome && !entry.rejected && <span role="status" className="assistant-tool-reject-outcome" data-ok={outcome.ok}>{outcome.message}</span>}\n' +
+    '    <span className="assistant-receipt-raw" hidden aria-hidden="true">{view.status === \'running\' ? entry.text : view.status === \'failed\' ? `Action failed — inspect details${entry.text}` : `Tool result${entry.text}`}</span>\n' +
+    '  </div>;\n' +
+    '}\n' +
+    '\n' +
+    'export function ConversationView({ startedAt, selectedNcc = [], onSelectNcc, entries, busy, error, notice = null, rejectableChangeId = null, onRejectChange, loadingHistory = false, onAction, onAttachImage, suggestions, disabled = false }: ConversationViewProps) {\n' +
+    '  // The seeded handover note is context, never a set of choices to re-send.\n' +
+    "  const parsed = useMemo(() => new Map(entries.filter(entry => entry.kind === 'assistant' && !entry.text.startsWith(HANDOVER_CONTINUED_PREFIX)).map(entry => [entry.id, parseReplyOptions(entry.text)] as const)), [entries]);\n" +
+    "  const lastAssistantId = [...entries].reverse().find(entry => entry.kind === 'assistant')?.id;\n" +
+    '  const replyImage = latestReplyImage(entries);\n' +
+    '  const hasChoices = hasCurrentReplyChoices(entries.map(entry => {\n' +
+    "    let selectableReference = entry.kind !== 'user' && !!onAttachImage && !!entry.images?.length;\n" +
+    "    if (entry.kind === 'tool' && entry.toolName === 'search_standards_library' && !entry.failed && onSelectNcc) {\n" +
+    '      try { selectableReference ||= readNccMatches(JSON.parse(entry.text).matches).length > 0; } catch { /* No rendered references. */ }\n' +
+    '    }\n' +
+    "    return { kind: entry.kind, text: entry.text.startsWith(HANDOVER_CONTINUED_PREFIX) ? '' : entry.text, selectableReference };\n" +
+    '  }));\n' +
+    '  const locked = disabled || busy;\n' +
+    '  const suggest = (text: string) => {\n' +
+    "    if (text === SELECT_SHAPE_SUGGESTION) { useCanvasPick.getState().start({ prompt: SELECT_SHAPE_PROMPT, accept: ['architect-entity', 'source-part'] }); return; }\n" +
+    '    if (text === USE_IMAGE_SUGGESTION) { if (replyImage) onAttachImage?.(replyImage); return; }\n' +
+    '    onAction?.(text);\n' +
+    '  };\n' +
+    '  return <>\n' +
+    '  <div className="assistant-conversation" role="log" aria-label="Assistant conversation" aria-live="polite">\n' +
+    `    {!loadingHistory && <p className="assistant-conversation-start">{startedAt ? <>Conversation started <time dateTime={startedAt}>{new Date(startedAt).toLocaleString()}</time></> : 'Conversation start time was not recorded'}</p>}\n` +
+    '    {!entries.length && !loadingHistory && <p className="assistant-welcome">Ask about your project, draw a layout, search the web or attach an image. Tool activity and source links appear here.</p>}\n' +
+    '    {entries.map(entry => {\n' +
+    "      const reply = entry.kind === 'assistant' ? parsed.get(entry.id) : undefined;\n" +
+    '      const last = entry.id === lastAssistantId;\n' +
+    "      const handover = entry.kind === 'assistant' && entry.text.startsWith(HANDOVER_CONTINUED_PREFIX);\n" +
+    "      return <article key={entry.id} className={`assistant-chat-entry is-${entry.kind}${handover ? ' is-handover' : ''}`} data-tool={entry.toolName} data-failed={entry.failed || undefined}>\n" +
+    "        {entry.kind === 'tool'\n" +
+    '          ? <ToolRow entry={entry} canReject={entry.i'... 2959 more characters
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-assistant/src/studio/assistant/rejectionJournal.test.ts:126:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'import { NccResultCards } from \'./NccResultCards\';\nimport type { NccMatch } from \'./nccReferences\';\nimport { readNccMatches } from \'./nccResultReferences\';\nimport { useEffect, useMemo, useRef, useState } from \'react\';\nimport { AlertTriangle, CheckCircle2, LoaderCircle } from \'lucide-react\';\nimport type { ChatEntry } from \'./useAssistantChat\';\nimport type { ChatImage } from \'./conversation\';\nimport { SELECT_SHAPE_SUGGESTION, USE_IMAGE_SUGGESTION, latestReplyImage, parseReplyOptions, hasCurrentReplyChoices, type ReplyOption } from \'./richReply\';\nimport { HANDOVER_CONTINUED_PREFIX } from \'./contextBudget\';\nimport { useCanvasPick } from \'./canvasReference\';\nimport { ReplyBlocks } from \'./ReplyBlocks\';\nimport { describeToolReceipt } from \'./toolReceipt\';\nimport { quoteIntoComposer, referenceEntityById } from \'./referenceById\';\nimport \'../liveAssistant.css\';\nimport \'./retryNotice.css\';\n\nexport type ConversationViewProps = {\n  startedAt?: string;\n  selectedNcc?: NccMatch[]; onSelectNcc?: (match: NccMatch) => void;\n  entries: ChatEntry[]; busy: boolean; error: string | null; loadingHistory?: boolean;\n  /** The wait before an automatic retry after a provider outage (X-14), shown while it lasts. */\n  notice?: string | null;\n  /** The one applied design change that may be rejected now (rejectChange.ts), and the action that rejects it (X-12). */\n  rejectableChangeId?: string | null; onRejectChange?: (entryId: string) => Promise<{ ok: boolean; message: string }>;\n  /** Sends the clicked pill or inline text immediately (same attachments and permission as the composer). */\n  onAction?: (text: string) => void;\n  /** Adds a chat image to the pending attachments as a "Reference". */\n  onAttachImage?: (image: ChatImage) => void;\n  /** Context-aware next-step pills from `suggestionsFor`; rendered below the last assistant entry. */\n  suggestions?: string[];\n  /** True while the composer is unavailable (busy, reading images or the context is full). */\n  disabled?: boolean;\n};\n\nconst SELECT_SHAPE_PROMPT = \'Click a wall, opening, room, slab, roof or model part to reference it in the chat.\';\n\n/** Clickable choices under one assistant reply; the last reply also gets the inline "Other…" input. */\nfunction ReplyOptions({ options, stale, disabled, inline, onAction }: { options: ReplyOption[]; stale: boolean; disabled: boolean; inline: boolean; onAction?: (text: string) => void }) {\n  const [open, setOpen] = useState(false);\n  const [text, setText] = useState(\'\');\n  const input = useRef<HTMLInputElement>(null);\n  useEffect(() => { if (open) input.current?.focus(); }, [open]);\n  const submit = () => {\n    const value = text.trim();\n    if (!value || disabled) return;\n    onAction?.(value);\n    setText(\'\'); setOpen(false);\n  };\n  return <div className="assistant-reply-options" role="group" aria-label={stale ? \'Earlier reply options\' : \'Reply options\'} data-stale={stale || undefined}>\n    {options.map((option, index) => <button key={`${index}-${option.send}`} type="button" className="assistant-pill assistant-pill-option" title={stale ? `Earlier choice: ${option.send}` : option.send} disabled={disabled || stale} onClick={() => onAction?.(option.send)}><span className="assistant-pill-index" aria-hidden="true">{index + 1}</span>{option.label}</button>)}\n    {inline && !open && <button type="button" className="assistant-pill assistant-pill-other" disabled={disabled} aria-label="Type another answer" onClick={() => setOpen(true)}>Other…</button>}\n    {inline && open && <div className="assistant-inline-reply">\n      <label className="sr-only" htmlFor="assistant-inline-input">Type another answer</label>\n      <input ref={input} id="assistant-inline-input" className="assistant-inline-input" type="text" maxLength={1500} value={text} placeholder="Type your answer… Enter sends, Esc closes" disabled={disabled}\n        onChange={event => setText(event.target.value)}\n        onKeyDown={event => {\n          if (event.key === \'Enter\' && !event.nativeEvent.isComposing) { event.preventDefault(); event.stopPropagation(); submit(); }\n          else if (event.key === \'Escape\') { event.preventDefault(); event.stopPropagation(); setText(\'\'); setOpen(false); }\n        }} />\n      <button type="button" className="assistant-pill" aria-label="Send inline answer" disabled={disabled || !text.trim()} onClick={submit}>Send</button>\n    </div>}\n  </div>;\n}\n\n/**\n * A tool receipt in plain words: title, status and a one-line summary. The raw receipt stays in the\n * DOM but hidden (never displayed, skipped by assistive technology) so automated checks keep their contract.\n */\nfunction ToolRow({ entry, canReject = false, onRejectChange }: { entry: ChatEntry; canReject?: boolean; onRejectChange?: (entryId: string) => Promise<{ ok: boolean; message: string }> }) {\n  const view = describeToolReceipt(entry);\n  // X-12: rejecting an applied design change from its own receipt. The outcome stays beside the receipt it belongs to.\n  const [working, setWorking] = useState(false), [outcome, setOutcome] = useState<{ ok: boolean; message: string } | null>(null);\n  const reject = async () => { if (!onRejectChange) return; setWorking(true); try { setOutcome(await onRejectChange(entry.id)); } finally { setWorking(false); } };\n  const Icon = view.status === \'running\' ? LoaderCircle : view.status === \'failed\' ? AlertTriangle : CheckCircle2;\n  return <div className={`assistant-tool-row is-${view.status}`}>\n    <strong className="assistant-tool-name" hidden>{entry.toolName}</strong>\n    <Icon size={14} className={`assistant-tool-icon${view.status === \'running\' ? \' is-spinning\' : \'\'}`} aria-hidden="true" />\n    <span className="assistant-tool-title">{view.title}</span>\n    <span className="assistant-tool-summary">{view.summary}</span>\n    {/* [PROVENANCE] Which project this action landed in, and the revision it left behind. Shown on\n        completed rows so the transcript itself answers "whose work did this touch?". */}\n    {view.status !== \'running\' && entry.projectName && (\n      <span className="assistant-tool-project" title="The project this action was recorded against">\n        in {entry.projectName}\n        {typeof entry.projectRevision === \'number\' ? ` · revision ${entry.projectRevision}` : \'\'}\n      </span>\n    )}\n    {entry.rejected && <span className="assistant-tool-rejected" data-rejected>Rejected by you. The design is back to what it was before this change (design revision {entry.rejected.toRevision}).{entry.rejected.recordedInTask === true ? \' Recorded in the task record.\' : entry.rejected.recordedInTask === false ? " Recorded in this chat only: the task that made it is not in this device\'s task records." : \'\'}</span>}\n    {canReject && !entry.rejected && onRejectChange && <button type="button" className="assistant-pill assistant-reject-change" aria-label="Reject this change" disabled={working} onClick={() => void reject()}>Reject this change</button>}\n    {outcome && !entry.rejected && <span role="status" className="assistant-tool-reject-outcome" data-ok={outcome.ok}>{outcome.message}</span>}\n    <span className="assistant-receipt-raw" hidden aria-hidden="true">{view.status === \'running\' ? entry.text : view.status === \'failed\' ? `Action failed — inspect details${entry.text}` : `Tool result${entry.text}`}</span>\n  </div>;\n}\n\nexport function ConversationView({ startedAt, selectedNcc = [], onSelectNcc, entries, busy, error, notice = null, rejectableChangeId = null, onRejectChange, loadingHistory = false, onAction, onAttachImage, suggestions, disabled = false }: ConversationViewProps) {\n  // The seeded handover note is context, never a set of choices to re-send.\n  const parsed = useMemo(() => new Map(entries.filter(entry => entry.kind === \'assistant\' && !entry.text.startsWith(HANDOVER_CONTINUED_PREFIX)).map(entry => [entry.id, parseReplyOptions(entry.text)] as const)), [entries]);\n  const lastAssistantId = [...entries].reverse().find(entry => entry.kind === \'assistant\')?.id;\n  const replyImage = latestReplyImage(entries);\n  const hasChoices = hasCurrentReplyChoices(entries.map(entry => {\n    let selectableReference = entry.kind !== \'user\' && !!onAttachImage && !!entry.images?.length;\n    if (entry.kind === \'tool\' && entry.toolName === \'search_standards_library\' && !entry.failed && onSelectNcc) {\n      try { selectableReference ||= readNccMatches(JSON.parse(entry.text).matches).length > 0; } catch { /* No rendered references. */ }\n    }\n    return { kind: entry.kind, text: entry.text.startsWith(HANDOVER_CONTINUED_PREFIX) ? \'\' : entry.text, selectableReference };\n  }));\n  const locked = disabled || busy;\n  const suggest = (text: string) => {\n    if (text === SELECT_SHAPE_SUGGESTION) { useCanvasPick.getState().start({ prompt: SELECT_SHAPE_PROMPT, accept: [\'architect-entity\', \'source-part\'] }); return; }\n    if (text === USE_IMAGE_SUGGESTION) { if (replyImage) onAttachImage?.(replyImage); return; }\n    onAction?.(text);\n  };\n  return <>\n  <div className="assistant-conversation" role="log" aria-label="Assistant conversation" aria-live="polite">\n    {!loadingHistory && <p className="assistant-conversation-start">{startedAt ? <>Conversation started <time dateTime={startedAt}>{new Date(startedAt).toLocaleString()}</time></> : \'Conversation start time was not recorded\'}</p>}\n    {!entries.length && !loadingHistory && <p className="assistant-welcome">Ask about your project, draw a layout, search the web or attach an image. Tool activity and source links appear here.</p>}\n    {entries.map(entry => {\n      const reply = entry.kind === \'assistant\' ? parsed.get(entry.id) : undefined;\n      const last = entry.id === lastAssistantId;\n      const handover = entry.kind === \'assistant\' && entry.text.startsWith(HANDOVER_CONTINUED_PREFIX);\n      return <article key={entry.id} className={`assistant-chat-entry is-${entry.kind}${handover ? \' is-handover\' : \'\'}`} data-tool={entry.toolName} data-failed={entry.failed || undefined}>\n        {entry.kind === \'tool\'\n          ? <ToolRow entry={entry} canReject={entry.i'... 2959 more characters,
+    expected: /rejectionRecordNote\(/,
+    operator: 'match',
+    diff: 'simple'
+  }

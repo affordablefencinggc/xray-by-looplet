@@ -67,3 +67,48 @@ export function importPreview(candidate: ImportCandidate, current: ArchitectProj
     items,
   };
 }
+
+
+export type DesignBackupSummary = {
+  name: string;
+  revision: number;
+  holds: { label: string; count: number; text: string }[];
+};
+
+export type DesignBackupPreview = {
+  incoming: DesignBackupSummary;
+  current: DesignBackupSummary;
+  recovery: string;
+  scope: string;
+};
+
+function designBackupSummary(project: ArchitectProject): DesignBackupSummary {
+  const counts = [
+    { label: "levels", count: project.levels.length, one: "level" },
+    { label: "walls", count: project.walls.length, one: "wall" },
+    { label: "openings", count: project.openings.length, one: "opening" },
+    { label: "slabs", count: project.slabs.length, one: "slab" },
+    { label: "roofs", count: project.roofs.length, one: "roof" },
+    { label: "lines", count: project.lines.length, one: "line" },
+    { label: "circles", count: project.circles.length, one: "circle" },
+    { label: "arcs", count: project.arcs.length, one: "arc" },
+    { label: "grid lines", count: project.grids.length, one: "grid line" },
+    { label: "room tags", count: project.roomTags.length, one: "room tag" },
+    { label: "dimensions", count: project.dimensions.length + (project.freeDimensions?.length ?? 0), one: "dimension" },
+    { label: "drawing sheets", count: project.sheetSet?.sheets.length ?? 1, one: "drawing sheet" },
+    { label: "issued drawing sets", count: project.issues?.length ?? 0, one: "issued drawing set" },
+    { label: "alteration drafts", count: project.alterationDrafts?.length ?? 0, one: "alteration draft" },
+    { label: "alteration issue sets", count: project.alterationIssues?.length ?? 0, one: "alteration issue set" },
+  ];
+  return { name: project.name, revision: project.revision, holds: counts.map(({ label, count, one }) => ({ label, count, text: plural(count, one) })) };
+}
+
+/** I-13: compare the validated architectural backup with the design it would replace before the restore confirmation can save it. */
+export function designBackupPreview(current: ArchitectProject, incoming: ArchitectProject): DesignBackupPreview {
+  return {
+    incoming: designBackupSummary(incoming),
+    current: designBackupSummary(current),
+    recovery: "The existing saved design snapshot, if present, will be preserved as a recovery copy.",
+    scope: "This JSON restores the architectural design record only. It does not replace other project records or stored source files.",
+  };
+}

@@ -1,0 +1,22 @@
+/* T-05: an area's basis, printed under its quantity in the measurement list. The quantity column is 100 px wide and keeps its
+   figures on one line, so the basis wraps under it in the body font and is never cut off by the item column. */
+.takeoff-measurements-table td.takeoff-number [data-area-basis] {
+  display: block;
+  margin-top: 2px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 1.3;
+  text-align: right;
+}
+/* A basis that is not established is a warning, in the warning colour (the table's small text is otherwise muted). */
+.takeoff-measurements-table td.takeoff-number small.takeoff-warning[data-area-basis] { color: var(--color-danger); }
+/* T-05: the same basis line under an area in the markup list beside the plan, on its own line under the label. */
+.markup-area-basis {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.3;
+}
+.markup-area-basis.takeoff-warning { color: var(--color-danger); }

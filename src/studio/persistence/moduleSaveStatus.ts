@@ -11,13 +11,15 @@ import { useSyncExternalStore } from "react";
  * Kept in memory for this window only: a failure is about a write this window attempted, and the next successful write clears it.
  */
 export type SaveModule = "design" | "bom" | "recipes";
-export type ModuleSaveFailure = { projectId: string; module: SaveModule; label: string; message: string; at: string };
+export type ModuleSaveFailure = { projectId: string; module: SaveModule; label: string; plural: boolean; message: string; at: string };
 
 export const MODULE_LABELS: Record<SaveModule, string> = {
   design: "the design",
   bom: "the bill of materials",
   recipes: "the fencing recipes",
 };
+/** Which names are plural, so a sentence about them says "were not", not "was not". */
+const PLURAL_MODULES: ReadonlySet<SaveModule> = new Set(["recipes"]);
 
 const failures = new Map<string, ModuleSaveFailure>();
 const listeners = new Set<() => void>();
@@ -31,7 +33,7 @@ function publish() {
 
 /** A write of this module's record for this project did not land. */
 export function reportModuleSaveFailure(projectId: string, module: SaveModule, message: string, now = new Date()): void {
-  failures.set(keyOf(projectId, module), { projectId, module, label: MODULE_LABELS[module], message, at: now.toISOString() });
+  failures.set(keyOf(projectId, module), { projectId, module, label: MODULE_LABELS[module], plural: PLURAL_MODULES.has(module), message, at: now.toISOString() });
   publish();
 }
 

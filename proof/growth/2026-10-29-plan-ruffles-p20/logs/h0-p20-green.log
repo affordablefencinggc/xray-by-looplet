@@ -1,0 +1,120 @@
+# GREEN: planTraceDiscovery.ts restored
+TAP version 13
+# Subtest: maps the tracer's Y-up source-building meshes to the interactive viewer's Z-up boxes
+ok 1 - maps the tracer's Y-up source-building meshes to the interactive viewer's Z-up boxes
+  ---
+  duration_ms: 9.2199
+  type: 'test'
+  ...
+# Subtest: automatically discovers a calibrated page and binds the result to the uploaded bytes
+ok 2 - automatically discovers a calibrated page and binds the result to the uploaded bytes
+  ---
+  duration_ms: 22.2165
+  type: 'test'
+  ...
+# Subtest: rejects mismatched source/page results before returning a model
+ok 3 - rejects mismatched source/page results before returning a model
+  ---
+  duration_ms: 5.8071
+  type: 'test'
+  ...
+# Subtest: sends the scale locked in Takeoff with the request, and nothing when none is locked
+ok 4 - sends the scale locked in Takeoff with the request, and nothing when none is locked
+  ---
+  duration_ms: 3.7733
+  type: 'test'
+  ...
+# Subtest: a needs-scale answer is an ordinary state, not a failure, and carries the guidance
+ok 5 - a needs-scale answer is an ordinary state, not a failure, and carries the guidance
+  ---
+  duration_ms: 1.3731
+  type: 'test'
+  ...
+# Subtest: a typed wall thickness is sent with the request only when there is one, and a thickness the reader cannot use never leaves the browser
+ok 6 - a typed wall thickness is sent with the request only when there is one, and a thickness the reader cannot use never leaves the browser
+  ---
+  duration_ms: 2.7546
+  type: 'test'
+  ...
+# Subtest: the floors the person chose are sent with the request, only when there are at least two, and a stacked answer must be the floors that were asked for
+ok 7 - the floors the person chose are sent with the request, only when there are at least two, and a stacked answer must be the floors that were asked for
+  ---
+  duration_ms: 4.2957
+  type: 'test'
+  ...
+# Subtest: a needs-wall-thickness answer is an ordinary state carrying the figures, a real refusal is still an error
+ok 8 - a needs-wall-thickness answer is an ordinary state carrying the figures, a real refusal is still an error
+  ---
+  duration_ms: 2.9255
+  type: 'test'
+  ...
+# Subtest: a scene read from single lines, tinted fills or walls over 400 mm reports that read mode and still parses; an unknown one does not
+ok 9 - a scene read from single lines, tinted fills or walls over 400 mm reports that read mode and still parses; an unknown one does not
+  ---
+  duration_ms: 1.1256
+  type: 'test'
+  ...
+# Subtest: a PDF over 30 MB is refused before anything is sent, with its size and what to do; a file that is not a PDF is told so
+ok 10 - a PDF over 30 MB is refused before anything is sent, with its size and what to do; a file that is not a PDF is told so
+  ---
+  duration_ms: 0.3869
+  type: 'test'
+  ...
+# Subtest: page down is plan south: the wall at the top of the page is the northern one in the viewer, and the plan view is not a mirror of the drawing
+ok 11 - page down is plan south: the wall at the top of the page is the northern one in the viewer, and the plan view is not a mirror of the drawing
+  ---
+  duration_ms: 1.006
+  type: 'test'
+  ...
+# Subtest: every part is wound outward in the viewer's axes: a box away from its own centre, each roof slope up, whichever way the tracer wrote it
+ok 12 - every part is wound outward in the viewer's axes: a box away from its own centre, each roof slope up, whichever way the tracer wrote it
+  ---
+  duration_ms: 0.9368
+  type: 'test'
+  ...
+# Subtest: a roof of one plane is judged from below as well: its own centre lies in its plane, so a slope wound downward must still come out facing up
+ok 13 - a roof of one plane is judged from below as well: its own centre lies in its plane, so a slope wound downward must still come out facing up
+  ---
+  duration_ms: 0.5498
+  type: 'test'
+  ...
+# Subtest: windOutward turns a triangle that faces the inside round, leaves one that faces out, and keeps a triangle with no area as it was
+ok 14 - windOutward turns a triangle that faces the inside round, leaves one that faces out, and keeps a triangle with no area as it was
+  ---
+  duration_ms: 0.0933
+  type: 'test'
+  ...
+# Subtest: a scene carries the sheet's dimension check only in its exact shape, and a scene without one parses as before
+ok 15 - a scene carries the sheet's dimension check only in its exact shape, and a scene without one parses as before
+  ---
+  duration_ms: 2.1928
+  type: 'test'
+  ...
+# Subtest: the 3D trace asks for the plan to be found only on the first sheet of a drawing not traced yet here; a sheet the person chose is traced as it is
+ok 16 - the 3D trace asks for the plan to be found only on the first sheet of a drawing not traced yet here; a sheet the person chose is traced as it is
+  ---
+  duration_ms: 0.0965
+  type: 'test'
+  ...
+# Subtest: while it traces, the view says whether it is checking every calibrated sheet or tracing the sheet that was asked for
+ok 17 - while it traces, the view says whether it is checking every calibrated sheet or tracing the sheet that was asked for
+  ---
+  duration_ms: 0.1402
+  type: 'test'
+  ...
+# Subtest: the live viewer asks for the page planTraceRequestPage gives, says so while it works, and counts any answered trace, so a later page 1 is not replaced either
+ok 18 - the live viewer asks for the page planTraceRequestPage gives, says so while it works, and counts any answered trace, so a later page 1 is not replaced either
+  ---
+  duration_ms: 0.705
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 240.9221
+# exit 0

@@ -1,0 +1,30 @@
+▶ photo evidence import
+  ✔ hashes real bytes and produces matching v2 metadata/content (4.6024ms)
+  ✔ generates a unique ID for each import (3.4821ms)
+  ✔ accepts declared WebP content with a matching RIFF/WEBP signature (0.9822ms)
+  ✔ accepts the exact 25 MiB boundary and rejects one byte beyond it before reading (49.767ms)
+  ✔ fails closed for empty, unsupported, malformed, and type-mismatched files (0.6018ms)
+  ✔ rejects invalid ordering and timestamps (0.2533ms)
+✔ photo evidence import (60.7426ms)
+▶ photo content stores
+  ✔ rehashes retrieved bytes instead of trusting stored hash metadata (4.1339ms)
+  ✔ scopes memory CRUD and listing to the owning project (0.6888ms)
+  ✔ keeps colliding photo IDs isolated and rejects content tagged for another project (0.5225ms)
+  ✔ fails clearly when browser IndexedDB is unavailable (0.4241ms)
+  ✔ creates a revocable object URL for verified content (0.3952ms)
+✔ photo content stores (6.4542ms)
+▶ F-07 photo capture time
+  ✔ keeps the EXIF capture time with its own offset, in either byte order (1.7338ms)
+  ✔ leaves the capture time unknown when the camera recorded no offset, rather than guessing a zone (0.324ms)
+  ✔ leaves it unknown for an impossible date, a truncated block or no EXIF, and still imports the photo (0.6239ms)
+  ✔ review finding 8: a malformed offset such as +24:00 leaves the capture time unknown and the photo still imports (2.4897ms)
+  ✔ review finding 13: an offset beyond -12:00 to +14:00 as a whole, such as +14:30 or -12:30, leaves the capture time unknown (1.1147ms)
+✔ F-07 photo capture time (6.5401ms)
+ℹ tests 16
+ℹ suites 3
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 247.3396

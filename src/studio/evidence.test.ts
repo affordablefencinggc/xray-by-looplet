@@ -293,4 +293,17 @@ describe("F-07 photo capture time", () => {
     for (const offset of ["+10:60", "+15:00", "-13:00", "+99:99"]) assert.equal((await importJpeg(exifJpeg({ dateTime: "2026:10:20 09:30:15", offset }))).record.capturedAt, null, offset);
     for (const offset of ["+14:00", "-12:00", "+05:45", "+00:00"]) assert.equal((await importJpeg(exifJpeg({ dateTime: "2026:10:20 09:30:15", offset }))).record.capturedAt, `2026-10-20T09:30:15${offset}`, offset);
   });
+
+  // Review finding 13 (2026-10-29): the hour and the minutes were bounded separately, so +14:30 and -12:30 passed. The whole offset
+  // is bounded: it lies from -12:00 to +14:00, and offsets with minutes that clocks do use inside that range are kept.
+  it("review finding 13: an offset beyond -12:00 to +14:00 as a whole, such as +14:30 or -12:30, leaves the capture time unknown", async () => {
+    for (const offset of ["+14:30", "-12:30", "+14:01", "-12:01", "+14:59"]) {
+      const imported = await importJpeg(exifJpeg({ dateTime: "2026:10:20 09:30:15", offset }));
+      assert.equal(imported.record.capturedAt, null, offset);
+      assert.equal(photoEvidenceSchema.safeParse(imported.record).success, true, `${offset}: the photo record is accepted`);
+    }
+    for (const offset of ["+05:45", "+12:45", "+13:45", "-09:30", "+09:30", "-03:30"]) {
+      assert.equal((await importJpeg(exifJpeg({ dateTime: "2026:10:20 09:30:15", offset }))).record.capturedAt, `2026-10-20T09:30:15${offset}`, offset);
+    }
+  });
 });

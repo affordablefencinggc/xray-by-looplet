@@ -6,7 +6,8 @@
 // mark and closed with the stored photo as its evidence; daily site report DSR-1 attaches the same photo. The result names the
 // location (the mark's point in the drawing's units) and the photo by its name and fingerprint, which is checked against the
 // SHA-256 of the PNG's bytes computed here. The photo is then removed from the project: with nothing retyped the worksheet says the
-// photo is no longer in the project for both the task and the report. The records survive a reload.
+// photo is no longer in the project for both the task and the report, and (since the chief's points 1 and 2, 2026-10-29) counts it
+// for neither: T9 is counted open and DSR-1 counts no attachment. The records survive a reload.
 // Installed Chrome, headless, fresh on-disk profile per run, desktop 1280x800 and tablet 834x1112.
 // Usage: node f05-f04-photos.mjs [baseUrl] [outName]
 import assert from "node:assert/strict";
@@ -205,11 +206,17 @@ async function runOne(spec) {
     await form.locator("[data-construction-result]").waitFor();
     punch = await sectionText("punch-list");
     dsr = await sectionText("daily-site-reports");
-    assert.ok(punch.includes(`Task T9's evidence photo ${PNG_NAME} is no longer in the project, so the fingerprint stored when it was chosen is kept instead.`), punch);
-    assert.ok(dsr.includes(`Report DSR-1's attachment ${PNG_NAME} is no longer in the project, so the details stored when it was chosen are kept instead.`), dsr);
+    // Chief points 1 and 2 (2026-10-29, proof/growth/2026-10-29-field-photo-bytes): a removed photo proves nothing, so it is not
+    // counted and T9, left with no evidence that counts, is counted open. Runs pinned to 5a9029f0 asserted the earlier sentences
+    // ("... so the fingerprint stored when it was chosen is kept instead.").
+    assert.ok(punch.includes(`Task T9's evidence photo ${PNG_NAME} is no longer in the project, so it is not counted as evidence.`), punch);
+    assert.ok(punch.includes("Task T9 is marked closed, but none of its evidence counts, so it is counted as open."), punch);
+    assert.match(punch, /As of 2026-10-22: 1 open, 0 in progress, 0 closed\./, punch);
+    assert.ok(dsr.includes(`Report DSR-1's attachment ${PNG_NAME} is no longer in the project, so it is not counted as an attachment.`), dsr);
+    assert.match(dsr, /DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 0/, dsr);
     assert.ok(!punch.includes(closedWith), "the photo line is gone once the photo is not in the project");
     check("photo-removed-is-said", {});
-    await shot("06-photo-removed.png", "After the photo is removed from the project: the task and the report say so, with nothing retyped", form.locator('[data-construction-section="punch-list"]'));
+    await shot("06-photo-removed.png", "After the photo is removed from the project: the task and the report say so, with nothing retyped, and T9 is counted open", form.locator('[data-construction-section="punch-list"]'));
 
     // 5. Reload: the links and the result are the same.
     await page.reload();

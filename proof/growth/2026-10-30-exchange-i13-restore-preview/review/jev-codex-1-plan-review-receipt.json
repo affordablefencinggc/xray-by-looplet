@@ -1,0 +1,125 @@
+{
+  "utc": "2026-10-29T15:03:47.473805+00:00",
+  "request_sha256": "49da0ccb7807862bca0385651fec0c353db8c7464487ec655020d1c330cd09b7",
+  "request": {
+    "questions": {
+      "evidence_limits": {
+        "instructions": "Does the plan clearly distinguish what can be proved in a headless browser from native-app checks and other still-open boundaries?",
+        "type": "choice",
+        "criteria": {
+          "insufficient_evidence": "The supplied evidence does not support the stated limits.",
+          "revise": "A native or other unsupported claim is implied.",
+          "approve": "The proof limits and blockers are represented accurately."
+        }
+      },
+      "actionability": {
+        "instructions": "Are the proposed closure actions, source touch points and dependency/ownership checks actionable without changing the register or installing packages?",
+        "type": "choice",
+        "criteria": {
+          "insufficient_evidence": "The file and dependency scope is not established well enough.",
+          "revise": "A proposed action or file scope needs material correction.",
+          "approve": "The plan is actionable and respects the stated lane rules."
+        }
+      },
+      "coverage": {
+        "instructions": "Does the plan cover I-01 through I-10 and I-12 through I-14 in the brief order while excluding only dependency-blocked I-11?",
+        "type": "choice",
+        "criteria": {
+          "insufficient_evidence": "There is not enough evidence to assess row coverage.",
+          "revise": "A required row or material boundary is missing.",
+          "approve": "All required rows and their open boundaries are covered."
+        }
+      },
+      "accuracy": {
+        "instructions": "Are the remaining boundaries and current-code facts in the proposed I-row plan supported by the supplied register, proof READMEs and source check?",
+        "type": "choice",
+        "criteria": {
+          "insufficient_evidence": "The supplied evidence does not establish one or more statements.",
+          "revise": "A material boundary or current-code statement is inaccurate.",
+          "approve": "The boundaries and current-code facts match the evidence."
+        }
+      }
+    },
+    "model": "jev-latest",
+    "state": {
+      "proposed_delivery": "I-13: The unclosed web import paths are Architectural Design Restore (one-sentence confirmation) and electrical CSV boxes (pasted text only), while DWG preview was not run; add pre-apply preview, validation, cancel/no-mutation and exact-confirm journeys for available web paths, and re-run DWG only if its desktop translator can be exercised; no new library or account; candidates are src/studio/architect/ArchitectWorkspace.tsx and restore modules plus electrical import boxes, with the electrical folder currently claimed by codex-b and every file to be checked before editing. I-14: Reports cover DXF, DWG, IFC and vector PDF, but issued/recreated issue PDFs have none, IFC import/report is absent, and DWG output was not compared with its translated file; add issue-PDF reports with independent readback and importer losses if an IFC importer is added; existing web-ifc/pdf libraries, no account, while native DWG and absent IFC importer block full closure; candidates are conversionReport.ts/test, ArchitectSheets.tsx, issueSet.ts and issuedDrawingPdf.ts. I-09: Shared typed CSV/XLSX covers Design schedules/quantities and electrical summary only, while takeoff, priced worksheet, quote and material-register exports still have independent rules and no XLSX; migrate remaining exports to typed tables/XLSX and independent readback, then re-prove any ticked E/T rows whose code expires; xlsx is already installed, no account; candidates are tabular.ts, tabularXlsx.ts, takeoff export modules, pricing/priceBooks.ts, quoteHandover.ts and construction/materialRegister.ts. I-08: The old proof predates the merged embedded Unicode font, but sheet PNG/SVG export is still absent and transparency is only checked as absent; re-read the current PDF externally, add sheet image export and exercise visible transparency; pdf-lib/fontkit are already installed, no account; candidates are pdfFonts.ts, sheets.ts, ArchitectSheets.tsx and sheet export tests. I-01: DXF reader proof is current but CAD layer export is limited to one layer per level because C-06 has no layer model; close after a layer model exists and independently read back names/geometry/units; no new library/account; candidates are exchange.ts, ArchitectCadExchange.tsx and DXF conformance tests, with the model dependency to be checked against the editor lane. I-07: GeoJSON is absent; add reference-geometry GeoJSON import/export with independent readback using built-in JSON, while LAS/E57 need new parsers and will be parked under the no-install rule; no account; candidates are new geoJsonExchange.ts/tests and the CAD exchange UI. I-05: LandXML and civil exchange are absent; add a unit-declared alignment/surface model and LandXML read/write with independent XML readback; no new library/account, but the civil model must be built as part of this row; candidates are new landXmlExchange.ts/tests and exchange UI. I-04: BCF topic/viewpoint/component/discussion exchange is absent and IFC import plus second-application validation are open; add a BCF 2.1 package roundtrip using existing fflate/web-ifc and independently read its ZIP/XML; no new library/account; candidates are new bcfExchange.ts/tests and an issue-exchange UI. I-03: IFC4 export has web-ifc readback, but no desktop CAD application has opened it; no new library/account, and full closure is blocked by the headless-browser-only lane, so retain the boundary and report the limitation; code/proof candidates are ifc.ts and the current independent-reader package. I-02: DWG has a bundled ACadSharp path but the installed Windows application remains unverified; no new library/account, and installed-app validation is outside the headless-browser-only lane, so retain the boundary; candidate evidence/code is src-tauri/src/cad.rs and its existing harness. I-06: STEP/IGES and a solid/tolerance kernel are absent; a new geometry-kernel dependency is required and is not approved for installation, so park the row; no account; future touch points are a new exchange module and CAD UI. I-10: Backups verify stored originals but there is no CAD external-reference link, re-path or reload manager; add persisted link/relink/reload state and missing/stale checks before issue/export using the existing browser file workflow; no new library/account; candidates are referencedFiles.ts, ProjectBackups.tsx, new reference-manager UI and storage tests. I-12: No public versioned API or durable webhook acknowledgement exists; add versioned endpoints plus an idempotent persistent outbox with retry/ack tests using existing auth/database tooling; no new library/account; candidates are new src/routes/api/v1 handlers, webhook/outbox modules and tests. I-11 remains excluded as the brief directs because connector authentication is dependency-blocked.",
+      "source_branch": "feature/exchange-i13-preview",
+      "changed_paths": [],
+      "source_checkout": "C:/repos/xray-engine-codex-1",
+      "task": "Review the exact Codex 1 category I plan before posting it to the coordination outbox.",
+      "evidence": {
+        "board": "No Codex 1 claim exists. codex-b currently claims src/studio/industries/electrical; w-editor has a separate callout-spacing claim. Claims will be checked again before each edit.",
+        "current_code_check": "At 8ed455d9, src/studio/architect/pdfFonts.ts embeds subset Liberation Sans with pdf-lib/fontkit; package.json already includes xlsx, fflate and web-ifc.",
+        "limits": [
+          "This is an assessment plan only, not implementation or proof.",
+          "No row is claimed complete.",
+          "No production, native or hardware acceptance is proposed.",
+          "I-11 is excluded as dependency-blocked."
+        ],
+        "proof_packages": [
+          "proof/growth/2026-10-22-i01-i03-independent-readers/steps/I-01.md",
+          "proof/growth/2026-10-22-i08-pdf-reference-renderer/steps/I-08.md",
+          "proof/growth/2026-10-28-quality-i09-tabular/README.md",
+          "proof/growth/2026-10-29-exchange-i08/README.md",
+          "proof/growth/2026-10-29-exchange-i10/README.md",
+          "proof/growth/2026-10-29-exchange-i10-bytes/README.md",
+          "proof/growth/2026-10-29-exchange-i13/README.md",
+          "proof/growth/2026-10-29-exchange-i14/README.md"
+        ],
+        "register": "Read the full I-01 to I-14 checklist entries; I-11 is marked dependency-blocked."
+      },
+      "source_commit": "8ed455d98f3d61c2ec01333390cbb00406bc0b9a"
+    }
+  },
+  "status": "response_received",
+  "approved": false,
+  "response": {
+    "model": "jev-1.14.0",
+    "answers": {
+      "evidence_limits": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.97,
+        "probabilities": {
+          "insufficient_evidence": 0.0,
+          "revise": 0.02,
+          "approve": 0.98
+        }
+      },
+      "actionability": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.56,
+        "probabilities": {
+          "insufficient_evidence": 0.03,
+          "revise": 0.26,
+          "approve": 0.71
+        }
+      },
+      "coverage": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.59,
+        "probabilities": {
+          "insufficient_evidence": 0.01,
+          "revise": 0.26,
+          "approve": 0.73
+        }
+      },
+      "accuracy": {
+        "type": "choice",
+        "choice": "insufficient_evidence",
+        "confidence": 0.59,
+        "probabilities": {
+          "insufficient_evidence": 0.73,
+          "revise": 0.13,
+          "approve": 0.14
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 2394,
+      "output_tokens": 183
+    }
+  }
+}

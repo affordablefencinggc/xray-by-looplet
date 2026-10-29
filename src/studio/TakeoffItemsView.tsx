@@ -6,6 +6,7 @@ import type { PublishedSourceModel, SourceModelPartOption } from "./SourceModelP
 import type {
   MeasurementEntityType,
   MeasurementKind,
+  TakeoffAreaBasis,
   TakeoffItemDraft,
   TakeoffMeasurement,
   TakeoffTotals,
@@ -17,6 +18,12 @@ import type { ModelPartAssociationState } from "./takeoffModelPartAssociation.ts
 import type { CalibrationLineage } from "./calibrationRevision.ts";
 import type { ClassificationRead, ClassificationReport, ItemClassificationState, TreeNode, UnitQuantity } from "./takeoffClassification.ts";
 import type { BulkAssignPreview, BulkClassifyRow, MeasurementRef } from "./takeoffBulk.ts";
+import type { GroupBreakdown, GroupField, ReclassifyChange, ReclassifyPreview } from "./takeoffTrades.ts";
+import type { ItemAreaBasis } from "./takeoffAreaBasis.ts";
+
+/** T-06 words; kept here (not imported) so this view stays free of the takeoff rules, as its render test compiles it alone. */
+const GROUP_NOUN: Record<GroupField, string> = { trade: "trade", workPackage: "work package" };
+const NO_GROUP: Record<GroupField, string> = { trade: "No trade", workPackage: "No work package" };
 
 const KIND_LABEL: Record<MeasurementKind, string> = { length: "Length (m)", area: "Area (m²)", count: "Count (ea)" };
 /** U-11: the same kinds named in the unit the screen shows. */
@@ -107,6 +114,13 @@ export type TakeoffItemsViewProps = {
   onBulkAssign?: (targets: MeasurementRef[], itemId: string | null) => boolean;
   previewBulkClassify?: (itemIds: string[], nodeKey: string | null) => { rows: BulkClassifyRow[]; changed: number; problems: string[] };
   onBulkClassify?: (itemIds: string[], nodeKey: string | null) => boolean;
+  /** T-06: each item's trade and work package, the totals by each, and moving items between them as one undoable step. Optional so older callers still render. */
+  groupBreakdowns?: { trade: GroupBreakdown; workPackage: GroupBreakdown };
+  /** T-05: what each area item's counted areas rest on (plan areas, sloped roof surfaces or both). Optional so older callers still render. */
+  areaBases?: ReadonlyMap<string, ItemAreaBasis>;
+  groupNames?: { trade: readonly string[]; workPackage: readonly string[] };
+  previewReclassify?: (itemIds: string[], change: ReclassifyChange) => ReclassifyPreview;
+  onReclassify?: (itemIds: string[], change: ReclassifyChange) => boolean;
   /** The last takeoff change that can be undone, in words, or null. */
   takeoffUndo?: { summary: string } | null;
   onUndoTakeoff?: () => void;
@@ -152,6 +166,11 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
   const [bulkNode, setBulkNode] = useState("");
   const [classifyPreview, setClassifyPreview] = useState<{ rows: BulkClassifyRow[]; changed: number; problems: string[] } | null>(null);
   const [bulkNote, setBulkNote] = useState("");
+  const [groupField, setGroupField] = useState<GroupField>("trade");
+  const [groupTo, setGroupTo] = useState("");
+  const [reclassifyPreview, setReclassifyPreview] = useState<ReclassifyPreview | null>(null);
+  const amounts = (list: readonly { quantity: number; unit: string }[]) => list.length ? list.map((entry) => show(entry.quantity, entry.unit)).join(" + ") : "nothing";
+  const chooseItems = Boolean(props.onBulkClassify || props.onReclassify);
   const refOf = (key: string): MeasurementRef => { const at = key.indexOf(":"); return { entityType: key.slice(0, at) as MeasurementEntityType, entityId: key.slice(at + 1) }; };
   const liveMeasurements = chosenMeasurements.filter((key) => measurements.some((m) => `${m.entityType}:${m.entityId}` === key));
   const liveItems = chosenItems.filter((id) => items.some((item) => item.id === id));
@@ -286,17 +305,21 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
         <table className="takeoff-items-table">
           <caption className="sr-only">Quantities by item</caption>
           <thead>
-            <tr>{props.onBulkClassify && <th><span className="sr-only">Choose</span></th>}<th>Item</th><th>By sheet</th><th>Quantity</th><th>With waste</th><th><span className="sr-only">Actions</span></th></tr>
+            <tr>{chooseItems && <th><span className="sr-only">Choose</span></th>}<th>Item</th><th>By sheet</th><th>Quantity</th><th>With waste</th><th><span className="sr-only">Actions</span></th></tr>
           </thead>
           <tbody>
             {totals.items.map((total) => (
               <tr key={total.item.id}>
-                {props.onBulkClassify && <td><input type="checkbox" aria-label={`Choose item ${total.item.name}`} checked={liveItems.includes(total.item.id)}
-                  onChange={(event) => { setClassifyPreview(null); setChosenItems(event.target.checked ? [...liveItems, total.item.id] : liveItems.filter((id) => id !== total.item.id)); }} /></td>}
+                {chooseItems && <td><input type="checkbox" aria-label={`Choose item ${total.item.name}`} checked={liveItems.includes(total.item.id)}
+                  onChange={(event) => { setClassifyPreview(null); setReclassifyPreview(null); setChosenItems(event.target.checked ? [...liveItems, total.item.id] : liveItems.filter((id) => id !== total.item.id)); }} /></td>}
                 <td>
                   <ItemNameField item={total.item} onCommit={(value) => props.onUpdate(total.item.id, { name: value })} />
                   <small>{kindLabel(total.item.kind, units)} · {total.measurements} {total.measurements === 1 ? "measurement" : "measurements"}</small>
                   <ItemClassificationControl item={total.item} read={props.classificationRead} options={props.classificationOptions ?? []} state={props.classificationStates?.get(total.item.id)} onClassify={props.onClassify} />
+                  {props.onReclassify && <span className="takeoff-group-fields">
+                    {(["trade", "workPackage"] as const).map((field) => <ItemGroupField key={field} item={total.item} field={field} error={error}
+                      onCommit={(value) => props.onReclassify!([total.item.id], { field, to: value })} />)}
+                  </span>}
                 </td>
                 <td>
                   {total.bySheet.length === 0
@@ -306,6 +329,7 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
                           Sheet {row.sheet + 1}: {show(row.quantity, total.unit)}
                         </span>
                       ))}
+                  {props.areaBases?.get(total.item.id) && <ItemAreaBasisNote basis={props.areaBases.get(total.item.id)!} show={show} />}
                   {total.uncounted > 0 && (
                     <span className="takeoff-warning">{total.uncounted} not counted yet (see below)</span>
                   )}
@@ -384,6 +408,51 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
         </section>
       )}
 
+      {props.onReclassify && props.previewReclassify && liveItems.length > 0 && (
+        <section className="takeoff-bulk" aria-label="Move the chosen items to a trade or work package">
+          <strong>{liveItems.length} {liveItems.length === 1 ? "item" : "items"} chosen</strong>
+          <label>
+            <span>Change their</span>
+            <select aria-label="Change the chosen items' trade or work package" value={groupField} onChange={(event) => { setGroupField(event.target.value as GroupField); setReclassifyPreview(null); }}>
+              <option value="trade">Trade</option>
+              <option value="workPackage">Work package</option>
+            </select>
+          </label>
+          <label>
+            <span>To</span>
+            <input aria-label="New trade or work package for the chosen items" list={groupField === "trade" ? "takeoff-trade-names" : "takeoff-package-names"} maxLength={120}
+              value={groupTo} placeholder="Blank for none" onChange={(event) => { setGroupTo(event.target.value); setReclassifyPreview(null); }} />
+          </label>
+          <button type="button" className="pill" onClick={() => setReclassifyPreview(props.previewReclassify!(liveItems, { field: groupField, to: groupTo.trim() || null }))}>Preview</button>
+          {reclassifyPreview && <AffectedPreview
+            title={`Move ${liveItems.length} ${liveItems.length === 1 ? "item" : "items"} to ${groupTo.trim() ? `${GROUP_NOUN[groupField]} "${groupTo.trim()}"` : NO_GROUP[groupField].toLowerCase()}`}
+            rows={reclassifyPreview.rows.map((row) => ({ key: row.itemId, text: `${row.name} (${amounts([row])}): ${row.from ?? NO_GROUP[groupField]} -> ${row.to ?? NO_GROUP[groupField]}`, changed: row.changed }))}
+            totalsLabel={groupField === "trade" ? "Trade totals" : "Work package totals"}
+            totals={reclassifyPreview.groupTotals.map((row) => `${row.name ?? NO_GROUP[groupField]}: ${amounts(row.before)} -> ${amounts(row.after)}`)}
+            overall={[
+              `All ${groupField === "trade" ? "trades" : "work packages"} together: ${amounts(reclassifyPreview.overall.before)} -> ${amounts(reclassifyPreview.overall.after)}`,
+              `Measurements counted: ${reclassifyPreview.overall.measurementsBefore} -> ${reclassifyPreview.overall.measurementsAfter}. Moving items adds no measurement and removes none.`,
+            ]}
+            problems={reclassifyPreview.problems} changed={reclassifyPreview.changed}
+            onApply={() => { if (props.onReclassify!(liveItems, { field: groupField, to: groupTo.trim() || null })) { setBulkNote(`Moved ${reclassifyPreview.changed} ${reclassifyPreview.changed === 1 ? "item" : "items"} in one step. Undo puts every one back.`); setChosenItems([]); setReclassifyPreview(null); setGroupTo(""); } }}
+            onCancel={() => setReclassifyPreview(null)} />}
+        </section>
+      )}
+
+      {props.groupNames && <>
+        <datalist id="takeoff-trade-names">{props.groupNames.trade.map((name) => <option key={name} value={name} />)}</datalist>
+        <datalist id="takeoff-package-names">{props.groupNames.workPackage.map((name) => <option key={name} value={name} />)}</datalist>
+      </>}
+
+      {props.groupBreakdowns && props.onReclassify && items.length > 0 && (
+        <section className="takeoff-groups" aria-label="Totals by trade and work package">
+          <h3>Trades and work packages</h3>
+          <p>Each item can have one trade and one work package. Moving an item to another trade or package moves its whole quantity to that total; none of its measurements is copied or removed. Rename a trade or package here to move all of its items at once.</p>
+          {(["trade", "workPackage"] as const).map((field) => <GroupTable key={field} breakdown={props.groupBreakdowns![field]} amounts={amounts}
+            onRename={(itemIds, value) => props.onReclassify!(itemIds, { field, to: value })} />)}
+        </section>
+      )}
+
       {props.classificationRead && props.classification && (
         <ClassificationSummary read={props.classificationRead} report={props.classification} options={props.classificationOptions ?? []} place={props.classificationPlace ?? "the Quantity classification worksheet"} hasItems={items.length > 0} onRefresh={props.onRefreshClassification} />
       )}
@@ -445,6 +514,7 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
                         {measurement.quantity === null
                           ? <span className="takeoff-warning" title={measurement.reason ?? undefined}>not counted</span>
                           : <>{show(measurement.quantity, measurement.unit)}</>}
+                        {measurement.areaBasis && <AreaBasisNote basis={measurement.areaBasis} />}
                         {overlap.status !== "clear" && <small className={overlap.status === "needs-review" || overlap.status === "scan-incomplete" || overlap.status === "excluded-duplicate" ? "takeoff-warning" : "takeoff-muted"}>{overlapStatus[overlap.status]}</small>}
                       </td>
                       <td>
@@ -529,6 +599,32 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
   );
 }
 
+/** T-05: what an area's quantity rests on, printed under it. An area without a quantity says why its basis is not established. */
+function AreaBasisNote({ basis }: { basis: TakeoffAreaBasis }) {
+  if (basis.basis === "plan") return <small className="takeoff-muted" data-area-basis="plan">Plan area</small>;
+  if (basis.basis === "sloped-surface") {
+    const pitch = basis.pitchDegrees === null ? "" : ` at ${Number(basis.pitchDegrees.toFixed(2))}° pitch`;
+    return <small className="takeoff-muted" data-area-basis="sloped-surface">{`Sloped roof surface${pitch}`}</small>;
+  }
+  return <small className="takeoff-warning" data-area-basis="not-established">
+    {basis.projectedAreaM2 === null ? "Basis not established" : "Roof surface not established: the plan area is not the quantity"}
+  </small>;
+}
+
+/** T-05: what an item's counted areas rest on; an item that adds plan areas and sloped roof surfaces is flagged. */
+function ItemAreaBasisNote({ basis, show }: { basis: ItemAreaBasis; show: (quantity: number, unit: string) => string }) {
+  if (basis.mixed) {
+    const plan = `${basis.plan.count} plan ${basis.plan.count === 1 ? "area" : "areas"} (${show(basis.plan.areaM2, "m²")})`;
+    const sloped = `${basis.sloped.count} sloped roof ${basis.sloped.count === 1 ? "surface" : "surfaces"} (${show(basis.sloped.areaM2, "m²")})`;
+    return <span className="takeoff-warning" data-item-area-basis="mixed">
+      {`Adds ${plan} and ${sloped}. A plan area and a sloped roof surface are different measures: check that this item should add them.`}
+    </span>;
+  }
+  return basis.plan.count > 0
+    ? <span className="takeoff-muted" data-item-area-basis="plan">Basis: plan area</span>
+    : <span className="takeoff-muted" data-item-area-basis="sloped-surface">Basis: sloped roof surface</span>;
+}
+
 function ModelPartLinkControl({
   measurement, links, parts, sourceModel, onAssociate, onRemove, onOpenModel,
 }: {
@@ -593,13 +689,14 @@ function ModelPartLinkControl({
 }
 
 /** T-14: everything a bulk edit would change, shown before it is applied. Nothing changes until Apply. */
-function AffectedPreview({ title, rows, totals, problems, changed, onApply, onCancel }: {
-  title: string; rows: { key: string; text: string; changed: boolean }[]; totals: string[]; problems: string[]; changed: number; onApply: () => void; onCancel: () => void;
+function AffectedPreview({ title, rows, totals, totalsLabel = "Item totals", overall = [], problems, changed, onApply, onCancel }: {
+  title: string; rows: { key: string; text: string; changed: boolean }[]; totals: string[]; totalsLabel?: string; overall?: string[]; problems: string[]; changed: number; onApply: () => void; onCancel: () => void;
 }) {
   return <div className="takeoff-affected" role="region" aria-label="Affected items" data-affected-count={changed}>
     <strong>{title}: {changed} {changed === 1 ? "change" : "changes"}</strong>
     <ul>{rows.map((row) => <li key={row.key} data-affected-row={row.changed ? "changed" : "unchanged"}>{row.text}{row.changed ? "" : " (no change)"}</li>)}</ul>
-    {totals.length > 0 && <ul aria-label="Item totals">{totals.map((line) => <li key={line} data-affected-total>{line}</li>)}</ul>}
+    {totals.length > 0 && <ul aria-label={totalsLabel}>{totals.map((line) => <li key={line} data-affected-total>{line}</li>)}</ul>}
+    {overall.map((line) => <p key={line} data-affected-overall>{line}</p>)}
     {problems.map((problem) => <p key={problem} className="takeoff-warning" role="alert">{problem}</p>)}
     <div className="takeoff-affected-actions">
       <button type="button" className="pill-dark" disabled={problems.length > 0 || changed === 0} onClick={onApply}>Apply {changed} {changed === 1 ? "change" : "changes"}</button>
@@ -665,6 +762,68 @@ function ClassificationSummary({ read, report, options, place, hasItems, onRefre
     </>}
     {onRefresh && <button type="button" className="pill" onClick={onRefresh}>Read the worksheet again</button>}
   </section>;
+}
+
+/** A typed name with its spaces trimmed and collapsed, as takeoffTrades.ts reads it. */
+const tidy = (text: string) => text.replace(/\s+/g, " ").trim();
+
+/** T-06: an item's trade or work package, typed or picked from the names in use; commits when the field loses focus or Enter is pressed. */
+function ItemGroupField({ item, field, error, onCommit }: { item: TakeoffItem; field: GroupField; error: string | null; onCommit: (value: string | null) => boolean }) {
+  const current = item[field] ?? "";
+  const label = field === "trade" ? "Trade" : "Work package";
+  return <label className="takeoff-group-field">
+    <span>{label}</span>
+    <input aria-label={`${label} for ${item.name}`} list={field === "trade" ? "takeoff-trade-names" : "takeoff-package-names"} maxLength={120}
+      defaultValue={current} key={`${item.id}:${field}:${current}:${error ?? ""}`} placeholder="None"
+      onBlur={(event) => {
+        const typed = tidy(event.target.value);
+        if (typed === current) return;
+        if (!onCommit(typed || null)) event.target.value = current;
+      }}
+      onKeyDown={(event) => { if (event.key === "Enter") (event.target as HTMLInputElement).blur(); }} />
+  </label>;
+}
+
+/** T-06: the totals by trade or by work package, a rename for each name in use, and the check that the rows add up to the items. */
+function GroupTable({ breakdown, amounts, onRename }: { breakdown: GroupBreakdown; amounts: (list: readonly { quantity: number; unit: string }[]) => string; onRename: (itemIds: string[], value: string | null) => boolean }) {
+  const noun = GROUP_NOUN[breakdown.field], title = breakdown.field === "trade" ? "Trade" : "Work package", plural = breakdown.field === "trade" ? "trades" : "work packages";
+  const rows = [...breakdown.groups, ...(breakdown.none.itemIds.length ? [breakdown.none] : [])];
+  return <div className="takeoff-group-table" data-group-field={breakdown.field}>
+    <h4>By {noun}</h4>
+    <ScrollableTable wrapClass="takeoff-measurements-table-scroll" hintClass="takeoff-items-scroll-hint" label={`Quantities by ${noun} (scrolls sideways)`}>
+      <table className="takeoff-items-table takeoff-group-totals">
+        <caption className="sr-only">Quantities by {noun}</caption>
+        <thead><tr><th>{title}</th><th>Items</th><th>Measurements counted</th><th>Quantity</th></tr></thead>
+        <tbody>
+          {rows.map((row) => <tr key={row.key || "none"} data-group-row={row.name ?? ""}>
+            <td>{row.name === null ? <span className="takeoff-muted">{NO_GROUP[breakdown.field]}</span>
+              : <input className="takeoff-group-rename" aria-label={`Rename ${noun} ${row.name}`} maxLength={120} defaultValue={row.name} key={`${row.key}:${row.name}:${row.itemIds.join("|")}`}
+                onBlur={(event) => {
+                  const typed = tidy(event.target.value);
+                  if (typed === row.name) return;
+                  if (!typed || !onRename(row.itemIds, typed)) event.target.value = row.name!;
+                }}
+                onKeyDown={(event) => { if (event.key === "Enter") (event.target as HTMLInputElement).blur(); }} />}</td>
+            <td>{row.itemNames.join(", ")}</td>
+            <td className="takeoff-number">{row.countedMeasurements}</td>
+            <td className="takeoff-number" data-group-quantity>{amounts(row.quantities)}</td>
+          </tr>)}
+          <tr className="takeoff-group-total" data-group-row="(all)">
+            <td><strong>All {plural}</strong></td>
+            <td>{breakdown.groups.length} {breakdown.groups.length === 1 ? noun : plural}{breakdown.none.itemIds.length ? `, and ${breakdown.none.itemIds.length} ${breakdown.none.itemIds.length === 1 ? "item" : "items"} with none` : ""}</td>
+            <td className="takeoff-number">{breakdown.countedMeasurements}</td>
+            <td className="takeoff-number" data-group-quantity>{amounts(breakdown.total)}</td>
+          </tr>
+        </tbody>
+      </table>
+    </ScrollableTable>
+    <p data-group-check={breakdown.balanced ? "balanced" : "unbalanced"} className={breakdown.balanced ? "takeoff-ok" : "takeoff-warning"} role={breakdown.balanced ? undefined : "alert"}>
+      {breakdown.balanced
+        ? `Check: the ${noun} rows add up to the item totals (${amounts(breakdown.itemTotal)}), and ${breakdown.itemCountedMeasurements === 1 ? "the 1 counted measurement is" : `each of the ${breakdown.itemCountedMeasurements} counted measurements is`} in one row only.`
+        : `The ${noun} rows (${amounts(breakdown.total)}, ${breakdown.countedMeasurements} measurements) do not add up to the item totals (${amounts(breakdown.itemTotal)}, ${breakdown.itemCountedMeasurements} measurements). Do not rely on these rows until this is resolved.`}
+    </p>
+    {breakdown.unassigned.measurements > 0 && <p className="takeoff-muted">{breakdown.unassigned.measurements} counted {breakdown.unassigned.measurements === 1 ? "measurement belongs" : "measurements belong"} to no item ({amounts(breakdown.unassigned.quantities)}), so to no {noun} either.</p>}
+  </div>;
 }
 
 /** Rename in place; commits when the field loses focus or Enter is pressed. */

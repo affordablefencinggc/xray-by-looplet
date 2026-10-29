@@ -1,0 +1,1108 @@
+{
+  "schema": "xray.d12.callout-spacing/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-10-29T15:14:01.251Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "1632721d7b6bdac8668582318f5af673f9b938ff",
+    "subject": "merge integration 8ed455d98 (wave 14) into feature/editor-callout-spacing",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "scenario": "together",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "Detail 3 was placed with a click and is on the paper where it was clicked",
+              "ok": true,
+              "detail": "{\"id\":\"f0d63182-f6df-4ff3-b864-fd223d4f47c8\",\"texts\":[\"Detail 3\",\"S-002\"],\"cx\":99.9,\"cy\":79.5,\"box\":{\"x\":93.9000015258789,\"y\":73.5,\"w\":12,\"h\":12}}"
+            },
+            {
+              "name": "the second click was at the same screen point, so the saved design holds two places that are exactly the same",
+              "ok": true,
+              "detail": "[{\"referenceId\":\"f0d63182-f6df-4ff3-b864-fd223d4f47c8\",\"x\":99.9,\"y\":79.5},{\"referenceId\":\"fb50b92b-47bf-411e-8405-8bf0da965cf8\",\"x\":99.9,\"y\":79.5}]"
+            },
+            {
+              "name": "two bubbles are on the paper",
+              "ok": true,
+              "detail": "[\"Detail 3\",\"Detail 4\"]"
+            },
+            {
+              "name": "Detail 3 prints where it was placed",
+              "ok": true,
+              "detail": "99.9, 79.5 for 99.9, 79.5"
+            },
+            {
+              "name": "Detail 4 prints straight below it, 18 mm lower, the nearest place its footprint is clear",
+              "ok": true,
+              "detail": "99.9, 97.5"
+            },
+            {
+              "name": "the two bubbles, with their text, do not overlap on the paper",
+              "ok": true,
+              "detail": "[{\"x\":93.9000015258789,\"y\":73.5,\"w\":12,\"h\":12},{\"x\":93.9000015258789,\"y\":91.5,\"w\":12,\"h\":12}]"
+            },
+            {
+              "name": "the sheet panel says where each was placed",
+              "ok": true,
+              "detail": "Detail 3 Placed 100 mm across, 80 mm down Move Detail 3 Remove from sheet || Detail 4 Placed 100 mm across, 80 mm down Printed 18 mm lower than where it was placed, to keep clear of another callout. Move Detail 4 Remove from sheet"
+            },
+            {
+              "name": "and says Detail 4 prints 18 mm lower than where it was placed, to keep clear of another callout; Detail 3 has no such line",
+              "ok": true,
+              "detail": "Detail 3 Placed 100 mm across, 80 mm down Move Detail 3 Remove from sheet || Detail 4 Placed 100 mm across, 80 mm down Printed 18 mm lower than where it was placed, to keep clear of another callout. Move Detail 4 Remove from sheet"
+            },
+            {
+              "name": "a third callout placed in the clear margin at the left of the plan prints where it was clicked",
+              "ok": true,
+              "detail": "Section A Placed 60 mm across, 130 mm down Move Section A Remove from sheet"
+            },
+            {
+              "name": "the sheet PDF prints Detail 3 where it was placed (its tag 1.3 mm above the bubble's centre)",
+              "ok": true,
+              "detail": "{\"text\":\"Detail 3\",\"x\":274.0504429133859,\"y\":620.220472440945,\"size\":5.385826771653544,\"page\":0}"
+            },
+            {
+              "name": "and Detail 4 18 mm below it, in the same column",
+              "ok": true,
+              "detail": "[{\"text\":\"Detail 3\",\"x\":274.0504429133859,\"y\":620.220472440945,\"size\":5.385826771653544,\"page\":0},{\"text\":\"Detail 4\",\"x\":274.0504429133859,\"y\":569.1968503937009,\"size\":5.385826771653544,\"page\":0}]"
+            },
+            {
+              "name": "the issue PDF has a register page and the two issued sheets",
+              "ok": true,
+              "detail": "3"
+            },
+            {
+              "name": "A-101's page has two links, both to S-002's page (the callout to S-003, which is not in the issue, has none)",
+              "ok": true,
+              "detail": "[[],[{\"rect\":[266.1732283464567,599.5275590551182,300.1889763779528,633.5433070866143],\"goesToPage\":2},{\"rect\":[266.1732283464567,548.5039370078741,300.1889763779528,582.5196850393702],\"goesToPage\":2}],[]]"
+            },
+            {
+              "name": "the upper link is over the bubble where Detail 3 was placed, 12 mm across",
+              "ok": true,
+              "detail": "[[99.90000000000002,79.49999999999997],[12.000000000000018,11.999999999999998]]"
+            },
+            {
+              "name": "the lower link is over the bubble where Detail 4 is printed, 18 mm lower",
+              "ok": true,
+              "detail": "[[99.90000000000002,97.49999999999997],[12.000000000000018,11.999999999999998]]"
+            },
+            {
+              "name": "the two link boxes do not overlap",
+              "ok": true,
+              "detail": "[[266.1732283464567,599.5275590551182,300.1889763779528,633.5433070866143],[266.1732283464567,548.5039370078741,300.1889763779528,582.5196850393702]]"
+            },
+            {
+              "name": "the callout to S-003 is printed in the issue PDF although it is not a link",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "after a reload the second bubble prints 18 mm lower again, and the saved places of the two are still the two clicks, unchanged",
+              "ok": true,
+              "detail": "[79.5,97.5,[{\"referenceId\":\"f0d63182-f6df-4ff3-b864-fd223d4f47c8\",\"x\":99.9,\"y\":79.5},{\"referenceId\":\"fb50b92b-47bf-411e-8405-8bf0da965cf8\",\"x\":99.9,\"y\":79.5},{\"referenceId\":\"e656b877-cea9-4b9a-86e7-ff6a97d55dd0\",\"x\":59.8,\"y\":129.5}]]"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "moved",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "placed 60 mm apart, both print where they were clicked and the panel says nothing about moving",
+              "ok": true,
+              "detail": "[99.9,159.8]"
+            },
+            {
+              "name": "Detail 3 was moved onto Detail 4's place: Detail 4, which was there first, prints where it was",
+              "ok": true,
+              "detail": "{\"id\":\"6436e2e3-7fba-4250-abd2-5ca784dcd560\",\"texts\":[\"Detail 4\",\"S-002\"],\"cx\":159.8,\"cy\":79.9,\"box\":{\"x\":153.8000030517578,\"y\":73.9000015258789,\"w\":12,\"h\":12}}"
+            },
+            {
+              "name": "and Detail 3, the one just placed, prints straight below it, 18 mm lower",
+              "ok": true,
+              "detail": "{\"id\":\"6c1068e2-2ad7-43ee-ab57-98116875272e\",\"texts\":[\"Detail 3\",\"S-002\"],\"cx\":159.8,\"cy\":97.9,\"box\":{\"x\":153.8000030517578,\"y\":91.9000015258789,\"w\":12,\"h\":12}}"
+            },
+            {
+              "name": "the panel says so on Detail 3's row and not on Detail 4's",
+              "ok": true,
+              "detail": "Detail 3 Placed 160 mm across, 80 mm down Printed 18 mm lower than where it was placed, to keep clear of another callout. Move Detail 3 Remove from sheet || Detail 4 Placed 160 mm across, 80 mm down Move Detail 4 Remove from sheet"
+            },
+            {
+              "name": "the saved list has the callout that was moved last",
+              "ok": true,
+              "detail": "[{\"referenceId\":\"6436e2e3-7fba-4250-abd2-5ca784dcd560\",\"x\":159.8,\"y\":79.9},{\"referenceId\":\"6c1068e2-2ad7-43ee-ab57-98116875272e\",\"x\":159.8,\"y\":79.9}]"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "clear",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "two callouts 30 mm apart print exactly where they were placed",
+              "ok": true,
+              "detail": "[{\"id\":\"e9eeb822-0306-411e-bd22-e5a550647617\",\"texts\":[\"Detail 3\",\"S-002\"],\"cx\":99.9,\"cy\":79.9,\"box\":{\"x\":93.9000015258789,\"y\":73.9000015258789,\"w\":12,\"h\":12}},{\"id\":\"ff39bded-9ba0-4b0c-bb29-2020328ec253\",\"texts\":[\"Detail 4\",\"S-002\"],\"cx\":129.6,\"cy\":79.9,\"box\":{\"x\":123.5999984741211,\"y\":73.9000015258789,\"w\":12.000007629394531,\"h\":12}},[{\"referenceId\":\"e9eeb822-0306-411e-bd22-e5a550647617\",\"x\":99.9,\"y\":79.9},{\"referenceId\":\"ff39bded-9ba0-4b0c-bb29-2020328ec253\",\"x\":129.6,\"y\":79.9}]]"
+            },
+            {
+              "name": "the panel has no 'Printed ... than where it was placed' line and no warning",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "paper",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the paper is A1 (841 x 594)",
+              "ok": true,
+              "detail": "0 0 841 594"
+            },
+            {
+              "name": "on A1 the two callouts are 50 mm apart across and print where they were clicked",
+              "ok": true,
+              "detail": "[599.2,649.7]"
+            },
+            {
+              "name": "the paper is A3 (420 x 297) and the sheet says both callouts were moved inside the new frame",
+              "ok": true,
+              "detail": "Saved on this device |  |  | Saved. | 2 callouts were moved inside the frame of the new paper size."
+            },
+            {
+              "name": "both landed on the corner of the frame; Detail 3, placed first, prints on it",
+              "ok": true,
+              "detail": "{\"id\":\"bcee7d7a-05ee-4082-ac81-5c52743f6979\",\"texts\":[\"Detail 3\",\"S-002\"],\"cx\":406,\"cy\":243,\"box\":{\"x\":400,\"y\":237,\"w\":12,\"h\":12}}"
+            },
+            {
+              "name": "Section A prints beside it instead of on top: 18 mm higher, the nearest clear place",
+              "ok": true,
+              "detail": "{\"id\":\"698cb569-259d-47fd-adb5-5777182170c7\",\"texts\":[\"Section A\",\"S-002\"],\"cx\":406,\"cy\":225,\"box\":{\"x\":400,\"y\":219,\"w\":12,\"h\":12}}"
+            },
+            {
+              "name": "the panel gives Section A's place as the corner of the frame and says it prints 18 mm higher than that",
+              "ok": true,
+              "detail": "Section A Placed 406 mm across, 243 mm down Printed 18 mm higher than where it was placed, to keep clear of another callout. Move Section A Remove from sheet"
+            },
+            {
+              "name": "Undo gives the A1 paper back",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "and both callouts where they were clicked, with the places in the design as they were",
+              "ok": true,
+              "detail": "[{\"referenceId\":\"bcee7d7a-05ee-4082-ac81-5c52743f6979\",\"x\":599.2,\"y\":399.4},{\"referenceId\":\"698cb569-259d-47fd-adb5-5777182170c7\",\"x\":649.7,\"y\":449.9}]"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "scenario": "together",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "Detail 3 was placed with a click and is on the paper where it was clicked",
+              "ok": true,
+              "detail": "{\"id\":\"5eb5dc96-9de2-43f5-a870-35b9f12438ae\",\"texts\":[\"Detail 3\",\"S-002\"],\"cx\":99.6,\"cy\":79.6,\"box\":{\"x\":93.5999984741211,\"y\":73.5999984741211,\"w\":12,\"h\":12}}"
+            },
+            {
+              "name": "the second click was at the same screen point, so the saved design holds two places that are exactly the same",
+              "ok": true,
+              "detail": "[{\"referenceId\":\"5eb5dc96-9de2-43f5-a870-35b9f12438ae\",\"x\":99.6,\"y\":79.6},{\"referenceId\":\"d7b89a6f-41dc-4a29-90de-04f74421c65f\",\"x\":99.6,\"y\":79.6}]"
+            },
+            {
+              "name": "two bubbles are on the paper",
+              "ok": true,
+              "detail": "[\"Detail 3\",\"Detail 4\"]"
+            },
+            {
+              "name": "Detail 3 prints where it was placed",
+              "ok": true,
+              "detail": "99.6, 79.6 for 99.6, 79.6"
+            },
+            {
+              "name": "Detail 4 prints straight below it, 18 mm lower, the nearest place its footprint is clear",
+              "ok": true,
+              "detail": "99.6, 97.6"
+            },
+            {
+              "name": "the two bubbles, with their text, do not overlap on the paper",
+              "ok": true,
+              "detail": "[{\"x\":93.5999984741211,\"y\":73.5999984741211,\"w\":12,\"h\":12},{\"x\":93.5999984741211,\"y\":91.5999984741211,\"w\":12,\"h\":12}]"
+            },
+            {
+              "name": "the sheet panel says where each was placed",
+              "ok": true,
+              "detail": "Detail 3 Placed 100 mm across, 80 mm down Move Detail 3 Remove from sheet || Detail 4 Placed 100 mm across, 80 mm down Printed 18 mm lower than where it was placed, to keep clear of another callout. Move Detail 4 Remove from sheet"
+            },
+            {
+              "name": "and says Detail 4 prints 18 mm lower than where it was placed, to keep clear of another callout; Detail 3 has no such line",
+              "ok": true,
+              "detail": "Detail 3 Placed 100 mm across, 80 mm down Move Detail 3 Remove from sheet || Detail 4 Placed 100 mm across, 80 mm down Printed 18 mm lower than where it was placed, to keep clear of another callout. Move Detail 4 Remove from sheet"
+            },
+            {
+              "name": "a third callout placed in the clear margin at the left of the plan prints where it was clicked",
+              "ok": true,
+              "detail": "Section A Placed 60 mm across, 130 mm down Move Section A Remove from sheet"
+            },
+            {
+              "name": "the sheet PDF prints Detail 3 where it was placed (its tag 1.3 mm above the bubble's centre)",
+              "ok": true,
+              "detail": "{\"text\":\"Detail 3\",\"x\":273.20004921259846,\"y\":619.9370078740158,\"size\":5.385826771653544,\"page\":0}"
+            },
+            {
+              "name": "and Detail 4 18 mm below it, in the same column",
+              "ok": true,
+              "detail": "[{\"text\":\"Detail 3\",\"x\":273.20004921259846,\"y\":619.9370078740158,\"size\":5.385826771653544,\"page\":0},{\"text\":\"Detail 4\",\"x\":273.20004921259846,\"y\":568.9133858267717,\"size\":5.385826771653544,\"page\":0}]"
+            },
+            {
+              "name": "the issue PDF has a register page and the two issued sheets",
+              "ok": true,
+              "detail": "3"
+            },
+            {
+              "name": "A-101's page has two links, both to S-002's page (the callout to S-003, which is not in the issue, has none)",
+              "ok": true,
+              "detail": "[[],[{\"rect\":[265.3228346456693,599.244094488189,299.3385826771654,633.2598425196851],\"goesToPage\":2},{\"rect\":[265.3228346456693,548.220472440945,299.3385826771654,582.236220472441],\"goesToPage\":2}],[]]"
+            },
+            {
+              "name": "the upper link is over the bubble where Detail 3 was placed, 12 mm across",
+              "ok": true,
+              "detail": "[[99.60000000000001,79.6],[12.000000000000018,11.999999999999998]]"
+            },
+            {
+              "name": "the lower link is over the bubble where Detail 4 is printed, 18 mm lower",
+              "ok": true,
+              "detail": "[[99.60000000000001,97.6],[12.000000000000018,11.999999999999998]]"
+            },
+            {
+              "name": "the two link boxes do not overlap",
+              "ok": true,
+              "detail": "[[265.3228346456693,599.244094488189,299.3385826771654,633.2598425196851],[265.3228346456693,548.220472440945,299.3385826771654,582.236220472441]]"
+            },
+            {
+              "name": "the callout to S-003 is printed in the issue PDF although it is not a link",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "after a reload the second bubble prints 18 mm lower again, and the saved places of the two are still the two clicks, unchanged",
+              "ok": true,
+              "detail": "[79.6,97.6,[{\"referenceId\":\"5eb5dc96-9de2-43f5-a870-35b9f12438ae\",\"x\":99.6,\"y\":79.6},{\"referenceId\":\"d7b89a6f-41dc-4a29-90de-04f74421c65f\",\"x\":99.6,\"y\":79.6},{\"referenceId\":\"9025b28e-f7b5-4397-bc1d-d69c2e97241f\",\"x\":59.8,\"y\":129.8}]]"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "moved",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "placed 60 mm apart, both print where they were clicked and the panel says nothing about moving",
+              "ok": true,
+              "detail": "[99.6,159.4]"
+            },
+            {
+              "name": "Detail 3 was moved onto Detail 4's place: Detail 4, which was there first, prints where it was",
+              "ok": true,
+              "detail": "{\"id\":\"bf4bfc75-7c07-4817-9b49-2d3290694fd0\",\"texts\":[\"Detail 4\",\"S-002\"],\"cx\":159.4,\"cy\":79.4,\"box\":{\"x\":153.39999389648438,\"y\":73.4000015258789,\"w\":12,\"h\":12}}"
+            },
+            {
+              "name": "and Detail 3, the one just placed, prints straight below it, 18 mm lower",
+              "ok": true,
+              "detail": "{\"id\":\"507cad99-9ef9-4bbd-925d-c4c8f815b36d\",\"texts\":[\"Detail 3\",\"S-002\"],\"cx\":159.4,\"cy\":97.4,\"box\":{\"x\":153.39999389648438,\"y\":91.4000015258789,\"w\":12,\"h\":12}}"
+            },
+            {
+              "name": "the panel says so on Detail 3's row and not on Detail 4's",
+              "ok": true,
+              "detail": "Detail 3 Placed 159 mm across, 79 mm down Printed 18 mm lower than where it was placed, to keep clear of another callout. Move Detail 3 Remove from sheet || Detail 4 Placed 159 mm across, 79 mm down Move Detail 4 Remove from sheet"
+            },
+            {
+              "name": "the saved list has the callout that was moved last",
+              "ok": true,
+              "detail": "[{\"referenceId\":\"bf4bfc75-7c07-4817-9b49-2d3290694fd0\",\"x\":159.4,\"y\":79.4},{\"referenceId\":\"507cad99-9ef9-4bbd-925d-c4c8f815b36d\",\"x\":159.4,\"y\":79.4}]"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "clear",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "two callouts 30 mm apart print exactly where they were placed",
+              "ok": true,
+              "detail": "[{\"id\":\"2203eadb-7179-4458-8ad6-5bda5f9cf27f\",\"texts\":[\"Detail 3\",\"S-002\"],\"cx\":99.6,\"cy\":79.4,\"box\":{\"x\":93.5999984741211,\"y\":73.4000015258789,\"w\":12,\"h\":12}},{\"id\":\"7662adaa-d1b6-477d-8bf6-bfdb986c270e\",\"texts\":[\"Detail 4\",\"S-002\"],\"cx\":129.9,\"cy\":79.4,\"box\":{\"x\":123.89999389648438,\"y\":73.4000015258789,\"w\":12,\"h\":12}},[{\"referenceId\":\"2203eadb-7179-4458-8ad6-5bda5f9cf27f\",\"x\":99.6,\"y\":79.4},{\"referenceId\":\"7662adaa-d1b6-477d-8bf6-bfdb986c270e\",\"x\":129.9,\"y\":79.4}]]"
+            },
+            {
+              "name": "the panel has no 'Printed ... than where it was placed' line and no warning",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "paper",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the paper is A1 (841 x 594)",
+              "ok": true,
+              "detail": "0 0 841 594"
+            },
+            {
+              "name": "on A1 the two callouts are 50 mm apart across and print where they were clicked",
+              "ok": true,
+              "detail": "[598.4,649.5]"
+            },
+            {
+              "name": "the paper is A3 (420 x 297) and the sheet says both callouts were moved inside the new frame",
+              "ok": true,
+              "detail": "Saved on this device |  |  | Saved. | 2 callouts were moved inside the frame of the new paper size."
+            },
+            {
+              "name": "both landed on the corner of the frame; Detail 3, placed first, prints on it",
+              "ok": true,
+              "detail": "{\"id\":\"ba011a0c-0f50-4859-ba02-50df1373855a\",\"texts\":[\"Detail 3\",\"S-002\"],\"cx\":406,\"cy\":243,\"box\":{\"x\":400,\"y\":237,\"w\":12,\"h\":12}}"
+            },
+            {
+              "name": "Section A prints beside it instead of on top: 18 mm higher, the nearest clear place",
+              "ok": true,
+              "detail": "{\"id\":\"40e590b9-24ff-4012-ae0b-cee6f1228968\",\"texts\":[\"Section A\",\"S-002\"],\"cx\":406,\"cy\":225,\"box\":{\"x\":400,\"y\":219,\"w\":12,\"h\":12}}"
+            },
+            {
+              "name": "the panel gives Section A's place as the corner of the frame and says it prints 18 mm higher than that",
+              "ok": true,
+              "detail": "Section A Placed 406 mm across, 243 mm down Printed 18 mm higher than where it was placed, to keep clear of another callout. Move Section A Remove from sheet"
+            },
+            {
+              "name": "Undo gives the A1 paper back",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "and both callouts where they were clicked, with the places in the design as they were",
+              "ok": true,
+              "detail": "[{\"referenceId\":\"ba011a0c-0f50-4859-ba02-50df1373855a\",\"x\":598.4,\"y\":398.5},{\"referenceId\":\"40e590b9-24ff-4012-ae0b-cee6f1228968\",\"x\":649.5,\"y\":449.5}]"
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "kind": "sheet PDF with two callouts placed together",
+      "file": "runs/desktop-1280x800/sheet-A-101.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 22705,
+      "sha256": "bfb8c99871d0383e0b8ba58c7a84cac5c8ee924996cf05cc9cce02603d456682"
+    },
+    {
+      "kind": "issue-set PDF with two callouts placed together and a third to a sheet that is not in the issue",
+      "file": "runs/desktop-1280x800/issue-set-spacing.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 61635,
+      "sha256": "f6e5dd1e689f8087e8b090489ada3ae89ec997693f9c7ad7c332b06d15629d17"
+    },
+    {
+      "kind": "sheet PDF with two callouts placed together",
+      "file": "runs/tablet-834x1112/sheet-A-101.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 22725,
+      "sha256": "bef2a02c74da3cd8b8f7f0c129194b9459abc9026beb1ed7e0ec83315b7971a2"
+    },
+    {
+      "kind": "issue-set PDF with two callouts placed together and a third to a sheet that is not in the issue",
+      "file": "runs/tablet-834x1112/issue-set-spacing.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 61475,
+      "sha256": "f643e01f19901611cec4792aafe53de9416cdebf421b0dfdf7aad323a30654bd"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the Callouts on this sheet panel: Detail 3 and Detail 4 both placed at the same place (Placed 100 mm across, 80 mm down); under Detail 4 only, the line 'Printed 18 mm lower than where it was placed, to keep clear of another callout.'",
+      "file": "runs/desktop-1280x800/01-panel-says-it-moved.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 75659,
+      "sha256": "58b889d1ac1c02070edc93b042751d888bb62694643cc1d5c056997ece32fec0"
+    },
+    {
+      "kind": "the paper preview: Detail 3 and Detail 4 one above the other with their sheet numbers (S-002), and Section A (S-003) in the margin to the left of the plan, lower down",
+      "file": "runs/desktop-1280x800/02-paper-two-apart.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 68845,
+      "sha256": "e727babb407d4eb40df16a1ec08049a1ec29ee2b724c2b4051d569353c0a040a"
+    },
+    {
+      "kind": "the paper after Detail 3 was moved onto Detail 4: Detail 4 where it was, Detail 3 directly below it",
+      "file": "runs/desktop-1280x800/03-moved-one-gives-way.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 67586,
+      "sha256": "a0de470c738519db8ae63a967fe2caa6fa8ffff9dad1dc6542664d440ed0b11c"
+    },
+    {
+      "kind": "the panel: Detail 3's row carries 'Printed 18 mm lower than where it was placed', Detail 4's row does not",
+      "file": "runs/desktop-1280x800/04-panel-detail-3-moved.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 75774,
+      "sha256": "58f6b61ba5c28500c4836ee6b8baa9c3cc1219682e5f06def4aa61fd66f46451"
+    },
+    {
+      "kind": "two callouts with room between them, both where they were clicked, and the panel without any line about moving",
+      "file": "runs/desktop-1280x800/05-clear-nothing-moves.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 67401,
+      "sha256": "4029b3f7f5276f1c4dc4987604bc00a38df5630926ac739275a7d5ffc1ffc46c"
+    },
+    {
+      "kind": "after the paper is made smaller (A1 to A3) both callouts are in the corner of the frame: Detail 3 on it and Section A 18 mm above it",
+      "file": "runs/desktop-1280x800/06-a3-two-callouts-kept-apart.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 67662,
+      "sha256": "19258d1dc89bc260913fb6e6a11f78c9a164a770dc60577f57c8d0620f8f3445"
+    },
+    {
+      "kind": "the Callouts on this sheet panel: Detail 3 and Detail 4 both placed at the same place (Placed 100 mm across, 80 mm down); under Detail 4 only, the line 'Printed 18 mm lower than where it was placed, to keep clear of another callout.'",
+      "file": "runs/tablet-834x1112/01-panel-says-it-moved.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 96633,
+      "sha256": "d6362bd750b196c45d4ca3613d9d69350ee4df0a8741872750a384b7d4d6989e"
+    },
+    {
+      "kind": "the paper preview: Detail 3 and Detail 4 one above the other with their sheet numbers (S-002), and Section A (S-003) in the margin to the left of the plan, lower down",
+      "file": "runs/tablet-834x1112/02-paper-two-apart.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 94134,
+      "sha256": "5bb9d4bfa0d28e4c55ff1067618df79813bdb03b5c92284a57184438d7c8669b"
+    },
+    {
+      "kind": "the paper after Detail 3 was moved onto Detail 4: Detail 4 where it was, Detail 3 directly below it",
+      "file": "runs/tablet-834x1112/03-moved-one-gives-way.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93495,
+      "sha256": "ddc9694d3498222ff58a57a5602a00b65b6e062f42d22f711e6ace9f9c756dd0"
+    },
+    {
+      "kind": "the panel: Detail 3's row carries 'Printed 18 mm lower than where it was placed', Detail 4's row does not",
+      "file": "runs/tablet-834x1112/04-panel-detail-3-moved.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 92341,
+      "sha256": "b27305ba191d7babac70bd13c0d39602e1ad12bd092e6a3ad71364619b66bd12"
+    },
+    {
+      "kind": "two callouts with room between them, both where they were clicked, and the panel without any line about moving",
+      "file": "runs/tablet-834x1112/05-clear-nothing-moves.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93373,
+      "sha256": "ca325e6da05b3e163120a76f5762c0f000a94a8bdc31bae7ddf2d1e539ad3d60"
+    },
+    {
+      "kind": "after the paper is made smaller (A1 to A3) both callouts are in the corner of the frame: Detail 3 on it and Section A 18 mm above it",
+      "file": "runs/tablet-834x1112/06-a3-two-callouts-kept-apart.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 94185,
+      "sha256": "384d443554efe12122825435a3619e3e62efca70875a56d9a2c238eae9ccc3ab"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "scenario": "together",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "Detail 3 was placed with a click and is on the paper where it was clicked",
+          "ok": true,
+          "detail": "{\"id\":\"f0d63182-f6df-4ff3-b864-fd223d4f47c8\",\"texts\":[\"Detail 3\",\"S-002\"],\"cx\":99.9,\"cy\":79.5,\"box\":{\"x\":93.9000015258789,\"y\":73.5,\"w\":12,\"h\":12}}"
+        },
+        {
+          "name": "the second click was at the same screen point, so the saved design holds two places that are exactly the same",
+          "ok": true,
+          "detail": "[{\"referenceId\":\"f0d63182-f6df-4ff3-b864-fd223d4f47c8\",\"x\":99.9,\"y\":79.5},{\"referenceId\":\"fb50b92b-47bf-411e-8405-8bf0da965cf8\",\"x\":99.9,\"y\":79.5}]"
+        },
+        {
+          "name": "two bubbles are on the paper",
+          "ok": true,
+          "detail": "[\"Detail 3\",\"Detail 4\"]"
+        },
+        {
+          "name": "Detail 3 prints where it was placed",
+          "ok": true,
+          "detail": "99.9, 79.5 for 99.9, 79.5"
+        },
+        {
+          "name": "Detail 4 prints straight below it, 18 mm lower, the nearest place its footprint is clear",
+          "ok": true,
+          "detail": "99.9, 97.5"
+        },
+        {
+          "name": "the two bubbles, with their text, do not overlap on the paper",
+          "ok": true,
+          "detail": "[{\"x\":93.9000015258789,\"y\":73.5,\"w\":12,\"h\":12},{\"x\":93.9000015258789,\"y\":91.5,\"w\":12,\"h\":12}]"
+        },
+        {
+          "name": "the sheet panel says where each was placed",
+          "ok": true,
+          "detail": "Detail 3 Placed 100 mm across, 80 mm down Move Detail 3 Remove from sheet || Detail 4 Placed 100 mm across, 80 mm down Printed 18 mm lower than where it was placed, to keep clear of another callout. Move Detail 4 Remove from sheet"
+        },
+        {
+          "name": "and says Detail 4 prints 18 mm lower than where it was placed, to keep clear of another callout; Detail 3 has no such line",
+          "ok": true,
+          "detail": "Detail 3 Placed 100 mm across, 80 mm down Move Detail 3 Remove from sheet || Detail 4 Placed 100 mm across, 80 mm down Printed 18 mm lower than where it was placed, to keep clear of another callout. Move Detail 4 Remove from sheet"
+        },
+        {
+          "name": "a third callout placed in the clear margin at the left of the plan prints where it was clicked",
+          "ok": true,
+          "detail": "Section A Placed 60 mm across, 130 mm down Move Section A Remove from sheet"
+        },
+        {
+          "name": "the sheet PDF prints Detail 3 where it was placed (its tag 1.3 mm above the bubble's centre)",
+          "ok": true,
+          "detail": "{\"text\":\"Detail 3\",\"x\":274.0504429133859,\"y\":620.220472440945,\"size\":5.385826771653544,\"page\":0}"
+        },
+        {
+          "name": "and Detail 4 18 mm below it, in the same column",
+          "ok": true,
+          "detail": "[{\"text\":\"Detail 3\",\"x\":274.0504429133859,\"y\":620.220472440945,\"size\":5.385826771653544,\"page\":0},{\"text\":\"Detail 4\",\"x\":274.0504429133859,\"y\":569.1968503937009,\"size\":5.385826771653544,\"page\":0}]"
+        },
+        {
+          "name": "the issue PDF has a register page and the two issued sheets",
+          "ok": true,
+          "detail": "3"
+        },
+        {
+          "name": "A-101's page has two links, both to S-002's page (the callout to S-003, which is not in the issue, has none)",
+          "ok": true,
+          "detail": "[[],[{\"rect\":[266.1732283464567,599.5275590551182,300.1889763779528,633.5433070866143],\"goesToPage\":2},{\"rect\":[266.1732283464567,548.5039370078741,300.1889763779528,582.5196850393702],\"goesToPage\":2}],[]]"
+        },
+        {
+          "name": "the upper link is over the bubble where Detail 3 was placed, 12 mm across",
+          "ok": true,
+          "detail": "[[99.90000000000002,79.49999999999997],[12.000000000000018,11.999999999999998]]"
+        },
+        {
+          "name": "the lower link is over the bubble where Detail 4 is printed, 18 mm lower",
+          "ok": true,
+          "detail": "[[99.90000000000002,97.49999999999997],[12.000000000000018,11.999999999999998]]"
+        },
+        {
+          "name": "the two link boxes do not overlap",
+          "ok": true,
+          "detail": "[[266.1732283464567,599.5275590551182,300.1889763779528,633.5433070866143],[266.1732283464567,548.5039370078741,300.1889763779528,582.5196850393702]]"
+        },
+        {
+          "name": "the callout to S-003 is printed in the issue PDF although it is not a link",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "after a reload the second bubble prints 18 mm lower again, and the saved places of the two are still the two clicks, unchanged",
+          "ok": true,
+          "detail": "[79.5,97.5,[{\"referenceId\":\"f0d63182-f6df-4ff3-b864-fd223d4f47c8\",\"x\":99.9,\"y\":79.5},{\"referenceId\":\"fb50b92b-47bf-411e-8405-8bf0da965cf8\",\"x\":99.9,\"y\":79.5},{\"referenceId\":\"e656b877-cea9-4b9a-86e7-ff6a97d55dd0\",\"x\":59.8,\"y\":129.5}]]"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "moved",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "placed 60 mm apart, both print where they were clicked and the panel says nothing about moving",
+          "ok": true,
+          "detail": "[99.9,159.8]"
+        },
+        {
+          "name": "Detail 3 was moved onto Detail 4's place: Detail 4, which was there first, prints where it was",
+          "ok": true,
+          "detail": "{\"id\":\"6436e2e3-7fba-4250-abd2-5ca784dcd560\",\"texts\":[\"Detail 4\",\"S-002\"],\"cx\":159.8,\"cy\":79.9,\"box\":{\"x\":153.8000030517578,\"y\":73.9000015258789,\"w\":12,\"h\":12}}"
+        },
+        {
+          "name": "and Detail 3, the one just placed, prints straight below it, 18 mm lower",
+          "ok": true,
+          "detail": "{\"id\":\"6c1068e2-2ad7-43ee-ab57-98116875272e\",\"texts\":[\"Detail 3\",\"S-002\"],\"cx\":159.8,\"cy\":97.9,\"box\":{\"x\":153.8000030517578,\"y\":91.9000015258789,\"w\":12,\"h\":12}}"
+        },
+        {
+          "name": "the panel says so on Detail 3's row and not on Detail 4's",
+          "ok": true,
+          "detail": "Detail 3 Placed 160 mm across, 80 mm down Printed 18 mm lower than where it was placed, to keep clear of another callout. Move Detail 3 Remove from sheet || Detail 4 Placed 160 mm across, 80 mm down Move Detail 4 Remove from sheet"
+        },
+        {
+          "name": "the saved list has the callout that was moved last",
+          "ok": true,
+          "detail": "[{\"referenceId\":\"6436e2e3-7fba-4250-abd2-5ca784dcd560\",\"x\":159.8,\"y\":79.9},{\"referenceId\":\"6c1068e2-2ad7-43ee-ab57-98116875272e\",\"x\":159.8,\"y\":79.9}]"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "clear",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "two callouts 30 mm apart print exactly where they were placed",
+          "ok": true,
+          "detail": "[{\"id\":\"e9eeb822-0306-411e-bd22-e5a550647617\",\"texts\":[\"Detail 3\",\"S-002\"],\"cx\":99.9,\"cy\":79.9,\"box\":{\"x\":93.9000015258789,\"y\":73.9000015258789,\"w\":12,\"h\":12}},{\"id\":\"ff39bded-9ba0-4b0c-bb29-2020328ec253\",\"texts\":[\"Detail 4\",\"S-002\"],\"cx\":129.6,\"cy\":79.9,\"box\":{\"x\":123.5999984741211,\"y\":73.9000015258789,\"w\":12.000007629394531,\"h\":12}},[{\"referenceId\":\"e9eeb822-0306-411e-bd22-e5a550647617\",\"x\":99.9,\"y\":79.9},{\"referenceId\":\"ff39bded-9ba0-4b0c-bb29-2020328ec253\",\"x\":129.6,\"y\":79.9}]]"
+        },
+        {
+          "name": "the panel has no 'Printed ... than where it was placed' line and no warning",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "paper",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the paper is A1 (841 x 594)",
+          "ok": true,
+          "detail": "0 0 841 594"
+        },
+        {
+          "name": "on A1 the two callouts are 50 mm apart across and print where they were clicked",
+          "ok": true,
+          "detail": "[599.2,649.7]"
+        },
+        {
+          "name": "the paper is A3 (420 x 297) and the sheet says both callouts were moved inside the new frame",
+          "ok": true,
+          "detail": "Saved on this device |  |  | Saved. | 2 callouts were moved inside the frame of the new paper size."
+        },
+        {
+          "name": "both landed on the corner of the frame; Detail 3, placed first, prints on it",
+          "ok": true,
+          "detail": "{\"id\":\"bcee7d7a-05ee-4082-ac81-5c52743f6979\",\"texts\":[\"Detail 3\",\"S-002\"],\"cx\":406,\"cy\":243,\"box\":{\"x\":400,\"y\":237,\"w\":12,\"h\":12}}"
+        },
+        {
+          "name": "Section A prints beside it instead of on top: 18 mm higher, the nearest clear place",
+          "ok": true,
+          "detail": "{\"id\":\"698cb569-259d-47fd-adb5-5777182170c7\",\"texts\":[\"Section A\",\"S-002\"],\"cx\":406,\"cy\":225,\"box\":{\"x\":400,\"y\":219,\"w\":12,\"h\":12}}"
+        },
+        {
+          "name": "the panel gives Section A's place as the corner of the frame and says it prints 18 mm higher than that",
+          "ok": true,
+          "detail": "Section A Placed 406 mm across, 243 mm down Printed 18 mm higher than where it was placed, to keep clear of another callout. Move Section A Remove from sheet"
+        },
+        {
+          "name": "Undo gives the A1 paper back",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "and both callouts where they were clicked, with the places in the design as they were",
+          "ok": true,
+          "detail": "[{\"referenceId\":\"bcee7d7a-05ee-4082-ac81-5c52743f6979\",\"x\":599.2,\"y\":399.4},{\"referenceId\":\"698cb569-259d-47fd-adb5-5777182170c7\",\"x\":649.7,\"y\":449.9}]"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "together",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "Detail 3 was placed with a click and is on the paper where it was clicked",
+          "ok": true,
+          "detail": "{\"id\":\"5eb5dc96-9de2-43f5-a870-35b9f12438ae\",\"texts\":[\"Detail 3\",\"S-002\"],\"cx\":99.6,\"cy\":79.6,\"box\":{\"x\":93.5999984741211,\"y\":73.5999984741211,\"w\":12,\"h\":12}}"
+        },
+        {
+          "name": "the second click was at the same screen point, so the saved design holds two places that are exactly the same",
+          "ok": true,
+          "detail": "[{\"referenceId\":\"5eb5dc96-9de2-43f5-a870-35b9f12438ae\",\"x\":99.6,\"y\":79.6},{\"referenceId\":\"d7b89a6f-41dc-4a29-90de-04f74421c65f\",\"x\":99.6,\"y\":79.6}]"
+        },
+        {
+          "name": "two bubbles are on the paper",
+          "ok": true,
+          "detail": "[\"Detail 3\",\"Detail 4\"]"
+        },
+        {
+          "name": "Detail 3 prints where it was placed",
+          "ok": true,
+          "detail": "99.6, 79.6 for 99.6, 79.6"
+        },
+        {
+          "name": "Detail 4 prints straight below it, 18 mm lower, the nearest place its footprint is clear",
+          "ok": true,
+          "detail": "99.6, 97.6"
+        },
+        {
+          "name": "the two bubbles, with their text, do not overlap on the paper",
+          "ok": true,
+          "detail": "[{\"x\":93.5999984741211,\"y\":73.5999984741211,\"w\":12,\"h\":12},{\"x\":93.5999984741211,\"y\":91.5999984741211,\"w\":12,\"h\":12}]"
+        },
+        {
+          "name": "the sheet panel says where each was placed",
+          "ok": true,
+          "detail": "Detail 3 Placed 100 mm across, 80 mm down Move Detail 3 Remove from sheet || Detail 4 Placed 100 mm across, 80 mm down Printed 18 mm lower than where it was placed, to keep clear of another callout. Move Detail 4 Remove from sheet"
+        },
+        {
+          "name": "and says Detail 4 prints 18 mm lower than where it was placed, to keep clear of another callout; Detail 3 has no such line",
+          "ok": true,
+          "detail": "Detail 3 Placed 100 mm across, 80 mm down Move Detail 3 Remove from sheet || Detail 4 Placed 100 mm across, 80 mm down Printed 18 mm lower than where it was placed, to keep clear of another callout. Move Detail 4 Remove from sheet"
+        },
+        {
+          "name": "a third callout placed in the clear margin at the left of the plan prints where it was clicked",
+          "ok": true,
+          "detail": "Section A Placed 60 mm across, 130 mm down Move Section A Remove from sheet"
+        },
+        {
+          "name": "the sheet PDF prints Detail 3 where it was placed (its tag 1.3 mm above the bubble's centre)",
+          "ok": true,
+          "detail": "{\"text\":\"Detail 3\",\"x\":273.20004921259846,\"y\":619.9370078740158,\"size\":5.385826771653544,\"page\":0}"
+        },
+        {
+          "name": "and Detail 4 18 mm below it, in the same column",
+          "ok": true,
+          "detail": "[{\"text\":\"Detail 3\",\"x\":273.20004921259846,\"y\":619.9370078740158,\"size\":5.385826771653544,\"page\":0},{\"text\":\"Detail 4\",\"x\":273.20004921259846,\"y\":568.9133858267717,\"size\":5.385826771653544,\"page\":0}]"
+        },
+        {
+          "name": "the issue PDF has a register page and the two issued sheets",
+          "ok": true,
+          "detail": "3"
+        },
+        {
+          "name": "A-101's page has two links, both to S-002's page (the callout to S-003, which is not in the issue, has none)",
+          "ok": true,
+          "detail": "[[],[{\"rect\":[265.3228346456693,599.244094488189,299.3385826771654,633.2598425196851],\"goesToPage\":2},{\"rect\":[265.3228346456693,548.220472440945,299.3385826771654,582.236220472441],\"goesToPage\":2}],[]]"
+        },
+        {
+          "name": "the upper link is over the bubble where Detail 3 was placed, 12 mm across",
+          "ok": true,
+          "detail": "[[99.60000000000001,79.6],[12.000000000000018,11.999999999999998]]"
+        },
+        {
+          "name": "the lower link is over the bubble where Detail 4 is printed, 18 mm lower",
+          "ok": true,
+          "detail": "[[99.60000000000001,97.6],[12.000000000000018,11.999999999999998]]"
+        },
+        {
+          "name": "the two link boxes do not overlap",
+          "ok": true,
+          "detail": "[[265.3228346456693,599.244094488189,299.3385826771654,633.2598425196851],[265.3228346456693,548.220472440945,299.3385826771654,582.236220472441]]"
+        },
+        {
+          "name": "the callout to S-003 is printed in the issue PDF although it is not a link",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "after a reload the second bubble prints 18 mm lower again, and the saved places of the two are still the two clicks, unchanged",
+          "ok": true,
+          "detail": "[79.6,97.6,[{\"referenceId\":\"5eb5dc96-9de2-43f5-a870-35b9f12438ae\",\"x\":99.6,\"y\":79.6},{\"referenceId\":\"d7b89a6f-41dc-4a29-90de-04f74421c65f\",\"x\":99.6,\"y\":79.6},{\"referenceId\":\"9025b28e-f7b5-4397-bc1d-d69c2e97241f\",\"x\":59.8,\"y\":129.8}]]"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "moved",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "placed 60 mm apart, both print where they were clicked and the panel says nothing about moving",
+          "ok": true,
+          "detail": "[99.6,159.4]"
+        },
+        {
+          "name": "Detail 3 was moved onto Detail 4's place: Detail 4, which was there first, prints where it was",
+          "ok": true,
+          "detail": "{\"id\":\"bf4bfc75-7c07-4817-9b49-2d3290694fd0\",\"texts\":[\"Detail 4\",\"S-002\"],\"cx\":159.4,\"cy\":79.4,\"box\":{\"x\":153.39999389648438,\"y\":73.4000015258789,\"w\":12,\"h\":12}}"
+        },
+        {
+          "name": "and Detail 3, the one just placed, prints straight below it, 18 mm lower",
+          "ok": true,
+          "detail": "{\"id\":\"507cad99-9ef9-4bbd-925d-c4c8f815b36d\",\"texts\":[\"Detail 3\",\"S-002\"],\"cx\":159.4,\"cy\":97.4,\"box\":{\"x\":153.39999389648438,\"y\":91.4000015258789,\"w\":12,\"h\":12}}"
+        },
+        {
+          "name": "the panel says so on Detail 3's row and not on Detail 4's",
+          "ok": true,
+          "detail": "Detail 3 Placed 159 mm across, 79 mm down Printed 18 mm lower than where it was placed, to keep clear of another callout. Move Detail 3 Remove from sheet || Detail 4 Placed 159 mm across, 79 mm down Move Detail 4 Remove from sheet"
+        },
+        {
+          "name": "the saved list has the callout that was moved last",
+          "ok": true,
+          "detail": "[{\"referenceId\":\"bf4bfc75-7c07-4817-9b49-2d3290694fd0\",\"x\":159.4,\"y\":79.4},{\"referenceId\":\"507cad99-9ef9-4bbd-925d-c4c8f815b36d\",\"x\":159.4,\"y\":79.4}]"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "clear",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "two callouts 30 mm apart print exactly where they were placed",
+          "ok": true,
+          "detail": "[{\"id\":\"2203eadb-7179-4458-8ad6-5bda5f9cf27f\",\"texts\":[\"Detail 3\",\"S-002\"],\"cx\":99.6,\"cy\":79.4,\"box\":{\"x\":93.5999984741211,\"y\":73.4000015258789,\"w\":12,\"h\":12}},{\"id\":\"7662adaa-d1b6-477d-8bf6-bfdb986c270e\",\"texts\":[\"Detail 4\",\"S-002\"],\"cx\":129.9,\"cy\":79.4,\"box\":{\"x\":123.89999389648438,\"y\":73.4000015258789,\"w\":12,\"h\":12}},[{\"referenceId\":\"2203eadb-7179-4458-8ad6-5bda5f9cf27f\",\"x\":99.6,\"y\":79.4},{\"referenceId\":\"7662adaa-d1b6-477d-8bf6-bfdb986c270e\",\"x\":129.9,\"y\":79.4}]]"
+        },
+        {
+          "name": "the panel has no 'Printed ... than where it was placed' line and no warning",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "paper",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the paper is A1 (841 x 594)",
+          "ok": true,
+          "detail": "0 0 841 594"
+        },
+        {
+          "name": "on A1 the two callouts are 50 mm apart across and print where they were clicked",
+          "ok": true,
+          "detail": "[598.4,649.5]"
+        },
+        {
+          "name": "the paper is A3 (420 x 297) and the sheet says both callouts were moved inside the new frame",
+          "ok": true,
+          "detail": "Saved on this device |  |  | Saved. | 2 callouts were moved inside the frame of the new paper size."
+        },
+        {
+          "name": "both landed on the corner of the frame; Detail 3, placed first, prints on it",
+          "ok": true,
+          "detail": "{\"id\":\"ba011a0c-0f50-4859-ba02-50df1373855a\",\"texts\":[\"Detail 3\",\"S-002\"],\"cx\":406,\"cy\":243,\"box\":{\"x\":400,\"y\":237,\"w\":12,\"h\":12}}"
+        },
+        {
+          "name": "Section A prints beside it instead of on top: 18 mm higher, the nearest clear place",
+          "ok": true,
+          "detail": "{\"id\":\"40e590b9-24ff-4012-ae0b-cee6f1228968\",\"texts\":[\"Section A\",\"S-002\"],\"cx\":406,\"cy\":225,\"box\":{\"x\":400,\"y\":219,\"w\":12,\"h\":12}}"
+        },
+        {
+          "name": "the panel gives Section A's place as the corner of the frame and says it prints 18 mm higher than that",
+          "ok": true,
+          "detail": "Section A Placed 406 mm across, 243 mm down Printed 18 mm higher than where it was placed, to keep clear of another callout. Move Section A Remove from sheet"
+        },
+        {
+          "name": "Undo gives the A1 paper back",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "and both callouts where they were clicked, with the places in the design as they were",
+          "ok": true,
+          "detail": "[{\"referenceId\":\"ba011a0c-0f50-4859-ba02-50df1373855a\",\"x\":598.4,\"y\":398.5},{\"referenceId\":\"40e590b9-24ff-4012-ae0b-cee6f1228968\",\"x\":649.5,\"y\":449.5}]"
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-10-29T15:18:52.597Z"
+}

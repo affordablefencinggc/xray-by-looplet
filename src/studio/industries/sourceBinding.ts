@@ -113,6 +113,8 @@ export function calibrationIdentity(calibration: {
   source: string;
   metresPerUnit: number;
   selectedCandidateId: string | null;
+  /** T-02: a stretched sheet's separate scales across and down are part of what it was locked at. */
+  axisScales?: { x: number; y: number };
 }): string | null {
   if (!calibration.locked) return null;
   return [
@@ -121,6 +123,7 @@ export function calibrationIdentity(calibration: {
     calibration.source,
     calibration.metresPerUnit,
     calibration.selectedCandidateId ?? "none",
+    ...(calibration.axisScales ? [`axes=${calibration.axisScales.x}/${calibration.axisScales.y}`] : []),
   ].join(":");
 }
 

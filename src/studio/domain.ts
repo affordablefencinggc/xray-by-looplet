@@ -498,6 +498,9 @@ export const takeoffItemSchema = z.object({
     pathAtBinding: z.string().max(2000),
     boundAt: isoDateTime,
   }).strict().optional(),
+  /** T-06: who does the work (for example Carpentry), and the package it is let in (for example "WP-2 Roof"). Absent means none. */
+  trade: z.string().trim().min(1).max(120).optional(),
+  workPackage: z.string().trim().min(1).max(120).optional(),
 }).strict();
 
 export const takeoffAssignmentSchema = z.object({

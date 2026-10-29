@@ -1,0 +1,80 @@
+# Break A-no-item-is-in-use in src/studio/takeoffClassification.ts
+# - if (!key) continue;
+# + if (!key || true) continue; // BREAK A
+
+✔ real worksheet renders separated report totals, item rows, filters and expandable hierarchy (17.9588ms)
+✔ stale or invalid form never exposes a downloadable result (4.6344ms)
+✔ locked worksheet cannot download while host writes are unavailable (8.3182ms)
+✔ a project with no current source revision disables binding with a readable explanation (8.0523ms)
+✔ an unbound worksheet shows explicit, unpopulated binding inputs from the live source (8.2254ms)
+✔ a bound worksheet shows its reference, evidence, source and current status (8.9678ms)
+✔ a stale binding withholds the report and names the reason instead of showing totals (3.7758ms)
+✔ an unbound worksheet still presents its unverified report exactly as before (8.3805ms)
+✔ SC11 package panel is mounted inside the real measured worksheet and shares source/storage locks (38.0788ms)
+✔ SC10 real quantity panel mounts supplier-backed cost controls and withholds unbound pricing (17.3058ms)
+✔ SC10 source loading keeps cost changes disabled while exposing the reason (14.0865ms)
+✔ SC10 unreadable or loading price books never mount recovered-empty supplier pricing (23.0471ms)
+✔ SC10 project switches cannot expose prior-project cost controls or saved choices (23.7105ms)
+✔ SC10 host storage errors keep mounted cost mutations disabled (12.8971ms)
+✔ SC10 measured-copy action is distinct from bind-only and disabled before current geometry is ready (50.964ms)
+✔ T-15: Remove is refused for a classification that takeoff items use, and the row says which items (35.9967ms)
+✔ T-15: the hierarchy is read from the project's Quantity classification worksheet and nothing else (5.3147ms)
+✔ T-15: the tree gives each node its depth and full path, orders it for reading, and keeps broken nodes out of reach (5.978ms)
+✔ T-15: an item stores its classification on the job, and clearing it removes it (1.3788ms)
+✔ T-15: quantities roll up through the hierarchy, and the residue lists what is not classified (0.5079ms)
+✔ T-15: a node removed from the worksheet leaves its items unclassified, and the report says what they were (0.1588ms)
+✔ T-15: both CSV exports carry the code and full path, mark the residue, and are unchanged without a hierarchy (0.9572ms)
+✖ T-15: the takeoff items classified under each node, by name, in the takeoff's order (0.8685ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 22
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1135.538
+
+✖ failing tests:
+
+test at src\studio\takeoffClassification.test.ts:138:1
+✖ T-15: the takeoff items classified under each node, by name, in the takeoff's order (0.8685ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   [
+  -     'k-b21',
+  -     [
+  -       'Boundary fence',
+  -       'Gate posts'
+  -     ]
+  -   ],
+  -   [
+  -     'k-a',
+  -     [
+  -       'Footings'
+  -     ]
+  -   ],
+  -   [
+  -     'k-gone',
+  -     [
+  -       'Old item'
+  -     ]
+  -   ]
+  - ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/takeoffClassification.test.ts:147:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ [ 'k-b21', [Array] ], [ 'k-a', [Array] ], [ 'k-gone', [Array] ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

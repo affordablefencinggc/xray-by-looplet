@@ -35,6 +35,7 @@ import { FENCING_JOB_STORAGE_KEY, loadOrCreateBrowserProject, saveFencingJob, ty
 import type { ImportedPlan, PlanBinary, ProjectStoredPlanContent, StoredPlanContent } from "./documentContract.ts";
 import { polygonProblem } from "./polygon.ts";
 import { assignMeasurements, mergeTakeoff, TakeoffHistoryConflict, type MeasurementRef, type TakeoffSnapshot } from "./takeoffBulk.ts";
+import { GROUP_NOUN, reclassifyItems, type ReclassifyChange } from "./takeoffTrades.ts";
 import {
   addTakeoffItem as addItemToList,
   assignMeasurement,
@@ -78,6 +79,10 @@ import {
   getCalibrationForSheet,
   rotatePageRotationDeg,
   lockCalibration,
+  lockCalibrationAxes,
+  areaM2,
+  documentLengthM,
+  withoutAxisScales,
   reconcileCalibrationCandidates,
   unlockCalibration,
   type Calibration,
@@ -169,6 +174,8 @@ export type CalibrationCapture = {
   sourceRef: { documentId: string; sourceSha256: string } | null;
   sheet: number;
   points: CalibrationPoint[];
+  /** T-02: set when the person is picking a second reference (for a scan that may be stretched); it is kept beside the first, not over it. */
+  candidateId?: string;
 };
 
 export type ManualCalibrationInput = {
@@ -435,13 +442,16 @@ type StudioState = {
   applyPrintedSheetScale: (denominator: number, evidence: string, expectedRevision: number, recoveryKey: string) => void;
   /** Lock the exact scale of a CAD sheet drawn by the engine (see DocumentRevision.cadView). */
   applyCadViewScale: (expectedRevision: number, recoveryKey: string) => void;
-  startCalibrationCapture: () => void;
+  /** With { secondReference: true } the capture is a second reference, kept beside the first (T-02). Anything else starts the usual one. */
+  startCalibrationCapture: (options?: unknown) => void;
   cancelCalibrationCapture: () => void;
   addCalibrationPoint: (point: CalibrationPoint) => void;
   upsertManualCalibrationCandidate: (input: ManualCalibrationInput) => void;
   ingestCalibrationCandidate: (input: ScaleCandidateInput) => void;
   resolveCalibrationCandidate: (candidateId: string) => void;
   lockCurrentCalibration: (candidateId?: string) => void;
+  /** T-02: lock a stretched sheet with one scale across and one down, from the two references that conflict. The person's explicit choice only. */
+  lockCalibrationAxes: (candidateIds: [string, string]) => void;
   unlockCurrentCalibration: () => void;
   setTool: (t: Tool) => void;
   setZoom2d: (zoom: number) => void;
@@ -506,6 +516,8 @@ type StudioState = {
   bulkAssignTakeoff: (targets: MeasurementRef[], itemId: string | null) => boolean;
   /** T-14: set (or, with null, clear) the classification of several items in one undoable step. */
   bulkClassifyTakeoffItems: (itemIds: string[], classification: TakeoffItem["classification"] | null) => boolean;
+  /** T-06: set (or, with null, clear) the trade or work package of one or more items in one undoable step. Measurements are not touched. */
+  reclassifyTakeoffItems: (itemIds: string[], change: ReclassifyChange) => boolean;
   /** Resolves one exact current-source overlap pair, or reopens its review when decision is null. */
   reviewTakeoffOverlap: (pairId: string, decision: TakeoffOverlapDecision | null) => boolean;
   /** Explicitly links a current-source model part to an existing takeoff measurement; quantity is untouched. */
@@ -562,19 +574,21 @@ type StudioState = {
 function shapeMarkup(
   tool: ShapeTool,
   clicked: ReadonlyArray<{ x: number; y: number }>,
-  calibration: { transform: DocumentToCanvasTransform; metresPerUnit: number },
+  calibration: { transform: DocumentToCanvasTransform; metresPerUnit: number; axisScales?: Calibration["axisScales"] },
   sheet: number,
 ): { markup: Markup } | { error: string } {
   const built = buildShape(tool, clicked.map((point) => canvasPointToDocument(point, calibration.transform)));
   if ("error" in built) return built;
   const mpu = calibration.metresPerUnit;
+  const stretched = Boolean(calibration.axisScales);
   const back = (points: Array<{ x: number; y: number }>) => points.map((point) => documentPointToCanvas(point, calibration.transform));
   if (built.type === "ring") {
-    const label = built.tool === "rect" ? "Rectangle" : `Circle \u00d8 ${(2 * (built.radiusDoc ?? 0) * mpu).toFixed(2)} m`;
-    return { markup: { id: uid(), kind: "area", label, value: built.areaDoc * mpu * mpu, unit: "m\u00b2", sheet, points: back(built.points) } };
+    const label = built.tool === "rect" ? "Rectangle" : stretched ? "Circle (stretched sheet: no single diameter)" : `Circle \u00d8 ${(2 * (built.radiusDoc ?? 0) * mpu).toFixed(2)} m`;
+    return { markup: { id: uid(), kind: "area", label, value: areaM2(built.areaDoc, calibration), unit: "m\u00b2", sheet, points: back(built.points) } };
   }
   if (built.type === "polyline") {
-    return { markup: { id: uid(), kind: "sketch", label: `Arc R ${(built.radiusDoc * mpu).toFixed(2)} m`, value: built.lengthDoc * mpu, unit: "m", sheet, points: back(built.points) } };
+    const value = stretched ? built.points.slice(1).reduce((sum, point, index) => sum + documentLengthM(built.points[index], point, calibration), 0) : built.lengthDoc * mpu;
+    return { markup: { id: uid(), kind: "sketch", label: stretched ? "Arc (stretched sheet: no single radius)" : `Arc R ${(built.radiusDoc * mpu).toFixed(2)} m`, value, unit: "m", sheet, points: back(built.points) } };
   }
   return { markup: { id: uid(), kind: "angle", label: "Angle", value: built.degrees, unit: "\u00b0", sheet, points: clicked.map((point) => ({ ...point })) } };
 }
@@ -823,7 +837,7 @@ function unlockedCalibrationWithCandidates(
     ? (candidates.find((candidate) => candidate.id === reconciliation.selectedCandidateId) ?? null)
     : null;
   return calibrationSchema.parse({
-    ...calibration,
+    ...withoutAxisScales(calibration),
     locked: false,
     metresPerUnit: selected?.metresPerUnit ?? 1,
     source: selected?.source ?? "unverified",
@@ -1767,9 +1781,11 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       });
     } catch (error) { set(calibrationFailure(error instanceof Error ? error.message : String(error))); }
   },
-  startCalibrationCapture: () => {
+  startCalibrationCapture: (options) => {
     const state = get();
     const { sheet, job } = state;
+    // A click handler may pass its event here; only an explicit { secondReference: true } asks for a second reference.
+    const secondReference = typeof options === "object" && options !== null && (options as { secondReference?: unknown }).secondReference === true;
     if (hasLegacySourceEvidence(job, sheet)) {
       set(
         calibrationFailure(
@@ -1786,7 +1802,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       return;
     }
     set({
-      calibrationCapture: { projectId: job.id, sourceRef, sheet, points: [] },
+      calibrationCapture: { projectId: job.id, sourceRef, sheet, points: [], ...(secondReference ? { candidateId: `manual-sheet-${sheet}-second` } : {}) },
       calibrationError: null,
       pending: [],
       tool: "none",
@@ -1849,7 +1865,8 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       )) {
         throw new Error("The calibration evidence does not match the drawing captured from.");
       }
-      const candidateId = input.candidateId ?? `manual-sheet-${state.sheet}`;
+      const candidateId = input.candidateId ?? capture.candidateId ?? `manual-sheet-${state.sheet}`;
+      const secondReference = !input.candidateId && capture.candidateId !== undefined;
       const candidate = createTwoPointCalibrationCandidate({
         id: candidateId,
         pageRotationDeg: calibration.pageRotationDeg,
@@ -1858,9 +1875,10 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         distance: input.distance,
         transform: calibration.transform,
         confidence: input.confidence ?? 1,
-        provenance: capture.sourceRef
-          ? { ...input.provenance, sourceSha256: capture.sourceRef.sourceSha256 }
-          : input.provenance,
+        provenance: {
+          ...(capture.sourceRef ? { ...input.provenance, sourceSha256: capture.sourceRef.sourceSha256 } : input.provenance),
+          ...(secondReference ? { method: `${input.provenance.method} (second reference)`.slice(0, 120) } : {}),
+        },
       });
       assertCalibrationCandidateSourceBinding(state.job, candidate, state.sheet);
       const candidates = [
@@ -1988,6 +2006,39 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
           state.job,
           next,
           `Locked calibration for sheet ${state.sheet + 1}.`,
+        ),
+        currentCalibration: next,
+        scaleM: next.metresPerUnit,
+        calibrationCapture: null,
+        calibrationError: null,
+        pending: [],
+        traceUndoStack: [], multiSelectedIds: [], selectedAreaId: null, historyNote: null,
+        traceRedoStack: [],
+      });
+    } catch (error) {
+      set(calibrationFailure(error instanceof Error ? error.message : String(error)));
+    }
+  },
+  lockCalibrationAxes: (candidateIds) => {
+    try {
+      const state = get();
+      if (hasLegacySourceEvidence(state.job, state.sheet))
+        throw Error("Legacy source calibration cannot authorize measurements; export before reviewed recovery.");
+      assertCalibrationCanChange(state.job, state.sheet);
+      const calibration = activeCalibration(state.job, state.sheet);
+      if (calibrationHasGeometry(state.job, state.sheet))
+        throw new Error("Remove measurements from this sheet before changing its locked calibration.");
+      assertLoadedSourceMatches(state, "locking its calibration");
+      const next = lockCalibrationAxes(calibration, candidateIds);
+      assertCalibrationSourceBinding(state, state.sheet, next, candidateIds[0]);
+      const second = next.candidates.find((candidate) => candidate.id === candidateIds[1])!;
+      assertCalibrationCandidateSourceBinding(state.job, second, state.sheet);
+      const axes = next.axisScales!;
+      set({
+        job: revisedCalibration(
+          state.job,
+          next,
+          `Locked separate scales on sheet ${state.sheet + 1}: across 1 unit = ${Number(axes.x.toPrecision(5))} m, down 1 unit = ${Number(axes.y.toPrecision(5))} m.`,
         ),
         currentCalibration: next,
         scaleM: next.metresPerUnit,
@@ -2473,7 +2524,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         id: uid(),
         kind: "area",
         label: "Area",
-        value: polyArea(documentPoints) * calibration.metresPerUnit * calibration.metresPerUnit,
+        value: areaM2(polyArea(documentPoints), calibration),
         unit: "m\u00b2",
         sheet,
         points: pending,
@@ -2489,7 +2540,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       const documentPoints = pending.map((point) => canvasPointToDocument(point, calibration.transform));
       const metres = documentPoints
         .slice(1)
-        .reduce((acc, pt, i) => acc + dist2(documentPoints[i], pt) * calibration.metresPerUnit, 0);
+        .reduce((acc, pt, i) => acc + documentLengthM(documentPoints[i], pt, calibration), 0);
       const markup: Markup = {
         id: uid(),
         kind: "sketch",
@@ -3105,6 +3156,30 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       const summary = classification === null
         ? `Removed the classification of ${itemIds.length} takeoff items.`
         : `Classified ${itemIds.length} takeoff items as ${classification!.pathAtBinding.slice(0, 200)}.`;
+      const nextJob = appendJobRevision(
+        { ...job, takeoffItems: items },
+        { entityType: "job", entityId: job.id, action: "update", summary },
+      );
+      set({ job: nextJob, takeoffItemError: null, ...takeoffHistory(get().traceUndoStack, job, nextJob, summary) });
+      return true;
+    } catch (error) {
+      set({ takeoffItemError: takeoffItemMessage(error) });
+      return false;
+    }
+  },
+  reclassifyTakeoffItems: (itemIds, change) => {
+    try {
+      const { job } = get();
+      const before = job.takeoffItems ?? [];
+      const items = reclassifyItems(before, itemIds, change);
+      // Only the items' trade or work package changes; assignments and measurements are left exactly as they are.
+      if (items.every((item, index) => item[change.field] === before[index][change.field])) {
+        set({ takeoffItemError: null });
+        return true;
+      }
+      const value = items.find((item) => item.id === itemIds[0])?.[change.field] ?? null;
+      const count = `${itemIds.length} takeoff ${itemIds.length === 1 ? "item" : "items"}`;
+      const summary = value === null ? `Removed the ${GROUP_NOUN[change.field]} of ${count}.` : `Moved ${count} to ${GROUP_NOUN[change.field]} "${value}".`;
       const nextJob = appendJobRevision(
         { ...job, takeoffItems: items },
         { entityType: "job", entityId: job.id, action: "update", summary },
