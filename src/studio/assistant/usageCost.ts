@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { AssistantContent } from './contract.ts';
 
 /**
  * X-11: per-operation usage and cost of the assistant. The provider reports tokens per response and the task record keeps them,
@@ -127,19 +128,45 @@ export function reportedCapReached(usage: TokenUsage | undefined, cap: number | 
 
 /** The fewest output tokens a capped request may be sent with: the execution budget's own minimum for an answer. */
 export const MIN_CAPPED_OUTPUT_TOKENS = 1024;
+/** Template text a provider may put around the messages and tools it is sent (role markers, a tool header), counted on top of the bytes. */
+export const FRAMING_ALLOWANCE_TOKENS = 1024;
+/** What the input figure of a capped request is: the provider's own count of it before sending, or its size in UTF-8 bytes. */
+export type InputBasis = 'provider-count' | 'utf8-bytes';
+export type InputBound = { basis: InputBasis; inputTokens: number; images: number; guaranteed: boolean };
+const utf8Bytes = (text: string) => new TextEncoder().encode(text).length;
+/**
+ * Review finding 10: an upper bound on what the provider can count as this request's input, without the provider's tokenizer. A
+ * byte-level tokenizer never makes more tokens than there are bytes, and everything the provider reads is in the request or in the
+ * operating manual its route adds. The declarations are counted a second time (a provider may render them again, for example
+ * indented) and FRAMING_ALLOWANCE_TOKENS covers the template text around messages and tools. An image's base64 bytes are in the count
+ * but its token cost is the provider's and is not documented, so a request that carries images is not guaranteed by this bound.
+ */
+export function utf8InputBound(request: { contents: readonly AssistantContent[]; declarations: readonly unknown[] }, systemInstruction: string): InputBound {
+  const images = request.contents.reduce((count, content) => count + content.parts.filter(part => part.inlineData).length, 0);
+  const inputTokens = utf8Bytes(JSON.stringify({ contents: request.contents, declarations: request.declarations })) + utf8Bytes(JSON.stringify(request.declarations))
+    + utf8Bytes(systemInstruction) + FRAMING_ALLOWANCE_TOKENS;
+  return { basis: 'utf8-bytes', inputTokens, images, guaranteed: images === 0 };
+}
+const basisWords = (basis: InputBasis, n: string) => basis === 'provider-count' ? `this request's input is ${n} tokens (the provider's own count)` : `this request's input is at most ${n} tokens (its size in bytes, which a byte-level tokenizer never exceeds)`;
 export type CapBound = { send: true; maxOutputTokens: number; bounded: boolean } | { send: false; reason: string };
 /**
  * X-11: a cap on reported tokens also bounds the next request, the first of a task included. The answer may use only what the cap
- * leaves after the tokens the provider has already reported and the request's own estimated input; the provider enforces that
- * output limit. A request that would leave fewer than MIN_CAPPED_OUTPUT_TOKENS is not sent. The input is the app's estimate
- * (contextBudget.ts: about four characters a token), so the total can pass the cap only by the error in that estimate.
+ * leaves after the tokens the provider has already reported and the request's own input; the provider enforces that output limit.
+ * A request that would leave fewer than MIN_CAPPED_OUTPUT_TOKENS is not sent. The input is the provider's own count where it gives
+ * one before sending, otherwise utf8InputBound: never the app's estimate, which a provider can exceed (review finding 10).
  */
-export function boundOutputToCap({ cap, reported, estimatedInput, maxOutput }: { cap: number | null; reported: number; estimatedInput: number; maxOutput: number }): CapBound {
+export function boundOutputToCap({ cap, reported, input, maxOutput }: { cap: number | null; reported: number; input: Pick<InputBound, 'basis' | 'inputTokens'>; maxOutput: number }): CapBound {
   if (cap === null) return { send: true, maxOutputTokens: maxOutput, bounded: false };
-  const room = cap - reported - estimatedInput;
+  const room = cap - reported - input.inputTokens;
   if (room < MIN_CAPPED_OUTPUT_TOKENS) {
     const n = (value: number) => Math.max(0, value).toLocaleString('en-US');
-    return { send: false, reason: `this request is estimated at ${n(estimatedInput)} input tokens; with the ${n(reported)} tokens the provider has already reported for this task, that leaves ${n(room)} of your cap of ${n(cap)} for the answer, fewer than the ${n(MIN_CAPPED_OUTPUT_TOKENS)} an answer needs` };
+    return { send: false, reason: `${basisWords(input.basis, n(input.inputTokens))}; with the ${n(reported)} tokens the provider has already reported for this task, that leaves ${n(room)} of your cap of ${n(cap)} for the answer, fewer than the ${n(MIN_CAPPED_OUTPUT_TOKENS)} an answer needs` };
   }
   return room < maxOutput ? { send: true, maxOutputTokens: room, bounded: true } : { send: true, maxOutputTokens: maxOutput, bounded: false };
 }
+/**
+ * The sentence that tells the model the output limit it is given under a cap, sent as its own part of the system instruction by a
+ * route that counts the input itself. It is counted by its bytes at the largest value it can take (the tokens the cap still allows).
+ */
+export const capLimitSentence = (maxOutputTokens: number) => `Usage cap: the answer to this request may use at most ${maxOutputTokens.toLocaleString('en-US')} tokens.`;
+export const capLimitSentenceBytes = (remainingTokens: number) => utf8Bytes(capLimitSentence(remainingTokens));

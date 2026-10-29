@@ -54,6 +54,8 @@ export const assistantRequestSchema = z.object({
   contents: z.array(assistantContentSchema).min(1).max(ASSISTANT_LIMITS.contents),
   declarations: z.array(assistantDeclarationSchema).max(ASSISTANT_LIMITS.declarations), webSearch: z.boolean(),
   execution: executionBudgetSchema.optional(),
+  /** X-11, review finding 10: under a usage cap, the tokens the cap still allows for this request (input and answer), for a route that counts the input itself before sending (Gemini). */
+  usageCap: z.object({ remainingTokens: z.number().int().nonnegative().safe() }).strict().optional(),
 }).strict().superRefine((v, ctx) => {
   if (v.webSearch && v.declarations.length) ctx.addIssue({ code: "custom", message: "Web search and function declarations use separate turns." });
   if (new Set(v.declarations.map(d => d.name)).size !== v.declarations.length) ctx.addIssue({ code: "custom", message: "Duplicate tool declarations." });
@@ -74,5 +76,7 @@ export const assistantResponseSchema = z.object({
   /** The provider's own input and output counts for this response. Present only when the provider reported both and they add up to totalTokens. */
   inputTokens: z.number().int().nonnegative().safe().optional(),
   outputTokens: z.number().int().nonnegative().safe().optional(),
+  /** X-11, review finding 10: how a route that counted the input bounded this request under the usage cap, for the task record. */
+  capBound: z.object({ basis: z.enum(["provider-count", "utf8-bytes"]), inputTokens: z.number().int().nonnegative().safe(), maxOutputTokens: z.number().int().positive().safe(), images: z.number().int().nonnegative().safe(), guaranteed: z.boolean() }).strict().optional(),
 }).strict();
 export type AssistantResponse = z.infer<typeof assistantResponseSchema>;

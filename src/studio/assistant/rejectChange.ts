@@ -9,8 +9,10 @@
  * the model is told afterwards.
  */
 export type RejectedMark = { at: string; fromRevision: number; toRevision: number; told?: boolean;
-  /** True when the rejection is also an event in the audit journal of the task that made the change; false when that task was not found. */
-  recordedInTask?: boolean };
+  /** True when the rejection is also an event in the audit journal of the task that made the change. */
+  recordedInTask?: boolean;
+  /** Where the rejection went in the task journal (rejectionJournal.ts); chats saved before it was kept carry recordedInTask only. */
+  journal?: 'recorded' | 'no-task' | 'not-recorded' | 'unreadable' };
 /** The fields of a chat entry this logic reads. */
 export type ReviewEntry = { id: string; kind: string; toolName?: string; text: string; failed?: boolean; rejected?: RejectedMark };
 

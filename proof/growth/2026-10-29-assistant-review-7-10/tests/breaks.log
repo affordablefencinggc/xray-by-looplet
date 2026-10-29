@@ -1,0 +1,13 @@
+RED browser estimate-bound the capped request's input is the app's estimate again (the code before finding 10) -> X-11 input bound red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: task-a-the-provider-reported-total-is-within-the-cap: 1 request(s) sent; reported 30,001 of the cap 30,000 || tablet-834x1112: tablet-834x1112: task-a-the-provider-reported-total-is-within-the-cap: 1 r
+RED browser one-save one journal save, no retry (the code before finding 7, with its new wording) -> X-12 journal conflict red run failed as expected at every viewport: desktop-1280x800: desktop-1280x800: a-the-receipt-says-it-is-recorded-in-the-task-record: Rejected by you. The design is back to what it was before this change (design revision 4). The task that made it was found, but the rejection 
+RED unit  the byte bound is the old estimate (characters / 4) -> finding 10, the review's input: estimated at 26,544 and counted at 26,545 by the provider, the cap of 30,000 still holds
+RED unit  the declarations are not counted a second time -> the bound counts the declarations twice and adds the framing allowance; images make it not guaranteed
+RED unit  no framing allowance -> the bound counts the declarations twice and adds the framing allowance; images make it not guaranteed
+RED unit  Gemini's count is not asked for -> finding 10: with a cap, Gemini counts the input first and the answer may use only what the cap leaves after that count
+RED unit  the limit sentence is not counted on top of Gemini's count -> finding 10: with a cap, Gemini counts the input first and the answer may use only what the cap leaves after that count
+RED unit  the retry keeps the stale task instead of reading it again -> finding 7: after a compare-and-swap conflict the task is read again and the rejection is recorded on top of the other window's event
+RED unit  a rejection another window recorded is recorded again -> a rejection another window already recorded is not recorded twice
+RED unit  records that cannot be read are reported as no task -> task records that cannot be read are not reported as 'no task'
+RED unit  the found-but-not-recorded case says the task is not on this device -> finding 7: a conflict on every attempt ends after a bounded number of tries, and says the task was found but the rejection could not be recorded
+{"breaks":11,"red":11,"notRed":[]}
+exit=0

@@ -1,16 +1,16 @@
 import { readExecutionBudget } from './executionBudget';
 import { readReportedTokenCap } from './usageCost';
-import { readRetryCount, withProviderRetries, type RetryNotice } from './providerRetry';
+import { AssistantTransportError, readRetryCount, withProviderRetries, type RetryNotice } from './providerRetry';
 import { requestArchitectTool } from './architectBridge';
 import { latestRejectableChange, appliedDesignChange, rejectionNote, type RejectedMark } from './rejectChange';
-import { recordRejectionInJournal } from './rejectionJournal';
+import { recordRejectionInJournal, rejectionRecordNote } from './rejectionJournal';
 import { prohibitsAllTools } from './discussionOnly.ts';
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import { browserSingleton } from '../browserSingleton';
 import { withProjectActivity } from '../projectActivity.ts';
 import { useStudio } from '../store';
-import { assistantTurn } from './transport';
+import { assistantTurn, providerCountsInput } from './transport';
 import { providerSupportsTool, useAssistantProvider } from './provider';
 import { callAssistantTool, getAssistantMcp } from './session';
 import { appendChatEvent, runConversation, recordActions, type ChatEvent, type ChatImage, type GuardedState } from './conversation';
@@ -224,15 +224,20 @@ export function useAssistantChat(jobId: string) {
         turn: async (request, signal) => {
           // X-11: the provider's own reported tokens for this task are checked against the operator's cap before every further request.
           await governed!.assertReportedCap(readReportedTokenCap(localStorage));
-          // X-11: and the request itself is bounded: its answer may use only what the cap leaves after its estimated input.
-          const prepared = await governed!.prepare(request, readReportedTokenCap(localStorage));
+          // X-11: and the request itself is bounded: its answer may use only what the cap leaves after its input, which is the provider's
+          // own count where the route asks for one before sending (web Gemini), otherwise its size in bytes (review finding 10).
+          const prepared = await governed!.prepare(request, readReportedTokenCap(localStorage), { providerCounts: providerCountsInput(provider) });
           // X-14: a provider outage is tried again a bounded number of times, each retry announced in the chat and saved in the task record.
           const response = await withProviderRetries({ retries: readRetryCount(localStorage), signal,
             send: () => governed!.dispatchModelRequest(() => assistantTurn(prepared, signal, provider)),
             onWait: async notice => {
               update(jobId, value => ({ ...value, notice: notice ? retryNoticeText(notice) : null }));
               if (notice) await governed!.noteProviderRetry(notice);
-            } });
+            } }).catch(async (error: unknown) => {
+              // A counting route that refused under the cap: the refusal and its basis go into the task record before the chat shows it.
+              if (error instanceof AssistantTransportError && error.capRefusal) await governed!.noteCapRefusal(error.capRefusal, error.message);
+              throw error;
+            });
           finalResponse = !response.content.parts.some(part=>part.functionCall);
           finalText = response.content.parts.filter(part=>!part.thought).map(part=>part.text||'').join('\n');
           await governed!.response(response);
@@ -309,10 +314,11 @@ export function useAssistantChat(jobId: string) {
       const at = new Date().toISOString();
       update(jobId, value => ({ ...value, entries: value.entries.map(item => item.id === entryId ? { ...item, rejected: { at, fromRevision: applied.designRevision, toRevision: toRevision as number } } : item) }));
       // X-12: the rejection is also an event in the audit journal of the task that made the change; the chat's copy of that task record is kept current.
-      const journalled = await recordRejectionInJournal(jobId, applied, { fromRevision: applied.designRevision, toRevision: toRevision as number, at, chatEntryId: entryId }).catch(() => null);
-      update(jobId, value => ({ ...value, workPacket: journalled && value.workPacket?.id === journalled.id ? journalled : value.workPacket,
-        entries: value.entries.map(item => item.id === entryId && item.rejected ? { ...item, rejected: { ...item.rejected, recordedInTask: journalled !== null } } : item) }));
-      return { ok: true, message: `Rejected. The design is back to what it was before this change (design revision ${toRevision}).${journalled ? ' Recorded in the task record.' : ' The task that made it is not in this device\'s task records, so the rejection is recorded in this chat only.'}` };
+      // A compare-and-swap conflict with another action or window is retried after reading the task again (review finding 7).
+      const journal = await recordRejectionInJournal(jobId, applied, { fromRevision: applied.designRevision, toRevision: toRevision as number, at, chatEntryId: entryId });
+      update(jobId, value => ({ ...value, workPacket: journal.status === 'recorded' && value.workPacket?.id === journal.packet.id ? journal.packet : value.workPacket,
+        entries: value.entries.map(item => item.id === entryId && item.rejected ? { ...item, rejected: { ...item.rejected, recordedInTask: journal.status === 'recorded', journal: journal.status } } : item) }));
+      return { ok: true, message: `Rejected. The design is back to what it was before this change (design revision ${toRevision}). ${rejectionRecordNote(journal.status)}` };
     } catch (error) { return { ok: false, message: safeErrorText(error instanceof Error ? error.message : '', 'The change could not be rejected.') }; }
   };
   const postLocalExchange = (userText: string, assistantReply: string, toolEvent?: { toolName: string; text: string; failed?: boolean }) => {
