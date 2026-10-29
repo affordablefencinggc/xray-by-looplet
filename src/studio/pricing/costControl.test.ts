@@ -302,6 +302,9 @@ test("E-14 forecast: the independent check catches a tampered forecast", async (
   assert.equal(verifyReconciliation({ ...r, forecast: { ...f, overApproved: !f.overApproved } }), false);
   assert.equal(verifyReconciliation({ ...r, forecast: { ...f, forecastFinal: "1.00" } }), false);
   assert.equal(verifyReconciliation({ ...r, forecasts: [] }), false, "the counted forecast must be the latest recorded");
+  // The same change in both copies: only re-deriving each forecast from its own figures catches it.
+  for (const changed of [{ ...f, forecastFinalMinor: f.forecastFinalMinor + 1 }, { ...f, estimateToCompleteMinor: f.estimateToCompleteMinor + 1 }, { ...f, costToDateAtForecastMinor: f.costToDateAtForecastMinor + 1 }])
+    assert.equal(verifyReconciliation({ ...r, forecast: changed, forecasts: [changed] }), false);
 });
 
 test("E-14 forecast: the cost control panel records a forecast and shows the forecast final cost and its variance", async () => {
