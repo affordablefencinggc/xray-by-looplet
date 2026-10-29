@@ -16,6 +16,7 @@ export function constructionIssueSentence(issue: Issue): string {
     case "linked-revision-missing":
       return `RFI ${num(issue.rfiId)} was linked to a drawing issue that is no longer in the project's drawing register, so the drawing and revision stored when it was linked are checked instead.`;
     case "current-revision-unconfirmed":
+      if (issue.redlineId !== undefined) return `Redline ${num(issue.redlineId)} marks up drawing ${num(issue.drawingId)}, which has no confirmed current issue in the project's drawing register, so it is not linked.`;
       return `RFI ${num(issue.rfiId)} is about drawing ${num(issue.drawingId)}, which has no confirmed current issue in the project's drawing register, so it cannot say whether the question is on the current revision.`;
     case "superseded-revision":
       if (issue.redlineId !== undefined) return `Redline ${num(issue.redlineId)} marks up drawing ${num(issue.drawingId)} revision ${num(issue.markedRevision)}, but the current revision is ${num(issue.currentRevision)}. It is not linked.`;
@@ -61,7 +62,7 @@ export function constructionIssueSentence(issue: Issue): string {
     case "target-not-in-drawing":
       return `Redline ${num(issue.redlineId)} changes object ${num(issue.targetObjectId)}, which is not in that drawing. It is not linked.`;
     case "conflicting-redlines":
-      return `Redlines ${Array.isArray(issue.redlineIds) ? issue.redlineIds.join(", ") : num(issue.redlineIds)} all change object ${num(issue.targetObjectId)}. They are reported, not merged.`;
+      return `Redlines ${Array.isArray(issue.redlineIds) ? issue.redlineIds.join(", ") : num(issue.redlineIds)} all change ${issue.targetLabel !== undefined ? num(issue.targetLabel) : `object ${num(issue.targetObjectId)}`}. They are reported, not merged.`;
     case "duplicate-order-id":
       return `Order ${num(issue.orderId)} is listed more than once. Only the first entry is counted.`;
     case "order-line-unit-conflict":
@@ -122,6 +123,12 @@ export function constructionIssueSentence(issue: Issue): string {
       return `Claim ${num(issue.claimNumber)} states less complete for item ${num(issue.itemCode)} than the claim before it. The fall is shown as a negative amount.`;
     case "claimed-more-than-contract":
       return `Claim ${num(issue.claimNumber)} states more complete for item ${num(issue.itemCode)} than the contract quantity. It is shown, not capped.`;
+    case "redline-revision-missing":
+      return `Redline ${num(issue.redlineId)} was linked to a drawing issue that is no longer in the project's drawing register, so it is not linked.`;
+    case "redline-object-missing":
+      return `Redline ${num(issue.redlineId)} changes an object that is no longer recorded on that drawing issue, so it is not linked.`;
+    case "redline-mark-missing":
+      return `Redline ${num(issue.redlineId)} takes its position from a mark that is no longer on that drawing issue, so it is not linked.`;
     case "no-calculation-package":
       return `Temporary works item ${num(issue.itemId)} has no calculation package linked from the project's supporting documents.`;
     case "calculation-package-not-reviewed":

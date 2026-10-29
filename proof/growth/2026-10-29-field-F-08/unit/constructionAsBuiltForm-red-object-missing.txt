@@ -1,0 +1,52 @@
+✔ redlines link to the current revision and an object in it, and zero and negative positions are accepted (18.0252ms)
+✔ a redline on a superseded revision, an unknown drawing or an object not in the drawing is reported and not linked (1.8022ms)
+✔ two redlines on one object are reported as conflicting, not merged (1.0706ms)
+✔ bad values are refused in plain words naming the row and field (4.7114ms)
+✔ blank rows are skipped and an older saved draft without as-built fields still opens (0.495ms)
+✔ each as-built issue reads as one plain sentence, and RFI sentences are not disturbed (0.5742ms)
+✔ F-08: a linked move redline takes its drawing and revision from the register, its object from the issue and its positions from the plan (0.8846ms)
+✔ F-08: two linked redlines on one object conflict, and a redline on a superseded issue is reported against the register's current one (0.6325ms)
+✖ F-08: a drawing with no confirmed current issue, a mark or object no longer on the issue and a link no longer in the register are each said (2.0423ms)
+✔ F-08: an add redline needs a mark and names no object; a remove redline needs an object and no mark (0.8835ms)
+✔ F-08: typed redlines and typed drawings still work beside linked ones, and an older draft opens unlinked (0.4424ms)
+✔ F-08: the objects on a drawing issue are read only from that exact issue's workspace, open or saved (0.3115ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 244.7666
+
+✖ failing tests:
+
+test at src\studio\industries\construction\constructionAsBuiltForm.test.ts:130:1
+✖ F-08: a drawing with no confirmed current issue, a mark or object no longer on the issue and a link no longer in the register are each said (2.0423ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      {
+  +     kind: 'target-not-in-drawing',
+  -     kind: 'redline-object-missing',
+        redlineId: 'R1',
+  +     targetObjectId: 'run:gone'
+  -     targetEntityKey: 'run:gone'
+      }
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionAsBuiltForm.test.ts:138:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { kind: 'target-not-in-drawing', redlineId: 'R1', targetObjectId: 'run:gone' } ],
+    expected: [ { kind: 'redline-object-missing', redlineId: 'R1', targetEntityKey: 'run:gone' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

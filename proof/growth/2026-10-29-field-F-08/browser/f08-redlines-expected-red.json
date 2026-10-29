@@ -1,0 +1,87 @@
+{
+  "schema": "xray.field.f08-redlines/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "startedAt": "2026-10-29T08:39:40.939Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "12df50c8a2dc430459f6b578fddf6b6674f2c786",
+    "srcChanges": "M src/studio/industries/construction/constructionForm.ts"
+  },
+  "fixture": "Two synthetic SVG issues of drawing S-101 (a scale bar and a room outline), written by this script and imported through the app's own import function; no customer plan.",
+  "input": "Playwright page.mouse (trusted pointer events) on the drawing for the scale, the run and the marker; locator clicks, typing and native select choice for the forms; installed Chrome, headless, a fresh on-disk profile per run.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "synthetic-fixture-imported",
+          "pass": true,
+          "files": [
+            "Synthetic-S101-P1.svg",
+            "Synthetic-S101-P2.svg"
+          ]
+        },
+        {
+          "id": "register-p2-current",
+          "pass": true
+        },
+        {
+          "id": "run-and-marker-on-p2",
+          "pass": true,
+          "run": {
+            "x": 150,
+            "y": 120.13821139598575
+          },
+          "marker": {
+            "x": 300,
+            "y": 200.19962116882482
+          }
+        },
+        {
+          "id": "redline-linked-by-choice",
+          "pass": true,
+          "objectOptions": [
+            "None (a new object)",
+            "Run 01 (run, sheet 1)",
+            "Mark 01 (marker, sheet 1)"
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-f08-redlines-expected-red/desktop-1280x800/01-measure-run-and-marker.png",
+          "label": "P2 in Measure: scale locked, Run 01 along the top wall and a marker inside the room where the wall was built",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 102822,
+          "sha256": "5e85102209e04f47db9d0e83ee0bd4dd868db342f830517d195004ce7967680f",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f08-redlines-expected-red/desktop-1280x800/02-redline-linked.png",
+          "label": "Redline R1 linked to S-101 revision P2, its object Run 01 and its position the marker, all chosen from the project",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 107708,
+          "sha256": "992f0d9b9f242ba60cbce2f86c8cdb06d56c71d2af5915639f6e15fc7f00e6b7",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-10-29T08:40:03.466Z",
+  "result": "FAIL",
+  "failure": "AssertionError [ERR_ASSERTION]: As-built redlines 1 redlines, 0 linked to a current drawing and object. Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120.1) to (300, 200.2), as marked by Mark 01. Redline R1 changes object run:run-1fd13eb8-b8a2-469d-b043-470dc1fef35b, which is not in that drawing. It is not linked. A redline is a proposed change, not an approved drawing change, and never edits the drawing. A linked redline takes its drawing, revision, object and positions from the project (positions in the drawing's own page units); a typed one is matched exactly as typed.\n    at runOne (file:///C:/repos/xray-engine-w-reprove/proof/growth/2026-10-29-field-F-08/browser/f08-redlines.mjs:185:12)\n    at async file:///C:/repos/xray-engine-w-reprove/proof/growth/2026-10-29-field-F-08/browser/f08-redlines.mjs:220:28"
+}

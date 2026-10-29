@@ -5,6 +5,17 @@ import type { MeasurementUnit } from "../takeoffItems.ts";
 /** The project's own records that an industry worksheet may link to, read from the project and never typed.
  * Built by the worksheet host; panels receive it as a prop and read no store themselves. */
 
+/** Something recorded on a drawing issue's plan in Measure: a run, a gate or a mark (marker, trace, area). */
+export type ProjectDrawingObject = {
+  /** "run:<id>", "gate:<id>", "marker:<id>", "sketch:<id>" or "area:<id>". */
+  key: string;
+  kind: "run" | "gate" | "marker" | "sketch" | "area";
+  label: string;
+  sheet: number;
+  /** The first point, in the drawing's own page coordinates. */
+  first: { x: number; y: number } | null;
+};
+
 export type ProjectDrawingRevision = {
   documentId: string;
   sha256: string;
@@ -13,6 +24,8 @@ export type ProjectDrawingRevision = {
   /** From the operator-curated lineage: never inferred from labels, dates or file names. */
   status: SourceDrawingRevisionStatus;
   fileName: string | null;
+  /** What is recorded on this exact issue (document and fingerprint), from its saved workspace or the open one. */
+  objects: ProjectDrawingObject[];
 };
 
 export type ProjectDrawing = {
@@ -70,8 +83,43 @@ export const EMPTY_PROJECT_RECORDS: IndustryProjectRecords = { drawings: [], tak
 export const projectRevisionLabel = (revision: Pick<ProjectDrawingRevision, "revisionLabel" | "fileName" | "documentId">) =>
   revision.revisionLabel?.trim() || `unlabelled issue ${revision.fileName ?? revision.documentId}`;
 
+/** The parts of a project that hold what was drawn on each drawing issue. */
+export type ProjectWorkspaces = {
+  activeDocumentId: string | null;
+  runs: readonly { id: string; label: string; sheet: number; points: readonly { x: number; y: number }[]; sourceRef?: { documentId: string; sourceSha256: string } | null }[];
+  gates: readonly { id: string; label: string; sheet: number; points?: readonly { x: number; y: number }[]; sourceRef?: { documentId: string; sourceSha256: string } | null }[];
+  annotations?: readonly { id: string; kind: string; label: string; sheet: number; points: readonly { x: number; y: number }[]; documentId: string; sourceSha256: string | null }[];
+  documentWorkspaces?: Record<string, {
+    documentId: string; sourceSha256: string | null;
+    runs: ProjectWorkspaces["runs"]; gates: ProjectWorkspaces["gates"]; annotations?: ProjectWorkspaces["annotations"];
+  } | undefined>;
+};
+
+/** The runs, gates and marks recorded on one exact drawing issue; nothing from another issue or an unmatched file. */
+export function projectDrawingObjects(workspaces: ProjectWorkspaces | undefined, documentId: string, sha256: string): ProjectDrawingObject[] {
+  if (!workspaces) return [];
+  const saved = workspaces.documentWorkspaces?.[documentId];
+  const space = workspaces.activeDocumentId === documentId
+    ? { runs: workspaces.runs, gates: workspaces.gates, annotations: workspaces.annotations ?? [] }
+    : saved && saved.documentId === documentId && saved.sourceSha256 === sha256 ? { runs: saved.runs, gates: saved.gates, annotations: saved.annotations ?? [] } : null;
+  if (!space) return [];
+  const exact = (ref: { documentId: string; sourceSha256: string | null } | null | undefined) => ref?.documentId === documentId && ref.sourceSha256 === sha256;
+  const point = (points: readonly { x: number; y: number }[] | undefined) => points && points.length > 0 ? { x: points[0].x, y: points[0].y } : null;
+  const objects: ProjectDrawingObject[] = [];
+  for (const run of space.runs) if (exact(run.sourceRef)) objects.push({ key: `run:${run.id}`, kind: "run", label: run.label, sheet: run.sheet, first: point(run.points) });
+  for (const gate of space.gates) if (exact(gate.sourceRef)) objects.push({ key: `gate:${gate.id}`, kind: "gate", label: gate.label, sheet: gate.sheet, first: point(gate.points) });
+  for (const annotation of space.annotations) {
+    if (!exact(annotation)) continue;
+    const kind = annotation.kind === "marker" ? "marker" : annotation.kind === "area" ? "area" : annotation.kind === "sketch" ? "sketch" : null;
+    if (!kind) continue;
+    objects.push({ key: `${kind}:${annotation.id}`, kind, label: annotation.label || (kind === "marker" ? "Marker" : kind === "area" ? "Area" : "Manual trace"), sheet: annotation.sheet, first: point(annotation.points) });
+  }
+  return objects;
+}
+
 export function industryProjectRecordsFrom(input: {
   sourceDrawingRegister?: SourceDrawingRegister | null;
+  workspaces?: ProjectWorkspaces;
   supportingDocumentRegister?: SupportingDocumentRegister | null;
   documents: readonly { id: string; name?: string; sha256?: string | null }[];
 }): IndustryProjectRecords {
@@ -95,6 +143,7 @@ export function industryProjectRecordsFrom(input: {
       issueDateText: revision.issueDateText,
       status: sourceDrawingRevisionStatus(drawing, revision.documentId),
       fileName: names.get(revision.documentId) ?? null,
+      objects: projectDrawingObjects(input.workspaces, revision.documentId, revision.sourceSha256),
     }));
     const current = revisions.find((revision) => revision.status === "current") ?? null;
     return {

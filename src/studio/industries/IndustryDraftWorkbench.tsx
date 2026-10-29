@@ -66,7 +66,7 @@ export function IndustryDraftWorkbench({ projectId, projectName, documents, acti
   const job = useStudio(s => s.job);
   const takeoffReady = useStudio(s => takeoffSourceReady(s));
   const projectRecords = useMemo(() => construction
-    ? { ...industryProjectRecordsFrom({ sourceDrawingRegister: job.sourceDrawingRegister, supportingDocumentRegister: job.supportingDocumentRegister, documents }), takeoff: industryProjectTakeoffFrom(job, takeoffReady) }
+    ? { ...industryProjectRecordsFrom({ sourceDrawingRegister: job.sourceDrawingRegister, supportingDocumentRegister: job.supportingDocumentRegister, documents, workspaces: job }), takeoff: industryProjectTakeoffFrom(job, takeoffReady) }
     : undefined, [construction, job, documents, takeoffReady]);
   const openSourceDocument = async (documentId: string) => {
     await useStudio.getState().selectDocument(documentId);

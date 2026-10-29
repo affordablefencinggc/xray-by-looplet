@@ -1,0 +1,54 @@
+✔ redlines link to the current revision and an object in it, and zero and negative positions are accepted (13.9654ms)
+✔ a redline on a superseded revision, an unknown drawing or an object not in the drawing is reported and not linked (1.027ms)
+✔ two redlines on one object are reported as conflicting, not merged (0.4756ms)
+✔ bad values are refused in plain words naming the row and field (2.6893ms)
+✔ blank rows are skipped and an older saved draft without as-built fields still opens (0.3114ms)
+✔ each as-built issue reads as one plain sentence, and RFI sentences are not disturbed (0.6182ms)
+✔ F-08: a linked move redline takes its drawing and revision from the register, its object from the issue and its positions from the plan (1.0568ms)
+✖ F-08: two linked redlines on one object conflict, and a redline on a superseded issue is reported against the register's current one (4.9943ms)
+✔ F-08: a drawing with no confirmed current issue, a mark or object no longer on the issue and a link no longer in the register are each said (1.6359ms)
+✔ F-08: an add redline needs a mark and names no object; a remove redline needs an object and no mark (1.0715ms)
+✔ F-08: typed redlines and typed drawings still work beside linked ones, and an older draft opens unlinked (0.5291ms)
+✔ F-08: the objects on a drawing issue are read only from that exact issue's workspace, open or saved (0.34ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 263.6418
+
+✖ failing tests:
+
+test at src\studio\industries\construction\constructionAsBuiltForm.test.ts:121:1
+✖ F-08: two linked redlines on one object conflict, and a redline on a superseded issue is reported against the register's current one (4.9943ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      {
+        kind: 'conflicting-redlines',
+        redlineIds: [
+          'R1',
+          'R2'
+        ],
+  -     targetLabel: 'Run 01',
+        targetObjectId: 'run:r1'
+      }
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionAsBuiltForm.test.ts:124:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { kind: 'conflicting-redlines', targetObjectId: 'run:r1', redlineIds: [Array] } ],
+    expected: [ { kind: 'conflicting-redlines', targetObjectId: 'run:r1', redlineIds: [Array], targetLabel: 'Run 01' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

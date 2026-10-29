@@ -1,0 +1,252 @@
+{
+  "schema": "xray.field.f08-redlines/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "startedAt": "2026-10-29T08:40:17.183Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "12df50c8a2dc430459f6b578fddf6b6674f2c786",
+    "srcChanges": ""
+  },
+  "fixture": "Two synthetic SVG issues of drawing S-101 (a scale bar and a room outline), written by this script and imported through the app's own import function; no customer plan.",
+  "input": "Playwright page.mouse (trusted pointer events) on the drawing for the scale, the run and the marker; locator clicks, typing and native select choice for the forms; installed Chrome, headless, a fresh on-disk profile per run.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "synthetic-fixture-imported",
+          "pass": true,
+          "files": [
+            "Synthetic-S101-P1.svg",
+            "Synthetic-S101-P2.svg"
+          ]
+        },
+        {
+          "id": "register-p2-current",
+          "pass": true
+        },
+        {
+          "id": "run-and-marker-on-p2",
+          "pass": true,
+          "run": {
+            "x": 150,
+            "y": 120.13821139598575
+          },
+          "marker": {
+            "x": 300,
+            "y": 200.19962116882482
+          }
+        },
+        {
+          "id": "redline-linked-by-choice",
+          "pass": true,
+          "objectOptions": [
+            "None (a new object)",
+            "Run 01 (run, sheet 1)",
+            "Mark 01 (marker, sheet 1)"
+          ]
+        },
+        {
+          "id": "move-from-run-to-marker",
+          "pass": true,
+          "line": "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120.1) to (300, 200.2), as marked by Mark 01."
+        },
+        {
+          "id": "two-redlines-on-one-object-conflict",
+          "pass": true
+        },
+        {
+          "id": "survives-reload",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-measure-run-and-marker.png",
+          "label": "P2 in Measure: scale locked, Run 01 along the top wall and a marker inside the room where the wall was built",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 102822,
+          "sha256": "5e85102209e04f47db9d0e83ee0bd4dd868db342f830517d195004ce7967680f",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-redline-linked.png",
+          "label": "Redline R1 linked to S-101 revision P2, its object Run 01 and its position the marker, all chosen from the project",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 107708,
+          "sha256": "992f0d9b9f242ba60cbce2f86c8cdb06d56c71d2af5915639f6e15fc7f00e6b7",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-r1-linked.png",
+          "label": "R1 moves Run 01 from the run's first point to the marker on the current issue; no issues",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 135325,
+          "sha256": "e579ae4cbc71bdce5498f8bcd1ba7ccc4caea02013eea28947317a156301de05",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-conflict.png",
+          "label": "R2 removes the same Run 01: the two redlines are reported as conflicting, not merged",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 142482,
+          "sha256": "aaf6f27b95481a0fe98026c5473f153459bc22d6c3bc955f128c1fce96a82d69",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/05-after-reload.png",
+          "label": "After a reload: the same links and the same conflict",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 142482,
+          "sha256": "aaf6f27b95481a0fe98026c5473f153459bc22d6c3bc955f128c1fce96a82d69",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "synthetic-fixture-imported",
+          "pass": true,
+          "files": [
+            "Synthetic-S101-P1.svg",
+            "Synthetic-S101-P2.svg"
+          ]
+        },
+        {
+          "id": "register-p2-current",
+          "pass": true
+        },
+        {
+          "id": "run-and-marker-on-p2",
+          "pass": true,
+          "run": {
+            "x": 150,
+            "y": 119.989547141107
+          },
+          "marker": {
+            "x": 300,
+            "y": 199.98794987146528
+          }
+        },
+        {
+          "id": "redline-linked-by-choice",
+          "pass": true,
+          "objectOptions": [
+            "None (a new object)",
+            "Run 01 (run, sheet 1)",
+            "Mark 01 (marker, sheet 1)"
+          ]
+        },
+        {
+          "id": "move-from-run-to-marker",
+          "pass": true,
+          "line": "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120) to (300, 200), as marked by Mark 01."
+        },
+        {
+          "id": "two-redlines-on-one-object-conflict",
+          "pass": true
+        },
+        {
+          "id": "survives-reload",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-measure-run-and-marker.png",
+          "label": "P2 in Measure: scale locked, Run 01 along the top wall and a marker inside the room where the wall was built",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 68987,
+          "sha256": "494577fc399a5ef7dcd3fff55b7f23693dd4ca19f3b04e903d33f2b1ff301657",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-redline-linked.png",
+          "label": "Redline R1 linked to S-101 revision P2, its object Run 01 and its position the marker, all chosen from the project",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 60671,
+          "sha256": "1063d437637c491d42fa4a715f6beae6427efa37a0844fa022604d0be999b32d",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-r1-linked.png",
+          "label": "R1 moves Run 01 from the run's first point to the marker on the current issue; no issues",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 90928,
+          "sha256": "a038da81393b324adbbe09a1068958e11e6f5ca36bde9d2cb057a99c94528793",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-conflict.png",
+          "label": "R2 removes the same Run 01: the two redlines are reported as conflicting, not merged",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 96993,
+          "sha256": "4e210dc943d5c2681db728a919af49231f0556ac4841fbda72e8175a4d5e31c5",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/05-after-reload.png",
+          "label": "After a reload: the same links and the same conflict",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 96993,
+          "sha256": "4e210dc943d5c2681db728a919af49231f0556ac4841fbda72e8175a4d5e31c5",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-10-29T08:41:11.631Z",
+  "result": "PASS"
+}
