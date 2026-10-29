@@ -6,6 +6,7 @@ import { resolve } from "node:path";
 
 const root = process.cwd();
 const packageRoot = "proof/growth/2026-10-29-electrical-small-fixes";
+const evidenceCommit = "6bcc539b9";
 const mergeCommit = "96104fb3fff60265a4c282c17e04522c325eeb8a";
 const latestIntegration = "07a71cc8db27767c271dc31b47a77cfc414f8853";
 const priorIntegration = "0c23bdb0b7f8962d771695398c132d70ecaa7b76";
@@ -52,7 +53,7 @@ async function verifyCaptures(result, base) {
   }
 }
 
-assert.equal(git("rev-parse", "HEAD"), mergeCommit, "merged integration tip must be checked out before delivery proof");
+assert.equal(git("rev-parse", "HEAD"), git("rev-parse", evidenceCommit), "the delivery evidence commit must be checked out before final pinning");
 assert.equal(git("branch", "--show-current"), "feature/electrical-n03-n09-small-fixes");
 for (const commit of [latestIntegration, priorIntegration, n04Tip, n03H0, n03H1, n03H2, n09H0, n09H0Browser, n09H1, n09H1Proof, n09H2]) {
   git("cat-file", "-e", `${commit}^{commit}`);
