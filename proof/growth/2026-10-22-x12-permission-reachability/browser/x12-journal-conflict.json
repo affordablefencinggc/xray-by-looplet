@@ -1,0 +1,269 @@
+{
+  "schema": "xray.x12.journal-conflict/v1",
+  "baseUrl": "http://127.0.0.1:8133/",
+  "mode": "green",
+  "startedAt": "2026-10-29T13:32:46.749Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "1f4d9ed6bca5f4a32d302a57df465e4630c1d658",
+    "subject": "proof(pricing-rows): X-11 and X-12 point at the review-finding journeys (x11-input-bound, x12-journal-conflict, copied into their packages); X-11 recorded as partial (a request carrying images is not guaranteed), X-12 verified, with summary, code paths, red runs and limits for findings 10 and 7",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "a-the-design-content-is-back-exactly",
+              "pass": true,
+              "text": "content equal: true"
+            },
+            {
+              "id": "a-the-receipt-says-it-is-recorded-in-the-task-record",
+              "pass": true,
+              "text": "Rejected by you. The design is back to what it was before this change (design revision 4). Recorded in the task record."
+            },
+            {
+              "id": "a-the-other-window-wrote-first-and-the-rejection-is-on-top-of-it",
+              "pass": true,
+              "text": "{\"armedAt\":23,\"written\":1,\"last\":[\"task-checkpoint\",\"task-checkpoint\",\"person-rejected-change\"],\"other\":[24],\"rejection\":[25]}"
+            },
+            {
+              "id": "a-the-exported-journal-verifies-to-the-packet-head",
+              "pass": true,
+              "text": "{\"ok\":true,\"events\":25,\"sequence\":25}"
+            },
+            {
+              "id": "b-the-receipt-says-the-task-was-found-but-the-rejection-could-not-be-recorded",
+              "pass": true,
+              "text": "Rejected by you. The design is back to what it was before this change (design revision 6). The task that made it was found, but the rejection could not be recorded in its task record (it kept changing in another action or window); the rejection is recorded in this chat."
+            },
+            {
+              "id": "b-three-tries-were-refused-and-nothing-was-recorded",
+              "pass": true,
+              "text": "{\"armedAt\":23,\"written\":3,\"other\":[24,25,26],\"rejections\":0,\"chain\":{\"ok\":true,\"events\":26,\"sequence\":26}}"
+            },
+            {
+              "id": "no-unexpected-browser-errors",
+              "pass": true,
+              "text": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "a-the-design-content-is-back-exactly",
+              "pass": true,
+              "text": "content equal: true"
+            },
+            {
+              "id": "a-the-receipt-says-it-is-recorded-in-the-task-record",
+              "pass": true,
+              "text": "Rejected by you. The design is back to what it was before this change (design revision 4). Recorded in the task record."
+            },
+            {
+              "id": "a-the-other-window-wrote-first-and-the-rejection-is-on-top-of-it",
+              "pass": true,
+              "text": "{\"armedAt\":23,\"written\":1,\"last\":[\"task-checkpoint\",\"task-checkpoint\",\"person-rejected-change\"],\"other\":[24],\"rejection\":[25]}"
+            },
+            {
+              "id": "a-the-exported-journal-verifies-to-the-packet-head",
+              "pass": true,
+              "text": "{\"ok\":true,\"events\":25,\"sequence\":25}"
+            },
+            {
+              "id": "b-the-receipt-says-the-task-was-found-but-the-rejection-could-not-be-recorded",
+              "pass": true,
+              "text": "Rejected by you. The design is back to what it was before this change (design revision 6). The task that made it was found, but the rejection could not be recorded in its task record (it kept changing in another action or window); the rejection is recorded in this chat."
+            },
+            {
+              "id": "b-three-tries-were-refused-and-nothing-was-recorded",
+              "pass": true,
+              "text": "{\"armedAt\":23,\"written\":3,\"other\":[24,25,26],\"rejections\":0,\"chain\":{\"ok\":true,\"events\":26,\"sequence\":26}}"
+            },
+            {
+              "id": "no-unexpected-browser-errors",
+              "pass": true,
+              "text": ""
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the receipt after a rejection whose first save met another window's write: recorded in the task record",
+      "file": "runs/desktop-1280x800/01-recorded-after-one-conflict.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 164322,
+      "sha256": "54d18301fc337e56109473dc56a7b3488c68768bc93e4088642fc8edf5c68618"
+    },
+    {
+      "kind": "the receipt after a rejection whose every save met another window's write: the task was found, the rejection could not be recorded",
+      "file": "runs/desktop-1280x800/02-found-but-not-recorded.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 162017,
+      "sha256": "f22a15b6aad9e677c149046987a616f9b3af33cd78dbe5542840233b21767987"
+    },
+    {
+      "kind": "the receipt after a rejection whose first save met another window's write: recorded in the task record",
+      "file": "runs/tablet-834x1112/01-recorded-after-one-conflict.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 190025,
+      "sha256": "94cdce6d4cc147f43c2cbb60804aa6a113ec0a40eafdd4532403b1f4d62f73b2"
+    },
+    {
+      "kind": "the receipt after a rejection whose every save met another window's write: the task was found, the rejection could not be recorded",
+      "file": "runs/tablet-834x1112/02-found-but-not-recorded.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 184194,
+      "sha256": "c1b51025e4be4f050e7929094af9b4e6b7c0af2f29301f9dab733f9c38bbc36e"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "provider": "scripted stand-in behind /api/minimax-ai (no live model)",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "a-the-design-content-is-back-exactly",
+          "pass": true,
+          "text": "content equal: true"
+        },
+        {
+          "id": "a-the-receipt-says-it-is-recorded-in-the-task-record",
+          "pass": true,
+          "text": "Rejected by you. The design is back to what it was before this change (design revision 4). Recorded in the task record."
+        },
+        {
+          "id": "a-the-other-window-wrote-first-and-the-rejection-is-on-top-of-it",
+          "pass": true,
+          "text": "{\"armedAt\":23,\"written\":1,\"last\":[\"task-checkpoint\",\"task-checkpoint\",\"person-rejected-change\"],\"other\":[24],\"rejection\":[25]}"
+        },
+        {
+          "id": "a-the-exported-journal-verifies-to-the-packet-head",
+          "pass": true,
+          "text": "{\"ok\":true,\"events\":25,\"sequence\":25}"
+        },
+        {
+          "id": "b-the-receipt-says-the-task-was-found-but-the-rejection-could-not-be-recorded",
+          "pass": true,
+          "text": "Rejected by you. The design is back to what it was before this change (design revision 6). The task that made it was found, but the rejection could not be recorded in its task record (it kept changing in another action or window); the rejection is recorded in this chat."
+        },
+        {
+          "id": "b-three-tries-were-refused-and-nothing-was-recorded",
+          "pass": true,
+          "text": "{\"armedAt\":23,\"written\":3,\"other\":[24,25,26],\"rejections\":0,\"chain\":{\"ok\":true,\"events\":26,\"sequence\":26}}"
+        },
+        {
+          "id": "no-unexpected-browser-errors",
+          "pass": true,
+          "text": ""
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "a-the-design-content-is-back-exactly",
+          "pass": true,
+          "text": "content equal: true"
+        },
+        {
+          "id": "a-the-receipt-says-it-is-recorded-in-the-task-record",
+          "pass": true,
+          "text": "Rejected by you. The design is back to what it was before this change (design revision 4). Recorded in the task record."
+        },
+        {
+          "id": "a-the-other-window-wrote-first-and-the-rejection-is-on-top-of-it",
+          "pass": true,
+          "text": "{\"armedAt\":23,\"written\":1,\"last\":[\"task-checkpoint\",\"task-checkpoint\",\"person-rejected-change\"],\"other\":[24],\"rejection\":[25]}"
+        },
+        {
+          "id": "a-the-exported-journal-verifies-to-the-packet-head",
+          "pass": true,
+          "text": "{\"ok\":true,\"events\":25,\"sequence\":25}"
+        },
+        {
+          "id": "b-the-receipt-says-the-task-was-found-but-the-rejection-could-not-be-recorded",
+          "pass": true,
+          "text": "Rejected by you. The design is back to what it was before this change (design revision 6). The task that made it was found, but the rejection could not be recorded in its task record (it kept changing in another action or window); the rejection is recorded in this chat."
+        },
+        {
+          "id": "b-three-tries-were-refused-and-nothing-was-recorded",
+          "pass": true,
+          "text": "{\"armedAt\":23,\"written\":3,\"other\":[24,25,26],\"rejections\":0,\"chain\":{\"ok\":true,\"events\":26,\"sequence\":26}}"
+        },
+        {
+          "id": "no-unexpected-browser-errors",
+          "pass": true,
+          "text": ""
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-29T13:36:50.153Z"
+}
