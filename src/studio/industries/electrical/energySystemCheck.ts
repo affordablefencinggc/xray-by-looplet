@@ -44,6 +44,8 @@ const checkedCalculation = (value: number, label: string, requirePositive = fals
 };
 const checkedProduct = (left: number, right: number, label: string, requirePositive = false): number =>
   checkedCalculation(left * right, label, requirePositive);
+const checkedProductWithExplicitZeroFactor = (left: number, right: number, label: string): number =>
+  checkedCalculation(left * right, label, right !== 0);
 
 export const energySystemInputSchema = z.object({
   inverters: z.array(inverterSchema),
@@ -74,9 +76,10 @@ export type EnergyIssue =
  * its DC/AC ratio is reported, not judged. Battery usable energy is nominal x the supplied usable
  * fraction. Charger load is the total rating x the supplied simultaneity, compared with the supply; with
  * no simultaneity entered the load is unknown (null), never the full rating. A sourced zero fraction
- * produces zero usable energy or charger load. Comparisons
- * use supplied fractional values without rounding them to display units. Intermediate values beyond the
- * supported finite, safe-number range are refused. Not a design, a yield estimate or a compliance statement.
+ * produces zero usable energy or charger load. Positive operands whose product underflows to zero are
+ * refused. Comparisons use supplied fractional values without rounding them to display units. Intermediate
+ * values beyond the supported finite, safe-number range are refused. Not a design, a yield estimate or a
+ * compliance statement.
  */
 export function checkEnergySystemDraft(input: unknown) {
   const parsed = energySystemInputSchema.parse(input);
@@ -132,7 +135,7 @@ export function checkEnergySystemDraft(input: unknown) {
       return [];
     }
     batteryIds.add(battery.batteryId);
-    const usableKwh = checkedProduct(battery.nominalCapacityKwh.value, battery.usableFraction.value, `Battery ${battery.batteryId} usable energy`);
+    const usableKwh = checkedProductWithExplicitZeroFactor(battery.nominalCapacityKwh.value, battery.usableFraction.value, `Battery ${battery.batteryId} usable energy`);
     return [{ batteryId: battery.batteryId, usableKwh }];
   });
 
@@ -148,7 +151,7 @@ export function checkEnergySystemDraft(input: unknown) {
   }
   const chargerRatedKw = chargerIds.size === 0 ? null : chargerRatedKwTotal;
   const chargerLoadKw = chargerRatedKw !== null && parsed.chargerSimultaneity
-    ? checkedProduct(chargerRatedKw, parsed.chargerSimultaneity.value, "charger load")
+    ? checkedProductWithExplicitZeroFactor(chargerRatedKw, parsed.chargerSimultaneity.value, "charger load")
     : null;
   if (chargerLoadKw !== null && parsed.chargerSupplyKw && chargerLoadKw > parsed.chargerSupplyKw.value) {
     issues.push({ kind: "charger-load-above-supply", chargerLoadKw, chargerSupplyKw: parsed.chargerSupplyKw.value });
