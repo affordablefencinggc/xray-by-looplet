@@ -106,13 +106,17 @@ const dsrReportForm = z.object({
 const dsrLabourForm = z.object({ reportId: text, trade: text, workers: text, hoursEach: text }).strict();
 const dsrPlantForm = z.object({ reportId: text, item: text, hours: text }).strict();
 const dsrWorkForm = z.object({ reportId: text, description: text, locationRef: text }).strict();
-const dsrAttachmentForm = z.object({ reportId: text, attachmentId: text, fileName: text, sha256: text, authorName: text, capturedAt: text }).strict();
+// photoId links an attachment to a photo stored in the project; empty means typed. Older drafts open typed.
+const dsrAttachmentForm = z.object({ reportId: text, attachmentId: text, fileName: text, sha256: text, authorName: text, capturedAt: text, photoId: text.default("") }).strict();
 
+// sourceDocumentId and markupEntityKey locate a task by a mark drawn on a drawing issue in the project's register; photoId links
+// evidence to a photo stored in the project. Empty means typed; older drafts open typed.
 const punchTaskForm = z.object({
   taskId: text, title: text, area: text, planX: text, planY: text, assignee: text, dueDate: text,
   status: z.enum(["open", "in-progress", "closed"]), closedBy: text, closedAt: text,
+  sourceDocumentId: text.default(""), markupEntityKey: text.default(""),
 }).strict();
-const punchEvidenceForm = z.object({ taskId: text, attachmentId: text, sha256: text, authorName: text, capturedAt: text }).strict();
+const punchEvidenceForm = z.object({ taskId: text, attachmentId: text, sha256: text, authorName: text, capturedAt: text, photoId: text.default("") }).strict();
 
 export const constructionFormSchema = z.object({
   asOf: text,
@@ -212,9 +216,9 @@ export const createEmptyConstructionDsrReport = (): ConstructionForm["dsrReports
 export const createEmptyConstructionDsrLabour = (): ConstructionForm["dsrLabour"][number] => ({ reportId: "", trade: "", workers: "", hoursEach: "" });
 export const createEmptyConstructionDsrPlant = (): ConstructionForm["dsrPlant"][number] => ({ reportId: "", item: "", hours: "" });
 export const createEmptyConstructionDsrWork = (): ConstructionForm["dsrWork"][number] => ({ reportId: "", description: "", locationRef: "" });
-export const createEmptyConstructionDsrAttachment = (): ConstructionForm["dsrAttachments"][number] => ({ reportId: "", attachmentId: "", fileName: "", sha256: "", authorName: "", capturedAt: "" });
-export const createEmptyConstructionPunchTask = (): ConstructionForm["punchTasks"][number] => ({ taskId: "", title: "", area: "", planX: "", planY: "", assignee: "", dueDate: "", status: "open", closedBy: "", closedAt: "" });
-export const createEmptyConstructionPunchEvidence = (): ConstructionForm["punchEvidence"][number] => ({ taskId: "", attachmentId: "", sha256: "", authorName: "", capturedAt: "" });
+export const createEmptyConstructionDsrAttachment = (): ConstructionForm["dsrAttachments"][number] => ({ reportId: "", attachmentId: "", fileName: "", sha256: "", authorName: "", capturedAt: "", photoId: "" });
+export const createEmptyConstructionPunchTask = (): ConstructionForm["punchTasks"][number] => ({ taskId: "", title: "", area: "", planX: "", planY: "", assignee: "", dueDate: "", status: "open", closedBy: "", closedAt: "", sourceDocumentId: "", markupEntityKey: "" });
+export const createEmptyConstructionPunchEvidence = (): ConstructionForm["punchEvidence"][number] => ({ taskId: "", attachmentId: "", sha256: "", authorName: "", capturedAt: "", photoId: "" });
 export const createEmptyConstructionForm = (): ConstructionForm => ({
   asOf: "",
   currentRevisions: [],
@@ -434,6 +438,27 @@ export type ConstructionAsBuiltResult = Omit<ReturnType<typeof checkAsBuiltMarku
   links: ConstructionRedlineLink[];
 };
 
+/** A photo stored in the project, as used for a report attachment or a task's closing evidence. */
+export type ConstructionStoredPhoto = { photoId: string; name: string; sha256: string; capturedAt: string };
+export type ConstructionDsrResult = Omit<ReturnType<typeof checkDailySiteReports>, "issues"> & {
+  issues: Array<ReturnType<typeof checkDailySiteReports>["issues"][number] | { kind: "attachment-photo-missing"; reportId: string; photoId: string; name: string }>;
+  photos: Array<ConstructionStoredPhoto & { reportId: string }>;
+};
+export type ConstructionPunchLocation = {
+  taskId: string; documentId: string; drawingLabel: string; revisionLabel: string; revisionStatus: "current" | "superseded" | "needs-review";
+  fileName: string | null; mark: { key: string; label: string }; point: { x: number; y: number };
+};
+export type ConstructionPunchBindingIssue =
+  | { kind: "punch-revision-missing"; taskId: string; documentId: string }
+  | { kind: "punch-mark-missing"; taskId: string; markupEntityKey: string }
+  | { kind: "punch-location-superseded"; taskId: string; drawingLabel: string; revisionLabel: string }
+  | { kind: "evidence-photo-missing"; taskId: string; photoId: string; name: string };
+export type ConstructionPunchResult = Omit<ReturnType<typeof checkPunchList>, "issues"> & {
+  issues: Array<ReturnType<typeof checkPunchList>["issues"][number] | ConstructionPunchBindingIssue>;
+  locations: ConstructionPunchLocation[];
+  photos: Array<ConstructionStoredPhoto & { taskId: string }>;
+};
+
 export type ConstructionFormResult = {
   rfiRegister: ConstructionRfiResult | null;
   submittalRegister: ReturnType<typeof checkSubmittalRegister> | null;
@@ -446,8 +471,8 @@ export type ConstructionFormResult = {
   temporaryWorksAndLifts: ConstructionTemporaryWorksResult | null;
   offlinePackage: ReturnType<typeof checkOfflinePackage> | null;
   syncConflicts: ReturnType<typeof checkSyncConflicts> | null;
-  dailySiteReports: ReturnType<typeof checkDailySiteReports> | null;
-  punchList: ReturnType<typeof checkPunchList> | null;
+  dailySiteReports: ConstructionDsrResult | null;
+  punchList: ConstructionPunchResult | null;
 };
 
 /** Run every check the user has entered inputs for. A worksheet with nothing entered reports nothing rather
@@ -1076,8 +1101,10 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
   const dsrLabourRows = parsed.dsrLabour.filter((entry) => !rowIsBlank([entry.reportId, entry.trade, entry.workers, entry.hoursEach]));
   const dsrPlantRows = parsed.dsrPlant.filter((entry) => !rowIsBlank([entry.reportId, entry.item, entry.hours]));
   const dsrWorkRows = parsed.dsrWork.filter((entry) => !rowIsBlank([entry.reportId, entry.description, entry.locationRef]));
-  const dsrAttachmentRows = parsed.dsrAttachments.filter((entry) => !rowIsBlank([entry.reportId, entry.attachmentId, entry.fileName, entry.sha256, entry.authorName, entry.capturedAt]));
-  const dailySiteReports = (): ReturnType<typeof checkDailySiteReports> | null => {
+  const dsrAttachmentRows = parsed.dsrAttachments.filter((entry) => !rowIsBlank([entry.reportId, entry.attachmentId, entry.fileName, entry.sha256, entry.authorName, entry.capturedAt, entry.photoId]));
+  const dailySiteReports = (): ConstructionDsrResult | null => {
+    const dsrPhotoIssues: ConstructionDsrResult["issues"] = [];
+    const dsrPhotos: ConstructionDsrResult["photos"] = [];
     if (dsrReportRows.length === 0 && dsrLabourRows.length === 0 && dsrPlantRows.length === 0 && dsrWorkRows.length === 0 && dsrAttachmentRows.length === 0) return null;
     if (dsrReportRows.length === 0) throw Error("Daily site reports: enter at least one report before listing labour, plant, work or attachments.");
     const reportIds = dsrReportRows.map((entry, index) => requiredText(entry.reportId, `Report ${index + 1} id`));
@@ -1091,7 +1118,7 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
     belongs(dsrPlantRows, "Plant line");
     belongs(dsrWorkRows, "Work record");
     belongs(dsrAttachmentRows, "Attachment");
-    return checkDailySiteReports({
+    const dsrChecked = checkDailySiteReports({
       reports: dsrReportRows.map((entry, index) => {
         const label = `Report ${index + 1}`;
         const conditions = entry.weatherConditions.trim();
@@ -1128,8 +1155,19 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
           }),
           attachments: dsrAttachmentRows.filter((line) => line.reportId.trim() === reportIds[index]).map((line) => {
             const n = dsrAttachmentRows.indexOf(line) + 1;
+            const attachmentId = requiredText(line.attachmentId, `Attachment ${n} id`);
+            const photoId = line.photoId.trim();
+            const stored = photoId === "" ? null : records.photos.find((candidate) => candidate.photoId === photoId) ?? null;
+            if (photoId !== "" && !stored) dsrPhotoIssues.push({ kind: "attachment-photo-missing", reportId: reportIds[index], photoId, name: attachmentId });
+            if (stored) {
+              // A typed capture time keeps its own time zone; otherwise the time recorded with the photo is used as recorded.
+              const capturedAt = timestampFrom(line.capturedAt.trim() !== "" ? line.capturedAt : stored.capturedAt ?? "", `Attachment ${n} capture time`);
+              const sha256 = stored.sha256 ?? fingerprintFrom(line.sha256, `Attachment ${n} fingerprint`);
+              dsrPhotos.push({ reportId: reportIds[index], photoId, name: stored.name, sha256, capturedAt });
+              return { attachmentId, fileName: stored.name, sha256, authorName: requiredText(line.authorName, `Attachment ${n} author`), capturedAt };
+            }
             return {
-              attachmentId: requiredText(line.attachmentId, `Attachment ${n} id`),
+              attachmentId,
               fileName: requiredText(line.fileName, `Attachment ${n} file name`),
               sha256: fingerprintFrom(line.sha256, `Attachment ${n} fingerprint`),
               authorName: requiredText(line.authorName, `Attachment ${n} author`),
@@ -1139,10 +1177,14 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
         };
       }),
     });
+    return { ...dsrChecked, issues: [...dsrChecked.issues, ...dsrPhotoIssues], photos: dsrPhotos };
   };
-  const punchTaskRows = parsed.punchTasks.filter((entry) => !rowIsBlank([entry.taskId, entry.title, entry.area, entry.planX, entry.planY, entry.assignee, entry.dueDate, entry.closedBy, entry.closedAt]));
-  const punchEvidenceRows = parsed.punchEvidence.filter((entry) => !rowIsBlank([entry.taskId, entry.attachmentId, entry.sha256, entry.authorName, entry.capturedAt]));
-  const punchList = (): ReturnType<typeof checkPunchList> | null => {
+  const punchTaskRows = parsed.punchTasks.filter((entry) => !rowIsBlank([entry.taskId, entry.title, entry.area, entry.planX, entry.planY, entry.assignee, entry.dueDate, entry.closedBy, entry.closedAt, entry.sourceDocumentId, entry.markupEntityKey]));
+  const punchEvidenceRows = parsed.punchEvidence.filter((entry) => !rowIsBlank([entry.taskId, entry.attachmentId, entry.sha256, entry.authorName, entry.capturedAt, entry.photoId]));
+  const punchList = (): ConstructionPunchResult | null => {
+    const punchIssues: ConstructionPunchBindingIssue[] = [];
+    const punchLocations: ConstructionPunchLocation[] = [];
+    const punchPhotos: ConstructionPunchResult["photos"] = [];
     if (punchTaskRows.length === 0 && punchEvidenceRows.length === 0 && parsed.punchAsOf.trim() === "") return null;
     if (punchTaskRows.length === 0) throw Error("Punch list: enter at least one task.");
     const taskIds = punchTaskRows.map((entry, index) => requiredText(entry.taskId, `Task ${index + 1} id`));
@@ -1152,7 +1194,7 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
       if (id === "") throw Error(`Evidence ${index + 1} task: enter the identifier.`);
       if (!taskIds.includes(id)) throw Error(`Evidence ${index + 1} task: ${id} is not in the list of tasks.`);
     });
-    return checkPunchList({
+    const punchChecked = checkPunchList({
       asOf: dateFrom(parsed.punchAsOf, "Punch list as-of date"),
       tasks: punchTaskRows.map((entry, index) => {
         const label = `Task ${index + 1}`;
@@ -1164,6 +1206,22 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
         const hasX = entry.planX.trim() !== "";
         const hasY = entry.planY.trim() !== "";
         if (hasX !== hasY) throw Error(`${label} plan point: enter both x and y, or neither.`);
+        // A located task takes its plan point from a mark drawn on a drawing issue in the project's register.
+        let markedPoint: { x: number; y: number } | null = null;
+        const locatedOn = entry.sourceDocumentId.trim();
+        if (locatedOn !== "") {
+          const markKey = entry.markupEntityKey.trim();
+          const found = findProjectRevision(records, locatedOn);
+          const mark = found?.revision.objects.find((object) => object.key === markKey) ?? null;
+          if (!found) punchIssues.push({ kind: "punch-revision-missing", taskId: taskIds[index], documentId: locatedOn });
+          else if (!mark || !mark.first) punchIssues.push({ kind: "punch-mark-missing", taskId: taskIds[index], markupEntityKey: markKey });
+          else {
+            markedPoint = mark.first;
+            const revisionLabel = projectRevisionLabel(found.revision);
+            punchLocations.push({ taskId: taskIds[index], documentId: locatedOn, drawingLabel: found.drawing.label, revisionLabel, revisionStatus: found.revision.status, fileName: found.revision.fileName, mark: { key: mark.key, label: mark.label }, point: mark.first });
+            if (found.revision.status !== "current") punchIssues.push({ kind: "punch-location-superseded", taskId: taskIds[index], drawingLabel: found.drawing.label, revisionLabel });
+          }
+        }
         const assignee = entry.assignee.trim();
         const dueDate = optionalDateFrom(entry.dueDate, `${label} due date`);
         return {
@@ -1171,7 +1229,7 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
           title: requiredText(entry.title, `${label} title`),
           location: {
             area: requiredText(entry.area, `${label} area`),
-            ...(!hasX ? {} : { planPoint: { x: pointCoordinateFrom(entry.planX, `${label} plan x`), y: pointCoordinateFrom(entry.planY, `${label} plan y`) } }),
+            ...(markedPoint !== null ? { planPoint: markedPoint } : !hasX ? {} : { planPoint: { x: pointCoordinateFrom(entry.planX, `${label} plan x`), y: pointCoordinateFrom(entry.planY, `${label} plan y`) } }),
           },
           ...(assignee === "" ? {} : { assignee }),
           ...(dueDate === undefined ? {} : { dueDate }),
@@ -1182,18 +1240,22 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
               closedAt: timestampFrom(entry.closedAt, `${label} closing time`),
               evidence: evidence.map((item) => {
                 const n = punchEvidenceRows.indexOf(item) + 1;
-                return {
-                  attachmentId: requiredText(item.attachmentId, `Evidence ${n} id`),
-                  sha256: fingerprintFrom(item.sha256, `Evidence ${n} fingerprint`),
-                  authorName: requiredText(item.authorName, `Evidence ${n} author`),
-                  capturedAt: timestampFrom(item.capturedAt, `Evidence ${n} capture time`),
-                };
+                const attachmentId = requiredText(item.attachmentId, `Evidence ${n} id`);
+                const photoId = item.photoId.trim();
+                const stored = photoId === "" ? null : records.photos.find((candidate) => candidate.photoId === photoId) ?? null;
+                // A photo no longer in the project: the fingerprint stored when it was chosen is kept and the loss is said.
+                if (photoId !== "" && !stored) punchIssues.push({ kind: "evidence-photo-missing", taskId: taskIds[index], photoId, name: attachmentId });
+                const capturedAt = timestampFrom(item.capturedAt.trim() !== "" || !stored ? item.capturedAt : stored.capturedAt ?? "", `Evidence ${n} capture time`);
+                const sha256 = stored?.sha256 ?? fingerprintFrom(item.sha256, `Evidence ${n} fingerprint`);
+                if (stored) punchPhotos.push({ taskId: taskIds[index], photoId, name: stored.name, sha256, capturedAt });
+                return { attachmentId, sha256, authorName: requiredText(item.authorName, `Evidence ${n} author`), capturedAt };
               }),
             },
           }),
         };
       }),
     });
+    return { ...punchChecked, issues: [...punchChecked.issues, ...punchIssues], locations: punchLocations, photos: punchPhotos };
   };
   return { rfiRegister: rfiRegister(), submittalRegister: submittalRegister(), inspectionTestPlan: inspectionTestPlan(), asBuiltMarkup: asBuiltMarkup(), deliveryReceiving: deliveryReceiving(), crewTimesheets: crewTimesheets(), siteSafety: siteSafety(), progressClaims: progressClaims(), temporaryWorksAndLifts: temporaryWorksAndLifts(), offlinePackage: offlinePackage(), syncConflicts: syncConflicts(), dailySiteReports: dailySiteReports(), punchList: punchList() };
 }
