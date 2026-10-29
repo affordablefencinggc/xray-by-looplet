@@ -1,0 +1,40 @@
+✔ work covered by a fully acknowledged permit raises nothing, and a permit covers its first and last day (15.8321ms)
+✔ work that relies on a permit with an unacknowledged condition cannot rely on it yet (0.8848ms)
+✔ an acknowledgement of a condition the permit does not have is reported (0.6621ms)
+✔ observations are counted, an open high-severity one is always reported, and overdue is by the typed date (3.3578ms)
+✔ closing before raising is reported (0.9931ms)
+✔ bad values are refused in plain words naming the row and field (4.537ms)
+✔ blank rows are skipped and an older saved draft without safety fields still opens (1.8422ms)
+✔ each site safety issue reads as one plain sentence (1.3646ms)
+✔ F-11: a permit resting on its confirmed, unchanged document covers its work, and the document is listed (20.8762ms)
+✖ F-11: a permit whose document is not confirmed, changed or gone does not cover work, so the work is reported (9.1562ms)
+✔ F-11: an observation closes with a photo stored in the project; a photo no longer there is said and the stored fingerprint kept (1.587ms)
+✔ F-11: typed permits and evidence behave as before, and an older draft opens unlinked (0.644ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 821.7806
+
+✖ failing tests:
+
+test at src\studio\industries\construction\constructionSafetyForm.test.ts:117:1
+✖ F-11: a permit whose document is not confirmed, changed or gone does not cover work, so the work is reported (9.1562ms)
+  AssertionError [ERR_ASSERTION]: permit-document-not-confirmed: permit-document-not-confirmed
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionSafetyForm.test.ts:126:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

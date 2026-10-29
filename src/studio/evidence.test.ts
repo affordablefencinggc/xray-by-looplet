@@ -234,3 +234,52 @@ describe("photo content stores", () => {
     URL.revokeObjectURL(url);
   });
 });
+
+// F-07: the capture time a JPEG carries (EXIF DateTimeOriginal with OffsetTimeOriginal) is kept at import; nothing is guessed.
+function exifJpeg(options: { dateTime?: string; offset?: string; bigEndian?: boolean }): Uint8Array {
+  const le = !options.bigEndian;
+  const tags: Array<[number, string]> = [];
+  if (options.dateTime !== undefined) tags.push([0x9003, `${options.dateTime}\0`]);
+  if (options.offset !== undefined) tags.push([0x9011, `${options.offset}\0`]);
+  const exifIfdOffset = 8 + 2 + 12 + 4;
+  let dataOffset = exifIfdOffset + 2 + 12 * tags.length + 4;
+  const tiff: number[] = [];
+  const u16 = (value: number) => (le ? [value & 0xff, value >> 8] : [value >> 8, value & 0xff]);
+  const u32 = (value: number) => (le ? [value & 0xff, (value >> 8) & 0xff, (value >> 16) & 0xff, value >>> 24] : [value >>> 24, (value >> 16) & 0xff, (value >> 8) & 0xff, value & 0xff]);
+  tiff.push(...(le ? [0x49, 0x49] : [0x4d, 0x4d]), ...u16(42), ...u32(8));
+  tiff.push(...u16(1), ...u16(0x8769), ...u16(4), ...u32(1), ...u32(exifIfdOffset), ...u32(0));
+  tiff.push(...u16(tags.length));
+  const data: number[] = [];
+  for (const [tag, text] of tags) {
+    const bytes = [...text].map((char) => char.charCodeAt(0));
+    tiff.push(...u16(tag), ...u16(2), ...u32(bytes.length), ...u32(dataOffset + data.length));
+    data.push(...bytes);
+  }
+  tiff.push(...u32(0), ...data);
+  const payload = [0x45, 0x78, 0x69, 0x66, 0x00, 0x00, ...tiff];
+  const length = payload.length + 2;
+  return new Uint8Array([0xff, 0xd8, 0xff, 0xe1, length >> 8, length & 0xff, ...payload, 0xff, 0xd9]);
+}
+const importJpeg = (bytes: Uint8Array) => importPhotoFile(new File([ownedBuffer(bytes)], "site.jpg", { type: "image/jpeg" }), 0, "2026-10-29T00:00:00.000Z");
+
+describe("F-07 photo capture time", () => {
+  it("keeps the EXIF capture time with its own offset, in either byte order", async () => {
+    assert.equal((await importJpeg(exifJpeg({ dateTime: "2026:10:20 09:30:15", offset: "+10:00" }))).record.capturedAt, "2026-10-20T09:30:15+10:00");
+    assert.equal((await importJpeg(exifJpeg({ dateTime: "2026:10:19 18:05:00", offset: "-05:00", bigEndian: true }))).record.capturedAt, "2026-10-19T18:05:00-05:00");
+  });
+
+  it("leaves the capture time unknown when the camera recorded no offset, rather than guessing a zone", async () => {
+    assert.equal((await importJpeg(exifJpeg({ dateTime: "2026:10:20 09:30:15" }))).record.capturedAt, null);
+  });
+
+  it("leaves it unknown for an impossible date, a truncated block or no EXIF, and still imports the photo", async () => {
+    assert.equal((await importJpeg(exifJpeg({ dateTime: "2026:02:30 09:30:15", offset: "+10:00" }))).record.capturedAt, null);
+    assert.equal((await importJpeg(exifJpeg({ dateTime: "garbage", offset: "+10:00" }))).record.capturedAt, null);
+    const truncated = exifJpeg({ dateTime: "2026:10:20 09:30:15", offset: "+10:00" }).slice(0, 30);
+    const closed = new Uint8Array([...truncated, 0xff, 0xd9]);
+    const imported = await importJpeg(closed);
+    assert.equal(imported.record.capturedAt, null);
+    assert.equal(imported.record.mimeType, "image/jpeg");
+    assert.equal((await importJpeg(jpegBytes())).record.capturedAt, null);
+  });
+});

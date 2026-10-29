@@ -1,0 +1,66 @@
+▶ photo evidence panel
+  ✔ renders real previews, revision/hash provenance, captions, links, ordering and removal (7.5353ms)
+  ✔ renders empty and explicit error states (0.8235ms)
+  ✔ passes expected revisions through every persisted mutation (0.1614ms)
+✔ photo evidence panel (9.1875ms)
+▶ F-07 photo panel
+  ✖ offers the device camera through its own picker, kept apart from choosing files (3.0949ms)
+  ✖ wraps the full SHA-256 inside the card instead of letting it run past the edge, and shows a recorded capture time (1.8621ms)
+✖ F-07 photo panel (5.1744ms)
+ℹ tests 5
+ℹ suites 2
+ℹ pass 3
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 441.5338
+
+✖ failing tests:
+
+test at src\studio\photoEvidencePanel.test.ts:99:3
+✖ offers the device camera through its own picker, kept apart from choosing files (3.0949ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /<input[^>]*aria-label="Take a site evidence photo with the camera"[^>]*>/. Input:
+  
+  '<section class="photo-evidence-panel" aria-labelledby="photo-evidence-heading"><header class="photo-evidence-heading-row"><div><span class="eyebrow">Site evidence</span><h2 id="photo-evidence-heading">Inspection photos</h2></div><span class="muted-count">0</span></header><input class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" multiple="" aria-label="Choose site evidence photos"/><button class="photo-evidence-drop" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-image-plus size-6" aria-hidden="true"><path d="M16 5h6"></path><path d="M19 2v6"></path><path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"></path><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path><circle cx="9" cy="9" r="2"></circle></svg><strong>Add site photos</strong><span>JPEG, PNG or WebP evidence of ground, access, corners and existing conditions</span></button></section>'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/photoEvidencePanel.test.ts:101:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at node:internal/test_runner/test:1867:71
+      at node:internal/per_context/primordials:504:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:478:3)
+      at node:internal/per_context/primordials:504:9
+      at Array.map (<anonymous>) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<section class="photo-evidence-panel" aria-labelledby="photo-evidence-heading"><header class="photo-evidence-heading-row"><div><span class="eyebrow">Site evidence</span><h2 id="photo-evidence-heading">Inspection photos</h2></div><span class="muted-count">0</span></header><input class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" multiple="" aria-label="Choose site evidence photos"/><button class="photo-evidence-drop" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-image-plus size-6" aria-hidden="true"><path d="M16 5h6"></path><path d="M19 2v6"></path><path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"></path><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path><circle cx="9" cy="9" r="2"></circle></svg><strong>Add site photos</strong><span>JPEG, PNG or WebP evidence of ground, access, corners and existing conditions</span></button></section>',
+    expected: /<input[^>]*aria-label="Take a site evidence photo with the camera"[^>]*>/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\studio\photoEvidencePanel.test.ts:109:3
+✖ wraps the full SHA-256 inside the card instead of letting it run past the edge, and shows a recorded capture time (1.8621ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /<code class="photo-card-hash"[^>]*style="[^"]*overflow-wrap:anywhere/. Input:
+  
+  '<link rel="preload" as="image" href="blob:photo-1"/><section class="photo-evidence-panel" aria-labelledby="photo-evidence-heading"><header class="photo-evidence-heading-row"><div><span class="eyebrow">Site evidence</span><h2 id="photo-evidence-heading">Inspection photos</h2></div><span class="muted-count">1</span></header><input class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" multiple="" aria-label="Choose site evidence photos"/><div class="photo-card-list"><article class="photo-evidence-card"><button type="button" class="photo-thumbnail" aria-label="View photo north-boundary.jpg"><img src="blob:photo-1" alt="Existing timber fence"/></button><div class="photo-card-body"><div class="photo-card-title"><strong>north-boundary.jpg</strong><span>Rev 3</span></div><span class="photo-card-meta">2 KB · web · SHA aaaaaaaaaa…</span><code class="photo-card-hash" title="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa">SHA-256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</code><label class="field"><span>Caption</span><textarea rows="2" placeholder="What does this photo prove?">Existing timber fence</textarea></label><fieldset class="photo-evidence-links"><legend>Link to runs</legend><span>No runs available yet.</span></fieldset><fieldset class="photo-evidence-links"><legend>Link to gates</legend><span>No gates available yet.</span></fieldset><div class="photo-card-actions"><button type="button" aria-label="Move north-boundary.jpg earlier" disabled=""><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up size-4" aria-hidden="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg>Earlier</button><button type="button" aria-label="Move north-boundary.jpg later" disabled=""><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down size-4" aria-hidden="true"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg>Later</button><button type="button" class="remove" aria-label="Remove north-boundary.jpg"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trash2 lucide-trash-2 size-4" aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>Remove</button></div></div></article></div><button class="photo-add-more" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-image-plus size-4" aria-hidden="true"><path d="M16 5h6"></path><path d="M19 2v6"></path><path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"></path><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path><circle cx="9" cy="9" r="2"></circle></svg> Add photos</button></section>'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/photoEvidencePanel.test.ts:111:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1869:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<link rel="preload" as="image" href="blob:photo-1"/><section class="photo-evidence-panel" aria-labelledby="photo-evidence-heading"><header class="photo-evidence-heading-row"><div><span class="eyebrow">Site evidence</span><h2 id="photo-evidence-heading">Inspection photos</h2></div><span class="muted-count">1</span></header><input class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" multiple="" aria-label="Choose site evidence photos"/><div class="photo-card-list"><article class="photo-evidence-card"><button type="button" class="photo-thumbnail" aria-label="View photo north-boundary.jpg"><img src="blob:photo-1" alt="Existing timber fence"/></button><div class="photo-card-body"><div class="photo-card-title"><strong>north-boundary.jpg</strong><span>Rev 3</span></div><span class="photo-card-meta">2 KB · web · SHA aaaaaaaaaa…</span><code class="photo-card-hash" title="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa">SHA-256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</code><label class="field"><span>Caption</span><textarea rows="2" placeholder="What does this photo prove?">Existing timber fence</textarea></label><fieldset class="photo-evidence-links"><legend>Link to runs</legend><span>No runs available yet.</span></fieldset><fieldset class="photo-evidence-links"><legend>Link to gates</legend><span>No gates available yet.</span></fieldset><div class="photo-card-actions"><button type="button" aria-label="Move north-boundary.jpg earlier" disabled=""><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up size-4" aria-hidden="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg>Earlier</button><button type="button" aria-label="Move north-boundary.jpg later" disabled=""><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down size-4" aria-hidden="true"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg>Later</button><button type="button" class="remove" aria-label="Remove north-boundary.jpg"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trash2 lucide-trash-2 size-4" aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>Remove</button></div></div></article></div><button class="photo-add-more" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-image-plus size-4" aria-hidden="true"><path d="M16 5h6"></path><path d="M19 2v6"></path><path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"></path><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path><circle cx="9" cy="9" r="2"></circle></svg> Add photos</button></section>',
+    expected: /<code class="photo-card-hash"[^>]*style="[^"]*overflow-wrap:anywhere/,
+    operator: 'match',
+    diff: 'simple'
+  }

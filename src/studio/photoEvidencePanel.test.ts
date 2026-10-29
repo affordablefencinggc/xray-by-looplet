@@ -89,3 +89,27 @@ describe("photo evidence panel", () => {
     assert.match(source, /onRemovePhoto\(photoId, expectedRevision\)/);
   });
 });
+
+describe("F-07 photo panel", () => {
+  const render = (photos: PhotoEvidence[]) => renderToStaticMarkup(React.createElement(PhotoEvidencePanel, {
+    photos, photoPreviewUrls: { "photo-1": "blob:photo-1" }, runs: [], gates: [], error: null,
+    onAddPhotos: async () => {}, onUpdatePhoto: noop, onReorderPhoto: noop, onRemovePhoto: async () => {},
+  }));
+
+  it("offers the device camera through its own picker, kept apart from choosing files", () => {
+    for (const markup of [render([]), render([photo])]) {
+      assert.match(markup, /<input[^>]*aria-label="Take a site evidence photo with the camera"[^>]*>/);
+      const camera = markup.match(/<input[^>]*aria-label="Take a site evidence photo with the camera"[^>]*>/)![0];
+      assert.match(camera, /capture="environment"/);
+      assert.match(camera, /accept="image\/jpeg,image\/png,image\/webp"/);
+      assert.doesNotMatch(camera, /multiple/);
+    }
+  });
+
+  it("wraps the full SHA-256 inside the card instead of letting it run past the edge, and shows a recorded capture time", () => {
+    const markup = render([{ ...photo, capturedAt: "2026-10-20T09:30:15+10:00" }]);
+    assert.match(markup, /<code class="photo-card-hash"[^>]*style="[^"]*overflow-wrap:anywhere/);
+    assert.match(markup, /Taken 2026-10-20T09:30:15\+10:00/);
+    assert.doesNotMatch(render([photo]), /Taken /);
+  });
+});
