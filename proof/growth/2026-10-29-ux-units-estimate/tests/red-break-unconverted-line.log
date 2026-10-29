@@ -1,0 +1,7 @@
+Break B at 11bd5ad20: the typed form saves the line as typed (per ft) instead of the converted metric line
+-    const ready = prepared();
++    const ready = { ok: true as const, input: { description, quantity, unit, rate, taxBasis, taxPercent, currency } }; // BREAK: saved as typed, not converted
+== src/studio/pricing/typedRate.test.ts
+not ok 24 - U-11: the Estimate screens use the conversions: the typed form saves the converted line, the library line saves the metric quantity, the worksheet and takeoff note show the chosen unit
+# pass 23
+# fail 1

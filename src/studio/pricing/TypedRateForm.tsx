@@ -3,8 +3,12 @@ import { Plus } from "lucide-react";
 import { typedRateProblem, type TypedRateInput, type TypedTaxBasis } from "./typedRate.ts";
 import { readTypedRateDraft, writeTypedRateDraft, type TypedRateDraft } from "./typedRateDraft.ts";
 import { linkFor, type TakeoffQuantityOffer } from "./takeoffQuantities.ts";
+import { offerQuantity, shownQuantity, typedRateToMetric, type TypedRateConversion } from "./typedRateUnits.ts";
+import { useUnitSystem } from "../units.ts";
 
 const UNITS = ["m", "m2", "m3", "each", "hour", "kg", "tonne", "lot"];
+/** U-11: with imperial chosen the list offers ft, sq ft and cu yd first; the line is still saved per m, m2 or m3. */
+const IMPERIAL_UNITS = ["ft", "sq ft", "cu yd", "each", "hour", "kg", "tonne", "lot"];
 /**
  * Walk 37 B1. A builder holding only a plan has no supplier sheet, so this takes what the line is, how much, the unit and their own rate.
  * The line is saved as a rate typed by the person (see typedRate.ts) and is marked that way on the worksheet and the quote.
@@ -24,15 +28,22 @@ export function TypedRateForm({ jobId, disabled, currency = "AUD", initial, offe
   const change = (patch: Partial<TypedRateDraft>) => setDraft(current => { const next = { ...current, ...patch }; writeTypedRateDraft(localStorage, jobId, next); return next; });
   // A refusal belongs to what was typed when it was shown; typing again clears it.
   useEffect(() => { setProblem(""); }, [description, quantity, unit, rate, taxBasis, taxPercent]);
-  const input = (): TypedRateInput => ({ description, quantity, unit, rate, taxBasis, taxPercent, currency, takeoff: linkFor(offers.find(o => o.itemId === fromItem), quantity) });
+  const units = useUnitSystem();
+  // U-11: a line typed per ft, sq ft or cu yd is converted to the metric line that is saved; the takeoff link compares the metric quantity.
+  const prepared = (): TypedRateConversion => {
+    const converted = typedRateToMetric({ description, quantity, unit, rate, taxBasis, taxPercent, currency });
+    return converted.ok ? { ok: true, input: { ...converted.input, takeoff: linkFor(offers.find(o => o.itemId === fromItem), converted.input.quantity) } } : converted;
+  };
   return <form className="price-review price-typed" aria-label="Price a line with your own rate" data-typed-rate noValidate onSubmit={async event => {
     event.preventDefault();
     if (disabled || working) return;
-    const found = typedRateProblem(input());
+    const ready = prepared();
+    if (!ready.ok) { setProblem(ready.reason); return; }
+    const found = typedRateProblem(ready.input);
     if (found) { setProblem(found); return; }
     setProblem(""); setWorking(true);
     try {
-      const refused = await onAdd(input());
+      const refused = await onAdd(ready.input);
       if (refused === null) { change({ description: "", quantity: "", rate: "" }); setFromItem(""); } else setProblem(refused);
     } finally { setWorking(false); }
   }}>
@@ -40,16 +51,17 @@ export function TypedRateForm({ jobId, disabled, currency = "AUD", initial, offe
     <div className="price-fields">
       {offers.length > 0 && <label className="price-wide" htmlFor={`${id}-from`}>Start from the takeoff<select id={`${id}-from`} aria-label="Start from the takeoff" value={fromItem} onChange={event => {
         const picked = offers.find(o => o.itemId === event.target.value); setFromItem(event.target.value);
-        if (picked) change({ description: picked.label, quantity: picked.quantity, unit: picked.unit });
-      }}><option value="">Type it myself</option>{offers.map(o => <option key={o.itemId} value={o.itemId}>{o.label}: {o.quantity} {o.unit}</option>)}</select></label>}
+        if (picked) change({ description: picked.label, ...offerQuantity(picked.quantity, picked.unit, units) });
+      }}><option value="">Type it myself</option>{offers.map(o => <option key={o.itemId} value={o.itemId}>{o.label}: {shownQuantity(o.quantity, o.unit, units)}</option>)}</select></label>}
       <label className="price-wide" htmlFor={`${id}-what`}>What is it<input id={`${id}-what`} value={description} placeholder="For example: Walls" onChange={event => change({ description: event.target.value })} /></label>
-      <label htmlFor={`${id}-qty`}>Quantity<input id={`${id}-qty`} inputMode="decimal" value={quantity} placeholder="For example: 22.13" onChange={event => change({ quantity: event.target.value })} /></label>
-      <label htmlFor={`${id}-unit`}>Unit<input id={`${id}-unit`} list={`${id}-units`} value={unit} placeholder="For example: m" onChange={event => change({ unit: event.target.value })} /><datalist id={`${id}-units`}>{UNITS.map(name => <option key={name} value={name} />)}</datalist></label>
+      <label htmlFor={`${id}-qty`}>Quantity<input id={`${id}-qty`} inputMode="decimal" value={quantity} placeholder={units === "imperial" ? "For example: 72.6 or 72' 7\"" : "For example: 22.13"} onChange={event => change({ quantity: event.target.value })} /></label>
+      <label htmlFor={`${id}-unit`}>Unit<input id={`${id}-unit`} list={`${id}-units`} value={unit} placeholder={units === "imperial" ? "For example: ft" : "For example: m"} onChange={event => change({ unit: event.target.value })} /><datalist id={`${id}-units`}>{(units === "imperial" ? IMPERIAL_UNITS : UNITS).map(name => <option key={name} value={name} />)}</datalist></label>
       <label htmlFor={`${id}-rate`}>Your rate for one unit ({currency})<input id={`${id}-rate`} inputMode="decimal" value={rate} placeholder="For example: 85.00" onChange={event => change({ rate: event.target.value })} /></label>
       <label htmlFor={`${id}-tax`}>Is tax in that rate?<select id={`${id}-tax`} value={taxBasis} onChange={event => change({ taxBasis: event.target.value as TypedTaxBasis })}>
         <option value="unspecified">Not sure</option><option value="exclusive">No, tax is extra</option><option value="inclusive">Yes, tax is included</option></select></label>
       {taxBasis !== "unspecified" && <label htmlFor={`${id}-pct`}>Tax percent (optional)<input id={`${id}-pct`} inputMode="decimal" value={taxPercent} placeholder="For example: 10" onChange={event => change({ taxPercent: event.target.value })} /></label>}
     </div>
+    {units === "imperial" && <p className="price-help" data-typed-rate-units>A line typed per ft, sq ft or cu yd is saved per m, m2 or m3, converted exactly; the amount is the same.</p>}
     {problem && <p role="alert" className="price-warning" data-typed-rate-problem>{problem}</p>}
     <div className="price-actions"><button type="submit" className="pill primary" disabled={disabled || working}><Plus size={16} />Add priced line</button></div>
   </form>;

@@ -1,0 +1,11 @@
+Break A at 11bd5ad20: a rate per m is converted to per ft in floating point instead of exact decimal arithmetic
+-  return value && key ? decimalText(multiply(value, FACTOR[key])) : null;
++  return value && key ? String(Number(rate) * Number(decimalText(FACTOR[key]))) : null; // BREAK: floating point
+== src/studio/units.test.ts
+not ok 11 - a stored metric rate shown per imperial unit is the exact product
+not ok 13 - round trips leave the stored metric rate unchanged, and a typed imperial rate reads back as typed
+# pass 13
+# fail 2
+== src/studio/pricing/typedRate.test.ts
+# pass 24
+# fail 0
