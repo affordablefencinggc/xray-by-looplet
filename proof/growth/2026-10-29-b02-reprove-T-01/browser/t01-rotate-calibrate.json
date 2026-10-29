@@ -1,0 +1,427 @@
+{
+  "schema": "xray.t01.rotate-calibrate-reprove/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "startedAt": "2026-10-29T11:54:58.384Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "d03bef030a4b61eb1cad8d3a9577cf176230cdc4",
+    "srcChanges": ""
+  },
+  "fixture": {
+    "path": "proof/growth/2026-10-18-audit-to-az/fixtures/rotation-calibration-two-sheet-synthetic.pdf",
+    "bytes": 2594,
+    "sha256": "f598ba9a34bff3081413c576a092d95349090f31f161634b203a79d0c2b2e6e2"
+  },
+  "input": "real file chooser, Playwright locator clicks and page.mouse (CDP mouse), keyboard typing",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "imported",
+          "pass": true,
+          "documentId": "document-4b3b5b03-fcd3-4e47-8f9a-9c0bf991f5ec",
+          "sha256": "f598ba9a34bff3081413c576a092d95349090f31f161634b203a79d0c2b2e6e2",
+          "rotation": 0
+        },
+        {
+          "id": "rotated",
+          "pass": true,
+          "rotation": 90,
+          "naturalSize": {
+            "w": 1600,
+            "h": 1200
+          }
+        },
+        {
+          "id": "locked",
+          "pass": true,
+          "rotation": 90,
+          "candidate": {
+            "knownDistanceM": 4,
+            "points": [
+              {
+                "x": 399.9773002421307,
+                "y": 99.87892208361461
+              },
+              {
+                "x": 399.9773002421307,
+                "y": 499.48610896327557
+              }
+            ]
+          },
+          "rotateDisabled": true
+        },
+        {
+          "id": "page-2-independent",
+          "pass": true,
+          "page2": {
+            "rotation": 0,
+            "locked": false
+          },
+          "page1": {
+            "sheet": 0,
+            "rotation": 90,
+            "locked": true
+          }
+        },
+        {
+          "id": "measured-after-reload",
+          "pass": true,
+          "documentId": "document-4b3b5b03-fcd3-4e47-8f9a-9c0bf991f5ec",
+          "sha256": "f598ba9a34bff3081413c576a092d95349090f31f161634b203a79d0c2b2e6e2",
+          "rotation": 90,
+          "locked": true,
+          "run": {
+            "sheet": 0,
+            "points": [
+              {
+                "x": 399.9773002421307,
+                "y": 99.87892208361461
+              },
+              {
+                "x": 399.9773002421307,
+                "y": 499.48610896327557
+              }
+            ],
+            "lengthM": 4,
+            "rowText": "Run 01 · sheet 1\n4.00 m×"
+          },
+          "shownM": 4
+        },
+        {
+          "id": "browser-errors",
+          "pass": true,
+          "count": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-page-1-rotated.png",
+          "label": "Page 1 rotated clockwise before calibration: the 400 pt line now runs vertically",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 120984,
+          "sha256": "9fe393388538f0dde74af5d1fea61468b8b169ebc9c29e5814520e2343504565",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-calibration-picked.png",
+          "label": "Two ends of the 4.00 m line picked on the rotated page",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 119237,
+          "sha256": "c780f3323ea457bc692ad5c61d23f8d6fab70ae5935b4836e08e273478a55a96",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-page-2-own-orientation.png",
+          "label": "Page 2 keeps 0 degrees and no scale while page 1 stays rotated and locked",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 120594,
+          "sha256": "b5e7a6eef7473d1ac7b4495f5161185fb87f9f32ae786c530fb5d67ad5c8c217",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04a-run-picked.png",
+          "label": "After reload: the two ends of the line picked with the Run tool",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 116368,
+          "sha256": "f51efd76c16961b8c92e585279f17cba792549718f0dc7569071ccc5e8b15052",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-measured-after-reload.png",
+          "label": "After reload: page 1 still rotated and locked; the line measures 4.00 m",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 116233,
+          "sha256": "a436745b870e8ac0b16492bd5e5a9b5ae81680e6694ddf2dd0c97c8f7aadc63f",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "calDebug": [
+        {
+          "p": {
+            "x": 569.984375,
+            "y": 559.5677083333334
+          },
+          "hit": "CANVAS.plan-keyboard-canvas block h-full w-full",
+          "st": {
+            "tool": "none",
+            "pending": [],
+            "cand": 0,
+            "capture": {
+              "projectId": "job-fdc09f69-f15c-4b7f-9ec8-f19b6268c316",
+              "sourceRef": {
+                "documentId": "document-4b3b5b03-fcd3-4e47-8f9a-9c0bf991f5ec",
+                "sourceSha256": "f598ba9a34bff3081413c576a092d95349090f31f161634b203a79d0c2b2e6e2"
+              },
+              "sheet": 0,
+              "points": [
+                {
+                  "x": 399.9773002421307,
+                  "y": 99.87892208361461
+                }
+              ]
+            }
+          }
+        },
+        {
+          "p": {
+            "x": 569.984375,
+            "y": 559.9010416666667
+          },
+          "hit": "CANVAS.plan-keyboard-canvas block h-full w-full",
+          "st": {
+            "tool": "none",
+            "pending": [],
+            "cand": 1,
+            "capture": null
+          }
+        }
+      ],
+      "beforeFinish": {
+        "tool": "length",
+        "pending": [
+          {
+            "x": 399.9773002421307,
+            "y": 99.87892208361461
+          },
+          {
+            "x": 399.9773002421307,
+            "y": 499.48610896327557
+          }
+        ],
+        "traceError": null
+      }
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "imported",
+          "pass": true,
+          "documentId": "document-8bc723f5-ba08-4b63-a3ce-42e2da807937",
+          "sha256": "f598ba9a34bff3081413c576a092d95349090f31f161634b203a79d0c2b2e6e2",
+          "rotation": 0
+        },
+        {
+          "id": "rotated",
+          "pass": true,
+          "rotation": 90,
+          "naturalSize": {
+            "w": 1600,
+            "h": 1200
+          }
+        },
+        {
+          "id": "locked",
+          "pass": true,
+          "rotation": 90,
+          "candidate": {
+            "knownDistanceM": 4,
+            "points": [
+              {
+                "x": 400,
+                "y": 99.93489817454481
+              },
+              {
+                "x": 400,
+                "y": 499.7141719853825
+              }
+            ]
+          },
+          "rotateDisabled": true
+        },
+        {
+          "id": "page-2-independent",
+          "pass": true,
+          "page2": {
+            "rotation": 0,
+            "locked": false
+          },
+          "page1": {
+            "sheet": 0,
+            "rotation": 90,
+            "locked": true
+          }
+        },
+        {
+          "id": "measured-after-reload",
+          "pass": true,
+          "documentId": "document-8bc723f5-ba08-4b63-a3ce-42e2da807937",
+          "sha256": "f598ba9a34bff3081413c576a092d95349090f31f161634b203a79d0c2b2e6e2",
+          "rotation": 90,
+          "locked": true,
+          "run": {
+            "sheet": 0,
+            "points": [
+              {
+                "x": 400,
+                "y": 99.93489817454481
+              },
+              {
+                "x": 400,
+                "y": 499.7141719853825
+              }
+            ],
+            "lengthM": 4,
+            "rowText": "Run 01 · sheet 1\n4.00 m×"
+          },
+          "shownM": 4
+        },
+        {
+          "id": "browser-errors",
+          "pass": true,
+          "count": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-page-1-rotated.png",
+          "label": "Page 1 rotated clockwise before calibration: the 400 pt line now runs vertically",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 91862,
+          "sha256": "759514bd83a23942486e9d117a27635fefd941cdf78b873348f84e5ba603d871",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-calibration-picked.png",
+          "label": "Two ends of the 4.00 m line picked on the rotated page",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 91970,
+          "sha256": "cd06eb9faf93168b9d68b0e182be4d6d6d9b55b0eeb31fba7833cd6609d9f5eb",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-page-2-own-orientation.png",
+          "label": "Page 2 keeps 0 degrees and no scale while page 1 stays rotated and locked",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 80891,
+          "sha256": "2a4c2f33ab7115fcb45c2aafa8bdd96ce540fc68687c71d31e66e520833e0541",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04a-run-picked.png",
+          "label": "After reload: the two ends of the line picked with the Run tool",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 85194,
+          "sha256": "bcef809eb501d7469ab88834c4f6beec4b99c9efab54dd92def2948def07d6c9",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-measured-after-reload.png",
+          "label": "After reload: page 1 still rotated and locked; the line measures 4.00 m",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 86975,
+          "sha256": "61205c284bd236c9458007cb1e332724287f319d9e5a7d2450bf720a51f9762a",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "calDebug": [
+        {
+          "p": {
+            "x": 417,
+            "y": 571.46875
+          },
+          "hit": "CANVAS.plan-keyboard-canvas block h-full w-full",
+          "st": {
+            "tool": "none",
+            "pending": [],
+            "cand": 0,
+            "capture": {
+              "projectId": "job-9d61decc-86c0-4c79-9a03-aabf89d8ea1b",
+              "sourceRef": {
+                "documentId": "document-8bc723f5-ba08-4b63-a3ce-42e2da807937",
+                "sourceSha256": "f598ba9a34bff3081413c576a092d95349090f31f161634b203a79d0c2b2e6e2"
+              },
+              "sheet": 0,
+              "points": [
+                {
+                  "x": 400,
+                  "y": 99.93489817454481
+                }
+              ]
+            }
+          }
+        },
+        {
+          "p": {
+            "x": 417,
+            "y": 716.46875
+          },
+          "hit": "CANVAS.plan-keyboard-canvas block h-full w-full",
+          "st": {
+            "tool": "none",
+            "pending": [],
+            "cand": 1,
+            "capture": null
+          }
+        }
+      ],
+      "beforeFinish": {
+        "tool": "length",
+        "pending": [
+          {
+            "x": 400,
+            "y": 99.93489817454481
+          },
+          {
+            "x": 400,
+            "y": 499.7141719853825
+          }
+        ],
+        "traceError": null
+      }
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-29T11:55:25.397Z"
+}

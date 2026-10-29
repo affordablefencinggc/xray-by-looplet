@@ -1,0 +1,57 @@
+✔ an empty worksheet reports nothing at all, not a zero (9.3973ms)
+✔ members total per section with the order length rounded up and the mass from the supplied mass per metre (3.5651ms)
+✔ a blank mass per metre leaves the mass unknown, never zero; a reference with no value is refused (3.6738ms)
+✔ a value of 1.005 is read exactly, not as 1.004999 (1.012ms)
+✔ bad values are refused in plain words naming the row and the field (1.4028ms)
+✔ members need a section and sections need members; blank rows are skipped (0.9333ms)
+✔ a member using an unknown section is reported by the engine and not counted (0.5246ms)
+✔ the stored form schema is strict, and the screen helper never throws (2.0113ms)
+✔ calculating does not change the form it is given (0.4876ms)
+✔ bars total per diameter, order length rounds up, mass comes from the bar size list (2.1935ms)
+✔ a bar diameter with no bar size entry has unknown mass, not zero (0.4208ms)
+✔ bad bar values are refused in plain words naming the row and field (0.7489ms)
+✔ blank bar rows are skipped and an older saved draft without bar fields still opens (0.2632ms)
+✔ a bar cut length of 1.005 is read exactly (0.2986ms)
+✔ a combination is the sum of factor times load, including an opposing negative load (3.8443ms)
+✔ a mass with a supplied gravity becomes a weight in kN (0.5524ms)
+✔ a load of 0.29 is read exactly (0.4254ms)
+✔ a combination that names an unknown case, mixes units, or repeats a case shows no total (4.7489ms)
+✔ bad load values are refused in plain words naming the row and field (1.2123ms)
+✔ blank load rows are skipped and an older saved draft without load fields still opens (0.3514ms)
+✔ a joined-up model reports its node, member and part counts and the straight-line member lengths (2.4109ms)
+✔ negative and zero coordinates are accepted and compared exactly as typed (0.6542ms)
+✔ separate parts, unknown nodes, unused nodes and repeated ids are reported and not hidden (0.6061ms)
+✔ bad model values are refused in plain words naming the row and field (0.6117ms)
+✔ blank model rows are skipped and an older saved draft without model fields still opens (0.2298ms)
+✔ S-14: the record lists the inputs with sources, the equations with units, the versions and the results (1.5166ms)
+✔ S-14: a review is bound to the inputs: any change puts it out of date, and undoing the change restores it (3.6017ms)
+✖ S-14: a mass case's record shows its conversion into the kN it reports (1.2668ms)
+✔ S-14: the report text carries every part, in plain ASCII (3.6938ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 28
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 561.6227
+
+✖ failing tests:
+
+test at src\studio\industries\structural\structuralForm.test.ts:292:1
+✖ S-14: a mass case's record shows its conversion into the kN it reports (1.2668ms)
+  AssertionError [ERR_ASSERTION]: a mass case's value = mass (kg) x gravity (m/s2), in N | combination value = sum of factor x case value, in the cases' common unit
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/industries/structural/structuralForm.test.ts:297:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

@@ -1,0 +1,281 @@
+{
+  "schema": "xray.hvac.loads/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "expectRed": false,
+  "startedAt": "2026-10-29T11:49:56.678Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "ecacce736adc4e4b361e6468aa8d6f6421154cff",
+    "subject": "fix(structural): the calculation record shows a mass case's conversion from N into the kN it reports, exactly",
+    "srcChanges": ""
+  },
+  "input": "Playwright locator clicks (trusted mouse events at the control) and keyboard fill; headless installed Chrome; fresh on-disk profile per viewport",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "zone-loads",
+          "pass": true,
+          "row": [
+            "Z1",
+            "70",
+            "20",
+            "1400",
+            "720",
+            "2120",
+            "10",
+            "700",
+            "360",
+            "900",
+            "1960"
+          ]
+        },
+        {
+          "id": "benchmark-compared",
+          "pass": true,
+          "bench": "Against the benchmark Zone Load Computed (W) Benchmark (W) Difference Tolerance Result Benchmark source Z1 Heating 2120 2100 0.95% 2% (QA synthetic tolerance note) Matches QA synthetic winter benchmark A Z1 Cooling 1960 1800 8.89% 2% (QA synthetic tolerance note) Differs QA synthetic summer benchmark B"
+        },
+        {
+          "id": "no-heating-said",
+          "pass": true
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "row": [
+            "Z1",
+            "70",
+            "20",
+            "1400",
+            "720",
+            "2120",
+            "10",
+            "700",
+            "360",
+            "900",
+            "1960"
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/loads-01-inputs.png",
+          "label": "Zone Z1 elements, ventilation, gains and benchmark entered",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 123597,
+          "sha256": "6a9f465e9f691542973d6a82de55b715c0b5e433542aa4c222b629bf7534662b",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/loads-02-zone-loads.png",
+          "label": "Expected: UA 70, heating 1400 + 720 = 2120 W, cooling 700 + 360 + 900 = 1960 W",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 130733,
+          "sha256": "0da92419f44d15c41481829e63defee41fb187fc608791f3d7d7692b69523c4f",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/loads-03-benchmark.png",
+          "label": "Expected: heating matches 2100 W (0.95%), cooling differs from 1800 W by 8.89%",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 137644,
+          "sha256": "5e3810faad6b415ea55316055691029911d3d7432f353dd39559a7969dd6e9c4",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/loads-03b-benchmark-sources.png",
+          "label": "Scrolled right: heating row cites QA synthetic winter benchmark A, cooling row QA synthetic summer benchmark B",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 137297,
+          "sha256": "09e7938ca800f4964b280c1eaf77efcc880c2c245623984a342d4ae01b088b16",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/loads-04-no-heating.png",
+          "label": "Winter design 22 C above indoor 21 C: no heating load",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 146437,
+          "sha256": "88a10053d1bfbfec559b8c9eb7526dfa5dc06fc712b2aa737ba5d5767946f7ae",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/loads-05-after-reload.png",
+          "label": "After a reload: the same zone loads",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 130733,
+          "sha256": "0da92419f44d15c41481829e63defee41fb187fc608791f3d7d7692b69523c4f",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "benchRegionScrollLeft": 340,
+      "benchRows": [
+        "Z1 Heating 2120 2100 0.95% 2% (QA synthetic tolerance note) Matches QA synthetic winter benchmark A",
+        "Z1 Cooling 1960 1800 8.89% 2% (QA synthetic tolerance note) Differs QA synthetic summer benchmark B"
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "zone-loads",
+          "pass": true,
+          "row": [
+            "Z1",
+            "70",
+            "20",
+            "1400",
+            "720",
+            "2120",
+            "10",
+            "700",
+            "360",
+            "900",
+            "1960"
+          ]
+        },
+        {
+          "id": "benchmark-compared",
+          "pass": true,
+          "bench": "Against the benchmark Zone Load Computed (W) Benchmark (W) Difference Tolerance Result Benchmark source Z1 Heating 2120 2100 0.95% 2% (QA synthetic tolerance note) Matches QA synthetic winter benchmark A Z1 Cooling 1960 1800 8.89% 2% (QA synthetic tolerance note) Differs QA synthetic summer benchmark B"
+        },
+        {
+          "id": "no-heating-said",
+          "pass": true
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "row": [
+            "Z1",
+            "70",
+            "20",
+            "1400",
+            "720",
+            "2120",
+            "10",
+            "700",
+            "360",
+            "900",
+            "1960"
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/loads-01-inputs.png",
+          "label": "Zone Z1 elements, ventilation, gains and benchmark entered",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 68231,
+          "sha256": "f72b57caffdbd22dbd71664d980ae2518f135ac6dce9d4a8ac2bb6a2943cbf9d",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/loads-02-zone-loads.png",
+          "label": "Expected: UA 70, heating 1400 + 720 = 2120 W, cooling 700 + 360 + 900 = 1960 W",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 102529,
+          "sha256": "3746ceeca72f6208ede701d19b2dd1581f7d6c42866aad85c31fac63946ad1f2",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/loads-03-benchmark.png",
+          "label": "Expected: heating matches 2100 W (0.95%), cooling differs from 1800 W by 8.89%",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 104215,
+          "sha256": "47f3cd3c5c1e4d3512c25d4b620596960ee1c97ed102ef41ace47351a9886cc0",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/loads-03b-benchmark-sources.png",
+          "label": "Scrolled right: heating row cites QA synthetic winter benchmark A, cooling row QA synthetic summer benchmark B",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 103298,
+          "sha256": "69df346d436946d3c73e0d6504c1626b0ca641685527ccca51b3b35ab58dbcf0",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/loads-04-no-heating.png",
+          "label": "Winter design 22 C above indoor 21 C: no heating load",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 112371,
+          "sha256": "a8f211116db9e991e7eb3cb6089602b32c2abd4e7743c240b2204073d3d7c7fc",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/loads-05-after-reload.png",
+          "label": "After a reload: the same zone loads",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 102529,
+          "sha256": "3746ceeca72f6208ede701d19b2dd1581f7d6c42866aad85c31fac63946ad1f2",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "benchRegionScrollLeft": 110,
+      "benchRows": [
+        "Z1 Heating 2120 2100 0.95% 2% (QA synthetic tolerance note) Matches QA synthetic winter benchmark A",
+        "Z1 Cooling 1960 1800 8.89% 2% (QA synthetic tolerance note) Differs QA synthetic summer benchmark B"
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [],
+  "result": "PASS"
+}

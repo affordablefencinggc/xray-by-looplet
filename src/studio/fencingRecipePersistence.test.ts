@@ -80,3 +80,23 @@ describe("recipe decisions against a second writer and a full browser", () => {
     assert.equal(storage.values.get(fencingRecipeStorageKey("job-1")), before);
   });
 });
+
+// ---------------------------------------------------------------- B-02: a recipe write that fails is reported, so the header says so
+import { moduleSaveFailuresFor, resetModuleSaveStatus } from "./persistence/moduleSaveStatus.ts";
+
+describe("B-02 fencing recipe save status", () => {
+  it("a failed write is reported under the fencing recipes in plain words; the next confirmed write clears it", async () => {
+    resetModuleSaveStatus();
+    const jobId = "job-recipes-b02";
+    const ok = memoryStorage();
+    const full = { getItem: ok.getItem, setItem: () => { throw Object.assign(new Error("Setting the value exceeded the quota."), { name: "QuotaExceededError" }); } };
+    const recipes = await createCandidateFencingRecipeSet();
+    assert.equal((await saveFencingRecipeSet(jobId, recipes, full)).ok, false);
+    const failures = moduleSaveFailuresFor(jobId);
+    assert.deepEqual(failures.map((f) => f.module), ["recipes"]);
+    assert.match(failures[0].message, /^The fencing recipes were not saved\. This browser's storage is full/);
+    assert.equal((await saveFencingRecipeSet(jobId, recipes, ok)).ok, true);
+    assert.deepEqual(moduleSaveFailuresFor(jobId), []);
+    resetModuleSaveStatus();
+  });
+});

@@ -40,6 +40,7 @@ import { EVIDENCE_LAYERS_HINT, GLOSSARY, MODEL_VIEWS_HINT } from "./glossary";
 import { initialDesignMode, readDesignMode, writeDesignMode } from "./designMode";
 import { isAuthoredDesignExportName } from "./authoredExport";
 import { projectNameLabel, saveStateOf } from "./projectIdentity";
+import { useModuleSaveFailures } from "./persistence/moduleSaveStatus";
 import { ExportLogPanel } from "./ExportLogPanel";
 import { ModelCheckPanel } from "./ModelCheckPanel";
 import { logExport } from "./exportLogBrowser";
@@ -138,6 +139,8 @@ export function Studio() {
 
 function StudioContent() {
   const s = useStudio();
+  // B-02: module records of the open project whose last write did not land; the save chip names them instead of saying "Saved".
+  const moduleSaveFailures = useModuleSaveFailures(s.job.id);
   const projectActivityBusy = useProjectActivity(state => state.activeActivities > 0 || state.switching);
   const hydrating = (!s.persistenceHydrated && s.hydrationStatus !== "error") || s.hydrationStatus === "loading";
   const busy = useAnyBusy() || projectActivityBusy || hydrating;
@@ -345,7 +348,7 @@ function StudioContent() {
           <button type="button" className="project-name" data-untitled={projectNameLabel(s.job.name).untitled ? "true" : undefined} title="Rename this project" aria-label={`Project name: ${projectNameLabel(s.job.name).text}. Click to rename.`} onClick={() => { setRenameOnOpen(true); setProjectMenuOpen(true); }}>
             <span>{projectNameLabel(s.job.name).text}</span><Pencil size={12} aria-hidden="true" />
           </button>
-          {(() => { const save = saveStateOf({ hydrated: s.persistenceHydrated, error: Boolean(s.persistenceError), savedRevision: s.lastSavedJobRevision, revision: s.job.revision }); return <small className="save-chip" role="status" data-save-state={save.state} title={save.title}>{save.label}</small>; })()}
+          {(() => { const save = saveStateOf({ hydrated: s.persistenceHydrated, error: Boolean(s.persistenceError), savedRevision: s.lastSavedJobRevision, revision: s.job.revision, moduleFailures: moduleSaveFailures }); return <small className="save-chip" role="status" data-save-state={save.state} title={save.title}>{save.label}</small>; })()}
         </div>
         <div className="studio-header-actions ml-auto flex items-center gap-2">
           <McpConnectionButton />

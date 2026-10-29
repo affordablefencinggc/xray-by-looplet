@@ -1,0 +1,172 @@
+{
+  "note": "Each break was applied alone to the committed source at a12ceff24, canvasKeyboard.test.ts was run, and the file was restored. Every break turned at least one test red.",
+  "total": 15,
+  "red": 15,
+  "mutations": [
+    {
+      "file": "src/studio/canvasKeyboard.ts",
+      "test": "src/studio/canvasKeyboard.test.ts",
+      "name": "a key step ignores the zoom",
+      "from": "return [(box.left + next.x - m.e) / m.a, (box.top + next.y - m.f) / m.d];",
+      "to": "return [box.left + next.x - m.e, box.top + next.y - m.f];",
+      "failCount": 1,
+      "failingTests": [
+        "U-05 Design: a key step is screen pixels, so the same step is fewer millimetres when zoomed in; the cross-hair stays on the visible plan"
+      ]
+    },
+    {
+      "file": "src/studio/canvasKeyboard.ts",
+      "test": "src/studio/canvasKeyboard.test.ts",
+      "name": "the cross-hair can leave the plan",
+      "from": "const next = moveCursor(on, dx, dy, box);",
+      "to": "const next = on ? { x: on.x + dx, y: on.y + dy } : moveCursor(null, dx, dy, box);",
+      "failCount": 1,
+      "failingTests": [
+        "U-05 Design: a key step is screen pixels, so the same step is fewer millimetres when zoomed in; the cross-hair stays on the visible plan"
+      ]
+    },
+    {
+      "file": "src/studio/canvasKeyboard.ts",
+      "test": "src/studio/canvasKeyboard.test.ts",
+      "name": "screen position drops the plan offset",
+      "from": "return { clientX: m.a * point[0] + m.e, clientY: m.d * point[1] + m.f };",
+      "to": "return { clientX: m.a * point[0], clientY: m.d * point[1] };",
+      "failCount": 1,
+      "failingTests": [
+        "U-05 Design: a key step is screen pixels, so the same step is fewer millimetres when zoomed in; the cross-hair stays on the visible plan"
+      ]
+    },
+    {
+      "file": "src/studio/canvasKeyboard.ts",
+      "test": "src/studio/canvasKeyboard.test.ts",
+      "name": "a refused placement is not reported",
+      "from": "  if (after.error) return `Not placed: ${after.error}`;\n",
+      "to": "",
+      "failCount": 1,
+      "failingTests": [
+        "U-05 Design: after Enter the announcement says what actually happened, never claiming a placement that did not take"
+      ]
+    },
+    {
+      "file": "src/studio/canvasKeyboard.ts",
+      "test": "src/studio/canvasKeyboard.test.ts",
+      "name": "an added object is not reported",
+      "from": "if (after.revision > before.revision) return",
+      "to": "if (false) return",
+      "failCount": 1,
+      "failingTests": [
+        "U-05 Design: after Enter the announcement says what actually happened, never claiming a placement that did not take"
+      ]
+    },
+    {
+      "file": "src/studio/canvasKeyboard.ts",
+      "test": "src/studio/canvasKeyboard.test.ts",
+      "name": "an empty selection is announced as selected",
+      "from": "return after.selection ? `Selected: ${after.selection}.` : \"Nothing selected.\";",
+      "to": "return `Selected: ${after.selection}.`;",
+      "failCount": 1,
+      "failingTests": [
+        "U-05 Design: after Enter the announcement says what actually happened, never claiming a placement that did not take"
+      ]
+    },
+    {
+      "file": "src/studio/canvasKeyboard.ts",
+      "test": "src/studio/canvasKeyboard.test.ts",
+      "name": "the finish hint comes too early",
+      "from": "after.boundaryPoints >= 3 ?",
+      "to": "after.boundaryPoints >= 1 ?",
+      "failCount": 1,
+      "failingTests": [
+        "U-05 Design: after Enter the announcement says what actually happened, never claiming a placement that did not take"
+      ]
+    },
+    {
+      "file": "src/studio/canvasKeyboard.ts",
+      "test": "src/studio/canvasKeyboard.test.ts",
+      "name": "millimetres rounded to whole numbers",
+      "from": "String(Math.round(value * 10) / 10 || 0)",
+      "to": "String(Math.round(value) || 0)",
+      "failCount": 1,
+      "failingTests": [
+        "U-05 Design: the announcement gives the position in millimetres, the snap and the distance from the last point"
+      ]
+    },
+    {
+      "file": "src/studio/canvasKeyboard.ts",
+      "test": "src/studio/canvasKeyboard.test.ts",
+      "name": "an unknown snap is read out raw",
+      "from": "DESIGN_SNAP_WORDS[input.snapKind] ?? \"a point\"",
+      "to": "DESIGN_SNAP_WORDS[input.snapKind] ?? input.snapKind",
+      "failCount": 1,
+      "failingTests": [
+        "U-05 Design: the announcement gives the position in millimetres, the snap and the distance from the last point"
+      ]
+    },
+    {
+      "file": "src/studio/architect/ArchitectWorkspace.tsx",
+      "test": "src/studio/canvasKeyboard.test.ts",
+      "name": "a mouse click no longer goes through pickAt",
+      "from": "      pickAt(g.target, g.how);\n      return;",
+      "to": "      if (g.target) setSelection(combineSelection(selection, [g.target], g.how));\n      else if (g.how === \"replace\") setSelection([]);\n      return;",
+      "failCount": 1,
+      "failingTests": [
+        "U-05 Design: the Design plan is focusable, described, announces in a live region and places through place(), the function a click calls"
+      ]
+    },
+    {
+      "file": "src/studio/architect/ArchitectWorkspace.tsx",
+      "test": "src/studio/canvasKeyboard.test.ts",
+      "name": "Enter does not go through place()",
+      "from": "else place(kbPoint, target);",
+      "to": "else setAnchor(kbPoint);",
+      "failCount": 1,
+      "failingTests": [
+        "U-05 Design: the Design plan is focusable, described, announces in a live region and places through place(), the function a click calls"
+      ]
+    },
+    {
+      "file": "src/studio/architect/ArchitectWorkspace.tsx",
+      "test": "src/studio/canvasKeyboard.test.ts",
+      "name": "the snap marker takes picks again",
+      "from": "strokeWidth=\"14\"\n                      pointerEvents=\"none\"",
+      "to": "strokeWidth=\"14\"",
+      "failCount": 1,
+      "failingTests": [
+        "U-05 Design: the Design plan is focusable, described, announces in a live region and places through place(), the function a click calls"
+      ]
+    },
+    {
+      "file": "src/studio/architect/ArchitectWorkspace.tsx",
+      "test": "src/studio/canvasKeyboard.test.ts",
+      "name": "the plan is not described",
+      "from": "aria-describedby={keyboardHelpId}\n",
+      "to": "",
+      "failCount": 1,
+      "failingTests": [
+        "U-05 Design: the Design plan is focusable, described, announces in a live region and places through place(), the function a click calls"
+      ]
+    },
+    {
+      "file": "src/studio/architect/ArchitectWorkspace.tsx",
+      "test": "src/studio/canvasKeyboard.test.ts",
+      "name": "the plan does not listen to keys",
+      "from": "onKeyDown={planKeyDown}\n",
+      "to": "",
+      "failCount": 1,
+      "failingTests": [
+        "U-05 Design: the Design plan is focusable, described, announces in a live region and places through place(), the function a click calls"
+      ]
+    },
+    {
+      "file": "src/studio/canvasKeyboard.css",
+      "test": "src/studio/canvasKeyboard.test.ts",
+      "name": "the plan is text-selectable again",
+      "from": ".architect-plan { -webkit-user-select: none; user-select: none; }\n",
+      "to": "",
+      "failCount": 1,
+      "failingTests": [
+        "U-05 Design: the Design plan is focusable, described, announces in a live region and places through place(), the function a click calls"
+      ]
+    }
+  ]
+}

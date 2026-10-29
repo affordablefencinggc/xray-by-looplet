@@ -1,0 +1,45 @@
+ok no-rate decisions are exclusive, bound to the material and require review after rebuild (20.8223ms)
+ok derived quantities use exact decimals and whole-unit rounding up (0.2438ms)
+ok mapped materials price themselves and a new material commit updates the same lines (5.6231ms)
+ok an unchanged register is a no-op, and removed materials or mappings drop their linked line (2.6287ms)
+ok mappings must point at an active saved rate and stay unique per material (3.1116ms)
+ok P-06: a quoted-only material is neither priced nor unavailable, stays unpriced, and keeps its own state through the quote (530.8792ms)
+ok preview lists rate change, unit mismatch, missing code and keeps manual overrides, without mutating (18.2256ms)
+ok a different currency is never applied (3.8317ms)
+ok apply re-pins only changing lines and undo restores the previous pins exactly (4.8478ms)
+ok undo refuses when a line was re-pinned or removed after the apply, but keeps later quantity edits (1.7137ms)
+ok a stale plan is refused (0.8965ms)
+ok an archived or missing revision cannot be applied (1.5075ms)
+ok the undo record survives a save and reload through the persistence layer (2.1828ms)
+ok lines priced from the material register are skipped, so a later material sync cannot silently undo an apply (11.6292ms)
+ok removing a price book: the preview lists every line from it, kept lines and material-register lines stay, nothing changes until it is applied (2.4978ms)
+ok apply removes the lines and records an exact undo; undo puts the same lines back in the same places; the undo survives a reload (3.1925ms)
+ok several removals are kept and undone newest first, each putting its lines back exactly, also after a reload (3.4244ms)
+ok the 10 most recent removals are kept; an older one drops out of the history and its lines stay removed (6.2481ms)
+ok a removal can archive the book it emptied; undo puts the lines back and makes the book active again (3.0136ms)
+ok the book is not archived while anything still uses it, or when it is archived already; a refused archive changes nothing (1.7877ms)
+ok a removal saved before the history existed (lastRemoval) still loads and undoes, and a new removal keeps it in the history (1.676ms)
+ok removal is refused when nothing would go, when the preview is stale, and undo refuses when a removed line's identity is back (1.7018ms)
+ok Estimate shows the removal section beside the apply section, with its preview, keep, remove and undo controls (1.1217ms)
+ok CSV handles BOM, quoted commas, escaped quotes and physical multiline provenance (5.4322ms)
+ok separator is explicit; malformed CSV and ambiguous mapping are blocked (1.5343ms)
+ok invalid prices, missing units, duplicate SKU and irregular row lengths fail without partial save (1.0712ms)
+ok provenance metadata and source mapping are validated, including leap dates (3.6279ms)
+ok revisions preserve original rates and applied worksheet references (5.2062ms)
+ok money calculation uses exact decimal arithmetic and explicit half-up rounding (1.1515ms)
+ok storage is job-scoped, preserves legacy rates and rejects stale writes (2.0881ms)
+ok corrupt and quota-failed storage is preserved; no phantom saved revision (1.0213ms)
+ok export records provenance and escapes spreadsheet formulas (0.6995ms)
+ok worksheet totals sum rounded lines and keep currencies and tax bases separate (3.1727ms)
+ok E-02: each bad row is reported once by its physical line in plain words, with no schema jargon (0.3798ms)
+ok P-05: pack size, stock and delivery are read in the supplier's own words, and a blank cell stays not stated (1.2952ms)
+ok P-05: sheets without condition columns import and export exactly as before (0.3575ms)
+ok P-05: conditions are validated and never inferred (0.663ms)
+# tests 37
+# suites 0
+# pass 37
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 777.3745

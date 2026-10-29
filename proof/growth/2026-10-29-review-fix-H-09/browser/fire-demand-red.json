@@ -1,0 +1,72 @@
+{
+  "schema": "xray.fire.demand/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "expectRed": true,
+  "startedAt": "2026-10-29T11:51:44.847Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "ecacce736adc4e4b361e6468aa8d6f6421154cff",
+    "subject": "fix(structural): the calculation record shows a mass case's conversion from N into the kN it reports, exactly",
+    "srcChanges": "M src/studio/industries/fire/fireForm.ts"
+  },
+  "input": "Playwright locator clicks (trusted mouse events at the control) and keyboard fill; headless installed Chrome; fresh on-disk profile per viewport",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/fire-00-basis-only-review-refused.png",
+          "label": "Expected: a basis with no figures cannot be reviewed; Enter the figures before recording a review.",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 131150,
+          "sha256": "80618614388a249855257f0265f325f7aa6b7e1aeb38667c4f47e1eb6c92c337",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [],
+      "screenshots": [
+        {
+          "file": "runs-red/tablet-834x1112/fire-00-basis-only-review-refused.png",
+          "label": "Expected: a basis with no figures cannot be reviewed; Enter the figures before recording a review.",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 87784,
+          "sha256": "b85578704d44c20b00a756c1fc31503a62c0247d4d5ebc684d8859af1358a99b",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [
+    {
+      "run": "desktop-1280x800",
+      "error": "the review of a basis alone is refused: \"\" + actual - expected  + '' - 'Enter the figures before recording a review.' "
+    },
+    {
+      "run": "tablet-834x1112",
+      "error": "the review of a basis alone is refused: \"\" + actual - expected  + '' - 'Enter the figures before recording a review.' "
+    }
+  ],
+  "result": "RED-AS-EXPECTED"
+}
