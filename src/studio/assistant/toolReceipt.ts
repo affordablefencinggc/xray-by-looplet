@@ -46,6 +46,54 @@ const TITLES: Record<string, string> = {
   read_assistant_file: "Read an attached file",
 };
 
+/**
+ * What a row that has not completed (running, refused or failed) says: the action attempted, never the done title, so a refused
+ * row cannot read as done. A tool the permission prompt names uses the prompt's own words (permissions.ts TOOL_TITLES; the test
+ * holds the two equal).
+ */
+const ATTEMPTS: Record<string, string> = {
+  calculate_draft_roof_area: "Calculate draft roof areas",
+  calculate_draft_roof_sheet_coverage: "Calculate draft roof sheet coverage",
+  calculate_draft_duct_wrap: "Calculate draft duct wrap",
+  calculate_draft_duct_material: "Calculate draft duct material",
+  classify_draft_quantities: "Classify draft quantities",
+  calculate_draft_plumbing: "Calculate draft plumbing",
+  read_project_context: "Read the project context",
+  read_source_geometry: "Read PDF coordinates with Python",
+  prepare_source_room: "Prepare a source-aligned room overlay",
+  search_standards_library: "Search NCC and housing references",
+  navigate_workspace: "Move the workspace",
+  read_architect_design: "Read the architectural design",
+  draw_architect_elements: "Draw design elements",
+  edit_architect_elements: "Edit design elements",
+  undo_architect_change: "Undo the last design change",
+  capture_workspace_image: "Capture the 3D view",
+  save_project: "Save the project",
+  control_draftsman: "Drive the drafting animation",
+  read_draftsman_status: "Read the Magic Pencil status",
+  read_workbench_structure: "Read how X-Ray is organised",
+  read_source_building: "Read the source building",
+  read_source_sheets: "Read the sheet register",
+  manage_source_sheet: "Change a sheet",
+  read_takeoff_evidence: "Read the takeoff evidence",
+  read_price_books: "Read the price books",
+  capture_project_backup: "Save a workspace backup",
+  calibrate_source_sheet: "Calibrate a sheet",
+  trace_takeoff_run: "Trace a run",
+  review_takeoff_item: "Record a takeoff review",
+  remove_takeoff_trace: "Remove a trace",
+  import_price_book: "Import a price book",
+  export_design_file: "Export a design file",
+  generate_render_visualisation: "Generate a render illustration",
+  show_design_in_model: "Show the design in the 3D model",
+  hide_designed_model: "Return the Model viewer to source reconstructions",
+  web_search: "Search the web",
+  read_workflow_route: "Read the workflow route",
+  read_work_packet: "Read the task record",
+  read_work_packet_event: "Read the task history",
+  read_assistant_file: "Read an attached file",
+};
+
 export type ToolReceiptView = { title: string; status: "running" | "done" | "failed"; summary: string; detail: string | null };
 
 const humanise = (name: string) => name.replace(/_/g, " ").replace(/^\w/, c => c.toUpperCase());
@@ -245,8 +293,9 @@ export function describeToolReceipt(entry: { toolName?: string; text: string; fa
   const name = entry.toolName ?? "tool";
   const body = receiptBody(entry.text);
   const appPreflight = entry.executionOrigin === "app-preflight" || body !== entry.text;
-  const title = (appPreflight ? "App preflight (not a model call): " : "") + (TITLES[name] ?? humanise(name));
-  if (/^Running .*…$/.test(body.trim())) return { title, status: "running", summary: "Working…", detail: null };
+  const prefix = appPreflight ? "App preflight (not a model call): " : "";
+  const title = prefix + (TITLES[name] ?? humanise(name)), attempt = prefix + (ATTEMPTS[name] ?? humanise(name));
+  if (/^Running .*…$/.test(body.trim())) return { title: attempt, status: "running", summary: "Working…", detail: null };
   if (entry.failed) {
     const r = parse(body);
     // A refusal payload is written for the model to read, not for a person. Rendering it verbatim
@@ -257,7 +306,7 @@ export function describeToolReceipt(entry: { toolName?: string; text: string; fa
         ? describeRefusal(r)
         : r || looksStructured(body) ? "This step failed." : body;
     const line = message.trim().split("\n")[0];
-    return { title, status: "failed", summary: line.length > 200 ? line.slice(0, 199) + "…" : line, detail: null };
+    return { title: attempt, status: "failed", summary: line.length > 200 ? line.slice(0, 199) + "…" : line, detail: null };
   }
   return { title, status: "done", summary: summariseReceipt(name, body) || "Completed", detail: null };
 }
