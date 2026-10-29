@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { priceBookError, type PriceBookLibrary } from "./priceBooks.ts";
 import { RfqSection } from "./RfqSection.tsx";
+import "./procurement.css";
 import { PROCUREMENT_ATTRIBUTES, PROCUREMENT_ATTRIBUTE_LABELS, alternativeRefusal, type ProcurementAttribute, type ProcurementAttributes } from "./procurement.ts";
 import { acceptProductMatch, addRequestedItem, approveAlternative, cleanAttributes, previewProductMatch, removeProductMatch, removeRequestedItem } from "./procurementActions.ts";
 
