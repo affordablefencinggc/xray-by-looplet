@@ -237,3 +237,13 @@ commit `3fe46217`. Code: `src/studio/industries/projectRecords.ts`; `src/studio/
 `src/studio/industries/construction/rfiRegister.ts`; `src/studio/industries/construction/constructionForm.ts`;
 `src/studio/industries/construction/ConstructionDraftPanel.tsx`; `src/studio/industries/construction/ConstructionDraftResult.tsx`;
 `src/studio/industries/construction/constructionForm.test.ts`. Re-proof: `proof/growth/2026-10-29-field-F-02/README.md`.
+
+## Re-run on `e0e05f81` (chief points 1 and 2, `feature/field-photo-bytes`)
+
+That branch changes `constructionForm.ts` and `ConstructionDraftResult.tsx`, which this row lists (punch evidence, report
+attachments, observation photos and three result notes; the RFI code is untouched). The same journey was re-run unchanged on
+`e0e05f81`, the branch merged with integration `3d714f1b` (wave 13a): **PASS**, 9 checks at each size, 0 browser errors,
+`srcChanges` empty (`browser/f02-rfi-register-at-e0e05f81.json`, captures under `runs-f02-rfi-register-at-e0e05f81/`; tablet
+`05-result-superseded.png` read). Proposed re-pin text if that branch
+is merged: as in the re-pin above, with code commit `e0e05f81` (the merged tip run) and the re-proof
+`proof/growth/2026-10-29-field-photo-bytes/README.md` added.

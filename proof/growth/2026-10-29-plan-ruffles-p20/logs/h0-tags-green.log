@@ -1,0 +1,162 @@
+# GREEN: openingTagReadoutModel.ts restored
+TAP version 13
+# Subtest: a model read the ordinary way has nothing to add
+ok 1 - a model read the ordinary way has nothing to add
+  ---
+  duration_ms: 3.5127
+  type: 'test'
+  ...
+# Subtest: tinted and thick walls are said in the view, with the figures the scene carries
+ok 2 - tinted and thick walls are said in the view, with the figures the scene carries
+  ---
+  duration_ms: 0.6329
+  type: 'test'
+  ...
+# Subtest: the sheets left out for want of a scale are counted in words, and an older result or a fully read set says nothing
+ok 3 - the sheets left out for want of a scale are counted in words, and an older result or a fully read set says nothing
+  ---
+  duration_ms: 0.2339
+  type: 'test'
+  ...
+# Subtest: sheets that have a scale but were not checked, because the set was too big to read in one go, are counted with the others
+ok 4 - sheets that have a scale but were not checked, because the set was too big to read in one go, are counted with the others
+  ---
+  duration_ms: 0.185
+  type: 'test'
+  ...
+# Subtest: a plan drawn tilted on the sheet says so, with the angle rounded, and a square one says nothing
+ok 5 - a plan drawn tilted on the sheet says so, with the angle rounded, and a square one says nothing
+  ---
+  duration_ms: 0.3334
+  type: 'test'
+  ...
+# Subtest: walls read at another angle are counted with their angles in words, singular and plural, after the tilt note
+ok 6 - walls read at another angle are counted with their angles in words, singular and plural, after the tilt note
+  ---
+  duration_ms: 0.4857
+  type: 'test'
+  ...
+# Subtest: an outline that was thinned to fit says how many shapes were left out, how far the longest of them reaches, and what is drawn
+ok 7 - an outline that was thinned to fit says how many shapes were left out, how far the longest of them reaches, and what is drawn
+  ---
+  duration_ms: 18.253
+  type: 'test'
+  ...
+# Subtest: shapes that were left out are counted in words, singular and plural
+ok 8 - shapes that were left out are counted in words, singular and plural
+  ---
+  duration_ms: 0.4132
+  type: 'test'
+  ...
+# Subtest: the opening count says how many are doors, windows and not classified
+ok 9 - the opening count says how many are doors, windows and not classified
+  ---
+  duration_ms: 0.3058
+  type: 'test'
+  ...
+# Subtest: the line about the openings is shown with the model, and not for an older scene
+ok 10 - the line about the openings is shown with the model, and not for an older scene
+  ---
+  duration_ms: 0.4792
+  type: 'test'
+  ...
+# Subtest: a sheet with window and door tags says how many openings the tags sized and which tags found no opening
+ok 11 - a sheet with window and door tags says how many openings the tags sized and which tags found no opening
+  ---
+  duration_ms: 0.4955
+  type: 'test'
+  ...
+# Subtest: a sheet whose marks are sized by an opening schedule says so, and says plainly when no opening was found for them
+ok 12 - a sheet whose marks are sized by an opening schedule says so, and says plainly when no opening was found for them
+  ---
+  duration_ms: 0.2317
+  type: 'test'
+  ...
+# Subtest: a sheet whose tags are the drawing office's shorthand says how they read, that overhead doors set no head, and that no opening was made from a tag
+ok 13 - a sheet whose tags are the drawing office's shorthand says how they read, that overhead doors set no head, and that no opening was made from a tag
+  ---
+  duration_ms: 0.2769
+  type: 'test'
+  ...
+# Subtest: a tag beside an opening of another width is not called missing: both readings are said, and only tags away from every opening are missing
+ok 14 - a tag beside an opening of another width is not called missing: both readings are said, and only tags away from every opening are missing
+  ---
+  duration_ms: 0.213
+  type: 'test'
+  ...
+# Subtest: windows read only from their drawn glazing are said so, with the warning that a sliding glass door looks the same, and a sheet without any says nothing new
+ok 15 - windows read only from their drawn glazing are said so, with the warning that a sliding glass door looks the same, and a sheet without any says nothing new
+  ---
+  duration_ms: 0.3236
+  type: 'test'
+  ...
+# Subtest: the viewer shows these notes and the classified opening count in the view itself
+ok 16 - the viewer shows these notes and the classified opening count in the view itself
+  ---
+  duration_ms: 0.5979
+  type: 'test'
+  ...
+# Subtest: once the model is on screen the reading's notes sit under it, and above it only while no model is shown
+ok 17 - once the model is on screen the reading's notes sit under it, and above it only while no model is shown
+  ---
+  duration_ms: 0.7933
+  type: 'test'
+  ...
+# Subtest: the sheet's own dimensions agreeing with the model on both directions are said in words with both figures
+ok 18 - the sheet's own dimensions agreeing with the model on both directions are said in words with both figures
+  ---
+  duration_ms: 0.2889
+  type: 'test'
+  ...
+# Subtest: agreement in one direction only supports the scale there and does not call the other direction wrong
+ok 19 - agreement in one direction only supports the scale there and does not call the other direction wrong
+  ---
+  duration_ms: 0.27
+  type: 'test'
+  ...
+# Subtest: a sheet with no dimension strings, or none that agree, says nothing
+ok 20 - a sheet with no dimension strings, or none that agree, says nothing
+  ---
+  duration_ms: 0.3806
+  type: 'test'
+  ...
+# Subtest: the view shows the dimension line under the openings line and only when there is one
+ok 21 - the view shows the dimension line under the openings line and only when there is one
+  ---
+  duration_ms: 0.5911
+  type: 'test'
+  ...
+# Subtest: each opening a tag sized is listed with the tag as printed, what it states and how its code was read, and how the opening is drawn; nothing else is listed
+ok 22 - each opening a tag sized is listed with the tag as printed, what it states and how its code was read, and how the opening is drawn; nothing else is listed
+  ---
+  duration_ms: 0.622
+  type: 'test'
+  ...
+# Subtest: a printed size tag, a schedule mark and a door with no stated height read in their own words
+ok 23 - a printed size tag, a schedule mark and a door with no stated height read in their own words
+  ---
+  duration_ms: 0.2665
+  type: 'test'
+  ...
+# Subtest: Show on plan marks the tagged opening on its sheet, and the 2D outline writes the tag where the sheet prints it with a line to its opening
+ok 24 - Show on plan marks the tagged opening on its sheet, and the 2D outline writes the tag where the sheet prints it with a line to its opening
+  ---
+  duration_ms: 0.6339
+  type: 'test'
+  ...
+# Subtest: the live viewer lists the tags under the model, writes them on the 2D outline, and Show on plan goes to the outline with the opening marked
+ok 25 - the live viewer lists the tags under the model, writes them on the 2D outline, and Show on plan goes to the outline with the opening marked
+  ---
+  duration_ms: 0.6018
+  type: 'test'
+  ...
+1..25
+# tests 25
+# suites 0
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 556.9124
+# exit 0

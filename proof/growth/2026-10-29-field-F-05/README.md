@@ -142,3 +142,23 @@ Seen in passing, not part of this lane: on desktop the Inspection photos card's 
 > `src/studio/industries/construction/constructionForm.ts`; `src/studio/industries/construction/ConstructionDraftPanel.tsx`;
 > `src/studio/industries/construction/ConstructionDraftResult.tsx`; `src/studio/industries/projectRecords.ts`;
 > `src/studio/industries/construction/constructionDsrForm.test.ts`. Proof: `proof/growth/2026-10-29-field-F-05/README.md`.
+
+## Chief points 1 and 2 (2026-10-29): a stored photo counts only on verified bytes; a removed photo proves nothing
+
+The behaviour in step 6 above changed in `d3cb9d5b` on `feature/field-photo-bytes`. A photo chosen as T9's evidence or as DSR-1's
+attachment now counts only while it is in the project and this device holds its bytes, verified against its fingerprint (as
+review finding 6 did for observations). A removed photo is not counted: T9, left with no evidence that counts, is counted open
+("Task T9 is marked closed, but none of its evidence counts, so it is counted as open."), and DSR-1 counts 0 attachments. The
+proof, with a corrupt-bytes fault and an expected red, is `proof/growth/2026-10-29-field-photo-bytes/README.md`.
+
+Step 6 of `browser/f05-f04-photos.mjs` was updated to the new sentences and counts; the runs pinned to `5a9029f0` above recorded
+the earlier sentences. The updated journey was run on `e0e05f81`: **PASS** at desktop 1280x800 and tablet 834x1112, 0 browser
+errors, `srcChanges` empty (`browser/f05-f04-photos-at-e0e05f81.json`, captures under `runs-f05-f04-photos-at-e0e05f81/`; desktop
+`06-photo-removed.png` read).
+
+Proposed wording, if the chief applies the rows above: for F-05 replace "a photo no longer in the project is reported and the
+stored fingerprint kept" with "a photo counts only while it is in the project and this device holds its verified bytes; a photo
+removed or not verified is reported and not counted, and a task left with no evidence that counts is counted open". For F-04
+replace "a photo no longer in the project is reported and the stored details kept" with "a photo counts only while it is in the
+project and this device holds its verified bytes; one removed or not verified is reported and not counted as an attachment".
+Code commits `d3cb9d5b` and `78a70f76`; add `proof/growth/2026-10-29-field-photo-bytes/README.md` to the proof.
