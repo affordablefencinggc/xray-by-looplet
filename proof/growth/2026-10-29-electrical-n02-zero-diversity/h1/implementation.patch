@@ -2,10 +2,7 @@ diff --git a/src/studio/industries/electrical/electricalForm.ts b/src/studio/ind
 index 15d6aead2..70ff4ec8f 100644
 --- a/src/studio/industries/electrical/electricalForm.ts
 +++ b/src/studio/industries/electrical/electricalForm.ts
-@@ -455,6 +455,14 @@ function optionalOperandFrom(form: OperandForm | undefined, label: string): { va
-   return operandFrom(form, label);
- }
-
+@@ -457,0 +458,8 @@ function optionalOperandFrom(form: OperandForm | undefined, label: string): { va
 +/** A sourced diversity factor may be zero, but is never defaulted and cannot exceed one. */
 +function optionalDiversityFactorFrom(form: OperandForm | undefined, label: string): { value: number; sourceReference: string } | undefined {
 +  const supplied = optionalNonnegativeOperandFrom(form, label);
@@ -14,56 +11,24 @@ index 15d6aead2..70ff4ec8f 100644
 +  return supplied;
 +}
 +
- /** An optional supplied nonnegative drop; zero remains a sourced value, not a blank. */
- function optionalNonnegativeOperandFrom(form: OperandForm | undefined, label: string): { value: number; sourceReference: string } | undefined {
-   if (form === undefined) return undefined;
-@@ -643,7 +651,7 @@ function parseBoardFeedRows(boards: ElectricalForm["boards"]): ElectricalBoardFe
-     const feedIsBlank = board.feedType === "not stated"
-       && rowIsBlank([board.boardId, board.feedFromBoardId, board.feedDiversityFactor, board.incomingSubmainDropV]);
-     if (feedIsBlank) return [];
+@@ -646 +654 @@ function parseBoardFeedRows(boards: ElectricalForm["boards"]): ElectricalBoardFe
 -    const diversityFactor = optionalOperandFrom(board.feedDiversityFactor, `Board ${index + 1} feed diversity factor`);
 +    const diversityFactor = optionalDiversityFactorFrom(board.feedDiversityFactor, `Board ${index + 1} feed diversity factor`);
-     const submainDropV = optionalNonnegativeOperandFrom(board.incomingSubmainDropV, `Board ${index + 1} incoming submain drop`);
-     return [{
-       boardId: requiredText(board.boardId, `Board ${index + 1} id`),
-@@ -1080,7 +1088,7 @@ export function calculateElectricalForm(form: unknown, planRoutes?: ContainmentP
-     }),
-     loadSchedule: loads.length === 0 ? null : calculateLoadScheduleDraft({
-       loads: loads.map((load, index) => {
+@@ -1083 +1091 @@ export function calculateElectricalForm(form: unknown, planRoutes?: ContainmentP
 -        const diversity = optionalOperandFrom(load.diversityFactor, "Load " + (index + 1) + " diversity factor");
 +        const diversity = optionalDiversityFactorFrom(load.diversityFactor, "Load " + (index + 1) + " diversity factor");
-         return {
-           circuitId: requiredText(load.circuitId, "Load " + (index + 1) + " circuit"),
-           boardId: requiredText(load.boardId, "Load " + (index + 1) + " board"),
 diff --git a/src/studio/industries/electrical/loadSchedule.ts b/src/studio/industries/electrical/loadSchedule.ts
 index 5261edfef..f9b90177f 100644
 --- a/src/studio/industries/electrical/loadSchedule.ts
 +++ b/src/studio/industries/electrical/loadSchedule.ts
-@@ -7,6 +7,10 @@ const operand = (max = Number.MAX_SAFE_INTEGER) => z.object({
-   value: z.number().finite().positive().max(max),
-   sourceReference: text,
- }).strict();
+@@ -9,0 +10,4 @@ const operand = (max = Number.MAX_SAFE_INTEGER) => z.object({
 +const diversityFactorOperand = z.object({
 +  value: z.number().finite().min(0).max(1),
 +  sourceReference: text,
 +}).strict();
- const nonnegativeOperand = (max = Number.MAX_SAFE_INTEGER) => z.object({
-   value: z.number().finite().min(0).max(max),
-   sourceReference: text,
-@@ -23,7 +27,7 @@ const loadSchema = z.object({
-   phase: circuitPhaseSchema.default("not stated"),
-   connectedKw: operand(Number.MAX_SAFE_INTEGER),
-   // Supplied by the designer from a cited basis; never defaulted here. 1 means no diversity.
+@@ -26 +30 @@ const loadSchema = z.object({
 -  diversityFactor: operand(1).optional(),
 +  diversityFactor: diversityFactorOperand.optional(),
- }).strict();
-
- const declaredTotalSchema = z.object({
-@@ -47,7 +51,7 @@ const boardFeedSchema = z.object({
-   boardId: text,
-   feedType: z.enum(["not stated", "supply", "board"]),
-   feedFromBoardId: z.string().trim().max(200),
+@@ -50 +54 @@ const boardFeedSchema = z.object({
 -  diversityFactor: operand(1).optional(),
 +  diversityFactor: diversityFactorOperand.optional(),
-   submainDropV: nonnegativeOperand().optional(),
- }).strict();
