@@ -59,6 +59,7 @@ import {
   MAX_ARCHITECT_HISTORY_STEPS,
 } from "./history.ts";
 import { describeArchitectChange, roomBoundariesChanged, wallDeletionEffects } from "./editingFeedback.ts";
+import { combineSelection, describeSelection, rectOf, selectInRect } from "./selection.ts";
 import { describeDesignError } from "./designProblems.ts";
 import {
   snapPoint,
@@ -165,7 +166,7 @@ export function ArchitectWorkspace() {
     })),
     [ready, setReady] = useState(false),
     [tool, setTool] = useState<Tool>("select"),
-    [selected, setSelected] = useState<string | null>(null),
+    [selection, setSelection] = useState<string[]>([]),
     [levelId, setLevelId] = useState(""),
     [view, setView] = useState<View>("plan"),
     [panel, setPanel] = useState<"draw" | "schedule" | "materials" | "sheets" | "ai">("draw"),
@@ -186,7 +187,15 @@ export function ArchitectWorkspace() {
     [viewBox, setViewBox] = useState([-1500, -1500, 12000, 9000]),
     [operationDistance, setOperationDistance] = useState(1500),
     [boundary, setBoundary] = useState(""),
-    [gridAxis, setGridAxis] = useState<"x" | "y">("x");
+    [gridAxis, setGridAxis] = useState<"x" | "y">("x"),
+    [deleteRequest, setDeleteRequest] = useState(0),
+    [marquee, setMarquee] = useState<{ a: Point; b: Point } | null>(null);
+  // C-07: a selection is a list of ids. One object selected is the single selection the screens have always had (`selected`); several are edited together by the inspector selection panel.
+  const selected = selection.length === 1 ? selection[0] : null;
+  const setSelected = (id: string | null) => setSelection(id ? [id] : []);
+  const selectionSet = useMemo(() => new Set(selection), [selection]);
+  /** A press on the plan in the Select tool is a click or the start of a marquee; which it was is known when the pointer has moved or is released. */
+  const gesture = useRef<{ start: Point; startClient: [number, number]; target: string | null; how: "replace" | "add" | "toggle"; dragging: boolean } | null>(null);
   const svg = useRef<SVGSVGElement>(null),
     restore = useRef<HTMLInputElement>(null),
     undo = useRef<ArchitectProject[]>([]),
@@ -587,7 +596,29 @@ export function ArchitectWorkspace() {
     if (e.button !== 0) return;
     const target =
       (e.target as Element).closest("[data-entity-id]")?.getAttribute("data-entity-id") ?? null;
+    if (tool === "select" && view === "plan" && !session.blocked) {
+      gesture.current = { start: toPoint(e), startClient: [e.clientX, e.clientY], target, how: e.shiftKey ? "add" : e.ctrlKey || e.metaKey ? "toggle" : "replace", dragging: false };
+      e.currentTarget.setPointerCapture(e.pointerId);
+      return;
+    }
     place(toPoint(e), target);
+  }
+  /**
+   * The end of a press in the Select tool. A click on an object selects it (shift adds it, control or command toggles it); a click on the empty plan clears the selection unless shift or control is held.
+   * A drag is a marquee: to the right it is a window (what is drawn wholly inside is taken), to the left a crossing (what it touches is taken); shift adds to the selection and control toggles.
+   */
+  function finishGesture(e: ReactPointerEvent<SVGSVGElement>) {
+    const g = gesture.current;
+    gesture.current = null;
+    setMarquee(null);
+    if (!g) return;
+    if (!g.dragging) {
+      if (g.target) setSelection(combineSelection(selection, [g.target], g.how));
+      else if (g.how === "replace") setSelection([]);
+      return;
+    }
+    const mode = e.clientX >= g.startClient[0] ? "window" : "crossing";
+    setSelection(combineSelection(selection, selectInRect(p, levelId, rectOf(g.start, toPoint(e)), mode), g.how));
   }
   function pointerMove(e: ReactPointerEvent<SVGSVGElement>) {
     if (pan.current) {
@@ -599,6 +630,11 @@ export function ArchitectWorkspace() {
         pan.current.box[3],
       ]);
       return;
+    }
+    const g = gesture.current;
+    if (g) {
+      if (!g.dragging && Math.hypot(e.clientX - g.startClient[0], e.clientY - g.startClient[1]) >= 4) g.dragging = true;
+      if (g.dragging) setMarquee({ a: g.start, b: toPoint(e) });
     }
     const r = resolved(toPoint(e));
     setCursor(r.point);
@@ -752,6 +788,9 @@ export function ArchitectWorkspace() {
           resetDrawing();
           setError(null);
           setTool("select");
+          gesture.current = null;
+          setMarquee(null);
+          if (selection.length > 1) setSelection([]);
           return;
         }
         const target = e.target as HTMLInputElement;
@@ -769,6 +808,9 @@ export function ArchitectWorkspace() {
         } else if (e.key === "Delete" && selected) {
           e.preventDefault();
           void deleteSelected();
+        } else if (e.key === "Delete" && selection.length > 1) {
+          e.preventDefault();
+          setDeleteRequest((n) => n + 1);
         } else if (e.key === "Enter" && (tool === "slab" || tool === "roof")) completeBoundary();
         else if (e.key.toLowerCase() === "w") {
           setView("plan");
@@ -1136,8 +1178,14 @@ export function ArchitectWorkspace() {
                   onPointerMove={pointerMove}
                   onPointerUp={(e) => {
                     pan.current = null;
+                    finishGesture(e);
                     if (e.currentTarget.hasPointerCapture(e.pointerId))
                       e.currentTarget.releasePointerCapture(e.pointerId);
+                  }}
+                  onPointerCancel={() => {
+                    pan.current = null;
+                    gesture.current = null;
+                    setMarquee(null);
                   }}
                   onContextMenu={(e) => e.preventDefault()}
                   onWheel={(e) => {
@@ -1174,9 +1222,19 @@ export function ArchitectWorkspace() {
                   />
                   <DrawingPrimitives
                     items={drawing}
-                    selected={selected}
+                    selected={selectionSet}
                     onPick={view === "plan" ? undefined : setSelected}
                   />
+                  {marquee && (
+                    <rect
+                      className="arch-marquee"
+                      data-mode={marquee.b[0] >= marquee.a[0] ? "window" : "crossing"}
+                      x={Math.min(marquee.a[0], marquee.b[0])}
+                      y={Math.min(marquee.a[1], marquee.b[1])}
+                      width={Math.abs(marquee.b[0] - marquee.a[0])}
+                      height={Math.abs(marquee.b[1] - marquee.a[1])}
+                    />
+                  )}
                   {points.length > 0 && (
                     <polyline
                       points={[...points, cursor].map((p) => p.join(",")).join(" ")}
@@ -1225,6 +1283,11 @@ export function ArchitectWorkspace() {
                 </span>
                 <span>{snapKind ?? tracking}</span>
                 <span>{anchor ? "L " + distance(anchor, cursor).toFixed(1) + " mm" : ""}</span>
+                {selection.length > 0 && (
+                  <span data-testid="selection-status" role="status">
+                    Selected: {describeSelection(p, selection)}
+                  </span>
+                )}
                 <span>{roomList.length} closed rooms</span>
               </div>
               <details className="arch-modify">
@@ -1277,6 +1340,9 @@ export function ArchitectWorkspace() {
               onSelect={setSelected}
               onDelete={() => { void deleteSelected(); }}
               problem={error || session.error}
+              selection={selection}
+              onSelection={setSelection}
+              deleteRequest={deleteRequest}
             />
           </div>
         </>

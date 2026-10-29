@@ -575,3 +575,208 @@ test('an error that is not a schema refusal keeps its own message', () => {
   assert.equal(describeDesignError(new Error("A wall must be at least 1 mm long.")), "A wall must be at least 1 mm long.");
   assert.equal(describeDesignError("plain"), "plain");
 });
+
+// ---- C-07: selection (selection.ts) ---------------------------------------------------------------------------------------------------------------------------------------
+
+import {
+  KIND_NAMES,
+  combineSelection,
+  describeSelection,
+  designObjects,
+  entityLabel,
+  groupByKind,
+  idsOfKind,
+  idsOnLevel,
+  kindOf,
+  rectOf,
+  selectInRect,
+  type Rect,
+} from "./selection.ts";
+
+/** What a selection took, as the words a person sees, sorted so the order the plan draws them in does not matter. */
+const labelsOf = (p: ArchitectProject, ids: string[]) => ids.map((id) => entityLabel(p, id)).sort();
+const WHOLE_PLAN: Rect = { x0: -3000, y0: -3000, x1: 12000, y1: 9000 };
+
+test("C-07: every stored object has a kind, a label and a level; the Design objects list holds all of them and its count is its length", () => {
+  const p = demonstration("sel-kinds");
+  const level = p.levels[0].id;
+  assert.equal(designObjects(p).length, p.walls.length + p.openings.length + p.slabs.length + p.roofs.length + p.dimensions.length + p.grids.length + p.roomTags.length, "the demonstration has no lines, circles, curves or free dimensions");
+  assert.equal(designObjects(p).length, 20, "5 walls, 3 openings, 1 slab, 1 roof, 4 dimensions, 4 grid lines and 2 room tags");
+  assert.equal(new Set(designObjects(p).map((o) => o.id)).size, 20, "no object is listed twice");
+  for (const o of designObjects(p)) assert.equal(kindOf(p, o.id), o.kind);
+  assert.equal(kindOf(p, "section"), "section", "the section line has the id 'section'");
+  assert.equal(kindOf(p, "no-such-id"), null);
+  assert.deepEqual(labelsOf(p, p.walls.map((w) => w.id)), ["Wall 1", "Wall 2", "Wall 3", "Wall 4", "Wall 5"]);
+  assert.deepEqual(labelsOf(p, p.openings.map((o) => o.id)), ["D01", "D02", "W01"]);
+  assert.equal(idsOnLevel(p, level).length, 21, "the 20 objects and the section line are all on the one level");
+  for (const kind of Object.keys(KIND_NAMES)) assert.equal(KIND_NAMES[kind as keyof typeof KIND_NAMES].length, 2, "every kind has a singular and a plural");
+});
+
+test("C-07: a window takes what the plan draws wholly inside the rectangle, a crossing takes what touches it, and neither takes a roof (the plan does not draw one)", () => {
+  const p = demonstration("sel-window");
+  const level = p.levels[0].id;
+  const rightHalf: Rect = { x0: 5500, y0: -400, x1: 9400, y1: 6400 };
+  assert.deepEqual(labelsOf(p, selectInRect(p, level, rightHalf, "window")), ["D02", "WORKSHOP", "Wall 2", "Wall 5"], "wall 2 (x 9000), wall 5 (x 6000), the door in wall 5 and the WORKSHOP tag are wholly inside; the dimension drawn beyond wall 2 is not");
+  const crossing = labelsOf(p, selectInRect(p, level, rightHalf, "crossing"));
+  assert.deepEqual(crossing, ["D02", "Dimension", "Dimension", "Dimension", "Grid 1", "Grid 2", "Grid B", "Ground slab", "Section line", "WORKSHOP", "Wall 1", "Wall 2", "Wall 3", "Wall 5"],
+    "the same rectangle as a crossing also takes what only reaches into it: walls 1 and 3 run through it, three dimensions, three grid lines, the slab and the section line");
+  assert.ok(!crossing.includes("Wall 4") && !crossing.includes("STUDIO") && !crossing.includes("D01") && !crossing.includes("W01"), "wall 4 (x 0), the STUDIO tag and the door and window in the left half are not touched");
+  assert.ok(!labelsOf(p, selectInRect(p, level, WHOLE_PLAN, "window")).includes("Main roof") && !labelsOf(p, selectInRect(p, level, WHOLE_PLAN, "crossing")).includes("Main roof"), "no rectangle takes the roof");
+  assert.equal(selectInRect(p, level, WHOLE_PLAN, "window").length, 20, "a window round the whole plan takes the 19 other objects and the section line");
+  assert.deepEqual(labelsOf(p, selectInRect(p, level, { x0: 1500, y0: -300, x1: 4500, y1: 300 }, "window")), ["W01"], "only the window opening is wholly inside a strip along wall 1");
+  assert.deepEqual(labelsOf(p, selectInRect(p, level, { x0: 1500, y0: -300, x1: 4500, y1: 300 }, "crossing")), ["Grid 1", "Ground slab", "W01", "Wall 1"], "and the strip touches wall 1, the slab edge and a grid line besides");
+  assert.deepEqual(labelsOf(p, selectInRect(p, level, { x0: 100, y0: 100, x1: 200, y1: 200 }, "crossing")), [], "a rectangle inside the slab that reaches none of its outline takes nothing: a slab is its outline");
+  // An object drawn in several parts is wholly inside only when every part is. Grid A is a line from y -1000 to y 7000 with a bubble at its top end, and a dimension is its lines and two ticks.
+  const bubbleOnly: Rect = { x0: -300, y0: -1300, x1: 300, y1: -700 };
+  assert.deepEqual(labelsOf(p, selectInRect(p, level, bubbleOnly, "window")), [], "this rectangle holds Grid A's bubble and the tick of a dimension but not the rest of either, so a window takes neither");
+  assert.deepEqual(labelsOf(p, selectInRect(p, level, bubbleOnly, "crossing")), ["Dimension", "Grid A"], "and a crossing takes both, because part of each touches it");
+  const gridA: Rect = { x0: -300, y0: -1300, x1: 300, y1: 7300 };
+  const takenWhole = labelsOf(p, selectInRect(p, level, gridA, "window"));
+  assert.ok(takenWhole.includes("Grid A") && !takenWhole.includes("Grid B"), "a window round the whole of Grid A, bubble and line, takes it and not Grid B: " + takenWhole.join(", "));
+});
+
+test("C-07: a room tag is its label's anchor point, so a rectangle takes it when the point is inside", () => {
+  const p = demonstration("sel-room");
+  const level = p.levels[0].id;
+  assert.deepEqual(labelsOf(p, selectInRect(p, level, { x0: 2500, y0: 2500, x1: 3500, y1: 3500 }, "crossing")), ["STUDIO"]);
+  assert.deepEqual(labelsOf(p, selectInRect(p, level, { x0: 2500, y0: 2500, x1: 3500, y1: 3500 }, "window")), ["STUDIO"]);
+  assert.deepEqual(selectInRect(p, level, { x0: 3100, y0: 2500, x1: 3500, y1: 3500 }, "window"), [], "the tag's point is at x 3000, outside this rectangle");
+});
+
+test("C-07: reference lines, circles and curves: a boundary touch counts, and a curve is taken where it is drawn", () => {
+  const p = demonstration("sel-reference");
+  const level = p.levels[0].id;
+  p.lines.push({ id: "line-ref", revision: 1, levelId: level, a: [100, 7000], b: [900, 7000] });
+  p.circles.push({ id: "circle-ref", revision: 1, levelId: level, center: [5000, 8000], radius: 500 });
+  // 0 to 90 degrees the way the plan draws it (counterclockwise: the sweep runs through the positive angles), and the same ends clockwise (the long way round through the negative angles).
+  p.arcs.push({ id: "arc-ccw", revision: 1, levelId: level, center: [-4000, 0], radius: 1000, startAngle: 0, endAngle: Math.PI / 2, clockwise: false });
+  p.arcs.push({ id: "arc-cw", revision: 1, levelId: level, center: [-4000, 4000], radius: 1000, startAngle: 0, endAngle: Math.PI / 2, clockwise: true });
+  const take = (rect: Rect, mode: "window" | "crossing") => selectInRect(p, level, rect, mode);
+  assert.deepEqual(take({ x0: 900, y0: 6900, x1: 1500, y1: 7100 }, "crossing"), ["line-ref"], "a rectangle whose edge is exactly at the line's end touches it");
+  assert.deepEqual(take({ x0: 900.001, y0: 6900, x1: 1500, y1: 7100 }, "crossing"), [], "and one a thousandth of a millimetre beyond does not");
+  assert.deepEqual(take({ x0: 100, y0: 6900, x1: 900, y1: 7100 }, "window"), ["line-ref"], "a window with the line's ends on its edges takes it");
+  assert.deepEqual(take({ x0: 100.5, y0: 6900, x1: 900, y1: 7100 }, "window"), [], "but not when one end is outside");
+  assert.deepEqual(take({ x0: 4800, y0: 7800, x1: 5200, y1: 8200 }, "crossing"), [], "a rectangle wholly inside a circle does not touch its outline");
+  assert.deepEqual(take({ x0: 5300, y0: 7800, x1: 5700, y1: 8200 }, "crossing"), ["circle-ref"], "one straddling the outline does");
+  assert.deepEqual(take({ x0: 4500, y0: 7500, x1: 5500, y1: 8500 }, "window"), ["circle-ref"], "a window round the circle's bounding square takes it");
+  assert.deepEqual(take({ x0: 4600, y0: 7600, x1: 5400, y1: 8400 }, "window"), [], "a window smaller than the circle does not");
+  assert.deepEqual(take({ x0: -3400, y0: 600, x1: -3200, y1: 800 }, "crossing"), ["arc-ccw"], "the counterclockwise curve runs through 45 degrees from its centre, up and to the right (centre -4000, 0, radius 1000: about -3293, 707)");
+  assert.deepEqual(take({ x0: -3400, y0: -800, x1: -3200, y1: -600 }, "crossing"), [], "and not through minus 45 degrees");
+  assert.deepEqual(take({ x0: -3400, y0: 3200, x1: -3200, y1: 3400 }, "crossing"), ["arc-cw"], "the clockwise curve with the same end angles takes the long way round: through minus 45 degrees (about -3293, 3293)");
+  assert.deepEqual(take({ x0: -3400, y0: 4600, x1: -3200, y1: 4800 }, "crossing"), [], "and not through plus 45 degrees");
+});
+
+test("C-07: Select all of a kind takes every object of that kind on the level, the grid lines and the section line on every level, and a roof though no rectangle can", () => {
+  const p = demonstration("sel-kind");
+  const level = p.levels[0].id, upper = "level-upper";
+  p.levels.push({ id: upper, name: "Upper", elevation: 2700, height: 2700 });
+  const wall = newWall(p, upper, [0, 0], [3000, 0]);
+  p.walls.push(wall);
+  assert.equal(idsOfKind(p, "wall", level).length, 5, "the wall on the upper level is not taken from the ground level");
+  assert.deepEqual(idsOfKind(p, "wall", upper), [wall.id]);
+  assert.equal(idsOfKind(p, "grid", upper).length, 4, "grid lines belong to every level");
+  assert.deepEqual(idsOfKind(p, "section", upper), ["section"]);
+  assert.deepEqual(labelsOf(p, idsOfKind(p, "roof", level)), ["Main roof"]);
+  assert.deepEqual(labelsOf(p, idsOfKind(p, "opening", level)), ["D01", "D02", "W01"]);
+  assert.equal(idsOfKind(p, "arc", level).length, 0, "a kind with no objects gives an empty list");
+});
+
+test("C-07: shift adds, control toggles, a plain pick replaces; the order is the order the objects joined and nothing is held twice", () => {
+  assert.deepEqual(combineSelection(["a", "b"], ["c"], "replace"), ["c"]);
+  assert.deepEqual(combineSelection(["a", "b"], ["b", "c", "c"], "add"), ["a", "b", "c"]);
+  assert.deepEqual(combineSelection(["a", "b"], ["b", "c"], "toggle"), ["a", "c"], "b was in and goes out, c was out and comes in");
+  assert.deepEqual(combineSelection(["a"], [], "toggle"), ["a"], "a marquee that took nothing changes nothing");
+  assert.deepEqual(combineSelection(["a", "b"], [], "replace"), [], "but a plain empty pick clears the selection");
+  const p = demonstration("sel-group");
+  const ids = [p.walls[0].id, p.openings[0].id, p.walls[1].id, "no-such-id"];
+  assert.deepEqual(groupByKind(p, ids).map((g) => [g.kind, g.ids.length]), [["wall", 2], ["opening", 1]], "grouped in kind order; an id that is not in the design is dropped");
+  assert.equal(describeSelection(p, ids), "2 walls, 1 opening");
+  assert.equal(describeSelection(p, []), "");
+  assert.deepEqual(rectOf([10, 40], [-5, 20]), { x0: -5, y0: 20, x1: 10, y1: 40 }, "corners in any order");
+});
+
+// ---- C-07 and U-10: batch edit and the affected-items preview (batchEdit.ts) --------------------------------------------------------------------------------------------------
+
+import {
+  BATCH_FIELDS,
+  deleteSelection,
+  describeEdit,
+  diffDesigns,
+  editSelection,
+  fieldSummary,
+  previewDelete,
+  previewEdit,
+} from "./batchEdit.ts";
+
+const ARROW = String.fromCharCode(0x2192);
+/** The preview's list as "label: what" sorted, so the order of the design's lists does not matter. */
+const affected = (items: { label: string; effect: string; detail: string }[]) => items.map((i) => `${i.label}: ${i.effect}${i.effect === "changed" ? " " + i.detail : ""}`).sort();
+
+test("U-10: a field shows the value the selected objects share, or 'mixed' when they differ, and counts only the objects of that kind", () => {
+  const p = demonstration("batch-summary");
+  const walls = p.walls.map((w) => w.id), everything = [...walls, ...p.openings.map((o) => o.id)];
+  assert.deepEqual(fieldSummary(p, walls, "wall", "height"), { count: 5, mixed: false, value: 2700 });
+  p.walls[1].height = 3000;
+  assert.deepEqual(fieldSummary(p, walls, "wall", "height"), { count: 5, mixed: true, value: null });
+  assert.deepEqual(fieldSummary(p, [walls[0], walls[2]], "wall", "height"), { count: 2, mixed: false, value: 2700 }, "two walls that agree are not mixed");
+  assert.equal(fieldSummary(p, everything, "wall", "height").count, 5, "the openings in the selection are not counted as walls");
+  assert.deepEqual(fieldSummary(p, everything, "opening", "width"), { count: 3, mixed: true, value: null });
+  assert.deepEqual(fieldSummary(p, [], "wall", "height"), { count: 0, mixed: false, value: null });
+  p.slabs[0].material = "Concrete";
+  assert.deepEqual(fieldSummary(p, [p.slabs[0].id], "slab", "material"), { count: 1, mixed: false, value: "Concrete" }, "a text field reads the same way");
+  assert.ok(Object.entries(BATCH_FIELDS).every(([, fields]) => fields!.every((f) => f.label && f.key)), "every batch field has a key and a label");
+});
+
+test("U-10: the preview of a batch edit lists exactly the objects it changes, with what changes, and the design given is not touched", () => {
+  const p = demonstration("batch-edit");
+  const before = JSON.stringify(p);
+  const ids = [p.walls[0].id, p.walls[2].id, p.walls[4].id, p.openings[0].id];
+  const preview = previewEdit(p, ids, "wall", "height", 3000);
+  assert.equal(preview.refusal, null);
+  assert.deepEqual(affected(preview.items), [`Wall 1: changed height 2700 ${ARROW} 3000`, `Wall 3: changed height 2700 ${ARROW} 3000`, `Wall 5: changed height 2700 ${ARROW} 3000`], "the three walls and nothing else: the opening in the selection has no wall height, and the walls left out are not listed");
+  assert.deepEqual(preview.items.map((i) => i.id).sort(), [p.walls[0].id, p.walls[2].id, p.walls[4].id].sort(), "by id");
+  assert.equal(JSON.stringify(p), before, "making the preview changed nothing in the design");
+  assert.equal(JSON.stringify(editSelection(p, ids, "wall", "height", 3000)) === before, false, "the draft is a copy");
+  assert.equal(JSON.stringify(p), before);
+  const same = previewEdit(p, ids, "wall", "height", 2700);
+  assert.deepEqual(same.items, [], "setting the value they already have changes nothing, and the preview says so by listing nothing");
+  assert.equal(describeEdit(p, ids, "wall", BATCH_FIELDS.wall![0], 3000), "Set Wall height mm to 3000 on 3 walls");
+  assert.equal(describeEdit(p, [p.walls[0].id], "wall", BATCH_FIELDS.wall![0], 3000), "Set Wall height mm to 3000 on 1 wall");
+  const text = previewEdit(p, [p.slabs[0].id], "slab", "material", "Timber");
+  assert.deepEqual(affected(text.items), [`Ground slab: changed material "Concrete" ${ARROW} "Timber"`]);
+});
+
+test("U-10: a batch the design refuses is previewed with the reason in words, and cannot be applied", () => {
+  const p = demonstration("batch-refused");
+  const preview = previewEdit(p, p.openings.map((o) => o.id), "opening", "width", 0);
+  assert.ok(preview.refusal && /width/i.test(preview.refusal) && /was not changed/.test(preview.refusal), "the refusal names the field and says nothing was changed: " + preview.refusal);
+  assert.equal(preview.items.length, 3, "the preview still lists the three openings the batch would have changed");
+  assert.equal(previewEdit(p, p.openings.map((o) => o.id), "opening", "width", 900).refusal, null, "a width the design accepts is not refused");
+});
+
+test("U-10: deleting a selection lists what depends on it: a wall takes the openings and dimensions it hosts, and nothing is listed twice", () => {
+  const p = demonstration("batch-delete");
+  const wall1 = p.walls[0], wall5 = p.walls[4];
+  assert.deepEqual(affected(previewDelete(p, [wall5.id]).items), ["D02: removed", "Wall 5: removed"], "wall 5 hosts the door D02");
+  assert.deepEqual(affected(previewDelete(p, [wall1.id]).items), ["Dimension: removed", "W01: removed", "Wall 1: removed"], "wall 1 hosts the window W01 and carries a dimension");
+  assert.deepEqual(affected(previewDelete(p, [wall5.id, p.openings[2].id, wall1.id]).items), ["D02: removed", "Dimension: removed", "W01: removed", "Wall 1: removed", "Wall 5: removed"], "the door was selected as well as its wall and is listed once");
+  const both = previewDelete(p, [wall5.id, "section"]);
+  assert.deepEqual(both.notes, ["The section line stays: a design always has one."]);
+  assert.deepEqual(affected(both.items), ["D02: removed", "Wall 5: removed"], "the section line is never removed");
+  assert.equal(both.refusal, null);
+  const draft = deleteSelection(p, [wall5.id]);
+  assert.equal(draft.walls.length, 4);
+  assert.equal(draft.openings.length, 2);
+  assert.equal(p.walls.length, 5, "the design given is not touched");
+  const gone = previewDelete(p, [p.roofs[0].id, p.roomTags[0].id, p.grids[0].id, p.slabs[0].id]);
+  assert.deepEqual(affected(gone.items), ["Grid A: removed", "Ground slab: removed", "Main roof: removed", "STUDIO: removed"].sort(), "a roof, a room tag, a grid line and a slab are removed too");
+});
+
+test("U-10: the comparison ignores the revision number, and lists an added object as added", () => {
+  const p = demonstration("batch-diff");
+  const q = structuredClone(p);
+  q.walls[0].revision += 5;
+  assert.deepEqual(diffDesigns(p, q), []);
+  q.lines.push({ id: "line-new", revision: 1, levelId: p.levels[0].id, a: [0, 0], b: [10, 10] });
+  assert.deepEqual(diffDesigns(p, q).map((i) => [i.id, i.effect, i.label]), [["line-new", "added", "Reference line"]]);
+});

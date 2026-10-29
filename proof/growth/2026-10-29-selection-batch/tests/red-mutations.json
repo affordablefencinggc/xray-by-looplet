@@ -1,0 +1,176 @@
+{
+  "suites": [
+    "src/studio/architect/architect.test.ts"
+  ],
+  "baseline": {
+    "pass": 38,
+    "fail": 0,
+    "failed": []
+  },
+  "mutations": [
+    {
+      "mutation": "a window takes an object when any part of its drawing is inside (some for every)",
+      "file": "src/studio/architect/selection.ts",
+      "pass": 37,
+      "fail": 1,
+      "failed": [
+        "C-07: a window takes what the plan draws wholly inside the rectangle, a crossing takes what touches it, and neither takes a roof (the plan does not draw one)"
+      ]
+    },
+    {
+      "mutation": "a crossing takes an object only when every part of its drawing touches (every for some)",
+      "file": "src/studio/architect/selection.ts",
+      "pass": 37,
+      "fail": 1,
+      "failed": [
+        "C-07: a window takes what the plan draws wholly inside the rectangle, a crossing takes what touches it, and neither takes a roof (the plan does not draw one)"
+      ]
+    },
+    {
+      "mutation": "a point on the boundary of the rectangle is not inside it",
+      "file": "src/studio/architect/selection.ts",
+      "pass": 37,
+      "fail": 1,
+      "failed": [
+        "C-07: reference lines, circles and curves: a boundary touch counts, and a curve is taken where it is drawn"
+      ]
+    },
+    {
+      "mutation": "a circle is taken when the rectangle is wholly inside it (the farthest-corner test dropped)",
+      "file": "src/studio/architect/selection.ts",
+      "pass": 37,
+      "fail": 1,
+      "failed": [
+        "C-07: reference lines, circles and curves: a boundary touch counts, and a curve is taken where it is drawn"
+      ]
+    },
+    {
+      "mutation": "a curve is sampled in the opposite direction to the one the plan draws",
+      "file": "src/studio/architect/selection.ts",
+      "pass": 36,
+      "fail": 2,
+      "failed": [
+        "C-07: a window takes what the plan draws wholly inside the rectangle, a crossing takes what touches it, and neither takes a roof (the plan does not draw one)",
+        "C-07: reference lines, circles and curves: a boundary touch counts, and a curve is taken where it is drawn"
+      ]
+    },
+    {
+      "mutation": "the section line is not among the objects of a level",
+      "file": "src/studio/architect/selection.ts",
+      "pass": 36,
+      "fail": 2,
+      "failed": [
+        "C-07: every stored object has a kind, a label and a level; the Design objects list holds all of them and its count is its length",
+        "C-07: Select all of a kind takes every object of that kind on the level, the grid lines and the section line on every level, and a roof though no rectangle can"
+      ]
+    },
+    {
+      "mutation": "grid lines are left out of every level",
+      "file": "src/studio/architect/selection.ts",
+      "pass": 36,
+      "fail": 2,
+      "failed": [
+        "C-07: every stored object has a kind, a label and a level; the Design objects list holds all of them and its count is its length",
+        "C-07: Select all of a kind takes every object of that kind on the level, the grid lines and the section line on every level, and a roof though no rectangle can"
+      ]
+    },
+    {
+      "mutation": "a room tag, which has only a label, is never taken by a rectangle",
+      "file": "src/studio/architect/selection.ts",
+      "pass": 36,
+      "fail": 2,
+      "failed": [
+        "C-07: a window takes what the plan draws wholly inside the rectangle, a crossing takes what touches it, and neither takes a roof (the plan does not draw one)",
+        "C-07: a room tag is its label's anchor point, so a rectangle takes it when the point is inside"
+      ]
+    },
+    {
+      "mutation": "toggle adds an id that is already selected instead of removing it",
+      "file": "src/studio/architect/selection.ts",
+      "pass": 37,
+      "fail": 1,
+      "failed": [
+        "C-07: shift adds, control toggles, a plain pick replaces; the order is the order the objects joined and nothing is held twice"
+      ]
+    },
+    {
+      "mutation": "the Design objects list leaves out the grid lines (so its count is short)",
+      "file": "src/studio/architect/selection.ts",
+      "pass": 37,
+      "fail": 1,
+      "failed": [
+        "C-07: every stored object has a kind, a label and a level; the Design objects list holds all of them and its count is its length"
+      ]
+    },
+    {
+      "mutation": "a batch edit sets the field on every object of the kind, not only the selected ones",
+      "file": "src/studio/architect/batchEdit.ts",
+      "pass": 37,
+      "fail": 1,
+      "failed": [
+        "U-10: the preview of a batch edit lists exactly the objects it changes, with what changes, and the design given is not touched"
+      ]
+    },
+    {
+      "mutation": "a field is never reported as mixed",
+      "file": "src/studio/architect/batchEdit.ts",
+      "pass": 37,
+      "fail": 1,
+      "failed": [
+        "U-10: a field shows the value the selected objects share, or 'mixed' when they differ, and counts only the objects of that kind"
+      ]
+    },
+    {
+      "mutation": "deleting a wall leaves the openings it hosts",
+      "file": "src/studio/architect/batchEdit.ts",
+      "pass": 37,
+      "fail": 1,
+      "failed": [
+        "U-10: deleting a selection lists what depends on it: a wall takes the openings and dimensions it hosts, and nothing is listed twice"
+      ]
+    },
+    {
+      "mutation": "deleting a wall leaves the dimensions it hosts",
+      "file": "src/studio/architect/batchEdit.ts",
+      "pass": 37,
+      "fail": 1,
+      "failed": [
+        "U-10: deleting a selection lists what depends on it: a wall takes the openings and dimensions it hosts, and nothing is listed twice"
+      ]
+    },
+    {
+      "mutation": "the preview does not say the section line stays",
+      "file": "src/studio/architect/batchEdit.ts",
+      "pass": 37,
+      "fail": 1,
+      "failed": [
+        "U-10: deleting a selection lists what depends on it: a wall takes the openings and dimensions it hosts, and nothing is listed twice"
+      ]
+    },
+    {
+      "mutation": "the comparison counts a revision number change as a change",
+      "file": "src/studio/architect/batchEdit.ts",
+      "pass": 36,
+      "fail": 2,
+      "failed": [
+        "U-10: the preview of a batch edit lists exactly the objects it changes, with what changes, and the design given is not touched",
+        "U-10: the comparison ignores the revision number, and lists an added object as added"
+      ]
+    },
+    {
+      "mutation": "a refusal by the design is not reported, so a refused batch looks applicable",
+      "file": "src/studio/architect/batchEdit.ts",
+      "pass": 37,
+      "fail": 1,
+      "failed": [
+        "U-10: a batch the design refuses is previewed with the reason in words, and cannot be applied"
+      ]
+    }
+  ],
+  "restored": {
+    "pass": 38,
+    "fail": 0,
+    "failed": []
+  },
+  "everyMutationCaught": true
+}
