@@ -1,0 +1,253 @@
+{
+  "schema": "xray.p05.price-conditions/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "red",
+  "startedAt": "2026-10-28T16:44:10.045Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "csv": {
+      "path": "proof/growth/2026-10-29-p05-price-conditions/fixture/p05-synthetic-supplier.csv",
+      "sha256": "caa4f8f3ddfb1231f8c22121d3f15012ef01a7be1123d16ab853604eda66607b"
+    }
+  },
+  "source": {
+    "commit": "293b06a10fa5c2fad053912580aa30596c56427e",
+    "subject": "test(p05): a heading taken by a required field is not also suggested as a condition",
+    "changes": "M src/studio/pricing/PriceBookPanel.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "effective-date-typed",
+              "pass": true,
+              "text": "2026-10-29"
+            },
+            {
+              "id": "condition-columns-are-suggested-from-their-headings",
+              "pass": true,
+              "text": "{\"pack\":\"4\",\"stock\":\"5\",\"delivery\":\"6\"}"
+            },
+            {
+              "id": "the-preview-shows-each-rate-s-conditions",
+              "pass": true,
+              "text": "[\"Pack: Bundle of 10 | Stock: In stock | Delivery: Included within 20 km\",\"Pack: not stated | Stock: 5 working days | Delivery: not stated\",\"Pack: Box of 500 | Stock: not stated | Delivery: Pickup only\"]"
+            },
+            {
+              "id": "the-saved-book-shows-the-conditions",
+              "pass": true,
+              "text": "[\"Pack: Bundle of 10 | Stock: In stock | Delivery: Included within 20 km\",\"Pack: not stated | Stock: 5 working days | Delivery: not stated\",\"Pack: Box of 500 | Stock: not stated | Delivery: Pickup only\"]"
+            },
+            {
+              "id": "each-priced-line-carries-its-rate-s-conditions",
+              "pass": false,
+              "text": "[]"
+            }
+          ],
+          "failure": "desktop-1280x800: each-priced-line-carries-its-rate-s-conditions: []"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "effective-date-typed",
+              "pass": true,
+              "text": "2026-10-29"
+            },
+            {
+              "id": "condition-columns-are-suggested-from-their-headings",
+              "pass": true,
+              "text": "{\"pack\":\"4\",\"stock\":\"5\",\"delivery\":\"6\"}"
+            },
+            {
+              "id": "the-preview-shows-each-rate-s-conditions",
+              "pass": true,
+              "text": "[\"Pack: Bundle of 10 | Stock: In stock | Delivery: Included within 20 km\",\"Pack: not stated | Stock: 5 working days | Delivery: not stated\",\"Pack: Box of 500 | Stock: not stated | Delivery: Pickup only\"]"
+            },
+            {
+              "id": "the-saved-book-shows-the-conditions",
+              "pass": true,
+              "text": "[\"Pack: Bundle of 10 | Stock: In stock | Delivery: Included within 20 km\",\"Pack: not stated | Stock: 5 working days | Delivery: not stated\",\"Pack: Box of 500 | Stock: not stated | Delivery: Pickup only\"]"
+            },
+            {
+              "id": "each-priced-line-carries-its-rate-s-conditions",
+              "pass": false,
+              "text": "[]"
+            }
+          ],
+          "failure": "tablet-834x1112: each-priced-line-carries-its-rate-s-conditions: []"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "import preview: Pack, stock and delivery column, with not stated for the blank cells",
+      "file": "runs-red-priced-line-hides-conditions/desktop-1280x800/01-import-preview-conditions.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 133956,
+      "sha256": "aac1ef767483f7811fe097478cde456f7abf1fdac0bdb0d46d1c972e8249a860"
+    },
+    {
+      "kind": "the saved book's rates with their pack, stock and delivery",
+      "file": "runs-red-priced-line-hides-conditions/desktop-1280x800/02-library-rates-conditions.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 125985,
+      "sha256": "9e3a5109f439bad123ec648824f0cdfc1088db4927f9cd5fa5e802d192ed8f51"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-priced-line-hides-conditions/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 119533,
+      "sha256": "718fb1cb8cf0c8bb58135d079ef052251dd1029c7acd5b4315c633e790566cd3"
+    },
+    {
+      "kind": "import preview: Pack, stock and delivery column, with not stated for the blank cells",
+      "file": "runs-red-priced-line-hides-conditions/tablet-834x1112/01-import-preview-conditions.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 95508,
+      "sha256": "250e2e68df0dc53da94f3a07b2502d4a2cc11b26ddf302c06313ceeaab0e8a2f"
+    },
+    {
+      "kind": "the saved book's rates with their pack, stock and delivery",
+      "file": "runs-red-priced-line-hides-conditions/tablet-834x1112/02-library-rates-conditions.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 98705,
+      "sha256": "d2542da6afbbb8d0602274f1950e19d2bf405a6ce651afd04a7a04440de667d3"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-priced-line-hides-conditions/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 90320,
+      "sha256": "7d0d1007ad4fc1d7588c2e10e76a52382e8df9ba34c8fe629cff1dadf6442e17"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "effective-date-typed",
+          "pass": true,
+          "text": "2026-10-29"
+        },
+        {
+          "id": "condition-columns-are-suggested-from-their-headings",
+          "pass": true,
+          "text": "{\"pack\":\"4\",\"stock\":\"5\",\"delivery\":\"6\"}"
+        },
+        {
+          "id": "the-preview-shows-each-rate-s-conditions",
+          "pass": true,
+          "text": "[\"Pack: Bundle of 10 | Stock: In stock | Delivery: Included within 20 km\",\"Pack: not stated | Stock: 5 working days | Delivery: not stated\",\"Pack: Box of 500 | Stock: not stated | Delivery: Pickup only\"]"
+        },
+        {
+          "id": "the-saved-book-shows-the-conditions",
+          "pass": true,
+          "text": "[\"Pack: Bundle of 10 | Stock: In stock | Delivery: Included within 20 km\",\"Pack: not stated | Stock: 5 working days | Delivery: not stated\",\"Pack: Box of 500 | Stock: not stated | Delivery: Pickup only\"]"
+        },
+        {
+          "id": "each-priced-line-carries-its-rate-s-conditions",
+          "pass": false,
+          "text": "[]"
+        }
+      ],
+      "failure": "desktop-1280x800: each-priced-line-carries-its-rate-s-conditions: []"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "effective-date-typed",
+          "pass": true,
+          "text": "2026-10-29"
+        },
+        {
+          "id": "condition-columns-are-suggested-from-their-headings",
+          "pass": true,
+          "text": "{\"pack\":\"4\",\"stock\":\"5\",\"delivery\":\"6\"}"
+        },
+        {
+          "id": "the-preview-shows-each-rate-s-conditions",
+          "pass": true,
+          "text": "[\"Pack: Bundle of 10 | Stock: In stock | Delivery: Included within 20 km\",\"Pack: not stated | Stock: 5 working days | Delivery: not stated\",\"Pack: Box of 500 | Stock: not stated | Delivery: Pickup only\"]"
+        },
+        {
+          "id": "the-saved-book-shows-the-conditions",
+          "pass": true,
+          "text": "[\"Pack: Bundle of 10 | Stock: In stock | Delivery: Included within 20 km\",\"Pack: not stated | Stock: 5 working days | Delivery: not stated\",\"Pack: Box of 500 | Stock: not stated | Delivery: Pickup only\"]"
+        },
+        {
+          "id": "each-priced-line-carries-its-rate-s-conditions",
+          "pass": false,
+          "text": "[]"
+        }
+      ],
+      "failure": "tablet-834x1112: each-priced-line-carries-its-rate-s-conditions: []"
+    }
+  ],
+  "failure": "desktop-1280x800: each-priced-line-carries-its-rate-s-conditions: [] || tablet-834x1112: each-priced-line-carries-its-rate-s-conditions: []",
+  "finishedAt": "2026-10-28T16:44:40.221Z"
+}
