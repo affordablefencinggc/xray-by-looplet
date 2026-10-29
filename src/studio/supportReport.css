@@ -1,0 +1,40 @@
+/* U-14, Z-11: Diagnostics > Report a problem. One short form, one download, and the tickets on this device.
+   The button sits at the left end of the strip: the closed Live assistant launcher covers the right end at desktop widths. */
+.workspace-diagnostics .workspace-report-problem { margin-right: auto; color: var(--color-ink); font-weight: 600; white-space: nowrap; }
+.workspace-rails .workspace-diagnostics[data-expanded="false"] .workspace-report-problem { flex: 0 0 auto; margin-right: auto; padding-inline: 12px; cursor: pointer; }
+/* Five tabs: they keep one line each, and the list scrolls sideways rather than overlapping when the strip is narrow. */
+.workspace-diagnostics [role="tablist"] { overflow-x: auto; scrollbar-width: none; }
+.workspace-diagnostics [role="tab"] { flex: 0 0 auto; white-space: nowrap; }
+/* U-13 keeps the closed strip's controls in the left half beside the closed Live assistant launcher; an open drawer's tab row is
+   above the launcher, so it may use the whole width. */
+@media (max-width: 940px) {
+  .workspace-diagnostics[data-expanded="true"] .workspace-diagnostics-bar { padding-right: 0; }
+}
+
+/* The bottom padding lets the last ticket scroll clear of the closed Live assistant launcher, which sits over the drawer's lower right. */
+.support-report { display: grid; gap: var(--workspace-space-3, 8px); padding: var(--workspace-space-3, 8px) var(--workspace-space-3, 8px) 56px; max-width: 760px; font-size: 12px; line-height: 1.45; }
+.support-report p { margin: 0; }
+.support-report-lead { color: var(--color-ink); }
+.support-report form { display: grid; gap: var(--workspace-space-2, 6px); }
+.support-report label { display: grid; gap: 4px; color: var(--color-muted); }
+.support-report textarea { box-sizing: border-box; width: 100%; min-height: 44px; resize: vertical; padding: 6px 8px; border: 1px solid var(--color-line); border-radius: 4px;
+  background: var(--color-bg); color: var(--color-ink); font: 12px/1.4 inherit; font-family: inherit; }
+.support-report textarea:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 0; }
+.support-report details > summary { cursor: pointer; color: var(--color-muted); }
+.support-report details ul, .support-report details ol { margin: 4px 0 0; padding-left: 18px; }
+.workspace-diagnostics .support-report-download { justify-self: start; border: 1px solid var(--color-ink); border-radius: 5px; background: var(--color-ink); color: var(--color-card); font-weight: 600; }
+.workspace-diagnostics .support-report-download:disabled { opacity: .6; }
+.support-report-outcome { padding: 6px 8px; border-left: 3px solid var(--color-ink); background: var(--color-selected); color: var(--color-ink); overflow-wrap: anywhere; }
+.support-report-outcome[data-outcome="error"] { font-weight: 600; }
+.support-report h4 { margin: 4px 0 0; font-size: 12px; }
+.support-report-empty { color: var(--color-muted); }
+.support-tickets { display: grid; gap: var(--workspace-space-2, 6px); margin: 0; padding: 0; list-style: none; }
+.support-tickets > li { display: grid; gap: 4px; padding: 6px 8px; border: 1px solid var(--color-line); border-radius: 4px; }
+.support-ticket-head { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.support-ticket-head span, .support-ticket-head time, .support-ticket-resolved { color: var(--color-muted); }
+.support-tickets dl { display: grid; gap: 2px; margin: 0; }
+.support-tickets dl > div { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 6px; }
+.support-tickets dt { color: var(--color-muted); }
+.support-tickets dd { margin: 0; overflow-wrap: anywhere; }
+.support-tickets code { font: 11px var(--font-mono); overflow-wrap: anywhere; }
+.workspace-diagnostics .support-tickets button { justify-self: start; border: 1px solid var(--color-line); border-radius: 5px; color: var(--color-ink); }
