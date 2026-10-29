@@ -11,7 +11,7 @@ Branch `feature/ux-units`, from 9c3887642.
 ## What changed
 
 - `src/studio/units.ts` (new).
-  - Exact conversions: 1 in = 0.0254 m, 1 ft = 0.3048 m, 1 sq ft = 0.09290304 m², 1 cu yd = 0.764554857984 m³.
+  - Exact conversions: 1 in = 0.0254 m, 1 ft = 0.3048 m, 1 sq ft = 0.09290304 m2, 1 cu yd = 0.764554857984 m3.
   - Formats lengths as feet and inches to the nearest 1/16" with fractions reduced (13' 1 1/2"), areas as sq ft and
     volumes as cu yd, each to two decimals.
   - Reads typed lengths in the usual forms: 13' 1 1/2", 13'-1 1/2", 13' 1-1/2", 13 ft 1.5 in, 6", 1/2", 12.5'. An
@@ -64,7 +64,7 @@ Not yet done:
   - `TakeoffItemsView.test.ts`: 15 m, 10 m, 25 m, 27.5 m and 5 m shown in ft-in, sq ft and kind labels, and the
     typed pack size stored in metric
   - `traceEditorPanel.test.ts`: 12 m, 1.5 m and 10.5 m
-  - `MarkupQuantity.test.ts`: 4 m and 20 m²
+  - `MarkupQuantity.test.ts`: 4 m and 20 m2
 - Updated for the new CSV headers: `takeoffItems.test.ts` and `takeoffPurchase.test.ts`.
 - `persistence/adversarialStores.test.ts`: `xray:unit-system` is listed as a display-preference key. Losing it
   changes what is shown, not any work.
