@@ -120,7 +120,9 @@ test("F-08: a linked move redline takes its drawing and revision from the regist
 
 test("F-08: two linked redlines on one object conflict, and a redline on a superseded issue is reported against the register's current one", () => {
   const twice = calculateConstructionForm(asBuiltOnly([linkedRedline(), linkedRedline({ redlineId: "R2", change: "remove", markupEntityKey: "" })]), registerRecords());
-  assert.deepEqual(twice.asBuiltMarkup!.issues, [{ kind: "conflicting-redlines", targetObjectId: "run:r1", redlineIds: ["R1", "R2"] }]);
+  // A linked object is named by its label in the sentence, never by its internal key.
+  assert.deepEqual(twice.asBuiltMarkup!.issues, [{ kind: "conflicting-redlines", targetObjectId: "run:r1", redlineIds: ["R1", "R2"], targetLabel: "Run 01" }]);
+  assert.equal(constructionIssueSentence(twice.asBuiltMarkup!.issues[0]), "Redlines R1, R2 all change Run 01. They are reported, not merged.");
   const old = calculateConstructionForm(asBuiltOnly([linkedRedline({ sourceDocumentId: "doc-p1", targetEntityKey: "run:old", markupEntityKey: "", change: "remove" })]), registerRecords());
   assert.deepEqual(old.asBuiltMarkup!.issues, [{ kind: "superseded-revision", redlineId: "R1", drawingId: "A-101", markedRevision: "P1", currentRevision: "P2" }]);
 });

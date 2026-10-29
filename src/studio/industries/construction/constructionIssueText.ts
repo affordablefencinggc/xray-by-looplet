@@ -62,7 +62,7 @@ export function constructionIssueSentence(issue: Issue): string {
     case "target-not-in-drawing":
       return `Redline ${num(issue.redlineId)} changes object ${num(issue.targetObjectId)}, which is not in that drawing. It is not linked.`;
     case "conflicting-redlines":
-      return `Redlines ${Array.isArray(issue.redlineIds) ? issue.redlineIds.join(", ") : num(issue.redlineIds)} all change object ${num(issue.targetObjectId)}. They are reported, not merged.`;
+      return `Redlines ${Array.isArray(issue.redlineIds) ? issue.redlineIds.join(", ") : num(issue.redlineIds)} all change ${issue.targetLabel !== undefined ? num(issue.targetLabel) : `object ${num(issue.targetObjectId)}`}. They are reported, not merged.`;
     case "duplicate-order-id":
       return `Order ${num(issue.orderId)} is listed more than once. Only the first entry is counted.`;
     case "order-line-unit-conflict":

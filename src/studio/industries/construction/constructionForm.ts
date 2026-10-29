@@ -690,7 +690,10 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
           issues: toCheck.map((entry) => ({ kind: "unknown-drawing" as const, redlineId: entry.redlineId, drawingId: entry.source.drawingId })) }
       : checkAsBuiltMarkup({ sources, unconfirmedDrawingIds, redlines: toCheck });
     // A redline whose link could not be resolved is counted, though it is not checked.
-    return { ...checked, redlineCount: checked.redlineCount + skipped.size, issues: [...bindingIssues, ...checked.issues], links };
+    // An object recorded on a drawing issue is named by its label in the findings, never by its internal key.
+    const objectLabels = new Map(records.drawings.flatMap((drawing) => drawing.revisions.flatMap((revision) => revision.objects.map((object) => [object.key, object.label] as const))));
+    const named = checked.issues.map((issue) => issue.kind === "conflicting-redlines" && objectLabels.has(issue.targetObjectId) ? { ...issue, targetLabel: objectLabels.get(issue.targetObjectId)! } : issue);
+    return { ...checked, redlineCount: checked.redlineCount + skipped.size, issues: [...bindingIssues, ...named], links };
   };
   const orderRows = parsed.deliveryOrders.filter((entry) => !rowIsBlank([entry.orderId, entry.orderedOn]));
   const orderLineRows = parsed.deliveryOrderLines.filter((entry) => !rowIsBlank([entry.orderId, entry.itemCode, entry.unit, entry.orderedQty]));
