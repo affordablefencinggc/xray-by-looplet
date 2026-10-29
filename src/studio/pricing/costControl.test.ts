@@ -232,3 +232,81 @@ test("J-09: a stored record cannot smuggle an approval in: a decision without it
   assert.throws(() => parsePriceBookLibrary(raw([proposal, { ...decision, quoteSha256: "b".repeat(64) }]), proposed.jobId), /cite a sealed issued quote and its exact hash/i, "a decision citing another hash");
   assert.doesNotThrow(() => parsePriceBookLibrary(raw([proposal, decision]), proposed.jobId), "the proper order is accepted");
 });
+
+// E-14 (third slice): a typed forecast of the final cost. Forecast final cost = cost to date when the forecast was recorded + the estimate
+// to complete; forecast variance = approved total - forecast final cost (positive: under the approved total).
+function withCosts() {
+  let { lib, quoteId } = sealedLibrary();
+  lib = proposeVariation(lib, quoteId, { label: "Extra gate", amount: "200.00", reason: "Client added a second gate", source: "Synthetic request R-1" }, makeId, NOW);
+  lib = decideVariation(lib, quoteId, reconcileCosts(lib, quoteId).variations[0].id, { decision: "approved", ...who() }, makeId, NOW);
+  lib = recordCost(lib, quoteId, { label: "Posts delivered", amount: "450.00", incurredOn: "2027-01-10", source: "Synthetic invoice INV-100" }, makeId, NOW);
+  return { lib, quoteId };
+}
+const forecast = (over = {}) => ({ estimateToComplete: "1500.00", asOf: "2027-01-20", basis: "Remaining panels and labour, site meeting 20 Jan", forecastBy: "QA estimator", ...over });
+
+test("E-14 forecast: forecast final cost is the cost to date plus the estimate to complete, and the variance is against the approved total", async () => {
+  const { recordForecast } = await import("./costControl.ts");
+  let { lib, quoteId } = withCosts();
+  assert.equal(reconcileCosts(lib, quoteId).forecast, null, "no forecast until one is recorded");
+  lib = recordForecast(lib, quoteId, forecast(), makeId, NOW);
+  const r = reconcileCosts(lib, quoteId);
+  // Approved 1574.06 + 200.00 = 1774.06; cost to date 450.00; estimate to complete 1500.00: forecast final 1950.00, 175.94 over.
+  assert.deepEqual({ approved: r.approvedTotal, toComplete: r.costToComplete, etc: r.forecast?.estimateToComplete, atForecast: r.forecast?.costToDateAtForecast,
+    final: r.forecast?.forecastFinal, variance: r.forecast?.variance, over: r.forecast?.overApproved, since: r.forecast?.costsSinceForecast },
+    { approved: "1774.06", toComplete: "1324.06", etc: "1500.00", atForecast: "450.00", final: "1950.00", variance: "-175.94", over: true, since: 0 });
+  assert.equal(r.forecast?.basis, "Remaining panels and labour, site meeting 20 Jan");
+  assert.equal(verifyReconciliation(r), true);
+});
+
+test("E-14 forecast: the latest forecast counts and earlier ones are kept; a cost recorded after it is flagged, not counted twice", async () => {
+  const { recordForecast } = await import("./costControl.ts");
+  let { lib, quoteId } = withCosts();
+  lib = recordForecast(lib, quoteId, forecast(), makeId, NOW);
+  lib = recordForecast(lib, quoteId, forecast({ estimateToComplete: "1200.00", asOf: "2027-01-27", basis: "Second gate priced by the supplier" }), makeId, NOW);
+  let r = reconcileCosts(lib, quoteId);
+  assert.deepEqual([r.forecast?.forecastFinal, r.forecast?.variance, r.forecast?.overApproved], ["1650.00", "124.06", false], "450.00 + 1200.00 against 1774.06");
+  assert.deepEqual(r.forecasts.map(f => [f.asOf, f.estimateToComplete]), [["2027-01-20", "1500.00"], ["2027-01-27", "1200.00"]], "both kept, oldest first");
+  lib = recordCost(lib, quoteId, { label: "Labour week 2", amount: "300.00", incurredOn: "2027-01-31", source: "Synthetic timesheet TS-2" }, makeId, NOW);
+  r = reconcileCosts(lib, quoteId);
+  assert.equal(r.costToDate, "750.00");
+  assert.deepEqual([r.forecast?.costToDateAtForecast, r.forecast?.forecastFinal, r.forecast?.costsSinceForecast], ["450.00", "1650.00", 1],
+    "the forecast stays as recorded, and the later cost is flagged for a new forecast");
+  assert.equal(verifyReconciliation(r), true);
+});
+
+test("E-14 forecast: every figure is typed and sourced; zero to complete is allowed; the record cites the quote and survives a reload", async () => {
+  const { recordForecast } = await import("./costControl.ts");
+  const { lib: base, quoteId } = withCosts();
+  for (const [over, why] of [[{ estimateToComplete: "" }, "no amount"], [{ estimateToComplete: "-5.00" }, "negative"], [{ estimateToComplete: "12.345" }, "three decimals"],
+    [{ asOf: "" }, "no date"], [{ basis: " " }, "no basis"], [{ forecastBy: "" }, "no name"]] as const)
+    assert.throws(() => recordForecast(base, quoteId, forecast(over), makeId, NOW), Error, why);
+  const done = recordForecast(base, quoteId, forecast({ estimateToComplete: "0" }), makeId, NOW);
+  assert.equal(reconcileCosts(done, quoteId).forecast?.forecastFinal, "450.00", "work complete: the forecast is the cost to date");
+  const event = done.costControl!.at(-1)!;
+  assert.equal(event.type, "forecast-recorded");
+  assert.equal(event.quoteSha256, done.issuedQuotes![0].seal!.delivery.contentSha256);
+  assert.equal(JSON.stringify(done.issuedQuotes), JSON.stringify(base.issuedQuotes), "the issued quote is not touched");
+  const store = new Map<string, string>(), port = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) };
+  const session = readPriceBooks(port, done.jobId);
+  persistPriceBooks(port, session, { ...done, revision: session.value.revision + 1 });
+  assert.equal(reconcileCosts(readPriceBooks(port, done.jobId).value, quoteId).forecast?.forecastFinal, "450.00");
+});
+
+test("E-14 forecast: the independent check catches a tampered forecast", async () => {
+  const { recordForecast } = await import("./costControl.ts");
+  let { lib, quoteId } = withCosts();
+  lib = recordForecast(lib, quoteId, forecast(), makeId, NOW);
+  const r = reconcileCosts(lib, quoteId), f = r.forecast!;
+  assert.equal(verifyReconciliation({ ...r, forecast: { ...f, forecastFinalMinor: f.forecastFinalMinor + 1 } }), false);
+  assert.equal(verifyReconciliation({ ...r, forecast: { ...f, varianceMinor: f.varianceMinor + 1 } }), false);
+  assert.equal(verifyReconciliation({ ...r, forecast: { ...f, overApproved: !f.overApproved } }), false);
+  assert.equal(verifyReconciliation({ ...r, forecast: { ...f, forecastFinal: "1.00" } }), false);
+  assert.equal(verifyReconciliation({ ...r, forecasts: [] }), false, "the counted forecast must be the latest recorded");
+});
+
+test("E-14 forecast: the cost control panel records a forecast and shows the forecast final cost and its variance", async () => {
+  const { readFileSync } = await import("node:fs");
+  const panel = readFileSync(new URL("./CostControlSection.tsx", import.meta.url), "utf8");
+  for (const wanted of ['aria-label="Estimate to complete"', 'aria-label="Forecast as of"', 'aria-label="Forecast basis"', 'aria-label="Forecast by"', ">Record forecast<",
+    "recordForecast(library, selected!.issue.id,", "data-forecast-final", "data-forecast-variance", "costsSinceForecast"]) assert.ok(panel.includes(wanted), wanted);
+});
