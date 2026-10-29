@@ -1,0 +1,37 @@
+{
+  "schema": "xray.b02.module-save-status/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "red",
+  "startedAt": "2026-10-29T11:53:05.785Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "d03bef030a4b61eb1cad8d3a9577cf176230cdc4",
+    "subject": "test(b02): the module save status tests live in ownerJourney.test.ts (beside the other save chip tests), so persistence.test.ts is back as it was and X-02 is not expired # checkpoint: b02-h0b",
+    "changes": "M src/studio/Studio.tsx"
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "storage full: the design did not save and the header says Not saved, naming the design",
+      "file": "runs-red/desktop-1280x800/01-design-not-saved-header-says-so.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 112870,
+      "sha256": "30a73f50c0e7dc1f5460bcc00768873f571efe3901bd5fd1214ef88b1ac5681a"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "failure": "the header is not in the saved state (says: Saved on this device)\n\n'saved' !== 'error'\n @ b02-module-save-status.mjs:70:12",
+  "finishedAt": "2026-10-29T11:53:19.623Z"
+}
