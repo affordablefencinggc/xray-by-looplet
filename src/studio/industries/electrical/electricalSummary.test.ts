@@ -21,7 +21,7 @@ function fixture() {
     { ...createEmptyElectricalBoard(), boardId: "SB-2", totalWays: "6", sourceReference: "synthetic sub-board schedule", feedType: "board", feedFromBoardId: "MB-1", feedDiversityFactor: { value: "0.8", sourceReference: "synthetic demand note" }, incomingSubmainDropV: { value: "1.25", sourceReference: "synthetic submain calc" } },
   ];
   form.loads = [{ circuitId: "RANGE", boardId: "SB-2", phase: "3-phase", connectedKw: { value: "7.2", sourceReference: "synthetic load schedule, row 4" }, diversityFactor: { value: "0.9", sourceReference: "synthetic demand note" } }];
-  form.assignments = [{ ...createEmptyElectricalAssignment(), boardId: "SB-2", circuitId: "RANGE", wayNumber: "1", phase: "L1", deviceId: "CB-1", equipmentRatingA: { value: "32", sourceReference: "synthetic equipment list" }, equipmentRevision: "A", sourceReference: "synthetic board schedule" }];
+  form.assignments = [{ ...createEmptyElectricalAssignment(), boardId: "SB-2", circuitId: "RANGE", wayNumber: "1", phase: "L1", deviceId: "CB-1", equipmentRatingA: { value: "32", sourceReference: "synthetic equipment list" }, equipmentRevision: "REV-A", sourceReference: "synthetic board schedule" }];
   form.identityCircuits = [{ circuitId: "RANGE", boardId: "SB-2", description: "Range", sourceReference: "synthetic single-line record" }];
   const run = createEmptyElectricalVoltageRun();
   run.circuitId = "RANGE";
@@ -57,7 +57,7 @@ test("one summary snapshot carries the current project, boards, circuits, phase 
   const subBoard = summary.boards.find((board) => board.boardId === "SB-2");
   assert.deepEqual(subBoard?.directPhaseConnectedKw, { L1: 2.4, L2: 2.4, L3: 2.4 });
   assert.deepEqual(subBoard?.phaseConnectedKw, { L1: 2.4, L2: 2.4, L3: 2.4 });
-  assert.equal(summary.circuits.find((circuit) => circuit.circuitId === "RANGE")?.wayNumbers[0].equipmentRevision, "A");
+  assert.equal(summary.circuits.find((circuit) => circuit.circuitId === "RANGE")?.wayNumbers[0].equipmentRevision, "REV-A");
   assert.equal(summary.loads[0].sourceReference, "synthetic load schedule, row 4");
   assert.deepEqual(summary.phaseTotals, { L1: 2.4, L2: 2.4, L3: 2.4 });
   assert.equal(summary.voltageDropRuns[0].dropV, 0.24);
@@ -87,6 +87,18 @@ test("CSV and JSON are made from the same summary rows, preserve sources, and sa
   assert.match(csv, /"synthetic submain calc"/);
   assert.match(csv, /diagram-svg/);
   assert.match(csv, /a record of the figures typed on this worksheet, not a design or a compliance check/);
+  const circuitRecord = summary.csvRecords.find((record) => record.recordType === "circuit" && record.circuit_id === "RANGE");
+  assert.deepEqual(circuitRecord?.equipment_revisions, [{
+    boardId: "SB-2",
+    wayNumber: 1,
+    deviceId: "CB-1",
+    equipmentRatingA: 32,
+    equipmentRevision: "REV-A",
+    sourceReference: "synthetic board schedule",
+  }]);
+  assert.equal(json.circuits.find((circuit: { circuitId: string }) => circuit.circuitId === "RANGE")?.wayNumbers[0].equipmentRevision, "REV-A");
+  assert.match(csv, /equipment_revisions/);
+  assert.match(csv, /REV-A/);
 });
 
 test("the print page escapes project labels and declares a single A4 landscape sheet", () => {
@@ -98,4 +110,24 @@ test("the print page escapes project labels and declares a single A4 landscape s
   assert.doesNotMatch(html, /<script>alert/);
   assert.match(html, /data-electrical-summary="true"/);
   assert.match(html, /RANGE/);
+  assert.match(html, /equipment revision/i);
+  assert.match(html, /CB-1/);
+  assert.match(html, /REV-A/);
+  assert.match(html, /synthetic board schedule/);
+});
+
+test("the manifest carries equipment revision and actionable diagram guidance when no circuit identity is supplied", () => {
+  const populated = fixture();
+  const savedSummary = buildElectricalSummary({ jobName: "Synthetic handover", date: "2026-10-29", generatedAt: "2026-10-29T00:00:00.000Z", draftRevision: 4, form: populated.form, result: populated.result });
+  const manifest = JSON.stringify({ handover: { electrical: { status: savedSummary.status, draftRevision: savedSummary.draftRevision, summary: savedSummary, note: savedSummary.limitsStatement } } });
+  assert.match(manifest, /equipmentRevision/);
+  assert.match(manifest, /REV-A/);
+
+  const form = createEmptyElectricalForm();
+  const result = calculateElectricalForm(form);
+  const summary = buildElectricalSummary({ jobName: "Synthetic handover", date: "2026-10-29", generatedAt: "2026-10-29T00:00:00.000Z", draftRevision: 4, form, result });
+  const noCircuitManifest = JSON.stringify({ handover: { electrical: { status: summary.status, draftRevision: summary.draftRevision, summary, note: summary.limitsStatement } } });
+  assert.match(noCircuitManifest, /Circuit identity/);
+  assert.match(noCircuitManifest, /calculate/i);
+  assert.match(summary.diagram.message ?? "", /Circuit identity/);
 });
