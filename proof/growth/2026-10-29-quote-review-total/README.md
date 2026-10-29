@@ -48,7 +48,7 @@ The summary hid its line totals only when escalations, adjustments or a sealed-t
 
 `browser/quote-review-total.mjs` writes `browser/review-total.json`: PASS, 2 runs, 4 checks, 4 captures, 0 browser errors, source `a3fd6e522`. It runs in headless Chromium at desktop 1280x800 and tablet 834x1112, with a fresh profile each time and real clicks and keys.
 
-1. **Measured lines only.** "Synthetic fence" 7 at 148.57 AUD, tax excluded 10%: the review shows "AUD 1143.99 · including AUD 104.00 tax (subtotal 1039.99)", the breakdown total is 1143.99, and there is no note.
+1. **Measured lines only.** "Synthetic fence" 7 at 148.57 AUD, tax excluded 10%: the review shows "AUD 1143.99 including AUD 104.00 tax (subtotal 1039.99)" (a middle dot sits after the first amount), the breakdown total is 1143.99, and there is no note.
 2. **With preliminaries.** Site establishment 500.00 and Scaffolding allowance 3.33% are added and the quote reviewed again: no line total, the note is shown, and the breakdown total is 1732.09.
 
 **Captures** (`runs/*`). I inspected all four:
