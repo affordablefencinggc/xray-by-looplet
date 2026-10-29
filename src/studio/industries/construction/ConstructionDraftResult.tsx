@@ -109,8 +109,15 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
           <td>{row.itemCode}</td><td>{row.unit}</td><td>{row.cumulativeQty}</td><td>{row.thisClaimQty}</td><td>{row.percentComplete}%</td><td>{money(row.cumulativeMinor)}</td><td>{money(row.thisClaimMinor)}</td>
         </tr>)}</tbody>
       </table></div>)}
+      {result.progressClaims.measured.length > 0 && <div className="industry-table-wrap" tabIndex={0} role="region" aria-label="Claimed against measured table"><table data-claim-measured="true">
+        <caption>Latest claim against the project's measured takeoff{result.progressClaims.measured[0]?.documentName ? ` on ${result.progressClaims.measured[0].documentName}` : ""}</caption>
+        <thead><tr><th>Item</th><th>Takeoff item</th><th>Unit</th><th>Claimed to date</th><th>Measured now</th><th>Counted measurements</th><th>Not counted</th></tr></thead>
+        <tbody>{result.progressClaims.measured.map((row) => <tr key={row.itemCode} data-claim-measured-item={row.itemCode}>
+          <td>{row.itemCode}</td><td>{row.takeoffName}</td><td>{row.unit}</td><td>{row.claimedQty} (claim {row.claimNumber})</td><td>{row.measuredQty}</td><td>{row.countedMeasurements}</td><td>{row.notCounted}</td>
+        </tr>)}</tbody>
+      </table></div>}
       {issueList(result.progressClaims.issues)}
-      <p className="industry-note">Each item's cumulative amount is the quantity times the rate, rounded half up to the cent once. A claim's amount is the difference of cumulative amounts, so rounding never builds up. Amounts are in the same currency units as the rates you typed; no currency is assumed. These are arithmetic over your figures, not an assessed or certified claim.</p>
+      <p className="industry-note">A contract item measured by a takeoff item is checked on its latest claim against what that item measures now, in thousandths; only counted measurements (a locked scale on the verified source drawing, no overlap left to review) are included. Each item's cumulative amount is the quantity times the rate, rounded half up to the cent once. A claim's amount is the difference of cumulative amounts, so rounding never builds up. Amounts are in the same currency units as the rates you typed; no currency is assumed. These are arithmetic over your figures, not an assessed or certified claim.</p>
     </div>}
 
     {result.temporaryWorksAndLifts && <div data-construction-section="temporary-works-lifts">

@@ -21,6 +21,7 @@ import { useElectricalContainmentPlan } from './electrical/containmentPlanContex
 import { electricalFormSchema, createEmptyElectricalForm } from './electrical/electricalForm';
 import { industrySourceRecordsFrom } from './sourceBinding.ts';
 import { industryProjectRecordsFrom } from './projectRecords.ts';
+import { industryProjectTakeoffFrom, takeoffSourceReady } from './projectTakeoff.ts';
 import { useStudio } from '../store';
 import type { IndustryDraftId } from './draftStorage';
 import { OPEN_WORKSHEET_EVENT, readIndustryChoice, writeIndustryChoice } from './industryChoice';
@@ -59,9 +60,14 @@ export function IndustryDraftWorkbench({ projectId, projectName, documents, acti
     return () => window.removeEventListener(OPEN_WORKSHEET_EVENT, asked);
   }, []);
   const planRoutes = useElectricalContainmentPlan();
-  // The construction worksheet links to the project's own drawing register, read here by the host and passed down.
-  const sourceDrawingRegister = useStudio(s => s.job.sourceDrawingRegister);
-  const projectRecords = useMemo(() => industryProjectRecordsFrom({ sourceDrawingRegister, documents }), [sourceDrawingRegister, documents]);
+  // The construction worksheet links to the project's own records (its drawing register and its measured takeoff),
+  // read here by the host and passed down; the panel reads no store. Only built while that worksheet is open.
+  const construction = industry === 'construction';
+  const job = useStudio(s => s.job);
+  const takeoffReady = useStudio(s => takeoffSourceReady(s));
+  const projectRecords = useMemo(() => construction
+    ? { ...industryProjectRecordsFrom({ sourceDrawingRegister: job.sourceDrawingRegister, documents }), takeoff: industryProjectTakeoffFrom(job, takeoffReady) }
+    : undefined, [construction, job, documents, takeoffReady]);
   const openSourceDocument = async (documentId: string) => {
     await useStudio.getState().selectDocument(documentId);
     useStudio.getState().setPane('measure');

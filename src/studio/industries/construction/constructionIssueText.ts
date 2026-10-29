@@ -122,6 +122,16 @@ export function constructionIssueSentence(issue: Issue): string {
       return `Claim ${num(issue.claimNumber)} states less complete for item ${num(issue.itemCode)} than the claim before it. The fall is shown as a negative amount.`;
     case "claimed-more-than-contract":
       return `Claim ${num(issue.claimNumber)} states more complete for item ${num(issue.itemCode)} than the contract quantity. It is shown, not capped.`;
+    case "claimed-more-than-measured":
+      return `Claim ${num(issue.claimNumber)} claims ${num(issue.claimedQty)} ${num(issue.unit)} of item ${num(issue.itemCode)} to date, more than the ${num(issue.measuredQty)} ${num(issue.unit)} measured for takeoff item ${num(issue.takeoffName)} in the project's takeoff.`;
+    case "takeoff-item-missing":
+      return `Contract item ${num(issue.itemCode)} was linked to a takeoff item that is no longer in the project, so its claims are not checked against a measurement.`;
+    case "unit-differs-from-takeoff":
+      return `Contract item ${num(issue.itemCode)} is in ${num(issue.unit)} but takeoff item ${num(issue.takeoffName)} measures in ${num(issue.takeoffUnit)}, so they are not compared and nothing is converted.`;
+    case "measured-evidence-unavailable":
+      return `Contract item ${num(issue.itemCode)} cannot be checked against the project's takeoff: ${num(issue.reason)}`;
+    case "measurements-not-counted":
+      return `Takeoff item ${num(issue.takeoffName)} has ${num(issue.count)} ${Number(issue.count) === 1 ? "measurement that is" : "measurements that are"} not counted yet, so the measured figure for contract item ${num(issue.itemCode)} leaves ${Number(issue.count) === 1 ? "it" : "them"} out.`;
     case "item-not-restated":
       return `Claim ${num(issue.claimNumber)} does not restate item ${num(issue.itemCode)}. It is carried at the previous claim's figure, not treated as zero.`;
     case "duplicate-item-id":

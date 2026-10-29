@@ -46,6 +46,7 @@ import { EMPTY_PROJECT_RECORDS, projectRevisionLabel } from "../projectRecords.t
 export function ConstructionDraftPanel({ value, onChange, disabled, projectRecords, openSourceDocument }: IndustryDraftPanelProps<ConstructionForm>) {
   const records = projectRecords ?? EMPTY_PROJECT_RECORDS;
   const registered = records.drawings.flatMap((drawing) => drawing.revisions.map((revision) => ({ drawing, revision })));
+  const takeoffItems = records.takeoff?.items ?? [];
   const prefix = useId();
   const [openError, setOpenError] = useState("");
   const openIssue = (documentId: string) => {
@@ -397,13 +398,26 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
     <fieldset disabled={disabled}>
       <legend>Progress claims</legend>
       <p className="industry-note">List each contract item with its unit, contract quantity and rate (in whole currency units, at most two decimals, like 12.50). Then each claim with its number (1, 2, 3 in order) and period end, and for each claim the cumulative quantity complete to that date for each item. An item left out of a later claim is carried at its previous figure and flagged, not treated as zero.</p>
+      <p className="industry-note" data-claim-takeoff-note="true">{takeoffItems.length > 0
+        ? `A contract item can be measured by one of the ${takeoffItems.length} takeoff ${takeoffItems.length === 1 ? "item" : "items"} in this project (for example, one whose runs mark the installed work); the latest claim is then checked against what that item measures now${records.takeoff?.documentName ? ` on ${records.takeoff.documentName}` : ""}.`
+        : "This project has no takeoff items yet, so claims are not checked against a measurement. Name items under Takeoff and assign measurements to them to link them here."}</p>
       {value.claimItems.map((entry, index) => {
         const setItem = (patch: Partial<typeof entry>) => change({ ...value, claimItems: value.claimItems.map((row, i) => i === index ? { ...row, ...patch } : row) });
         return <fieldset key={index}>
           <legend>Contract item {index + 1}</legend>
           <div className="industry-fields">
             {textField(`ci-${index}-code`, "Contract item", entry.itemCode, next => setItem({ itemCode: next }))}
-            {textField(`ci-${index}-unit`, "Contract item unit", entry.unit, next => setItem({ unit: next }))}
+            <label htmlFor={`${prefix}-ci-${index}-takeoff`}>Contract item measured by<select id={`${prefix}-ci-${index}-takeoff`} aria-label="Contract item measured by" value={entry.takeoffItemId} onChange={event => {
+              const picked = takeoffItems.find((candidate) => candidate.itemId === event.target.value);
+              setItem(picked ? { takeoffItemId: picked.itemId, unit: picked.unit } : { takeoffItemId: "" });
+            }}>
+              <option value="">Not linked to the project's takeoff</option>
+              {entry.takeoffItemId !== "" && !takeoffItems.some((candidate) => candidate.itemId === entry.takeoffItemId) && <option value={entry.takeoffItemId}>A takeoff item no longer in the project</option>}
+              {takeoffItems.map((candidate) => <option key={candidate.itemId} value={candidate.itemId}>{candidate.name} ({candidate.unit})</option>)}
+            </select></label>
+            {entry.takeoffItemId !== "" && takeoffItems.some((candidate) => candidate.itemId === entry.takeoffItemId)
+              ? <p className="industry-note" data-claim-item-linked={entry.takeoffItemId}>Unit {entry.unit}, from the linked takeoff item.</p>
+              : textField(`ci-${index}-unit`, "Contract item unit", entry.unit, next => setItem({ unit: next }))}
             {textField(`ci-${index}-qty`, "Contract item contract quantity", entry.contractQty, next => setItem({ contractQty: next }))}
             {textField(`ci-${index}-rate`, "Contract item rate", entry.rate, next => setItem({ rate: next }))}
           </div>

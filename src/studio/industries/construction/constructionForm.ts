@@ -70,7 +70,9 @@ const safetyObservationForm = z.object({
   correctiveActionDueOn: text, closedOn: text, closedBy: text, evidenceSha256: text,
 }).strict();
 
-const claimItemForm = z.object({ itemCode: text, unit: text, contractQty: text, rate: text }).strict();
+// takeoffItemId links a contract item to one of the project's takeoff items (its measured evidence). Empty means not
+// linked; a draft saved before items could be linked opens unlinked.
+const claimItemForm = z.object({ itemCode: text, unit: text, contractQty: text, rate: text, takeoffItemId: text.default("") }).strict();
 const claimForm = z.object({ claimNumber: text, periodEnd: text }).strict();
 const claimLineForm = z.object({ claimNumber: text, itemCode: text, cumulativeQty: text }).strict();
 
@@ -173,7 +175,7 @@ export const createEmptyConstructionTimesheetOutput = (): ConstructionForm["time
 export const createEmptyConstructionSafetyPermit = (): ConstructionForm["safetyPermits"][number] => ({ permitId: "", permitType: "", holder: "", validFrom: "", validTo: "", conditions: "", acknowledgedConditions: "", issuedBy: "" });
 export const createEmptyConstructionSafetyWork = (): ConstructionForm["safetyWork"][number] => ({ workId: "", description: "", workDate: "", requiredPermitTypes: "" });
 export const createEmptyConstructionSafetyObservation = (): ConstructionForm["safetyObservations"][number] => ({ observationId: "", raisedOn: "", raisedBy: "", severity: "low", description: "", correctiveActionDueOn: "", closedOn: "", closedBy: "", evidenceSha256: "" });
-export const createEmptyConstructionClaimItem = (): ConstructionForm["claimItems"][number] => ({ itemCode: "", unit: "", contractQty: "", rate: "" });
+export const createEmptyConstructionClaimItem = (): ConstructionForm["claimItems"][number] => ({ itemCode: "", unit: "", contractQty: "", rate: "", takeoffItemId: "" });
 export const createEmptyConstructionClaim = (): ConstructionForm["claims"][number] => ({ claimNumber: "", periodEnd: "" });
 export const createEmptyConstructionClaimLine = (): ConstructionForm["claimLines"][number] => ({ claimNumber: "", itemCode: "", cumulativeQty: "" });
 export const createEmptyConstructionTwItem = (): ConstructionForm["twItems"][number] => ({ itemId: "", description: "", designedBy: "", checkedBy: "", approvedBy: "", approvedOn: "", inUseFrom: "" });
@@ -343,6 +345,22 @@ export type ConstructionRfiResult = Omit<ReturnType<typeof checkRfiRegister>, "i
   links: ConstructionRfiLink[];
 };
 
+/** A contract item linked to a takeoff item: the latest claim's cumulative quantity beside what the takeoff measures now. */
+export type ConstructionClaimMeasured = {
+  itemCode: string; takeoffItemId: string; takeoffName: string; unit: string; measuredQty: number;
+  countedMeasurements: number; notCounted: number; claimNumber: number; claimedQty: number; documentName: string | null;
+};
+export type ConstructionClaimBindingIssue =
+  | { kind: "claimed-more-than-measured"; claimNumber: number; itemCode: string; claimedQty: number; measuredQty: number; unit: string; takeoffName: string }
+  | { kind: "takeoff-item-missing"; itemCode: string; takeoffItemId: string }
+  | { kind: "unit-differs-from-takeoff"; itemCode: string; unit: string; takeoffUnit: string; takeoffName: string }
+  | { kind: "measured-evidence-unavailable"; itemCode: string; reason: string }
+  | { kind: "measurements-not-counted"; itemCode: string; takeoffName: string; count: number };
+export type ConstructionClaimsResult = Omit<ReturnType<typeof summariseProgressClaims>, "issues"> & {
+  issues: Array<ReturnType<typeof summariseProgressClaims>["issues"][number] | ConstructionClaimBindingIssue>;
+  measured: ConstructionClaimMeasured[];
+};
+
 export type ConstructionFormResult = {
   rfiRegister: ConstructionRfiResult | null;
   submittalRegister: ReturnType<typeof checkSubmittalRegister> | null;
@@ -351,7 +369,7 @@ export type ConstructionFormResult = {
   deliveryReceiving: ReturnType<typeof checkDeliveryReceiving> | null;
   crewTimesheets: ReturnType<typeof summariseTimesheets> | null;
   siteSafety: ReturnType<typeof checkSiteSafety> | null;
-  progressClaims: ReturnType<typeof summariseProgressClaims> | null;
+  progressClaims: ConstructionClaimsResult | null;
   temporaryWorksAndLifts: ReturnType<typeof checkTemporaryWorksAndLifts> | null;
   offlinePackage: ReturnType<typeof checkOfflinePackage> | null;
   syncConflicts: ReturnType<typeof checkSyncConflicts> | null;
@@ -677,10 +695,10 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
       }),
     });
   };
-  const claimItemRows = parsed.claimItems.filter((entry) => !rowIsBlank([entry.itemCode, entry.unit, entry.contractQty, entry.rate]));
+  const claimItemRows = parsed.claimItems.filter((entry) => !rowIsBlank([entry.itemCode, entry.unit, entry.contractQty, entry.rate, entry.takeoffItemId]));
   const claimRows = parsed.claims.filter((entry) => !rowIsBlank([entry.claimNumber, entry.periodEnd]));
   const claimLineRows = parsed.claimLines.filter((entry) => !rowIsBlank([entry.claimNumber, entry.itemCode, entry.cumulativeQty]));
-  const progressClaims = (): ReturnType<typeof summariseProgressClaims> | null => {
+  const progressClaims = (): ConstructionClaimsResult | null => {
     if (claimItemRows.length === 0 && claimRows.length === 0 && claimLineRows.length === 0) return null;
     if (claimItemRows.length === 0) throw Error("Progress claims: enter at least one contract item before listing claims.");
     if (claimRows.length === 0) throw Error("Progress claims: enter at least one claim.");
@@ -692,7 +710,7 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
       const number = revisionFrom(entry.claimNumber, `Claim line ${index + 1} claim`);
       if (!claimNumbers.includes(number)) throw Error(`Claim line ${index + 1} claim: ${number} is not in the list of claims.`);
     });
-    return summariseProgressClaims({
+    const summary = summariseProgressClaims({
       items: claimItemRows.map((entry, index) => ({
         itemCode: itemCodes[index],
         unit: requiredText(entry.unit, `Contract item ${index + 1} unit`),
@@ -708,6 +726,36 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
         }),
       })),
     });
+    // Reconcile linked items with the project's measured takeoff. The latest claim (highest number) is cumulative to
+    // date, so it is the one compared with what is measured now. Quantities are compared in exact thousandths.
+    const bindingIssues: ConstructionClaimBindingIssue[] = [];
+    const measured: ConstructionClaimMeasured[] = [];
+    const latest = summary.claims.reduce<(typeof summary.claims)[number] | null>((best, claim) => best === null || claim.claimNumber > best.claimNumber ? claim : best, null);
+    const thousandths = (value: number) => Math.round(value * 1000);
+    claimItemRows.forEach((entry, index) => {
+      const takeoffItemId = entry.takeoffItemId.trim();
+      if (takeoffItemId === "") return;
+      const itemCode = itemCodes[index];
+      const unit = entry.unit.trim();
+      const found = records.takeoff?.items.find((candidate) => candidate.itemId === takeoffItemId);
+      if (!records.takeoff || !found) { bindingIssues.push({ kind: "takeoff-item-missing", itemCode, takeoffItemId }); return; }
+      if (found.unit !== unit) { bindingIssues.push({ kind: "unit-differs-from-takeoff", itemCode, unit, takeoffUnit: found.unit, takeoffName: found.name }); return; }
+      if (records.takeoff.unavailableReason) { bindingIssues.push({ kind: "measured-evidence-unavailable", itemCode, reason: records.takeoff.unavailableReason }); return; }
+      const row = latest?.rows.find((candidate) => candidate.itemCode === itemCode);
+      if (!latest || !row) return;
+      const measuredMilli = thousandths(found.measuredQty);
+      const claimedMilli = thousandths(row.cumulativeQty);
+      measured.push({
+        itemCode, takeoffItemId, takeoffName: found.name, unit, measuredQty: measuredMilli / 1000,
+        countedMeasurements: found.countedMeasurements, notCounted: found.notCounted, claimNumber: latest.claimNumber,
+        claimedQty: claimedMilli / 1000, documentName: records.takeoff.documentName,
+      });
+      if (claimedMilli > measuredMilli) {
+        bindingIssues.push({ kind: "claimed-more-than-measured", claimNumber: latest.claimNumber, itemCode, claimedQty: claimedMilli / 1000, measuredQty: measuredMilli / 1000, unit, takeoffName: found.name });
+      }
+      if (found.notCounted > 0) bindingIssues.push({ kind: "measurements-not-counted", itemCode, takeoffName: found.name, count: found.notCounted });
+    });
+    return { ...summary, issues: [...summary.issues, ...bindingIssues], measured };
   };
   const twItemRows = parsed.twItems.filter((entry) => !rowIsBlank([entry.itemId, entry.description, entry.designedBy, entry.checkedBy, entry.approvedBy, entry.approvedOn, entry.inUseFrom]));
   const twCraneRows = parsed.twCranes.filter((entry) => !rowIsBlank([entry.craneId]));

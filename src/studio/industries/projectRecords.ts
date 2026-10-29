@@ -1,5 +1,6 @@
 import type { SourceDrawingRegister } from "../domain.ts";
 import { sourceDrawingRevisionStatus, type SourceDrawingRevisionStatus } from "../sourceDrawingRevisionStatus.ts";
+import type { MeasurementUnit } from "../takeoffItems.ts";
 
 /** The project's own records that an industry worksheet may link to, read from the project and never typed.
  * Built by the worksheet host; panels receive it as a prop and read no store themselves. */
@@ -26,9 +27,29 @@ export type ProjectDrawing = {
   revisions: ProjectDrawingRevision[];
 };
 
-export type IndustryProjectRecords = { drawings: ProjectDrawing[] };
+/** One takeoff item of the project as the Takeoff screen counts it now. */
+export type ProjectTakeoffItem = {
+  itemId: string;
+  name: string;
+  unit: MeasurementUnit;
+  /** Sum of the counted measurements: calibrated, on the verified source, not held or excluded as an overlap. */
+  measuredQty: number;
+  countedMeasurements: number;
+  /** Assigned measurements left out of measuredQty (no locked scale, wrong source, overlap held). */
+  notCounted: number;
+};
 
-export const EMPTY_PROJECT_RECORDS: IndustryProjectRecords = { drawings: [] };
+/** The project's measured takeoff on its active drawing. unavailableReason is set when nothing can be counted. */
+export type ProjectTakeoff = {
+  documentId: string | null;
+  documentName: string | null;
+  unavailableReason: string | null;
+  items: ProjectTakeoffItem[];
+};
+
+export type IndustryProjectRecords = { drawings: ProjectDrawing[]; takeoff: ProjectTakeoff | null };
+
+export const EMPTY_PROJECT_RECORDS: IndustryProjectRecords = { drawings: [], takeoff: null };
 
 /** A revision with no label is still a distinct issue; it is named by its file so two never read alike. */
 export const projectRevisionLabel = (revision: Pick<ProjectDrawingRevision, "revisionLabel" | "fileName" | "documentId">) =>
@@ -58,7 +79,7 @@ export function industryProjectRecordsFrom(input: {
       revisions,
     };
   });
-  return { drawings };
+  return { drawings, takeoff: null };
 }
 
 /** The registered drawing and issue for a document, or null when the register no longer holds it. */
