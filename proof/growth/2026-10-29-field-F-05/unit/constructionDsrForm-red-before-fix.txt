@@ -1,0 +1,124 @@
+✔ labour hours are workers times hours each, plant hours add, and the weather is Unknown unless the author stated it (13.9722ms)
+✔ hours add in exact hundredths with no floating-point drift (0.7603ms)
+✔ two reports for one site and date, an attachment outside the date, a repeated attachment and an empty report are reported (0.8517ms)
+✔ bad values are refused in plain words naming the row and field (5.8784ms)
+✔ blank rows are skipped and an older saved draft without report fields still opens (1.4876ms)
+✔ each daily site report issue reads as one plain sentence (0.6676ms)
+✖ F-04: an attachment linked to a stored photo takes its file name and fingerprint from the project; a typed capture time (with its zone) is kept (0.6891ms)
+✖ F-04: with no capture time typed, the stored photo's recorded time is used as recorded, and the report's date rule applies to it (0.4443ms)
+✖ F-04: a photo no longer in the project is said and the stored copy is used (0.2215ms)
+✖ F-04: the project records list stored photos with their fingerprint and capture time (1.365ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 6
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 289.1564
+
+✖ failing tests:
+
+test at src\studio\industries\construction\constructionDsrForm.test.ts:104:1
+✖ F-04: an attachment linked to a stored photo takes its file name and fingerprint from the project; a typed capture time (with its zone) is kept (0.6891ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "photoId"
+      ],
+      "path": [
+        "dsrAttachments",
+        0
+      ],
+      "message": "Unrecognized key: \"photoId\""
+    }
+  ]
+      at calculateConstructionForm (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionForm.ts:456:41)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionDsrForm.test.ts:105:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\construction\constructionDsrForm.test.ts:110:1
+✖ F-04: with no capture time typed, the stored photo's recorded time is used as recorded, and the report's date rule applies to it (0.4443ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "photoId"
+      ],
+      "path": [
+        "dsrAttachments",
+        0
+      ],
+      "message": "Unrecognized key: \"photoId\""
+    }
+  ]
+      at calculateConstructionForm (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionForm.ts:456:41)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionDsrForm.test.ts:111:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\construction\constructionDsrForm.test.ts:116:1
+✖ F-04: a photo no longer in the project is said and the stored copy is used (0.2215ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "photoId"
+      ],
+      "path": [
+        "dsrAttachments",
+        0
+      ],
+      "message": "Unrecognized key: \"photoId\""
+    }
+  ]
+      at calculateConstructionForm (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionForm.ts:456:41)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionDsrForm.test.ts:117:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\construction\constructionDsrForm.test.ts:124:1
+✖ F-04: the project records list stored photos with their fingerprint and capture time (1.365ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - [
+  -   {
+  -     addedAt: '2026-10-20T00:00:00.000Z',
+  -     caption: 'x',
+  -     capturedAt: null,
+  -     name: 'Synthetic-frame-L1.png',
+  -     photoId: 'ph-9',
+  -     sha256: 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'
+  -   }
+  - ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionDsrForm.test.ts:128:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: [ { photoId: 'ph-9', name: 'Synthetic-frame-L1.png', sha256: 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc', capturedAt: null, addedAt: '2026-10-20T00:00:00.000Z', caption: 'x' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
