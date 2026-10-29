@@ -117,7 +117,7 @@ try {
 
       // 3. The summary CSV carries code and path.
       const [download] = await Promise.all([page.waitForEvent("download"), section.getByRole("button", { name: "Download summary CSV", exact: true }).click()]);
-      const csv = readFileSync(await download.path(), "utf8").replace(/^﻿/, "");
+      const csv = readFileSync(await download.path(), "utf8").replace(/^\uFEFF/, "");
       const lines = csv.trim().split(/\r\n/).map((line) => line.slice(1, -1).split('","'));
       const header = lines[0], at = (row, name) => row[header.indexOf(name)];
       const totalRow = (name) => lines.find((row) => row[1] === name && row[4] === "all");
