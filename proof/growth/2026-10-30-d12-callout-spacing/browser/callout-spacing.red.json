@@ -1,0 +1,551 @@
+{
+  "schema": "xray.d12.callout-spacing/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "expect-red",
+  "startedAt": "2026-10-29T15:19:37.961Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "1632721d7b6bdac8668582318f5af673f9b938ff",
+    "subject": "merge integration 8ed455d98 (wave 14) into feature/editor-callout-spacing",
+    "changes": "M src/studio/architect/SheetCalloutPlacer.tsx\n M src/studio/architect/sheetCalloutPlacements.ts\n M src/studio/architect/sheetCallouts.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "scenario": "together",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "Detail 3 was placed with a click and is on the paper where it was clicked",
+              "ok": true,
+              "detail": "{\"id\":\"47d5a5c3-62d4-4754-90b6-e3eec477a072\",\"texts\":[\"Detail 3\",\"S-002\"],\"cx\":99.9,\"cy\":79.5,\"box\":{\"x\":93.9000015258789,\"y\":73.5,\"w\":12,\"h\":12}}"
+            },
+            {
+              "name": "the second click was at the same screen point, so the saved design holds two places that are exactly the same",
+              "ok": true,
+              "detail": "[{\"referenceId\":\"47d5a5c3-62d4-4754-90b6-e3eec477a072\",\"x\":99.9,\"y\":79.5},{\"referenceId\":\"960bf16e-7520-41d4-a1b2-7386f3d5c678\",\"x\":99.9,\"y\":79.5}]"
+            },
+            {
+              "name": "two bubbles are on the paper",
+              "ok": true,
+              "detail": "[\"Detail 3\",\"Detail 4\"]"
+            },
+            {
+              "name": "Detail 3 prints where it was placed",
+              "ok": true,
+              "detail": "99.9, 79.5 for 99.9, 79.5"
+            },
+            {
+              "name": "Detail 4 prints straight below it, 18 mm lower, the nearest place its footprint is clear",
+              "ok": false,
+              "detail": "99.9, 79.5"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "Detail 4 prints straight below it, 18 mm lower, the nearest place its footprint is clear",
+          "failure": "Detail 4 prints straight below it, 18 mm lower, the nearest place its footprint is clear: 99.9, 79.5"
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "moved",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "placed 60 mm apart, both print where they were clicked and the panel says nothing about moving",
+              "ok": true,
+              "detail": "[99.9,159.8]"
+            },
+            {
+              "name": "Detail 3 was moved onto Detail 4's place: Detail 4, which was there first, prints where it was",
+              "ok": true,
+              "detail": "{\"id\":\"effefad2-4fec-4382-86a6-501f46283da1\",\"texts\":[\"Detail 4\",\"S-002\"],\"cx\":159.8,\"cy\":79.9,\"box\":{\"x\":153.8000030517578,\"y\":73.9000015258789,\"w\":12,\"h\":12}}"
+            },
+            {
+              "name": "and Detail 3, the one just placed, prints straight below it, 18 mm lower",
+              "ok": false,
+              "detail": "{\"id\":\"efe3153b-cedf-4b0b-8248-047e7a3df47a\",\"texts\":[\"Detail 3\",\"S-002\"],\"cx\":159.8,\"cy\":79.9,\"box\":{\"x\":153.8000030517578,\"y\":73.9000015258789,\"w\":12,\"h\":12}}"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "and Detail 3, the one just placed, prints straight below it, 18 mm lower",
+          "failure": "and Detail 3, the one just placed, prints straight below it, 18 mm lower: {\"id\":\"efe3153b-cedf-4b0b-8248-047e7a3df47a\",\"texts\":[\"Detail 3\",\"S-002\"],\"cx\":159.8,\"cy\":79.9,\"box\":{\"x\":153.8000030517578,\"y\":73.9000015258789,\"w\":12,\"h\":12}}"
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "paper",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the paper is A1 (841 x 594)",
+              "ok": true,
+              "detail": "0 0 841 594"
+            },
+            {
+              "name": "on A1 the two callouts are 50 mm apart across and print where they were clicked",
+              "ok": true,
+              "detail": "[599.2,649.7]"
+            },
+            {
+              "name": "the paper is A3 (420 x 297) and the sheet says both callouts were moved inside the new frame",
+              "ok": true,
+              "detail": "Saved on this device |  |  | Saved. | 2 callouts were moved inside the frame of the new paper size."
+            },
+            {
+              "name": "both landed on the corner of the frame; Detail 3, placed first, prints on it",
+              "ok": true,
+              "detail": "{\"id\":\"02031b7d-e455-484d-9d3e-3ae51672a3c0\",\"texts\":[\"Detail 3\",\"S-002\"],\"cx\":406,\"cy\":243,\"box\":{\"x\":400,\"y\":237,\"w\":12,\"h\":12}}"
+            },
+            {
+              "name": "Section A prints beside it instead of on top: 18 mm higher, the nearest clear place",
+              "ok": false,
+              "detail": "{\"id\":\"d0eb109a-1b4f-4977-a0b4-85f3ce0ceb84\",\"texts\":[\"Section A\",\"S-002\"],\"cx\":406,\"cy\":243,\"box\":{\"x\":400,\"y\":237,\"w\":12,\"h\":12}}"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "Section A prints beside it instead of on top: 18 mm higher, the nearest clear place",
+          "failure": "Section A prints beside it instead of on top: 18 mm higher, the nearest clear place: {\"id\":\"d0eb109a-1b4f-4977-a0b4-85f3ce0ceb84\",\"texts\":[\"Section A\",\"S-002\"],\"cx\":406,\"cy\":243,\"box\":{\"x\":400,\"y\":237,\"w\":12,\"h\":12}}"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "scenario": "together",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "Detail 3 was placed with a click and is on the paper where it was clicked",
+              "ok": true,
+              "detail": "{\"id\":\"c8d596b3-ab3c-4bf5-8bbc-41364796d55a\",\"texts\":[\"Detail 3\",\"S-002\"],\"cx\":99.6,\"cy\":79.6,\"box\":{\"x\":93.5999984741211,\"y\":73.5999984741211,\"w\":12,\"h\":12}}"
+            },
+            {
+              "name": "the second click was at the same screen point, so the saved design holds two places that are exactly the same",
+              "ok": true,
+              "detail": "[{\"referenceId\":\"c8d596b3-ab3c-4bf5-8bbc-41364796d55a\",\"x\":99.6,\"y\":79.6},{\"referenceId\":\"a8d458da-f99a-4364-83bc-1f3e6a88fdac\",\"x\":99.6,\"y\":79.6}]"
+            },
+            {
+              "name": "two bubbles are on the paper",
+              "ok": true,
+              "detail": "[\"Detail 3\",\"Detail 4\"]"
+            },
+            {
+              "name": "Detail 3 prints where it was placed",
+              "ok": true,
+              "detail": "99.6, 79.6 for 99.6, 79.6"
+            },
+            {
+              "name": "Detail 4 prints straight below it, 18 mm lower, the nearest place its footprint is clear",
+              "ok": false,
+              "detail": "99.6, 79.6"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "Detail 4 prints straight below it, 18 mm lower, the nearest place its footprint is clear",
+          "failure": "Detail 4 prints straight below it, 18 mm lower, the nearest place its footprint is clear: 99.6, 79.6"
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "moved",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "placed 60 mm apart, both print where they were clicked and the panel says nothing about moving",
+              "ok": true,
+              "detail": "[99.6,159.4]"
+            },
+            {
+              "name": "Detail 3 was moved onto Detail 4's place: Detail 4, which was there first, prints where it was",
+              "ok": true,
+              "detail": "{\"id\":\"b74c20ba-0e6f-4c71-a45d-1154103f51ed\",\"texts\":[\"Detail 4\",\"S-002\"],\"cx\":159.4,\"cy\":79.4,\"box\":{\"x\":153.39999389648438,\"y\":73.4000015258789,\"w\":12,\"h\":12}}"
+            },
+            {
+              "name": "and Detail 3, the one just placed, prints straight below it, 18 mm lower",
+              "ok": false,
+              "detail": "{\"id\":\"c715254c-d71f-46ca-91cb-264dfa89e2b8\",\"texts\":[\"Detail 3\",\"S-002\"],\"cx\":159.4,\"cy\":79.4,\"box\":{\"x\":153.39999389648438,\"y\":73.4000015258789,\"w\":12,\"h\":12}}"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "and Detail 3, the one just placed, prints straight below it, 18 mm lower",
+          "failure": "and Detail 3, the one just placed, prints straight below it, 18 mm lower: {\"id\":\"c715254c-d71f-46ca-91cb-264dfa89e2b8\",\"texts\":[\"Detail 3\",\"S-002\"],\"cx\":159.4,\"cy\":79.4,\"box\":{\"x\":153.39999389648438,\"y\":73.4000015258789,\"w\":12,\"h\":12}}"
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "paper",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the paper is A1 (841 x 594)",
+              "ok": true,
+              "detail": "0 0 841 594"
+            },
+            {
+              "name": "on A1 the two callouts are 50 mm apart across and print where they were clicked",
+              "ok": true,
+              "detail": "[598.4,649.5]"
+            },
+            {
+              "name": "the paper is A3 (420 x 297) and the sheet says both callouts were moved inside the new frame",
+              "ok": true,
+              "detail": "Saved on this device |  |  | Saved. | 2 callouts were moved inside the frame of the new paper size."
+            },
+            {
+              "name": "both landed on the corner of the frame; Detail 3, placed first, prints on it",
+              "ok": true,
+              "detail": "{\"id\":\"ebfe257b-5847-4592-872f-ce12483b0e21\",\"texts\":[\"Detail 3\",\"S-002\"],\"cx\":406,\"cy\":243,\"box\":{\"x\":400,\"y\":237,\"w\":12,\"h\":12}}"
+            },
+            {
+              "name": "Section A prints beside it instead of on top: 18 mm higher, the nearest clear place",
+              "ok": false,
+              "detail": "{\"id\":\"a31f2a89-e51e-4783-afb6-5dc4bae1492e\",\"texts\":[\"Section A\",\"S-002\"],\"cx\":406,\"cy\":243,\"box\":{\"x\":400,\"y\":237,\"w\":12,\"h\":12}}"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "Section A prints beside it instead of on top: 18 mm higher, the nearest clear place",
+          "failure": "Section A prints beside it instead of on top: 18 mm higher, the nearest clear place: {\"id\":\"a31f2a89-e51e-4783-afb6-5dc4bae1492e\",\"texts\":[\"Section A\",\"S-002\"],\"cx\":406,\"cy\":243,\"box\":{\"x\":400,\"y\":237,\"w\":12,\"h\":12}}"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/desktop-1280x800/red-state-together.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 66800,
+      "sha256": "038c42ead80778d542ae292f15b083df9d41d1b92c779bce2b60cbfb61bcda7a"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/desktop-1280x800/red-state-moved.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 66603,
+      "sha256": "ab035a863b746a9daf24f0c488d354cc6933ecf128ad9770092322dd6f0df1b0"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/desktop-1280x800/red-state-paper.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 66692,
+      "sha256": "1eab4895f9d1049f152610a9fb3bd2e1138afdc8cf206ab93febcd1ccf51d3d5"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/tablet-834x1112/red-state-together.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 92975,
+      "sha256": "0e878f3225cfe1666e80deece92d30f7773d7755d0061a75d25e881cfa8a8e63"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/tablet-834x1112/red-state-moved.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 92962,
+      "sha256": "50e6d0e816581b953c998c99b8f7b488ea8ca830bd03826469de01375ee38429"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/tablet-834x1112/red-state-paper.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93623,
+      "sha256": "f1f6b3c424301f8f11ed6d34b0ae9ddd24cdb93ca5c110114c5f3229d728ea3f"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "redFailures": [
+    {
+      "vp": "desktop-1280x800",
+      "name": "together",
+      "failedAt": "Detail 4 prints straight below it, 18 mm lower, the nearest place its footprint is clear"
+    },
+    {
+      "vp": "desktop-1280x800",
+      "name": "moved",
+      "failedAt": "and Detail 3, the one just placed, prints straight below it, 18 mm lower"
+    },
+    {
+      "vp": "desktop-1280x800",
+      "name": "paper",
+      "failedAt": "Section A prints beside it instead of on top: 18 mm higher, the nearest clear place"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "together",
+      "failedAt": "Detail 4 prints straight below it, 18 mm lower, the nearest place its footprint is clear"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "moved",
+      "failedAt": "and Detail 3, the one just placed, prints straight below it, 18 mm lower"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "paper",
+      "failedAt": "Section A prints beside it instead of on top: 18 mm higher, the nearest clear place"
+    }
+  ],
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "scenario": "together",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "Detail 3 was placed with a click and is on the paper where it was clicked",
+          "ok": true,
+          "detail": "{\"id\":\"47d5a5c3-62d4-4754-90b6-e3eec477a072\",\"texts\":[\"Detail 3\",\"S-002\"],\"cx\":99.9,\"cy\":79.5,\"box\":{\"x\":93.9000015258789,\"y\":73.5,\"w\":12,\"h\":12}}"
+        },
+        {
+          "name": "the second click was at the same screen point, so the saved design holds two places that are exactly the same",
+          "ok": true,
+          "detail": "[{\"referenceId\":\"47d5a5c3-62d4-4754-90b6-e3eec477a072\",\"x\":99.9,\"y\":79.5},{\"referenceId\":\"960bf16e-7520-41d4-a1b2-7386f3d5c678\",\"x\":99.9,\"y\":79.5}]"
+        },
+        {
+          "name": "two bubbles are on the paper",
+          "ok": true,
+          "detail": "[\"Detail 3\",\"Detail 4\"]"
+        },
+        {
+          "name": "Detail 3 prints where it was placed",
+          "ok": true,
+          "detail": "99.9, 79.5 for 99.9, 79.5"
+        },
+        {
+          "name": "Detail 4 prints straight below it, 18 mm lower, the nearest place its footprint is clear",
+          "ok": false,
+          "detail": "99.9, 79.5"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "Detail 4 prints straight below it, 18 mm lower, the nearest place its footprint is clear",
+      "failure": "Detail 4 prints straight below it, 18 mm lower, the nearest place its footprint is clear: 99.9, 79.5"
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "moved",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "placed 60 mm apart, both print where they were clicked and the panel says nothing about moving",
+          "ok": true,
+          "detail": "[99.9,159.8]"
+        },
+        {
+          "name": "Detail 3 was moved onto Detail 4's place: Detail 4, which was there first, prints where it was",
+          "ok": true,
+          "detail": "{\"id\":\"effefad2-4fec-4382-86a6-501f46283da1\",\"texts\":[\"Detail 4\",\"S-002\"],\"cx\":159.8,\"cy\":79.9,\"box\":{\"x\":153.8000030517578,\"y\":73.9000015258789,\"w\":12,\"h\":12}}"
+        },
+        {
+          "name": "and Detail 3, the one just placed, prints straight below it, 18 mm lower",
+          "ok": false,
+          "detail": "{\"id\":\"efe3153b-cedf-4b0b-8248-047e7a3df47a\",\"texts\":[\"Detail 3\",\"S-002\"],\"cx\":159.8,\"cy\":79.9,\"box\":{\"x\":153.8000030517578,\"y\":73.9000015258789,\"w\":12,\"h\":12}}"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "and Detail 3, the one just placed, prints straight below it, 18 mm lower",
+      "failure": "and Detail 3, the one just placed, prints straight below it, 18 mm lower: {\"id\":\"efe3153b-cedf-4b0b-8248-047e7a3df47a\",\"texts\":[\"Detail 3\",\"S-002\"],\"cx\":159.8,\"cy\":79.9,\"box\":{\"x\":153.8000030517578,\"y\":73.9000015258789,\"w\":12,\"h\":12}}"
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "paper",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the paper is A1 (841 x 594)",
+          "ok": true,
+          "detail": "0 0 841 594"
+        },
+        {
+          "name": "on A1 the two callouts are 50 mm apart across and print where they were clicked",
+          "ok": true,
+          "detail": "[599.2,649.7]"
+        },
+        {
+          "name": "the paper is A3 (420 x 297) and the sheet says both callouts were moved inside the new frame",
+          "ok": true,
+          "detail": "Saved on this device |  |  | Saved. | 2 callouts were moved inside the frame of the new paper size."
+        },
+        {
+          "name": "both landed on the corner of the frame; Detail 3, placed first, prints on it",
+          "ok": true,
+          "detail": "{\"id\":\"02031b7d-e455-484d-9d3e-3ae51672a3c0\",\"texts\":[\"Detail 3\",\"S-002\"],\"cx\":406,\"cy\":243,\"box\":{\"x\":400,\"y\":237,\"w\":12,\"h\":12}}"
+        },
+        {
+          "name": "Section A prints beside it instead of on top: 18 mm higher, the nearest clear place",
+          "ok": false,
+          "detail": "{\"id\":\"d0eb109a-1b4f-4977-a0b4-85f3ce0ceb84\",\"texts\":[\"Section A\",\"S-002\"],\"cx\":406,\"cy\":243,\"box\":{\"x\":400,\"y\":237,\"w\":12,\"h\":12}}"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "Section A prints beside it instead of on top: 18 mm higher, the nearest clear place",
+      "failure": "Section A prints beside it instead of on top: 18 mm higher, the nearest clear place: {\"id\":\"d0eb109a-1b4f-4977-a0b4-85f3ce0ceb84\",\"texts\":[\"Section A\",\"S-002\"],\"cx\":406,\"cy\":243,\"box\":{\"x\":400,\"y\":237,\"w\":12,\"h\":12}}"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "together",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "Detail 3 was placed with a click and is on the paper where it was clicked",
+          "ok": true,
+          "detail": "{\"id\":\"c8d596b3-ab3c-4bf5-8bbc-41364796d55a\",\"texts\":[\"Detail 3\",\"S-002\"],\"cx\":99.6,\"cy\":79.6,\"box\":{\"x\":93.5999984741211,\"y\":73.5999984741211,\"w\":12,\"h\":12}}"
+        },
+        {
+          "name": "the second click was at the same screen point, so the saved design holds two places that are exactly the same",
+          "ok": true,
+          "detail": "[{\"referenceId\":\"c8d596b3-ab3c-4bf5-8bbc-41364796d55a\",\"x\":99.6,\"y\":79.6},{\"referenceId\":\"a8d458da-f99a-4364-83bc-1f3e6a88fdac\",\"x\":99.6,\"y\":79.6}]"
+        },
+        {
+          "name": "two bubbles are on the paper",
+          "ok": true,
+          "detail": "[\"Detail 3\",\"Detail 4\"]"
+        },
+        {
+          "name": "Detail 3 prints where it was placed",
+          "ok": true,
+          "detail": "99.6, 79.6 for 99.6, 79.6"
+        },
+        {
+          "name": "Detail 4 prints straight below it, 18 mm lower, the nearest place its footprint is clear",
+          "ok": false,
+          "detail": "99.6, 79.6"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "Detail 4 prints straight below it, 18 mm lower, the nearest place its footprint is clear",
+      "failure": "Detail 4 prints straight below it, 18 mm lower, the nearest place its footprint is clear: 99.6, 79.6"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "moved",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "placed 60 mm apart, both print where they were clicked and the panel says nothing about moving",
+          "ok": true,
+          "detail": "[99.6,159.4]"
+        },
+        {
+          "name": "Detail 3 was moved onto Detail 4's place: Detail 4, which was there first, prints where it was",
+          "ok": true,
+          "detail": "{\"id\":\"b74c20ba-0e6f-4c71-a45d-1154103f51ed\",\"texts\":[\"Detail 4\",\"S-002\"],\"cx\":159.4,\"cy\":79.4,\"box\":{\"x\":153.39999389648438,\"y\":73.4000015258789,\"w\":12,\"h\":12}}"
+        },
+        {
+          "name": "and Detail 3, the one just placed, prints straight below it, 18 mm lower",
+          "ok": false,
+          "detail": "{\"id\":\"c715254c-d71f-46ca-91cb-264dfa89e2b8\",\"texts\":[\"Detail 3\",\"S-002\"],\"cx\":159.4,\"cy\":79.4,\"box\":{\"x\":153.39999389648438,\"y\":73.4000015258789,\"w\":12,\"h\":12}}"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "and Detail 3, the one just placed, prints straight below it, 18 mm lower",
+      "failure": "and Detail 3, the one just placed, prints straight below it, 18 mm lower: {\"id\":\"c715254c-d71f-46ca-91cb-264dfa89e2b8\",\"texts\":[\"Detail 3\",\"S-002\"],\"cx\":159.4,\"cy\":79.4,\"box\":{\"x\":153.39999389648438,\"y\":73.4000015258789,\"w\":12,\"h\":12}}"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "paper",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the paper is A1 (841 x 594)",
+          "ok": true,
+          "detail": "0 0 841 594"
+        },
+        {
+          "name": "on A1 the two callouts are 50 mm apart across and print where they were clicked",
+          "ok": true,
+          "detail": "[598.4,649.5]"
+        },
+        {
+          "name": "the paper is A3 (420 x 297) and the sheet says both callouts were moved inside the new frame",
+          "ok": true,
+          "detail": "Saved on this device |  |  | Saved. | 2 callouts were moved inside the frame of the new paper size."
+        },
+        {
+          "name": "both landed on the corner of the frame; Detail 3, placed first, prints on it",
+          "ok": true,
+          "detail": "{\"id\":\"ebfe257b-5847-4592-872f-ce12483b0e21\",\"texts\":[\"Detail 3\",\"S-002\"],\"cx\":406,\"cy\":243,\"box\":{\"x\":400,\"y\":237,\"w\":12,\"h\":12}}"
+        },
+        {
+          "name": "Section A prints beside it instead of on top: 18 mm higher, the nearest clear place",
+          "ok": false,
+          "detail": "{\"id\":\"a31f2a89-e51e-4783-afb6-5dc4bae1492e\",\"texts\":[\"Section A\",\"S-002\"],\"cx\":406,\"cy\":243,\"box\":{\"x\":400,\"y\":237,\"w\":12,\"h\":12}}"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "Section A prints beside it instead of on top: 18 mm higher, the nearest clear place",
+      "failure": "Section A prints beside it instead of on top: 18 mm higher, the nearest clear place: {\"id\":\"a31f2a89-e51e-4783-afb6-5dc4bae1492e\",\"texts\":[\"Section A\",\"S-002\"],\"cx\":406,\"cy\":243,\"box\":{\"x\":400,\"y\":237,\"w\":12,\"h\":12}}"
+    }
+  ],
+  "finishedAt": "2026-10-29T15:22:43.881Z"
+}
