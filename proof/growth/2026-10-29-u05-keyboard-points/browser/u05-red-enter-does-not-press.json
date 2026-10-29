@@ -1,0 +1,233 @@
+{
+  "schema": "xray.u05.keyboard-points/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "red",
+  "startedAt": "2026-10-29T07:19:06.849Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "pdf": {
+      "path": "proof/growth/2026-10-29-u05-keyboard-points/fixture/u05-synthetic-4m-plan.pdf",
+      "sha256": "88ec68ff29b660be427692bf2a6c07f0afd77d474ee8151d539d8f7aba4d36d3"
+    }
+  },
+  "source": {
+    "commit": "3f5c152513cf329b88309dfee89190e9cb3d47b8",
+    "subject": "fix(u05): announce a point as placed only when it was recorded",
+    "changes": "M src/studio/IsoCanvas.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "setup-measure-open",
+              "pass": true,
+              "text": "Calibration"
+            },
+            {
+              "id": "the-plan-takes-focus-and-says-how-to-use-it",
+              "pass": true,
+              "text": "{\"tag\":\"CANVAS\",\"label\":\"Select calibration points on plan\",\"text\":\"\",\"type\":\"\",\"name\":\"\"} | With the plan focused: arrow keys move a cross-hair (Shift for larger steps, Alt for one pixel), Enter places a point there as a click would, Enter again finishes, Escape cancels."
+            },
+            {
+              "id": "the-cross-hair-is-announced-and-snaps-to-the-line-end",
+              "pass": true,
+              "text": "Cross-hair at 221.0, 295.0 on the drawing, snapped to a line end."
+            },
+            {
+              "id": "enter-places-calibration-point-1-at-the-snapped-end",
+              "pass": false,
+              "text": "Cross-hair at 221.0, 295.0 on the drawing, snapped to a line end."
+            }
+          ],
+          "keyPresses": {
+            "toDistance": 19,
+            "toPick": 2,
+            "toCanvas": 12
+          },
+          "failure": "desktop-1280x800: enter-places-calibration-point-1-at-the-snapped-end: Cross-hair at 221.0, 295.0 on the drawing, snapped to a line end."
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "setup-measure-open",
+              "pass": true,
+              "text": "Calibration"
+            },
+            {
+              "id": "the-plan-takes-focus-and-says-how-to-use-it",
+              "pass": true,
+              "text": "{\"tag\":\"CANVAS\",\"label\":\"Select calibration points on plan\",\"text\":\"\",\"type\":\"\",\"name\":\"\"} | With the plan focused: arrow keys move a cross-hair (Shift for larger steps, Alt for one pixel), Enter places a point there as a click would, Enter again finishes, Escape cancels."
+            },
+            {
+              "id": "the-cross-hair-is-announced-and-snaps-to-the-line-end",
+              "pass": true,
+              "text": "Cross-hair at 221.0, 295.0 on the drawing, snapped to a line end."
+            },
+            {
+              "id": "enter-places-calibration-point-1-at-the-snapped-end",
+              "pass": false,
+              "text": "Cross-hair at 221.0, 295.0 on the drawing, snapped to a line end."
+            }
+          ],
+          "keyPresses": {
+            "toDistance": 19,
+            "toPick": 2,
+            "toCanvas": 12
+          },
+          "failure": "tablet-834x1112: enter-places-calibration-point-1-at-the-snapped-end: Cross-hair at 221.0, 295.0 on the drawing, snapped to a line end."
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "calibration: the keyboard cross-hair on the left end of the 4000 line, with the announcement",
+      "file": "runs-red-enter-does-not-press/desktop-1280x800/01-cross-hair-on-left-end.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 120214,
+      "sha256": "3665ed4517bd59831ae7107713a050a292d29b3858c413101c3e7c88caf2eeb7"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-enter-does-not-press/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 120214,
+      "sha256": "3665ed4517bd59831ae7107713a050a292d29b3858c413101c3e7c88caf2eeb7"
+    },
+    {
+      "kind": "calibration: the keyboard cross-hair on the left end of the 4000 line, with the announcement",
+      "file": "runs-red-enter-does-not-press/tablet-834x1112/01-cross-hair-on-left-end.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 87528,
+      "sha256": "5fdfcac7d5eba0a6db683d9a8190625464175360bf4e3ddaaeca2f065666649b"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-enter-does-not-press/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 87528,
+      "sha256": "5fdfcac7d5eba0a6db683d9a8190625464175360bf4e3ddaaeca2f065666649b"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "setup-measure-open",
+          "pass": true,
+          "text": "Calibration"
+        },
+        {
+          "id": "the-plan-takes-focus-and-says-how-to-use-it",
+          "pass": true,
+          "text": "{\"tag\":\"CANVAS\",\"label\":\"Select calibration points on plan\",\"text\":\"\",\"type\":\"\",\"name\":\"\"} | With the plan focused: arrow keys move a cross-hair (Shift for larger steps, Alt for one pixel), Enter places a point there as a click would, Enter again finishes, Escape cancels."
+        },
+        {
+          "id": "the-cross-hair-is-announced-and-snaps-to-the-line-end",
+          "pass": true,
+          "text": "Cross-hair at 221.0, 295.0 on the drawing, snapped to a line end."
+        },
+        {
+          "id": "enter-places-calibration-point-1-at-the-snapped-end",
+          "pass": false,
+          "text": "Cross-hair at 221.0, 295.0 on the drawing, snapped to a line end."
+        }
+      ],
+      "keyPresses": {
+        "toDistance": 19,
+        "toPick": 2,
+        "toCanvas": 12
+      },
+      "failure": "desktop-1280x800: enter-places-calibration-point-1-at-the-snapped-end: Cross-hair at 221.0, 295.0 on the drawing, snapped to a line end."
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "setup-measure-open",
+          "pass": true,
+          "text": "Calibration"
+        },
+        {
+          "id": "the-plan-takes-focus-and-says-how-to-use-it",
+          "pass": true,
+          "text": "{\"tag\":\"CANVAS\",\"label\":\"Select calibration points on plan\",\"text\":\"\",\"type\":\"\",\"name\":\"\"} | With the plan focused: arrow keys move a cross-hair (Shift for larger steps, Alt for one pixel), Enter places a point there as a click would, Enter again finishes, Escape cancels."
+        },
+        {
+          "id": "the-cross-hair-is-announced-and-snaps-to-the-line-end",
+          "pass": true,
+          "text": "Cross-hair at 221.0, 295.0 on the drawing, snapped to a line end."
+        },
+        {
+          "id": "enter-places-calibration-point-1-at-the-snapped-end",
+          "pass": false,
+          "text": "Cross-hair at 221.0, 295.0 on the drawing, snapped to a line end."
+        }
+      ],
+      "keyPresses": {
+        "toDistance": 19,
+        "toPick": 2,
+        "toCanvas": 12
+      },
+      "failure": "tablet-834x1112: enter-places-calibration-point-1-at-the-snapped-end: Cross-hair at 221.0, 295.0 on the drawing, snapped to a line end."
+    }
+  ],
+  "failure": "desktop-1280x800: enter-places-calibration-point-1-at-the-snapped-end: Cross-hair at 221.0, 295.0 on the drawing, snapped to a line end. || tablet-834x1112: enter-places-calibration-point-1-at-the-snapped-end: Cross-hair at 221.0, 295.0 on the drawing, snapped to a line end.",
+  "finishedAt": "2026-10-29T07:19:35.925Z"
+}
