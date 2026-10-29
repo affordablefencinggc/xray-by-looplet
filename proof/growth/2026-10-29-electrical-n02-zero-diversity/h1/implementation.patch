@@ -5,7 +5,7 @@ index 15d6aead2..70ff4ec8f 100644
 @@ -455,6 +455,14 @@ function optionalOperandFrom(form: OperandForm | undefined, label: string): { va
    return operandFrom(form, label);
  }
- 
+
 +/** A sourced diversity factor may be zero, but is never defaulted and cannot exceed one. */
 +function optionalDiversityFactorFrom(form: OperandForm | undefined, label: string): { value: number; sourceReference: string } | undefined {
 +  const supplied = optionalNonnegativeOperandFrom(form, label);
@@ -57,7 +57,7 @@ index 5261edfef..f9b90177f 100644
 -  diversityFactor: operand(1).optional(),
 +  diversityFactor: diversityFactorOperand.optional(),
  }).strict();
- 
+
  const declaredTotalSchema = z.object({
 @@ -47,7 +51,7 @@ const boardFeedSchema = z.object({
    boardId: text,
@@ -67,4 +67,3 @@ index 5261edfef..f9b90177f 100644
 +  diversityFactor: diversityFactorOperand.optional(),
    submainDropV: nonnegativeOperand().optional(),
  }).strict();
- 
