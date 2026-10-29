@@ -1,0 +1,22 @@
+✔ accepted is delivered minus rejected, summed over several dockets, and position follows ordered (4.308ms)
+✔ short and over are reported as positions with the outstanding quantity (0.3502ms)
+✔ quantities add exactly in thousandths, not as floats (0.1947ms)
+✔ a quantity that is inexact in floating point (1.005) is still read as exactly 1005 thousandths (0.1478ms)
+✔ a unit different from the order is reported and not counted or converted (0.3296ms)
+✔ unknown order, item not on the order and an item listed twice are reported (0.3262ms)
+✔ delivery before the order date, duplicate dockets and duplicate orders are reported (0.2732ms)
+✔ rejecting more than delivered, four decimals, negatives, zero order quantity and extra keys are refused, input unchanged (1.2206ms)
+✔ an item ordered twice in different units is reported and the second line is not added to the first (0.2037ms)
+✔ P-14: kept is accepted minus returned; invoiced is invoices minus credit notes; each reconciles with what was kept (1.5857ms)
+✔ P-14: invoicing more than was kept is reported; invoicing less is shown as not yet invoiced (1.7004ms)
+✔ P-14: returning more than was accepted, a return dated before any delivery and a credit beyond what was invoiced are reported (0.3115ms)
+✔ P-14: duplicate numbers, unknown orders, items not on the order and other units are reported and not counted (0.3508ms)
+✔ F-09: a rejection with no reason recorded is reported, and the rejected quantity still counts (0.173ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 189.0813
