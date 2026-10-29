@@ -1,0 +1,272 @@
+{
+  "suites": [
+    "src/studio/architect/sheetExport.test.ts",
+    "src/studio/architect/issueSet.test.ts",
+    "src/studio/architect/issueSignOff.test.ts",
+    "src/studio/architect/issuedDrawingPdf.test.ts",
+    "src/studio/assistant/exportTools.test.ts"
+  ],
+  "baseline": {
+    "pass": 83,
+    "fail": 0,
+    "failed": []
+  },
+  "mutations": [
+    {
+      "mutation": "a character Liberation Sans lacks is drawn in Liberation Sans anyway, so ZapfDingbats is never used",
+      "file": "src/studio/architect/pdfFonts.ts",
+      "pass": 77,
+      "fail": 6,
+      "failed": [
+        "PDF font: a recreated issued sheet prints a macron and a tick as themselves in the stamp, the line naming its replacement and the sign-off, in the bold face and in the regular one",
+        "D-12: the revision a callout is pinned to is printed in characters the PDF fonts have too: an issue whose revision held a character no font has does not stop a later sheet's PDF, and a check mark prints as itself",
+        "PDF font: a tick, a heavy tick, a ballot cross and a star print as themselves, drawn in ZapfDingbats, and are read back as the sign and not as the letter or digit the font keeps it at",
+        "PDF font: ZapfDingbats is in the file only when a sign needs it, and a subset of Liberation Sans is, with the tag of its own document",
+        "PDF font: the kit measures a run drawn in ZapfDingbats in that font, wraps at spaces, and breaks a word wider than a line by characters without losing any",
+        "PDF font: the sign-off note on the issue register is wrapped in the fonts it is drawn in, one line per baseline, with every word of it"
+      ]
+    },
+    {
+      "mutation": "the Unicode path filters with the old Helvetica rule, so a macron is a question mark again",
+      "file": "src/studio/architect/pdfFonts.ts",
+      "pass": 76,
+      "fail": 7,
+      "failed": [
+        "PDF font: a recreated issued sheet prints a macron and a tick as themselves in the stamp, the line naming its replacement and the sign-off, in the bold face and in the regular one",
+        "D-12: the revision a callout is pinned to is printed in characters the PDF fonts have too: an issue whose revision held a character no font has does not stop a later sheet's PDF, and a check mark prints as itself",
+        "PDF font: a Maori place name prints as itself wherever a name is drawn: the title block, the plan, the viewport caption, the issue register, its sign-off, a callout and the material snapshot",
+        "PDF font: a tick, a heavy tick, a ballot cross and a star print as themselves, drawn in ZapfDingbats, and are read back as the sign and not as the letter or digit the font keeps it at",
+        "PDF font: ZapfDingbats is in the file only when a sign needs it, and a subset of Liberation Sans is, with the tag of its own document",
+        "PDF font: the kit measures a run drawn in ZapfDingbats in that font, wraps at spaces, and breaks a word wider than a line by characters without losing any",
+        "PDF font: the sign-off note on the issue register is wrapped in the fonts it is drawn in, one line per baseline, with every word of it"
+      ]
+    },
+    {
+      "mutation": "the ToUnicode table is not put on the ZapfDingbats font, so a tick reads back as the digit 3",
+      "file": "src/studio/architect/pdfFonts.ts",
+      "pass": 79,
+      "fail": 4,
+      "failed": [
+        "PDF font: a recreated issued sheet prints a macron and a tick as themselves in the stamp, the line naming its replacement and the sign-off, in the bold face and in the regular one",
+        "D-12: the revision a callout is pinned to is printed in characters the PDF fonts have too: an issue whose revision held a character no font has does not stop a later sheet's PDF, and a check mark prints as itself",
+        "PDF font: a tick, a heavy tick, a ballot cross and a star print as themselves, drawn in ZapfDingbats, and are read back as the sign and not as the letter or digit the font keeps it at",
+        "PDF font: the sign-off note on the issue register is wrapped in the fonts it is drawn in, one line per baseline, with every word of it"
+      ]
+    },
+    {
+      "mutation": "the table is made after the font is written (the mistake that loses the table at save)",
+      "file": "src/studio/architect/pdfFonts.ts",
+      "pass": 79,
+      "fail": 4,
+      "failed": [
+        "PDF font: a recreated issued sheet prints a macron and a tick as themselves in the stamp, the line naming its replacement and the sign-off, in the bold face and in the regular one",
+        "D-12: the revision a callout is pinned to is printed in characters the PDF fonts have too: an issue whose revision held a character no font has does not stop a later sheet's PDF, and a check mark prints as itself",
+        "PDF font: a tick, a heavy tick, a ballot cross and a star print as themselves, drawn in ZapfDingbats, and are read back as the sign and not as the letter or digit the font keeps it at",
+        "PDF font: the sign-off note on the issue register is wrapped in the fonts it is drawn in, one line per baseline, with every word of it"
+      ]
+    },
+    {
+      "mutation": "the font subset keeps pdf-lib's own name (no tag), so every document's subset is named alike",
+      "file": "src/studio/architect/pdfFonts.ts",
+      "pass": 79,
+      "fail": 4,
+      "failed": [
+        "PDF font: a recreated issued sheet prints a macron and a tick as themselves in the stamp, the line naming its replacement and the sign-off, in the bold face and in the regular one",
+        "PDF font: a tick, a heavy tick, a ballot cross and a star print as themselves, drawn in ZapfDingbats, and are read back as the sign and not as the letter or digit the font keeps it at",
+        "PDF font: ZapfDingbats is in the file only when a sign needs it, and a subset of Liberation Sans is, with the tag of its own document",
+        "PDF font: each document's font subset has a name of its own, so a PDF made of several never holds two different subsets under one name"
+      ]
+    },
+    {
+      "mutation": "every document's subset gets the same tag",
+      "file": "src/studio/architect/pdfFonts.ts",
+      "pass": 82,
+      "fail": 1,
+      "failed": [
+        "PDF font: each document's font subset has a name of its own, so a PDF made of several never holds two different subsets under one name"
+      ]
+    },
+    {
+      "mutation": "wrap puts a word on the line whether or not it fits",
+      "file": "src/studio/architect/pdfFonts.ts",
+      "pass": 81,
+      "fail": 2,
+      "failed": [
+        "PDF font: the kit measures a run drawn in ZapfDingbats in that font, wraps at spaces, and breaks a word wider than a line by characters without losing any",
+        "PDF font: the sign-off note on the issue register is wrapped in the fonts it is drawn in, one line per baseline, with every word of it"
+      ]
+    },
+    {
+      "mutation": "wrap drops the part of a word it breaks off",
+      "file": "src/studio/architect/pdfFonts.ts",
+      "pass": 82,
+      "fail": 1,
+      "failed": [
+        "PDF font: the kit measures a run drawn in ZapfDingbats in that font, wraps at spaces, and breaks a word wider than a line by characters without losing any"
+      ]
+    },
+    {
+      "mutation": "width counts only the first run of a string that is drawn in two fonts",
+      "file": "src/studio/architect/pdfFonts.ts",
+      "pass": 81,
+      "fail": 2,
+      "failed": [
+        "PDF font: the kit measures a run drawn in ZapfDingbats in that font, wraps at spaces, and breaks a word wider than a line by characters without losing any",
+        "PDF font: the sign-off note on the issue register is wrapped in the fonts it is drawn in, one line per baseline, with every word of it"
+      ]
+    },
+    {
+      "mutation": "draw does not move on after a run, so a sign is drawn on top of the text after it",
+      "file": "src/studio/architect/pdfFonts.ts",
+      "pass": 79,
+      "fail": 4,
+      "failed": [
+        "PDF font: a recreated issued sheet prints a macron and a tick as themselves in the stamp, the line naming its replacement and the sign-off, in the bold face and in the regular one",
+        "D-12: the revision a callout is pinned to is printed in characters the PDF fonts have too: an issue whose revision held a character no font has does not stop a later sheet's PDF, and a check mark prints as itself",
+        "PDF font: a tick, a heavy tick, a ballot cross and a star print as themselves, drawn in ZapfDingbats, and are read back as the sign and not as the letter or digit the font keeps it at",
+        "PDF font: the sign-off note on the issue register is wrapped in the fonts it is drawn in, one line per baseline, with every word of it"
+      ]
+    },
+    {
+      "mutation": "a font that cannot be loaded stops the export instead of falling back to Helvetica",
+      "file": "src/studio/architect/pdfFonts.ts",
+      "pass": 81,
+      "fail": 2,
+      "failed": [
+        "PDF font: a recreated issued sheet is still made, in Helvetica, when the TrueType font cannot be loaded, and then prints the old character set",
+        "PDF font: when the TrueType file cannot be loaded, or is not a font, the sheet, the issue set and the material snapshot are still made, in Helvetica, with the old character set"
+      ]
+    },
+    {
+      "mutation": "text is not composed first (a base letter and a combining accent stay two characters)",
+      "file": "src/studio/architect/pdfText.ts",
+      "pass": 81,
+      "fail": 2,
+      "failed": [
+        "D-12: printable() keeps exactly the characters the PDF's fonts can draw, Liberation Sans in both faces and ZapfDingbats, measured against the fonts themselves (after composing), and turns every other one into a question mark",
+        "PDF text: printable() composes first: a base letter and a combining accent become the one letter the font has, a sign that composes to a letter is that letter, and the sheet callouts use the same function"
+      ]
+    },
+    {
+      "mutation": "a character neither font has is kept, so the PDF would carry the missing-glyph box",
+      "file": "src/studio/architect/pdfText.ts",
+      "pass": 70,
+      "fail": 13,
+      "failed": [
+        "PDF text: a recreated issued sheet is made when its revision, the revision that replaced it or its sign-off holds a character no font here can draw: each prints a question mark",
+        "D-12: a label or a sheet name with a character no PDF font here can draw does not stop the sheet PDF or the issue-set PDF: the character prints as a question mark",
+        "D-12: printable() keeps exactly the characters the PDF's fonts can draw, Liberation Sans in both faces and ZapfDingbats, measured against the fonts themselves (after composing), and turns every other one into a question mark",
+        "D-12: the revision a callout is pinned to is printed in characters the PDF fonts have too: an issue whose revision held a character no font has does not stop a later sheet's PDF, and a check mark prints as itself",
+        "PDF text: every field of the title block may hold a character no font here can draw: the sheet PDF is made and prints a question mark in its place",
+        "PDF text: a field that is too long is fitted after its unusable characters are replaced, so a long name with one still ends with the usual ellipsis inside its column",
+        "PDF text: a room label and a level name with a character no font here can draw print with a question mark in the plan and in the viewport caption",
+        "PDF text: the issue register page, a sheet name in it and the sign-off note make the issue-set PDF whatever the names hold",
+        "PDF text: the material snapshot PDF is made for a wall named, and a slab keyed, with a character no font here can draw",
+        "PDF text: printable() composes first: a base letter and a combining accent become the one letter the font has, a sign that composes to a letter is that letter, and the sheet callouts use the same function",
+        "PDF text: a callout handed to the sheet PDF with a character no font here can draw in its tag or number is drawn with a question mark, not refused",
+        "PDF font: a character neither font has still prints as a question mark, in the title block, and the file still names no Dingbats font",
+        "PDF font: the kit measures a run drawn in ZapfDingbats in that font, wraps at spaces, and breaks a word wider than a line by characters without losing any"
+      ]
+    },
+    {
+      "mutation": "the signs only ZapfDingbats has are no longer kept",
+      "file": "src/studio/architect/pdfText.ts",
+      "pass": 76,
+      "fail": 7,
+      "failed": [
+        "PDF font: a recreated issued sheet prints a macron and a tick as themselves in the stamp, the line naming its replacement and the sign-off, in the bold face and in the regular one",
+        "D-12: printable() keeps exactly the characters the PDF's fonts can draw, Liberation Sans in both faces and ZapfDingbats, measured against the fonts themselves (after composing), and turns every other one into a question mark",
+        "D-12: the revision a callout is pinned to is printed in characters the PDF fonts have too: an issue whose revision held a character no font has does not stop a later sheet's PDF, and a check mark prints as itself",
+        "PDF font: a tick, a heavy tick, a ballot cross and a star print as themselves, drawn in ZapfDingbats, and are read back as the sign and not as the letter or digit the font keeps it at",
+        "PDF font: ZapfDingbats is in the file only when a sign needs it, and a subset of Liberation Sans is, with the tag of its own document",
+        "PDF font: the kit measures a run drawn in ZapfDingbats in that font, wraps at spaces, and breaks a word wider than a line by characters without losing any",
+        "PDF font: the sign-off note on the issue register is wrapped in the fonts it is drawn in, one line per baseline, with every word of it"
+      ]
+    },
+    {
+      "mutation": "the coverage table loses the Latin Extended-A letters (the macron vowels)",
+      "file": "src/studio/architect/pdfCoverage.ts",
+      "pass": 78,
+      "fail": 5,
+      "failed": [
+        "PDF font: a recreated issued sheet prints a macron and a tick as themselves in the stamp, the line naming its replacement and the sign-off, in the bold face and in the regular one",
+        "D-12: printable() keeps exactly the characters the PDF's fonts can draw, Liberation Sans in both faces and ZapfDingbats, measured against the fonts themselves (after composing), and turns every other one into a question mark",
+        "PDF text: printable() composes first: a base letter and a combining accent become the one letter the font has, a sign that composes to a letter is that letter, and the sheet callouts use the same function",
+        "PDF font: a Maori place name prints as itself wherever a name is drawn: the title block, the plan, the viewport caption, the issue register, its sign-off, a callout and the material snapshot",
+        "PDF font: the sign-off note on the issue register is wrapped in the fonts it is drawn in, one line per baseline, with every word of it"
+      ]
+    },
+    {
+      "mutation": "the sheet PDF does not finish its kit, so its ticks read back as digits",
+      "file": "src/studio/architect/sheets.ts",
+      "pass": 81,
+      "fail": 2,
+      "failed": [
+        "D-12: the revision a callout is pinned to is printed in characters the PDF fonts have too: an issue whose revision held a character no font has does not stop a later sheet's PDF, and a check mark prints as itself",
+        "PDF font: a tick, a heavy tick, a ballot cross and a star print as themselves, drawn in ZapfDingbats, and are read back as the sign and not as the letter or digit the font keeps it at"
+      ]
+    },
+    {
+      "mutation": "the issue-set PDF does not finish its kit",
+      "file": "src/studio/architect/sheets.ts",
+      "pass": 82,
+      "fail": 1,
+      "failed": [
+        "PDF font: the sign-off note on the issue register is wrapped in the fonts it is drawn in, one line per baseline, with every word of it"
+      ]
+    },
+    {
+      "mutation": "the sign-off note is drawn as one line, not wrapped",
+      "file": "src/studio/architect/sheets.ts",
+      "pass": 82,
+      "fail": 1,
+      "failed": [
+        "PDF font: the sign-off note on the issue register is wrapped in the fonts it is drawn in, one line per baseline, with every word of it"
+      ]
+    },
+    {
+      "mutation": "the material snapshot's font key has something random in it, so two exports of one design differ",
+      "file": "src/studio/architect/sheets.ts",
+      "pass": 81,
+      "fail": 2,
+      "failed": [
+        "PDF font: the same design exports to the same page operators and font names twice, and the material snapshot, whose bytes are recorded, to the same bytes, with names that need both fonts",
+        "material-pdf export is byte-stable, lists quantity rows and states that nothing was imported or synced"
+      ]
+    },
+    {
+      "mutation": "every sheet of a PDF is given the same font key, so the subsets share one name",
+      "file": "src/studio/architect/sheets.ts",
+      "pass": 82,
+      "fail": 1,
+      "failed": [
+        "PDF font: each document's font subset has a name of its own, so a PDF made of several never holds two different subsets under one name"
+      ]
+    },
+    {
+      "mutation": "the stamp of a recreated issued sheet is in the regular face",
+      "file": "src/studio/architect/issuedDrawingPdf.ts",
+      "pass": 81,
+      "fail": 2,
+      "failed": [
+        "PDF font: a recreated issued sheet prints a macron and a tick as themselves in the stamp, the line naming its replacement and the sign-off, in the bold face and in the regular one",
+        "PDF font: a recreated issued sheet is still made, in Helvetica, when the TrueType font cannot be loaded, and then prints the old character set"
+      ]
+    },
+    {
+      "mutation": "the recreated issued sheet does not finish its kit",
+      "file": "src/studio/architect/issuedDrawingPdf.ts",
+      "pass": 82,
+      "fail": 1,
+      "failed": [
+        "PDF font: a recreated issued sheet prints a macron and a tick as themselves in the stamp, the line naming its replacement and the sign-off, in the bold face and in the regular one"
+      ]
+    }
+  ],
+  "restored": {
+    "pass": 83,
+    "fail": 0,
+    "failed": []
+  },
+  "everyMutationCaught": true
+}
