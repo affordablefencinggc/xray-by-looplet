@@ -20,9 +20,9 @@ import { ElectricalDraftPanel } from './electrical/ElectricalDraftPanel';
 import { useElectricalContainmentPlan } from './electrical/containmentPlanContext.ts';
 import { electricalFormSchema, createEmptyElectricalForm } from './electrical/electricalForm';
 import { industrySourceRecordsFrom } from './sourceBinding.ts';
-import { industryProjectRecordsFrom } from './projectRecords.ts';
+import { checkProjectDocumentFiles, industryProjectRecordsFrom, type ProjectFileReadback } from './projectRecords.ts';
 import { industryProjectTakeoffFrom, takeoffSourceReady } from './projectTakeoff.ts';
-import { readVerifiedProjectPlan } from '../documents';
+import { createBrowserPlanStore, readVerifiedProjectPlan } from '../documents';
 import { useStudio } from '../store';
 import type { IndustryDraftId } from './draftStorage';
 import { OPEN_WORKSHEET_EVENT, readIndustryChoice, writeIndustryChoice } from './industryChoice';
@@ -66,9 +66,33 @@ export function IndustryDraftWorkbench({ projectId, projectName, documents, acti
   const construction = industry === 'construction';
   const job = useStudio(s => s.job);
   const takeoffReady = useStudio(s => takeoffSourceReady(s));
+  // Review finding 6: a supporting document counts only by the file this device holds, read back and hashed here, and a photo
+  // only by its bytes as verified when the project opened. Until a file has been read back it is "unchecked" and counts for nothing.
+  const photoStates = useStudio(s => s.assetReadiness.photos);
+  const [documentFiles, setDocumentFiles] = useState<{ key: string; files: Map<string, ProjectFileReadback> } | null>(null);
+  const supportingKey = construction
+    ? JSON.stringify([job.id, (job.supportingDocumentRegister?.entries ?? []).map((entry) => [entry.documentId, entry.sourceSha256]), documents.map((document) => [document.id, document.sha256])])
+    : '';
+  useEffect(() => {
+    if (!construction) return;
+    let cancelled = false;
+    const current = useStudio.getState().job;
+    const ids = (current.supportingDocumentRegister?.entries ?? []).map((entry) => entry.documentId);
+    const store = createBrowserPlanStore();
+    void checkProjectDocumentFiles(ids, async (documentId) => {
+      const revision = current.documents.find((entry) => entry.id === documentId);
+      if (!revision || !store.getReadOnly) return null;
+      const content = await store.getReadOnly(current.id, revision);
+      return content ? new Uint8Array(content.bytes) : null;
+    }).then((files) => { if (!cancelled) setDocumentFiles({ key: supportingKey, files }); });
+    return () => { cancelled = true; };
+  }, [construction, supportingKey]);
+  const checkedFiles = documentFiles?.key === supportingKey ? documentFiles.files : undefined;
   const projectRecords = useMemo(() => construction
-    ? { ...industryProjectRecordsFrom({ sourceDrawingRegister: job.sourceDrawingRegister, supportingDocumentRegister: job.supportingDocumentRegister, documents, workspaces: job, photos: job.photos }), takeoff: industryProjectTakeoffFrom(job, takeoffReady) }
-    : undefined, [construction, job, documents, takeoffReady]);
+    ? { ...industryProjectRecordsFrom({ sourceDrawingRegister: job.sourceDrawingRegister, supportingDocumentRegister: job.supportingDocumentRegister, documents, workspaces: job, photos: job.photos,
+        photoStates: Object.fromEntries(Object.entries(photoStates).map(([id, readiness]) => [id, readiness.state])), ...(checkedFiles ? { documentFiles: checkedFiles } : {}) }),
+      takeoff: industryProjectTakeoffFrom(job, takeoffReady) }
+    : undefined, [construction, job, documents, takeoffReady, photoStates, checkedFiles]);
   // What this device's own storage holds of the project's files: each one read back and hash-checked against its record.
   // A file that is missing, unreadable or no longer matches is simply not returned.
   const checkDeviceCopies = async (documentIds: readonly string[]) => {

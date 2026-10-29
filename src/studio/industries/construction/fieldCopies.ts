@@ -74,8 +74,8 @@ const printsOf = (form: ConstructionForm): Promise<Print[]> =>
 
 const deviceName = (form: ConstructionForm) => form.fieldDeviceName.trim() || "Unnamed device";
 const newId = () => globalThis.crypto.randomUUID();
-const exchange = (entry: Omit<Exchange, "taken" | "kept" | "same" | "conflicts" | "prints"> & Partial<Exchange>): Exchange =>
-  ({ taken: [], kept: [], same: [], conflicts: [], prints: [], ...entry });
+const exchange = (entry: Omit<Exchange, "taken" | "kept" | "same" | "conflicts" | "prints" | "unmatched"> & Partial<Exchange>): Exchange =>
+  ({ taken: [], kept: [], same: [], conflicts: [], prints: [], unmatched: [], ...entry });
 
 /**
  * Saves the worksheet as a file for another device. On a device that opened a field copy this is the copy's return,
@@ -88,7 +88,9 @@ export async function saveFieldCopy(form: ConstructionForm, options: { projectId
   const file: FieldCopyFile = origin === null
     ? { format: FORMAT, kind: "field-copy", projectId: options.projectId, projectName: options.projectName, copyId: newId(), takenAt: options.now, takenBy: name, returnedAt: "", returnedBy: "", base: await printsOf(form), sections }
     : { format: FORMAT, kind: "field-return", projectId: options.projectId, projectName: options.projectName, copyId: origin.copyId, takenAt: origin.takenAt, takenBy: origin.takenBy, returnedAt: options.now, returnedBy: name, base: origin.base, sections };
-  const saved = exchange({ at: options.now, kind: origin === null ? "saved-copy" : "saved-return", from: name, copyId: file.copyId });
+  // Review finding 11: the issuing device records the base it gave out, so a return is compared with this record, never with
+  // the base the returned file says it had.
+  const saved = exchange({ at: options.now, kind: origin === null ? "saved-copy" : "saved-return", from: name, copyId: file.copyId, prints: origin === null ? file.base : [] });
   return { file, text: `${JSON.stringify(file, null, 1)}\n`, form: { ...form, fieldExchanges: [...form.fieldExchanges, saved] } };
 }
 
@@ -138,19 +140,29 @@ export async function openFieldCopy(form: ConstructionForm, file: FieldCopyFile,
  * Brings a return back. For each section: the same on both; changed only in the field (this device still holds the base,
  * or a version already brought back from this copy), taken; changed only here, kept; changed differently on both, a
  * conflict: this device's version stays in place and the field copy's is kept beside it, awaiting a person's choice.
+ *
+ * Review finding 11: the base is the one this device recorded when it issued the copy (and versions it already brought
+ * back from it), never the base the returned file carries, which anyone can edit. A section whose base in the file does
+ * not match that record is listed as unmatched. With no record of issuing the copy, nothing is taken on the file's word:
+ * every section that differs is kept twice for the person's choice.
  */
 export async function bringBackFieldCopy(form: ConstructionForm, file: FieldCopyFile, options: { now: string }): Promise<{ form: ConstructionForm; exchange: Exchange }> {
   if (file.kind !== "field-return") throw Error("This file is a field copy to open on another device, not a return. Open it on the device that will work on it.");
   const incoming = formFromSections(file.sections);
   const [here, there] = await Promise.all([printsOf(form), printsOf(incoming)]);
   const earlier = form.fieldExchanges.filter((entry) => entry.kind === "brought-back" && entry.copyId === file.copyId).flatMap((entry) => entry.prints);
+  const issued = form.fieldExchanges.find((entry) => entry.kind === "saved-copy" && entry.copyId === file.copyId && entry.prints.length > 0)?.prints ?? [];
+  const unmatched = FIELD_SECTIONS.map((section) => section.id).filter((id) => {
+    const recorded = issued.find((entry) => entry.sectionId === id)?.sha256;
+    return recorded === undefined || recorded !== file.base.find((entry) => entry.sectionId === id)?.sha256;
+  });
   let next = form;
   const kept: Kept[] = [];
   const taken: string[] = [], keptHere: string[] = [], same: string[] = [], conflicts: string[] = [];
   for (const section of FIELD_SECTIONS) {
     const mine = here.find((entry) => entry.sectionId === section.id)!.sha256;
     const theirs = there.find((entry) => entry.sectionId === section.id)!.sha256;
-    const bases = new Set([...file.base, ...earlier].filter((entry) => entry.sectionId === section.id).map((entry) => entry.sha256));
+    const bases = new Set([...issued, ...earlier].filter((entry) => entry.sectionId === section.id).map((entry) => entry.sha256));
     if (mine === theirs) same.push(section.id);
     else if (bases.has(mine)) { next = withSection(next, section.id, sectionValue(incoming, section.id)); taken.push(section.id); }
     else if (bases.has(theirs)) keptHere.push(section.id);
@@ -159,7 +171,7 @@ export async function bringBackFieldCopy(form: ConstructionForm, file: FieldCopy
       conflicts.push(section.id);
     }
   }
-  const back = exchange({ at: options.now, kind: "brought-back", from: file.returnedBy, copyId: file.copyId, taken, kept: keptHere, same, conflicts, prints: there });
+  const back = exchange({ at: options.now, kind: "brought-back", from: file.returnedBy, copyId: file.copyId, taken, kept: keptHere, same, conflicts, prints: there, unmatched });
   return { form: { ...next, fieldKept: [...next.fieldKept, ...kept], fieldExchanges: [...next.fieldExchanges, back] }, exchange: back };
 }
 
@@ -226,7 +238,12 @@ export function fieldExchangeSentence(entry: Exchange): string {
     case "saved-copy": return `A field copy was saved at ${entry.at} on ${entry.from}.`;
     case "saved-return": return `This field copy was saved to return it at ${entry.at} on ${entry.from}.`;
     case "opened": return `The field copy from ${entry.from} was opened at ${entry.at}. Taken from it: ${list(entry.taken)}. Already the same: ${count(entry.same.length)}.`;
-    case "brought-back": return `The field copy from ${entry.from} was brought back at ${entry.at}. Taken from the field copy: ${list(entry.taken)}. Kept from this device: ${list(entry.kept)}. Changed on both, both versions kept for your choice: ${list(entry.conflicts)}. The same on both: ${count(entry.same.length)}.`;
+    case "brought-back": {
+      const base = `The field copy from ${entry.from} was brought back at ${entry.at}. Taken from the field copy: ${list(entry.taken)}. Kept from this device: ${list(entry.kept)}. Changed on both, both versions kept for your choice: ${list(entry.conflicts)}. The same on both: ${count(entry.same.length)}.`;
+      if (entry.unmatched.length === FIELD_SECTIONS.length) return `${base} This device has no record of issuing this field copy, so every section that differs is kept twice for your choice.`;
+      if (entry.unmatched.length > 0) return `${base} The base this return carries does not match the copy this device issued for: ${list(entry.unmatched)}; this device's own record was used.`;
+      return base;
+    }
   }
 }
 

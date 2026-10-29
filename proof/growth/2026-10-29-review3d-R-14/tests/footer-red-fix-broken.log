@@ -1,0 +1,72 @@
+✔ R-03: section boxes emit six inward clipping planes and an optional independent section plane (2.5ms)
+✔ R-03: a synthetic closed cube receives a triangulated cap on a section plane (2.0783ms)
+✔ R-03: authored section settings are stored only for the exact project revision (0.3719ms)
+✔ R-03: a migrated disabled placeholder section restores to the displayed model bounds (0.1587ms)
+✔ high-rise floor identity survives camera recording and malformed IDs are rejected (1.579ms)
+✔ records actual structured camera only for the matching document and SHA (0.2152ms)
+✔ published arrays are copied and immutable; recorded view stays separate from later orbit (0.1864ms)
+✔ source replacement clears both views while same-source tab changes preserve them (0.1329ms)
+✔ malformed projection, source or nonfinite camera cannot enter the session (0.2261ms)
+✔ identical view does not republish while scene and options remain immutable (0.3198ms)
+✔ same document and SHA from a copied project never shares a camera or viewer-session key (0.2077ms)
+✔ R-08: a snapshot keeps the selected part and the note typed when it was recorded (0.169ms)
+✔ R-08: a note over the limit and a malformed selection are refused (0.2397ms)
+✔ R-08: the designed scene publishes a view, but recording a camera for a source drawing is refused with the existing message and records nothing (0.2232ms)
+✔ R-08(b): only validated records for the project's current drawing identities enter a backup (0.4545ms)
+✔ R-07(b): the recorded note is exportable only while camera, scene, selection and display options still match (0.4088ms)
+✔ R-07(b): camera, source and scene changes suppress the old recorded note (0.534ms)
+✔ R-07(b): a detached pixel-ratio-2 export keeps the note text at the renderer's pixel scale (0.326ms)
+✔ R-08: a recorded view written to storage reads back with its camera, selection, source identity and note (0.2741ms)
+✔ R-08: a stored record is not adopted for another source, another project, a changed schema or a camera out of bounds (0.5415ms)
+✔ R-08: unreadable stored bytes never throw and never change the store; a failed write leaves what was stored (0.2608ms)
+✔ R-08: a restore request is held until the viewer takes it, and a source change cancels it (0.1088ms)
+✔ R-08: the saved record is additive: other stored records are untouched, a store without it loads nothing, and a record at its largest stays far below the read cap (0.3169ms)
+✔ R-08: a view that is oversized or outside the bounds is not written, and what was stored stays (3.6752ms)
+✔ R-04: hidden layer and phase filters reproduce the exact visible identity set (0.394ms)
+✔ R-04: visibility controls list unique filters in stable kind, layer, phase order (0.147ms)
+✔ R-04: lifecycle phases keep shared elements visible until both stages are hidden (0.316ms)
+✔ R-04: Architect3D visibility settings persist by project and authored revision (0.2862ms)
+✔ R-04: a stored visibility set round-trips and the old v3 view shape reads as no hidden facets (0.6333ms)
+✔ R-07: a recorded view keeps the Visual settings in force, and they read back from storage (0.7693ms)
+✔ R-07: the note is exportable only while the live Visual settings still match the record's (0.5246ms)
+✔ R-07: an older record without settings still reads and restores its camera; a record with damaged settings is not adopted (0.3315ms)
+✔ R-07: a restore request carries the recorded Visual settings, and the building viewer applies them before the camera (1.6609ms)
+✖ the model PNG footer describes a designed model as designed with no source drawing, and keeps a reconstruction's wording (1.2634ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 33
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 176.1305
+
+✖ failing tests:
+
+test at src\studio\modelViewSnapshot.test.ts:467:1
+✖ the model PNG footer describes a designed model as designed with no source drawing, and keeps a reconstruction's wording (1.2634ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'Courtyard studio / demonstration',
+  +   'Curated approximate reconstruction / changes: source drawings converted to 3D / not for construction',
+  +   'Source SHA-256: eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'
+  -   'Authored design / designed in X-Ray, no source drawing / approximate, not measured from a PDF / not for construction',
+  -   'Model revision: dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/modelViewSnapshot.test.ts:470:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'Courtyard studio / demonstration', 'Curated approximate reconstruction / changes: source drawings converted to 3D / not for construction', 'Source SHA-256: eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee' ],
+    expected: [ 'Courtyard studio / demonstration', 'Authored design / designed in X-Ray, no source drawing / approximate, not measured from a PDF / not for construction', 'Model revision: dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

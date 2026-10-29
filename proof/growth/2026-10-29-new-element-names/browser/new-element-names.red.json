@@ -1,0 +1,833 @@
+{
+  "schema": "xray.new-element-names/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "expect-red",
+  "startedAt": "2026-10-29T13:38:06.988Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "e6295c94a9af2c83607b1267e3663cc465a296d4",
+    "subject": "fix(design): a roof, slab, door, window or grid line drawn after a deletion or a rename gets the first unused name (it repeated Roof 4, Slab 4 and grid B, and a door got a random mark)",
+    "changes": "M src/studio/architect/ArchitectWorkspace.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "scenario": "roofs",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the demonstration design has one roof and the names of the new ones will count from it",
+              "ok": true,
+              "detail": "[\"Main roof\"]"
+            },
+            {
+              "name": "the first roof drawn is called Roof 2",
+              "ok": true,
+              "detail": "Roof 2"
+            },
+            {
+              "name": "and the inspector shows it: Roof name Roof 2",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the second roof drawn is called Roof 3",
+              "ok": true,
+              "detail": "Roof 3"
+            },
+            {
+              "name": "Roof 2 is the selection",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Roof 2 was deleted and roofs left are Main roof and Roof 3",
+              "ok": true,
+              "detail": "[\"Main roof\",\"Roof 3\"]"
+            },
+            {
+              "name": "the roof drawn after the deletion is called Roof 4, not a second Roof 3",
+              "ok": false,
+              "detail": "[\"Main roof\",\"Roof 3\",\"Roof 3\"]"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the roof drawn after the deletion is called Roof 4, not a second Roof 3",
+          "failure": "the roof drawn after the deletion is called Roof 4, not a second Roof 3: [\"Main roof\",\"Roof 3\",\"Roof 3\"]"
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "slabs",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the demonstration design has one slab and the names of the new ones will count from it",
+              "ok": true,
+              "detail": "[\"Ground slab\"]"
+            },
+            {
+              "name": "the first slab drawn is called Slab 2",
+              "ok": true,
+              "detail": "Slab 2"
+            },
+            {
+              "name": "and the inspector shows it: Slab name Slab 2",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the second slab drawn is called Slab 3",
+              "ok": true,
+              "detail": "Slab 3"
+            },
+            {
+              "name": "Slab 2 is the selection",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Slab 2 was deleted and slabs left are Ground slab and Slab 3",
+              "ok": true,
+              "detail": "[\"Ground slab\",\"Slab 3\"]"
+            },
+            {
+              "name": "the slab drawn after the deletion is called Slab 4, not a second Slab 3",
+              "ok": false,
+              "detail": "[\"Ground slab\",\"Slab 3\",\"Slab 3\"]"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the slab drawn after the deletion is called Slab 4, not a second Slab 3",
+          "failure": "the slab drawn after the deletion is called Slab 4, not a second Slab 3: [\"Ground slab\",\"Slab 3\",\"Slab 3\"]"
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "marks",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the demonstration design has the marks D01, W01 and D02",
+              "ok": true,
+              "detail": "[\"D01\",\"W01\",\"D02\"]"
+            },
+            {
+              "name": "D01 is the selection",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "D01 was deleted: W01 and D02 are left",
+              "ok": true,
+              "detail": "[\"W01\",\"D02\"]"
+            },
+            {
+              "name": "the door placed on the east wall is D03: the next free mark, not a mark chosen at random",
+              "ok": false,
+              "detail": "[\"W01\",\"D02\",\"D130\"]"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the door placed on the east wall is D03: the next free mark, not a mark chosen at random",
+          "failure": "the door placed on the east wall is D03: the next free mark, not a mark chosen at random: [\"W01\",\"D02\",\"D130\"]"
+        },
+        {
+          "name": "desktop-1280x800",
+          "scenario": "grids",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "the demonstration design has grid lines A and B (vertical) and 1 and 2 (horizontal)",
+              "ok": true,
+              "detail": "[\"A\",\"B\",\"1\",\"2\"]"
+            },
+            {
+              "name": "grid line A is the selection",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "grid line 1 is the selection",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "A and 1 were deleted: B and 2 are left",
+              "ok": true,
+              "detail": "[\"B\",\"2\"]"
+            },
+            {
+              "name": "the next vertical grid line is C, not a second B",
+              "ok": false,
+              "detail": "[[\"B\",\"x\"],[\"2\",\"y\"],[\"B\",\"x\"]]"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the next vertical grid line is C, not a second B",
+          "failure": "the next vertical grid line is C, not a second B: [[\"B\",\"x\"],[\"2\",\"y\"],[\"B\",\"x\"]]"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "scenario": "roofs",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the demonstration design has one roof and the names of the new ones will count from it",
+              "ok": true,
+              "detail": "[\"Main roof\"]"
+            },
+            {
+              "name": "the first roof drawn is called Roof 2",
+              "ok": true,
+              "detail": "Roof 2"
+            },
+            {
+              "name": "and the inspector shows it: Roof name Roof 2",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the second roof drawn is called Roof 3",
+              "ok": true,
+              "detail": "Roof 3"
+            },
+            {
+              "name": "Roof 2 is the selection",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Roof 2 was deleted and roofs left are Main roof and Roof 3",
+              "ok": true,
+              "detail": "[\"Main roof\",\"Roof 3\"]"
+            },
+            {
+              "name": "the roof drawn after the deletion is called Roof 4, not a second Roof 3",
+              "ok": false,
+              "detail": "[\"Main roof\",\"Roof 3\",\"Roof 3\"]"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the roof drawn after the deletion is called Roof 4, not a second Roof 3",
+          "failure": "the roof drawn after the deletion is called Roof 4, not a second Roof 3: [\"Main roof\",\"Roof 3\",\"Roof 3\"]"
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "slabs",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the demonstration design has one slab and the names of the new ones will count from it",
+              "ok": true,
+              "detail": "[\"Ground slab\"]"
+            },
+            {
+              "name": "the first slab drawn is called Slab 2",
+              "ok": true,
+              "detail": "Slab 2"
+            },
+            {
+              "name": "and the inspector shows it: Slab name Slab 2",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the second slab drawn is called Slab 3",
+              "ok": true,
+              "detail": "Slab 3"
+            },
+            {
+              "name": "Slab 2 is the selection",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "Slab 2 was deleted and slabs left are Ground slab and Slab 3",
+              "ok": true,
+              "detail": "[\"Ground slab\",\"Slab 3\"]"
+            },
+            {
+              "name": "the slab drawn after the deletion is called Slab 4, not a second Slab 3",
+              "ok": false,
+              "detail": "[\"Ground slab\",\"Slab 3\",\"Slab 3\"]"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the slab drawn after the deletion is called Slab 4, not a second Slab 3",
+          "failure": "the slab drawn after the deletion is called Slab 4, not a second Slab 3: [\"Ground slab\",\"Slab 3\",\"Slab 3\"]"
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "marks",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the demonstration design has the marks D01, W01 and D02",
+              "ok": true,
+              "detail": "[\"D01\",\"W01\",\"D02\"]"
+            },
+            {
+              "name": "D01 is the selection",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "D01 was deleted: W01 and D02 are left",
+              "ok": true,
+              "detail": "[\"W01\",\"D02\"]"
+            },
+            {
+              "name": "the door placed on the east wall is D03: the next free mark, not a mark chosen at random",
+              "ok": false,
+              "detail": "[\"W01\",\"D02\",\"D183\"]"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the door placed on the east wall is D03: the next free mark, not a mark chosen at random",
+          "failure": "the door placed on the east wall is D03: the next free mark, not a mark chosen at random: [\"W01\",\"D02\",\"D183\"]"
+        },
+        {
+          "name": "tablet-834x1112",
+          "scenario": "grids",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "the demonstration design has grid lines A and B (vertical) and 1 and 2 (horizontal)",
+              "ok": true,
+              "detail": "[\"A\",\"B\",\"1\",\"2\"]"
+            },
+            {
+              "name": "grid line A is the selection",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "grid line 1 is the selection",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "A and 1 were deleted: B and 2 are left",
+              "ok": true,
+              "detail": "[\"B\",\"2\"]"
+            },
+            {
+              "name": "the next vertical grid line is C, not a second B",
+              "ok": false,
+              "detail": "[[\"B\",\"x\"],[\"2\",\"y\"],[\"B\",\"x\"]]"
+            }
+          ],
+          "browserErrors": [],
+          "failedAt": "the next vertical grid line is C, not a second B",
+          "failure": "the next vertical grid line is C, not a second B: [[\"B\",\"x\"],[\"2\",\"y\"],[\"B\",\"x\"]]"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/desktop-1280x800/red-state-roofs.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 150406,
+      "sha256": "83ca1ffd701489befb8b34ec163278f9c8b3b158eb3c1efeda255f0b0c70df73"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/desktop-1280x800/red-state-slabs.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 148124,
+      "sha256": "5d6b4ef0510f13758ab810ee040268a66025abd874d4fba6f9361976c6ec7a24"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/desktop-1280x800/red-state-marks.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 146536,
+      "sha256": "ba328df759854ed4ef59eae3ab29304937592e3cc5199b70695f9332746c6585"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/desktop-1280x800/red-state-grids.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 147970,
+      "sha256": "5b48bbaa090d3daa6facd8c07ea66e4618575b9edfc95ab772dfb9d540a66374"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/tablet-834x1112/red-state-roofs.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 150891,
+      "sha256": "69d8697c3ec4bf2cc6e9ea572d7fb555d1117962ab15505b33f9ac953de679a2"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/tablet-834x1112/red-state-slabs.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 151844,
+      "sha256": "ed742cf59048d9414a7bc1df9f13b51a403c52292e530aa4f67d5ee0889523b5"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/tablet-834x1112/red-state-marks.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 150335,
+      "sha256": "eb202a180db962ead7f8d46514cb4b83538b86bbf67431a5b64bd3e1c17dab57"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/tablet-834x1112/red-state-grids.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 152267,
+      "sha256": "c1dfa93537cc8542f4949ce39582209741fbdda2a2282424b4d0a106146ce48f"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "redFailures": [
+    {
+      "vp": "desktop-1280x800",
+      "name": "roofs",
+      "failedAt": "the roof drawn after the deletion is called Roof 4, not a second Roof 3"
+    },
+    {
+      "vp": "desktop-1280x800",
+      "name": "slabs",
+      "failedAt": "the slab drawn after the deletion is called Slab 4, not a second Slab 3"
+    },
+    {
+      "vp": "desktop-1280x800",
+      "name": "marks",
+      "failedAt": "the door placed on the east wall is D03: the next free mark, not a mark chosen at random"
+    },
+    {
+      "vp": "desktop-1280x800",
+      "name": "grids",
+      "failedAt": "the next vertical grid line is C, not a second B"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "roofs",
+      "failedAt": "the roof drawn after the deletion is called Roof 4, not a second Roof 3"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "slabs",
+      "failedAt": "the slab drawn after the deletion is called Slab 4, not a second Slab 3"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "marks",
+      "failedAt": "the door placed on the east wall is D03: the next free mark, not a mark chosen at random"
+    },
+    {
+      "vp": "tablet-834x1112",
+      "name": "grids",
+      "failedAt": "the next vertical grid line is C, not a second B"
+    }
+  ],
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "scenario": "roofs",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the demonstration design has one roof and the names of the new ones will count from it",
+          "ok": true,
+          "detail": "[\"Main roof\"]"
+        },
+        {
+          "name": "the first roof drawn is called Roof 2",
+          "ok": true,
+          "detail": "Roof 2"
+        },
+        {
+          "name": "and the inspector shows it: Roof name Roof 2",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the second roof drawn is called Roof 3",
+          "ok": true,
+          "detail": "Roof 3"
+        },
+        {
+          "name": "Roof 2 is the selection",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Roof 2 was deleted and roofs left are Main roof and Roof 3",
+          "ok": true,
+          "detail": "[\"Main roof\",\"Roof 3\"]"
+        },
+        {
+          "name": "the roof drawn after the deletion is called Roof 4, not a second Roof 3",
+          "ok": false,
+          "detail": "[\"Main roof\",\"Roof 3\",\"Roof 3\"]"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the roof drawn after the deletion is called Roof 4, not a second Roof 3",
+      "failure": "the roof drawn after the deletion is called Roof 4, not a second Roof 3: [\"Main roof\",\"Roof 3\",\"Roof 3\"]"
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "slabs",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the demonstration design has one slab and the names of the new ones will count from it",
+          "ok": true,
+          "detail": "[\"Ground slab\"]"
+        },
+        {
+          "name": "the first slab drawn is called Slab 2",
+          "ok": true,
+          "detail": "Slab 2"
+        },
+        {
+          "name": "and the inspector shows it: Slab name Slab 2",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the second slab drawn is called Slab 3",
+          "ok": true,
+          "detail": "Slab 3"
+        },
+        {
+          "name": "Slab 2 is the selection",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Slab 2 was deleted and slabs left are Ground slab and Slab 3",
+          "ok": true,
+          "detail": "[\"Ground slab\",\"Slab 3\"]"
+        },
+        {
+          "name": "the slab drawn after the deletion is called Slab 4, not a second Slab 3",
+          "ok": false,
+          "detail": "[\"Ground slab\",\"Slab 3\",\"Slab 3\"]"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the slab drawn after the deletion is called Slab 4, not a second Slab 3",
+      "failure": "the slab drawn after the deletion is called Slab 4, not a second Slab 3: [\"Ground slab\",\"Slab 3\",\"Slab 3\"]"
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "marks",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the demonstration design has the marks D01, W01 and D02",
+          "ok": true,
+          "detail": "[\"D01\",\"W01\",\"D02\"]"
+        },
+        {
+          "name": "D01 is the selection",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "D01 was deleted: W01 and D02 are left",
+          "ok": true,
+          "detail": "[\"W01\",\"D02\"]"
+        },
+        {
+          "name": "the door placed on the east wall is D03: the next free mark, not a mark chosen at random",
+          "ok": false,
+          "detail": "[\"W01\",\"D02\",\"D130\"]"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the door placed on the east wall is D03: the next free mark, not a mark chosen at random",
+      "failure": "the door placed on the east wall is D03: the next free mark, not a mark chosen at random: [\"W01\",\"D02\",\"D130\"]"
+    },
+    {
+      "name": "desktop-1280x800",
+      "scenario": "grids",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "the demonstration design has grid lines A and B (vertical) and 1 and 2 (horizontal)",
+          "ok": true,
+          "detail": "[\"A\",\"B\",\"1\",\"2\"]"
+        },
+        {
+          "name": "grid line A is the selection",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "grid line 1 is the selection",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "A and 1 were deleted: B and 2 are left",
+          "ok": true,
+          "detail": "[\"B\",\"2\"]"
+        },
+        {
+          "name": "the next vertical grid line is C, not a second B",
+          "ok": false,
+          "detail": "[[\"B\",\"x\"],[\"2\",\"y\"],[\"B\",\"x\"]]"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the next vertical grid line is C, not a second B",
+      "failure": "the next vertical grid line is C, not a second B: [[\"B\",\"x\"],[\"2\",\"y\"],[\"B\",\"x\"]]"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "roofs",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the demonstration design has one roof and the names of the new ones will count from it",
+          "ok": true,
+          "detail": "[\"Main roof\"]"
+        },
+        {
+          "name": "the first roof drawn is called Roof 2",
+          "ok": true,
+          "detail": "Roof 2"
+        },
+        {
+          "name": "and the inspector shows it: Roof name Roof 2",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the second roof drawn is called Roof 3",
+          "ok": true,
+          "detail": "Roof 3"
+        },
+        {
+          "name": "Roof 2 is the selection",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Roof 2 was deleted and roofs left are Main roof and Roof 3",
+          "ok": true,
+          "detail": "[\"Main roof\",\"Roof 3\"]"
+        },
+        {
+          "name": "the roof drawn after the deletion is called Roof 4, not a second Roof 3",
+          "ok": false,
+          "detail": "[\"Main roof\",\"Roof 3\",\"Roof 3\"]"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the roof drawn after the deletion is called Roof 4, not a second Roof 3",
+      "failure": "the roof drawn after the deletion is called Roof 4, not a second Roof 3: [\"Main roof\",\"Roof 3\",\"Roof 3\"]"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "slabs",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the demonstration design has one slab and the names of the new ones will count from it",
+          "ok": true,
+          "detail": "[\"Ground slab\"]"
+        },
+        {
+          "name": "the first slab drawn is called Slab 2",
+          "ok": true,
+          "detail": "Slab 2"
+        },
+        {
+          "name": "and the inspector shows it: Slab name Slab 2",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the second slab drawn is called Slab 3",
+          "ok": true,
+          "detail": "Slab 3"
+        },
+        {
+          "name": "Slab 2 is the selection",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Slab 2 was deleted and slabs left are Ground slab and Slab 3",
+          "ok": true,
+          "detail": "[\"Ground slab\",\"Slab 3\"]"
+        },
+        {
+          "name": "the slab drawn after the deletion is called Slab 4, not a second Slab 3",
+          "ok": false,
+          "detail": "[\"Ground slab\",\"Slab 3\",\"Slab 3\"]"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the slab drawn after the deletion is called Slab 4, not a second Slab 3",
+      "failure": "the slab drawn after the deletion is called Slab 4, not a second Slab 3: [\"Ground slab\",\"Slab 3\",\"Slab 3\"]"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "marks",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the demonstration design has the marks D01, W01 and D02",
+          "ok": true,
+          "detail": "[\"D01\",\"W01\",\"D02\"]"
+        },
+        {
+          "name": "D01 is the selection",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "D01 was deleted: W01 and D02 are left",
+          "ok": true,
+          "detail": "[\"W01\",\"D02\"]"
+        },
+        {
+          "name": "the door placed on the east wall is D03: the next free mark, not a mark chosen at random",
+          "ok": false,
+          "detail": "[\"W01\",\"D02\",\"D183\"]"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the door placed on the east wall is D03: the next free mark, not a mark chosen at random",
+      "failure": "the door placed on the east wall is D03: the next free mark, not a mark chosen at random: [\"W01\",\"D02\",\"D183\"]"
+    },
+    {
+      "name": "tablet-834x1112",
+      "scenario": "grids",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "the demonstration design has grid lines A and B (vertical) and 1 and 2 (horizontal)",
+          "ok": true,
+          "detail": "[\"A\",\"B\",\"1\",\"2\"]"
+        },
+        {
+          "name": "grid line A is the selection",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "grid line 1 is the selection",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "A and 1 were deleted: B and 2 are left",
+          "ok": true,
+          "detail": "[\"B\",\"2\"]"
+        },
+        {
+          "name": "the next vertical grid line is C, not a second B",
+          "ok": false,
+          "detail": "[[\"B\",\"x\"],[\"2\",\"y\"],[\"B\",\"x\"]]"
+        }
+      ],
+      "browserErrors": [],
+      "failedAt": "the next vertical grid line is C, not a second B",
+      "failure": "the next vertical grid line is C, not a second B: [[\"B\",\"x\"],[\"2\",\"y\"],[\"B\",\"x\"]]"
+    }
+  ],
+  "finishedAt": "2026-10-29T13:42:04.706Z"
+}

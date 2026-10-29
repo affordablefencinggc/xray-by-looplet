@@ -1,0 +1,257 @@
+{
+  "schema": "xray.r07.visual-settings-in-recorded-view/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "mode": "expected-red",
+  "startedAt": "2026-10-29T10:05:38.892Z",
+  "source": {
+    "commit": "de654c7c057ed02fb86732496430fbb2975bf83d",
+    "srcChanges": "M src/studio/SourceBuildingViewer.tsx\n M src/studio/modelIntegrity.test.ts"
+  },
+  "fixture": {
+    "path": "public/models/ruffles/source.pdf",
+    "sha256": "7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33"
+  },
+  "input": "Playwright bundled Chromium headless; real pointer drag on the canvas; real keyboard arrows on the sliders; selectOption on native selects; real clicks",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "record-keeps-visual-settings",
+          "recordedLook": {
+            "background": "#14255F",
+            "wire": "#DBE4FF",
+            "preset": "custom",
+            "opacity": 0.82,
+            "lighting": 1.4,
+            "shadows": true,
+            "modelPalette": "source",
+            "modelColor": "#C7C5BC",
+            "environment": "storm",
+            "animateWeather": false,
+            "weatherIntensity": 0.3
+          },
+          "savedAppearance": {
+            "preset": "custom",
+            "background": "#14255F",
+            "wire": "#DBE4FF",
+            "opacity": 0.82,
+            "lighting": 1.4,
+            "shadows": true,
+            "modelPalette": "source",
+            "modelColor": "#C7C5BC",
+            "environment": "storm",
+            "animateWeather": false,
+            "weatherIntensity": 0.3
+          }
+        },
+        {
+          "id": "changed-away",
+          "changedLook": {
+            "background": "#E4E6E9",
+            "wire": "#414952",
+            "preset": "custom",
+            "opacity": 0.82,
+            "lighting": 0.4,
+            "shadows": true,
+            "modelPalette": "source",
+            "modelColor": "#C7C5BC",
+            "environment": "daylight",
+            "animateWeather": true,
+            "weatherIntensity": 0.6
+          },
+          "exportIsRecord": false
+        },
+        {
+          "id": "restored",
+          "restoredLook": {
+            "preset": "custom",
+            "background": "#E4E6E9",
+            "wire": "#414952",
+            "opacity": 0.82,
+            "lighting": 0.4,
+            "shadows": true,
+            "modelPalette": "source",
+            "modelColor": "#C7C5BC",
+            "environment": "daylight",
+            "animateWeather": true,
+            "weatherIntensity": 0.6
+          },
+          "panelValues": {
+            "preset": "custom",
+            "environment": "daylight",
+            "lighting": 0.4,
+            "weather": 0.6,
+            "animate": true
+          },
+          "exportIsRecord": false,
+          "pixelsAtRecord": 359024024,
+          "pixelsAfterRestore": 235899945,
+          "pngModelHash": 235899945
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "checks": [
+        {
+          "id": "record-keeps-visual-settings",
+          "recordedLook": {
+            "background": "#14255F",
+            "wire": "#DBE4FF",
+            "preset": "custom",
+            "opacity": 0.82,
+            "lighting": 1.4,
+            "shadows": true,
+            "modelPalette": "source",
+            "modelColor": "#C7C5BC",
+            "environment": "storm",
+            "animateWeather": false,
+            "weatherIntensity": 0.3
+          },
+          "savedAppearance": {
+            "preset": "custom",
+            "background": "#14255F",
+            "wire": "#DBE4FF",
+            "opacity": 0.82,
+            "lighting": 1.4,
+            "shadows": true,
+            "modelPalette": "source",
+            "modelColor": "#C7C5BC",
+            "environment": "storm",
+            "animateWeather": false,
+            "weatherIntensity": 0.3
+          }
+        },
+        {
+          "id": "changed-away",
+          "changedLook": {
+            "background": "#E4E6E9",
+            "wire": "#414952",
+            "preset": "custom",
+            "opacity": 0.82,
+            "lighting": 0.4,
+            "shadows": true,
+            "modelPalette": "source",
+            "modelColor": "#C7C5BC",
+            "environment": "daylight",
+            "animateWeather": true,
+            "weatherIntensity": 0.6
+          },
+          "exportIsRecord": false
+        },
+        {
+          "id": "restored",
+          "restoredLook": {
+            "preset": "custom",
+            "background": "#E4E6E9",
+            "wire": "#414952",
+            "opacity": 0.82,
+            "lighting": 0.4,
+            "shadows": true,
+            "modelPalette": "source",
+            "modelColor": "#C7C5BC",
+            "environment": "daylight",
+            "animateWeather": true,
+            "weatherIntensity": 0.6
+          },
+          "panelValues": {
+            "preset": "custom",
+            "environment": "daylight",
+            "lighting": 0.4,
+            "weather": 0.6,
+            "animate": true
+          },
+          "exportIsRecord": false,
+          "pixelsAtRecord": 985744714,
+          "pixelsAfterRestore": 252992691,
+          "pngModelHash": 252992691
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs-red/desktop-1280x800/01-look-set.png",
+      "label": "Ruffles with the look set: Cobalt, lighting up, storm front, weather lowered, animation off",
+      "bytes": 179547,
+      "sha256": "93b167267fc217fabfe8b3ff19f8f2936cb6fbd6a2959a09dc124a0755435e60"
+    },
+    {
+      "file": "runs-red/desktop-1280x800/02-recorded.png",
+      "label": "Render page after Record camera",
+      "bytes": 94832,
+      "sha256": "18582d8b6877c1bfbd0f5773b9c2616c3b722899ef7c25512a7af19e426152ee"
+    },
+    {
+      "file": "runs-red/desktop-1280x800/03-changed.png",
+      "label": "Camera and look changed after the record",
+      "bytes": 177887,
+      "sha256": "5968cf7dc3682c575962bf26bd8d810b25d7353003d19c1ecb8e19f3e0d9f9d1"
+    },
+    {
+      "file": "runs-red/desktop-1280x800/04-restored.png",
+      "label": "After Restore camera in Model: the recorded camera and look, Visual settings showing the recorded values",
+      "bytes": 150284,
+      "sha256": "2f7dc5947b140513a26812b118ad01df8206bb7f96e9eed20f1151d9f711d2d9"
+    },
+    {
+      "file": "runs-red/tablet-834x1112/01-look-set.png",
+      "label": "Ruffles with the look set: Cobalt, lighting up, storm front, weather lowered, animation off",
+      "bytes": 154849,
+      "sha256": "58488957df24f53d853f72ecd03710f1dd5199b1b329abf103cc8bb81d071937"
+    },
+    {
+      "file": "runs-red/tablet-834x1112/02-recorded.png",
+      "label": "Render page after Record camera",
+      "bytes": 118626,
+      "sha256": "5eadc0d5906c77cc5cef68b7134fa4f9ddee0caee5a67606db9bd61d46ba1efb"
+    },
+    {
+      "file": "runs-red/tablet-834x1112/03-changed.png",
+      "label": "Camera and look changed after the record",
+      "bytes": 141033,
+      "sha256": "5735697126d6eeffa68447a9e9d763a63c97300bfccd0ac6f4c0f30f1c792ad3"
+    },
+    {
+      "file": "runs-red/tablet-834x1112/04-restored.png",
+      "label": "After Restore camera in Model: the recorded camera and look, Visual settings showing the recorded values",
+      "bytes": 137773,
+      "sha256": "ad2ed008fb4a36123fdd7b17a3172e3322a21c781fbbfe595a7aeaac2b1791c5"
+    }
+  ],
+  "exports": [
+    {
+      "viewport": "desktop-1280x800",
+      "file": "exports/red-desktop-1280x800-recorded-view.png",
+      "sha256": "302c12ffb8a9e36c5af737239bcbe30aa9406127e29f6fccca48b43cab077f66",
+      "width": 620,
+      "height": 426,
+      "canvasWidth": 620,
+      "canvasHeight": 360,
+      "hash": 235899945
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "file": "exports/red-tablet-834x1112-recorded-view.png",
+      "sha256": "180b2b2f91afbf3c85a7dfd7cec1c8236807dbad53648eab5b0c49518d506c83",
+      "width": 834,
+      "height": 426,
+      "canvasWidth": 834,
+      "canvasHeight": 360,
+      "hash": 252992691
+    }
+  ],
+  "failures": [
+    {
+      "viewport": "desktop-1280x800",
+      "error": "the canvas shows the recorded Visual settings again + actual - expected    {"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "error": "the canvas shows the recorded Visual settings again + actual - expected    {"
+    }
+  ],
+  "browserErrors": [],
+  "result": "RED-AS-EXPECTED"
+}

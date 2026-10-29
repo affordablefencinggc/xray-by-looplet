@@ -1,0 +1,10 @@
+--- a/src/studio/modelExportFooter.ts
++++ b/src/studio/modelExportFooter.ts
+@@ -10,6 +10,6 @@
+  */
+ export function modelExportFooterLines(source: FooterSource, scene: { designed: boolean; sceneSha256: string }): [string, string, string] {
+   const name = [source.title ?? source.name, source.author, source.license].filter(Boolean).join(" / ");
+-  if (scene.designed) return [name, "Authored design / designed in X-Ray, no source drawing / approximate, not measured from a PDF / not for construction", `Model revision: ${scene.sceneSha256}`];
++  if (false && scene.designed) return [name, "Authored design / designed in X-Ray, no source drawing / approximate, not measured from a PDF / not for construction", `Model revision: ${scene.sceneSha256}`];
+   return [name, "Curated approximate reconstruction / changes: source drawings converted to 3D / not for construction", source.licenseUrl ?? `Source SHA-256: ${source.sha256}`];
+ }

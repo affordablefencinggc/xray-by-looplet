@@ -11,6 +11,15 @@ export type CostEvent = NonNullable<PriceBookLibrary["costControl"]>[number];
 export type VariationInput = { label: string; amount: string; reason: string; source: string; currency?: string };
 export type DecisionInput = { decision: "approved" | "rejected"; decidedBy: string; source: string };
 export type CostInput = { label: string; amount: string; incurredOn: string; source: string; currency?: string };
+export type ForecastInput = { estimateToComplete: string; asOf: string; basis: string; forecastBy: string; currency?: string };
+/**
+ * E-14: a typed forecast of the final cost. The forecast final cost is the cost to date when the forecast was recorded plus its estimate to
+ * complete, so a cost recorded afterwards is not counted twice: it is counted in costsSinceForecast, a prompt for a new forecast. The variance
+ * is the approved total less the forecast final cost: positive is under the approved total, negative over it.
+ */
+export type ReconciledForecast = { id: string; estimateToComplete: string; estimateToCompleteMinor: number; asOf: string; basis: string; forecastBy: string;
+  costToDateAtForecast: string; costToDateAtForecastMinor: number; forecastFinal: string; forecastFinalMinor: number; variance: string; varianceMinor: number;
+  overApproved: boolean; costsSinceForecast: number };
 export type ReconciledVariation = { id: string; label: string; amount: string; amountMinor: number; reason: string; source: string; status: "proposed" | "approved" | "rejected"; decidedBy: string | null; decisionSource: string | null };
 export type Reconciliation = {
   quoteId: string; reference: string; quoteSha256: string; currency: string;
@@ -19,6 +28,8 @@ export type Reconciliation = {
   approvedTotal: string; approvedTotalMinor: number;
   costs: { id: string; label: string; amount: string; amountMinor: number; incurredOn: string; source: string }[];
   costToDate: string; costToDateMinor: number; costToComplete: string; costToCompleteMinor: number; overrun: boolean;
+  /** Every forecast, oldest first; `forecast` is the latest, or null when none is recorded. */
+  forecasts: ReconciledForecast[]; forecast: ReconciledForecast | null;
 };
 
 const toMinor = (value: string): bigint => { const negative = value.startsWith("-"), [whole, part = ""] = value.replace("-", "").split("."); const n = BigInt(whole + part.padEnd(2, "0")); return negative ? -n : n; };
@@ -72,6 +83,12 @@ export function recordCost(library: PriceBookLibrary, quoteId: string, input: Co
   return append(library, { type: "cost-recorded", id: makeId(), quoteId, quoteSha256: quote.seal!.delivery.contentSha256, currency: group.currency, at: now, label: input.label, amount: input.amount, incurredOn: input.incurredOn, source: input.source });
 }
 
+export function recordForecast(library: PriceBookLibrary, quoteId: string, input: ForecastInput, makeId = () => crypto.randomUUID(), now = new Date().toISOString()): PriceBookLibrary {
+  const quote = sealedQuote(priceBookLibrarySchema.parse(library), quoteId), group = chooseCurrency(quote, input.currency);
+  return append(library, { type: "forecast-recorded", id: makeId(), quoteId, quoteSha256: quote.seal!.delivery.contentSha256, currency: group.currency, at: now,
+    estimateToComplete: input.estimateToComplete, asOf: input.asOf, basis: input.basis, forecastBy: input.forecastBy });
+}
+
 export function reconcileCosts(library: PriceBookLibrary, quoteId: string, currency?: string): Reconciliation {
   const current = priceBookLibrarySchema.parse(library), quote = sealedQuote(current, quoteId), group = chooseCurrency(quote, currency);
   const events = (current.costControl ?? []).filter(e => e.quoteId === quoteId && e.currency === group.currency);
@@ -84,7 +101,18 @@ export function reconcileCosts(library: PriceBookLibrary, quoteId: string, curre
   const costs = events.flatMap(e => e.type === "cost-recorded" ? [{ id: e.id, label: e.label, amount: e.amount, amountMinor: Number(toMinor(e.amount)), incurredOn: e.incurredOn, source: e.source }] : []);
   const sum = (items: { amountMinor: number }[]) => items.reduce((s, i) => s + BigInt(i.amountMinor), 0n);
   const original = BigInt(group.totalMinor), approved = sum(variations.filter(v => v.status === "approved")), total = original + approved, spent = sum(costs), toComplete = total - spent;
-  return { quoteId, reference: quote.reference, quoteSha256: quote.seal!.delivery.contentSha256, currency: group.currency, original: toText(original), originalMinor: Number(original), originalParts: group.parts, variations,
+  let costsSoFar = 0n, costCount = 0;
+  const forecasts: ReconciledForecast[] = [];
+  for (const e of events) {
+    if (e.type === "cost-recorded") { costsSoFar += toMinor(e.amount); costCount++; continue; }
+    if (e.type !== "forecast-recorded") continue;
+    const etc = toMinor(e.estimateToComplete), final = costsSoFar + etc, variance = total - final;
+    forecasts.push({ id: e.id, estimateToComplete: toText(etc), estimateToCompleteMinor: Number(etc), asOf: e.asOf, basis: e.basis, forecastBy: e.forecastBy,
+      costToDateAtForecast: toText(costsSoFar), costToDateAtForecastMinor: Number(costsSoFar), forecastFinal: toText(final), forecastFinalMinor: Number(final),
+      variance: toText(variance), varianceMinor: Number(variance), overApproved: variance < 0n, costsSinceForecast: -costCount });
+  }
+  for (const f of forecasts) f.costsSinceForecast += costCount;
+  return { forecasts, forecast: forecasts.at(-1) ?? null, quoteId, reference: quote.reference, quoteSha256: quote.seal!.delivery.contentSha256, currency: group.currency, original: toText(original), originalMinor: Number(original), originalParts: group.parts, variations,
     approvedVariationsTotal: toText(approved), approvedVariationsMinor: Number(approved), proposedTotal: toText(sum(variations.filter(v => v.status === "proposed"))), proposedMinor: Number(sum(variations.filter(v => v.status === "proposed"))),
     rejectedTotal: toText(sum(variations.filter(v => v.status === "rejected"))), rejectedMinor: Number(sum(variations.filter(v => v.status === "rejected"))),
     approvedTotal: toText(total), approvedTotalMinor: Number(total), costs, costToDate: toText(spent), costToDateMinor: Number(spent), costToComplete: toText(toComplete), costToCompleteMinor: Number(toComplete), overrun: toComplete < 0n };
@@ -97,5 +125,10 @@ export function verifyReconciliation(r: Reconciliation): boolean {
   const total = r.originalMinor + approved;
   return r.originalParts.length > 0 && r.originalParts.reduce((s, p) => s + p.totalMinor, 0) === r.originalMinor && r.approvedVariationsMinor === approved && r.approvedTotalMinor === total && r.costToDateMinor === spent && r.costToCompleteMinor === total - spent
     && r.overrun === (total - spent < 0) && r.proposedMinor === sum(r.variations.filter(v => v.status === "proposed")) && r.rejectedMinor === sum(r.variations.filter(v => v.status === "rejected"))
-    && r.approvedTotal === toText(BigInt(total)) && r.costToComplete === toText(BigInt(total - spent)) && r.costToDate === toText(BigInt(spent));
+    && r.approvedTotal === toText(BigInt(total)) && r.costToComplete === toText(BigInt(total - spent)) && r.costToDate === toText(BigInt(spent))
+    && r.forecasts.every(f => f.forecastFinalMinor === f.costToDateAtForecastMinor + f.estimateToCompleteMinor && f.varianceMinor === total - f.forecastFinalMinor
+      && f.overApproved === (f.varianceMinor < 0) && f.costToDateAtForecastMinor <= spent && f.estimateToCompleteMinor >= 0 && f.costsSinceForecast >= 0
+      && f.forecastFinal === toText(BigInt(f.forecastFinalMinor)) && f.variance === toText(BigInt(f.varianceMinor)) && f.costToDateAtForecast === toText(BigInt(f.costToDateAtForecastMinor))
+      && f.estimateToComplete === toText(BigInt(f.estimateToCompleteMinor)))
+    && JSON.stringify(r.forecast) === JSON.stringify(r.forecasts.at(-1) ?? null);
 }

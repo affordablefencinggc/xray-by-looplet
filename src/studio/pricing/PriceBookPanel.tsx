@@ -415,7 +415,8 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
   async function prepareFiles(snapshot?: QuoteDraft) {
     const draft = snapshot ?? buildQuoteDraft(library, details, register, new Date(), takeoffOffers);
     try { localStorage.setItem(QUOTE_FROM_KEY, draft.from); } catch { /* per-device convenience only */ }
-    const files = quoteHandoverFiles(draft, await quoteDraftPdf(draft));
+    // A draft prints the composed estimate the review shows, so the review, the draft and the sealed quote have one total; an issued quote prints its own record.
+    const files = quoteHandoverFiles(draft, await quoteDraftPdf(draft, snapshot ? null : composeEstimate(library, sealCurrency || null)));
     if (!snapshot && currentSignature.current !== signature) throw Error("The worksheet or quote details changed. Prepare the updated quote again.");
     setLastDraft(draft);
     return { draft, files };

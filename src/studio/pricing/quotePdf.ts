@@ -1,4 +1,4 @@
-import { breakdownRows } from "./estimateComposition.ts";
+import { breakdownRows, type ComposedEstimate } from "./estimateComposition.ts";
 import { sealIssuedQuote, type SealInput } from "./quoteSeal.ts";
 import { PDFDocument, rgb, type PDFPage } from "pdf-lib";
 import { textKit, type TextKit } from "../architect/pdfFonts.ts";
@@ -107,8 +107,15 @@ const wrapText = (kit: TextKit, text: string, size: number, width: number): stri
   return lines.length === 1 && lines[0] === "" ? [] : lines;
 };
 
-export async function quoteDraftPdf(draft: QuoteDraft): Promise<Uint8Array> {
+/**
+ * The quote as a PDF. A sealed quote prints its frozen estimate breakdown. A draft (not issued) prints the composed estimate it is given,
+ * through the same lines, so the review, the draft and the sealed quote show one total (chief, 2026-10-29). The estimate is ignored for a
+ * sealed or issued quote; a draft printed without one, and a quote issued without a seal, print their line totals as before.
+ */
+export async function quoteDraftPdf(draft: QuoteDraft, estimate: ComposedEstimate | null = null): Promise<Uint8Array> {
   draft = quoteRecordSchema.parse(draft);
+  const breakdown = draft.seal ? { heading: `Approved estimate - ${draft.seal.revisionLabel}`, groups: draft.seal.composed.groups, unconverted: draft.seal.composed.unconverted }
+    : !draft.issue && estimate ? { heading: "Estimate - draft, not yet approved", groups: estimate.groups, unconverted: estimate.unconverted } : null;
   const issued = !!draft.issue, title = issued ? "Issued quote" : "Draft quote";
   const pdf = await PDFDocument.create();
   pdf.setTitle(`${title} ${draft.reference}`); pdf.setAuthor(draft.from); pdf.setSubject(issued ? "Issued quote - frozen estimator record" : "Draft quote for review - not sent"); pdf.setCreator("X-Ray by Looplet");
@@ -141,10 +148,11 @@ export async function quoteDraftPdf(draft: QuoteDraft): Promise<Uint8Array> {
     for (const extra of desc.slice(1)) { y -= 12; text(extra, cols[0].x, 9); }
     if (line.source === "entered") y -= 16; else { y -= 12; text(line.source, cols[0].x, 7, regular, grey); y -= 13; }
   }
-  // The rule over the totals. Under it comes the 10 pt Subtotal line of a draft or issued quote, or, in a sealed one, the heading of the approved estimate 8 pt lower than that, which leaves room already.
-  const totalsRule = draft.seal ? 8 : ruleOver(10);
+  // The rule over the totals. Under it comes the 10 pt Subtotal line of a quote printed with its line totals, or, with an estimate breakdown (a sealed
+  // quote, or a draft given its composed estimate), the heading of that breakdown 8 pt lower than that, which leaves room already.
+  const totalsRule = breakdown ? 8 : ruleOver(10);
   y -= 4; ensure(20); page.drawLine({ start: { x: PAGE.margin, y: y + totalsRule }, end: { x: PAGE.margin + width, y: y + totalsRule }, thickness: 0.7, color: grey });
-  if (!draft.seal) {
+  if (!breakdown) {
     const several = draft.totals.length > 1;
     if (several) para("Totals by tax treatment. These groups are not added together because the lines are taxed differently.", 9, bold);
     for (const total of draft.totals) {
@@ -156,11 +164,11 @@ export async function quoteDraftPdf(draft: QuoteDraft): Promise<Uint8Array> {
     }
   }
   y -= 8;
-  if (draft.seal) {
-    para(`Approved estimate - ${draft.seal.revisionLabel}`, 11, bold);
-    const severalGroups = draft.seal.composed.groups.length > 1;
+  if (breakdown) {
+    para(breakdown.heading, 11, bold);
+    const severalGroups = breakdown.groups.length > 1;
     if (severalGroups) para("Totals by currency and tax treatment. These groups are not added together.", 9, bold);
-    for (const group of draft.seal.composed.groups) {
+    for (const group of breakdown.groups) {
       const { rows } = breakdownRows(group);
       // A factor that is nothing (0 percent, +0.00) adds no line to what a customer reads; the rows still add to the total without it.
       const shown = rows.filter((row, index) => index === 0 || !/^[+-]?0+(\.0+)?$/.test(row.amount));
@@ -170,10 +178,12 @@ export async function quoteDraftPdf(draft: QuoteDraft): Promise<Uint8Array> {
       y -= 4; ensure(24); page.drawLine({ start: { x: PAGE.margin, y: y + ruleOver(11) }, end: { x: PAGE.margin + width, y: y + ruleOver(11) }, thickness: 0.7, color: grey });
       text(`Total${severalGroups || group.taxBasis === "unspecified" ? ` (${inBrackets(quoteTaxLabel(group.taxBasis as "inclusive" | "exclusive" | "unspecified", group.taxPercent))})` : ""}`, PAGE.margin, 11, bold); text(`${group.currency} ${group.total}`, cols[4].x, 11, bold); y -= 18;
     }
-    for (const line of draft.seal.composed.unconverted) para(`${line.currency} ${line.amount} is shown separately. ${line.reason}`, 9);
-    para("Exclusions", 10, bold);
-    for (const line of draft.seal.exclusions) para(`- ${line}`, 9);
-    para(`Approved by ${draft.seal.approval.approvedBy} on ${localDay(draft.seal.approval.approvedAt)}.${draft.seal.approval.basis ? " Basis: " + draft.seal.approval.basis : ""}`, 9);
+    for (const line of breakdown.unconverted) para(`${line.currency} ${line.amount} is shown separately. ${line.reason}`, 9);
+    if (draft.seal) {
+      para("Exclusions", 10, bold);
+      for (const line of draft.seal.exclusions) para(`- ${line}`, 9);
+      para(`Approved by ${draft.seal.approval.approvedBy} on ${localDay(draft.seal.approval.approvedAt)}.${draft.seal.approval.basis ? " Basis: " + draft.seal.approval.basis : ""}`, 9);
+    }
     y -= 6;
   }
   const excluded = draft.materialCoverage?.lines.filter(line => line.status !== "priced") ?? [];

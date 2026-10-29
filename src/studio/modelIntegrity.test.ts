@@ -72,3 +72,28 @@ test("invalid mesh inputs fail closed with a named warning", () => {
   assert.equal(result.findings.length, 0);
   assert.ok(result.warnings.some(message => /bad/i.test(message)));
 });
+
+// R-06 (w-services, 2026-10-29): the bundled Caroline reconstruction is the model in the app with real gables. Its gable ends must meet the roof
+// slopes (every gable vertex above the wall plate lies in a main roof plane), and the whole model must scan clean. It did not: each pair of roof
+// planes sharing a ridge or hip emitted its own flashing strip along it, 8 duplicate-surface findings (engine/python/xray/caroline_building.py).
+test("Caroline: the gables meet the main roof slopes exactly, and the whole model has no floating faces or duplicate surfaces", async () => {
+  const { readFileSync } = await import("node:fs");
+  const model = JSON.parse(readFileSync(new URL("../../public/models/caroline/source-building.json", import.meta.url), "utf8")) as { objects: { id: string; label: string; positions: number[]; indices: number[] }[] };
+  const byId = new Map(model.objects.map((o) => [o.id, o]));
+  const vertices = (id: string) => { const o = byId.get(id)!; const out: number[][] = []; for (let i = 0; i < o.positions.length; i += 3) out.push(o.positions.slice(i, i + 3)); return out; };
+  const plane = (id: string) => {
+    const [a, b, c] = vertices(id);
+    const u = b!.map((v, i) => v - a![i]!), w = c!.map((v, i) => v - a![i]!);
+    const n = [u[1]! * w[2]! - u[2]! * w[1]!, u[2]! * w[0]! - u[0]! * w[2]!, u[0]! * w[1]! - u[1]! * w[0]!], len = Math.hypot(...n);
+    return (p: number[]) => Math.abs(n.reduce((s, v, i) => s + v * (p[i]! - a![i]!), 0) / len);
+  };
+  const roofs = ["main-roof-north", "main-roof-south"].map(plane);
+  for (const gable of ["gable-west", "gable-east"]) {
+    const above = vertices(gable).filter((p) => p[1]! > 5.21);
+    assert.ok(above.length >= 3, `${gable} has its raking edges`);
+    for (const p of above) assert.ok(Math.min(...roofs.map((distance) => distance(p))) < 0.001, `${gable} vertex ${p.join(",")} lies in a main roof plane`);
+  }
+  const report = analyzeModelIntegrity(model.objects.map((o) => ({ id: o.id, label: o.label, positions: o.positions, indices: o.indices })));
+  assert.ok(report.scannedFaces > 15000);
+  assert.deepEqual(report.findings.map((f) => `${f.kind}:${f.objectIds.join("+")}`), [], "no floating faces or duplicate surfaces in Caroline");
+});

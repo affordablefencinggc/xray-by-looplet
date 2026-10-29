@@ -101,3 +101,15 @@ photo ..., kept in this project"), `02-not-confirmed.png` (the permit covers no 
 > `src/studio/industries/construction/constructionForm.ts`; `src/studio/industries/construction/ConstructionDraftPanel.tsx`;
 > `src/studio/industries/construction/ConstructionDraftResult.tsx`; `src/studio/industries/projectRecords.ts`;
 > `src/studio/industries/construction/constructionSafetyForm.test.ts`. Proof: `proof/growth/2026-10-29-field-F-11/README.md`.
+
+## Review finding 6 (2026-10-29): a permit rests on the file, and an observation closes on the photo's verified bytes
+
+Codex found that a permit document and a closing photo counted on their metadata alone. This is fixed in `0a075585` and
+`4c5ec573` on `feature/field-review-fixes`:
+- A permit whose document is missing, changed or not yet read back on this device covers no work.
+- An observation whose photo is missing, damaged, unreadable or not yet checked is not closed.
+- Each case says why.
+
+The proof is in `proof/growth/2026-10-29-field-review-fixes/README.md`. This journey was re-run unchanged on `3fe46217`: **PASS**,
+5 checks at each size, 0 browser errors (`browser/f11-permit-records-at-3fe46217.json`, captures under
+`runs-f11-permit-records-at-3fe46217/`; desktop `03-confirmed.png` read).
