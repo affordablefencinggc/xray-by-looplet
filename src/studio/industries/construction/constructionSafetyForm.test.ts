@@ -10,7 +10,7 @@ import {
   type ConstructionForm,
 } from "./constructionForm.ts";
 import { constructionIssueSentence } from "./constructionIssueText.ts";
-import { EMPTY_PROJECT_RECORDS, type IndustryProjectRecords, type ProjectPhoto, type ProjectSupportingDocument } from "../projectRecords.ts";
+import { EMPTY_PROJECT_RECORDS, industryProjectRecordsFrom, type IndustryProjectRecords, type ProjectPhoto, type ProjectSupportingDocument } from "../projectRecords.ts";
 
 const hash = "c".repeat(64);
 const permit = (over = {}) => ({ ...createEmptyConstructionSafetyPermit(), permitId: "P1", permitType: "hot work", holder: "Welder", validFrom: "2026-10-20", validTo: "2026-10-22", conditions: "fire watch; extinguisher", acknowledgedConditions: "fire watch; extinguisher", issuedBy: "Supervisor", ...over });
@@ -150,4 +150,49 @@ test("F-11: typed permits and evidence behave as before, and an older draft open
   void evidencePhotoId;
   const parsed = constructionFormSchema.parse({ ...createEmptyConstructionForm(), safetyPermits: [olderPermit], safetyObservations: [olderObservation] });
   assert.deepEqual([parsed.safetyPermits[0].permitEntryId, parsed.safetyObservations[0].evidencePhotoId], ["", ""]);
+});
+
+// Review finding 6 (2026-10-29): the project's records are told what this device's own storage holds, each file read back and
+// hash-checked (documents) or verified when the project opened (photos). Metadata alone never confirms a permit or closes an observation.
+test("F-11 finding 6: a permit whose confirmed document is missing or changed on this device covers no work; an observation whose photo is missing or damaged is not closed", () => {
+  const H = "e".repeat(64);
+  const records = (files: ReadonlyMap<string, { state: "missing" } | { state: "present"; sha256: string }> | undefined, photoState: string | undefined) => industryProjectRecordsFrom({
+    documents: [{ id: "doc-p1", name: "Synthetic-P1-hot-work.pdf", sha256: H }],
+    supportingDocumentRegister: { schemaVersion: 1, requirements: [], entries: [{ id: "sup-p1", documentId: "doc-p1", sourceSha256: H, type: "approval", title: "Hot work permit P1", reviewState: "confirmed-current", scope: { kind: "project" }, drawingReferences: [], note: "" }] },
+    photos: [{ id: "ph-o1", name: "Synthetic-cable-fixed.png", sha256: "f".repeat(64), capturedAt: null, addedAt: "2026-10-21T00:00:00.000Z", caption: "" }],
+    ...(files ? { documentFiles: files } : {}), ...(photoState ? { photoStates: { "ph-o1": photoState } } : {}),
+  });
+  const closed = observation({ severity: "high" as const, closedOn: "2026-10-21", closedBy: "Supervisor", evidencePhotoId: "ph-o1", evidenceSha256: "f".repeat(64) });
+  const work = form({ safetyPermits: [permit({ permitEntryId: "sup-p1" })], safetyObservations: [closed] });
+  const cases: Array<[ReadonlyMap<string, { state: "missing" } | { state: "present"; sha256: string }> | undefined, string | undefined, string, string, string]> = [
+    // The finding's input: the register and the document metadata both hold H and say confirmed current, but the file is not on this device.
+    [new Map([["doc-p1", { state: "missing" as const }]]), "missing", "missing",
+      "Permit P1 rests on Hot work permit P1, whose file is not in this device's storage, so it covers no work.",
+      "Observation O1's closing photo is not in this device's storage, so the observation is not closed."],
+    [new Map([["doc-p1", { state: "present" as const, sha256: "a".repeat(64) }]]), "corrupt", "changed",
+      "Permit P1 rests on Hot work permit P1, whose file no longer matches the fingerprint recorded when it was added, so it covers no work.",
+      "Observation O1's closing photo no longer matches the fingerprint recorded with it, so the observation is not closed."],
+    [undefined, undefined, "unchecked",
+      "Permit P1 rests on Hot work permit P1, whose file has not yet been read back and checked on this device, so it covers no work.",
+      "Observation O1's closing photo has not yet been checked on this device, so the observation is not closed."],
+  ];
+  for (const [files, photoState, fileState, permitSentence, observationSentence] of cases) {
+    const built = records(files, photoState);
+    assert.deepEqual([built.supportingDocuments[0].fileMatches, built.supportingDocuments[0].fileState], [false, fileState]);
+    const result = calculateConstructionForm(work, built);
+    const kinds: string[] = result.siteSafety!.issues.map((issue) => issue.kind);
+    assert.ok(kinds.includes("permit-document-file-changed") && kinds.includes("work-without-a-covering-permit"), `${fileState}: ${kinds}`);
+    assert.equal(result.siteSafety!.permitDocuments[0].status, "file-changed");
+    assert.ok(kinds.includes("observation-photo-unverified") && kinds.includes("open-high-severity-observation"), `${fileState}: the observation stays open: ${kinds}`);
+    assert.deepEqual(result.siteSafety!.observationPhotos, []);
+    assert.equal(constructionIssueSentence(result.siteSafety!.issues.find((issue) => issue.kind === "permit-document-file-changed")!), permitSentence);
+    assert.equal(constructionIssueSentence(result.siteSafety!.issues.find((issue) => issue.kind === "observation-photo-unverified")!), observationSentence);
+  }
+  const unreadable = calculateConstructionForm(work, records(new Map([["doc-p1", { state: "present" as const, sha256: H }]]), "unverified"));
+  assert.equal(constructionIssueSentence(unreadable.siteSafety!.issues.find((issue) => issue.kind === "observation-photo-unverified")!), "Observation O1's closing photo could not be read back and checked on this device, so the observation is not closed.");
+  // Read back and matching on this device: the permit covers its work and the observation closes, as before.
+  const verified = calculateConstructionForm(work, records(new Map([["doc-p1", { state: "present" as const, sha256: H }]]), "ready"));
+  assert.deepEqual(verified.siteSafety!.issues, []);
+  assert.equal(verified.siteSafety!.permitDocuments[0].status, "confirmed");
+  assert.equal(verified.siteSafety!.observationPhotos.length, 1);
 });

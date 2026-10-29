@@ -100,3 +100,13 @@ record", Confirmed current, source hash matches), `04-confirmed.png` (no hold bl
 > `src/studio/industries/construction/ConstructionDraftPanel.tsx`; `src/studio/industries/construction/ConstructionDraftResult.tsx`;
 > `src/studio/industries/projectRecords.ts`; `src/studio/industries/construction/constructionItpForm.test.ts`. Proof:
 > `proof/growth/2026-10-29-field-F-06/README.md`.
+
+## Review finding 6 (2026-10-29): a release rests on the file this device holds
+
+Codex found that a release record counted on its metadata alone. This is fixed in `0a075585` and `4c5ec573` on
+`feature/field-review-fixes`. The worksheet's host reads each supporting document back from this device's storage and hashes it.
+A record whose file is missing, changed or not yet read back releases no hold, and says which. The proof is in
+`proof/growth/2026-10-29-field-review-fixes/README.md`, which also has a file-bytes browser journey with an injected fault and its
+expected red. This journey was re-run unchanged on `3fe46217`: **PASS**, 5 checks at each size, 0 browser errors
+(`browser/f06-release-records-at-3fe46217.json`, captures under `runs-f06-release-records-at-3fe46217/`; desktop `04-confirmed.png`
+and tablet `05-after-reload.png` read).

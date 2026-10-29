@@ -1,0 +1,68 @@
+{
+  "schema": "xray.field.f06-f11-file-bytes/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "startedAt": "2026-10-29T13:00:57.257Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "0a075585de18e5548d914ac6c4b0028403b23fe6",
+    "srcChanges": "M src/studio/industries/IndustryDraftWorkbench.tsx\n M src/studio/industries/construction/constructionDsrForm.test.ts\n M src/studio/industries/construction/constructionForm.ts\n M src/studio/industries/construction/constructionIssueText.ts\n M src/studio/industries/construction/constructionSafetyForm.test.ts\n M src/studio/industries/projectRecords.ts"
+  },
+  "fixture": {
+    "record": {
+      "file": "Synthetic-H1-P1-record.svg",
+      "sha256": "a655657ba5564ac244ab2b8eb8e4a347425755da017136ecf0f3f67fe7f3eb79"
+    },
+    "drawing": "Synthetic-site-plan.svg",
+    "photo": {
+      "name": "Synthetic-cable-fixed.png",
+      "bytes": 70,
+      "sha256": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0"
+    }
+  },
+  "input": "Playwright locator clicks (trusted mouse events), typing, native select choices and the photo file chooser; the fault is injected by writing to IndexedDB from the page",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "record-confirmed-and-photo-stored",
+          "pass": true,
+          "title": "H1 and P1 record",
+          "photo": "Synthetic-cable-fixed.png"
+        },
+        {
+          "id": "intact-files-count",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-f06-f11-file-bytes-before-fix/desktop-1280x800/01-intact.png",
+          "label": "With the record and the photo intact on this device: H1's release counts, P1 covers the welding, O1 is closed; nothing reported",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 145713,
+          "sha256": "d046b3ece819066b0ebd3d6e0e0390dbf350e750cc70c29967eef705ed4070f0",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "found": {
+        "changed": {
+          "photoState": "corrupt"
+        }
+      }
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-10-29T13:01:27.202Z",
+  "result": "FAIL",
+  "failure": "AssertionError [ERR_ASSERTION]: Inspection test plan ITP-1 2 steps, 1 hold point. No hold point is blocking later work. Hold point H1: release record H1 and P1 record (Synthetic-H1-P1-record.svg), fingerprint a655657ba556...: confirmed current and unchanged, so the release counts. No issues reported by this check. A release resting on a project record counts only while that record is confirmed current and unchanged; a typed release is a record you typed, not a verified inspection, and nothing proves who released it (no sign-in). Names are matched exactly as typed and times are compared as moments, whatever time zone each is written in.\n    at runOne (file:///C:/repos/xray-engine-w-reprove/proof/growth/2026-10-29-field-review-fixes/browser/f06-f11-file-bytes.mjs:214:12)\n    at async file:///C:/repos/xray-engine-w-reprove/proof/growth/2026-10-29-field-review-fixes/browser/f06-f11-file-bytes.mjs:243:28"
+}
