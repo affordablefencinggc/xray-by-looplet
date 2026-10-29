@@ -1,0 +1,228 @@
+{
+  "schema": "xray.takeoff.measurement-columns/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "green",
+  "startedAt": "2026-10-29T10:17:48.511Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "seed": {
+      "path": "proof/growth/2026-10-22-e08-e09-build-up/browser/seed-source.mjs",
+      "sha256": "37f374261b8300f4f0d1ec42fe4871afee09b7abca4cd22c3f5516244434c150"
+    }
+  },
+  "source": {
+    "commit": "e9c5b14f0a1e505adf7394358be7db8d42774e51",
+    "subject": "fix(takeoff): every measurements-table column has its own width (the Calibration column shifted them and left Model parts 0 px wide, so rows were ~525 px tall); test that each column has a width and they make up the minimum width # checkpoint: model-parts-width-h0",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "setup-seeded",
+              "pass": true,
+              "text": "SC10: a calibrated 5 m run and a 4 m run"
+            },
+            {
+              "id": "seven-columns-each-with-room",
+              "pass": true,
+              "text": "[{\"name\":\"Measurement\",\"width\":190},{\"name\":\"Sheet\",\"width\":56},{\"name\":\"Calibration\",\"width\":170},{\"name\":\"Quantity\",\"width\":100},{\"name\":\"Item\",\"width\":160},{\"name\":\"Source\",\"width\":158},{\"name\":\"Model parts\",\"width\":220}]"
+            },
+            {
+              "id": "rows-are-not-stretched",
+              "pass": true,
+              "text": "row heights [114,114] px"
+            },
+            {
+              "id": "model-parts-text-fits-its-column",
+              "pass": true,
+              "text": "\"No part linked Link a model part\", overflow 0 px"
+            },
+            {
+              "id": "a-sideways-wheel-brings-model-parts-into-view",
+              "pass": true,
+              "text": "{\"scrollLeft\":490,\"max\":490,\"partsInView\":true}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "setup-seeded",
+              "pass": true,
+              "text": "SC10: a calibrated 5 m run and a 4 m run"
+            },
+            {
+              "id": "seven-columns-each-with-room",
+              "pass": true,
+              "text": "[{\"name\":\"Measurement\",\"width\":190},{\"name\":\"Sheet\",\"width\":56},{\"name\":\"Calibration\",\"width\":170},{\"name\":\"Quantity\",\"width\":100},{\"name\":\"Item\",\"width\":160},{\"name\":\"Source\",\"width\":158},{\"name\":\"Model parts\",\"width\":220}]"
+            },
+            {
+              "id": "rows-are-not-stretched",
+              "pass": true,
+              "text": "row heights [114,114] px"
+            },
+            {
+              "id": "model-parts-text-fits-its-column",
+              "pass": true,
+              "text": "\"No part linked Link a model part\", overflow 0 px"
+            },
+            {
+              "id": "a-sideways-wheel-brings-model-parts-into-view",
+              "pass": true,
+              "text": "{\"scrollLeft\":276,\"max\":276,\"partsInView\":true}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the measurements table: both runs on rows of normal height, Measurement to Item in view",
+      "file": "runs/desktop-1280x800/01-measurements-table.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 140645,
+      "sha256": "eb6012b0b258960098d6edf18c7303c97c450364636ef52a62aa9603aa7a87e1"
+    },
+    {
+      "kind": "after a sideways wheel over the table: Source and Model parts in view, the part text on a few lines",
+      "file": "runs/desktop-1280x800/02-scrolled-to-model-parts.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 125804,
+      "sha256": "dd65518ba9d7e8531937c9aa3d9b89247231c8e2f21d3f60bdf5b0bddcc82ff6"
+    },
+    {
+      "kind": "the measurements table: both runs on rows of normal height, Measurement to Item in view",
+      "file": "runs/tablet-834x1112/01-measurements-table.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 118905,
+      "sha256": "88e67cbd63486c4062fb7fb977555dfef7406b94c8706fd7dd1eb8525e9e9dd7"
+    },
+    {
+      "kind": "after a sideways wheel over the table: Source and Model parts in view, the part text on a few lines",
+      "file": "runs/tablet-834x1112/02-scrolled-to-model-parts.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 109765,
+      "sha256": "2e06554834420862ee28c0e676617837ee29b851daf330ed12aa820e1c447cdd"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "setup-seeded",
+          "pass": true,
+          "text": "SC10: a calibrated 5 m run and a 4 m run"
+        },
+        {
+          "id": "seven-columns-each-with-room",
+          "pass": true,
+          "text": "[{\"name\":\"Measurement\",\"width\":190},{\"name\":\"Sheet\",\"width\":56},{\"name\":\"Calibration\",\"width\":170},{\"name\":\"Quantity\",\"width\":100},{\"name\":\"Item\",\"width\":160},{\"name\":\"Source\",\"width\":158},{\"name\":\"Model parts\",\"width\":220}]"
+        },
+        {
+          "id": "rows-are-not-stretched",
+          "pass": true,
+          "text": "row heights [114,114] px"
+        },
+        {
+          "id": "model-parts-text-fits-its-column",
+          "pass": true,
+          "text": "\"No part linked Link a model part\", overflow 0 px"
+        },
+        {
+          "id": "a-sideways-wheel-brings-model-parts-into-view",
+          "pass": true,
+          "text": "{\"scrollLeft\":490,\"max\":490,\"partsInView\":true}"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "setup-seeded",
+          "pass": true,
+          "text": "SC10: a calibrated 5 m run and a 4 m run"
+        },
+        {
+          "id": "seven-columns-each-with-room",
+          "pass": true,
+          "text": "[{\"name\":\"Measurement\",\"width\":190},{\"name\":\"Sheet\",\"width\":56},{\"name\":\"Calibration\",\"width\":170},{\"name\":\"Quantity\",\"width\":100},{\"name\":\"Item\",\"width\":160},{\"name\":\"Source\",\"width\":158},{\"name\":\"Model parts\",\"width\":220}]"
+        },
+        {
+          "id": "rows-are-not-stretched",
+          "pass": true,
+          "text": "row heights [114,114] px"
+        },
+        {
+          "id": "model-parts-text-fits-its-column",
+          "pass": true,
+          "text": "\"No part linked Link a model part\", overflow 0 px"
+        },
+        {
+          "id": "a-sideways-wheel-brings-model-parts-into-view",
+          "pass": true,
+          "text": "{\"scrollLeft\":276,\"max\":276,\"partsInView\":true}"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-29T10:18:06.434Z"
+}
