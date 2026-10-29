@@ -12,6 +12,7 @@ import {
   type ConstructionForm,
 } from "./constructionForm.ts";
 import { constructionIssueSentence } from "./constructionIssueText.ts";
+import { EMPTY_PROJECT_RECORDS, industryProjectRecordsFrom, type ProjectPhoto } from "../projectRecords.ts";
 
 const hash = "a".repeat(64);
 const report = (over = {}) => ({ ...createEmptyConstructionDsrReport(), reportId: "DSR-1", siteId: "SITE-A", reportDate: "2026-10-20", authorName: "Foreman", authorRole: "Site supervisor", createdAt: "2026-10-20T17:00:00+10:00", ...over });
@@ -92,4 +93,40 @@ test("each daily site report issue reads as one plain sentence", () => {
   assert.equal(constructionIssueSentence({ kind: "duplicate-attachment-id", reportId: "DSR-1", attachmentId: "P1" }), "Report DSR-1 lists attachment P1 more than once.");
   assert.equal(constructionIssueSentence({ kind: "attachment-captured-outside-report-date", reportId: "DSR-1", attachmentId: "P1", capturedAt: "2026-10-19T09:30:00+10:00" }), "Report DSR-1: attachment P1 was captured at 2026-10-19T09:30:00+10:00, which is not on the report's date.");
   assert.equal(constructionIssueSentence({ kind: "report-without-content", reportId: "DSR-3" }), "Report DSR-3 has no labour, plant or work records.");
+});
+
+// F-04: a report's attachment is a photo stored in the project, read by its fingerprint, name and capture time.
+const PHOTO_SHA = "c".repeat(64);
+const storedPhoto = (over: Partial<ProjectPhoto> = {}): ProjectPhoto => ({ photoId: "ph-9", name: "Synthetic-frame-L1.png", sha256: PHOTO_SHA, capturedAt: "2026-10-19T23:30:00.000Z", addedAt: "2026-10-20T00:00:00.000Z", caption: "Level 1 framing", ...over });
+const withPhotos = (...photos: ProjectPhoto[]) => ({ ...EMPTY_PROJECT_RECORDS, photos });
+const linkedAttachment = (over = {}) => attachment({ photoId: "ph-9", attachmentId: "Synthetic-frame-L1.png", fileName: "", sha256: "", capturedAt: "", ...over });
+
+test("F-04: an attachment linked to a stored photo takes its file name and fingerprint from the project; a typed capture time (with its zone) is kept", () => {
+  const result = calculateConstructionForm(form({ dsrAttachments: [linkedAttachment({ sha256: PHOTO_SHA, capturedAt: "2026-10-20T09:30:00+10:00" })] }), withPhotos(storedPhoto()));
+  assert.deepEqual(result.dailySiteReports!.photos, [{ reportId: "DSR-1", photoId: "ph-9", name: "Synthetic-frame-L1.png", sha256: PHOTO_SHA, capturedAt: "2026-10-20T09:30:00+10:00" }]);
+  assert.deepEqual(result.dailySiteReports!.issues, []);
+});
+
+test("F-04: with no capture time typed, the stored photo's recorded time is used as recorded, and the report's date rule applies to it", () => {
+  const result = calculateConstructionForm(form({ dsrAttachments: [linkedAttachment()] }), withPhotos(storedPhoto({ capturedAt: "2026-10-18T02:00:00.000Z" })));
+  assert.deepEqual(result.dailySiteReports!.issues, [{ kind: "attachment-captured-outside-report-date", reportId: "DSR-1", attachmentId: "Synthetic-frame-L1.png", capturedAt: "2026-10-18T02:00:00.000Z" }]);
+  assert.throws(() => calculateConstructionForm(form({ dsrAttachments: [linkedAttachment()] }), withPhotos(storedPhoto({ capturedAt: null }))), /Attachment 1 capture time: enter the date and time/);
+});
+
+test("F-04: a photo no longer in the project is said and the stored copy is used", () => {
+  const result = calculateConstructionForm(form({ dsrAttachments: [linkedAttachment({ fileName: "Synthetic-frame-L1.png", sha256: PHOTO_SHA, capturedAt: "2026-10-20T09:30:00+10:00" })] }), withPhotos());
+  const missing = result.dailySiteReports!.issues.find((issue) => issue.kind === "attachment-photo-missing");
+  assert.deepEqual(missing, { kind: "attachment-photo-missing", reportId: "DSR-1", photoId: "ph-9", name: "Synthetic-frame-L1.png" });
+  assert.equal(constructionIssueSentence(missing!), "Report DSR-1's attachment Synthetic-frame-L1.png is no longer in the project, so the details stored when it was chosen are kept instead.");
+  assert.deepEqual(result.dailySiteReports!.photos, []);
+});
+
+test("F-04: the project records list stored photos with their fingerprint and capture time", () => {
+  const records = industryProjectRecordsFrom({ documents: [], photos: [
+    { id: "ph-9", name: "Synthetic-frame-L1.png", sha256: PHOTO_SHA, capturedAt: null, addedAt: "2026-10-20T00:00:00.000Z", caption: "x" },
+  ] });
+  assert.deepEqual(records.photos, [{ photoId: "ph-9", name: "Synthetic-frame-L1.png", sha256: PHOTO_SHA, capturedAt: null, addedAt: "2026-10-20T00:00:00.000Z", caption: "x" }]);
+  const { photoId, ...older } = createEmptyConstructionDsrAttachment();
+  void photoId;
+  assert.equal(constructionFormSchema.parse({ ...createEmptyConstructionForm(), dsrAttachments: [older] }).dsrAttachments[0].photoId, "");
 });

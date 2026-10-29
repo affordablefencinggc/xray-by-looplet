@@ -1,0 +1,82 @@
+{
+  "schema": "xray.field.f03-submittal-files/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "startedAt": "2026-10-29T09:13:34.897Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "e059ec5cf8e2a3b4e3e9bbf60635d6477f208c18",
+    "srcChanges": "M src/studio/industries/construction/constructionForm.ts"
+  },
+  "fixture": {
+    "files": [
+      {
+        "name": "Synthetic-SUB1-r0.svg",
+        "sha256": "f074dfcec3cc271734008b6b65046f533ad829361e94c3f35ace468c3b994e5b"
+      },
+      {
+        "name": "Synthetic-SUB1-r1.svg",
+        "sha256": "c8ff48b6c88b9dd597da15c5eb0c8819aace276b40d8a5d4535b45ae226dcca3"
+      }
+    ],
+    "note": "synthetic SVG files written by this script and imported through the app's own import function"
+  },
+  "input": "Playwright locator clicks (trusted mouse events), typing and native select choice; installed Chrome, headless, a fresh on-disk profile per run.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "synthetic-files-imported",
+          "pass": true,
+          "files": [
+            "Synthetic-SUB1-r0.svg",
+            "Synthetic-SUB1-r1.svg"
+          ]
+        },
+        {
+          "id": "files-in-supporting-documents",
+          "pass": true,
+          "titles": [
+            "Window shop drawings rev 0",
+            "Window shop drawings rev 1"
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-f03-submittal-files-expected-red/desktop-1280x800/01-files-registered.png",
+          "label": "Project > Supporting documents: the two submitted files added as specifications",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 70631,
+          "sha256": "caf0c5dd3ba1cb34af9eca3c8a0977973eae021ce780d141bfdfa1af9fd402e0",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f03-submittal-files-expected-red/desktop-1280x800/02-submissions-linked.png",
+          "label": "Submission 2 (revision 1) linked to a file from the project's supporting documents: the same rev 0 file as revision 0",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 118371,
+          "sha256": "8d53418c5f61303e5fc194de331269afd8e39e0fe35ee1093cd05dd0d9dba15c",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-10-29T09:14:03.087Z",
+  "result": "FAIL",
+  "failure": "AssertionError [ERR_ASSERTION]: Submittal register Where each submittal stands as of 2026-10-20 Submittal Submissions Status SUB-1 2 In review Submittal SUB-1 revision 1 has the same file fingerprint as the one before it, so the file did not change. Submittal SUB-1 revision 0 was linked to a file that is no longer in the project's supporting documents, so the fingerprint stored when it was linked is used instead. Submittal SUB-1 revision 1 was linked to a file that is no longer in the project's supporting documents, so the fingerprint stored when it was linked is used instead. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered.\n    at runOne (file:///C:/repos/xray-engine-w-reprove/proof/growth/2026-10-29-field-F-03/browser/f03-submittal-files.mjs:134:12)\n    at async file:///C:/repos/xray-engine-w-reprove/proof/growth/2026-10-29-field-F-03/browser/f03-submittal-files.mjs:166:28"
+}

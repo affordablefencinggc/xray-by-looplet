@@ -75,9 +75,20 @@ export type ProjectSupportingDocument = {
   fileMatches: boolean;
 };
 
-export type IndustryProjectRecords = { drawings: ProjectDrawing[]; takeoff: ProjectTakeoff | null; supportingDocuments: ProjectSupportingDocument[] };
+/** A photo stored in the project (Checks > Evidence & exports), with the fingerprint of its original bytes. */
+export type ProjectPhoto = {
+  photoId: string;
+  name: string;
+  sha256: string | null;
+  /** As recorded with the photo, when it was; null when the file carried none. */
+  capturedAt: string | null;
+  addedAt: string;
+  caption: string;
+};
 
-export const EMPTY_PROJECT_RECORDS: IndustryProjectRecords = { drawings: [], takeoff: null, supportingDocuments: [] };
+export type IndustryProjectRecords = { drawings: ProjectDrawing[]; takeoff: ProjectTakeoff | null; supportingDocuments: ProjectSupportingDocument[]; photos: ProjectPhoto[] };
+
+export const EMPTY_PROJECT_RECORDS: IndustryProjectRecords = { drawings: [], takeoff: null, supportingDocuments: [], photos: [] };
 
 /** A revision with no label is still a distinct issue; it is named by its file so two never read alike. */
 export const projectRevisionLabel = (revision: Pick<ProjectDrawingRevision, "revisionLabel" | "fileName" | "documentId">) =>
@@ -122,7 +133,11 @@ export function industryProjectRecordsFrom(input: {
   workspaces?: ProjectWorkspaces;
   supportingDocumentRegister?: SupportingDocumentRegister | null;
   documents: readonly { id: string; name?: string; sha256?: string | null }[];
+  photos?: readonly { id: string; name: string; sha256: string | null; capturedAt: string | null; addedAt: string; caption: string }[];
 }): IndustryProjectRecords {
+  const photos = (input.photos ?? []).map((photo): ProjectPhoto => ({
+    photoId: photo.id, name: photo.name, sha256: photo.sha256, capturedAt: photo.capturedAt, addedAt: photo.addedAt, caption: photo.caption,
+  }));
   const names = new Map(input.documents.map((document) => [document.id, document.name ?? null]));
   const fingerprints = new Map(input.documents.map((document) => [document.id, document.sha256 ?? null]));
   const supportingDocuments = (input.supportingDocumentRegister?.entries ?? []).map((entry): ProjectSupportingDocument => ({
@@ -155,7 +170,7 @@ export function industryProjectRecordsFrom(input: {
       revisions,
     };
   });
-  return { drawings, takeoff: null, supportingDocuments };
+  return { drawings, takeoff: null, supportingDocuments, photos };
 }
 
 /** The registered drawing and issue for a document, or null when the register no longer holds it. */

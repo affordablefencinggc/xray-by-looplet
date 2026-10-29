@@ -1,0 +1,101 @@
+{
+  "schema": "xray.field.f05-f04-photos/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "startedAt": "2026-10-29T08:58:17.393Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "5a9029f09785c1ebc210fd0172fff4cadead6d2c",
+    "srcChanges": "M src/studio/industries/construction/constructionForm.ts"
+  },
+  "fixture": {
+    "drawing": "Synthetic-L1-Plan.svg, written by this script and imported through the app's own import function",
+    "photo": {
+      "name": "Synthetic-door-fixed.png",
+      "bytes": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77",
+      "note": "a 1 x 1 synthetic PNG added through the app's photo file picker"
+    }
+  },
+  "input": "Playwright page.mouse (trusted pointer events) on the drawing; locator clicks, typing, native select choice and the photo file chooser; installed Chrome, headless, a fresh on-disk profile per run.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "defect-marked-on-a201-p1",
+          "pass": true,
+          "marker": {
+            "id": "29cp64a",
+            "label": "Mark 01",
+            "first": {
+              "x": 260.00002597240695,
+              "y": 240.23032605524432
+            }
+          }
+        },
+        {
+          "id": "photo-stored-in-project",
+          "pass": true,
+          "name": "Synthetic-door-fixed.png",
+          "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77",
+          "capturedAt": null
+        },
+        {
+          "id": "task-evidence-and-attachment-linked",
+          "pass": true,
+          "photoOptions": [
+            "Typed (no photo stored in the project)",
+            "Synthetic-door-fixed.png"
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-f05-f04-photos-expected-red/desktop-1280x800/01-defect-marked.png",
+          "label": "A-201 P1 in Measure: scale locked and a marker placed in the room where the defect is",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 103346,
+          "sha256": "5161008ed64bf74083053e6a410cf561fc0a35484c3aec557be5b2603ebf5d5e",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f05-f04-photos-expected-red/desktop-1280x800/02-photo-stored.png",
+          "label": "Checks > Evidence & exports: the synthetic photo stored in the project, its SHA-256 shown",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 89515,
+          "sha256": "39127b6c62da62e88ea3cc345c74ca6463c8b2317f1c2389720935ffe6929e50",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f05-f04-photos-expected-red/desktop-1280x800/03-task-and-evidence.png",
+          "label": "Task T9 located by the mark on A-201 P1 and its evidence chosen from the photos stored in the project",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 110519,
+          "sha256": "02f1e7a9d43bd1c10ced88669022c003ce240b569094508368a1879273de427c",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-10-29T08:58:36.986Z",
+  "result": "FAIL",
+  "failure": "AssertionError [ERR_ASSERTION]: photo in: Punch list As of 2026-10-22: 0 open, 0 in progress, 1 closed. Task T9 is on drawing A-201 revision P1 (Synthetic-L1-Plan.svg) at (260, 240.2), as marked by Mark 01. Task T9's evidence photo Synthetic-door-fixed.png is no longer in the project, so the fingerprint stored when it was chosen is kept instead. A task closes only with who closed it, when, and at least one piece of evidence with its fingerprint: a photo kept in this project, or a typed fingerprint. A located task's point is the mark drawn on the drawing issue, in the drawing's own page units. A task due on the as-of date is not overdue. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed.\n    at runOne (file:///C:/repos/xray-engine-w-reprove/proof/growth/2026-10-29-field-F-05/browser/f05-f04-photos.mjs:187:12)\n    at async file:///C:/repos/xray-engine-w-reprove/proof/growth/2026-10-29-field-F-05/browser/f05-f04-photos.mjs:231:28"
+}

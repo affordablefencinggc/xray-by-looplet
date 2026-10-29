@@ -45,8 +45,9 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
           <td>{row.status === "approved" ? "Approved by every reviewer" : row.status === "needs-resubmission" ? "Needs resubmission" : "In review"}</td>
         </tr>)}</tbody>
       </table></div>
+      {result.submittalRegister.files.length > 0 && <ul data-submission-files="true">{result.submittalRegister.files.map((file) => <li key={`${file.submittalId}-${file.revisionNumber}`} data-submission-file-row={`${file.submittalId}/${file.revisionNumber}`}>Submittal {file.submittalId} revision {file.revisionNumber}: {file.title}{file.fileName ? ` (${file.fileName})` : ""}, fingerprint {file.sha256.slice(0, 12)}..., from the project's supporting documents.</li>)}</ul>}
       {issueList(result.submittalRegister.issues)}
-      <p className="industry-note">Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered.</p>
+      <p className="industry-note">A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered.</p>
     </div>}
 
     {result.inspectionTestPlan && <div data-construction-section="inspection-test-plan">
@@ -194,15 +195,20 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
           <td>{row.hoursLost === null ? "Unknown" : row.hoursLost}</td><td>{row.attachmentCount}</td>
         </tr>)}</tbody>
       </table></div>
+      {result.dailySiteReports.photos.length > 0 && <ul data-dsr-photos="true">{result.dailySiteReports.photos.map((photo, index) => <li key={`${photo.reportId}-${index}`}>Report {photo.reportId}: stored photo {photo.name} (fingerprint {photo.sha256.slice(0, 12)}...), captured {photo.capturedAt}.</li>)}</ul>}
       {issueList(result.dailySiteReports.issues)}
-      <p className="industry-note">Labour hours are workers times hours each, and all hours are added in exact hundredths. Weather hours lost is Unknown unless the author stated it, and is never filled in from a forecast. An attachment's date is the date as written in its own time zone. This is a record of what you typed, not a verified progress or safety statement.</p>
+      <p className="industry-note">An attachment linked to a stored photo takes its file name and fingerprint from the photo kept in this project. Labour hours are workers times hours each, and all hours are added in exact hundredths. Weather hours lost is Unknown unless the author stated it, and is never filled in from a forecast. An attachment's date is the date as written in its own time zone. This is a record of what you typed, not a verified progress or safety statement.</p>
     </div>}
 
     {result.punchList && <div data-construction-section="punch-list">
       <h3>Punch list</h3>
       <p>As of {result.punchList.asOf}: {result.punchList.counts.open} open, {result.punchList["counts"]["in-progress"]} in progress, {result.punchList.counts.closed} closed.</p>
+      {(result.punchList.locations.length > 0 || result.punchList.photos.length > 0) && <ul data-punch-records="true">
+        {result.punchList.locations.map((location) => <li key={`loc-${location.taskId}`} data-punch-location={location.taskId}>Task {location.taskId} is on drawing {location.drawingLabel} revision {location.revisionLabel}{location.fileName ? ` (${location.fileName})` : ""} at ({Number(location.point.x.toFixed(1))}, {Number(location.point.y.toFixed(1))}), as marked by {location.mark.label}.</li>)}
+        {result.punchList.photos.map((photo, index) => <li key={`photo-${photo.taskId}-${index}`} data-punch-photo={photo.taskId}>Task {photo.taskId} was closed with stored photo {photo.name} (fingerprint {photo.sha256.slice(0, 12)}...), captured {photo.capturedAt}.</li>)}
+      </ul>}
       {issueList(result.punchList.issues)}
-      <p className="industry-note">A task closes only with who closed it, when, and at least one piece of evidence with its fingerprint. A task due on the as-of date is not overdue. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed.</p>
+      <p className="industry-note">A task closes only with who closed it, when, and at least one piece of evidence with its fingerprint: a photo kept in this project, or a typed fingerprint. A located task's point is the mark drawn on the drawing issue, in the drawing's own page units. A task due on the as-of date is not overdue. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed.</p>
     </div>}
 
     {!result.rfiRegister && !result.submittalRegister && !result.inspectionTestPlan && !result.asBuiltMarkup && !result.deliveryReceiving && !result.crewTimesheets && !result.siteSafety && !result.progressClaims && !result.temporaryWorksAndLifts && !result.offlinePackage && !result.syncConflicts && !result.dailySiteReports && !result.punchList && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate construction draft.</p>}
