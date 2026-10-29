@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import { useContext, useEffect, useId, useMemo, useRef, useState, type PointerEvent } from "react";
 import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut, Maximize, Magnet } from "lucide-react";
 import { HOUSE, PAL, PLAN, SHEETS, type Seg, type SheetKind } from "./geometry";
 import { useStudio } from "./store";
@@ -22,6 +22,8 @@ import { scopeFrame, throughScope, insideScope, routeScopeWheel, type ScopeFrame
 import "./planScope.css";
 import { sourceAreaDragCommitPoint, type SourceAreaDrag } from "./sourceAreaDrag.ts";
 import { GLOSSARY } from "./glossary";
+import { KEYBOARD_CANVAS_HELP, describeCursor, keyboardIntent, moveCursor, type CanvasCursor } from "./canvasKeyboard.ts";
+import "./canvasKeyboard.css";
 const EMPTY_CALIBRATION_POINTS: readonly CalibrationPoint[] = [];
 
 export function IsoCanvas() {
@@ -511,6 +513,13 @@ export function PlanCanvas({
   const [isDragging, setIsDragging] = useState(false);
   const [hoverSnap, setHoverSnap] = useState<SnapTarget | null>(null);
   const lastPress = useRef<{ x: number; y: number; t: number } | null>(null);
+  // U-05: keyboard point placement. The cross-hair is in canvas pixels; a placement replays the click there (canvasKeyboard.ts).
+  const keyboardHelpId = useId();
+  const [kbCursor, setKbCursor] = useState<CanvasCursor | null>(null);
+  const kbMoved = useRef(false);
+  const kbPlaced = useRef<{ purpose: "calibration" | "measure"; count: number } | null>(null);
+  const [kbTick, setKbTick] = useState(0);
+  const [kbAnnouncement, setKbAnnouncement] = useState("");
   const lineworkScope = lineworkSourceScope({
     job: s.job,
     activePlanProjectId: s.activePlanProjectId,
@@ -640,7 +649,7 @@ export function PlanCanvas({
     s.setPan2d({ x: 0, y: 0 });
   };
 
-  function toWorld(e: PointerEvent<HTMLCanvasElement>) {
+  function toWorld(e: { clientX: number; clientY: number }) {
     const canvas = ref.current!;
     const r = canvas.getBoundingClientRect();
     const kind = SHEETS[s.sheet]?.kind ?? "elev";
@@ -1253,13 +1262,60 @@ export function PlanCanvas({
     s.floors,
   ]);
 
+  const placementActive = interactive && !legacyReadOnly && (calibrationCaptureActive || s.tool !== "none") && !(sourceMode === "overlay" && !sourceBounds);
+  const kbClient = (cursor: CanvasCursor) => {
+    const canvas = ref.current!, r = canvas.getBoundingClientRect();
+    return { clientX: r.left + cursor.x * r.width / canvas.clientWidth, clientY: r.top + cursor.y * r.height / canvas.clientHeight };
+  };
+  /** The same pointer event a mouse makes at the cross-hair, so snapping, the ortho lock and every placement rule are the click's own. */
+  const replay = (type: "pointermove" | "pointerdown" | "pointerup", cursor: CanvasCursor) => {
+    ref.current?.dispatchEvent(new window.PointerEvent(type, { ...kbClient(cursor), bubbles: true, cancelable: true, button: 0, buttons: type === "pointerdown" ? 1 : 0, pointerId: 1, pointerType: "mouse", isPrimary: true }));
+  };
+  useEffect(() => {
+    if (!kbCursor || !ref.current) return;
+    const world = toWorld(kbClient(kbCursor));
+    const point = hoverSnap?.point ?? world;
+    const placed = kbPlaced.current;
+    const purpose = placed?.purpose ?? (calibrationCaptureActive ? "calibration" : "measure");
+    const points = purpose === "calibration" ? calibrationPoints : s.pending;
+    const last = placed ? points[points.length - 2] ?? null : points[points.length - 1] ?? null;
+    // After a placement, say where the point went (the snapped spot), not where the cross-hair is.
+    const placedPoint = placed && points.length === placed.count ? points[points.length - 1] : null;
+    setKbAnnouncement(describeCursor({ point: placedPoint ?? point, snapped: placedPoint ? false : Boolean(hoverSnap?.snapped), snapKind: hoverSnap?.kind ?? null,
+      metresPerUnit: s.currentCalibration?.locked ? s.currentCalibration.metresPerUnit : null, lastPoint: last,
+      purpose, pointsSoFar: placed?.count ?? points.length, placed: Boolean(placed) }));
+  }, [kbCursor, kbTick, hoverSnap, s.pending.length, calibrationPoints.length, calibrationCaptureActive, s.currentCalibration?.locked]);
+
   return (
     <div className="relative h-full w-full select-none">
       <canvas
         ref={ref}
         data-highlighted-entity={selectedAreaId ?? selectedRunId ?? undefined}
         aria-label={calibrationCaptureActive ? "Select calibration points on plan" : "Plan drawing canvas"}
-        className={`block h-full w-full touch-none ${
+        tabIndex={0}
+        aria-describedby={keyboardHelpId}
+        data-keyboard-cursor={kbCursor ? `${kbCursor.x},${kbCursor.y}` : undefined}
+        onKeyDown={(e) => {
+          const intent = keyboardIntent(e, { cursor: kbCursor, movedSincePlace: kbMoved.current, placementActive });
+          if (intent.kind === "move") {
+            e.preventDefault(); e.stopPropagation();
+            const canvas = ref.current; if (!canvas) return;
+            const next = moveCursor(kbCursor, intent.dx, intent.dy, { width: canvas.clientWidth, height: canvas.clientHeight });
+            kbMoved.current = true; kbPlaced.current = null;
+            setKbCursor(next); replay("pointermove", next);
+          } else if (intent.kind === "place" && kbCursor) {
+            e.preventDefault(); e.stopPropagation();
+            kbPlaced.current = { purpose: calibrationCaptureActive ? "calibration" : "measure",
+              count: (calibrationCaptureActive ? calibrationPoints.length : useStudio.getState().pending.length) + 1 };
+            replay("pointerdown", kbCursor); replay("pointerup", kbCursor);
+            kbMoved.current = false; setKbTick((tick) => tick + 1);
+          } else if (intent.kind === "cancel") {
+            // The cross-hair goes; Escape then reaches the studio as it always has and cancels the points in progress.
+            setKbCursor(null); kbMoved.current = false; kbPlaced.current = null;
+            setKbAnnouncement("Cross-hair removed. Points in progress are cancelled.");
+          }
+        }}
+        className={`plan-keyboard-canvas block h-full w-full touch-none ${
           calibrationCaptureActive
             ? "cursor-crosshair"
             : !interactive || s.tool === "none"
@@ -1401,6 +1457,8 @@ export function PlanCanvas({
           }
         }}
         onPointerMove={(e) => {
+          // A real mouse move takes over from the keyboard cross-hair.
+          if (e.nativeEvent.isTrusted && kbCursor) { setKbCursor(null); kbMoved.current = false; }
           if(sourceMode === "overlay" && !sourceBounds)return;
           if (placingScope) return;
           if (calibrationCaptureActive && !legacyReadOnly) {
@@ -1498,6 +1556,9 @@ export function PlanCanvas({
         }}
       />
 
+      {kbCursor && <div className="canvas-keyboard-crosshair" aria-hidden="true" style={{ left: kbCursor.x, top: kbCursor.y }} />}
+      <p id={keyboardHelpId} className="canvas-keyboard-hidden">{KEYBOARD_CANVAS_HELP}</p>
+      <p className={kbCursor ? "canvas-keyboard-status" : "canvas-keyboard-hidden"} role="status" aria-live="polite" data-keyboard-announcement="">{kbAnnouncement}</p>
       {precisionFrame && <PlanScope frame={precisionFrame} zoom={scopeZoom} draw={scopeDraw} />}
       <div className="plan-scope-controls">
         <button type="button" aria-label="Drawing scope" title={GLOSSARY.scope} aria-pressed={scopeEnabled}
