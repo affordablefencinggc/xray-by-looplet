@@ -246,6 +246,24 @@ test("draft quote total: the draft PDF prints the composed breakdown and the sam
   assert.ok(flat((await pdfText(await quoteDraftPdf(sealed))).join(" ")).includes(`Total AUD ${group.total}`), "the sealed PDF prints the same total");
 });
 
+test("draft quote total: a draft PDF with its estimate is byte for byte the one made when this change was delivered (67c62ef1e)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { createHash } = await import("node:crypto");
+  const { buildQuoteDraft, quoteDraftPdf } = await import("./quotePdf.ts");
+  const { composeEstimate } = await import("./estimateComposition.ts");
+  const { addPreliminary } = await import("./preliminaries.ts");
+  let ids = 7500;
+  const fixedId = () => `00000000-0000-4000-8000-${String(ids++).padStart(12, "0")}` as `${string}-${string}-${string}-${string}-${string}`;
+  let lib = emptyPriceBookLibrary("job-draft-bytes");
+  lib = appendPriceBookRevision(lib, book("AUD", 148.57), "Book 0", null, fixedId, "2026-10-22T00:00:00.000Z");
+  lib = addPricedLine(lib, lib.books[0].id, 1, 2, "7", fixedId, "2026-10-22T00:00:00.000Z");
+  lib = addPreliminary(lib, { label: "Site establishment", kind: "fixed", currency: "AUD", taxBasis: "exclusive", taxPercent: 10, amount: "500.00", source: "Synthetic", notInMeasuredRates: true }, fixedId, "2027-01-02T00:00:00.000Z");
+  const draft = buildQuoteDraft(lib, details("Q-DRAFT-BYTES"), null, now);
+  const hash = createHash("sha256").update(await frozenClock(() => quoteDraftPdf(draft, composeEstimate(lib, null)))).digest("hex");
+  const golden = JSON.parse(readFileSync(new URL("./fixtures/sealed-quote-pdf-bytes.golden.json", import.meta.url), "utf8")) as { draftWithEstimate: string };
+  assert.equal(hash, golden.draftWithEstimate);
+});
+
 test("draft quote total: the Estimate panel hands the review's composed estimate to the draft PDF; an issued quote keeps its own", async () => {
   const { readFileSync } = await import("node:fs");
   const panel = readFileSync(new URL("./PriceBookPanel.tsx", import.meta.url), "utf8");
