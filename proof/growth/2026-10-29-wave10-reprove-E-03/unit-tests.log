@@ -1,0 +1,157 @@
+# node --experimental-strip-types --test --test-reporter=tap src/studio/pricing/priceBookRevision.test.ts src/studio/pricing/quotePdf.test.ts src/studio/pricing/quoteSeal.test.ts
+# tree a7420756b (identical to ea5de14b outside proof/), 2026-10-29T11:02:36Z
+TAP version 13
+# Subtest: supplier revisions coexist and the earlier revision keeps its original rates
+ok 1 - supplier revisions coexist and the earlier revision keeps its original rates
+  ---
+  duration_ms: 11.8512
+  type: 'test'
+  ...
+# Subtest: an old estimate reproduces against its original price book revision after a newer revision and a reload
+ok 2 - an old estimate reproduces against its original price book revision after a newer revision and a reload
+  ---
+  duration_ms: 261.9788
+  type: 'test'
+  ...
+# Subtest: a new estimate priced from the newer revision differs while the old estimate is untouched
+ok 3 - a new estimate priced from the newer revision differs while the old estimate is untouched
+  ---
+  duration_ms: 2.7764
+  type: 'test'
+  ...
+# Subtest: unpriced materials remain visible, block an unreviewed issue and freeze explicit exclusions in every handover
+ok 4 - unpriced materials remain visible, block an unreviewed issue and freeze explicit exclusions in every handover
+  ---
+  duration_ms: 279.7196
+  type: 'test'
+  ...
+# Subtest: draft totals add tax only when the price book states an exclusive percentage
+ok 5 - draft totals add tax only when the price book states an exclusive percentage
+  ---
+  duration_ms: 3.0545
+  type: 'test'
+  ...
+# Subtest: rate display pads cents without rounding away supplier precision
+ok 6 - rate display pads cents without rounding away supplier precision
+  ---
+  duration_ms: 0.1294
+  type: 'test'
+  ...
+# Subtest: an issued snapshot survives new rates, changed quantities and save/reload with its original cents and source
+ok 7 - an issued snapshot survives new rates, changed quantities and save/reload with its original cents and source
+  ---
+  duration_ms: 2.3968
+  type: 'test'
+  ...
+# Subtest: storage refuses issue mutation/removal and concurrent updates without replacing saved data
+ok 8 - storage refuses issue mutation/removal and concurrent updates without replacing saved data
+  ---
+  duration_ms: 2.3545
+  type: 'test'
+  ...
+# Subtest: a stale or missing material register and missing details refuse the draft
+ok 9 - a stale or missing material register and missing details refuse the draft
+  ---
+  duration_ms: 2.6581
+  type: 'test'
+  ...
+# Subtest: issued PDF carries the issue time, rate precision and pinned price library revision
+ok 10 - issued PDF carries the issue time, rate precision and pinned price library revision
+  ---
+  duration_ms: 39.8051
+  type: 'test'
+  ...
+# Subtest: the PDF is a readable draft carrying the lines, totals and not-sent marking
+ok 11 - the PDF is a readable draft carrying the lines, totals and not-sent marking
+  ---
+  duration_ms: 38.691
+  type: 'test'
+  ...
+# Subtest: PDF font: a sender, customer, site, description and note with macron letters, a tick and typographic punctuation print as typed in the draft quote and the issued quote, in both faces
+ok 12 - PDF font: a sender, customer, site, description and note with macron letters, a tick and typographic punctuation print as typed in the draft quote and the issued quote, in both faces
+  ---
+  duration_ms: 111.1736
+  type: 'test'
+  ...
+# Subtest: PDF font: a character neither font has is a question mark in the quote, and a line break in a note is a space, not a question mark
+ok 13 - PDF font: a character neither font has is a question mark in the quote, and a line break in a note is a space, not a question mark
+  ---
+  duration_ms: 43.0787
+  type: 'test'
+  ...
+# Subtest: PDF font: when the TrueType file cannot be loaded the quote is still made, in Helvetica: a macron and a tick are question marks, punctuation Helvetica has prints as typed
+ok 14 - PDF font: when the TrueType file cannot be loaded the quote is still made, in Helvetica: a macron and a tick are question marks, punctuation Helvetica has prints as typed
+  ---
+  duration_ms: 23.1349
+  type: 'test'
+  ...
+# Subtest: a sealed issue freezes approval, exclusions, revision, ONE composed total and the frozen sets under a content hash
+ok 15 - a sealed issue freezes approval, exclusions, revision, ONE composed total and the frozen sets under a content hash
+  ---
+  duration_ms: 24.3943
+  type: 'test'
+  ...
+# Subtest: one changed byte in the frozen sets fails assertDeliveryContentIntact and the seal verification
+ok 16 - one changed byte in the frozen sets fails assertDeliveryContentIntact and the seal verification
+  ---
+  duration_ms: 4.9745
+  type: 'test'
+  ...
+# Subtest: later changes to adjustments, escalations or conversions never alter an issued quote, and persistence refuses edits to it
+ok 17 - later changes to adjustments, escalations or conversions never alter an issued quote, and persistence refuses edits to it
+  ---
+  duration_ms: 4.6537
+  type: 'test'
+  ...
+# Subtest: a tax-included group gets no added tax and an unconverted currency stays a separate group in the sealed total
+ok 18 - a tax-included group gets no added tax and an unconverted currency stays a separate group in the sealed total
+  ---
+  duration_ms: 3.0173
+  type: 'test'
+  ...
+# Subtest: approval, at least one exclusion and a revision label are required to seal
+ok 19 - approval, at least one exclusion and a revision label are required to seal
+  ---
+  duration_ms: 4.5311
+  type: 'test'
+  ...
+# Subtest: an unsealed issue behaves exactly as before and carries no seal
+ok 20 - an unsealed issue behaves exactly as before and carries no seal
+  ---
+  duration_ms: 0.8629
+  type: 'test'
+  ...
+# Subtest: the canonical form is stable under key order
+ok 21 - the canonical form is stable under key order
+  ---
+  duration_ms: 0.1164
+  type: 'test'
+  ...
+# Subtest: a sealed quote renders to a PDF and its handover JSON carries the seal
+ok 22 - a sealed quote renders to a PDF and its handover JSON carries the seal
+  ---
+  duration_ms: 155.3451
+  type: 'test'
+  ...
+# Subtest: the printed breakdown, including the conversion lines, sums exactly to the sealed 1574.06
+ok 23 - the printed breakdown, including the conversion lines, sums exactly to the sealed 1574.06
+  ---
+  duration_ms: 199.7504
+  type: 'test'
+  ...
+# Subtest: an unsealed quote keeps today's PDF text exactly (golden generated from the HEAD quotePdf.ts)
+ok 24 - an unsealed quote keeps today's PDF text exactly (golden generated from the HEAD quotePdf.ts)
+  ---
+  duration_ms: 98.0939
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 916.5328
+# exit 0
