@@ -131,6 +131,8 @@ export function constructionIssueSentence(issue: Issue): string {
       return `Redline ${num(issue.redlineId)} takes its position from a mark that is no longer on that drawing issue, so it is not linked.`;
     case "offline-not-on-device":
       return `${issue.itemKind === "drawing" ? "Drawing" : "Document"} ${num(issue.itemId)}${issue.itemKind === "drawing" ? ` revision ${num(issue.revision)}` : ""} is not held on this device, so it will not open without a connection.`;
+    case "field-conflict-awaiting":
+      return `${num(issue.sectionLabel)} was changed differently on this device and in the field copy from ${num(issue.from)}; both versions are kept until you choose one.`;
     case "offline-device-not-checked":
       return "This device has not been checked yet: use Check what this device holds.";
     case "offline-drawing-unconfirmed":

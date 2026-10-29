@@ -7,6 +7,7 @@ import { checkDailySiteReports } from "./dailySiteReport.ts";
 import { checkOfflinePackage } from "./offlinePackage.ts";
 import { checkPunchList } from "./punchList.ts";
 import { checkSyncConflicts } from "./syncConflicts.ts";
+import { fieldSectionLabel } from "./fieldSections.ts";
 import { checkTemporaryWorksAndLifts } from "./temporaryWorksAndLifts.ts";
 import { summariseTimesheets } from "./crewTimesheets.ts";
 import { checkDeliveryReceiving } from "./deliveryReceiving.ts";
@@ -105,6 +106,19 @@ const offlineExpectedForm = z.object({ itemId: text, sha256: text }).strict();
 
 const syncServerForm = z.object({ recordId: text, version: text, sha256: text }).strict();
 const syncPushForm = z.object({ device: text, recordId: text, baseVersion: text, sha256: text, editedAt: text }).strict();
+// F-14: a field copy's state on this device. Each section's SHA-256 as the copy was taken; copies kept when a section was
+// replaced or changed differently on both devices (never deleted); and each exchange of copies.
+const fieldPrintForm = z.object({ sectionId: text, sha256: text }).strict();
+const fieldCopyOfForm = z.object({ copyId: text, takenAt: text, takenBy: text, base: z.array(fieldPrintForm).max(100) }).strict();
+const fieldKeptForm = z.object({
+  keptId: text, sectionId: text, state: z.enum(["awaiting-review", "chosen", "not-chosen", "before-field-copy"]),
+  from: text, keptAt: text, resolvedAt: text.default(""), value: z.string().max(1_000_000),
+}).strict();
+const fieldExchangeForm = z.object({
+  at: text, kind: z.enum(["saved-copy", "saved-return", "opened", "brought-back"]), from: text, copyId: text,
+  taken: z.array(text).max(100), kept: z.array(text).max(100), same: z.array(text).max(100), conflicts: z.array(text).max(100),
+  prints: z.array(fieldPrintForm).max(100).default([]),
+}).strict();
 
 const dsrReportForm = z.object({
   reportId: text, siteId: text, reportDate: text, authorName: text, authorRole: text, createdAt: text, weatherConditions: text, weatherHoursLost: text,
@@ -151,6 +165,11 @@ export const constructionFormSchema = z.object({
   offlineFromProject: z.boolean().default(false),
   offlineDeviceCheckedAt: text.default(""),
   offlineDeviceCopies: z.array(z.object({ documentId: text, sha256: text, sizeBytes: text }).strict()).max(20000).default([]),
+  // F-14: this device's own name and field-copy state; none of it travels in a copy. Older drafts open without it.
+  fieldDeviceName: text.default(""),
+  fieldCopyOf: fieldCopyOfForm.nullable().default(null),
+  fieldKept: z.array(fieldKeptForm).max(2000).default([]),
+  fieldExchanges: z.array(fieldExchangeForm).max(2000).default([]),
   twItems: z.array(twItemForm).max(5000).default([]),
   twCranes: z.array(twCraneForm).max(500).default([]),
   twChart: z.array(twChartForm).max(20000).default([]),
@@ -280,6 +299,10 @@ export const createEmptyConstructionForm = (): ConstructionForm => ({
   itpPlanId: "",
   itpReleasers: "",
   itpSteps: [],
+  fieldDeviceName: "",
+  fieldCopyOf: null,
+  fieldKept: [],
+  fieldExchanges: [],
   calculated: false,
 });
 
@@ -529,6 +552,14 @@ export function offlineProjectItems(records: IndustryProjectRecords): OfflinePro
   return [...drawings, ...documents];
 }
 
+export type ConstructionFieldCopiesResult = {
+  fieldCopyOf: ConstructionForm["fieldCopyOf"];
+  lastExchange: ConstructionForm["fieldExchanges"][number] | null;
+  awaiting: Array<{ keptId: string; sectionId: string; sectionLabel: string; from: string; keptAt: string }>;
+  keptCount: number;
+  issues: Array<{ kind: "field-conflict-awaiting"; sectionLabel: string; from: string }>;
+};
+
 export type ConstructionFormResult = {
   rfiRegister: ConstructionRfiResult | null;
   submittalRegister: ConstructionSubmittalResult | null;
@@ -541,6 +572,7 @@ export type ConstructionFormResult = {
   temporaryWorksAndLifts: ConstructionTemporaryWorksResult | null;
   offlinePackage: ConstructionOfflineResult | null;
   syncConflicts: ReturnType<typeof checkSyncConflicts> | null;
+  fieldCopies: ConstructionFieldCopiesResult | null;
   dailySiteReports: ConstructionDsrResult | null;
   punchList: ConstructionPunchResult | null;
 };
@@ -1252,6 +1284,19 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
       }),
     });
   };
+  // F-14: what the field copies left on this device: each section changed differently on both devices waits for a person.
+  const fieldCopies = (): ConstructionFieldCopiesResult | null => {
+    if (parsed.fieldExchanges.length === 0 && parsed.fieldKept.length === 0 && parsed.fieldCopyOf === null) return null;
+    const awaiting = parsed.fieldKept.filter((entry) => entry.state === "awaiting-review")
+      .map((entry) => ({ keptId: entry.keptId, sectionId: entry.sectionId, sectionLabel: fieldSectionLabel(entry.sectionId), from: entry.from, keptAt: entry.keptAt }));
+    return {
+      fieldCopyOf: parsed.fieldCopyOf,
+      lastExchange: parsed.fieldExchanges.at(-1) ?? null,
+      awaiting,
+      keptCount: parsed.fieldKept.length,
+      issues: awaiting.map((entry) => ({ kind: "field-conflict-awaiting" as const, sectionLabel: entry.sectionLabel, from: entry.from })),
+    };
+  };
   const dsrReportRows = parsed.dsrReports.filter((entry) => !rowIsBlank([entry.reportId, entry.siteId, entry.reportDate, entry.authorName, entry.authorRole, entry.createdAt, entry.weatherConditions, entry.weatherHoursLost]));
   const dsrLabourRows = parsed.dsrLabour.filter((entry) => !rowIsBlank([entry.reportId, entry.trade, entry.workers, entry.hoursEach]));
   const dsrPlantRows = parsed.dsrPlant.filter((entry) => !rowIsBlank([entry.reportId, entry.item, entry.hours]));
@@ -1412,7 +1457,7 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
     });
     return { ...punchChecked, issues: [...punchChecked.issues, ...punchIssues], locations: punchLocations, photos: punchPhotos };
   };
-  return { rfiRegister: rfiRegister(), submittalRegister: submittalRegister(), inspectionTestPlan: inspectionTestPlan(), asBuiltMarkup: asBuiltMarkup(), deliveryReceiving: deliveryReceiving(), crewTimesheets: crewTimesheets(), siteSafety: siteSafety(), progressClaims: progressClaims(), temporaryWorksAndLifts: temporaryWorksAndLifts(), offlinePackage: offlinePackage(), syncConflicts: syncConflicts(), dailySiteReports: dailySiteReports(), punchList: punchList() };
+  return { rfiRegister: rfiRegister(), submittalRegister: submittalRegister(), inspectionTestPlan: inspectionTestPlan(), asBuiltMarkup: asBuiltMarkup(), deliveryReceiving: deliveryReceiving(), crewTimesheets: crewTimesheets(), siteSafety: siteSafety(), progressClaims: progressClaims(), temporaryWorksAndLifts: temporaryWorksAndLifts(), offlinePackage: offlinePackage(), syncConflicts: syncConflicts(), fieldCopies: fieldCopies(), dailySiteReports: dailySiteReports(), punchList: punchList() };
 }
 
 /** The same calculation for a screen: never throws, and turns a schema refusal into one plain sentence. */
