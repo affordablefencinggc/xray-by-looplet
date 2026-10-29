@@ -31,6 +31,7 @@ import { inspectPlanBytes } from "./documents";
 import { useStudio, type Pane } from "./store";
 import { GettingStarted } from "./GettingStarted";
 import { NextSteps } from "./NextStepsCard";
+import { formatLength, useUnitSystem } from "./units";
 import { installPageKeyScroll } from "./pageKeyScroll";
 import { getImportState, importStatusText, setImportState, useImportState } from "./importProgress";
 import { readLastPane, writeLastPane } from "./lastPane";
@@ -609,7 +610,7 @@ function MeasurePane() {
   const selectedRunMeasurement = selectedRunRecord
     ? takeoffMeasurements.find((measurement) => measurement.entityType === "run" && measurement.entityId === selectedRunRecord.id)
     : null;
-  const notice = measureNotice(calibrationLineage.measurementIssue, !calibration.locked);
+  const notice = measureNotice(calibrationLineage.measurementIssue, !calibration.locked, { measured: takeoffMeasurements.length, assigned: takeoffMeasurements.filter((m) => m.itemId).length });
   // Locking the scale on this sheet opens the tool row (it starts collapsed while the tools are disabled). Moving between sheets does not.
   const lockWatch = useRef({ locked: calibration.locked, sheet: s.sheet });
   useEffect(() => {
@@ -1931,6 +1932,7 @@ function hasVerifiedActivePlanIdentity(state: ReturnType<typeof useStudio.getSta
 }
 
 function MarkupList() {
+  const units = useUnitSystem();
   const s = useStudio();
   const activeDocument = s.job.documents.find((document) => document.id === s.job.activeDocumentId) ?? null;
   const sourceReady = activeDocument?.source === "sample" || Boolean(
@@ -1952,7 +1954,7 @@ function MarkupList() {
         <li key={m.id} className="flex justify-between rounded-xl bg-card px-3 py-2">
           <span>
             {m.label} · sheet {m.sheet + 1}
-            {edge?.value != null ? <span className="text-muted"> · perimeter {edge.value.toFixed(2)} m</span> : null}
+            {edge?.value != null ? <span className="text-muted"> · perimeter {formatLength(edge.value, units)}</span> : null}
           </span>
           <span>
             <MarkupQuantity

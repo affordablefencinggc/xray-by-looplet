@@ -24,6 +24,12 @@ const js = ts.transpileModule(source, {
   fileName: "MarkupQuantity.tsx",
 }).outputText.replace(/\.ts"\)/g, '.js")');
 writeFileSync(join(dir, "MarkupQuantity.js"), js);
+// U-11: the view reads the unit choice from units.ts, compiled beside it.
+writeFileSync(join(dir, "units.js"), ts.transpileModule(readFileSync(join(here, "units.ts"), "utf8"), {
+  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, esModuleInterop: true },
+  fileName: "units.ts",
+}).outputText);
+
 
 const require = createRequire(import.meta.url);
 let MarkupQuantity: typeof MarkupQuantityType;
@@ -76,6 +82,17 @@ describe("MarkupQuantity", () => {
     assert.equal(render(62.5), "62.50 m²");
     assert.equal(render(0), "0.00 m²");
     assert.equal(render(null), "Unverified area");
+  });
+
+  it("U-11: with imperial chosen, a measured length shows feet and inches and an area square feet; metric is unchanged", () => {
+    const units = require(join(dir, "units.js"));
+    try {
+      units.chooseUnitSystem("imperial");
+      // 4 m = 157.48 in = 13 ft 1.48 in, nearest 1/16 = 13' 1 1/2"; 20 m2 / 0.09290304 = 215.28 sq ft.
+      assert.equal(renderToStaticMarkup(React.createElement(MarkupQuantity, { markup: sketch, sourceReady: true, lengthQuantity: 4, areaQuantity: null, countQuantity: null })), "13&#x27; 1 1/2&quot;");
+      assert.equal(renderToStaticMarkup(React.createElement(MarkupQuantity, { markup: { ...sketch, kind: "area" }, sourceReady: true, lengthQuantity: null, areaQuantity: 20, countQuantity: null })), "215.28 sq ft");
+    } finally { units.chooseUnitSystem("metric"); }
+    assert.equal(renderToStaticMarkup(React.createElement(MarkupQuantity, { markup: sketch, sourceReady: true, lengthQuantity: 4, areaQuantity: null, countQuantity: null })), "4.00 m");
   });
 
   it("keeps a sketch unverified when no measured-length result exists", () => {

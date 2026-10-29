@@ -1,0 +1,228 @@
+{
+  "schema": "xray.field.f03-submittal-files/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "startedAt": "2026-10-29T09:14:28.636Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "e059ec5cf8e2a3b4e3e9bbf60635d6477f208c18",
+    "srcChanges": ""
+  },
+  "fixture": {
+    "files": [
+      {
+        "name": "Synthetic-SUB1-r0.svg",
+        "sha256": "f074dfcec3cc271734008b6b65046f533ad829361e94c3f35ace468c3b994e5b"
+      },
+      {
+        "name": "Synthetic-SUB1-r1.svg",
+        "sha256": "c8ff48b6c88b9dd597da15c5eb0c8819aace276b40d8a5d4535b45ae226dcca3"
+      }
+    ],
+    "note": "synthetic SVG files written by this script and imported through the app's own import function"
+  },
+  "input": "Playwright locator clicks (trusted mouse events), typing and native select choice; installed Chrome, headless, a fresh on-disk profile per run.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "synthetic-files-imported",
+          "pass": true,
+          "files": [
+            "Synthetic-SUB1-r0.svg",
+            "Synthetic-SUB1-r1.svg"
+          ]
+        },
+        {
+          "id": "files-in-supporting-documents",
+          "pass": true,
+          "titles": [
+            "Window shop drawings rev 0",
+            "Window shop drawings rev 1"
+          ]
+        },
+        {
+          "id": "same-project-file-resubmitted-is-caught",
+          "pass": true
+        },
+        {
+          "id": "changed-file-clears-the-finding",
+          "pass": true
+        },
+        {
+          "id": "survives-reload",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-files-registered.png",
+          "label": "Project > Supporting documents: the two submitted files added as specifications",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 70631,
+          "sha256": "caf0c5dd3ba1cb34af9eca3c8a0977973eae021ce780d141bfdfa1af9fd402e0",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-submissions-linked.png",
+          "label": "Submission 2 (revision 1) linked to a file from the project's supporting documents: the same rev 0 file as revision 0",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 118371,
+          "sha256": "8d53418c5f61303e5fc194de331269afd8e39e0fe35ee1093cd05dd0d9dba15c",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-same-file.png",
+          "label": "Revision 1 linked to the same project file as revision 0: the worksheet says the file did not change",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 146708,
+          "sha256": "c0d2547944e9f8563a69e5aa3a40c1be3cc7a04c2642c92c22e2a1b485a319b8",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-changed-file.png",
+          "label": "Revision 1 linked to the rev 1 file: each file listed by its own fingerprint and no same-file finding",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 144250,
+          "sha256": "8933261ef3797c4be3c347169df9ca73b92451ff44bf592e9a77fd08b258a8a4",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/05-after-reload.png",
+          "label": "After a reload: the same history",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 144250,
+          "sha256": "8933261ef3797c4be3c347169df9ca73b92451ff44bf592e9a77fd08b258a8a4",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "synthetic-files-imported",
+          "pass": true,
+          "files": [
+            "Synthetic-SUB1-r0.svg",
+            "Synthetic-SUB1-r1.svg"
+          ]
+        },
+        {
+          "id": "files-in-supporting-documents",
+          "pass": true,
+          "titles": [
+            "Window shop drawings rev 0",
+            "Window shop drawings rev 1"
+          ]
+        },
+        {
+          "id": "same-project-file-resubmitted-is-caught",
+          "pass": true
+        },
+        {
+          "id": "changed-file-clears-the-finding",
+          "pass": true
+        },
+        {
+          "id": "survives-reload",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-files-registered.png",
+          "label": "Project > Supporting documents: the two submitted files added as specifications",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 82887,
+          "sha256": "971559ccf7a793233f551be4ef93479947fa86eed80c7f3cc27b7c2a6276d139",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-submissions-linked.png",
+          "label": "Submission 2 (revision 1) linked to a file from the project's supporting documents: the same rev 0 file as revision 0",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 68255,
+          "sha256": "993c9b96abf75a9744fed170fdf747699dcadaef89c813b7ee5c42ffe59e83b9",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-same-file.png",
+          "label": "Revision 1 linked to the same project file as revision 0: the worksheet says the file did not change",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 101810,
+          "sha256": "6e744abd8909d73cfb1f0879d67d3f377f5634a9f0d90bc1817b7752fa9497d0",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-changed-file.png",
+          "label": "Revision 1 linked to the rev 1 file: each file listed by its own fingerprint and no same-file finding",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 100099,
+          "sha256": "e12c2257b15330aef501af0590b71e2d335b13f00c50a627e85f0a4a550b9fc9",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/05-after-reload.png",
+          "label": "After a reload: the same history",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 100099,
+          "sha256": "e12c2257b15330aef501af0590b71e2d335b13f00c50a627e85f0a4a550b9fc9",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-10-29T09:15:24.371Z",
+  "result": "PASS"
+}

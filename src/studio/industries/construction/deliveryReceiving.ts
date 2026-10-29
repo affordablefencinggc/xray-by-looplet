@@ -20,6 +20,8 @@ const receiptLineSchema = z.object({
   deliveredQty: quantity,
   // Of the delivered quantity, how much the receiver refused (damaged, wrong item). Never more than delivered.
   rejectedQty: quantity,
+  // Why it was refused, as the receiver recorded it. A rejection without a reason is reported.
+  rejectionReason: text.optional(),
 }).strict().refine((line) => milli(line.rejectedQty) <= milli(line.deliveredQty), { message: "Rejected quantity exceeds delivered quantity.", path: ["rejectedQty"] });
 
 const docketSchema = z.object({
@@ -30,9 +32,30 @@ const docketSchema = z.object({
   lines: z.array(receiptLineSchema).min(1),
 }).strict();
 
+const positiveQuantity = quantity.refine((value) => value > 0, "Quantity must be positive.");
+
+// Goods sent back to the supplier after they were accepted (surplus, a fault found later). They reduce what is kept.
+const returnSchema = z.object({
+  returnNumber: text,
+  orderId: text,
+  returnedOn: calendarDate,
+  lines: z.array(z.object({ itemCode: text, unit: text, returnedQty: positiveQuantity, reason: text }).strict()).min(1),
+}).strict();
+
+// A supplier invoice adds to what is invoiced; a credit note takes away from it.
+const invoiceSchema = z.object({
+  invoiceNumber: text,
+  orderId: text,
+  invoicedOn: calendarDate,
+  kind: z.enum(["invoice", "credit-note"]),
+  lines: z.array(z.object({ itemCode: text, unit: text, qty: positiveQuantity }).strict()).min(1),
+}).strict();
+
 export const deliveryInputSchema = z.object({
   orders: z.array(z.object({ orderId: text, orderedOn: calendarDate, lines: z.array(orderLineSchema).min(1) }).strict()).min(1),
   dockets: z.array(docketSchema),
+  returns: z.array(returnSchema).default([]),
+  invoices: z.array(invoiceSchema).default([]),
 }).strict();
 
 export type DeliveryIssue =
@@ -43,12 +66,30 @@ export type DeliveryIssue =
   | { kind: "delivered-before-ordered"; docketNumber: string; orderId: string }
   | { kind: "item-not-on-order"; docketNumber: string; itemCode: string }
   | { kind: "unit-differs-from-order"; docketNumber: string; itemCode: string; orderUnit: string; docketUnit: string }
-  | { kind: "item-listed-twice-on-docket"; docketNumber: string; itemCode: string };
+  | { kind: "item-listed-twice-on-docket"; docketNumber: string; itemCode: string }
+  | { kind: "rejection-without-reason"; docketNumber: string; itemCode: string; rejectedQty: number }
+  | { kind: "duplicate-return-number"; returnNumber: string }
+  | { kind: "return-for-unknown-order"; returnNumber: string; orderId: string }
+  | { kind: "return-item-not-on-order"; returnNumber: string; itemCode: string }
+  | { kind: "return-unit-differs-from-order"; returnNumber: string; itemCode: string; orderUnit: string; returnUnit: string }
+  | { kind: "returned-before-delivered"; returnNumber: string; orderId: string }
+  | { kind: "returned-more-than-accepted"; orderId: string; itemCode: string; unit: string; returnedQty: number; acceptedQty: number }
+  | { kind: "duplicate-invoice-number"; invoiceNumber: string }
+  | { kind: "invoice-for-unknown-order"; invoiceNumber: string; orderId: string }
+  | { kind: "invoice-item-not-on-order"; invoiceNumber: string; itemCode: string }
+  | { kind: "invoice-unit-differs-from-order"; invoiceNumber: string; itemCode: string; orderUnit: string; invoiceUnit: string }
+  | { kind: "credited-more-than-invoiced"; orderId: string; itemCode: string; unit: string; creditedQty: number; invoicedQty: number }
+  | { kind: "invoiced-more-than-kept"; orderId: string; itemCode: string; unit: string; invoicedQty: number; keptQty: number };
+
+export type DeliveryRejection = {
+  docketNumber: string; orderId: string; itemCode: string; unit: string; rejectedQty: number; reason: string | null; receivedBy: string; deliveredOn: string;
+};
 
 /**
- * Compares delivery dockets with the orders they reference. Accepted quantity is delivered minus
- * rejected, summed in exact thousandths. An item is "short" while accepted is below ordered, and
- * "over" when accepted exceeds ordered; neither is judged acceptable here. A docket line in a
+ * Compares delivery dockets, returns and supplier invoices with the orders they reference. Accepted is
+ * delivered minus rejected and kept is accepted minus returned, summed in exact thousandths. An item is
+ * "short" while kept is below ordered, and "over" when kept exceeds ordered; neither is judged acceptable
+ * here. Invoiced is invoices minus credit notes, compared with what was kept. A docket line in a
  * different unit from the order is reported and not counted, never converted.
  */
 export function checkDeliveryReceiving(input: unknown) {
@@ -75,6 +116,8 @@ export function checkDeliveryReceiving(input: unknown) {
   }
 
   const received = new Map<string, Map<string, { deliveredMilli: number; rejectedMilli: number }>>();
+  const firstDelivery = new Map<string, string>();
+  const rejections: DeliveryRejection[] = [];
   const docketNumbers = new Set<string>();
   for (const docket of parsed.dockets) {
     if (docketNumbers.has(docket.docketNumber)) {
@@ -111,8 +154,55 @@ export function checkDeliveryReceiving(input: unknown) {
       running.deliveredMilli += milli(line.deliveredQty);
       running.rejectedMilli += milli(line.rejectedQty);
       byItem.set(line.itemCode, running);
+      if (milli(line.rejectedQty) > 0) {
+        if (line.rejectionReason === undefined) issues.push({ kind: "rejection-without-reason", docketNumber: docket.docketNumber, itemCode: line.itemCode, rejectedQty: line.rejectedQty });
+        rejections.push({ docketNumber: docket.docketNumber, orderId: docket.orderId, itemCode: line.itemCode, unit: line.unit, rejectedQty: line.rejectedQty, reason: line.rejectionReason ?? null, receivedBy: docket.receivedBy, deliveredOn: docket.deliveredOn });
+      }
     }
     received.set(docket.orderId, byItem);
+    const earliest = firstDelivery.get(docket.orderId);
+    if (earliest === undefined || docket.deliveredOn < earliest) firstDelivery.set(docket.orderId, docket.deliveredOn);
+  }
+
+  // Returns and invoices follow the same rules as dockets: a document for an unknown order, an item not on the order or
+  // a line in another unit is reported and not counted, and nothing is converted.
+  const returned = new Map<string, Map<string, number>>();
+  const returnNumbers = new Set<string>();
+  for (const entry of parsed.returns) {
+    if (returnNumbers.has(entry.returnNumber)) { issues.push({ kind: "duplicate-return-number", returnNumber: entry.returnNumber }); continue; }
+    returnNumbers.add(entry.returnNumber);
+    const order = orders.get(entry.orderId);
+    if (!order) { issues.push({ kind: "return-for-unknown-order", returnNumber: entry.returnNumber, orderId: entry.orderId }); continue; }
+    const first = firstDelivery.get(entry.orderId);
+    if (first === undefined || entry.returnedOn < first) issues.push({ kind: "returned-before-delivered", returnNumber: entry.returnNumber, orderId: entry.orderId });
+    const byItem = returned.get(entry.orderId) ?? new Map<string, number>();
+    for (const line of entry.lines) {
+      const ordered = order.lines.get(line.itemCode);
+      if (!ordered) { issues.push({ kind: "return-item-not-on-order", returnNumber: entry.returnNumber, itemCode: line.itemCode }); continue; }
+      if (ordered.unit !== line.unit) { issues.push({ kind: "return-unit-differs-from-order", returnNumber: entry.returnNumber, itemCode: line.itemCode, orderUnit: ordered.unit, returnUnit: line.unit }); continue; }
+      byItem.set(line.itemCode, (byItem.get(line.itemCode) ?? 0) + milli(line.returnedQty));
+    }
+    returned.set(entry.orderId, byItem);
+  }
+
+  const invoiced = new Map<string, Map<string, { invoicedMilli: number; creditedMilli: number }>>();
+  const invoiceNumbers = new Set<string>();
+  for (const entry of parsed.invoices) {
+    if (invoiceNumbers.has(entry.invoiceNumber)) { issues.push({ kind: "duplicate-invoice-number", invoiceNumber: entry.invoiceNumber }); continue; }
+    invoiceNumbers.add(entry.invoiceNumber);
+    const order = orders.get(entry.orderId);
+    if (!order) { issues.push({ kind: "invoice-for-unknown-order", invoiceNumber: entry.invoiceNumber, orderId: entry.orderId }); continue; }
+    const byItem = invoiced.get(entry.orderId) ?? new Map<string, { invoicedMilli: number; creditedMilli: number }>();
+    for (const line of entry.lines) {
+      const ordered = order.lines.get(line.itemCode);
+      if (!ordered) { issues.push({ kind: "invoice-item-not-on-order", invoiceNumber: entry.invoiceNumber, itemCode: line.itemCode }); continue; }
+      if (ordered.unit !== line.unit) { issues.push({ kind: "invoice-unit-differs-from-order", invoiceNumber: entry.invoiceNumber, itemCode: line.itemCode, orderUnit: ordered.unit, invoiceUnit: line.unit }); continue; }
+      const running = byItem.get(line.itemCode) ?? { invoicedMilli: 0, creditedMilli: 0 };
+      if (entry.kind === "invoice") running.invoicedMilli += milli(line.qty);
+      else running.creditedMilli += milli(line.qty);
+      byItem.set(line.itemCode, running);
+    }
+    invoiced.set(entry.orderId, byItem);
   }
 
   const summary = [...orders.entries()].map(([orderId, order]) => ({
@@ -120,6 +210,15 @@ export function checkDeliveryReceiving(input: unknown) {
     lines: [...order.lines.entries()].map(([itemCode, line]) => {
       const got = received.get(orderId)?.get(itemCode) ?? { deliveredMilli: 0, rejectedMilli: 0 };
       const acceptedMilli = got.deliveredMilli - got.rejectedMilli;
+      const returnedMilli = returned.get(orderId)?.get(itemCode) ?? 0;
+      // Kept is what stays on site: accepted minus returned. An impossible negative figure is reported and shown, not clamped.
+      const keptMilli = acceptedMilli - returnedMilli;
+      if (returnedMilli > acceptedMilli) issues.push({ kind: "returned-more-than-accepted", orderId, itemCode, unit: line.unit, returnedQty: returnedMilli / 1000, acceptedQty: acceptedMilli / 1000 });
+      const billed = invoiced.get(orderId)?.get(itemCode) ?? { invoicedMilli: 0, creditedMilli: 0 };
+      const invoicedMilli = billed.invoicedMilli - billed.creditedMilli;
+      if (billed.creditedMilli > billed.invoicedMilli) issues.push({ kind: "credited-more-than-invoiced", orderId, itemCode, unit: line.unit, creditedQty: billed.creditedMilli / 1000, invoicedQty: billed.invoicedMilli / 1000 });
+      const keptForBilling = Math.max(0, keptMilli);
+      if (invoicedMilli > keptForBilling) issues.push({ kind: "invoiced-more-than-kept", orderId, itemCode, unit: line.unit, invoicedQty: invoicedMilli / 1000, keptQty: keptMilli / 1000 });
       return {
         itemCode,
         unit: line.unit,
@@ -127,8 +226,14 @@ export function checkDeliveryReceiving(input: unknown) {
         deliveredQty: got.deliveredMilli / 1000,
         rejectedQty: got.rejectedMilli / 1000,
         acceptedQty: acceptedMilli / 1000,
-        outstandingQty: Math.max(0, line.orderedMilli - acceptedMilli) / 1000,
-        position: acceptedMilli < line.orderedMilli ? ("short" as const) : acceptedMilli > line.orderedMilli ? ("over" as const) : ("complete" as const),
+        returnedQty: returnedMilli / 1000,
+        keptQty: keptMilli / 1000,
+        outstandingQty: Math.max(0, line.orderedMilli - keptMilli) / 1000,
+        position: keptMilli < line.orderedMilli ? ("short" as const) : keptMilli > line.orderedMilli ? ("over" as const) : ("complete" as const),
+        invoicedQty: invoicedMilli / 1000,
+        uninvoicedQty: Math.max(0, keptMilli - invoicedMilli) / 1000,
+        overInvoicedQty: Math.max(0, invoicedMilli - keptForBilling) / 1000,
+        invoicePosition: invoicedMilli === keptMilli ? ("matched" as const) : invoicedMilli > keptMilli ? ("over-invoiced" as const) : ("under-invoiced" as const),
       };
     }),
   }));
@@ -138,6 +243,7 @@ export function checkDeliveryReceiving(input: unknown) {
     label: DELIVERY_LABEL,
     ruleset: "construction-delivery-receiving-v1" as const,
     orders: summary,
+    rejections,
     issues,
   };
 }

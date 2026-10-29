@@ -3,11 +3,13 @@ import { useEffect, useRef, useState } from "react";
 import { useStudio } from "./store";
 import { architectKey, loadArchitect } from "./architect/persistence";
 import { checkModel, explainRefusedDesign, type ModelIssue, type RefusalFinding } from "./architect/modelCheck";
+import type { ArchitectProject } from "./architect/model";
+import { InformationRequirementsPanel } from "./InformationRequirementsPanel";
 
 type State =
   | { kind: "none" }
   | { kind: "blocked"; findings: RefusalFinding[]; error: string | null }
-  | { kind: "checked"; issues: ModelIssue[]; walls: number; rooms: number; slabs: number; roofs: number };
+  | { kind: "checked"; issues: ModelIssue[]; walls: number; rooms: number; slabs: number; roofs: number; design: ArchitectProject };
 
 /**
  * Checks > Review issues: problems in the authored design that the app accepts but that make it wrong or misleading (Q-04), and, when the saved
@@ -29,7 +31,7 @@ export function ModelCheckPanel() {
         if (session.blocked) return setState({ kind: "blocked", findings: explainRefusedDesign(session.raw), error: session.error });
         if (session.raw === null) return setState({ kind: "none" });
         const d = session.value;
-        setState({ kind: "checked", issues: checkModel(d), walls: d.walls.length, rooms: d.roomTags.length, slabs: d.slabs.length, roofs: d.roofs.length });
+        setState({ kind: "checked", issues: checkModel(d), walls: d.walls.length, rooms: d.roomTags.length, slabs: d.slabs.length, roofs: d.roofs.length, design: d });
       } catch { setState({ kind: "blocked", findings: [], error: null }); }
     };
     read();
@@ -48,6 +50,8 @@ export function ModelCheckPanel() {
       {state.kind === "checked" && <>
         <p>{state.issues.length ? `${state.issues.length} problem${state.issues.length === 1 ? "" : "s"} found in ${state.walls} walls and ${state.rooms} rooms.` : `No problems found in ${state.walls} walls and ${state.rooms} rooms.`} Also checked: {state.slabs} slab{state.slabs === 1 ? "" : "s"} and {state.roofs} roof{state.roofs === 1 ? "" : "s"}. This checks wall, room, slab and roof geometry in the saved design only; it does not check imported models, solids or building-code compliance.</p>
         {state.issues.length > 0 && <ul>{state.issues.map((issue, i) => <li key={issue.code + i} data-model-issue={issue.code}>{issue.message}</li>)}</ul>}
+        {/* Q-05: the information requirements of the rule set chosen for this project, checked against the same saved design. */}
+        <InformationRequirementsPanel projectId={projectId} design={state.design} />
       </>}
     </section>
   );

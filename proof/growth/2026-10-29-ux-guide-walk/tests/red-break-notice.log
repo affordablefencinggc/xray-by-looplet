@@ -1,0 +1,11 @@
+Break A at 26ca9c1df: the Measure notice says nothing once the scale is locked
+-  if (!progress) return null;
++  if (!progress || true) return null;
+ok 1 - one notice says both things while the scale is unset and the drawing lineage needs attention
+ok 2 - each single situation keeps its own wording
+ok 3 - a saved collapsed or expanded choice wins; with nothing usable saved the row uses its default
+ok 4 - Takeoff > Measure uses one notice, keeps the printed-ratio card in the Calibration column and puts the tool row in a collapsible row
+not ok 5 - once the scale is locked the notice says the next stage: measure, then assign, then price in Estimate
+ok 6 - the scale and lineage notices still come first, and Studio passes the measuring progress
+# pass 5
+# fail 1

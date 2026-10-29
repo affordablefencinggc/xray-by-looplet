@@ -1,0 +1,20 @@
+✔ redlines link to the current revision and an object in it, and zero and negative positions are accepted (12.4121ms)
+✔ a redline on a superseded revision, an unknown drawing or an object not in the drawing is reported and not linked (0.9487ms)
+✔ two redlines on one object are reported as conflicting, not merged (0.4455ms)
+✔ bad values are refused in plain words naming the row and field (4.4445ms)
+✔ blank rows are skipped and an older saved draft without as-built fields still opens (1.2584ms)
+✔ each as-built issue reads as one plain sentence, and RFI sentences are not disturbed (1.2198ms)
+✔ F-08: a linked move redline takes its drawing and revision from the register, its object from the issue and its positions from the plan (4.0086ms)
+✔ F-08: two linked redlines on one object conflict, and a redline on a superseded issue is reported against the register's current one (0.5258ms)
+✔ F-08: a drawing with no confirmed current issue, a mark or object no longer on the issue and a link no longer in the register are each said (0.7683ms)
+✔ F-08: an add redline needs a mark and names no object; a remove redline needs an object and no mark (0.6771ms)
+✔ F-08: typed redlines and typed drawings still work beside linked ones, and an older draft opens unlinked (0.3235ms)
+✔ F-08: the objects on a drawing issue are read only from that exact issue's workspace, open or saved (0.2065ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 326.2724

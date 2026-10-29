@@ -1,0 +1,305 @@
+{
+  "schema": "xray.i14.conversion-reports/v1",
+  "baseUrl": "http://127.0.0.1:8133/",
+  "mode": "red",
+  "startedAt": "2026-10-29T07:25:53.463Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "c34ff1db038a28ac410ff641198eefefbc271119",
+    "subject": "feat(I-14): every design conversion (DXF, DWG, IFC, vector PDF) lists its supported scope and the losses it detects for this design, before the export and in the notice after it",
+    "changes": "M src/studio/architect/ArchitectCadExchange.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "the-demonstration-design-is-saved",
+              "pass": true,
+              "text": "5 walls, 3 openings"
+            },
+            {
+              "id": "the-report-is-offered-before-export",
+              "pass": true,
+              "text": "1 report control(s)"
+            },
+            {
+              "id": "ifc-report-names-each-loss-with-its-count",
+              "pass": true,
+              "text": "{\"rooms\":2,\"dimensions\":4,\"grids\":4,\"door-operation\":2,\"drawings\":1} expected {\"rooms\":2,\"dimensions\":4,\"grids\":4,\"door-operation\":2,\"drawings\":1}"
+            },
+            {
+              "id": "dxf-report-names-each-loss-with-its-count",
+              "pass": true,
+              "text": "{\"heights\":5,\"roofs\":1,\"linetypes\":5,\"dimensions\":4,\"fills\":6,\"drawings\":1} expected {\"heights\":5,\"roofs\":1,\"linetypes\":5,\"dimensions\":4,\"fills\":6,\"drawings\":1}"
+            },
+            {
+              "id": "dwg-report-adds-the-editable-design",
+              "pass": true,
+              "text": "{\"editable-design\":null,\"heights\":5,\"roofs\":1,\"linetypes\":5,\"dimensions\":4,\"fills\":6,\"drawings\":1}"
+            },
+            {
+              "id": "ifc-file-holds-what-the-report-keeps",
+              "pass": true,
+              "text": "{\"storeys\":1,\"walls\":5,\"doors\":2,\"windows\":1,\"voids\":3,\"slabs\":1,\"roofs\":1,\"materialLayerSets\":5,\"spaces\":0,\"grids\":0,\"annotations\":0,\"propertySets\":0}"
+            },
+            {
+              "id": "ifc-file-lacks-what-the-report-says-it-does-not-carry",
+              "pass": true,
+              "text": "{\"spaces\":0,\"grids\":0,\"annotations\":0,\"doorOperationTypes\":[\"NOTDEFINED\",\"NOTDEFINED\"]}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "the-demonstration-design-is-saved",
+              "pass": true,
+              "text": "5 walls, 3 openings"
+            },
+            {
+              "id": "the-report-is-offered-before-export",
+              "pass": true,
+              "text": "1 report control(s)"
+            },
+            {
+              "id": "ifc-report-names-each-loss-with-its-count",
+              "pass": true,
+              "text": "{\"rooms\":2,\"dimensions\":4,\"grids\":4,\"door-operation\":2,\"drawings\":1} expected {\"rooms\":2,\"dimensions\":4,\"grids\":4,\"door-operation\":2,\"drawings\":1}"
+            },
+            {
+              "id": "dxf-report-names-each-loss-with-its-count",
+              "pass": true,
+              "text": "{\"heights\":5,\"roofs\":1,\"linetypes\":5,\"dimensions\":4,\"fills\":6,\"drawings\":1} expected {\"heights\":5,\"roofs\":1,\"linetypes\":5,\"dimensions\":4,\"fills\":6,\"drawings\":1}"
+            },
+            {
+              "id": "dwg-report-adds-the-editable-design",
+              "pass": true,
+              "text": "{\"editable-design\":null,\"heights\":5,\"roofs\":1,\"linetypes\":5,\"dimensions\":4,\"fills\":6,\"drawings\":1}"
+            },
+            {
+              "id": "ifc-file-holds-what-the-report-keeps",
+              "pass": true,
+              "text": "{\"storeys\":1,\"walls\":5,\"doors\":2,\"windows\":1,\"voids\":3,\"slabs\":1,\"roofs\":1,\"materialLayerSets\":5,\"spaces\":0,\"grids\":0,\"annotations\":0,\"propertySets\":0}"
+            },
+            {
+              "id": "ifc-file-lacks-what-the-report-says-it-does-not-carry",
+              "pass": true,
+              "text": "{\"spaces\":0,\"grids\":0,\"annotations\":0,\"doorOperationTypes\":[\"NOTDEFINED\",\"NOTDEFINED\"]}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "viewport": "desktop-1280x800",
+      "file": "runs-red-no-ifc-notice/desktop-1280x800/files/architect-design.ifc",
+      "suggested": "architect-design.ifc",
+      "bytes": 42089
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "file": "runs-red-no-ifc-notice/tablet-834x1112/files/architect-design.ifc",
+      "suggested": "architect-design.ifc",
+      "bytes": 42089
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the footer report, DXF and DWG: what each keeps and does not carry",
+      "file": "runs-red-no-ifc-notice/desktop-1280x800/01-report-dxf-and-dwg.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 122098,
+      "sha256": "c11ad00665fc0cdf2b32fe2fa67c9cde21935a82388f276921d344739b422009"
+    },
+    {
+      "kind": "the footer report, IFC: what it keeps and does not carry",
+      "file": "runs-red-no-ifc-notice/desktop-1280x800/02-report-ifc.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 122942,
+      "sha256": "7a54836f07168249764a508b035343d8a6d126d873cce152f0c0145f4dcd1826"
+    },
+    {
+      "kind": "what the page showed when the check failed: locator.innerText: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('footer.arch-exchange').locator('p.arch-note[role=status]",
+      "file": "runs-red-no-ifc-notice/desktop-1280x800/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 119016,
+      "sha256": "82bedcba8c04ff3a6928ccb29cc042e56f9b8b3b807dcc6b5d5072c8e08d5a39"
+    },
+    {
+      "kind": "the footer report, DXF and DWG: what each keeps and does not carry",
+      "file": "runs-red-no-ifc-notice/tablet-834x1112/01-report-dxf-and-dwg.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 166211,
+      "sha256": "af37f006c9916487b749a00e5a5f683043e15ee5713ba6d476936a78893fe351"
+    },
+    {
+      "kind": "the footer report, IFC: what it keeps and does not carry",
+      "file": "runs-red-no-ifc-notice/tablet-834x1112/02-report-ifc.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 154735,
+      "sha256": "0557d834a91546166c50ad91429d50c7f28a25db168ec2247f8e9688e17b8f6c"
+    },
+    {
+      "kind": "what the page showed when the check failed: locator.innerText: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for locator('footer.arch-exchange').locator('p.arch-note[role=status]",
+      "file": "runs-red-no-ifc-notice/tablet-834x1112/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 176588,
+      "sha256": "f552c820c0bcff20f7dc68416ccd4a7f4b330f803f25a88147b7d9c01b0ca4a1"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "readers": {
+    "ifc": "web-ifc"
+  },
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "the-demonstration-design-is-saved",
+          "pass": true,
+          "text": "5 walls, 3 openings"
+        },
+        {
+          "id": "the-report-is-offered-before-export",
+          "pass": true,
+          "text": "1 report control(s)"
+        },
+        {
+          "id": "ifc-report-names-each-loss-with-its-count",
+          "pass": true,
+          "text": "{\"rooms\":2,\"dimensions\":4,\"grids\":4,\"door-operation\":2,\"drawings\":1} expected {\"rooms\":2,\"dimensions\":4,\"grids\":4,\"door-operation\":2,\"drawings\":1}"
+        },
+        {
+          "id": "dxf-report-names-each-loss-with-its-count",
+          "pass": true,
+          "text": "{\"heights\":5,\"roofs\":1,\"linetypes\":5,\"dimensions\":4,\"fills\":6,\"drawings\":1} expected {\"heights\":5,\"roofs\":1,\"linetypes\":5,\"dimensions\":4,\"fills\":6,\"drawings\":1}"
+        },
+        {
+          "id": "dwg-report-adds-the-editable-design",
+          "pass": true,
+          "text": "{\"editable-design\":null,\"heights\":5,\"roofs\":1,\"linetypes\":5,\"dimensions\":4,\"fills\":6,\"drawings\":1}"
+        },
+        {
+          "id": "ifc-file-holds-what-the-report-keeps",
+          "pass": true,
+          "text": "{\"storeys\":1,\"walls\":5,\"doors\":2,\"windows\":1,\"voids\":3,\"slabs\":1,\"roofs\":1,\"materialLayerSets\":5,\"spaces\":0,\"grids\":0,\"annotations\":0,\"propertySets\":0}"
+        },
+        {
+          "id": "ifc-file-lacks-what-the-report-says-it-does-not-carry",
+          "pass": true,
+          "text": "{\"spaces\":0,\"grids\":0,\"annotations\":0,\"doorOperationTypes\":[\"NOTDEFINED\",\"NOTDEFINED\"]}"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "the-demonstration-design-is-saved",
+          "pass": true,
+          "text": "5 walls, 3 openings"
+        },
+        {
+          "id": "the-report-is-offered-before-export",
+          "pass": true,
+          "text": "1 report control(s)"
+        },
+        {
+          "id": "ifc-report-names-each-loss-with-its-count",
+          "pass": true,
+          "text": "{\"rooms\":2,\"dimensions\":4,\"grids\":4,\"door-operation\":2,\"drawings\":1} expected {\"rooms\":2,\"dimensions\":4,\"grids\":4,\"door-operation\":2,\"drawings\":1}"
+        },
+        {
+          "id": "dxf-report-names-each-loss-with-its-count",
+          "pass": true,
+          "text": "{\"heights\":5,\"roofs\":1,\"linetypes\":5,\"dimensions\":4,\"fills\":6,\"drawings\":1} expected {\"heights\":5,\"roofs\":1,\"linetypes\":5,\"dimensions\":4,\"fills\":6,\"drawings\":1}"
+        },
+        {
+          "id": "dwg-report-adds-the-editable-design",
+          "pass": true,
+          "text": "{\"editable-design\":null,\"heights\":5,\"roofs\":1,\"linetypes\":5,\"dimensions\":4,\"fills\":6,\"drawings\":1}"
+        },
+        {
+          "id": "ifc-file-holds-what-the-report-keeps",
+          "pass": true,
+          "text": "{\"storeys\":1,\"walls\":5,\"doors\":2,\"windows\":1,\"voids\":3,\"slabs\":1,\"roofs\":1,\"materialLayerSets\":5,\"spaces\":0,\"grids\":0,\"annotations\":0,\"propertySets\":0}"
+        },
+        {
+          "id": "ifc-file-lacks-what-the-report-says-it-does-not-carry",
+          "pass": true,
+          "text": "{\"spaces\":0,\"grids\":0,\"annotations\":0,\"doorOperationTypes\":[\"NOTDEFINED\",\"NOTDEFINED\"]}"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: locator.innerText: Timeout 60000ms exceeded. Call log: ?[2m - waiting for locator('footer.arch-exchange').locator('p.arch-note[role=status]')?[22m || tablet-834x1112: locator.innerText: Timeout 60000ms exceeded. Call log: ?[2m - waiting for locator('footer.arch-exchange').locator('p.arch-note[role=status]')?[22m",
+  "finishedAt": "2026-10-29T07:28:45.791Z"
+}

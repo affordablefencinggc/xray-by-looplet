@@ -1,0 +1,87 @@
+{
+  "commit": "8a9f47f99",
+  "allRed": true,
+  "mutations": [
+    {
+      "file": "src/studio/pricing/procurement.ts",
+      "name": "values compared loosely (prefix)",
+      "failCount": 1,
+      "failing": [
+        "P-04: a different grade, size or finish is refused and names what differs"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurement.ts",
+      "name": "case-sensitive comparison",
+      "failCount": 1,
+      "failing": [
+        "P-04: an exact grade, size and finish is matched, and the match survives a save and reload"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurement.ts",
+      "name": "not stated treated as a match",
+      "failCount": 1,
+      "failing": [
+        "P-04: a requirement the supplier does not state, or a different unit, is refused; unrequested attributes are ignored"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurement.ts",
+      "name": "unit not checked",
+      "failCount": 2,
+      "failing": [
+        "P-04: a requirement the supplier does not state, or a different unit, is refused; unrequested attributes are ignored",
+        "P-04: a stored match that no longer meets its item is rejected on load"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurement.ts",
+      "name": "stored matches not re-checked",
+      "failCount": 1,
+      "failing": [
+        "P-04: a stored match that no longer meets its item is rejected on load"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurement.ts",
+      "name": "orphan match accepted",
+      "failCount": 1,
+      "failing": [
+        "P-04: a stored match that no longer meets its item is rejected on load"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurementActions.ts",
+      "name": "accept ignores the check",
+      "failCount": 1,
+      "failing": [
+        "P-04: a different grade, size or finish is refused and names what differs"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurementActions.ts",
+      "name": "duplicate match allowed",
+      "failCount": 1,
+      "failing": [
+        "P-04: items and matches are managed explicitly"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurementActions.ts",
+      "name": "matched item can be removed",
+      "failCount": 1,
+      "failing": [
+        "P-04: items and matches are managed explicitly"
+      ]
+    },
+    {
+      "file": "src/studio/pricing/procurementActions.ts",
+      "name": "blank requirement kept as a value",
+      "failCount": 1,
+      "failing": [
+        "P-04: a requirement the supplier does not state, or a different unit, is refused; unrequested attributes are ignored"
+      ]
+    }
+  ]
+}

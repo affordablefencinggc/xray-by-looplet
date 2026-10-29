@@ -1,5 +1,6 @@
 import type { GateRecord, GateSpecification } from "./domain";
 import type { EditableFenceRun, PlacedGate } from "./tracing";
+import { currentUnitSystem, formatLength, useUnitSystem } from "./units";
 
 export type TraceEditMode = "select" | "move" | "insert";
 export type TraceMergeEndpoint = "start" | "end";
@@ -55,6 +56,7 @@ export function canRemoveRunVertex(run: EditableFenceRun | null, vertexIndex: nu
 }
 
 export function TraceEditorPanel(props: TraceEditorPanelProps) {
+  useUnitSystem(); // U-11: redraw the figures when the unit choice changes
   const {
     selectedRun,
     verifiedRunQuantity,
@@ -245,8 +247,9 @@ function EndpointSelect({ label, value, onChange }: { label: string; value: Trac
   );
 }
 
+/** U-11: a stored length in metres, shown in the unit chosen in Settings. */
 function formatMetres(value: number) {
-  return `${value.toFixed(2)} m`;
+  return formatLength(value, currentUnitSystem());
 }
 
 function GateTextField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {

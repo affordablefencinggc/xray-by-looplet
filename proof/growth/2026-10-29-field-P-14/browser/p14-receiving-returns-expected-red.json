@@ -1,0 +1,50 @@
+{
+  "schema": "xray.field.p14-receiving-returns/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "startedAt": "2026-10-29T08:12:01.879Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "055efeeb1145f67d4f62e61a727c9e48d990356e",
+    "srcChanges": "M src/studio/industries/construction/deliveryReceiving.ts"
+  },
+  "fixture": "Synthetic order, docket, return, invoice and credit note figures typed by this script; no supplier, customer or address.",
+  "input": "Playwright locator clicks (trusted mouse events), typing and native select choice; installed Chrome, headless, a fresh on-disk profile per run.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "records-entered",
+          "pass": true,
+          "order": "PO-1",
+          "docket": "D1",
+          "return": "R1",
+          "invoice": "INV-1"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-p14-receiving-returns-expected-red/desktop-1280x800/01-return-and-invoice-entered.png",
+          "label": "Return R1 (6 lm TIMBER-90, Surplus) and invoice INV-1 entered",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 104435,
+          "sha256": "207ca8e1693762f8d7f5eee389effbb791687689ab94ca295f1c50a9eca270e2",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-10-29T08:12:15.222Z",
+  "result": "FAIL",
+  "failure": "AssertionError [ERR_ASSERTION]: Delivery receiving Order PO-1: what was ordered, delivered, rejected, returned and kept Item Unit Ordered Delivered Rejected Accepted Returned Kept Position TIMBER-90 lm 100 110 4 106 6 100 Complete NAIL-60 box 10 10 0 10 0 10 Complete Order PO-1: what was kept against what was invoiced (invoices minus credit notes) Item Unit Kept Invoiced Invoice TIMBER-90 lm 100 110 Over by 10 NAIL-60 box 10 10 Matches kept Docket D1 (2026-10-12, received by Storeman): 4 lm of TIMBER-90 rejected, no reason recorded. Docket D1 rejects 4 of TIMBER-90 with no reason recorded. Accepted is delivered minus rejected, kept is accepted minus returned, and invoiced is invoices minus credit notes, all added in exact thousandths. Short and over are shown, not judged; invoicing more than was kept is reported. A line in another unit is reported and never converted. These compare your typed order, docket, return and invoice figures; they do not inspect the goods or read a supplier system.\n    at runOne (file:///C:/repos/xray-engine-w-reprove/proof/growth/2026-10-29-field-P-14/browser/p14-receiving-returns.mjs:114:12)\n    at async file:///C:/repos/xray-engine-w-reprove/proof/growth/2026-10-29-field-P-14/browser/p14-receiving-returns.mjs:157:28"
+}

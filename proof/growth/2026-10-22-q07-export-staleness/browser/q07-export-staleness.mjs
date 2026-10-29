@@ -104,7 +104,7 @@ try {
     list = await rows(page);
     assert.equal(list[0].state, "out-of-date");
     assert.match(list[0].text, /Out of date: made from project record revision \d+; it is now revision \d+\. Export again to get a current copy\./);
-    assert.match(await exportsPanel(page).innerText(), /1 out of date: the project changed after it was made\./);
+    assert.match(await exportsPanel(page).innerText(), /1 out of date: the source changed after it was made\./);
     await shot(page, vp.name, "02-export-out-of-date.png", "after another edit the export is marked out of date", '[aria-label="Exports from this project"]');
     found["marked out of date"] = "after one more edit the earlier export says Out of date with both revisions";
 

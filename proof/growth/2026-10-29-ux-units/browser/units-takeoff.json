@@ -1,0 +1,331 @@
+{
+  "schema": "xray.ux.units-takeoff/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "expectRed": false,
+  "startedAt": "2026-10-29T07:17:48.881Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixture": {
+    "path": "proof/growth/2026-10-18-audit-to-az/fixtures/rotation-calibration-two-sheet-synthetic.pdf",
+    "bytes": 2594,
+    "sha256": "f598ba9a34bff3081413c576a092d95349090f31f161634b203a79d0c2b2e6e2"
+  },
+  "source": {
+    "commit": "e0060983519ac3229c907cd9e36a5e6a79d8fa93",
+    "subject": "feat(units): U-11 metric by default, imperial as a choice: Settings, Takeoff display and typed pack sizes; CSV quantity headers name their unit",
+    "srcChanges": ""
+  },
+  "input": "real file chooser, Playwright locator clicks, page.mouse picks on the drawing canvas, keyboard typing; headless installed Chrome; fresh on-disk profile per viewport",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "metric-default",
+          "pass": true,
+          "run": "Run 01 · sheet 1 4.00 m×",
+          "item": "Length (m) · 1 measurement Sheet 1: 4.00 m 4.00 m 4.40 m Waste percent for Boundary fence % Stock length or pack size for Boundary fence m Remove",
+          "measurement": "Run 01 Run Manual Created in Measure. 1 Locked · unregistered issue synthetic-two-sheet.pdf Drawing number not registered · Rev not registered SHA-256 · f598ba9a34bf… 4.00 m Not assigned Boundary fence Open region Page 1 · current verified revision No part linked Link a model part",
+          "trace": "Gross 4.00 m Gate deduction −0.00 m Net run 4.00 m"
+        },
+        {
+          "id": "imperial-display",
+          "pass": true,
+          "run": "Run 01 · sheet 1 13' 1 1/2\"×",
+          "item": "Length (ft-in) · 1 measurement Sheet 1: 13' 1 1/2\" 13' 1 1/2\" 14' 5 1/4\" Waste percent for Boundary fence % Stock length or pack size for Boundary fence ft-in Remove",
+          "measurement": "Run 01 Run Manual Created in Measure. 1 Locked · unregistered issue synthetic-two-sheet.pdf Drawing number not registered · Rev not registered SHA-256 · f598ba9a34bf… 13' 1 1/2\" Not assigned Boundary fence Open region Page 1 · current verified revision No part linked Link a model part",
+          "trace": "Gross 13' 1 1/2\" Gate deduction −0' 0\" Net run 13' 1 1/2\"",
+          "stored": {
+            "runs": [
+              {
+                "label": "Run 01",
+                "lengthM": 4
+              }
+            ],
+            "items": [
+              {
+                "name": "Boundary fence",
+                "packSize": null
+              }
+            ]
+          }
+        },
+        {
+          "id": "pack-typed-in-feet",
+          "pass": true,
+          "stored": {
+            "name": "Boundary fence",
+            "packSize": 6.096
+          },
+          "packLine": "Buy 1 x 20' 0\" = 20' 0\" (5' 6 3/4\" left over)"
+        },
+        {
+          "id": "kept-and-export-metric",
+          "pass": true,
+          "reloaded": "Length (ft-in) · 1 measurement Sheet 1: 13' 1 1/2\" 13' 1 1/2\" 14' 5 1/4\" Waste percent for Boundary fence % Stock length or pack size for Boundary fence ft-in Buy 1 x 20' 0\" = 20' 0\" (5' 6 3/4\" left over) Remove",
+          "header": "\"Drawing\",\"Item\",\"Measures\",\"Unit\",\"Sheet\",\"Measurements\",\"Quantity (m or m2 or ea per Unit)\",\"WastePercent\",\"OrderQuantity (m or m2 or ea per Unit)\",\"Uncounted\",\"OverlapHeldMeasurements\",\"OverlapHeldQuantity (m or m2 or ea per Unit)\",\"OverlapExcludedMeasurements\",\"OverlapExcludedQuantity (m or m2 or ea per Unit)\",\"PackSize (m or m2 or ea per Unit)\",\"PacksToBuy\",\"PurchasedQuantity (m or m2 or ea per Unit)\",\"SurplusQuantity (m or m2 or ea per Unit)\"",
+          "totalRow": "\"synthetic-two-sheet.pdf\",\"Boundary fence\",\"length\",\"m\",\"all\",\"1\",\"4\",\"10\",\"4.4\",\"0\",\"0\",\"0\",\"0\",\"0\",\"6.096\",\"1\",\"6.096\",\"1.696\"",
+          "footer": "Downloads stay metric whatever the screen shows: lengths are in metres, areas in square metres, counts in each; waste is added when ordering. The evidence export includes individual measurements and only verified source regions. A related part ID appears only for an operator link to the exact current source model; it never supplies the quantity."
+        },
+        {
+          "id": "back-to-metric",
+          "pass": true,
+          "back": "Length (m) · 1 measurement Sheet 1: 4.00 m 4.00 m 4.40 m Waste percent for Boundary fence % Stock length or pack size for Boundary fence m Buy 1 x 6.10 m = 6.10 m (1.70 m left over) Remove"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-metric.png",
+          "label": "Metric (default): Run 01 and Boundary fence in metres",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 125132,
+          "sha256": "f05ffc6b76a0ca877bc2b9e89495a80e8021c12b82357d6605bca36b095d1c83",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-settings-units.png",
+          "label": "Settings > Measurement > Units: Metric chosen by default",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 133201,
+          "sha256": "9032ce1af8de8821d0ab5647ceac40e102e58c55872bb08ca253ba935ad12edb",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-settings-imperial.png",
+          "label": "Imperial chosen",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 134742,
+          "sha256": "61612393776f8ddde6d4b62685c3f6f709fc729b16d1a8cb9f5e97d3ec5f351a",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-imperial-takeoff.png",
+          "label": "Imperial: the run and the item in feet and inches",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 126682,
+          "sha256": "cf2e9a989047cf746433d6336e362d2f1270b76acd1a48e53b911e8e208a0380",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/05-pack-in-feet.png",
+          "label": "Pack size typed as 20' and stored in metres",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 124869,
+          "sha256": "11614d7aa1d800b6dfc7f584a633dd85561db50c85cfb40f26a27c16dea0ee59",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/06-after-reload-export.png",
+          "label": "After reload: still imperial; the download stays metric",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 110506,
+          "sha256": "fec853b8fa5917d551dbfb3245f7c862fa7acd2968bc45599ff0ce1d991deafb",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/07-back-to-metric.png",
+          "label": "Back to metric: 4.00 m",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 123160,
+          "sha256": "ff76445f75a7797368665d4d0b300a908f2aef34a9d2c905c96fb6a75d3aa5d5",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "imperial": {
+        "run": "Run 01 · sheet 1 13' 1 1/2\"×",
+        "item": "Length (ft-in) · 1 measurement Sheet 1: 13' 1 1/2\" 13' 1 1/2\" 14' 5 1/4\" Waste percent for Boundary fence % Stock length or pack size for Boundary fence ft-in Remove",
+        "measurement": "Run 01 Run Manual Created in Measure. 1 Locked · unregistered issue synthetic-two-sheet.pdf Drawing number not registered · Rev not registered SHA-256 · f598ba9a34bf… 13' 1 1/2\" Not assigned Boundary fence Open region Page 1 · current verified revision No part linked Link a model part",
+        "trace": "Gross 13' 1 1/2\" Gate deduction −0' 0\" Net run 13' 1 1/2\""
+      }
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "metric-default",
+          "pass": true,
+          "run": "Run 01 · sheet 1 4.00 m×",
+          "item": "Length (m) · 1 measurement Sheet 1: 4.00 m 4.00 m 4.40 m Waste percent for Boundary fence % Stock length or pack size for Boundary fence m Remove",
+          "measurement": "Run 01 Run Manual Created in Measure. 1 Locked · unregistered issue synthetic-two-sheet.pdf Drawing number not registered · Rev not registered SHA-256 · f598ba9a34bf… 4.00 m Not assigned Boundary fence Open region Page 1 · current verified revision No part linked Link a model part",
+          "trace": "Gross 4.00 m Gate deduction −0.00 m Net run 4.00 m"
+        },
+        {
+          "id": "imperial-display",
+          "pass": true,
+          "run": "Run 01 · sheet 1 13' 1 1/2\"×",
+          "item": "Length (ft-in) · 1 measurement Sheet 1: 13' 1 1/2\" 13' 1 1/2\" 14' 5 1/4\" Waste percent for Boundary fence % Stock length or pack size for Boundary fence ft-in Remove",
+          "measurement": "Run 01 Run Manual Created in Measure. 1 Locked · unregistered issue synthetic-two-sheet.pdf Drawing number not registered · Rev not registered SHA-256 · f598ba9a34bf… 13' 1 1/2\" Not assigned Boundary fence Open region Page 1 · current verified revision No part linked Link a model part",
+          "trace": "Gross 13' 1 1/2\" Gate deduction −0' 0\" Net run 13' 1 1/2\"",
+          "stored": {
+            "runs": [
+              {
+                "label": "Run 01",
+                "lengthM": 4
+              }
+            ],
+            "items": [
+              {
+                "name": "Boundary fence",
+                "packSize": null
+              }
+            ]
+          }
+        },
+        {
+          "id": "pack-typed-in-feet",
+          "pass": true,
+          "stored": {
+            "name": "Boundary fence",
+            "packSize": 6.096
+          },
+          "packLine": "Buy 1 x 20' 0\" = 20' 0\" (5' 6 3/4\" left over)"
+        },
+        {
+          "id": "kept-and-export-metric",
+          "pass": true,
+          "reloaded": "Length (ft-in) · 1 measurement Sheet 1: 13' 1 1/2\" 13' 1 1/2\" 14' 5 1/4\" Waste percent for Boundary fence % Stock length or pack size for Boundary fence ft-in Buy 1 x 20' 0\" = 20' 0\" (5' 6 3/4\" left over) Remove",
+          "header": "\"Drawing\",\"Item\",\"Measures\",\"Unit\",\"Sheet\",\"Measurements\",\"Quantity (m or m2 or ea per Unit)\",\"WastePercent\",\"OrderQuantity (m or m2 or ea per Unit)\",\"Uncounted\",\"OverlapHeldMeasurements\",\"OverlapHeldQuantity (m or m2 or ea per Unit)\",\"OverlapExcludedMeasurements\",\"OverlapExcludedQuantity (m or m2 or ea per Unit)\",\"PackSize (m or m2 or ea per Unit)\",\"PacksToBuy\",\"PurchasedQuantity (m or m2 or ea per Unit)\",\"SurplusQuantity (m or m2 or ea per Unit)\"",
+          "totalRow": "\"synthetic-two-sheet.pdf\",\"Boundary fence\",\"length\",\"m\",\"all\",\"1\",\"4\",\"10\",\"4.4\",\"0\",\"0\",\"0\",\"0\",\"0\",\"6.096\",\"1\",\"6.096\",\"1.696\"",
+          "footer": "Downloads stay metric whatever the screen shows: lengths are in metres, areas in square metres, counts in each; waste is added when ordering. The evidence export includes individual measurements and only verified source regions. A related part ID appears only for an operator link to the exact current source model; it never supplies the quantity."
+        },
+        {
+          "id": "back-to-metric",
+          "pass": true,
+          "back": "Length (m) · 1 measurement Sheet 1: 4.00 m 4.00 m 4.40 m Waste percent for Boundary fence % Stock length or pack size for Boundary fence m Buy 1 x 6.10 m = 6.10 m (1.70 m left over) Remove"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-metric.png",
+          "label": "Metric (default): Run 01 and Boundary fence in metres",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 93925,
+          "sha256": "538216e3edeaa7ac901d5e8a526d73c14b5f262c754cd9a136378fc48c29d9c8",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-settings-units.png",
+          "label": "Settings > Measurement > Units: Metric chosen by default",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 124439,
+          "sha256": "84e5eb7be20e50bea6a98458284b0f6d10dce4681a63e9df8636ec097ce6c392",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-settings-imperial.png",
+          "label": "Imperial chosen",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 125586,
+          "sha256": "2c6892b9120248c16d3583c88af48a10e2fbebb688a878d9e3bc490662a1aa3e",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-imperial-takeoff.png",
+          "label": "Imperial: the run and the item in feet and inches",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 95818,
+          "sha256": "536950865d8c873b064536e3a24eadcb426f18b54baa0b2299cb96e94ada9f88",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/05-pack-in-feet.png",
+          "label": "Pack size typed as 20' and stored in metres",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 97360,
+          "sha256": "499631aa26cca385cefaf7d92fa30aa5a2ea192d1c1cde28f2d024a117804e85",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/06-after-reload-export.png",
+          "label": "After reload: still imperial; the download stays metric",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 78931,
+          "sha256": "56f43746571ebfb85b034db92d84f7de8f59a9a7848f38c5cba4c444d46ba564",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/07-back-to-metric.png",
+          "label": "Back to metric: 4.00 m",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 95392,
+          "sha256": "a4d85e12edfff8bffff28698b6cc8972485bf66f1812080a8a5079ab5d767ceb",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "imperial": {
+        "run": "Run 01 · sheet 1 13' 1 1/2\"×",
+        "item": "Length (ft-in) · 1 measurement Sheet 1: 13' 1 1/2\" 13' 1 1/2\" 14' 5 1/4\" Waste percent for Boundary fence % Stock length or pack size for Boundary fence ft-in Remove",
+        "measurement": "Run 01 Run Manual Created in Measure. 1 Locked · unregistered issue synthetic-two-sheet.pdf Drawing number not registered · Rev not registered SHA-256 · f598ba9a34bf… 13' 1 1/2\" Not assigned Boundary fence Open region Page 1 · current verified revision No part linked Link a model part",
+        "trace": "Gross 13' 1 1/2\" Gate deduction −0' 0\" Net run 13' 1 1/2\""
+      }
+    }
+  ],
+  "browserErrors": [],
+  "failures": [],
+  "finishedAt": "2026-10-29T07:18:24.828Z",
+  "result": "PASS"
+}

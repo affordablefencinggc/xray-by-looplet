@@ -1,0 +1,48 @@
+{
+  "schema": "xray.q07.cad-exports/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "startedAt": "2026-10-29T08:33:11.243Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "the CAD exchange footer: Export DXF, Export DWG (disabled in the web build, with its reason) and Export IFC",
+      "file": "runs/desktop-1280x800/01-cad-exchange-footer.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 151150,
+      "sha256": "7f9dec5a253bff2b93befdf4e81627df2063de3bc7380dd9774ef0d071eb8b2c"
+    },
+    {
+      "kind": "the DXF and IFC exports are listed as current against the architectural design revision, with SHA-256 prefixes",
+      "file": "runs/desktop-1280x800/02-cad-exports-current.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 95538,
+      "sha256": "81622f279a9aba51fb9b35bc16907dabbacd470affdfc7c3e6b9e12677372e0f"
+    }
+  ],
+  "browserErrors": [],
+  "result": "FAIL",
+  "source": {
+    "commit": "004329fade6fd25012ad3b7623ac225f90802690",
+    "subject": "docs(countdown): refresh after wave 4 # checkpoint: wave4-countdown",
+    "changes": "M src/studio/exportLog.ts"
+  },
+  "checks": [],
+  "failure": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   'current',\n+   'current'\n-   'out-of-date',\n-   'out-of-date'\n  ]\n",
+  "finishedAt": "2026-10-29T08:33:34.815Z",
+  "redRun": {
+    "brokenFile": "src/studio/exportLog.ts",
+    "from": "if (now > entry.revision) return { state: \"out-of-date\", text:",
+    "to": "if (now > entry.revision) return { state: \"current\", text:",
+    "harnessExit": 1,
+    "expected": "the harness fails"
+  }
+}

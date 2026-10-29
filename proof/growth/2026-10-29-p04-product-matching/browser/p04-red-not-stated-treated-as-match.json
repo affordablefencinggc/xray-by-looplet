@@ -1,0 +1,213 @@
+{
+  "schema": "xray.p04.product-matching/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "red",
+  "startedAt": "2026-10-29T04:52:32.845Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "csv": {
+      "path": "proof/growth/2026-10-29-p04-product-matching/fixture/p04-synthetic-steel.csv",
+      "sha256": "32acab3d9f5e3def9455106460982b58c9cc48a6742e56e79239a61454023dee"
+    }
+  },
+  "source": {
+    "commit": "8a9f47f9958b496be3b9905dbd3d6c7f22cb57f0",
+    "subject": "feat(p04): requested items state grade, size and finish; a supplier product is matched only when the supplier states the same values, never silently substituted",
+    "changes": "M src/studio/pricing/procurement.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "steel-schedule-saved",
+              "pass": true,
+              "text": "3 synthetic rates"
+            },
+            {
+              "id": "requested-item-states-its-requirements",
+              "pass": true,
+              "text": "Grade: C450 | Size: 65x65x2.5 | Finish: Galvanised"
+            },
+            {
+              "id": "a-different-grade-is-refused",
+              "pass": true,
+              "text": "Not a match. Grade differs: requested C450, offered C350. Choose a product that meets every requirement. | accept enabled: false | grade row: differs"
+            },
+            {
+              "id": "a-requirement-the-supplier-does-not-state-is-refused",
+              "pass": false,
+              "text": " | accept enabled: true"
+            }
+          ],
+          "failure": "desktop-1280x800: a-requirement-the-supplier-does-not-state-is-refused:  | accept enabled: true"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "steel-schedule-saved",
+              "pass": true,
+              "text": "3 synthetic rates"
+            },
+            {
+              "id": "requested-item-states-its-requirements",
+              "pass": true,
+              "text": "Grade: C450 | Size: 65x65x2.5 | Finish: Galvanised"
+            },
+            {
+              "id": "a-different-grade-is-refused",
+              "pass": true,
+              "text": "Not a match. Grade differs: requested C450, offered C350. Choose a product that meets every requirement. | accept enabled: false | grade row: differs"
+            },
+            {
+              "id": "a-requirement-the-supplier-does-not-state-is-refused",
+              "pass": false,
+              "text": " | accept enabled: true"
+            }
+          ],
+          "failure": "tablet-834x1112: a-requirement-the-supplier-does-not-state-is-refused:  | accept enabled: true"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the C350 post checked against a C450 requirement: Grade differs, Accept match disabled",
+      "file": "runs-red-not-stated-treated-as-match/desktop-1280x800/01-grade-differs-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 119460,
+      "sha256": "dfb480624b40917c2e0e3d04bfe8ad15d4cf3f607c68f9bd014f9b1713262be5"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-not-stated-treated-as-match/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 113897,
+      "sha256": "16159f8bfb870a3053aaa29207736b6544924c4aa72657231958e451f383b224"
+    },
+    {
+      "kind": "the C350 post checked against a C450 requirement: Grade differs, Accept match disabled",
+      "file": "runs-red-not-stated-treated-as-match/tablet-834x1112/01-grade-differs-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 96423,
+      "sha256": "f25a8b7c1d52c9b480abb302ea2bd6e15b40461cb121229452e345ce2ca48d6e"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-not-stated-treated-as-match/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 90859,
+      "sha256": "938c076650a63672bd851a5781e6f410df690921ce474d9c23e9bdd2ac1ddebc"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "steel-schedule-saved",
+          "pass": true,
+          "text": "3 synthetic rates"
+        },
+        {
+          "id": "requested-item-states-its-requirements",
+          "pass": true,
+          "text": "Grade: C450 | Size: 65x65x2.5 | Finish: Galvanised"
+        },
+        {
+          "id": "a-different-grade-is-refused",
+          "pass": true,
+          "text": "Not a match. Grade differs: requested C450, offered C350. Choose a product that meets every requirement. | accept enabled: false | grade row: differs"
+        },
+        {
+          "id": "a-requirement-the-supplier-does-not-state-is-refused",
+          "pass": false,
+          "text": " | accept enabled: true"
+        }
+      ],
+      "failure": "desktop-1280x800: a-requirement-the-supplier-does-not-state-is-refused:  | accept enabled: true"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "steel-schedule-saved",
+          "pass": true,
+          "text": "3 synthetic rates"
+        },
+        {
+          "id": "requested-item-states-its-requirements",
+          "pass": true,
+          "text": "Grade: C450 | Size: 65x65x2.5 | Finish: Galvanised"
+        },
+        {
+          "id": "a-different-grade-is-refused",
+          "pass": true,
+          "text": "Not a match. Grade differs: requested C450, offered C350. Choose a product that meets every requirement. | accept enabled: false | grade row: differs"
+        },
+        {
+          "id": "a-requirement-the-supplier-does-not-state-is-refused",
+          "pass": false,
+          "text": " | accept enabled: true"
+        }
+      ],
+      "failure": "tablet-834x1112: a-requirement-the-supplier-does-not-state-is-refused:  | accept enabled: true"
+    }
+  ],
+  "failure": "desktop-1280x800: a-requirement-the-supplier-does-not-state-is-refused:  | accept enabled: true || tablet-834x1112: a-requirement-the-supplier-does-not-state-is-refused:  | accept enabled: true",
+  "finishedAt": "2026-10-29T04:55:02.165Z"
+}

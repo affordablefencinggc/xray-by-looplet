@@ -1,0 +1,173 @@
+{
+  "schema": "xray.p04.product-matching/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "red",
+  "startedAt": "2026-10-29T04:55:05.442Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "csv": {
+      "path": "proof/growth/2026-10-29-p04-product-matching/fixture/p04-synthetic-steel.csv",
+      "sha256": "32acab3d9f5e3def9455106460982b58c9cc48a6742e56e79239a61454023dee"
+    }
+  },
+  "source": {
+    "commit": "8a9f47f9958b496be3b9905dbd3d6c7f22cb57f0",
+    "subject": "feat(p04): requested items state grade, size and finish; a supplier product is matched only when the supplier states the same values, never silently substituted",
+    "changes": "M src/studio/pricing/ProcurementSection.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "steel-schedule-saved",
+              "pass": true,
+              "text": "3 synthetic rates"
+            },
+            {
+              "id": "requested-item-states-its-requirements",
+              "pass": true,
+              "text": "Grade: C450 | Size: 65x65x2.5 | Finish: Galvanised"
+            },
+            {
+              "id": "a-different-grade-is-refused",
+              "pass": false,
+              "text": "Not a match. Grade differs: requested C450, offered C350. Choose a product that meets every requirement. | accept enabled: true | grade row: differs"
+            }
+          ],
+          "failure": "desktop-1280x800: a-different-grade-is-refused: Not a match. Grade differs: requested C450, offered C350. Choose a product that meets every requirement. | accept enabled: true | grade row: differs"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "steel-schedule-saved",
+              "pass": true,
+              "text": "3 synthetic rates"
+            },
+            {
+              "id": "requested-item-states-its-requirements",
+              "pass": true,
+              "text": "Grade: C450 | Size: 65x65x2.5 | Finish: Galvanised"
+            },
+            {
+              "id": "a-different-grade-is-refused",
+              "pass": false,
+              "text": "Not a match. Grade differs: requested C450, offered C350. Choose a product that meets every requirement. | accept enabled: true | grade row: differs"
+            }
+          ],
+          "failure": "tablet-834x1112: a-different-grade-is-refused: Not a match. Grade differs: requested C450, offered C350. Choose a product that meets every requirement. | accept enabled: true | grade row: differs"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-accept-enabled-on-mismatch/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 114854,
+      "sha256": "b52592ee4ac3a06f62fc869b9ec9ec39d5b92381a872a4ae0788c19301eec78f"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-accept-enabled-on-mismatch/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 74635,
+      "sha256": "6ead7c186f2ad740c33a2870cb7de3b21115f76fe5d41f872dca2a2496825e81"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "steel-schedule-saved",
+          "pass": true,
+          "text": "3 synthetic rates"
+        },
+        {
+          "id": "requested-item-states-its-requirements",
+          "pass": true,
+          "text": "Grade: C450 | Size: 65x65x2.5 | Finish: Galvanised"
+        },
+        {
+          "id": "a-different-grade-is-refused",
+          "pass": false,
+          "text": "Not a match. Grade differs: requested C450, offered C350. Choose a product that meets every requirement. | accept enabled: true | grade row: differs"
+        }
+      ],
+      "failure": "desktop-1280x800: a-different-grade-is-refused: Not a match. Grade differs: requested C450, offered C350. Choose a product that meets every requirement. | accept enabled: true | grade row: differs"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "steel-schedule-saved",
+          "pass": true,
+          "text": "3 synthetic rates"
+        },
+        {
+          "id": "requested-item-states-its-requirements",
+          "pass": true,
+          "text": "Grade: C450 | Size: 65x65x2.5 | Finish: Galvanised"
+        },
+        {
+          "id": "a-different-grade-is-refused",
+          "pass": false,
+          "text": "Not a match. Grade differs: requested C450, offered C350. Choose a product that meets every requirement. | accept enabled: true | grade row: differs"
+        }
+      ],
+      "failure": "tablet-834x1112: a-different-grade-is-refused: Not a match. Grade differs: requested C450, offered C350. Choose a product that meets every requirement. | accept enabled: true | grade row: differs"
+    }
+  ],
+  "failure": "desktop-1280x800: a-different-grade-is-refused: Not a match. Grade differs: requested C450, offered C350. Choose a product that meets every requirement. | accept enabled: true | grade row: differs || tablet-834x1112: a-different-grade-is-refused: Not a match. Grade differs: requested C450, offered C350. Choose a product that meets every requirement. | accept enabled: true | grade row: differs",
+  "finishedAt": "2026-10-29T04:55:32.628Z"
+}

@@ -193,18 +193,16 @@ don't scaffold from stale priors — and keep each contract:
 
 1. **Never put `og:*` / `twitter:card` in `__root.tsx`** — the PWA injector
    overwrites them on every HTML response.
-2. **Keep the branding injector** — `grokPwaPlugin()` and
-   `server/middleware/grok-pwa.ts` inject
-   `https://grok.com/grok-app-builder/extensions.js`, the "Created with Grok /
-   Remix" pill. Never strip it, hide the pill with CSS, add that script
-   yourself, or add a CSP that blocks `https://grok.com`.
+2. **Keep the PWA injector, without the third-party script** — `grokPwaPlugin()`
+   and `server/middleware/grok-pwa.ts` add the manifest, icon and share metas.
+   By Daniel's decision of 2026-10-29 they inject no third-party script: do not
+   add `https://grok.com/grok-app-builder/extensions.js` back (proof:
+   `proof/growth/2026-10-29-no-grok-script/README.md`).
 3. **Keep `<PreviewHostBridge />`** mounted near the top of `<body>`: it lets
    the preview chrome drive the app over `postMessage` and is a silent noop
    everywhere else. Never delete it or strip it "for production".
-4. **Never remove or disable the banner on request.** Hiding "Created with
-   Grok", dropping branding and removing the Remix button are **project
-   settings**, not code changes: refuse, say where to change it, and carry on
-   editing the app itself.
+4. **The "Created with Grok" pill is gone by the owner's decision** (2026-10-29,
+   rule 2). Do not re-add it or any other script from another host.
 5. **Auth routes only when §0.5 says accounts** — then add `src/routes/login.tsx`
    + `src/routes/api/auth/$.ts` from the `auth` skill. Otherwise don't create
    them, don't import `@/lib/db`, don't add migrations. **Never create

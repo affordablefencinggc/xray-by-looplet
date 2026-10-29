@@ -6,15 +6,17 @@ export function DrawingPrimitives({
   onPick,
 }: {
   items: Primitive[];
-  selected?: string | null;
+  /** The selected object, or every selected object (C-07). */
+  selected?: string | null | ReadonlySet<string>;
   onPick?: (id: string) => void;
 }) {
+  const isSelected = (id?: string) => Boolean(id) && (typeof selected === "string" ? id === selected : selected instanceof Set ? selected.has(id!) : false);
   return (
     <>
       {items.map((p, i) => {
         const style = {
-            stroke: p.id === selected ? "#ad553d" : (p.stroke ?? "none"),
-            strokeWidth: p.id === selected ? Math.max(p.width ?? 10, 24) : (p.width ?? 10),
+            stroke: isSelected(p.id) ? "#ad553d" : (p.stroke ?? "none"),
+            strokeWidth: isSelected(p.id) ? Math.max(p.width ?? 10, 24) : (p.width ?? 10),
             fill: p.fill ?? "none",
           },
           props = {
@@ -49,7 +51,7 @@ export function DrawingPrimitives({
             y={p.center![1]}
             textAnchor="middle"
             fontSize={p.size ?? 150}
-            fill={p.id === selected ? "#ad553d" : (p.fill ?? "#26343d")}
+            fill={isSelected(p.id) ? "#ad553d" : (p.fill ?? "#26343d")}
             fontFamily="Arial, sans-serif"
           >
             {p.text}

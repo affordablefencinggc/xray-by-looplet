@@ -1,0 +1,19 @@
+Gates for feature/procurement-p04-p13 at the P-04 tip (code 8a9f47f99, harness list fix after it; branched from b8bb1d4e9 = merge/wave-1029c), 2026-10-29, clone C:\repos\xray-engine-w-quality
+
+run-src-tests                    The repo runner refuses the manifest until the new test file is registered (scripts/src-test-files.json is the chief's file).
+                                 It was run instead with the repo's own batching plus src/studio/pricing/procurement.test.ts
+                                 (scratchpad copy of the runner, which edits nothing): 513 files, 5054 tests, 0 fail.
+                                 Before the harness list fix this run caught two failures, in QuantityReportView.test.ts and QSCostPlanPackagePanel.test.ts:
+                                 they transpile priceBooks.ts with a fixed list of its dependencies, so pricing/procurement.ts was added to both lists.
+npx tsc --noEmit                 exit 0
+npm run build                    exit 0 (build.log keeps the tail)
+planning suites                  34 tests, 0 fail (planning.log)
+node scripts/proof-expiry.mjs    The branch base does not have wave 3's re-pins yet, so the log lists 10 expired rows.
+                                 The rows this branch itself expires (changes to priceBooks.ts and PriceBookPanel.tsx) are E-01 E-02 E-04 E-05 E-07 E-10 E-11 E-12 E-13.
+                                 That is the same set as P-05/P-06. E-09 in the log comes from E-08, already in wave 3.
+                                 The register also names priceBooks.ts in E-03 and T-13.
+unit                             procurement.test.ts and priceBooks.test.ts: 19/19 (unit.log).
+                                 10 break-on-purpose mutations, all red (mutations.json).
+browser                          browser/p04.json: PASS, 2 runs, 14 checks, 6 captures, 0 browser errors, source 8a9f47f99 with no uncommitted changes.
+red runs                         browser/p04-red-not-stated-treated-as-match.json and browser/p04-red-accept-enabled-on-mismatch.json fail at both sizes, as expected.
+NEW TEST FILE TO REGISTER        src/studio/pricing/procurement.test.ts

@@ -1,0 +1,444 @@
+{
+  "schema": "xray.u05.keyboard-points/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "green",
+  "startedAt": "2026-10-29T07:17:44.689Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "pdf": {
+      "path": "proof/growth/2026-10-29-u05-keyboard-points/fixture/u05-synthetic-4m-plan.pdf",
+      "sha256": "88ec68ff29b660be427692bf2a6c07f0afd77d474ee8151d539d8f7aba4d36d3"
+    }
+  },
+  "source": {
+    "commit": "3f5c152513cf329b88309dfee89190e9cb3d47b8",
+    "subject": "fix(u05): announce a point as placed only when it was recorded",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "setup-measure-open",
+              "pass": true,
+              "text": "Calibration"
+            },
+            {
+              "id": "the-plan-takes-focus-and-says-how-to-use-it",
+              "pass": true,
+              "text": "{\"tag\":\"CANVAS\",\"label\":\"Select calibration points on plan\",\"text\":\"\",\"type\":\"\",\"name\":\"\"} | With the plan focused: arrow keys move a cross-hair (Shift for larger steps, Alt for one pixel), Enter places a point there as a click would, Enter again finishes, Escape cancels."
+            },
+            {
+              "id": "the-cross-hair-is-announced-and-snaps-to-the-line-end",
+              "pass": true,
+              "text": "Cross-hair at 221.0, 295.0 on the drawing, snapped to a line end."
+            },
+            {
+              "id": "enter-places-calibration-point-1-at-the-snapped-end",
+              "pass": true,
+              "text": "Calibration point 1 of 2 placed. Cross-hair at 221.0, 295.0 on the drawing."
+            },
+            {
+              "id": "point-2-is-announced-as-placed",
+              "pass": true,
+              "text": "Calibration point 2 of 2 placed. Cross-hair at 621.0, 297.5 on the drawing."
+            },
+            {
+              "id": "enter-places-calibration-point-2-and-records-evidence",
+              "pass": true,
+              "text": "{\"candidates\":1,\"capture\":false}"
+            },
+            {
+              "id": "the-scale-is-locked-from-keyboard-points",
+              "pass": true,
+              "text": "{\"runs\":[],\"pending\":0,\"tool\":\"none\",\"locked\":true,\"metresPerUnit\":0.01}"
+            },
+            {
+              "id": "the-distance-from-the-last-point-is-announced-in-metres",
+              "pass": true,
+              "text": "Cross-hair at 621.0, 295.0 on the drawing, snapped to a line end. 4.00 m from the last point."
+            },
+            {
+              "id": "enter-twice-finishes-a-4-00-m-run",
+              "pass": true,
+              "text": "[{\"lengthM\":4,\"points\":[{\"x\":221,\"y\":295},{\"x\":621,\"y\":295}]}]"
+            },
+            {
+              "id": "finishing-is-announced",
+              "pass": true,
+              "text": "No points in progress: the shape is finished. Cross-hair at 621.0, 295.0 on the drawing, snapped to a line end."
+            },
+            {
+              "id": "the-takeoff-lists-the-run-at-4-00-m",
+              "pass": true,
+              "text": "4 mentions of 4.00 m"
+            },
+            {
+              "id": "escape-removes-the-cross-hair-and-cancels",
+              "pass": true,
+              "text": "pending 1 -> 0 | cross-hair 0 | runs 1"
+            }
+          ],
+          "keyPresses": {
+            "toDistance": 19,
+            "toPick": 2,
+            "toCanvas": 12,
+            "toEvidence": 15,
+            "toLock": 1,
+            "backToCanvas": 12,
+            "arrows": 62
+          }
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "setup-measure-open",
+              "pass": true,
+              "text": "Calibration"
+            },
+            {
+              "id": "the-plan-takes-focus-and-says-how-to-use-it",
+              "pass": true,
+              "text": "{\"tag\":\"CANVAS\",\"label\":\"Select calibration points on plan\",\"text\":\"\",\"type\":\"\",\"name\":\"\"} | With the plan focused: arrow keys move a cross-hair (Shift for larger steps, Alt for one pixel), Enter places a point there as a click would, Enter again finishes, Escape cancels."
+            },
+            {
+              "id": "the-cross-hair-is-announced-and-snaps-to-the-line-end",
+              "pass": true,
+              "text": "Cross-hair at 221.0, 295.0 on the drawing, snapped to a line end."
+            },
+            {
+              "id": "enter-places-calibration-point-1-at-the-snapped-end",
+              "pass": true,
+              "text": "Calibration point 1 of 2 placed. Cross-hair at 221.0, 295.0 on the drawing."
+            },
+            {
+              "id": "point-2-is-announced-as-placed",
+              "pass": true,
+              "text": "Calibration point 2 of 2 placed. Cross-hair at 622.3, 298.0 on the drawing."
+            },
+            {
+              "id": "enter-places-calibration-point-2-and-records-evidence",
+              "pass": true,
+              "text": "{\"candidates\":1,\"capture\":false}"
+            },
+            {
+              "id": "the-scale-is-locked-from-keyboard-points",
+              "pass": true,
+              "text": "{\"runs\":[],\"pending\":0,\"tool\":\"none\",\"locked\":true,\"metresPerUnit\":0.01}"
+            },
+            {
+              "id": "the-distance-from-the-last-point-is-announced-in-metres",
+              "pass": true,
+              "text": "Cross-hair at 621.0, 295.0 on the drawing, snapped to a line end. 4.00 m from the last point."
+            },
+            {
+              "id": "enter-twice-finishes-a-4-00-m-run",
+              "pass": true,
+              "text": "[{\"lengthM\":4,\"points\":[{\"x\":221,\"y\":295},{\"x\":621,\"y\":295}]}]"
+            },
+            {
+              "id": "finishing-is-announced",
+              "pass": true,
+              "text": "No points in progress: the shape is finished. Cross-hair at 621.0, 295.0 on the drawing, snapped to a line end."
+            },
+            {
+              "id": "the-takeoff-lists-the-run-at-4-00-m",
+              "pass": true,
+              "text": "4 mentions of 4.00 m"
+            },
+            {
+              "id": "escape-removes-the-cross-hair-and-cancels",
+              "pass": true,
+              "text": "pending 1 -> 0 | cross-hair 0 | runs 1"
+            }
+          ],
+          "keyPresses": {
+            "toDistance": 19,
+            "toPick": 2,
+            "toCanvas": 12,
+            "toEvidence": 15,
+            "toLock": 1,
+            "backToCanvas": 12,
+            "arrows": 151
+          }
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "calibration: the keyboard cross-hair on the left end of the 4000 line, with the announcement",
+      "file": "runs/desktop-1280x800/01-cross-hair-on-left-end.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 120214,
+      "sha256": "3665ed4517bd59831ae7107713a050a292d29b3858c413101c3e7c88caf2eeb7"
+    },
+    {
+      "kind": "the scale locked from the two keyboard-placed points: 1 unit = 0.01 m",
+      "file": "runs/desktop-1280x800/02-scale-locked.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 141043,
+      "sha256": "8be2d8200e362aad856af1eeee9bf4c9117d3eee279ee1b754eda19444881a94"
+    },
+    {
+      "kind": "measuring: the first point placed, the cross-hair on the right end, 4.00 m from the last point",
+      "file": "runs/desktop-1280x800/03-measuring-4m.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 119448,
+      "sha256": "3db0aabb51a095052fc47575f32d3d2e89347791f3b90a3b0f97f84ddf76b76b"
+    },
+    {
+      "kind": "the measured run at 4.00 m after finishing with Enter",
+      "file": "runs/desktop-1280x800/04-run-measured.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 119003,
+      "sha256": "9d26e66c1cfa2dbef4d17b58fdcc6a52c7b8400244402c596349b57c2c2bccb6"
+    },
+    {
+      "kind": "calibration: the keyboard cross-hair on the left end of the 4000 line, with the announcement",
+      "file": "runs/tablet-834x1112/01-cross-hair-on-left-end.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 87528,
+      "sha256": "5fdfcac7d5eba0a6db683d9a8190625464175360bf4e3ddaaeca2f065666649b"
+    },
+    {
+      "kind": "the scale locked from the two keyboard-placed points: 1 unit = 0.01 m",
+      "file": "runs/tablet-834x1112/02-scale-locked.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 90260,
+      "sha256": "00e176b129d5d581c0d0c31ec9f77a9fa0e3e50e292e458497be61a00bce0b56"
+    },
+    {
+      "kind": "measuring: the first point placed, the cross-hair on the right end, 4.00 m from the last point",
+      "file": "runs/tablet-834x1112/03-measuring-4m.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 82241,
+      "sha256": "d5f21cf225d1bce0cd14d37ce1f0de68a49cadd74680dc3be4e9b301b9fc1eef"
+    },
+    {
+      "kind": "the measured run at 4.00 m after finishing with Enter",
+      "file": "runs/tablet-834x1112/04-run-measured.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 81924,
+      "sha256": "1f12c9ac580b9562753729b7cd85473c40a31764e6a2858419bc2a8d0af18a4f"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "setup-measure-open",
+          "pass": true,
+          "text": "Calibration"
+        },
+        {
+          "id": "the-plan-takes-focus-and-says-how-to-use-it",
+          "pass": true,
+          "text": "{\"tag\":\"CANVAS\",\"label\":\"Select calibration points on plan\",\"text\":\"\",\"type\":\"\",\"name\":\"\"} | With the plan focused: arrow keys move a cross-hair (Shift for larger steps, Alt for one pixel), Enter places a point there as a click would, Enter again finishes, Escape cancels."
+        },
+        {
+          "id": "the-cross-hair-is-announced-and-snaps-to-the-line-end",
+          "pass": true,
+          "text": "Cross-hair at 221.0, 295.0 on the drawing, snapped to a line end."
+        },
+        {
+          "id": "enter-places-calibration-point-1-at-the-snapped-end",
+          "pass": true,
+          "text": "Calibration point 1 of 2 placed. Cross-hair at 221.0, 295.0 on the drawing."
+        },
+        {
+          "id": "point-2-is-announced-as-placed",
+          "pass": true,
+          "text": "Calibration point 2 of 2 placed. Cross-hair at 621.0, 297.5 on the drawing."
+        },
+        {
+          "id": "enter-places-calibration-point-2-and-records-evidence",
+          "pass": true,
+          "text": "{\"candidates\":1,\"capture\":false}"
+        },
+        {
+          "id": "the-scale-is-locked-from-keyboard-points",
+          "pass": true,
+          "text": "{\"runs\":[],\"pending\":0,\"tool\":\"none\",\"locked\":true,\"metresPerUnit\":0.01}"
+        },
+        {
+          "id": "the-distance-from-the-last-point-is-announced-in-metres",
+          "pass": true,
+          "text": "Cross-hair at 621.0, 295.0 on the drawing, snapped to a line end. 4.00 m from the last point."
+        },
+        {
+          "id": "enter-twice-finishes-a-4-00-m-run",
+          "pass": true,
+          "text": "[{\"lengthM\":4,\"points\":[{\"x\":221,\"y\":295},{\"x\":621,\"y\":295}]}]"
+        },
+        {
+          "id": "finishing-is-announced",
+          "pass": true,
+          "text": "No points in progress: the shape is finished. Cross-hair at 621.0, 295.0 on the drawing, snapped to a line end."
+        },
+        {
+          "id": "the-takeoff-lists-the-run-at-4-00-m",
+          "pass": true,
+          "text": "4 mentions of 4.00 m"
+        },
+        {
+          "id": "escape-removes-the-cross-hair-and-cancels",
+          "pass": true,
+          "text": "pending 1 -> 0 | cross-hair 0 | runs 1"
+        }
+      ],
+      "keyPresses": {
+        "toDistance": 19,
+        "toPick": 2,
+        "toCanvas": 12,
+        "toEvidence": 15,
+        "toLock": 1,
+        "backToCanvas": 12,
+        "arrows": 62
+      }
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "setup-measure-open",
+          "pass": true,
+          "text": "Calibration"
+        },
+        {
+          "id": "the-plan-takes-focus-and-says-how-to-use-it",
+          "pass": true,
+          "text": "{\"tag\":\"CANVAS\",\"label\":\"Select calibration points on plan\",\"text\":\"\",\"type\":\"\",\"name\":\"\"} | With the plan focused: arrow keys move a cross-hair (Shift for larger steps, Alt for one pixel), Enter places a point there as a click would, Enter again finishes, Escape cancels."
+        },
+        {
+          "id": "the-cross-hair-is-announced-and-snaps-to-the-line-end",
+          "pass": true,
+          "text": "Cross-hair at 221.0, 295.0 on the drawing, snapped to a line end."
+        },
+        {
+          "id": "enter-places-calibration-point-1-at-the-snapped-end",
+          "pass": true,
+          "text": "Calibration point 1 of 2 placed. Cross-hair at 221.0, 295.0 on the drawing."
+        },
+        {
+          "id": "point-2-is-announced-as-placed",
+          "pass": true,
+          "text": "Calibration point 2 of 2 placed. Cross-hair at 622.3, 298.0 on the drawing."
+        },
+        {
+          "id": "enter-places-calibration-point-2-and-records-evidence",
+          "pass": true,
+          "text": "{\"candidates\":1,\"capture\":false}"
+        },
+        {
+          "id": "the-scale-is-locked-from-keyboard-points",
+          "pass": true,
+          "text": "{\"runs\":[],\"pending\":0,\"tool\":\"none\",\"locked\":true,\"metresPerUnit\":0.01}"
+        },
+        {
+          "id": "the-distance-from-the-last-point-is-announced-in-metres",
+          "pass": true,
+          "text": "Cross-hair at 621.0, 295.0 on the drawing, snapped to a line end. 4.00 m from the last point."
+        },
+        {
+          "id": "enter-twice-finishes-a-4-00-m-run",
+          "pass": true,
+          "text": "[{\"lengthM\":4,\"points\":[{\"x\":221,\"y\":295},{\"x\":621,\"y\":295}]}]"
+        },
+        {
+          "id": "finishing-is-announced",
+          "pass": true,
+          "text": "No points in progress: the shape is finished. Cross-hair at 621.0, 295.0 on the drawing, snapped to a line end."
+        },
+        {
+          "id": "the-takeoff-lists-the-run-at-4-00-m",
+          "pass": true,
+          "text": "4 mentions of 4.00 m"
+        },
+        {
+          "id": "escape-removes-the-cross-hair-and-cancels",
+          "pass": true,
+          "text": "pending 1 -> 0 | cross-hair 0 | runs 1"
+        }
+      ],
+      "keyPresses": {
+        "toDistance": 19,
+        "toPick": 2,
+        "toCanvas": 12,
+        "toEvidence": 15,
+        "toLock": 1,
+        "backToCanvas": 12,
+        "arrows": 151
+      }
+    }
+  ],
+  "finishedAt": "2026-10-29T07:18:33.350Z"
+}

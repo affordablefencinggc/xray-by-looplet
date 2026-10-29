@@ -1,0 +1,18 @@
+Gates for feature/procurement-p04-p13 at 138b271ee (P-11 code 7fae2fb87, test 1bc407bc2, layout fix 138b271ee; on top of P-13 a372b4a8a), 2026-10-29
+
+run-src-tests                    With src/studio/pricing/procurement.test.ts added to the list, because the chief registers it at merge
+                                 (scratchpad copy of the repo runner, which edits nothing): 513 files, 5061 tests, 0 fail.
+npx tsc --noEmit                 exit 0
+npm run build                    exit 0 (build.log keeps the tail)
+planning suites                  34 tests, 0 fail (planning.log)
+node scripts/proof-expiry.mjs    P-11 adds no expiry of its own: it changes only procurement.ts, procurementActions.ts, procurement.test.ts,
+                                 ProcurementSection.tsx, the new RfqSection.tsx and the new procurement.css.
+                                 The 10 expired rows in the log come from the base and P-04.
+unit                             procurement.test.ts: 12/12 (5 P-04, 3 P-13 and 4 P-11 tests) (unit.log).
+                                 14 break-on-purpose mutations, all red (mutations.json).
+browser                          browser/p11.json: PASS, 2 runs, 14 checks, 6 captures, 0 browser errors, source 138b271ee with no uncommitted changes.
+red runs                         browser/p11-red-partial-offer-ranked.json and browser/p11-red-scope-shown-as-full.json fail at both sizes, as expected.
+layout                           The first green run showed the request text widening the card past its column at both sizes
+                                 (the captures showed the page scrolled sideways).
+                                 Fixed in 138b271ee (procurement.css: the text wraps, and the item checkboxes keep their labels).
+                                 A new check, the-rfq-card-fits-its-column, guards it.

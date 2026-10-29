@@ -1,0 +1,38 @@
+▶ PlanCanvas calibration coordinates
+  ✔ round-trips plan document coordinates through zoomed and panned canvas space (0.5518ms)
+  ✔ preserves the elevation canvas's inverted vertical document axis (0.1091ms)
+✔ PlanCanvas calibration coordinates (1.2975ms)
+▶ PlanCanvas calibration interaction precedence
+  ✔ captures calibration before pan or trace gestures (0.1585ms)
+  ✔ keeps the existing pan and trace behavior when capture is inactive (0.0758ms)
+✔ PlanCanvas calibration interaction precedence (1.76ms)
+✔ U-05: arrows move the cross-hair, Shift moves further, Alt moves one pixel; Ctrl and other keys are left alone (1.555ms)
+✔ U-05: Enter places only after the cross-hair moved and where a point can be placed; a second Enter is left to finish the shape (0.1635ms)
+✔ U-05: the cross-hair starts in the middle and stays on the canvas (0.1439ms)
+✔ U-05: the announcement says where the cross-hair is, what it snaps to and how far it is from the last point (0.2115ms)
+✔ U-05: the plan canvas is focusable, described, announces in a live region and places through the click path (0.8188ms)
+✔ small Design workspace text meets AA 4.5:1 on its own background (1.7337ms)
+✔ the evidence surface label uses the muted ink, not the pale blue meant for dark panels (0.8366ms)
+✔ a focused resize handle shows a 3px bar (0.3553ms)
+✔ the 3px focus bar is declared after the 1px hover hairline so it is the one that shows (0.3365ms)
+▶ PlanCanvas run and vertex hit-testing
+  ✔ selects the closest segment of a multi-segment run in screen pixels (0.6255ms)
+  ✔ does not select paths beyond the screen-space tolerance (0.1188ms)
+  ✔ finds the nearest visible handle and keeps drag coordinates stable (0.6328ms)
+✔ PlanCanvas run and vertex hit-testing (2.0557ms)
+▶ PlanCanvas editing interaction precedence
+  ✔ keeps calibration ahead of every editing action (0.1578ms)
+  ✔ reserves explicit middle/right/shift gestures for pan (0.0697ms)
+  ✔ places a gate on a hit run or vertex without stealing calibration or pan gestures (0.0668ms)
+  ✔ keeps drawing ahead of existing geometry and moves only in explicit Move mode (0.0888ms)
+  ✔ starts an area on a selected run vertex without mutating that run; explicit Move still edits and undo restores it (23.9484ms)
+  ✔ cancels release for Escape/pointercancel, source/page changes, changed run revision, invalid or unchanged points (0.3466ms)
+✔ PlanCanvas editing interaction precedence (25.0308ms)
+ℹ tests 22
+ℹ suites 4
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1054.7719

@@ -9,6 +9,7 @@ import {
   type ConstructionForm,
 } from "./constructionForm.ts";
 import { constructionIssueSentence } from "./constructionIssueText.ts";
+import { EMPTY_PROJECT_RECORDS, industryProjectRecordsFrom, type IndustryProjectRecords, type ProjectDrawingObject, type ProjectPhoto } from "../projectRecords.ts";
 
 const hash = "a".repeat(64);
 const task = (over = {}) => ({ ...createEmptyConstructionPunchTask(), taskId: "T1", title: "Patch plaster", area: "Level 1", assignee: "Sam", status: "open" as const, ...over });
@@ -80,4 +81,69 @@ test("each punch list issue reads as one plain sentence, and the RFI and submitt
   assert.equal(constructionIssueSentence({ kind: "overdue", taskId: "T1", dueDate: "2026-10-12", daysOverdue: 10 }), "Task T1 was due on 2026-10-12 and is still open, 10 days overdue.");
   assert.equal(constructionIssueSentence({ kind: "overdue", rfiId: "RFI-1", dueOn: "2026-10-10", daysOverdue: 10 }), "RFI RFI-1 was due on 2026-10-10 and is still open, 10 days overdue.");
   assert.equal(constructionIssueSentence({ kind: "overdue", submittalId: "SUB-1", dueOn: "2026-10-10", daysOverdue: 10 }), "Submittal SUB-1 had its review due on 2026-10-10 and is still in review, 10 days overdue.");
+});
+
+// F-05: a task located by a mark drawn on the project's drawing issue, and closed with a photo stored in the project.
+const PHOTO_SHA = "b".repeat(64);
+const photo = (over: Partial<ProjectPhoto> = {}): ProjectPhoto => ({ photoId: "ph-1", name: "Synthetic-door-fixed.png", sha256: PHOTO_SHA, capturedAt: null, addedAt: "2026-10-20T05:00:00.000Z", caption: "", ...over });
+const mark = (over: Partial<ProjectDrawingObject> = {}): ProjectDrawingObject => ({ key: "marker:m1", kind: "marker", label: "Mark 01", sheet: 0, first: { x: 300, y: 200 }, ...over });
+const SHA1 = "1".repeat(64), SHA2 = "2".repeat(64);
+const projectRecords = (over: { photos?: ProjectPhoto[]; marks?: ProjectDrawingObject[]; currentDocumentId?: string } = {}): IndustryProjectRecords => {
+  const records = industryProjectRecordsFrom({
+    sourceDrawingRegister: { schemaVersion: 1, drawings: [{ id: "drw-1", title: "Ground floor", drawingNumber: "A-101", discipline: null, currentDocumentId: over.currentDocumentId ?? "doc-p2", revisions: [
+      { documentId: "doc-p1", sourceSha256: SHA1, sourceName: "A101-P1.pdf", revisionLabel: "P1", issueDateText: null, supersedesDocumentId: null, metadataConfirmed: true },
+      { documentId: "doc-p2", sourceSha256: SHA2, sourceName: "A101-P2.pdf", revisionLabel: "P2", issueDateText: null, supersedesDocumentId: "doc-p1", metadataConfirmed: true },
+    ] }] } as never,
+    documents: [{ id: "doc-p1", name: "A101-P1.pdf", sha256: SHA1 }, { id: "doc-p2", name: "A101-P2.pdf", sha256: SHA2 }],
+  });
+  return { ...records, photos: over.photos ?? [photo()], drawings: records.drawings.map((d) => ({ ...d, revisions: d.revisions.map((r) => ({ ...r, objects: over.marks ?? [mark()] })) })) };
+};
+const linkedEvidence = (over = {}) => evidence({ photoId: "ph-1", attachmentId: "Synthetic-door-fixed.png", sha256: PHOTO_SHA, ...over });
+const locatedTask = (over = {}) => closed({ sourceDocumentId: "doc-p2", markupEntityKey: "marker:m1", ...over });
+
+test("F-05: a closed task's evidence is a photo stored in the project, read by its fingerprint and file name", () => {
+  const result = calculateConstructionForm(form({ punchTasks: [locatedTask()], punchEvidence: [linkedEvidence()] }), projectRecords());
+  assert.deepEqual(result.punchList!.issues, []);
+  assert.deepEqual(result.punchList!.photos, [{ taskId: "T9", photoId: "ph-1", name: "Synthetic-door-fixed.png", sha256: PHOTO_SHA, capturedAt: "2026-10-20T14:50:00+10:00" }]);
+});
+
+test("F-05: a task's location is a mark drawn on the project's drawing issue, in the drawing's own units", () => {
+  const result = calculateConstructionForm(form({ punchTasks: [locatedTask()], punchEvidence: [linkedEvidence()] }), projectRecords());
+  assert.deepEqual(result.punchList!.locations, [{ taskId: "T9", documentId: "doc-p2", drawingLabel: "A-101", revisionLabel: "P2", revisionStatus: "current", fileName: "A101-P2.pdf", mark: { key: "marker:m1", label: "Mark 01" }, point: { x: 300, y: 200 } }]);
+  const old = calculateConstructionForm(form({ punchTasks: [locatedTask({ sourceDocumentId: "doc-p1" })], punchEvidence: [linkedEvidence()] }), projectRecords());
+  const superseded = old.punchList!.issues.find((issue) => issue.kind === "punch-location-superseded");
+  assert.deepEqual(superseded, { kind: "punch-location-superseded", taskId: "T9", drawingLabel: "A-101", revisionLabel: "P1" });
+  assert.equal(constructionIssueSentence(superseded!), "Task T9 is located on drawing A-101 revision P1, which is not the current issue in the project's drawing register.");
+});
+
+test("F-05: a photo no longer in the project, a mark no longer on the issue and an issue no longer in the register are each said", () => {
+  const noPhoto = calculateConstructionForm(form({ punchTasks: [locatedTask()], punchEvidence: [linkedEvidence()] }), projectRecords({ photos: [] }));
+  const missing = noPhoto.punchList!.issues.find((issue) => issue.kind === "evidence-photo-missing");
+  assert.deepEqual(missing, { kind: "evidence-photo-missing", taskId: "T9", photoId: "ph-1", name: "Synthetic-door-fixed.png" });
+  assert.equal(constructionIssueSentence(missing!), "Task T9's evidence photo Synthetic-door-fixed.png is no longer in the project, so the fingerprint stored when it was chosen is kept instead.");
+  assert.deepEqual(noPhoto.punchList!.photos, []);
+  const noMark = calculateConstructionForm(form({ punchTasks: [locatedTask()], punchEvidence: [linkedEvidence()] }), projectRecords({ marks: [] }));
+  assert.deepEqual(noMark.punchList!.issues.find((issue) => issue.kind === "punch-mark-missing"), { kind: "punch-mark-missing", taskId: "T9", markupEntityKey: "marker:m1" });
+  assert.equal(constructionIssueSentence({ kind: "punch-mark-missing", taskId: "T9", markupEntityKey: "marker:m1" }), "Task T9 was located by a mark that is no longer on that drawing issue, so its plan point is not known.");
+  const gone = calculateConstructionForm(form({ punchTasks: [locatedTask({ sourceDocumentId: "doc-gone" })], punchEvidence: [linkedEvidence()] }), projectRecords());
+  assert.deepEqual(gone.punchList!.issues.find((issue) => issue.kind === "punch-revision-missing"), { kind: "punch-revision-missing", taskId: "T9", documentId: "doc-gone" });
+  assert.equal(constructionIssueSentence({ kind: "punch-revision-missing", taskId: "T9", documentId: "doc-gone" }), "Task T9 was located on a drawing issue that is no longer in the project's drawing register.");
+  assert.deepEqual(calculateConstructionForm(form({ punchTasks: [locatedTask()], punchEvidence: [linkedEvidence()] }), EMPTY_PROJECT_RECORDS).punchList!.issues.map((issue) => issue.kind).sort(), ["evidence-photo-missing", "punch-revision-missing"]);
+});
+
+test("F-05: a photo with a recorded capture time uses it; without one the typed capture time is needed", () => {
+  const timed = calculateConstructionForm(form({ punchTasks: [locatedTask()], punchEvidence: [linkedEvidence({ capturedAt: "" })] }), projectRecords({ photos: [photo({ capturedAt: "2026-10-20T04:40:00.000Z" })] }));
+  assert.equal(timed.punchList!.photos[0].capturedAt, "2026-10-20T04:40:00.000Z");
+  assert.throws(() => calculateConstructionForm(form({ punchTasks: [locatedTask()], punchEvidence: [linkedEvidence({ capturedAt: "" })] }), projectRecords()), /Evidence 1 capture time: enter the date and time/);
+});
+
+test("F-05: an older draft opens with tasks unlocated and evidence typed", () => {
+  const { sourceDocumentId, markupEntityKey, ...olderTask } = createEmptyConstructionPunchTask();
+  void sourceDocumentId; void markupEntityKey;
+  const { photoId, ...olderEvidence } = createEmptyConstructionPunchEvidence();
+  void photoId;
+  const parsed = constructionFormSchema.parse({ ...createEmptyConstructionForm(), punchTasks: [olderTask], punchEvidence: [olderEvidence] });
+  assert.deepEqual([parsed.punchTasks[0].sourceDocumentId, parsed.punchTasks[0].markupEntityKey, parsed.punchEvidence[0].photoId], ["", "", ""]);
+  const typed = calculateConstructionForm(form());
+  assert.deepEqual([typed.punchList!.photos, typed.punchList!.locations], [[], []]);
 });

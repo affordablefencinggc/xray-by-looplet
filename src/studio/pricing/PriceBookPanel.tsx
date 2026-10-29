@@ -5,6 +5,7 @@ import { ConversionSection } from "./ConversionSection.tsx";
 import { AdjustmentsSection } from "./AdjustmentsSection.tsx";
 import { EscalationSection } from "./EscalationSection.tsx";
 import { SupplierComparisonSection } from "./SupplierComparisonSection.tsx";
+import { ProcurementSection } from "./ProcurementSection.tsx";
 import { CostControlSection } from "./CostControlSection.tsx";
 import { PreliminariesSection } from "./PreliminariesSection.tsx";
 import { ScenariosSection } from "./ScenariosSection.tsx";
@@ -20,6 +21,8 @@ import { workbookPriceTable, type PriceWorkbook } from "./priceWorkbookTable.ts"
 import { readPriceWorkbookInWorker } from "./priceWorkbookClient.ts";
 import { PricingResearchPanel } from "./PricingResearchPanel.tsx";
 import { TypedRateForm } from "./TypedRateForm.tsx";
+import { offerQuantity, shownQuantity, shownQuantityRate, shownRate, typedQuantityToMetric } from "./typedRateUnits.ts";
+import { imperialUnitOf, useUnitSystem } from "../units.ts";
 import { addTypedPricedLine, isTypedRateSupplier, localDate, type TypedRateInput } from "./typedRate.ts";
 import { isMeasurementLink, isModelLink, linkFor, modelWallOffers, staleTakeoffLines, takeoffLineState, unlinkTakeoffLine, updateLineFromTakeoff, type TakeoffQuantityOffer } from "./takeoffQuantities.ts";
 import { useSourceModelParts } from "../SourceModelPartsContext.tsx";
@@ -111,8 +114,13 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
   }
   const rows = table && mapping ? previewPriceRows(table, mapping) : null;
   const book = value?.books.find(b => b.id === selection?.bookId), revision = book?.revisions.find(r => r.revision === selection?.revision), rate = revision?.rows.find(r => r.sourceLine === selection?.sourceLine);
+  const units = useUnitSystem();
+  // U-11: with imperial chosen a rate per m, m2 or m3 is shown per ft, sq ft or cu yd and its quantity is typed in that unit; the line is saved metric.
+  const shownUnit = units === "imperial" && rate ? imperialUnitOf(rate.unit) : null;
+  const lineQuantity = shownUnit && rate && quantity ? typedQuantityToMetric(quantity, shownUnit) ?? "" : quantity;
   let amount = "", quantityError = "";
-  if (rate && revision && quantity) try { amount = priceLineAmount(rate.rate, quantity, revision.metadata.amountDecimals); } catch (error) { quantityError = priceBookError(error); }
+  if (shownUnit && quantity && !lineQuantity) quantityError = shownUnit === "ft" ? "Type the quantity in feet, such as 13.5, or in feet and inches, such as 13' 6\"." : `Type the quantity in ${shownUnit}, such as 135.`;
+  else if (rate && revision && lineQuantity) try { amount = priceLineAmount(rate.rate, lineQuantity, revision.metadata.amountDecimals); } catch (error) { quantityError = priceBookError(error); }
   async function save(next: PriceBookLibrary, message: string) {
     if (!session || busy) return false;
     const savingJob = jobId;
@@ -254,14 +262,14 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
       <section className="price-lines" aria-label="Priced lines">
       <details className="price-typed-details" open={!value?.worksheet.length}><summary>Price a line with your own rate</summary>
         <TypedRateForm key={jobId} jobId={jobId} disabled={!!disabled} currency={typedCurrency} offers={takeoffOffers ?? []} onAdd={addTypedLine} /></details>
-      {rate && revision && book && <div className="price-review"><h3>Review priced line</h3><p><strong>{rate.description}</strong> · {rate.stockCode || "No stock code"}</p><p>{quoteRate(rate.rate)} {revision.metadata.currency} / {rate.unit} · {taxLabel(revision.metadata.taxBasis)} · {book.name} revision {revision.revision}</p>
+      {rate && revision && book && <div className="price-review"><h3>Review priced line</h3><p><strong>{rate.description}</strong> · {rate.stockCode || "No stock code"}</p><p>{shownUnit ? <>{shownRate(rate.rate, rate.unit)} {revision.metadata.currency} / {shownUnit} (saved as {quoteRate(rate.rate)} / {rate.unit})</> : <>{quoteRate(rate.rate)} {revision.metadata.currency} / {rate.unit}</>} · {taxLabel(revision.metadata.taxBasis)} · {book.name} revision {revision.revision}</p>
         {book.revisions.length > revision.revision && <p>A newer revision exists. This line will use the older revision you selected.</p>}
-        <label>Quantity ({rate.unit})<input inputMode="decimal" value={quantity} onChange={e => setQuantity(e.target.value)} /></label>{quantityError && <p role="alert">{quantityError}</p>}
-        {!!takeoffOffers?.length && <label>Quantity from the takeoff<select aria-label="Quantity from the takeoff" value={takeoffItem} onChange={e => { const id = e.target.value; setTakeoffItem(id); const picked = takeoffOffers.find(o => o.itemId === id); if (picked) setQuantity(picked.quantity); }}>
-          <option value="">Type it myself</option>{takeoffOffers.map(o => <option key={o.itemId} value={o.itemId}>{o.label}: {o.quantity} {o.unit}</option>)}</select></label>}
+        <label>Quantity ({shownUnit ?? rate.unit})<input inputMode="decimal" value={quantity} onChange={e => setQuantity(e.target.value)} /></label>{quantityError && <p role="alert">{quantityError}</p>}
+        {!!takeoffOffers?.length && <label>Quantity from the takeoff<select aria-label="Quantity from the takeoff" value={takeoffItem} onChange={e => { const id = e.target.value; setTakeoffItem(id); const picked = takeoffOffers.find(o => o.itemId === id); if (picked) setQuantity(shownUnit && imperialUnitOf(picked.unit) === shownUnit ? offerQuantity(picked.quantity, picked.unit, units).quantity : picked.quantity); }}>
+          <option value="">Type it myself</option>{takeoffOffers.map(o => <option key={o.itemId} value={o.itemId}>{o.label}: {shownQuantity(o.quantity, o.unit, units)}</option>)}</select></label>}
         {rate && takeoffItem && (() => { const picked = takeoffOffers?.find(o => o.itemId === takeoffItem); return picked && picked.unit !== rate.unit.trim().toLowerCase().replace("\u00b2", "2") ? <p role="alert" className="price-warning">The takeoff counts this in {picked.unit} but the rate is per {rate.unit}. Check the unit before adding the line.</p> : null; })()}
         {amount && <p className="price-amount">Line amount: {revision.metadata.currency} {amount} · {taxLabel(revision.metadata.taxBasis)}</p>}
-        <div className="price-actions"><button className="pill primary" disabled={disabled || !amount} onClick={() => { if (value && selection) { try { void save(addPricedLine(value, selection.bookId, selection.revision, selection.sourceLine, quantity, undefined, undefined, linkFor(takeoffOffers?.find(o => o.itemId === takeoffItem), quantity)), "Reviewed rate applied to the priced worksheet.").then(ok => { if (ok) setSelection(null); }); } catch (error) { setNotice(priceBookError(error)); } } }}><Plus size={16} />Add reviewed priced line</button><button className="pill" onClick={() => setSelection(null)}>Cancel line</button></div>
+        <div className="price-actions"><button className="pill primary" disabled={disabled || !amount} onClick={() => { if (value && selection) { try { void save(addPricedLine(value, selection.bookId, selection.revision, selection.sourceLine, lineQuantity, undefined, undefined, linkFor(takeoffOffers?.find(o => o.itemId === takeoffItem), lineQuantity)), "Reviewed rate applied to the priced worksheet.").then(ok => { if (ok) setSelection(null); }); } catch (error) { setNotice(priceBookError(error)); } } }}><Plus size={16} />Add reviewed priced line</button><button className="pill" onClick={() => setSelection(null)}>Cancel line</button></div>
       </div>}
       {!!value?.worksheet.length && value && <p className="price-lines-summary" role="group" aria-label="Priced lines summary" data-testid="price-lines-summary"><strong>{value.worksheet.length} priced line{value.worksheet.length === 1 ? "" : "s"}</strong>{staleCount > 0 && <span role="status" className="price-warning" data-takeoff-stale-count>{staleCount} line{staleCount === 1 ? " is" : "s are"} out of date with the takeoff</span>}{pricedWorksheetTotals(value).map((total, i) => <span key={i}>{total.currency} {total.amount} · {taxLabel(total.taxBasis)}</span>)}<button type="button" className="pill" onClick={() => document.querySelector<HTMLElement>("nav.section-jump")?.scrollIntoView({ block: "start", behavior: "instant" as ScrollBehavior })}>Go to sections</button></p>}
       {!value?.worksheet.length && <div className="price-empty"><h3>No priced lines yet</h3><p>Type a quantity and your own rate above, or open a price book in the library and choose Use rate. You will review the quantity and amount before adding it.</p><button className="pill" onClick={() => setTab("library")}>Browse price books</button></div>}
@@ -269,7 +277,7 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
         if (line.bom?.normalization) try { basis = normalizeMaterialQuantity({ quantity: line.bom.bomQuantity, materialUnit: line.bom.unit, supplierUnit: resolved.row.unit,
           normalization: line.bom.normalization, rounding: line.bom.rounding }).basis; }
         catch { basis = "Saved conversion basis no longer matches the source units; review this mapping."; }
-        return <article className="price-book-card" key={line.id}><h3>{resolved.row.description}</h3><p>{line.quantity} {resolved.row.unit} × {quoteRate(resolved.row.rate)} = <strong>{resolved.revision.metadata.currency} {resolved.amount}</strong> · {taxLabel(resolved.revision.metadata.taxBasis)}</p><p className="price-help">{displayBookName(resolved.book.name)} · revision {line.bookRevision}{isTypedRateSupplier(resolved.revision.metadata.supplier) ? "" : ` · source line ${line.sourceLine}`} · {resolved.revision.metadata.supplier} · effective {resolved.revision.metadata.effectiveDate}</p><p className="price-help">{resolved.revision.metadata.sourceReference}</p>{!isTypedRateSupplier(resolved.revision.metadata.supplier) && <p className="price-help" data-price-conditions={priceConditionsText(resolved.row.conditions)}>{priceConditionsText(resolved.row.conditions)}</p>}{resolved.outdated && <p>Newer pricing is available. This applied line retains its original rate.</p>}<TakeoffLineNote line={line} offers={takeoffOffers} disabled={!!disabled}
+        return <article className="price-book-card" key={line.id}><h3>{resolved.row.description}</h3><p>{shownQuantityRate(line.quantity, resolved.row.unit, resolved.row.rate, units)} = <strong>{resolved.revision.metadata.currency} {resolved.amount}</strong> · {taxLabel(resolved.revision.metadata.taxBasis)}</p><p className="price-help">{displayBookName(resolved.book.name)} · revision {line.bookRevision}{isTypedRateSupplier(resolved.revision.metadata.supplier) ? "" : ` · source line ${line.sourceLine}`} · {resolved.revision.metadata.supplier} · effective {resolved.revision.metadata.effectiveDate}</p><p className="price-help">{resolved.revision.metadata.sourceReference}</p>{!isTypedRateSupplier(resolved.revision.metadata.supplier) && <p className="price-help" data-price-conditions={priceConditionsText(resolved.row.conditions)}>{priceConditionsText(resolved.row.conditions)}</p>}{resolved.outdated && <p>Newer pricing is available. This applied line retains its original rate.</p>}<TakeoffLineNote line={line} offers={takeoffOffers} disabled={!!disabled}
           onUpdate={() => { try { void save(updateLineFromTakeoff(value, line.id, takeoffOffers ?? []), `${resolved.row.description} updated to the takeoff quantity.`); } catch (error) { setNotice(priceBookError(error)); } }}
           onUnlink={() => { try { void save(unlinkTakeoffLine(value, line.id), `${resolved.row.description} keeps its quantity and no longer follows the takeoff.`); } catch (error) { setNotice(priceBookError(error)); } }} />{line.bom ? <p className="price-help" data-bom-linked={line.bom.key}>{line.bom.normalization ? <>Material register {line.bom.commitRevision}: {line.bom.key}. Dimensional basis: {basis}</> : <>Material register {line.bom.commitRevision}: {line.bom.key} {line.bom.bomQuantity} {line.bom.unit} × {line.bom.factor ?? "?"}{line.bom.rounding === "up" ? ", rounded up" : ""}. Legacy factor has no saved dimensional basis; review and re-save the mapping.</>} Change or clear its mapping above to change this line.</p> : <details><summary>Remove this priced line</summary><p>This removes the worksheet line. The source price book remains.</p><button className="pill" disabled={disabled} onClick={() => { try { void save(removePricedLine(value, line.id), "Priced line removed; source rates preserved."); } catch (error) { setNotice(priceBookError(error)); } }}>Confirm remove priced line</button></details>}</article>;
       })}
@@ -289,6 +297,7 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
       {value && <ScenariosSection library={value} disabled={!!disabled || busy} onSave={save} />}
       {value && <CostControlSection library={value} disabled={!!disabled || busy} onSave={save} />}
       {value && <SupplierComparisonSection library={value} disabled={!!disabled || busy} onSave={save} />}
+      {value && <ProcurementSection library={value} disabled={!!disabled || busy} onSave={save} />}
       {value && <EscalationSection library={value} disabled={!!disabled || busy} onSave={save} />}
       {value && <AdjustmentsSection library={value} disabled={!!disabled || busy} onSave={save} />}
       {value && <ConversionSection library={value} disabled={!!disabled || busy} onSave={save} />}
@@ -372,6 +381,7 @@ function BomPricingRow({ line, options, disabled, initial, reason: savedReason, 
 const QUOTE_FROM_KEY = "xray:quote-from:v1";
 function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onSave, onNotice: notify }: { library: PriceBookLibrary; register: QuoteRegister | null; disabled: boolean; takeoffOffers?: TakeoffQuantityOffer[] | null;
   onSave: (value: PriceBookLibrary, message: string) => Promise<boolean>; onNotice: (message: string) => void }) {
+  const units = useUnitSystem();
   // What just happened is also shown right under the buttons: the status line under the priced lines can be a long way up the page.
   const [here, setHere] = useState<{ message: string; error: boolean } | null>(null);
   const hereRef = useRef<HTMLParagraphElement>(null);
@@ -463,6 +473,7 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
     } catch (error) { note(priceBookError(error), true); }
   }
   return <><details className="price-review" aria-label="Draft quote"><summary>Prepare a draft quote PDF</summary>
+    {units === "imperial" && <p className="price-help" data-quote-units>The quote lists quantities and rates as saved, in metric (m, m2, m3).</p>}
     <p className="price-help">Uses the current priced worksheet. Review the quote before marking it as issued. An issued quote keeps a frozen copy of its quantities, rates and details; use a new reference for a revision.</p>
     <div className="price-fields">
       <label>Your business<input aria-label="Quote from" maxLength={200} value={from} onChange={e => setFrom(e.target.value)} placeholder="Business name shown on the quote" /></label>
@@ -535,10 +546,11 @@ function TakeoffLineNote({ line, offers, disabled, onUpdate, onUnlink }: { line:
   const fromModel = !!line.takeoff && isModelLink(line.takeoff.itemId), source = fromModel ? "the 3D model" : "the takeoff item";
   if (!line.takeoff || !offers) return line.takeoff ? <p className="price-help" data-takeoff-link>Quantity from {source} {line.takeoff.label}.</p> : null;
   const state = takeoffLineState(line.takeoff, offers);
+  const units = useUnitSystem(); // U-11: the takeoff's figures are shown in the chosen unit; the saved line is metric
   if (state?.state === "unchecked") return <p className="price-help" data-takeoff-link>Quantity from the 3D model ({line.takeoff.label}). The model is not open, so it cannot be checked now: open Visualise to check it.</p>;
   if (!state || state.state === "current") return <p className="price-help" data-takeoff-link>Quantity from {source} {line.takeoff.label}; it still matches.</p>;
-  if (state.state === "changed") return <div role="status" className="price-warning" data-takeoff-stale><p>{fromModel ? "The 3D model" : "The takeoff"} now says {state.now} {state.unit} for {state.label}; this line is priced at {state.was} {line.takeoff.unit}.</p>
-    <div className="price-actions"><button type="button" className="pill primary" disabled={disabled} onClick={onUpdate}>Update to {state.now} {state.unit}</button><button type="button" className="pill" disabled={disabled} onClick={onUnlink}>Keep my quantity</button></div></div>;
+  if (state.state === "changed") return <div role="status" className="price-warning" data-takeoff-stale><p>{fromModel ? "The 3D model" : "The takeoff"} now says {shownQuantity(state.now, state.unit, units)} for {state.label}; this line is priced at {shownQuantity(state.was, line.takeoff.unit, units)}.</p>
+    <div className="price-actions"><button type="button" className="pill primary" disabled={disabled} onClick={onUpdate}>Update to {shownQuantity(state.now, state.unit, units)}</button><button type="button" className="pill" disabled={disabled} onClick={onUnlink}>Keep my quantity</button></div></div>;
   return <div role="status" className="price-warning" data-takeoff-stale><p>{isMeasurementLink(line.takeoff.itemId) ? <>The takeoff no longer lists {state.label} on its own (it may now be inside an item).</> : <>The takeoff has no counted quantity for {state.label} any more.</>} This line keeps {line.quantity}.</p>
     <div className="price-actions"><button type="button" className="pill" disabled={disabled} onClick={onUnlink}>Keep my quantity</button></div></div>;
 }

@@ -1,0 +1,174 @@
+✖ hours total per cost code and overall, and productivity is quantity per approved hour (6.7498ms)
+✔ an unrecorded installed quantity leaves productivity null, never zero (0.8219ms)
+✔ hours add exactly in hundredths, not as floats (0.4021ms)
+✔ a worker over 24 hours in a day is reported but still counted (1.0906ms)
+✔ exactly 24 hours in a day is not over (0.3005ms)
+✔ the same worker, day and code twice is reported once, and duplicate entry ids are skipped (0.3532ms)
+✔ outputs for an unknown cost code and duplicate output codes are reported; names match as exact text (0.4084ms)
+✔ zero or over-24 hours, three-decimal hours, impossible dates, empty entries and extra keys are rejected, input unchanged (1.3938ms)
+✖ F-10: unapproved hours are counted and shown but productivity uses approved hours only (0.4243ms)
+✖ F-10: an approval dated before the work, a worker approving their own hours and a half-entered approval are reported and not counted as approved (0.5241ms)
+✖ F-10: with no approved hours productivity is null, never a figure from unapproved hours (1.3321ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 7
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 831.2222
+
+✖ failing tests:
+
+test at src\studio\industries\construction\crewTimesheets.test.ts:11:1
+✖ hours total per cost code and overall, and productivity is quantity per approved hour (6.7498ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "approvedBy",
+        "approvedOn"
+      ],
+      "path": [
+        "entries",
+        0
+      ],
+      "message": "Unrecognized keys: \"approvedBy\", \"approvedOn\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "approvedBy",
+        "approvedOn"
+      ],
+      "path": [
+        "entries",
+        1
+      ],
+      "message": "Unrecognized keys: \"approvedBy\", \"approvedOn\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "approvedBy",
+        "approvedOn"
+      ],
+      "path": [
+        "entries",
+        2
+      ],
+      "message": "Unrecognized keys: \"approvedBy\", \"approvedOn\""
+    }
+  ]
+      at summariseTimesheets (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/crewTimesheets.ts:52:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/crewTimesheets.test.ts:12:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at src\studio\industries\construction\crewTimesheets.test.ts:80:1
+✖ F-10: unapproved hours are counted and shown but productivity uses approved hours only (0.4243ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "approvedBy",
+        "approvedOn"
+      ],
+      "path": [
+        "entries",
+        0
+      ],
+      "message": "Unrecognized keys: \"approvedBy\", \"approvedOn\""
+    }
+  ]
+      at summariseTimesheets (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/crewTimesheets.ts:52:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/crewTimesheets.test.ts:81:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\construction\crewTimesheets.test.ts:92:1
+✖ F-10: an approval dated before the work, a worker approving their own hours and a half-entered approval are reported and not counted as approved (0.5241ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "approvedBy",
+        "approvedOn"
+      ],
+      "path": [
+        "entries",
+        0
+      ],
+      "message": "Unrecognized keys: \"approvedBy\", \"approvedOn\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "approvedBy",
+        "approvedOn"
+      ],
+      "path": [
+        "entries",
+        1
+      ],
+      "message": "Unrecognized keys: \"approvedBy\", \"approvedOn\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "approvedBy"
+      ],
+      "path": [
+        "entries",
+        2
+      ],
+      "message": "Unrecognized key: \"approvedBy\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "approvedBy",
+        "approvedOn"
+      ],
+      "path": [
+        "entries",
+        3
+      ],
+      "message": "Unrecognized keys: \"approvedBy\", \"approvedOn\""
+    }
+  ]
+      at summariseTimesheets (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/crewTimesheets.ts:52:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/crewTimesheets.test.ts:93:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\construction\crewTimesheets.test.ts:109:1
+✖ F-10: with no approved hours productivity is null, never a figure from unapproved hours (1.3321ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  undefined !== 0
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/crewTimesheets.test.ts:111:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

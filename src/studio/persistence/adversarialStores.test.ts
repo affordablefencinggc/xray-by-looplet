@@ -295,7 +295,7 @@ test("every persisted data store has an adversarial adapter: a new key family fa
     "xray:model-revisions", "xray:model-issues", "xray:model-presentation"]);
   // Layout, preference, event and marker keys: losing or corrupting one costs a panel position, not work.
   const notDataStores = new Set([
-    "xray:rail-layout", "xray:expand-top-row", "xray:open-project-menu", "xray:last-pane", "xray:design-mode", "xray:open-worksheet", "xray:industry-worksheet", "xray:next-steps-hidden", "xray:monkey-tab", "xray:monkey", "xray:visual-settings-width", "xray:editing-workspace", "xray:draftsman-dock", "xray:assistant-rail",
+    "xray:rail-layout", "xray:expand-top-row", "xray:open-project-menu", "xray:last-pane", "xray:design-mode", "xray:open-worksheet", "xray:industry-worksheet", "xray:next-steps-hidden", "xray:unit-system", "xray:unit-system-changed", "xray:monkey-tab", "xray:monkey", "xray:visual-settings-width", "xray:editing-workspace", "xray:draftsman-dock", "xray:assistant-rail",
     "xray:assistant-rail-toggle", "xray:assistant-panel", "xray:assistant-project-tabs", "xray:top-row", "xray:plan-model-split", "xray:assistant-tab-ui", "xray:assistant-project-ui",
     "xray:assistant-execution-budget", "xray:assistant-diagrams", "xray:assistant-developer-mode", "xray:assistant-cost-rate", "xray:assistant-permissions", "xray:assistant-provider",
     "xray:assistant-context-floor", "xray:workspace-lock", "xray:site-ack", "xray:quote-from", "xray:ncc-reference-library",
@@ -309,6 +309,9 @@ test("every persisted data store has an adversarial adapter: a new key family fa
     "xray:sheets-layout",
     // The half-typed line on the Priced worksheet: losing it costs retyping one line. Hostile bytes, a missing store and a full store give an empty form (typedRate.test.ts, "the half-typed line").
     "xray:typed-rate-draft",
+    // Q-05: which information-requirement rule set a project is checked against: losing it costs choosing it again. Hostile bytes, a foreign
+    // project, an unknown rule set and a store that refuses reads or writes all read as no selection and never throw (informationRequirements.test.ts).
+    "xray:information-requirements",
   ]);
   // Data stores NOT yet under this suite: the honest gap. Each leaves this list by getting an adapter.
   // scale-recovery and project-shelf left this list when adversarialScaleShelf.test.ts covered them; the list is empty and a store that cannot yet be covered goes here by name.

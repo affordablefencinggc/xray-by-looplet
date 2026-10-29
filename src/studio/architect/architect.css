@@ -1300,3 +1300,53 @@
 .architect-header h1 { margin: 0; font-size: 20px; line-height: 1.25; }
 .architect-header p { margin: 0; }
 @media (min-width: 701px) { .architect-header .arch-button-row { flex: 0 0 auto; flex-wrap: nowrap; align-items: center; } }
+
+/* C-07: the marquee on the plan (window to the right, solid; crossing to the left, dashed), and the inspector panel for several selected objects. */
+.arch-marquee {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+.arch-marquee[data-mode="window"] {
+  fill: rgba(40, 126, 117, 0.12);
+  stroke: #287e75;
+}
+.arch-marquee[data-mode="crossing"] {
+  fill: rgba(173, 85, 61, 0.1);
+  stroke: #ad553d;
+  stroke-dasharray: 6 4;
+}
+.arch-multi {
+  margin: 10px 0;
+}
+.arch-multi-summary {
+  margin: 0 0 8px;
+  font-size: 11px;
+  color: #3f4f4b;
+}
+.arch-multi-kind {
+  margin: 0 0 8px;
+  padding: 8px;
+  border: 1px solid #c9d1c8;
+  border-radius: 5px;
+  background: #fdfcf4;
+}
+.arch-multi-kind legend {
+  padding: 0 4px;
+  font-size: 11px;
+  font-weight: 550;
+}
+.arch-multi-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.arch-select-kind-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.arch-select-kind-buttons button {
+  margin-bottom: 0;
+  font-size: 11px;
+}

@@ -1,0 +1,41 @@
+C-07 and U-10: gate results on the branch tip (plain text, real numbers)
+
+Branch: feature/editor-selection in C:\repos\xray-engine-w-editor
+Based on: 3c9f2d913 (the integration tip when the branch was made).
+Code commits: 76d66abd0 (the feature), f4a3fe147 and 85e975b61 (tests only). Tip when the gates ran: 85e975b61, no uncommitted change under src, planning or scripts (the uncommitted files were this change's proof files).
+Machine run: 2026-10-29, Windows 11, node v24.19.0, npm 11.17.0, tsc 5.9.3. No dependency was added.
+
+1. node --experimental-strip-types --test src/studio/architect/architect.test.ts src/studio/architect/ArchitectInspector.scope.test.ts src/studio/architect/ArchitectWorkspace.scope.test.ts
+   56 tests, 56 pass, 0 fail. exit 0.
+   New: 6 tests for selection and 5 for the batch (U-10 and C-07 prefixes) in architect.test.ts, which is already registered. The two scope tests that guard the workspace and inspector stay green.
+
+2. node scripts/run-src-tests.mjs
+   exit 0. 13 batches. 4870 tests, 4869 pass, 0 fail, 1 skipped.
+   The first run of this step, before 85e975b61, failed one test: pdfStyleParity.test.ts "line weights do not collapse in the PDF ... the screen draws each primitive at its declared width" (4870 tests, 1 fail). It matches the source text of DrawingPrimitives.tsx, which this change rewrote (p.id === selected became isSelected(p.id)); 85e975b61 updates that text and nothing else, and this is the run after it. Every gate below ran on 85e975b61.
+   The manifest was not edited: no new test file. Five new source files (selection.ts, batchEdit.ts, MultiSelectionPanel.tsx, AffectedItemsPreview.tsx and its stylesheet).
+
+3. node node_modules/typescript/bin/tsc --noEmit (the compiler npx tsc starts; npx was not on the PATH of the gate script)
+   exit 0, no diagnostics.
+
+4. npm run build
+   exit 0. db:migrate: "DATABASE_URL not set - skipping (the PGLite fallback migrates itself)".
+
+5. Planning suites (assessment, audit-crosswalk, audit-reference-lock, evidence-paths, industry-work/coordination)
+   34 tests, 34 pass, 0 fail.
+
+6. node scripts/proof-expiry.mjs --register
+   15 verified rows: 14 current, 1 expired, 0 unpinned. 43 partial rows with a pinned proof: 14 fresh, 29 stale (they still say partial; what they were proved against has moved).
+   44 ticked rows outside the pricing-rows package: 30 current, 14 expired (a file they list changed since their proof: the behaviour may be fine, the proof is not current), 0 name no code commit, 0 list no files, 0 name a commit this repository does not have.
+   exit 1.
+   Which of those this branch newly expires (tests/newly-expired.mjs, result in tests/newly-expired.txt, run as if 3c9f2d913 were HEAD): as if 3c9f2d913 were HEAD: R-02 (expired at the branch tip: 15 rows; already expired at 3c9f2d913: 14; newly expired by this branch: 1; tests/newly-expired.txt). Merged into the integration tip e36bd114a (a trial merge on a throwaway branch, clean, never pushed; the register there has re-pinned most rows since 3c9f2d913): R-02, C-03, C-04, C-09, C-14, T-07, T-12, D-07 (expired at the branch tip: 8 rows; already expired at e36bd114a: 0; newly expired by this branch: 8; tests/newly-expired-at-merge.txt).
+   They need their harness re-run and verify.mjs re-pinned at the merge tip; I did not re-run them.
+
+7. Python engine suite
+   NOT RUN: no file under engine/python changed.
+
+8. Browser journey (headless Chromium, Playwright, own dev server on port 8127 from this clone)
+   Green, commit 76d66abd0, no uncommitted change in the source paths it exercises: desktop-1280x800 marquee 18, desktop-1280x800 batch 18, desktop-1280x800 delete 8, desktop-1280x800 heading 3, tablet-834x1112 marquee 18, tablet-834x1112 batch 18, tablet-834x1112 delete 8, tablet-834x1112 heading 3 checks; every check passed; 0 browser errors (browser/selection-batch.json). No scenario needed a restart.
+   Red, with the previous ArchitectWorkspace.tsx, ArchitectInspector.tsx and DrawingPrimitives.tsx put back (git show 3c9f2d913:<path>, restored with git show HEAD:<path>; git status under src was empty after): 8 of 8 scenario runs fail a check (browser/selection-batch.red.json).
+
+9. Mutations (runner tests/red-mutations.mjs, result in tests/red-mutations.json)
+   17 of 17 deliberate breaks (10 in selection.ts, 7 in batchEdit.ts) each turn at least one C-07 or U-10 test red. The files are restored and the suite is 38/38 afterwards.

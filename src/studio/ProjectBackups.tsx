@@ -8,7 +8,15 @@ import { createBrowserPlanStore } from "./documents";
 import { createBrowserPhotoStore } from "./evidence";
 import { BACKUP_EXCLUSIONS, MAX_BACKUP_BYTES, backupContents, captureProjectBackup, parseProjectBackup, type ProjectBackup } from "./projectBackup";
 import { projectBackupAccessForProject, readBackupRecords, storeProjectBackup, storeProjectBackupForProject, updateProjectBackupSummaryForProject, type BackupSummary } from "./projectBackupStorage";
+import { checkReferencedFiles, missingFilesSentence, type ReferencedFilePorts, type ReferencedFilesReport } from "./referencedFiles";
+import { ReferencedFiles } from "./ReferencedFilesPanel";
 import "./projectBackups.css";
+
+/** I-10: read each referenced original the way a backup does (the project's own namespace, no migration). */
+function referencePorts(): ReferencedFilePorts {
+  const plans = createBrowserPlanStore(), photos = createBrowserPhotoStore();
+  return { plan: (projectId, revision) => plans.get(projectId, revision), photo: (projectId, id, expected) => photos.get(projectId, id, expected) };
+}
 
 const labels: Record<string, string> = { architecture: "Architectural design and sheet layout", bom: "BOM and review state",
   components: "Component inventory", recipes: "Fencing recipes", sourceTakeoff: "Source takeoff and material rates",
@@ -41,6 +49,7 @@ function BackupLibrary({ onClose }: { onClose: () => void }) {
   const [filter, setFilter] = useState(""), [archived, setArchived] = useState(false);
   const [busy, setBusy] = useState(false), [ready, setReady] = useState(false), [message, setMessage] = useState(""), [error, setError] = useState("");
   const [preview, setPreview] = useState<BackupPreview | null>(null);
+  const [referenceReport, setReferenceReport] = useState<ReferencedFilesReport | null>(null);
   const [renaming, setRenaming] = useState<BackupSummary | null>(null), [newName, setNewName] = useState("");
   const input = useRef<HTMLInputElement>(null), flight = useRef<symbol | null>(null), activeProject = useRef(job.id);
   function backupScopeMatches(projectId: string) {
@@ -80,6 +89,13 @@ function BackupLibrary({ onClose }: { onClose: () => void }) {
     });
     return () => { live = false; };
   }, [job.id]);
+  // I-10: the referenced originals are checked when the dialog opens, whenever the project record changes, and on Check again.
+  async function recheck(projectId: string) {
+    setReferenceReport(null);
+    const report = await checkReferencedFiles(useStudio.getState().job, referencePorts());
+    if (backupScopeMatches(projectId) && report.projectId === projectId) setReferenceReport(report);
+  }
+  useEffect(() => { void recheck(job.id); }, [job.id, job.revision]);
   async function save(projectId: string, backupName: string) {
     await run(projectId, async () => {
       const state = useStudio.getState();
@@ -87,6 +103,9 @@ function BackupLibrary({ onClose }: { onClose: () => void }) {
       if (!state.persistenceHydrated || state.hydrationStatus !== "ready") throw Error("Wait for the workspace to finish restoring before saving a backup.");
       if (state.persistenceError || state.bomPersistenceError || state.inventoryPersistenceError)
         throw Error("Resolve the workspace's save errors before creating a backup, so no working data is omitted.");
+      // I-10: every referenced original is checked first, so all the missing ones are named at once and nothing is captured half-way.
+      const report = await checkReferencedFiles(state.job, referencePorts());
+      if (report.missing.length) throw Error(missingFilesSentence(report));
       const plans = createBrowserPlanStore(), photos = createBrowserPhotoStore();
       const value = await captureProjectBackup(state.job, backupName, {
         records: readBackupRecords, plan: (projectId, revision) => plans.get(projectId, revision), photo: (projectId, id, expected) => photos.get(projectId, id, expected),
@@ -117,6 +136,7 @@ function BackupLibrary({ onClose }: { onClose: () => void }) {
   return <WorkspaceDialog title={`Project backups · ${job.name}`} onClose={() => { if (!flight.current) onClose(); }}>
     <div className="project-backups" aria-busy={busy}>
       <p>Keep a named copy of this project’s committed work and its original files. Backups stay on this device; download a package for storage elsewhere or a later handoff.</p>
+      <ReferencedFiles job={job} report={referenceReport} onCheck={() => void recheck(job.id)} />
       <div className="backup-save-row">
         <label>Backup name<input maxLength={120} value={backupName} onChange={e => setName(e.target.value)} /></label>
         <button className="pill" disabled={busy || !ready || !backupName.trim()} onClick={() => void save(job.id, backupName)}><Save size={16} /> Save project backup</button>

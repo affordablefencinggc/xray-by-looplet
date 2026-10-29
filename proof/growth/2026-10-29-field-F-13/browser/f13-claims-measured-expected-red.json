@@ -1,0 +1,77 @@
+{
+  "schema": "xray.field.f13-claims-measured/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "startedAt": "2026-10-29T07:43:52.402Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "6b7636b2e93834b7f91d5bb1591adf65e9456927",
+    "srcChanges": "M src/studio/industries/construction/constructionForm.ts"
+  },
+  "fixture": {
+    "name": "Synthetic-T11-Room.pdf",
+    "from": "proof/growth/2026-10-22-t11-stock-lengths-packs/fixture/",
+    "bytes": 1716,
+    "sha256": "665319350285a0316ab3b155b79a313267c73c970afacdf677cdfa4cdfa2e06d",
+    "mPerPt": 0.025,
+    "topWallM": 10,
+    "rightWallM": 7.5
+  },
+  "input": "Playwright page.mouse (trusted pointer events) on the drawing for the scale and the runs; locator clicks, typing and native select choice for the forms; installed Chrome, headless, a fresh on-disk profile per run.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "top-wall-measured-and-assigned",
+          "pass": true,
+          "run": "Run 01",
+          "expectedM": 10
+        },
+        {
+          "id": "contract-item-linked-by-choice",
+          "pass": true,
+          "options": [
+            "Not linked to the project's takeoff",
+            "Pipe installed (m)"
+          ],
+          "unit": "m"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-f13-claims-measured-expected-red/desktop-1280x800/01-takeoff-top-wall.png",
+          "label": "Takeoff: the scale locked on the synthetic room drawing and Run 1 traced along the 10 m top wall, assigned to Pipe installed",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 101242,
+          "sha256": "09704259b8427baf0075dc86767820a3e477d36876a133c3d752a1d97be2e83c",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f13-claims-measured-expected-red/desktop-1280x800/02-contract-item-linked.png",
+          "label": "Contract item PIPE linked to the project's takeoff item Pipe installed by choosing it; its unit comes from the takeoff",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 104962,
+          "sha256": "67533307d74d9b48716dde3db2dd51000f2034d31b321d8b3831232dc9929a7f",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-10-29T07:44:06.946Z",
+  "result": "FAIL",
+  "failure": "AssertionError [ERR_ASSERTION]: Progress claims Claim 1, to 2026-09-30: this claim 75.00, cumulative 75.00 Item Unit Cumulative This claim Complete Cumulative amount This claim amount PIPE m 6 6 15% 75.00 75.00 Claim 2, to 2026-10-31: this claim 75.00, cumulative 150.00 Item Unit Cumulative This claim Complete Cumulative amount This claim amount PIPE m 12 6 30% 150.00 75.00 Latest claim against the project's measured takeoff on Synthetic-T11-Room.pdf Item Takeoff item Unit Claimed to date Measured now Counted measurements Not counted PIPE Pipe installed m 12 (claim 2) 10 1 0 No issues reported by this check. A contract item measured by a takeoff item is checked on its latest claim against what that item measures now, in thousandths; only counted measurements (a locked scale on the verified source drawing, no overlap left to review) are included. Each item's cumulative amount is the quantity times the rate, rounded half up to the cent once. A claim's amount is the difference of cumulative amounts, so rounding never builds up. Amounts are in the same currency units as the rates you typed; no currency is assumed. These are arithmetic over your figures, not an assessed or certified claim.\n    at runOne (file:///C:/repos/xray-engine-w-reprove/proof/growth/2026-10-29-field-F-13/browser/f13-claims-measured.mjs:169:12)\n    at async file:///C:/repos/xray-engine-w-reprove/proof/growth/2026-10-29-field-F-13/browser/f13-claims-measured.mjs:209:28"
+}

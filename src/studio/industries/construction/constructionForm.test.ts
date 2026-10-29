@@ -88,3 +88,60 @@ test("calculating does not change the form it is given", () => {
   calculateConstructionForm(given);
   assert.equal(JSON.stringify(given), snapshot);
 });
+
+// F-02: an RFI bound to the project's own source drawing register, not typed text.
+import { industryProjectRecordsFrom } from "../projectRecords.ts";
+import { constructionIssueSentence } from "./constructionIssueText.ts";
+
+const SHA = (n: number) => String(n).repeat(64).slice(0, 64);
+const revision = (documentId: string, revisionLabel: string | null, n: number, supersedesDocumentId: string | null = null) => ({
+  documentId, sourceSha256: SHA(n), revisionLabel, issueDateText: null, metadataConfirmed: true, supersedesDocumentId,
+});
+const register = {
+  schemaVersion: 1 as const,
+  drawings: [
+    { id: "drw-1", title: "Ground floor plan", drawingNumber: "A-101", discipline: "Architectural", currentDocumentId: "doc-p2",
+      revisions: [revision("doc-p1", "P1", 1), revision("doc-p2", "P2", 2, "doc-p1")] },
+    { id: "drw-2", title: "Site plan", drawingNumber: null, discipline: null, currentDocumentId: null,
+      revisions: [revision("doc-s1", "A", 3)] },
+  ],
+};
+const records = industryProjectRecordsFrom({ sourceDrawingRegister: register, documents: [{ id: "doc-p1", name: "A101-P1.pdf" }, { id: "doc-p2", name: "A101-P2.pdf" }, { id: "doc-s1", name: "Site-A.pdf" }] });
+const bound = (documentId: string, over = {}) => rfi({ drawingId: "", drawingRevision: "", sourceDocumentId: documentId, ...over });
+
+test("the project records list each registered drawing with its revisions, their status and the confirmed current issue", () => {
+  assert.deepEqual(records.drawings.map((d) => [d.drawingId, d.label, d.currentDocumentId, d.currentRevisionLabel]), [["drw-1", "A-101", "doc-p2", "P2"], ["drw-2", "Site plan", null, null]]);
+  assert.deepEqual(records.drawings[0].revisions.map((r) => [r.documentId, r.revisionLabel, r.status, r.fileName]), [["doc-p1", "P1", "superseded", "A101-P1.pdf"], ["doc-p2", "P2", "current", "A101-P2.pdf"]]);
+  assert.deepEqual(records.drawings[1].revisions.map((r) => r.status), ["needs-review"]);
+  assert.deepEqual(industryProjectRecordsFrom({ sourceDrawingRegister: undefined, documents: [] }), { drawings: [], takeoff: null, supportingDocuments: [], photos: [] });
+});
+
+test("an RFI linked to a superseded register issue is reported against the register's current issue, with no typed drawing list", () => {
+  const result = calculateConstructionForm(form({ currentRevisions: [], rfis: [bound("doc-p1")] }), records);
+  assert.deepEqual(result.rfiRegister!.issues, [{ kind: "superseded-revision", rfiId: "RFI-1", drawingId: "A-101", askedRevision: "P1", currentRevision: "P2" }]);
+  assert.deepEqual(result.rfiRegister!.links, [{ rfiId: "RFI-1", documentId: "doc-p1", drawingLabel: "A-101", revisionLabel: "P1", revisionStatus: "superseded", fileName: "A101-P1.pdf" }]);
+});
+
+test("the register decides the current issue of a linked drawing: a typed current revision for it is not used", () => {
+  const result = calculateConstructionForm(form({ currentRevisions: [drawing("A-101", "Z")], rfis: [bound("doc-p2")] }), records);
+  assert.deepEqual(result.rfiRegister!.issues, []);
+  assert.equal(result.rfiRegister!.links[0].revisionStatus, "current");
+});
+
+test("a link to an issue no longer in the register, and a drawing with no confirmed current issue, are reported in words", () => {
+  const result = calculateConstructionForm(form({ currentRevisions: [], rfis: [bound("doc-gone", { drawingId: "A-101", drawingRevision: "P2" }), bound("doc-s1", { rfiId: "RFI-2" })] }), records);
+  assert.deepEqual(result.rfiRegister!.issues.map((issue) => issue.kind), ["linked-revision-missing", "current-revision-unconfirmed"]);
+  assert.match(constructionIssueSentence(result.rfiRegister!.issues[0]), /RFI-1 .*no longer in the project's drawing register/);
+  assert.match(constructionIssueSentence(result.rfiRegister!.issues[1]), /RFI-2 .*Site plan.*no confirmed current issue/);
+});
+
+test("without the project records a linked RFI is not trusted: it is reported as missing from the register", () => {
+  const result = calculateConstructionForm(form({ currentRevisions: [], rfis: [bound("doc-p2", { drawingId: "A-101", drawingRevision: "P2" })] }));
+  assert.deepEqual(result.rfiRegister!.issues.map((issue) => issue.kind), ["linked-revision-missing", "unknown-drawing"]);
+});
+
+test("a draft saved before RFIs could be linked still opens, unlinked", () => {
+  const { sourceDocumentId: _drop, ...old } = { ...rfi(), sourceDocumentId: "" };
+  const parsed = constructionFormSchema.parse({ ...createEmptyConstructionForm(), rfis: [old] });
+  assert.equal(parsed.rfis[0].sourceDocumentId, "");
+});

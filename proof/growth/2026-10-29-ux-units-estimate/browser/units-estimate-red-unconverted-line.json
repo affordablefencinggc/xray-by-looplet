@@ -1,0 +1,134 @@
+{
+  "schema": "xray.ux.units-estimate/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "expectRed": true,
+  "startedAt": "2026-10-29T08:41:53.386Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixture": {
+    "path": "proof/growth/2026-10-18-audit-to-az/fixtures/rotation-calibration-two-sheet-synthetic.pdf",
+    "bytes": 2594,
+    "sha256": "f598ba9a34bff3081413c576a092d95349090f31f161634b203a79d0c2b2e6e2"
+  },
+  "source": {
+    "commit": "11bd5ad205d81597a17ba89a83ee65bee7827fb3",
+    "subject": "test(proof): U-11 delivery 2 Estimate browser journey green at both sizes",
+    "srcChanges": "M src/studio/pricing/TypedRateForm.tsx"
+  },
+  "input": "real file chooser, Playwright locator clicks, page.mouse picks on the drawing canvas, keyboard typing; headless installed Chrome; fresh on-disk profile per viewport",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [],
+      "screenshots": [
+        {
+          "file": "runs-red-unconverted-line/desktop-1280x800/01-typed-form-imperial.png",
+          "label": "Imperial: the typed-rate form asks for feet and says the line is saved metric",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 115956,
+          "sha256": "3b7b852005b2dfb59a84bc5ffaebd1ddc37c59eaab65cf344aa0c32e8ee72ed1",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red-unconverted-line/desktop-1280x800/01b-offer-filled-in-feet.png",
+          "label": "Boundary fence chosen from the takeoff: 13.12336 ft filled in",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 115295,
+          "sha256": "cb67d37b2e4aac803407af6ba01e1e12fe05352492b5724c9cb021b5e40ac13d",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red-unconverted-line/desktop-1280x800/02-fence-line-imperial.png",
+          "label": "The line in feet: 13.12 ft x 13.716 = AUD 180.00, still matching the takeoff",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 124773,
+          "sha256": "a2ec3ced6a1358dd1bad5d94116ad324cf7580b4c130f153e08f764077c3046e",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "offers": [
+        "Type it myself",
+        "Boundary fence: 13.12 ft"
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [],
+      "screenshots": [
+        {
+          "file": "runs-red-unconverted-line/tablet-834x1112/01-typed-form-imperial.png",
+          "label": "Imperial: the typed-rate form asks for feet and says the line is saved metric",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 81552,
+          "sha256": "3b5d72bf07723d7accccd7dfc177512bbac3d183cfce1f715ae4dab736ada802",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red-unconverted-line/tablet-834x1112/01b-offer-filled-in-feet.png",
+          "label": "Boundary fence chosen from the takeoff: 13.12336 ft filled in",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 80755,
+          "sha256": "4503d2e5220e2f9c967fc96a562ed4c4513201a9d076dcba1ba248ee06420d06",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red-unconverted-line/tablet-834x1112/02-fence-line-imperial.png",
+          "label": "The line in feet: 13.12 ft x 13.716 = AUD 180.00, still matching the takeoff",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 94634,
+          "sha256": "9620f5853b335c78ce90f5fb1a90ab3b21339725e11011dcc197c00fa2b9abf7",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "offers": [
+        "Type it myself",
+        "Boundary fence: 13.12 ft"
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [
+    {
+      "run": "desktop-1280x800",
+      "error": "Boundary fence 13.12336 ft × 13.716 = AUD 180.00 · tax excluded Typed rate: Boundary fence (ft) · revision 1 · Entered by the estimator · effective 2026-10-29 Typed in X-Ray on 2026-10-29; not from a supplier price sheet Remove this priced line"
+    },
+    {
+      "run": "tablet-834x1112",
+      "error": "Boundary fence 13.12336 ft × 13.716 = AUD 180.00 · tax excluded Typed rate: Boundary fence (ft) · revision 1 · Entered by the estimator · effective 2026-10-29 Typed in X-Ray on 2026-10-29; not from a supplier price sheet Remove this priced line"
+    }
+  ],
+  "finishedAt": "2026-10-29T08:42:20.062Z",
+  "result": "RED-AS-EXPECTED"
+}

@@ -23,6 +23,8 @@ import {
 } from "./model";
 import { rooms, designQuantities } from "./geometry";
 import { AlterationPanel } from "./AlterationPanel";
+import { MultiSelectionPanel, SelectAllOfKind } from "./MultiSelectionPanel";
+import { combineSelection, designObjects } from "./selection.ts";
 import "./designProblems.css";
 
 type ArchitectInspectorDraftScope = { projectId: string; entityId: string };
@@ -205,6 +207,9 @@ export function ArchitectInspector({
   onSelect,
   onDelete,
   problem = null,
+  selection,
+  onSelection,
+  deleteRequest = 0,
 }: {
   project: ArchitectProject;
   selected: string | null;
@@ -214,8 +219,14 @@ export function ArchitectInspector({
   onDelete: () => void;
   /** The workspace's current refusal of an edit, in words, or null. Shown under the number field the person was editing. */
   problem?: string | null;
+  /** C-07: every selected object when there are several; `selected` is the one object when there is exactly one. */
+  selection?: readonly string[];
+  onSelection?: (ids: string[]) => void;
+  /** Counts up each time Delete is pressed on the plan with several objects selected. */
+  deleteRequest?: number;
 }) {
   const [problemOwner, setProblemOwner] = useState<string | null>(null);
+  const picked = selection ?? (selected ? [selected] : []), many = picked.length > 1;
   const p = project,
     w = p.walls.find((w) => w.id === selected),
     o = p.openings.find((o) => o.id === selected),
@@ -243,6 +254,7 @@ export function ArchitectInspector({
     p.id,
     entity?.id ?? room?.id ?? "design-settings:" + level.id,
   );
+  const objects = designObjects(p);
   const layers = (w?.layers ?? []).map((l, i) => (
     <div className="arch-layer" key={l.id}>
       <div className="arch-layer-heading">
@@ -328,7 +340,7 @@ export function ArchitectInspector({
       <header>
         <span className="kicker">PARAMETRIC INSPECTOR</span>
         <h2>
-          {w?.name ??
+          {many ? `${picked.length} objects selected` : w?.name ??
             o?.tag ??
             slab?.name ??
             roof?.name ??
@@ -351,6 +363,8 @@ export function ArchitectInspector({
           Clear selection
         </button>
       )}
+      {onSelection && <SelectAllOfKind project={p} levelId={levelId} selection={picked} onSelection={onSelection} />}
+      {many && onSelection && <MultiSelectionPanel project={p} ids={picked} onChange={onChange} onSelection={onSelection} deleteRequest={deleteRequest} />}
       {w && (
         <>
           <TextField
@@ -758,7 +772,7 @@ export function ArchitectInspector({
           </dl>
         </>
       )}
-      {!selected && (
+      {!selected && !many && (
         <>
           <TextField
             label="Design name"
@@ -803,26 +817,17 @@ export function ArchitectInspector({
       )}
       <details className="arch-design-tree">
         <summary>
-          Design objects ({p.walls.length + p.openings.length + p.slabs.length + p.roofs.length})
+          Design objects ({objects.length})
         </summary>
-        {[
-          ...p.walls,
-          ...p.openings,
-          ...p.slabs,
-          ...p.roofs,
-          ...p.lines,
-          ...p.circles,
-          ...p.arcs,
-          ...p.dimensions,
-          ...(p.freeDimensions ?? []),
-        ].map((e) => (
-          <button key={e.id} aria-pressed={e.id === selected} onClick={() => onSelect(e.id)}>
-            {"tag" in e
-              ? String(e.tag)
-              : "name" in e
-                ? String(e.name)
-                : ("wallId" in e ? "Dimension " : "a" in e && "offset" in e ? "Free dimension " : "center" in e ? "Curve " : "Line ") +
-                  e.id.slice(0, 6)}
+        {objects.map((e) => (
+          <button
+            key={e.id}
+            data-id={e.id}
+            aria-pressed={picked.includes(e.id)}
+            onClick={(event) => (onSelection ? onSelection(combineSelection(picked, [e.id], event.shiftKey ? "add" : event.ctrlKey || event.metaKey ? "toggle" : "replace")) : onSelect(e.id))}
+          >
+            {e.label}
+            {e.kind === "line" || e.kind === "circle" || e.kind === "arc" || e.kind === "dimension" || e.kind === "freeDimension" ? " " + e.id.slice(0, 6) : ""}
           </button>
         ))}
       </details>

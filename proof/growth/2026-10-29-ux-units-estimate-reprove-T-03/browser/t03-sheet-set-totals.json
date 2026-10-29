@@ -1,0 +1,492 @@
+{
+  "schema": "xray.t03.sheet-set-totals/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "startedAt": "2026-10-29T08:46:04.333Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "af665986535cb2dc5b5b5636a47c9c806b45c4b8",
+    "srcChanges": ""
+  },
+  "fixture": {
+    "name": "Synthetic-T03-Sheet-Set.pdf",
+    "bytes": 3322,
+    "sha256": "ffe2cbc6482b69f56c23220261d7b708d828a32fbe4ae33eaffa4c311b38ec47",
+    "pages": 3,
+    "expected": {
+      "rows": [
+        {
+          "name": "Ground floor",
+          "mPerPt": 0.025,
+          "runM": 32.5,
+          "perimeterM": 32.5,
+          "areaM2": 62.5,
+          "count": 3
+        },
+        {
+          "name": "First floor",
+          "mPerPt": 0.025,
+          "runM": 25,
+          "perimeterM": 25,
+          "areaM2": 37.5,
+          "count": 2
+        },
+        {
+          "name": "Site plan",
+          "mPerPt": 0.05,
+          "runM": 47.5,
+          "perimeterM": 0,
+          "areaM2": 0,
+          "count": 4
+        }
+      ],
+      "lengthM": 105,
+      "perimeterM": 57.5,
+      "areaM2": 100,
+      "count": 9
+    }
+  },
+  "input": "Playwright page.mouse (CDP Input.dispatchMouseEvent, pointerType mouse) for every measurement point; locator clicks for items",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "per-sheet-measurements-match-fixture",
+          "pass": true,
+          "sheets": [
+            {
+              "sheet": 1,
+              "name": "Ground floor",
+              "mPerPt": 0.025,
+              "measured": {
+                "lengthM": 32.5,
+                "areaM2": 62.5,
+                "count": 3
+              },
+              "expected": {
+                "lengthM": 32.5,
+                "perimeterM": 32.5,
+                "areaM2": 62.5,
+                "count": 3
+              }
+            },
+            {
+              "sheet": 2,
+              "name": "First floor",
+              "mPerPt": 0.025,
+              "measured": {
+                "lengthM": 25,
+                "areaM2": 37.5,
+                "count": 2
+              },
+              "expected": {
+                "lengthM": 25,
+                "perimeterM": 25,
+                "areaM2": 37.5,
+                "count": 2
+              }
+            },
+            {
+              "sheet": 3,
+              "name": "Site plan",
+              "mPerPt": 0.05,
+              "measured": {
+                "lengthM": 47.5,
+                "areaM2": 0,
+                "count": 4
+              },
+              "expected": {
+                "lengthM": 47.5,
+                "perimeterM": 0,
+                "areaM2": 0,
+                "count": 4
+              }
+            }
+          ]
+        },
+        {
+          "id": "item-totals-on-screen",
+          "pass": true,
+          "items": {
+            "Boundary fence": {
+              "name": "Boundary fence",
+              "bySheet": [
+                {
+                  "sheet": 1,
+                  "quantity": 32.5
+                },
+                {
+                  "sheet": 2,
+                  "quantity": 25
+                },
+                {
+                  "sheet": 3,
+                  "quantity": 47.5
+                }
+              ],
+              "total": 105
+            },
+            "Floor slab": {
+              "name": "Floor slab",
+              "bySheet": [
+                {
+                  "sheet": 1,
+                  "quantity": 62.5
+                },
+                {
+                  "sheet": 2,
+                  "quantity": 37.5
+                }
+              ],
+              "total": 100
+            },
+            "Slab edge": {
+              "name": "Slab edge",
+              "bySheet": [
+                {
+                  "sheet": 1,
+                  "quantity": 32.5
+                },
+                {
+                  "sheet": 2,
+                  "quantity": 25
+                }
+              ],
+              "total": 57.5
+            },
+            "Posts": {
+              "name": "Posts",
+              "bySheet": [
+                {
+                  "sheet": 1,
+                  "quantity": 3
+                },
+                {
+                  "sheet": 2,
+                  "quantity": 2
+                },
+                {
+                  "sheet": 3,
+                  "quantity": 4
+                }
+              ],
+              "total": 9
+            }
+          },
+          "expected": {
+            "lengthM": 105,
+            "perimeterM": 57.5,
+            "areaM2": 100,
+            "count": 9
+          }
+        },
+        {
+          "id": "summary-csv",
+          "pass": true,
+          "file": "takeoff-items-Synthetic-T03-Sheet-Set.csv",
+          "csvSha256": "dfcb28bfe9434acad890621d49f557067efd77e1eedf7d2b952cef1e1fc4fbc4",
+          "totals": {
+            "Boundary fence": 105,
+            "Slab edge": 57.5,
+            "Floor slab": 100,
+            "Posts": 9
+          }
+        },
+        {
+          "id": "reload",
+          "pass": true,
+          "runs": 3,
+          "annotations": 11
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-sheet-1-measured.png",
+          "label": "Sheet 1 (Ground floor) calibrated to its own scale bar and measured",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 95204,
+          "sha256": "14465b6992514c6229831e29426d3dd47ccdc91fe261b4f7f63e7e477b2543f2",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-sheet-2-measured.png",
+          "label": "Sheet 2 (First floor) calibrated to its own scale bar and measured",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 94288,
+          "sha256": "fb3e551787c1d96e14121953ad77abbb472a1458bb554bf90dcdd9d35becad6e",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-sheet-3-measured.png",
+          "label": "Sheet 3 (Site plan) calibrated to its own scale bar and measured",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 93843,
+          "sha256": "c4afaafbd3629cfd94bd6ea57e884aa3081f3bcfd4c4d4a475288aa37c7b896e",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-item-totals.png",
+          "label": "Item totals across the sheet set: fence 105 m, slab edge 57.5 m, slab 100 m2, posts 9",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 113319,
+          "sha256": "7828b9b39a54e1af6bed259370f35266ffec314632a84857a7687f5a2dfbffe1",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/05-after-reload.png",
+          "label": "After reload the item totals are unchanged",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 109667,
+          "sha256": "c35f057e22449cf6ecabf8647bc2bf0e10a46aed2ecff9570b90db1e35c2d2e8",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "per-sheet-measurements-match-fixture",
+          "pass": true,
+          "sheets": [
+            {
+              "sheet": 1,
+              "name": "Ground floor",
+              "mPerPt": 0.025,
+              "measured": {
+                "lengthM": 32.5,
+                "areaM2": 62.5,
+                "count": 3
+              },
+              "expected": {
+                "lengthM": 32.5,
+                "perimeterM": 32.5,
+                "areaM2": 62.5,
+                "count": 3
+              }
+            },
+            {
+              "sheet": 2,
+              "name": "First floor",
+              "mPerPt": 0.025,
+              "measured": {
+                "lengthM": 24.999758446791954,
+                "areaM2": 37.49950578274782,
+                "count": 2
+              },
+              "expected": {
+                "lengthM": 25,
+                "perimeterM": 25,
+                "areaM2": 37.5,
+                "count": 2
+              }
+            },
+            {
+              "sheet": 3,
+              "name": "Site plan",
+              "mPerPt": 0.05,
+              "measured": {
+                "lengthM": 47.49286056764055,
+                "areaM2": 0,
+                "count": 4
+              },
+              "expected": {
+                "lengthM": 47.5,
+                "perimeterM": 0,
+                "areaM2": 0,
+                "count": 4
+              }
+            }
+          ]
+        },
+        {
+          "id": "item-totals-on-screen",
+          "pass": true,
+          "items": {
+            "Boundary fence": {
+              "name": "Boundary fence",
+              "bySheet": [
+                {
+                  "sheet": 1,
+                  "quantity": 32.5
+                },
+                {
+                  "sheet": 2,
+                  "quantity": 25
+                },
+                {
+                  "sheet": 3,
+                  "quantity": 47.49
+                }
+              ],
+              "total": 104.99
+            },
+            "Floor slab": {
+              "name": "Floor slab",
+              "bySheet": [
+                {
+                  "sheet": 1,
+                  "quantity": 62.5
+                },
+                {
+                  "sheet": 2,
+                  "quantity": 37.5
+                }
+              ],
+              "total": 100
+            },
+            "Slab edge": {
+              "name": "Slab edge",
+              "bySheet": [
+                {
+                  "sheet": 1,
+                  "quantity": 32.5
+                },
+                {
+                  "sheet": 2,
+                  "quantity": 25
+                }
+              ],
+              "total": 57.5
+            },
+            "Posts": {
+              "name": "Posts",
+              "bySheet": [
+                {
+                  "sheet": 1,
+                  "quantity": 3
+                },
+                {
+                  "sheet": 2,
+                  "quantity": 2
+                },
+                {
+                  "sheet": 3,
+                  "quantity": 4
+                }
+              ],
+              "total": 9
+            }
+          },
+          "expected": {
+            "lengthM": 105,
+            "perimeterM": 57.5,
+            "areaM2": 100,
+            "count": 9
+          }
+        },
+        {
+          "id": "summary-csv",
+          "pass": true,
+          "file": "takeoff-items-Synthetic-T03-Sheet-Set.csv",
+          "csvSha256": "28e15be247bf448c66cee13cfa8c5f5042b3b1695f026e208ff0c718ad65a469",
+          "totals": {
+            "Boundary fence": 104.993,
+            "Slab edge": 57.5,
+            "Floor slab": 100,
+            "Posts": 9
+          }
+        },
+        {
+          "id": "reload",
+          "pass": true,
+          "runs": 3,
+          "annotations": 11
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-sheet-1-measured.png",
+          "label": "Sheet 1 (Ground floor) calibrated to its own scale bar and measured",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 52161,
+          "sha256": "593d5978855f2b8a3bd372416377317466f2efbeb1cfaa2b6cc4ad46adcaf693",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-sheet-2-measured.png",
+          "label": "Sheet 2 (First floor) calibrated to its own scale bar and measured",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 53515,
+          "sha256": "613f5f2f23548e13bfea81021a8a630721aee635e706e6cbf8a82f1c29c85081",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-sheet-3-measured.png",
+          "label": "Sheet 3 (Site plan) calibrated to its own scale bar and measured",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 54006,
+          "sha256": "46d5ff6c8c75e7e394c068a1bec157d6fd7d30d19ba016885eb716fe6e41a359",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-item-totals.png",
+          "label": "Item totals across the sheet set: fence 105 m, slab edge 57.5 m, slab 100 m2, posts 9",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 67681,
+          "sha256": "bdcc004a0944a26e44b8cd369df495bc2c705150d2889d299b4875da3b9df5e7",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/05-after-reload.png",
+          "label": "After reload the item totals are unchanged",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 67474,
+          "sha256": "a6af9d4b556af503561e3e0c735e64eea0354baaf6e8a8ece04c8555c65fd713",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-29T08:47:25.935Z"
+}

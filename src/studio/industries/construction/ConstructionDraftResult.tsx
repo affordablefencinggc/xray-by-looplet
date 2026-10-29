@@ -30,8 +30,9 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
     {result.rfiRegister && <div data-construction-section="rfi-register">
       <h3>RFI register</h3>
       <p>As of {result.rfiRegister.asOf}: {result.rfiRegister.counts.open} open, {result.rfiRegister.counts.answered} answered, {result.rfiRegister.counts.closed} closed.</p>
+      {result.rfiRegister.links.length > 0 && <ul data-rfi-links="true">{result.rfiRegister.links.map((link) => <li key={link.rfiId} data-rfi-link={link.rfiId} data-rfi-link-status={link.revisionStatus}>RFI {link.rfiId}: drawing {link.drawingLabel} revision {link.revisionLabel}{link.fileName ? ` (${link.fileName})` : ""}, {link.revisionStatus === "current" ? "the current issue" : link.revisionStatus === "superseded" ? "superseded in the project's drawing register" : "not confirmed in the project's drawing register"}.</li>)}</ul>}
       {issueList(result.rfiRegister.issues)}
-      <p className="industry-note">Drawing revisions are matched exactly as typed. The date used for overdue is the as-of date you entered, not today's date.</p>
+      <p className="industry-note">A linked RFI takes its drawing, revision and the current issue from the project's drawing register; a typed one is matched exactly as typed. The date used for overdue is the as-of date you entered, not today's date.</p>
     </div>}
 
     {result.submittalRegister && <div data-construction-section="submittal-register">
@@ -44,8 +45,9 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
           <td>{row.status === "approved" ? "Approved by every reviewer" : row.status === "needs-resubmission" ? "Needs resubmission" : "In review"}</td>
         </tr>)}</tbody>
       </table></div>
+      {result.submittalRegister.files.length > 0 && <ul data-submission-files="true">{result.submittalRegister.files.map((file) => <li key={`${file.submittalId}-${file.revisionNumber}`} data-submission-file-row={`${file.submittalId}/${file.revisionNumber}`}>Submittal {file.submittalId} revision {file.revisionNumber}: {file.title}{file.fileName ? ` (${file.fileName})` : ""}, fingerprint {file.sha256.slice(0, 12)}..., from the project's supporting documents.</li>)}</ul>}
       {issueList(result.submittalRegister.issues)}
-      <p className="industry-note">Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered.</p>
+      <p className="industry-note">A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered.</p>
     </div>}
 
     {result.inspectionTestPlan && <div data-construction-section="inspection-test-plan">
@@ -58,38 +60,55 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
     {result.asBuiltMarkup && <div data-construction-section="as-built-markup">
       <h3>As-built redlines</h3>
       <p>{result.asBuiltMarkup.redlineCount} redlines, {result.asBuiltMarkup.linkedRedlineCount} linked to a current drawing and object.</p>
+      {result.asBuiltMarkup.links.length > 0 && <ul data-redline-links="true">{result.asBuiltMarkup.links.map((link) => {
+        const at = (point: { x: number; y: number } | null) => point === null ? "" : `(${Number(point.x.toFixed(1))}, ${Number(point.y.toFixed(1))})`;
+        const what = link.change === "add" ? `adds an object at ${at(link.to)}` : link.change === "remove" ? `removes ${link.target?.label ?? "an object no longer on the issue"}` : `moves ${link.target?.label ?? "an object no longer on the issue"} from ${at(link.from)} to ${at(link.to)}`;
+        return <li key={link.redlineId} data-redline-link={link.redlineId}>Redline {link.redlineId} on drawing {link.drawingLabel} revision {link.revisionLabel}{link.fileName ? ` (${link.fileName})` : ""}, {link.revisionStatus === "current" ? "the current issue" : link.revisionStatus === "superseded" ? "superseded in the register" : "not confirmed in the register"}: {what}{link.markup ? `, as marked by ${link.markup.label}` : ""}.</li>;
+      })}</ul>}
       {issueList(result.asBuiltMarkup.issues)}
-      <p className="industry-note">A redline is a proposed change, not an approved drawing change. It links to an exact drawing revision and never edits the drawing. Drawing revisions and object names are matched exactly as typed.</p>
+      <p className="industry-note">A redline is a proposed change, not an approved drawing change, and never edits the drawing. A linked redline takes its drawing, revision, object and positions from the project (positions in the drawing's own page units); a typed one is matched exactly as typed.</p>
     </div>}
 
     {result.deliveryReceiving && <div data-construction-section="delivery-receiving">
       <h3>Delivery receiving</h3>
-      {result.deliveryReceiving.orders.map((order) => <div className="industry-table-wrap" key={order.orderId} tabIndex={0} role="region" aria-label={`Order ${order.orderId} receiving table`}><table>
-        <caption>Order {order.orderId}: what was ordered, delivered, rejected and accepted</caption>
-        <thead><tr><th>Item</th><th>Unit</th><th>Ordered</th><th>Delivered</th><th>Rejected</th><th>Accepted</th><th>Outstanding</th><th>Position</th></tr></thead>
-        <tbody>{order.lines.map((line) => <tr key={line.itemCode}>
-          <td>{line.itemCode}</td><td>{line.unit}</td><td>{line.orderedQty}</td><td>{line.deliveredQty}</td><td>{line.rejectedQty}</td><td>{line.acceptedQty}</td><td>{line.outstandingQty}</td>
-          <td>{line.position === "complete" ? "Complete" : line.position === "short" ? "Short" : "Over"}</td>
-        </tr>)}</tbody>
-      </table></div>)}
+      {result.deliveryReceiving.orders.map((order) => <div key={order.orderId}>
+        <div className="industry-table-wrap" tabIndex={0} role="region" aria-label={`Order ${order.orderId} receiving table`}><table>
+          <caption>Order {order.orderId}: what was ordered, delivered, rejected, returned and kept</caption>
+          <thead><tr><th>Item</th><th>Unit</th><th>Ordered</th><th>Delivered</th><th>Rejected</th><th>Accepted</th><th>Returned</th><th>Kept</th><th>Position</th></tr></thead>
+          <tbody>{order.lines.map((line) => <tr key={line.itemCode} data-delivery-item={`${order.orderId}/${line.itemCode}`}>
+            <td>{line.itemCode}</td><td>{line.unit}</td><td>{line.orderedQty}</td><td>{line.deliveredQty}</td><td>{line.rejectedQty}</td><td>{line.acceptedQty}</td><td>{line.returnedQty}</td><td>{line.keptQty}</td>
+            {/* Short carries the outstanding quantity; over carries how much more was kept than ordered. */}
+            <td>{line.position === "complete" ? "Complete" : line.position === "short" ? `Short by ${line.outstandingQty}` : `Over by ${(Math.round(line.keptQty * 1000) - Math.round(line.orderedQty * 1000)) / 1000}`}</td>
+          </tr>)}</tbody>
+        </table></div>
+        <div className="industry-table-wrap" tabIndex={0} role="region" aria-label={`Order ${order.orderId} invoicing table`}><table>
+          <caption>Order {order.orderId}: what was kept against what was invoiced (invoices minus credit notes)</caption>
+          <thead><tr><th>Item</th><th>Unit</th><th>Kept</th><th>Invoiced</th><th>Invoice</th></tr></thead>
+          <tbody>{order.lines.map((line) => <tr key={line.itemCode} data-delivery-invoice={`${order.orderId}/${line.itemCode}`}>
+            <td>{line.itemCode}</td><td>{line.unit}</td><td>{line.keptQty}</td><td>{line.invoicedQty}</td>
+            <td>{line.invoicePosition === "matched" ? "Matches kept" : line.invoicePosition === "over-invoiced" ? `Over by ${line.overInvoicedQty}` : `${line.uninvoicedQty} not invoiced yet`}</td>
+          </tr>)}</tbody>
+        </table></div>
+      </div>)}
+      {result.deliveryReceiving.rejections.length > 0 && <ul data-delivery-rejections="true">{result.deliveryReceiving.rejections.map((rejection, index) => <li key={index}>Docket {rejection.docketNumber} ({rejection.deliveredOn}, received by {rejection.receivedBy}): {rejection.rejectedQty} {rejection.unit} of {rejection.itemCode} rejected, {rejection.reason === null ? "no reason recorded" : `reason: ${rejection.reason}`}.</li>)}</ul>}
       {issueList(result.deliveryReceiving.issues)}
-      <p className="industry-note">Accepted is delivered minus rejected, added in exact thousandths. Short and over are shown, not judged. A line in another unit is reported and never converted. These compare your typed order and docket figures; they do not inspect the goods.</p>
+      <p className="industry-note">Accepted is delivered minus rejected, kept is accepted minus returned, and invoiced is invoices minus credit notes, all added in exact thousandths. Short and over are shown, not judged; invoicing more than was kept is reported. A line in another unit is reported and never converted. These compare your typed order, docket, return and invoice figures; they do not inspect the goods or read a supplier system.</p>
     </div>}
 
     {result.crewTimesheets && <div data-construction-section="crew-timesheets">
       <h3>Crew timesheets</h3>
-      <p>{result.crewTimesheets.totalHours} hours in total.</p>
+      <p>{result.crewTimesheets.totalHours} hours in total, {result.crewTimesheets.approvedHours} approved.</p>
       <div className="industry-table-wrap" tabIndex={0} role="region" aria-label="Hours by cost code"><table>
         <caption>Hours and productivity for each cost code</caption>
-        <thead><tr><th>Cost code</th><th>Hours</th><th>Unit</th><th>Installed</th><th>Per hour</th></tr></thead>
-        <tbody>{result.crewTimesheets.byCostCode.map((row) => <tr key={row.costCode}>
-          <td>{row.costCode}</td><td>{row.totalHours}</td><td>{row.unit ?? "Unknown"}</td>
-          <td>{row.installedQty === null ? "Unknown" : row.installedQty}</td>
+        <thead><tr><th>Cost code</th><th>Hours</th><th>Approved</th><th>Not approved</th><th>Unit</th><th>Installed</th><th>Per approved hour</th></tr></thead>
+        <tbody>{result.crewTimesheets.byCostCode.map((row) => <tr key={row.costCode} data-timesheet-code={row.costCode}>
+          <td>{row.costCode}</td><td>{row.totalHours}</td><td>{row.approvedHours}</td><td>{row.unapprovedHours}</td><td>{row.unit ?? "Unknown"}</td>
+          <td>{row.installedQty === null ? "Unknown" : row.installedQty}{row.installedFrom ? ` (measured: ${row.installedFrom.takeoffName})` : ""}</td>
           <td>{row.productivityPerHour === null ? "Unknown" : Number(row.productivityPerHour.toFixed(3))}</td>
         </tr>)}</tbody>
       </table></div>
       {issueList(result.crewTimesheets.issues)}
-      <p className="industry-note">Hours are added in exact hundredths. Productivity is the installed quantity divided by the hours and only appears where you entered an installed quantity: otherwise it is Unknown, not zero. These total what you typed; they do not verify attendance or work done.</p>
+      <p className="industry-note">Hours are added in exact hundredths. Productivity is the installed quantity divided by the approved hours: it is Unknown, not zero, without an installed quantity or approved hours. A linked cost code reads its installed quantity from the project's takeoff, counting only measurements on a locked scale on the verified source drawing. An approval is a typed name and date, not a sign-in; nothing verifies attendance or work done.</p>
     </div>}
 
     {result.siteSafety && <div data-construction-section="site-safety">
@@ -108,8 +127,15 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
           <td>{row.itemCode}</td><td>{row.unit}</td><td>{row.cumulativeQty}</td><td>{row.thisClaimQty}</td><td>{row.percentComplete}%</td><td>{money(row.cumulativeMinor)}</td><td>{money(row.thisClaimMinor)}</td>
         </tr>)}</tbody>
       </table></div>)}
+      {result.progressClaims.measured.length > 0 && <div className="industry-table-wrap" tabIndex={0} role="region" aria-label="Claimed against measured table"><table data-claim-measured="true">
+        <caption>Latest claim against the project's measured takeoff{result.progressClaims.measured[0]?.documentName ? ` on ${result.progressClaims.measured[0].documentName}` : ""}</caption>
+        <thead><tr><th>Item</th><th>Takeoff item</th><th>Unit</th><th>Claimed to date</th><th>Measured now</th><th>Counted measurements</th><th>Not counted</th></tr></thead>
+        <tbody>{result.progressClaims.measured.map((row) => <tr key={row.itemCode} data-claim-measured-item={row.itemCode}>
+          <td>{row.itemCode}</td><td>{row.takeoffName}</td><td>{row.unit}</td><td>{row.claimedQty} (claim {row.claimNumber})</td><td>{row.measuredQty}</td><td>{row.countedMeasurements}</td><td>{row.notCounted}</td>
+        </tr>)}</tbody>
+      </table></div>}
       {issueList(result.progressClaims.issues)}
-      <p className="industry-note">Each item's cumulative amount is the quantity times the rate, rounded half up to the cent once. A claim's amount is the difference of cumulative amounts, so rounding never builds up. Amounts are in the same currency units as the rates you typed; no currency is assumed. These are arithmetic over your figures, not an assessed or certified claim.</p>
+      <p className="industry-note">A contract item measured by a takeoff item is checked on its latest claim against what that item measures now, in thousandths; only counted measurements (a locked scale on the verified source drawing, no overlap left to review) are included. Each item's cumulative amount is the quantity times the rate, rounded half up to the cent once. A claim's amount is the difference of cumulative amounts, so rounding never builds up. Amounts are in the same currency units as the rates you typed; no currency is assumed. These are arithmetic over your figures, not an assessed or certified claim.</p>
     </div>}
 
     {result.temporaryWorksAndLifts && <div data-construction-section="temporary-works-lifts">
@@ -124,7 +150,18 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
         </tr>)}</tbody>
       </table></div>}
       {issueList(result.temporaryWorksAndLifts.issues)}
-      <p className="industry-note">Hook load is the load plus rigging plus hook block, added in exact grams. Capacity is read from the chart at the first radius at or beyond the planned radius, never interpolated, so it errs towards the lower figure. A hook load equal to the capacity is within it. This compares the figures you typed; it is not a lift plan or an engineering check.</p>
+      {result.temporaryWorksAndLifts.packages.length > 0 && <div className="industry-table-wrap" tabIndex={0} role="region" aria-label="Calculation packages table"><table>
+        <caption>Each temporary works item and the calculation package it relies on</caption>
+        <thead><tr><th>Item</th><th>Calculation package</th><th>In the project</th><th>Status</th></tr></thead>
+        <tbody>{result.temporaryWorksAndLifts.packages.map((row) => <tr key={row.itemId} data-tw-package={row.itemId} data-tw-package-status={row.status}>
+          <td>{row.itemId}</td>
+          <td>{row.title ?? "None linked"}{row.fileName ? ` (${row.fileName})` : ""}</td>
+          <td>{row.reviewState === null ? "-" : row.reviewState === "confirmed-current" ? "Confirmed current" : row.reviewState === "superseded" ? "Older evidence" : "Needs review"}</td>
+          <td>{row.status === "checked" ? "Checked: confirmed current, file unchanged" : row.status === "not-linked" ? "Not linked" : row.status === "missing" ? "No longer in the project" : row.status === "not-reviewed" ? "Not yet confirmed" : row.status === "superseded" ? "Older evidence" : "File changed"}</td>
+        </tr>)}</tbody>
+      </table></div>}
+      {result.temporaryWorksAndLifts.packages.length > 0 && <div data-tw-package-issues="true">{issueList(result.temporaryWorksAndLifts.packageIssues)}</div>}
+      <p className="industry-note">A calculation package is read from the project's supporting documents: it counts as checked only when the operator has confirmed it current there and the file still has the fingerprint it was registered with. Nothing here reads or checks the calculations themselves. Hook load is the load plus rigging plus hook block, added in exact grams. Capacity is read from the chart at the first radius at or beyond the planned radius, never interpolated, so it errs towards the lower figure. A hook load equal to the capacity is within it. This compares the figures you typed; it is not a lift plan or an engineering check.</p>
     </div>}
 
     {result.offlinePackage && <div data-construction-section="offline-package">
@@ -158,15 +195,20 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
           <td>{row.hoursLost === null ? "Unknown" : row.hoursLost}</td><td>{row.attachmentCount}</td>
         </tr>)}</tbody>
       </table></div>
+      {result.dailySiteReports.photos.length > 0 && <ul data-dsr-photos="true">{result.dailySiteReports.photos.map((photo, index) => <li key={`${photo.reportId}-${index}`}>Report {photo.reportId}: stored photo {photo.name} (fingerprint {photo.sha256.slice(0, 12)}...), captured {photo.capturedAt}.</li>)}</ul>}
       {issueList(result.dailySiteReports.issues)}
-      <p className="industry-note">Labour hours are workers times hours each, and all hours are added in exact hundredths. Weather hours lost is Unknown unless the author stated it, and is never filled in from a forecast. An attachment's date is the date as written in its own time zone. This is a record of what you typed, not a verified progress or safety statement.</p>
+      <p className="industry-note">An attachment linked to a stored photo takes its file name and fingerprint from the photo kept in this project. Labour hours are workers times hours each, and all hours are added in exact hundredths. Weather hours lost is Unknown unless the author stated it, and is never filled in from a forecast. An attachment's date is the date as written in its own time zone. This is a record of what you typed, not a verified progress or safety statement.</p>
     </div>}
 
     {result.punchList && <div data-construction-section="punch-list">
       <h3>Punch list</h3>
       <p>As of {result.punchList.asOf}: {result.punchList.counts.open} open, {result.punchList["counts"]["in-progress"]} in progress, {result.punchList.counts.closed} closed.</p>
+      {(result.punchList.locations.length > 0 || result.punchList.photos.length > 0) && <ul data-punch-records="true">
+        {result.punchList.locations.map((location) => <li key={`loc-${location.taskId}`} data-punch-location={location.taskId}>Task {location.taskId} is on drawing {location.drawingLabel} revision {location.revisionLabel}{location.fileName ? ` (${location.fileName})` : ""} at ({Number(location.point.x.toFixed(1))}, {Number(location.point.y.toFixed(1))}), as marked by {location.mark.label}.</li>)}
+        {result.punchList.photos.map((photo, index) => <li key={`photo-${photo.taskId}-${index}`} data-punch-photo={photo.taskId}>Task {photo.taskId} was closed with stored photo {photo.name} (fingerprint {photo.sha256.slice(0, 12)}...), captured {photo.capturedAt}.</li>)}
+      </ul>}
       {issueList(result.punchList.issues)}
-      <p className="industry-note">A task closes only with who closed it, when, and at least one piece of evidence with its fingerprint. A task due on the as-of date is not overdue. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed.</p>
+      <p className="industry-note">A task closes only with who closed it, when, and at least one piece of evidence with its fingerprint: a photo kept in this project, or a typed fingerprint. A located task's point is the mark drawn on the drawing issue, in the drawing's own page units. A task due on the as-of date is not overdue. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed.</p>
     </div>}
 
     {!result.rfiRegister && !result.submittalRegister && !result.inspectionTestPlan && !result.asBuiltMarkup && !result.deliveryReceiving && !result.crewTimesheets && !result.siteSafety && !result.progressClaims && !result.temporaryWorksAndLifts && !result.offlinePackage && !result.syncConflicts && !result.dailySiteReports && !result.punchList && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate construction draft.</p>}

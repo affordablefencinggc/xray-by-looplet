@@ -1,0 +1,43 @@
+{
+  "schema": "xray.q07.export-staleness/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "startedAt": "2026-10-29T08:33:38.144Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "aud": {
+      "path": "proof/growth/2026-10-22-e14-cost-control/fixtures/e14-aud.csv",
+      "sha256": "4a3bc663ec0730a70cc028b1e34e5c8ac4d7a28dcc2f8dd1766aeba1169eaecc"
+    }
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "after exporting the takeoff summary it is listed as current with its SHA-256",
+      "file": "runs/desktop-1280x800/01-export-listed-current.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 86234,
+      "sha256": "9d0e6da5975fc96a87bca12e046b00eebd8a0c676b51f2dc3a80ac7066029dd8"
+    }
+  ],
+  "browserErrors": [],
+  "result": "FAIL",
+  "source": {
+    "commit": "004329fade6fd25012ad3b7623ac225f90802690",
+    "subject": "docs(countdown): refresh after wave 4 # checkpoint: wave4-countdown",
+    "changes": "M src/studio/exportLog.ts"
+  },
+  "checks": [],
+  "failure": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'current'\n- 'out-of-date'\n",
+  "finishedAt": "2026-10-29T08:33:55.684Z",
+  "redRun": {
+    "brokenFile": "src/studio/exportLog.ts",
+    "from": "if (now > entry.revision) return { state: \"out-of-date\", text:",
+    "to": "if (now > entry.revision) return { state: \"current\", text:",
+    "harnessExit": 1,
+    "expected": "the harness fails"
+  }
+}

@@ -63,7 +63,7 @@ test("line weights do not collapse in the PDF, no stroke has a zero width, and t
   assert.ok(new Set(pdfStrokes.map(s => s.width.toFixed(2))).size >= 3, "at least three distinct line weights survive into the PDF");
   assert.ok(pdfStrokes.every(s => s.width > 0), "no stroke is drawn at zero width");
   const screen = (await import("node:fs")).readFileSync(new URL("./DrawingPrimitives.tsx", import.meta.url), "utf8");
-  assert.ok(screen.includes("(p.width ?? 10)") && screen.includes("p.id === selected ? Math.max(p.width ?? 10, 24)"), "the screen draws a primitive at its declared width, wider only when selected");
+  assert.ok(screen.includes("(p.width ?? 10)") && screen.includes("isSelected(p.id) ? Math.max(p.width ?? 10, 24)"), "the screen draws a primitive at its declared width, wider only when selected");
 });
 
 // ---------------------------------------------------------------------------------------------------------------------------------------
