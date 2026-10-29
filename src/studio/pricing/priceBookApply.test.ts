@@ -145,17 +145,112 @@ test("apply removes the lines and records an exact undo; undo puts the same line
   const { lib, bookId, lines } = fixture();
   const removed = applyPriceBookRemoval(lib, planPriceBookRemoval(lib, { bookId, keptLineIds: [lines[1]] }), "2026-11-05T00:00:00.000Z");
   assert.deepEqual(removed.worksheet.map((l) => l.id), [lines[1]]);
-  assert.equal(removed.lastRemoval?.lines.length, 2);
+  assert.equal(removed.removals?.at(-1)?.lines.length, 2);
   const store = new Map<string, string>(), port = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) };
   let session = readPriceBooks(port, lib.jobId);
   session = persistPriceBooks(port, session, { ...removed, revision: session.value.revision + 1 });
   const reloaded = readPriceBooks(port, lib.jobId).value;
-  assert.equal(reloaded.lastRemoval?.lines.length, 2, "the undo record is kept with the project");
+  assert.equal(reloaded.removals?.at(-1)?.lines.length, 2, "the undo record is kept with the project");
   const restored = undoPriceBookRemoval(reloaded);
   assert.deepEqual(restored.worksheet.map((l) => l.id), lines, "the same lines, in their original order");
   assert.deepEqual(restored.worksheet, lib.worksheet.map((l) => ({ ...l })), "byte for byte");
-  assert.equal(restored.lastRemoval, undefined);
+  assert.equal(restored.removals, undefined);
   assert.throws(() => undoPriceBookRemoval(restored), /no price book removal to undo/i);
+});
+
+// E-06 (third slice): more than the last removal can be undone, newest first, and a removal can archive the book it emptied.
+test("several removals are kept and undone newest first, each putting its lines back exactly, also after a reload", async () => {
+  const { planPriceBookRemoval, applyPriceBookRemoval, undoPriceBookRemoval, removalHistory } = await import("./priceBookApply.ts");
+  let { lib, bookId, lines } = fixture();
+  const other = appendPriceBookRevision(lib, { ...rev1, metadata: { ...rev1.metadata, supplier: "Other supplier" } }, "Other", null, makeId, "2026-10-03T00:00:00.000Z");
+  const otherId = other.books[1].id;
+  lib = addPricedLine(other, otherId, 1, 3, "2", makeId, "2026-10-04T00:00:00.000Z");
+  lib = addPricedLine(lib, bookId, 1, 2, "7", makeId, "2026-10-05T00:00:00.000Z");
+  const original = lib.worksheet.map((l) => ({ ...l }));
+  // 1: Book's first and third lines. 2: the Other book's line. 3: Book's remaining two lines.
+  const first = applyPriceBookRemoval(lib, planPriceBookRemoval(lib, { bookId, keptLineIds: [lines[1], original[4].id] }), "2026-11-05T00:00:00.000Z");
+  const second = applyPriceBookRemoval(first, planPriceBookRemoval(first, { bookId: otherId }), "2026-11-06T00:00:00.000Z");
+  const third = applyPriceBookRemoval(second, planPriceBookRemoval(second, { bookId }), "2026-11-07T00:00:00.000Z");
+  assert.deepEqual(third.worksheet, []);
+  assert.deepEqual(removalHistory(third).map((r) => [r.bookId, r.lines.length, r.removedAt]),
+    [[bookId, 2, "2026-11-05T00:00:00.000Z"], [otherId, 1, "2026-11-06T00:00:00.000Z"], [bookId, 2, "2026-11-07T00:00:00.000Z"]], "oldest first, all three kept");
+  const store = new Map<string, string>(), port = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) };
+  const session = readPriceBooks(port, lib.jobId);
+  persistPriceBooks(port, session, { ...third, revision: session.value.revision + 1 });
+  const reloaded = readPriceBooks(port, lib.jobId).value;
+  assert.equal(removalHistory(reloaded).length, 3, "the history is kept with the project");
+  const back2 = undoPriceBookRemoval(reloaded);
+  assert.deepEqual(back2.worksheet, second.worksheet, "the newest undo gives the worksheet as it was before the third removal");
+  const back1 = undoPriceBookRemoval(back2);
+  assert.deepEqual(back1.worksheet, first.worksheet, "then as it was before the second");
+  const back0 = undoPriceBookRemoval(back1);
+  assert.deepEqual(back0.worksheet, original, "and then exactly the original lines, in their places");
+  assert.equal(removalHistory(back0).length, 0);
+  assert.throws(() => undoPriceBookRemoval(back0), /no price book removal to undo/i);
+});
+
+test(`the ${10} most recent removals are kept; an older one drops out of the history and its lines stay removed`, async () => {
+  const { planPriceBookRemoval, applyPriceBookRemoval, undoPriceBookRemoval, removalHistory, PRICE_BOOK_REMOVAL_HISTORY } = await import("./priceBookApply.ts");
+  assert.equal(PRICE_BOOK_REMOVAL_HISTORY, 10);
+  let { lib, bookId } = fixture();
+  for (let i = 0; i < 8; i++) lib = addPricedLine(lib, bookId, 1, 2, String(i + 10), makeId, "2026-10-06T00:00:00.000Z");
+  const ids = lib.worksheet.map((l) => l.id);
+  assert.equal(ids.length, 11);
+  for (const id of ids) lib = applyPriceBookRemoval(lib, planPriceBookRemoval(lib, { bookId, keptLineIds: ids.filter((other) => other !== id) }));
+  assert.deepEqual(lib.worksheet, []);
+  assert.equal(removalHistory(lib).length, 10);
+  for (let i = 0; i < 10; i++) lib = undoPriceBookRemoval(lib);
+  assert.deepEqual(lib.worksheet.map((l) => l.id), ids.slice(1), "ten lines are back in order; the first removal is no longer undoable");
+  assert.throws(() => undoPriceBookRemoval(lib), /no price book removal to undo/i);
+});
+
+test("a removal can archive the book it emptied; undo puts the lines back and makes the book active again", async () => {
+  const { planPriceBookRemoval, applyPriceBookRemoval, undoPriceBookRemoval, removalHistory } = await import("./priceBookApply.ts");
+  const { lib, bookId, lines } = fixture();
+  const plan = planPriceBookRemoval(lib, { bookId });
+  assert.equal(plan.archiveBlocked, null);
+  const removed = applyPriceBookRemoval(lib, plan, "2026-11-05T00:00:00.000Z", { archive: true });
+  assert.equal(removed.books[0].archived, true, "the removed book is archived");
+  assert.equal(removalHistory(removed).at(-1)?.archivedBook, true);
+  assert.deepEqual(removed.worksheet, []);
+  const restored = undoPriceBookRemoval(removed);
+  assert.equal(restored.books[0].archived, false, "undo restores the book");
+  assert.deepEqual(restored.worksheet.map((l) => l.id), lines);
+  assert.deepEqual(restored.books, lib.books, "the book is exactly as it was");
+  // Without the option the book stays active, as before.
+  assert.equal(applyPriceBookRemoval(lib, plan).books[0].archived, false);
+});
+
+test("the book is not archived while anything still uses it, or when it is archived already; a refused archive changes nothing", async () => {
+  const { planPriceBookRemoval, applyPriceBookRemoval } = await import("./priceBookApply.ts");
+  const { editPriceBook } = await import("./priceBooks.ts");
+  const { setBomMapping } = await import("./bomPricing.ts");
+  const { lib, bookId, lines } = fixture();
+  const keeping = planPriceBookRemoval(lib, { bookId, keptLineIds: [lines[0]] });
+  assert.match(keeping.archiveBlocked!, /1 line you keep still uses Book/);
+  assert.throws(() => applyPriceBookRemoval(lib, keeping, undefined, { archive: true }), /still uses Book/);
+  const mapped = setBomMapping(lib, { key: "POST", bookId, bookRevision: 1, sourceLine: 2, factor: "1", rounding: "exact" });
+  assert.match(planPriceBookRemoval(mapped, { bookId }).archiveBlocked!, /material register mapping still uses Book/);
+  const archived = editPriceBook(lib, bookId, { archived: true });
+  assert.match(planPriceBookRemoval(archived, { bookId }).archiveBlocked!, /already archived/);
+  const before = JSON.stringify(lib);
+  assert.throws(() => applyPriceBookRemoval(lib, keeping, undefined, { archive: true }));
+  assert.equal(JSON.stringify(lib), before);
+});
+
+test("a removal saved before the history existed (lastRemoval) still loads and undoes, and a new removal keeps it in the history", async () => {
+  const { planPriceBookRemoval, applyPriceBookRemoval, undoPriceBookRemoval, removalHistory } = await import("./priceBookApply.ts");
+  const { priceBookLibrarySchema } = await import("./priceBooks.ts");
+  const { lib, bookId, lines } = fixture();
+  const removedLine = lib.worksheet[0];
+  const legacy = priceBookLibrarySchema.parse({ ...lib, revision: lib.revision + 1, worksheet: lib.worksheet.slice(1),
+    lastRemoval: { bookId, removedAt: "2026-10-20T00:00:00.000Z", lines: [{ index: 0, line: removedLine }] } });
+  assert.deepEqual(removalHistory(legacy).map((r) => r.removedAt), ["2026-10-20T00:00:00.000Z"]);
+  assert.deepEqual(undoPriceBookRemoval(legacy).worksheet.map((l) => l.id), lines, "the old record undoes as before");
+  const next = applyPriceBookRemoval(legacy, planPriceBookRemoval(legacy, { bookId, keptLineIds: [lines[2]] }), "2026-11-05T00:00:00.000Z");
+  assert.equal(next.lastRemoval, undefined, "the old field is folded into the history");
+  assert.deepEqual(removalHistory(next).map((r) => r.removedAt), ["2026-10-20T00:00:00.000Z", "2026-11-05T00:00:00.000Z"]);
+  assert.deepEqual(undoPriceBookRemoval(undoPriceBookRemoval(next)).worksheet.map((l) => l.id), lines);
 });
 
 test("removal is refused when nothing would go, when the preview is stale, and undo refuses when a removed line's identity is back", async () => {
@@ -176,5 +271,6 @@ test("Estimate shows the removal section beside the apply section, with its prev
   const host = readFileSync(new URL("./ApplyRevisionSection.tsx", import.meta.url), "utf8"), section = readFileSync(new URL("./RemovePriceBookSection.tsx", import.meta.url), "utf8");
   assert.match(host, /<RemovePriceBookSection library=\{library\} disabled=\{disabled\} onSave=\{onSave\} \/>/);
   assert.equal((host.match(/\{removal\}/g) ?? []).length, 2, "shown both when an apply is possible and when it is not");
-  for (const wanted of ["Preview removal", "Keep this line", "Undo last removal", "applyPriceBookRemoval(library, plan)", "undoPriceBookRemoval(library)"]) assert.ok(section.includes(wanted), wanted);
+  for (const wanted of ["Preview removal", "Keep this line", "Undo last removal", "applyPriceBookRemoval(library, plan, undefined, { archive: archive && !plan.archiveBlocked })", "undoPriceBookRemoval(library)",
+    "removalHistory(library)", "data-removal-history", "Archive the book after removing"]) assert.ok(section.includes(wanted), wanted);
 });

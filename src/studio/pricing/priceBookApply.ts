@@ -89,7 +89,22 @@ export function undoPriceBookApply(library: PriceBookLibrary): PriceBookLibrary 
  * exactly, with its position, so the removal can be undone. Nothing else in the library changes; the price book itself stays in the library.
  */
 export type RemovalEntry = { lineId: string; stockCode: string; status: "remove" | "kept-manual" | "skipped"; reason?: string; rate: number; quantity: string };
-export type RemovalPlan = { bookId: string; libraryRevision: number; entries: RemovalEntry[]; counts: { remove: number; keptManual: number; skipped: number } };
+export type RemovalPlan = { bookId: string; libraryRevision: number; entries: RemovalEntry[]; counts: { remove: number; keptManual: number; skipped: number };
+  /** Why the book cannot be archived with this removal, or null when it can (nothing in the worksheet or the material register would still use it). */
+  archiveBlocked: string | null };
+export type PriceBookRemovalRecord = NonNullable<PriceBookLibrary["removals"]>[number];
+
+/** E-06 (third slice): this many removals are kept, and can be undone one at a time, newest first. An older one drops out and its lines stay removed. */
+export const PRICE_BOOK_REMOVAL_HISTORY = 10;
+
+/** Every removal that can still be undone, oldest first. A record saved before the history existed (`lastRemoval`) counts as the oldest. */
+export function removalHistory(library: PriceBookLibrary): PriceBookRemovalRecord[] {
+  return [...(library.lastRemoval ? [library.lastRemoval] : []), ...(library.removals ?? [])];
+}
+const withHistory = (library: PriceBookLibrary, history: PriceBookRemovalRecord[]) => {
+  const { lastRemoval: _legacy, removals: _old, ...rest } = library;
+  return history.length ? { ...rest, removals: history.slice(-PRICE_BOOK_REMOVAL_HISTORY) } : rest;
+};
 
 export function planPriceBookRemoval(library: PriceBookLibrary, input: { bookId: string; keptLineIds?: string[] }): RemovalPlan {
   const current = priceBookLibrarySchema.parse(library);
@@ -104,27 +119,39 @@ export function planPriceBookRemoval(library: PriceBookLibrary, input: { bookId:
     return { ...base, status: "remove" as const };
   });
   const count = (s: RemovalEntry["status"]) => entries.filter(e => e.status === s).length;
-  return { bookId: book.id, libraryRevision: current.revision, entries, counts: { remove: count("remove"), keptManual: count("kept-manual"), skipped: count("skipped") } };
+  const counts = { remove: count("remove"), keptManual: count("kept-manual"), skipped: count("skipped") };
+  // Archiving hides the book from every rate picker, so it is offered only when nothing would still be priced from it.
+  const staying = counts.keptManual + counts.skipped, plural = (n: number) => `${n} line${n === 1 ? "" : "s"}`;
+  const archiveBlocked = book.archived ? `${book.name} is already archived.`
+    : counts.keptManual ? `${plural(counts.keptManual)} you keep still ${counts.keptManual === 1 ? "uses" : "use"} ${book.name}, so it stays active.`
+    : staying ? `${plural(staying)} priced from the material register still ${staying === 1 ? "uses" : "use"} ${book.name}, so it stays active.`
+    : (current.bomMappings ?? []).some(m => m.bookId === book.id) ? `A material register mapping still uses ${book.name}, so it stays active.`
+    : null;
+  return { bookId: book.id, libraryRevision: current.revision, entries, counts, archiveBlocked };
 }
 
-export function applyPriceBookRemoval(library: PriceBookLibrary, plan: RemovalPlan, now = new Date().toISOString()): PriceBookLibrary {
+export function applyPriceBookRemoval(library: PriceBookLibrary, plan: RemovalPlan, now = new Date().toISOString(), options: { archive?: boolean } = {}): PriceBookLibrary {
   const current = priceBookLibrarySchema.parse(library);
   if (current.revision !== plan.libraryRevision) throw Error("The library changed since this preview. Preview again before removing.");
+  if (options.archive && plan.archiveBlocked) throw Error(`The book cannot be archived: ${plan.archiveBlocked} Nothing was removed.`);
   const going = new Set(plan.entries.filter(e => e.status === "remove").map(e => e.lineId));
   if (!going.size) throw Error("No line would be removed, so there is nothing to remove.");
   const removed = current.worksheet.flatMap((line, index) => (going.has(line.id) ? [{ index, line }] : []));
   if (removed.length !== going.size) throw Error("The library changed since this preview. Preview again before removing.");
-  return priceBookLibrarySchema.parse({ ...current, revision: current.revision + 1, worksheet: current.worksheet.filter(line => !going.has(line.id)),
-    lastRemoval: { bookId: plan.bookId, removedAt: now, lines: removed } });
+  const record: PriceBookRemovalRecord = { bookId: plan.bookId, removedAt: now, lines: removed, ...(options.archive ? { archivedBook: true as const } : {}) };
+  return priceBookLibrarySchema.parse({ ...withHistory(current, [...removalHistory(current), record]), revision: current.revision + 1,
+    worksheet: current.worksheet.filter(line => !going.has(line.id)),
+    books: options.archive ? current.books.map(b => b.id === plan.bookId ? { ...b, archived: true } : b) : current.books });
 }
 
-/** Puts the removed lines back where they stood. Refuses, changing nothing, if a removed line is already back in the worksheet. */
+/** Undoes the newest removal: its lines go back where they stood, and a book it archived is active again. Undone one at a time,
+ * newest first, each restores the worksheet as it was before that removal. Refuses, changing nothing, if a removed line is already back. */
 export function undoPriceBookRemoval(library: PriceBookLibrary): PriceBookLibrary {
-  const current = priceBookLibrarySchema.parse(library), undo = current.lastRemoval;
+  const current = priceBookLibrarySchema.parse(library), history = removalHistory(current), undo = history.at(-1);
   if (!undo) throw Error("There is no price book removal to undo.");
   if (undo.lines.some(r => current.worksheet.some(w => w.id === r.line.id))) throw Error("A removed line is already back in the priced lines, so undo would duplicate it. Nothing was restored.");
   const worksheet = [...current.worksheet];
   for (const { index, line } of [...undo.lines].sort((a, b) => a.index - b.index)) worksheet.splice(Math.min(index, worksheet.length), 0, line);
-  const { lastRemoval: _cleared, ...rest } = current;
-  return priceBookLibrarySchema.parse({ ...rest, revision: current.revision + 1, worksheet });
+  return priceBookLibrarySchema.parse({ ...withHistory(current, history.slice(0, -1)), revision: current.revision + 1, worksheet,
+    books: undo.archivedBook ? current.books.map(b => b.id === undo.bookId ? { ...b, archived: false } : b) : current.books });
 }
