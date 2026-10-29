@@ -1,4 +1,5 @@
-import type { TakeoffMeasurement, TakeoffTotals } from "./takeoffItems.ts";
+import { createElement } from "react";
+import type { TakeoffAreaBasis, TakeoffMeasurement, TakeoffTotals } from "./takeoffItems.ts";
 import { takeoffOverlapDisposition } from "./takeoffOverlapReview.ts";
 
 /**
@@ -35,4 +36,25 @@ export function itemAreaBases(totals: Pick<TakeoffTotals, "items" | "overlapPair
     out.set(measurement.itemId, entry);
   }
   return out;
+}
+
+/**
+ * T-05: the line printed under an area's quantity, saying what the quantity rests on. The same words as the Takeoff items list
+ * (TakeoffItemsView's AreaBasisNote): a plan area, a sloped roof surface at its pitch, or why the basis is not established (a warning).
+ */
+export function areaBasisLine(basis: TakeoffAreaBasis): { kind: TakeoffAreaBasis["basis"]; text: string; warning: boolean } {
+  if (basis.basis === "plan") return { kind: "plan", text: "Plan area", warning: false };
+  if (basis.basis === "sloped-surface") {
+    const pitch = basis.pitchDegrees === null ? "" : ` at ${Number(basis.pitchDegrees.toFixed(2))}° pitch`;
+    return { kind: "sloped-surface", text: `Sloped roof surface${pitch}`, warning: false };
+  }
+  return { kind: "not-established", text: basis.projectedAreaM2 === null ? "Basis not established" : "Roof surface not established: the plan area is not the quantity", warning: true };
+}
+
+/** T-05: the basis line under a markup in the list beside the plan, when the markup is an area that states one; otherwise nothing. */
+export function MarkupAreaBasis({ markupId, measurements }: { markupId: string; measurements: readonly TakeoffMeasurement[] }) {
+  const basis = measurements.find((measurement) => measurement.entityType === "area" && measurement.entityId === markupId)?.areaBasis;
+  if (!basis) return null;
+  const line = areaBasisLine(basis);
+  return createElement("small", { className: `markup-area-basis ${line.warning ? "takeoff-warning" : "takeoff-muted"}`, "data-area-basis": line.kind }, line.text);
 }
