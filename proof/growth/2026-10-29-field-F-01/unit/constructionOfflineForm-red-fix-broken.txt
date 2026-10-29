@@ -1,0 +1,35 @@
+✔ a complete package is complete and totals its bytes (16.7328ms)
+✔ a missing item, the wrong revision, a changed file, no assembly fingerprint and an extra are each reported (0.8679ms)
+✔ two different assembly fingerprints for one item are a conflict, not settled by order (0.4909ms)
+✔ a repeated required or bundled item is reported (0.5565ms)
+✔ bad values are refused in plain words naming the row and field (3.3384ms)
+✔ blank rows are skipped and an older saved draft without offline fields still opens (1.1241ms)
+✔ each offline package issue reads as one plain sentence (1.2484ms)
+✔ F-01: the project's current drawings and confirmed documents are what the crew needs offline (3.0302ms)
+✔ F-01: when this device holds every required file with its registered fingerprint, the package is complete (9.0481ms)
+✖ F-01: a file this device does not hold, a stale copy and an unchecked device are each said (1.3319ms)
+✔ F-01: the typed package works as before, and an older draft opens typed (0.8638ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 10
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 583.1279
+
+✖ failing tests:
+
+test at src\studio\industries\construction\constructionOfflineForm.test.ts:131:1
+✖ F-01: a file this device does not hold, a stale copy and an unchecked device are each said (1.3319ms)
+  TypeError: Cannot read properties of undefined (reading 'sha256')
+      at file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionForm.ts:1189:95
+      at Array.map (<anonymous>)
+      at offlinePackage (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionForm.ts:1187:23)
+      at calculateConstructionForm (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionForm.ts:1415:354)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/industries/construction/constructionOfflineForm.test.ts:132:19)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)

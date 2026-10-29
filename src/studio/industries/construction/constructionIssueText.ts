@@ -129,6 +129,12 @@ export function constructionIssueSentence(issue: Issue): string {
       return `Redline ${num(issue.redlineId)} changes an object that is no longer recorded on that drawing issue, so it is not linked.`;
     case "redline-mark-missing":
       return `Redline ${num(issue.redlineId)} takes its position from a mark that is no longer on that drawing issue, so it is not linked.`;
+    case "offline-not-on-device":
+      return `${issue.itemKind === "drawing" ? "Drawing" : "Document"} ${num(issue.itemId)}${issue.itemKind === "drawing" ? ` revision ${num(issue.revision)}` : ""} is not held on this device, so it will not open without a connection.`;
+    case "offline-device-not-checked":
+      return "This device has not been checked yet: use Check what this device holds.";
+    case "offline-drawing-unconfirmed":
+      return `Drawing ${num(issue.itemId)} has no confirmed current issue in the project's drawing register, so which issue the crew needs offline is not known.`;
     case "permit-document-not-confirmed":
       return `Permit ${num(issue.permitId)} rests on ${num(issue.title)}, which is not confirmed as current in the project's supporting documents, so it covers no work.`;
     case "permit-document-file-changed":

@@ -172,8 +172,9 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
     {result.offlinePackage && <div data-construction-section="offline-package">
       <h3>Offline field package</h3>
       <p>{result.offlinePackage.requiredCount} required, {result.offlinePackage.bundledCount} bundled, {result.offlinePackage.totalBytes} bytes in total. {result.offlinePackage.complete ? "The package holds everything required at the right revision." : "The package is not complete."}</p>
+      {result.offlinePackage.deviceCheck && <ul data-offline-device="true">{result.offlinePackage.deviceCheck.items.map((item) => <li key={`${item.kind}-${item.itemId}`} data-offline-item={item.itemId} data-offline-on-device={item.onDevice ? "yes" : "no"}>{item.kind === "drawing" ? `Drawing ${item.itemId} revision ${item.revision}` : `Document ${item.itemId}`}{item.fileName ? ` (${item.fileName})` : ""}: {item.onDevice ? "held on this device, its fingerprint checked" : "not held on this device"}.</li>)}</ul>}
       {issueList(result.offlinePackage.issues)}
-      <p className="industry-note">Items are matched by exact id and revision. This compares the lists and fingerprints you typed; it does not open or verify the files.</p>
+      <p className="industry-note">{result.offlinePackage.deviceCheck ? `Checked against this device's own storage at ${result.offlinePackage.deviceCheck.checkedAt}: each file is read back and its fingerprint compared with the project's record. With the app's own files kept on this device, these open with no connection.` : "Items are matched by exact id and revision. This compares the lists and fingerprints you typed; it does not open or verify the files."}</p>
     </div>}
 
     {result.syncConflicts && <div data-construction-section="sync-conflicts">

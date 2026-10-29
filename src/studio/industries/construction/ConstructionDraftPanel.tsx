@@ -43,11 +43,12 @@ import {
   createEmptyConstructionSubmission,
   createEmptyConstructionSubmittal,
   evaluateConstructionForm,
+  offlineProjectItems,
   type ConstructionForm,
 } from "./constructionForm.ts";
 import { EMPTY_PROJECT_RECORDS, projectRevisionLabel } from "../projectRecords.ts";
 
-export function ConstructionDraftPanel({ value, onChange, disabled, projectRecords, openSourceDocument }: IndustryDraftPanelProps<ConstructionForm>) {
+export function ConstructionDraftPanel({ value, onChange, disabled, projectRecords, openSourceDocument, checkDeviceCopies }: IndustryDraftPanelProps<ConstructionForm>) {
   const records = projectRecords ?? EMPTY_PROJECT_RECORDS;
   const registered = records.drawings.flatMap((drawing) => drawing.revisions.map((revision) => ({ drawing, revision })));
   const takeoffItems = records.takeoff?.items ?? [];
@@ -56,6 +57,16 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
   const storedPhoto = (photoId: string) => photoId === "" ? null : photos.find((candidate) => candidate.photoId === photoId) ?? null;
   const prefix = useId();
   const [openError, setOpenError] = useState("");
+  const [deviceChecking, setDeviceChecking] = useState(false);
+  const offlineItems = offlineProjectItems(records);
+  const checkDevice = () => {
+    if (!checkDeviceCopies || deviceChecking) return;
+    setDeviceChecking(true);
+    checkDeviceCopies(offlineItems.map((item) => item.documentId))
+      .then((copies) => change({ ...value, offlineDeviceCopies: copies, offlineDeviceCheckedAt: new Date().toISOString() }))
+      .catch((failure: unknown) => setOpenError(failure instanceof Error ? failure.message : "This device's storage could not be read."))
+      .finally(() => setDeviceChecking(false));
+  };
   const openIssue = (documentId: string) => {
     if (!openSourceDocument) return;
     setOpenError("");
@@ -661,6 +672,12 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
 
     <fieldset disabled={disabled}>
       <legend>Offline field package</legend>
+      <label><input type="checkbox" checked={value.offlineFromProject} onChange={event => change({ ...value, offlineFromProject: event.target.checked })} /> Take this project's current drawings and confirmed documents offline</label>
+      {value.offlineFromProject && <div data-offline-project="true">
+        <p className="industry-note">{offlineItems.length === 0 ? "This project has no current drawing in its register and no confirmed supporting document yet." : `The crew needs ${offlineItems.length} ${offlineItems.length === 1 ? "file" : "files"}: ${offlineItems.map((item) => item.kind === "drawing" ? `${item.itemId} revision ${item.revision}` : item.itemId).join("; ")}.`} {value.offlineDeviceCheckedAt ? `This device was last checked at ${value.offlineDeviceCheckedAt}.` : "This device has not been checked yet."}</p>
+        <div className="industry-actions"><button type="button" disabled={!checkDeviceCopies || deviceChecking || offlineItems.length === 0} onClick={checkDevice}>{deviceChecking ? "Checking this device" : "Check what this device holds"}</button></div>
+      </div>}
+      {!value.offlineFromProject && <>
       <p className="industry-note">List what the field crew must be able to open without a connection, then what was actually bundled with its SHA-256 fingerprint and size in bytes, then the fingerprint each item had when the package was assembled. The check finds missing items, the wrong revision, files changed since assembly and extras.</p>
       {value.offlineRequired.map((entry, index) => {
         const setItem = (patch: Partial<typeof entry>) => change({ ...value, offlineRequired: value.offlineRequired.map((row, i) => i === index ? { ...row, ...patch } : row) });
@@ -699,6 +716,7 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
         </fieldset>;
       })}
       <div className="industry-actions"><button type="button" disabled={value.offlineExpected.length >= 20000} onClick={() => change({ ...value, offlineExpected: [...value.offlineExpected, createEmptyConstructionOfflineExpected()] })}>Add assembly fingerprint</button></div>
+      </>}
     </fieldset>
 
     <fieldset disabled={disabled}>

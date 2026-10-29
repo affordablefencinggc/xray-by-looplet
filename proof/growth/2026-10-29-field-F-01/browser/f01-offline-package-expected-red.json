@@ -1,0 +1,125 @@
+{
+  "schema": "xray.field.f01-offline-package/v1",
+  "baseUrl": "http://127.0.0.1:8138/",
+  "devServer": "http://127.0.0.1:8137/",
+  "startedAt": "2026-10-29T10:04:25.304Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "f49b04b949e9b619249322fedb069636561eabe3",
+    "srcChanges": "M src/studio/industries/IndustryDraftWorkbench.tsx"
+  },
+  "fixture": {
+    "files": [
+      {
+        "name": "Synthetic-A101-P2.svg",
+        "sha256": "53ce186b52d8389a712b987053fffc9f612bda3fae87c70a72f0af746d7d078b"
+      },
+      {
+        "name": "Synthetic-Pre-pour-checklist.svg",
+        "sha256": "3ef4561ea5fb5897e50b9656d37194261fc7158fd87948f15ca3651d3039d2d4"
+      }
+    ],
+    "note": "synthetic SVG files written by this script and imported through the app's own import function"
+  },
+  "offlineMethod": "B-05's: the app's address shut (connection refused), every browser connection sent to a dead proxy (127.0.0.1:9, loopback included), the browser's network emulated offline, and the profile's HTTP cache folder deleted; not an OS airplane-mode switch",
+  "input": "Playwright locator clicks (trusted mouse events), typing and native select choice; headless Chromium on a persistent throwaway profile.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "register-and-checklist-online",
+          "pass": true,
+          "drawing": "A-101 P2 current",
+          "checklist": "Pre-pour checklist confirmed current"
+        },
+        {
+          "id": "online-device-check-complete",
+          "pass": true
+        },
+        {
+          "id": "offline-device-check-complete",
+          "pass": true,
+          "networkProbe": {
+            "serverCall": "failed: Failed to fetch",
+            "devServerDirect": "failed: Failed to fetch"
+          }
+        },
+        {
+          "id": "drawing-opens-offline",
+          "pass": true,
+          "sha256": "53ce186b52d8389a712b987053fffc9f612bda3fae87c70a72f0af746d7d078b"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-f01-offline-package-expected-red/desktop-1280x800/00-online-package-controls.png",
+          "label": "Online: the worksheet's offline package taken from the project, the files it needs, and the device check button",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 139756,
+          "sha256": "1b5512e6c18de16bc60c1e4686ffa46722fe6c1ba19c14b01d17e104a15ead0d",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f01-offline-package-expected-red/desktop-1280x800/01-online-package.png",
+          "label": "Online: the offline package taken from the project, both files held on this device",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 142308,
+          "sha256": "ad993313af2b9aea68e800215192d37af3be7f391a32fa526c939f2626bd68c3",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f01-offline-package-expected-red/desktop-1280x800/02-offline-package.png",
+          "label": "Offline restart, no connection: the device check run again, both files held",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 117706,
+          "sha256": "cfd8c3f42cb15fbb003ee940e7c68613633a3c6343e9e3995e2a3bdf097d8abe",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f01-offline-package-expected-red/desktop-1280x800/03-offline-drawing.png",
+          "label": "Offline: A-101 P2 opened in Measure from the register, its original read from this device",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 101933,
+          "sha256": "c5d1f2a5ce80941915b05bb43e2644848ac0043b3360927b67a052ba3ef4ea6f",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "found": {
+        "offlineShell": "ready",
+        "keptFiles": 991,
+        "addressRefused": true,
+        "httpCacheBytesDeleted": 56454699,
+        "networkProbe": {
+          "serverCall": "failed: Failed to fetch",
+          "devServerDirect": "failed: Failed to fetch"
+        }
+      }
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-10-29T10:04:50.259Z",
+  "result": "FAIL",
+  "failure": "AssertionError [ERR_ASSERTION]: Offline field package 2 required, 2 bundled, 0 bytes in total. The package holds everything required at the right revision. Drawing A-101 revision P2 (Synthetic-A101-P2.svg): held on this device, its fingerprint checked. Document Pre-pour checklist (Synthetic-Pre-pour-checklist.svg): held on this device, its fingerprint checked. No issues reported by this check. Checked against this device's own storage at 2026-10-29T10:04:49.106Z: each file is read back and its fingerprint compared with the project's record. With the app's own files kept on this device, these open with no connection.\n    at runOne (file:///C:/repos/xray-engine-w-reprove/proof/growth/2026-10-29-field-F-01/browser/f01-offline-package.mjs:246:12)\n    at async file:///C:/repos/xray-engine-w-reprove/proof/growth/2026-10-29-field-F-01/browser/f01-offline-package.mjs:264:28"
+}
