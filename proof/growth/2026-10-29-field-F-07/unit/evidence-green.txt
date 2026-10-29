@@ -1,0 +1,28 @@
+▶ photo evidence import
+  ✔ hashes real bytes and produces matching v2 metadata/content (9.5728ms)
+  ✔ generates a unique ID for each import (1.9492ms)
+  ✔ accepts declared WebP content with a matching RIFF/WEBP signature (0.6339ms)
+  ✔ accepts the exact 25 MiB boundary and rejects one byte beyond it before reading (113.6788ms)
+  ✔ fails closed for empty, unsupported, malformed, and type-mismatched files (0.9199ms)
+  ✔ rejects invalid ordering and timestamps (0.3901ms)
+✔ photo evidence import (128.6631ms)
+▶ photo content stores
+  ✔ rehashes retrieved bytes instead of trusting stored hash metadata (10.5886ms)
+  ✔ scopes memory CRUD and listing to the owning project (1.4216ms)
+  ✔ keeps colliding photo IDs isolated and rejects content tagged for another project (0.8542ms)
+  ✔ fails clearly when browser IndexedDB is unavailable (0.5516ms)
+  ✔ creates a revocable object URL for verified content (0.562ms)
+✔ photo content stores (14.4254ms)
+▶ F-07 photo capture time
+  ✔ keeps the EXIF capture time with its own offset, in either byte order (1.3433ms)
+  ✔ leaves the capture time unknown when the camera recorded no offset, rather than guessing a zone (0.41ms)
+  ✔ leaves it unknown for an impossible date, a truncated block or no EXIF, and still imports the photo (1.0529ms)
+✔ F-07 photo capture time (3.0643ms)
+ℹ tests 14
+ℹ suites 3
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 649.195

@@ -1,0 +1,63 @@
+{
+  "schema": "xray.field.f11-permit-records/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "startedAt": "2026-10-29T09:38:51.834Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "9131a19cb7085b1c0a7a81ea402ee947c1ef6393",
+    "srcChanges": "M src/studio/industries/construction/constructionForm.ts"
+  },
+  "fixture": {
+    "permit": {
+      "file": "Synthetic-P1-hot-work.svg",
+      "sha256": "ac7962b0595b097a4f298396d7ebae2d2967d6d1fc3a8c2483b0d464573a5c55"
+    },
+    "photo": {
+      "name": "Synthetic-cable-fixed.png",
+      "bytes": 70,
+      "sha256": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0"
+    },
+    "note": "synthetic files written by this script; the permit imported through the app's import function, the photo through its photo file picker"
+  },
+  "input": "Playwright locator clicks (trusted mouse events), typing, native select choice and the photo file chooser; installed Chrome, headless, a fresh on-disk profile per run.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "permit-document-and-photo-in-project",
+          "pass": true,
+          "title": "Hot work permit P1",
+          "photo": "Synthetic-cable-fixed.png"
+        },
+        {
+          "id": "permit-and-observation-linked",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-f11-permit-records-expected-red/desktop-1280x800/01-permit-and-observation.png",
+          "label": "Permit P1 resting on its document and observation O1 closed with the stored photo",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 119677,
+          "sha256": "fe8ab915a3f9df286ed17d8fd5ae541c55dae2cfaf66b8a19d45862856b0e4e2",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-10-29T09:39:09.076Z",
+  "result": "FAIL",
+  "failure": "AssertionError [ERR_ASSERTION]: Site safety records As of 2026-10-22: 1 permit, 0 open and 1 closed observations. Permit P1: Hot work permit P1 (Synthetic-P1-hot-work.svg), fingerprint ac7962b0595b...: covers no work until it is confirmed current and unchanged. Observation O1 was closed with stored photo Synthetic-cable-fixed.png (fingerprint 6b7fa434f92a...). Permit P1 rests on Hot work permit P1, which is not confirmed as current in the project's supporting documents, so it covers no work. A permit resting on its document covers work only while that document is confirmed current in the project and unchanged. A permit covers its first and last day. An observation closes only with a hashed evidence file. An open high-severity observation is always reported. This compares the records you typed; it does not assess safety or judge any condition.\n    at runOne (file:///C:/repos/xray-engine-w-reprove/proof/growth/2026-10-29-field-F-11/browser/f11-permit-records.mjs:139:12)\n    at async file:///C:/repos/xray-engine-w-reprove/proof/growth/2026-10-29-field-F-11/browser/f11-permit-records.mjs:177:28"
+}
