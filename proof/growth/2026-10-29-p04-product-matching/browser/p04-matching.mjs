@@ -63,7 +63,7 @@ try {
       await typeText(section.getByLabel("Required finish", { exact: true }), "Galvanised");
       await section.getByRole("button", { name: "Add requested item" }).click(); await page.waitForTimeout(800);
       const required = await section.locator("[data-requested-item='Fence post'] [data-required]").getAttribute("data-required");
-      note("requested-item-states-its-requirements", required, required === "Grade: C450 · Size: 65x65x2.5 · Finish: Galvanised");
+      note("requested-item-states-its-requirements", required, required === "Grade: C450 \u00b7 Size: 65x65x2.5 \u00b7 Finish: Galvanised");
 
       const item = section.getByLabel("Item to match", { exact: true }), rate = section.getByLabel("Supplier rate", { exact: true });
       await chooseByKeyboard(item, await optionValue(item, "Fence post"));
