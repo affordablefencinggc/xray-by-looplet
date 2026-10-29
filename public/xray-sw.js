@@ -10,7 +10,10 @@
  *   /__app-env), the development server's reconnect ping and partial (Range) requests are never
  *   answered from the copy: they always go to the network and fail plainly when it is down.
  * - Network first: when the site answers, its answer is used and a complete (200) answer is kept.
- *   Only when the network fails is the kept copy used, so an update is never hidden by the copy.
+ *   When the network fails, or gives no answer within NETWORK_WAIT_MS while a kept copy exists, the
+ *   copy is used, and for the next OFFLINE_HOLD_MS the copy answers first (the network is still tried
+ *   in the background and refreshes the copy). A connection that hangs instead of failing (a weak
+ *   signal, a captive portal) therefore costs one wait, not one wait per file.
  * - A page opened with no connection and no copy of its own address gets the kept app page ("/").
  * - Nothing is invented: a file never kept gives a network error, as it would without this worker.
  */
@@ -19,6 +22,14 @@
 var SHELL_CACHE = "xray-shell-v1";
 var SHELL_PREFIX = "xray-shell-";
 var SHELL_URL = "/";
+var NETWORK_WAIT_MS = self.__xrayShellNetworkWaitMs || 8000;
+var OFFLINE_HOLD_MS = self.__xrayShellOfflineHoldMs || 30000;
+var lastNetworkFailure = 0;
+
+function networkSeemsDown() {
+  if (self.navigator && self.navigator.onLine === false) return true;
+  return lastNetworkFailure !== 0 && Date.now() - lastNetworkFailure < OFFLINE_HOLD_MS;
+}
 
 function sameSite(url) {
   return url.origin === self.location.origin;
@@ -68,15 +79,46 @@ function fromCopy(request) {
   });
 }
 
-function respond(request) {
+function fromNetwork(request) {
   return fetch(request).then(function (response) {
+    lastNetworkFailure = 0;
     // Kept in the background; the answer is not held up by storage.
     keep(request, response);
     return response;
   }, function (networkError) {
+    lastNetworkFailure = Date.now();
+    throw networkError;
+  });
+}
+
+function respond(request) {
+  if (networkSeemsDown()) {
     return fromCopy(request).then(function (hit) {
-      if (hit) return hit;
-      throw networkError;
+      if (!hit) return fromNetwork(request);
+      fromNetwork(request).catch(function () { /* still down: the copy already answered */ });
+      return hit;
+    });
+  }
+  return new Promise(function (resolve, reject) {
+    var settled = false;
+    var timer = setTimeout(function () {
+      fromCopy(request).then(function (hit) {
+        if (!hit || settled) return;
+        settled = true;
+        lastNetworkFailure = Date.now();
+        resolve(hit);
+      });
+    }, NETWORK_WAIT_MS);
+    fromNetwork(request).then(function (response) {
+      clearTimeout(timer);
+      if (!settled) { settled = true; resolve(response); }
+    }, function (networkError) {
+      clearTimeout(timer);
+      fromCopy(request).then(function (hit) {
+        if (settled) return;
+        settled = true;
+        if (hit) resolve(hit); else reject(networkError);
+      }, function () { if (!settled) { settled = true; reject(networkError); } });
     });
   });
 }

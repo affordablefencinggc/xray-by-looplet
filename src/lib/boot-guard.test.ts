@@ -88,7 +88,7 @@ const WORKER_SOURCE = readFileSync(new URL("../../public/xray-sw.js", import.met
 type FakeRequest = { method: string; url: string; mode?: string; headers: Headers };
 const req = (path: string, init: { method?: string; mode?: string; headers?: Record<string, string> } = {}): FakeRequest =>
   ({ method: init.method ?? "GET", url: new URL(path, SITE).href, mode: init.mode ?? "cors", headers: new Headers(init.headers ?? {}) });
-function workerWorld(network: (url: string) => Promise<Response>) {
+function workerWorld(network: (url: string) => Promise<Response>, timing: { waitMs?: number; holdMs?: number } = {}) {
   const stores = new Map<string, Map<string, Response>>();
   const keyOf = (r: string | { url: string }) => new URL(typeof r === "string" ? r : r.url, SITE).href;
   const cacheFor = (name: string) => {
@@ -101,9 +101,9 @@ function workerWorld(network: (url: string) => Promise<Response>) {
   };
   const caches = { open: async (name: string) => cacheFor(name), keys: async () => [...stores.keys()], delete: async (name: string) => stores.delete(name) };
   const listeners: Record<string, (event: unknown) => void> = {};
-  const self = { location: new URL(SITE + "/xray-sw.js"), addEventListener: (type: string, fn: (event: unknown) => void) => { listeners[type] = fn; }, skipWaiting: async () => undefined, clients: { claim: async () => undefined } };
+  const self = { __xrayShellNetworkWaitMs: timing.waitMs, __xrayShellOfflineHoldMs: timing.holdMs, location: new URL(SITE + "/xray-sw.js"), addEventListener: (type: string, fn: (event: unknown) => void) => { listeners[type] = fn; }, skipWaiting: async () => undefined, clients: { claim: async () => undefined } };
   const fetch = (input: string | { url: string }) => network(keyOf(input));
-  runInNewContext(WORKER_SOURCE, { self, caches, fetch, URL, Request, Response, Headers, Promise, Array, String });
+  runInNewContext(WORKER_SOURCE, { self, caches, fetch, URL, Request, Response, Headers, Promise, Array, String, Date, setTimeout, clearTimeout });
   const settle = async (p: unknown) => { await p; await new Promise((r) => setTimeout(r, 0)); };
   return {
     stores,
@@ -186,6 +186,38 @@ test("B05-08 a new worker version removes only its own older copies", async () =
   w.stores.set("xray-shell-v0", new Map()); w.stores.set("someone-elses-cache", new Map());
   await w.activate();
   assert.deepEqual([...w.stores.keys()].sort(), ["someone-elses-cache"]);
+});
+test("B05-12 a connection that hangs instead of failing: after the wait the kept copy answers, and the next files do not wait again", async () => {
+  let mode: "online" | "hang" = "online"; let calls = 0;
+  const w = workerWorld((url) => { calls++; return mode === "online" ? ok("v1:" + url) : new Promise<Response>(() => {}); }, { waitMs: 60, holdMs: 10000 });
+  await w.fetchEvent(req("/assets/a.js")); await w.fetchEvent(req("/assets/b.js"));
+  mode = "hang";
+  const started = Date.now();
+  assert.equal(await text(await w.fetchEvent(req("/assets/a.js"))), "v1:" + SITE + "/assets/a.js");
+  assert.ok(Date.now() - started >= 50, "the network was given its wait first");
+  const second = Date.now();
+  assert.equal(await text(await w.fetchEvent(req("/assets/b.js"))), "v1:" + SITE + "/assets/b.js");
+  assert.ok(Date.now() - second < 40, "the next file is answered from the copy at once");
+  assert.ok(calls >= 4, "the network is still tried in the background");
+});
+test("B05-13 a hanging connection with no kept copy keeps waiting for the network instead of inventing an answer", async () => {
+  let release: (r: Response) => void = () => {};
+  const w = workerWorld(() => new Promise<Response>((r) => { release = r; }), { waitMs: 20 });
+  const pending = w.fetchEvent(req("/assets/never-kept.js"));
+  await new Promise((r) => setTimeout(r, 60));
+  release(new Response("late but real", { status: 200 }));
+  assert.equal(await text(await pending), "late but real");
+});
+test("B05-14 once the network answers again, the copy stops answering first", async () => {
+  let mode: "v1" | "down" | "v2" = "v1";
+  const w = workerWorld((url) => mode === "down" ? down() : ok(mode + ":" + url), { holdMs: 10000 });
+  await w.fetchEvent(req("/assets/a.js")); await w.fetchEvent(req("/assets/b.js"));
+  mode = "down";
+  assert.equal(await text(await w.fetchEvent(req("/assets/a.js"))), "v1:" + SITE + "/assets/a.js");
+  mode = "v2";
+  assert.equal(await text(await w.fetchEvent(req("/assets/a.js"))), "v1:" + SITE + "/assets/a.js", "still within the hold: the copy answers first");
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(await text(await w.fetchEvent(req("/assets/b.js"))), "v2:" + SITE + "/assets/b.js", "the background attempt succeeded, so the network answers again");
 });
 const browserEnv = (over: Partial<OfflineShellEnvironment> = {}): OfflineShellEnvironment =>
   ({ protocol: "https:", hostname: "xray.example", isSecureContext: true, hasServiceWorker: true, webdriver: false, tauri: false, automationOptIn: false, ...over });
