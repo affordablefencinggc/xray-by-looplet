@@ -1,0 +1,32 @@
+Expected-red run 1 at 7fc08fe79: the three stylesheets put back as they were at 3c9f2d913
+ src/studio/assistantPanel.css  | 14 +-------------
+ src/studio/gettingStarted.css  |  9 ---------
+ src/studio/workspace-shell.css |  6 ------
+ 3 files changed, 1 insertion(+), 28 deletions(-)
+{
+  "result": "RED-AS-EXPECTED",
+  "failures": [
+    {
+      "run": "desktop-1280x800",
+      "error": "Measure ends at 814, below the bottom bar at 755"
+    },
+    {
+      "run": "tablet-834x1112",
+      "error": "the last content ends at 1067, under the Live assistant bar at 1043"
+    }
+  ],
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": 0,
+      "screenshots": 1
+    },
+    {
+      "name": "tablet-834x1112",
+      "checks": 2,
+      "screenshots": 3
+    }
+  ],
+  "browserErrors": 0
+}
+exit=0

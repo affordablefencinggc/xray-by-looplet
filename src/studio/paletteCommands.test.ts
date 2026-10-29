@@ -42,3 +42,37 @@ test("the shortcut list matches the keys the studio actually handles", () => {
   for (const key of ["Enter", "Escape", "Delete"]) assert.match(handler, new RegExp(`"${key}"`));
   assert.match(handler, /key >= "1" && key <= "9"/);
 });
+
+// U-02 remaining boundary: the list now finds project content, not only screens.
+import { projectCommands, searchCommands } from "./paletteCommands.ts";
+const content = {
+  documents: [{ id: "doc-a", name: "Synthetic-Plan-A.pdf", source: "web", pageCount: 2 }, { id: "doc-s", name: "Bundled sample", source: "sample", pageCount: 1 }],
+  activeDocumentId: "doc-a",
+  sheets: [{ pageIndex: 0, name: "Ground floor plan" }, { pageIndex: 1, name: "Sheet 2" }, { pageIndex: 2, name: "Old survey", archived: true }],
+  runs: [{ id: "run-1", label: "Boundary fence north", sheet: 1, lengthM: 12.345 }],
+  takeoffItems: [{ id: "item-1", name: "Colorbond panels", kind: "length" as const }],
+};
+test("project content becomes commands: drawings (not the bundled sample), named sheets of the open drawing, measured runs and takeoff items", () => {
+  const commands = projectCommands(content);
+  assert.deepEqual(commands.map((c) => c.label), [
+    "Drawing: Synthetic-Plan-A.pdf",
+    "Sheet: Ground floor plan (Synthetic-Plan-A.pdf, page 1)",
+    "Sheet: Sheet 2 (Synthetic-Plan-A.pdf, page 2)",
+    "Measured run: Boundary fence north (12.35 m, sheet 2)",
+    "Takeoff item: Colorbond panels (length)",
+  ]);
+  assert.deepEqual(commands.map((c) => c.group), ["In this project", "In this project", "In this project", "In this project", "In this project"]);
+  assert.deepEqual(commands[1].action, { type: "sheet", documentId: "doc-a", sheet: 0 });
+  assert.deepEqual(commands[3].action, { type: "run", runId: "run-1", sheet: 1 });
+  assert.deepEqual(commands[4].action, { type: "takeoffItem", itemId: "item-1", name: "Colorbond panels" });
+});
+test("content shows only once something is typed, after the screens it matches, so the empty list is unchanged", () => {
+  assert.deepEqual(searchCommands("", content).map((c) => c.id), PALETTE_COMMANDS.map((c) => c.id));
+  assert.deepEqual(searchCommands("ground floor", content).map((c) => c.label), ["Sheet: Ground floor plan (Synthetic-Plan-A.pdf, page 1)"]);
+  assert.deepEqual(searchCommands("colorbond", content).map((c) => c.label), ["Takeoff item: Colorbond panels (length)"]);
+  const measure = searchCommands("measure", content).map((c) => c.label);
+  assert.equal(measure[0], "Takeoff: Measure", "a screen still ranks before content");
+  assert.ok(measure.includes("Measured run: Boundary fence north (12.35 m, sheet 2)"));
+  assert.deepEqual(searchCommands("old survey", content), [], "a removed (archived) sheet is not offered");
+  assert.deepEqual(searchCommands("sample", content).filter((c) => c.group === "In this project"), [], "the bundled sample is not offered as project content");
+});

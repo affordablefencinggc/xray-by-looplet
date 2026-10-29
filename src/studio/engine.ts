@@ -63,9 +63,14 @@ export async function pickAndImportPlan(): Promise<ImportedPlan> {
  * Pick and fully inspect every selected source before returning any candidate
  * to the project store. The browser picker preserves file selection order.
  */
-export async function pickAndImportPlans(): Promise<ImportedPlan[]> {
-  if (detectHost() === "tauri") return importDesktopPlans();
-  return importPlanFiles(await pickWebPlans());
+/** U-08: what the import is doing now, so the screen can say it, and a signal to stop it. */
+export type PlanImportProgress = { fileName: string; index: number; count: number; sizeBytes: number; step: "reading" | "preparing" };
+export type PlanImportOptions = { onProgress?: (progress: PlanImportProgress) => void; signal?: AbortSignal };
+const stopIfAsked = (signal?: AbortSignal) => { if (signal?.aborted) throw new PlanImportCancelledError(); };
+
+export async function pickAndImportPlans(options: PlanImportOptions = {}): Promise<ImportedPlan[]> {
+  if (detectHost() === "tauri") { const plans = await importDesktopPlans(); stopIfAsked(options.signal); return plans; }
+  return importPlanFiles(await pickWebPlans(), options);
 }
 
 async function importDesktopPlans(): Promise<ImportedPlan[]> {
@@ -186,8 +191,9 @@ export async function importPlanFile(file: File): Promise<ImportedPlan> {
 }
 
 /** Inspect a complete selection without writing project records or source bytes. */
-export async function importPlanFiles(files: readonly File[]): Promise<ImportedPlan[]> {
+export async function importPlanFiles(files: readonly File[], options: PlanImportOptions = {}): Promise<ImportedPlan[]> {
   if (files.length === 0) throw new PlanImportCancelledError();
+  stopIfAsked(options.signal);
   if (files.length > MAX_PLAN_BATCH_FILES) {
     throw new PlanImportBatchError([{
       fileName: "Selected batch",
@@ -206,7 +212,9 @@ export async function importPlanFiles(files: readonly File[]): Promise<ImportedP
   const issues: PlanImportBatchIssue[] = [];
   // Keep file reading and PDF validation sequential to avoid multiplying the
   // per-file 100 MB allowance into a burst of concurrent reads.
-  for (const file of files) {
+  for (const [index, file] of files.entries()) {
+    stopIfAsked(options.signal);
+    options.onProgress?.({ fileName: file.name || "Unnamed file", index: index + 1, count: files.length, sizeBytes: file.size, step: "reading" });
     try {
       inspected.push(await inspectWebPlanFile(file));
     } catch (error) {
@@ -221,7 +229,12 @@ export async function importPlanFiles(files: readonly File[]): Promise<ImportedP
   // CAD sheet rendering is optional enrichment. Do it only after every file
   // has passed inspection, and keep its work ordered with the source selection.
   const imported: ImportedPlan[] = [];
-  for (const plan of inspected) imported.push(await attachCadView(plan));
+  for (const [index, plan] of inspected.entries()) {
+    stopIfAsked(options.signal);
+    options.onProgress?.({ fileName: plan.revision.name, index: index + 1, count: inspected.length, sizeBytes: files[index]?.size ?? 0, step: "preparing" });
+    imported.push(await attachCadView(plan));
+  }
+  stopIfAsked(options.signal);
   return imported;
 }
 

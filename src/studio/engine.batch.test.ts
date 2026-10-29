@@ -96,6 +96,29 @@ describe("multi-file source preflight", () => {
     );
   });
 
+  it("says which file and step it is on, in order, for each selected drawing (U-08)", async () => {
+    const steps: string[] = [];
+    await importPlanFiles([file("a.pdf", syntheticPdf([[595, 842]])), file("b.pdf", syntheticPdf([[420, 297]]))], {
+      onProgress: (p) => steps.push(`${p.index}/${p.count} ${p.fileName} ${p.step}`),
+    });
+    assert.deepEqual(steps, ["1/2 a.pdf reading", "2/2 b.pdf reading", "1/2 a.pdf preparing", "2/2 b.pdf preparing"]);
+  });
+
+  it("stops between files when asked, and returns nothing, so nothing can be saved (U-08)", async () => {
+    const controller = new AbortController();
+    const steps: string[] = [];
+    await assert.rejects(
+      importPlanFiles([file("a.pdf", syntheticPdf([[595, 842]])), file("b.pdf", syntheticPdf([[420, 297]]))], {
+        signal: controller.signal,
+        onProgress: (p) => { steps.push(`${p.fileName} ${p.step}`); if (p.fileName === "a.pdf") controller.abort(); },
+      }),
+      PlanImportCancelledError,
+    );
+    assert.deepEqual(steps, ["a.pdf reading"]);
+    const already = new AbortController(); already.abort();
+    await assert.rejects(importPlanFiles([file("a.pdf", syntheticPdf([[595, 842]]))], { signal: already.signal }), PlanImportCancelledError);
+  });
+
   it("treats an empty selection as cancellation before any candidate is produced", async () => {
     await assert.rejects(importPlanFiles([]), PlanImportCancelledError);
   });
@@ -180,5 +203,20 @@ describe("desktop multi-file source preflight", () => {
       assert.match(error.message, /batch limit/);
       return true;
     });
+  });
+});
+
+import { importStatusText } from "./importProgress.ts";
+describe("the import status line (U-08)", () => {
+  it("names the file, its place in the batch, its size and the step, and says nothing is saved yet", () => {
+    assert.equal(importStatusText({ phase: "working", stop: () => {}, progress: { fileName: "big.pdf", index: 1, count: 2, sizeBytes: 47185920, step: "reading" } }),
+      "Opening big.pdf (1 of 2, 45.0 MB): reading and checking the file. Nothing is saved until every file is checked.");
+    assert.equal(importStatusText({ phase: "working", stop: () => {}, progress: { fileName: "plan.dxf", index: 1, count: 1, sizeBytes: 2048, step: "preparing" } }),
+      "Opening plan.dxf (2 KB): preparing its sheets. Nothing is saved until every file is checked.");
+  });
+  it("says saving cannot be stopped part way, says a stop added nothing, and says nothing when idle", () => {
+    assert.match(importStatusText({ phase: "saving", fileNames: ["a.pdf", "b.pdf"] })!, /^Saving a\.pdf, b\.pdf to this project\. This cannot be stopped part way/);
+    assert.equal(importStatusText({ phase: "stopped" }), "Opening stopped. Nothing was added to this project.");
+    assert.equal(importStatusText(null), null);
   });
 });

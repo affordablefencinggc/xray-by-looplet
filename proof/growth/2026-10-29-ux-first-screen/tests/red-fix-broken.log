@@ -1,0 +1,12 @@
+Break at 3165ff9a4: the page keys only act when focus is on a control
+ src/studio/pageKeyScroll.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ok 1 - the getting-started steps run in the order a job goes in and every later step points at a real pane
+ok 2 - the card says the project starts empty, and Studio shows it only in the no-drawing branch of the sheets pane
+ok 3 - PageUp, PageDown, Home and End move the main panel by a screen, to the top and to the end, within its bounds
+not ok 4 - the keys act only when nothing has focus, and never when a modifier is held or the event was handled
+ok 5 - Studio installs the page keys, pairs the open card with the guide, and the guide sits beside it on a wide screen
+ok 6 - on a narrow screen the closed Live assistant shares the bottom row with Diagnostics instead of floating over the plan
+# tests 6
+# pass 5
+# fail 1

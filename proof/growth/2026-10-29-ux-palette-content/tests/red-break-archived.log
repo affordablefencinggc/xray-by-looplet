@@ -1,0 +1,11 @@
+Break 2 at 982f80f56: archived sheets are offered
+-    ...(active ? content.sheets.filter((p) => !p.archived).map((p): PaletteCommand => ({
++    ...(active ? content.sheets.filter((p) => p || !p.archived).map((p): PaletteCommand => ({
+ok 1 - typing narrows the list to what matches, label prefix first, and an empty query lists everything
+ok 2 - Ctrl+K and Cmd+K open the palette; no other modifier combination does
+ok 3 - every pane command points at a real pane and a label on the navigation bar
+ok 4 - the shortcut list matches the keys the studio actually handles
+not ok 5 - project content becomes commands: drawings (not the bundled sample), named sheets of the open drawing, measured runs and takeoff items
+not ok 6 - content shows only once something is typed, after the screens it matches, so the empty list is unchanged
+# pass 4
+# fail 2

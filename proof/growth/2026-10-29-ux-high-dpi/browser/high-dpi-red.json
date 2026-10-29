@@ -1,0 +1,234 @@
+{
+  "schema": "xray.ux.high-dpi/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "expectRed": true,
+  "startedAt": "2026-10-28T16:28:37.269Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixture": {
+    "path": "proof/growth/2026-10-18-audit-to-az/fixtures/rotation-calibration-two-sheet-synthetic.pdf",
+    "sha256": "f598ba9a34bff3081413c576a092d95349090f31f161634b203a79d0c2b2e6e2"
+  },
+  "source": {
+    "commit": "81db097580c758a28cc70242c062809431064f12",
+    "subject": "proof(ux): U-07 declared display scaling levels journey (1, 1.25, 1.5 and 2 at desktop, 2 at tablet)",
+    "srcChanges": ""
+  },
+  "input": "Playwright locator clicks and page.keyboard presses; headless installed Chrome with deviceScaleFactor per level; fresh on-disk profile per level",
+  "runs": [
+    {
+      "name": "desktop-1280x800-at-1x",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "dpr": 1,
+      "checks": [
+        {
+          "id": "six-steps-visible",
+          "pass": true,
+          "lastStep": 596,
+          "barTop": 755
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800-at-1x/dpi-01-first-screen.png",
+          "label": "Empty project",
+          "devicePixels": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 113303,
+          "sha256": "ccdc0dfd40568fa3802dd8649deecdc70d45ccc025bb8d7fb5cc030df9ff1298"
+        },
+        {
+          "file": "runs-red/desktop-1280x800-at-1x/dpi-02-commands.png",
+          "label": "02-commands",
+          "devicePixels": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 63775,
+          "sha256": "f2b877613a06ddc6094059e04f8f5558881a5497fe32be8206f962d7d8e49886"
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800-at-1.25x",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "dpr": 1.25,
+      "checks": [
+        {
+          "id": "six-steps-visible",
+          "pass": true,
+          "lastStep": 596,
+          "barTop": 755
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800-at-1.25x/dpi-01-first-screen.png",
+          "label": "Empty project",
+          "devicePixels": {
+            "width": 1600,
+            "height": 1000
+          },
+          "bytes": 148926,
+          "sha256": "d4d986a0d89cc56ad920582ae1ab46a94d20bc42ebe24e98c45b5cbef54a4216"
+        },
+        {
+          "file": "runs-red/desktop-1280x800-at-1.25x/dpi-02-commands.png",
+          "label": "02-commands",
+          "devicePixels": {
+            "width": 1600,
+            "height": 1000
+          },
+          "bytes": 89174,
+          "sha256": "6dd6531469440dd2d9da56a2106e04b909ccf4230f7b0371f2c2b4892d88e4a3"
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800-at-1.5x",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "dpr": 1.5,
+      "checks": [
+        {
+          "id": "six-steps-visible",
+          "pass": true,
+          "lastStep": 596,
+          "barTop": 755
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800-at-1.5x/dpi-01-first-screen.png",
+          "label": "Empty project",
+          "devicePixels": {
+            "width": 1920,
+            "height": 1200
+          },
+          "bytes": 194369,
+          "sha256": "d9a93cbfa78ca94b405e71750c8d0e617812cd4f5b718100846852323e54f5e3"
+        },
+        {
+          "file": "runs-red/desktop-1280x800-at-1.5x/dpi-02-commands.png",
+          "label": "02-commands",
+          "devicePixels": {
+            "width": 1920,
+            "height": 1200
+          },
+          "bytes": 113073,
+          "sha256": "aee1e52a34998f02da22d1b9a4401ae18f03160b8f4e08220c6c70378357654d"
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800-at-2x",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "dpr": 2,
+      "checks": [
+        {
+          "id": "six-steps-visible",
+          "pass": true,
+          "lastStep": 596,
+          "barTop": 755
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800-at-2x/dpi-01-first-screen.png",
+          "label": "Empty project",
+          "devicePixels": {
+            "width": 2560,
+            "height": 1600
+          },
+          "bytes": 267777,
+          "sha256": "44f8e6fc2385203ab62b534b174347c4fec228d4003a4703cb1e6549980c9ce5"
+        },
+        {
+          "file": "runs-red/desktop-1280x800-at-2x/dpi-02-commands.png",
+          "label": "02-commands",
+          "devicePixels": {
+            "width": 2560,
+            "height": 1600
+          },
+          "bytes": 156936,
+          "sha256": "73bd0557640521503c991563e60204f2af91de93639aa4f551364cfc28ba810a"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112-at-2x",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "dpr": 2,
+      "checks": [
+        {
+          "id": "six-steps-visible",
+          "pass": true,
+          "lastStep": 936,
+          "barTop": 1067
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/tablet-834x1112-at-2x/dpi-01-first-screen.png",
+          "label": "Empty project",
+          "devicePixels": {
+            "width": 1668,
+            "height": 2224
+          },
+          "bytes": 257864,
+          "sha256": "f823cec2268e2a3b33a29dab5a1435eb6b567e84c280f8ef7b66e8cf55441316"
+        },
+        {
+          "file": "runs-red/tablet-834x1112-at-2x/dpi-02-commands.png",
+          "label": "02-commands",
+          "devicePixels": {
+            "width": 1668,
+            "height": 2224
+          },
+          "bytes": 197426,
+          "sha256": "3b8d60dc74070ef805aa063bf9aa8a921aed12b831eaa8015edc19c85459915c"
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [
+    {
+      "run": "desktop-1280x800-at-1x",
+      "error": "02-commands is not wholly inside the viewport: [0,88,1400,712]"
+    },
+    {
+      "run": "desktop-1280x800-at-1.25x",
+      "error": "02-commands is not wholly inside the viewport: [0,88,1400,712]"
+    },
+    {
+      "run": "desktop-1280x800-at-1.5x",
+      "error": "02-commands is not wholly inside the viewport: [0,88,1400,712]"
+    },
+    {
+      "run": "desktop-1280x800-at-2x",
+      "error": "02-commands is not wholly inside the viewport: [0,88,1400,712]"
+    },
+    {
+      "run": "tablet-834x1112-at-2x",
+      "error": "02-commands is not wholly inside the viewport: [0,177,1400,935]"
+    }
+  ],
+  "result": "RED-AS-EXPECTED"
+}

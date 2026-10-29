@@ -1,0 +1,20 @@
+Break at 8338856a4: the stop check between files removed
+ src/studio/engine.ts | 3 ---
+ 1 file changed, 3 deletions(-)
+    ok 1 - retains selected file order, original bytes, page count and per-page MediaBox dimensions
+    ok 2 - reports every invalid selected file together and returns no import candidates
+    ok 3 - says which file and step it is on, in order, for each selected drawing (U-08)
+    not ok 4 - stops between files when asked, and returns nothing, so nothing can be saved (U-08)
+    ok 5 - treats an empty selection as cancellation before any candidate is produced
+    ok 6 - rejects selections beyond shared count and byte caps before reading source bytes
+not ok 1 - multi-file source preflight
+    ok 1 - adapts ordered native payloads, preserves source and takeoff, then attaches DXF sheet view
+    ok 2 - treats native cancellation and an empty selection as cancellation
+    ok 3 - checks shared count and byte caps before base64 validation or decoding
+ok 2 - desktop multi-file source preflight
+    ok 1 - names the file, its place in the batch, its size and the step, and says nothing is saved yet
+    ok 2 - says saving cannot be stopped part way, says a stop added nothing, and says nothing when idle
+ok 3 - the import status line (U-08)
+# tests 11
+# pass 10
+# fail 1

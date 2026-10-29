@@ -1,0 +1,32 @@
+Expected-red run 1 at 192ef46b5: assistantPanel.css as it was at c31a1550c (both focus fixes removed), nothing injected
+ src/studio/assistantPanel.css | 12 ------------
+ 1 file changed, 12 deletions(-)
+{
+  "result": "RED-AS-EXPECTED",
+  "failures": [
+    {
+      "run": "desktop-1280x800",
+      "error": "Drawings has focus problems + actual - expected  + [ +   'no visible focus: BUTTON \"Live assistant\"' + ] - [] "
+    },
+    {
+      "run": "tablet-834x1112",
+      "error": "Drawings has focus problems + actual - expected  + [ +   'no visible focus: BUTTON \"Live assistant\"' + ] - [] "
+    }
+  ],
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "screens": [
+        "Drawings: 56 stops, 1 problems"
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "screens": [
+        "Drawings: 50 stops, 1 problems"
+      ]
+    }
+  ],
+  "browserErrors": 0
+}
+exit=0

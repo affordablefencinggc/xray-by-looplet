@@ -1,0 +1,147 @@
+{
+  "schema": "xray.ux.import-progress/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "expectRed": false,
+  "startedAt": "2026-10-28T16:34:07.735Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": [
+    {
+      "name": "synthetic-large-a.pdf",
+      "bytes": 47186625,
+      "sha256": "f0c27a7597955d595528ee77e277c7a6430d614940beb5ba473b905931e39488",
+      "generator": "proof/growth/2026-10-29-ux-import-progress/fixture/make-large-synthetic-pdf.mjs <out> 45 <seed>"
+    },
+    {
+      "name": "synthetic-large-b.pdf",
+      "bytes": 47186625,
+      "sha256": "8374cf9a121e504e5c9a6a502c7a230696caa2bb6ef4990a7823ce8fc521c01e",
+      "generator": "proof/growth/2026-10-29-ux-import-progress/fixture/make-large-synthetic-pdf.mjs <out> 45 <seed>"
+    }
+  ],
+  "source": {
+    "commit": "abc7bb0ab8823c73a9a14def0ea0f0835bab1571",
+    "subject": "proof(import): U-08 journey, the large synthetic PDF generator and unit red logs",
+    "srcChanges": ""
+  },
+  "input": "real file chooser (Playwright setFiles), Playwright locator clicks; headless installed Chrome; fresh on-disk profile per viewport",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "stop-adds-nothing",
+          "pass": true,
+          "working": "Opening synthetic-large-a.pdf (1 of 2, 45.0 MB): reading and checking the file. Nothing is saved until every file is checked. Stop opening",
+          "after": "Opening stopped. Nothing was added to this project."
+        },
+        {
+          "id": "finishes-when-left-alone",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/import-01-working.png",
+          "label": "Opening two 45 MB drawings: the status line and Stop opening",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 122700,
+          "sha256": "3310f8f59921cb2c8411b6650681908d186d727e24344eefc9131892660be187",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/import-02-stopped.png",
+          "label": "After Stop opening: nothing added",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 117295,
+          "sha256": "7d50a1e987169c9bd5a73465e9a239631614c0a2741f6eb46066b64537ebafbd",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/import-03-both-in.png",
+          "label": "Left alone: both drawings are in the project",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 76292,
+          "sha256": "f96a8b977f4791602603ff0adb196ae473f6407b4b9963196634bb06e02ee44d",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "stop-adds-nothing",
+          "pass": true,
+          "working": "Opening synthetic-large-a.pdf (1 of 2, 45.0 MB): reading and checking the file. Nothing is saved until every file is checked. Stop opening",
+          "after": "Opening stopped. Nothing was added to this project."
+        },
+        {
+          "id": "finishes-when-left-alone",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/import-01-working.png",
+          "label": "Opening two 45 MB drawings: the status line and Stop opening",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 116421,
+          "sha256": "1353d418f240a7fa6c49761ee6485a4d72b14711b1bb17c01f0803802d977428",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/import-02-stopped.png",
+          "label": "After Stop opening: nothing added",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 112662,
+          "sha256": "4d5b4e1676013d7bd7324daa47eed8659b3670f1f37378a3f70a69f36c4297da",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/import-03-both-in.png",
+          "label": "Left alone: both drawings are in the project",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 92626,
+          "sha256": "d5659ea8348e1de5c715c79be20ccea6b60b6e27eabaf3c388da96d2468e167f",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [],
+  "result": "PASS"
+}

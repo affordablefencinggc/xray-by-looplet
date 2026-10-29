@@ -53,3 +53,9 @@
 .workspace-plan-new-btn { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex-shrink: 0; min-height: 36px; padding: var(--workspace-space-2) var(--workspace-space-3); background: var(--color-card); border: 1px solid var(--color-line); border-radius: 5px; color: var(--color-ink); font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.15s ease; }
 .workspace-plan-new-btn:hover:not(:disabled) { background: var(--color-selected); border-color: var(--color-ink); }
 .workspace-plan-new-btn:disabled { opacity: .5; cursor: default; }
+
+/* U-13 (tablet): the closed Live assistant launcher takes the right half of the bottom row, so the
+   Diagnostics bar keeps its controls in the left half. */
+@media (max-width: 940px) {
+  .workspace-diagnostics-bar { box-sizing: border-box; padding-right: 50%; }
+}

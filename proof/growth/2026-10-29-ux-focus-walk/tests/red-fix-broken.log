@@ -1,0 +1,25 @@
+Break at 592a657e5: the launcher focus rule removed
+ src/studio/assistantPanel.css | 5 +----
+ 1 file changed, 1 insertion(+), 4 deletions(-)
+ok 1 - the getting-started steps run in the order a job goes in and every later step points at a real pane
+ok 2 - the card says the project starts empty, and Studio shows it only in the no-drawing branch of the sheets pane
+ok 3 - PageUp, PageDown, Home and End move the main panel by a screen, to the top and to the end, within its bounds
+ok 4 - the keys act only when nothing has focus, and never when a modifier is held or the event was handled
+ok 5 - Studio installs the page keys, pairs the open card with the guide, and the guide sits beside it on a wide screen
+ok 6 - on a narrow screen the closed Live assistant shares the bottom row with Diagnostics instead of floating over the plan
+not ok 7 - the closed Live assistant launcher draws its keyboard focus inside itself, in dark ink
+# tests 7
+# pass 6
+# fail 1
+Break 2 at ce4b96962: the composer ring rule removed
+ok 1 - the getting-started steps run in the order a job goes in and every later step points at a real pane
+ok 2 - the card says the project starts empty, and Studio shows it only in the no-drawing branch of the sheets pane
+ok 3 - PageUp, PageDown, Home and End move the main panel by a screen, to the top and to the end, within its bounds
+ok 4 - the keys act only when nothing has focus, and never when a modifier is held or the event was handled
+ok 5 - Studio installs the page keys, pairs the open card with the guide, and the guide sits beside it on a wide screen
+ok 6 - on a narrow screen the closed Live assistant shares the bottom row with Diagnostics instead of floating over the plan
+ok 7 - the closed Live assistant launcher draws its keyboard focus inside itself, in dark ink
+not ok 8 - the open assistant's message frame shows a dark ring while its box has keyboard focus
+# tests 8
+# pass 7
+# fail 1

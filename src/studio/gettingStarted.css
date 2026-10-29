@@ -17,3 +17,16 @@
 .getting-started-hidden { width: min(100%, 680px); margin: 0 auto 12px; padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 12px; color: var(--color-muted, #5a5448); }
 .workspace-rails[data-pane="sheets"] .workspace-central-content:has(.getting-started-hidden) .source-ingest-icon { display: none; }
 .source-ingest-alt { margin: 10px 0 0; font-size: 13px; color: var(--color-muted, #5a5448); }
+
+/* U-13: the open card and the job guide are one pair. On a narrow screen the pair is invisible to
+   layout and the two stack as before; from 1180px wide they sit side by side so all six steps are
+   above the fold at 1280x800. With the guide hidden nothing changes. */
+.first-screen-pair { display: contents; }
+@media (min-width: 1180px) {
+  .workspace-rails[data-pane="sheets"] .workspace-central-content .first-screen-pair:has(> .getting-started) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; width: min(100%, 1240px); margin: 12px auto; }
+  .workspace-rails[data-pane="sheets"] .workspace-central-content .first-screen-pair:has(> .getting-started) > :is(.source-ingest, .getting-started) { width: auto; margin: 0; }
+}
+
+/* U-08: the import status line, above the open card or the plan. */
+.import-status { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: min(100%, 1240px); margin: 12px auto 0; padding: 10px 14px; border: 1px solid var(--color-border, #d8cfbf); border-radius: 8px; background: var(--color-surface, #fbf8f2); font-size: 13px; color: var(--color-text, #1d1b16); box-sizing: border-box; }
+.import-status .pill { flex: none; }

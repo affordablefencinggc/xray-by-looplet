@@ -1,0 +1,110 @@
+{
+  "schema": "xray.ux.import-progress/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "expectRed": true,
+  "startedAt": "2026-10-28T16:34:33.305Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": [
+    {
+      "name": "synthetic-large-a.pdf",
+      "bytes": 47186625,
+      "sha256": "f0c27a7597955d595528ee77e277c7a6430d614940beb5ba473b905931e39488",
+      "generator": "proof/growth/2026-10-29-ux-import-progress/fixture/make-large-synthetic-pdf.mjs <out> 45 <seed>"
+    },
+    {
+      "name": "synthetic-large-b.pdf",
+      "bytes": 47186625,
+      "sha256": "8374cf9a121e504e5c9a6a502c7a230696caa2bb6ef4990a7823ce8fc521c01e",
+      "generator": "proof/growth/2026-10-29-ux-import-progress/fixture/make-large-synthetic-pdf.mjs <out> 45 <seed>"
+    }
+  ],
+  "source": {
+    "commit": "abc7bb0ab8823c73a9a14def0ea0f0835bab1571",
+    "subject": "proof(import): U-08 journey, the large synthetic PDF generator and unit red logs",
+    "srcChanges": "M src/studio/Studio.tsx"
+  },
+  "input": "real file chooser (Playwright setFiles), Playwright locator clicks; headless installed Chrome; fresh on-disk profile per viewport",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/import-01-working.png",
+          "label": "Opening two 45 MB drawings: the status line and Stop opening",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 122708,
+          "sha256": "933dffa24982b3bd3ac228d9688016095020cfbd48cdadb1ebd1713c83bdbdc1",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red/desktop-1280x800/import-02-stopped.png",
+          "label": "After Stop opening: nothing added",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 61460,
+          "sha256": "974081b00446a86a33e92be9281141728ba0af650ab4b2666af31e3ac6c4553b",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [],
+      "screenshots": [
+        {
+          "file": "runs-red/tablet-834x1112/import-01-working.png",
+          "label": "Opening two 45 MB drawings: the status line and Stop opening",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 116421,
+          "sha256": "1353d418f240a7fa6c49761ee6485a4d72b14711b1bb17c01f0803802d977428",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red/tablet-834x1112/import-02-stopped.png",
+          "label": "After Stop opening: nothing added",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 55147,
+          "sha256": "0871e6a6b9fc27cd385234b7dafe2c39e6d768b9cc8fc2fa947dc4fca58a63cd",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [
+    {
+      "run": "desktop-1280x800",
+      "error": "after Stop the line reads: (no status line) + actual - expected  + '(no status line)' - 'Opening stopped. Nothing was added to this project.' "
+    },
+    {
+      "run": "tablet-834x1112",
+      "error": "after Stop the line reads: (no status line) + actual - expected  + '(no status line)' - 'Opening stopped. Nothing was added to this project.' "
+    }
+  ],
+  "result": "RED-AS-EXPECTED"
+}

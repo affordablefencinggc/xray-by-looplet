@@ -1,0 +1,152 @@
+{
+  "schema": "xray.ux.palette-content/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "expectRed": true,
+  "startedAt": "2026-10-28T17:19:54.563Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixture": {
+    "path": "proof/growth/2026-10-18-audit-to-az/fixtures/rotation-calibration-two-sheet-synthetic.pdf",
+    "bytes": 2594,
+    "sha256": "f598ba9a34bff3081413c576a092d95349090f31f161634b203a79d0c2b2e6e2"
+  },
+  "source": {
+    "commit": "ba9300bf47840dda732ba22a2e420926128b4574",
+    "subject": "fix(palette): U-02 focus a found takeoff item without shifting the page; browser journey green at both sizes",
+    "srcChanges": "M src/studio/paletteCommands.ts"
+  },
+  "input": "real file chooser, page.mouse picks on the drawing canvas, keyboard Control+K, typing and Enter; headless installed Chrome; fresh on-disk profile per viewport",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "setup",
+          "pass": true,
+          "setup": {
+            "pane": "cost",
+            "sheet": 1,
+            "selectedRunId": null,
+            "runs": [
+              {
+                "id": "run-b09d03d4-cbb0-4594-92a6-36a6253fa920",
+                "label": "Run 01",
+                "sheet": 0
+              }
+            ],
+            "items": [
+              "Synthetic retaining wall"
+            ]
+          }
+        },
+        {
+          "id": "empty-query-unchanged",
+          "pass": true,
+          "count": 21
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red-content-off/desktop-1280x800/01-empty-list.png",
+          "label": "Ctrl+K with nothing typed: screens and actions only",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 88109,
+          "sha256": "2344311c1441d019e78d93485be2de7388ab65fbe99bba9fb681c6ea1c38ae69",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red-content-off/desktop-1280x800/02-typed-run-01.png",
+          "label": "Typed 'run 01': the measured run is offered",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 103228,
+          "sha256": "72a52e8f080d9e84011da212f10f871b31387e104b3ba9872660981c20eceb9b",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "setup",
+          "pass": true,
+          "setup": {
+            "pane": "cost",
+            "sheet": 1,
+            "selectedRunId": null,
+            "runs": [
+              {
+                "id": "run-a1743ae4-ea34-4c72-aa9f-2f00b0191c17",
+                "label": "Run 01",
+                "sheet": 0
+              }
+            ],
+            "items": [
+              "Synthetic retaining wall"
+            ]
+          }
+        },
+        {
+          "id": "empty-query-unchanged",
+          "pass": true,
+          "count": 21
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red-content-off/tablet-834x1112/01-empty-list.png",
+          "label": "Ctrl+K with nothing typed: screens and actions only",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 103662,
+          "sha256": "f78e4c30077f66dfc043e0f0bcd1605a83798591867f3d724671eb5b6ab4aafa",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red-content-off/tablet-834x1112/02-typed-run-01.png",
+          "label": "Typed 'run 01': the measured run is offered",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 87181,
+          "sha256": "cc783066ed1b10d27b935d970827c00848a7e3545e21eac70e6b0ca3d776453a",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failures": [
+    {
+      "run": "desktop-1280x800",
+      "error": "first option: undefined"
+    },
+    {
+      "run": "tablet-834x1112",
+      "error": "first option: undefined"
+    }
+  ],
+  "finishedAt": "2026-10-28T17:20:15.318Z",
+  "result": "RED-AS-EXPECTED"
+}

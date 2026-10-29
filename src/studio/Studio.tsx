@@ -31,6 +31,8 @@ import { inspectPlanBytes } from "./documents";
 import { useStudio, type Pane } from "./store";
 import { GettingStarted } from "./GettingStarted";
 import { NextSteps } from "./NextStepsCard";
+import { installPageKeyScroll } from "./pageKeyScroll";
+import { getImportState, importStatusText, setImportState, useImportState } from "./importProgress";
 import { readLastPane, writeLastPane } from "./lastPane";
 import { requestWorksheet } from "./industries/industryChoice";
 import { EVIDENCE_LAYERS_HINT, GLOSSARY, MODEL_VIEWS_HINT } from "./glossary";
@@ -140,6 +142,8 @@ function StudioContent() {
   const busy = useAnyBusy() || projectActivityBusy || hydrating;
   const [projectMenuOpen, setProjectMenuOpen] = useState(false);
   const [renameOnOpen, setRenameOnOpen] = useState(false);
+  // U-13: the page never scrolls, the main panel does, so page keys with nothing focused go to it.
+  useEffect(() => installPageKeyScroll(document, () => document.querySelector(".workspace-central-content")), []);
   // The screen the person was on is remembered per project, so reopening the app lands there and not on Drawings.
   // The first run after loading only lets the opening screen be chosen (below); every later change of screen is remembered.
   const paneOpened = useRef(false);
@@ -279,8 +283,16 @@ function StudioContent() {
     const initial = useStudio.getState();
     if (initial.persistenceRecoveryBlocked) return;
     const projectId = initial.job.id;
+    // U-08: one import at a time, said in words, and stoppable until saving starts.
+    if (getImportState()?.phase === "working" || getImportState()?.phase === "saving") return;
+    const controller = new AbortController();
+    setImportState(null);
     try {
-      const importedPlans = await pickAndImportPlans();
+      const importedPlans = await pickAndImportPlans({
+        signal: controller.signal,
+        onProgress: (progress) => setImportState({ phase: "working", progress, stop: () => controller.abort() }),
+      });
+      setImportState({ phase: "saving", fileNames: importedPlans.map((plan) => plan.revision.name) });
       const current = useStudio.getState();
       if (current.job.id !== projectId) {
         throw new Error("The active project changed while the files were being checked. No selected plans were imported; open them again in the intended project.");
@@ -292,8 +304,10 @@ function StudioContent() {
       // The store owns the transaction so selected source bytes and document
       // revisions become visible together or not at all.
       await current.importPlans(importedPlans);
+      setImportState(null);
     } catch (err) {
-      if (err instanceof PlanImportCancelledError) return;
+      if (err instanceof PlanImportCancelledError) { setImportState(controller.signal.aborted ? { phase: "stopped" } : null); return; }
+      setImportState(null);
       if (useStudio.getState().job.id === projectId) {
         useStudio.setState({
           documentError: err instanceof Error ? err.message : String(err),
@@ -510,6 +524,17 @@ function Overview() {
   );
 }
 
+function ImportStatus() {
+  const current = useImportState();
+  useReportBusy("plan-import", current?.phase === "working" || current?.phase === "saving");
+  const text = importStatusText(current);
+  if (!text) return null;
+  return <p className="import-status" role="status" aria-live="polite" data-import-phase={current!.phase}>
+    <span>{text}</span>
+    {current!.phase === "working" && <button type="button" className="pill" onClick={current!.stop}>Stop opening</button>}
+  </p>;
+}
+
 function SheetsPane({ onOpenPlan }: { onOpenPlan: () => void }) {
   const s = useStudio();
   const source = activePlanForCurrentProject(s);
@@ -526,6 +551,7 @@ function SheetsPane({ onOpenPlan }: { onOpenPlan: () => void }) {
   };
   return (
     <>
+      <ImportStatus />
       {source && <div className="pane-heading-row">
           <div><span className="kicker">Source drawings</span><h1>{source ? pageName : "Your drawing starts here"}</h1></div>
           <div className="pane-heading-actions">
@@ -542,7 +568,7 @@ function SheetsPane({ onOpenPlan }: { onOpenPlan: () => void }) {
         <details className="drawing-sheet-manager" open={(activeDocument?.pageCount ?? 1) > 1}><summary>Manage sheets: rename, archive, recover, group</summary><SheetManager /></details>
         </>
       ) : (
-        <>
+        <div className="first-screen-pair">
         <section className="source-ingest" aria-labelledby="source-ingest-title">
           <div className="source-ingest-content">
             <span className="source-ingest-icon"><FileUp aria-hidden="true" /></span>
@@ -554,7 +580,7 @@ function SheetsPane({ onOpenPlan }: { onOpenPlan: () => void }) {
           </div>
         </section>
         <GettingStarted onGo={s.setPane} />
-        </>
+        </div>
       )}
       {source ? <dl className="source-metadata">
         <div><dt>File</dt><dd>{activeDocument?.name ?? "No source imported"}</dd></div>

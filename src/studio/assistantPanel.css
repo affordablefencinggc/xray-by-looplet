@@ -403,6 +403,12 @@
 .live-assistant-composer:focus-within {
   border-color: #9caabd;
 }
+/* U-05: with the message box focused from the keyboard, the pale border change alone was hard to
+   see (about 2.3:1 on white). The frame takes the same dark ring as the launcher. */
+.live-assistant-composer:has(textarea:focus-visible) {
+  outline: 2px solid var(--assistant-ink);
+  outline-offset: 1px;
+}
 .live-assistant textarea {
   display: block;
   width: 100%;
@@ -810,8 +816,20 @@
   left: 0 !important;
   right: 0 !important;
   top: auto !important;
-  bottom: 24px !important;
+  bottom: 0 !important;
   width: auto !important;
+}
+/* U-13 (tablet): a closed launcher used to float 24px up across the full width, over the bottom of
+   the plan and the Diagnostics bar. It now takes the right half of the bottom row, as it takes the
+   right column on desktop; the Diagnostics bar keeps the left half (workspace-shell.css). */
+@media (max-width: 940px) {
+  .live-assistant:not(.is-open) {
+    left: 50% !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    height: var(--workspace-bottom-bar-height, 45px) !important;
+    overflow: hidden;
+  }
 }
 /* [SC-19 launcher bounds] begin: the portaled launcher is bounded by the measured right-column
    seam on desktop. It never becomes a full-height overlay. A missing measurement keeps the safe
@@ -858,6 +876,12 @@
 /* [SC-19 rail seam] end */
 @media (pointer: coarse) {
   .live-assistant:not(.is-open) .live-assistant-launcher { height: var(--workspace-bottom-bar-height); }
+}
+/* U-05: the closed launcher sits in a bar with overflow hidden, so an outline drawn outside it was
+   clipped and keyboard focus could not be seen. Draw it inside, in the assistant's dark ink. */
+.live-assistant:not(.is-open) .live-assistant-launcher:focus-visible {
+  outline: 2px solid var(--assistant-ink);
+  outline-offset: -4px;
 }
 .live-assistant.is-open .live-assistant-launcher {
   width: 170px;
