@@ -1,0 +1,301 @@
+{
+  "schema": "xray.d13.issue-sets/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "startedAt": "2026-10-29T04:46:46.256Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "e6df012864ef2a3254777fcb497edff822ea0265",
+    "srcChanges": ""
+  },
+  "purpose": "For tender",
+  "input": "Playwright locator clicks and typing (CDP input, pointerType mouse); the issued PDF is read with pdfjs-dist",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "managed-order",
+          "pass": true,
+          "rows": [
+            "A-101 · A-101A3 · 1:50 · 1 viewports",
+            "S-003 · Drawing sheet 3A3 · 1:50 · 1 viewports",
+            "S-002 · Drawing sheet 2A3 · 1:50 · 1 viewports"
+          ]
+        },
+        {
+          "id": "review-in-managed-order",
+          "pass": true,
+          "reviewed": [
+            "A-101 · A-101",
+            "S-002 · Drawing sheet 2"
+          ],
+          "clickOrder": [
+            "S-002",
+            "A-101"
+          ],
+          "text": "Issue 2 sheets? Purpose: For tender. Design revision A, model revision 5. Sheets print in this order: No professional sign-off will be recorded: no checker or limitations were declared. A-101 · A-101 A3 · 1:50 · 1 viewports S-002 · Drawing sheet 2 A3 · 1:50 · 1 viewports Export issue PDF Cancel issu"
+        },
+        {
+          "id": "stale-review-refused",
+          "pass": true,
+          "alert": "The design changed after this review. Review the issue again before exporting."
+        },
+        {
+          "id": "issued-pdf",
+          "pass": true,
+          "file": "Courtyard studio demonstration REV A 2026-10-29.pdf",
+          "pdfSha256": "88d1249abf07dcf9a6f000415de0cfbbc0a33ac3a8a3644ba96bae2f2ecaad02",
+          "pages": [
+            {
+              "size": [
+                595,
+                842
+              ],
+              "text": "DRAWING ISSUE REGISTER Courtyard studio / demonstration Purpose: For tender Design revision A / model revision 7 / issued 2026-10-29T04:46:53.787Z 2 drawing sheets in this issue This issue requires design review. Print a"
+            },
+            {
+              "size": [
+                1191,
+                842
+              ],
+              "text": "Ground slab D01 W01 D02 STUDIO 34.31 m² | P 23.43 m CL 2.700 m WORKSHOP 16.79 m² | P 17.43 m CL 2.700 m 9000 6000 9000 6000 A B 1 2 A A PLAN / Ground / 1:50 Courtyard studio / demonstration Project address not specified "
+            },
+            {
+              "size": [
+                1191,
+                842
+              ],
+              "text": "Ground slab D01 W01 D02 STUDIO 34.31 m² | P 23.43 m CL 2.700 m WORKSHOP 16.79 m² | P 17.43 m CL 2.700 m 9000 6000 9000 6000 A B 1 2 A A PLAN / Ground / 1:50 Courtyard studio / demonstration Project address not specified "
+            }
+          ],
+          "purpose": "For tender"
+        },
+        {
+          "id": "issue-recorded-and-persisted",
+          "pass": true,
+          "recorded": [
+            {
+              "purpose": "For tender",
+              "rev": "A",
+              "sheets": [
+                "A-101|A-101",
+                "S-002|Drawing sheet 2"
+              ]
+            }
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-managed-order.png",
+          "label": "Issue panel lists the three sheets in managed order A-101, S-003, S-002",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 65880,
+          "sha256": "e9b29ed7441d1dabeb16e21bf01e4b73b7ff83b9395d09c9a14493a208d07482",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-review.png",
+          "label": "The review lists the two ticked sheets in managed order (A-101 then S-002), not the click order, with the purpose",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 64844,
+          "sha256": "819e1090ed6dba53f783927204c960a2d9b0c0bed74946773b2570c140979653",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-stale-review.png",
+          "label": "After a design edit the review says it is stale and the issue button is disabled",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 66183,
+          "sha256": "a6b37dc2043d2fdf96870bca7d5e618483c0bf6392d06eee9b1a39c85c15824e",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-issued.png",
+          "label": "Issued: status line says 2 sheets with an issue register",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 65934,
+          "sha256": "1c5bb74cea6a3449c78ba74c4341b327b5870df001899fa4e201e4e939f6d087",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/05-after-reload.png",
+          "label": "After reload the issue is still in the revision history",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 73243,
+          "sha256": "0e926a7e16176f85630b624b78932545eded1796292292785656a89b4b56ceb0",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "managed-order",
+          "pass": true,
+          "rows": [
+            "A-101 · A-101A3 · 1:50 · 1 viewports",
+            "S-003 · Drawing sheet 3A3 · 1:50 · 1 viewports",
+            "S-002 · Drawing sheet 2A3 · 1:50 · 1 viewports"
+          ]
+        },
+        {
+          "id": "review-in-managed-order",
+          "pass": true,
+          "reviewed": [
+            "A-101 · A-101",
+            "S-002 · Drawing sheet 2"
+          ],
+          "clickOrder": [
+            "S-002",
+            "A-101"
+          ],
+          "text": "Issue 2 sheets? Purpose: For tender. Design revision A, model revision 5. Sheets print in this order: No professional sign-off will be recorded: no checker or limitations were declared. A-101 · A-101 A3 · 1:50 · 1 viewports S-002 · Drawing sheet 2 A3 · 1:50 · 1 viewports Export issue PDF Cancel issu"
+        },
+        {
+          "id": "stale-review-refused",
+          "pass": true,
+          "alert": "The design changed after this review. Review the issue again before exporting."
+        },
+        {
+          "id": "issued-pdf",
+          "pass": true,
+          "file": "Courtyard studio demonstration REV A 2026-10-29.pdf",
+          "pdfSha256": "fec2ff1450fb2d5f78e2b2513a27a5c21b09ff1babfe4f121bc4d23fa53e1359",
+          "pages": [
+            {
+              "size": [
+                595,
+                842
+              ],
+              "text": "DRAWING ISSUE REGISTER Courtyard studio / demonstration Purpose: For tender Design revision A / model revision 7 / issued 2026-10-29T04:47:03.903Z 2 drawing sheets in this issue This issue requires design review. Print a"
+            },
+            {
+              "size": [
+                1191,
+                842
+              ],
+              "text": "Ground slab D01 W01 D02 STUDIO 34.31 m² | P 23.43 m CL 2.700 m WORKSHOP 16.79 m² | P 17.43 m CL 2.700 m 9000 6000 9000 6000 A B 1 2 A A PLAN / Ground / 1:50 Courtyard studio / demonstration Project address not specified "
+            },
+            {
+              "size": [
+                1191,
+                842
+              ],
+              "text": "Ground slab D01 W01 D02 STUDIO 34.31 m² | P 23.43 m CL 2.700 m WORKSHOP 16.79 m² | P 17.43 m CL 2.700 m 9000 6000 9000 6000 A B 1 2 A A PLAN / Ground / 1:50 Courtyard studio / demonstration Project address not specified "
+            }
+          ],
+          "purpose": "For tender"
+        },
+        {
+          "id": "issue-recorded-and-persisted",
+          "pass": true,
+          "recorded": [
+            {
+              "purpose": "For tender",
+              "rev": "A",
+              "sheets": [
+                "A-101|A-101",
+                "S-002|Drawing sheet 2"
+              ]
+            }
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-managed-order.png",
+          "label": "Issue panel lists the three sheets in managed order A-101, S-003, S-002",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 83549,
+          "sha256": "7d34575fea0f410e7549bd176df7172119f5625b5d97c99bf66ceb91f03f6d8a",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-review.png",
+          "label": "The review lists the two ticked sheets in managed order (A-101 then S-002), not the click order, with the purpose",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 80331,
+          "sha256": "bc0b3e8f286a40efea836d07419a9415e8d335a80c51eab278527dd1c8a14fdf",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-stale-review.png",
+          "label": "After a design edit the review says it is stale and the issue button is disabled",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 82608,
+          "sha256": "bf492993a7c2891cffa68baa33b70061588fcfc0c0e1929eb0a521208c848415",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-issued.png",
+          "label": "Issued: status line says 2 sheets with an issue register",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 82838,
+          "sha256": "802f91caaed0de72330d19b4dda563cbce54ffa3ee4d6946d02d1913bd9a5879",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/05-after-reload.png",
+          "label": "After reload the issue is still in the revision history",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 91972,
+          "sha256": "beeaa3facbd017d845b5f74991b0673ace5929c78061aeef22598d4ff79bab83",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-29T04:47:07.055Z"
+}
