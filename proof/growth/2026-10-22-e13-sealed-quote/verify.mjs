@@ -1,6 +1,6 @@
 // Commit-pinned verification for E-13. Reads every artifact from the git blobs at the pinned commits.
-// H0 (code): ea5de14b697d1ff9ee37a7fc0514728f9438aaa9
-// H1 (proof): 36256b49ae1af7ee9e0e5c543f0333939bfe4bf2
+// H0 (code): 05937e5d90eae8bedaf5734344edb7e7ec4cee87
+// H1 (proof): 1ddf37c62789e2678564302d7b85aa6849ed02b8
 import { verifyRows } from "../2026-10-22-az-pricing-rows/tools/verify-common.mjs";
 
-verifyRows({ ids: ["E-13"], h0: "ea5de14b697d1ff9ee37a7fc0514728f9438aaa9", h1: "36256b49ae1af7ee9e0e5c543f0333939bfe4bf2" });
+verifyRows({ ids: ["E-13"], h0: "05937e5d90eae8bedaf5734344edb7e7ec4cee87", h1: "1ddf37c62789e2678564302d7b85aa6849ed02b8" });
