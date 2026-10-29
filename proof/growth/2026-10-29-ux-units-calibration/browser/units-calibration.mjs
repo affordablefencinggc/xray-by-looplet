@@ -99,7 +99,8 @@ async function runOne(spec) {
 
   // 2. The printed imperial scale on page 1.
   const card = page.locator(".printed-scale-action").first();
-  await card.locator('[data-testid="printed-scale-found"]').filter({ hasText: "Scale text found" }).waitFor({ timeout: 20_000 });
+  // Wait until the sheet has been read (the note stops saying it is looking), then capture before checking what it found.
+  await card.locator('[data-testid="printed-scale-found"]').filter({ hasNotText: "Looking for a printed scale" }).waitFor({ timeout: 20_000 });
   const found = await text(card.locator('[data-testid="printed-scale-found"]'));
   const field = await card.getByLabel("Printed scale denominator").inputValue();
   await bring(card); await page.waitForTimeout(300);
