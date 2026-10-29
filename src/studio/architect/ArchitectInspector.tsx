@@ -25,6 +25,7 @@ import { rooms, designQuantities } from "./geometry";
 import { AlterationPanel } from "./AlterationPanel";
 import { MultiSelectionPanel, SelectAllOfKind } from "./MultiSelectionPanel";
 import { TransformPanel } from "./TransformPanel";
+import { shownMm } from "./precision.ts";
 import { combineSelection, designObjects } from "./selection.ts";
 import "./designProblems.css";
 
@@ -398,7 +399,7 @@ export function ArchitectInspector({
           </div>
           <NumberField
             label="Wall length mm"
-            value={distance(w.a, w.b)}
+            value={shownMm(distance(w.a, w.b))}
             onCommit={(v) => change("walls", w.id, { b: add(w.a, mul(unit(w.a, w.b), v)) })}
           />
           <NumberField

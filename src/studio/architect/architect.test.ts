@@ -30,6 +30,7 @@ import {
   extendSegment,
   mirrorPoint,
   offsetSegment,
+  shownMm,
 } from "./precision.ts";
 import { loadArchitect, saveArchitect, architectKey } from "./persistence.ts";
 import { connectedPrecisionFixture } from "./precisionSession.fixture.ts";
@@ -1051,6 +1052,15 @@ test("C-08: the takeoff rows keep their ids when the design is moved, turned or 
   assert.ok(base.every((row) => JSON.stringify(afterCopy.find((r) => r[0] === row[0])) === JSON.stringify(row)), "the original rows are untouched by a copy");
   assert.equal(afterCopy.length, base.length + p.walls[0].layers.filter((l) => l.kind !== "void").length, "and the copy adds a row for each of its layers that holds material");
   assert.ok(afterCopy.filter((r) => !base.some((b) => b[0] === r[0])).length === afterCopy.length - base.length, "each with an id of its own");
+});
+
+test("the inspector shows a worked-out length to a thousandth of a millimetre: 4676.225999999999 reads 4676.226, whole lengths stay whole, and a turned wall of 6000 reads 6000", () => {
+  assert.equal(shownMm(4676.225999999999), 4676.226);
+  assert.equal(shownMm(9000), 9000);
+  assert.equal(shownMm(0.0004), 0);
+  assert.equal(shownMm(-12.3456), -12.346);
+  const p = c08Design(), turned = transformSelection(p, [p.walls[4].id], { kind: "rotate", about: [1000, 1000], degrees: 30 }).draft.walls[4];
+  assert.equal(shownMm(distance(turned.a, turned.b)), 6000, "the arithmetic of a 30 degree turn leaves noise beyond the sixth decimal; the screen must not show it");
 });
 
 test("C-08: the preview says where each end of a moved object was and where it will be, and the notes say when the closed rooms change and stay quiet when they do not", () => {
