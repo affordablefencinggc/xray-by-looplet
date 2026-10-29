@@ -1,0 +1,288 @@
+{
+  "schema": "xray.u05.design-keyboard/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "red",
+  "startedAt": "2026-10-29T11:10:20.796Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "a12ceff2420bede8b87b5776c2fe11ab40765632",
+    "subject": "fix(u05, C-07): the Design plan is not text-selectable, so a marquee drag no longer selects the section labels and turns the next drag into the browser's drag-and-drop (which cancelled the marquee); test # checkpoint: u05-design-keyboard-h0b",
+    "changes": "M src/studio/architect/ArchitectWorkspace.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "setup-empty-design",
+              "pass": true,
+              "text": "{\"revision\":1,\"walls\":[]}"
+            },
+            {
+              "id": "wall-tool-chosen-with-enter",
+              "pass": true,
+              "text": "Active tool: Wall"
+            },
+            {
+              "id": "plan-focused-and-described",
+              "pass": true,
+              "text": "{\"focused\":true,\"help\":\"With the plan focused: arrow keys move a cross-hair (Shift for larger steps, Alt for one pixel). Enter places a point there as a click would; in Select it selects what is under the cross-hair, and Shift+Enter adds it. Escape removes the cross-hair and ends the drawing in progress.\"}"
+            },
+            {
+              "id": "one-arrow-shows-a-cross-hair-in-the-middle",
+              "pass": true,
+              "text": "{\"x\":274.00106445312497,\"y\":522.296875} expected {\"x\":274,\"y\":522.296875}; mark {\"x\":274,\"y\":522.296875}; \"Cross-hair at X 4602.5, Y 3000 mm.\""
+            },
+            {
+              "id": "enter-places-the-start-point",
+              "pass": true,
+              "text": "Start point placed. Cross-hair at X 4602.5, Y 3000 mm."
+            },
+            {
+              "id": "shift-arrows-aim-200-px",
+              "pass": true,
+              "text": "Cross-hair at X 9278.7, Y 3000 mm. 4676.2 mm from the last point. | expected 4676.2 mm (200 px at 0.0428 px per mm)"
+            },
+            {
+              "id": "enter-places-the-end-a-wall-as-long-as-the-cross-hair-moved",
+              "pass": false,
+              "text": "[] | \"Nothing was placed. Cross-hair at X 9278.7, Y 3000 mm.\""
+            }
+          ],
+          "failure": "desktop-1280x800: enter-places-the-end-a-wall-as-long-as-the-cross-hair-moved: [] | \"Nothing was placed. Cross-hair at X 9278.7, Y 3000 mm.\""
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "setup-empty-design",
+              "pass": true,
+              "text": "{\"revision\":1,\"walls\":[]}"
+            },
+            {
+              "id": "wall-tool-chosen-with-enter",
+              "pass": true,
+              "text": "Active tool: Wall"
+            },
+            {
+              "id": "plan-focused-and-described",
+              "pass": true,
+              "text": "{\"focused\":true,\"help\":\"With the plan focused: arrow keys move a cross-hair (Shift for larger steps, Alt for one pixel). Enter places a point there as a click would; in Select it selects what is under the cross-hair, and Shift+Enter adds it. Escape removes the cross-hair and ends the drawing in progress.\"}"
+            },
+            {
+              "id": "one-arrow-shows-a-cross-hair-in-the-middle",
+              "pass": true,
+              "text": "{\"x\":309,\"y\":801.6875} expected {\"x\":309,\"y\":801.6875}; mark {\"x\":309,\"y\":801.6875}; \"Cross-hair at X 4612.5, Y 3000 mm.\""
+            },
+            {
+              "id": "enter-places-the-start-point",
+              "pass": true,
+              "text": "Start point placed. Cross-hair at X 4612.5, Y 3000 mm."
+            },
+            {
+              "id": "shift-arrows-aim-200-px",
+              "pass": true,
+              "text": "Cross-hair at X 9612.5, Y 3000 mm. 5000 mm from the last point. | expected 5000.0 mm (200 px at 0.0400 px per mm)"
+            },
+            {
+              "id": "enter-places-the-end-a-wall-as-long-as-the-cross-hair-moved",
+              "pass": false,
+              "text": "[] | \"Nothing was placed. Cross-hair at X 9612.5, Y 3000 mm.\""
+            }
+          ],
+          "failure": "tablet-834x1112: enter-places-the-end-a-wall-as-long-as-the-cross-hair-moved: [] | \"Nothing was placed. Cross-hair at X 9612.5, Y 3000 mm.\""
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Wall tool, plan focused, one ArrowRight: the red cross-hair in the middle of the plan and the announcement above the status bar",
+      "file": "runs-red-enter-skips-place/desktop-1280x800/01-cross-hair.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 91398,
+      "sha256": "a7e7afcfa509a9f5e83dab5ad6e5061b8e605b8bd74be5a8da1df92ca566338a"
+    },
+    {
+      "kind": "five Shift+ArrowRight presses: the dashed line from the start point and its length in millimetres",
+      "file": "runs-red-enter-skips-place/desktop-1280x800/02-aimed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 95197,
+      "sha256": "0ac7f41036216c02502bc4a26a571f06f832a1926003e5c7cc215ea2cc837974"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-enter-skips-place/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 94119,
+      "sha256": "6e3438afaed8740a13a3477247f39a1d8f87db2ae2524c356a54838add121669"
+    },
+    {
+      "kind": "Wall tool, plan focused, one ArrowRight: the red cross-hair in the middle of the plan and the announcement above the status bar",
+      "file": "runs-red-enter-skips-place/tablet-834x1112/01-cross-hair.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 113598,
+      "sha256": "8c862da1f5d3abaaf699027ff43ee642028f9d19e7c60ed32ac12d5f89e8d778"
+    },
+    {
+      "kind": "five Shift+ArrowRight presses: the dashed line from the start point and its length in millimetres",
+      "file": "runs-red-enter-skips-place/tablet-834x1112/02-aimed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 114766,
+      "sha256": "ed7fcbb52eb87dac24b4daef935926a5595f92ece5f9d91342e08ac71d0c386c"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-enter-skips-place/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 114446,
+      "sha256": "394fcb312143e6b6246edbb54defd5893fe27fa979fd4ea76450925fe69eec41"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "setup-empty-design",
+          "pass": true,
+          "text": "{\"revision\":1,\"walls\":[]}"
+        },
+        {
+          "id": "wall-tool-chosen-with-enter",
+          "pass": true,
+          "text": "Active tool: Wall"
+        },
+        {
+          "id": "plan-focused-and-described",
+          "pass": true,
+          "text": "{\"focused\":true,\"help\":\"With the plan focused: arrow keys move a cross-hair (Shift for larger steps, Alt for one pixel). Enter places a point there as a click would; in Select it selects what is under the cross-hair, and Shift+Enter adds it. Escape removes the cross-hair and ends the drawing in progress.\"}"
+        },
+        {
+          "id": "one-arrow-shows-a-cross-hair-in-the-middle",
+          "pass": true,
+          "text": "{\"x\":274.00106445312497,\"y\":522.296875} expected {\"x\":274,\"y\":522.296875}; mark {\"x\":274,\"y\":522.296875}; \"Cross-hair at X 4602.5, Y 3000 mm.\""
+        },
+        {
+          "id": "enter-places-the-start-point",
+          "pass": true,
+          "text": "Start point placed. Cross-hair at X 4602.5, Y 3000 mm."
+        },
+        {
+          "id": "shift-arrows-aim-200-px",
+          "pass": true,
+          "text": "Cross-hair at X 9278.7, Y 3000 mm. 4676.2 mm from the last point. | expected 4676.2 mm (200 px at 0.0428 px per mm)"
+        },
+        {
+          "id": "enter-places-the-end-a-wall-as-long-as-the-cross-hair-moved",
+          "pass": false,
+          "text": "[] | \"Nothing was placed. Cross-hair at X 9278.7, Y 3000 mm.\""
+        }
+      ],
+      "failure": "desktop-1280x800: enter-places-the-end-a-wall-as-long-as-the-cross-hair-moved: [] | \"Nothing was placed. Cross-hair at X 9278.7, Y 3000 mm.\""
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "setup-empty-design",
+          "pass": true,
+          "text": "{\"revision\":1,\"walls\":[]}"
+        },
+        {
+          "id": "wall-tool-chosen-with-enter",
+          "pass": true,
+          "text": "Active tool: Wall"
+        },
+        {
+          "id": "plan-focused-and-described",
+          "pass": true,
+          "text": "{\"focused\":true,\"help\":\"With the plan focused: arrow keys move a cross-hair (Shift for larger steps, Alt for one pixel). Enter places a point there as a click would; in Select it selects what is under the cross-hair, and Shift+Enter adds it. Escape removes the cross-hair and ends the drawing in progress.\"}"
+        },
+        {
+          "id": "one-arrow-shows-a-cross-hair-in-the-middle",
+          "pass": true,
+          "text": "{\"x\":309,\"y\":801.6875} expected {\"x\":309,\"y\":801.6875}; mark {\"x\":309,\"y\":801.6875}; \"Cross-hair at X 4612.5, Y 3000 mm.\""
+        },
+        {
+          "id": "enter-places-the-start-point",
+          "pass": true,
+          "text": "Start point placed. Cross-hair at X 4612.5, Y 3000 mm."
+        },
+        {
+          "id": "shift-arrows-aim-200-px",
+          "pass": true,
+          "text": "Cross-hair at X 9612.5, Y 3000 mm. 5000 mm from the last point. | expected 5000.0 mm (200 px at 0.0400 px per mm)"
+        },
+        {
+          "id": "enter-places-the-end-a-wall-as-long-as-the-cross-hair-moved",
+          "pass": false,
+          "text": "[] | \"Nothing was placed. Cross-hair at X 9612.5, Y 3000 mm.\""
+        }
+      ],
+      "failure": "tablet-834x1112: enter-places-the-end-a-wall-as-long-as-the-cross-hair-moved: [] | \"Nothing was placed. Cross-hair at X 9612.5, Y 3000 mm.\""
+    }
+  ],
+  "failure": "desktop-1280x800: enter-places-the-end-a-wall-as-long-as-the-cross-hair-moved: [] | \"Nothing was placed. Cross-hair at X 9278.7, Y 3000 mm.\" || tablet-834x1112: enter-places-the-end-a-wall-as-long-as-the-cross-hair-moved: [] | \"Nothing was placed. Cross-hair at X 9612.5, Y 3000 mm.\"",
+  "finishedAt": "2026-10-29T11:10:41.272Z"
+}
