@@ -6,15 +6,16 @@ import { BackupRestoreReview } from "./BackupRestoreReview";
 import { useStudio } from "./store";
 import { createBrowserPlanStore } from "./documents";
 import { createBrowserPhotoStore } from "./evidence";
-import { BACKUP_EXCLUSIONS, MAX_BACKUP_BYTES, backupContents, captureProjectBackup, parseProjectBackup, type ProjectBackup } from "./projectBackup";
+import { BACKUP_EXCLUSIONS, MAX_BACKUP_BYTES, backupContents, captureProjectBackup, parseProjectBackup, type BackupRecords, type ProjectBackup } from "./projectBackup";
 import { projectBackupAccessForProject, readBackupRecords, storeProjectBackup, storeProjectBackupForProject, updateProjectBackupSummaryForProject, type BackupSummary } from "./projectBackupStorage";
 import "./projectBackups.css";
 
-const labels: Record<string, string> = { architecture: "Architectural design and sheet layout", bom: "BOM and review state",
+/** One label per record a backup can hold: the type makes a new record kind impossible to add without a name for the contents list. */
+const labels: Record<keyof BackupRecords, string> = { architecture: "Architectural design and sheet layout", bom: "BOM and review state",
   components: "Component inventory", recipes: "Fencing recipes", sourceTakeoff: "Source takeoff and material rates",
   connectionReview: "Connection review", materials: "Project materials and evidence", referenceRates: "Project reference price sheet (unapplied)",
   sheetMetadata: "Source sheet names, order and archive state", priceBooks: "Supplier price books and priced worksheet",
-  modelViews: "Recorded model views (camera, selection and note)", modelIssues: "3D model issues and comment threads" };
+  industryDrafts: "Industry drafts", modelViews: "Recorded model views (camera, selection and note)", modelIssues: "3D model issues and comment threads" };
 const size = (bytes: number) => bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 type BackupPreview = { projectId: string; value: ProjectBackup; imported: boolean; label: string };
 function problem(error: unknown) {
@@ -139,7 +140,7 @@ function BackupLibrary({ onClose }: { onClose: () => void }) {
         <b>{scopedPreview.label}</b>
         <p>{scopedPreview.value.job.name} · revision {scopedPreview.value.job.revision} · {new Date(scopedPreview.value.createdAt).toLocaleString()}</p>
         <p>{backupContents(scopedPreview.value).plans} original plans · {backupContents(scopedPreview.value).photos} original photos · hashes verified</p>
-        <ul><li>Job, document workspaces, measurements and evidence</li>{backupContents(scopedPreview.value).records.map(key => <li key={key}>{labels[key]}</li>)}</ul>
+        <ul><li>Job, document workspaces, measurements and evidence</li>{backupContents(scopedPreview.value).records.map(key => <li key={key}>{labels[key as keyof BackupRecords] ?? key}</li>)}</ul>
         <p>The open workspace remains unchanged.</p>
         <BackupRestoreReview key={scopedPreview.value.createdAt + scopedPreview.value.job.id} backup={scopedPreview.value} />
         <div className="backup-actions">
