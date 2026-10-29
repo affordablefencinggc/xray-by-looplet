@@ -1,0 +1,38 @@
+Structural calculation record
+Draft arithmetic over the values supplied. Not a design, a member check or a compliance statement. No standard is encoded.
+Worksheet version: x-ray-structural-worksheet-1 (2026-10-28)
+Input fingerprint: fb7318520e741fad
+Reviewed by QA Checker (typed, not verified) on 2026-10-28 (typed name, not a verified sign-in), against these exact inputs.
+
+== Member schedule
+Ruleset: structural-member-schedule-v1
+Inputs:
+  Section UC (Universal column): mass per metre 23.4 kg/m [QA synthetic section table, revision A]
+  Member M1: section UC, length 3.2 m [QA synthetic frame drawing]
+  Member M2: section UC, length 4.8 m [QA synthetic frame drawing]
+Equations:
+  total length (m) = sum of member lengths (m) for each section
+  order length (m) = total length rounded up to a whole metre
+  mass (kg) = total length (m) x mass per metre (kg/m)
+Units:
+  length: m
+  mass per metre: kg/m
+  mass: kg
+Results:
+  UC: 2 members, total 8 m, order 8 m, mass 187.2 kg
+
+== Load combinations
+Ruleset: structural-load-combinations-v1
+Inputs:
+  Case M1 (Plant mass): mass 1000 kg x gravity 9.81 m/s2 = 9810 N = 9810 kN [QA synthetic plant schedule]
+  Combination C1: case M1 x factor 1 [QA synthetic basis]
+Equations:
+  a mass case's value (kN) = mass (kg) x gravity (m/s2) / 1000 (mass x gravity is in N; 1 kN = 1000 N)
+  combination value = sum of factor x case value, in the cases' common unit
+Units:
+  case values: the unit the user states for each case (one unit per combination)
+  a mass case: kN (mass x gravity in N, divided by 1000)
+  mass: kg
+  gravity: m/s2
+Results:
+  C1: 9.81 kN

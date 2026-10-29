@@ -24,6 +24,8 @@ import {
 import { rooms, designQuantities } from "./geometry";
 import { AlterationPanel } from "./AlterationPanel";
 import { MultiSelectionPanel, SelectAllOfKind } from "./MultiSelectionPanel";
+import { TransformPanel } from "./TransformPanel";
+import { shownMm } from "./displayNumbers.ts";
 import { combineSelection, designObjects } from "./selection.ts";
 import { describeAnchor, detachAnchors } from "./dimensionAnchors.ts";
 import "./designProblems.css";
@@ -366,6 +368,7 @@ export function ArchitectInspector({
       )}
       {onSelection && <SelectAllOfKind project={p} levelId={levelId} selection={picked} onSelection={onSelection} />}
       {many && onSelection && <MultiSelectionPanel project={p} ids={picked} onChange={onChange} onSelection={onSelection} deleteRequest={deleteRequest} />}
+      {onSelection && picked.length > 0 && <TransformPanel project={p} ids={picked} onChange={onChange} onSelection={onSelection} />}
       {w && (
         <>
           <TextField
@@ -397,7 +400,7 @@ export function ArchitectInspector({
           </div>
           <NumberField
             label="Wall length mm"
-            value={distance(w.a, w.b)}
+            value={shownMm(distance(w.a, w.b))}
             onCommit={(v) => change("walls", w.id, { b: add(w.a, mul(unit(w.a, w.b), v)) })}
           />
           <NumberField

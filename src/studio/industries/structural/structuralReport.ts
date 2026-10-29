@@ -17,8 +17,8 @@ const EQUATIONS: Record<string, { title: string; equations: string[]; units: str
     equations: ["length for a mark (m) = bar count x cut length (m)", "order length (m) = total length for a diameter rounded up to a whole metre", "mass (kg) = total length (m) x mass per metre for that diameter (kg/m)"],
     units: ["bar diameter: mm", "length: m", "mass per metre: kg/m", "mass: kg"] },
   "structural-load-combinations-v1": { title: "Load combinations",
-    equations: ["a mass case's value = mass (kg) x gravity (m/s2), in N", "combination value = sum of factor x case value, in the cases' common unit"],
-    units: ["case values: the unit the user states for each case (one unit per combination)", "mass: kg", "gravity: m/s2"] },
+    equations: ["a mass case's value (kN) = mass (kg) x gravity (m/s2) / 1000 (mass x gravity is in N; 1 kN = 1000 N)", "combination value = sum of factor x case value, in the cases' common unit"],
+    units: ["case values: the unit the user states for each case (one unit per combination)", "a mass case: kN (mass x gravity in N, divided by 1000)", "mass: kg", "gravity: m/s2"] },
   "structural-model-connectivity-v1": { title: "Model connectivity",
     equations: ["member length (m) = straight distance between its two node positions (m)", "a model is connected when every node can be reached from every other through members"],
     units: ["coordinates: m", "length: m"] },
@@ -53,6 +53,21 @@ const n = (value: number | null, places = 3) => value === null ? "unknown" : Str
 const src = (reference: string) => reference.trim() ? ` [${reference.trim()}]` : "";
 const blank = (value: string) => value.trim() === "";
 
+/** A whole number of 10^-places units written as a plain decimal, trailing zeros dropped: exact, no floating point. */
+function decimal(units: bigint, places: number): string {
+  const negative = units < 0n, digits = (negative ? -units : units).toString().padStart(places + 1, "0");
+  const whole = digits.slice(0, digits.length - places), fraction = digits.slice(digits.length - places).replace(/0+$/, "");
+  return `${negative ? "-" : ""}${whole}${fraction ? `.${fraction}` : ""}`;
+}
+/** A mass case as the record shows it: mass x gravity in N, then / 1000 into the kN the case and its combinations use.
+ * The worksheet accepts at most three decimals for each (loadCombinations.ts), so the product is exact in thousandths
+ * squared, the same integers loadCombinations.ts sums. */
+function massCaseLine(massKg: string, gravityMPerS2: string): string {
+  const milli = (value: string) => BigInt(Math.round(Number(value) * 1000));
+  const product = milli(massKg) * milli(gravityMPerS2); // N in units of 1e-6, kN in units of 1e-9
+  return `mass ${massKg} kg x gravity ${gravityMPerS2} m/s2 = ${decimal(product, 6)} N = ${decimal(product, 9)} kN`;
+}
+
 export function buildStructuralCalculationRecord(form: StructuralForm, result: StructuralFormResult) {
   const parsed = structuralFormSchema.parse(form);
   const fingerprint = structuralFingerprint(parsed);
@@ -68,7 +83,7 @@ export function buildStructuralCalculationRecord(form: StructuralForm, result: S
       ...parsed.bars.filter(b => !blank(b.mark)).map(b => `Mark ${b.mark.trim()}: ${b.count.trim()} bars of ${b.diameterMm.trim()} mm, cut length ${b.cutLength.value.trim()} m${src(b.cutLength.sourceReference)}`)],
     result.barSchedule.byDiameter.map(row => `${row.diameterMm} mm: ${row.barCount} bars, total ${n(row.totalLengthM)} m, order ${row.orderLengthM} m, mass ${row.massKg === null ? "unknown" : `${n(row.massKg)} kg`}`));
   if (result.loadCombinations) add(result.loadCombinations.ruleset,
-    [...parsed.loadCases.filter(c => !blank(c.caseId)).map(c => `Case ${c.caseId.trim()} (${c.description.trim()}): ${blank(c.magnitude) ? `mass ${c.massKg.trim()} kg x gravity ${c.gravityMPerS2.trim()} m/s2` : `${c.magnitude.trim()} ${c.unit.trim()}`}${src(c.sourceReference)}`),
+    [...parsed.loadCases.filter(c => !blank(c.caseId)).map(c => `Case ${c.caseId.trim()} (${c.description.trim()}): ${blank(c.magnitude) ? massCaseLine(c.massKg.trim(), c.gravityMPerS2.trim()) : `${c.magnitude.trim()} ${c.unit.trim()}`}${src(c.sourceReference)}`),
       ...parsed.combinationFactors.filter(f => !blank(f.combinationId)).map(f => `Combination ${f.combinationId.trim()}: case ${f.caseId.trim()} x factor ${f.factor.value.trim()}${src(f.factor.sourceReference)}`)],
     result.loadCombinations.combinations.map(row => `${row.combinationId}: ${row.value === null ? "unknown" : `${n(row.value)} ${row.unit ?? ""}`.trim()}`));
   if (result.modelConnectivity) add(result.modelConnectivity.ruleset,

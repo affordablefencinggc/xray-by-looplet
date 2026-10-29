@@ -1,27 +1,39 @@
-✔ token estimate counts text at four characters per token and rounds up (1.0967ms)
-✔ token estimate counts tool calls and results by their JSON length (0.1213ms)
-✔ every inline image counts a fixed 1,000 tokens regardless of its size (0.0767ms)
-✔ thresholds: ok below 240,000, warn from 240,000, full from 300,000, percent capped at 100 (0.4874ms)
-✔ meter text reads as a percentage with a token tooltip (9.5016ms)
-✔ handover carries the project, every request in order, state-changing receipts and the last reply (0.701ms)
-✔ handover flags outstanding work after the eight-step pause or the context limit stop (0.2022ms)
-✔ handover trims each request to 300 characters, receipts to 200 and the last reply to 1,200 (0.1501ms)
-✔ handover never exceeds 6,000 characters and keeps the newest requests when it must drop some (2.5077ms)
-✔ a previous handover entry is context, not the last reply, and empty chats still produce a note (0.1783ms)
-✔ QA context floor only raises the estimate, ignores junk and tolerates a throwing storage (0.227ms)
-✔ cost is tokens times the typed rate per million, with the arithmetic shown (10.208ms)
-✔ cost rounds UP to four decimals, never down (0.1373ms)
-✔ with no rate entered nothing is priced, and with no reported usage nothing is claimed (0.5558ms)
-✔ a response that reported no tokens makes the figure a minimum (0.1323ms)
-✔ a rate needs a currency, a positive amount and a source, and nothing is defaulted (1.8644ms)
-✔ the typed rate is saved, read back and removed (0.2137ms)
-✔ the settings and the task record are wired to the same rate and wording (0.75ms)
-✔ an open task record shrinks and scrolls inside the panel so the composer stays reachable (0.292ms)
-ℹ tests 19
+✔ with no cap the request keeps its own output limit (0.8716ms)
+✔ the first request of a task is bounded too: the answer may use only what the cap leaves after the estimated input (0.1109ms)
+✔ later requests subtract what the provider has already reported (0.0771ms)
+✔ a request that would leave fewer than the minimum answer allowance is not sent, and says why in numbers (9.8083ms)
+✔ the runtime bounds every provider request to the cap and saves the bound in the task record (0.7645ms)
+✔ token estimate counts text at four characters per token and rounds up (1.3072ms)
+✔ token estimate counts tool calls and results by their JSON length (0.1646ms)
+✔ every inline image counts a fixed 1,000 tokens regardless of its size (0.0886ms)
+✔ thresholds: ok below 240,000, warn from 240,000, full from 300,000, percent capped at 100 (0.589ms)
+✔ meter text reads as a percentage with a token tooltip (9.7558ms)
+✔ handover carries the project, every request in order, state-changing receipts and the last reply (0.7025ms)
+✔ handover flags outstanding work after the eight-step pause or the context limit stop (0.1592ms)
+✔ handover trims each request to 300 characters, receipts to 200 and the last reply to 1,200 (0.1446ms)
+✔ handover never exceeds 6,000 characters and keeps the newest requests when it must drop some (3.3729ms)
+✔ a previous handover entry is context, not the last reply, and empty chats still produce a note (0.2056ms)
+✔ QA context floor only raises the estimate, ignores junk and tolerates a throwing storage (0.2481ms)
+✔ cost is tokens times the typed rate per million, with the arithmetic shown (11.5018ms)
+✔ cost rounds UP to four decimals, never down (0.1375ms)
+✔ with no rate entered nothing is priced, and with no reported usage nothing is claimed (0.5605ms)
+✔ a response that reported no tokens makes the figure a minimum (0.1264ms)
+✔ a rate needs a currency, a positive amount and a source, and nothing is defaulted (2.4315ms)
+✔ the typed rate is saved, read back and removed (0.2611ms)
+✔ the settings and the task record are wired to the same rate and wording (1.0026ms)
+✔ an open task record shrinks and scrolls inside the panel so the composer stays reachable (0.301ms)
+✔ a response adds its total, and its input and output only when they add up to that total (0.1927ms)
+✔ input and output tokens are priced at their own rates and rounded up once, not per part (0.233ms)
+✔ tokens with no split are priced at the higher of the two rates and the line says so (0.163ms)
+✔ a split rate with a response that reported no tokens is a minimum, and with no rate only the tokens show (0.0915ms)
+✔ a blended price still works as before, and a rate is either blended or split, never both or half of each (0.4644ms)
+✔ the cap on provider-reported tokens is read, saved, removed, and reached at or above the cap (0.7157ms)
+✔ the settings, the runtime and the chat are wired to the split rate and the cap (0.6536ms)
+ℹ tests 31
 ℹ suites 0
-ℹ pass 19
+ℹ pass 31
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 149.9736
+ℹ duration_ms 202.11

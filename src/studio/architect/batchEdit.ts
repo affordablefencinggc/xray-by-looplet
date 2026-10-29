@@ -73,6 +73,8 @@ export type Affected = { id: string; kind: EntityKind; label: string; effect: "c
 
 const stable = (value: unknown) => JSON.stringify(value, (_key, v) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v));
 const shown = (value: unknown) => (typeof value === "number" ? String(Math.round(value * 1000) / 1000) : typeof value === "string" ? `"${value}"` : String(value));
+/** A position, as a wall end, a room tag or a circle centre stores one: two numbers. The preview shows where it was and where it would be. */
+const isPoint = (value: unknown): value is [number, number] => Array.isArray(value) && value.length === 2 && value.every((n) => typeof n === "number");
 
 /** What a draft changes: every object removed, added, or changed in a field other than its revision number, in the order of the design's lists. */
 export function diffDesigns(before: ArchitectProject, after: ArchitectProject): Affected[] {
@@ -85,7 +87,7 @@ export function diffDesigns(before: ArchitectProject, after: ArchitectProject): 
       if (!next) { out.push({ id, kind, label: entityLabel(before, id), effect: "removed", detail: "removed" }); continue; }
       const keys = [...new Set([...Object.keys(old), ...Object.keys(next)])].filter((key) => key !== "revision" && stable(old[key]) !== stable(next[key]));
       if (!keys.length) continue;
-      const detail = keys.map((key) => (typeof old[key] === "object" || typeof next[key] === "object" ? `${key} changed` : `${key} ${shown(old[key])} → ${shown(next[key])}`)).join(", ");
+      const detail = keys.map((key) => (isPoint(old[key]) && isPoint(next[key]) ? `${key} ${shown(old[key][0])}, ${shown(old[key][1])} → ${shown(next[key][0])}, ${shown(next[key][1])}` : typeof old[key] === "object" || typeof next[key] === "object" ? `${key} changed` : `${key} ${shown(old[key])} → ${shown(next[key])}`)).join(", ");
       out.push({ id, kind, label: entityLabel(after, id), effect: "changed", detail });
     }
     for (const [id] of now) if (!was.has(id)) out.push({ id, kind, label: entityLabel(after, id), effect: "added", detail: "added" });

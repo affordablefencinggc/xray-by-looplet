@@ -12,6 +12,7 @@ import {
   recordFireReview,
   type FireForm,
 } from "./fireForm.ts";
+import { fireFingerprint } from "./fireDemand.ts";
 
 const op = (value: string, sourceReference = "Synthetic design brief") => ({ value, sourceReference });
 const none = () => ({ value: "", sourceReference: "" });
@@ -181,6 +182,24 @@ test("a review is bound to the inputs and the basis: any later change puts it ou
   const newHead = calculateFireForm({ ...reviewed, heads: [...reviewed.heads.slice(1), head({ headId: "H-new", coverage: op("10.01", "Synthetic head data sheet") })] }).demand!;
   assert.equal(newHead.review.status, "review-out-of-date");
   assert.equal(calculateFireForm({ ...reviewed, basis: { ...basis } }).demand!.review.status, "reviewed");
+});
+
+test("H-09: a review needs figures: a basis alone cannot be reviewed, and a stored review of no figures never reads reviewed", () => {
+  // Codex A review 2026-10-29, finding 3: a complete basis alone let a review be recorded with no schedule and no demand.
+  const basisOnly: FireForm = { ...createEmptyFireForm(), basis };
+  assert.throws(() => recordFireReview(basisOnly, "QA Reviewer", "2026-10-29"), /Enter the figures before recording a review/);
+  assert.throws(() => fireReviewFingerprint(basisOnly), /Enter the figures before recording a review/);
+  // A review stored against that empty calculation (as the earlier code allowed) is not reported as reviewed.
+  const stored: FireForm = { ...basisOnly, review: { reviewer: "QA Reviewer", reviewedAt: "2026-10-29", fingerprint: fireFingerprint({ schedule: null, basis, demand: null }) } };
+  const d = calculateFireForm(stored).demand!;
+  assert.equal(d.totalDemandLs, null);
+  assert.equal(d.review.status, "not-reviewed");
+  assert.deepEqual(d.issues, []);
+  // A coverage schedule is figures: it can be reviewed, and so can a demand on its own.
+  const scheduleOnly = form({ heads: manyHeads(10, "10"), basis });
+  assert.equal(calculateFireForm(recordFireReview(scheduleOnly, "QA Reviewer", "2026-10-29")).demand!.review.status, "reviewed");
+  const demandOnly: FireForm = { ...createEmptyFireForm(), basis, demand: demand() };
+  assert.equal(calculateFireForm(recordFireReview(demandOnly, "QA Reviewer", "2026-10-29")).demand!.review.status, "reviewed");
 });
 
 test("a review needs a stated basis and a reviewer name, and an old draft without the new fields still opens", () => {

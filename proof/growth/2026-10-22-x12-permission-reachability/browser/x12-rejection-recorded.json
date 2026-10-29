@@ -1,0 +1,289 @@
+{
+  "schema": "xray.x12.rejection-recorded/v1",
+  "baseUrl": "http://127.0.0.1:8133/",
+  "mode": "green",
+  "startedAt": "2026-10-29T12:13:55.671Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "c58ff6299ad6e81e100fdca2ff3c70e130718f00",
+    "subject": "proof(pricing-rows): X-11 and X-12 copies take their first capture with the subject in view (the typed cap at 834x1112; the rejected receipt at 1280x800)",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "the-prompt-draws-what-would-be-added",
+              "pass": true,
+              "text": "added 3"
+            },
+            {
+              "id": "deny-leaves-the-saved-design-byte-identical",
+              "pass": true,
+              "text": "identical: true"
+            },
+            {
+              "id": "allow-once-applies-the-drawing",
+              "pass": true,
+              "text": "walls 5 -> 7"
+            },
+            {
+              "id": "the-design-content-is-back-exactly",
+              "pass": true,
+              "text": "walls 7 -> 5"
+            },
+            {
+              "id": "the-receipt-says-it-is-recorded-in-the-task-record",
+              "pass": true,
+              "text": "Rejected by you. The design is back to what it was before this change (design revision 4). Recorded in the task record."
+            },
+            {
+              "id": "the-exported-journal-holds-the-change-and-its-rejection",
+              "pass": true,
+              "text": "{\"last\":[\"workflow-incomplete\",\"task-checkpoint\",\"person-rejected-change\"],\"rejection\":{\"tool\":\"draw_architect_elements\",\"fromDesignRevision\":3,\"toDesignRevision\":4,\"at\":\"2026-10-29T12:14:40.089Z\",\"chatEntryId\":\"6df67ecc-5a8b-4b69-b791-9f8b275066b5\",\"how\":\"undo of exactly this change, at the design revision it left\"}}"
+            },
+            {
+              "id": "the-hash-chain-verifies-to-the-packet-head",
+              "pass": true,
+              "text": "{\"events\":24,\"sequence\":24,\"chain\":true,\"head\":true}"
+            },
+            {
+              "id": "no-unexpected-browser-errors",
+              "pass": true,
+              "text": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "the-prompt-draws-what-would-be-added",
+              "pass": true,
+              "text": "added 3"
+            },
+            {
+              "id": "deny-leaves-the-saved-design-byte-identical",
+              "pass": true,
+              "text": "identical: true"
+            },
+            {
+              "id": "allow-once-applies-the-drawing",
+              "pass": true,
+              "text": "walls 5 -> 7"
+            },
+            {
+              "id": "the-design-content-is-back-exactly",
+              "pass": true,
+              "text": "walls 7 -> 5"
+            },
+            {
+              "id": "the-receipt-says-it-is-recorded-in-the-task-record",
+              "pass": true,
+              "text": "Rejected by you. The design is back to what it was before this change (design revision 4). Recorded in the task record."
+            },
+            {
+              "id": "the-exported-journal-holds-the-change-and-its-rejection",
+              "pass": true,
+              "text": "{\"last\":[\"workflow-incomplete\",\"task-checkpoint\",\"person-rejected-change\"],\"rejection\":{\"tool\":\"draw_architect_elements\",\"fromDesignRevision\":3,\"toDesignRevision\":4,\"at\":\"2026-10-29T12:15:02.211Z\",\"chatEntryId\":\"5b75edb8-c86e-46f4-bad3-cfc7841dbbfd\",\"how\":\"undo of exactly this change, at the design revision it left\"}}"
+            },
+            {
+              "id": "the-hash-chain-verifies-to-the-packet-head",
+              "pass": true,
+              "text": "{\"events\":24,\"sequence\":24,\"chain\":true,\"head\":true}"
+            },
+            {
+              "id": "no-unexpected-browser-errors",
+              "pass": true,
+              "text": ""
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the receipt after Reject this change, at the top of the chat: rejected, design back, recorded in the task record",
+      "file": "runs/desktop-1280x800/01-rejected-and-recorded.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 164976,
+      "sha256": "17e8497046c21b0d40e6c0f4baa60ed9f58b5d13a7f2d7d39ccc35799929cf57"
+    },
+    {
+      "kind": "the task record panel with Export task record, after the rejection",
+      "file": "runs/desktop-1280x800/02-task-record-open.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 163826,
+      "sha256": "268dea9b297f2a4eb1d2ee566ef8d19a6765291c5f8910caad818cf6a9637953"
+    },
+    {
+      "kind": "the receipt after Reject this change, at the top of the chat: rejected, design back, recorded in the task record",
+      "file": "runs/tablet-834x1112/01-rejected-and-recorded.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 190800,
+      "sha256": "30113b7977c4e80846a9316189476c57e3a2300bb477ca644cd737cc72c3f773"
+    },
+    {
+      "kind": "the task record panel with Export task record, after the rejection",
+      "file": "runs/tablet-834x1112/02-task-record-open.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 190516,
+      "sha256": "4324ea4c3473d1837730c3681f2dc459b8e2e9d5bfd58a20488c482e8b10790e"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "provider": "scripted stand-in behind /api/minimax-ai (no live model)",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "the-prompt-draws-what-would-be-added",
+          "pass": true,
+          "text": "added 3"
+        },
+        {
+          "id": "deny-leaves-the-saved-design-byte-identical",
+          "pass": true,
+          "text": "identical: true"
+        },
+        {
+          "id": "allow-once-applies-the-drawing",
+          "pass": true,
+          "text": "walls 5 -> 7"
+        },
+        {
+          "id": "the-design-content-is-back-exactly",
+          "pass": true,
+          "text": "walls 7 -> 5"
+        },
+        {
+          "id": "the-receipt-says-it-is-recorded-in-the-task-record",
+          "pass": true,
+          "text": "Rejected by you. The design is back to what it was before this change (design revision 4). Recorded in the task record."
+        },
+        {
+          "id": "the-exported-journal-holds-the-change-and-its-rejection",
+          "pass": true,
+          "text": "{\"last\":[\"workflow-incomplete\",\"task-checkpoint\",\"person-rejected-change\"],\"rejection\":{\"tool\":\"draw_architect_elements\",\"fromDesignRevision\":3,\"toDesignRevision\":4,\"at\":\"2026-10-29T12:14:40.089Z\",\"chatEntryId\":\"6df67ecc-5a8b-4b69-b791-9f8b275066b5\",\"how\":\"undo of exactly this change, at the design revision it left\"}}"
+        },
+        {
+          "id": "the-hash-chain-verifies-to-the-packet-head",
+          "pass": true,
+          "text": "{\"events\":24,\"sequence\":24,\"chain\":true,\"head\":true}"
+        },
+        {
+          "id": "no-unexpected-browser-errors",
+          "pass": true,
+          "text": ""
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "the-prompt-draws-what-would-be-added",
+          "pass": true,
+          "text": "added 3"
+        },
+        {
+          "id": "deny-leaves-the-saved-design-byte-identical",
+          "pass": true,
+          "text": "identical: true"
+        },
+        {
+          "id": "allow-once-applies-the-drawing",
+          "pass": true,
+          "text": "walls 5 -> 7"
+        },
+        {
+          "id": "the-design-content-is-back-exactly",
+          "pass": true,
+          "text": "walls 7 -> 5"
+        },
+        {
+          "id": "the-receipt-says-it-is-recorded-in-the-task-record",
+          "pass": true,
+          "text": "Rejected by you. The design is back to what it was before this change (design revision 4). Recorded in the task record."
+        },
+        {
+          "id": "the-exported-journal-holds-the-change-and-its-rejection",
+          "pass": true,
+          "text": "{\"last\":[\"workflow-incomplete\",\"task-checkpoint\",\"person-rejected-change\"],\"rejection\":{\"tool\":\"draw_architect_elements\",\"fromDesignRevision\":3,\"toDesignRevision\":4,\"at\":\"2026-10-29T12:15:02.211Z\",\"chatEntryId\":\"5b75edb8-c86e-46f4-bad3-cfc7841dbbfd\",\"how\":\"undo of exactly this change, at the design revision it left\"}}"
+        },
+        {
+          "id": "the-hash-chain-verifies-to-the-packet-head",
+          "pass": true,
+          "text": "{\"events\":24,\"sequence\":24,\"chain\":true,\"head\":true}"
+        },
+        {
+          "id": "no-unexpected-browser-errors",
+          "pass": true,
+          "text": ""
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-29T12:15:05.474Z"
+}
