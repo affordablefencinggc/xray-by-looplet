@@ -1,0 +1,37 @@
+Unicode PDF font: gate results on the branch tip (plain text, real numbers)
+
+Branch: feature/editor-unicode-pdf-font in C:\repos\xray-engine-w-editor
+Based on: 9c3887642 (the integration tip when the branch was made; origin had not moved when I fetched).
+Code commits: 821b02921 (@pdf-lib/fontkit 1.1.1), b8d6efc57 (the fonts, the writers and the tests), 9f4df98a2 (proof tooling), 7dc694d74 (comments, one more mutation).
+Tip when the gates ran: 7dc694d74, no uncommitted change under src, planning or scripts (the uncommitted files were this change's proof files).
+Machine run: 2026-10-29, Windows 11, node v24.19.0, npm 11.17.0, tsc 5.9.3.
+One dependency was added (Daniel's yes, relayed by the chief, covering only this package): @pdf-lib/fontkit 1.1.1, MIT, installed with --ignore-scripts. package.json +1 line, package-lock.json +10 lines, no other package.
+
+1. node --experimental-strip-types --test src/studio/architect/sheetExport.test.ts issueSet.test.ts issueSignOff.test.ts issuedDrawingPdf.test.ts pdfStyleParity.test.ts titleBlock.test.ts src/studio/assistant/exportTools.test.ts
+   110 tests, 110 pass, 0 fail. exit 0.
+   New: 21 tests written and 9 old ones replaced, 12 more in all (sheetExport.test.ts 31 to 41, issuedDrawingPdf.test.ts 4 to 6). Red against the old code as it matters: with the previous
+   writers in place the new tests are red (tests/prior-code-check.json, run B: 88 tests, 81 pass, 7 red; the rest guard what must stay), green after.
+
+2. node scripts/run-src-tests.mjs
+   exit 0. 13 batches. 5065 tests, 5064 pass, 0 fail, 1 skipped.
+   The manifest was not edited: the tests were added to files that are already registered. pdfFonts.ts, pdfCoverage.ts and pdfTestReader.ts are source modules, not suites.
+
+3. npx tsc --noEmit
+   exit 0, no output. (The gate script's own line for this step printed "exit 127": npx was not found in that nested shell. I ran the same command directly in the same tree.)
+
+4. npm run build
+   exit 0. New client chunk .vercel/output/static/assets/fontkit.es-b9ROW80I.js 710.94 kB (gzip 329.66 kB); the server bundle holds the library too
+   (.vercel/output/functions/__server.func/_libs/pako+pdf-lib__fontkit.mjs 1,160.26 kB, gzip 394.68 kB). The two Liberation files are in .vercel/output/static/pdfjs/standard_fonts/ as they were in public/.
+   I did not run the build before this change, so I have no before figure.
+
+5. node --test planning/professional-coverage/assessment.test.mjs audit-crosswalk.test.mjs audit-reference-lock.test.mjs evidence-paths.test.mjs planning/industry-work/coordination.test.mjs
+   34 tests, 34 pass, 0 fail. exit 0.
+
+6. node scripts/proof-expiry.mjs --register
+   exit 0. 44 ticked rows outside the pricing-rows package: 41 current, 3 expired (Q-01: package.json; D-08: sheets.ts and sheetExport.test.ts; D-13: issuedDrawingPdf.ts), 0 name no code commit.
+   15 verified rows: 15 current, 0 expired, 0 unpinned. 43 partial rows with a pinned proof: 7 fresh, 36 stale (they were stale before this branch).
+   tests/newly-expired.mjs at 9c3887642: expired at the branch tip 3, already expired at 9c3887642 0, newly expired by this branch 3.
+
+7. Not run
+   The Python suite (engine/python is untouched); the native or desktop build and its shutdown check; any PDF viewer other than pdf.js (no Acrobat, Preview, Chrome viewer or printer); the build before this change.
+   Jev review is pending and nothing here claims approval.
