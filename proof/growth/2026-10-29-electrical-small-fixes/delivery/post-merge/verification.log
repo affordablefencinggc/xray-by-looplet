@@ -3,6 +3,7 @@ Source under test: 96104fb3fff60265a4c282c17e04522c325eeb8a; latest integration:
 N-03: H0 expected red; historical H1 green; merged-tip H1 green at 1280x800 and 834x1112 (11 checks, 7 post-merge captures).
 N-09: H0 tests/browser expected red; historical H1 green; merged-tip H1 green at 1280x800 and 834x1112 (12 checks, 5 post-merge captures).
 Merged-tip gates: 5,336 passed, 1 skipped, 0 failed; npx tsc --noEmit exit 0; 45 ticked rows current, 0 expired.
+Jev model review receipt r4: approve, lowest confidence 0.16; the register remains Jev review pending.
 PASS N-04 parent is preserved, integration 07a71 is merged, integration added no electrical source changes, and this branch did not edit the register
 PASS N-03 historical expected-red and green proofs remain correctly pinned
 PASS N-09 historical test-first red and browser red/green proofs remain correctly pinned
@@ -14,4 +15,5 @@ PASS real TypeScript check passes after the integration merge
 PASS proof expiry has no expired ticked row after the integration merge
 PASS the local browser-test server was stopped and the port was checked
 PASS delivery note states partial rows, review-pending status and scope limits
+PASS Jev content-review receipt r4 is recorded without changing the owner review status
 The delivery branch has no register edit relative to integration. N-03 and N-09 remain partial.

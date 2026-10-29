@@ -7,6 +7,7 @@ import { resolve } from "node:path";
 const root = process.cwd();
 const packageRoot = "proof/growth/2026-10-29-electrical-small-fixes";
 const evidenceCommit = "6bcc539b9";
+const reviewCommit = "37c29806a94307583a67ad0abbbbd2b51f5c816e";
 const mergeCommit = "96104fb3fff60265a4c282c17e04522c325eeb8a";
 const latestIntegration = "07a71cc8db27767c271dc31b47a77cfc414f8853";
 const priorIntegration = "0c23bdb0b7f8962d771695398c132d70ecaa7b76";
@@ -53,7 +54,8 @@ async function verifyCaptures(result, base) {
   }
 }
 
-assert.equal(git("rev-parse", "HEAD"), git("rev-parse", evidenceCommit), "the delivery evidence commit must be checked out before final pinning");
+git("merge-base", "--is-ancestor", evidenceCommit, "HEAD");
+git("merge-base", "--is-ancestor", reviewCommit, "HEAD");
 assert.equal(git("branch", "--show-current"), "feature/electrical-n03-n09-small-fixes");
 for (const commit of [latestIntegration, priorIntegration, n04Tip, n03H0, n03H1, n03H2, n09H0, n09H0Browser, n09H1, n09H1Proof, n09H2]) {
   git("cat-file", "-e", `${commit}^{commit}`);
@@ -182,12 +184,28 @@ check("delivery note states partial rows, review-pending status and scope limits
   assert.match(deliveryNote, /No real cable suitability, PLC project, installed wiring, hardware/);
 });
 
+const reviewReceipt = await json(`${packageRoot}/review/jev-small-fixes-r4-receipt.json`);
+const reviewRequest = await json(`${packageRoot}/review/jev-small-fixes-r4-request.json`);
+check("Jev content-review receipt r4 is recorded without changing the owner review status", () => {
+  assert.equal(reviewReceipt.status, "response_received");
+  assert.equal(reviewReceipt.approved, true);
+  assert.equal(reviewReceipt.request_sha256, "924540dc75450c9825d166376524f2fd32d18f167f054868549120b92caa8957");
+  assert.equal(reviewReceipt.response.model, "jev-1.14.0");
+  const answers = Object.values(reviewReceipt.response.answers);
+  assert.equal(answers.length, 5);
+  assert.equal(answers.every(({ choice }) => choice === "approve"), true);
+  assert.equal(Math.min(...answers.map(({ confidence }) => confidence)), 0.16);
+  assert.equal(reviewRequest.state.reviewed_tip, "99b8c024da8ac6b3bbd1e0c7ddbf57e02d55b1b5");
+  assert.match(reviewRequest.state.proposed_delivery_content, /both register entries still say Jev review pending/);
+});
+
 const output = [
   "Small-fixes merged-tip verification: PASS",
   `Source under test: ${mergeCommit}; latest integration: ${latestIntegration}; N-04 parent preserved: ${n04Tip}.`,
   "N-03: H0 expected red; historical H1 green; merged-tip H1 green at 1280x800 and 834x1112 (11 checks, 7 post-merge captures).",
   "N-09: H0 tests/browser expected red; historical H1 green; merged-tip H1 green at 1280x800 and 834x1112 (12 checks, 5 post-merge captures).",
   "Merged-tip gates: 5,336 passed, 1 skipped, 0 failed; npx tsc --noEmit exit 0; 45 ticked rows current, 0 expired.",
+  "Jev model review receipt r4: approve, lowest confidence 0.16; the register remains Jev review pending.",
   ...checks.map((item) => `PASS ${item}`),
   "The delivery branch has no register edit relative to integration. N-03 and N-09 remain partial.",
 ].join("\n") + "\n";
