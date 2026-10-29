@@ -43,9 +43,11 @@ const reviewForm = z.object({
   outcome: z.enum(["approved", "approved-as-noted", "revise-and-resubmit", "rejected"]),
 }).strict();
 
+// releaseRecordEntryId rests a hold point's release on an inspection record in the project's supporting documents; empty means
+// the release is typed only. Older drafts open without records.
 const itpStepForm = z.object({
   stepId: text, description: text, kind: z.enum(["hold", "witness", "surveillance"]),
-  completedAt: text, completedBy: text, releasedBy: text, releasedAt: text,
+  completedAt: text, completedBy: text, releasedBy: text, releasedAt: text, releaseRecordEntryId: text.default(""),
 }).strict();
 
 const asBuiltSourceForm = z.object({ drawingId: text, revision: text, objectIds: text }).strict();
@@ -182,7 +184,7 @@ export const createEmptyConstructionRfi = (): ConstructionRfiForm => ({
 export const createEmptyConstructionSubmittal = (): ConstructionForm["submittals"][number] => ({ submittalId: "", title: "", reviewRoute: "", reviewDueOn: "" });
 export const createEmptyConstructionSubmission = (): ConstructionForm["submissions"][number] => ({ submittalId: "", revisionNumber: "", submittedOn: "", fileSha256: "", supportingEntryId: "" });
 export const createEmptyConstructionReview = (): ConstructionForm["reviews"][number] => ({ submittalId: "", revisionNumber: "", reviewer: "", reviewedOn: "", outcome: "approved" });
-export const createEmptyConstructionItpStep = (): ConstructionForm["itpSteps"][number] => ({ stepId: "", description: "", kind: "surveillance", completedAt: "", completedBy: "", releasedBy: "", releasedAt: "" });
+export const createEmptyConstructionItpStep = (): ConstructionForm["itpSteps"][number] => ({ stepId: "", description: "", kind: "surveillance", completedAt: "", completedBy: "", releasedBy: "", releasedAt: "", releaseRecordEntryId: "" });
 export const createEmptyConstructionAsBuiltSource = (): ConstructionForm["asBuiltSources"][number] => ({ drawingId: "", revision: "", objectIds: "" });
 export const createEmptyConstructionAsBuiltRedline = (): ConstructionForm["asBuiltRedlines"][number] => ({
   redlineId: "", drawingId: "", revision: "", change: "add", targetObjectId: "", fromX: "", fromY: "", toX: "", toY: "", capturedBy: "", capturedAt: "", note: "",
@@ -469,10 +471,21 @@ export type ConstructionSubmittalResult = Omit<ReturnType<typeof checkSubmittalR
   files: ConstructionSubmissionFile[];
 };
 
+/** A hold point's release record, as read from the project's supporting documents. */
+export type ConstructionReleaseRecord = { stepId: string; entryId: string; title: string | null; fileName: string | null; sha256: string | null; status: "confirmed" | "not-confirmed" | "file-changed" | "missing" };
+export type ConstructionItpBindingIssue =
+  | { kind: "release-record-not-confirmed"; stepId: string; title: string }
+  | { kind: "release-record-file-changed"; stepId: string; title: string }
+  | { kind: "release-record-missing"; stepId: string; entryId: string };
+export type ConstructionItpResult = Omit<ReturnType<typeof checkInspectionTestPlan>, "issues"> & {
+  issues: Array<ReturnType<typeof checkInspectionTestPlan>["issues"][number] | ConstructionItpBindingIssue>;
+  releaseRecords: ConstructionReleaseRecord[];
+};
+
 export type ConstructionFormResult = {
   rfiRegister: ConstructionRfiResult | null;
   submittalRegister: ConstructionSubmittalResult | null;
-  inspectionTestPlan: ReturnType<typeof checkInspectionTestPlan> | null;
+  inspectionTestPlan: ConstructionItpResult | null;
   asBuiltMarkup: ConstructionAsBuiltResult | null;
   deliveryReceiving: ReturnType<typeof checkDeliveryReceiving> | null;
   crewTimesheets: ConstructionTimesheetResult | null;
@@ -619,21 +632,36 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
     });
     return { ...submittalChecked, issues: [...submittalChecked.issues, ...fileIssues], files: submissionFiles };
   };
-  const itpRows = parsed.itpSteps.filter((entry) => !rowIsBlank([entry.stepId, entry.description, entry.completedAt, entry.completedBy, entry.releasedBy, entry.releasedAt]));
-  const inspectionTestPlan = (): ReturnType<typeof checkInspectionTestPlan> | null => {
+  const itpRows = parsed.itpSteps.filter((entry) => !rowIsBlank([entry.stepId, entry.description, entry.completedAt, entry.completedBy, entry.releasedBy, entry.releasedAt, entry.releaseRecordEntryId]));
+  const inspectionTestPlan = (): ConstructionItpResult | null => {
+    const releaseIssues: ConstructionItpBindingIssue[] = [];
+    const releaseRecords: ConstructionReleaseRecord[] = [];
     if (itpRows.length === 0 && parsed.itpPlanId.trim() === "" && parsed.itpReleasers.trim() === "") return null;
     if (itpRows.length === 0) throw Error("Inspection test plan: enter at least one step.");
     const releasers = parsed.itpReleasers.split(",").map((name) => name.trim()).filter((name) => name !== "");
     if (releasers.length === 0) throw Error("Inspection test plan people who may release a hold: enter at least one name, separated by commas.");
-    return checkInspectionTestPlan({
+    const itpChecked = checkInspectionTestPlan({
       planId: requiredText(parsed.itpPlanId, "Inspection test plan id"),
       authorisedReleasers: releasers,
       steps: itpRows.map((entry, index) => {
         const label = `Step ${index + 1}`;
         const completed = entry.completedAt.trim() !== "";
         if (!completed && entry.completedBy.trim() !== "") throw Error(`${label} completion time: enter the date and time with its time zone, like 2026-10-20T09:30:00+10:00.`);
-        const released = entry.releasedBy.trim() !== "" || entry.releasedAt.trim() !== "";
-        if (released && entry.kind !== "hold") throw Error(`${label}: only a hold point can be released. Set the type to hold, or clear the release.`);
+        const recordId = entry.releaseRecordEntryId.trim();
+        let released = entry.releasedBy.trim() !== "" || entry.releasedAt.trim() !== "";
+        if ((released || recordId !== "") && entry.kind !== "hold") throw Error(`${label}: only a hold point can be released. Set the type to hold, or clear the release.`);
+        // A release resting on an inspection record counts only while that record is confirmed current in the project's
+        // supporting documents and its file is unchanged; otherwise it is passed on as no release, so later work is held.
+        if (recordId !== "") {
+          const stepId = requiredText(entry.stepId, `${label} id`);
+          const found = records.supportingDocuments.find((candidate) => candidate.entryId === recordId) ?? null;
+          const status: ConstructionReleaseRecord["status"] = !found ? "missing" : !found.fileMatches ? "file-changed" : found.reviewState !== "confirmed-current" ? "not-confirmed" : "confirmed";
+          releaseRecords.push({ stepId, entryId: recordId, title: found?.title ?? null, fileName: found?.fileName ?? null, sha256: found?.sha256 ?? null, status });
+          if (status === "missing") releaseIssues.push({ kind: "release-record-missing", stepId, entryId: recordId });
+          if (status === "file-changed") releaseIssues.push({ kind: "release-record-file-changed", stepId, title: found!.title });
+          if (status === "not-confirmed") releaseIssues.push({ kind: "release-record-not-confirmed", stepId, title: found!.title });
+          if (status !== "confirmed") released = false;
+        }
         return {
           stepId: requiredText(entry.stepId, `${label} id`),
           description: requiredText(entry.description, `${label} description`),
@@ -643,6 +671,7 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
         };
       }),
     });
+    return { ...itpChecked, issues: [...releaseIssues, ...itpChecked.issues], releaseRecords };
   };
   const asBuiltSourceRows = parsed.asBuiltSources.filter((entry) => !rowIsBlank([entry.drawingId, entry.revision, entry.objectIds]));
   const asBuiltRedlineRows = parsed.asBuiltRedlines.filter((entry) => !rowIsBlank([entry.redlineId, entry.drawingId, entry.revision, entry.targetObjectId, entry.fromX, entry.fromY, entry.toX, entry.toY, entry.capturedBy, entry.capturedAt, entry.note, entry.sourceDocumentId, entry.targetEntityKey, entry.markupEntityKey]));

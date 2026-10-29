@@ -53,8 +53,9 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
     {result.inspectionTestPlan && <div data-construction-section="inspection-test-plan">
       <h3>Inspection test plan {result.inspectionTestPlan.planId}</h3>
       <p>{result.inspectionTestPlan.stepCount} steps, {result.inspectionTestPlan.holdCount} hold {result.inspectionTestPlan.holdCount === 1 ? "point" : "points"}. {result.inspectionTestPlan.blockedAtHold === null ? "No hold point is blocking later work." : `Work after hold point ${result.inspectionTestPlan.blockedAtHold} is blocked until it is completed and released.`}</p>
+      {result.inspectionTestPlan.releaseRecords.length > 0 && <ul data-release-records="true">{result.inspectionTestPlan.releaseRecords.map((entry) => <li key={entry.stepId} data-release-record={entry.stepId} data-release-record-status={entry.status}>Hold point {entry.stepId}: release record {entry.title ?? "no longer in the project"}{entry.fileName ? ` (${entry.fileName})` : ""}{entry.sha256 ? `, fingerprint ${entry.sha256.slice(0, 12)}...` : ""}: {entry.status === "confirmed" ? "confirmed current and unchanged, so the release counts" : "the release does not count"}.</li>)}</ul>}
       {issueList(result.inspectionTestPlan.issues)}
-      <p className="industry-note">A release is a record you typed, not a verified inspection. Names are matched exactly as typed and times are compared as moments, whatever time zone each is written in.</p>
+      <p className="industry-note">A release resting on a project record counts only while that record is confirmed current and unchanged; a typed release is a record you typed, not a verified inspection, and nothing proves who released it (no sign-in). Names are matched exactly as typed and times are compared as moments, whatever time zone each is written in.</p>
     </div>}
 
     {result.asBuiltMarkup && <div data-construction-section="as-built-markup">

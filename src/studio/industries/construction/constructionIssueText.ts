@@ -129,6 +129,12 @@ export function constructionIssueSentence(issue: Issue): string {
       return `Redline ${num(issue.redlineId)} changes an object that is no longer recorded on that drawing issue, so it is not linked.`;
     case "redline-mark-missing":
       return `Redline ${num(issue.redlineId)} takes its position from a mark that is no longer on that drawing issue, so it is not linked.`;
+    case "release-record-not-confirmed":
+      return `Hold point ${num(issue.stepId)}'s release rests on ${num(issue.title)}, which is not confirmed as current in the project's supporting documents, so the release is not counted.`;
+    case "release-record-file-changed":
+      return `Hold point ${num(issue.stepId)}'s release rests on ${num(issue.title)}, whose file no longer matches the fingerprint recorded when it was added, so the release is not counted.`;
+    case "release-record-missing":
+      return `Hold point ${num(issue.stepId)}'s release rests on an inspection record that is no longer in the project's supporting documents, so the release is not counted.`;
     case "submission-file-missing":
       return `Submittal ${num(issue.submittalId)} revision ${num(issue.revisionNumber)} was linked to a file that is no longer in the project's supporting documents, so the fingerprint stored when it was linked is used instead.`;
     case "submission-file-changed":

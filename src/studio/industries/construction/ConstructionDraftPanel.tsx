@@ -194,6 +194,7 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
     <fieldset disabled={disabled}>
       <legend>Inspection test plan</legend>
       <p className="industry-note">Give the plan, the people allowed to release a hold point (separated by commas), then each step in order. A hold point blocks every later step until it is completed and released by one of those people. Times need their time zone, like 2026-10-20T09:30:00+10:00.</p>
+      <p className="industry-note" data-itp-record-note="true">A hold point's release can rest on an inspection record in this project's supporting documents. It then counts only while that record is confirmed current there and its file is unchanged; otherwise later work is held.</p>
       {textField("itp-plan", "Inspection plan", value.itpPlanId, next => change({ ...value, itpPlanId: next }))}
       {textField("itp-releasers", "People who may release a hold", value.itpReleasers, next => change({ ...value, itpReleasers: next }))}
       {value.itpSteps.map((entry, index) => {
@@ -210,6 +211,11 @@ export function ConstructionDraftPanel({ value, onChange, disabled, projectRecor
             {textField(`is-${index}-by`, "Step completed by", entry.completedBy, next => setItem({ completedBy: next }))}
             {textField(`is-${index}-relby`, "Step released by", entry.releasedBy, next => setItem({ releasedBy: next }))}
             {textField(`is-${index}-relat`, "Step released at", entry.releasedAt, next => setItem({ releasedAt: next }))}
+            {entry.kind === "hold" && <label htmlFor={`${prefix}-is-${index}-record`}>Step release record<select id={`${prefix}-is-${index}-record`} aria-label="Step release record" value={entry.releaseRecordEntryId} onChange={event => setItem({ releaseRecordEntryId: event.target.value })}>
+              <option value="">None (the typed release only)</option>
+              {entry.releaseRecordEntryId !== "" && !supportingDocuments.some((candidate) => candidate.entryId === entry.releaseRecordEntryId) && <option value={entry.releaseRecordEntryId}>A record no longer in the project</option>}
+              {supportingDocuments.map((candidate) => <option key={candidate.entryId} value={candidate.entryId}>{candidate.title}{candidate.fileName ? ` - ${candidate.fileName}` : ""} ({candidate.reviewState === "confirmed-current" ? "confirmed current" : candidate.reviewState === "superseded" ? "older evidence" : "needs review"})</option>)}
+            </select></label>}
           </div>
           <button type="button" onClick={() => change({ ...value, itpSteps: value.itpSteps.filter((_, i) => i !== index) })}>Remove step {index + 1}</button>
         </fieldset>;
