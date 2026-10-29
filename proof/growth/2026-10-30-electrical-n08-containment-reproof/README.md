@@ -4,7 +4,7 @@ This package rechecks the integrated N-08 containment-route behavior at `5be5420
 
 ## Result
 
-- The focused electrical suite passed 81/81 on the integration source. Full source tests, TypeScript, planning/governance tests, the locally capped `npm run build`, and both proof-expiry reports are recorded under `h2/gates/`.
+- The focused electrical suite passed 81/81 on the integration source. The full source suite passed 5,513 with one skip and no failures; planning/governance passed 34/34; `npx tsc --noEmit` and `npm run build` exited 0. The build ran with a verified 20% CPU hard cap. Its database migration step skipped because `DATABASE_URL` was unset. Default expiry found 18/18 verified rows current; `--register` found all 51/51 ticked rows current, with no expired ticked row.
 - Headless real-pointer browser checks passed at 1280x800 and 834x1112. The green scenarios each passed 98/98 and 93/93 operations; the expected-red no-plan-link scenarios each passed 60/60 and 55/55. Each browser result has zero browser errors. All final captures were opened and read.
 - A synthetic calibrated PDF is used. The source hash is `c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198`; the locked calibration is 10 m over 477.2677595628415 source units, or 0.020952599038241357 m/unit.
 - The desktop route is 10 m + 9.175502445 m = 19.175502445 m, shown as 19.176 m and rounded up to a 20 m order length. The tablet route is 9.977360850 m + 9.113351099 m = 19.090711949 m, shown as 19.091 m and rounded up to 20 m. Responsive point snapping differs by about 84.8 mm between the two viewports; the calibration is the same.
