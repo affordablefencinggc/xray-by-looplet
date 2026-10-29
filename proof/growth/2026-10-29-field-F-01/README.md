@@ -135,3 +135,14 @@ broken check still said "held on this device". Source restored afterwards (`git 
 > `src/studio/industries/construction/ConstructionDraftPanel.tsx`; `src/studio/industries/construction/ConstructionDraftResult.tsx`;
 > `src/studio/industries/construction/constructionIssueText.ts`; `src/studio/industries/IndustryDraftWorkbench.tsx`;
 > `src/studio/industries/construction/constructionOfflineForm.test.ts`. Proof: `proof/growth/2026-10-29-field-F-01/README.md`.
+
+## Re-run on the branch tip (`334d1641`, with F-14 on top)
+
+F-14's code changes `constructionForm.ts` and `ConstructionDraftPanel.tsx` again, so the same journey was re-run on `334d1641`.
+The tree was the proof commit `350fb7a2`, with `srcChanges` empty. Result: **PASS**, 5 checks at each size, 0 browser errors, 993
+answers from the service worker and 0 from the network on each restart (`browser/f01-offline-package-at-334d1641.json`, captures
+under `runs-f01-offline-package-at-334d1641/`; desktop `02-offline-package.png` and tablet `04-offline-missing-copy.png` read).
+
+The first attempt of this re-run passed all 5 desktop checks and then failed in its own cleanup: Chrome still held the throwaway
+profile for a moment after closing (EPERM). The harness now removes its profile without letting that decide the run. If this
+branch is merged whole, cite Code commit `334d1641` for F-01 with this re-run.

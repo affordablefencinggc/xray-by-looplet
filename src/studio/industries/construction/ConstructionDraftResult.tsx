@@ -1,6 +1,7 @@
 import "./constructionDrafts.css";
 import { constructionIssueSentence } from "./constructionIssueText.ts";
 import type { ConstructionFormResult } from "./constructionForm.ts";
+import { fieldExchangeSentence } from "./fieldCopies.ts";
 
 type Issue = { kind: string } & Record<string, unknown>;
 
@@ -189,6 +190,15 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
       </table></div>
       {issueList(result.syncConflicts.issues)}
       <p className="industry-note">This compares the versions and fingerprints you typed. It never merges and never chooses a winner.</p>
+    </div>}
+
+    {result.fieldCopies && <div data-construction-section="field-copies">
+      <h3>Field copies</h3>
+      {result.fieldCopies.fieldCopyOf && <p>This worksheet is a field copy from {result.fieldCopies.fieldCopyOf.takenBy}, taken at {result.fieldCopies.fieldCopyOf.takenAt}.</p>}
+      {result.fieldCopies.lastExchange && <p>{fieldExchangeSentence(result.fieldCopies.lastExchange)}</p>}
+      <p>{result.fieldCopies.awaiting.length === 0 ? "No section is waiting for a choice." : `${result.fieldCopies.awaiting.length} ${result.fieldCopies.awaiting.length === 1 ? "section is" : "sections are"} waiting for your choice.`} {result.fieldCopies.keptCount} kept {result.fieldCopies.keptCount === 1 ? "copy" : "copies"} on this device.</p>
+      {issueList(result.fieldCopies.issues)}
+      <p className="industry-note">Copies travel between devices as files. There is no live sync and no team storage. Each section is compared whole with the version the copy was taken from.</p>
     </div>}
 
     {result.dailySiteReports && <div data-construction-section="daily-site-reports">

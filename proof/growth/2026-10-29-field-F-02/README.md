@@ -208,3 +208,20 @@ headless Chrome at desktop 1280x800 and tablet 834x1112 with real pointer and ke
 `src/studio/industries/construction/rfiRegister.ts`; `src/studio/industries/construction/constructionForm.ts`;
 `src/studio/industries/construction/ConstructionDraftPanel.tsx`; `src/studio/industries/construction/ConstructionDraftResult.tsx`;
 `src/studio/industries/construction/constructionForm.test.ts`. Re-proof: `proof/growth/2026-10-29-field-F-02/README.md`.
+
+## Re-run and re-pin on `5dccf8ff` and `334d1641` (F-14, on top of F-01 on the same branch)
+
+F-14's code changes `constructionForm.ts`, `ConstructionDraftPanel.tsx`, `ConstructionDraftResult.tsx` and `constructionForm.test.ts`, which F-02 lists. The
+same journey was re-run on `5dccf8ff`: **PASS**, 9 checks at each size, 0 browser errors, `srcChanges` empty
+(`browser/f02-rfi-register-at-5dccf8ff.json`, captures under `runs-f02-rfi-register-at-5dccf8ff/`; desktop
+`05-result-superseded.png` and tablet `07-after-reload.png` read). F-14's last code commit, `334d1641`, changes
+`ConstructionDraftPanel.tsx` again, so the journey was run once more on `334d1641`: **PASS**, 9 checks at each size, 0 browser
+errors, `srcChanges` empty (`browser/f02-rfi-register-at-334d1641.json`, captures under `runs-f02-rfi-register-at-334d1641/`;
+desktop `05-result-superseded.png` read). The harness now removes its throwaway browser profile when it
+finishes (it left them behind before); the journey itself is unchanged. Proposed re-pin text, replacing the `f49b04b9` one if
+this branch is merged: Re-run and pinned 2026-10-29 (w-field): PASS in headless Chrome at desktop 1280x800 and tablet 834x1112
+with real pointer and keyboard events, 0 browser errors. Code commit `334d1641`. Code: `src/studio/industries/projectRecords.ts`;
+`src/studio/industries/IndustryDraftWorkbench.tsx`; `src/studio/industries/construction/rfiRegister.ts`;
+`src/studio/industries/construction/constructionForm.ts`; `src/studio/industries/construction/ConstructionDraftPanel.tsx`;
+`src/studio/industries/construction/ConstructionDraftResult.tsx`; `src/studio/industries/construction/constructionForm.test.ts`.
+Re-proof: `proof/growth/2026-10-29-field-F-02/README.md`.

@@ -10,7 +10,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { hostname, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { chromium } from "playwright";
@@ -244,6 +244,8 @@ async function runOne(spec) {
     await shot("07-after-reload.png", "after a reload: RFI 1 is still linked to P1 and the result is the same", section("RFI 1"));
   } finally {
     await context.close();
+    // The throwaway profile is removed once the browser has closed (added 2026-10-29 after leftover profiles filled the disk).
+    try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch { console.warn(`profile not removed: ${profile}`); }
   }
 }
 

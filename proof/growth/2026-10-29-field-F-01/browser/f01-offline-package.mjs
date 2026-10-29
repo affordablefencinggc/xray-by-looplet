@@ -87,7 +87,7 @@ async function runOne(spec) {
   const run = { name: spec.name, viewport: spec.viewport, checks: [], screenshots: [], found: {} };
   evidence.runs.push(run);
   const check = (id, detail) => run.checks.push({ id, pass: true, ...detail });
-  let proxy = await startProxy();
+  let proxy = await startProxy().catch((error) => { rmSync(profile, { recursive: true, force: true }); throw error; });
   let { context, page } = await launch(profile, spec.viewport, false);
   const errorsOf = (p, offline) => {
     p.on("console", (m) => { if (m.type() !== "error") return; const t = m.text(); if (offline && /Failed to load resource|ERR_INTERNET_DISCONNECTED|ERR_CONNECTION_REFUSED|WebSocket|\[vite\]|Failed to fetch|NetworkError|get-session|net::ERR|Failed to send error to Vite server/.test(t)) return; evidence.browserErrors.push(`console[${spec.name}${offline ? " offline" : ""}]: ${t}`); });
@@ -255,7 +255,8 @@ async function runOne(spec) {
   } finally {
     await context.close().catch(() => {});
     if (proxy) await proxy.close().catch(() => {});
-    rmSync(profile, { recursive: true, force: true });
+    // Removing the throwaway profile never decides the run: Chrome can hold a file for a moment after closing.
+    try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch { console.warn(`profile not removed: ${profile}`); }
   }
 }
 
