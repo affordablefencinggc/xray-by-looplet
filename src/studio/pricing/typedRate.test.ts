@@ -305,3 +305,52 @@ test("the half-typed line is kept per project, restored, and never trusts what i
   assert.deepEqual(readTypedRateDraft(throwing, "job-a"), emptyTypedRateDraft);
   assert.doesNotThrow(() => writeTypedRateDraft(throwing, "job-a", draft));
 });
+
+// U-11 delivery 2: with imperial chosen the form takes a quantity and a rate per ft, sq ft or cu yd; the saved line is metric.
+import { typedRateToMetric, shownQuantityRate } from "./typedRateUnits.ts";
+test("U-11: a line typed per ft, sq ft or cu yd is saved per m, m2 or m3 with the same amount", async () => {
+  const base = { description: "Boundary fence", taxBasis: "exclusive" as const, currency: "AUD" };
+  // 13.12336 ft at 13.716 per ft: saved as 4 m at 45 per m = 180.00.
+  const fence = typedRateToMetric({ ...base, quantity: "13.12336", unit: "ft", rate: "13.716" });
+  assert.deepEqual(fence, { ok: true, input: { ...base, quantity: "4", unit: "m", rate: "45" } });
+  // Feet and inches are read too: 13' 1 1/2" = 4.0005 m.
+  const inches = typedRateToMetric({ ...base, quantity: "13' 1 1/2\"", unit: "ft", rate: "10" });
+  assert.ok(inches.ok && inches.input.quantity === "4.0005" && inches.input.rate === "32.808399", JSON.stringify(inches)); // 10 / 0.3048 = 32.8083989...
+  // 100 sq ft at 2.5 per sq ft: 9.290304 m2 at 26.909776 per m2 (2.5 / 0.09290304 = 26.9097760...).
+  const slab = typedRateToMetric({ ...base, quantity: "100", unit: "sq ft", rate: "2.5" });
+  assert.ok(slab.ok && slab.input.quantity === "9.290304" && slab.input.unit === "m2" && slab.input.rate === "26.909776", JSON.stringify(slab));
+  const added = await addTypedPricedLine(emptyPriceBookLibrary("job"), fence.ok ? fence.input : base as never, opts());
+  const line = added.library.worksheet[0];
+  assert.equal(line.quantity, "4");
+  assert.equal(resolvePricedLine(added.library, line).amount, "180.00", "the amount is the same either way: 13.12336 ft x 13.716 = 179.9999..., 4 m x 45 = 180.00");
+  assert.equal(added.library.books[0].name, "Typed rate: Boundary fence (m)", "the saved book is metric");
+});
+
+test("U-11: other units pass through untouched, metric units are honoured in imperial, and a bad imperial quantity says why", () => {
+  const base = { description: "Gate", taxBasis: "unspecified" as const, currency: "AUD" };
+  assert.deepEqual(typedRateToMetric({ ...base, quantity: "2", unit: "each", rate: "350" }), { ok: true, input: { ...base, quantity: "2", unit: "each", rate: "350" } });
+  assert.deepEqual(typedRateToMetric({ ...base, quantity: "4", unit: "m", rate: "45" }), { ok: true, input: { ...base, quantity: "4", unit: "m", rate: "45" } });
+  const bad = typedRateToMetric({ ...base, quantity: "thirteen", unit: "ft", rate: "13" });
+  assert.equal(bad.ok, false);
+  assert.match(bad.ok ? "" : bad.reason, /feet/);
+});
+
+test("U-11: a saved metric line is shown per imperial unit when imperial is chosen, and exactly as before in metric", () => {
+  assert.equal(shownQuantityRate("4", "m", "45", "metric"), "4 m × 45.00");
+  assert.equal(shownQuantityRate("4", "m", "45", "imperial"), "13.12 ft × 13.716");
+  assert.equal(shownQuantityRate("9.290304", "m2", "26.909776", "imperial"), "100.00 sq ft × 2.50");
+  assert.equal(shownQuantityRate("2", "each", "350", "imperial"), "2 each × 350.00");
+});
+
+test("U-11: the Estimate screens use the conversions: the typed form saves the converted line, the library line saves the metric quantity, the worksheet and takeoff note show the chosen unit", async () => {
+  const { readFileSync } = await import("node:fs");
+  const read = (name: string) => readFileSync(new URL(name, import.meta.url), "utf8");
+  const form = read("./TypedRateForm.tsx"), panel = read("./PriceBookPanel.tsx");
+  assert.match(form, /const ready = prepared\(\);[\s\S]*typedRateProblem\(ready\.input\)[\s\S]*onAdd\(ready\.input\)/, "the typed form checks and saves the converted (metric) line");
+  assert.match(form, /linkFor\(offers\.find\(o => o\.itemId === fromItem\), converted\.input\.quantity\)/, "the takeoff link compares the metric quantity");
+  assert.match(panel, /addPricedLine\(value, selection\.bookId, selection\.revision, selection\.sourceLine, lineQuantity,/, "a library rate's line saves the metric quantity");
+  assert.match(panel, /priceLineAmount\(rate\.rate, lineQuantity,/, "and its amount is priced from it");
+  assert.match(panel, /shownQuantityRate\(line\.quantity, resolved\.row\.unit, resolved\.row\.rate, units\)/, "the worksheet shows the chosen unit");
+  assert.match(panel, /now says \{shownQuantity\(state\.now, state\.unit, units\)\}/, "the takeoff note shows the chosen unit");
+  assert.match(panel, /The quote lists quantities and rates as saved, in metric/, "the quote says it stays metric");
+});
