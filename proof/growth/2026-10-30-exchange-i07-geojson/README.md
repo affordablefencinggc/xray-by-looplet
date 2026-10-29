@@ -35,6 +35,9 @@ Both are within 0.1 mm of the entered millimetre endpoints. The browser's downlo
 - The initial integration source run recorded three uncovered contracts: the adversarial-store test read colon-delimited X-Ray metadata as persisted key families; the export-basis count lacked the new kind; and the file-entry inventory lacked the new chooser component. The final source run passes after using camelCase metadata, adding the design export kind and covering the chooser (`source-tests-integration-red.log`).
 - An early browser assertion caught the generic `Converting CAD...` status during GeoJSON import. The operation now reports `Reading GeoJSON...` and `Cancel GeoJSON`; the expected-red record is `gates/busy-status-regression-red.json`.
 
+## Expiry at delivery
+
+At the I-07 code pin, the default expiry check reports 18 verified rows: 16 current and 2 expired (X-07 and R-02), plus 40 partial pins with 2 fresh and 38 stale. Both unchanged X-07/R-02 harnesses were rerun and passed; the chief still needs to repin their register evidence. The --register scan reports 51 of 51 ticked rows current and 0 expired. Both commands exit 1 because the default verified-row summary still contains the two expired pins. Captured command summaries: gates/delivery-expiry.log.
 ## Browser proof
 
 Headless Chromium at `http://127.0.0.1:8136/`; six scenarios pass in `gates/browser-run.json`, with zero console and page errors. The expected-red scenario selects an unanchored FeatureCollection, observes the explicit-anchor error, and confirms that zero design objects were added. The green scenarios use a real pointer for navigation and file selection, keyboard Tab/Enter to confirm the additive import, reload the page to check persistence, export and re-read GeoJSON, and inspect the responsive layout.
