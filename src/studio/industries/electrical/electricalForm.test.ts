@@ -607,10 +607,10 @@ test("a draft saved before the lighting sections existed still opens, with those
 });
 
 test("an older saved lighting room opens with the optional reference comparison blank", () => {
-  const oldRoom = room() as Record<string, unknown>;
+  const oldRoom = room() as unknown as Record<string, unknown>;
   delete oldRoom.measuredAverageLux;
   delete oldRoom.referenceToleranceLux;
-  const result = calculateElectricalForm(form({ fixtureTypes: [fixtureType()], rooms: [oldRoom] }));
+  const result = calculateElectricalForm(form({ fixtureTypes: [fixtureType()], rooms: [oldRoom as unknown as ElectricalForm["rooms"][number]] }));
   assert.equal(result.lighting!.rooms[0].averageLux, 384);
   assert.equal(result.lighting!.rooms[0].referenceComparison, null);
 });
