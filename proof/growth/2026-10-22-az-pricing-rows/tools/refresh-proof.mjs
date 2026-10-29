@@ -70,7 +70,7 @@ const SUITES = {
   "tests/issue-sign-off-suite.log": ["src/studio/architect/issueSignOff.test.ts"],
   "tests/orbit-keyboard-suite.log": ["src/studio/orbitKeyboard.test.ts", "src/studio/architect/designImage.test.ts"],
   "tests/navigation-suite.log": ["src/studio/FirstPersonNavigation.test.ts", "src/studio/walkCollision.test.ts", "src/studio/WalkDoors.test.ts", "src/studio/walkStartHeading.test.ts", "src/studio/walkStartPlacement.test.ts", "src/studio/architect/walkLevels.test.ts"],
-  "tests/viewpoint-record-suite.log": ["src/studio/modelViewSnapshot.test.ts", "src/studio/assistant/renderTool.test.ts", "src/studio/persistence/adversarialStores.test.ts"],
+  "tests/viewpoint-record-suite.log": ["src/studio/modelViewSnapshot.test.ts", "src/studio/assistant/renderTool.test.ts", "src/studio/persistence/adversarialStores.test.ts", "src/studio/modelViewRecords.test.ts", "src/studio/renderViewTarget.test.ts", "src/studio/showDesignInViewer.test.ts", "src/studio/componentsRecord.test.ts", "src/studio/viewerSectionBounds.test.ts"],
   "tests/viewpoint-snapshot-suite.log": ["src/studio/modelViewSnapshot.test.ts", "src/studio/assistant/renderTool.test.ts"],
   "tests/roof-basis-suite.log": ["src/studio/architect/roofBasis.test.ts", "src/studio/architect/assemblyBreakdown.test.ts"],
   "tests/area-duplicates-suite.log": ["src/studio/takeoffAreaDuplicates.test.ts", "src/studio/takeoffMarkerDuplicates.test.ts"],
