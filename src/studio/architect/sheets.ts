@@ -108,7 +108,7 @@ export type SheetPdfOptions = { callouts?: readonly Callout[] };
 export async function exportDrawingPdf(project: ArchitectProject, options: SheetPdfOptions = {}) {
   const p = validateProject(project),
     doc = await PDFDocument.create(),
-    // The font subset is named after what the document holds (the design, its revision, the sheet and how many callouts), so the same drawing exports to the same bytes (apart from the dates).
+    // The font subset is named after what the document holds (the design, its revision, the sheet and how many callouts), so the issue set, which is made of one such document per sheet, never holds two different subsets under one name.
     kit = await textKit(doc, { key: `drawing|${p.id}|${p.revision}|${p.sheetSet?.activeId ?? p.sheet.number}|${options.callouts?.length ?? 0}` }),
     [w, h] = paperSize(p),
     mm = 72 / 25.4,

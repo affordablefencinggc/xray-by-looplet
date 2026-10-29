@@ -45,9 +45,9 @@ function fontBytes(file: FontFile): Promise<Uint8Array> {
 }
 
 /**
- * The six capital letters a PDF subset font name starts with ("ABCDEF+LiberationSans"), made from a key that names the document's content. The same document always gets the same tag, so a
- * design that is exported twice gives the same bytes; two documents get different tags unless their keys match, so a PDF that holds the subsets of several of them never has two different
- * subsets under one name, which the PDF specification forbids.
+ * The six capital letters a PDF subset font name starts with ("ABCDEF+LiberationSans"), made from a key that names the document's content. The same key always gives the same tag, so a design that is
+ * exported twice still gives the same bytes; two documents get different tags unless their keys match, so a PDF that holds the subsets of several of them never has two different subsets under one
+ * name, which the PDF specification forbids. (pdf-lib's own name for an embedded font is the same in every new document, so without a key every document's subset would be named alike.)
  */
 export function subsetTag(key: string): string {
   let hash = 0x811c9dc5;
