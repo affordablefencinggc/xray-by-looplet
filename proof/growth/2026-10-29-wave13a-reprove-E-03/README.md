@@ -8,9 +8,9 @@ Result: **PASS** at desktop 1280x800 and tablet 834x1112, 0 browser errors, firs
 
 ## What was run
 
-- Code commit `60daad7c` (the chief's merge/wave-1029o tip after the E-14 merge; the 3D review rows merged after it change no file this row lists). Clone `C:\repos\xray-engine-b0`, the chief's own vite dev server on 127.0.0.1:8140. Nothing installed.
+- Code commit `4f839ef2` (the chief's merge/wave-1029o code tip, after the 3D review rows, C-12 and the names fix; it was first run at `60daad7c` (log `browser/e03-chrome-audit.log`, PASS) and run again at `4f839ef2` because registering the names-fix test suite changed scripts/src-test-files.json, which this row lists). Clone `C:\repos\xray-engine-b0`, the chief's own vite dev server on 127.0.0.1:8140. Nothing installed.
 - Harness: `browser/e03-chrome-audit.mjs`, copied unchanged from `proof/growth/2026-10-29-wave12-reprove-E-03/browser` (with the step that downloads the issued quote PDF and reads it back).
-- Command: `node proof/growth/2026-10-29-wave13a-reprove-E-03/browser/e03-chrome-audit.mjs http://127.0.0.1:8140/ 60daad7c1`; exit 0; log `browser/e03-chrome-audit.log`; evidence `browser/e03-price-book-revisions.json`.
+- Command: `node proof/growth/2026-10-29-wave13a-reprove-E-03/browser/e03-chrome-audit.mjs http://127.0.0.1:8140/ 4f839ef28`; exit 0; log `browser/e03-chrome-audit-4f839ef2.log`; evidence `browser/e03-price-book-revisions.json`.
 
 ## Results and hand checks
 
@@ -22,7 +22,7 @@ Per size in `runs/`: 3 browser captures, the issued quote PDF and its page 1 dra
 
 ## Proposed register text (append to the row)
 
-Code commit `60daad7c`. Code: `src/studio/pricing/priceBooks.ts`; `src/studio/pricing/quotePdf.ts`; `src/studio/pricing/priceBookRevision.test.ts`; `src/studio/pricing/PriceBookPanel.tsx`; `scripts/src-test-files.json`. Re-proof: `proof/growth/2026-10-29-wave13a-reprove-E-03/README.md`.
+Code commit `4f839ef2`. Code: `src/studio/pricing/priceBooks.ts`; `src/studio/pricing/quotePdf.ts`; `src/studio/pricing/priceBookRevision.test.ts`; `src/studio/pricing/PriceBookPanel.tsx`; `scripts/src-test-files.json`. Re-proof: `proof/growth/2026-10-29-wave13a-reprove-E-03/README.md`.
 
 ## Limits
 
