@@ -366,7 +366,8 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
         <p>{result.circuitIdentity.circuitCount} circuits in the list. {result.circuitIdentity.consistent ? "No disagreement was found in the supplied drawing and schedule records." : "The supplied drawing, schedule and circuit-list records do not all agree."}</p>
       </> : <p>No drawings or schedules are listed, so there is nothing to compare the circuits with.</p>}
       {result.circuitIdentity.aliasMappings.length > 0 && <div data-electrical-alias-results>
-        <div className="industry-table-wrap electrical-result-table-wrap" role="region" aria-label="Supplied circuit alias mappings" tabIndex={0}>
+        <p className="industry-scroll-hint" id="electrical-alias-scroll-hint">If a column is cut off, focus this table and press the left or right arrow key, or scroll sideways, to read every mapping and its source.</p>
+        <div className="industry-table-wrap electrical-result-table-wrap" role="region" aria-label="Supplied circuit alias mappings" aria-describedby="electrical-alias-scroll-hint" tabIndex={0}>
           <table><caption>Supplied circuit id aliases</caption><thead><tr><th>Document</th><th>Alias id</th><th>Listed circuit id</th><th>Alias source</th></tr></thead>
             <tbody>{result.circuitIdentity.aliasMappings.map((alias, index) => <tr key={`${alias.documentId}-${alias.aliasId}-${index}`}><td>{alias.documentId}</td><td>{alias.aliasId}</td><td>{alias.circuitId}</td><td>{alias.sourceReference}</td></tr>)}</tbody>
           </table>
