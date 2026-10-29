@@ -98,3 +98,12 @@ The same journey with the EXIF reader returning nothing (`browser/f07-photo-capt
 > pending; no production, native or hardware claim. Code commit `7ee183d1`. Code: `src/studio/evidence.ts`;
 > `src/studio/PhotoEvidencePanel.tsx`; `src/studio/evidence.test.ts`; `src/studio/photoEvidencePanel.test.ts`. Proof:
 > `proof/growth/2026-10-29-field-F-07/README.md`.
+
+## Review finding 8 (2026-10-29): a malformed EXIF offset leaves the time unknown, and the photo imports
+
+Codex found that an offset such as +24:00 was kept, failed the photo record's own rule and made a valid photo be refused. This is
+fixed in `3fe46217` on `feature/field-review-fixes`. An offset outside -12:00 to +14:00, or with minutes over 59, gives capturedAt
+null, and the capture time is checked by the photo record's own rule before it is stored. The proof is in
+`proof/growth/2026-10-29-field-review-fixes/README.md`. This journey was re-run unchanged on `3fe46217`: **PASS**, 0 browser errors
+(`browser/f07-photo-capture-at-3fe46217.json`, captures under `runs-f07-photo-capture-at-3fe46217/`; desktop `02-photo-card.png` read:
+"Taken 2026-10-20T09:30:15+10:00").

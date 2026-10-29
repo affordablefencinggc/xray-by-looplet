@@ -1,0 +1,312 @@
+{
+  "schema": "xray.field.f14-forged-base/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "startedAt": "2026-10-29T13:05:09.744Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "3fe46217b3988b3a311ac252a93324aaf0261d86",
+    "srcChanges": ""
+  },
+  "devices": "two separate browser contexts in one headless Chromium (separate cookies, localStorage and IndexedDB): the office and the site tablet",
+  "input": "Playwright locator clicks (trusted mouse events), typing, native select choices, real downloads and the file input",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "office-field-copy-saved",
+          "pass": true,
+          "copyId": "131eeaa4-fa08-4887-bd8f-0305cf208022"
+        },
+        {
+          "id": "tablet-opened-field-copy",
+          "pass": true
+        },
+        {
+          "id": "tablet-return-saved",
+          "pass": true
+        },
+        {
+          "id": "return-file-forged",
+          "pass": true,
+          "issuedPunchListBase": "150d39d517f78c91ca2ad7419fe40b85de4888d8693cd7d98050c2ee87927d87",
+          "forgedPunchListBase": "ac872c3a34f83b58049c80b725f2dd77d918a5a6118a654189a580c6401c48b0",
+          "bytes": 4487,
+          "sha256": "92879a7085c508e673a76e4e9d8143715020a8695524e48f6c78337df605ad1f"
+        },
+        {
+          "id": "forged-base-is-a-conflict-both-kept",
+          "pass": true,
+          "rows": [
+            [
+              "Task 1 assignee",
+              "Lee (office)",
+              "Sam (site)"
+            ]
+          ],
+          "message": "The field copy from Site tablet was brought back at 2026-10-29T13:05:32.539Z. Taken from the field copy: Daily site reports. Kept from this device: RFI register. Changed on both, both versions kept for your choice: Punch list. The same on both: 10 sections. The base this return carries does not match the copy this device issued for: Punch list; this device's own record was used."
+        },
+        {
+          "id": "kept-after-reload",
+          "pass": true,
+          "unmatched": [
+            "punch-list"
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-f14-forged-base/desktop-1280x800/01-office-field-copy-saved.png",
+          "label": "Office: the worksheet's field copy saved as a file",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 137758,
+          "sha256": "4299813faacfc46fae0f31fda4c12f25e64cf67a84dd40f840530d60f708f023",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f14-forged-base/desktop-1280x800/02-tablet-field-copy-opened.png",
+          "label": "Site tablet: the project restored from the handoff backup and the field copy opened",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 146384,
+          "sha256": "adedcda6e4db96f2e5d5c853ea883450503d4cc1ea2391e251314730f7c946ba",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f14-forged-base/desktop-1280x800/03-tablet-return-saved.png",
+          "label": "Site tablet: T1 reassigned, a daily site report added, and the field copy saved to return it",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 139936,
+          "sha256": "1d45ea8b6c55f4de7ecfe8e22df37d66752a283e00aea10d42ebb73e386c8965",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f14-forged-base/desktop-1280x800/04a-office-brought-back-message.png",
+          "label": "Office: the return brought back; what was taken, kept, the same and changed on both",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 141864,
+          "sha256": "859fe8cfce14e59242cf91e99a51325e38b4e41ff808d05cac1506aad5fe4cc2",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f14-forged-base/desktop-1280x800/04-office-brought-back.png",
+          "label": "Office: the edited return brought back; the punch list is still shown as changed on both, both kept, and the mismatch is named",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 144561,
+          "sha256": "5eba1322e819d434a551fda145640a64632be6bce5c8ce4fff2441f99c5a67eb",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-f14-forged-base/desktop-1280x800/05-office-after-reload.png",
+          "label": "Office after a reload: the punch list still waits for a choice, both versions kept",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 130118,
+          "sha256": "2e9eb2a7122dfa7614048ac012a3197856258d8a16707a804b64a7e17c5f227d",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "found": {
+        "projectId": "job-ecefe2ea-354b-4f8a-95d8-7b0f58c7da9e",
+        "handoffBackup": {
+          "bytes": 3544,
+          "sha256": "58075322bebb4b1e767d65202d787c9bdfd79991c8473f1d948a42188b6a3504"
+        },
+        "fieldCopy": {
+          "suggested": "New project field copy 202610291305.xray-field-copy.json",
+          "bytes": 4059,
+          "sha256": "5ce0990e382214b718d8e541ffb958b7a589012c57141a951169fc099230f6ba",
+          "copyId": "131eeaa4-fa08-4887-bd8f-0305cf208022"
+        },
+        "fieldReturn": {
+          "suggested": "New project field copy return 202610291305.xray-field-copy.json",
+          "bytes": 4487,
+          "sha256": "09ff76ed844f6a1acec4468d33eb6f3f20fcabc815525f045a79bdd450884567"
+        },
+        "forged": {
+          "issuedPunchListBase": "150d39d517f78c91ca2ad7419fe40b85de4888d8693cd7d98050c2ee87927d87",
+          "forgedPunchListBase": "ac872c3a34f83b58049c80b725f2dd77d918a5a6118a654189a580c6401c48b0",
+          "bytes": 4487,
+          "sha256": "92879a7085c508e673a76e4e9d8143715020a8695524e48f6c78337df605ad1f"
+        }
+      }
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "office-field-copy-saved",
+          "pass": true,
+          "copyId": "e427cef6-50fc-4634-9200-603a5d8c1c93"
+        },
+        {
+          "id": "tablet-opened-field-copy",
+          "pass": true
+        },
+        {
+          "id": "tablet-return-saved",
+          "pass": true
+        },
+        {
+          "id": "return-file-forged",
+          "pass": true,
+          "issuedPunchListBase": "150d39d517f78c91ca2ad7419fe40b85de4888d8693cd7d98050c2ee87927d87",
+          "forgedPunchListBase": "ac872c3a34f83b58049c80b725f2dd77d918a5a6118a654189a580c6401c48b0",
+          "bytes": 4487,
+          "sha256": "3610f43c5880dca420f7d3c6c23d4aa7672ca33d6ffc5bdbd3af0ebb98d3abed"
+        },
+        {
+          "id": "forged-base-is-a-conflict-both-kept",
+          "pass": true,
+          "rows": [
+            [
+              "Task 1 assignee",
+              "Lee (office)",
+              "Sam (site)"
+            ]
+          ],
+          "message": "The field copy from Site tablet was brought back at 2026-10-29T13:05:54.728Z. Taken from the field copy: Daily site reports. Kept from this device: RFI register. Changed on both, both versions kept for your choice: Punch list. The same on both: 10 sections. The base this return carries does not match the copy this device issued for: Punch list; this device's own record was used."
+        },
+        {
+          "id": "kept-after-reload",
+          "pass": true,
+          "unmatched": [
+            "punch-list"
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-f14-forged-base/tablet-834x1112/01-office-field-copy-saved.png",
+          "label": "Office: the worksheet's field copy saved as a file",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 96167,
+          "sha256": "ccbacce8593b8148cf6db9e259517c2e372ce828532a95e87a86326fb34fe4b9",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-f14-forged-base/tablet-834x1112/02-tablet-field-copy-opened.png",
+          "label": "Site tablet: the project restored from the handoff backup and the field copy opened",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 109011,
+          "sha256": "6bca95501402866bd08f8452f6f23e41871e27fdc755e24cf6e9c8e3e60f62ae",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-f14-forged-base/tablet-834x1112/03-tablet-return-saved.png",
+          "label": "Site tablet: T1 reassigned, a daily site report added, and the field copy saved to return it",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 102916,
+          "sha256": "13ddf319b65589f885f44247da198a35197b280a5ff07fd4675913b5a28f237f",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-f14-forged-base/tablet-834x1112/04a-office-brought-back-message.png",
+          "label": "Office: the return brought back; what was taken, kept, the same and changed on both",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 105155,
+          "sha256": "25aba651d3f81f36f7e0aa6f3dd67292ee054919f54e696a3c4652084c596674",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-f14-forged-base/tablet-834x1112/04-office-brought-back.png",
+          "label": "Office: the edited return brought back; the punch list is still shown as changed on both, both kept, and the mismatch is named",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 121749,
+          "sha256": "901a6156be0dc02d26717518f7e6bd4676c353491bdfbfa9f232c1b88aeabbf8",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-f14-forged-base/tablet-834x1112/05-office-after-reload.png",
+          "label": "Office after a reload: the punch list still waits for a choice, both versions kept",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 108040,
+          "sha256": "9c7e2c8b827065217bef41fcf57ed14ede905bb573628380db8b3c3b8a326248",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "found": {
+        "projectId": "job-4fad1e5f-a319-478d-a055-66c645b10060",
+        "handoffBackup": {
+          "bytes": 3544,
+          "sha256": "d3716157d85ef442d45668237490c64616b7816605114225ff83d8ffe33702c5"
+        },
+        "fieldCopy": {
+          "suggested": "New project field copy 202610291305.xray-field-copy.json",
+          "bytes": 4059,
+          "sha256": "926a0d71ce09913202a25d65a92065d412f0698a5bf34ea5f76df6b8d1dff299",
+          "copyId": "e427cef6-50fc-4634-9200-603a5d8c1c93"
+        },
+        "fieldReturn": {
+          "suggested": "New project field copy return 202610291305.xray-field-copy.json",
+          "bytes": 4487,
+          "sha256": "b75d0f034fc4eeec0e86e7573cc5fc5e715214204bb0f131858e516f2ad87625"
+        },
+        "forged": {
+          "issuedPunchListBase": "150d39d517f78c91ca2ad7419fe40b85de4888d8693cd7d98050c2ee87927d87",
+          "forgedPunchListBase": "ac872c3a34f83b58049c80b725f2dd77d918a5a6118a654189a580c6401c48b0",
+          "bytes": 4487,
+          "sha256": "3610f43c5880dca420f7d3c6c23d4aa7672ca33d6ffc5bdbd3af0ebb98d3abed"
+        }
+      }
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-10-29T13:05:58.042Z",
+  "result": "PASS"
+}
