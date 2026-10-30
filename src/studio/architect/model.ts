@@ -185,7 +185,7 @@ const schema = z
       .optional(),
     // C-10: block definitions (named sets of drafted shapes around a base point, with attributes) and their instances on a level. Optional so earlier records stay valid.
     blockDefinitions: z.array(blockDefinitionSchema).max(200).optional(),
-    blockInstances: z.array(blockInstanceSchema.extend({})).max(2000).optional(),
+    blockInstances: z.array(blockInstanceSchema).max(2000).optional(),
     grids: z
       .array(
         z
