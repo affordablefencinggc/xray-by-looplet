@@ -30,6 +30,7 @@ import { combineSelection, designObjects } from "./selection.ts";
 import { describeAnchor, detachAnchors } from "./dimensionAnchors.ts";
 import { DraftingEditor } from "./DraftingEditor";
 import { curveOf } from "./draftingCurves.ts";
+import { annotationHeading } from "./inspectorHeading.ts";
 import "./designProblems.css";
 
 type ArchitectInspectorDraftScope = { projectId: string; entityId: string };
@@ -356,7 +357,7 @@ export function ArchitectInspector({
                 ? "Reference circle"
                 : grid
                   ? "Grid " + grid.label
-                  : (curve?.heading ?? room?.name ?? "Design settings"))}
+                  : (curve?.heading ?? annotationHeading(p, selected) ?? room?.name ?? "Design settings"))}
         </h2>
         {entity && (
           <small>

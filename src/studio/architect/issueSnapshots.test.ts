@@ -345,3 +345,35 @@ test("the live design always has its free-dimension list, an absent one meaning 
   assert.deepEqual(notRecorded(oldLive), ["Free dimensions were not recorded in Rev A"], "only the issue is named");
   assert.equal(itemsOf(oldLive, "Free dimension", "added").length, 0);
 });
+
+// ---- Q-07: the issued-versus-model check and the free-dimension list (the chief's decision, 2026-10-30) ----------------------------------------------------------------------------------------
+// An issue that did not record the free-dimension list cannot say whether free dimensions were on its sheets, so the check says they were not measured and never calls a later one added.
+
+test("the issued-versus-model check says free dimensions were not measured when the issue did not record the list, and never calls a free dimension drawn since added", () => {
+  const { plain, level } = withFree("free-consistency", []);
+  const issued = issue(plain, "issue-q", "2026-10-30T00:00:00Z");
+  const old = { ...issued, issues: [beforeTheRule(issued.issues![0])] };
+  const notes = (p: ArchitectProject) => checkIssuedDrawings(p).findings.filter((f) => f.code === "issue-free-dimensions-not-measured");
+  assert.equal(checkIssuedDrawings(old).status, "agree", "same model revision: made from the model as it is now");
+  const later = revise(old, { ...old, freeDimensions: [free(level, F1, 3000, 500)] });
+  const result = checkIssuedDrawings(later);
+  assert.equal(result.status, "agree", "a free dimension drawn since is not a difference the check can measure: it is not called added");
+  assert.equal(notes(later).length, 1, "it says so in a note");
+  assert.match(notes(later)[0].message, /Free dimensions were not measured: this issue did not record its free-dimension list\./);
+  assert.doesNotMatch(result.findings.map((f) => f.message).join(" "), /added/);
+  const none = revise(old, { ...old, designRevision: "B" });
+  assert.equal(notes(none).length, 1, "the note is made for an issue without the list whatever the model has, because what the issue held is not known");
+  // Something else that a sheet prints changed: the check differs on that and still says the free dimensions were not measured.
+  const polyline = revise(old, addPolyline(old, level, [[0, 0], [1000, 0]], false, () => P3).draft);
+  const differ = checkIssuedDrawings(revise(polyline, { ...polyline, freeDimensions: [free(level, F1, 3000, 500)] }));
+  assert.equal(differ.status, "differ");
+  assert.match(differ.findings.map((f) => f.message).join(" "), /0 elements changed, 1 added, 0 removed\./, "only the polyline is counted");
+  assert.match(differ.findings.map((f) => f.message).join(" "), /Free dimensions were not measured/);
+  // An issue that recorded the list is measured as before.
+  const recorded = issue(revise(plain, { ...plain, freeDimensions: [free(level, F1, 3000, 500)] }), "issue-r", "2026-10-30T00:00:00Z");
+  assert.equal(notes(recorded).length, 0);
+  const drawn = revise(recorded, { ...recorded, freeDimensions: [...recorded.freeDimensions!, free(level, F2, 2000, 500)] });
+  assert.equal(checkIssuedDrawings(drawn).status, "differ", "a free dimension drawn after a recorded list is added");
+  assert.match(checkIssuedDrawings(drawn).findings[0].message, /0 elements changed, 1 added, 0 removed\./);
+  assert.equal(notes(drawn).length, 0);
+});
