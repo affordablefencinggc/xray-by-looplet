@@ -1,3 +1,4 @@
+import { safeErrorText } from "../lib/credentialShapes";
 import type { RunCorner, RunSpecification } from "./domain";
 import type { EditableFenceRun } from "./tracing";
 import type { ConstructionRunQuantity } from "./construction/runQuantity";
@@ -49,7 +50,7 @@ export function SpecificationPanel({ run, onUpdate, error = null, quantity }: Sp
         <span className="trace-revision">Revision {run.revision}</span>
       </header>
 
-      {error ? <div className="specification-error" role="alert"><strong>Run specification needs attention</strong><span>{error}</span></div> : null}
+      {error ? <div className="specification-error" role="alert"><strong>Run specification needs attention</strong><span>{safeErrorText(error, "")}</span></div> : null}
 
       <SelectField label="Takeoff type" value={general ? "construction" : "fencing"} onChange={(value) => patch({ constructionEnabled: value === "construction", construction: spec.construction ?? (value === "construction" ? {
         assembly: "generic", trade: "", quantity: "length", widthM: null, depthM: null, reference: "",

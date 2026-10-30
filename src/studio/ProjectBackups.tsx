@@ -1,3 +1,4 @@
+import { safeErrorText } from "../lib/credentialShapes";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Archive, ArchiveRestore, Download, FolderArchive, Save, Upload } from "lucide-react";
@@ -155,8 +156,8 @@ function BackupLibrary({ onClose }: { onClose: () => void }) {
         <p>Import adds a verified package to this library. Review a v2 snapshot before restoring it; restoration preserves a recovery copy and reloads the workspace. Stored backups are not cloud sync or a staff delivery receipt.</p>
       </details>
       {busy && <p role="status">Checking files and saving data…</p>}
-      {message && <p className="backup-notice" role="status">{message}</p>}
-      {error && <p className="backup-notice" role="alert">{error}</p>}
+      {message && <p className="backup-notice" role="status">{safeErrorText(message, "")}</p>}
+      {error && <p className="backup-notice" role="alert">{safeErrorText(error, "")}</p>}
       {scopedPreview && <section className="backup-preview" aria-label="Backup contents review">
         <h3>{scopedPreview.imported ? "Review imported backup" : "Verified backup contents"}</h3>
         <b>{scopedPreview.label}</b>
