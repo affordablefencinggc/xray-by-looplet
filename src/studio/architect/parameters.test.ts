@@ -46,6 +46,7 @@ test("changing a parameter regenerates every wall it drives in one step, keeps t
   assert.equal(lengthOf(walls[0]!), 5000);
   assert.equal(wider.openings.find((o) => o.tag === "D90")!.offset, 1000, "the door keeps its place along its wall");
   assert.ok(walls[1]!.revision > wallsOf(withDoor, ids)[1]!.revision, "a wall that moved has a new revision");
+  assert.deepEqual(wider.parameters!.map((x) => [x.name, x.revision]), [["Width", 2], ["Depth", 1]], "the changed parameter has a new revision, the other keeps its own");
   assert.equal(wider.walls.find((w) => w.id === wider.walls[0].id)!.revision, withDoor.walls[0].revision, "a wall that no constraint drives is untouched");
   const deeper = setParameter(wider, "depth", 2000);
   assert.ok(near(wallsOf(deeper, ids)[2]!.a, [25000, 3000]) && lengthOf(wallsOf(deeper, ids)[1]!) === 2000, "a name is found without regard to case");
@@ -64,6 +65,7 @@ test("a change that would put a door outside its wall is refused in a sentence n
 test("an offset wall runs parallel to its base wall at the distance a parameter gives, on its left or right as seen on the plan, with the same ends along it, and follows the base wall", () => {
   const p = validateProject(demonstration("offset"));
   const base = p.walls[0]!; // (0,0) -> (9000,0): looking east on the plan, left is up (y negative)
+  base.height = 3100; // not the level's 2700 (a new wall's height), so taking the base wall's height can be seen
   const left = addOffsetWall(p, { baseWallId: base.id, distanceName: "Gap", distance: 1000, side: "left" }, nid);
   const wall = left.project.walls.find((w) => w.id === left.wallId)!;
   assert.ok(near(wall.a, [0, -1000]) && near(wall.b, [9000, -1000]));
@@ -96,7 +98,10 @@ test("an offset from a driven wall works out in dependency order, and a loop of 
   const looped = structuredClone(off.project);
   looped.constraints!.push({ id: "c-loop", revision: 1, kind: "offsetWall", levelId: looped.levels[0].id, baseWallId: off.wallId, wallId: ids[0]!, distanceParam: "Skin", side: "left" });
   assert.throws(() => validateProject(looped), /driven by two constraints/);
-  const first = off.project, second = addOffsetWall(first, { baseWallId: off.wallId, distanceName: "Skin2", distance: 100, side: "right" }, nid).project;
+  const first = off.project, made = addOffsetWall(first, { baseWallId: off.wallId, distanceName: "Skin2", distance: 100, side: "right" }, nid), second = made.project;
+  assert.ok(near(made.project.walls.find((w) => w.id === made.wallId)!.b, [24200, 1400]));
+  const chained = setParameter(second, "Width", 6000);
+  assert.ok(near(chained.walls.find((w) => w.id === off.wallId)!.b, [26000, 1300]) && near(chained.walls.find((w) => w.id === made.wallId)!.a, [20000, 1400]) && near(chained.walls.find((w) => w.id === made.wallId)!.b, [26000, 1400]), "an offset of an offset follows the room in the same step, worked out from where its base wall now is");
   const circle = structuredClone(second);
   const offsets = circle.constraints!.filter((c) => c.kind === "offsetWall") as Extract<(typeof circle.constraints & object)[number], { kind: "offsetWall" }>[];
   offsets[0]!.baseWallId = offsets[1]!.wallId;
