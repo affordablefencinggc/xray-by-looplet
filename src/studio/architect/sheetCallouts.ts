@@ -6,6 +6,7 @@ import { CALLOUT_RADIUS_MM, CAPTION_FIRST_MM, CAPTION_STEP_MM } from "./sheetCal
 import { clampCalloutPlacements, type CalloutPlacement } from "./sheetCalloutPlacements.ts";
 import { spaceCallouts } from "./sheetCalloutSpacing.ts";
 import { printable } from "./pdfText.ts";
+import { targetViewports } from "./sheetDetailTargets.ts";
 
 /**
  * D-12: a placed cross-sheet reference as it is printed, and the one drawing of it that the paper preview and the PDF both use.
@@ -33,6 +34,9 @@ export type Callout = {
   caption: string[];
   toSheetId: string;
   toIssueId: string | null;
+  /** The detail it points at on the target sheet (a viewport, named as the paper names it), or null for the whole sheet. */
+  toViewportId?: string | null;
+  detail?: string | null;
   /** Where the person placed it, when it prints somewhere else to keep clear of another callout (sheetCalloutSpacing.ts). */
   placedAt?: { x: number; y: number };
   /** There was no clear place left on the paper, so it prints where it was placed, on top of another callout. */
@@ -104,6 +108,7 @@ export function calloutsForSheet(
       referenceId: ref.id, label: ref.label, x: placement.x, y: placement.y,
       tag: fitCalloutText(printable(ref.label.trim()), TAG_CHARS), sheetNumber: fitCalloutText(printable(sheetNumber), NUMBER_CHARS), revision, state,
       caption: caption.map((line) => fitCalloutText(line, CAPTION_CHARS)), toSheetId: ref.toSheetId, toIssueId: ref.toIssueId,
+      ...(ref.toViewportId ? { toViewportId: ref.toViewportId, detail: targetViewports(project, ref.toSheetId, ref.toIssueId).find((d) => d.id === ref.toViewportId)?.label ?? null } : {}),
     });
   }
   if (!paper) return out;

@@ -74,6 +74,8 @@ export function describeArchitectChange(before: ArchitectProject, after: Archite
     if (JSON.stringify(before.drawingLayers ?? null) !== JSON.stringify(after.drawingLayers ?? null)) return "change layers";
     // C-05: the project origin and the local origins change no object.
     if (JSON.stringify(before.coordinateSystems ?? null) !== JSON.stringify(after.coordinateSystems ?? null)) return "change coordinate systems";
+    // D-12: the cross-sheet references are part of the design (and so is moving older ones in).
+    if (JSON.stringify(before.sheetReferences ?? null) !== JSON.stringify(after.sheetReferences ?? null)) return "change cross-sheet references";
     if (JSON.stringify(before.calloutPlacements ?? null) !== JSON.stringify(after.calloutPlacements ?? null)) {
       // A smaller paper brings the sheet's callouts inside its frame in the same step (D-12), so that step is named for both.
       const layoutChanged = JSON.stringify(before.sheet) !== JSON.stringify(after.sheet) || JSON.stringify(before.sheetSet ?? null) !== JSON.stringify(after.sheetSet ?? null);
