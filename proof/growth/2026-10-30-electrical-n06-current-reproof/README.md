@@ -11,6 +11,8 @@
 - Current-integration code pin: `c74e349fc798c04ad8b9be0b3e303b9dbaa3b04f`
 - H1 evidence commit: `21ad4ca3f52f47a0689e55b50b308485e34b0b90`
 
+The feature branch is pushed to `origin` (`C:\repos\xray-engine`); the final remote ref hash is included in the delivery record.
+
 The H1 commit adds proof only. No electrical source or test file changed after the current-integration code pin. The original implementation and test-first evidence remain in `proof/growth/2026-10-30-electrical-n06-design-criteria/`; its criteria-links red run failed before the implementation and its focused green run passed 102/102.
 
 ## What the partial feature records
@@ -44,7 +46,7 @@ The synthetic expected test-point value is `0.4 ohm`. It is only checked for pre
 - `node scripts/run-src-tests.mjs`: 5,599 tests across 14 batches; 5,598 passed, 1 skipped, 0 failed.
 - Planning suites: 34/34 passed.
 - `npx tsc --noEmit`: exit 0.
-- `npm run build`: exit 0. `DATABASE_URL` was unset, so the migration step skipped.
+- Local foreground `npm run build`: exit 0 on `DANIELS`. `DATABASE_URL` was unset, so the migration step skipped. This is a local build result, not the prescribed DANS1 build-worker gate. That worker was not run because it invokes `npm ci`, which would install packages without this task's install authorization; no install was attempted.
 - `node scripts/proof-expiry.mjs`: 20 verified rows current, 0 expired, 0 unpinned; 38 partial rows with pins, 2 fresh and 36 stale.
 - `node scripts/proof-expiry.mjs --register`: 53 ticked rows current, 0 expired. No ticked row expired.
 - Harness syntax checks: 4 Node scripts and the PowerShell server script parsed successfully.

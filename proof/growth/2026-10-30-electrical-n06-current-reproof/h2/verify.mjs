@@ -156,6 +156,16 @@ assert.match(readText("h1/tsc-noEmit.log"), /EXIT_CODE=0/);
 const build = readText("h1/build.log");
 assert.match(build, /DATABASE_URL not set/);
 assert.match(build, /EXIT_CODE=0/);
+const buildContext = readJson("h1/build-context.json");
+assert.equal(buildContext.command, "npm run build");
+assert.equal(buildContext.host, "DANIELS");
+assert.equal(buildContext.execution, "foreground exec session");
+assert.equal(buildContext.cpuCapEstablishedBeforeStart, false);
+assert.equal(buildContext.exitCode, 0);
+assert.equal(buildContext.databaseUrlSet, false);
+assert.equal(buildContext.dans1WorkerRun, false);
+assert.equal(buildContext.packageInstallPerformed, false);
+assert.match(buildContext.interpretedAs, /not the prescribed DANS1 build-worker gate/);
 const syntax = readText("h1/harness-syntax.log");
 assert.equal((syntax.match(/^PASS node --check /gm) ?? []).length, 4);
 assert.match(syntax, /PASS powershell parse h1\/server.ps1/);
@@ -218,7 +228,7 @@ console.log(JSON.stringify({
   sourceTests: { total: 5599, pass: 5598, skipped: 1, fail: 0, batches: 14 },
   planningTests: { total: 34, pass: 34, fail: 0 },
   browser: { expectedRedChecks: 10, greenChecks: 13, expectedRedCaptures: red.screenshots.length, greenCaptures: green.screenshots.length, allCaptureHashesMatch: true },
-  gates: { tsc: 0, build: 0, expiryVerified: "20/20 current", expiryRegister: "53/53 ticked current", tickedExpired: 0 },
+  gates: { tsc: 0, localBuild: "exit 0 on DANIELS; uncapped foreground run, not the prescribed DANS1 build-worker gate", expiryVerified: "20/20 current", expiryRegister: "53/53 ticked current", tickedExpired: 0 },
   sourceRestoreByteForByte: true,
   protectedChiefFilesUnchanged: true,
   allProofTextAscii: true,
