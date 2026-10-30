@@ -71,6 +71,104 @@ export function transformFederatedBounds(boundsInput: FederationBounds, member: 
     max: [0, 1, 2].map(axis => Math.max(...points.map(point => point[axis]!))) as [number, number, number] };
 }
 
+/** Places a whole vertex array (x, y, z, x, y, z, ...) in shared coordinates: the same rotation then origin as transformFederatedPoint. */
+export function placeFederatedPositions(positions: ArrayLike<number>, memberInput: FederationMember): Float32Array {
+  const member = memberSchema.parse(memberInput), scale = toMetres(member.units);
+  const [rx, ry, rz] = member.rotationDeg.map(radians) as [number, number, number];
+  const cx = Math.cos(rx), sx = Math.sin(rx), cy = Math.cos(ry), sy = Math.sin(ry), cz = Math.cos(rz), sz = Math.sin(rz);
+  if (positions.length % 3) throw Error("A vertex array must hold whole x, y, z triples.");
+  const out = new Float32Array(positions.length);
+  for (let index = 0; index < positions.length; index += 3) {
+    const x0 = positions[index]! * scale, y0 = positions[index + 1]! * scale, z0 = positions[index + 2]! * scale;
+    if (![x0, y0, z0].every(Number.isFinite)) throw Error("A vertex is not a finite number.");
+    const y1 = cx * y0 - sx * z0, z1 = sx * y0 + cx * z0;
+    const x2 = cy * x0 + sy * z1, z2 = -sy * x0 + cy * z1;
+    out[index] = cz * x2 - sz * y1 + member.origin[0];
+    out[index + 1] = sz * x2 + cz * y1 + member.origin[1];
+    out[index + 2] = z2 + member.origin[2];
+  }
+  return out;
+}
+
+/** How two placed extents relate, axis by axis: the overlap where they share a range, or the gap between them where they do not. */
+export function federationExtentRelation(firstInput: FederationBounds, secondInput: FederationBounds): { overlaps: boolean; overlap: FederationPoint; gap: FederationPoint } {
+  const first = memberSchema.shape.bounds.parse(firstInput), second = memberSchema.shape.bounds.parse(secondInput);
+  const shared = [0, 1, 2].map(axis => Math.min(first.max[axis]!, second.max[axis]!) - Math.max(first.min[axis]!, second.min[axis]!));
+  return {
+    overlaps: shared.every(value => value >= 0),
+    overlap: shared.map(value => Math.max(0, value)) as unknown as FederationPoint,
+    gap: shared.map(value => Math.max(0, -value)) as unknown as FederationPoint,
+  };
+}
+
+// R-12: a saved alignment. Each member keeps the identity of the model it was aligned with (its source SHA-256 and the SHA-256 of the
+// scene the viewer drew, the same "model revision" issues and comparisons cite), the typed version label and discipline, the units and the
+// stated origin and rotation. When a loaded model's identity differs, the alignment is reported as out of date for that model.
+export const FEDERATION_DISCIPLINES = ["Architecture", "Structure", "Mechanical", "Electrical", "Plumbing", "Fire", "Civil", "Landscape"] as const;
+export const MODEL_FEDERATION_STORAGE_PREFIX = "xray:model-federation:v1:";
+const MAX_RECORD_CHARS = 64 * 1024;
+const sha256 = z.string().regex(/^[a-f0-9]{64}$/);
+const recordMemberSchema = z.object({
+  modelId: z.string().trim().min(1).max(200), title: z.string().trim().min(1).max(300), sourceSha256: sha256, sceneSha256: sha256,
+  version: z.string().trim().min(1).max(100), discipline: z.string().trim().min(1).max(100), units: z.enum(["m", "mm", "ft"]),
+  origin: vector3, rotationDeg: vector3,
+}).strict();
+const recordSchema = z.object({
+  schema: z.literal("xray.model-federation/1"), projectId: z.string().trim().min(1).max(200), savedAt: z.string().datetime({ offset: true }),
+  members: z.tuple([recordMemberSchema, recordMemberSchema]),
+}).strict().superRefine((record, context) => {
+  if (record.members[0].modelId === record.members[1].modelId) context.addIssue({ code: "custom", path: ["members"], message: "Federated models need different identities." });
+});
+export type FederationRecordMember = z.infer<typeof recordMemberSchema>;
+export type FederationRecord = z.infer<typeof recordSchema>;
+export type FederationStorage = Pick<Storage, "getItem" | "setItem">;
+export type FederationMemberState = "matches" | "model-changed" | "different-model";
+
+export function federationStorageKey(projectId: string): string {
+  return `${MODEL_FEDERATION_STORAGE_PREFIX}${encodeURIComponent(z.string().trim().min(1).max(200).parse(projectId))}`;
+}
+
+export function createFederationRecord(projectId: string, members: readonly [FederationRecordMember, FederationRecordMember], now: string): FederationRecord {
+  return recordSchema.parse({ schema: "xray.model-federation/1", projectId, savedAt: now, members });
+}
+
+function parseFederationRecord(raw: string): FederationRecord {
+  if (raw.length > MAX_RECORD_CHARS) throw Error("The saved model alignment is larger than its 64 KB limit.");
+  let value: unknown;
+  try { value = JSON.parse(raw); } catch { throw Error("The saved model alignment is not valid JSON."); }
+  return recordSchema.parse(value);
+}
+
+/** The project's saved alignment, or null when none is saved. Unreadable or another project's bytes throw, so a caller never mistakes them for "none". */
+export function readFederationRecord(storage: FederationStorage | null, projectId: string): FederationRecord | null {
+  if (!storage) return null;
+  const raw = storage.getItem(federationStorageKey(projectId));
+  if (raw === null) return null;
+  const record = parseFederationRecord(raw);
+  if (record.projectId !== projectId) throw Error("The saved model alignment belongs to a different project.");
+  return record;
+}
+
+/** Saves the alignment. Refuses (false) to replace stored bytes it cannot read or that belong to another project, and never throws. */
+export function writeFederationRecord(storage: FederationStorage | null, recordInput: FederationRecord): boolean {
+  try {
+    if (!storage) return false;
+    const record = recordSchema.parse(recordInput), key = federationStorageKey(record.projectId);
+    const existing = storage.getItem(key);
+    if (existing !== null && parseFederationRecord(existing).projectId !== record.projectId) return false;
+    const raw = JSON.stringify(record);
+    if (raw.length > MAX_RECORD_CHARS) return false;
+    storage.setItem(key, raw);
+    return storage.getItem(key) === raw;
+  } catch { return false; }
+}
+
+/** Whether a saved member still describes the model loaded in its place. */
+export function federationMemberState(saved: FederationRecordMember, live: { modelId: string; sceneSha256: string }): FederationMemberState {
+  if (saved.modelId !== live.modelId) return "different-model";
+  return saved.sceneSha256 === live.sceneSha256 ? "matches" : "model-changed";
+}
+
 export function federationAlignmentSummary(firstInput: FederationMember, secondInput: FederationMember): FederationAlignment {
   const [first, second] = validateFederationMembers([firstInput, secondInput]);
   const placed: FederationAlignment["members"] = [

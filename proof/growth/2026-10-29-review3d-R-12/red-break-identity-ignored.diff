@@ -1,0 +1,13 @@
+diff --git a/src/studio/modelFederation.ts b/src/studio/modelFederation.ts
+index aefde5e2f..bab17f4ae 100644
+--- a/src/studio/modelFederation.ts
++++ b/src/studio/modelFederation.ts
+@@ -166,7 +166,7 @@ export function writeFederationRecord(storage: FederationStorage | null, recordI
+ /** Whether a saved member still describes the model loaded in its place. */
+ export function federationMemberState(saved: FederationRecordMember, live: { modelId: string; sceneSha256: string }): FederationMemberState {
+   if (saved.modelId !== live.modelId) return "different-model";
+-  return saved.sceneSha256 === live.sceneSha256 ? "matches" : "model-changed";
++  return "matches"; // BREAK: the identity is not compared
+ }
+ 
+ export function federationAlignmentSummary(firstInput: FederationMember, secondInput: FederationMember): FederationAlignment {

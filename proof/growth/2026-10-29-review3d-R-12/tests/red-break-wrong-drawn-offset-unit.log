@@ -1,0 +1,57 @@
+✔ federation transforms local points by explicit rotation then shared-coordinate origin (3.5458ms)
+✔ federation summary shows origin, rotation and transformed bounds for both models (1.7333ms)
+✔ federation requires two uniquely identified models with typed version and discipline (1.3048ms)
+✖ R-12: a whole vertex array is placed exactly as each point is, including units (1.0999ms)
+✔ R-12: a model's mesh is placed as one array with its own index offsets, and its placed bounds are reported (1.0553ms)
+✔ R-12: two placed extents report their overlap, or the gap between them axis by axis (0.5238ms)
+✔ R-12: a saved alignment keeps each model's identity, reads back for its project, and says which model changed (2.8788ms)
+✔ R-12: the saved alignment is refused when it is unreadable or another project's, and is never overwritten then (1.9237ms)
+✖ R-12: a known point lands where the hand calculation says, and the drawn mesh has a vertex exactly there (0.4349ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 7
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 653.3148
+
+✖ failing tests:
+
+test at src\studio\modelFederation.test.ts:39:1
+✖ R-12: a whole vertex array is placed exactly as each point is, including units (1.0999ms)
+  AssertionError [ERR_ASSERTION]: point 0 axis 2
+      at file:///C:/repos/xray-engine-w-services/src/studio/modelFederation.test.ts:45:49
+      at Array.forEach (<anonymous>)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/modelFederation.test.ts:43:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\studio\modelFederation.test.ts:111:1
+✖ R-12: a known point lands where the hand calculation says, and the drawn mesh has a vertex exactly there (0.4349ms)
+  AssertionError [ERR_ASSERTION]: the drawn corner is where the point landed (16.000000028800965 m away)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/modelFederation.test.ts:124:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
