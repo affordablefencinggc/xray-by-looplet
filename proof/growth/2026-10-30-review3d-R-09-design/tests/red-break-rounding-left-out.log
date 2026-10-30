@@ -1,0 +1,32 @@
+✔ R-09 design: only an authored design is measured by construction, in metres (0.9084ms)
+✖ R-09 design: the accuracy bound is the Float32 bound plus the 0.1 mm rounding of every endpoint coordinate (0.9835ms)
+✔ R-09 design: two corners 3 m by 4 m apart on plan measure 5 m with the design's scale and signed components (0.6357ms)
+✔ R-09 design: a click snaps to the nearest corner of the face it hit only when that corner is close on screen (0.1652ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 273.2919
+
+✖ failing tests:
+
+test at src\studio\designMeasurement.test.ts:24:1
+✖ R-09 design: the accuracy bound is the Float32 bound plus the 0.1 mm rounding of every endpoint coordinate (0.9835ms)
+  AssertionError [ERR_ASSERTION]: bound 0.0010925711858167267 = float 0.0010925711858167267 + 0.1732
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/designMeasurement.test.ts:29:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

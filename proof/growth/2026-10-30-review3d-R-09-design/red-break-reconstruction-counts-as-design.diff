@@ -1,0 +1,11 @@
+--- a/src/studio/designMeasurement.ts
++++ b/src/studio/designMeasurement.ts
+@@ -12,7 +12,7 @@
+ export const DESIGN_VERTEX_ROUNDING_MM = 0.05;
+ 
+ export function isDesignedScene(model: DesignedSceneIdentity): boolean {
+-  return model.source.name === DESIGNED_SOURCE_NAME && model.units === "m" && model.coordinateSystem.startsWith("Designed project metres");
++  return model.units === "m" && model.coordinateSystem.startsWith("Designed project metres");
+ }
+ 
+ /** The scale evidence for a design, or null for any other model (a reconstruction needs a verified scale) or for units other than metres. */
