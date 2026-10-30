@@ -1,0 +1,407 @@
+{
+  "schema": "xray.d15.revision-delta/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "startedAt": "2026-10-30T01:24:43.111Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "b8b5a4f1e720d0628f918559c4960eb109fdf9aa",
+    "srcChanges": "",
+    "srcScope": "src/studio/architect (other lanes work in parallel under src/studio/industries)"
+  },
+  "input": "Playwright locator and keyboard input (CDP Input events, pointerType mouse); no touch tap",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "default-baseline-target",
+          "pass": true,
+          "kpis": {
+            "Sheet changes": "+1 / -0 / 0",
+            "Geometry elements": "+1 / -1 / 2",
+            "Net area variance": "+18.22 m²",
+            "Material cost delta": "+$545.10"
+          }
+        },
+        {
+          "id": "rev-a-vs-b",
+          "pass": true,
+          "kpis": {
+            "Sheet changes": "+1 / -0 / 0",
+            "Geometry elements": "+1 / -1 / 1",
+            "Net area variance": "+16.44 m²",
+            "Material cost delta": "+$545.10"
+          },
+          "added": [
+            "ADDEDInternal Partition4.00m run · 2700mm high · 1 layers"
+          ],
+          "removed": [
+            "REMOVEDTemporary Screen2.00m run"
+          ],
+          "modified": [
+            "MODIFIEDWall 1Length changed 9.00m → 11.00mHeight changed 2700mm → 3200mmWall alignment / coordinates repositioned"
+          ],
+          "wallRun": "Total Wall Linear Run KEY TAKEAWAY Summary m 38.00 42.00 +4.00 +10.5% Hosted Doors Count K"
+        },
+        {
+          "id": "overlay",
+          "pass": true,
+          "earlierInk": 245,
+          "laterInk": 262,
+          "changedOnlyInk": 53,
+          "clouds": 3,
+          "cloudNote": "3 revision clouds mark the changed work on this level. Each encloses the union of an element's earlier and later position, so a relocated wall is clouded where it was as well as where it is.",
+          "transformBefore": "translate(0 0) rotate(0)",
+          "transformAfter": "translate(1500 0) rotate(0)"
+        },
+        {
+          "id": "rev-a-vs-working",
+          "pass": true,
+          "kpis": {
+            "Sheet changes": "+1 / -0 / 0",
+            "Geometry elements": "+1 / -1 / 2",
+            "Net area variance": "+18.22 m²",
+            "Material cost delta": "+$545.10"
+          },
+          "modified": [
+            "MODIFIEDWall 1Length changed 9.00m → 11.00mHeight changed 2700mm → 3200mmWall alignment / coordinates repositioned",
+            "MODIFIEDWall 2Height changed 2700mm → 3000mm"
+          ]
+        },
+        {
+          "id": "rev-b-vs-working",
+          "pass": true,
+          "kpis": {
+            "Sheet changes": "+0 / -0 / 0",
+            "Geometry elements": "+0 / -0 / 1",
+            "Net area variance": "+1.78 m²",
+            "Material cost delta": "+$0.00"
+          },
+          "card": "MODIFIEDWall 2Height changed 2700mm → 3000mm"
+        },
+        {
+          "id": "reload-and-records",
+          "pass": true,
+          "issuesSha256": "3a8a5b9dcc03551eda420d606964053094c5674b1900ef5e1fca42dc32602370",
+          "kpis": {
+            "Sheet changes": "+1 / -0 / 0",
+            "Geometry elements": "+1 / -1 / 1",
+            "Net area variance": "+16.44 m²",
+            "Material cost delta": "+$545.10"
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-default-rev-a-vs-working.png",
+          "label": "Compare panel, Rev A against the working design",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 88532,
+          "sha256": "f6753e6f9c1df09b5a6745f7fc16536f416a5b7cc0c9302a00cae75117d695ef",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-rev-a-vs-rev-b.png",
+          "label": "Rev A against Rev B: added, removed and modified walls and the +4 m wall run",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 87466,
+          "sha256": "b041e2b10e7f848ed34886ad8d6c443fc4bec7c92bb1c8dac41d7cb7c41ef443",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02b-rev-a-vs-rev-b-wall-run.png",
+          "label": "Rev A against Rev B: Total Wall Linear Run 38.00 to 42.00 m, +4.00",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 109085,
+          "sha256": "dae3b8117e4c82306b1037030991e7e7254a4bee56cf47388ca8ca5b4ca81e39",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-overlay-clouds-aligned.png",
+          "label": "Plan overlay with clouds, 1500 mm alignment and lowered earlier opacity",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 95272,
+          "sha256": "0cbf18ad29bea2281737697d610f3db7bb0402e07eee60bdc6dde4129b15832a",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-rev-a-vs-working-draft.png",
+          "label": "Rev A against the working design after a further edit",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 88986,
+          "sha256": "477baf16ad2b1b39797541155e06a4c940db5048e63e668c03758726c76295d5",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/05-rev-b-vs-working-draft.png",
+          "label": "Rev B against the working design: only the draft edit",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 87594,
+          "sha256": "54b68a4d6e6027cf269aa399a5d987061b0671353bceabd9b8cb6a98d802cc65",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/06-after-reload-rev-a-vs-b.png",
+          "label": "After reload, Rev A against Rev B gives the same answer",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 87466,
+          "sha256": "b041e2b10e7f848ed34886ad8d6c443fc4bec7c92bb1c8dac41d7cb7c41ef443",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "seed": {
+        "issues": [
+          {
+            "id": "702ec82b-5613-4b0f-8c69-2dbaa2659e89",
+            "rev": "A",
+            "purpose": "For Review",
+            "sheets": 3
+          },
+          {
+            "id": "fbc72105-04ac-4c2a-9290-2002133738b3",
+            "rev": "B",
+            "purpose": "For Construction",
+            "sheets": 4
+          }
+        ],
+        "changed": {
+          "lengthened": "00000000-0000-4000-8000-000000000002",
+          "dropped": "wall-d15-screen",
+          "added": "wall-d15-partition",
+          "draftHeight": "00000000-0000-4000-8000-000000000005"
+        },
+        "wallCount": 6
+      }
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "default-baseline-target",
+          "pass": true,
+          "kpis": {
+            "Sheet changes": "+1 / -0 / 0",
+            "Geometry elements": "+1 / -1 / 2",
+            "Net area variance": "+18.22 m²",
+            "Material cost delta": "+$545.10"
+          }
+        },
+        {
+          "id": "rev-a-vs-b",
+          "pass": true,
+          "kpis": {
+            "Sheet changes": "+1 / -0 / 0",
+            "Geometry elements": "+1 / -1 / 1",
+            "Net area variance": "+16.44 m²",
+            "Material cost delta": "+$545.10"
+          },
+          "added": [
+            "ADDEDInternal Partition4.00m run · 2700mm high · 1 layers"
+          ],
+          "removed": [
+            "REMOVEDTemporary Screen2.00m run"
+          ],
+          "modified": [
+            "MODIFIEDWall 1Length changed 9.00m → 11.00mHeight changed 2700mm → 3200mmWall alignment / coordinates repositioned"
+          ],
+          "wallRun": "Total Wall Linear Run KEY TAKEAWAY Summary m 38.00 42.00 +4.00 +10.5% Hosted Doors Count K"
+        },
+        {
+          "id": "overlay",
+          "pass": true,
+          "earlierInk": 245,
+          "laterInk": 262,
+          "changedOnlyInk": 53,
+          "clouds": 3,
+          "cloudNote": "3 revision clouds mark the changed work on this level. Each encloses the union of an element's earlier and later position, so a relocated wall is clouded where it was as well as where it is.",
+          "transformBefore": "translate(0 0) rotate(0)",
+          "transformAfter": "translate(1500 0) rotate(0)"
+        },
+        {
+          "id": "rev-a-vs-working",
+          "pass": true,
+          "kpis": {
+            "Sheet changes": "+1 / -0 / 0",
+            "Geometry elements": "+1 / -1 / 2",
+            "Net area variance": "+18.22 m²",
+            "Material cost delta": "+$545.10"
+          },
+          "modified": [
+            "MODIFIEDWall 1Length changed 9.00m → 11.00mHeight changed 2700mm → 3200mmWall alignment / coordinates repositioned",
+            "MODIFIEDWall 2Height changed 2700mm → 3000mm"
+          ]
+        },
+        {
+          "id": "rev-b-vs-working",
+          "pass": true,
+          "kpis": {
+            "Sheet changes": "+0 / -0 / 0",
+            "Geometry elements": "+0 / -0 / 1",
+            "Net area variance": "+1.78 m²",
+            "Material cost delta": "+$0.00"
+          },
+          "card": "MODIFIEDWall 2Height changed 2700mm → 3000mm"
+        },
+        {
+          "id": "reload-and-records",
+          "pass": true,
+          "issuesSha256": "7adce6dc7ee6894ca6b7c056ef9b691d011e41920bfe8cccc9aa180f5ce83506",
+          "kpis": {
+            "Sheet changes": "+1 / -0 / 0",
+            "Geometry elements": "+1 / -1 / 1",
+            "Net area variance": "+16.44 m²",
+            "Material cost delta": "+$545.10"
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-default-rev-a-vs-working.png",
+          "label": "Compare panel, Rev A against the working design",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 104670,
+          "sha256": "85019c95c2ccceb0f50d9d5f3c97c79582431d2b11965d9d63888067c3c3d078",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-rev-a-vs-rev-b.png",
+          "label": "Rev A against Rev B: added, removed and modified walls and the +4 m wall run",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 104037,
+          "sha256": "c571216ce08ef95366e015a0d255c6e2b7354e5dd66a44424177f1aa9598fd41",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02b-rev-a-vs-rev-b-wall-run.png",
+          "label": "Rev A against Rev B: Total Wall Linear Run 38.00 to 42.00 m, +4.00",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 124887,
+          "sha256": "8cc1af5f3c9a2277e87cc96927ed0f5ad7a772c4382bcc91a7a9b265b2cd3834",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-overlay-clouds-aligned.png",
+          "label": "Plan overlay with clouds, 1500 mm alignment and lowered earlier opacity",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 103416,
+          "sha256": "de6b236b155db289b37f68b01373d58c57a645bfd73fcca59e52604fb8cbbacb",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-rev-a-vs-working-draft.png",
+          "label": "Rev A against the working design after a further edit",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 105104,
+          "sha256": "17cdbd1362360cff03f5582f5503033cec314d105be07a65e1fe3885ecfb5f25",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/05-rev-b-vs-working-draft.png",
+          "label": "Rev B against the working design: only the draft edit",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 119738,
+          "sha256": "70ecd825f4a6b4a6b4d0c0a240fce9ea1d24ba9966ed408b930006121e0b868a",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/06-after-reload-rev-a-vs-b.png",
+          "label": "After reload, Rev A against Rev B gives the same answer",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 104037,
+          "sha256": "c571216ce08ef95366e015a0d255c6e2b7354e5dd66a44424177f1aa9598fd41",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "seed": {
+        "issues": [
+          {
+            "id": "95e6e513-2234-40de-9c42-9c652ef70ade",
+            "rev": "A",
+            "purpose": "For Review",
+            "sheets": 3
+          },
+          {
+            "id": "9ac6e1de-ec56-45d1-97a0-fbe8b7b593e4",
+            "rev": "B",
+            "purpose": "For Construction",
+            "sheets": 4
+          }
+        ],
+        "changed": {
+          "lengthened": "00000000-0000-4000-8000-000000000002",
+          "dropped": "wall-d15-screen",
+          "added": "wall-d15-partition",
+          "draftHeight": "00000000-0000-4000-8000-000000000005"
+        },
+        "wallCount": 6
+      }
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-30T01:25:14.638Z"
+}

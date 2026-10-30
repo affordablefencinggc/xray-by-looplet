@@ -1,3 +1,4 @@
+import { safeErrorText } from "../lib/credentialShapes";
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { ArrowDown, ArrowUp, FileImage, ImagePlus, Trash2 } from "lucide-react";
 import type { GateRecord, PhotoEvidence } from "./domain";
@@ -169,7 +170,7 @@ export function PhotoEvidencePanel({
       {visibleError ? (
         <div className="photo-evidence-error" role="alert">
           <strong>Photo evidence needs attention</strong>
-          <span>{visibleError}</span>
+          <span>{safeErrorText(visibleError, "")}</span>
         </div>
       ) : null}
 

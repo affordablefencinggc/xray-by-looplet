@@ -1,0 +1,19 @@
+Gates for feature/qs-e08-component-csv at 41b001027 (w-quality, 2026-10-30). The same gate run serves the three packages of this delivery:
+proof/growth/2026-10-29-quote-pdf-label-wrap, proof/growth/2026-10-30-e15-one-group-precision and proof/growth/2026-10-30-e14-exact-aggregate-cents.
+The branch carries integration 7683fbe5d (waves 26 to 29, merged at 28cd4e335; 9253473d is inside it). head.txt holds the commit. The tree had no
+uncommitted source change; no browser run overlapped the gate run.
+
+run-src-tests                node scripts/run-src-tests.mjs: 14 batches, 544 files, 5613 tests, 5612 pass, 1 skipped, 0 fail (src-tests.log).
+                             No new test file: every test this delivery adds is in a suite already in scripts/src-test-files.json
+                             (estimateComposition, preliminaries, scenarios, costControl, quoteSeal), so the manifest was not touched.
+npx tsc --noEmit             exit 0, no output (tsc.log holds the timing only).
+npm run build                exit 0 (build.log; client 3108 modules, SSR 957, nitro 2347).
+planning suites              34 tests, 34 pass, 0 fail (planning.log).
+node scripts/proof-expiry.mjs              20 verified rows: 18 current, 2 expired (E-11, E-13) (proof-expiry.log).
+node scripts/proof-expiry.mjs --register   adds E-03 expired (proof-expiry-register.log).
+tests/newly-expired.mjs 7683fbe5d          3 rows newly expired by this branch, 0 already expired at the integration tip (newly-expired.txt):
+  E-03  pinned c6f26bfe; quotePdf.ts (the label wrap, 9141ea63f).
+  E-11  pinned 70dbd26c; scenarios.ts and scenarios.test.ts (finding 12: a scenario compared at the finer precision).
+  E-13  pinned 70dbd26c; estimateComposition.ts, estimateComposition.test.ts, quotePdf.ts, quoteSeal.test.ts.
+  PriceBookPanel.tsx is not changed by this branch, so E-01 E-02 E-04 E-05 E-07 E-10 E-12 stay current. None of the three is re-pinned here.
+Unit runs per package: gates/unit.log in each package (wrap 29/29, finding 12 61/61, finding 14 21/21); E-08 qsBuildUpExport 4/4.

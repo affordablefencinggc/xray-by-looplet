@@ -1,0 +1,383 @@
+{
+  "baseline": {
+    "pass": 124,
+    "fail": 0,
+    "failed": []
+  },
+  "mutations": [
+    {
+      "mutation": "Space does not open a callout",
+      "file": "src/studio/architect/sheetCalloutAccess.ts",
+      "pass": 123,
+      "fail": 1,
+      "failed": [
+        "Enter and Space open a callout, and no other key does"
+      ]
+    },
+    {
+      "mutation": "Enter does not open a callout",
+      "file": "src/studio/architect/sheetCalloutAccess.ts",
+      "pass": 123,
+      "fail": 1,
+      "failed": [
+        "Enter and Space open a callout, and no other key does"
+      ]
+    },
+    {
+      "mutation": "any letter opens a callout",
+      "file": "src/studio/architect/sheetCalloutAccess.ts",
+      "pass": 123,
+      "fail": 1,
+      "failed": [
+        "Enter and Space open a callout, and no other key does"
+      ]
+    },
+    {
+      "mutation": "an unavailable callout is spoken as openable",
+      "file": "src/studio/architect/sheetCalloutAccess.ts",
+      "pass": 123,
+      "fail": 1,
+      "failed": [
+        "a callout's spoken name says what it opens, at which revision, and why it cannot be opened when it cannot"
+      ]
+    },
+    {
+      "mutation": "a superseded callout is not spoken as replaced",
+      "file": "src/studio/architect/sheetCalloutAccess.ts",
+      "pass": 123,
+      "fail": 1,
+      "failed": [
+        "a callout's spoken name says what it opens, at which revision, and why it cannot be opened when it cannot"
+      ]
+    },
+    {
+      "mutation": "a callout's detail is not spoken",
+      "file": "src/studio/architect/sheetCalloutAccess.ts",
+      "pass": 123,
+      "fail": 1,
+      "failed": [
+        "a callout carries its detail, speaks it, and a detail that is gone makes the callout unavailable"
+      ]
+    },
+    {
+      "mutation": "the sheets panel does not make a bubble focusable",
+      "file": "src/studio/architect/ArchitectSheets.tsx",
+      "pass": 123,
+      "fail": 1,
+      "failed": [
+        "the sheet panel makes each bubble a focusable link that Enter and Space open, with a visible focus ring"
+      ]
+    },
+    {
+      "mutation": "the sheets panel does not use the key rule",
+      "file": "src/studio/architect/ArchitectSheets.tsx",
+      "pass": 123,
+      "fail": 1,
+      "failed": [
+        "the sheet panel makes each bubble a focusable link that Enter and Space open, with a visible focus ring"
+      ]
+    },
+    {
+      "mutation": "the focus ring is not drawn",
+      "file": "src/studio/architect/sheetCallouts.css",
+      "pass": 123,
+      "fail": 1,
+      "failed": [
+        "the sheet panel makes each bubble a focusable link that Enter and Space open, with a visible focus ring"
+      ]
+    },
+    {
+      "mutation": "a label may be longer than 60 characters",
+      "file": "src/studio/architect/sheetReferenceSchema.ts",
+      "pass": 123,
+      "fail": 1,
+      "failed": [
+        "a design with a bad reference is refused with a sentence: a repeated id, a repeated label on one sheet, a blank or long label, an unknown field, more than 200"
+      ]
+    },
+    {
+      "mutation": "a blank label is accepted",
+      "file": "src/studio/architect/sheetReferenceSchema.ts",
+      "pass": 123,
+      "fail": 1,
+      "failed": [
+        "a design with a bad reference is refused with a sentence: a repeated id, a repeated label on one sheet, a blank or long label, an unknown field, more than 200"
+      ]
+    },
+    {
+      "mutation": "a reference with an unknown field is accepted",
+      "file": "src/studio/architect/sheetReferenceSchema.ts",
+      "pass": 123,
+      "fail": 1,
+      "failed": [
+        "a design with a bad reference is refused with a sentence: a repeated id, a repeated label on one sheet, a blank or long label, an unknown field, more than 200"
+      ]
+    },
+    {
+      "mutation": "a repeated reference id is accepted",
+      "file": "src/studio/architect/sheetReferenceSchema.ts",
+      "pass": 123,
+      "fail": 1,
+      "failed": [
+        "a design with a bad reference is refused with a sentence: a repeated id, a repeated label on one sheet, a blank or long label, an unknown field, more than 200"
+      ]
+    },
+    {
+      "mutation": "a repeated label on one sheet is accepted",
+      "file": "src/studio/architect/sheetReferenceSchema.ts",
+      "pass": 122,
+      "fail": 2,
+      "failed": [
+        "a design with a bad reference is refused with a sentence: a repeated id, a repeated label on one sheet, a blank or long label, an unknown field, more than 200",
+        "an old record with more references than a design may hold, or one a design would refuse, is not moved either"
+      ]
+    },
+    {
+      "mutation": "the move overwrites a design's own list",
+      "file": "src/studio/architect/sheetReferenceRules.ts",
+      "pass": 123,
+      "fail": 1,
+      "failed": [
+        "references saved in this browser before the move are copied into the design once, and the saved record is left as it was"
+      ]
+    },
+    {
+      "mutation": "the move does not check what it moves",
+      "file": "src/studio/architect/sheetReferenceRules.ts",
+      "pass": 123,
+      "fail": 1,
+      "failed": [
+        "an old record with more references than a design may hold, or one a design would refuse, is not moved either"
+      ]
+    },
+    {
+      "mutation": "the move says nothing was moved",
+      "file": "src/studio/architect/sheetReferenceRules.ts",
+      "pass": 123,
+      "fail": 1,
+      "failed": [
+        "references saved in this browser before the move are copied into the design once, and the saved record is left as it was"
+      ]
+    },
+    {
+      "mutation": "the move rewrites the saved record",
+      "file": "src/studio/architect/sheetReferenceRules.ts",
+      "pass": 122,
+      "fail": 2,
+      "failed": [
+        "references saved in this browser before the move are copied into the design once, and the saved record is left as it was",
+        "an unreadable old record is not moved, is not touched, and is reported"
+      ]
+    },
+    {
+      "mutation": "the callouts do not read the design's references",
+      "file": "src/studio/architect/useSheetCallouts.ts",
+      "pass": 123,
+      "fail": 1,
+      "failed": [
+        "callouts take their references from the design: the same design in another browser prints the same callouts"
+      ]
+    },
+    {
+      "mutation": "Undo does not name a change of references",
+      "file": "src/studio/architect/editingFeedback.ts",
+      "pass": 123,
+      "fail": 1,
+      "failed": [
+        "Undo and Redo name a change of the references: adding, removing or moving one is \"change cross-sheet references\", and the first move-in of old references too"
+      ]
+    },
+    {
+      "mutation": "the editor writes the browser-only record again",
+      "file": "src/studio/architect/SheetReferences.tsx",
+      "pass": 123,
+      "fail": 1,
+      "failed": [
+        "the references editor changes the design, so Undo, Redo and a backup cover them; the sheets panel moves old references in once"
+      ]
+    },
+    {
+      "mutation": "an issue does not freeze the references",
+      "file": "src/studio/architect/issueHistory.ts",
+      "pass": 120,
+      "fail": 4,
+      "failed": [
+        "an issue freezes the references and the places of its callouts, as copies, and a design without them stores neither key",
+        "the callouts of a re-created issued sheet are the ones it was issued with: its own sheet's, with the target's printed number",
+        "a re-created callout says when its target has been replaced since",
+        "the re-created sheet's PDF prints its callouts, and without them prints none"
+      ]
+    },
+    {
+      "mutation": "an issue does not freeze the places",
+      "file": "src/studio/architect/issueHistory.ts",
+      "pass": 120,
+      "fail": 4,
+      "failed": [
+        "an issue freezes the references and the places of its callouts, as copies, and a design without them stores neither key",
+        "the callouts of a re-created issued sheet are the ones it was issued with: its own sheet's, with the target's printed number",
+        "a re-created callout says when its target has been replaced since",
+        "the re-created sheet's PDF prints its callouts, and without them prints none"
+      ]
+    },
+    {
+      "mutation": "the frozen references are shared with the design, not copied",
+      "file": "src/studio/architect/issueHistory.ts",
+      "pass": 123,
+      "fail": 1,
+      "failed": [
+        "an issue freezes the references and the places of its callouts, as copies, and a design without them stores neither key"
+      ]
+    },
+    {
+      "mutation": "an issue with no callouts stores the keys",
+      "file": "src/studio/architect/issueHistory.ts",
+      "pass": 123,
+      "fail": 1,
+      "failed": [
+        "an issue freezes the references and the places of its callouts, as copies, and a design without them stores neither key"
+      ]
+    },
+    {
+      "mutation": "a re-created issue prints no callouts",
+      "file": "src/studio/architect/issuedCallouts.ts",
+      "pass": 121,
+      "fail": 3,
+      "failed": [
+        "the callouts of a re-created issued sheet are the ones it was issued with: its own sheet's, with the target's printed number",
+        "a re-created callout says when its target has been replaced since",
+        "the re-created sheet's PDF prints its callouts, and without them prints none"
+      ]
+    },
+    {
+      "mutation": "a re-created issue prints no places",
+      "file": "src/studio/architect/issuedCallouts.ts",
+      "pass": 121,
+      "fail": 3,
+      "failed": [
+        "the callouts of a re-created issued sheet are the ones it was issued with: its own sheet's, with the target's printed number",
+        "a re-created callout says when its target has been replaced since",
+        "the re-created sheet's PDF prints its callouts, and without them prints none"
+      ]
+    },
+    {
+      "mutation": "a re-created issue takes the live design's references",
+      "file": "src/studio/architect/issuedCallouts.ts",
+      "pass": 123,
+      "fail": 1,
+      "failed": [
+        "the callouts of a re-created issued sheet are the ones it was issued with: its own sheet's, with the target's printed number"
+      ]
+    },
+    {
+      "mutation": "the re-created sheet's PDF ignores the callouts",
+      "file": "src/studio/architect/issuedDrawingPdf.ts",
+      "pass": 123,
+      "fail": 1,
+      "failed": [
+        "the re-created sheet's PDF prints its callouts, and without them prints none"
+      ]
+    },
+    {
+      "mutation": "a detail's name is not in the paper's words",
+      "file": "src/studio/architect/sheetDetailTargets.ts",
+      "pass": 123,
+      "fail": 1,
+      "failed": [
+        "the viewports of a sheet are the details a reference can point at, named as the paper names them"
+      ]
+    },
+    {
+      "mutation": "a pinned reference finds its detail in the live sheet",
+      "file": "src/studio/architect/sheetDetailTargets.ts",
+      "pass": 123,
+      "fail": 1,
+      "failed": [
+        "a reference pinned to an issued revision finds its detail in the frozen layout, not in the live sheet"
+      ]
+    },
+    {
+      "mutation": "a detail that is gone is not noticed",
+      "file": "src/studio/architect/sheetReferenceRules.ts",
+      "pass": 121,
+      "fail": 3,
+      "failed": [
+        "opening status: a detail that is on the sheet is ok and named; one that is gone cannot be trusted; no detail changes nothing",
+        "a reference pinned to an issued revision finds its detail in the frozen layout, not in the live sheet",
+        "a callout carries its detail, speaks it, and a detail that is gone makes the callout unavailable"
+      ]
+    },
+    {
+      "mutation": "the gone detail is not described",
+      "file": "src/studio/architect/sheetReferenceRules.ts",
+      "pass": 123,
+      "fail": 1,
+      "failed": [
+        "opening status: a detail that is on the sheet is ok and named; one that is gone cannot be trusted; no detail changes nothing"
+      ]
+    },
+    {
+      "mutation": "a reference does not keep its detail",
+      "file": "src/studio/architect/sheetReferenceRules.ts",
+      "pass": 120,
+      "fail": 4,
+      "failed": [
+        "a reference may name a detail; it is optional, validated with the design, and a detail on the sheet it is made on is allowed",
+        "opening status: a detail that is on the sheet is ok and named; one that is gone cannot be trusted; no detail changes nothing",
+        "a reference pinned to an issued revision finds its detail in the frozen layout, not in the live sheet",
+        "a callout carries its detail, speaks it, and a detail that is gone makes the callout unavailable"
+      ]
+    },
+    {
+      "mutation": "a detail on the sheet it is made on is refused",
+      "file": "src/studio/architect/sheetReferenceRules.ts",
+      "pass": 123,
+      "fail": 1,
+      "failed": [
+        "a reference may name a detail; it is optional, validated with the design, and a detail on the sheet it is made on is allowed"
+      ]
+    },
+    {
+      "mutation": "a callout does not carry its detail",
+      "file": "src/studio/architect/sheetCallouts.ts",
+      "pass": 123,
+      "fail": 1,
+      "failed": [
+        "a callout carries its detail, speaks it, and a detail that is gone makes the callout unavailable"
+      ]
+    },
+    {
+      "mutation": "the schema refuses a detail",
+      "file": "src/studio/architect/sheetReferenceSchema.ts",
+      "pass": 123,
+      "fail": 1,
+      "failed": [
+        "a reference may name a detail; it is optional, validated with the design, and a detail on the sheet it is made on is allowed"
+      ]
+    },
+    {
+      "mutation": "the headline says the sheets still show the model when something was not measured",
+      "file": "src/studio/consistency.ts",
+      "pass": 123,
+      "fail": 1,
+      "failed": [
+        "the issued-versus-model check says free dimensions were not measured when the issue did not record the list, and never calls a free dimension drawn since added"
+      ]
+    },
+    {
+      "mutation": "the revision-only note says the sheets still show the model when something was not measured",
+      "file": "src/studio/consistency.ts",
+      "pass": 123,
+      "fail": 1,
+      "failed": [
+        "the issued-versus-model check says free dimensions were not measured when the issue did not record the list, and never calls a free dimension drawn since added"
+      ]
+    }
+  ],
+  "restored": {
+    "pass": 124,
+    "fail": 0,
+    "failed": []
+  },
+  "allRed": true
+}

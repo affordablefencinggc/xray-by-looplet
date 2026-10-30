@@ -1,0 +1,52 @@
+ok the summary lists the openings and junctions the framing treated differently, in note order, and none of the other notes (0.8957ms)
+ok the heading counts each kind in plain words (0.1915ms)
+ok the viewer mounts the summary once, from the framing outcome's notes, and the component draws nothing when there is nothing to say (0.6911ms)
+ok source-building contract accepts every generated timber-member category (8.9916ms)
+ok the traced run keeps the source page and builds requests with the fixed framing rules (1.8303ms)
+ok an opening the trace sized from its tag is framed with that head and sill (7.2546ms)
+ok a window sill the framing rules cannot take is raised to 300 mm, and an opening with no tag keeps the head the trace assumed and no sill (0.6498ms)
+ok a wall drawn at another angle is shown as traced and never framed, and the framing says how many were left (5.29ms)
+ok a scene of stacked floors is framed one floor at a time: each floor's walls stand on that floor, belong to its storey and never join the floor below (4.2474ms)
+ok a window or door head on an upper floor is measured from that floor, not from the ground (0.5505ms)
+ok a framed scene visibly contains both top members and alternating noggings linked to the original plan (2.5471ms)
+ok a merged wall run keeps every contributing source wall reference on each generated member (1.2139ms)
+ok a counted result with omitted geometry is refused instead of shown as an incomplete frame (0.3957ms)
+ok a sheet with more walls than one framing request can carry is refused in plain words, before anything is sent (0.3738ms)
+ok when no wall can be framed the message carries the engine's reason for each refusal, not just the fact (0.4465ms)
+ok the over-limit message explains a plan line that counts more walls than the largest stud-size group (0.1627ms)
+ok an opening whose head and lintel are taller than the wall is never sent: the wall is framed either side of it and the opening is named, with no refusal (no HTTP 422) (2.386ms)
+ok the browser's lintel table is the engine's: every row, the depth past the table, and the depth picked at and around each span (0.1431ms)
+ok a wall divided at a tall opening keeps each corner, junction and other opening on the part it falls in, and a side with under 100 mm of wall is said, not framed (0.8629ms)
+ok the browser's junction rule is the engine's: the rule's lines, the king studs and the stud depths are read from the Python source (0.2331ms)
+ok the junction rule agrees with the real engine at every edge: run through the Python request check at, either side of, and between the edges of each opening's studs (339.4863ms)
+not ok a junction on an opening's studs is dropped alone: the opening stays framed, the other junctions stay, no request is refused, and the dropped one is named (90x45 and 70x35) (4.6805ms)
+ok a junction on the studs of an opening in the part of a divided wall is dropped and named by its place along the traced wall (0.562ms)
+ok a wall with no junction on any opening's studs is passed on untouched, and a junction a millimetre inside the edge of the studs is dropped and one a millimetre beyond is kept (the exact edge is the engine comparison above) (0.7732ms)
+ok when no wall can be framed the error is the final kind, so the screen can leave out a Retry that cannot help (0.3743ms)
+# tests 25
+# suites 0
+# pass 24
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 614.2974
+
+not ok failing tests:
+
+test at src\studio\traceFraming.test.ts:595:1
+not ok a junction on an opening's studs is dropped alone: the opening stays framed, the other junctions stay, no request is refused, and the dropped one is named (90x45 and 70x35) (4.6805ms)
+  AssertionError [ERR_ASSERTION]: 90x45: the engine would have refused a request: [[[[0.7,0.85,3.3],1],[[],0],[[],0],[[],0]],[[[0.7,0.85,3.3],1]],[[[],1]],[[[],0]],[[[],0]],[[[],0]],[[[],1],[[],0],[[],0],[[],0]]]
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-plan/src/studio/traceFraming.test.ts:606:12)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

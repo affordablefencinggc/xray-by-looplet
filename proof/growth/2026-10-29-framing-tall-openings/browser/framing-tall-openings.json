@@ -1,0 +1,431 @@
+{
+  "schema": "xray.framing-tall-openings/v1",
+  "mode": "green",
+  "baseUrl": "http://127.0.0.1:8132/",
+  "startedAt": "2026-10-30T01:15:26.385Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "c6051f9d9625379fecf31dc36ee05ec016022d56",
+    "srcChanges": ""
+  },
+  "fixture": {
+    "path": "proof/growth/2026-10-29-framing-tall-openings/fixture/Synthetic-Tall-Door-Shed.pdf",
+    "bytes": 1022,
+    "sha256": "f5065a38aeba70e5ec30f5396253b562c11482cf6eb06512aa18c52a1842bba5"
+  },
+  "input": "Playwright locator clicks (CDP mouse) and keyboard typing; /api/wall-framing requests and answers, HTTP errors and console errors recorded",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "no-422-no-console-error",
+          "pass": true,
+          "requests": [
+            {
+              "status": 200,
+              "heightM": 2.565,
+              "walls": 7,
+              "error": null
+            }
+          ],
+          "httpErrors": 0,
+          "consoleErrors": 0,
+          "openingsSent": 1,
+          "tallestReach": 2.39
+        },
+        {
+          "id": "framed-either-side",
+          "pass": true,
+          "button": "Framing \u00b7 682 parts",
+          "toggled": {
+            "hidden": "Show framing \u00b7 682 parts",
+            "shown": "Framing \u00b7 682 parts",
+            "pressed": "true"
+          },
+          "partsSent": [
+            {
+              "id": "run-2-part-1",
+              "label": "Wall run 2, part 1 of 2 \u00b7 10.583 m \u00b7 beside \"30-30roller door\", not framed through",
+              "lengthM": 10.583
+            },
+            {
+              "id": "run-2-part-2",
+              "label": "Wall run 2, part 2 of 2 \u00b7 9.173 m \u00b7 beside \"30-30roller door\", not framed through",
+              "lengthM": 9.173
+            },
+            {
+              "id": "run-4-part-1",
+              "label": "Wall run 4, part 1 of 2 \u00b7 5.292 m \u00b7 beside \"30-34roller door\", not framed through",
+              "lengthM": 5.292
+            },
+            {
+              "id": "run-4-part-2",
+              "label": "Wall run 4, part 2 of 2 \u00b7 6.612 m \u00b7 beside \"30-34roller door\", not framed through",
+              "lengthM": 6.613
+            }
+          ]
+        },
+        {
+          "id": "panel-names-the-doors",
+          "pass": true,
+          "summary": "Framing notes (2): some walls were framed differently from the drawing or not at all",
+          "named": [
+            "Opening \"30-30roller door\" (opening-2, 2.822 m wide) in Wall run 2 was not framed through: its head is 2600 mm and the 290 mm lintel a 2.822 m opening takes would reach 2890 mm, above the 2565 mm studs of the 2700 mm wall. The wall is framed either side of it (85 parts on one side and 76 on the other); the wall height and the roof stay as traced. Another wall meets this one inside the opening's width; no junction studs were added there.",
+            "Opening \"30-34roller door\" (opening-3, 3.438 m wide) in Wall run 4 was not framed through: its head is 2600 mm and the 290 mm lintel a 3.438 m opening takes would reach 2890 mm, above the 2565 mm studs of the 2700 mm wall. The wall is framed either side of it (43 parts on one side and 55 on the other); the wall height and the roof stay as traced."
+          ]
+        },
+        {
+          "id": "part-inspector-names-the-door",
+          "pass": true,
+          "stud": "s69",
+          "wall": "run-2-part-1",
+          "text": "DRAWING Synthetic-Tall-Door-Shed.pdf GENERATED PART Stud s69 \u00b7 frame-stud \u00b7 page-1:s69 Timber members are inferred from traced walls and saved framing rules; the drawing does not show these parts. This is not an engineered design. Geometry is for viewing and does not change takeoff quantities. Sheet 1: Plan SHA-256 f5065a38aeba70e5ec30f5396253b562c11482cf6eb06512aa18c52a1842bba5, page 1, traced wall wall-h-3. Generated framing for Wall run 2, part 1 of 2 \u00b7 10.583 m \u00b7 beside \"30-30roller door\", not framed through; the drawing does not show framing, so this member is inferred presentation geometry. Original source note: Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet. Sheet 1: Plan SHA-256 f5065a38aeba70e5ec30f5396253b562c11482cf6eb06512aa18c52a1842bba5, page 1, traced wall wall-h-4. Generated framing for Wall run 2, part 1 of 2 \u00b7 10.583 m \u00b7 beside \"30-30roller door\", not framed through; the drawing does not show framing, so this member is inferred presentation geometry. Original source note: Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet. Measure distance Show on the plan \u00b7 sheet 1 FIND A SOURCE FRAMING PART frame-stud \u00b7 Stud s69 Model revision comparison \u00b7 0 saved Client presentation \u00b7 not started 3D issues \u00b7 0 Geometry integrity check Check mesh Th"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-framed-model.png",
+          "label": "Plan sheet 1 traced and framed: the generated wall framing in 3D, the framing button with its part count",
+          "bytes": 94691,
+          "sha256": "ba6a5a24fc879b2aea5557045a3eca9026b43418a5f7e682e73f5a45f472428f",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/01b-framing-plan-view.png",
+          "label": "The generated wall framing from above (Plan view): the walls framed, with a break at each roller door and the window framed in its wall",
+          "bytes": 60973,
+          "sha256": "1da42a0d9c28c7a51fa68b7ed1adaee57ab58a6dd1ef3aa085cbb4d38580e4b6",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-framing-notes.png",
+          "label": "Framing notes opened: each roller door named, its head, its lintel, the stud and wall heights, not framed through, the parts either side",
+          "bytes": 158981,
+          "sha256": "992926212a35c55c5eabc28541041402675a88248bf2a72a21759c36dd25aed5",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-part-beside-the-door.png",
+          "label": "Stud s69 picked by its tag: the part inspector says it is framing for the wall part beside the roller door, not framed through",
+          "bytes": 108769,
+          "sha256": "378abbd111af767bb114717dca362eafd10151031a0cd0f67ca355c4791939a2",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "framing": [
+        {
+          "status": 200,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "walls": [
+            {
+              "id": "run-1",
+              "label": "Wall run 1 \u00b7 22.578 m \u00b7 wall-h-1 + 1 more",
+              "lengthM": 22.578,
+              "openings": [
+                {
+                  "widthM": 2.822,
+                  "headM": 2.1,
+                  "sillM": 0.9,
+                  "lintelM": 0.29
+                }
+              ]
+            },
+            {
+              "id": "run-2-part-1",
+              "label": "Wall run 2, part 1 of 2 \u00b7 10.583 m \u00b7 beside \"30-30roller door\", not framed through",
+              "lengthM": 10.583,
+              "openings": []
+            },
+            {
+              "id": "run-2-part-2",
+              "label": "Wall run 2, part 2 of 2 \u00b7 9.173 m \u00b7 beside \"30-30roller door\", not framed through",
+              "lengthM": 9.173,
+              "openings": []
+            },
+            {
+              "id": "run-3",
+              "label": "Wall run 3 \u00b7 15.522 m \u00b7 wall-v-5",
+              "lengthM": 15.523,
+              "openings": []
+            },
+            {
+              "id": "run-4-part-1",
+              "label": "Wall run 4, part 1 of 2 \u00b7 5.292 m \u00b7 beside \"30-34roller door\", not framed through",
+              "lengthM": 5.292,
+              "openings": []
+            },
+            {
+              "id": "run-4-part-2",
+              "label": "Wall run 4, part 2 of 2 \u00b7 6.612 m \u00b7 beside \"30-34roller door\", not framed through",
+              "lengthM": 6.613,
+              "openings": []
+            },
+            {
+              "id": "run-5",
+              "label": "Wall run 5 \u00b7 15.522 m \u00b7 wall-v-8",
+              "lengthM": 15.523,
+              "openings": []
+            }
+          ],
+          "error": null,
+          "answered": [
+            {
+              "id": "run-1",
+              "parts": 189,
+              "firstStud": "s1"
+            },
+            {
+              "id": "run-2-part-1",
+              "parts": 85,
+              "firstStud": "s69"
+            },
+            {
+              "id": "run-2-part-2",
+              "parts": 76,
+              "firstStud": "s108"
+            },
+            {
+              "id": "run-3",
+              "parts": 117,
+              "firstStud": "s142"
+            },
+            {
+              "id": "run-4-part-1",
+              "parts": 43,
+              "firstStud": "s197"
+            },
+            {
+              "id": "run-4-part-2",
+              "parts": 55,
+              "firstStud": "s218"
+            },
+            {
+              "id": "run-5",
+              "parts": 117,
+              "firstStud": "s244"
+            }
+          ]
+        }
+      ],
+      "httpErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "no-422-no-console-error",
+          "pass": true,
+          "requests": [
+            {
+              "status": 200,
+              "heightM": 2.565,
+              "walls": 7,
+              "error": null
+            }
+          ],
+          "httpErrors": 0,
+          "consoleErrors": 0,
+          "openingsSent": 1,
+          "tallestReach": 2.39
+        },
+        {
+          "id": "framed-either-side",
+          "pass": true,
+          "button": "Framing \u00b7 682 parts",
+          "toggled": {
+            "hidden": "Show framing \u00b7 682 parts",
+            "shown": "Framing \u00b7 682 parts",
+            "pressed": "true"
+          },
+          "partsSent": [
+            {
+              "id": "run-2-part-1",
+              "label": "Wall run 2, part 1 of 2 \u00b7 10.583 m \u00b7 beside \"30-30roller door\", not framed through",
+              "lengthM": 10.583
+            },
+            {
+              "id": "run-2-part-2",
+              "label": "Wall run 2, part 2 of 2 \u00b7 9.173 m \u00b7 beside \"30-30roller door\", not framed through",
+              "lengthM": 9.173
+            },
+            {
+              "id": "run-4-part-1",
+              "label": "Wall run 4, part 1 of 2 \u00b7 5.292 m \u00b7 beside \"30-34roller door\", not framed through",
+              "lengthM": 5.292
+            },
+            {
+              "id": "run-4-part-2",
+              "label": "Wall run 4, part 2 of 2 \u00b7 6.612 m \u00b7 beside \"30-34roller door\", not framed through",
+              "lengthM": 6.613
+            }
+          ]
+        },
+        {
+          "id": "panel-names-the-doors",
+          "pass": true,
+          "summary": "Framing notes (2): some walls were framed differently from the drawing or not at all",
+          "named": [
+            "Opening \"30-30roller door\" (opening-2, 2.822 m wide) in Wall run 2 was not framed through: its head is 2600 mm and the 290 mm lintel a 2.822 m opening takes would reach 2890 mm, above the 2565 mm studs of the 2700 mm wall. The wall is framed either side of it (85 parts on one side and 76 on the other); the wall height and the roof stay as traced. Another wall meets this one inside the opening's width; no junction studs were added there.",
+            "Opening \"30-34roller door\" (opening-3, 3.438 m wide) in Wall run 4 was not framed through: its head is 2600 mm and the 290 mm lintel a 3.438 m opening takes would reach 2890 mm, above the 2565 mm studs of the 2700 mm wall. The wall is framed either side of it (43 parts on one side and 55 on the other); the wall height and the roof stay as traced."
+          ]
+        },
+        {
+          "id": "part-inspector-names-the-door",
+          "pass": true,
+          "stud": "s69",
+          "wall": "run-2-part-1",
+          "text": "DRAWING Synthetic-Tall-Door-Shed.pdf GENERATED PART Stud s69 \u00b7 frame-stud \u00b7 page-1:s69 Timber members are inferred from traced walls and saved framing rules; the drawing does not show these parts. This is not an engineered design. Geometry is for viewing and does not change takeoff quantities. Sheet 1: Plan SHA-256 f5065a38aeba70e5ec30f5396253b562c11482cf6eb06512aa18c52a1842bba5, page 1, traced wall wall-h-3. Generated framing for Wall run 2, part 1 of 2 \u00b7 10.583 m \u00b7 beside \"30-30roller door\", not framed through; the drawing does not show framing, so this member is inferred presentation geometry. Original source note: Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet. Sheet 1: Plan SHA-256 f5065a38aeba70e5ec30f5396253b562c11482cf6eb06512aa18c52a1842bba5, page 1, traced wall wall-h-4. Generated framing for Wall run 2, part 1 of 2 \u00b7 10.583 m \u00b7 beside \"30-30roller door\", not framed through; the drawing does not show framing, so this member is inferred presentation geometry. Original source note: Wall band outline traced in page points; band thickness is measured from the drawing. This band is a filled, dark-painted poche band. Wall height is a presentation assumption, not a dimension read from this sheet. Measure distance Show on the plan \u00b7 sheet 1 FIND A SOURCE FRAMING PART frame-stud \u00b7 Stud s69 Model revision comparison \u00b7 0 saved Client presentation \u00b7 not started 3D issues \u00b7 0 Geometry integrity check Check mesh Th"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-framed-model.png",
+          "label": "Plan sheet 1 traced and framed: the generated wall framing in 3D, the framing button with its part count",
+          "bytes": 92121,
+          "sha256": "93db3a1aae9586fead9a301a6d737ff5361ab57e267065292912cb8b64208463",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/01b-framing-plan-view.png",
+          "label": "The generated wall framing from above (Plan view): the walls framed, with a break at each roller door and the window framed in its wall",
+          "bytes": 72583,
+          "sha256": "27ff3b2ba258c2728bba1eef14a2a53b365e4dcad68e4a4fd220ea4c9be49187",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-framing-notes.png",
+          "label": "Framing notes opened: each roller door named, its head, its lintel, the stud and wall heights, not framed through, the parts either side",
+          "bytes": 186516,
+          "sha256": "3fe51fde5dd2135f3416a47f39d481b1b33238135a6f7b47f989bc92c6fb39bb",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-part-beside-the-door.png",
+          "label": "Stud s69 picked by its tag: the part inspector says it is framing for the wall part beside the roller door, not framed through",
+          "bytes": 157574,
+          "sha256": "ffbee7ad01e7cca89bda94e40a1d1ebcc1dd2047ad42808875661b9863b9feea",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "framing": [
+        {
+          "status": 200,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "walls": [
+            {
+              "id": "run-1",
+              "label": "Wall run 1 \u00b7 22.578 m \u00b7 wall-h-1 + 1 more",
+              "lengthM": 22.578,
+              "openings": [
+                {
+                  "widthM": 2.822,
+                  "headM": 2.1,
+                  "sillM": 0.9,
+                  "lintelM": 0.29
+                }
+              ]
+            },
+            {
+              "id": "run-2-part-1",
+              "label": "Wall run 2, part 1 of 2 \u00b7 10.583 m \u00b7 beside \"30-30roller door\", not framed through",
+              "lengthM": 10.583,
+              "openings": []
+            },
+            {
+              "id": "run-2-part-2",
+              "label": "Wall run 2, part 2 of 2 \u00b7 9.173 m \u00b7 beside \"30-30roller door\", not framed through",
+              "lengthM": 9.173,
+              "openings": []
+            },
+            {
+              "id": "run-3",
+              "label": "Wall run 3 \u00b7 15.522 m \u00b7 wall-v-5",
+              "lengthM": 15.523,
+              "openings": []
+            },
+            {
+              "id": "run-4-part-1",
+              "label": "Wall run 4, part 1 of 2 \u00b7 5.292 m \u00b7 beside \"30-34roller door\", not framed through",
+              "lengthM": 5.292,
+              "openings": []
+            },
+            {
+              "id": "run-4-part-2",
+              "label": "Wall run 4, part 2 of 2 \u00b7 6.612 m \u00b7 beside \"30-34roller door\", not framed through",
+              "lengthM": 6.613,
+              "openings": []
+            },
+            {
+              "id": "run-5",
+              "label": "Wall run 5 \u00b7 15.522 m \u00b7 wall-v-8",
+              "lengthM": 15.523,
+              "openings": []
+            }
+          ],
+          "error": null,
+          "answered": [
+            {
+              "id": "run-1",
+              "parts": 189,
+              "firstStud": "s1"
+            },
+            {
+              "id": "run-2-part-1",
+              "parts": 85,
+              "firstStud": "s69"
+            },
+            {
+              "id": "run-2-part-2",
+              "parts": 76,
+              "firstStud": "s108"
+            },
+            {
+              "id": "run-3",
+              "parts": 117,
+              "firstStud": "s142"
+            },
+            {
+              "id": "run-4-part-1",
+              "parts": 43,
+              "firstStud": "s197"
+            },
+            {
+              "id": "run-4-part-2",
+              "parts": 55,
+              "firstStud": "s218"
+            },
+            {
+              "id": "run-5",
+              "parts": 117,
+              "firstStud": "s244"
+            }
+          ]
+        }
+      ],
+      "httpErrors": [],
+      "consoleErrors": []
+    }
+  ],
+  "finishedAt": "2026-10-30T01:15:44.855Z"
+}

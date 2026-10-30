@@ -22,7 +22,12 @@ const panelForSsr = source.replace(
    const withProjectActivity = async <T,>(action: () => Promise<T> | T): Promise<T> => action();`,
 );
 if (panelForSsr === source) throw Error("PhotoEvidencePanel must keep its project activity guard import.");
-const compiled = ts.transpileModule(panelForSsr, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true }, fileName: "PhotoEvidencePanel.tsx" }).outputText;
+// The panel shows its error through safeErrorText: compile that module next to it and point the import there.
+const panelWithShapes = panelForSsr.replace('from "../lib/credentialShapes"', 'from "./credentialShapes.js"');
+if (panelWithShapes === panelForSsr) throw Error("PhotoEvidencePanel must import safeErrorText from ../lib/credentialShapes.");
+writeFileSync(join(compiledDir, "credentialShapes.js"), ts.transpileModule(readFileSync(join(here, "..", "lib", "credentialShapes.ts"), "utf8"), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS }, fileName: "credentialShapes.ts" }).outputText);
+
+const compiled = ts.transpileModule(panelWithShapes, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true }, fileName: "PhotoEvidencePanel.tsx" }).outputText;
 writeFileSync(compiledPath, compiled);
 // Compile the panel's real local UI dependencies for this standalone SSR harness.
 for (const name of ["EvidenceGallery", "WorkspaceDialog"]) {
@@ -111,5 +116,14 @@ describe("F-07 photo panel", () => {
     assert.match(markup, /<code class="photo-card-hash"[^>]*style="[^"]*overflow-wrap:anywhere/);
     assert.match(markup, /Taken 2026-10-20T09:30:15\+10:00/);
     assert.doesNotMatch(render([photo]), /Taken /);
+  });
+  it("shows its error with any credential-shaped piece (a refused photo name, for one) replaced", () => {
+    const markup = renderToStaticMarkup(React.createElement(PhotoEvidencePanel, {
+      photos: [photo], photoPreviewUrls: { "photo-1": "blob:photo-1" }, runs: [], gates: [], error: "Photo Quokka site api_key=PlantedFileKey0123456789abcdef.jpg could not be read.",
+      onAddPhotos: async () => {}, onUpdatePhoto: noop, onReorderPhoto: noop, onRemovePhoto: async () => {},
+    }));
+    assert.match(markup, /Photo evidence needs attention/);
+    assert.ok(markup.includes("Photo Quokka site api_key=[redacted] could not be read."));
+    assert.doesNotMatch(markup, /PlantedFileKey0123456789abcdef/);
   });
 });

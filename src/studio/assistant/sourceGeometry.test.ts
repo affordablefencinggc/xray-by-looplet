@@ -22,5 +22,7 @@ test('source geometry sends selected page and region and refuses wrong-page repl
 });
 test('unavailable Python is an explicit error, not a geometry fallback', async () => {
   await assert.rejects(readSourceGeometry(source,args,async()=>Response.json({error:'Python unavailable'},{status:503})),/Python unavailable/);
+  // Z-08: the engine's own words are shown, with any credential-shaped piece in them replaced.
+  await assert.rejects(readSourceGeometry(source,args,async()=>Response.json({error:'Python failed: api_key=PlantedEngineKey0123456789abcdef'},{status:500})),(e:unknown)=>e instanceof Error&&e.message==='Python failed: api_key=[redacted]');
   assert.equal(sourceGeometryArgs.safeParse({...args,region:[.9,0,.2,1]}).success,false);
 });

@@ -1,0 +1,2762 @@
+{
+  "schema": "xray.framing-junction-studs/v1",
+  "mode": "red",
+  "baseUrl": "http://127.0.0.1:8132/",
+  "startedAt": "2026-10-30T01:48:33.101Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "ba8507cd72e3987120fdd75c8dbdf2e7afbf94fd",
+    "srcChanges": "M  src/studio/traceFraming.ts"
+  },
+  "fixtures": [
+    {
+      "file": "proof/growth/2026-10-30-framing-junction-studs/fixture/Synthetic-Junction-Inside-90.pdf",
+      "sha256": "ce10cd3192f0c9cc6f95a6bcc92d8707af4a0970db83b70594933375ea97f727"
+    },
+    {
+      "file": "proof/growth/2026-10-30-framing-junction-studs/fixture/Synthetic-Junction-Inside-70.pdf",
+      "sha256": "65d81329d5d29946799ecbeee59d0172f2b2b88ce5774de1a551ea12fd4fb5f2"
+    },
+    {
+      "file": "proof/growth/2026-10-30-framing-junction-studs/fixture/Synthetic-Junction-Beside-90.pdf",
+      "sha256": "b03c3960c85b179ac891f384876e71f941c1d180c26fbfb51a7580a03f38ebf3"
+    },
+    {
+      "file": "proof/growth/2026-10-30-framing-junction-studs/fixture/Synthetic-Junction-Beside-70.pdf",
+      "sha256": "a03f12141259ac3fcd4315b4b50e12ff80c81fe0421a6a2898cd3063f81b73ca"
+    }
+  ],
+  "input": "Playwright locator clicks (CDP mouse) and keyboard typing; /api/wall-framing requests and answers, HTTP errors and console errors recorded",
+  "runs": [
+    {
+      "name": "desktop-1280x800 inside-90",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "sheet": "Synthetic-Junction-Inside-90.pdf",
+      "checks": [
+        {
+          "id": "observed",
+          "pass": false,
+          "where": "inside the opening's gap",
+          "status": "Plan sheet 1 \u00b7 8 wall runs \u00b7 3 openings (0 doors, 0 windows, 3 not classified) \u00b7 12 source-linked objects \u00b7 1:100 verified calibration \u00b7 automatically selected from 1 calibrated sheets",
+          "buttonAfterTrace": "Framing \u00b7 705 parts",
+          "summaryShown": false,
+          "summaryVisible": false,
+          "detailsOpenBefore": null,
+          "summaryText": "",
+          "notes": [
+            "Wall run 2 \u00b7 22.578 m \u00b7 wall-h-3 + 1 more: the framing rules refused it as drawn, so it was framed without its junctions."
+          ],
+          "errorLine": null,
+          "requests": [
+            {
+              "status": 422,
+              "stud": "90x45",
+              "walls": 5,
+              "error": "Wall 2: A junction at 12.745 m falls on the studs of Opening 1; move one of them."
+            },
+            {
+              "status": 200,
+              "stud": "90x45",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 422,
+              "stud": "90x45",
+              "walls": 1,
+              "error": "Wall 1: A junction at 12.745 m falls on the studs of Opening 1; move one of them."
+            },
+            {
+              "status": 200,
+              "stud": "90x45",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "90x45",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "90x45",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "90x45",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "90x45",
+              "walls": 5,
+              "error": null
+            }
+          ],
+          "refusedByEngineRule": 2,
+          "junctionsSent": 1
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/inside-90-01-framed-model.png",
+          "label": "inside-90: plan sheet traced and framed, the framing button with its part count",
+          "bytes": 91684,
+          "sha256": "ce1149a8b5b42556a4307e690cce4aee9da982d400185c30379ef91b5c30086d",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red/desktop-1280x800/inside-90-03-framing-notes-open.png",
+          "label": "inside-90: the Framing notes opened: the same sentence",
+          "bytes": 103688,
+          "sha256": "4a83e8db94fb1a7b0d1c3c93ee9e908431b28c1c75b08b151600ed519a4f89ea",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "framing": [
+        {
+          "status": 422,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": "Wall 2: A junction at 12.745 m falls on the studs of Opening 1; move one of them.",
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [
+                12.745
+              ],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [
+                12.745
+              ],
+              "openings": [
+                {
+                  "atM": 10.583,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": true
+            },
+            {
+              "id": "run-3",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-4",
+              "lengthM": 15.343,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 5.292,
+                  "widthM": 3.438,
+                  "jacksPerSide": 3
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-5",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [
+                12.745
+              ],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 422,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": "Wall 1: A junction at 12.745 m falls on the studs of Opening 1; move one of them.",
+          "walls": [
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [
+                12.745
+              ],
+              "openings": [
+                {
+                  "atM": 10.583,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": true
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 10.583,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-3",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-4",
+              "lengthM": 15.343,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 5.292,
+                  "widthM": 3.438,
+                  "jacksPerSide": 3
+                }
+              ],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-5",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [
+                12.745
+              ],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 10.583,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-3",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-4",
+              "lengthM": 15.343,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 5.292,
+                  "widthM": 3.438,
+                  "jacksPerSide": 3
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-5",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        }
+      ],
+      "httpErrors": [
+        {
+          "path": "/api/wall-framing",
+          "status": 422,
+          "body": "{\"error\":\"Wall 2: A junction at 12.745 m falls on the studs of Opening 1; move one of them.\"}"
+        },
+        {
+          "path": "/api/wall-framing",
+          "status": 422,
+          "body": "{\"error\":\"Wall 1: A junction at 12.745 m falls on the studs of Opening 1; move one of them.\"}"
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 422 ()",
+        "Failed to load resource: the server responded with a status of 422 ()"
+      ]
+    },
+    {
+      "name": "desktop-1280x800 inside-70",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "sheet": "Synthetic-Junction-Inside-70.pdf",
+      "checks": [
+        {
+          "id": "observed",
+          "pass": false,
+          "where": "inside the opening's gap",
+          "status": "Plan sheet 1 \u00b7 8 wall runs \u00b7 3 openings (0 doors, 0 windows, 3 not classified) \u00b7 12 source-linked objects \u00b7 1:100 verified calibration \u00b7 automatically selected from 1 calibrated sheets",
+          "buttonAfterTrace": "Framing \u00b7 898 parts",
+          "summaryShown": false,
+          "summaryVisible": false,
+          "detailsOpenBefore": null,
+          "summaryText": "",
+          "notes": [
+            "Wall run 2 \u00b7 22.578 m \u00b7 wall-h-3 + 1 more: the framing rules refused it as drawn, so it was framed without its junctions."
+          ],
+          "errorLine": null,
+          "requests": [
+            {
+              "status": 422,
+              "stud": "70x35",
+              "walls": 5,
+              "error": "Wall 2: A junction at 12.735 m falls on the studs of Opening 1; move one of them."
+            },
+            {
+              "status": 200,
+              "stud": "70x35",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 422,
+              "stud": "70x35",
+              "walls": 1,
+              "error": "Wall 1: A junction at 12.735 m falls on the studs of Opening 1; move one of them."
+            },
+            {
+              "status": 200,
+              "stud": "70x35",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "70x35",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "70x35",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "70x35",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "70x35",
+              "walls": 5,
+              "error": null
+            }
+          ],
+          "refusedByEngineRule": 2,
+          "junctionsSent": 1
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/inside-70-01-framed-model.png",
+          "label": "inside-70: plan sheet traced and framed, the framing button with its part count",
+          "bytes": 91295,
+          "sha256": "f240cc9c90d310e3cad94b2865776f46312f8e9cf8ae4f2010e341d9f263ad1a",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red/desktop-1280x800/inside-70-03-framing-notes-open.png",
+          "label": "inside-70: the Framing notes opened: the same sentence",
+          "bytes": 103822,
+          "sha256": "dce293d8e761d96c6d44b371aa1b31759c904102d0c8ca2f7f91fac7b2ced46a",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "framing": [
+        {
+          "status": 422,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": "Wall 2: A junction at 12.735 m falls on the studs of Opening 1; move one of them.",
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [
+                12.735
+              ],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [
+                12.735
+              ],
+              "openings": [
+                {
+                  "atM": 10.583,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": true
+            },
+            {
+              "id": "run-3",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-4",
+              "lengthM": 15.383,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 5.292,
+                  "widthM": 3.458,
+                  "jacksPerSide": 3
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-5",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [
+                12.735
+              ],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 422,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": "Wall 1: A junction at 12.735 m falls on the studs of Opening 1; move one of them.",
+          "walls": [
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [
+                12.735
+              ],
+              "openings": [
+                {
+                  "atM": 10.583,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": true
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 10.583,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-3",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-4",
+              "lengthM": 15.383,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 5.292,
+                  "widthM": 3.458,
+                  "jacksPerSide": 3
+                }
+              ],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-5",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [
+                12.735
+              ],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 10.583,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-3",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-4",
+              "lengthM": 15.383,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 5.292,
+                  "widthM": 3.458,
+                  "jacksPerSide": 3
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-5",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        }
+      ],
+      "httpErrors": [
+        {
+          "path": "/api/wall-framing",
+          "status": 422,
+          "body": "{\"error\":\"Wall 2: A junction at 12.735 m falls on the studs of Opening 1; move one of them.\"}"
+        },
+        {
+          "path": "/api/wall-framing",
+          "status": 422,
+          "body": "{\"error\":\"Wall 1: A junction at 12.735 m falls on the studs of Opening 1; move one of them.\"}"
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 422 ()",
+        "Failed to load resource: the server responded with a status of 422 ()"
+      ]
+    },
+    {
+      "name": "desktop-1280x800 beside-90",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "sheet": "Synthetic-Junction-Beside-90.pdf",
+      "checks": [
+        {
+          "id": "observed",
+          "pass": false,
+          "where": "beside the opening's jamb, on its studs",
+          "status": "Plan sheet 1 \u00b7 6 wall runs \u00b7 1 openings (0 doors, 0 windows, 1 not classified) \u00b7 8 source-linked objects \u00b7 1:100 verified calibration \u00b7 automatically selected from 1 calibrated sheets",
+          "buttonAfterTrace": "Framing \u00b7 702 parts",
+          "summaryShown": false,
+          "summaryVisible": false,
+          "detailsOpenBefore": null,
+          "summaryText": "",
+          "notes": [
+            "Wall run 1 \u00b7 22.578 m \u00b7 wall-h-1 + 1 more: the framing rules refused it as drawn, so it was framed without its junctions."
+          ],
+          "errorLine": null,
+          "requests": [
+            {
+              "status": 422,
+              "stud": "90x45",
+              "walls": 5,
+              "error": "Wall 1: A junction at 5.821 m falls on the studs of Opening 1; move one of them."
+            },
+            {
+              "status": 422,
+              "stud": "90x45",
+              "walls": 1,
+              "error": "Wall 1: A junction at 5.821 m falls on the studs of Opening 1; move one of them."
+            },
+            {
+              "status": 200,
+              "stud": "90x45",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "90x45",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "90x45",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "90x45",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "90x45",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "90x45",
+              "walls": 5,
+              "error": null
+            }
+          ],
+          "refusedByEngineRule": 2,
+          "junctionsSent": 1
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/beside-90-01-framed-model.png",
+          "label": "beside-90: plan sheet traced and framed, the framing button with its part count",
+          "bytes": 91330,
+          "sha256": "84575218220253dfd1e454b284a2a6df1fba212ac18a27e8d35cad36f9bb8902",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red/desktop-1280x800/beside-90-03-framing-notes-open.png",
+          "label": "beside-90: the Framing notes opened: the same sentence",
+          "bytes": 102880,
+          "sha256": "775807cb9417479fce091584a851da4d4b570cd582e22584cefaa80aea4a1941",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "framing": [
+        {
+          "status": 422,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": "Wall 1: A junction at 5.821 m falls on the studs of Opening 1; move one of them.",
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [
+                5.821
+              ],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": true
+            },
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [
+                5.821
+              ],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-3",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-4",
+              "lengthM": 15.343,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-5",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 422,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": "Wall 1: A junction at 5.821 m falls on the studs of Opening 1; move one of them.",
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [
+                5.821
+              ],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": true
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [
+                5.821
+              ],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-3",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-4",
+              "lengthM": 15.343,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-5",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [
+                5.821
+              ],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-3",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-4",
+              "lengthM": 15.343,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-5",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        }
+      ],
+      "httpErrors": [
+        {
+          "path": "/api/wall-framing",
+          "status": 422,
+          "body": "{\"error\":\"Wall 1: A junction at 5.821 m falls on the studs of Opening 1; move one of them.\"}"
+        },
+        {
+          "path": "/api/wall-framing",
+          "status": 422,
+          "body": "{\"error\":\"Wall 1: A junction at 5.821 m falls on the studs of Opening 1; move one of them.\"}"
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 422 ()",
+        "Failed to load resource: the server responded with a status of 422 ()"
+      ]
+    },
+    {
+      "name": "desktop-1280x800 beside-70",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "sheet": "Synthetic-Junction-Beside-70.pdf",
+      "checks": [
+        {
+          "id": "observed",
+          "pass": false,
+          "where": "beside the opening's jamb, on its studs",
+          "status": "Plan sheet 1 \u00b7 6 wall runs \u00b7 1 openings (0 doors, 0 windows, 1 not classified) \u00b7 8 source-linked objects \u00b7 1:100 verified calibration \u00b7 automatically selected from 1 calibrated sheets",
+          "buttonAfterTrace": "Framing \u00b7 903 parts",
+          "summaryShown": false,
+          "summaryVisible": false,
+          "detailsOpenBefore": null,
+          "summaryText": "",
+          "notes": [
+            "Wall run 1 \u00b7 22.578 m \u00b7 wall-h-1 + 1 more: the framing rules refused it as drawn, so it was framed without its junctions."
+          ],
+          "errorLine": null,
+          "requests": [
+            {
+              "status": 422,
+              "stud": "70x35",
+              "walls": 5,
+              "error": "Wall 1: A junction at 5.75 m falls on the studs of Opening 1; move one of them."
+            },
+            {
+              "status": 422,
+              "stud": "70x35",
+              "walls": 1,
+              "error": "Wall 1: A junction at 5.75 m falls on the studs of Opening 1; move one of them."
+            },
+            {
+              "status": 200,
+              "stud": "70x35",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "70x35",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "70x35",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "70x35",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "70x35",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "70x35",
+              "walls": 5,
+              "error": null
+            }
+          ],
+          "refusedByEngineRule": 2,
+          "junctionsSent": 1
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/beside-70-01-framed-model.png",
+          "label": "beside-70: plan sheet traced and framed, the framing button with its part count",
+          "bytes": 91666,
+          "sha256": "101eec558d047d52a3318e8fd489ea3825f7f21354783107106c2afe95ac813a",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red/desktop-1280x800/beside-70-03-framing-notes-open.png",
+          "label": "beside-70: the Framing notes opened: the same sentence",
+          "bytes": 102962,
+          "sha256": "98eb0b45ad359b38ea85ac6a2c1176ac9ebb63109f208c31006c1b7628414f96",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "framing": [
+        {
+          "status": 422,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": "Wall 1: A junction at 5.75 m falls on the studs of Opening 1; move one of them.",
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [
+                5.75
+              ],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": true
+            },
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [
+                5.75
+              ],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-3",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-4",
+              "lengthM": 15.383,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-5",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 422,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": "Wall 1: A junction at 5.75 m falls on the studs of Opening 1; move one of them.",
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [
+                5.75
+              ],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": true
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [
+                5.75
+              ],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-3",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-4",
+              "lengthM": 15.383,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-5",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [
+                5.75
+              ],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-3",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-4",
+              "lengthM": 15.383,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-5",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        }
+      ],
+      "httpErrors": [
+        {
+          "path": "/api/wall-framing",
+          "status": 422,
+          "body": "{\"error\":\"Wall 1: A junction at 5.75 m falls on the studs of Opening 1; move one of them.\"}"
+        },
+        {
+          "path": "/api/wall-framing",
+          "status": 422,
+          "body": "{\"error\":\"Wall 1: A junction at 5.75 m falls on the studs of Opening 1; move one of them.\"}"
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 422 ()",
+        "Failed to load resource: the server responded with a status of 422 ()"
+      ]
+    },
+    {
+      "name": "tablet-834x1112 inside-90",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "sheet": "Synthetic-Junction-Inside-90.pdf",
+      "checks": [
+        {
+          "id": "observed",
+          "pass": false,
+          "where": "inside the opening's gap",
+          "status": "Plan sheet 1 \u00b7 8 wall runs \u00b7 3 openings (0 doors, 0 windows, 3 not classified) \u00b7 12 source-linked objects \u00b7 1:100 verified calibration \u00b7 automatically selected from 1 calibrated sheets",
+          "buttonAfterTrace": "Framing \u00b7 705 parts",
+          "summaryShown": false,
+          "summaryVisible": false,
+          "detailsOpenBefore": null,
+          "summaryText": "",
+          "notes": [
+            "Wall run 2 \u00b7 22.578 m \u00b7 wall-h-3 + 1 more: the framing rules refused it as drawn, so it was framed without its junctions."
+          ],
+          "errorLine": null,
+          "requests": [
+            {
+              "status": 422,
+              "stud": "90x45",
+              "walls": 5,
+              "error": "Wall 2: A junction at 12.745 m falls on the studs of Opening 1; move one of them."
+            },
+            {
+              "status": 200,
+              "stud": "90x45",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 422,
+              "stud": "90x45",
+              "walls": 1,
+              "error": "Wall 1: A junction at 12.745 m falls on the studs of Opening 1; move one of them."
+            },
+            {
+              "status": 200,
+              "stud": "90x45",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "90x45",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "90x45",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "90x45",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "90x45",
+              "walls": 5,
+              "error": null
+            }
+          ],
+          "refusedByEngineRule": 2,
+          "junctionsSent": 1
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/tablet-834x1112/inside-90-01-framed-model.png",
+          "label": "inside-90: plan sheet traced and framed, the framing button with its part count",
+          "bytes": 93583,
+          "sha256": "d1b25146b778f691c011a2e8f7f61f74a4d14e8eb0373075b237ac8888d7fa79",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red/tablet-834x1112/inside-90-03-framing-notes-open.png",
+          "label": "inside-90: the Framing notes opened: the same sentence",
+          "bytes": 125270,
+          "sha256": "9447436031fd5d95935fe545654e9776e1bc84974a21fb0d19cfed61ef36e5f0",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "framing": [
+        {
+          "status": 422,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": "Wall 2: A junction at 12.745 m falls on the studs of Opening 1; move one of them.",
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [
+                12.745
+              ],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [
+                12.745
+              ],
+              "openings": [
+                {
+                  "atM": 10.583,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": true
+            },
+            {
+              "id": "run-3",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-4",
+              "lengthM": 15.343,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 5.292,
+                  "widthM": 3.438,
+                  "jacksPerSide": 3
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-5",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [
+                12.745
+              ],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 422,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": "Wall 1: A junction at 12.745 m falls on the studs of Opening 1; move one of them.",
+          "walls": [
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [
+                12.745
+              ],
+              "openings": [
+                {
+                  "atM": 10.583,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": true
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 10.583,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-3",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-4",
+              "lengthM": 15.343,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 5.292,
+                  "widthM": 3.438,
+                  "jacksPerSide": 3
+                }
+              ],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-5",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [
+                12.745
+              ],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 10.583,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-3",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-4",
+              "lengthM": 15.343,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 5.292,
+                  "widthM": 3.438,
+                  "jacksPerSide": 3
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-5",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        }
+      ],
+      "httpErrors": [
+        {
+          "path": "/api/wall-framing",
+          "status": 422,
+          "body": "{\"error\":\"Wall 2: A junction at 12.745 m falls on the studs of Opening 1; move one of them.\"}"
+        },
+        {
+          "path": "/api/wall-framing",
+          "status": 422,
+          "body": "{\"error\":\"Wall 1: A junction at 12.745 m falls on the studs of Opening 1; move one of them.\"}"
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 422 ()",
+        "Failed to load resource: the server responded with a status of 422 ()"
+      ]
+    },
+    {
+      "name": "tablet-834x1112 inside-70",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "sheet": "Synthetic-Junction-Inside-70.pdf",
+      "checks": [
+        {
+          "id": "observed",
+          "pass": false,
+          "where": "inside the opening's gap",
+          "status": "Plan sheet 1 \u00b7 8 wall runs \u00b7 3 openings (0 doors, 0 windows, 3 not classified) \u00b7 12 source-linked objects \u00b7 1:100 verified calibration \u00b7 automatically selected from 1 calibrated sheets",
+          "buttonAfterTrace": "Framing \u00b7 898 parts",
+          "summaryShown": false,
+          "summaryVisible": false,
+          "detailsOpenBefore": null,
+          "summaryText": "",
+          "notes": [
+            "Wall run 2 \u00b7 22.578 m \u00b7 wall-h-3 + 1 more: the framing rules refused it as drawn, so it was framed without its junctions."
+          ],
+          "errorLine": null,
+          "requests": [
+            {
+              "status": 422,
+              "stud": "70x35",
+              "walls": 5,
+              "error": "Wall 2: A junction at 12.735 m falls on the studs of Opening 1; move one of them."
+            },
+            {
+              "status": 200,
+              "stud": "70x35",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 422,
+              "stud": "70x35",
+              "walls": 1,
+              "error": "Wall 1: A junction at 12.735 m falls on the studs of Opening 1; move one of them."
+            },
+            {
+              "status": 200,
+              "stud": "70x35",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "70x35",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "70x35",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "70x35",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "70x35",
+              "walls": 5,
+              "error": null
+            }
+          ],
+          "refusedByEngineRule": 2,
+          "junctionsSent": 1
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/tablet-834x1112/inside-70-01-framed-model.png",
+          "label": "inside-70: plan sheet traced and framed, the framing button with its part count",
+          "bytes": 93306,
+          "sha256": "f02dd9cebb7f2e11123cf9abe70377ed3ee4a86b3808144e5528c6f43ffa88e5",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red/tablet-834x1112/inside-70-03-framing-notes-open.png",
+          "label": "inside-70: the Framing notes opened: the same sentence",
+          "bytes": 125350,
+          "sha256": "3ed7e0de28d33be6cc5438cad2b7a6c0bdc5c3519e15af0fb8b2c2d692ddabd7",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "framing": [
+        {
+          "status": 422,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": "Wall 2: A junction at 12.735 m falls on the studs of Opening 1; move one of them.",
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [
+                12.735
+              ],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [
+                12.735
+              ],
+              "openings": [
+                {
+                  "atM": 10.583,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": true
+            },
+            {
+              "id": "run-3",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-4",
+              "lengthM": 15.383,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 5.292,
+                  "widthM": 3.458,
+                  "jacksPerSide": 3
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-5",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [
+                12.735
+              ],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 422,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": "Wall 1: A junction at 12.735 m falls on the studs of Opening 1; move one of them.",
+          "walls": [
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [
+                12.735
+              ],
+              "openings": [
+                {
+                  "atM": 10.583,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": true
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 10.583,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-3",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-4",
+              "lengthM": 15.383,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 5.292,
+                  "widthM": 3.458,
+                  "jacksPerSide": 3
+                }
+              ],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-5",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [
+                12.735
+              ],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 10.583,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-3",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-4",
+              "lengthM": 15.383,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 5.292,
+                  "widthM": 3.458,
+                  "jacksPerSide": 3
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-5",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        }
+      ],
+      "httpErrors": [
+        {
+          "path": "/api/wall-framing",
+          "status": 422,
+          "body": "{\"error\":\"Wall 2: A junction at 12.735 m falls on the studs of Opening 1; move one of them.\"}"
+        },
+        {
+          "path": "/api/wall-framing",
+          "status": 422,
+          "body": "{\"error\":\"Wall 1: A junction at 12.735 m falls on the studs of Opening 1; move one of them.\"}"
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 422 ()",
+        "Failed to load resource: the server responded with a status of 422 ()"
+      ]
+    },
+    {
+      "name": "tablet-834x1112 beside-90",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "sheet": "Synthetic-Junction-Beside-90.pdf",
+      "checks": [
+        {
+          "id": "observed",
+          "pass": false,
+          "where": "beside the opening's jamb, on its studs",
+          "status": "Plan sheet 1 \u00b7 6 wall runs \u00b7 1 openings (0 doors, 0 windows, 1 not classified) \u00b7 8 source-linked objects \u00b7 1:100 verified calibration \u00b7 automatically selected from 1 calibrated sheets",
+          "buttonAfterTrace": "Framing \u00b7 702 parts",
+          "summaryShown": false,
+          "summaryVisible": false,
+          "detailsOpenBefore": null,
+          "summaryText": "",
+          "notes": [
+            "Wall run 1 \u00b7 22.578 m \u00b7 wall-h-1 + 1 more: the framing rules refused it as drawn, so it was framed without its junctions."
+          ],
+          "errorLine": null,
+          "requests": [
+            {
+              "status": 422,
+              "stud": "90x45",
+              "walls": 5,
+              "error": "Wall 1: A junction at 5.821 m falls on the studs of Opening 1; move one of them."
+            },
+            {
+              "status": 422,
+              "stud": "90x45",
+              "walls": 1,
+              "error": "Wall 1: A junction at 5.821 m falls on the studs of Opening 1; move one of them."
+            },
+            {
+              "status": 200,
+              "stud": "90x45",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "90x45",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "90x45",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "90x45",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "90x45",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "90x45",
+              "walls": 5,
+              "error": null
+            }
+          ],
+          "refusedByEngineRule": 2,
+          "junctionsSent": 1
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/tablet-834x1112/beside-90-01-framed-model.png",
+          "label": "beside-90: plan sheet traced and framed, the framing button with its part count",
+          "bytes": 93546,
+          "sha256": "14f951ea8cf4482adf9f3ffe2f6bd10d4a4ddedb473aefb033793f75b75008f6",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red/tablet-834x1112/beside-90-03-framing-notes-open.png",
+          "label": "beside-90: the Framing notes opened: the same sentence",
+          "bytes": 124356,
+          "sha256": "b44eb39975bd5998bf4ec323d12a299d5db67761d8dde3f7f7ab1f77e8045bde",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "framing": [
+        {
+          "status": 422,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": "Wall 1: A junction at 5.821 m falls on the studs of Opening 1; move one of them.",
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [
+                5.821
+              ],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": true
+            },
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [
+                5.821
+              ],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-3",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-4",
+              "lengthM": 15.343,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-5",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 422,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": "Wall 1: A junction at 5.821 m falls on the studs of Opening 1; move one of them.",
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [
+                5.821
+              ],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": true
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [
+                5.821
+              ],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-3",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-4",
+              "lengthM": 15.343,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-5",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [
+                5.821
+              ],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-3",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-4",
+              "lengthM": 15.343,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-5",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        }
+      ],
+      "httpErrors": [
+        {
+          "path": "/api/wall-framing",
+          "status": 422,
+          "body": "{\"error\":\"Wall 1: A junction at 5.821 m falls on the studs of Opening 1; move one of them.\"}"
+        },
+        {
+          "path": "/api/wall-framing",
+          "status": 422,
+          "body": "{\"error\":\"Wall 1: A junction at 5.821 m falls on the studs of Opening 1; move one of them.\"}"
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 422 ()",
+        "Failed to load resource: the server responded with a status of 422 ()"
+      ]
+    },
+    {
+      "name": "tablet-834x1112 beside-70",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "sheet": "Synthetic-Junction-Beside-70.pdf",
+      "checks": [
+        {
+          "id": "observed",
+          "pass": false,
+          "where": "beside the opening's jamb, on its studs",
+          "status": "Plan sheet 1 \u00b7 6 wall runs \u00b7 1 openings (0 doors, 0 windows, 1 not classified) \u00b7 8 source-linked objects \u00b7 1:100 verified calibration \u00b7 automatically selected from 1 calibrated sheets",
+          "buttonAfterTrace": "Framing \u00b7 903 parts",
+          "summaryShown": false,
+          "summaryVisible": false,
+          "detailsOpenBefore": null,
+          "summaryText": "",
+          "notes": [
+            "Wall run 1 \u00b7 22.578 m \u00b7 wall-h-1 + 1 more: the framing rules refused it as drawn, so it was framed without its junctions."
+          ],
+          "errorLine": null,
+          "requests": [
+            {
+              "status": 422,
+              "stud": "70x35",
+              "walls": 5,
+              "error": "Wall 1: A junction at 5.75 m falls on the studs of Opening 1; move one of them."
+            },
+            {
+              "status": 422,
+              "stud": "70x35",
+              "walls": 1,
+              "error": "Wall 1: A junction at 5.75 m falls on the studs of Opening 1; move one of them."
+            },
+            {
+              "status": 200,
+              "stud": "70x35",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "70x35",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "70x35",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "70x35",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "70x35",
+              "walls": 1,
+              "error": null
+            },
+            {
+              "status": 200,
+              "stud": "70x35",
+              "walls": 5,
+              "error": null
+            }
+          ],
+          "refusedByEngineRule": 2,
+          "junctionsSent": 1
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/tablet-834x1112/beside-70-01-framed-model.png",
+          "label": "beside-70: plan sheet traced and framed, the framing button with its part count",
+          "bytes": 93831,
+          "sha256": "9c648c4e0261eee5fc27a7c06e6a147c82965d1d273ed0d3cd432b4137eaa765",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red/tablet-834x1112/beside-70-03-framing-notes-open.png",
+          "label": "beside-70: the Framing notes opened: the same sentence",
+          "bytes": 124369,
+          "sha256": "d99f873398ea73a39c906709e9b18dab05e1d96dfdf74388cfc684c19b6e691f",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "framing": [
+        {
+          "status": 422,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": "Wall 1: A junction at 5.75 m falls on the studs of Opening 1; move one of them.",
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [
+                5.75
+              ],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": true
+            },
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [
+                5.75
+              ],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-3",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-4",
+              "lengthM": 15.383,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-5",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 422,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": "Wall 1: A junction at 5.75 m falls on the studs of Opening 1; move one of them.",
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [
+                5.75
+              ],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": true
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [
+                5.75
+              ],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-3",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-4",
+              "lengthM": 15.383,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-5",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [
+                5.75
+              ],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-3",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-4",
+              "lengthM": 15.383,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-5",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        }
+      ],
+      "httpErrors": [
+        {
+          "path": "/api/wall-framing",
+          "status": 422,
+          "body": "{\"error\":\"Wall 1: A junction at 5.75 m falls on the studs of Opening 1; move one of them.\"}"
+        },
+        {
+          "path": "/api/wall-framing",
+          "status": 422,
+          "body": "{\"error\":\"Wall 1: A junction at 5.75 m falls on the studs of Opening 1; move one of them.\"}"
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 422 ()",
+        "Failed to load resource: the server responded with a status of 422 ()"
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-30T01:49:28.694Z"
+}

@@ -16,6 +16,7 @@ import { parsePriceBookLibrary } from "./pricing/priceBooks.ts";
 import { parseReferencePriceSheet } from "./pricing/referencePriceSheet.ts";
 import { MODEL_VIEW_RECORD_MAX_CHARS, modelViewRecordKey, parseStoredModelViewRecord, type ModelViewSnapshot } from "./modelViewSnapshot.ts";
 import { validateBackedUpModelIssues } from "./modelIssues.ts";
+import { validateBackedUpFederation } from "./modelFederation.ts";
 
 export const BACKUP_FORMAT = "xray.workspace-backup/v4";
 export const BACKUP_PREVIOUS_FORMAT = "xray.workspace-backup/v3";
@@ -44,6 +45,8 @@ export const backupRecordsSchema = z.object({
   architecture: raw, bom: raw, components: raw, recipes: raw,
   sourceTakeoff: raw, connectionReview: raw, materials: raw, referenceRates: raw,
   sheetMetadata: raw.optional(), priceBooks: raw.optional(), industryDrafts: raw.optional(), modelViews: raw.optional(), modelIssues: raw.optional(),
+  /** The saved model alignment (hashes and names, no model bytes). Optional in v4: a v4 package written before it was backed up stays valid. */
+  modelFederation: raw.optional(),
 }).strict();
 export type BackupRecords = z.infer<typeof backupRecordsSchema>;
 const assetSchema = z.object({
@@ -61,7 +64,7 @@ export type BackupAsset = z.infer<typeof assetSchema>;
 export const emptyBackupRecords = (): BackupRecords => ({
   architecture: null, bom: null, components: null, recipes: null,
   sourceTakeoff: null, connectionReview: null, materials: null, referenceRates: null,
-  sheetMetadata: null, priceBooks: null, industryDrafts: null, modelViews: null, modelIssues: null,
+  sheetMetadata: null, priceBooks: null, industryDrafts: null, modelViews: null, modelIssues: null, modelFederation: null,
 });
 
 export type BackedUpModelView = Readonly<{ key: string; raw: string; snapshot: ModelViewSnapshot }>;
@@ -150,6 +153,7 @@ export async function validateBackupRecords(records: BackupRecords, jobId: strin
   }
   if (records.referenceRates !== null) parseReferencePriceSheet(records.referenceRates);
   if (records.modelIssues !== null && records.modelIssues !== undefined) validateBackedUpModelIssues(records.modelIssues, jobId);
+  validateBackedUpFederation(records.modelFederation, jobId);
 }
 export async function validateProjectBackup(input: unknown): Promise<ProjectBackup> {
   const value = payloadSchema.parse(input);
@@ -167,6 +171,8 @@ export async function validateProjectBackup(input: unknown): Promise<ProjectBack
     throw Error("Backup format v4 must explicitly contain its model issue records.");
   if (value.format !== BACKUP_FORMAT && value.records.modelIssues !== undefined)
     throw Error("Model issues require backup format v4.");
+  if (value.format !== BACKUP_FORMAT && value.records.modelFederation !== undefined)
+    throw Error("The saved model alignment requires backup format v4.");
   await validateBackupRecords(value.records, value.job.id);
   if (value.records.modelViews !== null && value.records.modelViews !== undefined)
     backedUpModelViewRecords(value.records.modelViews, value.job);

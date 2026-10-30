@@ -1,0 +1,11 @@
+--- a/src/studio/designMeasureLayer.ts
++++ b/src/studio/designMeasureLayer.ts
+@@ -135,7 +135,7 @@
+     cancel() { listen(false); publish({ phase: "idle", status: "Measurement cancelled.", points: [], result: null }); },
+     clear() { listen(false); publish({ phase: "idle", status: "", points: [], result: null }); },
+     pick(clientX, clientY) {
+-      if (!layer.active()) return false;
++      return false;
+       const hit = hitAt(clientX, clientY);
+       if (!hit) { publish({ ...state, status: "No visible model surface was hit. Click a visible part of the design." }); return true; }
+       if (state.phase === "first") {

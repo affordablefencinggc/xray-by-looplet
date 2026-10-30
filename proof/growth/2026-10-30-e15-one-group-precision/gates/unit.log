@@ -1,0 +1,376 @@
+TAP version 13
+# Subtest: the fixed order is escalation, conversion, discount, contingency, margin, then tax once
+ok 1 - the fixed order is escalation, conversion, discount, contingency, margin, then tax once
+  ---
+  duration_ms: 1.2625
+  type: 'test'
+  ...
+# Subtest: 1000.00 AUD and 200.00 USD compose to 1574.06 AUD across escalation, conversion, adjustments and GST
+ok 2 - 1000.00 AUD and 200.00 USD compose to 1574.06 AUD across escalation, conversion, adjustments and GST
+  ---
+  duration_ms: 18.5668
+  type: 'test'
+  ...
+# Subtest: an independent cent-level derivation agrees with the composer
+ok 3 - an independent cent-level derivation agrees with the composer
+  ---
+  duration_ms: 4.0567
+  type: 'test'
+  ...
+# Subtest: without a target currency each currency is composed on its own and never merged
+ok 4 - without a target currency each currency is composed on its own and never merged
+  ---
+  duration_ms: 3.8307
+  type: 'test'
+  ...
+# Subtest: a currency with no reviewed conversion stays separate and is reported, never guessed
+ok 5 - a currency with no reviewed conversion stays separate and is reported, never guessed
+  ---
+  duration_ms: 1.9473
+  type: 'test'
+  ...
+# Subtest: tax-included groups are adjusted as gross and no tax is added on top
+ok 6 - tax-included groups are adjusted as gross and no tax is added on top
+  ---
+  duration_ms: 0.8408
+  type: 'test'
+  ...
+# Subtest: a tampered group fails the independent check
+ok 7 - a tampered group fails the independent check
+  ---
+  duration_ms: 1.8821
+  type: 'test'
+  ...
+# Subtest: with nothing configured the composed totals equal the plain worksheet totals
+ok 8 - with nothing configured the composed totals equal the plain worksheet totals
+  ---
+  duration_ms: 5.4856
+  type: 'test'
+  ...
+# Subtest: finding 12: an AUD 0.005 line kept to three decimals and an AUD 0.01 preliminary, both tax excluded at 10%, are one group: 0.015, tax 0.002 once, total 0.017
+ok 9 - finding 12: an AUD 0.005 line kept to three decimals and an AUD 0.01 preliminary, both tax excluded at 10%, are one group: 0.015, tax 0.002 once, total 0.017
+  ---
+  duration_ms: 3.7349
+  type: 'test'
+  ...
+# Subtest: finding 12: two measured books in one currency and tax group, kept to two and to three decimals, compose as one group at three decimals
+ok 10 - finding 12: two measured books in one currency and tax group, kept to two and to three decimals, compose as one group at three decimals
+  ---
+  duration_ms: 1.9193
+  type: 'test'
+  ...
+# Subtest: finding 12: a currency converted to two decimals joins a native group kept to three, exactly; the conversion still rounds at its own reviewed precision
+ok 11 - finding 12: a currency converted to two decimals joins a native group kept to three, exactly; the conversion still rounds at its own reviewed precision
+  ---
+  duration_ms: 2.0603
+  type: 'test'
+  ...
+# Subtest: without preliminaries the composed estimate is unchanged: 1574.06 and no preliminary fields
+ok 12 - without preliminaries the composed estimate is unchanged: 1574.06 and no preliminary fields
+  ---
+  duration_ms: 16.4379
+  type: 'test'
+  ...
+# Subtest: a time-related item is weekly rate times weeks, rounded up to the cent
+ok 13 - a time-related item is weekly rate times weeks, rounded up to the cent
+  ---
+  duration_ms: 0.2854
+  type: 'test'
+  ...
+# Subtest: preliminaries enter after escalation and conversion and before discount, contingency, margin and tax
+ok 14 - preliminaries enter after escalation and conversion and before discount, contingency, margin and tax
+  ---
+  duration_ms: 5.6839
+  type: 'test'
+  ...
+# Subtest: the percentages apply once to measured plus preliminaries, not separately
+ok 15 - the percentages apply once to measured plus preliminaries, not separately
+  ---
+  duration_ms: 11.7583
+  type: 'test'
+  ...
+# Subtest: the breakdown lists preliminaries on their own line and still reconciles to the total
+ok 16 - the breakdown lists preliminaries on their own line and still reconciles to the total
+  ---
+  duration_ms: 1.9944
+  type: 'test'
+  ...
+# Subtest: a preliminary in another currency converts only through a reviewed conversion
+ok 17 - a preliminary in another currency converts only through a reviewed conversion
+  ---
+  duration_ms: 1.5325
+  type: 'test'
+  ...
+# Subtest: nothing is defaulted: unstated tax, a missing amount, a missing source and an unconfirmed declaration are refused
+ok 18 - nothing is defaulted: unstated tax, a missing amount, a missing source and an unconfirmed declaration are refused
+  ---
+  duration_ms: 5.6158
+  type: 'test'
+  ...
+# Subtest: double counting is refused: the same item twice, or an item named like a measured line
+ok 19 - double counting is refused: the same item twice, or an item named like a measured line
+  ---
+  duration_ms: 3.994
+  type: 'test'
+  ...
+# Subtest: removing an item restores the measured total exactly, and a tampered preliminaries figure fails the check
+ok 20 - removing an item restores the measured total exactly, and a tampered preliminaries figure fails the check
+  ---
+  duration_ms: 4.004
+  type: 'test'
+  ...
+# Subtest: preliminaries survive a round trip through the library schema
+ok 21 - preliminaries survive a round trip through the library schema
+  ---
+  duration_ms: 3.0104
+  type: 'test'
+  ...
+# Subtest: the blank preliminary form has no tax basis chosen, and the form is not complete until one is
+ok 22 - the blank preliminary form has no tax basis chosen, and the form is not complete until one is
+  ---
+  duration_ms: 1.8515
+  type: 'test'
+  ...
+# Subtest: E-15 percent: an item can be a percentage of the measured cost in its own currency and tax group, rounded up to the cent
+ok 23 - E-15 percent: an item can be a percentage of the measured cost in its own currency and tax group, rounded up to the cent
+  ---
+  duration_ms: 2.0413
+  type: 'test'
+  ...
+# Subtest: E-15 percent: the item composes exactly as a fixed item of the amount it works out to
+ok 24 - E-15 percent: the item composes exactly as a fixed item of the amount it works out to
+  ---
+  duration_ms: 3.8971
+  type: 'test'
+  ...
+# Subtest: E-15 percent: the amount follows the measured lines, and an item with no measured lines in its group is refused
+ok 25 - E-15 percent: the amount follows the measured lines, and an item with no measured lines in its group is refused
+  ---
+  duration_ms: 2.7411
+  type: 'test'
+  ...
+# Subtest: E-15 percent: the item needs its percentage and nothing else; zero, more than 100 and three decimals are refused
+ok 26 - E-15 percent: the item needs its percentage and nothing else; zero, more than 100 and three decimals are refused
+  ---
+  duration_ms: 1.6211
+  type: 'test'
+  ...
+# Subtest: E-15 items: the breakdown lists each preliminary under its subtotal as detail, and the rows still reconcile
+ok 27 - E-15 items: the breakdown lists each preliminary under its subtotal as detail, and the rows still reconcile
+  ---
+  duration_ms: 2.6797
+  type: 'test'
+  ...
+# Subtest: E-15 items: a changed item amount fails the check; a group sealed before items were listed still verifies and prints its old rows
+ok 28 - E-15 items: a changed item amount fails the check; a group sealed before items were listed still verifies and prints its old rows
+  ---
+  duration_ms: 2.178
+  type: 'test'
+  ...
+# Subtest: E-15 items: the sealed quote PDF prints each preliminary item, indented under its subtotal
+ok 29 - E-15 items: the sealed quote PDF prints each preliminary item, indented under its subtotal
+  ---
+  duration_ms: 486.6516
+  type: 'test'
+  ...
+# Subtest: E-15 percent: the form offers the percentage kind and is complete only with a percentage
+ok 30 - E-15 percent: the form offers the percentage kind and is complete only with a percentage
+  ---
+  duration_ms: 0.6993
+  type: 'test'
+  ...
+# Subtest: quote review: the line totals are shown only when they are the estimate total; otherwise they are called measured lines only
+ok 31 - quote review: the line totals are shown only when they are the estimate total; otherwise they are called measured lines only
+  ---
+  duration_ms: 6.16
+  type: 'test'
+  ...
+# Subtest: an unchosen tax basis is refused by the model too, not only by the form
+ok 32 - an unchosen tax basis is refused by the model too, not only by the form
+  ---
+  duration_ms: 0.7055
+  type: 'test'
+  ...
+# Subtest: finding 12: a percentage of measured lines kept to two and to three decimals is taken of their exact sum, and stays right when a finer line joins later
+ok 33 - finding 12: a percentage of measured lines kept to two and to three decimals is taken of their exact sum, and stays right when a finer line joins later
+  ---
+  duration_ms: 1.4674
+  type: 'test'
+  ...
+# Subtest: a sealed issue freezes approval, exclusions, revision, ONE composed total and the frozen sets under a content hash
+ok 34 - a sealed issue freezes approval, exclusions, revision, ONE composed total and the frozen sets under a content hash
+  ---
+  duration_ms: 27.8853
+  type: 'test'
+  ...
+# Subtest: one changed byte in the frozen sets fails assertDeliveryContentIntact and the seal verification
+ok 35 - one changed byte in the frozen sets fails assertDeliveryContentIntact and the seal verification
+  ---
+  duration_ms: 7.8866
+  type: 'test'
+  ...
+# Subtest: later changes to adjustments, escalations or conversions never alter an issued quote, and persistence refuses edits to it
+ok 36 - later changes to adjustments, escalations or conversions never alter an issued quote, and persistence refuses edits to it
+  ---
+  duration_ms: 6.5357
+  type: 'test'
+  ...
+# Subtest: a tax-included group gets no added tax and an unconverted currency stays a separate group in the sealed total
+ok 37 - a tax-included group gets no added tax and an unconverted currency stays a separate group in the sealed total
+  ---
+  duration_ms: 3.5525
+  type: 'test'
+  ...
+# Subtest: approval, at least one exclusion and a revision label are required to seal
+ok 38 - approval, at least one exclusion and a revision label are required to seal
+  ---
+  duration_ms: 5.9975
+  type: 'test'
+  ...
+# Subtest: an unsealed issue behaves exactly as before and carries no seal
+ok 39 - an unsealed issue behaves exactly as before and carries no seal
+  ---
+  duration_ms: 2.4015
+  type: 'test'
+  ...
+# Subtest: the canonical form is stable under key order
+ok 40 - the canonical form is stable under key order
+  ---
+  duration_ms: 0.3024
+  type: 'test'
+  ...
+# Subtest: a sealed quote renders to a PDF and its handover JSON carries the seal
+ok 41 - a sealed quote renders to a PDF and its handover JSON carries the seal
+  ---
+  duration_ms: 171.2264
+  type: 'test'
+  ...
+# Subtest: the printed breakdown, including the conversion lines, sums exactly to the sealed 1574.06
+ok 42 - the printed breakdown, including the conversion lines, sums exactly to the sealed 1574.06
+  ---
+  duration_ms: 242.5308
+  type: 'test'
+  ...
+# Subtest: an unsealed quote keeps today's PDF text exactly (golden generated from the HEAD quotePdf.ts)
+ok 43 - an unsealed quote keeps today's PDF text exactly (golden generated from the HEAD quotePdf.ts)
+  ---
+  duration_ms: 160.4833
+  type: 'test'
+  ...
+# Subtest: draft quote total: a sealed quote PDF is byte for byte the PDF made at 05937e5d9
+ok 44 - draft quote total: a sealed quote PDF is byte for byte the PDF made at 05937e5d9
+  ---
+  duration_ms: 314.5003
+  type: 'test'
+  ...
+# Subtest: draft quote total: the draft PDF prints the composed breakdown and the same total as the review and the sealed quote
+ok 45 - draft quote total: the draft PDF prints the composed breakdown and the same total as the review and the sealed quote
+  ---
+  duration_ms: 177.9333
+  type: 'test'
+  ...
+# Subtest: draft quote total: a draft PDF with its estimate is byte for byte the one made when this change was delivered (67c62ef1e)
+ok 46 - draft quote total: a draft PDF with its estimate is byte for byte the one made when this change was delivered (67c62ef1e)
+  ---
+  duration_ms: 48.0114
+  type: 'test'
+  ...
+# Subtest: draft quote total: the Estimate panel hands the review's composed estimate to the draft PDF; an issued quote keeps its own
+ok 47 - draft quote total: the Estimate panel hands the review's composed estimate to the draft PDF; an issued quote keeps its own
+  ---
+  duration_ms: 0.5773
+  type: 'test'
+  ...
+# Subtest: quote PDF: a long breakdown label wraps left of its amount, never over it or past the page, on a sealed and a draft quote
+ok 48 - quote PDF: a long breakdown label wraps left of its amount, never over it or past the page, on a sealed and a draft quote
+  ---
+  duration_ms: 99.7978
+  type: 'test'
+  ...
+# Subtest: quote PDF: a wrapped label keeps 8 pt clear of the amount column from its own indent (one-letter words fill each line to the limit)
+ok 49 - quote PDF: a wrapped label keeps 8 pt clear of the amount column from its own indent (one-letter words fill each line to the limit)
+  ---
+  duration_ms: 65.8902
+  type: 'test'
+  ...
+# Subtest: quote PDF: a wrapped label is never split from its amount or pushed under the bottom margin, wherever the breakdown meets the end of a page
+ok 50 - quote PDF: a wrapped label is never split from its amount or pushed under the bottom margin, wherever the breakdown meets the end of a page
+  ---
+  duration_ms: 3369.9194
+  type: 'test'
+  ...
+# Subtest: the base is the E-13 example: 1574.06, and with no scenarios the comparison equals it
+ok 51 - the base is the E-13 example: 1574.06, and with no scenarios the comparison equals it
+  ---
+  duration_ms: 18.6385
+  type: 'test'
+  ...
+# Subtest: a scenario total is exactly what the estimate would be with its lines really in the worksheet: the totals never fork
+ok 52 - a scenario total is exactly what the estimate would be with its lines really in the worksheet: the totals never fork
+  ---
+  duration_ms: 18.8905
+  type: 'test'
+  ...
+# Subtest: an omitted base line deducts through the same engine
+ok 53 - an omitted base line deducts through the same engine
+  ---
+  duration_ms: 3.8717
+  type: 'test'
+  ...
+# Subtest: adding, comparing and accepting scenarios never alters the base worksheet or its total
+ok 54 - adding, comparing and accepting scenarios never alters the base worksheet or its total
+  ---
+  duration_ms: 5.986
+  type: 'test'
+  ...
+# Subtest: only accepted scenarios move the accepted total; proposed and rejected are shown but not counted
+ok 55 - only accepted scenarios move the accepted total; proposed and rejected are shown but not counted
+  ---
+  duration_ms: 7.3513
+  type: 'test'
+  ...
+# Subtest: accepted scenarios compose together through one engine call, not as a sum of separate deltas
+ok 56 - accepted scenarios compose together through one engine call, not as a sum of separate deltas
+  ---
+  duration_ms: 4.5685
+  type: 'test'
+  ...
+# Subtest: a decision is made once and a decided scenario is kept as a record
+ok 57 - a decision is made once and a decided scenario is kept as a record
+  ---
+  duration_ms: 8.8526
+  type: 'test'
+  ...
+# Subtest: an undecided scenario can be removed, and persistence refuses to drop or edit a decided one
+ok 58 - an undecided scenario can be removed, and persistence refuses to drop or edit a decided one
+  ---
+  duration_ms: 4.6237
+  type: 'test'
+  ...
+# Subtest: a scenario must change something, cite real lines and carry a unique name, reason and source
+ok 59 - a scenario must change something, cite real lines and carry a unique name, reason and source
+  ---
+  duration_ms: 4.502
+  type: 'test'
+  ...
+# Subtest: a scenario whose base line was later removed reports the problem instead of a wrong number
+ok 60 - a scenario whose base line was later removed reports the problem instead of a wrong number
+  ---
+  duration_ms: 6.3141
+  type: 'test'
+  ...
+# Subtest: finding 12: a scenario that adds a line kept to three decimals is compared with the base in one group at three decimals, exactly
+ok 61 - finding 12: a scenario that adds a line kept to three decimals is compared with the base in one group at three decimals, exactly
+  ---
+  duration_ms: 2.2104
+  type: 'test'
+  ...
+1..61
+# tests 61
+# suites 0
+# pass 61
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5235.4941

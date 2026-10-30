@@ -10,6 +10,7 @@ import { LEGACY_REFERENCE_PRICE_SHEET_KEY, referencePriceSheetKey } from "./pric
 import { modelViewRecordKey } from "./modelViewSnapshot.ts";
 import { parseStoredModelViewRecord } from "./modelViewSnapshot.ts";
 import { createModelIssue, modelIssueArchive, modelIssueStorageKey } from "./modelIssues.ts";
+import { createFederationRecord, federationStorageKey } from "./modelFederation.ts";
 import { inspectPlanBytes } from "./documents.ts";
 import { encodeBackupBytes } from "./projectBackup.ts";
 import { priceBookKey } from "./pricing/priceBooks.ts";
@@ -188,6 +189,28 @@ test("planner restores project model issues and preserves them for older package
   const old = structuredClone(backup); old.format = BACKUP_PREVIOUS_FORMAT; delete old.records.modelIssues;
   assert.equal((await planRestoreMutations(old, false, read)).some(item => item.key === key), false,
     "a v3 package that predates model issues leaves any current issue data untouched");
+});
+
+test("planner restores the saved model alignment, clears it for an explicit none, and preserves it for packages that omitted the record", async () => {
+  const target = createDefaultJob(), current = { ...target, revision: target.revision + 1 };
+  const record = createFederationRecord(target.id, [
+    { modelId: "designed", title: "Design", sourceSha256: "a".repeat(64), sceneSha256: "1".repeat(64), version: "rev A", discipline: "Architecture", units: "m", origin: [0, 0, 0], rotationDeg: [0, 0, 0] },
+    { modelId: "caroline", title: "Caroline", sourceSha256: "b".repeat(64), sceneSha256: "2".repeat(64), version: "issue 1", discipline: "Structure", units: "m", origin: [30, 0.5, -8], rotationDeg: [0, 90, 0] }], "2026-10-30T10:00:00.000Z");
+  const key = federationStorageKey(target.id), existing = JSON.stringify({ ...record, savedAt: "2026-10-01T00:00:00.000Z" });
+  const backup: ProjectBackup = { format: BACKUP_FORMAT, createdAt: new Date().toISOString(), name: "Alignment", job: target, records: { ...emptyBackupRecords(), modelFederation: JSON.stringify(record) }, assets: [] };
+  const read = async (_storage: string, address: string) => address === FENCING_JOB_STORAGE_KEY ? JSON.stringify(current) : address === key ? existing : null;
+  const mutations = await planRestoreMutations(backup, false, read);
+  assert.equal(mutations.find(item => item.key === key)?.before, existing);
+  assert.equal(mutations.find(item => item.key === key)?.after, backup.records.modelFederation);
+  const operation: RestoreOperation = { ...harness().saved(), phase: "prepared", backup: JSON.stringify(backup),
+    plan: { mutations, recoveryBackupId: crypto.randomUUID(), targetId: target.id, targetName: target.name } };
+  await validateRestorePlan(operation, backup);
+  const none = structuredClone(backup); none.records.modelFederation = null;
+  assert.equal((await planRestoreMutations(none, false, read)).find(item => item.key === key)?.after, null, "an explicit none clears the saved alignment");
+  const omitted = structuredClone(backup); delete omitted.records.modelFederation;
+  assert.equal((await planRestoreMutations(omitted, false, read)).some(item => item.key === key), false, "an omitted record leaves the current alignment untouched");
+  const foreign = structuredClone(backup); foreign.records.modelFederation = JSON.stringify({ ...record, projectId: "another-project" });
+  await assert.rejects(planRestoreMutations(foreign, false, read), /different project/);
 });
 
 test("industry restore distinguishes missing snapshots from explicit absence and exact saved inputs", async () => {

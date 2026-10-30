@@ -1,0 +1,40 @@
+✖ R-09 design layer: two clicks near two corners measure the corner-to-corner distance, hand-checked (4.7353ms)
+✔ R-09 design layer: a click in the middle of a face keeps the surface point, a click off the model picks nothing (0.8255ms)
+✔ R-09 design layer: it refuses without the design's scale or while a view that displaces parts is on, and cancel and Escape end it (0.856ms)
+✔ R-09 design layer: a hit the section or cut-away has clipped away is not a point on the displayed model (0.4885ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 303.2901
+
+✖ failing tests:
+
+test at src\studio\designMeasureLayer.test.ts:28:1
+✖ R-09 design layer: two clicks near two corners measure the corner-to-corner distance, hand-checked (4.7353ms)
+  AssertionError [ERR_ASSERTION]: snapped to the corner, not the surface point 5 px away
+  + actual - expected
+  
+    [
+  +   0.05,
+  +   0.04,
+  -   0,
+  -   0,
+      0.2
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/designMeasureLayer.test.ts:36:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 0.05, 0.04, 0.2 ],
+    expected: [ 0, 0, 0.2 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

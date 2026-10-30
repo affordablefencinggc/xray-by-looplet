@@ -1,0 +1,74 @@
+{
+  "note": "Each mutation applied alone to the committed source, the cost control suite run, the file restored byte for byte.",
+  "suites": [
+    "src/studio/pricing/costControl.test.ts"
+  ],
+  "baseline": {
+    "tests": 21,
+    "pass": 21
+  },
+  "total": 4,
+  "red": 4,
+  "afterRestore": {
+    "tests": 21,
+    "pass": 21,
+    "fail": 0
+  },
+  "mutations": [
+    {
+      "name": "the cost to date is held as a number again",
+      "file": "src/studio/pricing/costControl.ts",
+      "from": "costToDate: toText(spent), costToDateMinor: spent,",
+      "to": "costToDate: toText(spent), costToDateMinor: Number(spent) as unknown as bigint,",
+      "red": true,
+      "failCount": 6,
+      "failingTests": [
+        "approved variations and costs reconcile: cost-to-complete is the approved total minus cost to date",
+        "spending beyond the approved total is flagged as an overrun with a negative cost-to-complete",
+        "a sealed quote with two tax groups in one currency measures against both: 1650.00 + 3000.00 = 4650.00, with the parts listed",
+        "E-14 forecast: forecast final cost is the cost to date plus the estimate to complete, and the variance is against the approved total",
+        "E-14 forecast: the latest forecast counts and earlier ones are kept; a cost recorded after it is flagged, not counted twice",
+        "Codex A finding 14: aggregate cents above Number.MAX_SAFE_INTEGER stay exact (91 costs of AUD 999999999999.99, then a forecast of 0 to complete)"
+      ]
+    },
+    {
+      "name": "the forecast final cost is held as a number again",
+      "file": "src/studio/pricing/costControl.ts",
+      "from": "forecastFinal: toText(final), forecastFinalMinor: final,",
+      "to": "forecastFinal: toText(final), forecastFinalMinor: Number(final) as unknown as bigint,",
+      "red": true,
+      "failCount": 4,
+      "failingTests": [
+        "E-14 forecast: forecast final cost is the cost to date plus the estimate to complete, and the variance is against the approved total",
+        "E-14 forecast: the latest forecast counts and earlier ones are kept; a cost recorded after it is flagged, not counted twice",
+        "E-14 forecast: the independent check catches a tampered forecast",
+        "Codex A finding 14: aggregate cents above Number.MAX_SAFE_INTEGER stay exact (91 costs of AUD 999999999999.99, then a forecast of 0 to complete)"
+      ]
+    },
+    {
+      "name": "the check rounds the cost to date through a number before comparing its text",
+      "file": "src/studio/pricing/costControl.ts",
+      "from": "&& r.costToDate === toText(spent)",
+      "to": "&& r.costToDate === toText(BigInt(Number(spent)))",
+      "red": true,
+      "failCount": 1,
+      "failingTests": [
+        "Codex A finding 14: aggregate cents above Number.MAX_SAFE_INTEGER stay exact (91 costs of AUD 999999999999.99, then a forecast of 0 to complete)"
+      ]
+    },
+    {
+      "name": "the check compares the forecast copies with plain JSON",
+      "file": "src/studio/pricing/costControl.ts",
+      "from": "&& exactJson(r.forecast) === exactJson(r.forecasts.at(-1) ?? null);",
+      "to": "&& JSON.stringify(r.forecast) === JSON.stringify(r.forecasts.at(-1) ?? null);",
+      "red": true,
+      "failCount": 4,
+      "failingTests": [
+        "E-14 forecast: forecast final cost is the cost to date plus the estimate to complete, and the variance is against the approved total",
+        "E-14 forecast: the latest forecast counts and earlier ones are kept; a cost recorded after it is flagged, not counted twice",
+        "E-14 forecast: the independent check catches a tampered forecast",
+        "Codex A finding 14: aggregate cents above Number.MAX_SAFE_INTEGER stay exact (91 costs of AUD 999999999999.99, then a forecast of 0 to complete)"
+      ]
+    }
+  ]
+}

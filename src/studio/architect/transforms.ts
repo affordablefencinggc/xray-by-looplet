@@ -188,6 +188,8 @@ export function transformSelection(p: ArchitectProject, ids: readonly string[], 
   for (const l of q.lines) if (take(l.id)) { l.a = at(l.a); l.b = at(l.b); }
   for (const e of q.polylines ?? []) if (take(e.id)) e.points = e.points.map(at);
   for (const e of q.splines ?? []) if (take(e.id)) e.controlPoints = e.controlPoints.map(at);
+  // C-10: a block instance moves by its place; a turn adds to its turn and a scale multiplies its scale (one scale in both directions).
+  for (const i of q.blockInstances ?? []) if (take(i.id)) { i.at = at(i.at); if (t.kind === "rotate") i.rotation = r6(i.rotation + t.degrees); if (t.kind === "scale") i.scale = r6(i.scale * t.factor); }
   for (const c of q.circles) if (take(c.id)) { c.center = at(c.center); if (t.kind === "scale") c.radius = r6(c.radius * t.factor); }
   for (const a of q.arcs) {
     if (!take(a.id)) continue;
@@ -288,6 +290,7 @@ function copyOnce(q: ArchitectProject, p: ArchitectProject, sorted: Sorted, at: 
   for (const l of p.lines) if (moving.has(l.id)) { const copy = fresh(l); copy.a = at(l.a); copy.b = at(l.b); q.lines.push(copy); created.push(copy.id); }
   for (const e of p.polylines ?? []) if (moving.has(e.id)) { const copy = fresh(e); copy.points = e.points.map(at); (q.polylines ??= []).push(copy); created.push(copy.id); }
   for (const e of p.splines ?? []) if (moving.has(e.id)) { const copy = fresh(e); copy.controlPoints = e.controlPoints.map(at); (q.splines ??= []).push(copy); created.push(copy.id); }
+  for (const i of p.blockInstances ?? []) if (moving.has(i.id)) { const copy = fresh(i); copy.at = at(i.at); copy.rotation = r6(i.rotation + (radians * 180) / Math.PI); copy.values = { ...i.values }; (q.blockInstances ??= []).push(copy); created.push(copy.id); }
   for (const c of p.circles) if (moving.has(c.id)) { const copy = fresh(c); copy.center = at(c.center); q.circles.push(copy); created.push(copy.id); }
   for (const a of p.arcs) if (moving.has(a.id)) { const copy = fresh(a); copy.center = at(a.center); copy.startAngle = a.startAngle + radians; copy.endAngle = a.endAngle + radians; q.arcs.push(copy); created.push(copy.id); }
   for (const r of p.roomTags) if (moving.has(r.id)) { const copy = fresh(r); copy.point = at(r.point); q.roomTags.push(copy); created.push(copy.id); }
@@ -345,6 +348,7 @@ export function selectionCentre(p: ArchitectProject, ids: readonly string[]): Po
   for (const e of p.splines ?? []) if (chosen.has(e.id)) points.push(...flattenSpline(e));
   for (const c of [...p.circles, ...p.arcs]) if (chosen.has(c.id)) points.push([c.center[0] - c.radius, c.center[1] - c.radius], [c.center[0] + c.radius, c.center[1] + c.radius]);
   for (const r of p.roomTags) if (chosen.has(r.id)) points.push(r.point);
+  for (const i of p.blockInstances ?? []) if (chosen.has(i.id)) points.push(i.at);
   for (const d of p.freeDimensions ?? []) if (chosen.has(d.id)) points.push(d.a, d.b);
   if (chosen.has(SECTION_ID)) points.push(p.section.a, p.section.b);
   if (!points.length) return null;

@@ -1,0 +1,72 @@
+▶ portable main workspace backups
+  ✔ keeps v1, v2 and v3 packages readable while version-binding newer records (37.5139ms)
+  ✖ version-binds the saved model alignment, keeps it optional in v4 and refuses another project's or damaged one (7.3443ms)
+  ✔ captures only validated recorded views bound to the backed-up project's current document hashes (8.4965ms)
+  ✔ keeps model issues bound to their exact saved view and preserves threaded comments (9.3491ms)
+  ✔ backs up and restores model issues only with their matching project and model view (8.5668ms)
+  ✔ round-trips source-bound sheet organisation and job-bound pricing without accepting mismatched records (9.4189ms)
+  ✔ round-trips two source documents, inactive-plan photo evidence and the full architectural design (5.8873ms)
+  ✔ captures and restores an explicitly confirmed source-drawing revision chain with its project (8.3686ms)
+  ✔ round-trips supporting-document evidence bound to the exact registered drawing issue (14.0115ms)
+  ✔ preserves every authored sheet layout, active selection, managed order and archived sheet through capture and parsing (10.8368ms)
+  ✔ refuses a missing inactive-plan photo instead of producing an incomplete backup (2.5737ms)
+  ✔ rejects missing plans, duplicate assets and unreferenced assets (2.8598ms)
+  ✔ rejects modified source bytes, mismatched MIME types and page counts (5.2415ms)
+  ✔ rejects an oversized original before the restore port opens the IndexedDB asset store (13.5205ms)
+  ✔ rejects invalid encoding, future formats and unexpected top-level data (5.0431ms)
+  ✔ rejects another project's design and corrupt saved modules (5.3311ms)
+  ✔ rejects a schema-valid component inventory belonging to another project (3.8135ms)
+  ✔ rejects changes to the job or another saved module during capture (6.0753ms)
+  ✔ rejects a job change that completes during the final asynchronous module read (3.8026ms)
+  ✔ refuses a removed or silently changed original even when job and module records stay unchanged (3.4082ms)
+  ✔ rechecks inactive-document photo bytes before returning the package (3.0602ms)
+  ✔ does not conceal a stored original's wrong identity, kind or byte length (6.8021ms)
+  ✔ refuses plan bytes returned from a different project namespace (2.8942ms)
+  ✔ accepts an empty job with clear zero-original coverage and trims its backup label (0.5832ms)
+✖ portable main workspace backups (187.6218ms)
+✔ captures industry drafts, validates project identity and retains omitted legacy records (6.3439ms)
+▶ B-09 the Not included list names every record family a backup leaves behind
+  ✔ names assistant conversations (IndexedDB xray-chat-history-v1) (0.2711ms)
+  ✔ names assistant context notes (IndexedDB xray-assistant-context-v1) (0.0472ms)
+  ✔ names assistant files (IndexedDB xray-assistant-files-v1) (0.0335ms)
+  ✔ names assistant task records (IndexedDB xray-governed-work-v1) (0.0269ms)
+  ✔ names saved site models (IndexedDB xray-project-sites-v1) (0.0665ms)
+  ✔ names framing defaults (xray:framing-defaults:v3:<id>) (0.0516ms)
+  ✔ names workspace colour and layout (xray:project-workspace-settings:v1:<id>, xray:top-row:v2:...) (0.0319ms)
+  ✔ names the last screen shown (xray:last-pane:v1:<id>, xray:design-mode:v1:<id>) (0.036ms)
+  ✔ names 3D view display settings (xray.model-section/v1, xray.model-visibility/v1) (0.0349ms)
+  ✔ names the design's undo history (xray:architect:history:v1:<id>) (0.0342ms)
+  ✔ names project reference rates unless chosen in the restore review (xray:reference-price-sheet:v2:<id>) (0.0403ms)
+  ✔ names source-model location notes and appearance settings (0.034ms)
+✔ B-09 the Not included list names every record family a backup leaves behind (0.887ms)
+▶ Q-12 importing a file that is not a backup says so in words
+  ✔ a text file named .json (0.2216ms)
+  ✔ a JSON file that is not a backup (0.4959ms)
+  ✔ an empty file (0.1179ms)
+  ✔ a refusal that is already in plain words is kept (0.2631ms)
+  ✔ never shows the parser's own sentence (0.4975ms)
+✔ Q-12 importing a file that is not a backup says so in words (1.8346ms)
+ℹ tests 42
+ℹ suites 3
+ℹ pass 41
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1202.3995
+
+✖ failing tests:
+
+test at src\studio\projectBackup.test.ts:75:3
+✖ version-binds the saved model alignment, keeps it optional in v4 and refuses another project's or damaged one (7.3443ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection: xray.workspace-backup/v3
+      at async TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/projectBackup.test.ts:90:7)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /alignment.*backup format v4/i,
+    operator: 'rejects',
+    diff: 'simple'
+  }

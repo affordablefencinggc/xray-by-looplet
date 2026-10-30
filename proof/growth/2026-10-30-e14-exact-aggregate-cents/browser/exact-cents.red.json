@@ -1,0 +1,228 @@
+{
+  "schema": "xray.e14-exact-aggregate-cents/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "expect-red",
+  "startedAt": "2026-10-30T01:14:57.065Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "30fab33e2b99cf17ef8f6d595afc26fc360239c5",
+    "subject": "fix(E-14, Codex A finding 14): every cent figure of the cost reconciliation is a bigint, so an aggregate past Number.MAX_SAFE_INTEGER stays exact. 91 schema-valid costs of AUD 999999999999.99 and a forecast of 0 to complete add to 9099999999999909 cents; held as a number that lost cents and the independent check refused the reconciliation (the panel showed DOES NOT RECONCILE). The check now re-derives every total in exact integer cents and compares forecast copies with bigint-aware JSON; the panel shows only the decimal texts, which are unchanged; tamper tests move to bigint cents # checkpoint: finding14-exact-cents-h0",
+    "changes": "M src/studio/pricing/costControl.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "setup-sealed-quote-is-the-original-budget",
+              "pass": true,
+              "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"0.00\",\"Approved total\":\"1143.99\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"1143.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"No forecast yet\",\"Forecast variance\":\"-\"}"
+            },
+            {
+              "id": "ninety-one-costs-recorded-through-the-form",
+              "pass": true,
+              "text": "91 cost lines in 167 s"
+            },
+            {
+              "id": "the-figures-are-exact-to-the-cent",
+              "pass": true,
+              "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"0.00\",\"Approved total\":\"1143.99\",\"Cost to date\":\"90999999999999.09\",\"Cost to complete\":\"-90999999998855.10\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"90999999999999.09\",\"Forecast variance\":\"-90999999998855.10 (over the approved total)\"}"
+            },
+            {
+              "id": "the-independent-check-reconciles",
+              "pass": false,
+              "text": "Quote hash 17d71c792a1ab9b2da9613a5df18a0533bcbaaa4eb822cff0cd58f1550da9431 | DOES NOT RECONCILE"
+            }
+          ],
+          "failure": "desktop-1280x800: the-independent-check-reconciles: Quote hash 17d71c792a1ab9b2da9613a5df18a0533bcbaaa4eb822cff0cd58f1550da9431 | DOES NOT RECONCILE"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "setup-sealed-quote-is-the-original-budget",
+              "pass": true,
+              "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"0.00\",\"Approved total\":\"1143.99\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"1143.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"No forecast yet\",\"Forecast variance\":\"-\"}"
+            },
+            {
+              "id": "ninety-one-costs-recorded-through-the-form",
+              "pass": true,
+              "text": "91 cost lines in 183 s"
+            },
+            {
+              "id": "the-figures-are-exact-to-the-cent",
+              "pass": true,
+              "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"0.00\",\"Approved total\":\"1143.99\",\"Cost to date\":\"90999999999999.09\",\"Cost to complete\":\"-90999999998855.10\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"90999999999999.09\",\"Forecast variance\":\"-90999999998855.10 (over the approved total)\"}"
+            },
+            {
+              "id": "the-independent-check-reconciles",
+              "pass": false,
+              "text": "Quote hash 3ec822fe0f244c0c5dfd1991695a8b2dbe275721f77f31f9faf1d4b6d9bd0f52 | DOES NOT RECONCILE"
+            }
+          ],
+          "failure": "tablet-834x1112: the-independent-check-reconciles: Quote hash 3ec822fe0f244c0c5dfd1991695a8b2dbe275721f77f31f9faf1d4b6d9bd0f52 | DOES NOT RECONCILE"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "after 91 costs of AUD 999999999999.99 and a forecast of 0.00 to complete: the reconciliation figures",
+      "file": "runs-red/desktop-1280x800/01-reconciliation-exact.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 151301,
+      "sha256": "9923891cd4f8700b36f8eb49e4974dc26770feda42f8ae9c677a7d7e73155a73"
+    },
+    {
+      "kind": "the quote hash line under the figures: it says DOES NOT RECONCILE when the independent check refuses the reconciliation",
+      "file": "runs-red/desktop-1280x800/02-quote-hash-line.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 151301,
+      "sha256": "9923891cd4f8700b36f8eb49e4974dc26770feda42f8ae9c677a7d7e73155a73"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 151301,
+      "sha256": "9923891cd4f8700b36f8eb49e4974dc26770feda42f8ae9c677a7d7e73155a73"
+    },
+    {
+      "kind": "after 91 costs of AUD 999999999999.99 and a forecast of 0.00 to complete: the reconciliation figures",
+      "file": "runs-red/tablet-834x1112/01-reconciliation-exact.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 125522,
+      "sha256": "8d032455ac2bb7e961033351959cade03d78e6f5425a4502a41de6940a27086b"
+    },
+    {
+      "kind": "the quote hash line under the figures: it says DOES NOT RECONCILE when the independent check refuses the reconciliation",
+      "file": "runs-red/tablet-834x1112/02-quote-hash-line.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 125522,
+      "sha256": "8d032455ac2bb7e961033351959cade03d78e6f5425a4502a41de6940a27086b"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 125522,
+      "sha256": "8d032455ac2bb7e961033351959cade03d78e6f5425a4502a41de6940a27086b"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "setup-sealed-quote-is-the-original-budget",
+          "pass": true,
+          "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"0.00\",\"Approved total\":\"1143.99\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"1143.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"No forecast yet\",\"Forecast variance\":\"-\"}"
+        },
+        {
+          "id": "ninety-one-costs-recorded-through-the-form",
+          "pass": true,
+          "text": "91 cost lines in 167 s"
+        },
+        {
+          "id": "the-figures-are-exact-to-the-cent",
+          "pass": true,
+          "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"0.00\",\"Approved total\":\"1143.99\",\"Cost to date\":\"90999999999999.09\",\"Cost to complete\":\"-90999999998855.10\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"90999999999999.09\",\"Forecast variance\":\"-90999999998855.10 (over the approved total)\"}"
+        },
+        {
+          "id": "the-independent-check-reconciles",
+          "pass": false,
+          "text": "Quote hash 17d71c792a1ab9b2da9613a5df18a0533bcbaaa4eb822cff0cd58f1550da9431 | DOES NOT RECONCILE"
+        }
+      ],
+      "failure": "desktop-1280x800: the-independent-check-reconciles: Quote hash 17d71c792a1ab9b2da9613a5df18a0533bcbaaa4eb822cff0cd58f1550da9431 | DOES NOT RECONCILE"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "setup-sealed-quote-is-the-original-budget",
+          "pass": true,
+          "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"0.00\",\"Approved total\":\"1143.99\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"1143.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"No forecast yet\",\"Forecast variance\":\"-\"}"
+        },
+        {
+          "id": "ninety-one-costs-recorded-through-the-form",
+          "pass": true,
+          "text": "91 cost lines in 183 s"
+        },
+        {
+          "id": "the-figures-are-exact-to-the-cent",
+          "pass": true,
+          "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"0.00\",\"Approved total\":\"1143.99\",\"Cost to date\":\"90999999999999.09\",\"Cost to complete\":\"-90999999998855.10\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"90999999999999.09\",\"Forecast variance\":\"-90999999998855.10 (over the approved total)\"}"
+        },
+        {
+          "id": "the-independent-check-reconciles",
+          "pass": false,
+          "text": "Quote hash 3ec822fe0f244c0c5dfd1991695a8b2dbe275721f77f31f9faf1d4b6d9bd0f52 | DOES NOT RECONCILE"
+        }
+      ],
+      "failure": "tablet-834x1112: the-independent-check-reconciles: Quote hash 3ec822fe0f244c0c5dfd1991695a8b2dbe275721f77f31f9faf1d4b6d9bd0f52 | DOES NOT RECONCILE"
+    }
+  ],
+  "failure": "desktop-1280x800: the-independent-check-reconciles: Quote hash 17d71c792a1ab9b2da9613a5df18a0533bcbaaa4eb822cff0cd58f1550da9431 | DOES NOT RECONCILE || tablet-834x1112: the-independent-check-reconciles: Quote hash 3ec822fe0f244c0c5dfd1991695a8b2dbe275721f77f31f9faf1d4b6d9bd0f52 | DOES NOT RECONCILE",
+  "finishedAt": "2026-10-30T01:21:21.542Z"
+}

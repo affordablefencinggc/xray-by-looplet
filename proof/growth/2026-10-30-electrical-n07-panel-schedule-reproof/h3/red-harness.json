@@ -1,0 +1,228 @@
+{
+  "schema": "xray.electrical.n07-three-phase-unknown-wording/v1",
+  "mode": "expect-red",
+  "baseUrl": "http://127.0.0.1:8117/",
+  "startedAt": "2026-10-30T00:19:13.942Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "branch": "feature/electrical-n07-panel-schedule-reproof",
+    "commit": "7ffa125d3ef542b6fa724e1fe6419f0ed91a7561",
+    "checkoutCommit": "0c90009174625f5052e34017814ede119b57ebeb",
+    "mode": "scoped expected-red mutation only; source code pin 7ffa125d3ef542b6fa724e1fe6419f0ed91a7561",
+    "fileStatus": "M src/studio/industries/electrical/circuitBoardJoin.ts"
+  },
+  "syntheticInput": {
+    "boardCsv": "board,total ways\nDB-1,3",
+    "loadCsv": "one 3-phase C3 circuit on DB-1 way 1, with way phase not stated"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "synthetic-board-imported",
+          "pass": true,
+          "boardId": "DB-1",
+          "totalWays": 3
+        },
+        {
+          "id": "synthetic-3-phase-way-imported",
+          "pass": true,
+          "circuit": "C3",
+          "circuitPhase": "3-phase",
+          "wayPhase": "not stated"
+        },
+        {
+          "id": "baseline-lacks-arrangement-guidance",
+          "pass": true,
+          "visibleSentence": "Phase comparison for circuit C3 at board DB-1 way 1 could not be checked: circuit phase 3-phase, way phase not stated. This compares the circuits you listed with the ways you gave them. Way numbers and clashes are checked in the board section."
+        },
+        {
+          "id": "synthetic-circuit-and-way-survive-reload",
+          "pass": true
+        },
+        {
+          "id": "baseline-lacks-arrangement-guidance",
+          "pass": true,
+          "visibleSentence": "Phase comparison for circuit C3 at board DB-1 way 1 could not be checked: circuit phase 3-phase, way phase not stated. This compares the circuits you listed with the ways you gave them. Way numbers and clashes are checked in the board section."
+        },
+        {
+          "id": "no-page-width-horizontal-overflow",
+          "pass": true,
+          "overflow": false,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/00-phase-unknown.png",
+          "label": "Baseline only says the 3-phase comparison could not be checked",
+          "bytes": 140130,
+          "sha256": "8c22ee118a5db760311ee4162c4464fd0492a546a047ae25aafbd79e7e8ceddb",
+          "width": 1280,
+          "height": 800,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        },
+        {
+          "file": "runs-red/desktop-1280x800/01-after-reload.png",
+          "label": "Baseline wording remains after reload",
+          "bytes": 140643,
+          "sha256": "667b01f2a10c1573d26aaac0edb73673944812214909a6e53870f5614bcce0a7",
+          "width": 1280,
+          "height": 800,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "synthetic-board-imported",
+          "pass": true,
+          "boardId": "DB-1",
+          "totalWays": 3
+        },
+        {
+          "id": "synthetic-3-phase-way-imported",
+          "pass": true,
+          "circuit": "C3",
+          "circuitPhase": "3-phase",
+          "wayPhase": "not stated"
+        },
+        {
+          "id": "baseline-lacks-arrangement-guidance",
+          "pass": true,
+          "visibleSentence": "Phase comparison for circuit C3 at board DB-1 way 1 could not be checked: circuit phase 3-phase, way phase not stated. This compares the circuits you listed with the ways you gave them. Way numbers and clashes are checked in the board section."
+        },
+        {
+          "id": "synthetic-circuit-and-way-survive-reload",
+          "pass": true
+        },
+        {
+          "id": "baseline-lacks-arrangement-guidance",
+          "pass": true,
+          "visibleSentence": "Phase comparison for circuit C3 at board DB-1 way 1 could not be checked: circuit phase 3-phase, way phase not stated. This compares the circuits you listed with the ways you gave them. Way numbers and clashes are checked in the board section."
+        },
+        {
+          "id": "no-page-width-horizontal-overflow",
+          "pass": true,
+          "overflow": false,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/tablet-834x1112/00-phase-unknown.png",
+          "label": "Baseline only says the 3-phase comparison could not be checked",
+          "bytes": 105335,
+          "sha256": "048e068eb5a77b780a7d1c147fce8cbd6cef437906dcb95cab5c7adc84c4c8af",
+          "width": 834,
+          "height": 1112,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        },
+        {
+          "file": "runs-red/tablet-834x1112/01-after-reload.png",
+          "label": "Baseline wording remains after reload",
+          "bytes": 105110,
+          "sha256": "989643ee47c8e171547b38c78b9961f3c8ed95a0821d6c6e7c14005353fa2ddd",
+          "width": 834,
+          "height": 1112,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-30T00:19:24.553Z",
+  "result": "EXPECTED RED: baseline has no arrangement guidance",
+  "screenshots": [
+    {
+      "file": "runs-red/desktop-1280x800/00-phase-unknown.png",
+      "label": "Baseline only says the 3-phase comparison could not be checked",
+      "bytes": 140130,
+      "sha256": "8c22ee118a5db760311ee4162c4464fd0492a546a047ae25aafbd79e7e8ceddb",
+      "width": 1280,
+      "height": 800,
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "file": "runs-red/desktop-1280x800/01-after-reload.png",
+      "label": "Baseline wording remains after reload",
+      "bytes": 140643,
+      "sha256": "667b01f2a10c1573d26aaac0edb73673944812214909a6e53870f5614bcce0a7",
+      "width": 1280,
+      "height": 800,
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "file": "runs-red/tablet-834x1112/00-phase-unknown.png",
+      "label": "Baseline only says the 3-phase comparison could not be checked",
+      "bytes": 105335,
+      "sha256": "048e068eb5a77b780a7d1c147fce8cbd6cef437906dcb95cab5c7adc84c4c8af",
+      "width": 834,
+      "height": 1112,
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      }
+    },
+    {
+      "file": "runs-red/tablet-834x1112/01-after-reload.png",
+      "label": "Baseline wording remains after reload",
+      "bytes": 105110,
+      "sha256": "989643ee47c8e171547b38c78b9961f3c8ed95a0821d6c6e7c14005353fa2ddd",
+      "width": 834,
+      "height": 1112,
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      }
+    }
+  ]
+}

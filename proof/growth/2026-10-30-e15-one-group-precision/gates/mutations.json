@@ -1,0 +1,125 @@
+{
+  "note": "Each mutation applied alone to the committed source, the four suites run, the file restored byte for byte.",
+  "suites": [
+    "src/studio/pricing/estimateComposition.test.ts",
+    "src/studio/pricing/preliminaries.test.ts",
+    "src/studio/pricing/scenarios.test.ts",
+    "src/studio/pricing/quoteSeal.test.ts"
+  ],
+  "baseline": {
+    "tests": 60,
+    "pass": 60
+  },
+  "total": 8,
+  "red": 8,
+  "afterRestore": {
+    "tests": 60,
+    "pass": 60,
+    "fail": 0
+  },
+  "mutations": [
+    {
+      "name": "the group key keeps the source's decimals again (the finding as reported)",
+      "file": "src/studio/pricing/estimateComposition.ts",
+      "from": "const key = JSON.stringify([currency, source.taxBasis, source.taxPercent]);",
+      "to": "const key = JSON.stringify([currency, source.taxBasis, source.taxPercent, decimals]);",
+      "red": true,
+      "failCount": 5,
+      "failingTests": [
+        "finding 12: an AUD 0.005 line kept to three decimals and an AUD 0.01 preliminary, both tax excluded at 10%, are one group: 0.015, tax 0.002 once, total 0.017",
+        "finding 12: two measured books in one currency and tax group, kept to two and to three decimals, compose as one group at three decimals",
+        "finding 12: a currency converted to two decimals joins a native group kept to three, exactly; the conversion still rounds at its own reviewed precision",
+        "finding 12: a percentage of measured lines kept to two and to three decimals is taken of their exact sum, and stays right when a finer line joins later",
+        "finding 12: a scenario that adds a line kept to three decimals is compared with the base in one group at three decimals, exactly"
+      ]
+    },
+    {
+      "name": "components are not carried up to the group's precision",
+      "file": "src/studio/pricing/estimateComposition.ts",
+      "from": "const up = (minor: bigint, from: number) => minor * 10n ** BigInt(decimals - from);\n  return {",
+      "to": "const up = (minor: bigint, _from: number) => minor;\n  return {",
+      "red": true,
+      "failCount": 5,
+      "failingTests": [
+        "finding 12: an AUD 0.005 line kept to three decimals and an AUD 0.01 preliminary, both tax excluded at 10%, are one group: 0.015, tax 0.002 once, total 0.017",
+        "finding 12: two measured books in one currency and tax group, kept to two and to three decimals, compose as one group at three decimals",
+        "finding 12: a currency converted to two decimals joins a native group kept to three, exactly; the conversion still rounds at its own reviewed precision",
+        "finding 12: a percentage of measured lines kept to two and to three decimals is taken of their exact sum, and stays right when a finer line joins later",
+        "finding 12: a scenario that adds a line kept to three decimals is compared with the base in one group at three decimals, exactly"
+      ]
+    },
+    {
+      "name": "the group is composed at the coarsest precision instead of the finest",
+      "file": "src/studio/pricing/estimateComposition.ts",
+      "from": "const decimals = Math.max(...entry.parts.map(p => p.component.toDecimals));",
+      "to": "const decimals = Math.min(...entry.parts.map(p => p.component.toDecimals));",
+      "red": true,
+      "failCount": 5,
+      "failingTests": [
+        "finding 12: an AUD 0.005 line kept to three decimals and an AUD 0.01 preliminary, both tax excluded at 10%, are one group: 0.015, tax 0.002 once, total 0.017",
+        "finding 12: two measured books in one currency and tax group, kept to two and to three decimals, compose as one group at three decimals",
+        "finding 12: a currency converted to two decimals joins a native group kept to three, exactly; the conversion still rounds at its own reviewed precision",
+        "finding 12: a percentage of measured lines kept to two and to three decimals is taken of their exact sum, and stays right when a finer line joins later",
+        "finding 12: a scenario that adds a line kept to three decimals is compared with the base in one group at three decimals, exactly"
+      ]
+    },
+    {
+      "name": "the independent check does not scale a component to its group",
+      "file": "src/studio/pricing/estimateComposition.ts",
+      "from": "const expected = own * 10n ** BigInt(group.decimals - c.toDecimals);",
+      "to": "const expected = own;",
+      "red": true,
+      "failCount": 4,
+      "failingTests": [
+        "finding 12: an AUD 0.005 line kept to three decimals and an AUD 0.01 preliminary, both tax excluded at 10%, are one group: 0.015, tax 0.002 once, total 0.017",
+        "finding 12: two measured books in one currency and tax group, kept to two and to three decimals, compose as one group at three decimals",
+        "finding 12: a currency converted to two decimals joins a native group kept to three, exactly; the conversion still rounds at its own reviewed precision",
+        "finding 12: a percentage of measured lines kept to two and to three decimals is taken of their exact sum, and stays right when a finer line joins later"
+      ]
+    },
+    {
+      "name": "the independent check accepts a component finer than its group",
+      "file": "src/studio/pricing/estimateComposition.ts",
+      "from": "c.toDecimals < 0 || c.toDecimals > group.decimals || ",
+      "to": "c.toDecimals < 0 || ",
+      "red": true,
+      "failCount": 1,
+      "failingTests": [
+        "finding 12: a currency converted to two decimals joins a native group kept to three, exactly; the conversion still rounds at its own reviewed precision"
+      ]
+    },
+    {
+      "name": "the independent check accepts an unconverted component whose precision is not its source's (defence in depth)",
+      "file": "src/studio/pricing/estimateComposition.ts",
+      "from": " || (c.rate === null && c.toDecimals !== c.fromDecimals)) return false;",
+      "to": ") return false;",
+      "red": true,
+      "failCount": 1,
+      "failingTests": [
+        "finding 12: two measured books in one currency and tax group, kept to two and to three decimals, compose as one group at three decimals"
+      ]
+    },
+    {
+      "name": "a percentage over lines of different precision falls back to nothing, as before",
+      "file": "src/studio/pricing/preliminaries.ts",
+      "from": "bases.set(key, { minor: up(seen.minor, seen.decimals) + up(BigInt(line.escalatedMinor), line.decimals), decimals });",
+      "to": "bases.set(key, !bases.has(key) || seen.decimals === line.decimals ? { minor: seen.minor + BigInt(line.escalatedMinor), decimals: line.decimals } : { minor: 0n, decimals: 2 });",
+      "red": true,
+      "failCount": 1,
+      "failingTests": [
+        "finding 12: a percentage of measured lines kept to two and to three decimals is taken of their exact sum, and stays right when a finer line joins later"
+      ]
+    },
+    {
+      "name": "a scenario row compares totals of different precision without carrying them up",
+      "file": "src/studio/pricing/scenarios.ts",
+      "from": "up = (t: ComposedGroup | undefined) => t ? t.totalMinor * 10 ** (decimals - t.decimals) : 0;",
+      "to": "up = (t: ComposedGroup | undefined) => t ? t.totalMinor : 0;",
+      "red": true,
+      "failCount": 1,
+      "failingTests": [
+        "finding 12: a scenario that adds a line kept to three decimals is compared with the base in one group at three decimals, exactly"
+      ]
+    }
+  ]
+}

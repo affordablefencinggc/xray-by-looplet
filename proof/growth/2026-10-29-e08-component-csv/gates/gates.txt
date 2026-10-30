@@ -1,0 +1,18 @@
+Gates for feature/qs-e08-component-csv at c0a18600a (branched from wave 13a's code tip 60daad7c1), 2026-10-29
+Code commit: c0a18600a. The tree had no uncommitted source changes (head.txt). No browser run overlapped this gate run.
+
+run-src-tests                node scripts/run-src-tests.mjs (no new test file): 527 files, 5403 tests, 0 fail (src-tests.log).
+npx tsc --noEmit             exit 0 (tsc.log is empty)
+npm run build                exit 0 (build.log keeps the tail)
+planning suites              34 tests, 0 fail (planning.log)
+node scripts/proof-expiry.mjs --register   (proof-expiry-register.log; exit 1)
+                             The log lists E-01..E-05 E-07 E-10..E-13 and F-02 as expired; every one was already expired at 60daad7c1
+                             (the E rows before the chief's wave 13a re-pin). tests/newly-expired.mjs 60daad7c1: 0 rows newly expired
+                             by this branch (tests/newly-expired.txt). This branch changes only the quantity-surveying export.
+before the fix               tests-before-fix-at-05937e5d.log: qsBuildUpExport.test.ts with the new tests against the code at 05937e5d9
+                             (qsPackageExport.ts identical at 60daad7c1): 4 tests, 2 pass, 2 fail.
+unit                         qsBuildUpExport (4), qsPackageExport, qsBuildUp, QSCostPlanPackagePanel: 48/48 (unit.log).
+                             7 break-on-purpose mutations of qsPackageExport.ts, all red (mutations.json).
+browser                      browser/e08-csv.json: PASS, 2 runs, 10 checks, 6 captures, 0 browser errors, source c0a18600a.
+red run                      browser/e08-csv-red-columns-not-appended.json: fails at both sizes, as expected.
+LOGS                         Tool output kept as ASCII: check marks became "ok", the info sign "#", box lines "|" and dashes "-".

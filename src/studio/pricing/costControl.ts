@@ -17,17 +17,22 @@ export type ForecastInput = { estimateToComplete: string; asOf: string; basis: s
  * complete, so a cost recorded afterwards is not counted twice: it is counted in costsSinceForecast, a prompt for a new forecast. The variance
  * is the approved total less the forecast final cost: positive is under the approved total, negative over it.
  */
-export type ReconciledForecast = { id: string; estimateToComplete: string; estimateToCompleteMinor: number; asOf: string; basis: string; forecastBy: string;
-  costToDateAtForecast: string; costToDateAtForecastMinor: number; forecastFinal: string; forecastFinalMinor: number; variance: string; varianceMinor: number;
+/**
+ * Every minor-unit (cent) figure is a bigint (Codex A finding 14, 2026-10-29). Each event is within the 12-digit amount schema, but up to 5,000 of them
+ * add to more cents than a JavaScript number holds exactly (Number.MAX_SAFE_INTEGER is 90071992547409.91 in dollars), so a sum held as a number lost
+ * cents and the independent check refused a valid reconciliation. Held as bigints the figures are exact at any size the schema allows.
+ */
+export type ReconciledForecast = { id: string; estimateToComplete: string; estimateToCompleteMinor: bigint; asOf: string; basis: string; forecastBy: string;
+  costToDateAtForecast: string; costToDateAtForecastMinor: bigint; forecastFinal: string; forecastFinalMinor: bigint; variance: string; varianceMinor: bigint;
   overApproved: boolean; costsSinceForecast: number };
-export type ReconciledVariation = { id: string; label: string; amount: string; amountMinor: number; reason: string; source: string; status: "proposed" | "approved" | "rejected"; decidedBy: string | null; decisionSource: string | null };
+export type ReconciledVariation = { id: string; label: string; amount: string; amountMinor: bigint; reason: string; source: string; status: "proposed" | "approved" | "rejected"; decidedBy: string | null; decisionSource: string | null };
 export type Reconciliation = {
   quoteId: string; reference: string; quoteSha256: string; currency: string;
-  original: string; originalMinor: number; originalParts: { taxLabel: string; total: string; totalMinor: number }[]; variations: ReconciledVariation[];
-  approvedVariationsTotal: string; approvedVariationsMinor: number; proposedTotal: string; proposedMinor: number; rejectedTotal: string; rejectedMinor: number;
-  approvedTotal: string; approvedTotalMinor: number;
-  costs: { id: string; label: string; amount: string; amountMinor: number; incurredOn: string; source: string }[];
-  costToDate: string; costToDateMinor: number; costToComplete: string; costToCompleteMinor: number; overrun: boolean;
+  original: string; originalMinor: bigint; originalParts: { taxLabel: string; total: string; totalMinor: bigint }[]; variations: ReconciledVariation[];
+  approvedVariationsTotal: string; approvedVariationsMinor: bigint; proposedTotal: string; proposedMinor: bigint; rejectedTotal: string; rejectedMinor: bigint;
+  approvedTotal: string; approvedTotalMinor: bigint;
+  costs: { id: string; label: string; amount: string; amountMinor: bigint; incurredOn: string; source: string }[];
+  costToDate: string; costToDateMinor: bigint; costToComplete: string; costToCompleteMinor: bigint; overrun: boolean;
   /** Every forecast, oldest first; `forecast` is the latest, or null when none is recorded. */
   forecasts: ReconciledForecast[]; forecast: ReconciledForecast | null;
 };
@@ -55,8 +60,8 @@ function chooseCurrency(quote: ReturnType<typeof sealedQuote>, currency?: string
   if (!mine.length) throw Error(`This quote has no sealed total in ${chosen}.`);
   if (mine.some(g => g.decimals !== 2)) throw Error("Cost control supports two-decimal currencies only.");
   const parts = mine.map(g => ({ taxLabel: g.taxBasis === "exclusive" ? (g.taxPercent === null ? "tax excluded" : `tax excluded (${g.taxPercent}%)`) : g.taxBasis === "inclusive" ? "tax included" : "tax basis not stated",
-    total: g.total, totalMinor: g.totalMinor }));
-  return { currency: chosen, totalMinor: parts.reduce((s, p) => s + p.totalMinor, 0), parts };
+    total: g.total, totalMinor: BigInt(g.totalMinor) }));
+  return { currency: chosen, totalMinor: parts.reduce((s, p) => s + p.totalMinor, 0n), parts };
 }
 
 function append(library: PriceBookLibrary, event: unknown): PriceBookLibrary {
@@ -96,39 +101,42 @@ export function reconcileCosts(library: PriceBookLibrary, quoteId: string, curre
   const variations: ReconciledVariation[] = events.flatMap(e => {
     if (e.type !== "variation-proposed") return [];
     const d = decisions.get(e.id);
-    return [{ id: e.id, label: e.label, amount: e.amount, amountMinor: Number(toMinor(e.amount)), reason: e.reason, source: e.source, status: d ? d.decision : "proposed" as const, decidedBy: d?.decidedBy ?? null, decisionSource: d?.source ?? null }];
+    return [{ id: e.id, label: e.label, amount: e.amount, amountMinor: toMinor(e.amount), reason: e.reason, source: e.source, status: d ? d.decision : "proposed" as const, decidedBy: d?.decidedBy ?? null, decisionSource: d?.source ?? null }];
   });
-  const costs = events.flatMap(e => e.type === "cost-recorded" ? [{ id: e.id, label: e.label, amount: e.amount, amountMinor: Number(toMinor(e.amount)), incurredOn: e.incurredOn, source: e.source }] : []);
-  const sum = (items: { amountMinor: number }[]) => items.reduce((s, i) => s + BigInt(i.amountMinor), 0n);
-  const original = BigInt(group.totalMinor), approved = sum(variations.filter(v => v.status === "approved")), total = original + approved, spent = sum(costs), toComplete = total - spent;
+  const costs = events.flatMap(e => e.type === "cost-recorded" ? [{ id: e.id, label: e.label, amount: e.amount, amountMinor: toMinor(e.amount), incurredOn: e.incurredOn, source: e.source }] : []);
+  const sum = (items: { amountMinor: bigint }[]) => items.reduce((s, i) => s + i.amountMinor, 0n);
+  const original = group.totalMinor, approved = sum(variations.filter(v => v.status === "approved")), total = original + approved, spent = sum(costs), toComplete = total - spent;
   let costsSoFar = 0n, costCount = 0;
   const forecasts: ReconciledForecast[] = [];
   for (const e of events) {
     if (e.type === "cost-recorded") { costsSoFar += toMinor(e.amount); costCount++; continue; }
     if (e.type !== "forecast-recorded") continue;
     const etc = toMinor(e.estimateToComplete), final = costsSoFar + etc, variance = total - final;
-    forecasts.push({ id: e.id, estimateToComplete: toText(etc), estimateToCompleteMinor: Number(etc), asOf: e.asOf, basis: e.basis, forecastBy: e.forecastBy,
-      costToDateAtForecast: toText(costsSoFar), costToDateAtForecastMinor: Number(costsSoFar), forecastFinal: toText(final), forecastFinalMinor: Number(final),
-      variance: toText(variance), varianceMinor: Number(variance), overApproved: variance < 0n, costsSinceForecast: -costCount });
+    forecasts.push({ id: e.id, estimateToComplete: toText(etc), estimateToCompleteMinor: etc, asOf: e.asOf, basis: e.basis, forecastBy: e.forecastBy,
+      costToDateAtForecast: toText(costsSoFar), costToDateAtForecastMinor: costsSoFar, forecastFinal: toText(final), forecastFinalMinor: final,
+      variance: toText(variance), varianceMinor: variance, overApproved: variance < 0n, costsSinceForecast: -costCount });
   }
   for (const f of forecasts) f.costsSinceForecast += costCount;
-  return { forecasts, forecast: forecasts.at(-1) ?? null, quoteId, reference: quote.reference, quoteSha256: quote.seal!.delivery.contentSha256, currency: group.currency, original: toText(original), originalMinor: Number(original), originalParts: group.parts, variations,
-    approvedVariationsTotal: toText(approved), approvedVariationsMinor: Number(approved), proposedTotal: toText(sum(variations.filter(v => v.status === "proposed"))), proposedMinor: Number(sum(variations.filter(v => v.status === "proposed"))),
-    rejectedTotal: toText(sum(variations.filter(v => v.status === "rejected"))), rejectedMinor: Number(sum(variations.filter(v => v.status === "rejected"))),
-    approvedTotal: toText(total), approvedTotalMinor: Number(total), costs, costToDate: toText(spent), costToDateMinor: Number(spent), costToComplete: toText(toComplete), costToCompleteMinor: Number(toComplete), overrun: toComplete < 0n };
+  return { forecasts, forecast: forecasts.at(-1) ?? null, quoteId, reference: quote.reference, quoteSha256: quote.seal!.delivery.contentSha256, currency: group.currency, original: toText(original), originalMinor: original, originalParts: group.parts, variations,
+    approvedVariationsTotal: toText(approved), approvedVariationsMinor: approved, proposedTotal: toText(sum(variations.filter(v => v.status === "proposed"))), proposedMinor: sum(variations.filter(v => v.status === "proposed")),
+    rejectedTotal: toText(sum(variations.filter(v => v.status === "rejected"))), rejectedMinor: sum(variations.filter(v => v.status === "rejected")),
+    approvedTotal: toText(total), approvedTotalMinor: total, costs, costToDate: toText(spent), costToDateMinor: spent, costToComplete: toText(toComplete), costToCompleteMinor: toComplete, overrun: toComplete < 0n };
 }
 
-/** Independent check: re-derives every total from the listed variations, costs and the original. */
+/** JSON with each bigint written as its digits and an n, so two records compare exactly (JSON.stringify refuses a bigint). */
+const exactJson = (value: unknown) => JSON.stringify(value, (_key, v) => typeof v === "bigint" ? `${v}n` : v);
+
+/** Independent check: re-derives every total from the listed variations, costs and the original, in exact integer cents. */
 export function verifyReconciliation(r: Reconciliation): boolean {
-  const sum = (items: { amountMinor: number }[]) => items.reduce((s, i) => s + i.amountMinor, 0);
+  const sum = (items: { amountMinor: bigint }[]) => items.reduce((s, i) => s + i.amountMinor, 0n);
   const approved = sum(r.variations.filter(v => v.status === "approved")), spent = sum(r.costs);
   const total = r.originalMinor + approved;
-  return r.originalParts.length > 0 && r.originalParts.reduce((s, p) => s + p.totalMinor, 0) === r.originalMinor && r.approvedVariationsMinor === approved && r.approvedTotalMinor === total && r.costToDateMinor === spent && r.costToCompleteMinor === total - spent
-    && r.overrun === (total - spent < 0) && r.proposedMinor === sum(r.variations.filter(v => v.status === "proposed")) && r.rejectedMinor === sum(r.variations.filter(v => v.status === "rejected"))
-    && r.approvedTotal === toText(BigInt(total)) && r.costToComplete === toText(BigInt(total - spent)) && r.costToDate === toText(BigInt(spent))
+  return r.originalParts.length > 0 && r.originalParts.reduce((s, p) => s + p.totalMinor, 0n) === r.originalMinor && r.approvedVariationsMinor === approved && r.approvedTotalMinor === total && r.costToDateMinor === spent && r.costToCompleteMinor === total - spent
+    && r.overrun === (total - spent < 0n) && r.proposedMinor === sum(r.variations.filter(v => v.status === "proposed")) && r.rejectedMinor === sum(r.variations.filter(v => v.status === "rejected"))
+    && r.approvedTotal === toText(total) && r.costToComplete === toText(total - spent) && r.costToDate === toText(spent)
     && r.forecasts.every(f => f.forecastFinalMinor === f.costToDateAtForecastMinor + f.estimateToCompleteMinor && f.varianceMinor === total - f.forecastFinalMinor
-      && f.overApproved === (f.varianceMinor < 0) && f.costToDateAtForecastMinor <= spent && f.estimateToCompleteMinor >= 0 && f.costsSinceForecast >= 0
-      && f.forecastFinal === toText(BigInt(f.forecastFinalMinor)) && f.variance === toText(BigInt(f.varianceMinor)) && f.costToDateAtForecast === toText(BigInt(f.costToDateAtForecastMinor))
-      && f.estimateToComplete === toText(BigInt(f.estimateToCompleteMinor)))
-    && JSON.stringify(r.forecast) === JSON.stringify(r.forecasts.at(-1) ?? null);
+      && f.overApproved === (f.varianceMinor < 0n) && f.costToDateAtForecastMinor <= spent && f.estimateToCompleteMinor >= 0n && f.costsSinceForecast >= 0
+      && f.forecastFinal === toText(f.forecastFinalMinor) && f.variance === toText(f.varianceMinor) && f.costToDateAtForecast === toText(f.costToDateAtForecastMinor)
+      && f.estimateToComplete === toText(f.estimateToCompleteMinor))
+    && exactJson(r.forecast) === exactJson(r.forecasts.at(-1) ?? null);
 }

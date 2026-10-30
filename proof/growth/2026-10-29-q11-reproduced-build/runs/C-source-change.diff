@@ -1,0 +1,13 @@
+diff --git a/src/studio/sourceIdentityLabel.ts b/src/studio/sourceIdentityLabel.ts
+index 92500806b..d144e11a4 100644
+--- a/src/studio/sourceIdentityLabel.ts
++++ b/src/studio/sourceIdentityLabel.ts
+@@ -6,7 +6,7 @@ export type SourceIdentityEnv = { VITE_XRAY_SOURCE_COMMIT?: unknown; VITE_XRAY_S
+ /** `text` is the sentence (abbreviated hashes); `full` gives the whole commit and changes SHA-256, to match against a build record. */
+ export type SourceIdentityLabel = { known: boolean; commit?: string; clean?: boolean; text: string; full?: string };
+ 
+-const UNKNOWN = "The source this copy was built from was not recorded (it was not built through the project's build wrapper).";
++const UNKNOWN = "The source this copy was built from was not Recorded (it was not built through the project's build wrapper).";
+ 
+ export function describeSourceIdentity(env: SourceIdentityEnv): SourceIdentityLabel {
+   const commit = typeof env.VITE_XRAY_SOURCE_COMMIT === "string" ? env.VITE_XRAY_SOURCE_COMMIT : "";

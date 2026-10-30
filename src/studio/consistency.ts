@@ -16,7 +16,7 @@ import type { PriceBookLibrary } from "./pricing/priceBooks.ts";
  */
 export type ConsistencyCode =
   | "register-behind" | "register-edited" | "register-differs" | "register-missing-line" | "register-orphan-line" | "register-unit" | "register-quantity-unknown" | "register-revision-only"
-  | "issue-behind-model" | "issue-revision-only" | "issue-unmeasured"
+  | "issue-behind-model" | "issue-revision-only" | "issue-unmeasured" | "issue-free-dimensions-not-measured"
   | "quote-price-book-newer";
 export type ConsistencyFinding = { code: ConsistencyCode; state: "differ" | "note"; message: string; numbers?: Record<string, number> };
 /** none: nothing to compare. unknown: the data could not be read or measured, so nothing is claimed. agree: no disagreement. differ: at least one. */
@@ -83,7 +83,7 @@ export function checkDesignAgainstRegister(design: ArchitectProject | null, regi
 
 type Loose = { id?: unknown; name?: unknown; revision?: unknown } & Record<string, unknown>;
 /** Everything a sheet prints from the design: a list a revision never had is none (polylines, splines and free dimensions came after the first issues). */
-const COLLECTIONS = ["levels", "walls", "openings", "slabs", "roofs", "lines", "circles", "arcs", "polylines", "splines", "grids", "roomTags", "dimensions", "freeDimensions"] as const;
+const COLLECTIONS = ["levels", "walls", "openings", "slabs", "roofs", "lines", "circles", "arcs", "polylines", "splines", "grids", "roomTags", "dimensions", "freeDimensions", "blockInstances", "blockDefinitions"] as const;
 const fingerprint = (element: Loose) => JSON.stringify({ ...element, revision: 0 });
 
 export function checkIssuedDrawings(design: ArchitectProject | null): ConsistencySection {
@@ -97,7 +97,7 @@ export function checkIssuedDrawings(design: ArchitectProject | null): Consistenc
   if (!latest.snapshot) return section("drawings", "unknown", "The difference between the latest issued drawing set and the model cannot be measured.",
     [{ code: "issue-unmeasured", state: "note", message: `${head} was made at model revision ${latest.modelRevision}; the model is now revision ${design.revision}. This issue holds no frozen geometry, so the difference cannot be measured.` }]);
   const then = latest.snapshot;
-  let changed = 0, added = 0, removed = 0, layers = 0, thenM2 = 0, nowM2 = 0, largest: { name: string; was: number; now: number } | null = null;
+  let changed = 0, added = 0, removed = 0, layers = 0, unmeasured = false, thenM2 = 0, nowM2 = 0, largest: { name: string; was: number; now: number } | null = null;
   try {
     const was = new Map(designQuantities({ ...design, levels: then.levels, walls: then.walls, openings: then.openings, slabs: then.slabs, roofs: then.roofs } as ArchitectProject).rows.map(r => [r.id, r] as const));
     const now = new Map(designQuantities(design).rows.map(r => [r.id, r] as const));
@@ -108,7 +108,9 @@ export function checkIssuedDrawings(design: ArchitectProject | null): Consistenc
       if (delta > TOL_M2 && (!largest || delta > Math.abs(largest.now - largest.was))) largest = { name: r.name, was: before, now: r.areaM2 };
     }
     for (const [id, r] of was) if (!now.has(id) && r.areaM2 > TOL_M2 && (!largest || r.areaM2 > Math.abs(largest.now - largest.was))) largest = { name: r.name, was: r.areaM2, now: 0 };
+    // An issue made before the rule of 2026-10-30 may hold no free-dimension list: it cannot say whether free dimensions were on its sheets, so they are not measured and never called added.
     for (const key of COLLECTIONS) {
+      if (key === "freeDimensions" && !Array.isArray(then.freeDimensions)) { unmeasured = true; continue; }
       const before = new Map(((then as unknown as Record<string, Loose[]>)[key] ?? []).map(e => [String(e.id), fingerprint(e)])), after = new Map(((design as unknown as Record<string, Loose[]>)[key] ?? []).map(e => [String(e.id), fingerprint(e)]));
       for (const [id, text] of after) { if (!before.has(id)) added += 1; else if (before.get(id) !== text) changed += 1; }
       for (const id of before.keys()) if (!after.has(id)) removed += 1;
@@ -119,11 +121,12 @@ export function checkIssuedDrawings(design: ArchitectProject | null): Consistenc
   } catch {
     return section("drawings", "unknown", `${head} was made at model revision ${latest.modelRevision}; the model is now revision ${design.revision}. The frozen geometry could not be measured against the model, so nothing is claimed.`);
   }
-  if (!changed && !added && !removed && !layers) return section("drawings", "agree", "The latest issued drawing set still shows the model.",
-    [{ code: "issue-revision-only", state: "note", message: `${head} was made at model revision ${latest.modelRevision}; the model is now revision ${design.revision} but its geometry is unchanged, so the sheets still show the model.` }]);
+  const notMeasured: ConsistencyFinding[] = unmeasured ? [{ code: "issue-free-dimensions-not-measured", state: "note", message: "Free dimensions were not measured: this issue did not record its free-dimension list." }] : [];
+  if (!changed && !added && !removed && !layers) return section("drawings", "agree", unmeasured ? "The latest issued drawing set matches the model for what could be measured; free dimensions were not recorded." : "The latest issued drawing set still shows the model.",
+    [...notMeasured, { code: "issue-revision-only", state: "note", message: `${head} was made at model revision ${latest.modelRevision}; the model is now revision ${design.revision} but its geometry is unchanged${unmeasured ? " for what could be measured" : ", so the sheets still show the model"}.` }]);
   const numbers = { thenM2: r4(thenM2), nowM2: r4(nowM2), changedElements: changed, addedElements: added, removedElements: removed, ...(layers ? { layersShownOrHidden: layers } : {}) };
   const message = `${headWithModel} does not match the model any more (now revision ${design.revision}). The sheets show ${m2(thenM2)} m2 of quantity lines; the model now has ${m2(nowM2)} m2: ${changed} ${changed === 1 ? "element" : "elements"} changed, ${added} added, ${removed} removed.${layers ? ` ${layers} ${layers === 1 ? "layer is" : "layers are"} shown or hidden differently.` : ""}${largest ? ` Largest change: "${largest.name}" ${m2(largest.was)} -> ${m2(largest.now)} m2 (${largest.now - largest.was >= 0 ? "+" : "-"}${m2(Math.abs(largest.now - largest.was))}).` : ""} Issue a new drawing set before sending these sheets.`;
-  return section("drawings", "differ", `The latest issued drawing set no longer matches the model.`, [{ code: "issue-behind-model", state: "differ", message, numbers }], numbers);
+  return section("drawings", "differ", `The latest issued drawing set no longer matches the model.`, [{ code: "issue-behind-model", state: "differ", message, numbers }, ...notMeasured], numbers);
 }
 
 export function checkIssuedQuotes(library: PriceBookLibrary | null): ConsistencySection {

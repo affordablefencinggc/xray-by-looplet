@@ -11,7 +11,7 @@ export type ModelMeasurementCalibration = {
 
 export type MeasurementScaleEvidence = {
   label: string;
-  source: "xray-engine" | "takeoff-locked" | "calibration" | "manual-calibration";
+  source: "xray-engine" | "takeoff-locked" | "calibration" | "manual-calibration" | "authored-design";
   mmPerPt: number;
   millimetresPerModelUnit: number;
   units: "m" | "cm" | "mm";

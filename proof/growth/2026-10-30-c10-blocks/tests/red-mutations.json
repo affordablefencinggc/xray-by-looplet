@@ -1,0 +1,560 @@
+{
+  "baseline": {
+    "pass": 35,
+    "fail": 0,
+    "failed": []
+  },
+  "mutations": [
+    {
+      "mutation": "a turn is applied in the opposite sense",
+      "file": "src/studio/architect/blockGeometry.ts",
+      "pass": 32,
+      "fail": 3,
+      "failed": [
+        "an instance is inserted with a place, a turn and a scale, its values start as the block's defaults, and its shapes are the definition's turned, scaled and moved",
+        "an arc keeps its sense and turns with the instance; a polyline and a spline are placed point by point",
+        "an INSERT carries the instance's place, scale, turn and attribute values, and a point of the block lands where the design puts it"
+      ]
+    },
+    {
+      "mutation": "the scale does not apply to a point",
+      "file": "src/studio/architect/blockGeometry.ts",
+      "pass": 32,
+      "fail": 3,
+      "failed": [
+        "an instance is inserted with a place, a turn and a scale, its values start as the block's defaults, and its shapes are the definition's turned, scaled and moved",
+        "exploding an instance turns it back into drafted shapes at its place, turn and scale, with new identities on its level and layer, and says its attribute values are not kept",
+        "an INSERT carries the instance's place, scale, turn and attribute values, and a point of the block lands where the design puts it"
+      ]
+    },
+    {
+      "mutation": "a circle's radius is not scaled",
+      "file": "src/studio/architect/blockGeometry.ts",
+      "pass": 33,
+      "fail": 2,
+      "failed": [
+        "an instance is inserted with a place, a turn and a scale, its values start as the block's defaults, and its shapes are the definition's turned, scaled and moved",
+        "exploding an instance turns it back into drafted shapes at its place, turn and scale, with new identities on its level and layer, and says its attribute values are not kept"
+      ]
+    },
+    {
+      "mutation": "an arc is not turned with its instance",
+      "file": "src/studio/architect/blockGeometry.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "an arc keeps its sense and turns with the instance; a polyline and a spline are placed point by point"
+      ]
+    },
+    {
+      "mutation": "an attribute shows no default",
+      "file": "src/studio/architect/blockGeometry.ts",
+      "pass": 31,
+      "fail": 4,
+      "failed": [
+        "an instance is inserted with a place, a turn and a scale, its values start as the block's defaults, and its shapes are the definition's turned, scaled and moved",
+        "redefining a block from other shapes updates every instance, and each instance keeps the values it was given for the tags that remain",
+        "an instance draws as its shapes, each mark carrying the instance's id, with its attribute values as text; a hidden layer hides it",
+        "a re-created earlier issue draws the blocks it was issued with, whatever the design has done to them since"
+      ]
+    },
+    {
+      "mutation": "the plan's extent leaves out an instance's shapes",
+      "file": "src/studio/architect/blockGeometry.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "the plan's extent includes an instance's shapes"
+      ]
+    },
+    {
+      "mutation": "two blocks may share a name",
+      "file": "src/studio/architect/blockSchema.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "a design with blocks saves and reads back as it was; a bad record is refused with a sentence"
+      ]
+    },
+    {
+      "mutation": "an instance may hold a value for a tag the block does not define",
+      "file": "src/studio/architect/blockSchema.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "a design with blocks saves and reads back as it was; a bad record is refused with a sentence"
+      ]
+    },
+    {
+      "mutation": "a block's tags may repeat",
+      "file": "src/studio/architect/blockSchema.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "the rules that are easy to forget each refuse in their own words: a tag used twice (when making a block and in a stored design), shapes on two levels, a scale out of range, a level that is not the design's, an attribute the block does not define"
+      ]
+    },
+    {
+      "mutation": "a tag may be used twice when a block is made",
+      "file": "src/studio/architect/blocks.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "the rules that are easy to forget each refuse in their own words: a tag used twice (when making a block and in a stored design), shapes on two levels, a scale out of range, a level that is not the design's, an attribute the block does not define"
+      ]
+    },
+    {
+      "mutation": "shapes on two levels make one block",
+      "file": "src/studio/architect/blocks.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "the rules that are easy to forget each refuse in their own words: a tag used twice (when making a block and in a stored design), shapes on two levels, a scale out of range, a level that is not the design's, an attribute the block does not define"
+      ]
+    },
+    {
+      "mutation": "a wall may be part of a block",
+      "file": "src/studio/architect/blocks.ts",
+      "pass": 33,
+      "fail": 2,
+      "failed": [
+        "a block refuses what it cannot hold, with a sentence naming it: walls, openings, slabs, roofs, room tags, dimensions, grids; nothing selected; a name used or blank; a bad or repeated tag",
+        "redefining a block from other shapes updates every instance, and each instance keeps the values it was given for the tags that remain"
+      ]
+    },
+    {
+      "mutation": "a block may take a name already used",
+      "file": "src/studio/architect/blocks.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "a block refuses what it cannot hold, with a sentence naming it: walls, openings, slabs, roofs, room tags, dimensions, grids; nothing selected; a name used or blank; a bad or repeated tag"
+      ]
+    },
+    {
+      "mutation": "shapes are not measured from the base point",
+      "file": "src/studio/architect/blocks.ts",
+      "pass": 26,
+      "fail": 9,
+      "failed": [
+        "a block is defined from the selected drafted shapes around a base point: shapes are kept relative to it, and the originals are replaced by one instance by default",
+        "an instance is inserted with a place, a turn and a scale, its values start as the block's defaults, and its shapes are the definition's turned, scaled and moved",
+        "an arc keeps its sense and turns with the instance; a polyline and a spline are placed point by point",
+        "redefining a block from other shapes updates every instance, and each instance keeps the values it was given for the tags that remain",
+        "exploding an instance turns it back into drafted shapes at its place, turn and scale, with new identities on its level and layer, and says its attribute values are not kept",
+        "an instance is a selectable object: its kind and label, in the Design objects list, taken by a click on any of its marks and by a rectangle that holds it",
+        "the DXF writes each definition as a BLOCK with its shapes and one ATTDEF per attribute, and the shapes of an instance are not written as loose entities",
+        "an INSERT carries the instance's place, scale, turn and attribute values, and a point of the block lands where the design puts it",
+        "an unchanged drawing restores the design with its blocks exactly; a changed block makes it read as geometry, with the blocks read back"
+      ]
+    },
+    {
+      "mutation": "making a block leaves the shapes in the drawing",
+      "file": "src/studio/architect/blocks.ts",
+      "pass": 15,
+      "fail": 20,
+      "failed": [
+        "a block is defined from the selected drafted shapes around a base point: shapes are kept relative to it, and the originals are replaced by one instance by default",
+        "redefining a block from other shapes updates every instance, and each instance keeps the values it was given for the tags that remain",
+        "an attribute value is set by tag, refused for a tag the block does not have or a value that is too long, and keeps the value typed",
+        "a block definition is deleted only when nothing uses it, and an instance on a layer keeps the layer",
+        "a design with blocks saves and reads back as it was; a bad record is refused with a sentence",
+        "the rules that are easy to forget each refuse in their own words: a tag used twice (when making a block and in a stored design), shapes on two levels, a scale out of range, a level that is not the design's, an attribute the block does not define",
+        "a redefinition takes the shapes it was made from out of the drawing unless they are kept, and an exploded instance keeps the layer it was on",
+        "an instance draws as its shapes, each mark carrying the instance's id, with its attribute values as text; a hidden layer hides it",
+        "an instance is a selectable object: its kind and label, in the Design objects list, taken by a click on any of its marks and by a rectangle that holds it",
+        "move, turn, scale and copy carry an instance: its place moves, its turn and scale add up, and a copy has a new identity and its own values",
+        "Undo and Redo name the block steps, and an earlier design with no blocks reads exactly as it did",
+        "the import preview counts blocks and instances so a restore says what it brings",
+        "the inspector names a selected block instance by its block, and not a deleted one",
+        "redefining a block is named as that even when it takes its shapes out of the drawing, and making a block is still add block",
+        "an instance on a hidden layer is out of the design the plan's snaps and picks see, and the import preview names the blocks of a design",
+        "an issue freezes the block definitions and instances as copies, stores neither key for a design without blocks, and reads back as recorded",
+        "a re-created earlier issue draws the blocks it was issued with, whatever the design has done to them since",
+        "the revision delta lists block instances added, removed and changed, and a definition that changed, each in a sentence",
+        "the issued-versus-model check counts a block instance added after the issue, or a definition changed, as a difference",
+        "the DXF writes each definition as a BLOCK with its shapes and one ATTDEF per attribute, and the shapes of an instance are not written as loose entities"
+      ]
+    },
+    {
+      "mutation": "a redefinition drops the values of the instances",
+      "file": "src/studio/architect/blocks.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "redefining a block from other shapes updates every instance, and each instance keeps the values it was given for the tags that remain"
+      ]
+    },
+    {
+      "mutation": "a redefinition keeps values of tags the block no longer has",
+      "file": "src/studio/architect/blocks.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "redefining a block from other shapes updates every instance, and each instance keeps the values it was given for the tags that remain"
+      ]
+    },
+    {
+      "mutation": "a redefinition leaves the shapes it used in the drawing",
+      "file": "src/studio/architect/blocks.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "a redefinition takes the shapes it was made from out of the drawing unless they are kept, and an exploded instance keeps the layer it was on"
+      ]
+    },
+    {
+      "mutation": "a scale out of range is accepted when inserting",
+      "file": "src/studio/architect/blocks.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "the rules that are easy to forget each refuse in their own words: a tag used twice (when making a block and in a stored design), shapes on two levels, a scale out of range, a level that is not the design's, an attribute the block does not define"
+      ]
+    },
+    {
+      "mutation": "a block can be put on a level the design does not have",
+      "file": "src/studio/architect/blocks.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "the rules that are easy to forget each refuse in their own words: a tag used twice (when making a block and in a stored design), shapes on two levels, a scale out of range, a level that is not the design's, an attribute the block does not define"
+      ]
+    },
+    {
+      "mutation": "an attribute the block does not define can be set",
+      "file": "src/studio/architect/blocks.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "the rules that are easy to forget each refuse in their own words: a tag used twice (when making a block and in a stored design), shapes on two levels, a scale out of range, a level that is not the design's, an attribute the block does not define"
+      ]
+    },
+    {
+      "mutation": "an exploded instance loses its layer",
+      "file": "src/studio/architect/blocks.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "a redefinition takes the shapes it was made from out of the drawing unless they are kept, and an exploded instance keeps the layer it was on"
+      ]
+    },
+    {
+      "mutation": "an exploded instance stays",
+      "file": "src/studio/architect/blocks.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "exploding an instance turns it back into drafted shapes at its place, turn and scale, with new identities on its level and layer, and says its attribute values are not kept"
+      ]
+    },
+    {
+      "mutation": "a block that instances use can be deleted",
+      "file": "src/studio/architect/blocks.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "a block definition is deleted only when nothing uses it, and an instance on a layer keeps the layer"
+      ]
+    },
+    {
+      "mutation": "a turn does not turn an instance",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "move, turn, scale and copy carry an instance: its place moves, its turn and scale add up, and a copy has a new identity and its own values"
+      ]
+    },
+    {
+      "mutation": "a scale does not scale an instance",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "move, turn, scale and copy carry an instance: its place moves, its turn and scale add up, and a copy has a new identity and its own values"
+      ]
+    },
+    {
+      "mutation": "a copy of an instance has no values",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "move, turn, scale and copy carry an instance: its place moves, its turn and scale add up, and a copy has a new identity and its own values"
+      ]
+    },
+    {
+      "mutation": "deleting a selection leaves the instances",
+      "file": "src/studio/architect/batchEdit.ts",
+      "pass": 32,
+      "fail": 3,
+      "failed": [
+        "deleting an instance takes it and only it: the definition stays, and removeEntity agrees",
+        "Undo and Redo name the block steps, and an earlier design with no blocks reads exactly as it did",
+        "the inspector names a selected block instance by its block, and not a deleted one"
+      ]
+    },
+    {
+      "mutation": "an instance is labelled without its block's name",
+      "file": "src/studio/architect/selection.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "an instance is a selectable object: its kind and label, in the Design objects list, taken by a click on any of its marks and by a rectangle that holds it"
+      ]
+    },
+    {
+      "mutation": "an instance is not on a drawing layer",
+      "file": "src/studio/architect/drawingLayers.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "an instance on a hidden layer is out of the design the plan's snaps and picks see, and the import preview names the blocks of a design"
+      ]
+    },
+    {
+      "mutation": "the plan's bounds leave out the blocks",
+      "file": "src/studio/architect/drawing.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "the plan's extent includes an instance's shapes"
+      ]
+    },
+    {
+      "mutation": "Undo does not name a redefinition",
+      "file": "src/studio/architect/editingFeedback.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "redefining a block is named as that even when it takes its shapes out of the drawing, and making a block is still add block"
+      ]
+    },
+    {
+      "mutation": "removing an entity leaves its block instances",
+      "file": "src/studio/architect/model.ts",
+      "pass": 27,
+      "fail": 8,
+      "failed": [
+        "deleting an instance takes it and only it: the definition stays, and removeEntity agrees",
+        "the DXF writes each definition as a BLOCK with its shapes and one ATTDEF per attribute, and the shapes of an instance are not written as loose entities",
+        "an INSERT carries the instance's place, scale, turn and attribute values, and a point of the block lands where the design puts it",
+        "an unchanged drawing restores the design with its blocks exactly; a changed block makes it read as geometry, with the blocks read back",
+        "a block read from a changed file is drawn where the file put it: the instance's shapes equal the original design's",
+        "an INSERT that a block cannot hold is named and left out: a different scale in x and y, a mirrored one, an unknown block",
+        "the conversion reports say what each format does with blocks: IFC does not carry them, the DXF and DWG keep them as blocks, the sheet PDF draws them",
+        "a changed file with blocks does not call its INSERTs skipped entities: they are read as block instances"
+      ]
+    },
+    {
+      "mutation": "an issue does not freeze the block definitions",
+      "file": "src/studio/architect/issueHistory.ts",
+      "pass": 31,
+      "fail": 4,
+      "failed": [
+        "an issue freezes the block definitions and instances as copies, stores neither key for a design without blocks, and reads back as recorded",
+        "a re-created earlier issue draws the blocks it was issued with, whatever the design has done to them since",
+        "the revision delta lists block instances added, removed and changed, and a definition that changed, each in a sentence",
+        "the issued-versus-model check counts a block instance added after the issue, or a definition changed, as a difference"
+      ]
+    },
+    {
+      "mutation": "an issue does not freeze the block instances",
+      "file": "src/studio/architect/issueHistory.ts",
+      "pass": 31,
+      "fail": 4,
+      "failed": [
+        "an issue freezes the block definitions and instances as copies, stores neither key for a design without blocks, and reads back as recorded",
+        "a re-created earlier issue draws the blocks it was issued with, whatever the design has done to them since",
+        "the revision delta lists block instances added, removed and changed, and a definition that changed, each in a sentence",
+        "the issued-versus-model check counts a block instance added after the issue, or a definition changed, as a difference"
+      ]
+    },
+    {
+      "mutation": "the frozen blocks are shared with the design, not copied",
+      "file": "src/studio/architect/issueHistory.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "an issue freezes the block definitions and instances as copies, stores neither key for a design without blocks, and reads back as recorded"
+      ]
+    },
+    {
+      "mutation": "a re-created issue leaves its blocks out",
+      "file": "src/studio/architect/revisionDelta.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "a re-created earlier issue draws the blocks it was issued with, whatever the design has done to them since"
+      ]
+    },
+    {
+      "mutation": "the delta does not compare block instances",
+      "file": "src/studio/architect/annotationDelta.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "the revision delta lists block instances added, removed and changed, and a definition that changed, each in a sentence"
+      ]
+    },
+    {
+      "mutation": "an issue with no blocks is read as not recorded",
+      "file": "src/studio/architect/annotationDelta.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "a design whose issue froze no blocks compares as having none, never as unavailable"
+      ]
+    },
+    {
+      "mutation": "the issued-versus-model check ignores block instances",
+      "file": "src/studio/consistency.ts",
+      "pass": 33,
+      "fail": 2,
+      "failed": [
+        "the issued-versus-model check counts a block instance added after the issue, or a definition changed, as a difference",
+        "the issued-versus-model check sees a block definition that changed with its instances as they were (an attribute's default)"
+      ]
+    },
+    {
+      "mutation": "the issued-versus-model check ignores block definitions",
+      "file": "src/studio/consistency.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "the issued-versus-model check sees a block definition that changed with its instances as they were (an attribute's default)"
+      ]
+    },
+    {
+      "mutation": "an INSERT's turn is written in the wrong sense",
+      "file": "src/studio/architect/dxfBlocks.ts",
+      "pass": 32,
+      "fail": 3,
+      "failed": [
+        "an INSERT carries the instance's place, scale, turn and attribute values, and a point of the block lands where the design puts it",
+        "an unchanged drawing restores the design with its blocks exactly; a changed block makes it read as geometry, with the blocks read back",
+        "a block read from a changed file is drawn where the file put it: the instance's shapes equal the original design's"
+      ]
+    },
+    {
+      "mutation": "an INSERT is written at the wrong height",
+      "file": "src/studio/architect/dxfBlocks.ts",
+      "pass": 32,
+      "fail": 3,
+      "failed": [
+        "an INSERT carries the instance's place, scale, turn and attribute values, and a point of the block lands where the design puts it",
+        "an unchanged drawing restores the design with its blocks exactly; a changed block makes it read as geometry, with the blocks read back",
+        "a block read from a changed file is drawn where the file put it: the instance's shapes equal the original design's"
+      ]
+    },
+    {
+      "mutation": "a turn read from a file is in the wrong sense",
+      "file": "src/studio/architect/dxfBlocks.ts",
+      "pass": 33,
+      "fail": 2,
+      "failed": [
+        "an unchanged drawing restores the design with its blocks exactly; a changed block makes it read as geometry, with the blocks read back",
+        "a block read from a changed file is drawn where the file put it: the instance's shapes equal the original design's"
+      ]
+    },
+    {
+      "mutation": "unevenly scaled INSERTs are read as blocks",
+      "file": "src/studio/architect/dxfBlocks.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "an INSERT that a block cannot hold is named and left out: a different scale in x and y, a mirrored one, an unknown block"
+      ]
+    },
+    {
+      "mutation": "mirrored INSERTs are read as blocks",
+      "file": "src/studio/architect/dxfBlocks.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "an INSERT that a block cannot hold is named and left out: a different scale in x and y, a mirrored one, an unknown block"
+      ]
+    },
+    {
+      "mutation": "the values of an INSERT are not read back",
+      "file": "src/studio/architect/dxfBlocks.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "an unchanged drawing restores the design with its blocks exactly; a changed block makes it read as geometry, with the blocks read back"
+      ]
+    },
+    {
+      "mutation": "no ATTDEF is written",
+      "file": "src/studio/architect/dxfBlocks.ts",
+      "pass": 33,
+      "fail": 2,
+      "failed": [
+        "the DXF writes each definition as a BLOCK with its shapes and one ATTDEF per attribute, and the shapes of an instance are not written as loose entities",
+        "an unchanged drawing restores the design with its blocks exactly; a changed block makes it read as geometry, with the blocks read back"
+      ]
+    },
+    {
+      "mutation": "no ATTRIB is written",
+      "file": "src/studio/architect/dxfBlocks.ts",
+      "pass": 33,
+      "fail": 2,
+      "failed": [
+        "an INSERT carries the instance's place, scale, turn and attribute values, and a point of the block lands where the design puts it",
+        "an unchanged drawing restores the design with its blocks exactly; a changed block makes it read as geometry, with the blocks read back"
+      ]
+    },
+    {
+      "mutation": "a block edited in the file is taken for the design's own",
+      "file": "src/studio/architect/exchange.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "an unchanged drawing restores the design with its blocks exactly; a changed block makes it read as geometry, with the blocks read back"
+      ]
+    },
+    {
+      "mutation": "the instance's shapes are written loose as well",
+      "file": "src/studio/architect/exchange.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "the DXF writes each definition as a BLOCK with its shapes and one ATTDEF per attribute, and the shapes of an instance are not written as loose entities"
+      ]
+    },
+    {
+      "mutation": "an INSERT is named as a skipped entity",
+      "file": "src/studio/architect/exchange.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "a changed file with blocks does not call its INSERTs skipped entities: they are read as block instances"
+      ]
+    },
+    {
+      "mutation": "the IFC report does not say blocks are lost",
+      "file": "src/studio/architect/conversionReport.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "the conversion reports say what each format does with blocks: IFC does not carry them, the DXF and DWG keep them as blocks, the sheet PDF draws them"
+      ]
+    },
+    {
+      "mutation": "the import preview does not count blocks",
+      "file": "src/studio/architect/importPreview.ts",
+      "pass": 34,
+      "fail": 1,
+      "failed": [
+        "an instance on a hidden layer is out of the design the plan's snaps and picks see, and the import preview names the blocks of a design"
+      ]
+    }
+  ],
+  "restored": {
+    "pass": 35,
+    "fail": 0,
+    "failed": []
+  },
+  "allRed": true
+}

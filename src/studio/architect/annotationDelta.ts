@@ -5,10 +5,14 @@ import { DEFAULT_LAYER_ID, DEFAULT_LAYER_NAME, layersOf } from './drawingLayers.
 const categories = {
   lines: 'Line', circles: 'Circle', arcs: 'Arc', grids: 'Grid',
   roomTags: 'Room tag', dimensions: 'Dimension',
-  polylines: 'Polyline', splines: 'Spline',
+  polylines: 'Polyline', splines: 'Spline', freeDimensions: 'Free dimension', blockInstances: 'Block', blockDefinitions: 'Block definition',
 } as const;
-/** Polylines and splines came after the first issues, so a revision that holds no list of them saved none: for these two an absent list is an empty one. For every other kind it is never assumed. */
-const ABSENT_IS_EMPTY: ReadonlySet<string> = new Set(['polylines', 'splines']);
+/**
+ * Polylines and splines came after the first issues, so a revision that holds no list of them saved none: for these two an absent list is an empty one. For every other kind it is never assumed.
+ * Free dimensions are the third case (the rule of 2026-10-30): every issue made since stores the list, an empty one when there are none, so a missing list in an issue means it was made before the rule
+ * and is not read as empty; the live design has no such history, and its absent list is a design with none.
+ */
+const ABSENT_IS_EMPTY: ReadonlySet<string> = new Set(['polylines', 'splines', 'blockInstances', 'blockDefinitions']);
 
 export type AnnotationChange = {
   id: string;
@@ -45,6 +49,10 @@ function fieldChange(field: string, a: Loose | undefined, b: Loose | undefined, 
     return was === now ? null : `layer: ${was ? nameIn(before, was) : 'absent'} → ${now ? nameIn(after, now) : 'absent'}`;
   }
   const x = a?.[field], y = b?.[field];
+  if (field === 'members' && Array.isArray(x) && Array.isArray(y)) {
+    if (canonical(x) === canonical(y)) return null;
+    return x.length !== y.length ? `members: ${x.length} → ${y.length} shapes` : `members: ${x.filter((member, index) => canonical(member) !== canonical(y[index])).length} of ${x.length} shapes changed`;
+  }
   if ((field === 'points' || field === 'controlPoints') && Array.isArray(x) && Array.isArray(y)) {
     if (canonical(x) === canonical(y)) return null;
     const noun = field === 'points' ? 'points' : 'control points';
@@ -60,6 +68,9 @@ function told(key: string, item: Loose, data: Drafting): string[] | null {
   const layer = item.layerId && item.layerId !== DEFAULT_LAYER_ID ? `, layer ${nameIn(data, item.layerId)}` : '';
   if (key === 'polylines') return [`${item.points.length} points, ${item.closed ? 'closed' : 'open'}${layer}`];
   if (key === 'splines') return [`${item.controlPoints.length} control points, tolerance ${item.tolerance} mm${layer}`];
+  if (key === 'blockInstances') { const name = ((data?.blockDefinitions as Loose[] | undefined) ?? []).find((d) => d.id === item.definitionId)?.name ?? 'a block'; return [`${name}, at ${Math.round(item.at[0])}, ${Math.round(item.at[1])}, turned ${item.rotation} degrees, scale ${item.scale}${layer}`]; }
+  if (key === 'blockDefinitions') return [`${item.members.length} shape${item.members.length === 1 ? '' : 's'}, ${item.attributes.length} attribute${item.attributes.length === 1 ? '' : 's'}`];
+  if (key === 'freeDimensions') return [`${Math.round(Math.hypot(item.b[0] - item.a[0], item.b[1] - item.a[1]))} mm between its two points, offset ${item.offset} mm${layer}`];
   return null;
 }
 
@@ -67,10 +78,15 @@ function told(key: string, item: Loose, data: Drafting): string[] | null {
 export function compareAnnotations(baseline: ArchitectProject | IssueRecord, target: ArchitectProject | IssueRecord): AnnotationDelta {
   const data = (source: ArchitectProject | IssueRecord) => 'schema' in source ? source : source.snapshot;
   const before = data(baseline), after = data(target);
-  const listOf = (source: Drafting, key: keyof typeof categories): Loose[] | undefined => (source?.[key] as Loose[] | undefined) ?? (source && ABSENT_IS_EMPTY.has(key) ? [] : undefined);
-  const items: AnnotationChange[] = [], unavailable: string[] = [];
+  const listOf = (source: Drafting, key: keyof typeof categories): Loose[] | undefined => (source?.[key] as Loose[] | undefined) ?? (source && (ABSENT_IS_EMPTY.has(key) || (key === 'freeDimensions' && 'schema' in source)) ? [] : undefined);
+  const items: AnnotationChange[] = [], unavailable: string[] = [], notRecorded: string[] = [];
   for (const [key, label] of Object.entries(categories) as [keyof typeof categories, string][]) {
     const left = listOf(before, key), right = listOf(after, key);
+    if (key === 'freeDimensions' && (!Array.isArray(left) || !Array.isArray(right))) {
+      // One line for the whole comparison, naming each issue that did not record the list: nothing is said about free dimensions in a revision that never recorded them.
+      for (const [source, list] of [[baseline, left], [target, right]] as const) if (!Array.isArray(list) && !('schema' in source)) notRecorded.push(`Rev ${source.designRevision}`);
+      continue;
+    }
     if (!Array.isArray(left) || !Array.isArray(right)) { unavailable.push(`${label} comparison unavailable: a revision has no saved ${key}.`); continue; }
     const leftMap = new Map(left.map(item => [item.id, item]));
     const rightMap = new Map(right.map(item => [item.id, item]));
@@ -81,6 +97,7 @@ export function compareAnnotations(baseline: ArchitectProject | IssueRecord, tar
       if (!a || !b || changes.length) items.push({ id: `${key}:${id}`, category: label, status: !a ? 'added' : !b ? 'removed' : 'changed', changes });
     }
   }
+  if (notRecorded.length) unavailable.push(`Free dimensions were not recorded in ${[...new Set(notRecorded)].join(' and ')}`);
   // C-06: the drawing layers. What a sheet prints depends on which layers are shown, so a layer shown, hidden, locked, renamed, added or removed between two revisions is a change of the drawing.
   // No table means the one default layer, so a revision that has none is compared as that.
   if (before && after) {

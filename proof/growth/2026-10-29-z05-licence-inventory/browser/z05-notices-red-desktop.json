@@ -1,0 +1,32 @@
+{
+  "schema": "xray.z05.notices/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "red",
+  "startedAt": "2026-10-30T01:13:33.487Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "4c330c55017fb730b4648103f5e89fa04fa0f567",
+    "subject": "proof(Z-01): with two synthetic uncommitted changes (a tracked fixture line and an untracked fixture file) About shows the commit, 2 changed files and the changes SHA-256 the harness measured itself when the server started, in the sentence and in full, at both sizes; red at both sizes with the identity made to miss untracked files (About said 2 files, the tree had 6). Fixtures put back",
+    "changes": "M src/studio/AboutBuildSection.tsx"
+  },
+  "runs": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "inventory": {
+    "packages": 462,
+    "problems": 8,
+    "lockfileSha256": "899a59d57330f019676be866b1319634900af8c44b299af3d6137ddd2ea36597",
+    "lockfileNow": "899a59d57330f019676be866b1319634900af8c44b299af3d6137ddd2ea36597"
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "failure": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n?[2m  - waiting for locator('[data-testid=\"about-third-party-notices\"]') to be visible?[22m\n @ z05-notices.mjs:34:16",
+  "finishedAt": "2026-10-30T01:14:08.020Z"
+}

@@ -125,7 +125,12 @@ describe("B-02 module save status", () => {
     assert.equal(one.label, "Not saved: needs attention (the design)");
     assert.match(one.title, /The project record is saved, but the design was not: Design was not saved: this browser's storage is full\./);
     const two = saveStateOf({ ...base, moduleFailures: [{ label: "the bill of materials", message: "a" }, { label: "the design", message: "b" }] });
-    assert.equal(two.label, "Not saved: needs attention (the bill of materials, the design)");
+    // The header's wording (saveChip.ts, wave 23): more than one is counted, not listed; the names stay in the hover text.
+    assert.equal(two.label, "Not saved: 2 parts need attention");
+    assert.equal(two.title, "The project record is saved, but the bill of materials was not: a The project record is saved, but the design was not: b");
+    const three = saveStateOf({ ...base, moduleFailures: [{ label: "the bill of materials", message: "a" }, { label: "the design", message: "b" }, { label: "the fencing recipes", message: "c", plural: true }] });
+    assert.equal(three.label, "Not saved: 3 parts need attention");
+    assert.match(three.title, /but the fencing recipes were not: c$/);
     assert.equal(saveStateOf({ ...base, error: true, moduleFailures: [{ label: "the design", message: "x" }] }).title,
       "The project could not be saved on this device. Open the Project menu to see why.", "a project record failure is still said first");
     assert.equal(saveStateOf({ ...base, hydrated: false, moduleFailures: [{ label: "the design", message: "x" }] }).state, "restoring");
@@ -145,4 +150,35 @@ describe("B-02 module save status", () => {
     assert.deepEqual(moduleSaveFailuresFor(id), [], "the confirmed write cleared the failure");
     resetModuleSaveStatus();
   });
+});
+
+// ---------------------------------------------------------------- Z-01: Settings > About this build says which source this copy came from
+import { describeSourceIdentity } from "./sourceIdentityLabel.ts";
+
+test("Z-01 the source line names the commit and says whether there were uncommitted changes", () => {
+  const commit = "0123456789abcdef0123456789abcdef01234567";
+  // The sentence abbreviates; the full commit and changes SHA-256 are on a line of their own, so a copy can be matched to its build record.
+  assert.deepEqual(describeSourceIdentity({ VITE_XRAY_SOURCE_COMMIT: commit, VITE_XRAY_SOURCE_CHANGED_FILES: "0" }),
+    { known: true, commit, clean: true, text: "Built from commit 0123456789ab, with no uncommitted changes.", full: `Commit ${commit}` });
+  const diff = "f".repeat(64);
+  assert.deepEqual(describeSourceIdentity({ VITE_XRAY_SOURCE_COMMIT: commit, VITE_XRAY_SOURCE_CHANGED_FILES: "3", VITE_XRAY_SOURCE_DIFF_SHA256: diff }),
+    { known: true, commit, clean: false, text: "Built from commit 0123456789ab plus uncommitted changes in 3 files (changes SHA-256 ffffffffffff).",
+      full: `Commit ${commit}; 3 changed files; changes SHA-256 ${diff}` });
+  const about = readFileSync(new URL("./AboutBuildSection.tsx", import.meta.url), "utf8");
+  assert.match(about, /\{source\.full \? <p data-testid="about-this-copy-full" style=\{\{[^}]*overflowWrap: "anywhere"[^}]*\}\}>\{source\.full\}<\/p> : null\}/, "About shows the full line");
+  assert.equal(describeSourceIdentity({ VITE_XRAY_SOURCE_COMMIT: commit, VITE_XRAY_SOURCE_CHANGED_FILES: "1", VITE_XRAY_SOURCE_DIFF_SHA256: diff }).text,
+    "Built from commit 0123456789ab plus uncommitted changes in 1 file (changes SHA-256 ffffffffffff).");
+  for (const env of [{}, { VITE_XRAY_SOURCE_COMMIT: "not-a-commit" }, { VITE_XRAY_SOURCE_COMMIT: commit, VITE_XRAY_SOURCE_CHANGED_FILES: "2" }]) {
+    const label = describeSourceIdentity(env);
+    assert.equal(label.known, false, JSON.stringify(env));
+    assert.equal(label.text, "The source this copy was built from was not recorded (it was not built through the project's build wrapper).");
+  }
+});
+
+test("Z-05 About this build links the third-party notices, and the link looks like a link (underlined, in the link colour)", () => {
+  const about = readFileSync(new URL("./AboutBuildSection.tsx", import.meta.url), "utf8");
+  const link = about.match(/<a [^>]*data-testid="about-third-party-notices"[^>]*>/)?.[0] ?? "";
+  assert.match(link, /href="\/third-party-notices\.txt"/);
+  assert.match(link, /textDecoration: "underline"/, "underlined");
+  assert.match(link, /color: "var\(--color-accent, #0b6b8a\)"/, "the same link colour as the other in-text links");
 });

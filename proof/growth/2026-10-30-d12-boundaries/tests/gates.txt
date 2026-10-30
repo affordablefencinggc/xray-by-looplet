@@ -1,0 +1,33 @@
+D-12 remaining boundaries and the Q-07 headline: gate results on the branch tip (plain text, real numbers)
+
+Branch: feature/editor-d12-boundaries in C:\repos\xray-engine-w-editor
+Based on: 5511ec30b (delivery 4: wave 32 and the Q-07 branch).
+Code commit: f633e4dabe56ac8682dbab0e24ec31f380b3c6eb (the source changes are in the commits before it; the last commits change tests only). Nothing under engine/python changed.
+Tip when the gates ran: f633e4dab, no uncommitted change in the tracked tree (start and end).
+Machine run: 2026-10-30 14:28 to 14:30 Brisbane, Windows 11, node v24.19.0. Nothing was installed. Temp folders were inside the clone.
+Raw output of steps 1 to 6 is in tests/gates/, the step log in tests/run-log.txt.
+
+1. node --experimental-strip-types --test src/studio/architect/*.test.ts
+   680 tests, 680 pass, 0 fail, 0 cancelled, 0 skipped. New suites: sheetCalloutAccess (3 tests), sheetReferencesInDesign (8), issuedCallouts (6), sheetDetailTargets (6). issueSnapshots.test.ts gained assertions.
+
+2. node scripts/run-src-tests.mjs
+   exit 0. 14 batches. 5711 tests, 5710 pass, 0 fail, 0 cancelled, 1 skipped (the existing "real Python bridge ..." test).
+   The four new suites and inspectorHeading.test.ts (delivery 4, registered by the chief at wave 33) are NOT in scripts/src-test-files.json on this branch. For this run they were added (553 files) and the manifest was put back from HEAD (git shows it unchanged).
+
+3. node node_modules/typescript/bin/tsc --noEmit: exit 0, no output.
+
+4. npm run build: exit 0. (The .vercel output folder was removed afterwards.)
+
+5. Planning suites: 34 tests, 34 pass, 0 fail.
+
+6. node scripts/proof-expiry.mjs --register: exit 0. Newly expired by this branch (tests/newly-expired.txt, newly-expired.mjs 5511ec30b): C-05, C-06 (model.ts), D-03, D-08, D-13, D-15 (ArchitectSheets.tsx and more); D-07 was already expired at the base. Re-run here: C-05, C-06, D-07, D-08, D-13, D-15. D-03 could not be re-run (its pinned harness is stale against the Unicode PDF font; see README Limits).
+
+7. Python engine suite: NOT RUN (no file under engine/python changed).
+
+8. Red first against the previous code (tests/prior-code-check.mjs 5511ec30b): 14 tests red, 17 green; restored 38 pass, 0 fail.
+
+9. Deliberate breaks (tests/red-mutations.mjs): 39 breaks, 39 turn a test red (124 tests green before and after). A first run caught 37 of 39; the two missed showed untested rules (copy not share, no key for an empty list), now tested.
+
+10. Browser journey (browser/d12.mjs, headless Chromium at 1280x800 and 834x1112, real events): 76 checks, 0 browser errors, tree clean at f633e4dab. Red: 14 breaks x 2 sizes = 28 runs, every one fails at least one check; the tree was clean afterwards. All 14 captures opened. (A first green run failed on a page-load timeout of a freshly started dev server; it was repeated on a warm server and the first red run too.)
+
+11. The re-runs of six of the seven expired rows (C-05, C-06 layers and isolate, D-07, D-08, D-13, D-15), harnesses copied unchanged (cmp equal; editor-lib.mjs has one locator fix, named in the READMEs), against the dev server at f633e4dab with a clean tree: each PASS at both sizes with the evidence equal to the previous run's.

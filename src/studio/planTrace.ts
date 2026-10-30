@@ -1,3 +1,4 @@
+import { safeErrorText } from "../lib/credentialShapes.ts";
 import { z } from "zod";
 import type { PlanBinary } from "./documentContract.ts";
 import { MAX_LIVE_TRACE_SOURCE_BYTES, pdfTooBigForTracingText } from "./liveWireframe.ts";
@@ -239,7 +240,7 @@ export async function generatePlanTrace(
     const error = z.object({ error: z.string().max(1000) }).safeParse(raw);
     throw Error(
       error.success
-        ? error.data.error
+        ? safeErrorText(error.data.error, "")
         : "Automatic plan tracing failed; no example model was substituted.",
     );
   }

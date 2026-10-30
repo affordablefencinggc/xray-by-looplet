@@ -1,0 +1,541 @@
+{
+  "testedCodeCommit": "b614b730c6094de2b12fa9868b89c87b63eecc19",
+  "schema": "xray.electrical.phase-audit-followups/v1",
+  "mode": "green",
+  "baseUrl": "http://127.0.0.1:8117/",
+  "startedAt": "2026-10-29T19:58:21.744Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "branch": "feature/electrical-n07-panel-schedule-reproof",
+    "checkoutCommit": "79775db83e2b27293362acb4a6e75692f129285a",
+    "testedCodeCommit": "b614b730c6094de2b12fa9868b89c87b63eecc19",
+    "runtimeSourceCommit": "b614b730c6094de2b12fa9868b89c87b63eecc19",
+    "runtimeFileSha256": {
+      "src/studio/industries/electrical/ElectricalDraftResult.tsx": "33dee02b2e68c35abce9ab60bf4a78f28bb7cc097367e2710dcb801e2e3e5a40",
+      "src/studio/industries/electrical/LoadScheduleImportBox.tsx": "92e76ab82d07b6dadeb13ed1d3627295dc2e631c7c7c945995ac843874e9afa8",
+      "src/studio/industries/electrical/circuitBoardJoin.ts": "bea1828dcb5d45a1cf6d50a73edad9a11c0693654d667598972bb5bc574982e3",
+      "src/studio/industries/electrical/csvTable.ts": "bb9c71ef019f39c4ef726de8530094a990fda6ee3eca9679499c44c8451b2272",
+      "src/studio/industries/industryDrafts.css": "ef58137dc5e00bdabd2571fc4d479f2b544992b5ef187050a75dd23492f27d64"
+    },
+    "note": "Current integration source at b614b730c6094de2b12fa9868b89c87b63eecc19."
+  },
+  "input": "Synthetic board DB-1 and pasted CSV rows only. Equipment rating cites SYNTHETIC TEST TABLE - not a standard.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "synthetic-board-imported",
+          "pass": true,
+          "boardId": "DB-1",
+          "totalWays": 6
+        },
+        {
+          "id": "first-pasted-batch-imported",
+          "pass": true,
+          "source": "Imported from pasted CSV 1, line 2",
+          "rows": [
+            3,
+            3,
+            1
+          ]
+        },
+        {
+          "id": "two-pasted-batches-have-distinct-sources",
+          "pass": true,
+          "first": "Imported from pasted CSV 1, line 2",
+          "second": "Imported from pasted CSV 2, line 2"
+        },
+        {
+          "id": "phase-card-values-and-no-horizontal-scroll",
+          "pass": true,
+          "text": "Board DB-1 Feed No supply stated Circuits on this board C1, C2, C3, C4 Circuits including fed boards C1, C2, C3, C4 Direct connected load 19 kW Connected load including fed boards 19 kW Demand Unknown Fed-board diversity factor Not supplied Incoming submain drop Not supplied L1 connected 11 kW L2 connected 5 kW L3 connected 3 kW Largest imbalance 72.7% (L1 to L3) Your threshold 20% Threshold source SYNTHETIC DESIGN NOTE N-02 Within threshold No All boards total Connected load 19 kW Demand Unknown L1 connected 11 kW L2 connected 5 kW L3 connected 3 kW",
+          "metrics": {
+            "clientWidth": 496,
+            "scrollWidth": 496,
+            "cardMetrics": [
+              {
+                "clientWidth": 494,
+                "scrollWidth": 494
+              },
+              {
+                "clientWidth": 494,
+                "scrollWidth": 494
+              }
+            ]
+          }
+        },
+        {
+          "id": "board-way-equipment-sources-and-no-horizontal-scroll",
+          "pass": true,
+          "boardText": "Board DB-1 Total ways 6 Used 4 Spare 2 Spare way numbers 5, 6",
+          "equipmentText": "DB-1 way 1 - C1 Phase L1 Device CB-SYN-1 Rating (A) 37 Rating source SYNTHETIC TEST TABLE - not a standard; Imported from pasted CSV 1, line 2 Revision SYNTH-REV-A Row source Imported from pasted CSV 1, line 2 DB-1 way 2 - C2 Phase L2 Device Not supplied Rating (A) Not supplied Rating source Not supplied Revision Not supplied Row source Imported from pasted CSV 1, line 3 DB-1 way 3 - C3 Phase not stated Device Not supplied Rating (A) Not supplied Rating source Not supplied Revision Not supplied Row source Imported from pasted CSV 1, line 4 DB-1 way 4 - C4 Phase L3 Device Not supplied Rating (A) Not supplied Rating source Not supplied Revision Not supplied Row source Imported from pasted CSV 2, line 2",
+          "metrics": [
+            {
+              "clientWidth": 496,
+              "scrollWidth": 496,
+              "cards": [
+                {
+                  "clientWidth": 494,
+                  "scrollWidth": 494
+                }
+              ]
+            },
+            {
+              "clientWidth": 496,
+              "scrollWidth": 496,
+              "cards": [
+                {
+                  "clientWidth": 494,
+                  "scrollWidth": 494
+                },
+                {
+                  "clientWidth": 494,
+                  "scrollWidth": 494
+                },
+                {
+                  "clientWidth": 494,
+                  "scrollWidth": 494
+                },
+                {
+                  "clientWidth": 494,
+                  "scrollWidth": 494
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "phase-unknown-is-explicit-and-named",
+          "pass": true,
+          "headline": "Circuits against board ways The load schedule and the board schedule name the same circuits on the same boards, but phase agreement could not be checked because one or more circuit or way phases are not stated. Phase comparison for circuit C3 at boar",
+          "details": "Phase comparison for circuit C3 at board DB-1 way 3 could not be checked: circuit phase 3-phase, way phase not stated. For a 3-phase circuit, record three ways, one each for L1, L2 and L3, or identify the 3-pole device in the way equipment fields. The supplied records do not show which arrangement applies, so this tool cannot tell."
+        },
+        {
+          "id": "no-page-width-horizontal-overflow",
+          "pass": true,
+          "viewportWidth": 1280,
+          "documentWidth": 1280,
+          "phaseRegionWidth": 496,
+          "phaseRegionClient": 496
+        },
+        {
+          "id": "distinct-sources-and-unknown-phase-survive-reload",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-green/desktop-1280x800/01-phase-load-cards.png",
+          "label": "Connected and demand totals, L1/L2/L3, imbalance, threshold, source and judgement fit on cards",
+          "bytes": 118606,
+          "sha256": "6aa5b48765ef325032dd4ce3864edfc7ea091c4fe1ddd4a2477eff66a71462e9",
+          "width": 1280,
+          "height": 800,
+          "scroll": {
+            "clientWidth": 496,
+            "scrollWidth": 496,
+            "scrollLeft": 0
+          }
+        },
+        {
+          "file": "runs-green/desktop-1280x800/02-board-total-and-spares.png",
+          "label": "The board card shows total ways, used ways, spare ways and spare numbers",
+          "bytes": 112880,
+          "sha256": "0e6155de2b890ff017504d533fb8220560eb59610eaf6a82bf3591a1ea3bd81b",
+          "width": 1280,
+          "height": 800,
+          "scroll": {
+            "clientWidth": 494,
+            "scrollWidth": 494,
+            "scrollLeft": 0
+          }
+        },
+        {
+          "file": "runs-green/desktop-1280x800/03-way-equipment-record.png",
+          "label": "The first way card shows phase, device, rating, synthetic source, revision and row source",
+          "bytes": 119648,
+          "sha256": "0b5515157911a7856a504db721e1a3d6a1c6aee99f0a7d7508f2a0d3be2289f3",
+          "width": 1280,
+          "height": 800,
+          "scroll": {
+            "clientWidth": 494,
+            "scrollWidth": 494,
+            "scrollLeft": 0
+          }
+        },
+        {
+          "file": "runs-green/desktop-1280x800/04-phase-unknown-disclosed.png",
+          "label": "The join says phase agreement could not be checked and names C3, DB-1 way 3 and both phase states",
+          "bytes": 145000,
+          "sha256": "0851952f107c985f057902c49ac5f2c4332ca13ebc11e4bcbb03be0ca390da09",
+          "width": 1280,
+          "height": 800,
+          "scroll": {
+            "clientWidth": 496,
+            "scrollWidth": 496,
+            "scrollLeft": 0
+          }
+        },
+        {
+          "file": "runs-green/desktop-1280x800/07-mva-phone-read-only.png",
+          "label": "Desktop N-07 result beside phone frame blocked by the existing read-only workspace lease; lease id masked",
+          "bytes": 114166,
+          "sha256": "91c69f968bac8f0ed47ad88ab8949fb1a6471887091245a5e32420ff6ecf3fd6",
+          "width": 1280,
+          "height": 800,
+          "deviceViewport": {
+            "width": 390,
+            "height": 844
+          }
+        },
+        {
+          "file": "runs-green/desktop-1280x800/08-mva-tablet-read-only.png",
+          "label": "Desktop N-07 result beside tablet frame blocked by the existing read-only workspace lease; lease id masked",
+          "bytes": 94606,
+          "sha256": "374400bf87655d6353f7dc6463395a0e3c06b1e64413c4f6f40114cbb7a13a34",
+          "width": 1280,
+          "height": 800,
+          "deviceViewport": {
+            "width": 820,
+            "height": 1180
+          }
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "synthetic-board-imported",
+          "pass": true,
+          "boardId": "DB-1",
+          "totalWays": 6
+        },
+        {
+          "id": "first-pasted-batch-imported",
+          "pass": true,
+          "source": "Imported from pasted CSV 1, line 2",
+          "rows": [
+            3,
+            3,
+            1
+          ]
+        },
+        {
+          "id": "two-pasted-batches-have-distinct-sources",
+          "pass": true,
+          "first": "Imported from pasted CSV 1, line 2",
+          "second": "Imported from pasted CSV 2, line 2"
+        },
+        {
+          "id": "phase-card-values-and-no-horizontal-scroll",
+          "pass": true,
+          "text": "Board DB-1 Feed No supply stated Circuits on this board C1, C2, C3, C4 Circuits including fed boards C1, C2, C3, C4 Direct connected load 19 kW Connected load including fed boards 19 kW Demand Unknown Fed-board diversity factor Not supplied Incoming submain drop Not supplied L1 connected 11 kW L2 connected 5 kW L3 connected 3 kW Largest imbalance 72.7% (L1 to L3) Your threshold 20% Threshold source SYNTHETIC DESIGN NOTE N-02 Within threshold No All boards total Connected load 19 kW Demand Unknown L1 connected 11 kW L2 connected 5 kW L3 connected 3 kW",
+          "metrics": {
+            "clientWidth": 726,
+            "scrollWidth": 726,
+            "cardMetrics": [
+              {
+                "clientWidth": 724,
+                "scrollWidth": 724
+              },
+              {
+                "clientWidth": 724,
+                "scrollWidth": 724
+              }
+            ]
+          }
+        },
+        {
+          "id": "board-way-equipment-sources-and-no-horizontal-scroll",
+          "pass": true,
+          "boardText": "Board DB-1 Total ways 6 Used 4 Spare 2 Spare way numbers 5, 6",
+          "equipmentText": "DB-1 way 1 - C1 Phase L1 Device CB-SYN-1 Rating (A) 37 Rating source SYNTHETIC TEST TABLE - not a standard; Imported from pasted CSV 1, line 2 Revision SYNTH-REV-A Row source Imported from pasted CSV 1, line 2 DB-1 way 2 - C2 Phase L2 Device Not supplied Rating (A) Not supplied Rating source Not supplied Revision Not supplied Row source Imported from pasted CSV 1, line 3 DB-1 way 3 - C3 Phase not stated Device Not supplied Rating (A) Not supplied Rating source Not supplied Revision Not supplied Row source Imported from pasted CSV 1, line 4 DB-1 way 4 - C4 Phase L3 Device Not supplied Rating (A) Not supplied Rating source Not supplied Revision Not supplied Row source Imported from pasted CSV 2, line 2",
+          "metrics": [
+            {
+              "clientWidth": 726,
+              "scrollWidth": 726,
+              "cards": [
+                {
+                  "clientWidth": 724,
+                  "scrollWidth": 724
+                }
+              ]
+            },
+            {
+              "clientWidth": 726,
+              "scrollWidth": 726,
+              "cards": [
+                {
+                  "clientWidth": 724,
+                  "scrollWidth": 724
+                },
+                {
+                  "clientWidth": 724,
+                  "scrollWidth": 724
+                },
+                {
+                  "clientWidth": 724,
+                  "scrollWidth": 724
+                },
+                {
+                  "clientWidth": 724,
+                  "scrollWidth": 724
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "phase-unknown-is-explicit-and-named",
+          "pass": true,
+          "headline": "Circuits against board ways The load schedule and the board schedule name the same circuits on the same boards, but phase agreement could not be checked because one or more circuit or way phases are not stated. Phase comparison for circuit C3 at boar",
+          "details": "Phase comparison for circuit C3 at board DB-1 way 3 could not be checked: circuit phase 3-phase, way phase not stated. For a 3-phase circuit, record three ways, one each for L1, L2 and L3, or identify the 3-pole device in the way equipment fields. The supplied records do not show which arrangement applies, so this tool cannot tell."
+        },
+        {
+          "id": "no-page-width-horizontal-overflow",
+          "pass": true,
+          "viewportWidth": 834,
+          "documentWidth": 834,
+          "phaseRegionWidth": 726,
+          "phaseRegionClient": 726
+        },
+        {
+          "id": "distinct-sources-and-unknown-phase-survive-reload",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-green/tablet-834x1112/01-phase-load-cards.png",
+          "label": "Connected and demand totals, L1/L2/L3, imbalance, threshold, source and judgement fit on cards",
+          "bytes": 95666,
+          "sha256": "e0607d37663e874ebd1485f3da291350a5894d5ec3f3b97d3f4884f8160e11ae",
+          "width": 834,
+          "height": 1112,
+          "scroll": {
+            "clientWidth": 726,
+            "scrollWidth": 726,
+            "scrollLeft": 0
+          }
+        },
+        {
+          "file": "runs-green/tablet-834x1112/02-board-total-and-spares.png",
+          "label": "The board card shows total ways, used ways, spare ways and spare numbers",
+          "bytes": 75952,
+          "sha256": "91b0ce1bdd1acac5a08af3920b1a7617ab9d923c2d6c206eccebe68ae4047258",
+          "width": 834,
+          "height": 1112,
+          "scroll": {
+            "clientWidth": 724,
+            "scrollWidth": 724,
+            "scrollLeft": 0
+          }
+        },
+        {
+          "file": "runs-green/tablet-834x1112/03-way-equipment-record.png",
+          "label": "The first way card shows phase, device, rating, synthetic source, revision and row source",
+          "bytes": 75842,
+          "sha256": "ab7936cf5be4689fbaf7e053a13cd5ef2f1a638eda0b61108924ef30ee6a3ca3",
+          "width": 834,
+          "height": 1112,
+          "scroll": {
+            "clientWidth": 724,
+            "scrollWidth": 724,
+            "scrollLeft": 0
+          }
+        },
+        {
+          "file": "runs-green/tablet-834x1112/04-phase-unknown-disclosed.png",
+          "label": "The join says phase agreement could not be checked and names C3, DB-1 way 3 and both phase states",
+          "bytes": 111750,
+          "sha256": "9587831151e17f9fa91a7f051bc0c15af4ab46732d9c2251f4c5e17043833343",
+          "width": 834,
+          "height": 1112,
+          "scroll": {
+            "clientWidth": 726,
+            "scrollWidth": 726,
+            "scrollLeft": 0
+          }
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "networkDiagnostics": [
+    "requestfailed[desktop-1280x800]: http://127.0.0.1:8117/api/pricing-research net::ERR_ABORTED",
+    "requestfailed[desktop-1280x800]: http://127.0.0.1:8117/api/pricing-research net::ERR_ABORTED",
+    "requestfailed[tablet-834x1112]: http://127.0.0.1:8117/api/pricing-research net::ERR_ABORTED",
+    "requestfailed[tablet-834x1112]: http://127.0.0.1:8117/api/pricing-research net::ERR_ABORTED"
+  ],
+  "mvaAudit": [
+    {
+      "device": "phone",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "status": "blocked by existing read-only workspace lease; takeover was not attempted",
+      "textExcerpt": "X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window. Take Over Session Retry",
+      "savedScheduleRows": null,
+      "calculatedResultVisible": false,
+      "calculatedResultValuesMatch": false,
+      "readOnlyLease": true
+    },
+    {
+      "device": "tablet",
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "status": "blocked by existing read-only workspace lease; takeover was not attempted",
+      "textExcerpt": "X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window. Take Over Session Retry",
+      "savedScheduleRows": null,
+      "calculatedResultVisible": false,
+      "calculatedResultValuesMatch": false,
+      "readOnlyLease": true
+    }
+  ],
+  "finishedAt": "2026-10-29T19:58:30.116Z",
+  "result": "PASS",
+  "screenshots": [
+    {
+      "file": "runs-green/desktop-1280x800/01-phase-load-cards.png",
+      "label": "Connected and demand totals, L1/L2/L3, imbalance, threshold, source and judgement fit on cards",
+      "bytes": 118606,
+      "sha256": "6aa5b48765ef325032dd4ce3864edfc7ea091c4fe1ddd4a2477eff66a71462e9",
+      "width": 1280,
+      "height": 800,
+      "scroll": {
+        "clientWidth": 496,
+        "scrollWidth": 496,
+        "scrollLeft": 0
+      }
+    },
+    {
+      "file": "runs-green/desktop-1280x800/02-board-total-and-spares.png",
+      "label": "The board card shows total ways, used ways, spare ways and spare numbers",
+      "bytes": 112880,
+      "sha256": "0e6155de2b890ff017504d533fb8220560eb59610eaf6a82bf3591a1ea3bd81b",
+      "width": 1280,
+      "height": 800,
+      "scroll": {
+        "clientWidth": 494,
+        "scrollWidth": 494,
+        "scrollLeft": 0
+      }
+    },
+    {
+      "file": "runs-green/desktop-1280x800/03-way-equipment-record.png",
+      "label": "The first way card shows phase, device, rating, synthetic source, revision and row source",
+      "bytes": 119648,
+      "sha256": "0b5515157911a7856a504db721e1a3d6a1c6aee99f0a7d7508f2a0d3be2289f3",
+      "width": 1280,
+      "height": 800,
+      "scroll": {
+        "clientWidth": 494,
+        "scrollWidth": 494,
+        "scrollLeft": 0
+      }
+    },
+    {
+      "file": "runs-green/desktop-1280x800/04-phase-unknown-disclosed.png",
+      "label": "The join says phase agreement could not be checked and names C3, DB-1 way 3 and both phase states",
+      "bytes": 145000,
+      "sha256": "0851952f107c985f057902c49ac5f2c4332ca13ebc11e4bcbb03be0ca390da09",
+      "width": 1280,
+      "height": 800,
+      "scroll": {
+        "clientWidth": 496,
+        "scrollWidth": 496,
+        "scrollLeft": 0
+      }
+    },
+    {
+      "file": "runs-green/desktop-1280x800/07-mva-phone-read-only.png",
+      "label": "Desktop N-07 result beside phone frame blocked by the existing read-only workspace lease; lease id masked",
+      "bytes": 114166,
+      "sha256": "91c69f968bac8f0ed47ad88ab8949fb1a6471887091245a5e32420ff6ecf3fd6",
+      "width": 1280,
+      "height": 800,
+      "deviceViewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "runs-green/desktop-1280x800/08-mva-tablet-read-only.png",
+      "label": "Desktop N-07 result beside tablet frame blocked by the existing read-only workspace lease; lease id masked",
+      "bytes": 94606,
+      "sha256": "374400bf87655d6353f7dc6463395a0e3c06b1e64413c4f6f40114cbb7a13a34",
+      "width": 1280,
+      "height": 800,
+      "deviceViewport": {
+        "width": 820,
+        "height": 1180
+      }
+    },
+    {
+      "file": "runs-green/tablet-834x1112/01-phase-load-cards.png",
+      "label": "Connected and demand totals, L1/L2/L3, imbalance, threshold, source and judgement fit on cards",
+      "bytes": 95666,
+      "sha256": "e0607d37663e874ebd1485f3da291350a5894d5ec3f3b97d3f4884f8160e11ae",
+      "width": 834,
+      "height": 1112,
+      "scroll": {
+        "clientWidth": 726,
+        "scrollWidth": 726,
+        "scrollLeft": 0
+      }
+    },
+    {
+      "file": "runs-green/tablet-834x1112/02-board-total-and-spares.png",
+      "label": "The board card shows total ways, used ways, spare ways and spare numbers",
+      "bytes": 75952,
+      "sha256": "91b0ce1bdd1acac5a08af3920b1a7617ab9d923c2d6c206eccebe68ae4047258",
+      "width": 834,
+      "height": 1112,
+      "scroll": {
+        "clientWidth": 724,
+        "scrollWidth": 724,
+        "scrollLeft": 0
+      }
+    },
+    {
+      "file": "runs-green/tablet-834x1112/03-way-equipment-record.png",
+      "label": "The first way card shows phase, device, rating, synthetic source, revision and row source",
+      "bytes": 75842,
+      "sha256": "ab7936cf5be4689fbaf7e053a13cd5ef2f1a638eda0b61108924ef30ee6a3ca3",
+      "width": 834,
+      "height": 1112,
+      "scroll": {
+        "clientWidth": 724,
+        "scrollWidth": 724,
+        "scrollLeft": 0
+      }
+    },
+    {
+      "file": "runs-green/tablet-834x1112/04-phase-unknown-disclosed.png",
+      "label": "The join says phase agreement could not be checked and names C3, DB-1 way 3 and both phase states",
+      "bytes": 111750,
+      "sha256": "9587831151e17f9fa91a7f051bc0c15af4ab46732d9c2251f4c5e17043833343",
+      "width": 834,
+      "height": 1112,
+      "scroll": {
+        "clientWidth": 726,
+        "scrollWidth": 726,
+        "scrollLeft": 0
+      }
+    }
+  ]
+}

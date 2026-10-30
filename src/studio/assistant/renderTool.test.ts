@@ -230,6 +230,9 @@ test("browser transport posts the validated request, propagates route errors and
   assert.equal((posted?.headers as Record<string, string>)["Content-Type"], "application/json");
   assert.deepEqual(JSON.parse(String(posted?.body)), request);
   await assert.rejects(requestRenderAi(request, new AbortController().signal, async () => Response.json({ error: "Image renderer is not configured." }, { status: 503 }), () => false), /not configured/);
+  // Z-08: the route's own words are shown, with any credential-shaped piece in them replaced.
+  await assert.rejects(requestRenderAi(request, new AbortController().signal, async () => Response.json({ error: "Renderer failed: api_key=PlantedEngineKey0123456789abcdef" }, { status: 500 }), () => false),
+    (e: unknown) => e instanceof Error && e.message === "Renderer failed: api_key=[redacted]");
   await assert.rejects(requestRenderAi(request, new AbortController().signal, async () => Response.json(echo(request, "different raw")), () => false), /does not match/);
   await assert.rejects(requestRenderAi(request, new AbortController().signal, async () => Response.json({ ...echo(request), provenance: "verified survey" }), () => false));
   let fetched = false;

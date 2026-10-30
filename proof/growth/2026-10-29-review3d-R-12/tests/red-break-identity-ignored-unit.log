@@ -1,0 +1,41 @@
+✔ federation transforms local points by explicit rotation then shared-coordinate origin (2.7286ms)
+✔ federation summary shows origin, rotation and transformed bounds for both models (1.006ms)
+✔ federation requires two uniquely identified models with typed version and discipline (1.0564ms)
+✔ R-12: a whole vertex array is placed exactly as each point is, including units (0.4421ms)
+✔ R-12: a model's mesh is placed as one array with its own index offsets, and its placed bounds are reported (0.2974ms)
+✔ R-12: two placed extents report their overlap, or the gap between them axis by axis (0.1806ms)
+✖ R-12: a saved alignment keeps each model's identity, reads back for its project, and says which model changed (2.2329ms)
+✔ R-12: the saved alignment is refused when it is unreadable or another project's, and is never overwritten then (1.9163ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 7
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 191.3175
+
+✖ failing tests:
+
+test at src\studio\modelFederation.test.ts:80:1
+✖ R-12: a saved alignment keeps each model's identity, reads back for its project, and says which model changed (2.2329ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'matches'
+  - 'model-changed'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/modelFederation.test.ts:88:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'matches',
+    expected: 'model-changed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,48 @@
+The polyline and spline editor in the right-hand inspector, and the free-dimension rule for issues and the delta: gate results on the branch tip (plain text, real numbers)
+
+Branch: feature/editor-inspector-curves in C:\repos\xray-engine-w-editor
+Based on: 7683fbe5d (the integration tip of wave 29).
+Code commit: b8b5a4f1e720d0628f918559c4960eb109fdf9aa. Source commits of this branch: d30a1884d (the move and the free-dimension rule) and b8b5a4f1e (the refusal's place and the compact rows); 46c24b478 and fb22fdfe7 change tests only. Nothing under engine/python changed.
+Tip when the gates ran: b8b5a4f1e, no uncommitted change in the tracked tree (start and end).
+Machine run: 2026-10-30 11:13:06 to 2026-10-30 11:14:49 Brisbane, Windows 11, node v24.19.0, npm 11.17.0, tsc 5.9.3. Nothing was installed.
+The raw output of steps 1 to 6 is in tests/gates/ and the step-by-step log in tests/run-log.txt.
+
+1. node --experimental-strip-types --test src/studio/architect/*.test.ts
+   654 tests, 654 pass, 0 fail, 0 cancelled, 0 skipped.
+   One suite is new: inspectorCurves.test.ts. issueSnapshots.test.ts gained 4 tests, issuedDrawing.test.ts and editorWorkspace.scope.test.ts each have one test edited.
+
+2. node scripts/run-src-tests.mjs
+   exit 0. 14 batches. 5615 tests, 5614 pass, 0 fail, 0 cancelled, 1 skipped (the existing "real Python bridge ..." test, as before).
+   The new suite is NOT in scripts/src-test-files.json on this branch (the chief registers it). For this run it was added to the manifest (545 files) and the manifest was put back from HEAD afterwards (git shows it unchanged).
+
+3. node node_modules/typescript/bin/tsc --noEmit
+   exit 0, no output.
+
+4. npm run build
+   exit 0.
+
+5. Planning suites (assessment, audit-crosswalk, audit-reference-lock, evidence-paths, industry-work/coordination)
+   34 tests, 34 pass, 0 fail.
+
+6. node scripts/proof-expiry.mjs --register
+   20 verified rows: 20 current, 0 expired, 0 unpinned.
+   54 ticked rows outside the pricing-rows package: 51 current, 3 expired: D-07, D-13, D-15 (tests/newly-expired.mjs 7683fbe5d, tests/newly-expired.txt: expired at the branch tip: 3 rows; already expired at 7683fbe5d: 0; newly expired by this branch: 3). They are re-run in this delivery.
+   38 partial rows with a pinned proof: 2 fresh, 36 stale. This branch makes no partial row newly stale: C-12 and Q-10 list files it changed but were already stale for other files at 7683fbe5d.
+   No ticked row lists draftingCurves.ts, DraftingEditor.tsx, DraftingInspector.tsx, draftingEditor.css or the new suite, so nothing else expires.
+
+7. Python engine suite
+   NOT RUN: no file under engine/python changed.
+
+8. Red first against the previous code (tests/prior-code-check.mjs 7683fbe5d: the 5 existing source files this branch changed are put back as the base has them, the new files and the tests stay)
+   12 of 34 tests red, 22 green (what was already true, and the two layout tests that read files that are new); restored, 34 pass, 0 fail.
+
+9. Deliberate breaks of the code (tests/red-mutations.mjs; each break matches its target exactly once or is an edit that changes the text, is applied, the suites run, the file is restored)
+   28 breaks: 28 turn a test red, none is missed. The suites run per break: inspectorCurves, issueSnapshots, issuedDrawing, annotationDelta, editorWorkspace.scope and draftingCurves (50 tests, all green before and after).
+   A first run of 24 breaks caught 23: the one missed showed a test too weak (the live design's absent list read as "not recorded"), which was strengthened before the run that is kept; four breaks were added after the refusal's place and the compact rows were fixed.
+
+10. Browser journey (headless Chromium, Playwright, real pointer events and typing, own dev server on port 8127 from this clone, restarted after the last source edit; each scenario in its own context)
+    browser/inspector.mjs at code commit b8b5a4f1e, tracked tree clean: 124 checks over 8 runs (4 scenarios at 2 sizes), 0 browser errors.
+    Red: 13 runs (the break and the size), every one fails at least one check; the source tree was clean after every red run. Every capture of the green run was opened and read at both sizes (10).
+
+11. The re-runs of the three newly expired rows, harnesses copied unchanged from the previous re-runs (cmp shows them byte for byte equal), against the restarted dev server at b8b5a4f1e with a clean tree:
+    D-07, D-13 and D-15 (proof/growth/2026-10-30-w-editor-reprove-D-07/, -D-13-b/ and -D-15-b/): each PASS at both sizes with the evidence equal to the previous run's; pixel comparison and the captures opened as recorded in each README.
