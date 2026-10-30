@@ -1,0 +1,112 @@
+ok source-building contract accepts every generated timber-member category (8.4916ms)
+ok the traced run keeps the source page and builds requests with the fixed framing rules (1.2817ms)
+ok an opening the trace sized from its tag is framed with that head and sill (7.9383ms)
+ok a window sill the framing rules cannot take is raised to 300 mm, and an opening with no tag keeps the head the trace assumed and no sill (0.6777ms)
+ok a wall drawn at another angle is shown as traced and never framed, and the framing says how many were left (4.9472ms)
+ok a scene of stacked floors is framed one floor at a time: each floor's walls stand on that floor, belong to its storey and never join the floor below (3.9773ms)
+ok a window or door head on an upper floor is measured from that floor, not from the ground (0.5688ms)
+ok a framed scene visibly contains both top members and alternating noggings linked to the original plan (2.7901ms)
+ok a merged wall run keeps every contributing source wall reference on each generated member (2.1201ms)
+ok a counted result with omitted geometry is refused instead of shown as an incomplete frame (0.8341ms)
+ok a sheet with more walls than one framing request can carry is refused in plain words, before anything is sent (0.6312ms)
+ok when no wall can be framed the message carries the engine's reason for each refusal, not just the fact (0.5333ms)
+ok the over-limit message explains a plan line that counts more walls than the largest stud-size group (0.1845ms)
+not ok an opening whose head and lintel are taller than the wall is never sent: the wall is framed either side of it and the opening is named, with no refusal (no HTTP 422) (3.5953ms)
+not ok the browser's lintel table is the engine's: every row, the depth past the table, and the depth picked at and around each span (0.8355ms)
+not ok a wall divided at a tall opening keeps each corner, junction and other opening on the part it falls in, and a side with under 100 mm of wall is said, not framed (0.7966ms)
+ok when no wall can be framed the error is the final kind, so the screen can leave out a Retry that cannot help (0.4119ms)
+# tests 17
+# suites 0
+# pass 14
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 221.9454
+
+not ok failing tests:
+
+test at src\studio\traceFraming.test.ts:414:1
+not ok an opening whose head and lintel are taller than the wall is never sent: the wall is framed either side of it and the opening is named, with no refusal (no HTTP 422) (3.5953ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /290 mm lintel/. Input:
+  
+  'Opening "30-30roller door" (opening-roller, 3 m wide) in Wall run 1 was not framed through: its head is 2600 mm and the 240 mm lintel a 3 m opening takes would reach 2840 mm, above the 2565 mm studs of the 2700 mm wall. The wall is framed either side of it (17 parts on one side and 25 on the other); the wall height and the roof stay as traced.'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-plan/src/studio/traceFraming.test.ts:448:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Opening "30-30roller door" (opening-roller, 3 m wide) in Wall run 1 was not framed through: its head is 2600 mm and the 240 mm lintel a 3 m opening takes would reach 2840 mm, above the 2565 mm studs of the 2700 mm wall. The wall is framed either side of it (17 parts on one side and 25 on the other); the wall height and the roof stay as traced.',
+    expected: /290 mm lintel/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\studio\traceFraming.test.ts:463:1
+not ok the browser's lintel table is the engine's: every row, the depth past the table, and the depth picked at and around each span (0.8355ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      [
+        1.2,
+        0.14
+      ],
+  ...
+        3.6,
+  +     0.24
+  -     0.29
+      ],
+      [
+        4.8,
+        0.3
+      ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-plan/src/studio/traceFraming.test.ts:465:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 1.2, 0.14 ], [ 1.8, 0.19 ], [ 2.4, 0.24 ], [ 3.6, 0.24 ], [ 4.8, 0.3 ] ],
+    expected: [ [ 1.2, 0.14 ], [ 1.8, 0.19 ], [ 2.4, 0.24 ], [ 3.6, 0.29 ], [ 4.8, 0.3 ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\traceFraming.test.ts:470:1
+not ok a wall divided at a tall opening keeps each corner, junction and other opening on the part it falls in, and a side with under 100 mm of wall is said, not framed (0.7966ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      headM: 2.6,
+      id: 'opening-roller',
+      junctionsInside: 1,
+  +   lintelM: 0.24,
+  -   lintelM: 0.29,
+      name: 'opening-roller',
+      runId: 'run-1',
+      runName: 'Wall run 1',
+      sides: [
+        'run-1-part-1',
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-plan/src/studio/traceFraming.test.ts:480:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { id: 'opening-roller', name: 'opening-roller', runId: 'run-1', runName: 'Wall run 1', widthM: 3, headM: 2.6, lintelM: 0.24, studHeightM: 2.565, wallHeightM: 2.7, sides: [ 'run-1-part-1', 'run-1-part-2' ], junctionsInside: 1 },
+    expected: { id: 'opening-roller', name: 'opening-roller', runId: 'run-1', runName: 'Wall run 1', widthM: 3, headM: 2.6, lintelM: 0.29, studHeightM: 2.565, wallHeightM: 2.7, sides: [ 'run-1-part-1', 'run-1-part-2' ], junctionsInside: 1 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
