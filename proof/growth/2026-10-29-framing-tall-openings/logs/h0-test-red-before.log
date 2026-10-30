@@ -1,0 +1,28 @@
+not ok an opening whose head and lintel are taller than the wall is never sent: the wall is framed either side of it and the opening is named, with no refusal (no HTTP 422) (18.985ms)
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 212.7102
+
+not ok failing tests:
+
+test at src\studio\traceFraming.test.ts:411:1
+not ok an opening whose head and lintel are taller than the wall is never sent: the wall is framed either side of it and the opening is named, with no refusal (no HTTP 422) (18.985ms)
+  AssertionError [ERR_ASSERTION]: the framing request carried an opening the engine refuses: [[[{"label":"Opening 1","atM":1.5,"widthM":3,"headM":2.565,"sillM":0,"jacksPerSide":3},{"label":"Opening 2","atM":5.2,"widthM":1.2,"headM":2.1,"sillM":0.9,"jacksPerSide":1}]],[[{"label":"Opening 1","atM":1.5,"widthM":3,"headM":2.565,"sillM":0,"jacksPerSide":3},{"label":"Opening 2","atM":5.2,"widthM":1.2,"headM":2.1,"sillM":0.9,"jacksPerSide":1}]],[[{"label":"Opening 1","atM":1.5,"widthM":3,"headM":2.565,"sillM":0,"jacksPerSide":3},{"label":"Opening 2","atM":5.2,"widthM":1.2,"headM":2.1,"sillM":0.9,"jacksPerSide":1}]],[[]],[[]]]
+  
+  3 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-plan/src/studio/traceFraming.test.ts:417:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

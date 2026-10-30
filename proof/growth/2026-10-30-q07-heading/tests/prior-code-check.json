@@ -1,0 +1,40 @@
+{
+  "base": "9d7f6deb",
+  "suites": [
+    "src/studio/architect/inspectorHeading.test.ts",
+    "src/studio/architect/issueSnapshots.test.ts"
+  ],
+  "swapped": [
+    "src/studio/architect/ArchitectInspector.tsx",
+    "src/studio/consistency.ts"
+  ],
+  "previous": {
+    "pass": 15,
+    "fail": 2,
+    "failed": [
+      "the inspector uses it: the heading chain ends with the curve, then the annotation, then the room, then Design settings",
+      "the issued-versus-model check says free dimensions were not measured when the issue did not record the list, and never calls a free dimension drawn since added"
+    ],
+    "passed": [
+      "a selected free dimension, wall dimension or arc is named in the inspector's heading, and nothing else is",
+      "an issue records the design's polylines, splines and layer table with the rest of its geometry, and the saved record reads back as it was recorded",
+      "an issue made on a design with no polylines, splines or layer table stores none of the three keys, so a plain issue is exactly what it was",
+      "a re-created earlier issue shows exactly what was issued: its polyline and spline, and the objects of its hidden layer still hidden, whatever the live design has done since",
+      "an issue recorded after objects could be put on layers but before the layer table was kept with an issue is refused with a sentence, not shown as if every layer were visible",
+      "a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden",
+      "a layer renamed, locked or removed between two issues is a change of the layer and not of the objects on it",
+      "the delta says what changed in a polyline in a sentence, however many points it has",
+      "two issues of the same polylines, splines and layers report nothing about them, and plain designs report no comparison as unavailable for them",
+      "an object moved to another layer between two issues is reported with the layer names, in a wall as in a reference line",
+      "the issued-versus-model check differs when a polyline, a spline or a free dimension was added after the issue, or a layer was shown or hidden: it misses nothing a sheet prints",
+      "every issue stores the free-dimension list, an empty one when the design has none, so a missing list means only that the issue was made before this rule",
+      "the delta lists free dimensions added, removed and changed when both issues recorded the list",
+      "when an issue was made before the rule the delta says so in one line under the drafting annotations and never assumes its list was empty",
+      "the live design always has its free-dimension list, an absent one meaning none: an issue compared with it is not called unrecorded for the design's sake"
+    ]
+  },
+  "restored": {
+    "pass": 17,
+    "fail": 0
+  }
+}

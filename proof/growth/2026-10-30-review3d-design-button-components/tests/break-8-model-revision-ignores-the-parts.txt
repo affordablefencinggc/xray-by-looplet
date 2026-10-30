@@ -1,0 +1,53 @@
+break: src/studio/componentsRecord.ts
+  - return JSON.stringify({ schema: model.schema, bounds: model.bounds, heightBasis: model.heightBasis, parts });
+  + return JSON.stringify({ schema: model.schema });
+exit 1
+
+▶ a recorded view of the source-linked components
+  ✔ belongs to the open CAD drawing, and only while the model on screen is that drawing's (1.5167ms)
+  ✔ is a view the record store accepts, with its own scene id, which a trace viewer never takes and the components viewer always does (1.4603ms)
+  ✖ its model revision is what the engine read: the same reading gives the same digest, another reading another (0.6609ms)
+  ✔ the viewer records the components under that binding, and the page no longer says they cannot be recorded (0.7405ms)
+✖ a recorded view of the source-linked components (5.1722ms)
+▶ Show my design
+  ✔ mounts the same scene the assistant's tool builds, from the saved design when Design is not open (49.882ms)
+  ✔ reads the open Design workspace first, so unsaved live state is what is shown (7.2059ms)
+  ✔ refuses with the tool's sentences and mounts nothing (5.9451ms)
+  ✔ the button is offered only while there is a design the viewer does not already show (0.7711ms)
+  ✔ the sentences are the assistant tool's, and the viewer renders the button in its model source row (0.9615ms)
+✔ Show my design (65.6776ms)
+▶ the section bounds of a source-linked model
+  ✔ are the model's bounds in the viewer's axes, and a section box can be made from them (0.9905ms)
+  ✔ are none for a model with no parts, a flat model or non-finite bounds, which createModelSection would refuse (0.3374ms)
+  ✔ the viewer uses it (1.0607ms)
+✔ the section bounds of a source-linked model (3.1722ms)
+ℹ tests 12
+ℹ suites 3
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 447.3041
+
+✖ failing tests:
+
+test at src\studio\componentsRecord.test.ts:46:3
+✖ its model revision is what the engine read: the same reading gives the same digest, another reading another (0.6609ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
+  
+  '{"schema":"xray.presentation-model/v1"}'
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/componentsRecord.test.ts:51:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '{"schema":"xray.presentation-model/v1"}',
+    expected: '{"schema":"xray.presentation-model/v1"}',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,27 @@
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+
+const root = process.cwd();
+const pin = "19ee645067289a553ddfc9fd1d1abbae9447a329";
+const tests = ["src/studio/industries/electrical/energySystemCheck.test.ts", "src/studio/industries/electrical/electricalIssueText.test.ts"];
+const out = resolve(root, "proof/growth/2026-10-30-electrical-n12-energy-reproof/h2/reproof");
+const rawArchive = "C:/Users/danie/AppData/Local/Temp/codex-b-n12-diagnostics-2026-10-30/ascii-normalization-raw";
+const git = (args) => execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
+assert.equal(git(["rev-parse", "HEAD"]), pin, "focused green must run on integration pin");
+const result = spawnSync(process.execPath, ["--experimental-strip-types", "--test", ...tests], { cwd: root, encoding: "utf8", windowsHide: true, shell: false });
+assert.equal(result.error, undefined, result.error?.message);
+const raw = [`Command: node --experimental-strip-types --test ${tests.join(" ")}`, `Integration pin: ${pin}`, "", result.stdout ?? "", result.stderr ?? "", `EXIT ${result.status}`].join("\n");
+mkdirSync(out, { recursive: true });
+mkdirSync(rawArchive, { recursive: true });
+writeFileSync(resolve(rawArchive, "n12-focused-green-wave26-raw.log"), raw, { encoding: "utf8", flag: "wx" });
+const ascii = raw.replace(/[\u0080-\u{10ffff}]/gu, (character) => `\\u${character.codePointAt(0).toString(16).padStart(4, "0")}`);
+writeFileSync(resolve(out, "focused-green.log"), ascii, { encoding: "ascii", flag: "wx" });
+writeFileSync(resolve(out, "focused-green.exit.txt"), `${result.status}\n`, { encoding: "ascii", flag: "wx" });
+const testsRun = raw.match(/(?:^#|^\u2139)\s+tests (\d+)$/m);
+const pass = raw.match(/(?:^#|^\u2139)\s+pass (\d+)$/m);
+const fail = raw.match(/(?:^#|^\u2139)\s+fail (\d+)$/m);
+assert.equal(result.status, 0, raw);
+assert.ok(testsRun && pass && Number(pass[1]) === Number(testsRun[1]) && fail && Number(fail[1]) === 0, raw);
+console.log(`PASS focused N-12 suites: ${pass[1]}/${testsRun[1]}, exit 0; raw log archived outside checkout.`);

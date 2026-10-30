@@ -22,6 +22,7 @@ import { electricalFormSchema, createEmptyElectricalForm } from './electrical/el
 import { industrySourceRecordsFrom } from './sourceBinding.ts';
 import { checkProjectDocumentFiles, industryProjectRecordsFrom, type ProjectFileReadback } from './projectRecords.ts';
 import { industryProjectTakeoffFrom, takeoffSourceReady } from './projectTakeoff.ts';
+import { classificationUse } from '../takeoffClassification.ts';
 import { createBrowserPlanStore, readVerifiedProjectPlan } from '../documents';
 import { useStudio } from '../store';
 import type { IndustryDraftId } from './draftStorage';
@@ -66,6 +67,8 @@ export function IndustryDraftWorkbench({ projectId, projectName, documents, acti
   const construction = industry === 'construction';
   const job = useStudio(s => s.job);
   const takeoffReady = useStudio(s => takeoffSourceReady(s));
+  // T-15: which takeoff items use each classification, so the Quantity classification worksheet does not remove one in use.
+  const classificationInUse = useMemo(() => classificationUse(job.takeoffItems ?? []), [job.takeoffItems]);
   // Review finding 6: a supporting document counts only by the file this device holds, read back and hashed here, and a photo
   // only by its bytes as verified when the project opened. Until a file has been read back it is "unchecked" and counts for nothing.
   const photoStates = useStudio(s => s.assetReadiness.photos);
@@ -134,7 +137,7 @@ export function IndustryDraftWorkbench({ projectId, projectName, documents, acti
       </label>
       {industry === 'roofing' && <IndustryDraftHost key={`${projectId}:roofing`} projectId={projectId} projectName={projectName} industry="roofing" schema={roofFormSchema} createEmpty={createEmptyRoofForm} Panel={RoofingDraftPanel} {...records} />}
       {industry === 'hvac' && <IndustryDraftHost key={`${projectId}:hvac`} projectId={projectId} projectName={projectName} industry="hvac" schema={ductFormSchema} createEmpty={createEmptyDuctForm} Panel={HvacDraftPanel} {...records} />}
-      {industry === 'quantity-surveying' && <IndustryDraftHost key={`${projectId}:quantity-surveying`} projectId={projectId} projectName={projectName} industry="quantity-surveying" schema={quantityFormSchema} createEmpty={createEmptyQuantityForm} Panel={QuantityDraftPanel} {...records} />}
+      {industry === 'quantity-surveying' && <IndustryDraftHost key={`${projectId}:quantity-surveying`} projectId={projectId} projectName={projectName} industry="quantity-surveying" schema={quantityFormSchema} createEmpty={createEmptyQuantityForm} Panel={QuantityDraftPanel} classificationInUse={classificationInUse} {...records} />}
       {industry === 'residential-building' && <IndustryDraftHost key={`${projectId}:residential-building`} projectId={projectId} projectName={projectName} industry="residential-building" schema={residentialBuildingFormSchema} createEmpty={createEmptyResidentialBuildingForm} Panel={ResidentialBuildingDraftPanel} {...records} />}
       {industry === 'construction' && <IndustryDraftHost key={`${projectId}:construction`} projectId={projectId} projectName={projectName} industry="construction" schema={constructionFormSchema} createEmpty={createEmptyConstructionForm} Panel={ConstructionDraftPanel} projectRecords={projectRecords} openSourceDocument={openSourceDocument} checkDeviceCopies={checkDeviceCopies} {...records} />}
       {industry === 'fire' && <IndustryDraftHost key={`${projectId}:fire`} projectId={projectId} projectName={projectName} industry="fire" schema={fireFormSchema} createEmpty={createEmptyFireForm} Panel={FireDraftPanel} {...records} />}

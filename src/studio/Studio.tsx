@@ -1,3 +1,4 @@
+import { safeErrorText } from "../lib/credentialShapes";
 import {ArchitectWorkspace} from './architect/ArchitectWorkspace';
 import { McpConnectionButton } from './McpConnectionButton';
 import { PrintedScaleAction } from './PrintedScaleAction';
@@ -39,7 +40,10 @@ import { requestWorksheet } from "./industries/industryChoice";
 import { EVIDENCE_LAYERS_HINT, GLOSSARY, MODEL_VIEWS_HINT } from "./glossary";
 import { initialDesignMode, readDesignMode, writeDesignMode } from "./designMode";
 import { isAuthoredDesignExportName } from "./authoredExport";
-import { projectNameLabel, saveStateOf } from "./projectIdentity";
+import { projectNameLabel } from "./projectIdentity";
+import { headerSaveState, saveChipFocusProps, SaveChipDetails } from "./saveChip";
+import { currentBomIssues, REVIEWER_NEEDED_TO_ACCEPT } from "./bomCurrentIssues";
+import "./saveChip.css";
 import { useModuleSaveFailures } from "./persistence/moduleSaveStatus";
 import { ExportLogPanel } from "./ExportLogPanel";
 import { ModelCheckPanel } from "./ModelCheckPanel";
@@ -74,6 +78,7 @@ import { qsMeasuredGeometry } from "./industries/quantity-surveying/qsMeasuredGe
 import { SourceAreaEditor } from "./SourceAreaEditor";
 import { measureSourceArea, measureSourcePerimeter } from "./sourceAreaMeasurement";
 import { computeTakeoffTotals, listTakeoffMeasurements } from "./takeoffItems.ts";
+import { MarkupAreaBasis } from "./takeoffAreaBasis.ts";
 import { takeoffQuantityOffers } from "./pricing/takeoffQuantities.ts";
 import { MarkupQuantity, markupQuantityMeasurements } from "./MarkupQuantity.tsx";
 import { invalidateModelViews, markModelShown } from "./modelViewSnapshot";
@@ -348,7 +353,7 @@ function StudioContent() {
           <button type="button" className="project-name" data-untitled={projectNameLabel(s.job.name).untitled ? "true" : undefined} title="Rename this project" aria-label={`Project name: ${projectNameLabel(s.job.name).text}. Click to rename.`} onClick={() => { setRenameOnOpen(true); setProjectMenuOpen(true); }}>
             <span>{projectNameLabel(s.job.name).text}</span><Pencil size={12} aria-hidden="true" />
           </button>
-          {(() => { const save = saveStateOf({ hydrated: s.persistenceHydrated, error: Boolean(s.persistenceError), savedRevision: s.lastSavedJobRevision, revision: s.job.revision, moduleFailures: moduleSaveFailures }); return <small className="save-chip" role="status" data-save-state={save.state} title={save.title}>{save.label}</small>; })()}
+          {(() => { const save = headerSaveState({ hydrated: s.persistenceHydrated, error: Boolean(s.persistenceError), savedRevision: s.lastSavedJobRevision, revision: s.job.revision, moduleFailures: moduleSaveFailures }); return <><small className="save-chip" role="status" data-save-state={save.state} title={save.title} {...saveChipFocusProps(save)}>{save.label}</small><SaveChipDetails save={save} /></>; })()}
         </div>
         <div className="studio-header-actions ml-auto flex items-center gap-2">
           <McpConnectionButton />
@@ -486,7 +491,7 @@ function HydrationState() {
 }
 
 function IntegrityNotice({ title, message }: { title: string; message: string }) {
-  return <div className="integrity-notice" role="alert"><AlertTriangle className="size-4" aria-hidden="true" /><div><strong>{title}</strong><span>{message}</span></div></div>;
+  return <div className="integrity-notice" role="alert"><AlertTriangle className="size-4" aria-hidden="true" /><div><strong>{title}</strong><span>{safeErrorText(message, "")}</span></div></div>;
 }
 
 function Stat({ k, v, n }: { k: string; v: string; n: string }) {
@@ -801,7 +806,7 @@ function MeasureInspector({ selectedRun, sourceReady = false, legacyReadOnly = f
       <section className="measure-photo-summary">
         <span className="eyebrow">Photo evidence</span>
         <strong>{s.job.photos.length} attached</strong>
-        <p>{s.photoError ?? "Full captions, links, hashes and ordering are managed in Proof."}</p>
+        <p>{safeErrorText(s.photoError, "Full captions, links, hashes and ordering are managed in Proof.")}</p>
         <button type="button" className="button button-secondary" onClick={() => s.setPane("proof")}>Open Proof</button>
       </section>
     </aside>
@@ -1963,6 +1968,7 @@ function MarkupList() {
           <span>
             {m.label} · sheet {m.sheet + 1}
             {edge?.value != null ? <span className="text-muted"> · perimeter {formatLength(edge.value, units)}</span> : null}
+            <MarkupAreaBasis markupId={m.id} measurements={takeoffMeasurements} />
           </span>
           <span>
             <MarkupQuantity
@@ -2190,7 +2196,7 @@ function CostPane() {
     if (!recipeSet) return;
     const actor = reviewer.trim();
     if (!actor) {
-      setTransportStatus({ phase: "failed", message: "Enter the reviewer responsible for accepting this project assumption." });
+      setRecipePersistenceError(REVIEWER_NEEDED_TO_ACCEPT); setRecipeStale(false);
       return;
     }
     const recipe = activeRecipes.find((entry) => entry.assumptions.some((assumption) => assumption.id === assumptionId));
@@ -2362,7 +2368,7 @@ function CostPane() {
       </section>}
       {hasRecipeRuns ? <BomPanel
         state={s.bomState}
-        compileIssues={compileIssues}
+        compileIssues={currentBomIssues(compileIssues, activeRecipes)}
         transportStatus={transportStatus}
         recipeAssumptions={recipeAssumptions}
         generationAvailable={bomHost === "tauri" && generalRuns.length === 0}

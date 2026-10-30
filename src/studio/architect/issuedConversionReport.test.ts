@@ -6,6 +6,7 @@ import { recordDrawingIssue } from "./issueHistory.ts";
 import { reviewIssueSet } from "./issueSet.ts";
 import { exportIssueSetPdf } from "./sheets.ts";
 import { demonstration, uuid, validateProject } from "./model.ts";
+import { issuedCallouts } from "./issuedCallouts.ts";
 import { pdfTexts } from "./pdfTestReader.ts";
 import { issueSetPdfReport, issuedDrawingPdfReport } from "./issuedConversionReport.ts";
 
@@ -77,4 +78,25 @@ test("a recreated issued-sheet report reads its saved issue, includes the added 
   assert.match(pdfText, /HISTORICAL ISSUE \| Rev A\? \| issued 2026-10-29/);
   assert.match(pdfText, /Checked by Checker \? \(typed, not verified\)/);
   assert.doesNotMatch(pdfText, /Live project after issue|LIVE/);
+});
+
+test("a recreated issued-sheet report counts the frozen callouts the PDF redraws", async () => {
+  const p = twoSheetProject();
+  const set = authoredSheets(p);
+  const first = set.sheets[0]!;
+  const second = set.sheets[1]!;
+  const referenceId = "historic-callout";
+  p.sheetReferences = [{ id: referenceId, label: "Section A", fromSheetId: first.id, toSheetId: second.id, toIssueId: null, createdAt: "2026-10-30T00:00:00.000Z" }];
+  p.calloutPlacements = [{ referenceId, x: 180, y: 90 }];
+  const review = reviewIssueSet(p, [first.id, second.id], "For tender");
+  const issue = recordDrawingIssue(p, review, new Date("2026-10-30T01:02:03Z"), () => "issue-callout").issues![0]!;
+  const callouts = issuedCallouts(issue, first.id, p);
+
+  assert.equal(callouts.length, 1);
+  const report = issuedDrawingPdfReport(issue, first.id, callouts);
+  const pdfText = await text((await exportIssuedDrawingPdf(issue, first.id, { callouts })).bytes);
+  assert.equal(report.kept.find(entry => entry.id === "callouts")?.count, 1);
+  assert.match(report.scope, /contains 1 placed callout/);
+  assert.match(pdfText, /Section A/);
+  assert.match(pdfText, /A-102/);
 });

@@ -1,0 +1,12 @@
+import { chromium } from "playwright";
+const browser=await chromium.launch({headless:true});
+const page=await browser.newPage({viewport:{width:1280,height:800}});
+const responses=[]; const consoleErrors=[]; const failed=[];
+page.on("response",r=>{if(r.status()>=400) responses.push({status:r.status(),url:r.url()})});
+page.on("console",m=>{if(m.type()==="error") consoleErrors.push({text:m.text(),location:m.location()})});
+page.on("requestfailed",r=>failed.push({url:r.url(),failure:r.failure()?.errorText}));
+await page.goto("http://127.0.0.1:8117/",{waitUntil:"domcontentloaded",timeout:90000});
+await page.waitForSelector('.workbench[data-hydration-status="ready"]',{timeout:60000});
+await page.waitForTimeout(1500);
+console.log(JSON.stringify({url:page.url(),title:await page.title(),responses,consoleErrors,failed},null,2));
+await browser.close();

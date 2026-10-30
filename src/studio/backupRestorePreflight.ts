@@ -16,6 +16,7 @@ import { PHOTO_CONTENT_DB, PHOTO_CONTENT_STORE, MAX_PHOTO_BYTES, type StoredPhot
 import { backedUpModelViewRecords, backupDigest, backupPhotos, emptyBackupRecords, parseProjectBackup, validateBackupRecords, type BackupRecords, type ProjectBackup } from "./projectBackup.ts";
 import { modelViewRecordKey, parseStoredModelViewRecord } from "./modelViewSnapshot.ts";
 import { modelIssueStorageKey } from "./modelIssues.ts";
+import { federationStorageKey } from "./modelFederation.ts";
 
 export type BackupRestoreReadPorts = {
   currentJob(): FencingJob;
@@ -74,6 +75,7 @@ export async function assessBackupRestore(
       ["priceBooks", "Supplier price books and worksheet", priceBookKey(job.id)],
       ["industryDrafts", "Industry drafts", industryDraftKey(job.id)],
       ["modelIssues", "Model review issues", modelIssueStorageKey(job.id)],
+      ["modelFederation", "Saved model alignment", federationStorageKey(job.id)],
     ];
     for (const [record, label, key] of keys) put({ id: local(key), label, storage: "localStorage", key, scope, record, owner: job,
       policy: !incoming ? "preserve" : target.records[record] === undefined ? "unsupported" : "compare", next: incoming ? target.records[record] : undefined });
@@ -118,6 +120,7 @@ export async function assessBackupRestore(
   warnings.push(options.restoreReferenceRates ? "Project reference-rate replacement is selected for this impact review. It writes only the snapshot's project address." : "Project reference rates are preserved by default, even when the backup contains different rates.");
   if (target.records.modelViews === undefined) warnings.push("This package did not capture recorded model views. Existing views are unsupported by this package and will be preserved.");
   if (target.records.modelIssues === undefined) warnings.push("This package did not capture model review issues. Existing issues are unsupported by this package and will be preserved.");
+  if (target.records.modelFederation === undefined) warnings.push("This package did not capture the saved model alignment. An existing alignment is unsupported by this package and will be preserved.");
   warnings.push("Only supported per-project stores and source identities listed here are inspected. Separate construction-runtime jobs, viewer preferences and unknown/orphaned source records are outside this package.");
 
   const originals = new Map<string, { kind: "plan" | "photo"; id: string; name: string; incoming: boolean; expected: string | null;
@@ -193,10 +196,13 @@ export async function assessBackupRestore(
     const before = second.raw.get(entry.id)!;
     let action: RestoreImpactAction = entry.policy === "preserve" ? "preserve" : entry.policy === "unsupported" ? "unsupported"
       : before.raw === (entry.next ?? null) ? "unchanged" : entry.next == null ? "remove" : before.raw === null ? "add" : "replace";
-    let message = action === "preserve" ? "Existing value remains untouched." : action === "unsupported" ? "Not captured by this package; absence cannot be inferred."
+    // A kept address with nothing saved at it is not an existing value (B-09, Codex A finding 9).
+    let message = action === "preserve" ? before.raw === null ? "Nothing is saved here, and a restore writes nothing here." : "Existing value remains untouched."
+      : action === "unsupported" ? "Not captured by this package; absence cannot be inferred."
       : action === "remove" ? "The package records absence; a future restore would remove this saved target value after preserving a recovery copy."
       : action === "replace" ? "Different saved target data exists; a recovery before-image and explicit replacement review would be required."
-      : action === "add" ? "No saved value exists at this exact target address." : "Saved value matches the package exactly.";
+      : action === "add" ? "No saved value exists at this exact target address."
+      : before.raw === null ? "Nothing is saved here and the package has none; a restore writes nothing here." : "Saved value matches the package exactly.";
     if (before.error) { action = "conflict"; message = "Existing storage could not be read safely; no absence or replacement assumption is valid."; blockingIssues.push(`${entry.label}: existing storage is unreadable.`); }
     else if (before.raw !== null && entry.modelViewIdentity) {
       if (!parseStoredModelViewRecord(before.raw, entry.modelViewIdentity.projectId, entry.modelViewIdentity.documentId, entry.modelViewIdentity.sourceSha256)) {

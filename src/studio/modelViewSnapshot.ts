@@ -57,10 +57,10 @@ export function normaliseAnnotation(text: string): string {
   return note;
 }
 const listeners = new Set<() => void>();
-/** True while the model last shown in Model is one that publishes views (the prepared reconstruction or a designed model); the automatic plan trace and the source-linked components do not. */
+/** True while the model last shown in Model has published a view: the prepared reconstruction, an authored design, the plan trace and (R-07/R-08) the source-linked components all do once their model is on screen. */
 let shownRecordable = false;
 export function markModelShown(recordable: boolean) { if (shownRecordable !== recordable) { shownRecordable = recordable; notify(); } }
-const RECORD_BLOCKED = "The camera of the source-linked components cannot be recorded yet, and no other model is open in Model. Open the 3D model of your drawing (Visualise > 3D viewer > Existing building visualisation) to record its camera, or use the PNG button in Model to keep what you see.";
+const RECORD_BLOCKED = "No view can be recorded yet: the model on screen in Model is still loading, or could not be made from this drawing. Show your drawing's 3D model in Model (Visualise > 3D viewer), then come back to record it, or use the PNG button in Model to keep what you see.";
 /** Why Record camera is off right now (the page shows it as a line of text and a tooltip), or null when a view can be recorded. */
 export const recordBlockedReason = () => (shownRecordable ? null : RECORD_BLOCKED);
 let latest: ModelViewSnapshot | null = null, recorded: ModelViewSnapshot | null = null;
@@ -167,6 +167,15 @@ const LEGACY_RECORD_KEY = "xray:model-view-record:v1:";
 export const MODEL_VIEW_RECORD_MAX_CHARS = 20000;
 /** One record per drawing: the project, the document and the source bytes each name it, so another drawing, project or source never reads or replaces it. */
 export const modelViewRecordKey = (projectId: string, documentId: string, sourceSha256: string) => MODEL_VIEW_RECORD_KEY + JSON.stringify([projectId, documentId, sourceSha256]);
+/**
+ * R-07/R-08: an authored design publishes its views as this document, with its design revision digest as the source bytes. It is not a drawing of the project,
+ * so the drawing list does not decide its record: the prune drops it only once a later design revision is the one shown (its view could not be restored any more),
+ * the same rule as a drawing whose source bytes changed.
+ */
+export const DESIGNED_VIEW_DOCUMENT_ID = "designed";
+const recordKeyParts = (key: string): unknown[] | null => {
+  try { const parts = JSON.parse(key.slice(MODEL_VIEW_RECORD_KEY.length)); return Array.isArray(parts) ? parts : null; } catch { return null; }
+};
 let recordedSaved = false;
 const deviceStorage = (): Storage | null => { try { return typeof localStorage === "undefined" ? null : localStorage; } catch { return null; } };
 /** The two methods the record store uses, so a test double or the browser Storage both fit. */
@@ -264,7 +273,7 @@ export function loadRecordedModelView(projectId: string, documentId: string | nu
  * Removes stored records of THIS project whose drawing is no longer in it, or whose source bytes changed since the record was made. Nothing else is ever deleted:
  * not another project's record, and not anything when the document list is empty (it may simply not be loaded yet).
  */
-export function pruneStoredModelViews(projectId: string, documents: ReadonlyArray<{ id: string; sha256: string | null | undefined }>): { removed: number } {
+export function pruneStoredModelViews(projectId: string, documents: ReadonlyArray<{ id: string; sha256: string | null | undefined }>, currentDesignSha256?: string | null): { removed: number } {
   const storage = deviceStorage();
   if (!storage || !documents.length || !validId(projectId)) return { removed: 0 };
   const live = new Set(documents.map((d) => modelViewRecordKey(projectId, d.id, d.sha256 ?? "")));
@@ -273,12 +282,18 @@ export function pruneStoredModelViews(projectId: string, documents: ReadonlyArra
     for (let i = 0; i < storage.length; i++) {
       const key = storage.key(i);
       if (!key || !key.startsWith(MODEL_VIEW_RECORD_KEY)) continue;
-      try { const parts = JSON.parse(key.slice(MODEL_VIEW_RECORD_KEY.length)); if (Array.isArray(parts) && parts[0] === projectId) mine.push(key); } catch { /* not ours */ }
+      // An authored design's record is not a drawing's: it goes only when the design now shown is a later revision (see DESIGNED_VIEW_DOCUMENT_ID).
+      const parts = recordKeyParts(key);
+      if (!parts || parts[0] !== projectId) continue;
+      if (parts[1] !== DESIGNED_VIEW_DOCUMENT_ID) mine.push(key);
+      else if (validSha(currentDesignSha256) && parts[2] !== currentDesignSha256) mine.push(key);
     }
   } catch { return { removed: 0 }; }
   let removed = 0;
-  for (const key of mine) if (!live.has(key)) { try { storage.removeItem(key); removed++; } catch { /* leave it */ } }
-  if (removed && recorded && !live.has(modelViewRecordKey(recorded.projectId, recorded.documentId, recorded.sourceSha256)) && recorded.projectId === projectId) { recorded = null; recordedSaved = false; notify(); }
+  const removedKeys = new Set<string>();
+  for (const key of mine) if (!live.has(key)) { try { storage.removeItem(key); removed++; removedKeys.add(key); } catch { /* leave it */ } }
+  const recordedKey = recorded ? modelViewRecordKey(recorded.projectId, recorded.documentId, recorded.sourceSha256) : "";
+  if (recorded && recorded.projectId === projectId && (recorded.documentId === DESIGNED_VIEW_DOCUMENT_ID ? removedKeys.has(recordedKey) : removed > 0 && !live.has(recordedKey))) { recorded = null; recordedSaved = false; notify(); }
   return { removed };
 }
 /** R-08: the Render page asks the Model viewer to reopen the recorded view; the viewer takes the request once it shows the matching scene. */

@@ -1,0 +1,273 @@
+{
+  "schema": "xray.e08.component-csv/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "green",
+  "startedAt": "2026-10-30T01:29:52.755Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "seed": {
+      "path": "proof/growth/2026-10-22-e08-e09-build-up/browser/seed-source.mjs",
+      "sha256": "37f374261b8300f4f0d1ec42fe4871afee09b7abca4cd22c3f5516244434c150"
+    }
+  },
+  "source": {
+    "commit": "41b001027488b823e73c956c7bf5e999c327c21f",
+    "subject": "test(quote PDF): a wrapped breakdown label is never split from its amount or drawn under the bottom margin wherever the breakdown meets a page end (1 to 40 measured lines move a two-line and a three-line label through every offset; with the page-end room not reserved the label runs under the margin at 28 lines) # checkpoint: quote-pdf-label-wrap-h0c",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "setup-assembly-saved-as-cost-revision-1",
+              "pass": true,
+              "text": "[[\"Material\",\"Material\",\"5.775 m\",\"AUD 57.75\",\"AUD 11.55\",\"AUD 6.94\"],[\"Labour\",\"Labour\",\"2.5 h\",\"AUD 100.00\",\"AUD 20.00\",\"AUD 12.00\"],[\"Plant\",\"Plant\",\"1.25 h\",\"AUD 125.00\",\"AUD 25.00\",\"AUD 15.00\"],[\"Rails\",\"Material\",\"2.75 ea\",\"AUD 34.38\",\"AUD 6.88\",\"AUD 4.13\"],[\"Capping crew\",\"Labour\",\"0.5 h\",\"AUD 20.00\",\"AUD 4.00\",\"AUD 2.40\"],[\"Auger\",\"Plant\",\"0.25 h\",\"AUD 25.00\",\"AUD 5.00\",\"AUD 3.00\"]]"
+            },
+            {
+              "id": "three-component-column-groups-match-the-worksheet-build-up",
+              "pass": true,
+              "text": "[[\"Rails\",\"2.75\",\"ea\",\"34.38\",\"6.88\",\"4.13\"],[\"Capping crew\",\"0.5\",\"h\",\"20.00\",\"4.00\",\"2.40\"],[\"Auger\",\"0.25\",\"h\",\"25.00\",\"5.00\",\"3.00\"]] vs [[\"Rails\",\"2.75\",\"ea\",\"34.38\",\"6.88\",\"4.13\"],[\"Capping crew\",\"0.5\",\"h\",\"20.00\",\"4.00\",\"2.40\"],[\"Auger\",\"0.25\",\"h\",\"25.00\",\"5.00\",\"3.00\"]]"
+            },
+            {
+              "id": "each-group-names-its-kind-units-basis-and-source",
+              "pass": true,
+              "text": "[[\"material\",\"0.5\",\"One rail for every 2 m of wall.\",\"12.5\",\"AUD\",\"1\",\"5\"],[\"labour\",\"0.1\",\"Six minutes per metre to fit capping.\",\"40\",\"AUD\",\"1\",\"3\"],[\"plant\",\"0.05\",\"Three minutes of auger per metre.\",\"100\",\"AUD\",\"1\",\"4\"]]"
+            },
+            {
+              "id": "the-assembly-rate-and-net",
+              "pass": true,
+              "text": "86.91 per m, net 434.56"
+            },
+            {
+              "id": "the-package-reopens-as-verified",
+              "pass": true,
+              "text": "[\"worksheet.json\",\"cost-plan.json\",\"previous-cost-plan.json\",\"transmittal.json\",\"delivery.json\",\"cost-plan.pdf\",\"schedule.csv\",\"manifest.json\"] | "
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "setup-assembly-saved-as-cost-revision-1",
+              "pass": true,
+              "text": "[[\"Material\",\"Material\",\"5.775 m\",\"AUD 57.75\",\"AUD 11.55\",\"AUD 6.94\"],[\"Labour\",\"Labour\",\"2.5 h\",\"AUD 100.00\",\"AUD 20.00\",\"AUD 12.00\"],[\"Plant\",\"Plant\",\"1.25 h\",\"AUD 125.00\",\"AUD 25.00\",\"AUD 15.00\"],[\"Rails\",\"Material\",\"2.75 ea\",\"AUD 34.38\",\"AUD 6.88\",\"AUD 4.13\"],[\"Capping crew\",\"Labour\",\"0.5 h\",\"AUD 20.00\",\"AUD 4.00\",\"AUD 2.40\"],[\"Auger\",\"Plant\",\"0.25 h\",\"AUD 25.00\",\"AUD 5.00\",\"AUD 3.00\"]]"
+            },
+            {
+              "id": "three-component-column-groups-match-the-worksheet-build-up",
+              "pass": true,
+              "text": "[[\"Rails\",\"2.75\",\"ea\",\"34.38\",\"6.88\",\"4.13\"],[\"Capping crew\",\"0.5\",\"h\",\"20.00\",\"4.00\",\"2.40\"],[\"Auger\",\"0.25\",\"h\",\"25.00\",\"5.00\",\"3.00\"]] vs [[\"Rails\",\"2.75\",\"ea\",\"34.38\",\"6.88\",\"4.13\"],[\"Capping crew\",\"0.5\",\"h\",\"20.00\",\"4.00\",\"2.40\"],[\"Auger\",\"0.25\",\"h\",\"25.00\",\"5.00\",\"3.00\"]]"
+            },
+            {
+              "id": "each-group-names-its-kind-units-basis-and-source",
+              "pass": true,
+              "text": "[[\"material\",\"0.5\",\"One rail for every 2 m of wall.\",\"12.5\",\"AUD\",\"1\",\"5\"],[\"labour\",\"0.1\",\"Six minutes per metre to fit capping.\",\"40\",\"AUD\",\"1\",\"3\"],[\"plant\",\"0.05\",\"Three minutes of auger per metre.\",\"100\",\"AUD\",\"1\",\"4\"]]"
+            },
+            {
+              "id": "the-assembly-rate-and-net",
+              "pass": true,
+              "text": "86.91 per m, net 434.56"
+            },
+            {
+              "id": "the-package-reopens-as-verified",
+              "pass": true,
+              "text": "[\"worksheet.json\",\"cost-plan.json\",\"previous-cost-plan.json\",\"transmittal.json\",\"delivery.json\",\"cost-plan.pdf\",\"schedule.csv\",\"manifest.json\"] | "
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "viewport": "desktop-1280x800",
+      "name": "cost-plan-r1.csv",
+      "bytes": 3307,
+      "check": "the item row's assembly columns read back"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "name": "cost-plan-r1.xray-qs.zip",
+      "bytes": 72906,
+      "check": "reopened in the app"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "name": "cost-plan-r1.csv",
+      "bytes": 3307,
+      "check": "the item row's assembly columns read back"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "name": "cost-plan-r1.xray-qs.zip",
+      "bytes": 72910,
+      "check": "reopened in the app"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the cost plan package prepared from cost revision 1, with Download package ZIP, PDF and CSV",
+      "file": "runs/desktop-1280x800/01-package-prepared.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 127127,
+      "sha256": "5d470e460700049360ca4c09558388121e61c9d631a0a2466b648c82851d3846"
+    },
+    {
+      "kind": "schedule.csv, the item row's assembly columns as a spreadsheet holds them",
+      "file": "runs/desktop-1280x800/02-schedule-csv-assembly-columns.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 56529,
+      "sha256": "ba2297222e4c867ec3e1cbedf2e8cc1e1437b9cb1c1bcad581dcf07e7670b75e"
+    },
+    {
+      "kind": "the downloaded package reopened: every file verified, schedule.csv included",
+      "file": "runs/desktop-1280x800/03-package-reopened.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 138856,
+      "sha256": "85c9d8a484a3d5473799d93a90cf01476f559d6268be4033ff1c7eb4d28b3118"
+    },
+    {
+      "kind": "the cost plan package prepared from cost revision 1, with Download package ZIP, PDF and CSV",
+      "file": "runs/tablet-834x1112/01-package-prepared.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 111356,
+      "sha256": "85e8ec3ead16db3997f5c0a53804fff16a7827e6d6302f3e3cfd160d366f4613"
+    },
+    {
+      "kind": "schedule.csv, the item row's assembly columns as a spreadsheet holds them",
+      "file": "runs/tablet-834x1112/02-schedule-csv-assembly-columns.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 53912,
+      "sha256": "ea5b2acb8e02589ac66a6d17fc0c714e023b89ebe594aefd2aaf26b8fa36c298"
+    },
+    {
+      "kind": "the downloaded package reopened: every file verified, schedule.csv included",
+      "file": "runs/tablet-834x1112/03-package-reopened.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 120869,
+      "sha256": "6466a2dedae7f3e7dd35034ed0ad3a1cc66ed8c2bdfefc6dcd4b6d1e32e40445"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "setup-assembly-saved-as-cost-revision-1",
+          "pass": true,
+          "text": "[[\"Material\",\"Material\",\"5.775 m\",\"AUD 57.75\",\"AUD 11.55\",\"AUD 6.94\"],[\"Labour\",\"Labour\",\"2.5 h\",\"AUD 100.00\",\"AUD 20.00\",\"AUD 12.00\"],[\"Plant\",\"Plant\",\"1.25 h\",\"AUD 125.00\",\"AUD 25.00\",\"AUD 15.00\"],[\"Rails\",\"Material\",\"2.75 ea\",\"AUD 34.38\",\"AUD 6.88\",\"AUD 4.13\"],[\"Capping crew\",\"Labour\",\"0.5 h\",\"AUD 20.00\",\"AUD 4.00\",\"AUD 2.40\"],[\"Auger\",\"Plant\",\"0.25 h\",\"AUD 25.00\",\"AUD 5.00\",\"AUD 3.00\"]]"
+        },
+        {
+          "id": "three-component-column-groups-match-the-worksheet-build-up",
+          "pass": true,
+          "text": "[[\"Rails\",\"2.75\",\"ea\",\"34.38\",\"6.88\",\"4.13\"],[\"Capping crew\",\"0.5\",\"h\",\"20.00\",\"4.00\",\"2.40\"],[\"Auger\",\"0.25\",\"h\",\"25.00\",\"5.00\",\"3.00\"]] vs [[\"Rails\",\"2.75\",\"ea\",\"34.38\",\"6.88\",\"4.13\"],[\"Capping crew\",\"0.5\",\"h\",\"20.00\",\"4.00\",\"2.40\"],[\"Auger\",\"0.25\",\"h\",\"25.00\",\"5.00\",\"3.00\"]]"
+        },
+        {
+          "id": "each-group-names-its-kind-units-basis-and-source",
+          "pass": true,
+          "text": "[[\"material\",\"0.5\",\"One rail for every 2 m of wall.\",\"12.5\",\"AUD\",\"1\",\"5\"],[\"labour\",\"0.1\",\"Six minutes per metre to fit capping.\",\"40\",\"AUD\",\"1\",\"3\"],[\"plant\",\"0.05\",\"Three minutes of auger per metre.\",\"100\",\"AUD\",\"1\",\"4\"]]"
+        },
+        {
+          "id": "the-assembly-rate-and-net",
+          "pass": true,
+          "text": "86.91 per m, net 434.56"
+        },
+        {
+          "id": "the-package-reopens-as-verified",
+          "pass": true,
+          "text": "[\"worksheet.json\",\"cost-plan.json\",\"previous-cost-plan.json\",\"transmittal.json\",\"delivery.json\",\"cost-plan.pdf\",\"schedule.csv\",\"manifest.json\"] | "
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "setup-assembly-saved-as-cost-revision-1",
+          "pass": true,
+          "text": "[[\"Material\",\"Material\",\"5.775 m\",\"AUD 57.75\",\"AUD 11.55\",\"AUD 6.94\"],[\"Labour\",\"Labour\",\"2.5 h\",\"AUD 100.00\",\"AUD 20.00\",\"AUD 12.00\"],[\"Plant\",\"Plant\",\"1.25 h\",\"AUD 125.00\",\"AUD 25.00\",\"AUD 15.00\"],[\"Rails\",\"Material\",\"2.75 ea\",\"AUD 34.38\",\"AUD 6.88\",\"AUD 4.13\"],[\"Capping crew\",\"Labour\",\"0.5 h\",\"AUD 20.00\",\"AUD 4.00\",\"AUD 2.40\"],[\"Auger\",\"Plant\",\"0.25 h\",\"AUD 25.00\",\"AUD 5.00\",\"AUD 3.00\"]]"
+        },
+        {
+          "id": "three-component-column-groups-match-the-worksheet-build-up",
+          "pass": true,
+          "text": "[[\"Rails\",\"2.75\",\"ea\",\"34.38\",\"6.88\",\"4.13\"],[\"Capping crew\",\"0.5\",\"h\",\"20.00\",\"4.00\",\"2.40\"],[\"Auger\",\"0.25\",\"h\",\"25.00\",\"5.00\",\"3.00\"]] vs [[\"Rails\",\"2.75\",\"ea\",\"34.38\",\"6.88\",\"4.13\"],[\"Capping crew\",\"0.5\",\"h\",\"20.00\",\"4.00\",\"2.40\"],[\"Auger\",\"0.25\",\"h\",\"25.00\",\"5.00\",\"3.00\"]]"
+        },
+        {
+          "id": "each-group-names-its-kind-units-basis-and-source",
+          "pass": true,
+          "text": "[[\"material\",\"0.5\",\"One rail for every 2 m of wall.\",\"12.5\",\"AUD\",\"1\",\"5\"],[\"labour\",\"0.1\",\"Six minutes per metre to fit capping.\",\"40\",\"AUD\",\"1\",\"3\"],[\"plant\",\"0.05\",\"Three minutes of auger per metre.\",\"100\",\"AUD\",\"1\",\"4\"]]"
+        },
+        {
+          "id": "the-assembly-rate-and-net",
+          "pass": true,
+          "text": "86.91 per m, net 434.56"
+        },
+        {
+          "id": "the-package-reopens-as-verified",
+          "pass": true,
+          "text": "[\"worksheet.json\",\"cost-plan.json\",\"previous-cost-plan.json\",\"transmittal.json\",\"delivery.json\",\"cost-plan.pdf\",\"schedule.csv\",\"manifest.json\"] | "
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-30T01:32:34.034Z"
+}

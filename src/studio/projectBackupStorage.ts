@@ -14,6 +14,7 @@ import { restoreMaterialDatabase } from "./projectMaterialsPersistence.ts";
 import { backupContents, backupDigest, parseProjectBackup, type BackupRecords, type ProjectBackup } from "./projectBackup.ts";
 import { captureStoredModelViewRecords } from "./modelViewSnapshot.ts";
 import { storedModelIssuesForBackup } from "./modelIssues.ts";
+import { storedFederationForBackup } from "./modelFederation.ts";
 
 export const BACKUP_DATABASE = "xray-workspace-backups-v1";
 const summarySchema = z.object({
@@ -73,6 +74,7 @@ export async function readBackupRecords(jobId: string, job: FencingJob): Promise
     industryDrafts: localStorage.getItem(industryDraftKey(jobId)),
     modelViews: captureStoredModelViewRecords(jobId, job.documents.map(({ id, sha256, name }) => ({ id, sha256, name })), localStorage),
     modelIssues: storedModelIssuesForBackup(jobId, localStorage),
+    modelFederation: storedFederationForBackup(jobId, localStorage),
   };
 }
 function openDatabase(): Promise<IDBDatabase> {

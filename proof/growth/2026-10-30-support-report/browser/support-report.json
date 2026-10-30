@@ -1,0 +1,620 @@
+{
+  "schema": "xray.support-report-journey/v1",
+  "baseUrl": "http://127.0.0.1:8133/",
+  "mode": "green",
+  "startedAt": "2026-10-30T00:51:08.272Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "d37eed065ec079cc6302f5d2aca35249b1e81c78",
+    "subject": "feat(support): Diagnostics > Report a problem downloads a support report (build, browser, workspace state and errors, session log with times, the person's words, recovery steps) with credentials and every private text removed, and records a ticket on this device naming the file's SHA-256, the build and the recovery steps (U-14, Z-11, Z-08). Test first: red on missing exports, on an escaped echo, on a pre-redacted chat line; green. # checkpoint: support-h0",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "planted-project-name-is-the-project-name",
+              "pass": true,
+              "text": "header reads \"Quokka Ridge Residence\""
+            },
+            {
+              "id": "the-import-is-refused-on-screen",
+              "pass": true,
+              "text": "No plans were imported. 1 selected file needs attention: ? Quokka Ridge Residence plans api_key=PlantedFileKey0123456789abcdef.pdf: The PDF has no complete end marker and cannot be counted safely."
+            },
+            {
+              "id": "the-assistant-failure-is-on-screen",
+              "pass": true,
+              "text": "upstream failure for prompt [{\"text\":\"Current X-Ray project ID: job-abbc1641-8850-4bc0-9023-74c41fc773b8\\nPlease check the Quokka Ridge Residence plans before Friday. Keep the side gate exactly where it is. My key is [redacted]\\nAttachment "
+            },
+            {
+              "id": "report-a-problem-is-visible-and-on-top-in-the-strip",
+              "pass": true,
+              "text": "button at {\"x\":12,\"y\":756,\"width\":104.640625,\"height\":44}; the element at its centre is \"Report a problem\""
+            },
+            {
+              "id": "the-file-is-the-support-report",
+              "pass": true,
+              "text": "xray-support-XR-20261030-5A3689.json 6308 bytes, schema xray.support-report/v1"
+            },
+            {
+              "id": "the-build-is-the-one-the-strip-shows-and-the-commit-under-test",
+              "pass": true,
+              "text": "report d37eed065ec0 \"Development server, build d37eed065ec0\", strip d37eed065ec0, HEAD d37eed065ec0"
+            },
+            {
+              "id": "no-planted-key-name-file-name-or-chat-sentence-is-anywhere-in-the-file",
+              "pass": true,
+              "text": "none of 13 planted texts in 6308 bytes"
+            },
+            {
+              "id": "the-browser-and-window-are-recorded",
+              "pass": true,
+              "text": "{\"width\":1280,\"height\":800} Australia/Brisbane"
+            },
+            {
+              "id": "the-refused-import-is-in-the-report-without-its-names",
+              "pass": true,
+              "text": "No plans were imported. 1 selected file needs attention:\n? [private text removed] plans api_key=[redacted]: The PDF has no complete end marker and cannot be counted safely."
+            },
+            {
+              "id": "the-assistant-failure-is-in-the-report",
+              "pass": true,
+              "text": "upstream failure for prompt [{\"text\":\"[private text removed]\\n[private text removed]\\n[private text removed]\\n\\n[private text removed]075Z). [private text removed] Cont using Authorization: Bearer [redacted] and api_key=[redacted]"
+            },
+            {
+              "id": "the-session-log-holds-the-failure-with-its-time-in-order",
+              "pass": true,
+              "text": "17 lines; import error line at 2026-10-30T00:51:13.644Z"
+            },
+            {
+              "id": "the-persons-words-are-there-cleaned",
+              "pass": true,
+              "text": "The [private text removed] plans would not open and then the assistant failed. I pasted my key [redacted] in case it helps. | Opened the plan file, then asked the assistant to check it."
+            },
+            {
+              "id": "the-recovery-steps-follow-the-failures",
+              "pass": true,
+              "text": "A drawing could not be opened. Check the file opens in another viewer, then open it again with Open drawing; the drawings already in the project are unchanged. | The assistant failed. Check Assistant settings for the connection and limits, then send the message again; actions the assistant had alrea"
+            },
+            {
+              "id": "nothing-was-sent-while-the-report-was-made",
+              "pass": true,
+              "text": "0 requests, 0 not a same-origin GET: "
+            },
+            {
+              "id": "the-ticket-names-the-files-sha-256-and-size",
+              "pass": true,
+              "text": "screen 9e829ca87f6831b7c6933dc39a836e6c567832ef0083f67dec6e674c14a97205, stored 9e829ca87f6831b7c6933dc39a836e6c567832ef0083f67dec6e674c14a97205 6308 B, file 9e829ca87f6831b7c6933dc39a836e6c567832ef0083f67dec6e674c14a97205 6308 B"
+            },
+            {
+              "id": "the-ticket-names-the-build-and-the-recovery-steps",
+              "pass": true,
+              "text": "screen build \"Development server, build d37eed065ec0\", 3 steps"
+            },
+            {
+              "id": "the-ticket-records-what-failed",
+              "pass": true,
+              "text": "[\"Import error\",\"Assistant\"]"
+            },
+            {
+              "id": "the-person-is-told-what-to-send",
+              "pass": true,
+              "text": "Downloaded xray-support-XR-20261030-5A3689.json (6.2 KB). Send that file to support and quote ticket XR-20261030-5A3689. The steps below are what the app recommends now."
+            },
+            {
+              "id": "the-ticket-survives-a-reload",
+              "pass": true,
+              "text": "{\"sha\":\"9e829ca87f6831b7c6933dc39a836e6c567832ef0083f67dec6e674c14a97205\",\"build\":\"Development server, build d37eed065ec0\",\"status\":\"open\"}"
+            },
+            {
+              "id": "marked-resolved-survives-a-reload",
+              "pass": true,
+              "text": "resolved at 2026-10-30T00:51:24.458Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "planted-project-name-is-the-project-name",
+              "pass": true,
+              "text": "header reads \"Quokka Ridge Residence\""
+            },
+            {
+              "id": "the-import-is-refused-on-screen",
+              "pass": true,
+              "text": "No plans were imported. 1 selected file needs attention: ? Quokka Ridge Residence plans api_key=PlantedFileKey0123456789abcdef.pdf: The PDF has no complete end marker and cannot be counted safely."
+            },
+            {
+              "id": "the-assistant-failure-is-on-screen",
+              "pass": true,
+              "text": "upstream failure for prompt [{\"text\":\"Current X-Ray project ID: job-28464ebc-f0e2-4e49-b7ed-7be289eb8dca\\nPlease check the Quokka Ridge Residence plans before Friday. Keep the side gate exactly where it is. My key is [redacted]\\nAttachment "
+            },
+            {
+              "id": "report-a-problem-is-visible-and-on-top-in-the-strip",
+              "pass": true,
+              "text": "button at {\"x\":12,\"y\":1068,\"width\":104.640625,\"height\":44}; the element at its centre is \"Report a problem\""
+            },
+            {
+              "id": "the-file-is-the-support-report",
+              "pass": true,
+              "text": "xray-support-XR-20261030-783E47.json 6308 bytes, schema xray.support-report/v1"
+            },
+            {
+              "id": "the-build-is-the-one-the-strip-shows-and-the-commit-under-test",
+              "pass": true,
+              "text": "report d37eed065ec0 \"Development server, build d37eed065ec0\", strip d37eed065ec0, HEAD d37eed065ec0"
+            },
+            {
+              "id": "no-planted-key-name-file-name-or-chat-sentence-is-anywhere-in-the-file",
+              "pass": true,
+              "text": "none of 13 planted texts in 6308 bytes"
+            },
+            {
+              "id": "the-browser-and-window-are-recorded",
+              "pass": true,
+              "text": "{\"width\":834,\"height\":1112} Australia/Brisbane"
+            },
+            {
+              "id": "the-refused-import-is-in-the-report-without-its-names",
+              "pass": true,
+              "text": "No plans were imported. 1 selected file needs attention:\n? [private text removed] plans api_key=[redacted]: The PDF has no complete end marker and cannot be counted safely."
+            },
+            {
+              "id": "the-assistant-failure-is-in-the-report",
+              "pass": true,
+              "text": "upstream failure for prompt [{\"text\":\"[private text removed]\\n[private text removed]\\n[private text removed]\\n\\n[private text removed]141Z). [private text removed] Cont using Authorization: Bearer [redacted] and api_key=[redacted]"
+            },
+            {
+              "id": "the-session-log-holds-the-failure-with-its-time-in-order",
+              "pass": true,
+              "text": "17 lines; import error line at 2026-10-30T00:51:35.745Z"
+            },
+            {
+              "id": "the-persons-words-are-there-cleaned",
+              "pass": true,
+              "text": "The [private text removed] plans would not open and then the assistant failed. I pasted my key [redacted] in case it helps. | Opened the plan file, then asked the assistant to check it."
+            },
+            {
+              "id": "the-recovery-steps-follow-the-failures",
+              "pass": true,
+              "text": "A drawing could not be opened. Check the file opens in another viewer, then open it again with Open drawing; the drawings already in the project are unchanged. | The assistant failed. Check Assistant settings for the connection and limits, then send the message again; actions the assistant had alrea"
+            },
+            {
+              "id": "nothing-was-sent-while-the-report-was-made",
+              "pass": true,
+              "text": "0 requests, 0 not a same-origin GET: "
+            },
+            {
+              "id": "the-ticket-names-the-files-sha-256-and-size",
+              "pass": true,
+              "text": "screen 74d69ea3df968ef7c4f7ed90d45367bf6f138d89064ce12067f6da3092300952, stored 74d69ea3df968ef7c4f7ed90d45367bf6f138d89064ce12067f6da3092300952 6308 B, file 74d69ea3df968ef7c4f7ed90d45367bf6f138d89064ce12067f6da3092300952 6308 B"
+            },
+            {
+              "id": "the-ticket-names-the-build-and-the-recovery-steps",
+              "pass": true,
+              "text": "screen build \"Development server, build d37eed065ec0\", 3 steps"
+            },
+            {
+              "id": "the-ticket-records-what-failed",
+              "pass": true,
+              "text": "[\"Import error\",\"Assistant\"]"
+            },
+            {
+              "id": "the-person-is-told-what-to-send",
+              "pass": true,
+              "text": "Downloaded xray-support-XR-20261030-783E47.json (6.2 KB). Send that file to support and quote ticket XR-20261030-783E47. The steps below are what the app recommends now."
+            },
+            {
+              "id": "the-ticket-survives-a-reload",
+              "pass": true,
+              "text": "{\"sha\":\"74d69ea3df968ef7c4f7ed90d45367bf6f138d89064ce12067f6da3092300952\",\"build\":\"Development server, build d37eed065ec0\",\"status\":\"open\"}"
+            },
+            {
+              "id": "marked-resolved-survives-a-reload",
+              "pass": true,
+              "text": "resolved at 2026-10-30T00:51:46.425Z"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "viewport": "desktop-1280x800",
+      "file": "xray-support-XR-20261030-5A3689.json",
+      "bytes": 6308,
+      "sha256": "9e829ca87f6831b7c6933dc39a836e6c567832ef0083f67dec6e674c14a97205",
+      "asciiCopy": "runs/desktop-1280x800/support-report.ascii.json",
+      "note": "the copy escapes non-ASCII characters as \\u sequences; the hash is of the downloaded bytes"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "file": "xray-support-XR-20261030-783E47.json",
+      "bytes": 6308,
+      "sha256": "74d69ea3df968ef7c4f7ed90d45367bf6f138d89064ce12067f6da3092300952",
+      "asciiCopy": "runs/tablet-834x1112/support-report.ascii.json",
+      "note": "the copy escapes non-ASCII characters as \\u sequences; the hash is of the downloaded bytes"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "The planted project name in the header and the refused import on screen",
+      "file": "runs/desktop-1280x800/01-import-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 127763,
+      "sha256": "7384b6773dc990f82cf889f0a85c1da1753d4f052304fcac94f10d5055f8b07c"
+    },
+    {
+      "kind": "The assistant's failure on screen after the planted message",
+      "file": "runs/desktop-1280x800/02-assistant-failed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 200288,
+      "sha256": "da368ebc0c97d497ff4921a0753eda4570496ce3902aa874b39e25b503208235"
+    },
+    {
+      "kind": "Report a problem: the short form, typed into, with the planted name and key",
+      "file": "runs/desktop-1280x800/03-report-form-filled.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 89303,
+      "sha256": "46373a833d64e304b192afc98f55de9bc7ffbf07d48412d33126885131be91c3"
+    },
+    {
+      "kind": "After Download: the outcome, and the ticket with its SHA-256, build and recovery steps",
+      "file": "runs/desktop-1280x800/04-report-downloaded-ticket.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 108618,
+      "sha256": "f76fe2665b9986df9e5d70626ca457821280ec0e6e3449e29c3680fa7068951f"
+    },
+    {
+      "kind": "After a reload: the same ticket, open, with the same SHA-256 and build",
+      "file": "runs/desktop-1280x800/05-ticket-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 93641,
+      "sha256": "1a924169ffec642a9369f574386c3db25ff6676b79ab9b7e711db0f3c1306616"
+    },
+    {
+      "kind": "Marked resolved, then reloaded: still resolved",
+      "file": "runs/desktop-1280x800/06-ticket-resolved-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 96029,
+      "sha256": "38d63cff5105fd82fa6a4670bc88ada971f2cebfbbc978c623ce3437dc687eb0"
+    },
+    {
+      "kind": "The planted project name in the header and the refused import on screen",
+      "file": "runs/tablet-834x1112/01-import-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 120982,
+      "sha256": "678f8d10c5696c195a53446dfd1de01ba9c988686e09562a3e9765ac249a9cff"
+    },
+    {
+      "kind": "The assistant's failure on screen after the planted message",
+      "file": "runs/tablet-834x1112/02-assistant-failed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 184352,
+      "sha256": "da7ecaf136bec705e55922482933ae8f54d4fc2b7449e41406f870edde883592"
+    },
+    {
+      "kind": "Report a problem: the short form, typed into, with the planted name and key",
+      "file": "runs/tablet-834x1112/03-report-form-filled.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 92083,
+      "sha256": "0defff025d297d050d56cc182364aae991c8c12d083e7253ce0acbb12422a091"
+    },
+    {
+      "kind": "After Download: the outcome, and the ticket with its SHA-256, build and recovery steps",
+      "file": "runs/tablet-834x1112/04-report-downloaded-ticket.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 112381,
+      "sha256": "0d36d9390c40212aced03fbe96382870520c2c03d1f79c55fa48a426c0831a89"
+    },
+    {
+      "kind": "After a reload: the same ticket, open, with the same SHA-256 and build",
+      "file": "runs/tablet-834x1112/05-ticket-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 95736,
+      "sha256": "bb8491fce2c2f6ef6c79a7f92d240b031717ae9c014b85832b4300a1755a6b73"
+    },
+    {
+      "kind": "Marked resolved, then reloaded: still resolved",
+      "file": "runs/tablet-834x1112/06-ticket-resolved-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 98035,
+      "sha256": "59b7aedbfd0e4b2f79c30e56834c95f9be798124de3096c8f746214e9564e51a"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "planted-project-name-is-the-project-name",
+          "pass": true,
+          "text": "header reads \"Quokka Ridge Residence\""
+        },
+        {
+          "id": "the-import-is-refused-on-screen",
+          "pass": true,
+          "text": "No plans were imported. 1 selected file needs attention: ? Quokka Ridge Residence plans api_key=PlantedFileKey0123456789abcdef.pdf: The PDF has no complete end marker and cannot be counted safely."
+        },
+        {
+          "id": "the-assistant-failure-is-on-screen",
+          "pass": true,
+          "text": "upstream failure for prompt [{\"text\":\"Current X-Ray project ID: job-abbc1641-8850-4bc0-9023-74c41fc773b8\\nPlease check the Quokka Ridge Residence plans before Friday. Keep the side gate exactly where it is. My key is [redacted]\\nAttachment "
+        },
+        {
+          "id": "report-a-problem-is-visible-and-on-top-in-the-strip",
+          "pass": true,
+          "text": "button at {\"x\":12,\"y\":756,\"width\":104.640625,\"height\":44}; the element at its centre is \"Report a problem\""
+        },
+        {
+          "id": "the-file-is-the-support-report",
+          "pass": true,
+          "text": "xray-support-XR-20261030-5A3689.json 6308 bytes, schema xray.support-report/v1"
+        },
+        {
+          "id": "the-build-is-the-one-the-strip-shows-and-the-commit-under-test",
+          "pass": true,
+          "text": "report d37eed065ec0 \"Development server, build d37eed065ec0\", strip d37eed065ec0, HEAD d37eed065ec0"
+        },
+        {
+          "id": "no-planted-key-name-file-name-or-chat-sentence-is-anywhere-in-the-file",
+          "pass": true,
+          "text": "none of 13 planted texts in 6308 bytes"
+        },
+        {
+          "id": "the-browser-and-window-are-recorded",
+          "pass": true,
+          "text": "{\"width\":1280,\"height\":800} Australia/Brisbane"
+        },
+        {
+          "id": "the-refused-import-is-in-the-report-without-its-names",
+          "pass": true,
+          "text": "No plans were imported. 1 selected file needs attention:\n? [private text removed] plans api_key=[redacted]: The PDF has no complete end marker and cannot be counted safely."
+        },
+        {
+          "id": "the-assistant-failure-is-in-the-report",
+          "pass": true,
+          "text": "upstream failure for prompt [{\"text\":\"[private text removed]\\n[private text removed]\\n[private text removed]\\n\\n[private text removed]075Z). [private text removed] Cont using Authorization: Bearer [redacted] and api_key=[redacted]"
+        },
+        {
+          "id": "the-session-log-holds-the-failure-with-its-time-in-order",
+          "pass": true,
+          "text": "17 lines; import error line at 2026-10-30T00:51:13.644Z"
+        },
+        {
+          "id": "the-persons-words-are-there-cleaned",
+          "pass": true,
+          "text": "The [private text removed] plans would not open and then the assistant failed. I pasted my key [redacted] in case it helps. | Opened the plan file, then asked the assistant to check it."
+        },
+        {
+          "id": "the-recovery-steps-follow-the-failures",
+          "pass": true,
+          "text": "A drawing could not be opened. Check the file opens in another viewer, then open it again with Open drawing; the drawings already in the project are unchanged. | The assistant failed. Check Assistant settings for the connection and limits, then send the message again; actions the assistant had alrea"
+        },
+        {
+          "id": "nothing-was-sent-while-the-report-was-made",
+          "pass": true,
+          "text": "0 requests, 0 not a same-origin GET: "
+        },
+        {
+          "id": "the-ticket-names-the-files-sha-256-and-size",
+          "pass": true,
+          "text": "screen 9e829ca87f6831b7c6933dc39a836e6c567832ef0083f67dec6e674c14a97205, stored 9e829ca87f6831b7c6933dc39a836e6c567832ef0083f67dec6e674c14a97205 6308 B, file 9e829ca87f6831b7c6933dc39a836e6c567832ef0083f67dec6e674c14a97205 6308 B"
+        },
+        {
+          "id": "the-ticket-names-the-build-and-the-recovery-steps",
+          "pass": true,
+          "text": "screen build \"Development server, build d37eed065ec0\", 3 steps"
+        },
+        {
+          "id": "the-ticket-records-what-failed",
+          "pass": true,
+          "text": "[\"Import error\",\"Assistant\"]"
+        },
+        {
+          "id": "the-person-is-told-what-to-send",
+          "pass": true,
+          "text": "Downloaded xray-support-XR-20261030-5A3689.json (6.2 KB). Send that file to support and quote ticket XR-20261030-5A3689. The steps below are what the app recommends now."
+        },
+        {
+          "id": "the-ticket-survives-a-reload",
+          "pass": true,
+          "text": "{\"sha\":\"9e829ca87f6831b7c6933dc39a836e6c567832ef0083f67dec6e674c14a97205\",\"build\":\"Development server, build d37eed065ec0\",\"status\":\"open\"}"
+        },
+        {
+          "id": "marked-resolved-survives-a-reload",
+          "pass": true,
+          "text": "resolved at 2026-10-30T00:51:24.458Z"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "planted-project-name-is-the-project-name",
+          "pass": true,
+          "text": "header reads \"Quokka Ridge Residence\""
+        },
+        {
+          "id": "the-import-is-refused-on-screen",
+          "pass": true,
+          "text": "No plans were imported. 1 selected file needs attention: ? Quokka Ridge Residence plans api_key=PlantedFileKey0123456789abcdef.pdf: The PDF has no complete end marker and cannot be counted safely."
+        },
+        {
+          "id": "the-assistant-failure-is-on-screen",
+          "pass": true,
+          "text": "upstream failure for prompt [{\"text\":\"Current X-Ray project ID: job-28464ebc-f0e2-4e49-b7ed-7be289eb8dca\\nPlease check the Quokka Ridge Residence plans before Friday. Keep the side gate exactly where it is. My key is [redacted]\\nAttachment "
+        },
+        {
+          "id": "report-a-problem-is-visible-and-on-top-in-the-strip",
+          "pass": true,
+          "text": "button at {\"x\":12,\"y\":1068,\"width\":104.640625,\"height\":44}; the element at its centre is \"Report a problem\""
+        },
+        {
+          "id": "the-file-is-the-support-report",
+          "pass": true,
+          "text": "xray-support-XR-20261030-783E47.json 6308 bytes, schema xray.support-report/v1"
+        },
+        {
+          "id": "the-build-is-the-one-the-strip-shows-and-the-commit-under-test",
+          "pass": true,
+          "text": "report d37eed065ec0 \"Development server, build d37eed065ec0\", strip d37eed065ec0, HEAD d37eed065ec0"
+        },
+        {
+          "id": "no-planted-key-name-file-name-or-chat-sentence-is-anywhere-in-the-file",
+          "pass": true,
+          "text": "none of 13 planted texts in 6308 bytes"
+        },
+        {
+          "id": "the-browser-and-window-are-recorded",
+          "pass": true,
+          "text": "{\"width\":834,\"height\":1112} Australia/Brisbane"
+        },
+        {
+          "id": "the-refused-import-is-in-the-report-without-its-names",
+          "pass": true,
+          "text": "No plans were imported. 1 selected file needs attention:\n? [private text removed] plans api_key=[redacted]: The PDF has no complete end marker and cannot be counted safely."
+        },
+        {
+          "id": "the-assistant-failure-is-in-the-report",
+          "pass": true,
+          "text": "upstream failure for prompt [{\"text\":\"[private text removed]\\n[private text removed]\\n[private text removed]\\n\\n[private text removed]141Z). [private text removed] Cont using Authorization: Bearer [redacted] and api_key=[redacted]"
+        },
+        {
+          "id": "the-session-log-holds-the-failure-with-its-time-in-order",
+          "pass": true,
+          "text": "17 lines; import error line at 2026-10-30T00:51:35.745Z"
+        },
+        {
+          "id": "the-persons-words-are-there-cleaned",
+          "pass": true,
+          "text": "The [private text removed] plans would not open and then the assistant failed. I pasted my key [redacted] in case it helps. | Opened the plan file, then asked the assistant to check it."
+        },
+        {
+          "id": "the-recovery-steps-follow-the-failures",
+          "pass": true,
+          "text": "A drawing could not be opened. Check the file opens in another viewer, then open it again with Open drawing; the drawings already in the project are unchanged. | The assistant failed. Check Assistant settings for the connection and limits, then send the message again; actions the assistant had alrea"
+        },
+        {
+          "id": "nothing-was-sent-while-the-report-was-made",
+          "pass": true,
+          "text": "0 requests, 0 not a same-origin GET: "
+        },
+        {
+          "id": "the-ticket-names-the-files-sha-256-and-size",
+          "pass": true,
+          "text": "screen 74d69ea3df968ef7c4f7ed90d45367bf6f138d89064ce12067f6da3092300952, stored 74d69ea3df968ef7c4f7ed90d45367bf6f138d89064ce12067f6da3092300952 6308 B, file 74d69ea3df968ef7c4f7ed90d45367bf6f138d89064ce12067f6da3092300952 6308 B"
+        },
+        {
+          "id": "the-ticket-names-the-build-and-the-recovery-steps",
+          "pass": true,
+          "text": "screen build \"Development server, build d37eed065ec0\", 3 steps"
+        },
+        {
+          "id": "the-ticket-records-what-failed",
+          "pass": true,
+          "text": "[\"Import error\",\"Assistant\"]"
+        },
+        {
+          "id": "the-person-is-told-what-to-send",
+          "pass": true,
+          "text": "Downloaded xray-support-XR-20261030-783E47.json (6.2 KB). Send that file to support and quote ticket XR-20261030-783E47. The steps below are what the app recommends now."
+        },
+        {
+          "id": "the-ticket-survives-a-reload",
+          "pass": true,
+          "text": "{\"sha\":\"74d69ea3df968ef7c4f7ed90d45367bf6f138d89064ce12067f6da3092300952\",\"build\":\"Development server, build d37eed065ec0\",\"status\":\"open\"}"
+        },
+        {
+          "id": "marked-resolved-survives-a-reload",
+          "pass": true,
+          "text": "resolved at 2026-10-30T00:51:46.425Z"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-30T00:51:52.057Z"
+}

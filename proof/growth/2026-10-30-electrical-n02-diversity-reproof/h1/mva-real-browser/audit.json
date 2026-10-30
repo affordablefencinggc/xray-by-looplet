@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "host": "DANIELS",
+  "preview": "http://127.0.0.1:8130/",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "profile": "C:\\Users\\danie\\AppData\\Local\\Temp\\codex-b-n02-mva-chrome-profile-72460-1793310874870",
+  "mvaSkill": "C:/Users/danie/.agents/skills/multi-view-audit/inject.js",
+  "states": [
+    {
+      "device": "phone",
+      "viewport": "390x844",
+      "desktopViewport": "1280x800",
+      "frame": {
+        "device": "phone",
+        "landscape": false,
+        "minimized": false,
+        "x": 913,
+        "y": 16,
+        "frameUrl": "http://127.0.0.1:8130/"
+      },
+      "embedded": {
+        "url": "http://127.0.0.1:8130/",
+        "status": "no hydration attribute",
+        "text": "X-Ray workspace\n\nProject is currently open in another window (Read-Only Mode)\n\nEditing tools stay closed in this window.\n\nTake Over Session\nRetry"
+      },
+      "screenshot": "desktop-plus-phone.png",
+      "featureStateInFrame": false
+    },
+    {
+      "device": "tablet",
+      "viewport": "820x1180",
+      "desktopViewport": "1280x800",
+      "frame": {
+        "device": "tablet",
+        "landscape": false,
+        "minimized": false,
+        "x": 767,
+        "y": 16,
+        "frameUrl": "http://127.0.0.1:8130/"
+      },
+      "embedded": {
+        "url": "http://127.0.0.1:8130/",
+        "status": "no hydration attribute",
+        "text": "X-Ray workspace\n\nProject is currently open in another window (Read-Only Mode)\n\nEditing tools stay closed in this window.\n\nTake Over Session\nRetry"
+      },
+      "screenshot": "desktop-plus-tablet.png",
+      "featureStateInFrame": false
+    }
+  ],
+  "browserErrors": [],
+  "lookOnlyAfterMvaInjection": true,
+  "syntheticInputsOnly": true,
+  "mvaInjected": {
+    "device": "phone",
+    "landscape": false,
+    "minimized": false,
+    "x": 913,
+    "y": 16,
+    "frameUrl": "http://127.0.0.1:8130/"
+  },
+  "greenMainViewVerified": true,
+  "mainViewFacts": {
+    "pairs": {
+      "Feed": "No supply stated",
+      "Circuits on this board": "C1, C2, C3",
+      "Circuits including fed boards": "C1, C2, C3",
+      "Direct connected load": "18 kW",
+      "Connected load including fed boards": "18 kW",
+      "Demand": "Unknown",
+      "Fed-board diversity factor": "Not supplied",
+      "Incoming submain drop": "Not supplied",
+      "L1 connected": "9 kW",
+      "L2 connected": "3 kW",
+      "L3 connected": "6 kW",
+      "Largest imbalance": "66.7% (L1 to L2)",
+      "Your threshold": "20%",
+      "Threshold source": "SYNTHETIC DESIGN NOTE N-02",
+      "Within threshold": "No"
+    },
+    "finding": "Load schedule\n\nConnected load rolls child boards into their listed parent. The all-boards total counts each scheduled circuit once. Demand uses the circuit factors you entered and, at a parent board, each fed board's separately typed feed factor and source. Missing factors leave the affected demand Unknown, not zero. Phase totals roll up the same tree; a 3-phase circuit is split evenly across L1, L2 and L3 for this estimate. No standard factor is supplied and these figures do not prove actual phase loading or compliance.\n\nBoard DB-1: the connected-load imbalance is 66.7%, with L1 heaviest and L2 lightest, above your 20% threshold from SYNTHETIC DESIGN NOTE N-02; check DB-1 way 1 (circuit C1).\nBoard DB-1\nFeed\nNo supply stated\nCircuits on this board\nC1, C2, C3\nCircuits including fed boards\nC1, C2, C3\nDirect connected load\n18 kW\nConnected load including fed boards\n18 kW\nDemand\nUnknown\nFed-board diversity factor\nNot supplied\nIncoming submain drop\nNot supplied\nL1 connected\n9 kW\nL2 connected\n3 kW\nL3 connected\n6 kW\nLargest imbalance\n66.7% (L1 to L2)\nYour threshold\n20%\nThreshold source\nSYNTHETIC DESIGN NOTE N-02\nWithin threshold\nNo\nAll boards total\nConnected load\n18 kW\nDemand\nUnknown\nL1 connected\n9 kW\nL2 connected\n3 kW\nL3 connected\n6 kW"
+  },
+  "verdict": "CAPTURED"
+}

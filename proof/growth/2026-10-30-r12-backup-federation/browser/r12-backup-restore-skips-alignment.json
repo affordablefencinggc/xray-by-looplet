@@ -1,0 +1,156 @@
+{
+  "schema": "xray.r12.backup/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "mode": "expected-red:restore-skips-alignment",
+  "startedAt": "2026-10-30T02:16:00.480Z",
+  "source": {
+    "commit": "ee10d10b51742b4618fc64679602cf55ddf65df7",
+    "srcChanges": "M src/studio/workspaceRestorePlan.ts",
+    "srcDiff": "diff --git a/src/studio/workspaceRestorePlan.ts b/src/studio/workspaceRestorePlan.ts\nindex b6a40b692..8f8871235 100644\n--- a/src/studio/workspaceRestorePlan.ts\n+++ b/src/studio/workspaceRestorePlan.ts\n@@ -52,7 +52,7 @@ export async function planRestoreMutations(backup: ProjectBackup, includeRates:\n   }\n   if (backup.records.modelFederation !== undefined) {\n     validateBackedUpFederation(backup.records.modelFederation, target.id);\n-    await add(\"local\", federationStorageKey(target.id), \"Saved model alignment\", backup.records.modelFederation);\n+    void 0;\n   }\n   // An omitted record belongs to an older package: preserve, never infer deletion.\n   if (backup.records.industryDrafts !== undefined) {"
+  },
+  "fixtures": {
+    "modelB": {
+      "path": "public/models/caroline/source-building.json",
+      "sha256": "951b39bc244038df66d6dc1ecb19b8790b400f79326e75944ea3674e6180bd5b",
+      "knownPointLocal": [
+        7.3152,
+        -0.254,
+        0
+      ]
+    }
+  },
+  "handCalculation": {
+    "knownPointShared": [
+      30,
+      0.246,
+      -15.3152
+    ]
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "sender-saved-alignment",
+          "pass": true,
+          "detail": {
+            "key": "xray:model-federation:v1:job-fb1c91ec-a708-4d35-ade1-7d29056c4391",
+            "bytes": 801
+          }
+        },
+        {
+          "id": "package-holds-the-alignment-bytes",
+          "pass": true,
+          "detail": {
+            "bytes": 10749,
+            "sha256": "c8564ad8e1954d159143485bee11110418ac42edcd14b76bb13be56400fc1163",
+            "format": "xray.workspace-backup/v4",
+            "hasModelFederation": true
+          }
+        },
+        {
+          "id": "review-names-the-alignment",
+          "pass": true
+        }
+      ],
+      "sentKey": "xray:model-federation:v1:job-fb1c91ec-a708-4d35-ade1-7d29056c4391",
+      "package": {
+        "bytes": 10749,
+        "sha256": "c8564ad8e1954d159143485bee11110418ac42edcd14b76bb13be56400fc1163",
+        "format": "xray.workspace-backup/v4",
+        "hasModelFederation": true
+      },
+      "contents": [
+        "Job, document workspaces, measurements and evidence",
+        "Architectural design and sheet layout",
+        "BOM and review state",
+        "Component inventory",
+        "modelFederation"
+      ],
+      "reviewText": "Review restoration Check what this snapshot would replace and whether original files conflict with this device. This review does not change the editing workspace. Restore this project's reference rates from this snapshot Recheck current workspace Start a fresh review Integrity review complete. Workspace unchanged. Current: New project · revision 1 Snapshot: New project · revision 2 Active editing project replace Different saved target data exists; a recovery before-image and explicit replacement review would be required. Legacy saved project preserve Existing value remains untouched. Architectural design preserve Existing value remains untouched. BOM and review preserve Existing value remains untouched. Component inventory preserve Existing value remains untouched. Saved recipes preserve Existing value remains untouched. Source-bound takeoff preserve Existing value remains untouched. Source-bound connection review preserve Existing value remains untouched. Supplier price books and worksheet preserve Existing value remains untouched. Industry drafts preserve Existing value remains untouched. Model review issues preserve Existing value remains untouched. Saved model alignment preserve Existing value remains untouched. Project materials preserve Existing value remains untouched. Architectural design add No saved value exists at this exact target address. BOM and review add No saved value exists at this exact target address. Component inventory add No saved value exists at this e",
+      "receivedBytes": null
+    },
+    {
+      "name": "tablet-834x1112",
+      "checks": [
+        {
+          "id": "sender-saved-alignment",
+          "pass": true,
+          "detail": {
+            "key": "xray:model-federation:v1:job-1d647c3a-48e5-4b3e-88c1-8b6e919cd6fa",
+            "bytes": 801
+          }
+        },
+        {
+          "id": "package-holds-the-alignment-bytes",
+          "pass": true,
+          "detail": {
+            "bytes": 10749,
+            "sha256": "e509ba8c1700f51dc6d26d89af6b6591273561b0830cf2a4ae8cb63e273b3b3c",
+            "format": "xray.workspace-backup/v4",
+            "hasModelFederation": true
+          }
+        },
+        {
+          "id": "review-names-the-alignment",
+          "pass": true
+        }
+      ],
+      "sentKey": "xray:model-federation:v1:job-1d647c3a-48e5-4b3e-88c1-8b6e919cd6fa",
+      "package": {
+        "bytes": 10749,
+        "sha256": "e509ba8c1700f51dc6d26d89af6b6591273561b0830cf2a4ae8cb63e273b3b3c",
+        "format": "xray.workspace-backup/v4",
+        "hasModelFederation": true
+      },
+      "contents": [
+        "Job, document workspaces, measurements and evidence",
+        "Architectural design and sheet layout",
+        "BOM and review state",
+        "Component inventory",
+        "modelFederation"
+      ],
+      "reviewText": "Review restoration Check what this snapshot would replace and whether original files conflict with this device. This review does not change the editing workspace. Restore this project's reference rates from this snapshot Recheck current workspace Start a fresh review Integrity review complete. Workspace unchanged. Current: New project · revision 1 Snapshot: New project · revision 2 Active editing project replace Different saved target data exists; a recovery before-image and explicit replacement review would be required. Legacy saved project preserve Existing value remains untouched. Architectural design preserve Existing value remains untouched. BOM and review preserve Existing value remains untouched. Component inventory preserve Existing value remains untouched. Saved recipes preserve Existing value remains untouched. Source-bound takeoff preserve Existing value remains untouched. Source-bound connection review preserve Existing value remains untouched. Supplier price books and worksheet preserve Existing value remains untouched. Industry drafts preserve Existing value remains untouched. Model review issues preserve Existing value remains untouched. Saved model alignment preserve Existing value remains untouched. Project materials preserve Existing value remains untouched. Architectural design add No saved value exists at this exact target address. BOM and review add No saved value exists at this exact target address. Component inventory add No saved value exists at this e",
+      "receivedBytes": null
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs-restore-skips-alignment/desktop-1280x800/01-sender-backup-saved.png",
+      "label": "sender: the backup saved and verified",
+      "bytes": 109514,
+      "sha256": "f3bad5a807f03e4a1f02086c6b7b880fab236f29a990c787083ffbe66307fa40"
+    },
+    {
+      "file": "runs-restore-skips-alignment/desktop-1280x800/02-recipient-review-names-the-alignment.png",
+      "label": "recipient (fresh profile): the imported package's contents and restore review name the saved model alignment",
+      "bytes": 115404,
+      "sha256": "0e954d7f37dde7479835b664f18989c7869ae2345705d59ac35b4fdead07fca6"
+    },
+    {
+      "file": "runs-restore-skips-alignment/tablet-834x1112/01-sender-backup-saved.png",
+      "label": "sender: the backup saved and verified",
+      "bytes": 92026,
+      "sha256": "48adc429cfc3c186d682c919438202ab4d5f7ddc64888fb2b400f6ee275f5852"
+    },
+    {
+      "file": "runs-restore-skips-alignment/tablet-834x1112/02-recipient-review-names-the-alignment.png",
+      "label": "recipient (fresh profile): the imported package's contents and restore review name the saved model alignment",
+      "bytes": 89337,
+      "sha256": "e1e3a597d0a2aaec090e43f9b5884b9ec57aa93fecc6c16cae862a1784fc07fb"
+    }
+  ],
+  "failures": [
+    {
+      "viewport": "desktop-1280x800",
+      "error": "the recipient's stored alignment is byte-for-byte the sender's + actual - expected  + null"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "error": "the recipient's stored alignment is byte-for-byte the sender's + actual - expected  + null"
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-30T02:17:05.635Z",
+  "result": "RED-AS-EXPECTED"
+}

@@ -1,0 +1,152 @@
+{
+  "baseline": {
+    "pass": 59,
+    "fail": 0,
+    "failed": []
+  },
+  "mutations": [
+    {
+      "mutation": "an issue without the free-dimension list is read as empty",
+      "file": "src/studio/consistency.ts",
+      "pass": 58,
+      "fail": 1,
+      "failed": [
+        "the issued-versus-model check says free dimensions were not measured when the issue did not record the list, and never calls a free dimension drawn since added"
+      ]
+    },
+    {
+      "mutation": "an issue with the list is also called not measured",
+      "file": "src/studio/consistency.ts",
+      "pass": 56,
+      "fail": 3,
+      "failed": [
+        "the issued-versus-model check differs when a polyline, a spline or a free dimension was added after the issue, or a layer was shown or hidden: it misses nothing a sheet prints",
+        "the issued-versus-model check says free dimensions were not measured when the issue did not record the list, and never calls a free dimension drawn since added",
+        "a revision that changes no geometry, and an issue with no frozen geometry, are notes"
+      ]
+    },
+    {
+      "mutation": "the note is not said when the check agrees",
+      "file": "src/studio/consistency.ts",
+      "pass": 58,
+      "fail": 1,
+      "failed": [
+        "the issued-versus-model check says free dimensions were not measured when the issue did not record the list, and never calls a free dimension drawn since added"
+      ]
+    },
+    {
+      "mutation": "the note is not said when the check differs",
+      "file": "src/studio/consistency.ts",
+      "pass": 58,
+      "fail": 1,
+      "failed": [
+        "the issued-versus-model check says free dimensions were not measured when the issue did not record the list, and never calls a free dimension drawn since added"
+      ]
+    },
+    {
+      "mutation": "the note's sentence does not say the issue did not record its list",
+      "file": "src/studio/consistency.ts",
+      "pass": 58,
+      "fail": 1,
+      "failed": [
+        "the issued-versus-model check says free dimensions were not measured when the issue did not record the list, and never calls a free dimension drawn since added"
+      ]
+    },
+    {
+      "mutation": "the note carries the wrong code",
+      "file": "src/studio/consistency.ts",
+      "pass": 58,
+      "fail": 1,
+      "failed": [
+        "the issued-versus-model check says free dimensions were not measured when the issue did not record the list, and never calls a free dimension drawn since added"
+      ]
+    },
+    {
+      "mutation": "the note is a difference, not a note",
+      "file": "src/studio/consistency.ts",
+      "pass": 58,
+      "fail": 1,
+      "failed": [
+        "the issued-versus-model check says free dimensions were not measured when the issue did not record the list, and never calls a free dimension drawn since added"
+      ]
+    },
+    {
+      "mutation": "a wall dimension is not named",
+      "file": "src/studio/architect/inspectorHeading.ts",
+      "pass": 58,
+      "fail": 1,
+      "failed": [
+        "a selected free dimension, wall dimension or arc is named in the inspector's heading, and nothing else is"
+      ]
+    },
+    {
+      "mutation": "a free dimension is not named",
+      "file": "src/studio/architect/inspectorHeading.ts",
+      "pass": 58,
+      "fail": 1,
+      "failed": [
+        "a selected free dimension, wall dimension or arc is named in the inspector's heading, and nothing else is"
+      ]
+    },
+    {
+      "mutation": "an arc is not named",
+      "file": "src/studio/architect/inspectorHeading.ts",
+      "pass": 58,
+      "fail": 1,
+      "failed": [
+        "a selected free dimension, wall dimension or arc is named in the inspector's heading, and nothing else is"
+      ]
+    },
+    {
+      "mutation": "a free dimension is named Dimension",
+      "file": "src/studio/architect/inspectorHeading.ts",
+      "pass": 58,
+      "fail": 1,
+      "failed": [
+        "a selected free dimension, wall dimension or arc is named in the inspector's heading, and nothing else is"
+      ]
+    },
+    {
+      "mutation": "every selection is named Arc",
+      "file": "src/studio/architect/inspectorHeading.ts",
+      "pass": 58,
+      "fail": 1,
+      "failed": [
+        "a selected free dimension, wall dimension or arc is named in the inspector's heading, and nothing else is"
+      ]
+    },
+    {
+      "mutation": "nothing selected is named",
+      "file": "src/studio/architect/inspectorHeading.ts",
+      "pass": 58,
+      "fail": 1,
+      "failed": [
+        "a selected free dimension, wall dimension or arc is named in the inspector's heading, and nothing else is"
+      ]
+    },
+    {
+      "mutation": "the inspector does not use the helper",
+      "file": "src/studio/architect/ArchitectInspector.tsx",
+      "pass": 58,
+      "fail": 1,
+      "failed": [
+        "the inspector uses it: the heading chain ends with the curve, then the annotation, then the room, then Design settings"
+      ]
+    },
+    {
+      "mutation": "the helper comes after the room name",
+      "file": "src/studio/architect/ArchitectInspector.tsx",
+      "pass": 58,
+      "fail": 1,
+      "failed": [
+        "the inspector uses it: the heading chain ends with the curve, then the annotation, then the room, then Design settings"
+      ]
+    }
+  ],
+  "restored": {
+    "pass": 59,
+    "fail": 0,
+    "failed": []
+  },
+  "allRed": true
+}

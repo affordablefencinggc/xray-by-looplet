@@ -1,0 +1,25 @@
+ok   C-06: ezdxf opens the layered DXF and its audit finds no error
+ok   C-06: the layer table names General, Existing and Proposed and nothing else
+ok   C-06: Existing is frozen (the layer is hidden) and not locked
+ok   C-06: Proposed is locked and not frozen
+ok   C-06: General is neither frozen nor locked and is on
+ok   C-06: every entity is on one of those layers, and what is on the hidden layer is still in the file
+ok   C-06: ezdxf resolves each entity's layer through the table (no entity names a layer that is not there)
+ok   C-05: ezdxf opens the DXF written in world coordinates and its audit finds no error
+ok   C-05: the file declares millimetres ($INSUNITS 4)
+ok   C-05: the section line is where the world puts it: (503210500, 6945118450, 12500) to (503219500, 6945118450, 12500) mm
+ok   C-05: the UCS table holds Grid A
+ok   C-05: Grid A's origin is the design point (1200, 3400) in world millimetres: (503211700, 6945116850, 12500)
+ok   C-05: its x axis is turned 30 degrees and its y axis is square to it
+ok   C-05: ezdxf's own UCS object turns the point u 1000, v 0 of Grid A into the world point the design says (866.0254 mm east and 500.0 mm north of its origin) to 1e-6 mm
+ok   C-01, C-02: ezdxf opens the DXF with a polyline and a spline and its audit finds no error
+ok   C-01: the closed polyline is one LWPOLYLINE of four vertices
+ok   C-01: ezdxf reads its vertices exactly: (500.5, 1100.25), (3500, 1100.25), (3500, 400.5), (500.5, 400.5)
+ok   C-01: ezdxf reads it as closed
+ok   C-02: there is one SPLINE
+ok   C-02: ezdxf reads degree 3
+ok   C-02: ezdxf reads the six control points exactly (north up: the design's y negated)
+ok   C-02: ezdxf reads the clamped uniform knots 0 0 0 0 1 2 3 3 3 3
+ok   C-02: ezdxf reads the tolerance, 0.25 mm, as the fit tolerance
+ok   C-02: ezdxf draws the curve itself from those numbers: it starts at the first control point and ends at the last
+ok   C-02: and the length ezdxf measures along it is a curve length between the control polygon's chord and its perimeter

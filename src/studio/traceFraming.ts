@@ -5,6 +5,8 @@
 // Everything here is INFERRED: the drawing does not show studs. Wall height and every opening's head are the trace's own assumptions, the stud size follows the traced wall thickness
 // (90 mm walls: 90x45 at 600 mm centres, 70 mm walls: 70x35 at 450 mm centres, your rule), and the counts are the builder's. Nothing here is priced, and nothing enters a quote.
 import { jacksForWidth, noggingRowsFor, type FramingDefaults } from "./framingDefaults.ts";
+import { junctionOnOpeningStuds } from "./framingJunctions.ts";
+import { lintelDepthM, lintelTooTall } from "./framingLintels.ts";
 import { parseSourceBuilding, type BuildingPart, type SourceBuilding } from "./sourceBuilding.ts";
 import { MAX_FRAMING_WALLS, requestWallFraming, roundUp, STUD_SIZES, WALL_FRAMING_REQUEST_SCHEMA, WallFramingError, type StudSizeId, type WallFramingRequest, type WallFramingResult } from "./wallFraming.ts";
 
@@ -59,6 +61,29 @@ export interface TraceRun {
   storey?: string;
   baseM: number;
   level: "ground" | "upper";
+  /** Set on one part of a traced run that an opening too tall to frame through divides: the traced run's id. The part is framed as a wall of its own. */
+  partOf?: string;
+}
+
+/** An opening whose head plus the lintel its width takes stands above the wall's studs: it is not sent to the framing (the engine refuses it), and its wall is framed either side of it. */
+export interface OpeningNotFramedThrough {
+  /** The traced opening's id and how it is named (its tag in quotes when the sheet tags it, else the trace's label). */
+  id: string;
+  name: string;
+  runId: string;
+  /** The traced run's short name ("Wall run 3", with the floor first on a stacked scene). */
+  runName: string;
+  widthM: number;
+  /** The head the trace gave it, above its floor (m). */
+  headM: number;
+  lintelM: number;
+  /** Stud height between the bottom plate and the top plates, and the traced wall height they come from (m). Neither is changed. */
+  studHeightM: number;
+  wallHeightM: number;
+  /** The wall either side of it, in run order: the id of the part framed there, or null when under 100 mm of wall is left on that side. */
+  sides: (string | null)[];
+  /** Junctions that fell inside the opening's width and were left out. */
+  junctionsInside: number;
 }
 
 export interface UnframedItem {
@@ -252,8 +277,7 @@ export function framingBatches(runs: readonly TraceRun[], wallHeightM: number, d
   for (const stud of ["90x45", "70x35"] as const) {
     const chosen = runs.filter((run) => run.stud === stud && lengthOf(run) >= MIN_RUN_M);
     if (!chosen.length) continue;
-    const plates = defaults.doubleTopPlate ? 3 : 2;
-    const studLengthM = round3(wallHeightM - plates * studThicknessM(stud));
+    const studLengthM = studHeightFor(stud, wallHeightM, defaults);
     batches.push({
       stud,
       runIds: chosen.map((run) => run.id),
@@ -271,11 +295,7 @@ export function framingBatches(runs: readonly TraceRun[], wallHeightM: number, d
             corners: [...run.corners],
             junctions: run.junctions.filter((j) => j >= 0 && j <= lengthM),
             openings: run.openings.map((o, i) => {
-              const widthM = roundUp(o.widthM, 3);
-              const kind = widthM >= defaults.wideWidthM - 1e-9 ? "wide" : "door";
-              const headM = round3(Math.min(Math.max(o.headM, 0.6), studLengthM));
-              // A window's sill is the height its tag gave it. The framing rules want a sill of 0 (a door) or at least 300 mm, and 300 mm of glass under the head, so a lower sill is raised to 300 mm.
-              const sillM = o.sillM > 0 ? round3(Math.min(Math.max(o.sillM, 0.3), headM - 0.3)) : 0;
+              const { widthM, headM, sillM, kind } = requestOpening(o, studLengthM, defaults);
               return { label: `Opening ${i + 1}`, atM: o.atM, widthM, headM, sillM, jacksPerSide: jacksForWidth(kind, widthM, defaults) };
             }),
           };
@@ -293,6 +313,159 @@ export function framingBatches(runs: readonly TraceRun[], wallHeightM: number, d
     });
   }
   return batches;
+}
+
+/** The studs' height: the traced wall height less the bottom plate, the top plate and the ribbon plate. The framing never changes the wall height. */
+function studHeightFor(stud: StudSizeId, wallHeightM: number, defaults: FramingDefaults): number {
+  const plates = defaults.doubleTopPlate ? 3 : 2;
+  return round3(wallHeightM - plates * studThicknessM(stud));
+}
+
+/** One opening as the framing request carries it: its width rounded up to the millimetre, its head kept between 600 mm and the studs' top, and its sill. */
+function requestOpening(o: TraceRun["openings"][number], studLengthM: number, defaults: FramingDefaults) {
+  const widthM = roundUp(o.widthM, 3);
+  const kind = widthM >= defaults.wideWidthM - 1e-9 ? "wide" as const : "door" as const;
+  const headM = round3(Math.min(Math.max(o.headM, 0.6), studLengthM));
+  // A window's sill is the height its tag gave it. The framing rules want a sill of 0 (a door) or at least 300 mm, and 300 mm of glass under the head, so a lower sill is raised to 300 mm.
+  const sillM = o.sillM > 0 ? round3(Math.min(Math.max(o.sillM, 0.3), headM - 0.3)) : 0;
+  return { widthM, headM, sillM, kind };
+}
+
+/** "Wall run 3" (with the floor first on a stacked scene) from a run's label, without its length and piece ids. */
+const runNameOf = (run: TraceRun) => run.label.replace(/ · [\d.]+ m · .*$/, "");
+
+/**
+ * An opening whose head plus the lintel its width takes would stand above the studs cannot be framed as drawn: the engine refuses the whole request (HTTP 422).
+ * Such an opening is not sent. Its wall is divided there and each part of at least 100 mm is framed as a wall of its own, so the wall is framed either side of the
+ * opening and nothing spans it. The wall height (and so the roof) stays as traced. Every other opening, corner and junction stays on the part it falls in.
+ */
+export function splitTallOpenings(runs: readonly TraceRun[], wallHeightM: number, defaults: FramingDefaults, nameOf: (openingId: string) => string = (id) => id):
+  { runs: TraceRun[]; notFramedThrough: OpeningNotFramedThrough[] } {
+  const out: TraceRun[] = [], notFramedThrough: OpeningNotFramedThrough[] = [];
+  for (const run of runs) {
+    const studHeightM = studHeightFor(run.stud, wallHeightM, defaults);
+    const tall = run.openings.filter((o) => {
+      const sent = requestOpening(o, studHeightM, defaults);
+      return lintelTooTall(sent.headM, sent.widthM, studHeightM);
+    });
+    if (!tall.length) { out.push(run); continue; }
+    const length = lengthOf(run);
+    // the stretches of wall between the tall openings, along the run
+    const stretches: { from: number; to: number }[] = [];
+    let from = 0;
+    for (const o of [...tall].sort((p, q) => p.atM - q.atM)) {
+      stretches.push({ from, to: Math.max(from, o.atM) });
+      from = Math.max(from, o.atM + o.widthM);
+    }
+    stretches.push({ from, to: Math.max(from, length) });
+    const framed = stretches.filter((s) => s.to - s.from >= MIN_RUN_M);
+    const partIds = new Map<{ from: number; to: number }, string>();
+    framed.forEach((stretch, index) => {
+      const id = `${run.id}-part-${index + 1}`, partLength = stretch.to - stretch.from;
+      partIds.set(stretch, id);
+      const beside = tall.filter((o) => Math.abs(o.atM + o.widthM - stretch.from) < 1e-6 || Math.abs(o.atM - stretch.to) < 1e-6).map((o) => nameOf(o.id));
+      out.push({
+        ...run,
+        id,
+        label: `${runNameOf(run)}, part ${index + 1} of ${framed.length} · ${round3(partLength)} m · beside ${beside.join(" and ")}, not framed through`.slice(0, 200),
+        a: run.a + stretch.from,
+        b: run.a + stretch.to,
+        openings: run.openings
+          .filter((o) => !tall.includes(o) && o.atM >= stretch.from - JOINT_TOL_M && o.atM + o.widthM <= stretch.to + JOINT_TOL_M)
+          .map((o) => ({ ...o, atM: round3(Math.max(0, o.atM - stretch.from)) })),
+        corners: run.corners.filter((end) => (end === "start" ? stretch.from === 0 : stretch.to === length)),
+        junctions: run.junctions.filter((j) => j >= stretch.from - 1e-9 && j <= stretch.to + 1e-9).map((j) => round3(Math.min(Math.max(j - stretch.from, 0), partLength))),
+        partOf: run.id,
+      });
+    });
+    for (const o of tall) {
+      const sent = requestOpening(o, studHeightM, defaults);
+      const left = stretches.find((s) => Math.abs(s.to - o.atM) < 1e-6);
+      const right = stretches.find((s) => Math.abs(s.from - (o.atM + o.widthM)) < 1e-6);
+      notFramedThrough.push({
+        id: o.id, name: nameOf(o.id), runId: run.id, runName: runNameOf(run), widthM: sent.widthM, headM: round3(o.headM), lintelM: lintelDepthM(sent.widthM),
+        studHeightM, wallHeightM: round3(wallHeightM),
+        sides: [left, right].map((s) => (s && partIds.get(s)) ?? null),
+        junctionsInside: run.junctions.filter((j) => j > o.atM + 1e-9 && j < o.atM + o.widthM - 1e-9).length,
+      });
+    }
+  }
+  return { runs: out, notFramedThrough };
+}
+
+/** How the opening is named for a person: its tag in quotes when the sheet tags it, else the trace's label for it, else its id. */
+function openingNameIn(scene: SourceBuilding): (id: string) => string {
+  const byId = new Map(scene.objects.map((part) => [part.id, part]));
+  return (id) => {
+    const part = byId.get(id);
+    return part?.opening?.tag ? `"${part.opening.tag}"` : part?.label ?? id;
+  };
+}
+
+const mm = (metres: number) => `${Math.round(metres * 1000)} mm`;
+const metres = (value: number) => `${round3(value)} m`;
+
+/**
+ * A junction (another wall meeting this one) that falls on the jack and king studs of an opening in the same wall. The engine refuses the whole framing request for it, and the old
+ * fallback then framed the wall without ALL its junctions, or without its openings. Only that junction is dropped: it gets no junction studs, because the opening's own studs
+ * stand there, and the opening stays framed. Positions are measured along the traced wall, whether it was divided at a tall opening or not.
+ */
+export interface DroppedJunction {
+  /** The wall (or the part of a divided wall) it was on, and how that is named ("Wall run 3", "Wall run 3, part 2 of 2"). */
+  runId: string;
+  runName: string;
+  /** Where the other wall meets this one, along the traced wall from its start (m). */
+  atM: number;
+  /** The opening whose studs it falls on: its id, how it is named (its tag in quotes, else the trace's label) and where it stands along the traced wall (m). */
+  openingId: string;
+  openingName: string;
+  fromM: number;
+  toM: number;
+}
+
+export function dropJunctionsOnOpenings(runs: readonly TraceRun[], tracedRuns: readonly TraceRun[], wallHeightM: number, defaults: FramingDefaults, nameOf: (openingId: string) => string = (id) => id):
+  { runs: TraceRun[]; dropped: DroppedJunction[] } {
+  const dropped: DroppedJunction[] = [];
+  const out = runs.map((run) => {
+    if (!run.junctions.length || !run.openings.length) return run;
+    const studDepthM = STUD_SIZES.find((entry) => entry.id === run.stud)!.depthMm / 1000;
+    const studHeightM = studHeightFor(run.stud, wallHeightM, defaults);
+    const origin = run.a - (tracedRuns.find((entry) => entry.id === (run.partOf ?? run.id))?.a ?? run.a);   // where this run starts along the traced wall
+    const kept: number[] = [];
+    for (const junction of run.junctions) {
+      const on = run.openings.find((o) => {
+        const sent = requestOpening(o, studHeightM, defaults);
+        return junctionOnOpeningStuds(junction, o.atM, sent.widthM, jacksForWidth(sent.kind, sent.widthM, defaults), studDepthM);
+      });
+      if (!on) { kept.push(junction); continue; }
+      const width = requestOpening(on, studHeightM, defaults).widthM;
+      dropped.push({ runId: run.id, runName: runNameOf(run), atM: round3(origin + junction), openingId: on.id, openingName: nameOf(on.id), fromM: round3(origin + on.atM), toM: round3(origin + on.atM + width) });
+    }
+    return kept.length === run.junctions.length ? run : { ...run, junctions: kept };
+  });
+  return { runs: out, dropped };
+}
+
+/** The sentence for the panel and the framing's own record: which junction, which opening's studs it falls on, and that the opening is framed and the other junctions kept. */
+export function droppedJunctionText(item: DroppedJunction): string {
+  return `Another wall meets ${item.runName} at ${metres(item.atM)}, on the jack and king studs of ${item.openingName} (${item.openingId}, from ${metres(item.fromM)} to ${metres(item.toM)}): the framing rules refuse a junction there, so no junction studs were added there. ` +
+    "The opening is framed and the wall's other junctions are kept.";
+}
+
+/** The sentence for the panel and the framing's own record: which opening, its head, its lintel, the stud and wall heights, that it was not framed through, and the parts either side. */
+export function notFramedThroughText(item: OpeningNotFramedThrough, partsOf: (wallId: string) => number | null): string {
+  const reach = item.headM + item.lintelM;
+  const sides = item.sides.map((id) => (id === null ? null : partsOf(id)));
+  const count = (parts: number) => `${parts} part${parts === 1 ? "" : "s"}`;
+  const said = sides.map((parts, index) => (item.sides[index] === null ? "none (under 100 mm of wall there)" : parts === null ? "none (that part was refused; see its note)" : count(parts)));
+  const either = sides.every((parts) => typeof parts === "number" && parts > 0)
+    ? `The wall is framed either side of it (${count(sides[0]!)} on one side and ${sides[1]} on the other)`
+    : `The wall is framed either side of it where it can be: ${said[0]} on one side and ${said[1]} on the other`;
+  const inside = item.junctionsInside
+    ? ` ${item.junctionsInside === 1 ? "Another wall meets this one" : `${item.junctionsInside} other walls meet this one`} inside the opening's width; no junction studs were added there.`
+    : "";
+  return `Opening ${item.name} (${item.id}, ${metres(item.widthM)} wide) in ${item.runName} was not framed through: its head is ${mm(item.headM)} and the ${mm(item.lintelM)} lintel a ${metres(item.widthM)} opening takes would reach ${mm(reach)}, above the ${mm(item.studHeightM)} studs of the ${mm(item.wallHeightM)} wall. ` +
+    `${either}; the wall height and the roof stay as traced.${inside}`;
 }
 
 // ---- merging the answers ----------------------------------------------------------------------------------------------------------------------------
@@ -369,8 +542,9 @@ export interface FramedScene {
   parts: number;
 }
 
-/** The traced scene with the framing added: every part the builder made is a box with its running tag as its id, walls become faint so the framing shows inside them. */
-export function framedScene(scene: SourceBuilding, runs: readonly TraceRun[], merged: MergedFraming): FramedScene {
+/** The traced scene with the framing added: every part the builder made is a box with its running tag as its id, walls become faint so the framing shows inside them.
+ * `records` are extra sentences for the framing's own record (an opening not framed through, for one). */
+export function framedScene(scene: SourceBuilding, runs: readonly TraceRun[], merged: MergedFraming, records: readonly string[] = []): FramedScene {
   const byId = new Map(runs.map((run) => [run.id, run]));
   const parts: BuildingPart[] = [];
   const materials: SourceBuilding["materials"] = { ...scene.materials };
@@ -449,6 +623,7 @@ export function framedScene(scene: SourceBuilding, runs: readonly TraceRun[], me
         `${merged.recipes[0]?.doubleTopPlate ? "The configured user rule adds two top members; the upper member is the ribbon plate." : "The configured recipe uses one top member."} ` +
         `${merged.recipes[0]?.staggerNoggings ? "The configured user rule alternates nogging heights above and below each row centreline." : "Nogging members use a common row height."} ` +
         "Staggered stud framing is an inferred display assembly; it is not assumed to provide acoustic performance and is not a structural or code-compliance design. Wall and opening heights are trace assumptions. The drawing does not show these framing members: they remain inferred presentation geometry, not source-proven construction details, takeoff quantities or priced work.",
+      ...records.slice(0, Math.max(0, 99 - scene.assumptions.length)).map((text) => text.slice(0, 3000)),
     ],
     summary: { ...scene.summary, objects: objects.length },
   };
@@ -457,7 +632,7 @@ export function framedScene(scene: SourceBuilding, runs: readonly TraceRun[], me
 
 // ---- the whole job -----------------------------------------------------------------------------------------------------------------------------------
 
-export interface FramingNote { level: "info" | "warning"; text: string }
+export interface FramingNote { level: "info" | "warning"; text: string; /** Set on a note that names an opening or a junction the framing left as it was not drawn. */ about?: "opening" | "junction" }
 
 export interface FramingOutcome {
   framed: FramedScene;
@@ -466,6 +641,10 @@ export interface FramingOutcome {
   /** What was framed, in whole numbers, for the panel. */
   counts: { runs: number; openings: number; corners: number; junctions: number; parts: number };
   notes: FramingNote[];
+  /** Openings too tall to frame through: not sent, named in the notes and in the framing's record, their walls framed either side. */
+  notFramedThrough: OpeningNotFramedThrough[];
+  /** Junctions left without junction studs because they fall on an opening's studs: named in the notes, the opening still framed. */
+  droppedJunctions: DroppedJunction[];
 }
 
 type Framer = (request: WallFramingRequest) => Promise<WallFramingResult>;
@@ -565,28 +744,48 @@ export async function frameTrace(scene: SourceBuilding, defaults: FramingDefault
   const notes: FramingNote[] = [];
   for (const item of traced.unframed) notes.push({ level: "warning", text: `${item.what === "opening" ? "Opening" : "Wall"} ${item.id} was not framed: ${item.reason}.` });
   if (traced.angledWalls > 0) notes.push({ level: "warning", text: `${traced.angledWalls} wall${traced.angledWalls === 1 ? " is" : "s are"} drawn at another angle than the rest of the plan and ${traced.angledWalls === 1 ? "is" : "are"} shown as traced, not framed: the framing builds walls square to the plan's axes.` });
+  // An opening too tall to frame through is never sent (the engine would refuse the request); its wall is framed either side of it.
+  const nameOf = openingNameIn(scene);
+  const split = splitTallOpenings(traced.runs, traced.wallHeightM, defaults, nameOf);
+  // A junction on an opening's jack and king studs is refused by the engine too: it is dropped alone, so the opening and the wall's other junctions stay framed.
+  const junctions = dropJunctionsOnOpenings(split.runs, traced.runs, traced.wallHeightM, defaults, nameOf);
+  const framedRuns = junctions.runs;
   const results: WallFramingResult[] = [];
-  const batches = framingBatches(traced.runs, traced.wallHeightM, defaults);
+  const engineNotes: FramingNote[] = [];
+  const batches = framingBatches(framedRuns, traced.wallHeightM, defaults);
   assertWithinFramingLimit(batches, scene.summary.wallRuns - (scene.summary.angledWalls ?? 0));
   for (const batch of batches) {
-    const result = await framedBatch(batch, framer, notes);
+    const result = await framedBatch(batch, framer, engineNotes);
     if (result) results.push(result);
   }
+  const answered = results.flatMap((result) => result.walls);
+  const partsOf = (wallId: string) => {
+    const wall = answered.find((entry) => entry.id === wallId);
+    return wall ? wall.components.filter((part) => part.kind !== "fixing").length : null;
+  };
+  const tallTexts = split.notFramedThrough.map((item) => notFramedThroughText(item, partsOf));
+  const junctionTexts = junctions.dropped.map(droppedJunctionText);
+  notes.push(
+    ...tallTexts.map((text) => ({ level: "warning" as const, text, about: "opening" as const })),
+    ...junctionTexts.map((text) => ({ level: "warning" as const, text, about: "junction" as const })),
+    ...engineNotes,
+  );
   if (!results.length) {
     // The thick walls are said once, as a count; anything else the engine refused is kept as it says it (the first three).
-    const left = unframedSummary(traced.unframed), others = notes.slice(traced.unframed.length);
+    const left = unframedSummary(traced.unframed), others = notes.filter((note) => !note.about).slice(traced.unframed.length);
     const shown = others.slice(0, 3).map((note) => note.text).join(" ");
     const more = others.length > 3 ? ` (and ${others.length - 3} more)` : "";
     throw new NothingFramed(`No wall in this trace could be framed.${left ? ` ${left}` : ""}${shown ? ` ${shown}${more}` : ""}`);
   }
   const merged = mergeFramingResults(results);
-  const framed = framedScene(scene, traced.runs, merged);
+  const framed = framedScene(scene, framedRuns, merged, [...tallTexts, ...junctionTexts]);
+  const partOf = new Map(framedRuns.map((run) => [run.id, run.partOf ?? run.id]));
   const counts = {
-    runs: merged.walls.length,
+    runs: new Set(merged.walls.map((wall) => partOf.get(wall.id) ?? wall.id)).size,
     openings: merged.walls.reduce((sum, wall) => sum + wall.openings.length, 0),
     corners: merged.walls.reduce((sum, wall) => sum + wall.corners.length, 0),
     junctions: merged.walls.reduce((sum, wall) => sum + wall.junctions.length, 0),
     parts: framed.parts,
   };
-  return { framed, merged, runs: traced.runs, counts, notes };
+  return { framed, merged, runs: framedRuns, counts, notes, notFramedThrough: split.notFramedThrough, droppedJunctions: junctions.dropped };
 }

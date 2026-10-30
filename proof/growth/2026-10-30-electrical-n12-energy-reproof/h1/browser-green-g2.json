@@ -1,0 +1,216 @@
+{
+  "schema": "xray.n12-browser/v1",
+  "mode": "green",
+  "label": "g2",
+  "startedAt": "2026-10-29T22:43:49.031Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "browser": "installed Chrome, headless, isolated per viewport",
+  "baseUrl": "http://127.0.0.1:8132/",
+  "headCommit": "19ee645067289a553ddfc9fd1d1abbae9447a329",
+  "reviewCommit": "6ae725d7df36eda02d2f30e1fa6071bdd59c6234",
+  "sourcePaths": [
+    "src/studio/industries/electrical/energySystemCheck.ts",
+    "src/studio/industries/electrical/electricalIssueText.ts"
+  ],
+  "sourceBefore": [
+    {
+      "path": "src/studio/industries/electrical/energySystemCheck.ts",
+      "sha256": "8b16e5e67fcf2bacc4303f65933fa6af1acb13c2392caeb271e122146be1fd4c"
+    },
+    {
+      "path": "src/studio/industries/electrical/electricalIssueText.ts",
+      "sha256": "4481b16a98a7a0781d6624ea9fc26fc210f73a4e05ca168e82665cf7074cf9cb"
+    }
+  ],
+  "input": {
+    "inverter": {
+      "id": "INV-1",
+      "maxDcVoltageV": "600",
+      "maxDcPowerKw": "6",
+      "acRatingKw": "5"
+    },
+    "string": {
+      "id": "S-1",
+      "inverterId": "INV-1",
+      "modulesInSeries": "12",
+      "modulePowerW": "500.001",
+      "moduleVocAtColdestV": "50.0001"
+    },
+    "battery": {
+      "id": "BAT-1",
+      "nominalCapacityKwh": "10",
+      "usableFraction": "0.8"
+    },
+    "charger": {
+      "id": "EV-1",
+      "ratedKw": "7.4001",
+      "supplyKw": "7.4",
+      "simultaneityStates": [
+        "blank",
+        "1"
+      ]
+    },
+    "sources": "synthetic QA data entered through the visible form"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "battery-usable-energy-and-unknown-charger-load",
+          "pass": true,
+          "resultText": "Solar, battery and EV charging Array power for each inverter Inverter Array (kW) DC to AC ratio INV-1 6.000012 1.2 Usable battery energy: BAT-1 8 kWh. Chargers: 7.4001 kW rated in total. Load at your simultaneity: Unknown, because no simultaneity was entered. String S-1: 600.0012 V at the coldest temperature is above the inverter maximum of 600 V. Inverter INV-1: the array is 6.000012 kW, above its maximum DC input of 6 kW. The DC to AC ratio is shown, not judged. This compares your figures with each other. It is not a design or a yield estimate. Not included: energy yield, shading and orientation, temperature derating, battery cycle life, grid connection requirements, protection and earthing."
+        },
+        {
+          "id": "unknown-demand-state-captured",
+          "pass": true,
+          "file": "runs-green-g2/desktop-1280x800/battery-and-unknown-load.png",
+          "width": 1280,
+          "height": 800,
+          "bytes": 146799,
+          "sha256": "225ca95ee48e5e6307226a99492b323b4de04377bd80c64d13fa81be21ac98e0"
+        },
+        {
+          "id": "fractional-voltage-power-and-charger-excesses-reported",
+          "pass": true,
+          "messages": [
+            "String S-1: 600.0012 V at the coldest temperature is above the inverter maximum of 600 V.",
+            "Inverter INV-1: the array is 6.000012 kW, above its maximum DC input of 6 kW.",
+            "The chargers need 7.4001 kW at your simultaneity, above the supply of 7.4 kW."
+          ],
+          "resultText": "Solar, battery and EV charging Array power for each inverter Inverter Array (kW) DC to AC ratio INV-1 6.000012 1.2 Usable battery energy: BAT-1 8 kWh. Chargers: 7.4001 kW rated in total. Load at your simultaneity: 7.4 kW. String S-1: 600.0012 V at the coldest temperature is above the inverter maximum of 600 V. Inverter INV-1: the array is 6.000012 kW, above its maximum DC input of 6 kW. The chargers need 7.4001 kW at your simultaneity, above the supply of 7.4 kW. The DC to AC ratio is shown, not judged. This compares your figures with each other. It is not a design or a yield estimate. Not included: energy yield, shading and orientation, temperature derating, battery cycle life, grid connection requirements, protection and earthing."
+        },
+        {
+          "id": "viewport-size-and-horizontal-overflow",
+          "pass": true,
+          "width": 1280,
+          "height": 800,
+          "documentWidth": 1280,
+          "bodyWidth": 1280
+        },
+        {
+          "id": "result-captured-at-required-viewport",
+          "pass": true,
+          "file": "runs-green-g2/desktop-1280x800/energy-system-result.png",
+          "width": 1280,
+          "height": 800,
+          "bytes": 150957,
+          "sha256": "13f7e7fde05294151647c572e77b88cfc5909ea4c38e8daf8d088234df94ccdc"
+        },
+        {
+          "id": "no-browser-console-or-page-errors",
+          "pass": true,
+          "currentErrorCount": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-green-g2/desktop-1280x800/battery-and-unknown-load.png",
+          "width": 1280,
+          "height": 800,
+          "bytes": 146799,
+          "sha256": "225ca95ee48e5e6307226a99492b323b4de04377bd80c64d13fa81be21ac98e0"
+        },
+        {
+          "file": "runs-green-g2/desktop-1280x800/energy-system-result.png",
+          "width": 1280,
+          "height": 800,
+          "bytes": 150957,
+          "sha256": "13f7e7fde05294151647c572e77b88cfc5909ea4c38e8daf8d088234df94ccdc"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "battery-usable-energy-and-unknown-charger-load",
+          "pass": true,
+          "resultText": "Solar, battery and EV charging Array power for each inverter Inverter Array (kW) DC to AC ratio INV-1 6.000012 1.2 Usable battery energy: BAT-1 8 kWh. Chargers: 7.4001 kW rated in total. Load at your simultaneity: Unknown, because no simultaneity was entered. String S-1: 600.0012 V at the coldest temperature is above the inverter maximum of 600 V. Inverter INV-1: the array is 6.000012 kW, above its maximum DC input of 6 kW. The DC to AC ratio is shown, not judged. This compares your figures with each other. It is not a design or a yield estimate. Not included: energy yield, shading and orientation, temperature derating, battery cycle life, grid connection requirements, protection and earthing."
+        },
+        {
+          "id": "unknown-demand-state-captured",
+          "pass": true,
+          "file": "runs-green-g2/tablet-834x1112/battery-and-unknown-load.png",
+          "width": 834,
+          "height": 1112,
+          "bytes": 112853,
+          "sha256": "bb547d317448d9de53ca603a6249026d6a607994b43d0771cbb421ffde070967"
+        },
+        {
+          "id": "fractional-voltage-power-and-charger-excesses-reported",
+          "pass": true,
+          "messages": [
+            "String S-1: 600.0012 V at the coldest temperature is above the inverter maximum of 600 V.",
+            "Inverter INV-1: the array is 6.000012 kW, above its maximum DC input of 6 kW.",
+            "The chargers need 7.4001 kW at your simultaneity, above the supply of 7.4 kW."
+          ],
+          "resultText": "Solar, battery and EV charging Array power for each inverter Inverter Array (kW) DC to AC ratio INV-1 6.000012 1.2 Usable battery energy: BAT-1 8 kWh. Chargers: 7.4001 kW rated in total. Load at your simultaneity: 7.4 kW. String S-1: 600.0012 V at the coldest temperature is above the inverter maximum of 600 V. Inverter INV-1: the array is 6.000012 kW, above its maximum DC input of 6 kW. The chargers need 7.4001 kW at your simultaneity, above the supply of 7.4 kW. The DC to AC ratio is shown, not judged. This compares your figures with each other. It is not a design or a yield estimate. Not included: energy yield, shading and orientation, temperature derating, battery cycle life, grid connection requirements, protection and earthing."
+        },
+        {
+          "id": "viewport-size-and-horizontal-overflow",
+          "pass": true,
+          "width": 834,
+          "height": 1112,
+          "documentWidth": 834,
+          "bodyWidth": 834
+        },
+        {
+          "id": "result-captured-at-required-viewport",
+          "pass": true,
+          "file": "runs-green-g2/tablet-834x1112/energy-system-result.png",
+          "width": 834,
+          "height": 1112,
+          "bytes": 114801,
+          "sha256": "8fde8851a7eb96efa16ce1b722719d48b5fc0195a45f3fc0f1f9e74477a38af3"
+        },
+        {
+          "id": "no-browser-console-or-page-errors",
+          "pass": true,
+          "currentErrorCount": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-green-g2/tablet-834x1112/battery-and-unknown-load.png",
+          "width": 834,
+          "height": 1112,
+          "bytes": 112853,
+          "sha256": "bb547d317448d9de53ca603a6249026d6a607994b43d0771cbb421ffde070967"
+        },
+        {
+          "file": "runs-green-g2/tablet-834x1112/energy-system-result.png",
+          "width": 834,
+          "height": 1112,
+          "bytes": 114801,
+          "sha256": "8fde8851a7eb96efa16ce1b722719d48b5fc0195a45f3fc0f1f9e74477a38af3"
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "httpFailures": [],
+  "sourceRestoredByteForByte": true,
+  "sourceAfterRestore": [
+    {
+      "path": "src/studio/industries/electrical/energySystemCheck.ts",
+      "sha256": "8b16e5e67fcf2bacc4303f65933fa6af1acb13c2392caeb271e122146be1fd4c"
+    },
+    {
+      "path": "src/studio/industries/electrical/electricalIssueText.ts",
+      "sha256": "4481b16a98a7a0781d6624ea9fc26fc210f73a4e05ca168e82665cf7074cf9cb"
+    }
+  ],
+  "temporarySourceSwitch": null,
+  "finishedAt": "2026-10-29T22:43:59.378Z",
+  "result": "PASS"
+}

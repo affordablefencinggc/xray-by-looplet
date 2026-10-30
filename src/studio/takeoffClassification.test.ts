@@ -2,8 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { takeoffItemSchema, type TakeoffItem } from "./domain.ts";
 import { takeoffEvidenceCsv, takeoffItemsCsv, updateTakeoffItem, type ItemTotal, type TakeoffMeasurement, type TakeoffTotals } from "./takeoffItems.ts";
+import { parseCsv } from "./construction/takeoffTransfer.ts";
 import {
-  classificationCells, classificationFor, classificationReport, classificationTree, itemClassificationState, orderedTree, readClassificationHierarchy,
+  classificationCells, classificationFor, classificationReport, classificationTree, classificationUse, itemClassificationState, orderedTree, readClassificationHierarchy,
   type ClassificationNode,
 } from "./takeoffClassification.ts";
 
@@ -111,8 +112,8 @@ test("T-15: both CSV exports carry the code and full path, mark the residue, and
   const slab = item("i3", "Slab", "area");
   const totals = totalsOf([total(fence, 12.5), total(slab, 30)], [unassigned(4)]);
   const cells = (itemId: string | null) => classificationCells(itemId === "i1" ? itemClassificationState(fence, tree) : itemId === "i3" ? itemClassificationState(slab, tree) : null);
-  // Every cell is quoted and these fixtures hold no quote or comma, so a row splits on the quoted separators.
-  const rows = (csv: string) => csv.replace(/^﻿/, "").trim().split("\r\n").map(line => line.slice(1, -1).split('","'));
+  // Typed numeric CSV cells are plain decimals rather than quoted text.
+  const rows = (csv: string) => parseCsv(csv);
   const tail = (row: string[]) => row.slice(-2);
   const summary = rows(takeoffItemsCsv(totals, "Synthetic drawing", cells));
   assert.deepEqual(tail(summary[0]), ["ClassificationCode", "ClassificationPath"]);
@@ -131,4 +132,20 @@ test("T-15: both CSV exports carry the code and full path, mark the residue, and
   assert.deepEqual(tail(evidence.find(row => row[0] === "unassigned-total")!), ["", "(unclassified)"]);
   assert.ok(evidence.every(row => row.length === evidence[0].length));
   assert.equal(rows(takeoffEvidenceCsv(totals, { measurements: [], sourceLinks: new Map() }))[0].includes("ClassificationPath"), false);
+});
+
+// T-15 (2026-10-30): the worksheet must not remove a classification that takeoff items use. The takeoff side says, for each node,
+// which items are classified under it; the worksheet's host passes that in.
+test("T-15: the takeoff items classified under each node, by name, in the takeoff's order", () => {
+  const bound = (key: string) => classificationFor(classificationTree(NODES), HIERARCHY, key, NOW);
+  const use = classificationUse([
+    item("i1", "Boundary fence", "length", bound("k-b21")),
+    item("i2", "Slab", "area"),
+    item("i3", "Gate posts", "count", bound("k-b21")),
+    item("i4", "Footings", "count", bound("k-a")),
+    item("i5", "Old item", "length", { nodeKey: "k-gone", hierarchyId: "Synthetic elements", pathAtBinding: "Z Gone", boundAt: NOW }),
+  ]);
+  assert.deepEqual([...use.entries()], [["k-b21", ["Boundary fence", "Gate posts"]], ["k-a", ["Footings"]], ["k-gone", ["Old item"]]]);
+  assert.equal(use.has("k-b"), false, "a parent is not in use because its child is: the worksheet already refuses to remove a node with children");
+  assert.deepEqual([...classificationUse([]).entries()], []);
 });

@@ -1,0 +1,206 @@
+{
+  "schema": "xray.e08.component-csv/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "red",
+  "startedAt": "2026-10-29T13:47:41.931Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "seed": {
+      "path": "proof/growth/2026-10-22-e08-e09-build-up/browser/seed-source.mjs",
+      "sha256": "37f374261b8300f4f0d1ec42fe4871afee09b7abca4cd22c3f5516244434c150"
+    }
+  },
+  "source": {
+    "commit": "c0a18600a9c1317aca57d2f6d8a2dd95619830e2",
+    "subject": "feat(e08): each assembly component has its own columns in the QS cost-plan schedule.csv (label, kind, units per measured unit, basis, quantity, unit, net, markup, tax, rate, currency, source, book revision, source line) plus the assembly rate; appended only when an item is an assembly; a package exported before these columns still reopens, a changed component figure does not # checkpoint: e08-component-csv-h0",
+    "changes": "M src/studio/industries/quantity-surveying/qsPackageExport.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "setup-assembly-saved-as-cost-revision-1",
+              "pass": true,
+              "text": "[[\"Material\",\"Material\",\"5.775 m\",\"AUD 57.75\",\"AUD 11.55\",\"AUD 6.94\"],[\"Labour\",\"Labour\",\"2.5 h\",\"AUD 100.00\",\"AUD 20.00\",\"AUD 12.00\"],[\"Plant\",\"Plant\",\"1.25 h\",\"AUD 125.00\",\"AUD 25.00\",\"AUD 15.00\"],[\"Rails\",\"Material\",\"2.75 ea\",\"AUD 34.38\",\"AUD 6.88\",\"AUD 4.13\"],[\"Capping crew\",\"Labour\",\"0.5 h\",\"AUD 20.00\",\"AUD 4.00\",\"AUD 2.40\"],[\"Auger\",\"Plant\",\"0.25 h\",\"AUD 25.00\",\"AUD 5.00\",\"AUD 3.00\"]]"
+            },
+            {
+              "id": "three-component-column-groups-match-the-worksheet-build-up",
+              "pass": false,
+              "text": "[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]] vs [[\"Rails\",\"2.75\",\"ea\",\"34.38\",\"6.88\",\"4.13\"],[\"Capping crew\",\"0.5\",\"h\",\"20.00\",\"4.00\",\"2.40\"],[\"Auger\",\"0.25\",\"h\",\"25.00\",\"5.00\",\"3.00\"]]"
+            }
+          ],
+          "failure": "desktop-1280x800: three-component-column-groups-match-the-worksheet-build-up: [[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]] vs [[\"Rails\",\"2.75\",\"ea\",\"34.38\",\"6.88\",\"4.13\"],[\"Capping crew\",\"0.5\",\"h\",\"20.00\",\"4.00\",\"2.40\"],[\"Auger\",\"0.25\",\"h\",\"25.00\",\"5.00\",\"3.00\"]]"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "setup-assembly-saved-as-cost-revision-1",
+              "pass": true,
+              "text": "[[\"Material\",\"Material\",\"5.775 m\",\"AUD 57.75\",\"AUD 11.55\",\"AUD 6.94\"],[\"Labour\",\"Labour\",\"2.5 h\",\"AUD 100.00\",\"AUD 20.00\",\"AUD 12.00\"],[\"Plant\",\"Plant\",\"1.25 h\",\"AUD 125.00\",\"AUD 25.00\",\"AUD 15.00\"],[\"Rails\",\"Material\",\"2.75 ea\",\"AUD 34.38\",\"AUD 6.88\",\"AUD 4.13\"],[\"Capping crew\",\"Labour\",\"0.5 h\",\"AUD 20.00\",\"AUD 4.00\",\"AUD 2.40\"],[\"Auger\",\"Plant\",\"0.25 h\",\"AUD 25.00\",\"AUD 5.00\",\"AUD 3.00\"]]"
+            },
+            {
+              "id": "three-component-column-groups-match-the-worksheet-build-up",
+              "pass": false,
+              "text": "[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]] vs [[\"Rails\",\"2.75\",\"ea\",\"34.38\",\"6.88\",\"4.13\"],[\"Capping crew\",\"0.5\",\"h\",\"20.00\",\"4.00\",\"2.40\"],[\"Auger\",\"0.25\",\"h\",\"25.00\",\"5.00\",\"3.00\"]]"
+            }
+          ],
+          "failure": "tablet-834x1112: three-component-column-groups-match-the-worksheet-build-up: [[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]] vs [[\"Rails\",\"2.75\",\"ea\",\"34.38\",\"6.88\",\"4.13\"],[\"Capping crew\",\"0.5\",\"h\",\"20.00\",\"4.00\",\"2.40\"],[\"Auger\",\"0.25\",\"h\",\"25.00\",\"5.00\",\"3.00\"]]"
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "viewport": "desktop-1280x800",
+      "name": "cost-plan-r1.csv",
+      "bytes": 1850,
+      "check": "the item row's assembly columns read back"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "name": "cost-plan-r1.csv",
+      "bytes": 1850,
+      "check": "the item row's assembly columns read back"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the cost plan package prepared from cost revision 1, with Download package ZIP, PDF and CSV",
+      "file": "runs-red-columns-not-appended/desktop-1280x800/01-package-prepared.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 127159,
+      "sha256": "a55e5ae8aeb171b7a6c3bbbdb951ba33c0c82e008226596640e29b61cfb9584c"
+    },
+    {
+      "kind": "schedule.csv, the item row's assembly columns as a spreadsheet holds them",
+      "file": "runs-red-columns-not-appended/desktop-1280x800/02-schedule-csv-assembly-columns.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 6077,
+      "sha256": "b3a5defc2a0ea1f6daa7941ca212868ac6ab240e1ee2a661a438b09d0d4c0e37"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-columns-not-appended/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 127159,
+      "sha256": "a55e5ae8aeb171b7a6c3bbbdb951ba33c0c82e008226596640e29b61cfb9584c"
+    },
+    {
+      "kind": "the cost plan package prepared from cost revision 1, with Download package ZIP, PDF and CSV",
+      "file": "runs-red-columns-not-appended/tablet-834x1112/01-package-prepared.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 111572,
+      "sha256": "c2bfaa78474226b1d4366c9b38a67110d4177b9c68cfc2df3ec5d0a1b715f938"
+    },
+    {
+      "kind": "schedule.csv, the item row's assembly columns as a spreadsheet holds them",
+      "file": "runs-red-columns-not-appended/tablet-834x1112/02-schedule-csv-assembly-columns.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 5737,
+      "sha256": "8d00eb2c68e40b250a139817cf628c7e4ed9e358a08fa2858f914cc2d23422db"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-columns-not-appended/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 112391,
+      "sha256": "edccba1d53ab074ce44f376ed04f712b8dd98929596f82200cab766c8ca77b9b"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "setup-assembly-saved-as-cost-revision-1",
+          "pass": true,
+          "text": "[[\"Material\",\"Material\",\"5.775 m\",\"AUD 57.75\",\"AUD 11.55\",\"AUD 6.94\"],[\"Labour\",\"Labour\",\"2.5 h\",\"AUD 100.00\",\"AUD 20.00\",\"AUD 12.00\"],[\"Plant\",\"Plant\",\"1.25 h\",\"AUD 125.00\",\"AUD 25.00\",\"AUD 15.00\"],[\"Rails\",\"Material\",\"2.75 ea\",\"AUD 34.38\",\"AUD 6.88\",\"AUD 4.13\"],[\"Capping crew\",\"Labour\",\"0.5 h\",\"AUD 20.00\",\"AUD 4.00\",\"AUD 2.40\"],[\"Auger\",\"Plant\",\"0.25 h\",\"AUD 25.00\",\"AUD 5.00\",\"AUD 3.00\"]]"
+        },
+        {
+          "id": "three-component-column-groups-match-the-worksheet-build-up",
+          "pass": false,
+          "text": "[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]] vs [[\"Rails\",\"2.75\",\"ea\",\"34.38\",\"6.88\",\"4.13\"],[\"Capping crew\",\"0.5\",\"h\",\"20.00\",\"4.00\",\"2.40\"],[\"Auger\",\"0.25\",\"h\",\"25.00\",\"5.00\",\"3.00\"]]"
+        }
+      ],
+      "failure": "desktop-1280x800: three-component-column-groups-match-the-worksheet-build-up: [[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]] vs [[\"Rails\",\"2.75\",\"ea\",\"34.38\",\"6.88\",\"4.13\"],[\"Capping crew\",\"0.5\",\"h\",\"20.00\",\"4.00\",\"2.40\"],[\"Auger\",\"0.25\",\"h\",\"25.00\",\"5.00\",\"3.00\"]]"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "setup-assembly-saved-as-cost-revision-1",
+          "pass": true,
+          "text": "[[\"Material\",\"Material\",\"5.775 m\",\"AUD 57.75\",\"AUD 11.55\",\"AUD 6.94\"],[\"Labour\",\"Labour\",\"2.5 h\",\"AUD 100.00\",\"AUD 20.00\",\"AUD 12.00\"],[\"Plant\",\"Plant\",\"1.25 h\",\"AUD 125.00\",\"AUD 25.00\",\"AUD 15.00\"],[\"Rails\",\"Material\",\"2.75 ea\",\"AUD 34.38\",\"AUD 6.88\",\"AUD 4.13\"],[\"Capping crew\",\"Labour\",\"0.5 h\",\"AUD 20.00\",\"AUD 4.00\",\"AUD 2.40\"],[\"Auger\",\"Plant\",\"0.25 h\",\"AUD 25.00\",\"AUD 5.00\",\"AUD 3.00\"]]"
+        },
+        {
+          "id": "three-component-column-groups-match-the-worksheet-build-up",
+          "pass": false,
+          "text": "[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]] vs [[\"Rails\",\"2.75\",\"ea\",\"34.38\",\"6.88\",\"4.13\"],[\"Capping crew\",\"0.5\",\"h\",\"20.00\",\"4.00\",\"2.40\"],[\"Auger\",\"0.25\",\"h\",\"25.00\",\"5.00\",\"3.00\"]]"
+        }
+      ],
+      "failure": "tablet-834x1112: three-component-column-groups-match-the-worksheet-build-up: [[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]] vs [[\"Rails\",\"2.75\",\"ea\",\"34.38\",\"6.88\",\"4.13\"],[\"Capping crew\",\"0.5\",\"h\",\"20.00\",\"4.00\",\"2.40\"],[\"Auger\",\"0.25\",\"h\",\"25.00\",\"5.00\",\"3.00\"]]"
+    }
+  ],
+  "failure": "desktop-1280x800: three-component-column-groups-match-the-worksheet-build-up: [[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]] vs [[\"Rails\",\"2.75\",\"ea\",\"34.38\",\"6.88\",\"4.13\"],[\"Capping crew\",\"0.5\",\"h\",\"20.00\",\"4.00\",\"2.40\"],[\"Auger\",\"0.25\",\"h\",\"25.00\",\"5.00\",\"3.00\"]] || tablet-834x1112: three-component-column-groups-match-the-worksheet-build-up: [[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]] vs [[\"Rails\",\"2.75\",\"ea\",\"34.38\",\"6.88\",\"4.13\"],[\"Capping crew\",\"0.5\",\"h\",\"20.00\",\"4.00\",\"2.40\"],[\"Auger\",\"0.25\",\"h\",\"25.00\",\"5.00\",\"3.00\"]]",
+  "finishedAt": "2026-10-29T13:48:33.515Z"
+}

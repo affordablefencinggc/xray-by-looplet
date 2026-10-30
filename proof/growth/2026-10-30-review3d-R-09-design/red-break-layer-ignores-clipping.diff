@@ -1,0 +1,11 @@
+--- a/src/studio/designMeasureLayer.ts
++++ b/src/studio/designMeasureLayer.ts
+@@ -107,7 +107,7 @@
+     const hit = ray.intersectObjects([...options.meshes()].filter((m) => m.visible), false).find((h) => {
+       const material = (h.object as THREE.Mesh).material as THREE.Material | THREE.Material[];
+       const planes = (Array.isArray(material) ? material : [material]).flatMap((m) => m.clippingPlanes ?? []);
+-      return planes.every((plane) => plane.distanceToPoint(h.point) >= 0) && (options.hitFilter?.(h) ?? true);
++      return (options.hitFilter?.(h) ?? true);
+     });
+     if (!hit?.face) return null;
+     const mesh = hit.object as THREE.Mesh, position = mesh.geometry.getAttribute("position");

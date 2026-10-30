@@ -1,0 +1,153 @@
+{
+  "schema": "xray.e15-one-group-precision/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "expect-red",
+  "startedAt": "2026-10-30T01:37:45.231Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "priceSheet": {
+      "path": "proof/growth/2026-10-30-e15-one-group-precision/fixtures/aud-three-decimals.csv",
+      "sha256": "e3473536000d3b354cfafc4652f8df7f6f34f0b57e945a473a0363fa591b6439"
+    }
+  },
+  "source": {
+    "commit": "41b001027488b823e73c956c7bf5e999c327c21f",
+    "subject": "test(quote PDF): a wrapped breakdown label is never split from its amount or drawn under the bottom margin wherever the breakdown meets a page end (1 to 40 measured lines move a two-line and a three-line label through every offset; with the page-end room not reserved the label runs under the margin at 28 lines) # checkpoint: quote-pdf-label-wrap-h0c",
+    "changes": "M src/studio/pricing/estimateComposition.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "the-review-shows-one-aud-group",
+              "pass": false,
+              "text": "[[[\"Subtotal AUD\",\"0.005\"],[\"Escalation\",\"+0.000\"],[\"Discount 0%\",\"+0.000\"],[\"Contingency 0%\",\"+0.000\"],[\"Margin 0%\",\"+0.000\"],[\"Tax 10% (once, on the final net)\",\"+0.001\"],[\"Total AUD\",\"0.006\"]],[[\"Preliminaries and site allowances\",\"0.01\"],[\"of which: Site sign allowance (fixed)\",\"0.01\"],[\"Discount 0%\",\"+0.00\"],[\"Contingency 0%\",\"+0.00\"],[\"Margin 0%\",\"+0.00\"],[\"Tax 10% (once, on the final net)\",\"+0.00\"],[\"Total AUD\",\"0.01\"]]]"
+            }
+          ],
+          "failure": "desktop-1280x800: the-review-shows-one-aud-group: [[[\"Subtotal AUD\",\"0.005\"],[\"Escalation\",\"+0.000\"],[\"Discount 0%\",\"+0.000\"],[\"Contingency 0%\",\"+0.000\"],[\"Margin 0%\",\"+0.000\"],[\"Tax 10% (once, on the final net)\",\"+0.001\"],[\"Total AUD\",\"0.006\"]],[[\"Preliminaries and site allowances\",\"0.01\"],[\"of which: Site sign allowance (fixed)\",\"0.01\"],[\"Discount 0%\",\"+0.00\"],[\"Contingency 0%\",\"+0.00\"],[\"Margin 0%\",\"+0.00\"],[\"Tax 10% (once, on the final net)\",\"+0.00\"],[\"Total AUD\",\"0.01\"]]]"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "the-review-shows-one-aud-group",
+              "pass": false,
+              "text": "[[[\"Subtotal AUD\",\"0.005\"],[\"Escalation\",\"+0.000\"],[\"Discount 0%\",\"+0.000\"],[\"Contingency 0%\",\"+0.000\"],[\"Margin 0%\",\"+0.000\"],[\"Tax 10% (once, on the final net)\",\"+0.001\"],[\"Total AUD\",\"0.006\"]],[[\"Preliminaries and site allowances\",\"0.01\"],[\"of which: Site sign allowance (fixed)\",\"0.01\"],[\"Discount 0%\",\"+0.00\"],[\"Contingency 0%\",\"+0.00\"],[\"Margin 0%\",\"+0.00\"],[\"Tax 10% (once, on the final net)\",\"+0.00\"],[\"Total AUD\",\"0.01\"]]]"
+            }
+          ],
+          "failure": "tablet-834x1112: the-review-shows-one-aud-group: [[[\"Subtotal AUD\",\"0.005\"],[\"Escalation\",\"+0.000\"],[\"Discount 0%\",\"+0.000\"],[\"Contingency 0%\",\"+0.000\"],[\"Margin 0%\",\"+0.000\"],[\"Tax 10% (once, on the final net)\",\"+0.001\"],[\"Total AUD\",\"0.006\"]],[[\"Preliminaries and site allowances\",\"0.01\"],[\"of which: Site sign allowance (fixed)\",\"0.01\"],[\"Discount 0%\",\"+0.00\"],[\"Contingency 0%\",\"+0.00\"],[\"Margin 0%\",\"+0.00\"],[\"Tax 10% (once, on the final net)\",\"+0.00\"],[\"Total AUD\",\"0.01\"]]]"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Review quote for issue: the estimate breakdown for the AUD 0.005 line kept to three decimals and the AUD 0.01 preliminary",
+      "file": "runs-red/desktop-1280x800/01-review-one-group.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 124392,
+      "sha256": "b9c8b0eefc3b4a31d409866775aaf7ff98ce8e4727b53e80f4de0b4b2ec7c04b"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 124392,
+      "sha256": "b9c8b0eefc3b4a31d409866775aaf7ff98ce8e4727b53e80f4de0b4b2ec7c04b"
+    },
+    {
+      "kind": "Review quote for issue: the estimate breakdown for the AUD 0.005 line kept to three decimals and the AUD 0.01 preliminary",
+      "file": "runs-red/tablet-834x1112/01-review-one-group.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 77623,
+      "sha256": "79454ac7c0edd03b1d8427f6aa61eccc84ec5df05b64020f67413703375d9094"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 77623,
+      "sha256": "79454ac7c0edd03b1d8427f6aa61eccc84ec5df05b64020f67413703375d9094"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "the-review-shows-one-aud-group",
+          "pass": false,
+          "text": "[[[\"Subtotal AUD\",\"0.005\"],[\"Escalation\",\"+0.000\"],[\"Discount 0%\",\"+0.000\"],[\"Contingency 0%\",\"+0.000\"],[\"Margin 0%\",\"+0.000\"],[\"Tax 10% (once, on the final net)\",\"+0.001\"],[\"Total AUD\",\"0.006\"]],[[\"Preliminaries and site allowances\",\"0.01\"],[\"of which: Site sign allowance (fixed)\",\"0.01\"],[\"Discount 0%\",\"+0.00\"],[\"Contingency 0%\",\"+0.00\"],[\"Margin 0%\",\"+0.00\"],[\"Tax 10% (once, on the final net)\",\"+0.00\"],[\"Total AUD\",\"0.01\"]]]"
+        }
+      ],
+      "failure": "desktop-1280x800: the-review-shows-one-aud-group: [[[\"Subtotal AUD\",\"0.005\"],[\"Escalation\",\"+0.000\"],[\"Discount 0%\",\"+0.000\"],[\"Contingency 0%\",\"+0.000\"],[\"Margin 0%\",\"+0.000\"],[\"Tax 10% (once, on the final net)\",\"+0.001\"],[\"Total AUD\",\"0.006\"]],[[\"Preliminaries and site allowances\",\"0.01\"],[\"of which: Site sign allowance (fixed)\",\"0.01\"],[\"Discount 0%\",\"+0.00\"],[\"Contingency 0%\",\"+0.00\"],[\"Margin 0%\",\"+0.00\"],[\"Tax 10% (once, on the final net)\",\"+0.00\"],[\"Total AUD\",\"0.01\"]]]"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "the-review-shows-one-aud-group",
+          "pass": false,
+          "text": "[[[\"Subtotal AUD\",\"0.005\"],[\"Escalation\",\"+0.000\"],[\"Discount 0%\",\"+0.000\"],[\"Contingency 0%\",\"+0.000\"],[\"Margin 0%\",\"+0.000\"],[\"Tax 10% (once, on the final net)\",\"+0.001\"],[\"Total AUD\",\"0.006\"]],[[\"Preliminaries and site allowances\",\"0.01\"],[\"of which: Site sign allowance (fixed)\",\"0.01\"],[\"Discount 0%\",\"+0.00\"],[\"Contingency 0%\",\"+0.00\"],[\"Margin 0%\",\"+0.00\"],[\"Tax 10% (once, on the final net)\",\"+0.00\"],[\"Total AUD\",\"0.01\"]]]"
+        }
+      ],
+      "failure": "tablet-834x1112: the-review-shows-one-aud-group: [[[\"Subtotal AUD\",\"0.005\"],[\"Escalation\",\"+0.000\"],[\"Discount 0%\",\"+0.000\"],[\"Contingency 0%\",\"+0.000\"],[\"Margin 0%\",\"+0.000\"],[\"Tax 10% (once, on the final net)\",\"+0.001\"],[\"Total AUD\",\"0.006\"]],[[\"Preliminaries and site allowances\",\"0.01\"],[\"of which: Site sign allowance (fixed)\",\"0.01\"],[\"Discount 0%\",\"+0.00\"],[\"Contingency 0%\",\"+0.00\"],[\"Margin 0%\",\"+0.00\"],[\"Tax 10% (once, on the final net)\",\"+0.00\"],[\"Total AUD\",\"0.01\"]]]"
+    }
+  ],
+  "failure": "desktop-1280x800: the-review-shows-one-aud-group: [[[\"Subtotal AUD\",\"0.005\"],[\"Escalation\",\"+0.000\"],[\"Discount 0%\",\"+0.000\"],[\"Contingency 0%\",\"+0.000\"],[\"Margin 0%\",\"+0.000\"],[\"Tax 10% (once, on the final net)\",\"+0.001\"],[\"Total AUD\",\"0.006\"]],[[\"Preliminaries and site allowances\",\"0.01\"],[\"of which: Site sign allowance (fixed)\",\"0.01\"],[\"Discount 0%\",\"+0.00\"],[\"Contingency 0%\",\"+0.00\"],[\"Margin 0%\",\"+0.00\"],[\"Tax 10% (once, on the final net)\",\"+0.00\"],[\"Total AUD\",\"0.01\"]]] || tablet-834x1112: the-review-shows-one-aud-group: [[[\"Subtotal AUD\",\"0.005\"],[\"Escalation\",\"+0.000\"],[\"Discount 0%\",\"+0.000\"],[\"Contingency 0%\",\"+0.000\"],[\"Margin 0%\",\"+0.000\"],[\"Tax 10% (once, on the final net)\",\"+0.001\"],[\"Total AUD\",\"0.006\"]],[[\"Preliminaries and site allowances\",\"0.01\"],[\"of which: Site sign allowance (fixed)\",\"0.01\"],[\"Discount 0%\",\"+0.00\"],[\"Contingency 0%\",\"+0.00\"],[\"Margin 0%\",\"+0.00\"],[\"Tax 10% (once, on the final net)\",\"+0.00\"],[\"Total AUD\",\"0.01\"]]]",
+  "finishedAt": "2026-10-30T01:38:19.268Z"
+}

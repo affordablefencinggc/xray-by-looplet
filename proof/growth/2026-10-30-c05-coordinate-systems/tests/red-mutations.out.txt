@@ -1,0 +1,128 @@
+baseline: pass 19, fail 0
+RED  the world easting runs west: 5 tests failing
+      - C-05: a design point is in the world at the project origin plus its offset, east for x and north against y, and the local origin reads it along its ow
+      - C-05: no drift: a point goes world to design to local and back, and local to design to world and back, within 1e-6 m in the world and 1e-6 mm in the d
+      - C-05: the cursor reads in the design always, in the world when the project origin is set and in the local origin picked, and a point on an axis reads 
+      - C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world positi
+      - C-05: a survey DXF in metres beyond the design's reach is brought back to the origin with the project origin set, and one within reach is left where i
+RED  the world northing runs south: 5 tests failing
+      - C-05: a design point is in the world at the project origin plus its offset, east for x and north against y, and the local origin reads it along its ow
+      - C-05: no drift: a point goes world to design to local and back, and local to design to world and back, within 1e-6 m in the world and 1e-6 mm in the d
+      - C-05: the cursor reads in the design always, in the world when the project origin is set and in the local origin picked, and a point on an axis reads 
+      - C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world positi
+      - C-05: a survey DXF in metres beyond the design's reach is brought back to the origin with the project origin set, and one within reach is left where i
+RED  the design point at a world position has the northing the wrong way: 2 tests failing
+      - C-05: a design point is in the world at the project origin plus its offset, east for x and north against y, and the local origin reads it along its ow
+      - C-05: no drift: a point goes world to design to local and back, and local to design to world and back, within 1e-6 m in the world and 1e-6 mm in the d
+RED  a local origin's u axis is turned the wrong way: 3 tests failing
+      - C-05: a design point is in the world at the project origin plus its offset, east for x and north against y, and the local origin reads it along its ow
+      - C-05: no drift: a point goes world to design to local and back, and local to design to world and back, within 1e-6 m in the world and 1e-6 mm in the d
+      - C-05: the cursor reads in the design always, in the world when the project origin is set and in the local origin picked, and a point on an axis reads 
+RED  a local origin's v axis is turned the wrong way: 3 tests failing
+      - C-05: a design point is in the world at the project origin plus its offset, east for x and north against y, and the local origin reads it along its ow
+      - C-05: no drift: a point goes world to design to local and back, and local to design to world and back, within 1e-6 m in the world and 1e-6 mm in the d
+      - C-05: the cursor reads in the design always, in the world when the project origin is set and in the local origin picked, and a point on an axis reads 
+RED  the design point at local coordinates has u turned the wrong way: 1 tests failing
+      - C-05: no drift: a point goes world to design to local and back, and local to design to world and back, within 1e-6 m in the world and 1e-6 mm in the d
+RED  the design point at local coordinates has v pointing south: 2 tests failing
+      - C-05: a design point is in the world at the project origin plus its offset, east for x and north against y, and the local origin reads it along its ow
+      - C-05: no drift: a point goes world to design to local and back, and local to design to world and back, within 1e-6 m in the world and 1e-6 mm in the d
+RED  a quarter turn of 90 degrees is turned the other way: 1 tests failing
+      - C-05: a design point is in the world at the project origin plus its offset, east for x and north against y, and the local origin reads it along its ow
+RED  a negative angle is not wrapped to a quarter turn, so -90 degrees is not exact: 2 tests failing
+      - C-05: a design point is in the world at the project origin plus its offset, east for x and north against y, and the local origin reads it along its ow
+      - C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was
+RED  an Easting of any size is accepted: 1 tests failing
+      - C-05: the project origin and local origins are set, changed and removed as one undo step each, with sentences for what is refused, and a design that u
+RED  a value that is not a number is accepted: 1 tests failing
+      - C-05: the project origin and local origins are set, changed and removed as one undo step each, with sentences for what is refused, and a design that u
+RED  two local origins may have the same name: 1 tests failing
+      - C-05: the project origin and local origins are set, changed and removed as one undo step each, with sentences for what is refused, and a design that u
+RED  a design may have any number of local origins: 1 tests failing
+      - C-05: the project origin and local origins are set, changed and removed as one undo step each, with sentences for what is refused, and a design that u
+RED  the table is kept when it holds nothing: 1 tests failing
+      - C-05: the project origin and local origins are set, changed and removed as one undo step each, with sentences for what is refused, and a design that u
+RED  the cursor readout leaves out the world: 1 tests failing
+      - C-05: the cursor reads in the design always, in the world when the project origin is set and in the local origin picked, and a point on an axis reads 
+RED  the cursor readout leaves out the local origin: 1 tests failing
+      - C-05: the cursor reads in the design always, in the world when the project origin is set and in the local origin picked, and a point on an axis reads 
+RED  a point on an axis reads -0.0: 1 tests failing
+      - C-05: the cursor reads in the design always, in the world when the project origin is set and in the local origin picked, and a point on an axis reads 
+RED  the file's X is not moved by the project easting: 3 tests failing
+      - C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was
+      - C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world positi
+      - C-05: a survey DXF in metres beyond the design's reach is brought back to the origin with the project origin set, and one within reach is left where i
+RED  the file's Y is not moved by the project northing: 3 tests failing
+      - C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was
+      - C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world positi
+      - C-05: a survey DXF in metres beyond the design's reach is brought back to the origin with the project origin set, and one within reach is left where i
+RED  the file's Z is not moved by the project height: 1 tests failing
+      - C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was
+RED  a UCS's axes are swapped: 2 tests failing
+      - C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was
+      - C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world positi
+RED  a UCS's origin is moved north instead of south in y: 2 tests failing
+      - C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was
+      - C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world positi
+RED  a UCS's origin leaves out the project easting: 2 tests failing
+      - C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was
+      - C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world positi
+RED  the table of UCS is not written: 2 tests failing
+      - C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was
+      - C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world positi
+RED  a line's end is written without the project easting: 3 tests failing
+      - C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was
+      - C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world positi
+      - C-05: a survey DXF in metres beyond the design's reach is brought back to the origin with the project origin set, and one within reach is left where i
+RED  a line's end is written without the project northing: 3 tests failing
+      - C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was
+      - C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world positi
+      - C-05: a survey DXF in metres beyond the design's reach is brought back to the origin with the project origin set, and one within reach is left where i
+RED  a polyline's vertices are written without the project origin: 1 tests failing
+      - C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was
+RED  the height is left out of every written point: 1 tests failing
+      - C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was
+RED  a drawing beyond the design's reach is never brought back: 2 tests failing
+      - C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world positi
+      - C-05: a survey DXF in metres beyond the design's reach is brought back to the origin with the project origin set, and one within reach is left where i
+RED  the project origin's northing is rounded the wrong way: 1 tests failing
+      - C-05: a survey DXF in metres beyond the design's reach is brought back to the origin with the project origin set, and one within reach is left where i
+RED  the project origin's easting is rounded the wrong way: 1 tests failing
+      - C-05: a survey DXF in metres beyond the design's reach is brought back to the origin with the project origin set, and one within reach is left where i
+RED  a drawing is moved the wrong way in y when it is brought back: 2 tests failing
+      - C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world positi
+      - C-05: a survey DXF in metres beyond the design's reach is brought back to the origin with the project origin set, and one within reach is left where i
+RED  a drawing is moved the wrong way in x when it is brought back: 2 tests failing
+      - C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world positi
+      - C-05: a survey DXF in metres beyond the design's reach is brought back to the origin with the project origin set, and one within reach is left where i
+RED  a UCS's y is not flipped to run south: 2 tests failing
+      - C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world positi
+      - C-05: a UCS of a file becomes a local origin, CAD's own and repeated names and too many are left out and counted
+RED  a UCS's x axis is read as an angle from the wrong axis: 2 tests failing
+      - C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world positi
+      - C-05: a UCS of a file becomes a local origin, CAD's own and repeated names and too many are left out and counted
+RED  a UCS's x is not scaled by the file's unit: 1 tests failing
+      - C-05: a UCS of a file becomes a local origin, CAD's own and repeated names and too many are left out and counted
+RED  CAD's own UCS names are read as local origins: 1 tests failing
+      - C-05: a UCS of a file becomes a local origin, CAD's own and repeated names and too many are left out and counted
+RED  a repeated UCS name is read twice: 1 tests failing
+      - C-05: a UCS of a file becomes a local origin, CAD's own and repeated names and too many are left out and counted
+RED  more than 50 UCS are read: 1 tests failing
+      - C-05: a UCS of a file becomes a local origin, CAD's own and repeated names and too many are left out and counted
+RED  a UCS's x axis is read without its x: 2 tests failing
+      - C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was
+      - C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world positi
+RED  a far drawing is read where it lies, beyond the design's reach: 2 tests failing
+      - C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world positi
+      - C-05: a survey DXF in metres beyond the design's reach is brought back to the origin with the project origin set, and one within reach is left where i
+RED  the project origin is not recorded when a drawing is brought back: 2 tests failing
+      - C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world positi
+      - C-05: a survey DXF in metres beyond the design's reach is brought back to the origin with the project origin set, and one within reach is left where i
+RED  the UCS of a file are not read: 1 tests failing
+      - C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world positi
+RED  a step that changes only the origins is named as a settings change: 1 tests failing
+      - C-05: the project origin and local origins are set, changed and removed as one undo step each, with sentences for what is refused, and a design that u
+RED  the DXF report does not say the file is in world coordinates: 1 tests failing
+      - C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was
+restored: pass 19, fail 0
+all 45 mutations were caught

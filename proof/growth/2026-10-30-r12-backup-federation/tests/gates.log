@@ -1,0 +1,18 @@
+ee10d10b5
+src tests exit 0
+batches 14 {"tests":5635,"pass":5634,"fail":0,"skipped":1}
+== tsc
+src/studio/ProjectBackups.tsx(22,7): error TS2741: Property 'modelFederation' is missing in type '{ architecture: string; bom: string; components: string; recipes: string; sourceTakeoff: string; connectionReview: string; materials: string; referenceRates: string; sheetMetadata: string; priceBooks: string; industryDrafts: string; modelViews: string; modelIssues: string; }' but required in type 'Record<"architecture" | "bom" | "components" | "materials" | "recipes" | "priceBooks" | "sourceTakeoff" | "connectionReview" | "referenceRates" | "sheetMetadata" | "industryDrafts" | "modelViews" | "modelIssues" | "modelFederation", string>'.
+tsc exit 2
+== build
+build exit 0
+== planning
+planning exit 0
+# tests 34
+# pass 34
+# fail 0
+== proof-expiry
+exit 1
+R-08  expired   changed since ec7d79a6: src/studio/backupRestorePreflight.test.ts, src/studio/backupRestorePreflight.ts, src/studio/projectBackup.test.ts, src/studio/projectBackup.ts, src/studio/projectBackupStorage.ts, src/studio/workspaceRestore.test.ts, src
+20 verified rows: 19 current, 1 expired, 0 unpinned. 38 partial rows with a pinned proof: 2 fresh, 36 stale (they still say partial; what they were proved against has moved).
+55 ticked rows outside the pricing-rows package: 53 current, 2 expired (a file they list changed since their proof: the behaviour may be fine, the proof is not current), 0 name no code commit, 0 list no files, 0 name a commit this repository does not have.

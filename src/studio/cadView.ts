@@ -1,3 +1,4 @@
+import { safeErrorText } from '../lib/credentialShapes.ts';
 import { parseViewMap, type ViewMap } from './cadViewMap.ts';
 import { sanitizeLinework, type Linework } from './linework.ts';
 import { parsePresentationModel, type PresentationModel } from './sourceModel.ts';
@@ -158,7 +159,7 @@ async function fetchCadView(bytes: Uint8Array, sha256: string, options: CadViewO
     try { payload = await response.json(); } catch { payload = null; }
     body = (payload && typeof payload === 'object' ? payload : {}) as Record<string, unknown>;
     if (!response.ok) {
-      throw new CadViewError(typeof body.error === 'string' ? body.error : 'The CAD view could not be drawn.', response.status);
+      throw new CadViewError(safeErrorText(body.error, 'The CAD view could not be drawn.'), response.status);
     }
   }
   if (body.schema !== 'xray.cad-view/v1' || body.sourceSha256 !== sha256 || typeof body.pdfBase64 !== 'string' || typeof body.pdfSha256 !== 'string') {
@@ -170,7 +171,7 @@ async function fetchCadView(bytes: Uint8Array, sha256: string, options: CadViewO
   try { pdfBytes = fromBase64(body.pdfBase64); } catch { throw new CadViewError('The CAD view could not be decoded.'); }
   if (await sha256Hex(pdfBytes) !== body.pdfSha256) throw new CadViewError('The CAD view was corrupted in transit.');
   const takeoff = body.takeoff && typeof body.takeoff === 'object' ? body.takeoff : null;
-  const takeoffError = typeof body.takeoffError === 'string' ? body.takeoffError : null;
+  const takeoffError = typeof body.takeoffError === 'string' ? safeErrorText(body.takeoffError, '') : null;
   const candidateModel = body.presentationModel == null ? null : parsePresentationModel(body.presentationModel);
   const presentationModel = candidateModel?.source.sha256 === sha256 ? candidateModel : null;
   const presentationModelError = typeof body.presentationModelError === 'string'

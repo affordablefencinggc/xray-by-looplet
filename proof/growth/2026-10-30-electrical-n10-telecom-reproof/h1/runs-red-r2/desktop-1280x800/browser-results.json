@@ -1,0 +1,237 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-29T20:17:37.223Z",
+  "completedAt": "2026-10-29T20:17:42.547Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "b614b730c6094de2b12fa9868b89c87b63eecc19",
+  "origin": "http://127.0.0.1:8114",
+  "sourceTreeClean": false,
+  "sourceHashes": {
+    "fast-cdp.mjs": "3c4c1b00f32d589fa2fe2808315edf5c45977d3091ec37b240fb2aa5cc201930",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:desktop-1280x800-red-n10-recheck.scenario.json": "80a6ece00cf98f8938f72409802e73aaa53cd729bade84e8d14ec886e8b7ed20"
+  },
+  "scenarioSha256": "80a6ece00cf98f8938f72409802e73aaa53cd729bade84e8d14ec886e8b7ed20",
+  "plannedOperations": 17,
+  "completedOperations": 17,
+  "elapsedMs": 5322.3021,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [
+    {
+      "url": "http://127.0.0.1:8114/api/pricing-research",
+      "maximum": 2,
+      "reason": "The idle supplier-availability GET may be aborted when the initial pane unmounts during this worksheet journey; no search request is sent.",
+      "observed": 1
+    }
+  ],
+  "observedCancellations": [
+    {
+      "context": "default",
+      "url": "http://127.0.0.1:8114/api/pricing-research",
+      "reason": "The idle supplier-availability GET may be aborted when the initial pane unmounts during this worksheet journey; no search request is sent.",
+      "event": {
+        "requestId": "82788.1050",
+        "timestamp": 1139968.194392,
+        "type": "Fetch",
+        "errorText": "net::ERR_ABORTED",
+        "canceled": true
+      },
+      "timestamp": "2026-10-29T20:17:42.239Z"
+    }
+  ],
+  "screenshots": [
+    {
+      "eventId": "3a614641-2757-4829-afb2-a4ef4e8c764c",
+      "context": "default",
+      "targetId": "6CE151898E472A0CB1F7F1D0E0190DDE",
+      "file": "01-n10-absent-before.png",
+      "bytes": 133701,
+      "sha256": "11d54c87010a4b4eef046d60f51d14366002ba16e180de83020b07646342b32c"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "default",
+      "elapsedMs": 72.36410000000001,
+      "value": {
+        "created": "default",
+        "targetId": "6CE151898E472A0CB1F7F1D0E0190DDE"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "init-script",
+      "context": "default",
+      "elapsedMs": 0.8869999999999862,
+      "value": {
+        "identifier": "1"
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 2.2863000000000113,
+      "value": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "expect-cancelled-fetch",
+      "context": "http://127.0.0.1:8114/api/pricing-research",
+      "elapsedMs": 0.059599999999988995,
+      "value": {
+        "url": "http://127.0.0.1:8114/api/pricing-research",
+        "maximum": 2,
+        "reason": "The idle supplier-availability GET may be aborted when the initial pane unmounts during this worksheet journey; no search request is sent."
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 14.377900000000011,
+      "value": {
+        "frameId": "6CE151898E472A0CB1F7F1D0E0190DDE",
+        "url": "http://127.0.0.1:8114/"
+      }
+    },
+    {
+      "index": 5,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 4637.6354,
+      "value": true
+    },
+    {
+      "index": 6,
+      "opcode": "click-selector",
+      "context": "default",
+      "elapsedMs": 245.05579999999918,
+      "value": {
+        "selector": "nav.workflow-nav .workflow-main-tabs button:nth-child(5)",
+        "count": 1,
+        "x": 835,
+        "y": 99,
+        "label": "Estimate",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 7,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 63.711599999999635,
+      "value": true
+    },
+    {
+      "index": 8,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 14.19250000000011,
+      "value": true
+    },
+    {
+      "index": 9,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 36.85660000000007,
+      "value": true
+    },
+    {
+      "index": 10,
+      "opcode": "select",
+      "context": "default",
+      "elapsedMs": 23.079999999999927,
+      "value": {
+        "selector": "select[aria-label=\"Industry worksheet\"]",
+        "value": "electrical",
+        "tagName": "select",
+        "action": "select"
+      }
+    },
+    {
+      "index": 11,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 25.616800000000694,
+      "value": true
+    },
+    {
+      "index": 12,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 1.4700000000002547,
+      "value": true
+    },
+    {
+      "index": 13,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 0.5658000000003085,
+      "value": {
+        "interrupted": false
+      }
+    },
+    {
+      "index": 14,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 131.71399999999994,
+      "value": {
+        "eventId": "3a614641-2757-4829-afb2-a4ef4e8c764c",
+        "context": "default",
+        "targetId": "6CE151898E472A0CB1F7F1D0E0190DDE",
+        "file": "01-n10-absent-before.png",
+        "bytes": 133701,
+        "sha256": "11d54c87010a4b4eef046d60f51d14366002ba16e180de83020b07646342b32c"
+      }
+    },
+    {
+      "index": 15,
+      "opcode": "errors",
+      "context": null,
+      "elapsedMs": 0.011800000000221189,
+      "value": {
+        "count": 0
+      }
+    },
+    {
+      "index": 16,
+      "opcode": "dispose",
+      "context": "default",
+      "elapsedMs": 7.727300000000469,
+      "value": {
+        "disposed": "default"
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

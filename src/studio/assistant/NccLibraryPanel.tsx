@@ -1,3 +1,4 @@
+import { safeErrorText } from "../../lib/credentialShapes";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CopyAction } from './CopyAction';
 import { importNccPdf, listNccDocuments, nccOriginal } from "./nccLibrary";
@@ -74,7 +75,7 @@ export function NccLibrary({ onAttach, initialTopic = "" }: { onAttach: (text: s
     }} />
     <button type="button" disabled={busy || !edition.trim()} onClick={() => upload.current?.click()}>Add NCC PDF</button>
     <small>Saved on this device and available across projects. Editions are labelled by you; their applicability is not automatically verified.</small>
-    {status && <p role="status">{status}</p>}{error && <p role="alert">{error}</p>}
+    {status && <p role="status">{safeErrorText(status, "")}</p>}{error && <p role="alert">{safeErrorText(error, "")}</p>}
     {documents.length > 0 && <details><summary>{documents.length} document{documents.length === 1 ? "" : "s"} in library</summary>{documents.map(document => <p className="assistant-copy-target" key={document.id}><CopyAction text={`${document.name} ? ${document.edition}`} label="document title"/>{document.name} · {document.edition} · {document.pageCount} pages</p>)}</details>}
     <label>Find a topic or section<input type="search" value={topic} onChange={event => setTopic(event.target.value)} placeholder="Search terms or a section number" disabled={!documents.length && !library.length} /></label>
     {searching && <p role="status">Searching original PDF pages…</p>}

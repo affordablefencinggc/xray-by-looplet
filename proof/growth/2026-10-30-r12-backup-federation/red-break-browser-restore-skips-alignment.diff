@@ -1,0 +1,11 @@
+--- a/src/studio/workspaceRestorePlan.ts
++++ b/src/studio/workspaceRestorePlan.ts
+@@ -52,7 +52,7 @@
+   }
+   if (backup.records.modelFederation !== undefined) {
+     validateBackedUpFederation(backup.records.modelFederation, target.id);
+-    await add("local", federationStorageKey(target.id), "Saved model alignment", backup.records.modelFederation);
++    void 0;
+   }
+   // An omitted record belongs to an older package: preserve, never infer deletion.
+   if (backup.records.industryDrafts !== undefined) {

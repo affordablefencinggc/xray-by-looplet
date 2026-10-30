@@ -4,7 +4,8 @@ import { addPricedLine, appendPriceBookRevision, emptyPriceBookLibrary, type Pri
 import { addReviewedConversion } from "./currencyConversion.ts";
 import { addReviewedEscalation } from "./estimateEscalation.ts";
 import { setEstimateAdjustments } from "./estimateAdjustments.ts";
-import { COMPOSITION_ORDER, composeEstimate, verifyComposedGroup } from "./estimateComposition.ts";
+import { COMPOSITION_ORDER, breakdownRows, composeEstimate, verifyComposedGroup } from "./estimateComposition.ts";
+import { addPreliminary } from "./preliminaries.ts";
 
 /** Synthetic E-13 composition fixture: invented rates and ids, no customer data. */
 let counter = 1100;
@@ -105,4 +106,60 @@ test("with nothing configured the composed totals equal the plain worksheet tota
   const result = composeEstimate(library([["AUD", 100, "10"]]));
   assert.equal(result.groups[0].total, "1100.00", "1000.00 plus 10 percent GST, as the quote shows today");
   assert.equal(result.groups[0].net, "1000.00");
+});
+
+// Codex A review, finding 12 (2026-10-29): one currency and tax group must not split because its sources keep different decimal places.
+// A price book may keep amounts to 0 to 4 decimals and a preliminary is kept to two; the group is composed at the finest of them, exactly.
+const bookAt = (currency: string, rate: number, amountDecimals: number): PriceImport => ({ ...book(currency, rate), metadata: { ...book(currency, rate).metadata, amountDecimals } });
+function libraryAt(specs: [string, number, string, number][]): PriceBookLibrary {
+  let lib = emptyPriceBookLibrary("job-precision");
+  specs.forEach(([currency, rate, qty, decimals], i) => {
+    lib = appendPriceBookRevision(lib, bookAt(currency, rate, decimals), `Precision book ${i}`, null, makeId, "2026-10-22T00:00:00.000Z");
+    lib = addPricedLine(lib, lib.books[i].id, 1, 2, qty, makeId, "2026-10-22T00:00:00.000Z");
+  });
+  return lib;
+}
+const cent = { label: "Site sign", kind: "fixed" as const, currency: "AUD", taxBasis: "exclusive" as const, taxPercent: 10, amount: "0.01", source: "Synthetic allowance", notInMeasuredRates: true as const };
+
+test("finding 12: an AUD 0.005 line kept to three decimals and an AUD 0.01 preliminary, both tax excluded at 10%, are one group: 0.015, tax 0.002 once, total 0.017", () => {
+  const lib = addPreliminary(libraryAt([["AUD", 0.005, "1", 3]]), cent, makeId, "2026-10-22T00:00:00.000Z");
+  const result = composeEstimate(lib);
+  assert.equal(result.groups.length, 1, `one AUD tax-excluded 10% group, not ${result.groups.map(g => `${g.currency} ${g.decimals} dp ${g.total}`).join(" and ")}`);
+  const [g] = result.groups;
+  // 0.005 + 0.010 = 0.015; tax 10% = 0.0015, half up at three decimals = 0.002 (two groups taxed apart gave 0.001 + 0.00).
+  assert.deepEqual({ decimals: g.decimals, base: g.base, net: g.net, tax: g.tax, total: g.total, preliminaries: g.preliminariesMinor, count: g.count },
+    { decimals: 3, base: "0.015", net: "0.015", tax: "0.002", total: "0.017", preliminaries: 10, count: 1 });
+  assert.equal(verifyComposedGroup(g), true);
+  const { rows, reconciles } = breakdownRows(g);
+  assert.equal(reconciles, true, "the printed rows add to the total");
+  assert.deepEqual(rows.filter(r => r.kind === "subtotal" || r.kind === "item" || r.kind === "tax").map(r => `${r.label}: ${r.amount}`),
+    ["Subtotal AUD: 0.005", "Preliminaries and site allowances: 0.010", "of which: Site sign (fixed): 0.01", "Tax 10% (once, on the final net): +0.002"]);
+});
+
+test("finding 12: two measured books in one currency and tax group, kept to two and to three decimals, compose as one group at three decimals", () => {
+  // 10 x 1.00 = 10.00 and 3 x 0.333 = 0.999: one net of 10.999, tax 1.0999 -> 1.100, total 12.099.
+  const [g, ...rest] = composeEstimate(libraryAt([["AUD", 1, "10", 2], ["AUD", 0.333, "3", 3]])).groups;
+  assert.equal(rest.length, 0, "one group");
+  assert.deepEqual({ decimals: g.decimals, net: g.net, tax: g.tax, total: g.total }, { decimals: 3, net: "10.999", tax: "1.100", total: "12.099" });
+  assert.equal(verifyComposedGroup(g), true);
+  assert.equal(breakdownRows(g).reconciles, true);
+  // A record whose unconverted component claims a precision other than its source's is refused even when every sum agrees
+  // (here the two-decimal line's 10.00 is restated as an escalated 10.000 at three decimals, ten times its real escalated amount).
+  const two = g.components.find(c => c.fromDecimals === 2)!;
+  const forged = { ...g, escalatedMinor: g.escalatedMinor - two.escalatedMinor + two.convertedMinor, components: g.components.map(c => c === two ? { ...c, escalatedMinor: c.convertedMinor, toDecimals: 3 } : c) };
+  assert.equal(verifyComposedGroup(forged), false);
+});
+
+test("finding 12: a currency converted to two decimals joins a native group kept to three, exactly; the conversion still rounds at its own reviewed precision", () => {
+  let lib = libraryAt([["AUD", 0.005, "1", 3], ["USD", 0.333, "1", 3]]);
+  lib = addReviewedConversion(lib, { ...conversion, rate: "1.5" }, makeId, "2026-12-01T00:00:00.000Z");
+  const [g, ...rest] = composeEstimate(lib, "AUD").groups;
+  assert.equal(rest.length, 0, "one AUD group");
+  // USD 0.333 x 1.5 = 0.4995, rounded half up at the reviewed two decimals = AUD 0.50, held as 0.500; plus AUD 0.005 = 0.505; tax 0.0505 -> 0.051; total 0.556.
+  const usd = g.components.find(c => c.currency === "USD")!;
+  assert.deepEqual({ toDecimals: usd.toDecimals, convertedMinor: usd.convertedMinor }, { toDecimals: 2, convertedMinor: 500 });
+  assert.deepEqual({ decimals: g.decimals, net: g.net, tax: g.tax, total: g.total }, { decimals: 3, net: "0.505", tax: "0.051", total: "0.556" });
+  assert.equal(verifyComposedGroup(g), true);
+  assert.equal(verifyComposedGroup({ ...g, components: g.components.map(c => c === usd ? { ...c, convertedMinor: 499 } : c) }), false, "a converted amount not equal to the reviewed rounding fails");
+  assert.equal(verifyComposedGroup({ ...g, components: g.components.map(c => c === usd ? { ...c, toDecimals: 4 } : c) }), false, "a component finer than its group fails");
 });

@@ -1,0 +1,4314 @@
+TAP version 13
+# Subtest: Alteration issue PDF project scope
+    # Subtest: drops a deferred Project A PDF before any object URL or download when Project B opens
+    ok 1 - drops a deferred Project A PDF before any object URL or download when Project B opens
+      ---
+      duration_ms: 1.0626
+      type: 'test'
+      ...
+    # Subtest: reads the authoritative workspace identity after PDF generation even before React syncs the new project prop
+    ok 2 - reads the authoritative workspace identity after PDF generation even before React syncs the new project prop
+      ---
+      duration_ms: 0.3696
+      type: 'test'
+      ...
+    # Subtest: rejects an actual Studio-store A to B switch before React can replace the old project prop
+    ok 3 - rejects an actual Studio-store A to B switch before React can replace the old project prop
+      ---
+      duration_ms: 1.9087
+      type: 'test'
+      ...
+    # Subtest: drops a deferred PDF failure after a Project A to B switch without writing B's error state
+    ok 4 - drops a deferred PDF failure after a Project A to B switch without writing B's error state
+      ---
+      duration_ms: 0.3697
+      type: 'test'
+      ...
+    # Subtest: downloads a same-project issued PDF and revokes its object URL
+    ok 5 - downloads a same-project issued PDF and revokes its object URL
+      ---
+      duration_ms: 1.3497
+      type: 'test'
+      ...
+    # Subtest: keeps mounted/project guards at the PDF status boundary in the component
+    ok 6 - keeps mounted/project guards at the PDF status boundary in the component
+      ---
+      duration_ms: 0.3421
+      type: 'test'
+      ...
+    1..6
+ok 1 - Alteration issue PDF project scope
+  ---
+  duration_ms: 6.5089
+  type: 'suite'
+  ...
+# Subtest: 3D scope requires the current project, revision, generation, and mounted viewer
+ok 2 - 3D scope requires the current project, revision, generation, and mounted viewer
+  ---
+  duration_ms: 1.0527
+  type: 'test'
+  ...
+# Subtest: Project B hides Project A scene, walkthrough picker, navigation state, and selected point
+ok 3 - Project B hides Project A scene, walkthrough picker, navigation state, and selected point
+  ---
+  duration_ms: 0.3006
+  type: 'test'
+  ...
+# Subtest: a deferred Project A walk failure cannot display its error under Project B
+ok 4 - a deferred Project A walk failure cannot display its error under Project B
+  ---
+  duration_ms: 0.3699
+  type: 'test'
+  ...
+# Subtest: a deferred Project A walk completion stays unavailable after Project B becomes active
+ok 5 - a deferred Project A walk completion stays unavailable after Project B becomes active
+  ---
+  duration_ms: 0.2616
+  type: 'test'
+  ...
+# Subtest: the current project can complete a walk without a false error
+ok 6 - the current project can complete a walk without a false error
+  ---
+  duration_ms: 0.2328
+  type: 'test'
+  ...
+# Subtest: Architect3D hides stale canvas state and guards pointer, picker, and delayed navigation boundaries
+ok 7 - Architect3D hides stale canvas state and guards pointer, picker, and delayed navigation boundaries
+  ---
+  duration_ms: 0.4056
+  type: 'test'
+  ...
+# Subtest: R-04: Architect3D applies lifecycle visibility filters and publishes visible entity identities
+ok 8 - R-04: Architect3D applies lifecycle visibility filters and publishes visible entity identities
+  ---
+  duration_ms: 0.2435
+  type: 'test'
+  ...
+# Subtest: Architect AI hides Project A proposal, error and busy state as soon as Project B renders
+ok 9 - Architect AI hides Project A proposal, error and busy state as soon as Project B renders
+  ---
+  duration_ms: 0.806
+  type: 'test'
+  ...
+# Subtest: a deferred Project A response is rejected after either a project switch or a newer request
+ok 10 - a deferred Project A response is rejected after either a project switch or a newer request
+  ---
+  duration_ms: 0.2103
+  type: 'test'
+  ...
+# Subtest: apply refuses a proposal that does not belong to the currently rendered project
+ok 11 - apply refuses a proposal that does not belong to the currently rendered project
+  ---
+  duration_ms: 0.1549
+  type: 'test'
+  ...
+# Subtest: the component clears scoped state and checks scope at every async and apply boundary
+ok 12 - the component clears scoped state and checks scope at every async and apply boundary
+  ---
+  duration_ms: 0.4113
+  type: 'test'
+  ...
+# Subtest: CAD export scope requires the current project id, revision, generation, and mounted component
+ok 13 - CAD export scope requires the current project id, revision, generation, and mounted component
+  ---
+  duration_ms: 0.8507
+  type: 'test'
+  ...
+# Subtest: Project B never renders Project A CAD notice, diagnostics, or busy state
+ok 14 - Project B never renders Project A CAD notice, diagnostics, or busy state
+  ---
+  duration_ms: 0.2378
+  type: 'test'
+  ...
+# Subtest: a deferred Project A DXF export cannot download or report success when Project B becomes active
+ok 15 - a deferred Project A DXF export cannot download or report success when Project B becomes active
+  ---
+  duration_ms: 0.3418
+  type: 'test'
+  ...
+# Subtest: a deferred Project A DWG export failure cannot report an error in Project B
+ok 16 - a deferred Project A DWG export failure cannot report an error in Project B
+  ---
+  duration_ms: 0.3664
+  type: 'test'
+  ...
+# Subtest: a Project A revision change blocks a deferred DXF download even though A remains open
+ok 17 - a Project A revision change blocks a deferred DXF download even though A remains open
+  ---
+  duration_ms: 0.2955
+  type: 'test'
+  ...
+# Subtest: the current project can download and report its own completed CAD export
+ok 18 - the current project can download and report its own completed CAD export
+  ---
+  duration_ms: 0.9493
+  type: 'test'
+  ...
+# Subtest: ArchitectCadExchange uses the scoped boundary for delayed exports and local UI state
+ok 19 - ArchitectCadExchange uses the scoped boundary for delayed exports and local UI state
+  ---
+  duration_ms: 0.4161
+  type: 'test'
+  ...
+# Subtest: a Project A typed inspector draft is hidden immediately when Project B renders before an effect resets it
+ok 20 - a Project A typed inspector draft is hidden immediately when Project B renders before an effect resets it
+  ---
+  duration_ms: 0.9994
+  type: 'test'
+  ...
+# Subtest: a same-project entity change also rejects an old focused inspector handler
+ok 21 - a same-project entity change also rejects an old focused inspector handler
+  ---
+  duration_ms: 0.285
+  type: 'test'
+  ...
+# Subtest: the authoritative Studio project identity closes a stale A handler before React replaces its prop
+ok 22 - the authoritative Studio project identity closes a stale A handler before React replaces its prop
+  ---
+  duration_ms: 1.714
+  type: 'test'
+  ...
+# Subtest: a focused field remains editable only for its current project and entity
+ok 23 - a focused field remains editable only for its current project and entity
+  ---
+  duration_ms: 0.2135
+  type: 'test'
+  ...
+# Subtest: ArchitectInspector binds every local text and number draft through its project/entity context
+ok 24 - ArchitectInspector binds every local text and number draft through its project/entity context
+  ---
+  duration_ms: 0.3267
+  type: 'test'
+  ...
+# Subtest: Project B synchronously hides Project A review, issue, history, and busy values
+ok 25 - Project B synchronously hides Project A review, issue, history, and busy values
+  ---
+  duration_ms: 1.2789
+  type: 'test'
+  ...
+# Subtest: a deferred Project A issue PDF cannot download, record, notice, or error after Project B opens
+ok 26 - a deferred Project A issue PDF cannot download, record, notice, or error after Project B opens
+  ---
+  duration_ms: 0.349
+  type: 'test'
+  ...
+# Subtest: a Project A revision change blocks a deferred vector export even while Project A remains active
+ok 27 - a Project A revision change blocks a deferred vector export even while Project A remains active
+  ---
+  duration_ms: 0.2087
+  type: 'test'
+  ...
+# Subtest: the matching project and revision can complete its own sheet export
+ok 28 - the matching project and revision can complete its own sheet export
+  ---
+  duration_ms: 0.1819
+  type: 'test'
+  ...
+# Subtest: ArchitectSheets scopes local state and rechecks each async issue and vector boundary
+ok 29 - ArchitectSheets scopes local state and rechecks each async issue and vector boundary
+  ---
+  duration_ms: 0.5968
+  type: 'test'
+  ...
+# Subtest: the prefilled Issue purpose is selected on focus, so typing replaces it instead of being added to it
+ok 30 - the prefilled Issue purpose is selected on focus, so typing replaces it instead of being added to it
+  ---
+  duration_ms: 0.163
+  type: 'test'
+  ...
+# Subtest: a nested Project Library switch hides Project A's architectural session before Project B restores
+ok 31 - a nested Project Library switch hides Project A's architectural session before Project B restores
+  ---
+  duration_ms: 1.0628
+  type: 'test'
+  ...
+# Subtest: ArchitectWorkspace gates rendering, resets outgoing gestures, and rejects stale saves
+ok 32 - ArchitectWorkspace gates rendering, resets outgoing gestures, and rejects stale saves
+  ---
+  duration_ms: 0.5732
+  type: 'test'
+  ...
+# Subtest: the current drawing tool is named on screen
+ok 33 - the current drawing tool is named on screen
+  ---
+  duration_ms: 0.247
+  type: 'test'
+  ...
+# Subtest: Escape returns to Select before text-field filtering
+ok 34 - Escape returns to Select before text-field filtering
+  ---
+  duration_ms: 0.1977
+  type: 'test'
+  ...
+# Subtest: Undo names the action it will reverse
+ok 35 - Undo names the action it will reverse
+  ---
+  duration_ms: 0.166
+  type: 'test'
+  ...
+# Subtest: Redo names the action it will repeat
+ok 36 - Redo names the action it will repeat
+  ---
+  duration_ms: 0.1893
+  type: 'test'
+  ...
+# Subtest: dependent wall deletion asks before it is saved
+ok 37 - dependent wall deletion asks before it is saved
+  ---
+  duration_ms: 0.2317
+  type: 'test'
+  ...
+# Subtest: history labels identify one added wall
+ok 38 - history labels identify one added wall
+  ---
+  duration_ms: 0.6972
+  type: 'test'
+  ...
+# Subtest: history labels include dependent objects removed with a wall
+ok 39 - history labels include dependent objects removed with a wall
+  ---
+  duration_ms: 0.3758
+  type: 'test'
+  ...
+# Subtest: history labels summarize a whole-design replacement
+ok 40 - history labels summarize a whole-design replacement
+  ---
+  duration_ms: 0.281
+  type: 'test'
+  ...
+# Subtest: wall deletion feedback counts the hosted openings and dimensions
+ok 41 - wall deletion feedback counts the hosted openings and dimensions
+  ---
+  duration_ms: 1.0132
+  type: 'test'
+  ...
+# Subtest: room boundary changes are detected when a tagged room keeps its id
+ok 42 - room boundary changes are detected when a tagged room keeps its id
+  ---
+  duration_ms: 0.2351
+  type: 'test'
+  ...
+# Subtest: room boundary comparison ignores ring start and winding direction
+ok 43 - room boundary comparison ignores ring start and winding direction
+  ---
+  duration_ms: 0.1317
+  type: 'test'
+  ...
+# Subtest: Design material sync source scope
+    # Subtest: requires the same project, design revision and generated source before persistence
+    ok 1 - requires the same project, design revision and generated source before persistence
+      ---
+      duration_ms: 1.025
+      type: 'test'
+      ...
+    # Subtest: rejects a copied Project B even when it retains the same generated document ID and SHA-256
+    ok 2 - rejects a copied Project B even when it retains the same generated document ID and SHA-256
+      ---
+      duration_ms: 0.3314
+      type: 'test'
+      ...
+    # Subtest: keeps the project/revision check before the source PDF is created
+    ok 3 - keeps the project/revision check before the source PDF is created
+      ---
+      duration_ms: 0.3187
+      type: 'test'
+      ...
+    # Subtest: places source-aware checks directly before both source and material writes
+    ok 4 - places source-aware checks directly before both source and material writes
+      ---
+      duration_ms: 0.2361
+      type: 'test'
+      ...
+    1..4
+ok 44 - Design material sync source scope
+  ---
+  duration_ms: 3.2605
+  type: 'suite'
+  ...
+# Subtest: stage opening schedule accurately reflects before vs proposed openings and dispositions
+ok 45 - stage opening schedule accurately reflects before vs proposed openings and dispositions
+  ---
+  duration_ms: 31.0889
+  type: 'test'
+  ...
+# Subtest: stage room schedule computes before vs proposed rooms, merge variance, and detects orphan tags
+ok 46 - stage room schedule computes before vs proposed rooms, merge variance, and detects orphan tags
+  ---
+  duration_ms: 19.741
+  type: 'test'
+  ...
+# Subtest: annotation audit catches opening tag collisions and counts excluded dimensions
+ok 47 - annotation audit catches opening tag collisions and counts excluded dimensions
+  ---
+  duration_ms: 8.3086
+  type: 'test'
+  ...
+# Subtest: orphaned room tag is detected when located outside closed room boundary
+ok 48 - orphaned room tag is detected when located outside closed room boundary
+  ---
+  duration_ms: 6.3447
+  type: 'test'
+  ...
+# Subtest: room split created by new partition wall increases room count and calculates negative variance
+ok 49 - room split created by new partition wall increases room count and calculates negative variance
+  ---
+  duration_ms: 2.8556
+  type: 'test'
+  ...
+# Subtest: calculateStageRoomSchedule isolates untagged rooms across multiple levels
+ok 50 - calculateStageRoomSchedule isolates untagged rooms across multiple levels
+  ---
+  duration_ms: 2.6905
+  type: 'test'
+  ...
+# Subtest: DXF keeps same-project drafts but excludes archives when importing into another project
+ok 51 - DXF keeps same-project drafts but excludes archives when importing into another project
+  ---
+  duration_ms: 107.5534
+  type: 'test'
+  ...
+# Subtest: saved draft freezes full annotations and geometry while excluding recursive histories
+ok 52 - saved draft freezes full annotations and geometry while excluding recursive histories
+  ---
+  duration_ms: 28.819
+  type: 'test'
+  ...
+# Subtest: retrieval and PDF regeneration remain bound to frozen source after live geometry and annotation edits
+ok 53 - retrieval and PDF regeneration remain bound to frozen source after live geometry and annotation edits
+  ---
+  duration_ms: 1082.8963
+  type: 'test'
+  ...
+# Subtest: append rejects stale source, duplicate identity and a sixth retained draft
+ok 54 - append rejects stale source, duplicate identity and a sixth retained draft
+  ---
+  duration_ms: 137.7093
+  type: 'test'
+  ...
+# Subtest: strict record fields, byte/codeunit limits and timestamps reject invalid data
+ok 55 - strict record fields, byte/codeunit limits and timestamps reject invalid data
+  ---
+  duration_ms: 80.7066
+  type: 'test'
+  ...
+# Subtest: hash mismatch, metadata mismatch, stale frozen basis and nested history fail closed
+ok 56 - hash mismatch, metadata mismatch, stale frozen basis and nested history fail closed
+  ---
+  duration_ms: 21.9377
+  type: 'test'
+  ...
+# Subtest: save/reload preserves frozen drafts, isolates projects and blocks corrupted bytes without overwriting
+ok 57 - save/reload preserves frozen drafts, isolates projects and blocks corrupted bytes without overwriting
+  ---
+  duration_ms: 31.1168
+  type: 'test'
+  ...
+# Subtest: removal is pure and undo can restore the exact frozen record
+ok 58 - removal is pure and undo can restore the exact frozen record
+  ---
+  duration_ms: 10.9491
+  type: 'test'
+  ...
+# Subtest: assistant full infill preserves the authored elevated opening and resolves a closed proposed wall
+ok 59 - assistant full infill preserves the authored elevated opening and resolves a closed proposed wall
+  ---
+  duration_ms: 41.5069
+  type: 'test'
+  ...
+# Subtest: assistant before-repair height is explicit, edits independently and clears when status changes
+ok 60 - assistant before-repair height is explicit, edits independently and clears when status changes
+  ---
+  duration_ms: 6.6266
+  type: 'test'
+  ...
+# Subtest: assistant partial infill reduces opening to a remaining void and verifies analytic volumes
+ok 61 - assistant partial infill reduces opening to a remaining void and verifies analytic volumes
+  ---
+  duration_ms: 8.9256
+  type: 'test'
+  ...
+# Subtest: retained aperture export preserves disposition reference and separates fixture from cut
+ok 62 - retained aperture export preserves disposition reference and separates fixture from cut
+  ---
+  duration_ms: 756.9473
+  type: 'test'
+  ...
+# Subtest: draft export labels each drawing and preserves original project/revision/reference without source changes
+ok 63 - draft export labels each drawing and preserves original project/revision/reference without source changes
+  ---
+  duration_ms: 58.9542
+  type: 'test'
+  ...
+# Subtest: maximum-length Unicode reference and drawing labels export with lossless attached originals
+ok 64 - maximum-length Unicode reference and drawing labels export with lossless attached originals
+  ---
+  duration_ms: 159.1377
+  type: 'test'
+  ...
+# Subtest: stale/unresolved basis and invalid selected view or level reject before returning PDF data
+ok 65 - stale/unresolved basis and invalid selected view or level reject before returning PDF data
+  ---
+  duration_ms: 12.0151
+  type: 'test'
+  ...
+# Subtest: selected level/view are bound to draft metadata and distinct review identity
+ok 66 - selected level/view are bound to draft metadata and distinct review identity
+  ---
+  duration_ms: 149.1589
+  type: 'test'
+  ...
+# Subtest: async export snapshots caller-owned options and basis before yielding
+ok 67 - async export snapshots caller-owned options and basis before yielding
+  ---
+  duration_ms: 76.7524
+  type: 'test'
+  ...
+# Subtest: F2 explicit infill closes the door aperture using only the host wall's authored layers
+ok 68 - F2 explicit infill closes the door aperture using only the host wall's authored layers
+  ---
+  duration_ms: 39.494
+  type: 'test'
+  ...
+# Subtest: F3 elevated window infill restores its own volume and preserves the authored sill in before
+ok 69 - F3 elevated window infill restores its own volume and preserves the authored sill in before
+  ---
+  duration_ms: 4.7399
+  type: 'test'
+  ...
+# Subtest: infill is not a retained void in drawings, scene or IFC
+ok 70 - infill is not a retained void in drawings, scene or IFC
+  ---
+  duration_ms: 18.4098
+  type: 'test'
+  ...
+# Subtest: F1 retain-void behaviour is unchanged beside the new infill member
+ok 71 - F1 retain-void behaviour is unchanged beside the new infill member
+  ---
+  duration_ms: 3.976
+  type: 'test'
+  ...
+# Subtest: F4 a demolished opening with no disposition still blocks both stages
+ok 72 - F4 a demolished opening with no disposition still blocks both stages
+  ---
+  duration_ms: 4.8599
+  type: 'test'
+  ...
+# Subtest: F5 a demolished host wall is never resurrected by an infill disposition
+ok 73 - F5 a demolished host wall is never resurrected by an infill disposition
+  ---
+  duration_ms: 1.2363
+  type: 'test'
+  ...
+# Subtest: infill rejects invalid references, wrong lifecycle and non-openings atomically
+ok 74 - infill rejects invalid references, wrong lifecycle and non-openings atomically
+  ---
+  duration_ms: 6.5672
+  type: 'test'
+  ...
+# Subtest: clearing or reclassifying removes the infill intent without deleting geometry
+ok 75 - clearing or reclassifying removes the infill intent without deleting geometry
+  ---
+  duration_ms: 1.1196
+  type: 'test'
+  ...
+# Subtest: F6/F7 changed repair resolves independent before and proposed shapes
+ok 76 - F6/F7 changed repair resolves independent before and proposed shapes
+  ---
+  duration_ms: 3.0034
+  type: 'test'
+  ...
+# Subtest: repair basis requires a repaired wall and is cleared by reclassification
+ok 77 - repair basis requires a repaired wall and is cleared by reclassification
+  ---
+  duration_ms: 3.7894
+  type: 'test'
+  ...
+# Subtest: infill and repair outcomes are invariant under identity renaming and array order
+ok 78 - infill and repair outcomes are invariant under identity renaming and array order
+  ---
+  duration_ms: 4.5309
+  type: 'test'
+  ...
+# Subtest: schedule and CSV carry explicit infill and changed-repair records
+ok 79 - schedule and CSV carry explicit infill and changed-repair records
+  ---
+  duration_ms: 2.1461
+  type: 'test'
+  ...
+# Subtest: a saved project carrying only retain-void stays valid and readable
+ok 80 - a saved project carrying only retain-void stays valid and readable
+  ---
+  duration_ms: 0.6581
+  type: 'test'
+  ...
+# Subtest: creates and freezes an immutable alteration issue record
+ok 81 - creates and freezes an immutable alteration issue record
+  ---
+  duration_ms: 142.6739
+  type: 'test'
+  ...
+# Subtest: supersession: issuing revision B marks revision A superseded without mutating historical bytes
+ok 82 - supersession: issuing revision B marks revision A superseded without mutating historical bytes
+  ---
+  duration_ms: 101.6147
+  type: 'test'
+  ...
+# Subtest: revision comparison calculates deltas across model, schedules, and sheets
+ok 83 - revision comparison calculates deltas across model, schedules, and sheets
+  ---
+  duration_ms: 75.3099
+  type: 'test'
+  ...
+# Subtest: validation fail-closed: rejects tampered source or foreign project
+ok 84 - validation fail-closed: rejects tampered source or foreign project
+  ---
+  duration_ms: 55.4988
+  type: 'test'
+  ...
+# Subtest: exportAlterationIssueSetPdf exports multi-page PDF with cover, sheets and schedules
+ok 85 - exportAlterationIssueSetPdf exports multi-page PDF with cover, sheets and schedules
+  ---
+  duration_ms: 199.5284
+  type: 'test'
+  ...
+# Subtest: exportAlterationIssueSetPdf handles schema limit strings without overflowing
+ok 86 - exportAlterationIssueSetPdf handles schema limit strings without overflowing
+  ---
+  duration_ms: 120.6453
+  type: 'test'
+  ...
+# Subtest: compareAlterationIssues detects sheet changes when sheets are renumbered
+ok 87 - compareAlterationIssues detects sheet changes when sheets are renumbered
+  ---
+  duration_ms: 80.5649
+  type: 'test'
+  ...
+# Subtest: an issued alteration set enters the delivery contract, sealed with the hash of its own frozen bytes
+ok 88 - an issued alteration set enters the delivery contract, sealed with the hash of its own frozen bytes
+  ---
+  duration_ms: 25.9858
+  type: 'test'
+  ...
+# Subtest: reopening refuses a record whose delivery seal no longer matches the bytes it sealed
+ok 89 - reopening refuses a record whose delivery seal no longer matches the bytes it sealed
+  ---
+  duration_ms: 46.0963
+  type: 'test'
+  ...
+# Subtest: reopening refuses a record whose delivery and own fields disagree about what was issued
+ok 90 - reopening refuses a record whose delivery and own fields disagree about what was issued
+  ---
+  duration_ms: 39.558
+  type: 'test'
+  ...
+# Subtest: an issue saved before the contract opened is adopted from its own bytes, not refused
+ok 91 - an issue saved before the contract opened is adopted from its own bytes, not refused
+  ---
+  duration_ms: 24.1982
+  type: 'test'
+  ...
+# Subtest: superseding writes the delivery pointers through the contract and carries the frozen hash untouched
+ok 92 - superseding writes the delivery pointers through the contract and carries the frozen hash untouched
+  ---
+  duration_ms: 67.0542
+  type: 'test'
+  ...
+# Subtest: coincident replacement exposes demolished and new volume with zero geometry delta
+ok 93 - coincident replacement exposes demolished and new volume with zero geometry delta
+  ---
+  duration_ms: 32.8333
+  type: 'test'
+  ...
+# Subtest: T-junction crossing allocates pure categories and discloses cross-lifecycle shared volume with ID-invariance
+ok 94 - T-junction crossing allocates pure categories and discloses cross-lifecycle shared volume with ID-invariance
+  ---
+  duration_ms: 7.0617
+  type: 'test'
+  ...
+# Subtest: unequal-thickness corner without mitre isolates shared junction volume symmetrically
+ok 95 - unequal-thickness corner without mitre isolates shared junction volume symmetrically
+  ---
+  duration_ms: 2.6245
+  type: 'test'
+  ...
+# Subtest: demolished opening with infill, retain-void, and partial-infill track pure existing volume
+ok 96 - demolished opening with infill, retain-void, and partial-infill track pure existing volume
+  ---
+  duration_ms: 50.9581
+  type: 'test'
+  ...
+# Subtest: changed-repair before vs proposed wall heights allocate to repaired category
+ok 97 - changed-repair before vs proposed wall heights allocate to repaired category
+  ---
+  duration_ms: 2.2846
+  type: 'test'
+  ...
+# Subtest: three-category junction (existing, new, repaired) preserves volume conservation under ID permutations
+ok 98 - three-category junction (existing, new, repaired) preserves volume conservation under ID permutations
+  ---
+  duration_ms: 6.2534
+  type: 'test'
+  ...
+# Subtest: classified design without reviewed basis strictly blocks sync
+ok 99 - classified design without reviewed basis strictly blocks sync
+  ---
+  duration_ms: 22.3998
+  type: 'test'
+  ...
+# Subtest: classified design with stale basis blocks sync with specific blocker reason
+ok 100 - classified design with stale basis blocks sync with specific blocker reason
+  ---
+  duration_ms: 14.3241
+  type: 'test'
+  ...
+# Subtest: classified design with valid reviewed basis unblocks sync and synchronizes proposed new and repair materials
+ok 101 - classified design with valid reviewed basis unblocks sync and synchronizes proposed new and repair materials
+  ---
+  duration_ms: 42.9288
+  type: 'test'
+  ...
+# Subtest: legacy unclassified design syncs untouched without requiring basis
+ok 102 - legacy unclassified design syncs untouched without requiring basis
+  ---
+  duration_ms: 2.3536
+  type: 'test'
+  ...
+# Subtest: analytic volume: partial infill of door to window-height void restores exact solid difference
+ok 103 - analytic volume: partial infill of door to window-height void restores exact solid difference
+  ---
+  duration_ms: 42.1695
+  type: 'test'
+  ...
+# Subtest: out-of-bounds remaining void boundaries are strictly rejected by project validation
+ok 104 - out-of-bounds remaining void boundaries are strictly rejected by project validation
+  ---
+  duration_ms: 4.6558
+  type: 'test'
+  ...
+# Subtest: replacement openings: mutually exclusive lifecycle openings overlap is permitted, concurrent is rejected
+ok 105 - replacement openings: mutually exclusive lifecycle openings overlap is permitted, concurrent is rejected
+  ---
+  duration_ms: 16.4761
+  type: 'test'
+  ...
+# Subtest: drawings, 3D scene, and IFC export correctly represent the resolved partial infill void
+ok 106 - drawings, 3D scene, and IFC export correctly represent the resolved partial infill void
+  ---
+  duration_ms: 18.9898
+  type: 'test'
+  ...
+# Subtest: alteration schedule and CSV export include partial-infill with 14-column spreadsheet layout
+ok 107 - alteration schedule and CSV export include partial-infill with 14-column spreadsheet layout
+  ---
+  duration_ms: 2.7297
+  type: 'test'
+  ...
+# Subtest: coincident replacement has 2.16 m3 in each stage and zero geometry delta
+ok 108 - coincident replacement has 2.16 m3 in each stage and zero geometry delta
+  ---
+  duration_ms: 33.7949
+  type: 'test'
+  ...
+# Subtest: new opening yields signed geometry delta without treating it as disposal
+ok 109 - new opening yields signed geometry delta without treating it as disposal
+  ---
+  duration_ms: 5.6112
+  type: 'test'
+  ...
+# Subtest: unequal-height crossing walls with a host-only opening give ID-invariant exact union totals
+ok 110 - unequal-height crossing walls with a host-only opening give ID-invariant exact union totals
+  ---
+  duration_ms: 7.2349
+  type: 'test'
+  ...
+# Subtest: solid over another wall's void is retained independently of wall ownership ordering
+ok 111 - solid over another wall's void is retained independently of wall ownership ordering
+  ---
+  duration_ms: 5.9596
+  type: 'test'
+  ...
+# Subtest: overlapping absolute elevations count common solid geometry once across levels
+ok 112 - overlapping absolute elevations count common solid geometry once across levels
+  ---
+  duration_ms: 5.7574
+  type: 'test'
+  ...
+# Subtest: empty stages return finite zero totals
+ok 113 - empty stages return finite zero totals
+  ---
+  duration_ms: 0.9339
+  type: 'test'
+  ...
+# Subtest: unknown assembly contents and unresolved classifications expose blockers without numbers
+ok 114 - unknown assembly contents and unresolved classifications expose blockers without numbers
+  ---
+  duration_ms: 2.3985
+  type: 'test'
+  ...
+# Subtest: sub-tolerance height bands block instead of silently missing an opening cut
+ok 115 - sub-tolerance height bands block instead of silently missing an opening cut
+  ---
+  duration_ms: 1.6745
+  type: 'test'
+  ...
+# Subtest: excessive layer-band work is refused without a partial total
+ok 116 - excessive layer-band work is refused without a partial total
+  ---
+  duration_ms: 52.6245
+  type: 'test'
+  ...
+# Subtest: demolition schedule accurately quantifies demolished walls, openings, slabs, and notes unknowns
+ok 117 - demolition schedule accurately quantifies demolished walls, openings, slabs, and notes unknowns
+  ---
+  duration_ms: 82.777
+  type: 'test'
+  ...
+# Subtest: salvage and disposal schedule computes gross disposal volume via bulking factor and flags salvageability
+ok 118 - salvage and disposal schedule computes gross disposal volume via bulking factor and flags salvageability
+  ---
+  duration_ms: 13.9553
+  type: 'test'
+  ...
+# Subtest: salvageable timber items (>0.5 m³) route to salvage rather than default recycling
+ok 119 - salvageable timber items (>0.5 m³) route to salvage rather than default recycling
+  ---
+  duration_ms: 7.6625
+  type: 'test'
+  ...
+# Subtest: repair schedule calculates height extension volume and captures repair basis references
+ok 120 - repair schedule calculates height extension volume and captures repair basis references
+  ---
+  duration_ms: 9.1181
+  type: 'test'
+  ...
+# Subtest: alteration material schedule quantifies new work and repair layers with explicit waste allowances
+ok 121 - alteration material schedule quantifies new work and repair layers with explicit waste allowances
+  ---
+  duration_ms: 9.5012
+  type: 'test'
+  ...
+# Subtest: unreviewed or invalid basis returns non-ready schedules with blockers
+ok 122 - unreviewed or invalid basis returns non-ready schedules with blockers
+  ---
+  duration_ms: 2.6036
+  type: 'test'
+  ...
+# Subtest: replacement wall is independently 2.16 m3 in each stage regardless of ID ordering
+ok 123 - replacement wall is independently 2.16 m3 in each stage regardless of ID ordering
+  ---
+  duration_ms: 51.155
+  type: 'test'
+  ...
+# Subtest: a new opening cuts retained geometry only in proposed, with geometric delta 0.378 m3
+ok 124 - a new opening cuts retained geometry only in proposed, with geometric delta 0.378 m3
+  ---
+  duration_ms: 5.4523
+  type: 'test'
+  ...
+# Subtest: basis requires a bounded reference and is exact across property and physical array ordering
+ok 125 - basis requires a bounded reference and is exact across property and physical array ordering
+  ---
+  duration_ms: 1.9774
+  type: 'test'
+  ...
+# Subtest: missing review and unassigned geometry return no partial model
+ok 126 - missing review and unassigned geometry return no partial model
+  ---
+  duration_ms: 1.1031
+  type: 'test'
+  ...
+# Subtest: opening disposition ambiguities and contradictory hosts block both stages
+ok 127 - opening disposition ambiguities and contradictory hosts block both stages
+  ---
+  duration_ms: 6.0828
+  type: 'test'
+  ...
+# Subtest: demolished hosts remove dependent openings/dimensions and retain levels without input mutation
+ok 128 - demolished hosts remove dependent openings/dimensions and retain levels without input mutation
+  ---
+  duration_ms: 1.5556
+  type: 'test'
+  ...
+# Subtest: review binding rejects project substitution, lifecycle edits and changed repaired geometry
+ok 129 - review binding rejects project substitution, lifecycle edits and changed repaired geometry
+  ---
+  duration_ms: 1.3865
+  type: 'test'
+  ...
+# Subtest: stage room boundaries merge after divider demolition without mutating the all-work model
+ok 130 - stage room boundaries merge after divider demolition without mutating the all-work model
+  ---
+  duration_ms: 49.1806
+  type: 'test'
+  ...
+# Subtest: all drawing views consume stage geometry; excluded wall and hosted dimension never reappear
+ok 131 - all drawing views consume stage geometry; excluded wall and hosted dimension never reappear
+  ---
+  duration_ms: 22.2484
+  type: 'test'
+  ...
+# Subtest: new window is absent from before plan and present in proposed plan
+ok 132 - new window is absent from before plan and present in proposed plan
+  ---
+  duration_ms: 11.5861
+  type: 'test'
+  ...
+# Subtest: stage resolution and drawing do not alter frozen issued geometry or canonical saved bytes
+ok 133 - stage resolution and drawing do not alter frozen issued geometry or canonical saved bytes
+  ---
+  duration_ms: 20.6009
+  type: 'test'
+  ...
+# Subtest: reviewed stage basis refuses later wall changes without returning a drawable model
+ok 134 - reviewed stage basis refuses later wall changes without returning a drawable model
+  ---
+  duration_ms: 2.3178
+  type: 'test'
+  ...
+# Subtest: reviewed stage basis refuses later level changes without returning a drawable model
+ok 135 - reviewed stage basis refuses later level changes without returning a drawable model
+  ---
+  duration_ms: 1.6795
+  type: 'test'
+  ...
+# Subtest: reviewed stage basis refuses later classification changes without returning a drawable model
+ok 136 - reviewed stage basis refuses later classification changes without returning a drawable model
+  ---
+  duration_ms: 1.4166
+  type: 'test'
+  ...
+# Subtest: annotation-only edits are reported without fabricated quantity changes
+ok 137 - annotation-only edits are reported without fabricated quantity changes
+  ---
+  duration_ms: 80.3612
+  type: 'test'
+  ...
+# Subtest: entity adds/removals and field edits compare by identity, not array or property order
+ok 138 - entity adds/removals and field edits compare by identity, not array or property order
+  ---
+  duration_ms: 3.0397
+  type: 'test'
+  ...
+# Subtest: legacy notes remain explicitly unavailable and never appear as added or deleted
+ok 139 - legacy notes remain explicitly unavailable and never appear as added or deleted
+  ---
+  duration_ms: 2.6039
+  type: 'test'
+  ...
+# Subtest: two saved issues retain their annotation comparison after live edits
+ok 140 - two saved issues retain their annotation comparison after live edits
+  ---
+  duration_ms: 2.9589
+  type: 'test'
+  ...
+# Subtest: hosted opening removes exact material volume; deletion heals wall; unrelated IDs survive
+ok 141 - hosted opening removes exact material volume; deletion heals wall; unrelated IDs survive
+  ---
+  duration_ms: 24.2046
+  type: 'test'
+  ...
+# Subtest: invalid or overlapping hosted openings and duplicate physical identity rejected
+ok 142 - invalid or overlapping hosted openings and duplicate physical identity rejected
+  ---
+  duration_ms: 27.5065
+  type: 'test'
+  ...
+# Subtest: layer and geometry changes increment entity revision; no-op keeps revision
+ok 143 - layer and geometry changes increment entity revision; no-op keeps revision
+  ---
+  duration_ms: 3.455
+  type: 'test'
+  ...
+# Subtest: joined rectangular room has exact internal net area and no double-counted corner volume
+ok 144 - joined rectangular room has exact internal net area and no double-counted corner volume
+  ---
+  duration_ms: 3.344
+  type: 'test'
+  ...
+# Subtest: T intersection volume is union, not sum
+ok 145 - T intersection volume is union, not sum
+  ---
+  duration_ms: 1.0729
+  type: 'test'
+  ...
+# Subtest: roof planes cover footprint exactly and bear at the wall elevation
+ok 146 - roof planes cover footprint exactly and bear at the wall elevation
+  ---
+  duration_ms: 2.1727
+  type: 'test'
+  ...
+# Subtest: quantity and cost use net geometry, explicit density, rate revision and waste
+ok 147 - quantity and cost use net geometry, explicit density, rate revision and waste
+  ---
+  duration_ms: 1.8628
+  type: 'test'
+  ...
+# Subtest: future schema restore cannot be bypassed by ordinary edits; explicit recovery preserves original
+ok 148 - future schema restore cannot be bypassed by ordinary edits; explicit recovery preserves original
+  ---
+  duration_ms: 4.7605
+  type: 'test'
+  ...
+# Subtest: failed writes preserve prior design and concurrent updates block stale overwrites
+ok 149 - failed writes preserve prior design and concurrent updates block stale overwrites
+  ---
+  duration_ms: 4.4329
+  type: 'test'
+  ...
+# Subtest: precision exact length, mirror, offset, trim, extend and tangential fillet
+ok 150 - precision exact length, mirror, offset, trim, extend and tangential fillet
+  ---
+  duration_ms: 1.6555
+  type: 'test'
+  ...
+# Subtest: precision refusals state their reason and leave the saved design unchanged
+ok 151 - precision refusals state their reason and leave the saved design unchanged
+  ---
+  duration_ms: 16.7754
+  type: 'test'
+  ...
+# Subtest: connected precision geometry survives a multi-operation drawing session and reload
+ok 152 - connected precision geometry survives a multi-operation drawing session and reload
+  ---
+  duration_ms: 4.1187
+  type: 'test'
+  ...
+# Subtest: snap candidates resolve endpoint, midpoint, intersection, perpendicular, extension, centre and tangent
+ok 153 - snap candidates resolve endpoint, midpoint, intersection, perpendicular, extension, centre and tangent
+  ---
+  duration_ms: 2.0932
+  type: 'test'
+  ...
+# Subtest: plan, elevations, sections and associative dimensions regenerate after editing
+ok 154 - plan, elevations, sections and associative dimensions regenerate after editing
+  ---
+  duration_ms: 3.7142
+  type: 'test'
+  ...
+# Subtest: DXF parametric round trip preserves stable IDs and manual properties
+ok 155 - DXF parametric round trip preserves stable IDs and manual properties
+  ---
+  duration_ms: 25.4783
+  type: 'test'
+  ...
+# Subtest: edited DXF never restores stale embedded design and undeclared units rejected
+ok 156 - edited DXF never restores stale embedded design and undeclared units rejected
+  ---
+  duration_ms: 21.519
+  type: 'test'
+  ...
+# Subtest: IFC exports semantic void/fill and spatial containment; CSV prevents formula execution
+ok 157 - IFC exports semantic void/fill and spatial containment; CSV prevents formula execution
+  ---
+  duration_ms: 17.0722
+  type: 'test'
+  ...
+# Subtest: design material sync is idempotent, preserves physical rows, invalidates changed review and retires deletions
+ok 158 - design material sync is idempotent, preserves physical rows, invalidates changed review and retires deletions
+  ---
+  duration_ms: 11.8997
+  type: 'test'
+  ...
+# Subtest: AI proposal requires review-time revision binding and validates bounds, room closure and hosted doors
+ok 159 - AI proposal requires review-time revision binding and validates bounds, room closure and hosted doors
+  ---
+  duration_ms: 16.6536
+  type: 'test'
+  ...
+# Subtest: fascia and gutter profiles share real mitered geometry with finite volume; disabled gutters disappear
+ok 160 - fascia and gutter profiles share real mitered geometry with finite volume; disabled gutters disappear
+  ---
+  duration_ms: 20.0599
+  type: 'test'
+  ...
+# Subtest: design sync preserves user stock names and supplied unit weights when no design density is specified
+ok 161 - design sync preserves user stock names and supplied unit weights when no design density is specified
+  ---
+  duration_ms: 2.9138
+  type: 'test'
+  ...
+# Subtest: overlapping return walls and a short closing segment do not create cyclic clipping rings
+ok 162 - overlapping return walls and a short closing segment do not create cyclic clipping rings
+  ---
+  duration_ms: 15.4356
+  type: 'test'
+  ...
+# Subtest: near-aligned layered walls remain closed and subtract hosted openings without clipping crashes
+ok 163 - near-aligned layered walls remain closed and subtract hosted openings without clipping crashes
+  ---
+  duration_ms: 194.32
+  type: 'test'
+  ...
+# Subtest: a refused design edit is named in words with the object as the inspector names it, the limit and its unit
+ok 164 - a refused design edit is named in words with the object as the inspector names it, the limit and its unit
+  ---
+  duration_ms: 35.1719
+  type: 'test'
+  ...
+# Subtest: a roof pitch is named by its edge and given in degrees
+ok 165 - a roof pitch is named by its edge and given in degrees
+  ---
+  duration_ms: 3.5305
+  type: 'test'
+  ...
+# Subtest: a refused design edit never shows the schema dump, and says when there are more problems
+ok 166 - a refused design edit never shows the schema dump, and says when there are more problems
+  ---
+  duration_ms: 4.1199
+  type: 'test'
+  ...
+# Subtest: an error that is not a schema refusal keeps its own message
+ok 167 - an error that is not a schema refusal keeps its own message
+  ---
+  duration_ms: 0.1565
+  type: 'test'
+  ...
+# Subtest: C-07: every stored object has a kind, a label and a level; the Design objects list holds all of them and its count is its length
+ok 168 - C-07: every stored object has a kind, a label and a level; the Design objects list holds all of them and its count is its length
+  ---
+  duration_ms: 1.6974
+  type: 'test'
+  ...
+# Subtest: C-07: a window takes what the plan draws wholly inside the rectangle, a crossing takes what touches it, and neither takes a roof (the plan does not draw one)
+ok 169 - C-07: a window takes what the plan draws wholly inside the rectangle, a crossing takes what touches it, and neither takes a roof (the plan does not draw one)
+  ---
+  duration_ms: 22.9909
+  type: 'test'
+  ...
+# Subtest: C-07: a room tag is its label's anchor point, so a rectangle takes it when the point is inside
+ok 170 - C-07: a room tag is its label's anchor point, so a rectangle takes it when the point is inside
+  ---
+  duration_ms: 5.8486
+  type: 'test'
+  ...
+# Subtest: C-07: reference lines, circles and curves: a boundary touch counts, and a curve is taken where it is drawn
+ok 171 - C-07: reference lines, circles and curves: a boundary touch counts, and a curve is taken where it is drawn
+  ---
+  duration_ms: 25.4648
+  type: 'test'
+  ...
+# Subtest: C-07: Select all of a kind takes every object of that kind on the level, the grid lines and the section line on every level, and a roof though no rectangle can
+ok 172 - C-07: Select all of a kind takes every object of that kind on the level, the grid lines and the section line on every level, and a roof though no rectangle can
+  ---
+  duration_ms: 1.7139
+  type: 'test'
+  ...
+# Subtest: C-07: shift adds, control toggles, a plain pick replaces; the order is the order the objects joined and nothing is held twice
+ok 173 - C-07: shift adds, control toggles, a plain pick replaces; the order is the order the objects joined and nothing is held twice
+  ---
+  duration_ms: 1.1739
+  type: 'test'
+  ...
+# Subtest: U-10: a field shows the value the selected objects share, or 'mixed' when they differ, and counts only the objects of that kind
+ok 174 - U-10: a field shows the value the selected objects share, or 'mixed' when they differ, and counts only the objects of that kind
+  ---
+  duration_ms: 0.8458
+  type: 'test'
+  ...
+# Subtest: U-10: the preview of a batch edit lists exactly the objects it changes, with what changes, and the design given is not touched
+ok 175 - U-10: the preview of a batch edit lists exactly the objects it changes, with what changes, and the design given is not touched
+  ---
+  duration_ms: 6.172
+  type: 'test'
+  ...
+# Subtest: U-10: a batch the design refuses is previewed with the reason in words, and cannot be applied
+ok 176 - U-10: a batch the design refuses is previewed with the reason in words, and cannot be applied
+  ---
+  duration_ms: 4.0442
+  type: 'test'
+  ...
+# Subtest: U-10: deleting a selection lists what depends on it: a wall takes the openings and dimensions it hosts, and nothing is listed twice
+ok 177 - U-10: deleting a selection lists what depends on it: a wall takes the openings and dimensions it hosts, and nothing is listed twice
+  ---
+  duration_ms: 5.1513
+  type: 'test'
+  ...
+# Subtest: U-10: the comparison ignores the revision number, and lists an added object as added
+ok 178 - U-10: the comparison ignores the revision number, and lists an added object as added
+  ---
+  duration_ms: 1.4828
+  type: 'test'
+  ...
+# Subtest: the review pane draws the current design and the proposal side by side on shared extents
+ok 179 - the review pane draws the current design and the proposal side by side on shared extents
+  ---
+  duration_ms: 1.0555
+  type: 'test'
+  ...
+# Subtest: Apply and Discard stay in the review pane and apply is checked against the live design
+ok 180 - Apply and Discard stay in the review pane and apply is checked against the live design
+  ---
+  duration_ms: 0.1932
+  type: 'test'
+  ...
+# Subtest: U-08: pressing Cancel on an AI layout request says so in words instead of showing the raw abort message
+ok 181 - U-08: pressing Cancel on an AI layout request says so in words instead of showing the raw abort message
+  ---
+  duration_ms: 3.8003
+  type: 'test'
+  ...
+# Subtest: T-07: an element decomposes into material lines whose totals equal the design quantities
+ok 182 - T-07: an element decomposes into material lines whose totals equal the design quantities
+  ---
+  duration_ms: 78.8146
+  type: 'test'
+  ...
+# Subtest: T-07: a priced solid layer states thickness, density, waste and rate source with nothing unresolved
+ok 183 - T-07: a priced solid layer states thickness, density, waste and rate source with nothing unresolved
+  ---
+  duration_ms: 1.4672
+  type: 'test'
+  ...
+# Subtest: T-07: unspecified contents, density and rate are listed as unresolved rather than invented
+ok 184 - T-07: unspecified contents, density and rate are listed as unresolved rather than invented
+  ---
+  duration_ms: 0.6854
+  type: 'test'
+  ...
+# Subtest: T-07: two loads of the same plan give identical per-wall areas whatever ids they generate
+ok 185 - T-07: two loads of the same plan give identical per-wall areas whatever ids they generate
+  ---
+  duration_ms: 240.0812
+  type: 'test'
+  ...
+# Subtest: legacy design read and validation preserve the old record and implicit layout
+ok 186 - legacy design read and validation preserve the old record and implicit layout
+  ---
+  duration_ms: 41.735
+  type: 'test'
+  ...
+# Subtest: duplicate materializes the implicit viewport with fresh identity and independent layout
+ok 187 - duplicate materializes the implicit viewport with fresh identity and independent layout
+  ---
+  duration_ms: 4.4428
+  type: 'test'
+  ...
+# Subtest: save/reopen preserves selected sheet, names, ordering and per-viewport scales
+ok 188 - save/reopen preserves selected sheet, names, ordering and per-viewport scales
+  ---
+  duration_ms: 2.5715
+  type: 'test'
+  ...
+# Subtest: archive and recover after reopening retain identity, original slot and complete layout
+ok 189 - archive and recover after reopening retain identity, original slot and complete layout
+  ---
+  duration_ms: 2.9421
+  type: 'test'
+  ...
+# Subtest: archive rejects stale review even when a caller changes the design without incrementing revision
+ok 190 - archive rejects stale review even when a caller changes the design without incrementing revision
+  ---
+  duration_ms: 2.2675
+  type: 'test'
+  ...
+# Subtest: failed archive and recovery saves leave last saved layout and archive state intact; retry succeeds
+ok 191 - failed archive and recovery saves leave last saved layout and archive state intact; retry succeeds
+  ---
+  duration_ms: 4.0307
+  type: 'test'
+  ...
+# Subtest: stale session cannot archive over another window's renamed drawing sheet
+ok 192 - stale session cannot archive over another window's renamed drawing sheet
+  ---
+  duration_ms: 1.8238
+  type: 'test'
+  ...
+# Subtest: invalid active projection, identities and archived viewport references block restore without overwriting bytes
+ok 193 - invalid active projection, identities and archived viewport references block restore without overwriting bytes
+  ---
+  duration_ms: 15.9614
+  type: 'test'
+  ...
+# Subtest: keep one active sheet, refuse invalid names and skip archived positions when ordering
+ok 194 - keep one active sheet, refuse invalid names and skip archived positions when ordering
+  ---
+  duration_ms: 3.4359
+  type: 'test'
+  ...
+# Subtest: paper resizing fits frames exactly, retains identities and scales and survives reopening
+ok 195 - paper resizing fits frames exactly, retains identities and scales and survives reopening
+  ---
+  duration_ms: 1.6979
+  type: 'test'
+  ...
+# Subtest: parametric DXF preserves all sheets and active PDF exports the selected layout
+ok 196 - parametric DXF preserves all sheets and active PDF exports the selected layout
+  ---
+  duration_ms: 242.513
+  type: 'test'
+  ...
+# Subtest: a block is defined from the selected drafted shapes around a base point: shapes are kept relative to it, and the originals are replaced by one instance by default
+ok 197 - a block is defined from the selected drafted shapes around a base point: shapes are kept relative to it, and the originals are replaced by one instance by default
+  ---
+  duration_ms: 43.3805
+  type: 'test'
+  ...
+# Subtest: a block refuses what it cannot hold, with a sentence naming it: walls, openings, slabs, roofs, room tags, dimensions, grids; nothing selected; a name used or blank; a bad or repeated tag
+ok 198 - a block refuses what it cannot hold, with a sentence naming it: walls, openings, slabs, roofs, room tags, dimensions, grids; nothing selected; a name used or blank; a bad or repeated tag
+  ---
+  duration_ms: 5.9105
+  type: 'test'
+  ...
+# Subtest: an instance is inserted with a place, a turn and a scale, its values start as the block's defaults, and its shapes are the definition's turned, scaled and moved
+ok 199 - an instance is inserted with a place, a turn and a scale, its values start as the block's defaults, and its shapes are the definition's turned, scaled and moved
+  ---
+  duration_ms: 7.0742
+  type: 'test'
+  ...
+# Subtest: an arc keeps its sense and turns with the instance; a polyline and a spline are placed point by point
+ok 200 - an arc keeps its sense and turns with the instance; a polyline and a spline are placed point by point
+  ---
+  duration_ms: 6.4756
+  type: 'test'
+  ...
+# Subtest: redefining a block from other shapes updates every instance, and each instance keeps the values it was given for the tags that remain
+ok 201 - redefining a block from other shapes updates every instance, and each instance keeps the values it was given for the tags that remain
+  ---
+  duration_ms: 7.2718
+  type: 'test'
+  ...
+# Subtest: an attribute value is set by tag, refused for a tag the block does not have or a value that is too long, and keeps the value typed
+ok 202 - an attribute value is set by tag, refused for a tag the block does not have or a value that is too long, and keeps the value typed
+  ---
+  duration_ms: 6.475
+  type: 'test'
+  ...
+# Subtest: exploding an instance turns it back into drafted shapes at its place, turn and scale, with new identities on its level and layer, and says its attribute values are not kept
+ok 203 - exploding an instance turns it back into drafted shapes at its place, turn and scale, with new identities on its level and layer, and says its attribute values are not kept
+  ---
+  duration_ms: 6.4897
+  type: 'test'
+  ...
+# Subtest: a block definition is deleted only when nothing uses it, and an instance on a layer keeps the layer
+ok 204 - a block definition is deleted only when nothing uses it, and an instance on a layer keeps the layer
+  ---
+  duration_ms: 6.4562
+  type: 'test'
+  ...
+# Subtest: a design with blocks saves and reads back as it was; a bad record is refused with a sentence
+ok 205 - a design with blocks saves and reads back as it was; a bad record is refused with a sentence
+  ---
+  duration_ms: 11.2157
+  type: 'test'
+  ...
+# Subtest: the rules that are easy to forget each refuse in their own words: a tag used twice (when making a block and in a stored design), shapes on two levels, a scale out of range, a level that is not the design's, an attribute the block does not define
+ok 206 - the rules that are easy to forget each refuse in their own words: a tag used twice (when making a block and in a stored design), shapes on two levels, a scale out of range, a level that is not the design's, an attribute the block does not define
+  ---
+  duration_ms: 4.2626
+  type: 'test'
+  ...
+# Subtest: a redefinition takes the shapes it was made from out of the drawing unless they are kept, and an exploded instance keeps the layer it was on
+ok 207 - a redefinition takes the shapes it was made from out of the drawing unless they are kept, and an exploded instance keeps the layer it was on
+  ---
+  duration_ms: 15.6394
+  type: 'test'
+  ...
+# Subtest: an instance draws as its shapes, each mark carrying the instance's id, with its attribute values as text; a hidden layer hides it
+ok 208 - an instance draws as its shapes, each mark carrying the instance's id, with its attribute values as text; a hidden layer hides it
+  ---
+  duration_ms: 64.6898
+  type: 'test'
+  ...
+# Subtest: the plan's extent includes an instance's shapes
+ok 209 - the plan's extent includes an instance's shapes
+  ---
+  duration_ms: 5.4849
+  type: 'test'
+  ...
+# Subtest: an instance is a selectable object: its kind and label, in the Design objects list, taken by a click on any of its marks and by a rectangle that holds it
+ok 210 - an instance is a selectable object: its kind and label, in the Design objects list, taken by a click on any of its marks and by a rectangle that holds it
+  ---
+  duration_ms: 9.463
+  type: 'test'
+  ...
+# Subtest: move, turn, scale and copy carry an instance: its place moves, its turn and scale add up, and a copy has a new identity and its own values
+ok 211 - move, turn, scale and copy carry an instance: its place moves, its turn and scale add up, and a copy has a new identity and its own values
+  ---
+  duration_ms: 21.011
+  type: 'test'
+  ...
+# Subtest: deleting an instance takes it and only it: the definition stays, and removeEntity agrees
+ok 212 - deleting an instance takes it and only it: the definition stays, and removeEntity agrees
+  ---
+  duration_ms: 5.9895
+  type: 'test'
+  ...
+# Subtest: Undo and Redo name the block steps, and an earlier design with no blocks reads exactly as it did
+ok 213 - Undo and Redo name the block steps, and an earlier design with no blocks reads exactly as it did
+  ---
+  duration_ms: 6.4875
+  type: 'test'
+  ...
+# Subtest: the import preview counts blocks and instances so a restore says what it brings
+ok 214 - the import preview counts blocks and instances so a restore says what it brings
+  ---
+  duration_ms: 6.4741
+  type: 'test'
+  ...
+# Subtest: the inspector names a selected block instance by its block, and not a deleted one
+ok 215 - the inspector names a selected block instance by its block, and not a deleted one
+  ---
+  duration_ms: 60.1124
+  type: 'test'
+  ...
+# Subtest: redefining a block is named as that even when it takes its shapes out of the drawing, and making a block is still add block
+ok 216 - redefining a block is named as that even when it takes its shapes out of the drawing, and making a block is still add block
+  ---
+  duration_ms: 10.7386
+  type: 'test'
+  ...
+# Subtest: an instance on a hidden layer is out of the design the plan's snaps and picks see, and the import preview names the blocks of a design
+ok 217 - an instance on a hidden layer is out of the design the plan's snaps and picks see, and the import preview names the blocks of a design
+  ---
+  duration_ms: 3.7772
+  type: 'test'
+  ...
+# Subtest: an issue freezes the block definitions and instances as copies, stores neither key for a design without blocks, and reads back as recorded
+ok 218 - an issue freezes the block definitions and instances as copies, stores neither key for a design without blocks, and reads back as recorded
+  ---
+  duration_ms: 45.2483
+  type: 'test'
+  ...
+# Subtest: a re-created earlier issue draws the blocks it was issued with, whatever the design has done to them since
+ok 219 - a re-created earlier issue draws the blocks it was issued with, whatever the design has done to them since
+  ---
+  duration_ms: 22.6152
+  type: 'test'
+  ...
+# Subtest: the revision delta lists block instances added, removed and changed, and a definition that changed, each in a sentence
+ok 220 - the revision delta lists block instances added, removed and changed, and a definition that changed, each in a sentence
+  ---
+  duration_ms: 101.0811
+  type: 'test'
+  ...
+# Subtest: a design whose issue froze no blocks compares as having none, never as unavailable
+ok 221 - a design whose issue froze no blocks compares as having none, never as unavailable
+  ---
+  duration_ms: 25.0847
+  type: 'test'
+  ...
+# Subtest: the issued-versus-model check counts a block instance added after the issue, or a definition changed, as a difference
+ok 222 - the issued-versus-model check counts a block instance added after the issue, or a definition changed, as a difference
+  ---
+  duration_ms: 75.7149
+  type: 'test'
+  ...
+# Subtest: the issued-versus-model check sees a block definition that changed with its instances as they were (an attribute's default)
+ok 223 - the issued-versus-model check sees a block definition that changed with its instances as they were (an attribute's default)
+  ---
+  duration_ms: 18.0924
+  type: 'test'
+  ...
+# Subtest: binary CAD transport preserves bytes, including NUL and non-UTF8 data
+ok 224 - binary CAD transport preserves bytes, including NUL and non-UTF8 data
+  ---
+  duration_ms: 7.2778
+  type: 'test'
+  ...
+# Subtest: CAD transport rejects empty, malformed and oversized payloads
+ok 225 - CAD transport rejects empty, malformed and oversized payloads
+  ---
+  duration_ms: 0.5164
+  type: 'test'
+  ...
+# Subtest: web conversion fails before any remote request
+ok 226 - web conversion fails before any remote request
+  ---
+  duration_ms: 0.546
+  type: 'test'
+  ...
+# Subtest: the IFC report of the demonstration keeps its model elements and names each loss with its count
+ok 227 - the IFC report of the demonstration keeps its model elements and names each loss with its count
+  ---
+  duration_ms: 20.9061
+  type: 'test'
+  ...
+# Subtest: the IFC report detects losses the demonstration does not have: drafting, voids, free dimensions, status, rates and demolition intent
+ok 228 - the IFC report detects losses the demonstration does not have: drafting, voids, free dimensions, status, rates and demolition intent
+  ---
+  duration_ms: 7.8025
+  type: 'test'
+  ...
+# Subtest: the IFC report agrees with the IFC file: what it keeps is in the file, what it calls lost is not
+ok 229 - the IFC report agrees with the IFC file: what it keeps is in the file, what it calls lost is not
+  ---
+  duration_ms: 25.8197
+  type: 'test'
+  ...
+# Subtest: the DXF report keeps the plan and the embedded design, and names what another CAD application will not see
+ok 230 - the DXF report keeps the plan and the embedded design, and names what another CAD application will not see
+  ---
+  duration_ms: 23.1742
+  type: 'test'
+  ...
+# Subtest: the DWG report is the DXF drawing without the embedded design, and says the conversion runs only in the desktop app
+ok 231 - the DWG report is the DXF drawing without the embedded design, and says the conversion runs only in the desktop app
+  ---
+  duration_ms: 1.8316
+  type: 'test'
+  ...
+# Subtest: the PDF report of the demonstration keeps the sheet and loses only the editable design
+ok 232 - the PDF report of the demonstration keeps the sheet and loses only the editable design
+  ---
+  duration_ms: 6.7345
+  type: 'test'
+  ...
+# Subtest: the PDF report detects text the PDF font cannot draw, levels with no plan on the sheet, and drawing cut off by a viewport frame
+ok 233 - the PDF report detects text the PDF font cannot draw, levels with no plan on the sheet, and drawing cut off by a viewport frame
+  ---
+  duration_ms: 11.9273
+  type: 'test'
+  ...
+# Subtest: every format is reachable through one function, and the loss summary names each loss with its count
+ok 234 - every format is reachable through one function, and the loss summary names each loss with its count
+  ---
+  duration_ms: 8.422
+  type: 'test'
+  ...
+# Subtest: the CAD exchange footer and the drawing sheets show the report before an export and name the losses after it
+ok 235 - the CAD exchange footer and the drawing sheets show the report before an export and name the losses after it
+  ---
+  duration_ms: 5.2012
+  type: 'test'
+  ...
+# Subtest: C-05: a design point is in the world at the project origin plus its offset, east for x and north against y, and the local origin reads it along its own axes with y up the plan
+ok 236 - C-05: a design point is in the world at the project origin plus its offset, east for x and north against y, and the local origin reads it along its own axes with y up the plan
+  ---
+  duration_ms: 2.0097
+  type: 'test'
+  ...
+# Subtest: C-05: no drift: a point goes world to design to local and back, and local to design to world and back, within 1e-6 m in the world and 1e-6 mm in the design and the local frame
+ok 237 - C-05: no drift: a point goes world to design to local and back, and local to design to world and back, within 1e-6 m in the world and 1e-6 mm in the design and the local frame
+  ---
+  duration_ms: 6.5023
+  type: 'test'
+  ...
+# Subtest: C-05: the project origin and local origins are set, changed and removed as one undo step each, with sentences for what is refused, and a design that uses none is stored as it was
+ok 238 - C-05: the project origin and local origins are set, changed and removed as one undo step each, with sentences for what is refused, and a design that uses none is stored as it was
+  ---
+  duration_ms: 79.9128
+  type: 'test'
+  ...
+# Subtest: C-05: the cursor reads in the design always, in the world when the project origin is set and in the local origin picked, and a point on an axis reads 0.0, not -0.0
+ok 239 - C-05: the cursor reads in the design always, in the world when the project origin is set and in the local origin picked, and a point on an axis reads 0.0, not -0.0
+  ---
+  duration_ms: 4.9343
+  type: 'test'
+  ...
+# Subtest: C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was
+ok 240 - C-05: with a project origin the DXF is written in world coordinates, each local origin is a UCS, and without them the file is exactly as it was
+  ---
+  duration_ms: 36.4542
+  type: 'test'
+  ...
+# Subtest: C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world position and angle
+ok 241 - C-05: no drift through a changed DXF: every object comes back at the same world position within 1e-6 m, and the local origins at the same world position and angle
+  ---
+  duration_ms: 9.0457
+  type: 'test'
+  ...
+# Subtest: C-05: a survey DXF in metres beyond the design's reach is brought back to the origin with the project origin set, and one within reach is left where it is
+ok 242 - C-05: a survey DXF in metres beyond the design's reach is brought back to the origin with the project origin set, and one within reach is left where it is
+  ---
+  duration_ms: 2.8024
+  type: 'test'
+  ...
+# Subtest: C-05: a UCS of a file becomes a local origin, CAD's own and repeated names and too many are left out and counted
+ok 243 - C-05: a UCS of a file becomes a local origin, CAD's own and repeated names and too many are left out and counted
+  ---
+  duration_ms: 0.5299
+  type: 'test'
+  ...
+# Subtest: the saved file is named after the design and is always a usable PNG name
+ok 244 - the saved file is named after the design and is always a usable PNG name
+  ---
+  duration_ms: 1.0198
+  type: 'test'
+  ...
+# Subtest: the footer names the design, revision, level and counts, and carries the not-for-construction line
+ok 245 - the footer names the design, revision, level and counts, and carries the not-for-construction line
+  ---
+  duration_ms: 0.8341
+  type: 'test'
+  ...
+# Subtest: the Design 3D view has a PNG button that exports what the canvas shows with that footer
+ok 246 - the Design 3D view has a PNG button that exports what the canvas shows with that footer
+  ---
+  duration_ms: 1.3694
+  type: 'test'
+  ...
+# Subtest: explicit landscape materials render distinctly without changing geometry or evidence
+ok 247 - explicit landscape materials render distinctly without changing geometry or evidence
+  ---
+  duration_ms: 28.6285
+  type: 'test'
+  ...
+# Subtest: synchronous sha256 matches node:crypto across block and padding boundaries
+ok 248 - synchronous sha256 matches node:crypto across block and padding boundaries
+  ---
+  duration_ms: 2.5321
+  type: 'test'
+  ...
+# Subtest: an empty design is refused; a designed house becomes a valid, fully inferred Model scene
+ok 249 - an empty design is refused; a designed house becomes a valid, fully inferred Model scene
+  ---
+  duration_ms: 79.8889
+  type: 'test'
+  ...
+# Subtest: geometry follows the authored design: wall heights, hosted openings, slab and roof levels
+ok 250 - geometry follows the authored design: wall heights, hosted openings, slab and roof levels
+  ---
+  duration_ms: 16.0835
+  type: 'test'
+  ...
+# Subtest: the scene is deterministic for a project revision and changes identity with the revision or project
+ok 251 - the scene is deterministic for a project revision and changes identity with the revision or project
+  ---
+  duration_ms: 105.913
+  type: 'test'
+  ...
+# Subtest: upper storeys carry their level identity, floor elevations and the upper level band
+ok 252 - upper storeys carry their level identity, floor elevations and the upper level band
+  ---
+  duration_ms: 16.0111
+  type: 'test'
+  ...
+# Subtest: reserved or colliding level identities fall back safely instead of producing an invalid scene
+ok 253 - reserved or colliding level identities fall back safely instead of producing an invalid scene
+  ---
+  duration_ms: 36.4479
+  type: 'test'
+  ...
+# Subtest: the bundled demonstration design renders as a designed scene
+ok 254 - the bundled demonstration design renders as a designed scene
+  ---
+  duration_ms: 11.066
+  type: 'test'
+  ...
+# Subtest: a wall drawn after a deletion gets a name no other wall has, so the 3D parts and a revision comparison name it once
+ok 255 - a wall drawn after a deletion gets a name no other wall has, so the 3D parts and a revision comparison name it once
+  ---
+  duration_ms: 15.1706
+  type: 'test'
+  ...
+# Subtest: C-01: a polyline is one object of exact points, a repeated point is taken out, and what cannot be a polyline is refused in words
+ok 256 - C-01: a polyline is one object of exact points, a repeated point is taken out, and what cannot be a polyline is refused in words
+  ---
+  duration_ms: 31.3182
+  type: 'test'
+  ...
+# Subtest: C-01: a polyline's points are moved, added and taken out one at a time, with the least a polyline can have kept
+ok 257 - C-01: a polyline's points are moved, added and taken out one at a time, with the least a polyline can have kept
+  ---
+  duration_ms: 3.6248
+  type: 'test'
+  ...
+# Subtest: C-02: the knots are clamped and uniform, the curve starts and ends at the first and last control point, and a straight row of control points is a straight line
+ok 258 - C-02: the knots are clamped and uniform, the curve starts and ends at the first and last control point, and a straight row of control points is a straight line
+  ---
+  duration_ms: 1.1718
+  type: 'test'
+  ...
+# Subtest: C-02: the curve is drawn within the spline's tolerance of the true curve, a smaller tolerance draws more pieces, and the ends are exact
+ok 259 - C-02: the curve is drawn within the spline's tolerance of the true curve, a smaller tolerance draws more pieces, and the ends are exact
+  ---
+  duration_ms: 466.0641
+  type: 'test'
+  ...
+# Subtest: C-02: a spline needs four control points and a tolerance between 0.01 and 100 mm, its points move, are added and taken out, and the least is kept
+ok 260 - C-02: a spline needs four control points and a tolerance between 0.01 and 100 mm, its points move, are added and taken out, and the least is kept
+  ---
+  duration_ms: 6.0576
+  type: 'test'
+  ...
+# Subtest: C-01 and C-02: both are drawn on the plan as marks that carry their own id, picked and boxed as one object, labelled, deleted and worded for undo
+ok 261 - C-01 and C-02: both are drawn on the plan as marks that carry their own id, picked and boxed as one object, labelled, deleted and worded for undo
+  ---
+  duration_ms: 26.6113
+  type: 'test'
+  ...
+# Subtest: C-01 and C-02: they are on layers like any object (hidden marks are gone, a locked layer refuses a change), and a copy, a move, a turn and a scale reach them exactly
+ok 262 - C-01 and C-02: they are on layers like any object (hidden marks are gone, a locked layer refuses a change), and a copy, a move, a turn and a scale reach them exactly
+  ---
+  duration_ms: 10.0154
+  type: 'test'
+  ...
+# Subtest: C-01 and C-02: the snaps see a polyline's points, middles and crossings, and a spline's two ends, and never a number that is not one
+ok 263 - C-01 and C-02: the snaps see a polyline's points, middles and crossings, and a spline's two ends, and never a number that is not one
+  ---
+  duration_ms: 3.1899
+  type: 'test'
+  ...
+# Subtest: C-01 and C-02: the DXF holds a polyline as one LWPOLYLINE with its vertices exact and a spline as one SPLINE with its control points, degree, knots and tolerance, and an unchanged drawing restores both
+ok 264 - C-01 and C-02: the DXF holds a polyline as one LWPOLYLINE with its vertices exact and a spline as one SPLINE with its control points, degree, knots and tolerance, and an unchanged drawing restores both
+  ---
+  duration_ms: 9.6049
+  type: 'test'
+  ...
+# Subtest: C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as straight pieces within a millimetre of the curve; what cannot be evaluated is named
+ok 265 - C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as straight pieces within a millimetre of the curve; what cannot be evaluated is named
+  ---
+  duration_ms: 49.1511
+  type: 'test'
+  ...
+# Subtest: C-01 and C-02: the reports say what each exchange carries: a DXF keeps both, IFC carries neither, and the DWG translator's handling of a SPLINE is not checked
+ok 266 - C-01 and C-02: the reports say what each exchange carries: a DXF keeps both, IFC carries neither, and the DWG translator's handling of a SPLINE is not checked
+  ---
+  duration_ms: 2.8499
+  type: 'test'
+  ...
+# Subtest: C-01, C-02, C-05, C-06: the restore preview counts polylines, splines, drawing layers and local origins among what the design being replaced and the backup hold
+ok 267 - C-01, C-02, C-05, C-06: the restore preview counts polylines, splines, drawing layers and local origins among what the design being replaced and the backup hold
+  ---
+  duration_ms: 3.8938
+  type: 'test'
+  ...
+# Subtest: C-06: an earlier design has the one default layer implied, round-trips byte for byte, and a design that adds a layer and removes it again is stored as it was
+ok 268 - C-06: an earlier design has the one default layer implied, round-trips byte for byte, and a design that adds a layer and removes it again is stored as it was
+  ---
+  duration_ms: 20.9979
+  type: 'test'
+  ...
+# Subtest: C-06: a layer needs a name that no other layer has (without regard to case), at most 60 characters and at most 100 layers; the default layer cannot be deleted and a layer that holds objects cannot either
+ok 269 - C-06: a layer needs a name that no other layer has (without regard to case), at most 60 characters and at most 100 layers; the default layer cannot be deleted and a layer that holds objects cannot either
+  ---
+  duration_ms: 29.2669
+  type: 'test'
+  ...
+# Subtest: C-06: an object is on the layer its record says; a door and a hosted dimension follow their wall until they are given a layer of their own
+ok 270 - C-06: an object is on the layer its record says; a door and a hosted dimension follow their wall until they are given a layer of their own
+  ---
+  duration_ms: 5.255
+  type: 'test'
+  ...
+# Subtest: C-06: hiding, showing, locking, unlocking, isolating and renaming a layer change no object: every record is byte for byte what it was, and so is every layer id
+ok 271 - C-06: hiding, showing, locking, unlocking, isolating and renaming a layer change no object: every record is byte for byte what it was, and so is every layer id
+  ---
+  duration_ms: 8.3696
+  type: 'test'
+  ...
+# Subtest: C-06: the plan does not draw what is on a hidden layer, and nothing that is computed from the design changes: rooms, quantities and the schedule are the same
+ok 272 - C-06: the plan does not draw what is on a hidden layer, and nothing that is computed from the design changes: rooms, quantities and the schedule are the same
+  ---
+  duration_ms: 71.359
+  type: 'test'
+  ...
+# Subtest: C-06: isolate shows one layer and hides the rest, show all puts every layer back, and the locks are left as they were
+ok 273 - C-06: isolate shows one layer and hides the rest, show all puts every layer back, and the locks are left as they were
+  ---
+  duration_ms: 7.558
+  type: 'test'
+  ...
+# Subtest: C-06: the marquee, a click and Select all of a kind do not take what is on a hidden layer, and a locked object is still taken; snaps do not land on a hidden wall
+ok 274 - C-06: the marquee, a click and Select all of a kind do not take what is on a hidden layer, and a locked object is still taken; snaps do not land on a hidden wall
+  ---
+  duration_ms: 13.8239
+  type: 'test'
+  ...
+# Subtest: C-06: an object on a locked layer cannot be changed, moved to another layer or deleted, the refusal names the object and the layer, and nothing else is refused
+ok 275 - C-06: an object on a locked layer cannot be changed, moved to another layer or deleted, the refusal names the object and the layer, and nothing else is refused
+  ---
+  duration_ms: 16.0693
+  type: 'test'
+  ...
+# Subtest: C-06: validation refuses a layer id that is not in the table, a table without the default layer, a repeated id or name; objects keep their layer id through save and reload
+ok 276 - C-06: validation refuses a layer id that is not in the table, a table without the default layer, a repeated id or name; objects keep their layer id through save and reload
+  ---
+  duration_ms: 8.68
+  type: 'test'
+  ...
+# Subtest: C-06: objects drawn with the tools go on the current layer, doors and hosted dimensions follow their wall, and a copy keeps the layer of what it was copied from
+ok 277 - C-06: objects drawn with the tools go on the current layer, doors and hosted dimensions follow their wall, and a copy keeps the layer of what it was copied from
+  ---
+  duration_ms: 6.6112
+  type: 'test'
+  ...
+# Subtest: C-06: a layer change is worded for undo and for the preview: 'change layers' when only the table changed, and a move to a layer names both layers
+ok 278 - C-06: a layer change is worded for undo and for the preview: 'change layers' when only the table changed, and a move to a layer names both layers
+  ---
+  duration_ms: 13.6503
+  type: 'test'
+  ...
+# Subtest: C-06: the layers panel's rows count what each layer holds and what is selected on it, a hidden or locked current layer is warned about, and a move says how many objects changed layer
+ok 279 - C-06: the layers panel's rows count what each layer holds and what is selected on it, a hidden or locked current layer is warned about, and a move says how many objects changed layer
+  ---
+  duration_ms: 5.6915
+  type: 'test'
+  ...
+# Subtest: the register prints each sheet's scale qualified by the paper it is drawn on
+ok 280 - the register prints each sheet's scale qualified by the paper it is drawn on
+  ---
+  duration_ms: 7.0202
+  type: 'test'
+  ...
+# Subtest: the same ratio on two paper sizes is two register entries, not one
+ok 281 - the same ratio on two paper sizes is two register entries, not one
+  ---
+  duration_ms: 0.8935
+  type: 'test'
+  ...
+# Subtest: repeated paper-scales are counted once in the scale summary
+ok 282 - repeated paper-scales are counted once in the scale summary
+  ---
+  duration_ms: 0.5527
+  type: 'test'
+  ...
+# Subtest: a scale bar is the same length on paper whatever the paper size, which is why the label carries it
+ok 283 - a scale bar is the same length on paper whatever the paper size, which is why the label carries it
+  ---
+  duration_ms: 0.4409
+  type: 'test'
+  ...
+# Subtest: a register refuses a scale and a paper size the sheet set does not define
+ok 284 - a register refuses a scale and a paper size the sheet set does not define
+  ---
+  duration_ms: 0.6199
+  type: 'test'
+  ...
+# Subtest: the register is a closed shape: a stored register with an unknown field is refused
+ok 285 - the register is a closed shape: a stored register with an unknown field is refused
+  ---
+  duration_ms: 2.3392
+  type: 'test'
+  ...
+# Subtest: the DXF writes each definition as a BLOCK with its shapes and one ATTDEF per attribute, and the shapes of an instance are not written as loose entities
+ok 286 - the DXF writes each definition as a BLOCK with its shapes and one ATTDEF per attribute, and the shapes of an instance are not written as loose entities
+  ---
+  duration_ms: 65.074
+  type: 'test'
+  ...
+# Subtest: an INSERT carries the instance's place, scale, turn and attribute values, and a point of the block lands where the design puts it
+ok 287 - an INSERT carries the instance's place, scale, turn and attribute values, and a point of the block lands where the design puts it
+  ---
+  duration_ms: 14.3951
+  type: 'test'
+  ...
+# Subtest: an unchanged drawing restores the design with its blocks exactly; a changed block makes it read as geometry, with the blocks read back
+ok 288 - an unchanged drawing restores the design with its blocks exactly; a changed block makes it read as geometry, with the blocks read back
+  ---
+  duration_ms: 28.5341
+  type: 'test'
+  ...
+# Subtest: a block read from a changed file is drawn where the file put it: the instance's shapes equal the original design's
+ok 289 - a block read from a changed file is drawn where the file put it: the instance's shapes equal the original design's
+  ---
+  duration_ms: 38.6941
+  type: 'test'
+  ...
+# Subtest: an INSERT that a block cannot hold is named and left out: a different scale in x and y, a mirrored one, an unknown block
+ok 290 - an INSERT that a block cannot hold is named and left out: a different scale in x and y, a mirrored one, an unknown block
+  ---
+  duration_ms: 29.6391
+  type: 'test'
+  ...
+# Subtest: a block name a DXF cannot hold is written safely and read back as written; two names that differ only by case stay two blocks
+ok 291 - a block name a DXF cannot hold is written safely and read back as written; two names that differ only by case stay two blocks
+  ---
+  duration_ms: 16.776
+  type: 'test'
+  ...
+# Subtest: the conversion reports say what each format does with blocks: IFC does not carry them, the DXF and DWG keep them as blocks, the sheet PDF draws them
+ok 292 - the conversion reports say what each format does with blocks: IFC does not carry them, the DXF and DWG keep them as blocks, the sheet PDF draws them
+  ---
+  duration_ms: 10.4356
+  type: 'test'
+  ...
+# Subtest: a changed file with blocks does not call its INSERTs skipped entities: they are read as block instances
+ok 293 - a changed file with blocks does not call its INSERTs skipped entities: they are read as block instances
+  ---
+  duration_ms: 13.9169
+  type: 'test'
+  ...
+# Subtest: I-01: every exported DXF entity carries AcDbEntity and its own subclass, and the file still round-trips
+ok 294 - I-01: every exported DXF entity carries AcDbEntity and its own subclass, and the file still round-trips
+  ---
+  duration_ms: 63.226
+  type: 'test'
+  ...
+# Subtest: C-06 DXF: a design with no layer table is written exactly as it was before layers (the recorded hashes are of the earlier exporter's output)
+ok 295 - C-06 DXF: a design with no layer table is written exactly as it was before layers (the recorded hashes are of the earlier exporter's output)
+  ---
+  duration_ms: 58.7056
+  type: 'test'
+  ...
+# Subtest: C-06 DXF: a design with layers is written one DXF layer per layer, each object on the layer it is on, a hidden layer frozen and a locked layer locked
+ok 296 - C-06 DXF: a design with layers is written one DXF layer per layer, each object on the layer it is on, a hidden layer frozen and a locked layer locked
+  ---
+  duration_ms: 51.319
+  type: 'test'
+  ...
+# Subtest: C-06 DXF: an unchanged drawing restores the whole design, layers, their states and what is on each, and the hidden and locked states are the design's own
+ok 297 - C-06 DXF: an unchanged drawing restores the whole design, layers, their states and what is on each, and the hidden and locked states are the design's own
+  ---
+  duration_ms: 13.5337
+  type: 'test'
+  ...
+# Subtest: C-06 DXF: a changed drawing brings each object back on the layer of its DXF layer's name, with the hidden and locked states, and the geometry as it was
+ok 298 - C-06 DXF: a changed drawing brings each object back on the layer of its DXF layer's name, with the hidden and locked states, and the geometry as it was
+  ---
+  duration_ms: 10.8856
+  type: 'test'
+  ...
+# Subtest: C-06 DXF: a file from another CAD application: layer 0 and General are the default layer, other names become layers, frozen and off are hidden, locked is locked
+ok 299 - C-06 DXF: a file from another CAD application: layer 0 and General are the default layer, other names become layers, frozen and off are hidden, locked is locked
+  ---
+  duration_ms: 2.2419
+  type: 'test'
+  ...
+# Subtest: C-06 DXF: a file with no layer other than 0 imports as it did before layers: no layer table
+ok 300 - C-06 DXF: a file with no layer other than 0 imports as it did before layers: no layer table
+  ---
+  duration_ms: 1.1679
+  type: 'test'
+  ...
+# Subtest: C-06 DXF: X-Ray's own LEVEL_ layers are the default layer when the file carries an X-Ray design, so a changed drawing of a design without layers imports as it did before
+ok 301 - C-06 DXF: X-Ray's own LEVEL_ layers are the default layer when the file carries an X-Ray design, so a changed drawing of a design without layers imports as it did before
+  ---
+  duration_ms: 12.0004
+  type: 'test'
+  ...
+# Subtest: C-06 DXF: at most 100 layers are made, a name is at most 60 characters and names that differ only in case are one layer, and the warnings say what happened
+ok 302 - C-06 DXF: at most 100 layers are made, a name is at most 60 characters and names that differ only in case are one layer, and the warnings say what happened
+  ---
+  duration_ms: 5.1697
+  type: 'test'
+  ...
+# Subtest: C-06 DXF: layer names are made safe for a CAD reader and kept apart, and the table lists each once
+ok 303 - C-06 DXF: layer names are made safe for a CAD reader and kept apart, and the table lists each once
+  ---
+  duration_ms: 5.3631
+  type: 'test'
+  ...
+# Subtest: C-06 DXF: the layer table is read from the text: names, frozen, off and locked, in any line ending, and not from anywhere else in the file
+ok 304 - C-06 DXF: the layer table is read from the text: names, frozen, off and locked, in any line ending, and not from anywhere else in the file
+  ---
+  duration_ms: 0.5154
+  type: 'test'
+  ...
+# Subtest: C-06 DXF: the report words the layer rule for a design with layers and leaves a design without them as it was; the PDF report counts what a hidden layer leaves off the sheet
+ok 305 - C-06 DXF: the report words the layer rule for a design with layers and leaves a design without them as it was; the PDF report counts what a hidden layer leaves off the sheet
+  ---
+  duration_ms: 12.4543
+  type: 'test'
+  ...
+# Subtest: C-06: what a tool draws goes on the current layer, and undo, redo, a restore, an import and the demonstration are not refused by a lock
+ok 306 - C-06: what a tool draws goes on the current layer, and undo, redo, a restore, an import and the demonstration are not refused by a lock
+  ---
+  duration_ms: 1.398
+  type: 'test'
+  ...
+# Subtest: C-06: deleting an object on a locked layer says so instead of rejecting unseen, and a fillet arc is on the layer of the line it rounds
+ok 307 - C-06: deleting an object on a locked layer says so instead of rejecting unseen, and a fillet arc is on the layer of the line it rounds
+  ---
+  duration_ms: 0.3527
+  type: 'test'
+  ...
+# Subtest: C-06, C-01, C-02: the snaps read the design without what is hidden, with a polyline's segments and a spline's ends
+ok 308 - C-06, C-01, C-02: the snaps read the design without what is hidden, with a polyline's segments and a spline's ends
+  ---
+  duration_ms: 0.1584
+  type: 'test'
+  ...
+# Subtest: C-01, C-02: the Polyline and Spline tools pick points, finish with Enter, a second click or the button, close a polyline, and draw the object on the current layer
+ok 309 - C-01, C-02: the Polyline and Spline tools pick points, finish with Enter, a second click or the button, close a polyline, and draw the object on the current layer
+  ---
+  duration_ms: 0.3785
+  type: 'test'
+  ...
+# Subtest: C-06, C-05, C-01, C-02: the Layers and Coordinates panels are mounted in the drawing column (the polyline and spline mount there shows nothing now: the editor is in the right-hand inspector), and the status bar reads the cursor in every system that applies
+ok 310 - C-06, C-05, C-01, C-02: the Layers and Coordinates panels are mounted in the drawing column (the polyline and spline mount there shows nothing now: the editor is in the right-hand inspector), and the status bar reads the cursor in every system that applies
+  ---
+  duration_ms: 0.2522
+  type: 'test'
+  ...
+# Subtest: C-06: what is on a hidden layer does not stay selected, and what is on a locked layer does
+ok 311 - C-06: what is on a hidden layer does not stay selected, and what is on a locked layer does
+  ---
+  duration_ms: 0.1477
+  type: 'test'
+  ...
+# Subtest: C-06, C-05, C-01, C-02: a panel's last message is shown only while the design is the revision it was made against, so an Undo or an import leaves no message that is no longer true
+ok 312 - C-06, C-05, C-01, C-02: a panel's last message is shown only while the design is the revision it was made against, so an Undo or an import leaves no message that is no longer true
+  ---
+  duration_ms: 7.6688
+  type: 'test'
+  ...
+# Subtest: a roof drawn after a deletion takes a name no other roof has, and the numbering is unchanged when nothing was deleted
+ok 313 - a roof drawn after a deletion takes a name no other roof has, and the numbering is unchanged when nothing was deleted
+  ---
+  duration_ms: 25.5191
+  type: 'test'
+  ...
+# Subtest: a slab drawn after a deletion takes a name no other slab has, and the numbering is unchanged when nothing was deleted
+ok 314 - a slab drawn after a deletion takes a name no other slab has, and the numbering is unchanged when nothing was deleted
+  ---
+  duration_ms: 5.0081
+  type: 'test'
+  ...
+# Subtest: a roof or slab someone renamed is respected, and a name used by a wall, slab or roof is never given twice
+ok 315 - a roof or slab someone renamed is respected, and a name used by a wall, slab or roof is never given twice
+  ---
+  duration_ms: 1.6703
+  type: 'test'
+  ...
+# Subtest: a door or window drawn after a deletion gets the next free mark, the same one every time, never a random one
+ok 316 - a door or window drawn after a deletion gets the next free mark, the same one every time, never a random one
+  ---
+  duration_ms: 2.5523
+  type: 'test'
+  ...
+# Subtest: marks are compared without regard to case, as the design asks them to be unique that way
+ok 317 - marks are compared without regard to case, as the design asks them to be unique that way
+  ---
+  duration_ms: 3.8322
+  type: 'test'
+  ...
+# Subtest: a grid line drawn after a deletion gets the next free label on its axis
+ok 318 - a grid line drawn after a deletion gets the next free label on its axis
+  ---
+  duration_ms: 3.6388
+  type: 'test'
+  ...
+# Subtest: grid letters carry on past Z instead of running into punctuation
+ok 319 - grid letters carry on past Z instead of running into punctuation
+  ---
+  duration_ms: 3.3327
+  type: 'test'
+  ...
+# Subtest: the drawing workspace names what it draws with these helpers and holds no count-based name or random mark
+ok 320 - the drawing workspace names what it draws with these helpers and holds no count-based name or random mark
+  ---
+  duration_ms: 1.8523
+  type: 'test'
+  ...
+# Subtest: records without free dimensions stay valid, and a free dimension validates and round-trips through the model
+ok 321 - records without free dimensions stay valid, and a free dimension validates and round-trips through the model
+  ---
+  duration_ms: 28.5237
+  type: 'test'
+  ...
+# Subtest: a free dimension must span at least 1 mm, sit on a real level, and have a unique identity
+ok 322 - a free dimension must span at least 1 mm, sit on a real level, and have a unique identity
+  ---
+  duration_ms: 4.5111
+  type: 'test'
+  ...
+# Subtest: the plan draws the measured length between the two points, along the line, not the wall length
+ok 323 - the plan draws the measured length between the two points, along the line, not the wall length
+  ---
+  duration_ms: 21.1011
+  type: 'test'
+  ...
+# Subtest: deleting the dimension removes it and leaves everything else
+ok 324 - deleting the dimension removes it and leaves everything else
+  ---
+  duration_ms: 2.4671
+  type: 'test'
+  ...
+# Subtest: an anchor resolves to the end of a wall or a line, the centre of a circle, and the centre and ends of a curve, and to nothing for an end the element does not have
+ok 325 - an anchor resolves to the end of a wall or a line, the centre of a circle, and the centre and ends of a curve, and to nothing for an end the element does not have
+  ---
+  duration_ms: 0.5478
+  type: 'test'
+  ...
+# Subtest: a picked point is matched to the element end under it, on its own level only, wall first, and a point the editor rounded still matches
+ok 326 - a picked point is matched to the element end under it, on its own level only, wall first, and a point the editor rounded still matches
+  ---
+  duration_ms: 0.5648
+  type: 'test'
+  ...
+# Subtest: following sets the dimension's points from the elements, leaves a fixed end alone, changes nothing a second time, and refuses a missing element or one on another level
+ok 327 - following sets the dimension's points from the elements, leaves a fixed end alone, changes nothing a second time, and refuses a missing element or one on another level
+  ---
+  duration_ms: 0.5871
+  type: 'test'
+  ...
+# Subtest: what an end follows is told in words, the dimensions that follow an element are found, and detaching keeps the points and drops the references
+ok 328 - what an end follows is told in words, the dimensions that follow an element are found, and detaching keeps the points and drops the references
+  ---
+  duration_ms: 0.6604
+  type: 'test'
+  ...
+# Subtest: C-12: a free dimension whose ends follow a wall reads the wall's new length when the wall is edited, and still follows after save and reload
+ok 329 - C-12: a free dimension whose ends follow a wall reads the wall's new length when the wall is edited, and still follows after save and reload
+  ---
+  duration_ms: 11.4721
+  type: 'test'
+  ...
+# Subtest: C-12: a free dimension with fixed points stays where it was picked when the wall moves, an end that follows moves, and a design with no references is unchanged by following
+ok 330 - C-12: a free dimension with fixed points stays where it was picked when the wall moves, an end that follows moves, and a design with no references is unchanged by following
+  ---
+  duration_ms: 6.6296
+  type: 'test'
+  ...
+# Subtest: C-12: a dimension may follow the end of a reference line, the centre of a circle and the ends of a curve
+ok 331 - C-12: a dimension may follow the end of a reference line, the centre of a circle and the ends of a curve
+  ---
+  duration_ms: 2.008
+  type: 'test'
+  ...
+# Subtest: C-12: a reference to an element that is not there, is on another level or has no such end is refused with a message, and so is an edit that would shrink a dimension below 1 mm
+ok 332 - C-12: a reference to an element that is not there, is on another level or has no such end is refused with a message, and so is an edit that would shrink a dimension below 1 mm
+  ---
+  duration_ms: 2.8505
+  type: 'test'
+  ...
+# Subtest: C-12: deleting an element takes the dimensions that follow it and nothing else, in the single delete, the batch delete and the preview, and the wall delete counts them
+ok 333 - C-12: deleting an element takes the dimensions that follow it and nothing else, in the single delete, the batch delete and the preview, and the wall delete counts them
+  ---
+  duration_ms: 3.2804
+  type: 'test'
+  ...
+# Subtest: C-12: a drawing recreated from a saved issue keeps a following dimension at the reading it was issued with, though the live wall has since moved
+ok 334 - C-12: a drawing recreated from a saved issue keeps a following dimension at the reading it was issued with, though the live wall has since moved
+  ---
+  duration_ms: 11.5686
+  type: 'test'
+  ...
+# Subtest: C-12: stopping a dimension following keeps its points, and the next edit of the wall leaves it where it was
+ok 335 - C-12: stopping a dimension following keeps its points, and the next edit of the wall leaves it where it was
+  ---
+  duration_ms: 3.1373
+  type: 'test'
+  ...
+# Subtest: exports RFC 7946 WGS84 LineString features and declares the millimetre anchor in foreign metadata
+ok 336 - exports RFC 7946 WGS84 LineString features and declares the millimetre anchor in foreign metadata
+  ---
+  duration_ms: 13.974
+  type: 'test'
+  ...
+# Subtest: imports its anchored features as additive reference lines and reverses the WGS84 local transform
+ok 337 - imports its anchored features as additive reference lines and reverses the WGS84 local transform
+  ---
+  duration_ms: 1.806
+  type: 'test'
+  ...
+# Subtest: maps the file anchor to the chosen target project origin
+ok 338 - maps the file anchor to the chosen target project origin
+  ---
+  duration_ms: 0.6955
+  type: 'test'
+  ...
+# Subtest: rejects an unanchored or differently profiled GeoJSON collection instead of guessing its local transform
+ok 339 - rejects an unanchored or differently profiled GeoJSON collection instead of guessing its local transform
+  ---
+  duration_ms: 1.769
+  type: 'test'
+  ...
+# Subtest: refuses invalid anchors, malformed coordinates, and local coordinates outside the model limit
+ok 340 - refuses invalid anchors, malformed coordinates, and local coordinates outside the model limit
+  ---
+  duration_ms: 1.5116
+  type: 'test'
+  ...
+# Subtest: rejects an over-limit GeoJSON text before parsing it
+ok 341 - rejects an over-limit GeoJSON text before parsing it
+  ---
+  duration_ms: 0.2466
+  type: 'test'
+  ...
+# Subtest: the browser exchange checks the GeoJSON file byte limit before reading file text
+ok 342 - the browser exchange checks the GeoJSON file byte limit before reading file text
+  ---
+  duration_ms: 1.8683
+  type: 'test'
+  ...
+# Subtest: rejects export when no authored reference line exists and caps features at the project limit
+ok 343 - rejects export when no authored reference line exists and caps features at the project limit
+  ---
+  duration_ms: 21.9946
+  type: 'test'
+  ...
+# Subtest: round-trips both stacks against a matching base revision
+ok 344 - round-trips both stacks against a matching base revision
+  ---
+  duration_ms: 11.0719
+  type: 'test'
+  ...
+# Subtest: rejects a stack whose base revision no longer matches the saved project
+ok 345 - rejects a stack whose base revision no longer matches the saved project
+  ---
+  duration_ms: 1.1847
+  type: 'test'
+  ...
+# Subtest: rejects a different project identity, corrupt JSON and malformed snapshots
+ok 346 - rejects a different project identity, corrupt JSON and malformed snapshots
+  ---
+  duration_ms: 0.3936
+  type: 'test'
+  ...
+# Subtest: caps the number of restored steps and keeps the most recent snapshots
+ok 347 - caps the number of restored steps and keeps the most recent snapshots
+  ---
+  duration_ms: 1.4859
+  type: 'test'
+  ...
+# Subtest: drops a redo snapshot before a same-size undo snapshot at the size cap
+ok 348 - drops a redo snapshot before a same-size undo snapshot at the size cap
+  ---
+  duration_ms: 1.123
+  type: 'test'
+  ...
+# Subtest: a history that cannot fit the size boundary is not written
+ok 349 - a history that cannot fit the size boundary is not written
+  ---
+  duration_ms: 0.162
+  type: 'test'
+  ...
+# Subtest: storage failures are contained: unreadable history is empty, unwritable history is not fatal
+ok 350 - storage failures are contained: unreadable history is empty, unwritable history is not fatal
+  ---
+  duration_ms: 0.2317
+  type: 'test'
+  ...
+# Subtest: the history key is project-scoped and URI-encoded
+ok 351 - the history key is project-scoped and URI-encoded
+  ---
+  duration_ms: 0.0981
+  type: 'test'
+  ...
+# Subtest: C-14: undo and redo work anywhere in the workspace that is not a text field
+ok 352 - C-14: undo and redo work anywhere in the workspace that is not a text field
+  ---
+  duration_ms: 0.8052
+  type: 'test'
+  ...
+# Subtest: C-14: an empty Exact entry field passes undo and redo through to the design history
+ok 353 - C-14: an empty Exact entry field passes undo and redo through to the design history
+  ---
+  duration_ms: 0.1728
+  type: 'test'
+  ...
+# Subtest: C-14: once a length is typed in the Exact entry field, the field keeps its own undo
+ok 354 - C-14: once a length is typed in the Exact entry field, the field keeps its own undo
+  ---
+  duration_ms: 0.1212
+  type: 'test'
+  ...
+# Subtest: C-14: every other text field keeps its own undo, empty or not
+ok 355 - C-14: every other text field keeps its own undo, empty or not
+  ---
+  duration_ms: 0.1289
+  type: 'test'
+  ...
+# Subtest: an external DXF is previewed as reference geometry: what it holds, its extent, what was skipped and what it replaces
+ok 356 - an external DXF is previewed as reference geometry: what it holds, its extent, what was skipped and what it replaces
+  ---
+  duration_ms: 20.7492
+  type: 'test'
+  ...
+# Subtest: an unchanged X-Ray DXF is previewed as the design it restores
+ok 357 - an unchanged X-Ray DXF is previewed as the design it restores
+  ---
+  duration_ms: 25.3046
+  type: 'test'
+  ...
+# Subtest: previewing changes nothing: the current design and the candidate are left as they were
+ok 358 - previewing changes nothing: the current design and the candidate are left as they were
+  ---
+  duration_ms: 2.4959
+  type: 'test'
+  ...
+# Subtest: the import confirmation carries the drawn preview, and the dialog shows it above the two choices
+ok 359 - the import confirmation carries the drawn preview, and the dialog shows it above the two choices
+  ---
+  duration_ms: 4.2543
+  type: 'test'
+  ...
+# Subtest: after an import is confirmed the CAD footer is usable again: its busy state is cleared by identity, not only while the revision is unchanged
+ok 360 - after an import is confirmed the CAD footer is usable again: its busy state is cleared by identity, not only while the revision is unchanged
+  ---
+  duration_ms: 1.8046
+  type: 'test'
+  ...
+# Subtest: the preview counts read as words: one circle, two lines
+ok 361 - the preview counts read as words: one circle, two lines
+  ---
+  duration_ms: 12.9657
+  type: 'test'
+  ...
+# Subtest: the confirmation sentence does not repeat the counts or the skipped list; the preview lists what the file could not bring, not what the DWG conversion reported
+ok 362 - the confirmation sentence does not repeat the counts or the skipped list; the preview lists what the file could not bring, not what the DWG conversion reported
+  ---
+  duration_ms: 1.6153
+  type: 'test'
+  ...
+# Subtest: the extent covers a circle's full diameter, not only its centre
+ok 363 - the extent covers a circle's full diameter, not only its centre
+  ---
+  duration_ms: 1.6001
+  type: 'test'
+  ...
+# Subtest: a design backup restore previews the incoming model and the current design before confirmation
+ok 364 - a design backup restore previews the incoming model and the current design before confirmation
+  ---
+  duration_ms: 3.7211
+  type: 'test'
+  ...
+# Subtest: every built-in rule set is a versioned contract with a source, an edition and requirements that name a real property of their category
+ok 365 - every built-in rule set is a versioned contract with a source, an edition and requirements that name a real property of their category
+  ---
+  duration_ms: 20.3559
+  type: 'test'
+  ...
+# Subtest: a design missing one required property fails the selected rule set with that exact finding
+ok 366 - a design missing one required property fails the selected rule set with that exact finding
+  ---
+  duration_ms: 1.2665
+  type: 'test'
+  ...
+# Subtest: the same design with the property filled passes, and says how much it checked
+ok 367 - the same design with the property filled passes, and says how much it checked
+  ---
+  duration_ms: 1.7671
+  type: 'test'
+  ...
+# Subtest: each finding names its element: the cost estimate lists every solid wall layer without a rate, and not the cavity
+ok 368 - each finding names its element: the cost estimate lists every solid wall layer without a rate, and not the cavity
+  ---
+  duration_ms: 2.8509
+  type: 'test'
+  ...
+# Subtest: the selected rule set is kept per project and anything unreadable reads as no selection
+ok 369 - the selected rule set is kept per project and anything unreadable reads as no selection
+  ---
+  duration_ms: 0.5964
+  type: 'test'
+  ...
+# Subtest: Checks > Review issues shows the rule set choice and its findings beside the design model check
+ok 370 - Checks > Review issues shows the rule set choice and its findings beside the design model check
+  ---
+  duration_ms: 7.0018
+  type: 'test'
+  ...
+# Subtest: the inspector finds the selected polyline or spline by its id and names it, and finds nothing for anything else
+ok 371 - the inspector finds the selected polyline or spline by its id and names it, and finds nothing for anything else
+  ---
+  duration_ms: 13.9717
+  type: 'test'
+  ...
+# Subtest: the editor shows a closed polyline: its count, length and state, a Closed box, and each point's two fields, with no heading of its own (the inspector's heading names it)
+ok 372 - the editor shows a closed polyline: its count, length and state, a Closed box, and each point's two fields, with no heading of its own (the inspector's heading names it)
+  ---
+  duration_ms: 115.263
+  type: 'test'
+  ...
+# Subtest: the editor shows a spline: its control points, its length, cubic and the tolerance with its limits
+ok 373 - the editor shows a spline: its control points, its length, cubic and the tolerance with its limits
+  ---
+  duration_ms: 26.2151
+  type: 'test'
+  ...
+# Subtest: the editor shows nothing when nothing, or something that is not a polyline or a spline, is selected
+ok 374 - the editor shows nothing when nothing, or something that is not a polyline or a spline, is selected
+  ---
+  duration_ms: 41.5675
+  type: 'test'
+  ...
+# Subtest: a long polyline is shown forty points at a time, with the range and the paging buttons
+ok 375 - a long polyline is shown forty points at a time, with the range and the paging buttons
+  ---
+  duration_ms: 26.6169
+  type: 'test'
+  ...
+# Subtest: a change that is not allowed (the editor is disabled while the design is blocked) leaves every field and button disabled
+ok 376 - a change that is not allowed (the editor is disabled while the design is blocked) leaves every field and button disabled
+  ---
+  duration_ms: 12.7579
+  type: 'test'
+  ...
+# Subtest: the right-hand inspector mounts the editor for a selected polyline or spline and names it, and the old place in the drawing column shows nothing
+ok 377 - the right-hand inspector mounts the editor for a selected polyline or spline and names it, and the old place in the drawing column shows nothing
+  ---
+  duration_ms: 3.1726
+  type: 'test'
+  ...
+# Subtest: a refusal is shown above the points, in a message that stays at the top of the inspector while it is scrolled: in a narrow column a point is tall, and a message under the list would be out of sight
+ok 378 - a refusal is shown above the points, in a message that stays at the top of the inspector while it is scrolled: in a narrow column a point is tall, and a message under the list would be out of sight
+  ---
+  duration_ms: 16.9129
+  type: 'test'
+  ...
+# Subtest: a point's two coordinate fields sit side by side and its two buttons under them, so a point is a short block in the narrow column and not a tall stack
+ok 379 - a point's two coordinate fields sit side by side and its two buttons under them, so a point is a short block in the narrow column and not a tall stack
+  ---
+  duration_ms: 0.8584
+  type: 'test'
+  ...
+# Subtest: a selected free dimension, wall dimension or arc is named in the inspector's heading, and nothing else is
+ok 380 - a selected free dimension, wall dimension or arc is named in the inspector's heading, and nothing else is
+  ---
+  duration_ms: 16.7489
+  type: 'test'
+  ...
+# Subtest: the inspector uses it: the heading chain ends with the curve, then the annotation, then the room, then Design settings
+ok 381 - the inspector uses it: the heading chain ends with the curve, then the annotation, then the room, then Design settings
+  ---
+  duration_ms: 1.5526
+  type: 'test'
+  ...
+# Subtest: recordDrawingIssue creates an initial current issue record with frozen layouts
+ok 382 - recordDrawingIssue creates an initial current issue record with frozen layouts
+  ---
+  duration_ms: 18.9604
+  type: 'test'
+  ...
+# Subtest: stale review is refused when recording an issue
+ok 383 - stale review is refused when recording an issue
+  ---
+  duration_ms: 1.4861
+  type: 'test'
+  ...
+# Subtest: recording a subsequent issue (Rev B) supersedes the prior issue and overlapping sheets
+ok 384 - recording a subsequent issue (Rev B) supersedes the prior issue and overlapping sheets
+  ---
+  duration_ms: 4.8124
+  type: 'test'
+  ...
+# Subtest: deleted or modified active sheets remain intact and retrievable in past issue records
+ok 385 - deleted or modified active sheets remain intact and retrievable in past issue records
+  ---
+  duration_ms: 3.1814
+  type: 'test'
+  ...
+# Subtest: three sequential issues maintain chronological supersession lineage
+ok 386 - three sequential issues maintain chronological supersession lineage
+  ---
+  duration_ms: 2.6633
+  type: 'test'
+  ...
+# Subtest: retrieveIssue returns undefined for nonexistent issue id
+ok 387 - retrieveIssue returns undefined for nonexistent issue id
+  ---
+  duration_ms: 0.9338
+  type: 'test'
+  ...
+# Subtest: modifying active sheet viewports or names does not mutate frozen historical issue layouts
+ok 388 - modifying active sheet viewports or names does not mutate frozen historical issue layouts
+  ---
+  duration_ms: 2.199
+  type: 'test'
+  ...
+# Subtest: validateProject rejects invalid or malformed issue records fail-closed
+ok 389 - validateProject rejects invalid or malformed issue records fail-closed
+  ---
+  duration_ms: 2.3552
+  type: 'test'
+  ...
+# Subtest: a single-sheet design can be issued
+ok 390 - a single-sheet design can be issued
+  ---
+  duration_ms: 13.2032
+  type: 'test'
+  ...
+# Subtest: sheets print in the design's managed order, not selection order
+ok 391 - sheets print in the design's managed order, not selection order
+  ---
+  duration_ms: 3.3484
+  type: 'test'
+  ...
+# Subtest: an explicit order is honoured when the caller asks for it
+ok 392 - an explicit order is honoured when the caller asks for it
+  ---
+  duration_ms: 1.8296
+  type: 'test'
+  ...
+# Subtest: a subset issues without dragging in the rest
+ok 393 - a subset issues without dragging in the rest
+  ---
+  duration_ms: 1.389
+  type: 'test'
+  ...
+# Subtest: an empty selection is refused
+ok 394 - an empty selection is refused
+  ---
+  duration_ms: 1.0149
+  type: 'test'
+  ...
+# Subtest: a duplicated sheet is refused rather than printed twice
+ok 395 - a duplicated sheet is refused rather than printed twice
+  ---
+  duration_ms: 0.5899
+  type: 'test'
+  ...
+# Subtest: a purpose is required and bounded
+ok 396 - a purpose is required and bounded
+  ---
+  duration_ms: 0.5954
+  type: 'test'
+  ...
+# Subtest: an archived sheet cannot be issued
+ok 397 - an archived sheet cannot be issued
+  ---
+  duration_ms: 0.9451
+  type: 'test'
+  ...
+# Subtest: an unknown sheet id is refused
+ok 398 - an unknown sheet id is refused
+  ---
+  duration_ms: 0.8381
+  type: 'test'
+  ...
+# Subtest: a review is refused once the design changes underneath it
+ok 399 - a review is refused once the design changes underneath it
+  ---
+  duration_ms: 1.0463
+  type: 'test'
+  ...
+# Subtest: a review is refused when one of its sheets was archived after review
+ok 400 - a review is refused when one of its sheets was archived after review
+  ---
+  duration_ms: 0.9046
+  type: 'test'
+  ...
+# Subtest: the register records position, identity and the issue's own revision
+ok 401 - the register records position, identity and the issue's own revision
+  ---
+  duration_ms: 3.42
+  type: 'test'
+  ...
+# Subtest: too many sheets in one issue is refused
+ok 402 - too many sheets in one issue is refused
+  ---
+  duration_ms: 0.7939
+  type: 'test'
+  ...
+# Subtest: the file name carries the project, revision and date, and is filesystem safe
+ok 403 - the file name carries the project, revision and date, and is filesystem safe
+  ---
+  duration_ms: 0.6241
+  type: 'test'
+  ...
+# Subtest: a project named only with punctuation still yields a usable file name
+ok 404 - a project named only with punctuation still yields a usable file name
+  ---
+  duration_ms: 0.4316
+  type: 'test'
+  ...
+# Subtest: an issue exports one page per sheet plus the register
+ok 405 - an issue exports one page per sheet plus the register
+  ---
+  duration_ms: 288.7061
+  type: 'test'
+  ...
+# Subtest: the register page is first
+ok 406 - the register page is first
+  ---
+  duration_ms: 99.4927
+  type: 'test'
+  ...
+# Subtest: a subset issues only the sheets selected
+ok 407 - a subset issues only the sheets selected
+  ---
+  duration_ms: 84.7746
+  type: 'test'
+  ...
+# Subtest: exporting a stale review is refused rather than producing a wrong issue
+ok 408 - exporting a stale review is refused rather than producing a wrong issue
+  ---
+  duration_ms: 2.1967
+  type: 'test'
+  ...
+# Subtest: the exported issue carries its purpose and revision in metadata
+ok 409 - the exported issue carries its purpose and revision in metadata
+  ---
+  duration_ms: 60.6023
+  type: 'test'
+  ...
+# Subtest: exporting does not mutate the stored design
+ok 410 - exporting does not mutate the stored design
+  ---
+  duration_ms: 105.5835
+  type: 'test'
+  ...
+# Subtest: sheets of mixed paper sizes issue together
+ok 411 - sheets of mixed paper sizes issue together
+  ---
+  duration_ms: 64.0099
+  type: 'test'
+  ...
+# Subtest: D-12: in an issue-set PDF a callout to a sheet in the same issue is a link to that sheet's page; one to a sheet outside the issue is drawn but goes nowhere
+ok 412 - D-12: in an issue-set PDF a callout to a sheet in the same issue is a link to that sheet's page; one to a sheet outside the issue is drawn but goes nowhere
+  ---
+  duration_ms: 400.6189
+  type: 'test'
+  ...
+# Subtest: D-12: a callout pinned to an older issued revision prints that revision and is not a link, because the older sheet is not in this PDF
+ok 413 - D-12: a callout pinned to an older issued revision prints that revision and is not a link, because the older sheet is not in this PDF
+  ---
+  duration_ms: 81.6884
+  type: 'test'
+  ...
+# Subtest: a sign-off needs both a name and limitations, both blank means none, and whitespace is tidied
+ok 414 - a sign-off needs both a name and limitations, both blank means none, and whitespace is tidied
+  ---
+  duration_ms: 1.3651
+  type: 'test'
+  ...
+# Subtest: the review carries the sign-off and the recorded issue freezes it with the time of issue; no sign-off leaves no key
+ok 415 - the review carries the sign-off and the recorded issue freezes it with the time of issue; no sign-off leaves no key
+  ---
+  duration_ms: 14.8432
+  type: 'test'
+  ...
+# Subtest: the issue register page and the recreated issued sheet both print the checker, the limitations and that the name is not verified
+ok 416 - the issue register page and the recreated issued sheet both print the checker, the limitations and that the name is not verified
+  ---
+  duration_ms: 727.9615
+  type: 'test'
+  ...
+# Subtest: an issue without a sign-off says so on both outputs instead of staying silent
+ok 417 - an issue without a sign-off says so on both outputs instead of staying silent
+  ---
+  duration_ms: 89.2891
+  type: 'test'
+  ...
+# Subtest: an issue records the design's polylines, splines and layer table with the rest of its geometry, and the saved record reads back as it was recorded
+ok 418 - an issue records the design's polylines, splines and layer table with the rest of its geometry, and the saved record reads back as it was recorded
+  ---
+  duration_ms: 30.6622
+  type: 'test'
+  ...
+# Subtest: an issue made on a design with no polylines, splines or layer table stores none of the three keys, so a plain issue is exactly what it was
+ok 419 - an issue made on a design with no polylines, splines or layer table stores none of the three keys, so a plain issue is exactly what it was
+  ---
+  duration_ms: 7.925
+  type: 'test'
+  ...
+# Subtest: a re-created earlier issue shows exactly what was issued: its polyline and spline, and the objects of its hidden layer still hidden, whatever the live design has done since
+ok 420 - a re-created earlier issue shows exactly what was issued: its polyline and spline, and the objects of its hidden layer still hidden, whatever the live design has done since
+  ---
+  duration_ms: 27.1762
+  type: 'test'
+  ...
+# Subtest: an issue recorded after objects could be put on layers but before the layer table was kept with an issue is refused with a sentence, not shown as if every layer were visible
+ok 421 - an issue recorded after objects could be put on layers but before the layer table was kept with an issue is refused with a sentence, not shown as if every layer were visible
+  ---
+  duration_ms: 10.8637
+  type: 'test'
+  ...
+# Subtest: a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden
+ok 422 - a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden
+  ---
+  duration_ms: 58.7186
+  type: 'test'
+  ...
+# Subtest: a layer renamed, locked or removed between two issues is a change of the layer and not of the objects on it
+ok 423 - a layer renamed, locked or removed between two issues is a change of the layer and not of the objects on it
+  ---
+  duration_ms: 44.1915
+  type: 'test'
+  ...
+# Subtest: the delta says what changed in a polyline in a sentence, however many points it has
+ok 424 - the delta says what changed in a polyline in a sentence, however many points it has
+  ---
+  duration_ms: 79.793
+  type: 'test'
+  ...
+# Subtest: two issues of the same polylines, splines and layers report nothing about them, and plain designs report no comparison as unavailable for them
+ok 425 - two issues of the same polylines, splines and layers report nothing about them, and plain designs report no comparison as unavailable for them
+  ---
+  duration_ms: 49.4426
+  type: 'test'
+  ...
+# Subtest: an object moved to another layer between two issues is reported with the layer names, in a wall as in a reference line
+ok 426 - an object moved to another layer between two issues is reported with the layer names, in a wall as in a reference line
+  ---
+  duration_ms: 21.8299
+  type: 'test'
+  ...
+# Subtest: the issued-versus-model check differs when a polyline, a spline or a free dimension was added after the issue, or a layer was shown or hidden: it misses nothing a sheet prints
+ok 427 - the issued-versus-model check differs when a polyline, a spline or a free dimension was added after the issue, or a layer was shown or hidden: it misses nothing a sheet prints
+  ---
+  duration_ms: 148.475
+  type: 'test'
+  ...
+# Subtest: every issue stores the free-dimension list, an empty one when the design has none, so a missing list means only that the issue was made before this rule
+ok 428 - every issue stores the free-dimension list, an empty one when the design has none, so a missing list means only that the issue was made before this rule
+  ---
+  duration_ms: 3.4607
+  type: 'test'
+  ...
+# Subtest: the delta lists free dimensions added, removed and changed when both issues recorded the list
+ok 429 - the delta lists free dimensions added, removed and changed when both issues recorded the list
+  ---
+  duration_ms: 13.9817
+  type: 'test'
+  ...
+# Subtest: when an issue was made before the rule the delta says so in one line under the drafting annotations and never assumes its list was empty
+ok 430 - when an issue was made before the rule the delta says so in one line under the drafting annotations and never assumes its list was empty
+  ---
+  duration_ms: 53.6255
+  type: 'test'
+  ...
+# Subtest: the live design always has its free-dimension list, an absent one meaning none: an issue compared with it is not called unrecorded for the design's sake
+ok 431 - the live design always has its free-dimension list, an absent one meaning none: an issue compared with it is not called unrecorded for the design's sake
+  ---
+  duration_ms: 47.0975
+  type: 'test'
+  ...
+# Subtest: the issued-versus-model check says free dimensions were not measured when the issue did not record the list, and never calls a free dimension drawn since added
+ok 432 - the issued-versus-model check says free dimensions were not measured when the issue did not record the list, and never calls a free dimension drawn since added
+  ---
+  duration_ms: 92.8249
+  type: 'test'
+  ...
+# Subtest: an issue freezes the references and the places of its callouts, as copies, and a design without them stores neither key
+ok 433 - an issue freezes the references and the places of its callouts, as copies, and a design without them stores neither key
+  ---
+  duration_ms: 31.6423
+  type: 'test'
+  ...
+# Subtest: what the design does to its references and places afterwards does not change what the issue froze
+ok 434 - what the design does to its references and places afterwards does not change what the issue froze
+  ---
+  duration_ms: 2.9848
+  type: 'test'
+  ...
+# Subtest: the callouts of a re-created issued sheet are the ones it was issued with: its own sheet's, with the target's printed number
+ok 435 - the callouts of a re-created issued sheet are the ones it was issued with: its own sheet's, with the target's printed number
+  ---
+  duration_ms: 5.7263
+  type: 'test'
+  ...
+# Subtest: a re-created callout says when its target has been replaced since
+ok 436 - a re-created callout says when its target has been replaced since
+  ---
+  duration_ms: 5.7563
+  type: 'test'
+  ...
+# Subtest: the re-created sheet's PDF prints its callouts, and without them prints none
+ok 437 - the re-created sheet's PDF prints its callouts, and without them prints none
+  ---
+  duration_ms: 453.9741
+  type: 'test'
+  ...
+# Subtest: the sheets panel shows the frozen callouts on an opened earlier issue and exports them
+ok 438 - the sheets panel shows the frozen callouts on an opened earlier issue and exports them
+  ---
+  duration_ms: 1.6028
+  type: 'test'
+  ...
+# Subtest: issued drawing survives live geometry, annotation, section and title changes and JSON persistence
+ok 439 - issued drawing survives live geometry, annotation, section and title changes and JSON persistence
+  ---
+  duration_ms: 43.1796
+  type: 'test'
+  ...
+# Subtest: historical rendering refuses incomplete and altered records without substituting the live model
+ok 440 - historical rendering refuses incomplete and altered records without substituting the live model
+  ---
+  duration_ms: 2.4926
+  type: 'test'
+  ...
+# Subtest: partial reissues only supersede their sheets and retain each successor through later releases
+ok 441 - partial reissues only supersede their sheets and retain each successor through later releases
+  ---
+  duration_ms: 6.5534
+  type: 'test'
+  ...
+# Subtest: an issue made on a design with no plot styles stores no plot styles key and an empty free-dimension list, and a record from before those fields still validates and reads back unchanged
+ok 442 - an issue made on a design with no plot styles stores no plot styles key and an empty free-dimension list, and a record from before those fields still validates and reads back unchanged
+  ---
+  duration_ms: 2.3226
+  type: 'test'
+  ...
+# Subtest: issued PDF preserves original geometry, metadata, dimensions and a recreated-file label
+ok 443 - issued PDF preserves original geometry, metadata, dimensions and a recreated-file label
+  ---
+  duration_ms: 496.4766
+  type: 'test'
+  ...
+# Subtest: superseded PDF carries a watermark and replacement reference, including A1 paper
+ok 444 - superseded PDF carries a watermark and replacement reference, including A1 paper
+  ---
+  duration_ms: 56.3737
+  type: 'test'
+  ...
+# Subtest: incomplete or tampered issue records cannot be exported
+ok 445 - incomplete or tampered issue records cannot be exported
+  ---
+  duration_ms: 1.5588
+  type: 'test'
+  ...
+# Subtest: PDF text: a recreated issued sheet is made when its revision, the revision that replaced it or its sign-off holds a character no font here can draw: each prints a question mark
+ok 446 - PDF text: a recreated issued sheet is made when its revision, the revision that replaced it or its sign-off holds a character no font here can draw: each prints a question mark
+  ---
+  duration_ms: 43.7368
+  type: 'test'
+  ...
+# Subtest: PDF font: a recreated issued sheet prints a macron and a tick as themselves in the stamp, the line naming its replacement and the sign-off, in the bold face and in the regular one
+ok 447 - PDF font: a recreated issued sheet prints a macron and a tick as themselves in the stamp, the line naming its replacement and the sign-off, in the bold face and in the regular one
+  ---
+  duration_ms: 121.5654
+  type: 'test'
+  ...
+# Subtest: PDF font: a recreated issued sheet is still made, in Helvetica, when the TrueType font cannot be loaded, and then prints the old character set
+ok 448 - PDF font: a recreated issued sheet is still made, in Helvetica, when the TrueType font cannot be loaded, and then prints the old character set
+  ---
+  duration_ms: 33.9344
+  type: 'test'
+  ...
+# Subtest: PDF layout: the sign-off line of a recreated issued sheet is inside the sheet frame, clear of the frame's bottom edge and of the scale bar, even at its longest, and the line naming the replacement stays in the margin below
+ok 449 - PDF layout: the sign-off line of a recreated issued sheet is inside the sheet frame, clear of the frame's bottom edge and of the scale bar, even at its longest, and the line naming the replacement stays in the margin below
+  ---
+  duration_ms: 251.8398
+  type: 'test'
+  ...
+# Subtest: walls are matched by where they are, not by id: the four outer walls are kept, the inner wall removed
+ok 450 - walls are matched by where they are, not by id: the four outer walls are kept, the inner wall removed
+  ---
+  duration_ms: 14.4577
+  type: 'test'
+  ...
+# Subtest: a wall drawn the other way round is the same wall; a wall moved by more than 1 mm is a removal and an addition
+ok 451 - a wall drawn the other way round is the same wall; a wall moved by more than 1 mm is a removal and an addition
+  ---
+  duration_ms: 6.3192
+  type: 'test'
+  ...
+# Subtest: the overlay draws kept elements as they are, removed ones red and dashed from the current design, added ones green
+ok 452 - the overlay draws kept elements as they are, removed ones red and dashed from the current design, added ones green
+  ---
+  duration_ms: 4.6411
+  type: 'test'
+  ...
+# Subtest: an opening is kept when its host wall is kept and it sits at the same place with the same size and kind
+ok 453 - an opening is kept when its host wall is kept and it sits at the same place with the same size and kind
+  ---
+  duration_ms: 8.473
+  type: 'test'
+  ...
+# Subtest: the review pane shows the changes overlay with its summary, beside the two drawings
+ok 454 - the review pane shows the changes overlay with its summary, beside the two drawings
+  ---
+  duration_ms: 1.9886
+  type: 'test'
+  ...
+# Subtest: legacy projects remain unassigned without inferred new work
+ok 455 - legacy projects remain unassigned without inferred new work
+  ---
+  duration_ms: 20.3261
+  type: 'test'
+  ...
+# Subtest: explicit transitions retain exact geometry, identity, metadata and revisions
+ok 456 - explicit transitions retain exact geometry, identity, metadata and revisions
+  ---
+  duration_ms: 8.9417
+  type: 'test'
+  ...
+# Subtest: all four supported entity kinds can be classified and explicitly cleared
+ok 457 - all four supported entity kinds can be classified and explicitly cleared
+  ---
+  duration_ms: 6.7333
+  type: 'test'
+  ...
+# Subtest: runtime malformed classifications fail closed without mutating the input
+ok 458 - runtime malformed classifications fail closed without mutating the input
+  ---
+  duration_ms: 3.3345
+  type: 'test'
+  ...
+# Subtest: unknown and unsupported identities cannot acquire lifecycle records
+ok 459 - unknown and unsupported identities cannot acquire lifecycle records
+  ---
+  duration_ms: 4.3787
+  type: 'test'
+  ...
+# Subtest: schedule counts only explicit classifications and resolves opening host levels
+ok 460 - schedule counts only explicit classifications and resolves opening host levels
+  ---
+  duration_ms: 2.9487
+  type: 'test'
+  ...
+# Subtest: new openings on demolished hosts produce warnings without geometry changes
+ok 461 - new openings on demolished hosts produce warnings without geometry changes
+  ---
+  duration_ms: 3.3391
+  type: 'test'
+  ...
+# Subtest: workspace revision and JSON persistence preserve lifecycle with project isolation
+ok 462 - workspace revision and JSON persistence preserve lifecycle with project isolation
+  ---
+  duration_ms: 3.4921
+  type: 'test'
+  ...
+# Subtest: model and schedule reject malformed persisted lifecycle without accepting a verified flag
+ok 463 - model and schedule reject malformed persisted lifecycle without accepting a verified flag
+  ---
+  duration_ms: 2.1258
+  type: 'test'
+  ...
+# Subtest: CSV includes every exact schedule row, identity and draft evidence flags
+ok 464 - CSV includes every exact schedule row, identity and draft evidence flags
+  ---
+  duration_ms: 2.8622
+  type: 'test'
+  ...
+# Subtest: CSV quotes commas, embedded quotes and multiline references without altering stored values
+ok 465 - CSV quotes commas, embedded quotes and multiline references without altering stored values
+  ---
+  duration_ms: 1.7302
+  type: 'test'
+  ...
+# Subtest: CSV neutralizes formula prefixes behind whitespace and control characters
+ok 466 - CSV neutralizes formula prefixes behind whitespace and control characters
+  ---
+  duration_ms: 7.4918
+  type: 'test'
+  ...
+# Subtest: lifecycle appearance gives each classification a distinct labeled color
+ok 467 - lifecycle appearance gives each classification a distinct labeled color
+  ---
+  duration_ms: 0.9835
+  type: 'test'
+  ...
+# Subtest: visible lifecycle counts are source-element counts scoped to level and roof visibility
+ok 468 - visible lifecycle counts are source-element counts scoped to level and roof visibility
+  ---
+  duration_ms: 22.5665
+  type: 'test'
+  ...
+# Subtest: assistant lifecycle edits preserve geometry and independently classify physical entities
+ok 469 - assistant lifecycle edits preserve geometry and independently classify physical entities
+  ---
+  duration_ms: 27.1237
+  type: 'test'
+  ...
+# Subtest: clearing lifecycle restores unassigned without removing the object or its hosted opening
+ok 470 - clearing lifecycle restores unassigned without removing the object or its hosted opening
+  ---
+  duration_ms: 3.2579
+  type: 'test'
+  ...
+# Subtest: lifecycle edit refuses stale project binding atomically
+ok 471 - lifecycle edit refuses stale project binding atomically
+  ---
+  duration_ms: 1.7542
+  type: 'test'
+  ...
+# Subtest: lifecycle edit refuses stale revision binding atomically
+ok 472 - lifecycle edit refuses stale revision binding atomically
+  ---
+  duration_ms: 3.4964
+  type: 'test'
+  ...
+# Subtest: invalid lifecycle status rejects the whole batch
+ok 473 - invalid lifecycle status rejects the whole batch
+  ---
+  duration_ms: 2.1437
+  type: 'test'
+  ...
+# Subtest: invalid lifecycle blank reference rejects the whole batch
+ok 474 - invalid lifecycle blank reference rejects the whole batch
+  ---
+  duration_ms: 1.5694
+  type: 'test'
+  ...
+# Subtest: invalid lifecycle oversized reference rejects the whole batch
+ok 475 - invalid lifecycle oversized reference rejects the whole batch
+  ---
+  duration_ms: 0.9782
+  type: 'test'
+  ...
+# Subtest: missing and nonphysical identities reject an earlier valid lifecycle operation atomically
+ok 476 - missing and nonphysical identities reject an earlier valid lifecycle operation atomically
+  ---
+  duration_ms: 2.4864
+  type: 'test'
+  ...
+# Subtest: issue review invalidates on lifecycle-only change and issued classifications remain frozen
+ok 477 - issue review invalidates on lifecycle-only change and issued classifications remain frozen
+  ---
+  duration_ms: 8.3724
+  type: 'test'
+  ...
+# Subtest: hash-bound parametric DXF roundtrip preserves lifecycle references and unassigned legacy elements
+ok 478 - hash-bound parametric DXF roundtrip preserves lifecycle references and unassigned legacy elements
+  ---
+  duration_ms: 19.3641
+  type: 'test'
+  ...
+# Subtest: coincident demolished and replacement walls refuse sync without changing the register or design
+ok 479 - coincident demolished and replacement walls refuse sync without changing the register or design
+  ---
+  duration_ms: 22.1563
+  type: 'test'
+  ...
+# Subtest: walls classified existing blocks material sync independently
+ok 480 - walls classified existing blocks material sync independently
+  ---
+  duration_ms: 11.5022
+  type: 'test'
+  ...
+# Subtest: walls classified new blocks material sync independently
+ok 481 - walls classified new blocks material sync independently
+  ---
+  duration_ms: 1.5459
+  type: 'test'
+  ...
+# Subtest: walls classified demolished blocks material sync independently
+ok 482 - walls classified demolished blocks material sync independently
+  ---
+  duration_ms: 1.1464
+  type: 'test'
+  ...
+# Subtest: walls classified repaired blocks material sync independently
+ok 483 - walls classified repaired blocks material sync independently
+  ---
+  duration_ms: 0.9584
+  type: 'test'
+  ...
+# Subtest: openings classified existing blocks material sync independently
+ok 484 - openings classified existing blocks material sync independently
+  ---
+  duration_ms: 1.4753
+  type: 'test'
+  ...
+# Subtest: openings classified new blocks material sync independently
+ok 485 - openings classified new blocks material sync independently
+  ---
+  duration_ms: 1.0129
+  type: 'test'
+  ...
+# Subtest: openings classified demolished blocks material sync independently
+ok 486 - openings classified demolished blocks material sync independently
+  ---
+  duration_ms: 0.8331
+  type: 'test'
+  ...
+# Subtest: openings classified repaired blocks material sync independently
+ok 487 - openings classified repaired blocks material sync independently
+  ---
+  duration_ms: 0.7823
+  type: 'test'
+  ...
+# Subtest: slabs classified existing blocks material sync independently
+ok 488 - slabs classified existing blocks material sync independently
+  ---
+  duration_ms: 0.8365
+  type: 'test'
+  ...
+# Subtest: slabs classified new blocks material sync independently
+ok 489 - slabs classified new blocks material sync independently
+  ---
+  duration_ms: 2.5782
+  type: 'test'
+  ...
+# Subtest: slabs classified demolished blocks material sync independently
+ok 490 - slabs classified demolished blocks material sync independently
+  ---
+  duration_ms: 0.8081
+  type: 'test'
+  ...
+# Subtest: slabs classified repaired blocks material sync independently
+ok 491 - slabs classified repaired blocks material sync independently
+  ---
+  duration_ms: 0.5777
+  type: 'test'
+  ...
+# Subtest: roofs classified existing blocks material sync independently
+ok 492 - roofs classified existing blocks material sync independently
+  ---
+  duration_ms: 0.6453
+  type: 'test'
+  ...
+# Subtest: roofs classified new blocks material sync independently
+ok 493 - roofs classified new blocks material sync independently
+  ---
+  duration_ms: 0.7944
+  type: 'test'
+  ...
+# Subtest: roofs classified demolished blocks material sync independently
+ok 494 - roofs classified demolished blocks material sync independently
+  ---
+  duration_ms: 0.6289
+  type: 'test'
+  ...
+# Subtest: roofs classified repaired blocks material sync independently
+ok 495 - roofs classified repaired blocks material sync independently
+  ---
+  duration_ms: 0.7551
+  type: 'test'
+  ...
+# Subtest: unclassified legacy design keeps its exact sync summary and calculated quantity
+ok 496 - unclassified legacy design keeps its exact sync summary and calculated quantity
+  ---
+  duration_ms: 3.2237
+  type: 'test'
+  ...
+# Subtest: a sound closed room reports nothing
+ok 497 - a sound closed room reports nothing
+  ---
+  duration_ms: 9.4965
+  type: 'test'
+  ...
+# Subtest: a wall drawn twice is a duplicate, in either direction, and says what that costs
+ok 498 - a wall drawn twice is a duplicate, in either direction, and says what that costs
+  ---
+  duration_ms: 3.4185
+  type: 'test'
+  ...
+# Subtest: walls overlapping along one line are reported with the length; walls that only meet at an end are not
+ok 499 - walls overlapping along one line are reported with the length; walls that only meet at an end are not
+  ---
+  duration_ms: 1.7354
+  type: 'test'
+  ...
+# Subtest: a demolished wall and the new wall that replaces it may share a line
+ok 500 - a demolished wall and the new wall that replaces it may share a line
+  ---
+  duration_ms: 0.2474
+  type: 'test'
+  ...
+# Subtest: a room with a wall missing on one side is open and names the side; a room with no walls says so
+ok 501 - a room with a wall missing on one side is open and names the side; a room with no walls says so
+  ---
+  duration_ms: 0.4888
+  type: 'test'
+  ...
+# Subtest: a room on another level is not judged by this level's walls
+ok 502 - a room on another level is not judged by this level's walls
+  ---
+  duration_ms: 0.2041
+  type: 'test'
+  ...
+# Subtest: a room that looks closed to the four-direction test but is open at a corner is found, with the break named in mm
+ok 503 - a room that looks closed to the four-direction test but is open at a corner is found, with the break named in mm
+  ---
+  duration_ms: 1.3493
+  type: 'test'
+  ...
+# Subtest: a gap smaller than half the wall thickness is closed by the walls themselves, and so is a corner that overshoots
+ok 504 - a gap smaller than half the wall thickness is closed by the walls themselves, and so is a corner that overshoots
+  ---
+  duration_ms: 2.0995
+  type: 'test'
+  ...
+# Subtest: a wall that stops short of the BODY of another wall (a T junction that does not touch) is measured against that wall
+ok 505 - a wall that stops short of the BODY of another wall (a T junction that does not touch) is measured against that wall
+  ---
+  duration_ms: 1.6196
+  type: 'test'
+  ...
+# Subtest: the demonstration design reports nothing
+ok 506 - the demonstration design reports nothing
+  ---
+  duration_ms: 13.8686
+  type: 'test'
+  ...
+# Subtest: a room tag placed inside a wall is named, not reported as an open room
+ok 507 - a room tag placed inside a wall is named, not reported as an open room
+  ---
+  duration_ms: 0.2568
+  type: 'test'
+  ...
+# Subtest: a duplicate wall says what the design quantities take, measured, and that the plan and the exports contain both
+ok 508 - a duplicate wall says what the design quantities take, measured, and that the plan and the exports contain both
+  ---
+  duration_ms: 19.3642
+  type: 'test'
+  ...
+# Subtest: overlapping walls report the overlap length, what the design quantities count for each, and what the exports add up to
+ok 509 - overlapping walls report the overlap length, what the design quantities count for each, and what the exports add up to
+  ---
+  duration_ms: 1.5115
+  type: 'test'
+  ...
+# Subtest: two slabs that overlap are found with the area counted twice; touching slabs, separate heights and replacement pairs are not
+ok 510 - two slabs that overlap are found with the area counted twice; touching slabs, separate heights and replacement pairs are not
+  ---
+  duration_ms: 1.0183
+  type: 'test'
+  ...
+# Subtest: two roofs on one level and one height that overlap in plan are found with the shared plan area
+ok 511 - two roofs on one level and one height that overlap in plan are found with the shared plan area
+  ---
+  duration_ms: 0.3778
+  type: 'test'
+  ...
+# Subtest: a room outside every floor slab is named when slabs exist; a design with no slabs at all is not nagged
+ok 512 - a room outside every floor slab is named when slabs exist; a design with no slabs at all is not nagged
+  ---
+  duration_ms: 1.0022
+  type: 'test'
+  ...
+# Subtest: a wall whose layers are all voids has no material to count and says so
+ok 513 - a wall whose layers are all voids has no material to count and says so
+  ---
+  duration_ms: 0.1281
+  type: 'test'
+  ...
+# Subtest: a slab that crosses itself is refused by the loader and explained by edge, with the crossing point
+ok 514 - a slab that crosses itself is refused by the loader and explained by edge, with the crossing point
+  ---
+  duration_ms: 4.519
+  type: 'test'
+  ...
+# Subtest: an opening that does not fit its wall is explained with where it runs and how long the wall is
+ok 515 - an opening that does not fit its wall is explained with where it runs and how long the wall is
+  ---
+  duration_ms: 1.7092
+  type: 'test'
+  ...
+# Subtest: several problems are listed together, where the loader would name only the first
+ok 516 - several problems are listed together, where the loader would name only the first
+  ---
+  duration_ms: 1.603
+  type: 'test'
+  ...
+# Subtest: a value the loader rejects by type is named by element and field, not as a bare list of numbers
+ok 517 - a value the loader rejects by type is named by element and field, not as a bare list of numbers
+  ---
+  duration_ms: 2.7299
+  type: 'test'
+  ...
+# Subtest: text that is not JSON, and a record that is not an object, are said plainly; a sound design needs no explanation
+ok 518 - text that is not JSON, and a record that is not an object, are said plainly; a sound design needs no explanation
+  ---
+  duration_ms: 1.3553
+  type: 'test'
+  ...
+# Subtest: a demolished wall no longer encloses a room, even though the app still draws it
+ok 519 - a demolished wall no longer encloses a room, even though the app still draws it
+  ---
+  duration_ms: 0.2256
+  type: 'test'
+  ...
+# Subtest: the numbers a finding reports are the numbers the quantities hold: a wall of another height changes the drawn area
+ok 520 - the numbers a finding reports are the numbers the quantities hold: a wall of another height changes the drawn area
+  ---
+  duration_ms: 0.5384
+  type: 'test'
+  ...
+# Subtest: every line the screen draws is drawn in the PDF with its declared width (within the legible band) and its declared colour
+ok 521 - every line the screen draws is drawn in the PDF with its declared width (within the legible band) and its declared colour
+  ---
+  duration_ms: 176.7035
+  type: 'test'
+  ...
+# Subtest: line weights do not collapse in the PDF, no stroke has a zero width, and the screen draws each primitive at its declared width
+ok 522 - line weights do not collapse in the PDF, no stroke has a zero width, and the screen draws each primitive at its declared width
+  ---
+  duration_ms: 47.6604
+  type: 'test'
+  ...
+# Subtest: C-13: every mark the screen draws, not only lines, is in the PDF with its width, stroke colour, fill colour and text size
+ok 523 - C-13: every mark the screen draws, not only lines, is in the PDF with its width, stroke colour, fill colour and text size
+  ---
+  duration_ms: 42.9711
+  type: 'test'
+  ...
+# Subtest: C-13: every mark the drawing makes names the role a plot style can address
+ok 524 - C-13: every mark the drawing makes names the role a plot style can address
+  ---
+  duration_ms: 16.2762
+  type: 'test'
+  ...
+# Subtest: C-13: a record with no plot styles stays valid; declared styles validate and round-trip; vague or out-of-range ones are refused
+ok 525 - C-13: a record with no plot styles stays valid; declared styles validate and round-trip; vague or out-of-range ones are refused
+  ---
+  duration_ms: 4.874
+  type: 'test'
+  ...
+# Subtest: C-13: declared colour and paper weight reach the PDF for the role they name, in points, without the legible-band clamp
+ok 526 - C-13: declared colour and paper weight reach the PDF for the role they name, in points, without the legible-band clamp
+  ---
+  duration_ms: 20.5839
+  type: 'test'
+  ...
+# Subtest: C-13: roles that are not declared keep the default style, and an empty table changes nothing
+ok 527 - C-13: roles that are not declared keep the default style, and an empty table changes nothing
+  ---
+  duration_ms: 99.4055
+  type: 'test'
+  ...
+# Subtest: C-13: the on-screen paper preview and the PDF draw the same declared style (one path through viewportBox)
+ok 528 - C-13: the on-screen paper preview and the PDF draw the same declared style (one path through viewportBox)
+  ---
+  duration_ms: 2.6547
+  type: 'test'
+  ...
+# Subtest: C-13: the declared table travels with the PDF, so a printed sheet can be checked against what was declared
+ok 529 - C-13: the declared table travels with the PDF, so a printed sheet can be checked against what was declared
+  ---
+  duration_ms: 66.1342
+  type: 'test'
+  ...
+# Subtest: C-13: Undo names a plot-style change, and a settings change that is not one keeps its old name
+ok 530 - C-13: Undo names a plot-style change, and a settings change that is not one keeps its old name
+  ---
+  duration_ms: 1.4062
+  type: 'test'
+  ...
+# Subtest: C-13: a drawing recreated from a saved issue keeps the plot styles and free dimensions it was issued with, and plots the same marks as the sheet that was issued
+ok 531 - C-13: a drawing recreated from a saved issue keeps the plot styles and free dimensions it was issued with, and plots the same marks as the sheet that was issued
+  ---
+  duration_ms: 54.1628
+  type: 'test'
+  ...
+# Subtest: C-13: the issued PDF set names the declared plot styles in its keywords, and an issue made without any says nothing about them
+ok 532 - C-13: the issued PDF set names the declared plot styles in its keywords, and an issue made without any says nothing about them
+  ---
+  duration_ms: 69.8406
+  type: 'test'
+  ...
+# Subtest: C-13: all ten roles reach the PDF across views and scales: level lines in a section and an elevation, drawn lines, circles and arcs, at 1:50, 1:100 and 1:200
+ok 533 - C-13: all ten roles reach the PDF across views and scales: level lines in a section and an elevation, drawn lines, circles and arcs, at 1:50, 1:100 and 1:200
+  ---
+  duration_ms: 58.6999
+  type: 'test'
+  ...
+# Subtest: clicking just beyond a wall joins its endpoint instead of leaving an extension gap
+ok 534 - clicking just beyond a wall joins its endpoint instead of leaving an extension gap
+  ---
+  duration_ms: 9.1854
+  type: 'test'
+  ...
+# Subtest: extension remains available away from endpoints or when endpoint snaps are disabled
+ok 535 - extension remains available away from endpoints or when endpoint snaps are disabled
+  ---
+  duration_ms: 0.5929
+  type: 'test'
+  ...
+# Subtest: a return started just beyond the first wall still closes into a measurable room
+ok 536 - a return started just beyond the first wall still closes into a measurable room
+  ---
+  duration_ms: 7.7861
+  type: 'test'
+  ...
+# Subtest: T-12: a design line is model-derived and says whether it is in the register before any sync
+ok 537 - T-12: a design line is model-derived and says whether it is in the register before any sync
+  ---
+  duration_ms: 38.007
+  type: 'test'
+  ...
+# Subtest: T-12: after a sync every line is review-pending, and reviewing one row changes only that line
+ok 538 - T-12: after a sync every line is review-pending, and reviewing one row changes only that line
+  ---
+  duration_ms: 18.4387
+  type: 'test'
+  ...
+# Subtest: T-12: a changed design makes the registered rows out of date rather than silently current
+ok 539 - T-12: a changed design makes the registered rows out of date rather than silently current
+  ---
+  duration_ms: 13.5521
+  type: 'test'
+  ...
+# Subtest: retained aperture plan has jamb boundaries and explicit void label without fixture swing or glazing bars
+ok 540 - retained aperture plan has jamb boundaries and explicit void label without fixture swing or glazing bars
+  ---
+  duration_ms: 11.5541
+  type: 'test'
+  ...
+# Subtest: retained aperture elevation is visibly unfilled and labelled instead of a door/window fixture
+ok 541 - retained aperture elevation is visibly unfilled and labelled instead of a door/window fixture
+  ---
+  duration_ms: 0.76
+  type: 'test'
+  ...
+# Subtest: door-height and elevated window apertures retain exact solid cuts with no fixture mesh
+ok 542 - door-height and elevated window apertures retain exact solid cuts with no fixture mesh
+  ---
+  duration_ms: 13.5958
+  type: 'test'
+  ...
+# Subtest: IFC aperture emits a semantic wall void without any fixture or fill relation
+ok 543 - IFC aperture emits a semantic wall void without any fixture or fill relation
+  ---
+  duration_ms: 1.9016
+  type: 'test'
+  ...
+# Subtest: legacy doors continue to have fixtures, swing annotations and IFC fill relations
+ok 544 - legacy doors continue to have fixtures, swing annotations and IFC fill relations
+  ---
+  duration_ms: 3.5414
+  type: 'test'
+  ...
+# Subtest: retain-void preserves the authored cut in both stages without inventing solid, infill or fixture quantities
+ok 545 - retain-void preserves the authored cut in both stages without inventing solid, infill or fixture quantities
+  ---
+  duration_ms: 25.9098
+  type: 'test'
+  ...
+# Subtest: missing or cleared disposition blocks retained-host stages and invalidates a previously reviewed basis
+ok 546 - missing or cleared disposition blocks retained-host stages and invalidates a previously reviewed basis
+  ---
+  duration_ms: 1.4805
+  type: 'test'
+  ...
+# Subtest: disposition rejects invalid reference, unsupported kind, wrong lifecycle and missing identities atomically
+ok 547 - disposition rejects invalid reference, unsupported kind, wrong lifecycle and missing identities atomically
+  ---
+  duration_ms: 5.044
+  type: 'test'
+  ...
+# Subtest: changing demolition status clears obsolete void disposition without removing geometry
+ok 548 - changing demolition status clears obsolete void disposition without removing geometry
+  ---
+  duration_ms: 0.5964
+  type: 'test'
+  ...
+# Subtest: assistant edit enforces project/revision bindings, atomic failure and explicit disposition notices
+ok 549 - assistant edit enforces project/revision bindings, atomic failure and explicit disposition notices
+  ---
+  duration_ms: 2.7027
+  type: 'test'
+  ...
+# Subtest: authored disposition survives project persistence and parametric DXF exchange
+ok 550 - authored disposition survives project persistence and parametric DXF exchange
+  ---
+  duration_ms: 8.7593
+  type: 'test'
+  ...
+# Subtest: a demolished host removes its aperture despite retained-void intent on the removed fixture
+ok 551 - a demolished host removes its aperture despite retained-void intent on the removed fixture
+  ---
+  duration_ms: 0.5925
+  type: 'test'
+  ...
+# Subtest: the register records added, removed and changed entities with a box each
+ok 552 - the register records added, removed and changed entities with a box each
+  ---
+  duration_ms: 16.0957
+  type: 'test'
+  ...
+# Subtest: a changed entity box is the union of its old and new extent, so it is never too small
+ok 553 - a changed entity box is the union of its old and new extent, so it is never too small
+  ---
+  duration_ms: 1.0458
+  type: 'test'
+  ...
+# Subtest: a new wall is in the register only as an addition, with no baseline box
+ok 554 - a new wall is in the register only as an addition, with no baseline box
+  ---
+  duration_ms: 0.7288
+  type: 'test'
+  ...
+# Subtest: a removed wall is measured in the revision that still holds it
+ok 555 - a removed wall is measured in the revision that still holds it
+  ---
+  duration_ms: 0.8399
+  type: 'test'
+  ...
+# Subtest: a wall demolished by lifecycle is clouded where it was, not where the later model still lists it
+ok 556 - a wall demolished by lifecycle is clouded where it was, not where the later model still lists it
+  ---
+  duration_ms: 1.435
+  type: 'test'
+  ...
+# Subtest: an entity whose host wall is absent is named as unmeasured, never boxed at zero
+ok 557 - an entity whose host wall is absent is named as unmeasured, never boxed at zero
+  ---
+  duration_ms: 0.5716
+  type: 'test'
+  ...
+# Subtest: an opening is measured from its centre offset, not from its left edge
+ok 558 - an opening is measured from its centre offset, not from its left edge
+  ---
+  duration_ms: 0.2555
+  type: 'test'
+  ...
+# Subtest: a wall box opens by half the wall build-up, so the cloud clears the drawn face
+ok 559 - a wall box opens by half the wall build-up, so the cloud clears the drawn face
+  ---
+  duration_ms: 0.2694
+  type: 'test'
+  ...
+# Subtest: a cloud outline is closed and its scallops enclose the box they were drawn for
+ok 560 - a cloud outline is closed and its scallops enclose the box they were drawn for
+  ---
+  duration_ms: 0.5327
+  type: 'test'
+  ...
+# Subtest: scallop size changes the count, and the outline stays inside one scallop of the box
+ok 561 - scallop size changes the count, and the outline stays inside one scallop of the box
+  ---
+  duration_ms: 0.2108
+  type: 'test'
+  ...
+# Subtest: the cloud outline refuses a box or a scallop size it cannot draw
+ok 562 - the cloud outline refuses a box or a scallop size it cannot draw
+  ---
+  duration_ms: 0.3191
+  type: 'test'
+  ...
+# Subtest: clouds are padded clear of the entity and carry the box they enclose
+ok 563 - clouds are padded clear of the entity and carry the box they enclose
+  ---
+  duration_ms: 1.2816
+  type: 'test'
+  ...
+# Subtest: the same register always produces the same clouds, in the same order
+ok 564 - the same register always produces the same clouds, in the same order
+  ---
+  duration_ms: 1.0664
+  type: 'test'
+  ...
+# Subtest: every cloud and mark is drawn for one level and one viewport
+ok 565 - every cloud and mark is drawn for one level and one viewport
+  ---
+  duration_ms: 8.6073
+  type: 'test'
+  ...
+# Subtest: a level with no changes produces no clouds rather than a hidden layer
+ok 566 - a level with no changes produces no clouds rather than a hidden layer
+  ---
+  duration_ms: 0.8628
+  type: 'test'
+  ...
+# Subtest: a delta mark is anchored clear of its cloud, above the top-left corner
+ok 567 - a delta mark is anchored clear of its cloud, above the top-left corner
+  ---
+  duration_ms: 0.7051
+  type: 'test'
+  ...
+# Subtest: an empty revision label still produces a mark rather than a dangling symbol
+ok 568 - an empty revision label still produces a mark rather than a dangling symbol
+  ---
+  duration_ms: 0.1228
+  type: 'test'
+  ...
+# Subtest: boundary boxes come from the authored polygon
+ok 569 - boundary boxes come from the authored polygon
+  ---
+  duration_ms: 0.0656
+  type: 'test'
+  ...
+# Subtest: identical revisions produce zero delta, zero variance, and hasChanges=false
+ok 570 - identical revisions produce zero delta, zero variance, and hasChanges=false
+  ---
+  duration_ms: 46.0905
+  type: 'test'
+  ...
+# Subtest: detects added, removed, and modified sheets with descriptive reason strings
+ok 571 - detects added, removed, and modified sheets with descriptive reason strings
+  ---
+  duration_ms: 14.7182
+  type: 'test'
+  ...
+# Subtest: detects added, removed, and altered walls with coordinate and layer details
+ok 572 - detects added, removed, and altered walls with coordinate and layer details
+  ---
+  duration_ms: 3.5012
+  type: 'test'
+  ...
+# Subtest: detects added, removed, and modified doors and windows
+ok 573 - detects added, removed, and modified doors and windows
+  ---
+  duration_ms: 2.2524
+  type: 'test'
+  ...
+# Subtest: computes quantity variance table with exact deltas, percentages, and statuses
+ok 574 - computes quantity variance table with exact deltas, percentages, and statuses
+  ---
+  duration_ms: 11.4908
+  type: 'test'
+  ...
+# Subtest: safely handles legacy issue records without snapshots
+ok 575 - safely handles legacy issue records without snapshots
+  ---
+  duration_ms: 1.7056
+  type: 'test'
+  ...
+# Subtest: comparison functions are pure and do not mutate baseline or target inputs
+ok 576 - comparison functions are pure and do not mutate baseline or target inputs
+  ---
+  duration_ms: 8.9563
+  type: 'test'
+  ...
+# Subtest: detects moved openings, equal-area slab moves, roof pitches and level elevations
+ok 577 - detects moved openings, equal-area slab moves, roof pitches and level elevations
+  ---
+  duration_ms: 41.7075
+  type: 'test'
+  ...
+# Subtest: issued-to-WIP comparison detects viewport placement and preserves sheet identity
+ok 578 - issued-to-WIP comparison detects viewport placement and preserves sheet identity
+  ---
+  duration_ms: 19.6966
+  type: 'test'
+  ...
+# Subtest: a new quantity has no percentage baseline
+ok 579 - a new quantity has no percentage baseline
+  ---
+  duration_ms: 6.2859
+  type: 'test'
+  ...
+# Subtest: two issued revisions report added, removed and changed geometry by element
+ok 580 - two issued revisions report added, removed and changed geometry by element
+  ---
+  duration_ms: 67.4537
+  type: 'test'
+  ...
+# Subtest: the quantity variance table carries exact baseline, target, variance and status per row
+ok 581 - the quantity variance table carries exact baseline, target, variance and status per row
+  ---
+  duration_ms: 22.6062
+  type: 'test'
+  ...
+# Subtest: comparing the working design ignores key order in otherwise identical elements
+ok 582 - comparing the working design ignores key order in otherwise identical elements
+  ---
+  duration_ms: 22.124
+  type: 'test'
+  ...
+# Subtest: comparing issues leaves both stored issue records unchanged
+ok 583 - comparing issues leaves both stored issue records unchanged
+  ---
+  duration_ms: 18.2427
+  type: 'test'
+  ...
+# Subtest: alignment rotates about model origin then translates in millimetres
+ok 584 - alignment rotates about model origin then translates in millimetres
+  ---
+  duration_ms: 2.1714
+  type: 'test'
+  ...
+# Subtest: overlay bounds enclose translated and rotated baseline alongside target
+ok 585 - overlay bounds enclose translated and rotated baseline alongside target
+  ---
+  duration_ms: 0.5196
+  type: 'test'
+  ...
+# Subtest: plan projection and visual emphasis never mutate saved geometry
+ok 586 - plan projection and visual emphasis never mutate saved geometry
+  ---
+  duration_ms: 30.2771
+  type: 'test'
+  ...
+# Subtest: empty and extreme valid alignment still yields a finite positive preview box
+ok 587 - empty and extreme valid alignment still yields a finite positive preview box
+  ---
+  duration_ms: 0.2612
+  type: 'test'
+  ...
+# Subtest: D-10: alignment values keep their sign and are clamped to the stated range, never stored raw
+ok 588 - D-10: alignment values keep their sign and are clamped to the stated range, never stored raw
+  ---
+  duration_ms: 0.26
+  type: 'test'
+  ...
+# Subtest: T-05: a pitched roof's sloped area exceeds its projected plan area by the pitch factor
+ok 589 - T-05: a pitched roof's sloped area exceeds its projected plan area by the pitch factor
+  ---
+  duration_ms: 19.202
+  type: 'test'
+  ...
+# Subtest: T-05: a flat roof has the same sloped and projected area
+ok 590 - T-05: a flat roof has the same sloped and projected area
+  ---
+  duration_ms: 1.461
+  type: 'test'
+  ...
+# Subtest: T-05: the register quantity is the sloped area and the breakdown states both bases on the roof line only
+ok 591 - T-05: the register quantity is the sloped area and the breakdown states both bases on the roof line only
+  ---
+  duration_ms: 32.2288
+  type: 'test'
+  ...
+# Subtest: Enter and Space open a callout, and no other key does
+ok 592 - Enter and Space open a callout, and no other key does
+  ---
+  duration_ms: 0.8649
+  type: 'test'
+  ...
+# Subtest: a callout's spoken name says what it opens, at which revision, and why it cannot be opened when it cannot
+ok 593 - a callout's spoken name says what it opens, at which revision, and why it cannot be opened when it cannot
+  ---
+  duration_ms: 0.3331
+  type: 'test'
+  ...
+# Subtest: the sheet panel makes each bubble a focusable link that Enter and Space open, with a visible focus ring
+ok 594 - the sheet panel makes each bubble a focusable link that Enter and Space open, with a visible focus ring
+  ---
+  duration_ms: 4.0398
+  type: 'test'
+  ...
+# Subtest: D-12 spacing: callouts that have room print exactly where they were placed, and footprints that only touch are not an overlap
+ok 595 - D-12 spacing: callouts that have room print exactly where they were placed, and footprints that only touch are not an overlap
+  ---
+  duration_ms: 1.3127
+  type: 'test'
+  ...
+# Subtest: D-12 spacing: a callout that would print on top of one placed before it prints at the nearest clear place; the first keeps its place and the same places always give the same result
+ok 596 - D-12 spacing: a callout that would print on top of one placed before it prints at the nearest clear place; the first keeps its place and the same places always give the same result
+  ---
+  duration_ms: 0.8517
+  type: 'test'
+  ...
+# Subtest: D-12 spacing: the nearest clear place is the nearest, nothing printed overlaps another or leaves the frame, and a callout that has room never moves (seeded layouts on A3 and A4 against a 0.5 mm grid)
+ok 597 - D-12 spacing: the nearest clear place is the nearest, nothing printed overlaps another or leaves the frame, and a callout that has room never moves (seeded layouts on A3 and A4 against a 0.5 mm grid)
+  ---
+  duration_ms: 91.2216
+  type: 'test'
+  ...
+# Subtest: D-12 spacing: a callout near the lowest place goes up and never down into the title block, and one at the edge of the frame stays inside it
+ok 598 - D-12 spacing: a callout near the lowest place goes up and never down into the title block, and one at the edge of the frame stays inside it
+  ---
+  duration_ms: 0.2596
+  type: 'test'
+  ...
+# Subtest: D-12 spacing: when the paper has no room the callout prints where it was placed and says so, and the callouts before it are not disturbed
+ok 599 - D-12 spacing: when the paper has no room the callout prints where it was placed and says so, and the callouts before it are not disturbed
+  ---
+  duration_ms: 49.5422
+  type: 'test'
+  ...
+# Subtest: D-12 spacing: the callouts of a sheet print apart when they were placed together, keep where they were placed in the record, and are left as placed when no paper is given or they are on different sheets
+ok 600 - D-12 spacing: the callouts of a sheet print apart when they were placed together, keep where they were placed in the record, and are left as placed when no paper is given or they are on different sheets
+  ---
+  duration_ms: 11.225
+  type: 'test'
+  ...
+# Subtest: D-12 spacing: placing a callout again puts it last in the list, so it is the one that gives way; the limit still counts only new callouts
+ok 601 - D-12 spacing: placing a callout again puts it last in the list, so it is the one that gives way; the limit still counts only new callouts
+  ---
+  duration_ms: 0.5155
+  type: 'test'
+  ...
+# Subtest: D-12 spacing: the sheet panel says how far and which way a callout prints from where it was placed
+ok 602 - D-12 spacing: the sheet panel says how far and which way a callout prints from where it was placed
+  ---
+  duration_ms: 0.1356
+  type: 'test'
+  ...
+# Subtest: D-12 spacing: the sheet PDF and the issue-set PDF print the second callout beside the first, and the link over each is where its bubble is printed
+ok 603 - D-12 spacing: the sheet PDF and the issue-set PDF print the second callout beside the first, and the link over each is where its bubble is printed
+  ---
+  duration_ms: 368.538
+  type: 'test'
+  ...
+# Subtest: the viewports of a sheet are the details a reference can point at, named as the paper names them
+ok 604 - the viewports of a sheet are the details a reference can point at, named as the paper names them
+  ---
+  duration_ms: 18.4175
+  type: 'test'
+  ...
+# Subtest: a reference may name a detail; it is optional, validated with the design, and a detail on the sheet it is made on is allowed
+ok 605 - a reference may name a detail; it is optional, validated with the design, and a detail on the sheet it is made on is allowed
+  ---
+  duration_ms: 7.6598
+  type: 'test'
+  ...
+# Subtest: opening status: a detail that is on the sheet is ok and named; one that is gone cannot be trusted; no detail changes nothing
+ok 606 - opening status: a detail that is on the sheet is ok and named; one that is gone cannot be trusted; no detail changes nothing
+  ---
+  duration_ms: 2.3643
+  type: 'test'
+  ...
+# Subtest: a reference pinned to an issued revision finds its detail in the frozen layout, not in the live sheet
+ok 607 - a reference pinned to an issued revision finds its detail in the frozen layout, not in the live sheet
+  ---
+  duration_ms: 4.8143
+  type: 'test'
+  ...
+# Subtest: a callout carries its detail, speaks it, and a detail that is gone makes the callout unavailable
+ok 608 - a callout carries its detail, speaks it, and a detail that is gone makes the callout unavailable
+  ---
+  duration_ms: 2.6185
+  type: 'test'
+  ...
+# Subtest: the references form offers the target's details and the paper outlines the one an opened reference points at
+ok 609 - the references form offers the target's details and the paper outlines the one an opened reference points at
+  ---
+  duration_ms: 1.9756
+  type: 'test'
+  ...
+# Subtest: a normal project exports a readable single-page PDF
+ok 610 - a normal project exports a readable single-page PDF
+  ---
+  duration_ms: 158.9657
+  type: 'test'
+  ...
+# Subtest: the exported title block keeps a maximum-length address inside its column
+ok 611 - the exported title block keeps a maximum-length address inside its column
+  ---
+  duration_ms: 249.0026
+  type: 'test'
+  ...
+# Subtest: A1 has room for the same address that A3 must truncate
+ok 612 - A1 has room for the same address that A3 must truncate
+  ---
+  duration_ms: 141.2928
+  type: 'test'
+  ...
+# Subtest: a long project name does not prevent export
+ok 613 - a long project name does not prevent export
+  ---
+  duration_ms: 31.6984
+  type: 'test'
+  ...
+# Subtest: export still carries the project name and sheet number in its metadata
+ok 614 - export still carries the project name and sheet number in its metadata
+  ---
+  duration_ms: 14.9416
+  type: 'test'
+  ...
+# Subtest: a schedule view emits the level's openings as a titled table with a heading rule
+ok 615 - a schedule view emits the level's openings as a titled table with a heading rule
+  ---
+  duration_ms: 3.0069
+  type: 'test'
+  ...
+# Subtest: a schedule view on a level with no openings says so instead of printing an empty table
+ok 616 - a schedule view on a level with no openings says so instead of printing an empty table
+  ---
+  duration_ms: 1.4563
+  type: 'test'
+  ...
+# Subtest: D-12: a callout's place is part of the design: earlier records stay valid, a place round-trips, is replaced when placed again, is refused off the sheet, and a reference has one place
+ok 617 - D-12: a callout's place is part of the design: earlier records stay valid, a place round-trips, is replaced when placed again, is refused off the sheet, and a reference has one place
+  ---
+  duration_ms: 3.7096
+  type: 'test'
+  ...
+# Subtest: D-12: a reference is drawn only once it is placed, on its own sheet, with the target's printed number, its revision and whether it can be trusted
+ok 618 - D-12: a reference is drawn only once it is placed, on its own sheet, with the target's printed number, its revision and whether it can be trusted
+  ---
+  duration_ms: 4.844
+  type: 'test'
+  ...
+# Subtest: D-12: the glyph is a bubble split in two with its text shortened to fit, and a target that cannot be trusted is dashed and says so in red
+ok 619 - D-12: the glyph is a bubble split in two with its text shortened to fit, and a target that cannot be trusted is dashed and says so in red
+  ---
+  duration_ms: 1.399
+  type: 'test'
+  ...
+# Subtest: D-12: a placed callout is drawn on the exported sheet where it was placed, with its tag and number; with none placed the sheet is as before
+ok 620 - D-12: a placed callout is drawn on the exported sheet where it was placed, with its tag and number; with none placed the sheet is as before
+  ---
+  duration_ms: 49.0228
+  type: 'test'
+  ...
+# Subtest: D-12: Undo and Redo name a change to where callouts are placed, not 'change design settings'
+ok 621 - D-12: Undo and Redo name a change to where callouts are placed, not 'change design settings'
+  ---
+  duration_ms: 1.3581
+  type: 'test'
+  ...
+# Subtest: D-12: a callout to a superseded revision is dashed and red like one to an archived or missing sheet, and a trustworthy one is solid, in the glyph and in the PDF
+ok 622 - D-12: a callout to a superseded revision is dashed and red like one to an archived or missing sheet, and a trustworthy one is solid, in the glyph and in the PDF
+  ---
+  duration_ms: 37.2208
+  type: 'test'
+  ...
+# Subtest: D-12: the bubble is filled with paper colour in the PDF as on the paper preview, so a line under it does not run through its text
+ok 623 - D-12: the bubble is filled with paper colour in the PDF as on the paper preview, so a line under it does not run through its text
+  ---
+  duration_ms: 45.658
+  type: 'test'
+  ...
+# Subtest: D-12: a label or a sheet name with a character no PDF font here can draw does not stop the sheet PDF or the issue-set PDF: the character prints as a question mark
+ok 624 - D-12: a label or a sheet name with a character no PDF font here can draw does not stop the sheet PDF or the issue-set PDF: the character prints as a question mark
+  ---
+  duration_ms: 116.2128
+  type: 'test'
+  ...
+# Subtest: D-12: the lowest place a callout can be put keeps its caption lines above the title block, on A3 and on A1
+ok 625 - D-12: the lowest place a callout can be put keeps its caption lines above the title block, on A3 and on A1
+  ---
+  duration_ms: 2.3076
+  type: 'test'
+  ...
+# Subtest: D-12: callouts are kept on the sheet: a smaller paper brings that sheet's places inside the new frame, others are left alone, and one still off the sheet is brought back when it prints
+ok 626 - D-12: callouts are kept on the sheet: a smaller paper brings that sheet's places inside the new frame, others are left alone, and one still off the sheet is brought back when it prints
+  ---
+  duration_ms: 0.8786
+  type: 'test'
+  ...
+# Subtest: D-12: a callout armed on one sheet cannot be put on another: the placement is refused naming why
+ok 627 - D-12: a callout armed on one sheet cannot be put on another: the placement is refused naming why
+  ---
+  duration_ms: 0.1542
+  type: 'test'
+  ...
+# Subtest: D-12: an issue being made supersedes a pinned callout on either half of the rule recordDrawingIssue uses: the same sheet identity, or the same printed number
+ok 628 - D-12: an issue being made supersedes a pinned callout on either half of the rule recordDrawingIssue uses: the same sheet identity, or the same printed number
+  ---
+  duration_ms: 1.0659
+  type: 'test'
+  ...
+# Subtest: D-12: printable() keeps exactly the characters the PDF's fonts can draw, Liberation Sans in both faces and ZapfDingbats, measured against the fonts themselves (after composing), and turns every other one into a question mark
+ok 629 - D-12: printable() keeps exactly the characters the PDF's fonts can draw, Liberation Sans in both faces and ZapfDingbats, measured against the fonts themselves (after composing), and turns every other one into a question mark
+  ---
+  duration_ms: 2052.3452
+  type: 'test'
+  ...
+# Subtest: D-12: printableWinAnsi(), the rule when the TrueType font cannot be loaded, keeps exactly the characters the standard Helvetica font can draw, measured against the font itself (after composing)
+ok 630 - D-12: printableWinAnsi(), the rule when the TrueType font cannot be loaded, keeps exactly the characters the standard Helvetica font can draw, measured against the font itself (after composing)
+  ---
+  duration_ms: 920.0731
+  type: 'test'
+  ...
+# Subtest: D-12: Undo and Redo name a paper change that also moved callouts as both, not as 'change callouts' alone
+ok 631 - D-12: Undo and Redo name a paper change that also moved callouts as both, not as 'change callouts' alone
+  ---
+  duration_ms: 0.9243
+  type: 'test'
+  ...
+# Subtest: D-12: the revision a callout is pinned to is printed in characters the PDF fonts have too: an issue whose revision held a character no font has does not stop a later sheet's PDF, and a check mark prints as itself
+ok 632 - D-12: the revision a callout is pinned to is printed in characters the PDF fonts have too: an issue whose revision held a character no font has does not stop a later sheet's PDF, and a check mark prints as itself
+  ---
+  duration_ms: 39.2654
+  type: 'test'
+  ...
+# Subtest: D-12: the issue-set PDF prints each sheet's callouts on that sheet's own paper: one saved beyond an A3 sheet is brought onto its page, one on an A1 sheet is left where it was put
+ok 633 - D-12: the issue-set PDF prints each sheet's callouts on that sheet's own paper: one saved beyond an A3 sheet is brought onto its page, one on an A1 sheet is left where it was put
+  ---
+  duration_ms: 69.4207
+  type: 'test'
+  ...
+# Subtest: PDF text: every field of the title block may hold a character no font here can draw: the sheet PDF is made and prints a question mark in its place
+ok 634 - PDF text: every field of the title block may hold a character no font here can draw: the sheet PDF is made and prints a question mark in its place
+  ---
+  duration_ms: 22.0368
+  type: 'test'
+  ...
+# Subtest: PDF text: a field that is too long is fitted after its unusable characters are replaced, so a long name with one still ends with the usual ellipsis inside its column
+ok 635 - PDF text: a field that is too long is fitted after its unusable characters are replaced, so a long name with one still ends with the usual ellipsis inside its column
+  ---
+  duration_ms: 34.6333
+  type: 'test'
+  ...
+# Subtest: PDF text: a room label and a level name with a character no font here can draw print with a question mark in the plan and in the viewport caption
+ok 636 - PDF text: a room label and a level name with a character no font here can draw print with a question mark in the plan and in the viewport caption
+  ---
+  duration_ms: 28.2249
+  type: 'test'
+  ...
+# Subtest: PDF text: the issue register page, a sheet name in it and the sign-off note make the issue-set PDF whatever the names hold
+ok 637 - PDF text: the issue register page, a sheet name in it and the sign-off note make the issue-set PDF whatever the names hold
+  ---
+  duration_ms: 58.0416
+  type: 'test'
+  ...
+# Subtest: PDF text: the material snapshot PDF is made for a wall named, and a slab keyed, with a character no font here can draw
+ok 638 - PDF text: the material snapshot PDF is made for a wall named, and a slab keyed, with a character no font here can draw
+  ---
+  duration_ms: 48.5313
+  type: 'test'
+  ...
+# Subtest: PDF text: printable() composes first: a base letter and a combining accent become the one letter the font has, a sign that composes to a letter is that letter, and the sheet callouts use the same function
+ok 639 - PDF text: printable() composes first: a base letter and a combining accent become the one letter the font has, a sign that composes to a letter is that letter, and the sheet callouts use the same function
+  ---
+  duration_ms: 0.2153
+  type: 'test'
+  ...
+# Subtest: PDF text: a callout handed to the sheet PDF with a character no font here can draw in its tag or number is drawn with a question mark, not refused
+ok 640 - PDF text: a callout handed to the sheet PDF with a character no font here can draw in its tag or number is drawn with a question mark, not refused
+  ---
+  duration_ms: 19.4395
+  type: 'test'
+  ...
+# Subtest: PDF font: a Maori place name prints as itself wherever a name is drawn: the title block, the plan, the viewport caption, the issue register, its sign-off, a callout and the material snapshot
+ok 641 - PDF font: a Maori place name prints as itself wherever a name is drawn: the title block, the plan, the viewport caption, the issue register, its sign-off, a callout and the material snapshot
+  ---
+  duration_ms: 160.5696
+  type: 'test'
+  ...
+# Subtest: PDF font: a tick, a heavy tick, a ballot cross and a star print as themselves, drawn in ZapfDingbats, and are read back as the sign and not as the letter or digit the font keeps it at
+ok 642 - PDF font: a tick, a heavy tick, a ballot cross and a star print as themselves, drawn in ZapfDingbats, and are read back as the sign and not as the letter or digit the font keeps it at
+  ---
+  duration_ms: 18.3036
+  type: 'test'
+  ...
+# Subtest: PDF font: ZapfDingbats is in the file only when a sign needs it, and a subset of Liberation Sans is, with the tag of its own document
+ok 643 - PDF font: ZapfDingbats is in the file only when a sign needs it, and a subset of Liberation Sans is, with the tag of its own document
+  ---
+  duration_ms: 34.8217
+  type: 'test'
+  ...
+# Subtest: PDF font: a character neither font has still prints as a question mark, in the title block, and the file still names no Dingbats font
+ok 644 - PDF font: a character neither font has still prints as a question mark, in the title block, and the file still names no Dingbats font
+  ---
+  duration_ms: 39.2253
+  type: 'test'
+  ...
+# Subtest: PDF font: the same design exports to the same page operators and font names twice, and the material snapshot, whose bytes are recorded, to the same bytes, with names that need both fonts
+ok 645 - PDF font: the same design exports to the same page operators and font names twice, and the material snapshot, whose bytes are recorded, to the same bytes, with names that need both fonts
+  ---
+  duration_ms: 114.7054
+  type: 'test'
+  ...
+# Subtest: PDF font: each document's font subset has a name of its own, so a PDF made of several never holds two different subsets under one name
+ok 646 - PDF font: each document's font subset has a name of its own, so a PDF made of several never holds two different subsets under one name
+  ---
+  duration_ms: 46.6065
+  type: 'test'
+  ...
+# Subtest: PDF font: Liberation Sans is as wide as Helvetica for the characters Helvetica has, so every fit and column of the sheet keeps its place
+ok 647 - PDF font: Liberation Sans is as wide as Helvetica for the characters Helvetica has, so every fit and column of the sheet keeps its place
+  ---
+  duration_ms: 4.1296
+  type: 'test'
+  ...
+# Subtest: PDF font: the kit measures a run drawn in ZapfDingbats in that font, wraps at spaces, and breaks a word wider than a line by characters without losing any
+ok 648 - PDF font: the kit measures a run drawn in ZapfDingbats in that font, wraps at spaces, and breaks a word wider than a line by characters without losing any
+  ---
+  duration_ms: 143.4121
+  type: 'test'
+  ...
+# Subtest: PDF font: the sign-off note on the issue register is wrapped in the fonts it is drawn in, one line per baseline, with every word of it
+ok 649 - PDF font: the sign-off note on the issue register is wrapped in the fonts it is drawn in, one line per baseline, with every word of it
+  ---
+  duration_ms: 47.864
+  type: 'test'
+  ...
+# Subtest: PDF font: when the TrueType file cannot be loaded, or is not a font, the sheet, the issue set and the material snapshot are still made, in Helvetica, with the old character set
+ok 650 - PDF font: when the TrueType file cannot be loaded, or is not a font, the sheet, the issue set and the material snapshot are still made, in Helvetica, with the old character set
+  ---
+  duration_ms: 132.1395
+  type: 'test'
+  ...
+# Subtest: PDF font: the kit also loads when its modules are compiled as CommonJS, as several test harnesses compile what they import: it uses no import.meta and takes the library from the module itself when that has no default export
+ok 651 - PDF font: the kit also loads when its modules are compiled as CommonJS, as several test harnesses compile what they import: it uses no import.meta and takes the library from the module itself when that has no default export
+  ---
+  duration_ms: 223.408
+  type: 'test'
+  ...
+# Subtest: PDF font: the font file is found from a folder below the project root too: the loader walks up from the working directory
+ok 652 - PDF font: the font file is found from a folder below the project root too: the loader walks up from the working directory
+  ---
+  duration_ms: 2.9166
+  type: 'test'
+  ...
+# Subtest: adding a reference needs a label, refuses a self-reference to the live sheet and a repeated label, and keeps order
+ok 653 - adding a reference needs a label, refuses a self-reference to the live sheet and a repeated label, and keeps order
+  ---
+  duration_ms: 2.9922
+  type: 'test'
+  ...
+# Subtest: status: current issued revision is ok; a superseded one says so and by which revision; a missing issue or sheet cannot be opened
+ok 654 - status: current issued revision is ok; a superseded one says so and by which revision; a missing issue or sheet cannot be opened
+  ---
+  duration_ms: 0.664
+  type: 'test'
+  ...
+# Subtest: a store round-trips, a stale writer is refused, and hostile bytes block without being touched
+ok 655 - a store round-trips, a stale writer is refused, and hostile bytes block without being touched
+  ---
+  duration_ms: 0.7145
+  type: 'test'
+  ...
+# Subtest: the sheet panel shows the references and the Open buttons route to the live sheet or the issued revision
+ok 656 - the sheet panel shows the references and the Open buttons route to the live sheet or the issued revision
+  ---
+  duration_ms: 3.7518
+  type: 'test'
+  ...
+# Subtest: the design holds its references, and a design saved and read back keeps them, in order
+ok 657 - the design holds its references, and a design saved and read back keeps them, in order
+  ---
+  duration_ms: 23.5715
+  type: 'test'
+  ...
+# Subtest: a design with a bad reference is refused with a sentence: a repeated id, a repeated label on one sheet, a blank or long label, an unknown field, more than 200
+ok 658 - a design with a bad reference is refused with a sentence: a repeated id, a repeated label on one sheet, a blank or long label, an unknown field, more than 200
+  ---
+  duration_ms: 6.028
+  type: 'test'
+  ...
+# Subtest: callouts take their references from the design: the same design in another browser prints the same callouts
+ok 659 - callouts take their references from the design: the same design in another browser prints the same callouts
+  ---
+  duration_ms: 2.5635
+  type: 'test'
+  ...
+# Subtest: references saved in this browser before the move are copied into the design once, and the saved record is left as it was
+ok 660 - references saved in this browser before the move are copied into the design once, and the saved record is left as it was
+  ---
+  duration_ms: 1.4533
+  type: 'test'
+  ...
+# Subtest: an unreadable old record is not moved, is not touched, and is reported
+ok 661 - an unreadable old record is not moved, is not touched, and is reported
+  ---
+  duration_ms: 0.8644
+  type: 'test'
+  ...
+# Subtest: an old record with more references than a design may hold, or one a design would refuse, is not moved either
+ok 662 - an old record with more references than a design may hold, or one a design would refuse, is not moved either
+  ---
+  duration_ms: 0.855
+  type: 'test'
+  ...
+# Subtest: the references editor changes the design, so Undo, Redo and a backup cover them; the sheets panel moves old references in once
+ok 663 - the references editor changes the design, so Undo, Redo and a backup cover them; the sheets panel moves old references in once
+  ---
+  duration_ms: 3.4511
+  type: 'test'
+  ...
+# Subtest: Undo and Redo name a change of the references: adding, removing or moving one is "change cross-sheet references", and the first move-in of old references too
+ok 664 - Undo and Redo name a change of the references: adding, removing or moving one is "change cross-sheet references", and the first move-in of old references too
+  ---
+  duration_ms: 4.2922
+  type: 'test'
+  ...
+# Subtest: short fields are drawn untouched
+ok 665 - short fields are drawn untouched
+  ---
+  duration_ms: 1.4045
+  type: 'test'
+  ...
+# Subtest: an empty address falls back rather than drawing nothing
+ok 666 - an empty address falls back rather than drawing nothing
+  ---
+  duration_ms: 0.2167
+  type: 'test'
+  ...
+# Subtest: a maximum-length address is truncated on A3, the narrow sheet
+ok 667 - a maximum-length address is truncated on A3, the narrow sheet
+  ---
+  duration_ms: 0.218
+  type: 'test'
+  ...
+# Subtest: A1 has room for a maximum-length address, and says so honestly
+ok 668 - A1 has room for a maximum-length address, and says so honestly
+  ---
+  duration_ms: 0.3081
+  type: 'test'
+  ...
+# Subtest: a long project name is truncated at the larger font size
+ok 669 - a long project name is truncated at the larger font size
+  ---
+  duration_ms: 0.327
+  type: 'test'
+  ...
+# Subtest: A3 offers a narrower left column than A1
+ok 670 - A3 offers a narrower left column than A1
+  ---
+  duration_ms: 0.2845
+  type: 'test'
+  ...
+# Subtest: the right column truncates a long design revision
+ok 671 - the right column truncates a long design revision
+  ---
+  duration_ms: 1.2444
+  type: 'test'
+  ...
+# Subtest: fitText never returns text wider than the space allowed
+ok 672 - fitText never returns text wider than the space allowed
+  ---
+  duration_ms: 0.3433
+  type: 'test'
+  ...
+# Subtest: zero or negative space yields no text rather than throwing
+ok 673 - zero or negative space yields no text rather than throwing
+  ---
+  duration_ms: 0.9543
+  type: 'test'
+  ...
+# Subtest: an unknown field key is refused rather than returning undefined
+ok 674 - an unknown field key is refused rather than returning undefined
+  ---
+  duration_ms: 0.659
+  type: 'test'
+  ...
+# Subtest: fitTextMeasured leaves text that the real font says fits
+ok 675 - fitTextMeasured leaves text that the real font says fits
+  ---
+  duration_ms: 0.2282
+  type: 'test'
+  ...
+# Subtest: fitTextMeasured truncates to within the measured width
+ok 676 - fitTextMeasured truncates to within the measured width
+  ---
+  duration_ms: 2.7846
+  type: 'test'
+  ...
+# Subtest: fitTextMeasured respects proportional widths rather than a flat ratio
+ok 677 - fitTextMeasured respects proportional widths rather than a flat ratio
+  ---
+  duration_ms: 1.1853
+  type: 'test'
+  ...
+# Subtest: fitTextMeasured yields nothing when even the marker cannot fit
+ok 678 - fitTextMeasured yields nothing when even the marker cannot fit
+  ---
+  duration_ms: 0.1867
+  type: 'test'
+  ...
+# Subtest: C-08: a move shifts what is selected by exactly the amount typed, keeps every id, leaves the doors, windows and dimensions a wall hosts with their wall, and does not touch the design given
+ok 679 - C-08: a move shifts what is selected by exactly the amount typed, keeps every id, leaves the doors, windows and dimensions a wall hosts with their wall, and does not touch the design given
+  ---
+  duration_ms: 19.0448
+  type: 'test'
+  ...
+# Subtest: C-08: a grid line moves only across itself, scales its position about the base point, and turns only by a half turn
+ok 680 - C-08: a grid line moves only across itself, scales its position about the base point, and turns only by a half turn
+  ---
+  duration_ms: 1.7198
+  type: 'test'
+  ...
+# Subtest: C-08: a turn about a point is exact for quarter turns and right for any other angle: lengths kept, direction turned by the angle, curves turned with their angles, hosted openings left on their walls
+ok 681 - C-08: a turn about a point is exact for quarter turns and right for any other angle: lengths kept, direction turned by the angle, curves turned with their angles, hosted openings left on their walls
+  ---
+  duration_ms: 2.904
+  type: 'test'
+  ...
+# Subtest: C-08: scaling changes where things are, not what they are: positions and curve radii scale, openings keep their size and their place along the wall in proportion, wall thickness stays, and a wall too short for its opening is refused
+ok 682 - C-08: scaling changes where things are, not what they are: positions and curve radii scale, openings keep their size and their place along the wall in proportion, wall thickness stays, and a wall too short for its opening is refused
+  ---
+  duration_ms: 5.3347
+  type: 'test'
+  ...
+# Subtest: C-08: a door, a window or a hosted dimension selected without its wall stays where it is and is named, and a selection of nothing else is refused in words
+ok 683 - C-08: a door, a window or a hosted dimension selected without its wall stays where it is and is named, and a selection of nothing else is refused in words
+  ---
+  duration_ms: 2.1852
+  type: 'test'
+  ...
+# Subtest: C-08: a request that is not a request is refused in words: nothing typed, a factor of 0 or less, a turn or a move of nothing, nothing selected, a step of nothing, too many copies
+ok 684 - C-08: a request that is not a request is refused in words: nothing typed, a factor of 0 or less, a turn or a move of nothing, nothing selected, a step of nothing, too many copies
+  ---
+  duration_ms: 1.9433
+  type: 'test'
+  ...
+# Subtest: C-08: a copy is new objects: new ids, the next free name and tag, the doors, windows and dimensions of a copied wall come with it, new layer ids, no existing or demolished status, and the original is untouched
+ok 685 - C-08: a copy is new objects: new ids, the next free name and tag, the doors, windows and dimensions of a copied wall come with it, new layer ids, no existing or demolished status, and the original is untouched
+  ---
+  duration_ms: 3.493
+  type: 'test'
+  ...
+# Subtest: C-08: a row of copies, a rectangular array and copies round a point place every copy exactly and number the names and tags on
+ok 686 - C-08: a row of copies, a rectangular array and copies round a point place every copy exactly and number the names and tags on
+  ---
+  duration_ms: 1.8479
+  type: 'test'
+  ...
+# Subtest: C-08: grid lines are copied across or by a half turn only and take the next free label, a section line is not copied, and a window or a hosted dimension selected without its wall is not copied
+ok 687 - C-08: grid lines are copied across or by a half turn only and take the next free label, a section line is not copied, and a window or a hosted dimension selected without its wall is not copied
+  ---
+  duration_ms: 4.2474
+  type: 'test'
+  ...
+# Subtest: C-08: a dimension that follows an element is moved only with it, and a copy of one follows the copy of the element when both are copied and otherwise keeps fixed points
+ok 688 - C-08: a dimension that follows an element is moved only with it, and a copy of one follows the copy of the element when both are copied and otherwise keeps fixed points
+  ---
+  duration_ms: 2.6098
+  type: 'test'
+  ...
+# Subtest: C-08: the centre of a selection is the centre of the box round it, the words of a preview say what is done, and moving and moving back (or turning and turning back) returns the design to what it was
+ok 689 - C-08: the centre of a selection is the centre of the box round it, the words of a preview say what is done, and moving and moving back (or turning and turning back) returns the design to what it was
+  ---
+  duration_ms: 3.6279
+  type: 'test'
+  ...
+# Subtest: C-08: the takeoff rows keep their ids when the design is moved, turned or scaled, a move keeps every quantity, a scale changes the quantity by the scale, and a copy adds rows of its own
+ok 690 - C-08: the takeoff rows keep their ids when the design is moved, turned or scaled, a move keeps every quantity, a scale changes the quantity by the scale, and a copy adds rows of its own
+  ---
+  duration_ms: 37.5195
+  type: 'test'
+  ...
+# Subtest: the inspector shows a worked-out length to a thousandth of a millimetre: 4676.225999999999 reads 4676.226, whole lengths stay whole, and a turned wall of 6000 reads 6000
+ok 691 - the inspector shows a worked-out length to a thousandth of a millimetre: 4676.225999999999 reads 4676.226, whole lengths stay whole, and a turned wall of 6000 reads 6000
+  ---
+  duration_ms: 0.8947
+  type: 'test'
+  ...
+# Subtest: C-08: the preview says where each end of a moved object was and where it will be, and the notes say when the closed rooms change and stay quiet when they do not
+ok 692 - C-08: the preview says where each end of a moved object was and where it will be, and the notes say when the closed rooms change and stay quiet when they do not
+  ---
+  duration_ms: 4.0009
+  type: 'test'
+  ...
+# Subtest: C-08 with C-12: a dimension that follows a wall's ends goes with the wall when it is moved, turned or scaled, and the preview lists it as changed and does not call it loose
+ok 693 - C-08 with C-12: a dimension that follows a wall's ends goes with the wall when it is moved, turned or scaled, and the preview lists it as changed and does not call it loose
+  ---
+  duration_ms: 7.8499
+  type: 'test'
+  ...
+# Subtest: C-08 with C-12: a dimension that follows a wall is not moved on its own, moves with the wall when both are selected, and a copy of both follows the copy of the wall
+ok 694 - C-08 with C-12: a dimension that follows a wall is not moved on its own, moves with the wall when both are selected, and a copy of both follows the copy of the wall
+  ---
+  duration_ms: 2.3022
+  type: 'test'
+  ...
+# Subtest: C-04: a bare number is a length along the aim
+ok 695 - C-04: a bare number is a length along the aim
+  ---
+  duration_ms: 1.3613
+  type: 'test'
+  ...
+# Subtest: C-04: length and angle give the exact vector from the last point
+ok 696 - C-04: length and angle give the exact vector from the last point
+  ---
+  duration_ms: 0.2853
+  type: 'test'
+  ...
+# Subtest: C-04: absolute and relative coordinates keep their sign
+ok 697 - C-04: absolute and relative coordinates keep their sign
+  ---
+  duration_ms: 0.1177
+  type: 'test'
+  ...
+# Subtest: C-04: refusals say what to type and nothing is guessed
+ok 698 - C-04: refusals say what to type and nothing is guessed
+  ---
+  duration_ms: 0.405
+  type: 'test'
+  ...
+# Subtest: the picker offers the floors that are in the 3D scene and names the ones that are not
+ok 699 - the picker offers the floors that are in the 3D scene and names the ones that are not
+  ---
+  duration_ms: 2.0603
+  type: 'test'
+  ...
+# Subtest: a scene level the project does not have falls back to every floor, never to an empty rail
+ok 700 - a scene level the project does not have falls back to every floor, never to an empty rail
+  ---
+  duration_ms: 0.2076
+  type: 'test'
+  ...
+# Subtest: the Design walk picker takes its floors from the scene and shows the note
+ok 701 - the Design walk picker takes its floors from the scene and shows the note
+  ---
+  duration_ms: 2.0592
+  type: 'test'
+  ...
+# Subtest: the Design walk picker shortens its plan on a short desktop so the final guidance can fit
+ok 702 - the Design walk picker shortens its plan on a short desktop so the final guidance can fit
+  ---
+  duration_ms: 4.4321
+  type: 'test'
+  ...
+# Subtest: a refused walk start is an alert at the top of the canvas, clear of the legend strip along the bottom
+ok 703 - a refused walk start is an alert at the top of the canvas, clear of the legend strip along the bottom
+  ---
+  duration_ms: 3.2898
+  type: 'test'
+  ...
+# Subtest: the Design walk strip names the floor the feet are on
+ok 704 - the Design walk strip names the floor the feet are on
+  ---
+  duration_ms: 1.9992
+  type: 'test'
+  ...
+# Subtest: the selected floor's elevation line keeps a readable colour
+ok 705 - the selected floor's elevation line keeps a readable colour
+  ---
+  duration_ms: 1.0215
+  type: 'test'
+  ...
+# Subtest: a walk start the roof alone refuses is told apart from one refused for another reason
+ok 706 - a walk start the roof alone refuses is told apart from one refused for another reason
+  ---
+  duration_ms: 12.7557
+  type: 'test'
+  ...
+# Subtest: the refusal that names the roof tells the person what to do, and the Design scene wires it
+ok 707 - the refusal that names the roof tells the person what to do, and the Design scene wires it
+  ---
+  duration_ms: 1.745
+  type: 'test'
+  ...
+1..707
+# tests 715
+# suites 2
+# pass 715
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11573.6871

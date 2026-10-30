@@ -1,0 +1,1372 @@
+{
+  "schema": "xray.c06-isolate-show-all.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-10-29T23:34:11.659Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "7ffa125d3ef542b6fa724e1fe6419f0ed91a7561",
+    "subject": "docs(countdown): refresh after wave 28 # checkpoint: wave28-countdown",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/isolate",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "isolate",
+          "checks": [
+            {
+              "name": "set up: Existing holds Wall 1, Wall 2, the window W01 and their two dimensions (5 objects), Rooms holds the two room tags (2 objects) and is locked, nothing is hidden",
+              "ok": true,
+              "detail": {
+                "existing": 5,
+                "rooms": 2,
+                "layers": [
+                  "General shown",
+                  "Existing shown",
+                  "Rooms shown locked"
+                ]
+              }
+            },
+            {
+              "name": "before, the plan draws every object that is on Existing",
+              "ok": true,
+              "detail": 20
+            },
+            {
+              "name": "Isolate on Existing: it is the only layer shown (General and Rooms are hidden)",
+              "ok": true,
+              "detail": "General:hidden:unlocked, Existing:shown:unlocked, Rooms:hidden:locked"
+            },
+            {
+              "name": "Isolate changed the layer table and no object: every saved object record, its layer id included, is byte for byte what it was",
+              "ok": true
+            },
+            {
+              "name": "no layer was added, removed, renamed or re-numbered: the layer ids and names are as they were",
+              "ok": true,
+              "detail": {
+                "before": "layer-default,59576b50-ec52-438f-a7e3-18e9764232d7,b6113037-acd9-4caa-a698-d4cfb0864810",
+                "after": "layer-default,59576b50-ec52-438f-a7e3-18e9764232d7,b6113037-acd9-4caa-a698-d4cfb0864810"
+              }
+            },
+            {
+              "name": "the lock is as it was: Rooms is still locked and Existing and General are not",
+              "ok": true,
+              "detail": "General:hidden:unlocked, Existing:shown:unlocked, Rooms:hidden:locked"
+            },
+            {
+              "name": "the panel shows Isolate pressed on Existing and Hidden on the other two layers",
+              "ok": true,
+              "detail": {
+                "existing": {
+                  "hidden": "false",
+                  "locked": "false",
+                  "text": "Existing 5 objects Hide Lock Isolate Rename Delete"
+                },
+                "general": {
+                  "hidden": "true",
+                  "locked": "false",
+                  "text": "General 13 objects · drawing here Hidden Hide Lock Isolate"
+                },
+                "rooms": {
+                  "hidden": "true",
+                  "locked": "true",
+                  "text": "Rooms 2 objects Hidden Locked Hide Lock Isolate Rename Delete"
+                }
+              }
+            },
+            {
+              "name": "the plan draws every object that is on Existing",
+              "ok": true,
+              "detail": []
+            },
+            {
+              "name": "and no other saved object: nothing of General or Rooms is drawn",
+              "ok": true,
+              "detail": []
+            },
+            {
+              "name": "a click on Wall 1 picks it",
+              "ok": true,
+              "detail": "Selected: 1 wall"
+            },
+            {
+              "name": "a click on the bottom wall, which is on General, picks nothing",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "and neither does a click in the studio, where the slab, a room tag and the floor are",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a window drag round the whole plan takes the 2 walls of Existing and nothing of General or Rooms",
+              "ok": true,
+              "detail": "Selected: 2 walls, 1 opening, 2 dimensions"
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/showall",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "showall",
+          "checks": [
+            {
+              "name": "set up: Existing holds Wall 1, Wall 2, the window W01 and their two dimensions (5 objects), Rooms holds the two room tags (2 objects) and is locked, nothing is hidden",
+              "ok": true,
+              "detail": {
+                "existing": 5,
+                "rooms": 2,
+                "layers": [
+                  "General shown",
+                  "Existing shown",
+                  "Rooms shown locked"
+                ]
+              }
+            },
+            {
+              "name": "Existing is isolated first",
+              "ok": true,
+              "detail": "General:hidden:unlocked, Existing:shown:unlocked, Rooms:hidden:locked"
+            },
+            {
+              "name": "and the plan draws fewer marks than before",
+              "ok": true,
+              "detail": {
+                "isolated": 5,
+                "before": 20
+              }
+            },
+            {
+              "name": "Show all layers: every layer is shown",
+              "ok": true,
+              "detail": "General:shown:unlocked, Existing:shown:unlocked, Rooms:shown:locked"
+            },
+            {
+              "name": "with the locks as they were: Rooms is still locked and Existing and General are not",
+              "ok": true,
+              "detail": "General:shown:unlocked, Existing:shown:unlocked, Rooms:shown:locked"
+            },
+            {
+              "name": "every saved object record, its layer id included, is byte for byte what it was before the isolate",
+              "ok": true
+            },
+            {
+              "name": "and the layers are the same layers: ids and names as they were",
+              "ok": true,
+              "detail": {
+                "before": "layer-default,46fb717f-d123-4ff3-bfcb-0f90996fa16d,997a03ad-ade4-4dfc-ab4e-52d1a28d83d4",
+                "after": "layer-default,46fb717f-d123-4ff3-bfcb-0f90996fa16d,997a03ad-ade4-4dfc-ab4e-52d1a28d83d4"
+              }
+            },
+            {
+              "name": "the plan draws every mark it drew before the isolate",
+              "ok": true,
+              "detail": {
+                "before": 20,
+                "now": 20,
+                "missing": []
+              }
+            },
+            {
+              "name": "the panel shows no layer Hidden, Rooms Locked, and Show all layers is now disabled",
+              "ok": true,
+              "detail": {
+                "rooms": {
+                  "hidden": "false",
+                  "locked": "true",
+                  "text": "Rooms 2 objects Locked Hide Lock Isolate Rename Delete"
+                }
+              }
+            },
+            {
+              "name": "a click on the bottom wall picks a wall again",
+              "ok": true,
+              "detail": "Selected: 1 wall"
+            },
+            {
+              "name": "and a window drag round the plan takes all 5 walls",
+              "ok": true,
+              "detail": "Selected: 5 walls, 3 openings, 1 slab, 4 grid lines, 2 room tags, 4 dimensions, 1 section line"
+            },
+            {
+              "name": "Isolate on Existing again isolates it",
+              "ok": true
+            },
+            {
+              "name": "pressing the pressed Isolate button shows every layer again, with Rooms still locked and every object as it was",
+              "ok": true,
+              "detail": "General:shown:unlocked, Existing:shown:unlocked, Rooms:shown:locked"
+            },
+            {
+              "name": "and says so",
+              "ok": true,
+              "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 11. | Section settings are saved on this device for project revision 11. | Selected: 2 walls, 1 opening, 2 dimensions | Every layer is shown. | 5 objects selected: 2 walls, 1 opening, 2 dimensions"
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/isolate",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "isolate",
+          "checks": [
+            {
+              "name": "set up: Existing holds Wall 1, Wall 2, the window W01 and their two dimensions (5 objects), Rooms holds the two room tags (2 objects) and is locked, nothing is hidden",
+              "ok": true,
+              "detail": {
+                "existing": 5,
+                "rooms": 2,
+                "layers": [
+                  "General shown",
+                  "Existing shown",
+                  "Rooms shown locked"
+                ]
+              }
+            },
+            {
+              "name": "before, the plan draws every object that is on Existing",
+              "ok": true,
+              "detail": 20
+            },
+            {
+              "name": "Isolate on Existing: it is the only layer shown (General and Rooms are hidden)",
+              "ok": true,
+              "detail": "General:hidden:unlocked, Existing:shown:unlocked, Rooms:hidden:locked"
+            },
+            {
+              "name": "Isolate changed the layer table and no object: every saved object record, its layer id included, is byte for byte what it was",
+              "ok": true
+            },
+            {
+              "name": "no layer was added, removed, renamed or re-numbered: the layer ids and names are as they were",
+              "ok": true,
+              "detail": {
+                "before": "layer-default,de2afb99-2a1a-4018-af99-4ff9b54bb430,39ac282f-b429-40b9-84e2-7218d13757d4",
+                "after": "layer-default,de2afb99-2a1a-4018-af99-4ff9b54bb430,39ac282f-b429-40b9-84e2-7218d13757d4"
+              }
+            },
+            {
+              "name": "the lock is as it was: Rooms is still locked and Existing and General are not",
+              "ok": true,
+              "detail": "General:hidden:unlocked, Existing:shown:unlocked, Rooms:hidden:locked"
+            },
+            {
+              "name": "the panel shows Isolate pressed on Existing and Hidden on the other two layers",
+              "ok": true,
+              "detail": {
+                "existing": {
+                  "hidden": "false",
+                  "locked": "false",
+                  "text": "Existing 5 objects Hide Lock Isolate Rename Delete"
+                },
+                "general": {
+                  "hidden": "true",
+                  "locked": "false",
+                  "text": "General 13 objects · drawing here Hidden Hide Lock Isolate"
+                },
+                "rooms": {
+                  "hidden": "true",
+                  "locked": "true",
+                  "text": "Rooms 2 objects Hidden Locked Hide Lock Isolate Rename Delete"
+                }
+              }
+            },
+            {
+              "name": "the plan draws every object that is on Existing",
+              "ok": true,
+              "detail": []
+            },
+            {
+              "name": "and no other saved object: nothing of General or Rooms is drawn",
+              "ok": true,
+              "detail": []
+            },
+            {
+              "name": "a click on Wall 1 picks it",
+              "ok": true,
+              "detail": "Selected: 1 wall"
+            },
+            {
+              "name": "a click on the bottom wall, which is on General, picks nothing",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "and neither does a click in the studio, where the slab, a room tag and the floor are",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a window drag round the whole plan takes the 2 walls of Existing and nothing of General or Rooms",
+              "ok": true,
+              "detail": "Selected: 2 walls, 1 opening, 2 dimensions"
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/showall",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "showall",
+          "checks": [
+            {
+              "name": "set up: Existing holds Wall 1, Wall 2, the window W01 and their two dimensions (5 objects), Rooms holds the two room tags (2 objects) and is locked, nothing is hidden",
+              "ok": true,
+              "detail": {
+                "existing": 5,
+                "rooms": 2,
+                "layers": [
+                  "General shown",
+                  "Existing shown",
+                  "Rooms shown locked"
+                ]
+              }
+            },
+            {
+              "name": "Existing is isolated first",
+              "ok": true,
+              "detail": "General:hidden:unlocked, Existing:shown:unlocked, Rooms:hidden:locked"
+            },
+            {
+              "name": "and the plan draws fewer marks than before",
+              "ok": true,
+              "detail": {
+                "isolated": 5,
+                "before": 20
+              }
+            },
+            {
+              "name": "Show all layers: every layer is shown",
+              "ok": true,
+              "detail": "General:shown:unlocked, Existing:shown:unlocked, Rooms:shown:locked"
+            },
+            {
+              "name": "with the locks as they were: Rooms is still locked and Existing and General are not",
+              "ok": true,
+              "detail": "General:shown:unlocked, Existing:shown:unlocked, Rooms:shown:locked"
+            },
+            {
+              "name": "every saved object record, its layer id included, is byte for byte what it was before the isolate",
+              "ok": true
+            },
+            {
+              "name": "and the layers are the same layers: ids and names as they were",
+              "ok": true,
+              "detail": {
+                "before": "layer-default,4b700564-f017-4d7f-aaef-c6ce27cb22f9,a2219c77-4a61-4a22-9557-1d6d6bad3caa",
+                "after": "layer-default,4b700564-f017-4d7f-aaef-c6ce27cb22f9,a2219c77-4a61-4a22-9557-1d6d6bad3caa"
+              }
+            },
+            {
+              "name": "the plan draws every mark it drew before the isolate",
+              "ok": true,
+              "detail": {
+                "before": 20,
+                "now": 20,
+                "missing": []
+              }
+            },
+            {
+              "name": "the panel shows no layer Hidden, Rooms Locked, and Show all layers is now disabled",
+              "ok": true,
+              "detail": {
+                "rooms": {
+                  "hidden": "false",
+                  "locked": "true",
+                  "text": "Rooms 2 objects Locked Hide Lock Isolate Rename Delete"
+                }
+              }
+            },
+            {
+              "name": "a click on the bottom wall picks a wall again",
+              "ok": true,
+              "detail": "Selected: 1 wall"
+            },
+            {
+              "name": "and a window drag round the plan takes all 5 walls",
+              "ok": true,
+              "detail": "Selected: 5 walls, 3 openings, 1 slab, 4 grid lines, 2 room tags, 4 dimensions, 1 section line"
+            },
+            {
+              "name": "Isolate on Existing again isolates it",
+              "ok": true
+            },
+            {
+              "name": "pressing the pressed Isolate button shows every layer again, with Rooms still locked and every object as it was",
+              "ok": true,
+              "detail": "General:shown:unlocked, Existing:shown:unlocked, Rooms:shown:locked"
+            },
+            {
+              "name": "and says so",
+              "ok": true,
+              "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 11. | Section settings are saved on this device for project revision 11. | Selected: 2 walls, 1 opening, 2 dimensions | Every layer is shown. | 5 objects selected: 2 walls, 1 opening, 2 dimensions"
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the plan with only the layer Existing shown: Wall 1, Wall 2, the window and their dimensions",
+      "file": "runs/desktop-1280x800/01-isolated-plan.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 139770,
+      "sha256": "c8bb3f956307dba49c53e3dd1a74bdef5f72117dbd48adfffe366cb44fbdb017"
+    },
+    {
+      "kind": "the Layers panel with Isolate pressed on Existing, General and Rooms hidden and Rooms still locked",
+      "file": "runs/desktop-1280x800/02-isolated-panel.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 101930,
+      "sha256": "8872b2ecf08e72767bbc2dd9ac03d86b8368c92521678d2f9c02ad607286ecf3"
+    },
+    {
+      "kind": "the plan with only the layer Existing shown: Wall 1, Wall 2, the window and their dimensions",
+      "file": "runs/tablet-834x1112/01-isolated-plan.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 143468,
+      "sha256": "072de85b523146236c487ad06e18c28961be8a8ed9227dd85fc674cec7d9a341"
+    },
+    {
+      "kind": "the Layers panel with Isolate pressed on Existing, General and Rooms hidden and Rooms still locked",
+      "file": "runs/tablet-834x1112/02-isolated-panel.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 155069,
+      "sha256": "d3a00422ba68d38d88ef3758e9780e9db238c60f0457dea1f9c9c5d92e1ff479"
+    },
+    {
+      "kind": "the plan after Show all layers: every mark is back",
+      "file": "runs/desktop-1280x800/03-shown-again-plan.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 157644,
+      "sha256": "fe698646b0c24e73eedda7adcd3a9ad2a778d46575e3b05f2af904de68e6bd3b"
+    },
+    {
+      "kind": "the Layers panel after Show all layers: no layer Hidden, Rooms still Locked",
+      "file": "runs/desktop-1280x800/04-shown-again-panel.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 107036,
+      "sha256": "6d47a32349d0b57364edba27dbdf9390f4a41fcd1354bd556afd71662a20a11c"
+    },
+    {
+      "kind": "the plan after Show all layers: every mark is back",
+      "file": "runs/tablet-834x1112/03-shown-again-plan.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 154214,
+      "sha256": "eb6e95b87d95fd57297f88800016a338d928279b8ea52bee9d3cf9ebc5e7db12"
+    },
+    {
+      "kind": "the Layers panel after Show all layers: no layer Hidden, Rooms still Locked",
+      "file": "runs/tablet-834x1112/04-shown-again-panel.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 152391,
+      "sha256": "ddd2a29f496f0c2751fe7e79b7d7151b81befff1d0cd94ba79b983b571c27d31"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/isolate",
+      "name": "set up: Existing holds Wall 1, Wall 2, the window W01 and their two dimensions (5 objects), Rooms holds the two room tags (2 objects) and is locked, nothing is hidden",
+      "ok": true,
+      "detail": {
+        "existing": 5,
+        "rooms": 2,
+        "layers": [
+          "General shown",
+          "Existing shown",
+          "Rooms shown locked"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/isolate",
+      "name": "before, the plan draws every object that is on Existing",
+      "ok": true,
+      "detail": 20
+    },
+    {
+      "run": "desktop-1280x800/isolate",
+      "name": "Isolate on Existing: it is the only layer shown (General and Rooms are hidden)",
+      "ok": true,
+      "detail": "General:hidden:unlocked, Existing:shown:unlocked, Rooms:hidden:locked"
+    },
+    {
+      "run": "desktop-1280x800/isolate",
+      "name": "Isolate changed the layer table and no object: every saved object record, its layer id included, is byte for byte what it was",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/isolate",
+      "name": "no layer was added, removed, renamed or re-numbered: the layer ids and names are as they were",
+      "ok": true,
+      "detail": {
+        "before": "layer-default,59576b50-ec52-438f-a7e3-18e9764232d7,b6113037-acd9-4caa-a698-d4cfb0864810",
+        "after": "layer-default,59576b50-ec52-438f-a7e3-18e9764232d7,b6113037-acd9-4caa-a698-d4cfb0864810"
+      }
+    },
+    {
+      "run": "desktop-1280x800/isolate",
+      "name": "the lock is as it was: Rooms is still locked and Existing and General are not",
+      "ok": true,
+      "detail": "General:hidden:unlocked, Existing:shown:unlocked, Rooms:hidden:locked"
+    },
+    {
+      "run": "desktop-1280x800/isolate",
+      "name": "the panel shows Isolate pressed on Existing and Hidden on the other two layers",
+      "ok": true,
+      "detail": {
+        "existing": {
+          "hidden": "false",
+          "locked": "false",
+          "text": "Existing 5 objects Hide Lock Isolate Rename Delete"
+        },
+        "general": {
+          "hidden": "true",
+          "locked": "false",
+          "text": "General 13 objects · drawing here Hidden Hide Lock Isolate"
+        },
+        "rooms": {
+          "hidden": "true",
+          "locked": "true",
+          "text": "Rooms 2 objects Hidden Locked Hide Lock Isolate Rename Delete"
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/isolate",
+      "name": "the plan draws every object that is on Existing",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "run": "desktop-1280x800/isolate",
+      "name": "and no other saved object: nothing of General or Rooms is drawn",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "run": "desktop-1280x800/isolate",
+      "name": "a click on Wall 1 picks it",
+      "ok": true,
+      "detail": "Selected: 1 wall"
+    },
+    {
+      "run": "desktop-1280x800/isolate",
+      "name": "a click on the bottom wall, which is on General, picks nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "run": "desktop-1280x800/isolate",
+      "name": "and neither does a click in the studio, where the slab, a room tag and the floor are",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "run": "desktop-1280x800/isolate",
+      "name": "a window drag round the whole plan takes the 2 walls of Existing and nothing of General or Rooms",
+      "ok": true,
+      "detail": "Selected: 2 walls, 1 opening, 2 dimensions"
+    },
+    {
+      "run": "tablet-834x1112/isolate",
+      "name": "set up: Existing holds Wall 1, Wall 2, the window W01 and their two dimensions (5 objects), Rooms holds the two room tags (2 objects) and is locked, nothing is hidden",
+      "ok": true,
+      "detail": {
+        "existing": 5,
+        "rooms": 2,
+        "layers": [
+          "General shown",
+          "Existing shown",
+          "Rooms shown locked"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/isolate",
+      "name": "before, the plan draws every object that is on Existing",
+      "ok": true,
+      "detail": 20
+    },
+    {
+      "run": "tablet-834x1112/isolate",
+      "name": "Isolate on Existing: it is the only layer shown (General and Rooms are hidden)",
+      "ok": true,
+      "detail": "General:hidden:unlocked, Existing:shown:unlocked, Rooms:hidden:locked"
+    },
+    {
+      "run": "tablet-834x1112/isolate",
+      "name": "Isolate changed the layer table and no object: every saved object record, its layer id included, is byte for byte what it was",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/isolate",
+      "name": "no layer was added, removed, renamed or re-numbered: the layer ids and names are as they were",
+      "ok": true,
+      "detail": {
+        "before": "layer-default,de2afb99-2a1a-4018-af99-4ff9b54bb430,39ac282f-b429-40b9-84e2-7218d13757d4",
+        "after": "layer-default,de2afb99-2a1a-4018-af99-4ff9b54bb430,39ac282f-b429-40b9-84e2-7218d13757d4"
+      }
+    },
+    {
+      "run": "tablet-834x1112/isolate",
+      "name": "the lock is as it was: Rooms is still locked and Existing and General are not",
+      "ok": true,
+      "detail": "General:hidden:unlocked, Existing:shown:unlocked, Rooms:hidden:locked"
+    },
+    {
+      "run": "tablet-834x1112/isolate",
+      "name": "the panel shows Isolate pressed on Existing and Hidden on the other two layers",
+      "ok": true,
+      "detail": {
+        "existing": {
+          "hidden": "false",
+          "locked": "false",
+          "text": "Existing 5 objects Hide Lock Isolate Rename Delete"
+        },
+        "general": {
+          "hidden": "true",
+          "locked": "false",
+          "text": "General 13 objects · drawing here Hidden Hide Lock Isolate"
+        },
+        "rooms": {
+          "hidden": "true",
+          "locked": "true",
+          "text": "Rooms 2 objects Hidden Locked Hide Lock Isolate Rename Delete"
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/isolate",
+      "name": "the plan draws every object that is on Existing",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "run": "tablet-834x1112/isolate",
+      "name": "and no other saved object: nothing of General or Rooms is drawn",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "run": "tablet-834x1112/isolate",
+      "name": "a click on Wall 1 picks it",
+      "ok": true,
+      "detail": "Selected: 1 wall"
+    },
+    {
+      "run": "tablet-834x1112/isolate",
+      "name": "a click on the bottom wall, which is on General, picks nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "run": "tablet-834x1112/isolate",
+      "name": "and neither does a click in the studio, where the slab, a room tag and the floor are",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "run": "tablet-834x1112/isolate",
+      "name": "a window drag round the whole plan takes the 2 walls of Existing and nothing of General or Rooms",
+      "ok": true,
+      "detail": "Selected: 2 walls, 1 opening, 2 dimensions"
+    },
+    {
+      "run": "desktop-1280x800/showall",
+      "name": "set up: Existing holds Wall 1, Wall 2, the window W01 and their two dimensions (5 objects), Rooms holds the two room tags (2 objects) and is locked, nothing is hidden",
+      "ok": true,
+      "detail": {
+        "existing": 5,
+        "rooms": 2,
+        "layers": [
+          "General shown",
+          "Existing shown",
+          "Rooms shown locked"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/showall",
+      "name": "Existing is isolated first",
+      "ok": true,
+      "detail": "General:hidden:unlocked, Existing:shown:unlocked, Rooms:hidden:locked"
+    },
+    {
+      "run": "desktop-1280x800/showall",
+      "name": "and the plan draws fewer marks than before",
+      "ok": true,
+      "detail": {
+        "isolated": 5,
+        "before": 20
+      }
+    },
+    {
+      "run": "desktop-1280x800/showall",
+      "name": "Show all layers: every layer is shown",
+      "ok": true,
+      "detail": "General:shown:unlocked, Existing:shown:unlocked, Rooms:shown:locked"
+    },
+    {
+      "run": "desktop-1280x800/showall",
+      "name": "with the locks as they were: Rooms is still locked and Existing and General are not",
+      "ok": true,
+      "detail": "General:shown:unlocked, Existing:shown:unlocked, Rooms:shown:locked"
+    },
+    {
+      "run": "desktop-1280x800/showall",
+      "name": "every saved object record, its layer id included, is byte for byte what it was before the isolate",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/showall",
+      "name": "and the layers are the same layers: ids and names as they were",
+      "ok": true,
+      "detail": {
+        "before": "layer-default,46fb717f-d123-4ff3-bfcb-0f90996fa16d,997a03ad-ade4-4dfc-ab4e-52d1a28d83d4",
+        "after": "layer-default,46fb717f-d123-4ff3-bfcb-0f90996fa16d,997a03ad-ade4-4dfc-ab4e-52d1a28d83d4"
+      }
+    },
+    {
+      "run": "desktop-1280x800/showall",
+      "name": "the plan draws every mark it drew before the isolate",
+      "ok": true,
+      "detail": {
+        "before": 20,
+        "now": 20,
+        "missing": []
+      }
+    },
+    {
+      "run": "desktop-1280x800/showall",
+      "name": "the panel shows no layer Hidden, Rooms Locked, and Show all layers is now disabled",
+      "ok": true,
+      "detail": {
+        "rooms": {
+          "hidden": "false",
+          "locked": "true",
+          "text": "Rooms 2 objects Locked Hide Lock Isolate Rename Delete"
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/showall",
+      "name": "a click on the bottom wall picks a wall again",
+      "ok": true,
+      "detail": "Selected: 1 wall"
+    },
+    {
+      "run": "desktop-1280x800/showall",
+      "name": "and a window drag round the plan takes all 5 walls",
+      "ok": true,
+      "detail": "Selected: 5 walls, 3 openings, 1 slab, 4 grid lines, 2 room tags, 4 dimensions, 1 section line"
+    },
+    {
+      "run": "desktop-1280x800/showall",
+      "name": "Isolate on Existing again isolates it",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/showall",
+      "name": "pressing the pressed Isolate button shows every layer again, with Rooms still locked and every object as it was",
+      "ok": true,
+      "detail": "General:shown:unlocked, Existing:shown:unlocked, Rooms:shown:locked"
+    },
+    {
+      "run": "desktop-1280x800/showall",
+      "name": "and says so",
+      "ok": true,
+      "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 11. | Section settings are saved on this device for project revision 11. | Selected: 2 walls, 1 opening, 2 dimensions | Every layer is shown. | 5 objects selected: 2 walls, 1 opening, 2 dimensions"
+    },
+    {
+      "run": "tablet-834x1112/showall",
+      "name": "set up: Existing holds Wall 1, Wall 2, the window W01 and their two dimensions (5 objects), Rooms holds the two room tags (2 objects) and is locked, nothing is hidden",
+      "ok": true,
+      "detail": {
+        "existing": 5,
+        "rooms": 2,
+        "layers": [
+          "General shown",
+          "Existing shown",
+          "Rooms shown locked"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/showall",
+      "name": "Existing is isolated first",
+      "ok": true,
+      "detail": "General:hidden:unlocked, Existing:shown:unlocked, Rooms:hidden:locked"
+    },
+    {
+      "run": "tablet-834x1112/showall",
+      "name": "and the plan draws fewer marks than before",
+      "ok": true,
+      "detail": {
+        "isolated": 5,
+        "before": 20
+      }
+    },
+    {
+      "run": "tablet-834x1112/showall",
+      "name": "Show all layers: every layer is shown",
+      "ok": true,
+      "detail": "General:shown:unlocked, Existing:shown:unlocked, Rooms:shown:locked"
+    },
+    {
+      "run": "tablet-834x1112/showall",
+      "name": "with the locks as they were: Rooms is still locked and Existing and General are not",
+      "ok": true,
+      "detail": "General:shown:unlocked, Existing:shown:unlocked, Rooms:shown:locked"
+    },
+    {
+      "run": "tablet-834x1112/showall",
+      "name": "every saved object record, its layer id included, is byte for byte what it was before the isolate",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/showall",
+      "name": "and the layers are the same layers: ids and names as they were",
+      "ok": true,
+      "detail": {
+        "before": "layer-default,4b700564-f017-4d7f-aaef-c6ce27cb22f9,a2219c77-4a61-4a22-9557-1d6d6bad3caa",
+        "after": "layer-default,4b700564-f017-4d7f-aaef-c6ce27cb22f9,a2219c77-4a61-4a22-9557-1d6d6bad3caa"
+      }
+    },
+    {
+      "run": "tablet-834x1112/showall",
+      "name": "the plan draws every mark it drew before the isolate",
+      "ok": true,
+      "detail": {
+        "before": 20,
+        "now": 20,
+        "missing": []
+      }
+    },
+    {
+      "run": "tablet-834x1112/showall",
+      "name": "the panel shows no layer Hidden, Rooms Locked, and Show all layers is now disabled",
+      "ok": true,
+      "detail": {
+        "rooms": {
+          "hidden": "false",
+          "locked": "true",
+          "text": "Rooms 2 objects Locked Hide Lock Isolate Rename Delete"
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/showall",
+      "name": "a click on the bottom wall picks a wall again",
+      "ok": true,
+      "detail": "Selected: 1 wall"
+    },
+    {
+      "run": "tablet-834x1112/showall",
+      "name": "and a window drag round the plan takes all 5 walls",
+      "ok": true,
+      "detail": "Selected: 5 walls, 3 openings, 1 slab, 4 grid lines, 2 room tags, 4 dimensions, 1 section line"
+    },
+    {
+      "run": "tablet-834x1112/showall",
+      "name": "Isolate on Existing again isolates it",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/showall",
+      "name": "pressing the pressed Isolate button shows every layer again, with Rooms still locked and every object as it was",
+      "ok": true,
+      "detail": "General:shown:unlocked, Existing:shown:unlocked, Rooms:shown:locked"
+    },
+    {
+      "run": "tablet-834x1112/showall",
+      "name": "and says so",
+      "ok": true,
+      "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 11. | Section settings are saved on this device for project revision 11. | Selected: 2 walls, 1 opening, 2 dimensions | Every layer is shown. | 5 objects selected: 2 walls, 1 opening, 2 dimensions"
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/isolate",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "isolate",
+      "checks": [
+        {
+          "name": "set up: Existing holds Wall 1, Wall 2, the window W01 and their two dimensions (5 objects), Rooms holds the two room tags (2 objects) and is locked, nothing is hidden",
+          "ok": true,
+          "detail": {
+            "existing": 5,
+            "rooms": 2,
+            "layers": [
+              "General shown",
+              "Existing shown",
+              "Rooms shown locked"
+            ]
+          }
+        },
+        {
+          "name": "before, the plan draws every object that is on Existing",
+          "ok": true,
+          "detail": 20
+        },
+        {
+          "name": "Isolate on Existing: it is the only layer shown (General and Rooms are hidden)",
+          "ok": true,
+          "detail": "General:hidden:unlocked, Existing:shown:unlocked, Rooms:hidden:locked"
+        },
+        {
+          "name": "Isolate changed the layer table and no object: every saved object record, its layer id included, is byte for byte what it was",
+          "ok": true
+        },
+        {
+          "name": "no layer was added, removed, renamed or re-numbered: the layer ids and names are as they were",
+          "ok": true,
+          "detail": {
+            "before": "layer-default,59576b50-ec52-438f-a7e3-18e9764232d7,b6113037-acd9-4caa-a698-d4cfb0864810",
+            "after": "layer-default,59576b50-ec52-438f-a7e3-18e9764232d7,b6113037-acd9-4caa-a698-d4cfb0864810"
+          }
+        },
+        {
+          "name": "the lock is as it was: Rooms is still locked and Existing and General are not",
+          "ok": true,
+          "detail": "General:hidden:unlocked, Existing:shown:unlocked, Rooms:hidden:locked"
+        },
+        {
+          "name": "the panel shows Isolate pressed on Existing and Hidden on the other two layers",
+          "ok": true,
+          "detail": {
+            "existing": {
+              "hidden": "false",
+              "locked": "false",
+              "text": "Existing 5 objects Hide Lock Isolate Rename Delete"
+            },
+            "general": {
+              "hidden": "true",
+              "locked": "false",
+              "text": "General 13 objects · drawing here Hidden Hide Lock Isolate"
+            },
+            "rooms": {
+              "hidden": "true",
+              "locked": "true",
+              "text": "Rooms 2 objects Hidden Locked Hide Lock Isolate Rename Delete"
+            }
+          }
+        },
+        {
+          "name": "the plan draws every object that is on Existing",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "and no other saved object: nothing of General or Rooms is drawn",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "a click on Wall 1 picks it",
+          "ok": true,
+          "detail": "Selected: 1 wall"
+        },
+        {
+          "name": "a click on the bottom wall, which is on General, picks nothing",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "and neither does a click in the studio, where the slab, a room tag and the floor are",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a window drag round the whole plan takes the 2 walls of Existing and nothing of General or Rooms",
+          "ok": true,
+          "detail": "Selected: 2 walls, 1 opening, 2 dimensions"
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/isolate",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "isolate",
+      "checks": [
+        {
+          "name": "set up: Existing holds Wall 1, Wall 2, the window W01 and their two dimensions (5 objects), Rooms holds the two room tags (2 objects) and is locked, nothing is hidden",
+          "ok": true,
+          "detail": {
+            "existing": 5,
+            "rooms": 2,
+            "layers": [
+              "General shown",
+              "Existing shown",
+              "Rooms shown locked"
+            ]
+          }
+        },
+        {
+          "name": "before, the plan draws every object that is on Existing",
+          "ok": true,
+          "detail": 20
+        },
+        {
+          "name": "Isolate on Existing: it is the only layer shown (General and Rooms are hidden)",
+          "ok": true,
+          "detail": "General:hidden:unlocked, Existing:shown:unlocked, Rooms:hidden:locked"
+        },
+        {
+          "name": "Isolate changed the layer table and no object: every saved object record, its layer id included, is byte for byte what it was",
+          "ok": true
+        },
+        {
+          "name": "no layer was added, removed, renamed or re-numbered: the layer ids and names are as they were",
+          "ok": true,
+          "detail": {
+            "before": "layer-default,de2afb99-2a1a-4018-af99-4ff9b54bb430,39ac282f-b429-40b9-84e2-7218d13757d4",
+            "after": "layer-default,de2afb99-2a1a-4018-af99-4ff9b54bb430,39ac282f-b429-40b9-84e2-7218d13757d4"
+          }
+        },
+        {
+          "name": "the lock is as it was: Rooms is still locked and Existing and General are not",
+          "ok": true,
+          "detail": "General:hidden:unlocked, Existing:shown:unlocked, Rooms:hidden:locked"
+        },
+        {
+          "name": "the panel shows Isolate pressed on Existing and Hidden on the other two layers",
+          "ok": true,
+          "detail": {
+            "existing": {
+              "hidden": "false",
+              "locked": "false",
+              "text": "Existing 5 objects Hide Lock Isolate Rename Delete"
+            },
+            "general": {
+              "hidden": "true",
+              "locked": "false",
+              "text": "General 13 objects · drawing here Hidden Hide Lock Isolate"
+            },
+            "rooms": {
+              "hidden": "true",
+              "locked": "true",
+              "text": "Rooms 2 objects Hidden Locked Hide Lock Isolate Rename Delete"
+            }
+          }
+        },
+        {
+          "name": "the plan draws every object that is on Existing",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "and no other saved object: nothing of General or Rooms is drawn",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "a click on Wall 1 picks it",
+          "ok": true,
+          "detail": "Selected: 1 wall"
+        },
+        {
+          "name": "a click on the bottom wall, which is on General, picks nothing",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "and neither does a click in the studio, where the slab, a room tag and the floor are",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a window drag round the whole plan takes the 2 walls of Existing and nothing of General or Rooms",
+          "ok": true,
+          "detail": "Selected: 2 walls, 1 opening, 2 dimensions"
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/showall",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "showall",
+      "checks": [
+        {
+          "name": "set up: Existing holds Wall 1, Wall 2, the window W01 and their two dimensions (5 objects), Rooms holds the two room tags (2 objects) and is locked, nothing is hidden",
+          "ok": true,
+          "detail": {
+            "existing": 5,
+            "rooms": 2,
+            "layers": [
+              "General shown",
+              "Existing shown",
+              "Rooms shown locked"
+            ]
+          }
+        },
+        {
+          "name": "Existing is isolated first",
+          "ok": true,
+          "detail": "General:hidden:unlocked, Existing:shown:unlocked, Rooms:hidden:locked"
+        },
+        {
+          "name": "and the plan draws fewer marks than before",
+          "ok": true,
+          "detail": {
+            "isolated": 5,
+            "before": 20
+          }
+        },
+        {
+          "name": "Show all layers: every layer is shown",
+          "ok": true,
+          "detail": "General:shown:unlocked, Existing:shown:unlocked, Rooms:shown:locked"
+        },
+        {
+          "name": "with the locks as they were: Rooms is still locked and Existing and General are not",
+          "ok": true,
+          "detail": "General:shown:unlocked, Existing:shown:unlocked, Rooms:shown:locked"
+        },
+        {
+          "name": "every saved object record, its layer id included, is byte for byte what it was before the isolate",
+          "ok": true
+        },
+        {
+          "name": "and the layers are the same layers: ids and names as they were",
+          "ok": true,
+          "detail": {
+            "before": "layer-default,46fb717f-d123-4ff3-bfcb-0f90996fa16d,997a03ad-ade4-4dfc-ab4e-52d1a28d83d4",
+            "after": "layer-default,46fb717f-d123-4ff3-bfcb-0f90996fa16d,997a03ad-ade4-4dfc-ab4e-52d1a28d83d4"
+          }
+        },
+        {
+          "name": "the plan draws every mark it drew before the isolate",
+          "ok": true,
+          "detail": {
+            "before": 20,
+            "now": 20,
+            "missing": []
+          }
+        },
+        {
+          "name": "the panel shows no layer Hidden, Rooms Locked, and Show all layers is now disabled",
+          "ok": true,
+          "detail": {
+            "rooms": {
+              "hidden": "false",
+              "locked": "true",
+              "text": "Rooms 2 objects Locked Hide Lock Isolate Rename Delete"
+            }
+          }
+        },
+        {
+          "name": "a click on the bottom wall picks a wall again",
+          "ok": true,
+          "detail": "Selected: 1 wall"
+        },
+        {
+          "name": "and a window drag round the plan takes all 5 walls",
+          "ok": true,
+          "detail": "Selected: 5 walls, 3 openings, 1 slab, 4 grid lines, 2 room tags, 4 dimensions, 1 section line"
+        },
+        {
+          "name": "Isolate on Existing again isolates it",
+          "ok": true
+        },
+        {
+          "name": "pressing the pressed Isolate button shows every layer again, with Rooms still locked and every object as it was",
+          "ok": true,
+          "detail": "General:shown:unlocked, Existing:shown:unlocked, Rooms:shown:locked"
+        },
+        {
+          "name": "and says so",
+          "ok": true,
+          "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 11. | Section settings are saved on this device for project revision 11. | Selected: 2 walls, 1 opening, 2 dimensions | Every layer is shown. | 5 objects selected: 2 walls, 1 opening, 2 dimensions"
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/showall",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "showall",
+      "checks": [
+        {
+          "name": "set up: Existing holds Wall 1, Wall 2, the window W01 and their two dimensions (5 objects), Rooms holds the two room tags (2 objects) and is locked, nothing is hidden",
+          "ok": true,
+          "detail": {
+            "existing": 5,
+            "rooms": 2,
+            "layers": [
+              "General shown",
+              "Existing shown",
+              "Rooms shown locked"
+            ]
+          }
+        },
+        {
+          "name": "Existing is isolated first",
+          "ok": true,
+          "detail": "General:hidden:unlocked, Existing:shown:unlocked, Rooms:hidden:locked"
+        },
+        {
+          "name": "and the plan draws fewer marks than before",
+          "ok": true,
+          "detail": {
+            "isolated": 5,
+            "before": 20
+          }
+        },
+        {
+          "name": "Show all layers: every layer is shown",
+          "ok": true,
+          "detail": "General:shown:unlocked, Existing:shown:unlocked, Rooms:shown:locked"
+        },
+        {
+          "name": "with the locks as they were: Rooms is still locked and Existing and General are not",
+          "ok": true,
+          "detail": "General:shown:unlocked, Existing:shown:unlocked, Rooms:shown:locked"
+        },
+        {
+          "name": "every saved object record, its layer id included, is byte for byte what it was before the isolate",
+          "ok": true
+        },
+        {
+          "name": "and the layers are the same layers: ids and names as they were",
+          "ok": true,
+          "detail": {
+            "before": "layer-default,4b700564-f017-4d7f-aaef-c6ce27cb22f9,a2219c77-4a61-4a22-9557-1d6d6bad3caa",
+            "after": "layer-default,4b700564-f017-4d7f-aaef-c6ce27cb22f9,a2219c77-4a61-4a22-9557-1d6d6bad3caa"
+          }
+        },
+        {
+          "name": "the plan draws every mark it drew before the isolate",
+          "ok": true,
+          "detail": {
+            "before": 20,
+            "now": 20,
+            "missing": []
+          }
+        },
+        {
+          "name": "the panel shows no layer Hidden, Rooms Locked, and Show all layers is now disabled",
+          "ok": true,
+          "detail": {
+            "rooms": {
+              "hidden": "false",
+              "locked": "true",
+              "text": "Rooms 2 objects Locked Hide Lock Isolate Rename Delete"
+            }
+          }
+        },
+        {
+          "name": "a click on the bottom wall picks a wall again",
+          "ok": true,
+          "detail": "Selected: 1 wall"
+        },
+        {
+          "name": "and a window drag round the plan takes all 5 walls",
+          "ok": true,
+          "detail": "Selected: 5 walls, 3 openings, 1 slab, 4 grid lines, 2 room tags, 4 dimensions, 1 section line"
+        },
+        {
+          "name": "Isolate on Existing again isolates it",
+          "ok": true
+        },
+        {
+          "name": "pressing the pressed Isolate button shows every layer again, with Rooms still locked and every object as it was",
+          "ok": true,
+          "detail": "General:shown:unlocked, Existing:shown:unlocked, Rooms:shown:locked"
+        },
+        {
+          "name": "and says so",
+          "ok": true,
+          "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 11. | Section settings are saved on this device for project revision 11. | Selected: 2 walls, 1 opening, 2 dimensions | Every layer is shown. | 5 objects selected: 2 walls, 1 opening, 2 dimensions"
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-10-29T23:35:51.564Z"
+}

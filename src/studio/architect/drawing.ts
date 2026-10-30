@@ -20,6 +20,9 @@ import {
   type MultiPolygon,
 } from "./geometry.ts";
 import type { PlotRole } from "./plotStyles.ts";
+import { hiddenIds } from "./drawingLayers.ts";
+import { flattenSpline, polylineSegments } from "./draftingCurves.ts";
+import { attributeValue, blockExtent, instanceMembers } from "./blockGeometry.ts";
 export type View = "plan" | "north" | "south" | "east" | "west" | "section" | "schedule";
 export type Primitive = {
   kind: "path" | "line" | "circle" | "text" | "arc";
@@ -63,6 +66,9 @@ export function projectBounds(p: ArchitectProject) {
         ] as Point[],
     ),
     ...p.lines.flatMap((l) => [l.a, l.b]),
+    ...(p.polylines ?? []).flatMap((e) => e.points),
+    ...(p.splines ?? []).flatMap((e) => e.controlPoints),
+    ...blockExtent(p),
     ...p.circles.flatMap(
       (c) =>
         [
@@ -78,7 +84,7 @@ export function projectBounds(p: ArchitectProject) {
       }
     : { min: [0, 0] as Point, max: [9000, 6000] as Point };
 }
-export function primitives(p: ArchitectProject, levelId: string, view: View = "plan"): Primitive[] {
+function drawPrimitives(p: ArchitectProject, levelId: string, view: View): Primitive[] {
   const out: Primitive[] = [],
     level = p.levels.find((l) => l.id === levelId)!,
     bounds = projectBounds(p),
@@ -193,6 +199,25 @@ export function primitives(p: ArchitectProject, levelId: string, view: View = "p
       text(add(mul(add(a, b), 0.5), mul(n, 150)), distance(d.a, d.b).toFixed(0), 130, d.id);
     }
     for (const l of p.lines.filter((l) => l.levelId === levelId)) line("drawn", l.a, l.b, l.id, 12);
+    // C-01 and C-02: a polyline is drawn as its segments and a spline as its curve cut into straight pieces within its tolerance, every mark carrying the object's id.
+    for (const e of (p.polylines ?? []).filter((e) => e.levelId === levelId)) for (const [a, b] of polylineSegments(e)) line("drawn", a, b, e.id, 12);
+    for (const e of (p.splines ?? []).filter((e) => e.levelId === levelId)) {
+      const curve = flattenSpline(e);
+      for (let i = 1; i < curve.length; i++) line("drawn", curve[i - 1]!, curve[i]!, e.id, 12);
+    }
+    // C-10: a block instance is drawn as the shapes of its definition at its place, turn and scale, every mark carrying the instance's id, and each attribute's value as text under its place.
+    for (const i of (p.blockInstances ?? []).filter((i) => i.levelId === levelId)) {
+      const def = (p.blockDefinitions ?? []).find((d) => d.id === i.definitionId);
+      if (!def) continue;
+      for (const m of instanceMembers(def, i)) {
+        if (m.kind === "line") line("drawn", m.a, m.b, i.id, 12);
+        else if (m.kind === "polyline") for (const [a, b] of polylineSegments(m)) line("drawn", a, b, i.id, 12);
+        else if (m.kind === "spline") { const curve = flattenSpline(m); for (let k = 1; k < curve.length; k++) line("drawn", curve[k - 1]!, curve[k]!, i.id, 12); }
+        else if (m.kind === "circle") out.push({ kind: "circle", id: i.id, center: m.center, radius: m.radius, stroke: "#586773", width: 10, role: "drawn" });
+        else out.push({ kind: "arc", id: i.id, center: m.center, radius: m.radius, startAngle: m.startAngle, endAngle: m.endAngle, clockwise: m.clockwise ?? false, stroke: "#586773", width: 12, role: "drawn" });
+      }
+      def.attributes.forEach((a, k) => text([i.at[0], i.at[1] + 160 + k * 190], attributeValue(def, i, a.tag), 130, i.id));
+    }
     for (const c of p.circles.filter((c) => c.levelId === levelId))
       out.push({
         kind: "circle",
@@ -425,6 +450,16 @@ export function primitives(p: ArchitectProject, levelId: string, view: View = "p
   }
   text([(min + max) / 2, 800], view.toUpperCase() + " ELEVATION", 190);
   return out;
+}
+/**
+ * What a view of the design draws. C-06: the marks of an object on a hidden layer are left out of the plan, the section and the elevations, so the plan, the picks, the marquee and the sheets do not
+ * show it; the schedule lists what the design holds whatever is hidden, and nothing that is computed from the design (rooms, quantities) reads this.
+ */
+export function primitives(p: ArchitectProject, levelId: string, view: View = "plan"): Primitive[] {
+  const out = drawPrimitives(p, levelId, view);
+  if (view === "schedule") return out;
+  const hidden = hiddenIds(p);
+  return hidden.size ? out.filter((mark) => !mark.id || !hidden.has(mark.id)) : out;
 }
 
 /**

@@ -1,0 +1,184 @@
+TAP version 13
+# Subtest: unpriced materials remain visible, block an unreviewed issue and freeze explicit exclusions in every handover
+ok 1 - unpriced materials remain visible, block an unreviewed issue and freeze explicit exclusions in every handover
+  ---
+  duration_ms: 230.0408
+  type: 'test'
+  ...
+# Subtest: draft totals add tax only when the price book states an exclusive percentage
+ok 2 - draft totals add tax only when the price book states an exclusive percentage
+  ---
+  duration_ms: 2.8021
+  type: 'test'
+  ...
+# Subtest: rate display pads cents without rounding away supplier precision
+ok 3 - rate display pads cents without rounding away supplier precision
+  ---
+  duration_ms: 0.1213
+  type: 'test'
+  ...
+# Subtest: an issued snapshot survives new rates, changed quantities and save/reload with its original cents and source
+ok 4 - an issued snapshot survives new rates, changed quantities and save/reload with its original cents and source
+  ---
+  duration_ms: 2.6332
+  type: 'test'
+  ...
+# Subtest: storage refuses issue mutation/removal and concurrent updates without replacing saved data
+ok 5 - storage refuses issue mutation/removal and concurrent updates without replacing saved data
+  ---
+  duration_ms: 1.8038
+  type: 'test'
+  ...
+# Subtest: a stale or missing material register and missing details refuse the draft
+ok 6 - a stale or missing material register and missing details refuse the draft
+  ---
+  duration_ms: 1.4758
+  type: 'test'
+  ...
+# Subtest: issued PDF carries the issue time, rate precision and pinned price library revision
+ok 7 - issued PDF carries the issue time, rate precision and pinned price library revision
+  ---
+  duration_ms: 42.8453
+  type: 'test'
+  ...
+# Subtest: the PDF is a readable draft carrying the lines, totals and not-sent marking
+ok 8 - the PDF is a readable draft carrying the lines, totals and not-sent marking
+  ---
+  duration_ms: 47.1688
+  type: 'test'
+  ...
+# Subtest: PDF font: a sender, customer, site, description and note with macron letters, a tick and typographic punctuation print as typed in the draft quote and the issued quote, in both faces
+ok 9 - PDF font: a sender, customer, site, description and note with macron letters, a tick and typographic punctuation print as typed in the draft quote and the issued quote, in both faces
+  ---
+  duration_ms: 126.3007
+  type: 'test'
+  ...
+# Subtest: PDF font: a character neither font has is a question mark in the quote, and a line break in a note is a space, not a question mark
+ok 10 - PDF font: a character neither font has is a question mark in the quote, and a line break in a note is a space, not a question mark
+  ---
+  duration_ms: 27.6582
+  type: 'test'
+  ...
+# Subtest: PDF font: when the TrueType file cannot be loaded the quote is still made, in Helvetica: a macron and a tick are question marks, punctuation Helvetica has prints as typed
+ok 11 - PDF font: when the TrueType file cannot be loaded the quote is still made, in Helvetica: a macron and a tick are question marks, punctuation Helvetica has prints as typed
+  ---
+  duration_ms: 31.248
+  type: 'test'
+  ...
+# Subtest: PDF layout: a rule drawn across a quote clears the capitals under it and the descenders over it by at least 2.5 pt, measured from the font's own capital height and descender
+ok 12 - PDF layout: a rule drawn across a quote clears the capitals under it and the descenders over it by at least 2.5 pt, measured from the font's own capital height and descender
+  ---
+  duration_ms: 153.689
+  type: 'test'
+  ...
+# Subtest: a sealed issue freezes approval, exclusions, revision, ONE composed total and the frozen sets under a content hash
+ok 13 - a sealed issue freezes approval, exclusions, revision, ONE composed total and the frozen sets under a content hash
+  ---
+  duration_ms: 24.8911
+  type: 'test'
+  ...
+# Subtest: one changed byte in the frozen sets fails assertDeliveryContentIntact and the seal verification
+ok 14 - one changed byte in the frozen sets fails assertDeliveryContentIntact and the seal verification
+  ---
+  duration_ms: 6.9628
+  type: 'test'
+  ...
+# Subtest: later changes to adjustments, escalations or conversions never alter an issued quote, and persistence refuses edits to it
+ok 15 - later changes to adjustments, escalations or conversions never alter an issued quote, and persistence refuses edits to it
+  ---
+  duration_ms: 7.3215
+  type: 'test'
+  ...
+# Subtest: a tax-included group gets no added tax and an unconverted currency stays a separate group in the sealed total
+ok 16 - a tax-included group gets no added tax and an unconverted currency stays a separate group in the sealed total
+  ---
+  duration_ms: 2.51
+  type: 'test'
+  ...
+# Subtest: approval, at least one exclusion and a revision label are required to seal
+ok 17 - approval, at least one exclusion and a revision label are required to seal
+  ---
+  duration_ms: 3.9157
+  type: 'test'
+  ...
+# Subtest: an unsealed issue behaves exactly as before and carries no seal
+ok 18 - an unsealed issue behaves exactly as before and carries no seal
+  ---
+  duration_ms: 1.1793
+  type: 'test'
+  ...
+# Subtest: the canonical form is stable under key order
+ok 19 - the canonical form is stable under key order
+  ---
+  duration_ms: 0.1527
+  type: 'test'
+  ...
+# Subtest: a sealed quote renders to a PDF and its handover JSON carries the seal
+ok 20 - a sealed quote renders to a PDF and its handover JSON carries the seal
+  ---
+  duration_ms: 188.4961
+  type: 'test'
+  ...
+# Subtest: the printed breakdown, including the conversion lines, sums exactly to the sealed 1574.06
+ok 21 - the printed breakdown, including the conversion lines, sums exactly to the sealed 1574.06
+  ---
+  duration_ms: 209.7493
+  type: 'test'
+  ...
+# Subtest: an unsealed quote keeps today's PDF text exactly (golden generated from the HEAD quotePdf.ts)
+ok 22 - an unsealed quote keeps today's PDF text exactly (golden generated from the HEAD quotePdf.ts)
+  ---
+  duration_ms: 69.5517
+  type: 'test'
+  ...
+# Subtest: draft quote total: a sealed quote PDF is byte for byte the PDF made at 05937e5d9
+ok 23 - draft quote total: a sealed quote PDF is byte for byte the PDF made at 05937e5d9
+  ---
+  duration_ms: 196.3492
+  type: 'test'
+  ...
+# Subtest: draft quote total: the draft PDF prints the composed breakdown and the same total as the review and the sealed quote
+ok 24 - draft quote total: the draft PDF prints the composed breakdown and the same total as the review and the sealed quote
+  ---
+  duration_ms: 148.4775
+  type: 'test'
+  ...
+# Subtest: draft quote total: a draft PDF with its estimate is byte for byte the one made when this change was delivered (67c62ef1e)
+ok 25 - draft quote total: a draft PDF with its estimate is byte for byte the one made when this change was delivered (67c62ef1e)
+  ---
+  duration_ms: 21.8466
+  type: 'test'
+  ...
+# Subtest: draft quote total: the Estimate panel hands the review's composed estimate to the draft PDF; an issued quote keeps its own
+ok 26 - draft quote total: the Estimate panel hands the review's composed estimate to the draft PDF; an issued quote keeps its own
+  ---
+  duration_ms: 0.5426
+  type: 'test'
+  ...
+# Subtest: quote PDF: a long breakdown label wraps left of its amount, never over it or past the page, on a sealed and a draft quote
+ok 27 - quote PDF: a long breakdown label wraps left of its amount, never over it or past the page, on a sealed and a draft quote
+  ---
+  duration_ms: 73.3082
+  type: 'test'
+  ...
+# Subtest: quote PDF: a wrapped label keeps 8 pt clear of the amount column from its own indent (one-letter words fill each line to the limit)
+ok 28 - quote PDF: a wrapped label keeps 8 pt clear of the amount column from its own indent (one-letter words fill each line to the limit)
+  ---
+  duration_ms: 56.4678
+  type: 'test'
+  ...
+# Subtest: quote PDF: a wrapped label is never split from its amount or pushed under the bottom margin, wherever the breakdown meets the end of a page
+ok 29 - quote PDF: a wrapped label is never split from its amount or pushed under the bottom margin, wherever the breakdown meets the end of a page
+  ---
+  duration_ms: 3877.0117
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5560.604

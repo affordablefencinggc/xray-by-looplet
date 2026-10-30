@@ -1,0 +1,169 @@
+[
+  [
+    "context",
+    "default"
+  ],
+  [
+    "init-script",
+    "default",
+    "Element.prototype.requestPointerLock = function () { return Promise.reject(new DOMException('Pointer lock is disabled in this proof', 'NotSupportedError')); };"
+  ],
+  [
+    "viewport",
+    "default",
+    "1280",
+    "800"
+  ],
+  [
+    "expect-cancelled-fetch",
+    "http://127.0.0.1:8129/api/pricing-research",
+    2,
+    "The idle supplier availability GET may abort while the initial pane unmounts; this journey sends no pricing search request."
+  ],
+  [
+    "navigate",
+    "default",
+    "http://127.0.0.1:8129/"
+  ],
+  [
+    "wait",
+    "default",
+    "!!document.querySelector('[data-hydration-status=ready]')",
+    "60000"
+  ],
+  [
+    "click-selector",
+    "default",
+    "nav.workflow-nav .workflow-main-tabs button:nth-child(5)"
+  ],
+  [
+    "wait",
+    "default",
+    "!!document.querySelector('details.industry-workbench')",
+    "30000"
+  ],
+  [
+    "eval",
+    "default",
+    "(()=>{const d=document.querySelector('details.industry-workbench');if(d&&!d.open)d.querySelector(':scope > summary')?.click();return !!d?.open})()"
+  ],
+  [
+    "wait",
+    "default",
+    "!!document.querySelector('select[aria-label=\"Industry worksheet\"] option[value=electrical]')",
+    "30000"
+  ],
+  [
+    "select",
+    "default",
+    "select[aria-label=\"Industry worksheet\"]",
+    "electrical"
+  ],
+  [
+    "wait",
+    "default",
+    "!!document.querySelector('form[data-electrical-worksheet=\"true\"]')",
+    "30000"
+  ],
+  [
+    "fill",
+    "default",
+    "[data-board-import] textarea",
+    "board,total ways\nDB-1,6"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Import boards",
+    "--exact"
+  ],
+  [
+    "wait",
+    "default",
+    "document.querySelector('[data-board-import-status]')?.getAttribute('data-board-import-status')==='imported'",
+    "30000"
+  ],
+  [
+    "assert",
+    "default",
+    "document.querySelector('[data-board-import-status]')?.getAttribute('data-board-import-status')==='imported'",
+    "Synthetic DB-1 board with six ways imported"
+  ],
+  [
+    "fill",
+    "default",
+    "[data-load-schedule-import] textarea",
+    "circuit,board,way,load kw,diversity,circuit phase,way phase,device,rating a,rating source,revision\nC1,DB-1,1,9,,L1,L1,,,,\nC2,DB-1,2,3,,L2,L2,,,,\nC3,DB-1,3,6,,L3,L3,,,,"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Import circuit loads",
+    "--exact"
+  ],
+  [
+    "wait",
+    "default",
+    "document.querySelector('[data-load-import-status]')?.getAttribute('data-load-import-status')==='imported'",
+    "30000"
+  ],
+  [
+    "assert",
+    "default",
+    "document.querySelector('[data-load-import-status]')?.getAttribute('data-load-import-status')==='imported'",
+    "Three synthetic phase rows imported"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Calculate electrical draft",
+    "--exact"
+  ],
+  [
+    "wait",
+    "default",
+    "!!document.querySelector('[data-electrical-section=\"load-schedule\"]')",
+    "30000"
+  ],
+  [
+    "assert",
+    "default",
+    "document.querySelector('form[data-electrical-worksheet=\"true\"]')?.querySelectorAll('input[id$=phase-balance-value]').length===0",
+    "Historical baseline has no phase-balance threshold input"
+  ],
+  [
+    "assert",
+    "default",
+    "document.querySelectorAll('[data-electrical-phase-load]').length===0",
+    "Historical baseline has no phase-load balance table"
+  ],
+  [
+    "eval",
+    "default",
+    "document.querySelector('[data-electrical-section=\"load-schedule\"]')?.scrollIntoView({block:'start'})"
+  ],
+  [
+    "screenshot",
+    "default",
+    "01-phase-balance-unavailable.png"
+  ],
+  [
+    "assert",
+    "default",
+    "document.documentElement.scrollWidth<=innerWidth",
+    "No page-width overflow"
+  ],
+  [
+    "dispose",
+    "default"
+  ]
+]

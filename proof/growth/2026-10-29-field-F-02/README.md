@@ -247,3 +247,13 @@ attachments, observation photos and three result notes; the RFI code is untouche
 `05-result-superseded.png` read). Proposed re-pin text if that branch
 is merged: as in the re-pin above, with code commit `e0e05f81` (the merged tip run) and the re-proof
 `proof/growth/2026-10-29-field-photo-bytes/README.md` added.
+
+## Re-run on `1b721b25` (T-15: a classification in use cannot be removed, `feature/takeoff-t15-classification-in-use`)
+
+That branch changes `IndustryDraftWorkbench.tsx`, which this row lists. It adds one memo and one prop for the Quantity classification
+worksheet; the construction worksheet is untouched. The same journey was re-run unchanged on `1b721b25`, from integration `418c96e9`
+(wave 18): **PASS**, 9 checks at each size, 0 browser errors, `srcChanges` empty.
+- Record: `browser/f02-rfi-register-at-1b721b25.json`; captures under `runs-f02-rfi-register-at-1b721b25/`; tablet
+  `05-result-superseded.png` read.
+- Proposed re-pin text, if that branch is merged: as in the re-pin above, with code commit `1b721b25` and the re-proof
+  `proof/growth/2026-10-30-t15-classification-in-use/README.md` added.

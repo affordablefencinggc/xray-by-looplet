@@ -1,0 +1,44 @@
+✔ R-09 design: only an authored design is measured by construction, in metres (0.6944ms)
+✔ R-09 design: the accuracy bound is the Float32 bound plus the 0.1 mm rounding of every endpoint coordinate (0.2532ms)
+✔ R-09 design: two corners 3 m by 4 m apart on plan measure 5 m with the design's scale and signed components (0.5675ms)
+✖ R-09 design: a click snaps to the nearest corner of the face it hit only when that corner is close on screen (0.8502ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 292.5153
+
+✖ failing tests:
+
+test at src\studio\designMeasurement.test.ts:46:1
+✖ R-09 design: a click snaps to the nearest corner of the face it hit only when that corner is close on screen (0.8502ms)
+  AssertionError [ERR_ASSERTION]: mid-face: no snap, the surface point is kept
+  + actual - expected
+  
+  + {
+  +   pixels: 111.80339887498948,
+  +   vertex: [
+  +     0,
+  +     0,
+  +     0
+  +   ]
+  + }
+  - null
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/designMeasurement.test.ts:52:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { vertex: [ 0, 0, 0 ], pixels: 111.80339887498948 },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

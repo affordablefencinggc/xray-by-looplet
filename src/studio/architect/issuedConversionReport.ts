@@ -8,6 +8,7 @@ import { printable } from "./pdfText.ts";
 import { paperSize } from "./sheets.ts";
 import type { IssueRecord } from "./issueHistory.ts";
 import { issuedDrawing } from "./issuedDrawing.ts";
+import type { Callout } from "./sheetCallouts.ts";
 import type { IssueSetReview } from "./issueSet.ts";
 import { validateProject, type ArchitectProject } from "./model.ts";
 
@@ -150,14 +151,17 @@ function issuedSheetText(issue: IssueRecord, sheetId: string): string[] {
 }
 
 /** Report a recreated historical sheet from its frozen issue geometry and saved layout, never from today's live design. */
-export function issuedDrawingPdfReport(issue: IssueRecord, sheetId: string): ConversionReport {
+export function issuedDrawingPdfReport(issue: IssueRecord, sheetId: string, callouts: readonly Callout[] = []): ConversionReport {
   const sheet = issue.sheets.find(candidate => candidate.sheetId === sheetId);
   if (!sheet) throw Error("Historical drawing unavailable: this sheet is not in the selected issue.");
-  const base = addPrintableLosses(pdfReport(issuedDrawing(issue, sheetId)), issuedSheetText(issue, sheetId));
+  const base = addPrintableLosses(pdfReport(issuedDrawing(issue, sheetId), { callouts }), issuedSheetText(issue, sheetId));
+  const calloutScope = callouts.length
+    ? `The saved issue snapshot retains the original cross-sheet references and placements; this recreated sheet contains ${plural(callouts.length, "placed callout")}.`
+    : "The saved issue snapshot has no placed cross-sheet callouts for this sheet, so this recreated sheet contains no callouts.";
   return {
     ...base,
     name: "Recreated issued sheet PDF",
-    scope: `Recreated from saved issue ${issue.id}, issued ${issue.issuedAt}, sheet ${sheet.number}; it is not the original issued PDF. The file uses frozen geometry and this sheet's saved layout, then adds the current historical status label, replacement note when superseded, and the issue's declared typed sign-off. The saved issue snapshot does not retain original cross-sheet callout placements or PDF links, so this recreated sheet contains no callouts. ${base.scope.replace(" and placed callouts", "")}`,
+    scope: `Recreated from saved issue ${issue.id}, issued ${issue.issuedAt}, sheet ${sheet.number}; it is not the original issued PDF. The file uses frozen geometry and this sheet's saved layout, then adds the current historical status label, replacement note when superseded, and the issue's declared typed sign-off. ${calloutScope} ${base.scope.replace(" and placed callouts", "")}`,
     kept: [
       ...base.kept,
       item("historical-record", 1, "saved issue identity and status", `issue ${issue.id}, revision ${issue.designRevision}, issued ${issue.issuedAt}; ${sheet.status} status`),

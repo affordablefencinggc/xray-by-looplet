@@ -102,7 +102,7 @@ test("worksheet totals sum rounded lines and keep currencies and tax bases separ
   library = addPricedLine(library, thirdBook, 1, 2, "1", () => "00000000-0000-4000-8000-000000000007", now);
   const totals = pricedWorksheetTotals(library); assert.equal(totals.length, 3); assert.equal(totals[0].amount, "24.70");
   assert.equal(totals[1].currency, "USD"); assert.equal(totals[2].taxBasis, "inclusive");
-  const csv = pricedWorksheetCsv(library); assert.ok(csv.includes('"1","kg","12.345","12.35","AUD","exclusive"')); assert.ok(csv.includes(source.source.sha256));
+  const csv = pricedWorksheetCsv(library); assert.ok(csv.includes('1,"kg",12.345,12.35,"AUD","exclusive"')); assert.ok(csv.includes(source.source.sha256));
 });
 
 test("E-02: each bad row is reported once by its physical line in plain words, with no schema jargon", () => {

@@ -100,7 +100,7 @@ function render(over: Partial<TakeoffItemsViewProps> = {}, items: TakeoffItem[] 
   const props: TakeoffItemsViewProps = {
     items, measurements, totals: totalsFor(items, measurements), calibrationLineages: new Map(), sourceLinks: new Map(), modelParts: [], sourceModel: null,
     modelPartAssociations: new Map(), sourceNavigationStatus: "", drawingName: "house.dxf", error: null,
-    onAdd: () => {}, onUpdate: () => {}, onRemove: () => {}, onAssign: () => {}, onOpenSource: () => {}, onExport: () => {}, onExportEvidence: () => {}, onDismissError: () => {},
+    onAdd: () => {}, onUpdate: () => {}, onRemove: () => {}, onAssign: () => {}, onOpenSource: () => {}, onExport: () => {}, onExportXlsx: () => {}, onExportEvidence: () => {}, onExportEvidenceXlsx: () => {}, onDismissError: () => {},
     onReviewOverlap: (_pairId: string, _decision: TakeoffOverlapDecision | null) => {},
     onAssociateModelPart: () => {}, onRemoveModelPartAssociation: () => {}, onOpenModel: () => {},
     ...over,
@@ -363,7 +363,9 @@ describe("TakeoffItemsView", () => {
   it("keeps the summary download and adds a separate evidence export", () => {
     const html = render({}, [fence], [measurement({ entityId: "r1", itemId: "i-fence" })]);
     assert.match(html, /Download summary CSV/);
+    assert.match(html, /Download summary XLSX/);
     assert.match(html, /Download evidence CSV/);
+    assert.match(html, /Download evidence XLSX/);
     assert.match(html, /only verified source regions\. A related part ID appears only for an operator link to the exact current source model; it never supplies the quantity/);
   });
 

@@ -1,0 +1,36 @@
+previous code (5 files put back as 7683fbe5d): 22 pass, 12 fail
+  RED   the inspector finds the selected polyline or spline by its id and names it, and finds nothing for anything else
+  RED   the editor shows a closed polyline: its count, length and state, a Closed box, and each point's two fields, with no heading of its own (the inspector's heading names it)
+  RED   the editor shows a spline: its control points, its length, cubic and the tolerance with its limits
+  RED   the editor shows nothing when nothing, or something that is not a polyline or a spline, is selected
+  RED   a long polyline is shown forty points at a time, with the range and the paging buttons
+  RED   a change that is not allowed (the editor is disabled while the design is blocked) leaves every field and button disabled
+  RED   the right-hand inspector mounts the editor for a selected polyline or spline and names it, and the old place in the drawing column shows nothing
+  RED   every issue stores the free-dimension list, an empty one when the design has none, so a missing list means only that the issue was made before this rule
+  RED   the delta lists free dimensions added, removed and changed when both issues recorded the list
+  RED   when an issue was made before the rule the delta says so in one line under the drafting annotations and never assumes its list was empty
+  RED   the live design always has its free-dimension list, an absent one meaning none: an issue compared with it is not called unrecorded for the design's sake
+  RED   an issue made on a design with no plot styles stores no plot styles key and an empty free-dimension list, and a record from before those fields still validates and reads 
+  green C-06: what a tool draws goes on the current layer, and undo, redo, a restore, an import and the demonstration are not refused by a lock
+  green C-06: deleting an object on a locked layer says so instead of rejecting unseen, and a fillet arc is on the layer of the line it rounds
+  green C-06, C-01, C-02: the snaps read the design without what is hidden, with a polyline's segments and a spline's ends
+  green C-01, C-02: the Polyline and Spline tools pick points, finish with Enter, a second click or the button, close a polyline, and draw the object on the current layer
+  green C-06, C-05, C-01, C-02: the Layers and Coordinates panels are mounted in the drawing column (the polyline and spline mount there shows nothing now: the editor is in the r
+  green C-06: what is on a hidden layer does not stay selected, and what is on a locked layer does
+  green C-06, C-05, C-01, C-02: a panel's last message is shown only while the design is the revision it was made against, so an Undo or an import leaves no message that is no lo
+  green a refusal is shown above the points, in a message that stays at the top of the inspector while it is scrolled: in a narrow column a point is tall, and a message under the
+  green a point's two coordinate fields sit side by side and its two buttons under them, so a point is a short block in the narrow column and not a tall stack
+  green an issue records the design's polylines, splines and layer table with the rest of its geometry, and the saved record reads back as it was recorded
+  green an issue made on a design with no polylines, splines or layer table stores none of the three keys, so a plain issue is exactly what it was
+  green a re-created earlier issue shows exactly what was issued: its polyline and spline, and the objects of its hidden layer still hidden, whatever the live design has done sin
+  green an issue recorded after objects could be put on layers but before the layer table was kept with an issue is refused with a sentence, not shown as if every layer were visi
+  green a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden
+  green a layer renamed, locked or removed between two issues is a change of the layer and not of the objects on it
+  green the delta says what changed in a polyline in a sentence, however many points it has
+  green two issues of the same polylines, splines and layers report nothing about them, and plain designs report no comparison as unavailable for them
+  green an object moved to another layer between two issues is reported with the layer names, in a wall as in a reference line
+  green the issued-versus-model check differs when a polyline, a spline or a free dimension was added after the issue, or a layer was shown or hidden: it misses nothing a sheet p
+  green issued drawing survives live geometry, annotation, section and title changes and JSON persistence
+  green historical rendering refuses incomplete and altered records without substituting the live model
+  green partial reissues only supersede their sheets and retain each successor through later releases
+restored: 34 pass, 0 fail

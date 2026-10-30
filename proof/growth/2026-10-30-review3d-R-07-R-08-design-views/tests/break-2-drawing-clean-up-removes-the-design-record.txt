@@ -1,0 +1,70 @@
+break: src/studio/modelViewSnapshot.ts
+  - if (parts[1] !== DESIGNED_VIEW_DOCUMENT_ID) mine.push(key);
+  + if (true) mine.push(key);
+exit 1
+
+▶ which model the Render page records
+  ✔ is the authored design while it is the model last shown in Model (1.9598ms)
+  ✔ is the open drawing otherwise: its own model shown, a design of another drawing, an earlier design revision, another project (0.311ms)
+✔ which model the Render page records (2.8812ms)
+▶ a recorded design view on this device
+  ✖ is recorded under the design, read back after the session forgets it, and kept by the drawing clean-up (1.2233ms)
+  ✖ an earlier design revision's record goes once a later revision is the design shown; another project's, and the drawing's, stay (0.3245ms)
+✖ a recorded design view on this device (1.6763ms)
+▶ the Render page
+  ✔ records, reads back and restores the target model, and says when it is the authored design (0.456ms)
+✔ the Render page (0.5284ms)
+ℹ tests 5
+ℹ suites 3
+ℹ pass 3
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 126.9614
+
+✖ failing tests:
+
+test at src\studio\renderViewTarget.test.ts:55:3
+✖ is recorded under the design, read back after the session forgets it, and kept by the drawing clean-up (1.2233ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/renderViewTarget.test.ts:69:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at node:internal/test_runner/test:1867:71
+      at node:internal/per_context/primordials:504:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:478:3)
+      at node:internal/per_context/primordials:504:9
+      at Array.map (<anonymous>) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\renderViewTarget.test.ts:76:3
+✖ an earlier design revision's record goes once a later revision is the design shown; another project's, and the drawing's, stay (0.3245ms)
+  AssertionError [ERR_ASSERTION]: recording never deletes: only the clean-up does
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/renderViewTarget.test.ts:81:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1869:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: null,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }

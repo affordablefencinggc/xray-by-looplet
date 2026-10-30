@@ -1,0 +1,98 @@
+baseline: pass 124, fail 0
+RED  Space does not open a callout: 1 tests failing
+      - Enter and Space open a callout, and no other key does
+RED  Enter does not open a callout: 1 tests failing
+      - Enter and Space open a callout, and no other key does
+RED  any letter opens a callout: 1 tests failing
+      - Enter and Space open a callout, and no other key does
+RED  an unavailable callout is spoken as openable: 1 tests failing
+      - a callout's spoken name says what it opens, at which revision, and why it cannot be opened when it cannot
+RED  a superseded callout is not spoken as replaced: 1 tests failing
+      - a callout's spoken name says what it opens, at which revision, and why it cannot be opened when it cannot
+RED  a callout's detail is not spoken: 1 tests failing
+      - a callout carries its detail, speaks it, and a detail that is gone makes the callout unavailable
+RED  the sheets panel does not make a bubble focusable: 1 tests failing
+      - the sheet panel makes each bubble a focusable link that Enter and Space open, with a visible focus ring
+RED  the sheets panel does not use the key rule: 1 tests failing
+      - the sheet panel makes each bubble a focusable link that Enter and Space open, with a visible focus ring
+RED  the focus ring is not drawn: 1 tests failing
+      - the sheet panel makes each bubble a focusable link that Enter and Space open, with a visible focus ring
+RED  a label may be longer than 60 characters: 1 tests failing
+      - a design with a bad reference is refused with a sentence: a repeated id, a repeated label on one sheet, a blank or long label, an unknown field, more 
+RED  a blank label is accepted: 1 tests failing
+      - a design with a bad reference is refused with a sentence: a repeated id, a repeated label on one sheet, a blank or long label, an unknown field, more 
+RED  a reference with an unknown field is accepted: 1 tests failing
+      - a design with a bad reference is refused with a sentence: a repeated id, a repeated label on one sheet, a blank or long label, an unknown field, more 
+RED  a repeated reference id is accepted: 1 tests failing
+      - a design with a bad reference is refused with a sentence: a repeated id, a repeated label on one sheet, a blank or long label, an unknown field, more 
+RED  a repeated label on one sheet is accepted: 2 tests failing
+      - a design with a bad reference is refused with a sentence: a repeated id, a repeated label on one sheet, a blank or long label, an unknown field, more 
+      - an old record with more references than a design may hold, or one a design would refuse, is not moved either
+RED  the move overwrites a design's own list: 1 tests failing
+      - references saved in this browser before the move are copied into the design once, and the saved record is left as it was
+RED  the move does not check what it moves: 1 tests failing
+      - an old record with more references than a design may hold, or one a design would refuse, is not moved either
+RED  the move says nothing was moved: 1 tests failing
+      - references saved in this browser before the move are copied into the design once, and the saved record is left as it was
+RED  the move rewrites the saved record: 2 tests failing
+      - references saved in this browser before the move are copied into the design once, and the saved record is left as it was
+      - an unreadable old record is not moved, is not touched, and is reported
+RED  the callouts do not read the design's references: 1 tests failing
+      - callouts take their references from the design: the same design in another browser prints the same callouts
+RED  Undo does not name a change of references: 1 tests failing
+      - Undo and Redo name a change of the references: adding, removing or moving one is "change cross-sheet references", and the first move-in of old referen
+RED  the editor writes the browser-only record again: 1 tests failing
+      - the references editor changes the design, so Undo, Redo and a backup cover them; the sheets panel moves old references in once
+RED  an issue does not freeze the references: 4 tests failing
+      - an issue freezes the references and the places of its callouts, as copies, and a design without them stores neither key
+      - the callouts of a re-created issued sheet are the ones it was issued with: its own sheet's, with the target's printed number
+      - a re-created callout says when its target has been replaced since
+      - the re-created sheet's PDF prints its callouts, and without them prints none
+RED  an issue does not freeze the places: 4 tests failing
+      - an issue freezes the references and the places of its callouts, as copies, and a design without them stores neither key
+      - the callouts of a re-created issued sheet are the ones it was issued with: its own sheet's, with the target's printed number
+      - a re-created callout says when its target has been replaced since
+      - the re-created sheet's PDF prints its callouts, and without them prints none
+RED  the frozen references are shared with the design, not copied: 1 tests failing
+      - an issue freezes the references and the places of its callouts, as copies, and a design without them stores neither key
+RED  an issue with no callouts stores the keys: 1 tests failing
+      - an issue freezes the references and the places of its callouts, as copies, and a design without them stores neither key
+RED  a re-created issue prints no callouts: 3 tests failing
+      - the callouts of a re-created issued sheet are the ones it was issued with: its own sheet's, with the target's printed number
+      - a re-created callout says when its target has been replaced since
+      - the re-created sheet's PDF prints its callouts, and without them prints none
+RED  a re-created issue prints no places: 3 tests failing
+      - the callouts of a re-created issued sheet are the ones it was issued with: its own sheet's, with the target's printed number
+      - a re-created callout says when its target has been replaced since
+      - the re-created sheet's PDF prints its callouts, and without them prints none
+RED  a re-created issue takes the live design's references: 1 tests failing
+      - the callouts of a re-created issued sheet are the ones it was issued with: its own sheet's, with the target's printed number
+RED  the re-created sheet's PDF ignores the callouts: 1 tests failing
+      - the re-created sheet's PDF prints its callouts, and without them prints none
+RED  a detail's name is not in the paper's words: 1 tests failing
+      - the viewports of a sheet are the details a reference can point at, named as the paper names them
+RED  a pinned reference finds its detail in the live sheet: 1 tests failing
+      - a reference pinned to an issued revision finds its detail in the frozen layout, not in the live sheet
+RED  a detail that is gone is not noticed: 3 tests failing
+      - opening status: a detail that is on the sheet is ok and named; one that is gone cannot be trusted; no detail changes nothing
+      - a reference pinned to an issued revision finds its detail in the frozen layout, not in the live sheet
+      - a callout carries its detail, speaks it, and a detail that is gone makes the callout unavailable
+RED  the gone detail is not described: 1 tests failing
+      - opening status: a detail that is on the sheet is ok and named; one that is gone cannot be trusted; no detail changes nothing
+RED  a reference does not keep its detail: 4 tests failing
+      - a reference may name a detail; it is optional, validated with the design, and a detail on the sheet it is made on is allowed
+      - opening status: a detail that is on the sheet is ok and named; one that is gone cannot be trusted; no detail changes nothing
+      - a reference pinned to an issued revision finds its detail in the frozen layout, not in the live sheet
+      - a callout carries its detail, speaks it, and a detail that is gone makes the callout unavailable
+RED  a detail on the sheet it is made on is refused: 1 tests failing
+      - a reference may name a detail; it is optional, validated with the design, and a detail on the sheet it is made on is allowed
+RED  a callout does not carry its detail: 1 tests failing
+      - a callout carries its detail, speaks it, and a detail that is gone makes the callout unavailable
+RED  the schema refuses a detail: 1 tests failing
+      - a reference may name a detail; it is optional, validated with the design, and a detail on the sheet it is made on is allowed
+RED  the headline says the sheets still show the model when something was not measured: 1 tests failing
+      - the issued-versus-model check says free dimensions were not measured when the issue did not record the list, and never calls a free dimension drawn si
+RED  the revision-only note says the sheets still show the model when something was not measured: 1 tests failing
+      - the issued-versus-model check says free dimensions were not measured when the issue did not record the list, and never calls a free dimension drawn si
+restored: pass 124, fail 0
+all 39 mutations were caught
