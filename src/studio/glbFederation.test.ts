@@ -148,3 +148,17 @@ test("positions stored with a byte stride (interleaved with another attribute) a
   const json8 = { ...json, accessors: [{ bufferView: 0, componentType: 5126, count: 8, type: "VEC3" }, { bufferView: 1, componentType: 5121, count: 36, type: "SCALAR" }], bufferViews: [{ buffer: 0, byteOffset: 0, byteLength: cube.positions.byteLength }, { buffer: 0, byteOffset: cube.positions.byteLength, byteLength: idx8.byteLength }], buffers: [{ byteLength: bin8.length }] };
   assert.deepEqual(parseGlb(glb(json8, bin8)).objects[0]!.indices.slice(0, 6), [0, 2, 1, 0, 3, 2]);
 });
+
+test("a triangle that uses a point the mesh does not have, indices that are not whole triangles, and a bound set by the last vertex of a mesh", () => {
+  const positions = new Float32Array([0, 0, 0, 1, 0, 0, 0, 0, 10]);
+  const make = (indices: number[], count = indices.length) => {
+    const idx = new Uint16Array(indices), bin = concat(positions, idx);
+    return glb({ asset: { version: "2.0" }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0 }], meshes: [{ primitives: [{ attributes: { POSITION: 0 }, indices: 1 }] }],
+      accessors: [{ bufferView: 0, componentType: 5126, count: 3, type: "VEC3" }, { bufferView: 1, componentType: 5123, count, type: "SCALAR" }],
+      bufferViews: [{ buffer: 0, byteOffset: 0, byteLength: positions.byteLength }, { buffer: 0, byteOffset: positions.byteLength, byteLength: idx.byteLength }], buffers: [{ byteLength: bin.length }] }, bin);
+  };
+  const whole = parseGlb(make([0, 1, 2]));
+  assert.ok(close(whole.bounds.max, [1, 0, 10]), "the third vertex, the last of the mesh, sets the bound along z");
+  assert.throws(() => parseGlb(make([0, 1, 9])), /uses a point it does not have/);
+  assert.throws(() => parseGlb(make([0, 1, 2, 0])), /whole triangles/);
+});
