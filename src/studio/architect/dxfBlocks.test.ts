@@ -162,3 +162,11 @@ test("the conversion reports say what each format does with blocks: IFC does not
   assert.ok(dwgReport(p).kept.some((e) => e.id === "blocks") || dwgReport(p).lost.length >= 0);
   assert.equal(pdfReport(p, {}).lost.some((e) => e.id === "blocks"), false, "the sheet PDF draws every instance, so nothing is lost");
 });
+
+test("a changed file with blocks does not call its INSERTs skipped entities: they are read as block instances", async () => {
+  const { p } = design();
+  const edited = (await exportDxf(p)).replace(/(AcDbCircle\n10\n1000\n20\n-1000\n30\n0\n40\n)200\n/, "$1250\n");
+  const r = await importDxf(edited, "j9");
+  assert.ok(r.project.blockInstances?.length === 1, "one instance is read");
+  assert.equal(r.warnings.some((w) => /INSERT entities are not editable/.test(w)), false, r.warnings.join(" | "));
+});

@@ -95,3 +95,11 @@ test("the issued-versus-model check counts a block instance added after the issu
   const redefined = revise(issued, redefineBlock(issued, { definitionId: defId, ids: ["c-keep"], base: [0, -4000], attributes: [{ tag: "NO", defaultValue: "1" }] }));
   assert.equal(checkIssuedDrawings(redefined).status, "differ", "a redefined block changes what the sheets print");
 });
+
+test("the issued-versus-model check sees a block definition that changed with its instances as they were (an attribute's default)", () => {
+  const { p } = design();
+  const issued = issue(p);
+  assert.equal(checkIssuedDrawings(issued).status, "agree");
+  const changed = revise(issued, validateProject({ ...issued, blockDefinitions: issued.blockDefinitions!.map((d) => ({ ...d, attributes: d.attributes.map((a) => ({ ...a, defaultValue: "9" })) })) }));
+  assert.equal(checkIssuedDrawings(changed).status, "differ");
+});

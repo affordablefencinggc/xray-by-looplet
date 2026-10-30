@@ -1,13 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { demonstration, validateProject, removeEntity, type ArchitectProject, type Point } from "./model.ts";
-import { addLayer, setLayerVisible } from "./drawingLayers.ts";
+import { addLayer, setLayerVisible, withoutHidden } from "./drawingLayers.ts";
 import { projectBounds, primitives } from "./drawing.ts";
 import { collectionKey, designObjects, entityLabel, kindOf, rectOf, selectInRect, describeSelection } from "./selection.ts";
 import { copySelection, selectionCentre, transformSelection } from "./transforms.ts";
 import { deleteSelection } from "./batchEdit.ts";
 import { describeArchitectChange } from "./editingFeedback.ts";
-import { importPreview } from "./importPreview.ts";
+import { importPreview, designBackupPreview } from "./importPreview.ts";
 import { defineBlock, insertBlock, setBlockAttribute } from "./blocks.ts";
 
 // C-10: a block instance is a drawn, selectable, movable, copyable, layered object of the design like a polyline; these tests are the places it has to be known.
@@ -122,4 +122,15 @@ test("redefining a block is named as that even when it takes its shapes out of t
   assert.equal(describeArchitectChange(redefined, drawn), "change block definitions");
   const made = defineBlock(drawn, { name: "Other", ids: ["n1"], base: [0, 0], attributes: [] }, nid);
   assert.notEqual(describeArchitectChange(drawn, made.project), "change block definitions");
+});
+
+test("an instance on a hidden layer is out of the design the plan's snaps and picks see, and the import preview names the blocks of a design", () => {
+  const { p, id } = withBlock();
+  const withLayer = addLayer(p, "Symbols", () => "layer-s");
+  const layered = validateProject({ ...withLayer.draft, blockInstances: p.blockInstances!.map((i) => ({ ...i, layerId: "layer-s" })) });
+  assert.equal(withoutHidden(layered).blockInstances!.some((i) => i.id === id), true);
+  assert.equal(withoutHidden(setLayerVisible(layered, "layer-s", false)).blockInstances!.some((i) => i.id === id), false);
+  const preview = designBackupPreview(validateProject(demonstration("blocks-import-2")), p);
+  assert.deepEqual(preview.incoming.holds.find((h) => h.label === "block instances"), { label: "block instances", count: 1, text: "1 block instance" });
+  assert.equal(preview.current.holds.find((h) => h.label === "block instances")!.count, 0);
 });

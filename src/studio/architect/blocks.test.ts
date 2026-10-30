@@ -185,3 +185,29 @@ test("a design with blocks saves and reads back as it was; a bad record is refus
   assert.throws(() => validateProject({ ...made, blockInstances: [{ ...inst, extra: 1 } as never] }));
   void level;
 });
+
+test("the rules that are easy to forget each refuse in their own words: a tag used twice (when making a block and in a stored design), shapes on two levels, a scale out of range, a level that is not the design's, an attribute the block does not define", () => {
+  const { p, level } = base();
+  assert.throws(() => defineBlock(p, { name: "X", ids: ["l1"], base: [0, 0], attributes: [{ tag: "NO", defaultValue: "" }, { tag: "no", defaultValue: "" }] }, nid), /cannot use an attribute tag twice/);
+  const made = defineBlock(p, { name: "Tick", ids: ["l1"], base: [0, 0], attributes: [{ tag: "NO", defaultValue: "1" }] }, nid);
+  assert.throws(() => validateProject({ ...made.project, blockDefinitions: made.project.blockDefinitions!.map((d) => ({ ...d, attributes: [{ tag: "NO", defaultValue: "" }, { tag: "NO", defaultValue: "" }] })) }), /attribute tag twice/);
+  const upstairs = { id: "lv2", name: "First", elevation: 3000, height: 2700 };
+  const two = validateProject({ ...p, levels: [...p.levels, upstairs], lines: [...p.lines, { id: "l2", revision: 1, levelId: "lv2", a: [0, 0] as Point, b: [10, 0] as Point }] });
+  assert.throws(() => defineBlock(two, { name: "Both", ids: ["l1", "l2"], base: [0, 0], attributes: [] }, nid), /more than one/);
+  assert.throws(() => insertBlock(made.project, { definitionId: made.definitionId, levelId: level, at: [0, 0], scale: 0 }, nid), /scale of a block/);
+  assert.throws(() => insertBlock(made.project, { definitionId: made.definitionId, levelId: level, at: [0, 0], scale: 5000 }, nid), /scale of a block/);
+  assert.throws(() => insertBlock(made.project, { definitionId: made.definitionId, levelId: "no-such-level", at: [0, 0] }, nid), /Choose a level/);
+  assert.throws(() => setBlockAttribute(made.project, made.instanceId!, "OTHER", "x"), /does not define the attribute OTHER/);
+});
+
+test("a redefinition takes the shapes it was made from out of the drawing unless they are kept, and an exploded instance keeps the layer it was on", () => {
+  const { p } = base();
+  const made = defineBlock(p, { name: "Tick", ids: ["l1"], base: [0, 0], attributes: [] }, nid);
+  const re = redefineBlock(made.project, { definitionId: made.definitionId, ids: ["c1"], base: [0, 0], attributes: [] });
+  assert.equal(re.circles.some((c) => c.id === "c1"), false, "the circle is in the block now");
+  const kept = redefineBlock(made.project, { definitionId: made.definitionId, ids: ["c1"], base: [0, 0], attributes: [], keepOriginals: true });
+  assert.equal(kept.circles.some((c) => c.id === "c1"), true);
+  const layered = validateProject({ ...made.project, drawingLayers: [{ id: "layer-default", name: "General", visible: true, locked: false }, { id: "layer-s", name: "Symbols", visible: true, locked: false }], blockInstances: made.project.blockInstances!.map((i) => ({ ...i, layerId: "layer-s" })) });
+  const exploded = explodeBlock(layered, made.instanceId!, nid);
+  assert.ok(exploded.created.length === 1 && exploded.project.lines.find((l) => l.id === exploded.created[0])!.layerId === "layer-s");
+});
