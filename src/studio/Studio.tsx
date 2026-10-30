@@ -1,3 +1,4 @@
+import { safeErrorText } from "../lib/credentialShapes";
 import {ArchitectWorkspace} from './architect/ArchitectWorkspace';
 import { McpConnectionButton } from './McpConnectionButton';
 import { PrintedScaleAction } from './PrintedScaleAction';
@@ -490,7 +491,7 @@ function HydrationState() {
 }
 
 function IntegrityNotice({ title, message }: { title: string; message: string }) {
-  return <div className="integrity-notice" role="alert"><AlertTriangle className="size-4" aria-hidden="true" /><div><strong>{title}</strong><span>{message}</span></div></div>;
+  return <div className="integrity-notice" role="alert"><AlertTriangle className="size-4" aria-hidden="true" /><div><strong>{title}</strong><span>{safeErrorText(message, "")}</span></div></div>;
 }
 
 function Stat({ k, v, n }: { k: string; v: string; n: string }) {
@@ -805,7 +806,7 @@ function MeasureInspector({ selectedRun, sourceReady = false, legacyReadOnly = f
       <section className="measure-photo-summary">
         <span className="eyebrow">Photo evidence</span>
         <strong>{s.job.photos.length} attached</strong>
-        <p>{s.photoError ?? "Full captions, links, hashes and ordering are managed in Proof."}</p>
+        <p>{safeErrorText(s.photoError, "Full captions, links, hashes and ordering are managed in Proof.")}</p>
         <button type="button" className="button button-secondary" onClick={() => s.setPane("proof")}>Open Proof</button>
       </section>
     </aside>

@@ -1,3 +1,4 @@
+import { safeErrorText } from "../../lib/credentialShapes";
 import { useEffect, useRef, useState } from "react";
 import { Download, Upload } from "lucide-react";
 import { useStudio } from "../store";
@@ -253,7 +254,7 @@ export function ProjectPortableArchive({ busy, ready, onBusyChange }: Props) {
         : "Exporting the archive: packing and checking the files. Nothing is downloaded until it is packed."}</span>
       {exportStep !== "stopping" && <button type="button" className="pill" aria-label="Stop archive export" onClick={stopExport}>Stop export</button>}
     </p> : <p role="status">Preparing and verifying project files…</p>)}
-    {visibleNotice && <p role="status">{visibleNotice}</p>}{visibleError && <p role="alert">{visibleError}</p>}
+    {visibleNotice && <p role="status">{safeErrorText(visibleNotice, "")}</p>}{visibleError && <p role="alert">{safeErrorText(visibleError, "")}</p>}
     {visiblePreview && <section aria-label="Portable archive contents">
       <h4>{visiblePreview.backup.job.name} · revision {visiblePreview.backup.job.revision}</h4>
       <p>{backupContents(visiblePreview.backup).plans} original drawings · {backupContents(visiblePreview.backup).photos} photos · file hashes verified</p>

@@ -1,3 +1,4 @@
+import { safeErrorText } from "../lib/credentialShapes";
 import { useEffect, useState } from 'react';
 import { saveScaleRecovery } from "./scaleRecovery.ts";
 import { plainStorageMessage } from "../lib/storageFailure";
@@ -76,6 +77,6 @@ export function PrintedScaleAction({ part = "all" }: { part?: "all" | "apply" | 
     {!reviewed && <span role="status" data-testid="printed-scale-found">{foundNote}</span>}
     <button className="pill" type="button" disabled={needsRatio} title={needsRatio ? 'Enter the printed ratio first.' : undefined} onClick={apply}>{reviewed ? `Use drawing scale 1:${reviewed.denominator}` : 'Apply printed scale'}</button>
     {needsRatio && <span data-testid="printed-scale-needs-ratio">Enter the printed ratio (for example 100 for 1:100, or 1/4" = 1'-0") and the button applies it.</span>}
-    {error && <span role="alert">{error}</span>}
+    {error && <span role="alert">{safeErrorText(error, "")}</span>}
   </section>;
 }
