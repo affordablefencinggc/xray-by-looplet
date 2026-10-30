@@ -1,0 +1,1317 @@
+{
+  "schema": "xray.r07-r08.all-surfaces/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "startedAt": "2026-10-30T01:05:36.151Z",
+  "source": {
+    "commit": "3861c6b5d3f7ab8910b27139feb43cb40565ee8f",
+    "subject": "fix(3d): R-12 the origin, rotation and point fields shrink to the narrow desktop evidence column instead of running past the panel's edge (seen in the desktop 1280x800 capture of Check a point)",
+    "changes": ""
+  },
+  "fixtures": {
+    "r08-record-restore.mjs: ruffles source.pdf (bundled sample)": {
+      "path": "public/models/ruffles/source.pdf",
+      "sha256": "7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33"
+    },
+    "r08-record-restore.mjs: Synthetic-Printed-Scale-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    },
+    "components-views.mjs: demo-house.dxf (engine synthetic fixture)": {
+      "path": "engine/fixtures/cad/demo-house.dxf",
+      "sha256": "bda7a0519a14d9eb29120dc52a4a052c5c0e3c48dace417de0c2adf041d8b3ae"
+    }
+  },
+  "walks": [
+    {
+      "surface": "Ruffles reconstruction",
+      "script": "r08-record-restore.mjs",
+      "evidence": "r08-record-restore.json",
+      "exit": 0,
+      "result": "PASS",
+      "checks": 0,
+      "captures": 14
+    },
+    {
+      "surface": "authored design shown with Show my design",
+      "script": "design-views-button.mjs",
+      "evidence": "design-views-green.json",
+      "exit": 0,
+      "result": "PASS",
+      "checks": 0,
+      "captures": 14
+    },
+    {
+      "surface": "source-linked components of demo-house.dxf",
+      "script": "components-views.mjs",
+      "evidence": "components-views-green.json",
+      "exit": 0,
+      "result": "PASS",
+      "checks": 0,
+      "captures": 12
+    }
+  ],
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "surface": "Ruffles reconstruction",
+          "run": {
+            "name": "desktop-1280x800",
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "walks": [
+              {
+                "name": "desktop-1280x800",
+                "viewport": {
+                  "name": "desktop-1280x800",
+                  "width": 1280,
+                  "height": 800
+                },
+                "model": "Ruffles sample reconstruction (Visualise > Prepared reconstruction)",
+                "steps": [
+                  {
+                    "id": "a-click-on-the-canvas-selects-a-part",
+                    "pass": true,
+                    "text": "selected part: roof-main-east"
+                  },
+                  {
+                    "id": "a-visual-preset-was-changed-before-recording",
+                    "pass": true,
+                    "text": "canvas background 228,230,233 -> 115,122,132"
+                  },
+                  {
+                    "id": "the-model-is-in-a-changed-state-before-recording",
+                    "pass": true,
+                    "text": "wireframe wireframe, roof false, selected roof-main-east, camera 18.65, 38.53, -4.99"
+                  },
+                  {
+                    "id": "the-record-keeps-the-selection-and-the-collapsed-note",
+                    "pass": true,
+                    "text": "Selected part: roof-main-east · Note: Check the north corner"
+                  },
+                  {
+                    "id": "the-record-keeps-the-camera-the-viewer-had",
+                    "pass": true,
+                    "text": "shown: 18.65, 38.53, -4.99; viewer: 18.65, 38.53, -4.99"
+                  },
+                  {
+                    "id": "the-record-names-its-model-revision",
+                    "pass": true,
+                    "text": "Scene ruffles"
+                  },
+                  {
+                    "id": "the-page-says-where-the-record-is-kept",
+                    "pass": true,
+                    "text": "saved with this project on this device"
+                  },
+                  {
+                    "id": "the-record-is-in-this-device-s-storage",
+                    "pass": true,
+                    "text": "xray:model-view-record:v2:[\"job-a7d7f620-0127-4a80-bc81-4aeb2fd30326\",\"document-84c174ec-d1ed-4a78-b33a-200ffa9419aa\",\"7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33\"]"
+                  },
+                  {
+                    "id": "everything-is-changed-after-recording",
+                    "pass": true,
+                    "text": "camera -47.24, 6.37, -37.62; selected \"\"; mode wireframe"
+                  },
+                  {
+                    "id": "restore-reopens-the-recorded-model",
+                    "pass": true,
+                    "text": "scene a0f9599211ab (recorded a0f9599211ab)"
+                  },
+                  {
+                    "id": "restore-puts-the-camera-back",
+                    "pass": true,
+                    "text": "position 18.646, 38.532, -4.989 vs 18.646, 38.532, -4.989; target 14.946, 2.521, 7.648; zoom 1"
+                  },
+                  {
+                    "id": "restore-puts-the-selection-and-display-options-back",
+                    "pass": true,
+                    "text": "selected roof-main-east; mode wireframe; roof false"
+                  },
+                  {
+                    "id": "the-restored-picture-is-the-recorded-picture",
+                    "pass": true,
+                    "text": "model box 16,60-606,359 vs 16,60-606,359"
+                  },
+                  {
+                    "id": "the-restored-pixels-are-the-recorded-pixels-with-the-same-materials",
+                    "pass": true,
+                    "text": "image hash 230732995 vs recorded 230732995; background 115,122,132 vs 115,122,132"
+                  },
+                  {
+                    "id": "the-exported-png-is-a-png-of-the-canvas-size",
+                    "pass": true,
+                    "text": "residential-ruffles-seeka-recorded-view.png: 620x458 (canvas 620x360); signature 89504e47"
+                  },
+                  {
+                    "id": "the-export-matches-the-saved-camera-not-the-live-one",
+                    "pass": true,
+                    "text": "PNG model box 16,60-606,359; recorded 16,60-606,359; the live canvas before the restore had centre -47.2,6.4,-37.6"
+                  },
+                  {
+                    "id": "the-export-carries-the-saved-material-settings",
+                    "pass": true,
+                    "text": "PNG background 115,122,132; recorded canvas background 115,122,132"
+                  },
+                  {
+                    "id": "after-a-reload-the-record-is-still-there-with-its-selection-and-note",
+                    "pass": true,
+                    "text": "Selected part: roof-main-east · Note: Check the north corner"
+                  },
+                  {
+                    "id": "restore-after-a-reload-puts-the-camera-back",
+                    "pass": true,
+                    "text": "position 18.646, 38.532, -4.989 vs 18.646, 38.532, -4.989"
+                  },
+                  {
+                    "id": "restore-after-a-reload-puts-the-selection-and-options-back",
+                    "pass": true,
+                    "text": "selected roof-main-east; mode wireframe; roof false"
+                  },
+                  {
+                    "id": "after-a-reload-the-restored-pixels-are-still-the-recorded-pixels",
+                    "pass": true,
+                    "text": "image hash 230732995 vs recorded 230732995"
+                  },
+                  {
+                    "id": "a-different-source-has-no-recorded-view",
+                    "pass": true,
+                    "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup "
+                  },
+                  {
+                    "id": "restore-is-off-for-a-different-source",
+                    "pass": true,
+                    "text": "disabled: true"
+                  },
+                  {
+                    "id": "the-first-drawings-record-stays-in-storage",
+                    "pass": true,
+                    "text": "keys now: 1"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "surface": "authored design shown with Show my design",
+          "run": {
+            "name": "desktop-1280x800",
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "walks": [
+              {
+                "name": "desktop-1280x800",
+                "viewport": {
+                  "name": "desktop-1280x800",
+                  "width": 1280,
+                  "height": 800
+                },
+                "model": "the demonstration design shown as Authored design in Visualise",
+                "steps": [
+                  {
+                    "id": "the-design-is-shown-with-the-show-my-design-button",
+                    "pass": true,
+                    "text": "pressed \"Show my design\""
+                  },
+                  {
+                    "id": "the-authored-design-is-the-model-in-model",
+                    "pass": true,
+                    "text": "scene 66083aa79b935759; latest view {\"documentId\":\"designed\",\"sceneId\":\"designed\"}"
+                  },
+                  {
+                    "id": "a-click-on-the-canvas-selects-a-design-part",
+                    "pass": true,
+                    "text": "selected part: slab-51f5636e-8d0b-40ba-bf7d-348d9135e77c"
+                  },
+                  {
+                    "id": "the-design-is-in-a-changed-state-before-recording",
+                    "pass": true,
+                    "text": "wireframe wireframe, roof false, selected slab-51f5636e-8d0b-40ba-bf7d-348d9135e77c, camera 5.36, 16.31, -0.56, look custom/storm/1.4"
+                  },
+                  {
+                    "id": "the-render-page-offers-to-record-the-design",
+                    "pass": true,
+                    "text": "target line: \"The model in Model is your authored design, Courtyard studio / demonstration: its view is recorded and restored here, and kept on this devic\"; blocked: \"\""
+                  },
+                  {
+                    "id": "the-record-keeps-the-selection-and-the-collapsed-note",
+                    "pass": true,
+                    "text": "Selected part: slab-51f5636e-8d0b-40ba-bf7d-348d9135e77c · Note: Check the stair corner"
+                  },
+                  {
+                    "id": "the-record-keeps-the-camera-the-viewer-had",
+                    "pass": true,
+                    "text": "shown: 5.36, 16.31, -0.56; viewer: 5.36, 16.31, -0.56"
+                  },
+                  {
+                    "id": "the-page-names-the-design-scene-and-where-it-is-kept",
+                    "pass": true,
+                    "text": "Scene designed · 11:10:27 · saved with this project on this device LATEST A"
+                  },
+                  {
+                    "id": "the-record-keeps-the-model-revision-and-the-visual-settings",
+                    "pass": true,
+                    "text": "saved scene 66083aa79b935759 (canvas 66083aa79b935759); saved look {\"preset\":\"custom\",\"background\":\"#14255F\",\"wire\":\"#DBE4FF\",\"opacity\":0.82,\"lighting\":1.4,\"shadows\":true,\"modelPalette\":\"source\",\"modelColor\":\"#C7C5BC\",\"environment\":\"storm\",\"animateWeather\":false,\"weatherIntensity\":0.3}"
+                  },
+                  {
+                    "id": "the-record-is-in-this-device-s-storage-under-the-design",
+                    "pass": true,
+                    "text": "1 record(s): [\"job-612a543d-c4a2-4167-b74d-f47e3a428ed3\",\"designed\",\"66083aa79b93575989afb0b842b662f2cd3381bd68df82c56b81b586d1ecf431\"]"
+                  },
+                  {
+                    "id": "everything-is-changed-after-recording",
+                    "pass": true,
+                    "text": "camera -17.86, 2.96, -11.82; selected \"\"; look custom/daylight; record is export: false"
+                  },
+                  {
+                    "id": "the-record-is-still-offered-after-the-changes",
+                    "pass": true,
+                    "text": "Restore enabled: true; record: \"Selected part: slab-51f5636e-8d0b-40ba-bf7d-348d9135e77c · Note: Check the stair corner\""
+                  },
+                  {
+                    "id": "restore-reopens-the-design",
+                    "pass": true,
+                    "text": "scene 66083aa79b935759 (recorded 66083aa79b935759)"
+                  },
+                  {
+                    "id": "restore-puts-the-camera-back",
+                    "pass": true,
+                    "text": "position 5.358, 16.308, -0.565 vs 5.358, 16.308, -0.565; zoom 1"
+                  },
+                  {
+                    "id": "restore-puts-the-selection-and-display-options-back",
+                    "pass": true,
+                    "text": "selected slab-51f5636e-8d0b-40ba-bf7d-348d9135e77c; mode wireframe; roof false"
+                  },
+                  {
+                    "id": "restore-puts-every-visual-setting-back",
+                    "pass": true,
+                    "text": "{\"preset\":\"custom\",\"background\":\"#14255F\",\"wire\":\"#DBE4FF\",\"opacity\":0.82,\"lighting\":1.4,\"shadows\":true,\"modelPalette\":\"source\",\"modelColor\":\"#C7C5BC\",\"environment\":\"storm\",\"animateWeather\":false,\"weatherIntensity\":0.3}"
+                  },
+                  {
+                    "id": "the-restored-pixels-are-the-recorded-pixels",
+                    "pass": true,
+                    "text": "image hash 296534475 vs recorded 296534475; background 79,91,98 vs 79,91,98"
+                  },
+                  {
+                    "id": "the-restored-view-is-the-recorded-view-for-export",
+                    "pass": true,
+                    "text": "record is export: true"
+                  },
+                  {
+                    "id": "the-exported-png-is-the-recorded-view",
+                    "pass": true,
+                    "text": "Designed model (no source drawing)-recorded-view.png: 620x458 (canvas 620x360); model area hash 296534475 vs recorded 296534475"
+                  },
+                  {
+                    "id": "after-a-reload-the-design-is-shown-again-with-the-button",
+                    "pass": true,
+                    "text": "pressed \"Show my design\"; design records in storage: 1"
+                  },
+                  {
+                    "id": "after-a-reload-the-record-is-still-there-with-its-selection-and-note",
+                    "pass": true,
+                    "text": "Selected part: slab-51f5636e-8d0b-40ba-bf7d-348d9135e77c · Note: Check the stair corner"
+                  },
+                  {
+                    "id": "restore-after-a-reload-puts-camera-selection-options-and-look-back",
+                    "pass": true,
+                    "text": "position 5.358, 16.308, -0.565; selected slab-51f5636e-8d0b-40ba-bf7d-348d9135e77c; mode wireframe; roof false; look storm"
+                  },
+                  {
+                    "id": "after-a-reload-the-restored-pixels-are-still-the-recorded-pixels",
+                    "pass": true,
+                    "text": "image hash 296534475 vs recorded 296534475"
+                  }
+                ],
+                "buttonWords": "Show my design"
+              }
+            ]
+          }
+        },
+        {
+          "surface": "source-linked components of demo-house.dxf",
+          "run": {
+            "name": "desktop-1280x800",
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "walks": [
+              {
+                "name": "desktop-1280x800",
+                "viewport": {
+                  "name": "desktop-1280x800",
+                  "width": 1280,
+                  "height": 800
+                },
+                "model": "the source-linked components of the synthetic demo-house.dxf",
+                "steps": [
+                  {
+                    "id": "a-click-on-the-canvas-selects-a-component",
+                    "pass": true,
+                    "text": "selected (the Component panel): A4; panel: DRAWING demo-house.dxf COMPONENT DOOR_900MM · A-DOOR · A4 Height: display assumption. Geometry is for viewing and does not change takeoff qu"
+                  },
+                  {
+                    "id": "the-viewer-publishes-the-components-view",
+                    "pass": true,
+                    "text": "{\"scene\":\"source-components\",\"selection\":\"A4\",\"wireframe\":true,\"position\":[15882.28,21520.67,-13319.12]}"
+                  },
+                  {
+                    "id": "record-camera-is-offered-for-the-components",
+                    "pass": true,
+                    "text": "disabled: false; reason: \"\""
+                  },
+                  {
+                    "id": "the-record-keeps-the-selection-and-the-collapsed-note",
+                    "pass": true,
+                    "text": "Selected part: A4 · Note: Check the front door"
+                  },
+                  {
+                    "id": "the-page-names-the-components-scene-and-where-it-is-kept",
+                    "pass": true,
+                    "text": "Scene source-components · 11:14:43 · saved with this project on this device LATEST A"
+                  },
+                  {
+                    "id": "the-record-keeps-the-camera-and-the-model-revision",
+                    "pass": true,
+                    "text": "saved camera 15882.28,21520.67,-13319.12 vs viewer 15882.28,21520.67,-13319.12; scene 7b5a61ea081d8335; stored 1"
+                  },
+                  {
+                    "id": "everything-is-changed-after-recording",
+                    "pass": true,
+                    "text": "camera 6100,34928,-4399.9; selection null; plan true; wireframe false; record is export: false"
+                  },
+                  {
+                    "id": "restore-reopens-the-components",
+                    "pass": true,
+                    "text": "scene source-components 7b5a61ea081d8335"
+                  },
+                  {
+                    "id": "restore-puts-the-camera-back",
+                    "pass": true,
+                    "text": "position 15882.278,21520.673,-13319.122 vs 15882.278,21520.673,-13319.122"
+                  },
+                  {
+                    "id": "restore-puts-the-selection-and-display-options-back",
+                    "pass": true,
+                    "text": "selection A4; wireframe true; plan false; panel DRAWING demo-house.dxf COMPONENT DOOR_900MM · A-DOOR · A4 Height: display assumption. Geometry is fo"
+                  },
+                  {
+                    "id": "the-restored-pixels-are-the-recorded-pixels",
+                    "pass": true,
+                    "text": "image hash 207348896 vs recorded 207348896"
+                  },
+                  {
+                    "id": "the-restored-view-is-the-recorded-view-for-export",
+                    "pass": true,
+                    "text": "record is export: true"
+                  },
+                  {
+                    "id": "the-exported-png-is-the-recorded-view",
+                    "pass": true,
+                    "text": "demo-house-dxf-recorded-view.png: 1278x512 (canvas 1278x480); model area hash 207348896 vs recorded 207348896"
+                  },
+                  {
+                    "id": "after-a-reload-the-record-is-still-there-with-its-selection-and-note",
+                    "pass": true,
+                    "text": "Selected part: A4 · Note: Check the front door"
+                  },
+                  {
+                    "id": "restore-after-a-reload-puts-camera-selection-and-options-back",
+                    "pass": true,
+                    "text": "position 15882.278,21520.673,-13319.122; selection A4; wireframe true"
+                  },
+                  {
+                    "id": "after-a-reload-the-restored-pixels-are-still-the-recorded-pixels",
+                    "pass": true,
+                    "text": "image hash 207348896 vs recorded 207348896"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "surface": "Ruffles reconstruction",
+          "run": {
+            "name": "tablet-834x1112",
+            "viewport": {
+              "width": 834,
+              "height": 1112
+            },
+            "walks": [
+              {
+                "name": "tablet-834x1112",
+                "viewport": {
+                  "name": "tablet-834x1112",
+                  "width": 834,
+                  "height": 1112
+                },
+                "model": "Ruffles sample reconstruction (Visualise > Prepared reconstruction)",
+                "steps": [
+                  {
+                    "id": "a-click-on-the-canvas-selects-a-part",
+                    "pass": true,
+                    "text": "selected part: roof-main-east"
+                  },
+                  {
+                    "id": "a-visual-preset-was-changed-before-recording",
+                    "pass": true,
+                    "text": "canvas background 228,230,233 -> 115,122,132"
+                  },
+                  {
+                    "id": "the-model-is-in-a-changed-state-before-recording",
+                    "pass": true,
+                    "text": "wireframe wireframe, roof false, selected roof-main-east, camera 18.65, 38.53, -4.99"
+                  },
+                  {
+                    "id": "the-record-keeps-the-selection-and-the-collapsed-note",
+                    "pass": true,
+                    "text": "Selected part: roof-main-east · Note: Check the north corner"
+                  },
+                  {
+                    "id": "the-record-keeps-the-camera-the-viewer-had",
+                    "pass": true,
+                    "text": "shown: 18.65, 38.53, -4.99; viewer: 18.65, 38.53, -4.99"
+                  },
+                  {
+                    "id": "the-record-names-its-model-revision",
+                    "pass": true,
+                    "text": "Scene ruffles"
+                  },
+                  {
+                    "id": "the-page-says-where-the-record-is-kept",
+                    "pass": true,
+                    "text": "saved with this project on this device"
+                  },
+                  {
+                    "id": "the-record-is-in-this-device-s-storage",
+                    "pass": true,
+                    "text": "xray:model-view-record:v2:[\"job-9b35f811-73d4-4d71-a93f-4c13187f317c\",\"document-8509d198-b776-48ca-9742-72bc11102a70\",\"7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33\"]"
+                  },
+                  {
+                    "id": "everything-is-changed-after-recording",
+                    "pass": true,
+                    "text": "camera -47.24, 6.37, -37.62; selected \"\"; mode wireframe"
+                  },
+                  {
+                    "id": "restore-reopens-the-recorded-model",
+                    "pass": true,
+                    "text": "scene a0f9599211ab (recorded a0f9599211ab)"
+                  },
+                  {
+                    "id": "restore-puts-the-camera-back",
+                    "pass": true,
+                    "text": "position 18.646, 38.532, -4.989 vs 18.646, 38.532, -4.989; target 14.946, 2.521, 7.648; zoom 1"
+                  },
+                  {
+                    "id": "restore-puts-the-selection-and-display-options-back",
+                    "pass": true,
+                    "text": "selected roof-main-east; mode wireframe; roof false"
+                  },
+                  {
+                    "id": "the-restored-picture-is-the-recorded-picture",
+                    "pass": true,
+                    "text": "model box 123,60-713,359 vs 123,60-713,359"
+                  },
+                  {
+                    "id": "the-restored-pixels-are-the-recorded-pixels-with-the-same-materials",
+                    "pass": true,
+                    "text": "image hash 232799772 vs recorded 232799772; background 115,122,132 vs 115,122,132"
+                  },
+                  {
+                    "id": "the-exported-png-is-a-png-of-the-canvas-size",
+                    "pass": true,
+                    "text": "residential-ruffles-seeka-recorded-view.png: 834x458 (canvas 834x360); signature 89504e47"
+                  },
+                  {
+                    "id": "the-export-matches-the-saved-camera-not-the-live-one",
+                    "pass": true,
+                    "text": "PNG model box 123,60-713,359; recorded 123,60-713,359; the live canvas before the restore had centre -47.2,6.4,-37.6"
+                  },
+                  {
+                    "id": "the-export-carries-the-saved-material-settings",
+                    "pass": true,
+                    "text": "PNG background 115,122,132; recorded canvas background 115,122,132"
+                  },
+                  {
+                    "id": "after-a-reload-the-record-is-still-there-with-its-selection-and-note",
+                    "pass": true,
+                    "text": "Selected part: roof-main-east · Note: Check the north corner"
+                  },
+                  {
+                    "id": "restore-after-a-reload-puts-the-camera-back",
+                    "pass": true,
+                    "text": "position 18.646, 38.532, -4.989 vs 18.646, 38.532, -4.989"
+                  },
+                  {
+                    "id": "restore-after-a-reload-puts-the-selection-and-options-back",
+                    "pass": true,
+                    "text": "selected roof-main-east; mode wireframe; roof false"
+                  },
+                  {
+                    "id": "after-a-reload-the-restored-pixels-are-still-the-recorded-pixels",
+                    "pass": true,
+                    "text": "image hash 232799772 vs recorded 232799772"
+                  },
+                  {
+                    "id": "a-different-source-has-no-recorded-view",
+                    "pass": true,
+                    "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup "
+                  },
+                  {
+                    "id": "restore-is-off-for-a-different-source",
+                    "pass": true,
+                    "text": "disabled: true"
+                  },
+                  {
+                    "id": "the-first-drawings-record-stays-in-storage",
+                    "pass": true,
+                    "text": "keys now: 1"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "surface": "authored design shown with Show my design",
+          "run": {
+            "name": "tablet-834x1112",
+            "viewport": {
+              "width": 834,
+              "height": 1112
+            },
+            "walks": [
+              {
+                "name": "tablet-834x1112",
+                "viewport": {
+                  "name": "tablet-834x1112",
+                  "width": 834,
+                  "height": 1112
+                },
+                "model": "the demonstration design shown as Authored design in Visualise",
+                "steps": [
+                  {
+                    "id": "the-design-is-shown-with-the-show-my-design-button",
+                    "pass": true,
+                    "text": "pressed \"Show my design\""
+                  },
+                  {
+                    "id": "the-authored-design-is-the-model-in-model",
+                    "pass": true,
+                    "text": "scene 3adf7fc7aa79e124; latest view {\"documentId\":\"designed\",\"sceneId\":\"designed\"}"
+                  },
+                  {
+                    "id": "a-click-on-the-canvas-selects-a-design-part",
+                    "pass": true,
+                    "text": "selected part: slab-47fc3122-9b86-4d4e-a241-fe453aa69462"
+                  },
+                  {
+                    "id": "the-design-is-in-a-changed-state-before-recording",
+                    "pass": true,
+                    "text": "wireframe wireframe, roof false, selected slab-47fc3122-9b86-4d4e-a241-fe453aa69462, camera 5.36, 16.31, -0.56, look custom/storm/1.4"
+                  },
+                  {
+                    "id": "the-render-page-offers-to-record-the-design",
+                    "pass": true,
+                    "text": "target line: \"The model in Model is your authored design, Courtyard studio / demonstration: its view is recorded and restored here, and kept on this devic\"; blocked: \"\""
+                  },
+                  {
+                    "id": "the-record-keeps-the-selection-and-the-collapsed-note",
+                    "pass": true,
+                    "text": "Selected part: slab-47fc3122-9b86-4d4e-a241-fe453aa69462 · Note: Check the stair corner"
+                  },
+                  {
+                    "id": "the-record-keeps-the-camera-the-viewer-had",
+                    "pass": true,
+                    "text": "shown: 5.36, 16.31, -0.56; viewer: 5.36, 16.31, -0.56"
+                  },
+                  {
+                    "id": "the-page-names-the-design-scene-and-where-it-is-kept",
+                    "pass": true,
+                    "text": "Scene designed · 11:12:40 · saved with this project on this device LATEST A"
+                  },
+                  {
+                    "id": "the-record-keeps-the-model-revision-and-the-visual-settings",
+                    "pass": true,
+                    "text": "saved scene 3adf7fc7aa79e124 (canvas 3adf7fc7aa79e124); saved look {\"preset\":\"custom\",\"background\":\"#14255F\",\"wire\":\"#DBE4FF\",\"opacity\":0.82,\"lighting\":1.4,\"shadows\":true,\"modelPalette\":\"source\",\"modelColor\":\"#C7C5BC\",\"environment\":\"storm\",\"animateWeather\":false,\"weatherIntensity\":0.3}"
+                  },
+                  {
+                    "id": "the-record-is-in-this-device-s-storage-under-the-design",
+                    "pass": true,
+                    "text": "1 record(s): [\"job-8ede5c98-755a-4b98-8ad5-e70c85407cd9\",\"designed\",\"3adf7fc7aa79e1246a1046462498e3b01438e38b55417f23aba2587a2534727a\"]"
+                  },
+                  {
+                    "id": "everything-is-changed-after-recording",
+                    "pass": true,
+                    "text": "camera -17.86, 2.96, -11.82; selected \"\"; look custom/daylight; record is export: false"
+                  },
+                  {
+                    "id": "the-record-is-still-offered-after-the-changes",
+                    "pass": true,
+                    "text": "Restore enabled: true; record: \"Selected part: slab-47fc3122-9b86-4d4e-a241-fe453aa69462 · Note: Check the stair corner\""
+                  },
+                  {
+                    "id": "restore-reopens-the-design",
+                    "pass": true,
+                    "text": "scene 3adf7fc7aa79e124 (recorded 3adf7fc7aa79e124)"
+                  },
+                  {
+                    "id": "restore-puts-the-camera-back",
+                    "pass": true,
+                    "text": "position 5.358, 16.308, -0.565 vs 5.358, 16.308, -0.565; zoom 1"
+                  },
+                  {
+                    "id": "restore-puts-the-selection-and-display-options-back",
+                    "pass": true,
+                    "text": "selected slab-47fc3122-9b86-4d4e-a241-fe453aa69462; mode wireframe; roof false"
+                  },
+                  {
+                    "id": "restore-puts-every-visual-setting-back",
+                    "pass": true,
+                    "text": "{\"preset\":\"custom\",\"background\":\"#14255F\",\"wire\":\"#DBE4FF\",\"opacity\":0.82,\"lighting\":1.4,\"shadows\":true,\"modelPalette\":\"source\",\"modelColor\":\"#C7C5BC\",\"environment\":\"storm\",\"animateWeather\":false,\"weatherIntensity\":0.3}"
+                  },
+                  {
+                    "id": "the-restored-pixels-are-the-recorded-pixels",
+                    "pass": true,
+                    "text": "image hash 847394810 vs recorded 847394810; background 79,91,98 vs 79,91,98"
+                  },
+                  {
+                    "id": "the-restored-view-is-the-recorded-view-for-export",
+                    "pass": true,
+                    "text": "record is export: true"
+                  },
+                  {
+                    "id": "the-exported-png-is-the-recorded-view",
+                    "pass": true,
+                    "text": "Designed model (no source drawing)-recorded-view.png: 834x458 (canvas 834x360); model area hash 847394810 vs recorded 847394810"
+                  },
+                  {
+                    "id": "after-a-reload-the-design-is-shown-again-with-the-button",
+                    "pass": true,
+                    "text": "pressed \"Show my design\"; design records in storage: 1"
+                  },
+                  {
+                    "id": "after-a-reload-the-record-is-still-there-with-its-selection-and-note",
+                    "pass": true,
+                    "text": "Selected part: slab-47fc3122-9b86-4d4e-a241-fe453aa69462 · Note: Check the stair corner"
+                  },
+                  {
+                    "id": "restore-after-a-reload-puts-camera-selection-options-and-look-back",
+                    "pass": true,
+                    "text": "position 5.358, 16.308, -0.565; selected slab-47fc3122-9b86-4d4e-a241-fe453aa69462; mode wireframe; roof false; look storm"
+                  },
+                  {
+                    "id": "after-a-reload-the-restored-pixels-are-still-the-recorded-pixels",
+                    "pass": true,
+                    "text": "image hash 847394810 vs recorded 847394810"
+                  }
+                ],
+                "buttonWords": "Show my design"
+              }
+            ]
+          }
+        },
+        {
+          "surface": "source-linked components of demo-house.dxf",
+          "run": {
+            "name": "tablet-834x1112",
+            "viewport": {
+              "width": 834,
+              "height": 1112
+            },
+            "walks": [
+              {
+                "name": "tablet-834x1112",
+                "viewport": {
+                  "name": "tablet-834x1112",
+                  "width": 834,
+                  "height": 1112
+                },
+                "model": "the source-linked components of the synthetic demo-house.dxf",
+                "steps": [
+                  {
+                    "id": "a-click-on-the-canvas-selects-a-component",
+                    "pass": true,
+                    "text": "selected (the Component panel): A2; panel: DRAWING demo-house.dxf COMPONENT DOOR_900MM · A-DOOR · A2 Height: display assumption. Geometry is for viewing and does not change takeoff qu"
+                  },
+                  {
+                    "id": "the-viewer-publishes-the-components-view",
+                    "pass": true,
+                    "text": "{\"scene\":\"source-components\",\"selection\":\"A2\",\"wireframe\":true,\"position\":[21417.06,19368.77,-9119.47]}"
+                  },
+                  {
+                    "id": "record-camera-is-offered-for-the-components",
+                    "pass": true,
+                    "text": "disabled: false; reason: \"\""
+                  },
+                  {
+                    "id": "the-record-keeps-the-selection-and-the-collapsed-note",
+                    "pass": true,
+                    "text": "Selected part: A2 · Note: Check the front door"
+                  },
+                  {
+                    "id": "the-page-names-the-components-scene-and-where-it-is-kept",
+                    "pass": true,
+                    "text": "Scene source-components · 11:15:37 · saved with this project on this device LATEST A"
+                  },
+                  {
+                    "id": "the-record-keeps-the-camera-and-the-model-revision",
+                    "pass": true,
+                    "text": "saved camera 21417.06,19368.77,-9119.47 vs viewer 21417.06,19368.77,-9119.47; scene 7b5a61ea081d8335; stored 1"
+                  },
+                  {
+                    "id": "everything-is-changed-after-recording",
+                    "pass": true,
+                    "text": "camera 6100,34928,-4399.93; selection null; plan true; wireframe false; record is export: false"
+                  },
+                  {
+                    "id": "restore-reopens-the-components",
+                    "pass": true,
+                    "text": "scene source-components 7b5a61ea081d8335"
+                  },
+                  {
+                    "id": "restore-puts-the-camera-back",
+                    "pass": true,
+                    "text": "position 21417.06,19368.769,-9119.469 vs 21417.06,19368.769,-9119.469"
+                  },
+                  {
+                    "id": "restore-puts-the-selection-and-display-options-back",
+                    "pass": true,
+                    "text": "selection A2; wireframe true; plan false; panel DRAWING demo-house.dxf COMPONENT DOOR_900MM · A-DOOR · A2 Height: display assumption. Geometry is fo"
+                  },
+                  {
+                    "id": "the-restored-pixels-are-the-recorded-pixels",
+                    "pass": true,
+                    "text": "image hash 667963634 vs recorded 667963634"
+                  },
+                  {
+                    "id": "the-restored-view-is-the-recorded-view-for-export",
+                    "pass": true,
+                    "text": "record is export: true"
+                  },
+                  {
+                    "id": "the-exported-png-is-the-recorded-view",
+                    "pass": true,
+                    "text": "demo-house-dxf-recorded-view.png: 832x699 (canvas 832x667); model area hash 667963634 vs recorded 667963634"
+                  },
+                  {
+                    "id": "after-a-reload-the-record-is-still-there-with-its-selection-and-note",
+                    "pass": true,
+                    "text": "Selected part: A2 · Note: Check the front door"
+                  },
+                  {
+                    "id": "restore-after-a-reload-puts-camera-selection-and-options-back",
+                    "pass": true,
+                    "text": "position 21417.06,19368.769,-9119.469; selection A2; wireframe true"
+                  },
+                  {
+                    "id": "after-a-reload-the-restored-pixels-are-still-the-recorded-pixels",
+                    "pass": true,
+                    "text": "image hash 667963634 vs recorded 667963634"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "Model before recording: a part selected, wireframe on, roof off, orbited and zoomed",
+      "file": "runs/desktop-1280x800/01-recorded-state-in-model.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 177102,
+      "sha256": "247c815f0ac58f165a5f4107d930938f3a0c27b0a3e2d0c1dfc9ae3486537a5b"
+    },
+    {
+      "kind": "Render page after Record camera: selection, note, scene and where it is kept",
+      "file": "runs/desktop-1280x800/02-recorded-on-the-render-page.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 95342,
+      "sha256": "01a4ccaf886180a37173bec9723232a596935997af0d5ae1716e12f48a773e2f"
+    },
+    {
+      "kind": "Render page with the recorded view and the Restore camera in Model button",
+      "file": "runs/desktop-1280x800/03-restore-button-on-the-render-page.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 93378,
+      "sha256": "dc799e8bb516ac2393a8321e20e15473a7598a269da6d8e77bd62668e273ee4c"
+    },
+    {
+      "kind": "Model after Restore camera in Model: the recorded camera, selection and display options",
+      "file": "runs/desktop-1280x800/04-restored-in-model.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 177102,
+      "sha256": "247c815f0ac58f165a5f4107d930938f3a0c27b0a3e2d0c1dfc9ae3486537a5b"
+    },
+    {
+      "kind": "Render page after a reload: the recorded view with its selection and note",
+      "file": "runs/desktop-1280x800/05-record-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 97516,
+      "sha256": "739b65cb8447bdb4a40501753c0580325ab18c9c90edf6fe00644766ca4533c8"
+    },
+    {
+      "kind": "Model after a reload and Restore camera in Model",
+      "file": "runs/desktop-1280x800/06-restored-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 177102,
+      "sha256": "247c815f0ac58f165a5f4107d930938f3a0c27b0a3e2d0c1dfc9ae3486537a5b"
+    },
+    {
+      "kind": "Render page for a different source drawing: no recorded view",
+      "file": "runs/desktop-1280x800/07-different-source-no-record.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 91957,
+      "sha256": "f8772fbfd56260f9917a02eb37a523031c98e0584d130d6ec4ab51cba983e955"
+    },
+    {
+      "kind": "Model before recording: a part selected, wireframe on, roof off, orbited and zoomed",
+      "file": "runs/tablet-834x1112/01-recorded-state-in-model.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 141331,
+      "sha256": "79a6a6fd39594590cb6197942a58b7638d2655d84d7dd90d146341ca40ea00fb"
+    },
+    {
+      "kind": "Render page after Record camera: selection, note, scene and where it is kept",
+      "file": "runs/tablet-834x1112/02-recorded-on-the-render-page.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 119431,
+      "sha256": "6b152fd9b26f932c2c6433323362eef2d2c46850d4e7565c5066fc9bf32606cd"
+    },
+    {
+      "kind": "Render page with the recorded view and the Restore camera in Model button",
+      "file": "runs/tablet-834x1112/03-restore-button-on-the-render-page.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 117651,
+      "sha256": "daa669b3a28ff82ebebec318ddd2b2d76a3e18f18c8da864342446feaf2131c3"
+    },
+    {
+      "kind": "Model after Restore camera in Model: the recorded camera, selection and display options",
+      "file": "runs/tablet-834x1112/04-restored-in-model.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 141331,
+      "sha256": "79a6a6fd39594590cb6197942a58b7638d2655d84d7dd90d146341ca40ea00fb"
+    },
+    {
+      "kind": "Render page after a reload: the recorded view with its selection and note",
+      "file": "runs/tablet-834x1112/05-record-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 127220,
+      "sha256": "20bfcde28ee657b45ab71f9810dc7b137b08984b8908983eee71980fa55ad1d6"
+    },
+    {
+      "kind": "Model after a reload and Restore camera in Model",
+      "file": "runs/tablet-834x1112/06-restored-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 141331,
+      "sha256": "79a6a6fd39594590cb6197942a58b7638d2655d84d7dd90d146341ca40ea00fb"
+    },
+    {
+      "kind": "Render page for a different source drawing: no recorded view",
+      "file": "runs/tablet-834x1112/07-different-source-no-record.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 114555,
+      "sha256": "f2c89b4fb7f176710efc054f007d9b49da4b695ec445c5143b05cda56794183c"
+    },
+    {
+      "kind": "The authored design before recording: a part selected, wireframe, roof off, orbited and zoomed, a storm look",
+      "file": "runs/desktop-1280x800/01-design-recorded-state.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 209025,
+      "sha256": "d2c753165c3cb33b8ad646bfb8dfdfebd31459f969881fc3827e8b1928440b4d"
+    },
+    {
+      "kind": "Render page after Record camera: the authored design's record with its selection, note, scene and where it is kept",
+      "file": "runs/desktop-1280x800/02-design-recorded-on-render-page.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 97329,
+      "sha256": "662a4b427046e014ed4ad24314d896fdc5b3ba54d7f7ccddb05baf7b25585f3a"
+    },
+    {
+      "kind": "The design after the record: camera, selection and look changed",
+      "file": "runs/desktop-1280x800/03-design-changed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 162680,
+      "sha256": "a354881b3ca8cf7f268b8650a8a886f95aed31123263a71f6fdab4424ae73c54"
+    },
+    {
+      "kind": "Render page after the changes: the design's record is still offered",
+      "file": "runs/desktop-1280x800/03b-render-page-before-restore.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 98573,
+      "sha256": "4cd7625a7dc490a1dad9c28e634f3a218242bb985d6d44314775b2800ba3ae64"
+    },
+    {
+      "kind": "After Restore camera in Model: the recorded camera, selection, options and look",
+      "file": "runs/desktop-1280x800/04-design-restored.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 209005,
+      "sha256": "323ec5cf1942bc63e416f4e6faaea48cb2ae7d3e0dd56217bbdca7a2b7c99098"
+    },
+    {
+      "kind": "Render page after a reload with the design shown again: the record with its selection and note",
+      "file": "runs/desktop-1280x800/05-design-record-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 98550,
+      "sha256": "c3a3b5084f7a7da6fc2c9dec04820c484fd81cc95320e4f017eaf7fefcb9615f"
+    },
+    {
+      "kind": "The design after a reload and Restore camera in Model",
+      "file": "runs/desktop-1280x800/06-design-restored-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 209005,
+      "sha256": "323ec5cf1942bc63e416f4e6faaea48cb2ae7d3e0dd56217bbdca7a2b7c99098"
+    },
+    {
+      "kind": "The authored design before recording: a part selected, wireframe, roof off, orbited and zoomed, a storm look",
+      "file": "runs/tablet-834x1112/01-design-recorded-state.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 199408,
+      "sha256": "4715d868219365ec12e8758024d5c19ccb51cd3241299d49e1214de503e6c626"
+    },
+    {
+      "kind": "Render page after Record camera: the authored design's record with its selection, note, scene and where it is kept",
+      "file": "runs/tablet-834x1112/02-design-recorded-on-render-page.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 125370,
+      "sha256": "9d831347c183ca56841ad07b810ef84dab68a26528953d177c83c7c9d82631e8"
+    },
+    {
+      "kind": "The design after the record: camera, selection and look changed",
+      "file": "runs/tablet-834x1112/03-design-changed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 147525,
+      "sha256": "4fdd74175d90e06170dc01351ff34338c91a57c2c2ca0460605acac67c630a1a"
+    },
+    {
+      "kind": "Render page after the changes: the design's record is still offered",
+      "file": "runs/tablet-834x1112/03b-render-page-before-restore.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 123865,
+      "sha256": "bae4e7342ab5657ecc33bf6f823c386d74b2dafd0851bd52108e1c03de52b832"
+    },
+    {
+      "kind": "After Restore camera in Model: the recorded camera, selection, options and look",
+      "file": "runs/tablet-834x1112/04-design-restored.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 199392,
+      "sha256": "3f1f1fe81a3ed27cffd6355dd90f0ae423708521105dbfee791aab8e147d04fa"
+    },
+    {
+      "kind": "Render page after a reload with the design shown again: the record with its selection and note",
+      "file": "runs/tablet-834x1112/05-design-record-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 123850,
+      "sha256": "568608700d702a88470c840eda5a6022c4aa650b35cc28c458282f8144e543a5"
+    },
+    {
+      "kind": "The design after a reload and Restore camera in Model",
+      "file": "runs/tablet-834x1112/06-design-restored-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 199408,
+      "sha256": "4715d868219365ec12e8758024d5c19ccb51cd3241299d49e1214de503e6c626"
+    },
+    {
+      "kind": "Source-linked components before recording: a component selected, wireframe, orbited and zoomed",
+      "file": "runs/desktop-1280x800/01-components-recorded-state.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 109306,
+      "sha256": "35a81ec8d75b4ddf3a75c47654fbfb82218b2ce2f84c7b4569faa9b9f79f1cc4"
+    },
+    {
+      "kind": "Render page after Record camera: the components' record with its selection, note and scene",
+      "file": "runs/desktop-1280x800/02-components-recorded-on-render-page.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 90639,
+      "sha256": "bd7d9ea4d51387b10f9ecb12d4c9735bcb5f1cced7eeba81581fa4668910c517"
+    },
+    {
+      "kind": "The components after the record: camera and view changed",
+      "file": "runs/desktop-1280x800/03-components-changed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 62061,
+      "sha256": "c25bb022cee1cb42022c9892b5c5c1f7736aaa0fcb2a99560a897c9fd9b7d605"
+    },
+    {
+      "kind": "After Restore camera in Model: the recorded camera, component and display",
+      "file": "runs/desktop-1280x800/04-components-restored.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 106288,
+      "sha256": "a431bdbf1cf742799be2919a498db6b1fc0a8d38fe1261f33497b6551cb31915"
+    },
+    {
+      "kind": "Render page after a reload: the record with its selection and note",
+      "file": "runs/desktop-1280x800/05-components-record-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 88620,
+      "sha256": "fcee744455685469083f827e3eee80747fb2d06a6b8340530903be971226eff6"
+    },
+    {
+      "kind": "The components after a reload and Restore camera in Model",
+      "file": "runs/desktop-1280x800/06-components-restored-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 106288,
+      "sha256": "a431bdbf1cf742799be2919a498db6b1fc0a8d38fe1261f33497b6551cb31915"
+    },
+    {
+      "kind": "Source-linked components before recording: a component selected, wireframe, orbited and zoomed",
+      "file": "runs/tablet-834x1112/01-components-recorded-state.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 111155,
+      "sha256": "dcdc3bb929debcf4403fe7b6de5347f2bb8850f60e1ebd6e762788536f1aa0df"
+    },
+    {
+      "kind": "Render page after Record camera: the components' record with its selection, note and scene",
+      "file": "runs/tablet-834x1112/02-components-recorded-on-render-page.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 120525,
+      "sha256": "2a09a359b80a034a9448c76463257903875eceef9cde82d28bca70a0db89ab01"
+    },
+    {
+      "kind": "The components after the record: camera and view changed",
+      "file": "runs/tablet-834x1112/03-components-changed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 64131,
+      "sha256": "9a73649d01a4d50fdfd58dea3720e974f0ecd5aad5d95890d25c92ab18d842a7"
+    },
+    {
+      "kind": "After Restore camera in Model: the recorded camera, component and display",
+      "file": "runs/tablet-834x1112/04-components-restored.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 108527,
+      "sha256": "f77917c3a83cebcbcd4236241dbdbdc6bad9659e7d0d27789c5115039121e469"
+    },
+    {
+      "kind": "Render page after a reload: the record with its selection and note",
+      "file": "runs/tablet-834x1112/05-components-record-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 118750,
+      "sha256": "f81ed2a83cb821a2a20dbeff44c8969fa1a611ec0633a392971cbf4dd1d8a105"
+    },
+    {
+      "kind": "The components after a reload and Restore camera in Model",
+      "file": "runs/tablet-834x1112/06-components-restored-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 108527,
+      "sha256": "f77917c3a83cebcbcd4236241dbdbdc6bad9659e7d0d27789c5115039121e469"
+    }
+  ],
+  "exports": [
+    {
+      "kind": "The PNG exported after Restore camera in Model",
+      "file": "exports/desktop-1280x800/residential-ruffles-seeka-recorded-view.png",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 77485,
+      "sha256": "61e178b5e629b926794a5e5ca1daff0536c311f923e2b9e02d0a45e363305e64"
+    },
+    {
+      "kind": "The PNG exported after Restore camera in Model",
+      "file": "exports/tablet-834x1112/residential-ruffles-seeka-recorded-view.png",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 82333,
+      "sha256": "e837aaf34166b929e7c8941a950674bd3f44eac95f1a4b9a6f4a42ec4e5c057f"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "file": "exports/green/desktop-1280x800-Designed model (no source drawing)-recorded-view.png",
+      "bytes": 208863,
+      "sha256": "4ca326b0265c7e1d247b8fd839951bd7a2087440eec28668b56d729d93c3cd12",
+      "width": 620,
+      "height": 458,
+      "canvasWidth": 620,
+      "canvasHeight": 360,
+      "hash": 296534475
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "file": "exports/green/tablet-834x1112-Designed model (no source drawing)-recorded-view.png",
+      "bytes": 258379,
+      "sha256": "159692f158083547bef12d1c634d986d6c4eca19713c99d72e4c9a264859c86d",
+      "width": 834,
+      "height": 458,
+      "canvasWidth": 834,
+      "canvasHeight": 360,
+      "hash": 847394810
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "file": "exports-components/green/desktop-1280x800-demo-house-dxf-recorded-view.png",
+      "bytes": 110932,
+      "sha256": "ca887db72357c9bc3d795ff43e0e0dd4b775b3c46e3d02cc0139220c5eaa4f3e",
+      "width": 1278,
+      "height": 512,
+      "canvasWidth": 1278,
+      "canvasHeight": 480,
+      "hash": 207348896
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "file": "exports-components/green/tablet-834x1112-demo-house-dxf-recorded-view.png",
+      "bytes": 114411,
+      "sha256": "7fdccd0791dbca5c6f97e59ac62bf7768283fbe33e6832f4590d65e2c8242469",
+      "width": 832,
+      "height": 699,
+      "canvasWidth": 832,
+      "canvasHeight": 667,
+      "hash": 667963634
+    }
+  ],
+  "browserErrors": [],
+  "failures": [],
+  "result": "PASS",
+  "finishedAt": "2026-10-30T01:16:13.689Z"
+}
