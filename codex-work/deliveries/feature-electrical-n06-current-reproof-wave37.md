@@ -1,0 +1,23 @@
+# Delivery: N-06 current-integration reproof at wave 37
+
+**Branch:** `feature/electrical-n06-current-reproof`
+
+**Row:** N-06, partial to partial, unchecked. No register tick is requested.
+
+## What this follow-up does
+
+Merged the current integration tip `fc71102a1374439e231b718ada88f31e5c488af6` into the existing N-06 criteria-link branch at `a80f0cce41457f1822f4e7315bc7d1985fcb11c1`. The integration tip contains wave 29 `7683fbe5d2223dae570a744277ac999d5ba56e5d`. The eight N-06 source and test paths are byte-identical to their earlier code pin `c74e349fc798c04ad8b9be0b3e303b9dbaa3b04f`; this branch update is a proof refresh, with no new electrical behavior.
+
+## Evidence and checks
+
+- H3 expected-red: 10 passing absence checks and 8 captures; green: 13 passing checks and 17 captures. Direct browser journeys ran at 1280x800, 390x844 and 834x1112 with real events. All 25 final PNGs were opened and reviewed.
+- Browser results: 0 browser errors, 0 failed responses and 0 unexpected request failures. MVA phone 390x844 and tablet 820x1180 frames were visible beside desktop but showed Read-Only Mode because the app's single-window lease keeps embedded same-origin frames view-only; these frames are a visual-only interaction-proof limitation. No takeover was attempted. Direct phone and tablet journeys exercised the feature and found no horizontal overflow.
+- Focused tests 102/102; source suite 5,781 total, 5,780 passed, 1 skipped, 0 failed; planning 34/34; `npx tsc --noEmit` exit 0; local foreground `npm run build` exit 0 (migration skipped because `DATABASE_URL` was unset).
+- Expiry: 20 verified rows current, 0 expired, 0 unpinned; 56/56 ticked register rows current, 0 expired. No ticked row expired. The row remains partial.
+- `verify-wave37.mjs` checks the integration merge, N-06 source hashes, byte-for-byte red-run restore, test and expiry logs, and all capture hashes and dimensions. Proof package: `proof/growth/2026-10-30-electrical-n06-current-reproof/h3/`.
+
+## Limits
+
+The fixture is synthetic. The 0.4 ohm value is a user-entered expected criterion, not a measurement or standard value. X-Ray stores the supplied document identity, source and user-reported review metadata; it does not read the linked document, verify reviewer identity or qualified review, judge measured test results, select conductors or design lightning protection. No engineering, safety, standards, compliance, production, native or hardware claim is made.
+
+No package was installed. This N-06 update does not edit the register, generated coverage or source-test manifest. The register remains `Jev review pending` until Daniel says a model review receipt counts. The H3 content-review receipt is stored with the proof package.
