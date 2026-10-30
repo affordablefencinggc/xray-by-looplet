@@ -12,6 +12,8 @@ export const sheetReferenceSchema = z
     fromSheetId: z.string().min(1).max(100),
     toSheetId: z.string().min(1).max(100),
     toIssueId: z.string().min(1).max(100).nullable(),
+    /** A detail on the target sheet (one of its viewports); absent when the reference points at the whole sheet. */
+    toViewportId: z.string().min(1).max(100).nullable().optional(),
     createdAt: z.string().min(1).max(40),
   })
   .strict();

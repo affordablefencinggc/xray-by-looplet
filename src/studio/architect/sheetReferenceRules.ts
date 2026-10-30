@@ -3,6 +3,7 @@ import { storageWriteFailure } from "../../lib/storageFailure.ts";
 import { issueHistory } from "./issueHistory.ts";
 import type { ArchitectProject } from "./model.ts";
 import { validateSheetReferences } from "./sheetReferenceSchema.ts";
+import { targetViewports } from "./sheetDetailTargets.ts";
 
 /**
  * D-12: explicit references from one drawing sheet to another sheet, optionally pinned to the issued revision of that sheet. A reference is a
@@ -12,7 +13,7 @@ import { validateSheetReferences } from "./sheetReferenceSchema.ts";
  * link inside an issued PDF set when its target is a sheet of that issue; the reference itself is part of the design (sheetReferences); the record in this browser is only read, once, to move older references in (migrateLegacyReferences).
  */
 export const SHEET_REFERENCE_LIMIT = 200;
-export type SheetReference = { id: string; label: string; fromSheetId: string; toSheetId: string; toIssueId: string | null; createdAt: string };
+export type SheetReference = { id: string; label: string; fromSheetId: string; toSheetId: string; toIssueId: string | null; /** A detail (viewport) on the target sheet, absent for the whole sheet. */ toViewportId?: string | null; createdAt: string };
 export type SheetReferenceSession = { projectId: string; value: SheetReference[]; raw: string | null; blocked: boolean; error: string | null };
 type Store = Pick<Storage, "getItem" | "setItem">;
 
@@ -25,7 +26,7 @@ function valid(e: unknown): e is SheetReference {
   if (!e || typeof e !== "object") return false;
   const r = e as Record<string, unknown>;
   return typeof r.id === "string" && r.id.length > 0 && typeof r.label === "string" && r.label.trim().length > 0 && r.label.length <= 60
-    && typeof r.fromSheetId === "string" && typeof r.toSheetId === "string" && (r.toIssueId === null || typeof r.toIssueId === "string") && typeof r.createdAt === "string";
+    && typeof r.fromSheetId === "string" && typeof r.toSheetId === "string" && (r.toIssueId === null || typeof r.toIssueId === "string") && (r.toViewportId === undefined || r.toViewportId === null || typeof r.toViewportId === "string") && typeof r.createdAt === "string";
 }
 
 export function readSheetReferences(storage: Pick<Storage, "getItem">, projectId: string): SheetReferenceSession {
@@ -61,6 +62,13 @@ export type ReferenceStatus =
 
 const sheetLabel = (number: string, name: string) => `${number} ${name}`;
 
+const DETAIL_GONE: ReferenceStatus = { state: "missing", text: "The detail this points to is no longer on that sheet." };
+/** The label of the detail a reference points at on its target, null for the whole sheet, "gone" when the target no longer has it. */
+function detailOf(project: ArchitectProject, ref: SheetReference): string | null {
+  if (!ref.toViewportId) return null;
+  return targetViewports(project, ref.toSheetId, ref.toIssueId).find((d) => d.id === ref.toViewportId)?.label ?? "gone";
+}
+
 /** What opening this reference would show, and whether it can still be trusted as the intended revision. */
 export function referenceStatus(project: ArchitectProject, ref: SheetReference): ReferenceStatus {
   const set = authoredSheets(project);
@@ -69,7 +77,9 @@ export function referenceStatus(project: ArchitectProject, ref: SheetReference):
     const issue = issueHistory(project).find(i => i.id === ref.toIssueId);
     const frozen = issue?.sheets.find(s => s.sheetId === ref.toSheetId);
     if (!issue || !frozen) return { state: "missing", text: "The issued revision this points to is no longer in the project's issue history." };
-    const where = `${sheetLabel(frozen.number, frozen.name)} at Rev ${issue.designRevision}`;
+    const detail = detailOf(project, ref);
+    if (detail === "gone") return DETAIL_GONE;
+    const where = `${sheetLabel(frozen.number, frozen.name)} at Rev ${issue.designRevision}${detail ? `, ${detail}` : ""}`;
     if (frozen.status === "superseded") {
       const by = frozen.supersededByRevision ?? issue.supersededByRevision ?? null;
       return { state: "superseded", supersededByRevision: by, text: `Points to ${where}, which has been superseded${by ? ` by Rev ${by}` : ""}. Check whether this reference should point to the newer revision.` };
@@ -78,17 +88,19 @@ export function referenceStatus(project: ArchitectProject, ref: SheetReference):
   }
   if (!live) return { state: "missing", text: "The sheet this points to is no longer in the project." };
   if (live.archived) return { state: "archived", text: `The sheet ${live.name} is archived. Recover it from Archived drawing sheets to open it.` };
-  return { state: "ok", text: `Points to ${live.name}, the live sheet (not a fixed revision).` };
+  const detail = detailOf(project, ref);
+  if (detail === "gone") return DETAIL_GONE;
+  return { state: "ok", text: `Points to ${live.name}${detail ? `, ${detail}` : ""}, the live sheet (not a fixed revision).` };
 }
 
-export function addReference(list: readonly SheetReference[], input: { label: string; fromSheetId: string; toSheetId: string; toIssueId: string | null }, makeId: () => string = () => crypto.randomUUID(), now: () => string = () => new Date().toISOString()): SheetReference[] {
+export function addReference(list: readonly SheetReference[], input: { label: string; fromSheetId: string; toSheetId: string; toIssueId: string | null; toViewportId?: string | null }, makeId: () => string = () => crypto.randomUUID(), now: () => string = () => new Date().toISOString()): SheetReference[] {
   const label = input.label.trim();
   if (!label) throw Error("Give the reference a label, for example Detail 3.");
   if (label.length > 60) throw Error("A reference label can be at most 60 characters.");
-  if (input.fromSheetId === input.toSheetId && input.toIssueId === null) throw Error("A reference to the same live sheet it is on does nothing. Pick another sheet or an issued revision.");
+  if (input.fromSheetId === input.toSheetId && input.toIssueId === null && !input.toViewportId) throw Error("A reference to the same live sheet it is on does nothing. Pick another sheet or an issued revision.");
   if (list.some(r => r.fromSheetId === input.fromSheetId && r.label.toLowerCase() === label.toLowerCase())) throw Error(`This sheet already has a reference labelled ${label}.`);
   if (list.length >= SHEET_REFERENCE_LIMIT) throw Error("The project has the maximum number of sheet references.");
-  return [...list, { id: makeId(), label, fromSheetId: input.fromSheetId, toSheetId: input.toSheetId, toIssueId: input.toIssueId, createdAt: now() }];
+  return [...list, { id: makeId(), label, fromSheetId: input.fromSheetId, toSheetId: input.toSheetId, toIssueId: input.toIssueId, ...(input.toViewportId ? { toViewportId: input.toViewportId } : {}), createdAt: now() }];
 }
 
 /**
