@@ -1,0 +1,985 @@
+{
+  "schema": "xray.quote-pdf-label-wrap/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "expect-red",
+  "startedAt": "2026-10-30T01:23:29.766Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "30fab33e2b99cf17ef8f6d595afc26fc360239c5",
+    "subject": "fix(E-14, Codex A finding 14): every cent figure of the cost reconciliation is a bigint, so an aggregate past Number.MAX_SAFE_INTEGER stays exact. 91 schema-valid costs of AUD 999999999999.99 and a forecast of 0 to complete add to 9099999999999909 cents; held as a number that lost cents and the independent check refused the reconciliation (the panel showed DOES NOT RECONCILE). The check now re-derives every total in exact integer cents and compares forecast copies with bigint-aware JSON; the panel shows only the decimal texts, which are unchanged; tamper tests move to bigint cents # checkpoint: finding14-exact-cents-h0",
+    "changes": "M src/studio/pricing/quotePdf.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "the-review-total",
+              "pass": true,
+              "text": "1732.09"
+            },
+            {
+              "id": "draft-line-description-amount-on-the-first-line",
+              "pass": true,
+              "text": "amount run on the first line: \"7\" at x 303.00"
+            },
+            {
+              "id": "draft-line-description-wraps",
+              "pass": true,
+              "text": "3 lines: \"Synthetic fence panel 2400 wide x 1800 high, galvanised steel\" 48.0-296.2 y 643.9 | \"frame with timber infill, including posts, rails, brackets,\" 48.0-262.6 y 631.9 | \"concrete footings and all fixings\" 48.0-173.6 y 619.9"
+            },
+            {
+              "id": "draft-line-description-every-line-ends-left-of-the-column",
+              "pass": true,
+              "text": "rightmost line end 296.17 pt; the column starts at 303 (8 pt gap wanted for the breakdown, 5 pt in the line table)"
+            },
+            {
+              "id": "draft-line-description-every-word-in-order",
+              "pass": true,
+              "text": "printed \"Synthetic fence panel 2400 wide x 1800 high, galvanised steel frame with timber infill, including posts, rails, brackets, concrete footings and all fixings\""
+            },
+            {
+              "id": "draft-line-description-line-spacing",
+              "pass": true,
+              "text": "gaps 12.00, 12.00 pt"
+            },
+            {
+              "id": "draft-fixed-item-150-amount-on-the-first-line",
+              "pass": true,
+              "text": "amount run on the first line: \"AUD 500.00\" at x 468.00"
+            },
+            {
+              "id": "draft-fixed-item-150-wraps",
+              "pass": false,
+              "text": "1 lines: \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\" 60.0-593.8 y 550.9"
+            },
+            {
+              "id": "draft-fixed-item-150-every-line-ends-left-of-the-column",
+              "pass": false,
+              "text": "rightmost line end 593.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table)"
+            },
+            {
+              "id": "draft-fixed-item-150-every-word-in-order",
+              "pass": false,
+              "text": "printed \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\""
+            },
+            {
+              "id": "draft-fixed-item-150-line-spacing",
+              "pass": true,
+              "text": "gaps  pt"
+            },
+            {
+              "id": "draft-percent-item-200-amount-on-the-first-line",
+              "pass": true,
+              "text": "amount run on the first line: \"AUD 34.64\" at x 468.00"
+            },
+            {
+              "id": "draft-percent-item-200-wraps",
+              "pass": false,
+              "text": "1 lines: \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\" 60.0-597.8 y 537.9"
+            },
+            {
+              "id": "draft-percent-item-200-every-line-ends-left-of-the-column",
+              "pass": false,
+              "text": "rightmost line end 597.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table)"
+            },
+            {
+              "id": "draft-percent-item-200-every-word-in-order",
+              "pass": false,
+              "text": "printed \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\""
+            },
+            {
+              "id": "draft-percent-item-200-line-spacing",
+              "pass": true,
+              "text": "gaps  pt"
+            },
+            {
+              "id": "draft-nothing-overprints",
+              "pass": false,
+              "text": "p1 \"of which: Temporary site fencing, hoardi\" (60.0-593.8, y 550.9) x \"AUD 500.00\" (468.0-517.0, y 550.9) || p1 \"of which: Scaffolding allowance for the \" (60.0-597.8, y 537.9) x \"AUD 34.64\" (468.0-512.0, y 537.9)"
+            },
+            {
+              "id": "draft-nothing-past-the-right-margin",
+              "pass": false,
+              "text": "\"of which: Temporary site fencing, hoardi\" ends at 593.8 | \"of which: Scaffolding allowance for the \" ends at 597.8"
+            },
+            {
+              "id": "draft-the-total-is-the-review-total",
+              "pass": true,
+              "text": "bold Total AUD 1732.09 at y 507.9"
+            },
+            {
+              "id": "issued-line-description-amount-on-the-first-line",
+              "pass": true,
+              "text": "amount run on the first line: \"7\" at x 303.00"
+            },
+            {
+              "id": "issued-line-description-wraps",
+              "pass": true,
+              "text": "3 lines: \"Synthetic fence panel 2400 wide x 1800 high, galvanised steel\" 48.0-296.2 y 629.9 | \"frame with timber infill, including posts, rails, brackets,\" 48.0-262.6 y 617.9 | \"concrete footings and all fixings\" 48.0-173.6 y 605.9"
+            },
+            {
+              "id": "issued-line-description-every-line-ends-left-of-the-column",
+              "pass": true,
+              "text": "rightmost line end 296.17 pt; the column starts at 303 (8 pt gap wanted for the breakdown, 5 pt in the line table)"
+            },
+            {
+              "id": "issued-line-description-every-word-in-order",
+              "pass": true,
+              "text": "printed \"Synthetic fence panel 2400 wide x 1800 high, galvanised steel frame with timber infill, including posts, rails, brackets, concrete footings and all fixings\""
+            },
+            {
+              "id": "issued-line-description-line-spacing",
+              "pass": true,
+              "text": "gaps 12.00, 12.00 pt"
+            },
+            {
+              "id": "issued-fixed-item-150-amount-on-the-first-line",
+              "pass": true,
+              "text": "amount run on the first line: \"AUD 500.00\" at x 468.00"
+            },
+            {
+              "id": "issued-fixed-item-150-wraps",
+              "pass": false,
+              "text": "1 lines: \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\" 60.0-593.8 y 536.9"
+            },
+            {
+              "id": "issued-fixed-item-150-every-line-ends-left-of-the-column",
+              "pass": false,
+              "text": "rightmost line end 593.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table)"
+            },
+            {
+              "id": "issued-fixed-item-150-every-word-in-order",
+              "pass": false,
+              "text": "printed \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\""
+            },
+            {
+              "id": "issued-fixed-item-150-line-spacing",
+              "pass": true,
+              "text": "gaps  pt"
+            },
+            {
+              "id": "issued-percent-item-200-amount-on-the-first-line",
+              "pass": true,
+              "text": "amount run on the first line: \"AUD 34.64\" at x 468.00"
+            },
+            {
+              "id": "issued-percent-item-200-wraps",
+              "pass": false,
+              "text": "1 lines: \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\" 60.0-597.8 y 523.9"
+            },
+            {
+              "id": "issued-percent-item-200-every-line-ends-left-of-the-column",
+              "pass": false,
+              "text": "rightmost line end 597.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table)"
+            },
+            {
+              "id": "issued-percent-item-200-every-word-in-order",
+              "pass": false,
+              "text": "printed \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\""
+            },
+            {
+              "id": "issued-percent-item-200-line-spacing",
+              "pass": true,
+              "text": "gaps  pt"
+            },
+            {
+              "id": "issued-nothing-overprints",
+              "pass": false,
+              "text": "p1 \"of which: Temporary site fencing, hoardi\" (60.0-593.8, y 536.9) x \"AUD 500.00\" (468.0-517.0, y 536.9) || p1 \"of which: Scaffolding allowance for the \" (60.0-597.8, y 523.9) x \"AUD 34.64\" (468.0-512.0, y 523.9)"
+            },
+            {
+              "id": "issued-nothing-past-the-right-margin",
+              "pass": false,
+              "text": "\"of which: Temporary site fencing, hoardi\" ends at 593.8 | \"of which: Scaffolding allowance for the \" ends at 597.8"
+            },
+            {
+              "id": "issued-the-total-is-the-review-total",
+              "pass": true,
+              "text": "bold Total AUD 1732.09 at y 493.9"
+            },
+            {
+              "id": "no-browser-errors",
+              "pass": true,
+              "text": "none"
+            }
+          ],
+          "failure": "desktop-1280x800: 16 check(s) failed: draft-fixed-item-150-wraps: 1 lines: \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\" 60.0-593.8 y 550.9 || draft-fixed-item-150-every-line-ends-left-of-the-column: rightmost line end 593.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table) || draft-fixed-item-150-every-word-in-order: printed \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\" || draft-percent-item-200-wraps: 1 lines: \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\" 60.0-597.8 y 537.9 || draft-percent-item-200-every-line-ends-left-of-the-column: rightmost line end 597.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table) || draft-percent-item-200-every-word-in-order: printed \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\" || draft-nothing-overprints: p1 \"of which: Temporary site fencing, hoardi\" (60.0-593.8, y 550.9) x \"AUD 500.00\" (468.0-517.0, y 550.9) || p1 \"of which: Scaffolding allowance for the \" (60.0-597.8, y 537.9) x \"AUD 34.64\" (468.0-512.0, y 537.9) || draft-nothing-past-the-right-margin: \"of which: Temporary site fencing, hoardi\" ends at 593.8 | \"of which: Scaffolding allowance for the \" ends at 597.8 || issued-fixed-item-150-wraps: 1 lines: \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\" 60.0-593.8 y 536.9 || issued-fixed-item-150-every-line-ends-left-of-the-column: rightmost line end 593.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table) || issued-fixed-item-150-every-word-in-order: printed \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\" || issued-percent-item-200-wraps: 1 lines: \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\" 60.0-597.8 y 523.9 || issued-percent-item-200-every-line-ends-left-of-the-column: rightmost line end 597.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table) || issued-percent-item-200-every-word-in-order: printed \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\" || issued-nothing-overprints: p1 \"of which: Temporary site fencing, hoardi\" (60.0-593.8, y 536.9) x \"AUD 500.00\" (468.0-517.0, y 536.9) || p1 \"of which: Scaffolding allowance for the \" (60.0-597.8, y 523.9) x \"AUD 34.64\" (468.0-512.0, y 523.9) || issued-nothing-past-the-right-margin: \"of which: Temporary site fencing, hoardi\" ends at 593.8 | \"of which: Scaffolding allowance for the \" ends at 597.8"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "the-review-total",
+              "pass": true,
+              "text": "1732.09"
+            },
+            {
+              "id": "draft-line-description-amount-on-the-first-line",
+              "pass": true,
+              "text": "amount run on the first line: \"7\" at x 303.00"
+            },
+            {
+              "id": "draft-line-description-wraps",
+              "pass": true,
+              "text": "3 lines: \"Synthetic fence panel 2400 wide x 1800 high, galvanised steel\" 48.0-296.2 y 643.9 | \"frame with timber infill, including posts, rails, brackets,\" 48.0-262.6 y 631.9 | \"concrete footings and all fixings\" 48.0-173.6 y 619.9"
+            },
+            {
+              "id": "draft-line-description-every-line-ends-left-of-the-column",
+              "pass": true,
+              "text": "rightmost line end 296.17 pt; the column starts at 303 (8 pt gap wanted for the breakdown, 5 pt in the line table)"
+            },
+            {
+              "id": "draft-line-description-every-word-in-order",
+              "pass": true,
+              "text": "printed \"Synthetic fence panel 2400 wide x 1800 high, galvanised steel frame with timber infill, including posts, rails, brackets, concrete footings and all fixings\""
+            },
+            {
+              "id": "draft-line-description-line-spacing",
+              "pass": true,
+              "text": "gaps 12.00, 12.00 pt"
+            },
+            {
+              "id": "draft-fixed-item-150-amount-on-the-first-line",
+              "pass": true,
+              "text": "amount run on the first line: \"AUD 500.00\" at x 468.00"
+            },
+            {
+              "id": "draft-fixed-item-150-wraps",
+              "pass": false,
+              "text": "1 lines: \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\" 60.0-593.8 y 550.9"
+            },
+            {
+              "id": "draft-fixed-item-150-every-line-ends-left-of-the-column",
+              "pass": false,
+              "text": "rightmost line end 593.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table)"
+            },
+            {
+              "id": "draft-fixed-item-150-every-word-in-order",
+              "pass": false,
+              "text": "printed \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\""
+            },
+            {
+              "id": "draft-fixed-item-150-line-spacing",
+              "pass": true,
+              "text": "gaps  pt"
+            },
+            {
+              "id": "draft-percent-item-200-amount-on-the-first-line",
+              "pass": true,
+              "text": "amount run on the first line: \"AUD 34.64\" at x 468.00"
+            },
+            {
+              "id": "draft-percent-item-200-wraps",
+              "pass": false,
+              "text": "1 lines: \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\" 60.0-597.8 y 537.9"
+            },
+            {
+              "id": "draft-percent-item-200-every-line-ends-left-of-the-column",
+              "pass": false,
+              "text": "rightmost line end 597.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table)"
+            },
+            {
+              "id": "draft-percent-item-200-every-word-in-order",
+              "pass": false,
+              "text": "printed \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\""
+            },
+            {
+              "id": "draft-percent-item-200-line-spacing",
+              "pass": true,
+              "text": "gaps  pt"
+            },
+            {
+              "id": "draft-nothing-overprints",
+              "pass": false,
+              "text": "p1 \"of which: Temporary site fencing, hoardi\" (60.0-593.8, y 550.9) x \"AUD 500.00\" (468.0-517.0, y 550.9) || p1 \"of which: Scaffolding allowance for the \" (60.0-597.8, y 537.9) x \"AUD 34.64\" (468.0-512.0, y 537.9)"
+            },
+            {
+              "id": "draft-nothing-past-the-right-margin",
+              "pass": false,
+              "text": "\"of which: Temporary site fencing, hoardi\" ends at 593.8 | \"of which: Scaffolding allowance for the \" ends at 597.8"
+            },
+            {
+              "id": "draft-the-total-is-the-review-total",
+              "pass": true,
+              "text": "bold Total AUD 1732.09 at y 507.9"
+            },
+            {
+              "id": "issued-line-description-amount-on-the-first-line",
+              "pass": true,
+              "text": "amount run on the first line: \"7\" at x 303.00"
+            },
+            {
+              "id": "issued-line-description-wraps",
+              "pass": true,
+              "text": "3 lines: \"Synthetic fence panel 2400 wide x 1800 high, galvanised steel\" 48.0-296.2 y 629.9 | \"frame with timber infill, including posts, rails, brackets,\" 48.0-262.6 y 617.9 | \"concrete footings and all fixings\" 48.0-173.6 y 605.9"
+            },
+            {
+              "id": "issued-line-description-every-line-ends-left-of-the-column",
+              "pass": true,
+              "text": "rightmost line end 296.17 pt; the column starts at 303 (8 pt gap wanted for the breakdown, 5 pt in the line table)"
+            },
+            {
+              "id": "issued-line-description-every-word-in-order",
+              "pass": true,
+              "text": "printed \"Synthetic fence panel 2400 wide x 1800 high, galvanised steel frame with timber infill, including posts, rails, brackets, concrete footings and all fixings\""
+            },
+            {
+              "id": "issued-line-description-line-spacing",
+              "pass": true,
+              "text": "gaps 12.00, 12.00 pt"
+            },
+            {
+              "id": "issued-fixed-item-150-amount-on-the-first-line",
+              "pass": true,
+              "text": "amount run on the first line: \"AUD 500.00\" at x 468.00"
+            },
+            {
+              "id": "issued-fixed-item-150-wraps",
+              "pass": false,
+              "text": "1 lines: \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\" 60.0-593.8 y 536.9"
+            },
+            {
+              "id": "issued-fixed-item-150-every-line-ends-left-of-the-column",
+              "pass": false,
+              "text": "rightmost line end 593.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table)"
+            },
+            {
+              "id": "issued-fixed-item-150-every-word-in-order",
+              "pass": false,
+              "text": "printed \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\""
+            },
+            {
+              "id": "issued-fixed-item-150-line-spacing",
+              "pass": true,
+              "text": "gaps  pt"
+            },
+            {
+              "id": "issued-percent-item-200-amount-on-the-first-line",
+              "pass": true,
+              "text": "amount run on the first line: \"AUD 34.64\" at x 468.00"
+            },
+            {
+              "id": "issued-percent-item-200-wraps",
+              "pass": false,
+              "text": "1 lines: \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\" 60.0-597.8 y 523.9"
+            },
+            {
+              "id": "issued-percent-item-200-every-line-ends-left-of-the-column",
+              "pass": false,
+              "text": "rightmost line end 597.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table)"
+            },
+            {
+              "id": "issued-percent-item-200-every-word-in-order",
+              "pass": false,
+              "text": "printed \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\""
+            },
+            {
+              "id": "issued-percent-item-200-line-spacing",
+              "pass": true,
+              "text": "gaps  pt"
+            },
+            {
+              "id": "issued-nothing-overprints",
+              "pass": false,
+              "text": "p1 \"of which: Temporary site fencing, hoardi\" (60.0-593.8, y 536.9) x \"AUD 500.00\" (468.0-517.0, y 536.9) || p1 \"of which: Scaffolding allowance for the \" (60.0-597.8, y 523.9) x \"AUD 34.64\" (468.0-512.0, y 523.9)"
+            },
+            {
+              "id": "issued-nothing-past-the-right-margin",
+              "pass": false,
+              "text": "\"of which: Temporary site fencing, hoardi\" ends at 593.8 | \"of which: Scaffolding allowance for the \" ends at 597.8"
+            },
+            {
+              "id": "issued-the-total-is-the-review-total",
+              "pass": true,
+              "text": "bold Total AUD 1732.09 at y 493.9"
+            },
+            {
+              "id": "no-browser-errors",
+              "pass": true,
+              "text": "none"
+            }
+          ],
+          "failure": "tablet-834x1112: 16 check(s) failed: draft-fixed-item-150-wraps: 1 lines: \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\" 60.0-593.8 y 550.9 || draft-fixed-item-150-every-line-ends-left-of-the-column: rightmost line end 593.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table) || draft-fixed-item-150-every-word-in-order: printed \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\" || draft-percent-item-200-wraps: 1 lines: \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\" 60.0-597.8 y 537.9 || draft-percent-item-200-every-line-ends-left-of-the-column: rightmost line end 597.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table) || draft-percent-item-200-every-word-in-order: printed \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\" || draft-nothing-overprints: p1 \"of which: Temporary site fencing, hoardi\" (60.0-593.8, y 550.9) x \"AUD 500.00\" (468.0-517.0, y 550.9) || p1 \"of which: Scaffolding allowance for the \" (60.0-597.8, y 537.9) x \"AUD 34.64\" (468.0-512.0, y 537.9) || draft-nothing-past-the-right-margin: \"of which: Temporary site fencing, hoardi\" ends at 593.8 | \"of which: Scaffolding allowance for the \" ends at 597.8 || issued-fixed-item-150-wraps: 1 lines: \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\" 60.0-593.8 y 536.9 || issued-fixed-item-150-every-line-ends-left-of-the-column: rightmost line end 593.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table) || issued-fixed-item-150-every-word-in-order: printed \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\" || issued-percent-item-200-wraps: 1 lines: \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\" 60.0-597.8 y 523.9 || issued-percent-item-200-every-line-ends-left-of-the-column: rightmost line end 597.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table) || issued-percent-item-200-every-word-in-order: printed \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\" || issued-nothing-overprints: p1 \"of which: Temporary site fencing, hoardi\" (60.0-593.8, y 536.9) x \"AUD 500.00\" (468.0-517.0, y 536.9) || p1 \"of which: Scaffolding allowance for the \" (60.0-597.8, y 523.9) x \"AUD 34.64\" (468.0-512.0, y 523.9) || issued-nothing-past-the-right-margin: \"of which: Temporary site fencing, hoardi\" ends at 593.8 | \"of which: Scaffolding allowance for the \" ends at 597.8"
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "viewport": "desktop-1280x800",
+      "name": "Q-WRAP-draft-quote.pdf",
+      "bytes": 30204,
+      "sha256": "ea97832e719cd3aefe2fa82a9399d0438ae2108b555acb4522f2604e1bb24853",
+      "saved": "runs-red/desktop-1280x800/Q-WRAP-draft-quote.pdf",
+      "pages": 1,
+      "check": "text runs and positions read back with pdfjs-dist in node; page and breakdown drawn with pdf.js and captured"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "name": "Q-WRAP-issued-quote.pdf",
+      "bytes": 32674,
+      "sha256": "2b1a7fe0b5cc9768cdeb6adc0ca9be137631a0ea28c53e9fe7ec477d46175ed6",
+      "saved": "runs-red/desktop-1280x800/Q-WRAP-issued-quote.pdf",
+      "pages": 1,
+      "check": "text runs and positions read back with pdfjs-dist in node; page and breakdown drawn with pdf.js and captured"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "name": "Q-WRAP-draft-quote.pdf",
+      "bytes": 30204,
+      "sha256": "7bc0aca29344516ac6b78aabd1e7aaaf272c5d6f9316c186654fb237e56cac30",
+      "saved": "runs-red/tablet-834x1112/Q-WRAP-draft-quote.pdf",
+      "pages": 1,
+      "check": "text runs and positions read back with pdfjs-dist in node; page and breakdown drawn with pdf.js and captured"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "name": "Q-WRAP-issued-quote.pdf",
+      "bytes": 32680,
+      "sha256": "825f75894f573a1ffd62ccc6b7bfb0733a67c0bca57e0809f4ef2b031cf1e36b",
+      "saved": "runs-red/tablet-834x1112/Q-WRAP-issued-quote.pdf",
+      "pages": 1,
+      "check": "text runs and positions read back with pdfjs-dist in node; page and breakdown drawn with pdf.js and captured"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the Estimate page, Review quote for issue: the breakdown table with both long preliminary labels and the total AUD 1732.09",
+      "file": "runs-red/desktop-1280x800/01-review-breakdown.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 119079,
+      "sha256": "dead50a67ad2b5612f90c7bf004cf7cf52ec5e427afd5fc844c7cf664f1b1fd8"
+    },
+    {
+      "kind": "the draft quote PDF, page 1, drawn with pdf.js",
+      "file": "runs-red/desktop-1280x800/02-draft-pdf-page-1.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 105546,
+      "sha256": "6bf09e7083b101dcd98ec987cd8d42812febcbd4789f98ac626c5aadaa1fb2d9"
+    },
+    {
+      "kind": "the draft quote PDF, the estimate breakdown band (heading to Total) zoomed to the viewport width: both long item labels and their amounts",
+      "file": "runs-red/desktop-1280x800/03-draft-pdf-breakdown.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 63288,
+      "sha256": "b2f3f1990588a621afc54f3e4c2cb017c59209bcf316cf6b210e7f373f5cf9e8"
+    },
+    {
+      "kind": "the issued quote PDF, page 1, drawn with pdf.js",
+      "file": "runs-red/desktop-1280x800/04-issued-pdf-page-1.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 132160,
+      "sha256": "92d07a0d4ef33686f641f64c5a1c15aec8be971b02d336f5f072779641bb538a"
+    },
+    {
+      "kind": "the issued quote PDF, the estimate breakdown band (heading to Total) zoomed to the viewport width: both long item labels and their amounts",
+      "file": "runs-red/desktop-1280x800/05-issued-pdf-breakdown.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 62947,
+      "sha256": "16f6007796cd717fbbf7409796e9cd4abf5e098e35189be9c4768833c480929b"
+    },
+    {
+      "kind": "the Estimate page, Review quote for issue: the breakdown table with both long preliminary labels and the total AUD 1732.09",
+      "file": "runs-red/tablet-834x1112/01-review-breakdown.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 100446,
+      "sha256": "539a6fc0780064280545c975f8fba04f0ab58416557617f4cd82fa578fb7ca9d"
+    },
+    {
+      "kind": "the draft quote PDF, page 1, drawn with pdf.js",
+      "file": "runs-red/tablet-834x1112/02-draft-pdf-page-1.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 57816,
+      "sha256": "255e76f245d0f37b2f6541516a6a3a4d79c7f791369c08248485627ef14c63f6"
+    },
+    {
+      "kind": "the draft quote PDF, the estimate breakdown band (heading to Total) zoomed to the viewport width: both long item labels and their amounts",
+      "file": "runs-red/tablet-834x1112/03-draft-pdf-breakdown.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 31597,
+      "sha256": "6a716c4b44db614339a8f8e552725189fc0be15aaf2a077cb440e204206c222c"
+    },
+    {
+      "kind": "the issued quote PDF, page 1, drawn with pdf.js",
+      "file": "runs-red/tablet-834x1112/04-issued-pdf-page-1.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 74554,
+      "sha256": "8fcd0ebb4db2bea99274513800feb7a6b99aba77e55a80133aa94efc1b252277"
+    },
+    {
+      "kind": "the issued quote PDF, the estimate breakdown band (heading to Total) zoomed to the viewport width: both long item labels and their amounts",
+      "file": "runs-red/tablet-834x1112/05-issued-pdf-breakdown.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 30927,
+      "sha256": "dd45f8668409f3b658539b39d9ec8029d738b4b82f16025712c89e36fe94a460"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "the-review-total",
+          "pass": true,
+          "text": "1732.09"
+        },
+        {
+          "id": "draft-line-description-amount-on-the-first-line",
+          "pass": true,
+          "text": "amount run on the first line: \"7\" at x 303.00"
+        },
+        {
+          "id": "draft-line-description-wraps",
+          "pass": true,
+          "text": "3 lines: \"Synthetic fence panel 2400 wide x 1800 high, galvanised steel\" 48.0-296.2 y 643.9 | \"frame with timber infill, including posts, rails, brackets,\" 48.0-262.6 y 631.9 | \"concrete footings and all fixings\" 48.0-173.6 y 619.9"
+        },
+        {
+          "id": "draft-line-description-every-line-ends-left-of-the-column",
+          "pass": true,
+          "text": "rightmost line end 296.17 pt; the column starts at 303 (8 pt gap wanted for the breakdown, 5 pt in the line table)"
+        },
+        {
+          "id": "draft-line-description-every-word-in-order",
+          "pass": true,
+          "text": "printed \"Synthetic fence panel 2400 wide x 1800 high, galvanised steel frame with timber infill, including posts, rails, brackets, concrete footings and all fixings\""
+        },
+        {
+          "id": "draft-line-description-line-spacing",
+          "pass": true,
+          "text": "gaps 12.00, 12.00 pt"
+        },
+        {
+          "id": "draft-fixed-item-150-amount-on-the-first-line",
+          "pass": true,
+          "text": "amount run on the first line: \"AUD 500.00\" at x 468.00"
+        },
+        {
+          "id": "draft-fixed-item-150-wraps",
+          "pass": false,
+          "text": "1 lines: \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\" 60.0-593.8 y 550.9"
+        },
+        {
+          "id": "draft-fixed-item-150-every-line-ends-left-of-the-column",
+          "pass": false,
+          "text": "rightmost line end 593.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table)"
+        },
+        {
+          "id": "draft-fixed-item-150-every-word-in-order",
+          "pass": false,
+          "text": "printed \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\""
+        },
+        {
+          "id": "draft-fixed-item-150-line-spacing",
+          "pass": true,
+          "text": "gaps  pt"
+        },
+        {
+          "id": "draft-percent-item-200-amount-on-the-first-line",
+          "pass": true,
+          "text": "amount run on the first line: \"AUD 34.64\" at x 468.00"
+        },
+        {
+          "id": "draft-percent-item-200-wraps",
+          "pass": false,
+          "text": "1 lines: \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\" 60.0-597.8 y 537.9"
+        },
+        {
+          "id": "draft-percent-item-200-every-line-ends-left-of-the-column",
+          "pass": false,
+          "text": "rightmost line end 597.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table)"
+        },
+        {
+          "id": "draft-percent-item-200-every-word-in-order",
+          "pass": false,
+          "text": "printed \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\""
+        },
+        {
+          "id": "draft-percent-item-200-line-spacing",
+          "pass": true,
+          "text": "gaps  pt"
+        },
+        {
+          "id": "draft-nothing-overprints",
+          "pass": false,
+          "text": "p1 \"of which: Temporary site fencing, hoardi\" (60.0-593.8, y 550.9) x \"AUD 500.00\" (468.0-517.0, y 550.9) || p1 \"of which: Scaffolding allowance for the \" (60.0-597.8, y 537.9) x \"AUD 34.64\" (468.0-512.0, y 537.9)"
+        },
+        {
+          "id": "draft-nothing-past-the-right-margin",
+          "pass": false,
+          "text": "\"of which: Temporary site fencing, hoardi\" ends at 593.8 | \"of which: Scaffolding allowance for the \" ends at 597.8"
+        },
+        {
+          "id": "draft-the-total-is-the-review-total",
+          "pass": true,
+          "text": "bold Total AUD 1732.09 at y 507.9"
+        },
+        {
+          "id": "issued-line-description-amount-on-the-first-line",
+          "pass": true,
+          "text": "amount run on the first line: \"7\" at x 303.00"
+        },
+        {
+          "id": "issued-line-description-wraps",
+          "pass": true,
+          "text": "3 lines: \"Synthetic fence panel 2400 wide x 1800 high, galvanised steel\" 48.0-296.2 y 629.9 | \"frame with timber infill, including posts, rails, brackets,\" 48.0-262.6 y 617.9 | \"concrete footings and all fixings\" 48.0-173.6 y 605.9"
+        },
+        {
+          "id": "issued-line-description-every-line-ends-left-of-the-column",
+          "pass": true,
+          "text": "rightmost line end 296.17 pt; the column starts at 303 (8 pt gap wanted for the breakdown, 5 pt in the line table)"
+        },
+        {
+          "id": "issued-line-description-every-word-in-order",
+          "pass": true,
+          "text": "printed \"Synthetic fence panel 2400 wide x 1800 high, galvanised steel frame with timber infill, including posts, rails, brackets, concrete footings and all fixings\""
+        },
+        {
+          "id": "issued-line-description-line-spacing",
+          "pass": true,
+          "text": "gaps 12.00, 12.00 pt"
+        },
+        {
+          "id": "issued-fixed-item-150-amount-on-the-first-line",
+          "pass": true,
+          "text": "amount run on the first line: \"AUD 500.00\" at x 468.00"
+        },
+        {
+          "id": "issued-fixed-item-150-wraps",
+          "pass": false,
+          "text": "1 lines: \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\" 60.0-593.8 y 536.9"
+        },
+        {
+          "id": "issued-fixed-item-150-every-line-ends-left-of-the-column",
+          "pass": false,
+          "text": "rightmost line end 593.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table)"
+        },
+        {
+          "id": "issued-fixed-item-150-every-word-in-order",
+          "pass": false,
+          "text": "printed \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\""
+        },
+        {
+          "id": "issued-fixed-item-150-line-spacing",
+          "pass": true,
+          "text": "gaps  pt"
+        },
+        {
+          "id": "issued-percent-item-200-amount-on-the-first-line",
+          "pass": true,
+          "text": "amount run on the first line: \"AUD 34.64\" at x 468.00"
+        },
+        {
+          "id": "issued-percent-item-200-wraps",
+          "pass": false,
+          "text": "1 lines: \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\" 60.0-597.8 y 523.9"
+        },
+        {
+          "id": "issued-percent-item-200-every-line-ends-left-of-the-column",
+          "pass": false,
+          "text": "rightmost line end 597.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table)"
+        },
+        {
+          "id": "issued-percent-item-200-every-word-in-order",
+          "pass": false,
+          "text": "printed \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\""
+        },
+        {
+          "id": "issued-percent-item-200-line-spacing",
+          "pass": true,
+          "text": "gaps  pt"
+        },
+        {
+          "id": "issued-nothing-overprints",
+          "pass": false,
+          "text": "p1 \"of which: Temporary site fencing, hoardi\" (60.0-593.8, y 536.9) x \"AUD 500.00\" (468.0-517.0, y 536.9) || p1 \"of which: Scaffolding allowance for the \" (60.0-597.8, y 523.9) x \"AUD 34.64\" (468.0-512.0, y 523.9)"
+        },
+        {
+          "id": "issued-nothing-past-the-right-margin",
+          "pass": false,
+          "text": "\"of which: Temporary site fencing, hoardi\" ends at 593.8 | \"of which: Scaffolding allowance for the \" ends at 597.8"
+        },
+        {
+          "id": "issued-the-total-is-the-review-total",
+          "pass": true,
+          "text": "bold Total AUD 1732.09 at y 493.9"
+        },
+        {
+          "id": "no-browser-errors",
+          "pass": true,
+          "text": "none"
+        }
+      ],
+      "failure": "desktop-1280x800: 16 check(s) failed: draft-fixed-item-150-wraps: 1 lines: \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\" 60.0-593.8 y 550.9 || draft-fixed-item-150-every-line-ends-left-of-the-column: rightmost line end 593.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table) || draft-fixed-item-150-every-word-in-order: printed \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\" || draft-percent-item-200-wraps: 1 lines: \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\" 60.0-597.8 y 537.9 || draft-percent-item-200-every-line-ends-left-of-the-column: rightmost line end 597.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table) || draft-percent-item-200-every-word-in-order: printed \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\" || draft-nothing-overprints: p1 \"of which: Temporary site fencing, hoardi\" (60.0-593.8, y 550.9) x \"AUD 500.00\" (468.0-517.0, y 550.9) || p1 \"of which: Scaffolding allowance for the \" (60.0-597.8, y 537.9) x \"AUD 34.64\" (468.0-512.0, y 537.9) || draft-nothing-past-the-right-margin: \"of which: Temporary site fencing, hoardi\" ends at 593.8 | \"of which: Scaffolding allowance for the \" ends at 597.8 || issued-fixed-item-150-wraps: 1 lines: \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\" 60.0-593.8 y 536.9 || issued-fixed-item-150-every-line-ends-left-of-the-column: rightmost line end 593.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table) || issued-fixed-item-150-every-word-in-order: printed \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\" || issued-percent-item-200-wraps: 1 lines: \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\" 60.0-597.8 y 523.9 || issued-percent-item-200-every-line-ends-left-of-the-column: rightmost line end 597.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table) || issued-percent-item-200-every-word-in-order: printed \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\" || issued-nothing-overprints: p1 \"of which: Temporary site fencing, hoardi\" (60.0-593.8, y 536.9) x \"AUD 500.00\" (468.0-517.0, y 536.9) || p1 \"of which: Scaffolding allowance for the \" (60.0-597.8, y 523.9) x \"AUD 34.64\" (468.0-512.0, y 523.9) || issued-nothing-past-the-right-margin: \"of which: Temporary site fencing, hoardi\" ends at 593.8 | \"of which: Scaffolding allowance for the \" ends at 597.8"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "the-review-total",
+          "pass": true,
+          "text": "1732.09"
+        },
+        {
+          "id": "draft-line-description-amount-on-the-first-line",
+          "pass": true,
+          "text": "amount run on the first line: \"7\" at x 303.00"
+        },
+        {
+          "id": "draft-line-description-wraps",
+          "pass": true,
+          "text": "3 lines: \"Synthetic fence panel 2400 wide x 1800 high, galvanised steel\" 48.0-296.2 y 643.9 | \"frame with timber infill, including posts, rails, brackets,\" 48.0-262.6 y 631.9 | \"concrete footings and all fixings\" 48.0-173.6 y 619.9"
+        },
+        {
+          "id": "draft-line-description-every-line-ends-left-of-the-column",
+          "pass": true,
+          "text": "rightmost line end 296.17 pt; the column starts at 303 (8 pt gap wanted for the breakdown, 5 pt in the line table)"
+        },
+        {
+          "id": "draft-line-description-every-word-in-order",
+          "pass": true,
+          "text": "printed \"Synthetic fence panel 2400 wide x 1800 high, galvanised steel frame with timber infill, including posts, rails, brackets, concrete footings and all fixings\""
+        },
+        {
+          "id": "draft-line-description-line-spacing",
+          "pass": true,
+          "text": "gaps 12.00, 12.00 pt"
+        },
+        {
+          "id": "draft-fixed-item-150-amount-on-the-first-line",
+          "pass": true,
+          "text": "amount run on the first line: \"AUD 500.00\" at x 468.00"
+        },
+        {
+          "id": "draft-fixed-item-150-wraps",
+          "pass": false,
+          "text": "1 lines: \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\" 60.0-593.8 y 550.9"
+        },
+        {
+          "id": "draft-fixed-item-150-every-line-ends-left-of-the-column",
+          "pass": false,
+          "text": "rightmost line end 593.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table)"
+        },
+        {
+          "id": "draft-fixed-item-150-every-word-in-order",
+          "pass": false,
+          "text": "printed \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\""
+        },
+        {
+          "id": "draft-fixed-item-150-line-spacing",
+          "pass": true,
+          "text": "gaps  pt"
+        },
+        {
+          "id": "draft-percent-item-200-amount-on-the-first-line",
+          "pass": true,
+          "text": "amount run on the first line: \"AUD 34.64\" at x 468.00"
+        },
+        {
+          "id": "draft-percent-item-200-wraps",
+          "pass": false,
+          "text": "1 lines: \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\" 60.0-597.8 y 537.9"
+        },
+        {
+          "id": "draft-percent-item-200-every-line-ends-left-of-the-column",
+          "pass": false,
+          "text": "rightmost line end 597.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table)"
+        },
+        {
+          "id": "draft-percent-item-200-every-word-in-order",
+          "pass": false,
+          "text": "printed \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\""
+        },
+        {
+          "id": "draft-percent-item-200-line-spacing",
+          "pass": true,
+          "text": "gaps  pt"
+        },
+        {
+          "id": "draft-nothing-overprints",
+          "pass": false,
+          "text": "p1 \"of which: Temporary site fencing, hoardi\" (60.0-593.8, y 550.9) x \"AUD 500.00\" (468.0-517.0, y 550.9) || p1 \"of which: Scaffolding allowance for the \" (60.0-597.8, y 537.9) x \"AUD 34.64\" (468.0-512.0, y 537.9)"
+        },
+        {
+          "id": "draft-nothing-past-the-right-margin",
+          "pass": false,
+          "text": "\"of which: Temporary site fencing, hoardi\" ends at 593.8 | \"of which: Scaffolding allowance for the \" ends at 597.8"
+        },
+        {
+          "id": "draft-the-total-is-the-review-total",
+          "pass": true,
+          "text": "bold Total AUD 1732.09 at y 507.9"
+        },
+        {
+          "id": "issued-line-description-amount-on-the-first-line",
+          "pass": true,
+          "text": "amount run on the first line: \"7\" at x 303.00"
+        },
+        {
+          "id": "issued-line-description-wraps",
+          "pass": true,
+          "text": "3 lines: \"Synthetic fence panel 2400 wide x 1800 high, galvanised steel\" 48.0-296.2 y 629.9 | \"frame with timber infill, including posts, rails, brackets,\" 48.0-262.6 y 617.9 | \"concrete footings and all fixings\" 48.0-173.6 y 605.9"
+        },
+        {
+          "id": "issued-line-description-every-line-ends-left-of-the-column",
+          "pass": true,
+          "text": "rightmost line end 296.17 pt; the column starts at 303 (8 pt gap wanted for the breakdown, 5 pt in the line table)"
+        },
+        {
+          "id": "issued-line-description-every-word-in-order",
+          "pass": true,
+          "text": "printed \"Synthetic fence panel 2400 wide x 1800 high, galvanised steel frame with timber infill, including posts, rails, brackets, concrete footings and all fixings\""
+        },
+        {
+          "id": "issued-line-description-line-spacing",
+          "pass": true,
+          "text": "gaps 12.00, 12.00 pt"
+        },
+        {
+          "id": "issued-fixed-item-150-amount-on-the-first-line",
+          "pass": true,
+          "text": "amount run on the first line: \"AUD 500.00\" at x 468.00"
+        },
+        {
+          "id": "issued-fixed-item-150-wraps",
+          "pass": false,
+          "text": "1 lines: \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\" 60.0-593.8 y 536.9"
+        },
+        {
+          "id": "issued-fixed-item-150-every-line-ends-left-of-the-column",
+          "pass": false,
+          "text": "rightmost line end 593.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table)"
+        },
+        {
+          "id": "issued-fixed-item-150-every-word-in-order",
+          "pass": false,
+          "text": "printed \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\""
+        },
+        {
+          "id": "issued-fixed-item-150-line-spacing",
+          "pass": true,
+          "text": "gaps  pt"
+        },
+        {
+          "id": "issued-percent-item-200-amount-on-the-first-line",
+          "pass": true,
+          "text": "amount run on the first line: \"AUD 34.64\" at x 468.00"
+        },
+        {
+          "id": "issued-percent-item-200-wraps",
+          "pass": false,
+          "text": "1 lines: \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\" 60.0-597.8 y 523.9"
+        },
+        {
+          "id": "issued-percent-item-200-every-line-ends-left-of-the-column",
+          "pass": false,
+          "text": "rightmost line end 597.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table)"
+        },
+        {
+          "id": "issued-percent-item-200-every-word-in-order",
+          "pass": false,
+          "text": "printed \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\""
+        },
+        {
+          "id": "issued-percent-item-200-line-spacing",
+          "pass": true,
+          "text": "gaps  pt"
+        },
+        {
+          "id": "issued-nothing-overprints",
+          "pass": false,
+          "text": "p1 \"of which: Temporary site fencing, hoardi\" (60.0-593.8, y 536.9) x \"AUD 500.00\" (468.0-517.0, y 536.9) || p1 \"of which: Scaffolding allowance for the \" (60.0-597.8, y 523.9) x \"AUD 34.64\" (468.0-512.0, y 523.9)"
+        },
+        {
+          "id": "issued-nothing-past-the-right-margin",
+          "pass": false,
+          "text": "\"of which: Temporary site fencing, hoardi\" ends at 593.8 | \"of which: Scaffolding allowance for the \" ends at 597.8"
+        },
+        {
+          "id": "issued-the-total-is-the-review-total",
+          "pass": true,
+          "text": "bold Total AUD 1732.09 at y 493.9"
+        },
+        {
+          "id": "no-browser-errors",
+          "pass": true,
+          "text": "none"
+        }
+      ],
+      "failure": "tablet-834x1112: 16 check(s) failed: draft-fixed-item-150-wraps: 1 lines: \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\" 60.0-593.8 y 550.9 || draft-fixed-item-150-every-line-ends-left-of-the-column: rightmost line end 593.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table) || draft-fixed-item-150-every-word-in-order: printed \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\" || draft-percent-item-200-wraps: 1 lines: \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\" 60.0-597.8 y 537.9 || draft-percent-item-200-every-line-ends-left-of-the-column: rightmost line end 597.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table) || draft-percent-item-200-every-word-in-order: printed \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\" || draft-nothing-overprints: p1 \"of which: Temporary site fencing, hoardi\" (60.0-593.8, y 550.9) x \"AUD 500.00\" (468.0-517.0, y 550.9) || p1 \"of which: Scaffolding allowance for the \" (60.0-597.8, y 537.9) x \"AUD 34.64\" (468.0-512.0, y 537.9) || draft-nothing-past-the-right-margin: \"of which: Temporary site fencing, hoardi\" ends at 593.8 | \"of which: Scaffolding allowance for the \" ends at 597.8 || issued-fixed-item-150-wraps: 1 lines: \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\" 60.0-593.8 y 536.9 || issued-fixed-item-150-every-line-ends-left-of-the-column: rightmost line end 593.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table) || issued-fixed-item-150-every-word-in-order: printed \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\" || issued-percent-item-200-wraps: 1 lines: \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\" 60.0-597.8 y 523.9 || issued-percent-item-200-every-line-ends-left-of-the-column: rightmost line end 597.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table) || issued-percent-item-200-every-word-in-order: printed \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\" || issued-nothing-overprints: p1 \"of which: Temporary site fencing, hoardi\" (60.0-593.8, y 536.9) x \"AUD 500.00\" (468.0-517.0, y 536.9) || p1 \"of which: Scaffolding allowance for the \" (60.0-597.8, y 523.9) x \"AUD 34.64\" (468.0-512.0, y 523.9) || issued-nothing-past-the-right-margin: \"of which: Temporary site fencing, hoardi\" ends at 593.8 | \"of which: Scaffolding allowance for the \" ends at 597.8"
+    }
+  ],
+  "failure": "desktop-1280x800: 16 check(s) failed: draft-fixed-item-150-wraps: 1 lines: \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\" 60.0-593.8 y 550.9 || draft-fixed-item-150-every-line-ends-left-of-the-column: rightmost line end 593.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table) || draft-fixed-item-150-every-word-in-order: printed \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\" || draft-percent-item-200-wraps: 1 lines: \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\" 60.0-597.8 y 537.9 || draft-percent-item-200-every-line-ends-left-of-the-column: rightmost line end 597.79 pt; the colu || tablet-834x1112: 16 check(s) failed: draft-fixed-item-150-wraps: 1 lines: \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\" 60.0-593.8 y 550.9 || draft-fixed-item-150-every-line-ends-left-of-the-column: rightmost line end 593.79 pt; the column starts at 468 (8 pt gap wanted for the breakdown, 5 pt in the line table) || draft-fixed-item-150-every-word-in-order: printed \"of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection\" || draft-percent-item-200-wraps: 1 lines: \"of which: Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edg\" 60.0-597.8 y 537.9 || draft-percent-item-200-every-line-ends-left-of-the-column: rightmost line end 597.79 pt; the colum",
+  "finishedAt": "2026-10-30T01:24:45.740Z"
+}

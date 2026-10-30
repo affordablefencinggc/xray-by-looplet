@@ -2,7 +2,7 @@
   "schema": "xray.e08.component-csv/v1",
   "baseUrl": "http://127.0.0.1:8125/",
   "mode": "green",
-  "startedAt": "2026-10-29T13:44:20.898Z",
+  "startedAt": "2026-10-30T01:29:52.755Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {
@@ -12,8 +12,8 @@
     }
   },
   "source": {
-    "commit": "c0a18600a9c1317aca57d2f6d8a2dd95619830e2",
-    "subject": "feat(e08): each assembly component has its own columns in the QS cost-plan schedule.csv (label, kind, units per measured unit, basis, quantity, unit, net, markup, tax, rate, currency, source, book revision, source line) plus the assembly rate; appended only when an item is an assembly; a package exported before these columns still reopens, a changed component figure does not # checkpoint: e08-component-csv-h0",
+    "commit": "41b001027488b823e73c956c7bf5e999c327c21f",
+    "subject": "test(quote PDF): a wrapped breakdown label is never split from its amount or drawn under the bottom margin wherever the breakdown meets a page end (1 to 40 measured lines move a two-line and a three-line label through every offset; with the page-end room not reserved the label runs under the margin at 28 lines) # checkpoint: quote-pdf-label-wrap-h0c",
     "changes": ""
   },
   "runs": [
@@ -116,7 +116,7 @@
     {
       "viewport": "desktop-1280x800",
       "name": "cost-plan-r1.xray-qs.zip",
-      "bytes": 72910,
+      "bytes": 72906,
       "check": "reopened in the app"
     },
     {
@@ -128,7 +128,7 @@
     {
       "viewport": "tablet-834x1112",
       "name": "cost-plan-r1.xray-qs.zip",
-      "bytes": 72906,
+      "bytes": 72910,
       "check": "reopened in the app"
     }
   ],
@@ -140,8 +140,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 127269,
-      "sha256": "39b638e9279067a866380b25df571907d93281f38737209d7ba11a26e6113be5"
+      "bytes": 127127,
+      "sha256": "5d470e460700049360ca4c09558388121e61c9d631a0a2466b648c82851d3846"
     },
     {
       "kind": "schedule.csv, the item row's assembly columns as a spreadsheet holds them",
@@ -160,8 +160,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 138982,
-      "sha256": "bfcd617bb4f1986df8671bf7139ccdacfcc38763267e18458a5af54442bc3b67"
+      "bytes": 138856,
+      "sha256": "85c9d8a484a3d5473799d93a90cf01476f559d6268be4033ff1c7eb4d28b3118"
     },
     {
       "kind": "the cost plan package prepared from cost revision 1, with Download package ZIP, PDF and CSV",
@@ -170,8 +170,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 111445,
-      "sha256": "11719cceebfa6e221f88496020a0f05d1d4657eb556ef64eb54e824e422366bd"
+      "bytes": 111356,
+      "sha256": "85e8ec3ead16db3997f5c0a53804fff16a7827e6d6302f3e3cfd160d366f4613"
     },
     {
       "kind": "schedule.csv, the item row's assembly columns as a spreadsheet holds them",
@@ -190,8 +190,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 121343,
-      "sha256": "ae83921ace953eb7d47c47cd98f753a4b7fc5f60d45b9e22b49abcd8e2eabac3"
+      "bytes": 120869,
+      "sha256": "6466a2dedae7f3e7dd35034ed0ad3a1cc66ed8c2bdfefc6dcd4b6d1e32e40445"
     }
   ],
   "browserErrors": [],
@@ -269,5 +269,5 @@
       ]
     }
   ],
-  "finishedAt": "2026-10-29T13:47:15.477Z"
+  "finishedAt": "2026-10-30T01:32:34.034Z"
 }

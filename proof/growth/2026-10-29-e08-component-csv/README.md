@@ -94,6 +94,10 @@ After the groups comes `Assembly rate (net per measured unit)`.
 
 See `gates/gates.txt`.
 
+### Re-run on the merged tree (2026-10-30)
+
+The branch has since merged integration `b614b730c` (`2f992527a`) and `7683fbe5d` (`28cd4e335`, waves 26 to 29, `9253473d` inside it). They change no file of this slice; they do change `QuantityDraftPanel.tsx` and two quantity-surveying tests. So the journey was run again, unchanged, at `41b001027`: `browser/e08-csv.json` and `runs/*` now hold that run (the first run at `c0a18600a` is in git history). PASS, 2 runs, 10 checks, 6 captures, no browser errors, the same figures: three component groups equal to the worksheet's build-up rows (Rails 2.75 ea 34.38 / 6.88 / 4.13; Capping crew 0.5 h 20.00 / 4.00 / 2.40; Auger 0.25 h 25.00 / 5.00 / 3.00), rates 12.5, 40 and 100, assembly rate 86.91, net 434.56, and the package reopens with all eight files verified. I opened all six new captures: the prepared files with the three download buttons, the CSV row's three component groups (14 columns each) and the assembly rate drawn as a table, and the reopened package's eight files with their sizes and SHA-256. The unit suite `qsBuildUpExport.test.ts` is 4/4 on the merged tree, and the delivery's gates at `41b001027` are in `proof/growth/2026-10-29-quote-pdf-label-wrap/gates/gates.txt` (5613 tests, 0 fail; tsc and build exit 0; planning 34/34). E-08 is partial, so no expiry applies to it; the red run was not repeated because the slice's code did not change.
+
 ## Limits
 
 E-08 stays partial.
