@@ -20,4 +20,6 @@ Merged the current integration tip `fc71102a1374439e231b718ada88f31e5c488af6` in
 
 The fixture is synthetic. The 0.4 ohm value is a user-entered expected criterion, not a measurement or standard value. X-Ray stores the supplied document identity, source and user-reported review metadata; it does not read the linked document, verify reviewer identity or qualified review, judge measured test results, select conductors or design lightning protection. No engineering, safety, standards, compliance, production, native or hardware claim is made.
 
-No package was installed. This N-06 update does not edit the register, generated coverage or source-test manifest. The register remains `Jev review pending` until Daniel says a model review receipt counts. The H3 content-review receipt is stored with the proof package.
+No package was installed. This N-06 update does not edit the register, generated coverage or source-test manifest.
+
+Jev model review receipt r6: approve, lowest confidence 0.46. The review was of this content and supplied evidence; it is not owner approval or electrical sign-off. The register remains `Jev review pending` until Daniel says a model review receipt counts. Request and receipt: `proof/growth/2026-10-30-electrical-n06-current-reproof/h3/review/jev-n06-wave37-r6-request.json` and `proof/growth/2026-10-30-electrical-n06-current-reproof/h3/review/jev-n06-wave37-r6-receipt.json`.

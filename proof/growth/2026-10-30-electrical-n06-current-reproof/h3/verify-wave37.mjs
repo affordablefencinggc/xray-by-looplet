@@ -33,8 +33,8 @@ const codePaths = [
 ];
 
 assert.equal(git(["branch", "--show-current"]), "feature/electrical-n06-current-reproof");
-assert.equal(git(["rev-parse", "HEAD"]), mergeCommit);
-assert.deepEqual(git(["show", "-s", "--format=%P", "HEAD"]).split(" "), [
+gitRun(["merge-base", "--is-ancestor", mergeCommit, "HEAD"]);
+assert.deepEqual(git(["show", "-s", "--format=%P", mergeCommit]).split(" "), [
   "dc4ac11bc3e2a5ae8e9a23d437ccc79d2572abab",
   integration,
 ]);

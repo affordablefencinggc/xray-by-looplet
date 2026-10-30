@@ -37,4 +37,8 @@ The data is synthetic. `0.4 ohm` is a user-entered expected criterion, not a mea
 
 Logs, browser results and the verifier are in this `h3/` folder. Run `node proof/growth/2026-10-30-electrical-n06-current-reproof/h3/verify-wave37.mjs` to check the integration pin, source restoration, test summaries, expiry summaries, capture hashes and dimensions.
 
-N-06 stays partial and unchecked. A criteria document, reviewer identity, measured test result and lightning-protection design were not independently validated. No engineering, safety, standards, compliance, production, native or hardware claim is made. The register remains `Jev review pending` until Daniel says a model review receipt counts; the H3 content review is tracked with this proof package.
+## Content review
+
+Jev model review receipt r6: approve, lowest confidence 0.46. The exact request and response are `review/jev-n06-wave37-r6-request.json` and `review/jev-n06-wave37-r6-receipt.json`. This is a content review only, not owner approval or electrical sign-off.
+
+N-06 stays partial and unchecked. A criteria document, reviewer identity, measured test result and lightning-protection design were not independently validated. No engineering, safety, standards, compliance, production, native or hardware claim is made. The register remains `Jev review pending` until Daniel says a model review receipt counts.
