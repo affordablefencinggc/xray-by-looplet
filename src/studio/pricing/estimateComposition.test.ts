@@ -143,6 +143,11 @@ test("finding 12: two measured books in one currency and tax group, kept to two 
   assert.deepEqual({ decimals: g.decimals, net: g.net, tax: g.tax, total: g.total }, { decimals: 3, net: "10.999", tax: "1.100", total: "12.099" });
   assert.equal(verifyComposedGroup(g), true);
   assert.equal(breakdownRows(g).reconciles, true);
+  // A record whose unconverted component claims a precision other than its source's is refused even when every sum agrees
+  // (here the two-decimal line's 10.00 is restated as an escalated 10.000 at three decimals, ten times its real escalated amount).
+  const two = g.components.find(c => c.fromDecimals === 2)!;
+  const forged = { ...g, escalatedMinor: g.escalatedMinor - two.escalatedMinor + two.convertedMinor, components: g.components.map(c => c === two ? { ...c, escalatedMinor: c.convertedMinor, toDecimals: 3 } : c) };
+  assert.equal(verifyComposedGroup(forged), false);
 });
 
 test("finding 12: a currency converted to two decimals joins a native group kept to three, exactly; the conversion still rounds at its own reviewed precision", () => {
