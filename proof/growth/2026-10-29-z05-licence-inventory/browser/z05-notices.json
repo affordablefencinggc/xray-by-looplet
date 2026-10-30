@@ -1,0 +1,131 @@
+{
+  "schema": "xray.z05.notices/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "green",
+  "startedAt": "2026-10-30T00:58:43.679Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "34e4bed8a096d9823aafface8cce389648bddf42",
+    "subject": "proof(harness): Z-01 About check against a tree measured by the harness's own code when the server or build starts (measure-tree.mjs, synthetic dirty-tree fixture); Z-05 cross-check against npm ls --omit=dev, node_modules and public/, and its red driver; Z-05 notices harness kept ASCII; Q-11 reproduce driver (build, record, verify, one-byte flip, compare); B-09 finding 9 browser harness; Z-13 and B-10 harnesses copied unchanged for the re-runs. No product code",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "found": {
+        "tabUrl": "/third-party-notices.txt",
+        "status": 200,
+        "firstLine": "X-Ray by Looplet: third-party software notices",
+        "packagesLine": "Packages: 462 production packages, of which 69 are optional platform packages described from the lockfile (each operating system installs its own).",
+        "mentionsLockfile": true,
+        "sample": [
+          "react 19.2.8 | MIT",
+          "pdfjs-dist 6.3.289 | Apache-2.0",
+          "three 0.185.1 | MIT",
+          "zod 4.5.4 | MIT"
+        ],
+        "nonAscii": {
+          "arms": "PSX First Person Arms - Drillimpact",
+          "armsReadsAsWritten": true,
+          "quotes": true,
+          "mojibake": false
+        },
+        "publicSection": true,
+        "needsReview": 8
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "found": {
+        "tabUrl": "/third-party-notices.txt",
+        "status": 200,
+        "firstLine": "X-Ray by Looplet: third-party software notices",
+        "packagesLine": "Packages: 462 production packages, of which 69 are optional platform packages described from the lockfile (each operating system installs its own).",
+        "mentionsLockfile": true,
+        "sample": [
+          "react 19.2.8 | MIT",
+          "pdfjs-dist 6.3.289 | Apache-2.0",
+          "three 0.185.1 | MIT",
+          "zod 4.5.4 | MIT"
+        ],
+        "nonAscii": {
+          "arms": "PSX First Person Arms - Drillimpact",
+          "armsReadsAsWritten": true,
+          "quotes": true,
+          "mojibake": false
+        },
+        "publicSection": true,
+        "needsReview": 8
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "Settings > About this build with the Third-party software notices link",
+      "file": "runs/desktop-1280x800/01-about-notices-link.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 140676,
+      "sha256": "716851741893baeb77ac380f1979d6fdf04944e527df63b19958e073efe94ca2"
+    },
+    {
+      "kind": "the notices file opened from the link, in a new tab",
+      "file": "runs/desktop-1280x800/02-notices-opened.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 80731,
+      "sha256": "215cb785778e796c97a7958c7ca46af69be992923f42d268c5036804ccefba0d"
+    },
+    {
+      "kind": "Settings > About this build with the Third-party software notices link",
+      "file": "runs/tablet-834x1112/01-about-notices-link.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 172525,
+      "sha256": "0eaa1e0b25156476957a0f8288c780d748c5f58f8f87fa310a04f808fd324913"
+    },
+    {
+      "kind": "the notices file opened from the link, in a new tab",
+      "file": "runs/tablet-834x1112/02-notices-opened.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 95999,
+      "sha256": "b930f3131504ac41161d1de0c7ebcf8a65e097b88b3dd46ab510c31d44022397"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "inventory": {
+    "packages": 462,
+    "problems": 8,
+    "lockfileSha256": "899a59d57330f019676be866b1319634900af8c44b299af3d6137ddd2ea36597",
+    "lockfileNow": "899a59d57330f019676be866b1319634900af8c44b299af3d6137ddd2ea36597"
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "finishedAt": "2026-10-30T00:58:56.394Z"
+}

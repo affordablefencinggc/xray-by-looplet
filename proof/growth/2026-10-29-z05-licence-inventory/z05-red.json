@@ -1,0 +1,72 @@
+{
+  "package": {
+    "name": "class-variance-authority",
+    "version": "0.7.1",
+    "licence": "Apache-2.0",
+    "notices": [
+      "LICENSE"
+    ]
+  },
+  "runs": [
+    {
+      "red": "notice missing in node_modules",
+      "moved": "node_modules/class-variance-authority/LICENSE",
+      "check": {
+        "status": 1,
+        "out": [
+          "Third-party notices are not current: public/third-party-notices.txt, public/third-party-inventory.json. Run node scripts/licence-inventory.mjs."
+        ]
+      },
+      "crossCheck": {
+        "status": 1,
+        "out": [
+          "Z-05 cross-check FAIL: 398 production packages in npm's tree, 462 in the inventory (391 installed, 69 platform); 398 notice files found and carried; public/ 134 files, 134 counted; 38 of 39 pdf.js and Tesseract files identical to an installed package file.",
+          "  FAIL: notice files the inventory names are missing in node_modules: class-variance-authority@0.7.1: LICENSE"
+        ]
+      },
+      "newProblems": [
+        "class-variance-authority@0.7.1: Apache-2.0 asks for its notice to be carried; the package has no licence file"
+      ],
+      "restored": {
+        "sha256Before": "0ccbf956cffc8dcf515809433cb5242ee67c94513d46e48c261d68d0880de406",
+        "sha256After": "0ccbf956cffc8dcf515809433cb5242ee67c94513d46e48c261d68d0880de406"
+      }
+    },
+    {
+      "red": "notice text missing from the shipped notices file",
+      "cutCharacters": 10813,
+      "check": {
+        "status": 1,
+        "out": [
+          "Third-party notices are not current: public/third-party-notices.txt. Run node scripts/licence-inventory.mjs."
+        ]
+      },
+      "crossCheck": {
+        "status": 1,
+        "out": [
+          "Z-05 cross-check FAIL: 398 production packages in npm's tree, 462 in the inventory (391 installed, 69 platform); 399 notice files found and carried; public/ 134 files, 134 counted; 38 of 39 pdf.js and Tesseract files identical to an installed package file.",
+          "  FAIL: notice texts not carried in public/third-party-notices.txt: class-variance-authority@0.7.1: LICENSE"
+        ]
+      },
+      "restored": {
+        "sha256Before": "8a7fa5ca1fb9b18ca880c0b3c354f21cfa11d73984564c14d9bb23ad70bbffab",
+        "sha256After": "8a7fa5ca1fb9b18ca880c0b3c354f21cfa11d73984564c14d9bb23ad70bbffab"
+      }
+    }
+  ],
+  "after": {
+    "check": {
+      "status": 0,
+      "out": [
+        "Third-party notices current: 462 packages, 3 asset groups, 8 needing review."
+      ]
+    },
+    "crossCheck": {
+      "status": 0,
+      "out": [
+        "Z-05 cross-check PASS: 398 production packages in npm's tree, 462 in the inventory (391 installed, 69 platform); 399 notice files found and carried; public/ 134 files, 134 counted; 38 of 39 pdf.js and Tesseract files identical to an installed package file."
+      ]
+    }
+  },
+  "result": "RED AS EXPECTED, GREEN AFTER"
+}
