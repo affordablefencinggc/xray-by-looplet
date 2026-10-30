@@ -1,0 +1,388 @@
+{
+  "baseline": {
+    "pass": 13,
+    "fail": 0,
+    "failed": []
+  },
+  "mutations": [
+    {
+      "mutation": "a room's width and depth are swapped",
+      "file": "src/studio/architect/parameterSchema.ts",
+      "pass": 6,
+      "fail": 7,
+      "failed": [
+        "a rectangle room is four walls at the origin whose width and depth are the parameters, closed corner to corner",
+        "changing a parameter regenerates every wall it drives in one step, keeps the doors where they are on their walls, and bumps only what changed",
+        "a change that would put a door outside its wall is refused in a sentence naming the door and the wall, and the design is untouched",
+        "an offset from a driven wall works out in dependency order, and a loop of offsets is refused",
+        "a driven wall cannot be edited by its ends: a move, a turn or a typed end is refused with the parameters named; removing the constraint frees it",
+        "an unchanged DXF restores the design with its parameters and constraints exactly; a file changed in CAD is read as geometry and holds no constraint",
+        "an issue freezes the walls as they were: after a parameter changes, the re-created sheet draws the old room and the revision delta lists the moved walls"
+      ]
+    },
+    {
+      "mutation": "a room's last corner is one millimetre off",
+      "file": "src/studio/architect/parameterSchema.ts",
+      "pass": 11,
+      "fail": 2,
+      "failed": [
+        "a rectangle room is four walls at the origin whose width and depth are the parameters, closed corner to corner",
+        "changing a parameter regenerates every wall it drives in one step, keeps the doors where they are on their walls, and bumps only what changed"
+      ]
+    },
+    {
+      "mutation": "a room's walls run to the wrong corner",
+      "file": "src/studio/architect/parameterSchema.ts",
+      "pass": 6,
+      "fail": 7,
+      "failed": [
+        "a rectangle room is four walls at the origin whose width and depth are the parameters, closed corner to corner",
+        "changing a parameter regenerates every wall it drives in one step, keeps the doors where they are on their walls, and bumps only what changed",
+        "a change that would put a door outside its wall is refused in a sentence naming the door and the wall, and the design is untouched",
+        "an offset from a driven wall works out in dependency order, and a loop of offsets is refused",
+        "a driven wall cannot be edited by its ends: a move, a turn or a typed end is refused with the parameters named; removing the constraint frees it",
+        "an unchanged DXF restores the design with its parameters and constraints exactly; a file changed in CAD is read as geometry and holds no constraint",
+        "an issue freezes the walls as they were: after a parameter changes, the re-created sheet draws the old room and the revision delta lists the moved walls"
+      ]
+    },
+    {
+      "mutation": "an offset wall is on the wrong side",
+      "file": "src/studio/architect/parameterSchema.ts",
+      "pass": 11,
+      "fail": 2,
+      "failed": [
+        "an offset wall runs parallel to its base wall at the distance a parameter gives, on its left or right as seen on the plan, with the same ends along it, and follows the base wall",
+        "an offset from a driven wall works out in dependency order, and a loop of offsets is refused"
+      ]
+    },
+    {
+      "mutation": "an offset wall is at half the distance",
+      "file": "src/studio/architect/parameterSchema.ts",
+      "pass": 11,
+      "fail": 2,
+      "failed": [
+        "an offset wall runs parallel to its base wall at the distance a parameter gives, on its left or right as seen on the plan, with the same ends along it, and follows the base wall",
+        "an offset from a driven wall works out in dependency order, and a loop of offsets is refused"
+      ]
+    },
+    {
+      "mutation": "an offset from a driven wall uses the base wall as stored, not as regenerated",
+      "file": "src/studio/architect/parameterSchema.ts",
+      "pass": 12,
+      "fail": 1,
+      "failed": [
+        "an offset from a driven wall works out in dependency order, and a loop of offsets is refused"
+      ]
+    },
+    {
+      "mutation": "a loop of offsets is not refused",
+      "file": "src/studio/architect/parameterSchema.ts",
+      "pass": 12,
+      "fail": 1,
+      "failed": [
+        "an offset from a driven wall works out in dependency order, and a loop of offsets is refused"
+      ]
+    },
+    {
+      "mutation": "a constraint's missing parameter is not named",
+      "file": "src/studio/architect/parameterSchema.ts",
+      "pass": 12,
+      "fail": 1,
+      "failed": [
+        "the rules refuse a name or value that cannot be a parameter, a repeated name, two rooms on one width name, and a stored design that does not match its constraint"
+      ]
+    },
+    {
+      "mutation": "two parameter names that differ only in case are accepted",
+      "file": "src/studio/architect/parameterSchema.ts",
+      "pass": 12,
+      "fail": 1,
+      "failed": [
+        "the rules refuse a name or value that cannot be a parameter, a repeated name, two rooms on one width name, and a stored design that does not match its constraint"
+      ]
+    },
+    {
+      "mutation": "a wall may be driven by two constraints",
+      "file": "src/studio/architect/parameterSchema.ts",
+      "pass": 12,
+      "fail": 1,
+      "failed": [
+        "an offset from a driven wall works out in dependency order, and a loop of offsets is refused"
+      ]
+    },
+    {
+      "mutation": "a stored wall that is not where its constraint puts it is accepted",
+      "file": "src/studio/architect/parameterSchema.ts",
+      "pass": 12,
+      "fail": 1,
+      "failed": [
+        "the rules refuse a name or value that cannot be a parameter, a repeated name, two rooms on one width name, and a stored design that does not match its constraint"
+      ]
+    },
+    {
+      "mutation": "deleting an offset's base wall leaves its constraint",
+      "file": "src/studio/architect/parameterSchema.ts",
+      "pass": 12,
+      "fail": 1,
+      "failed": [
+        "a parameter is deleted only when no constraint uses it; deleting a driven wall takes its constraint and leaves the other walls as ordinary walls"
+      ]
+    },
+    {
+      "mutation": "an empty constraint list is kept when a wall goes",
+      "file": "src/studio/architect/parameterSchema.ts",
+      "pass": 12,
+      "fail": 1,
+      "failed": [
+        "a parameter is deleted only when no constraint uses it; deleting a driven wall takes its constraint and leaves the other walls as ordinary walls"
+      ]
+    },
+    {
+      "mutation": "a typed end of a driven wall is quietly put back",
+      "file": "src/studio/architect/parameterSchema.ts",
+      "pass": 12,
+      "fail": 1,
+      "failed": [
+        "a driven wall cannot be edited by its ends: a move, a turn or a typed end is refused with the parameters named; removing the constraint frees it"
+      ]
+    },
+    {
+      "mutation": "a driven wall does not follow what it depends on",
+      "file": "src/studio/architect/parameterSchema.ts",
+      "pass": 12,
+      "fail": 1,
+      "failed": [
+        "an offset wall runs parallel to its base wall at the distance a parameter gives, on its left or right as seen on the plan, with the same ends along it, and follows the base wall"
+      ]
+    },
+    {
+      "mutation": "a parameter is found by its name with the same case only",
+      "file": "src/studio/architect/parameterSchema.ts",
+      "pass": 10,
+      "fail": 3,
+      "failed": [
+        "changing a parameter regenerates every wall it drives in one step, keeps the doors where they are on their walls, and bumps only what changed",
+        "a parameter is deleted only when no constraint uses it; deleting a driven wall takes its constraint and leaves the other walls as ordinary walls",
+        "the rules refuse a name or value that cannot be a parameter, a repeated name, two rooms on one width name, and a stored design that does not match its constraint"
+      ]
+    },
+    {
+      "mutation": "a parameter changed is checked for doors before the walls follow",
+      "file": "src/studio/architect/parameters.ts",
+      "pass": 12,
+      "fail": 1,
+      "failed": [
+        "a change that would put a door outside its wall is refused in a sentence naming the door and the wall, and the design is untouched"
+      ]
+    },
+    {
+      "mutation": "a door beyond the end of its wall is not refused",
+      "file": "src/studio/architect/parameters.ts",
+      "pass": 12,
+      "fail": 1,
+      "failed": [
+        "a change that would put a door outside its wall is refused in a sentence naming the door and the wall, and the design is untouched"
+      ]
+    },
+    {
+      "mutation": "a value above the largest is accepted",
+      "file": "src/studio/architect/parameters.ts",
+      "pass": 12,
+      "fail": 1,
+      "failed": [
+        "the rules refuse a name or value that cannot be a parameter, a repeated name, two rooms on one width name, and a stored design that does not match its constraint"
+      ]
+    },
+    {
+      "mutation": "a parameter a constraint uses can be deleted",
+      "file": "src/studio/architect/parameters.ts",
+      "pass": 12,
+      "fail": 1,
+      "failed": [
+        "a parameter is deleted only when no constraint uses it; deleting a driven wall takes its constraint and leaves the other walls as ordinary walls"
+      ]
+    },
+    {
+      "mutation": "a shared parameter takes the value given",
+      "file": "src/studio/architect/parameters.ts",
+      "pass": 12,
+      "fail": 1,
+      "failed": [
+        "an offset wall runs parallel to its base wall at the distance a parameter gives, on its left or right as seen on the plan, with the same ends along it, and follows the base wall"
+      ]
+    },
+    {
+      "mutation": "a room's width and depth may be one parameter",
+      "file": "src/studio/architect/parameters.ts",
+      "pass": 12,
+      "fail": 1,
+      "failed": [
+        "the rules refuse a name or value that cannot be a parameter, a repeated name, two rooms on one width name, and a stored design that does not match its constraint"
+      ]
+    },
+    {
+      "mutation": "a room may be put on a level the design does not have",
+      "file": "src/studio/architect/parameters.ts",
+      "pass": 12,
+      "fail": 1,
+      "failed": [
+        "the rules refuse a name or value that cannot be a parameter, a repeated name, two rooms on one width name, and a stored design that does not match its constraint"
+      ]
+    },
+    {
+      "mutation": "an offset wall shares its base wall's layer identities",
+      "file": "src/studio/architect/parameters.ts",
+      "pass": 12,
+      "fail": 1,
+      "failed": [
+        "an offset wall runs parallel to its base wall at the distance a parameter gives, on its left or right as seen on the plan, with the same ends along it, and follows the base wall"
+      ]
+    },
+    {
+      "mutation": "an offset wall does not take its base wall's height",
+      "file": "src/studio/architect/parameters.ts",
+      "pass": 12,
+      "fail": 1,
+      "failed": [
+        "an offset wall runs parallel to its base wall at the distance a parameter gives, on its left or right as seen on the plan, with the same ends along it, and follows the base wall"
+      ]
+    },
+    {
+      "mutation": "Remove constraint leaves the constraint",
+      "file": "src/studio/architect/parameters.ts",
+      "pass": 11,
+      "fail": 2,
+      "failed": [
+        "a driven wall cannot be edited by its ends: a move, a turn or a typed end is refused with the parameters named; removing the constraint frees it",
+        "Undo names the steps: add constraint, remove constraint, change parameters"
+      ]
+    },
+    {
+      "mutation": "a parameter name that is not allowed is accepted",
+      "file": "src/studio/architect/parameters.ts",
+      "pass": 12,
+      "fail": 1,
+      "failed": [
+        "the rules refuse a name or value that cannot be a parameter, a repeated name, two rooms on one width name, and a stored design that does not match its constraint"
+      ]
+    },
+    {
+      "mutation": "revise does not settle the constraints",
+      "file": "src/studio/architect/model.ts",
+      "pass": 12,
+      "fail": 1,
+      "failed": [
+        "an offset wall runs parallel to its base wall at the distance a parameter gives, on its left or right as seen on the plan, with the same ends along it, and follows the base wall"
+      ]
+    },
+    {
+      "mutation": "the rules between parameters are not checked when a design is read",
+      "file": "src/studio/architect/model.ts",
+      "pass": 11,
+      "fail": 2,
+      "failed": [
+        "an offset from a driven wall works out in dependency order, and a loop of offsets is refused",
+        "the rules refuse a name or value that cannot be a parameter, a repeated name, two rooms on one width name, and a stored design that does not match its constraint"
+      ]
+    },
+    {
+      "mutation": "a design cannot hold its parameters",
+      "file": "src/studio/architect/model.ts",
+      "pass": 0,
+      "fail": 13,
+      "failed": [
+        "a rectangle room is four walls at the origin whose width and depth are the parameters, closed corner to corner",
+        "changing a parameter regenerates every wall it drives in one step, keeps the doors where they are on their walls, and bumps only what changed",
+        "a change that would put a door outside its wall is refused in a sentence naming the door and the wall, and the design is untouched",
+        "an offset wall runs parallel to its base wall at the distance a parameter gives, on its left or right as seen on the plan, with the same ends along it, and follows the base wall",
+        "an offset from a driven wall works out in dependency order, and a loop of offsets is refused",
+        "a driven wall cannot be edited by its ends: a move, a turn or a typed end is refused with the parameters named; removing the constraint frees it",
+        "a parameter is deleted only when no constraint uses it; deleting a driven wall takes its constraint and leaves the other walls as ordinary walls",
+        "the rules refuse a name or value that cannot be a parameter, a repeated name, two rooms on one width name, and a stored design that does not match its constraint",
+        "a design with no parameters saves and reads back with neither key, and one with parameters reads back exactly",
+        "Undo names the steps: add constraint, remove constraint, change parameters",
+        "an unchanged DXF restores the design with its parameters and constraints exactly; a file changed in CAD is read as geometry and holds no constraint",
+        "an issue freezes the walls as they were: after a parameter changes, the re-created sheet draws the old room and the revision delta lists the moved walls",
+        "a restore preview names the parameters and constraints the design brings"
+      ]
+    },
+    {
+      "mutation": "a parameter's revision is not kept or bumped",
+      "file": "src/studio/architect/model.ts",
+      "pass": 12,
+      "fail": 1,
+      "failed": [
+        "changing a parameter regenerates every wall it drives in one step, keeps the doors where they are on their walls, and bumps only what changed"
+      ]
+    },
+    {
+      "mutation": "removing an entity leaves the constraints on it",
+      "file": "src/studio/architect/model.ts",
+      "pass": 12,
+      "fail": 1,
+      "failed": [
+        "a parameter is deleted only when no constraint uses it; deleting a driven wall takes its constraint and leaves the other walls as ordinary walls"
+      ]
+    },
+    {
+      "mutation": "deleting a selection leaves the constraints on it",
+      "file": "src/studio/architect/batchEdit.ts",
+      "pass": 12,
+      "fail": 1,
+      "failed": [
+        "a parameter is deleted only when no constraint uses it; deleting a driven wall takes its constraint and leaves the other walls as ordinary walls"
+      ]
+    },
+    {
+      "mutation": "Undo does not name an added constraint",
+      "file": "src/studio/architect/editingFeedback.ts",
+      "pass": 12,
+      "fail": 1,
+      "failed": [
+        "Undo names the steps: add constraint, remove constraint, change parameters"
+      ]
+    },
+    {
+      "mutation": "Undo does not name a removed constraint",
+      "file": "src/studio/architect/editingFeedback.ts",
+      "pass": 12,
+      "fail": 1,
+      "failed": [
+        "Undo names the steps: add constraint, remove constraint, change parameters"
+      ]
+    },
+    {
+      "mutation": "Undo does not name a change of parameters",
+      "file": "src/studio/architect/editingFeedback.ts",
+      "pass": 12,
+      "fail": 1,
+      "failed": [
+        "Undo names the steps: add constraint, remove constraint, change parameters"
+      ]
+    },
+    {
+      "mutation": "the restore preview does not count parameters",
+      "file": "src/studio/architect/importPreview.ts",
+      "pass": 12,
+      "fail": 1,
+      "failed": [
+        "a restore preview names the parameters and constraints the design brings"
+      ]
+    },
+    {
+      "mutation": "the restore preview does not count constraints",
+      "file": "src/studio/architect/importPreview.ts",
+      "pass": 12,
+      "fail": 1,
+      "failed": [
+        "a restore preview names the parameters and constraints the design brings"
+      ]
+    }
+  ],
+  "restored": {
+    "pass": 13,
+    "fail": 0,
+    "failed": []
+  },
+  "allRed": true
+}

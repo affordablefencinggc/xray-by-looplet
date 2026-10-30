@@ -55,7 +55,7 @@ export function importPreview(candidate: ImportCandidate, current: ArchitectProj
   const held = (label: string, count: number, one: string, many = one + "s") => ({ label, count, text: count === 1 ? `1 ${one}` : `${count} ${many}` });
   const holds = candidate.parametric
     ? [held("levels", p.levels.length, "level"), held("walls", p.walls.length, "wall"), held("doors and windows", p.openings.length, "door or window", "doors and windows"), held("slabs", p.slabs.length, "slab"),
-      held("roofs", p.roofs.length, "roof"), held("room tags", p.roomTags.length, "room tag"), held("dimensions", p.dimensions.length + (p.freeDimensions?.length ?? 0), "dimension")]
+      held("roofs", p.roofs.length, "roof"), held("room tags", p.roomTags.length, "room tag"), held("dimensions", p.dimensions.length + (p.freeDimensions?.length ?? 0), "dimension"), ...((p.blockInstances?.length ?? 0) > 0 ? [held("blocks", p.blockInstances!.length, "block")] : [])]
     : [held("lines", p.lines.length, "line"), held("circles", p.circles.length, "circle"), held("arcs", p.arcs.length, "arc")];
   return {
     source,
@@ -94,6 +94,9 @@ function designBackupSummary(project: ArchitectProject): DesignBackupSummary {
     { label: "arcs", count: project.arcs.length, one: "arc" },
     { label: "polylines", count: project.polylines?.length ?? 0, one: "polyline" },
     { label: "splines", count: project.splines?.length ?? 0, one: "spline" },
+    { label: "block instances", count: project.blockInstances?.length ?? 0, one: "block instance" },
+    { label: "parameters", count: project.parameters?.length ?? 0, one: "parameter" },
+    { label: "constraints", count: project.constraints?.length ?? 0, one: "constraint" },
     { label: "grid lines", count: project.grids.length, one: "grid line" },
     { label: "room tags", count: project.roomTags.length, one: "room tag" },
     { label: "dimensions", count: project.dimensions.length + (project.freeDimensions?.length ?? 0), one: "dimension" },

@@ -1,0 +1,61 @@
+baseline: pass 19, fail 0
+RED  a node's x translation is not applied: 3 tests failing
+      - the triangles of every mesh are placed by the node transforms of the file's scene, in the file's metres: the bounds are the hand-calculated ones
+      - a rotation, a matrix and a parent node compose in glTF's order: the child's own transform first, then its parent's
+      - a supplied model federates like any other: placed by its stated origin and rotation, a point of the file lands where the hand calculation puts it, on 
+RED  a node's y translation is not applied: 1 tests failing
+      - a rotation, a matrix and a parent node compose in glTF's order: the child's own transform first, then its parent's
+RED  a node's z translation is not applied: 3 tests failing
+      - the triangles of every mesh are placed by the node transforms of the file's scene, in the file's metres: the bounds are the hand-calculated ones
+      - a rotation, a matrix and a parent node compose in glTF's order: the child's own transform first, then its parent's
+      - a supplied model federates like any other: placed by its stated origin and rotation, a point of the file lands where the hand calculation puts it, on 
+RED  a parent's transform is applied before the child's: 1 tests failing
+      - a rotation, a matrix and a parent node compose in glTF's order: the child's own transform first, then its parent's
+RED  a node's scale is ignored: 1 tests failing
+      - the triangles of every mesh are placed by the node transforms of the file's scene, in the file's metres: the bounds are the hand-calculated ones
+RED  a node's rotation is turned the other way: 1 tests failing
+      - a rotation, a matrix and a parent node compose in glTF's order: the child's own transform first, then its parent's
+RED  a rotation of no length is accepted: 1 tests failing
+      - a file that is not a whole GLB with its own data is refused in a sentence naming what is wrong
+RED  a matrix is read row by row: 1 tests failing
+      - a rotation, a matrix and a parent node compose in glTF's order: the child's own transform first, then its parent's
+RED  a triangle that uses a missing point is accepted: 1 tests failing
+      - a triangle that uses a point the mesh does not have, indices that are not whole triangles, and a bound set by the last vertex of a mesh
+RED  indices that are not whole triangles are accepted: 1 tests failing
+      - a triangle that uses a point the mesh does not have, indices that are not whole triangles, and a bound set by the last vertex of a mesh
+RED  a file with a wrong length is accepted: 1 tests failing
+      - a file that is not a whole GLB with its own data is refused in a sentence naming what is wrong
+RED  a file that is not a GLB is accepted past the first check: 1 tests failing
+      - a file that is not a whole GLB with its own data is refused in a sentence naming what is wrong
+RED  another version is accepted: 1 tests failing
+      - a file that is not a whole GLB with its own data is refused in a sentence naming what is wrong
+RED  a file that refers to another file is accepted: 1 tests failing
+      - a file that is not a whole GLB with its own data is refused in a sentence naming what is wrong
+RED  mesh compression is not named: 1 tests failing
+      - a file that is not a whole GLB with its own data is refused in a sentence naming what is wrong
+RED  a sparse accessor is accepted: 1 tests failing
+      - a file that is not a whole GLB with its own data is refused in a sentence naming what is wrong
+RED  data past the end of the file is read: 1 tests failing
+      - a file that is not a whole GLB with its own data is refused in a sentence naming what is wrong
+RED  lines and points are read as triangles: 1 tests failing
+      - a primitive that is not triangles is skipped and counted, and a model of nothing but lines is refused
+RED  a loop of nodes is followed: 1 tests failing
+      - a file that is not a whole GLB with its own data is refused in a sentence naming what is wrong
+RED  a missing node is not named: 1 tests failing
+      - a file that is not a whole GLB with its own data is refused in a sentence naming what is wrong
+RED  the identity is not of the file's bytes: 1 tests failing
+      - a supplied file gets the SHA-256 of its bytes as its identity, its name as its id and title, and metres as its units; a changed file of the same name 
+RED  a changed file of the same name has another id: 1 tests failing
+      - a supplied file gets the SHA-256 of its bytes as its identity, its name as its id and title, and metres as its units; a changed file of the same name 
+RED  the file's directory is part of its id: 1 tests failing
+      - a supplied file gets the SHA-256 of its bytes as its identity, its name as its id and title, and metres as its units; a changed file of the same name 
+RED  the units are taken as millimetres: 1 tests failing
+      - a supplied file gets the SHA-256 of its bytes as its identity, its name as its id and title, and metres as its units; a changed file of the same name 
+RED  the bounds leave out the last vertex of each mesh: 1 tests failing
+      - a triangle that uses a point the mesh does not have, indices that are not whole triangles, and a bound set by the last vertex of a mesh
+RED  the title keeps the extension: 1 tests failing
+      - a supplied file gets the SHA-256 of its bytes as its identity, its name as its id and title, and metres as its units; a changed file of the same name 
+RED  the data stride is ignored: 1 tests failing
+      - positions stored with a byte stride (interleaved with another attribute) are read vertex by vertex, and a uint32 index and a uint8 index are read
+restored: pass 19, fail 0
+all 27 mutations were caught

@@ -173,7 +173,7 @@ export type RevisionDeltaReport = {
 };
 
 /** Every kind of stored object, to find out whether a frozen design has put any of them on a layer. */
-const LAYERED_KINDS = ["walls", "openings", "slabs", "roofs", "lines", "circles", "arcs", "grids", "roomTags", "dimensions", "freeDimensions", "polylines", "splines"] as const;
+const LAYERED_KINDS = ["walls", "openings", "slabs", "roofs", "lines", "circles", "arcs", "grids", "roomTags", "dimensions", "freeDimensions", "polylines", "splines", "blockInstances"] as const;
 
 /**
  * Reconstructs or extracts an ArchitectProject model suitable for geometry analysis
@@ -215,6 +215,8 @@ export function extractProjectModel(source: IssueRecord | ArchitectProject): Arc
       ...(issue.snapshot.freeDimensions ? { freeDimensions: structuredClone(issue.snapshot.freeDimensions) } : {}),
       ...(issue.snapshot.polylines ? { polylines: structuredClone(issue.snapshot.polylines) } : {}),
       ...(issue.snapshot.splines ? { splines: structuredClone(issue.snapshot.splines) } : {}),
+      ...(issue.snapshot.blockDefinitions ? { blockDefinitions: structuredClone(issue.snapshot.blockDefinitions) } : {}),
+      ...(issue.snapshot.blockInstances ? { blockInstances: structuredClone(issue.snapshot.blockInstances) } : {}),
       ...(issue.snapshot.drawingLayers ? { drawingLayers: structuredClone(issue.snapshot.drawingLayers) } : {}),
       ...(issue.snapshot.plotStyles ? { plotStyles: structuredClone(issue.snapshot.plotStyles) } : {}),
       section: structuredClone(issue.snapshot.section ?? { a: [0, 0], b: [10000, 0] }),

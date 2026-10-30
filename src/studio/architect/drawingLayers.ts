@@ -31,7 +31,7 @@ export const layersOf = (p: Pick<ArchitectProject, "drawingLayers">): DrawingLay
 
 type Member = { id: string; layerId?: string; wallId?: string };
 /** The kinds that carry their own layer, and the two kinds that follow the wall that hosts them unless they carry one. */
-const OWN = ["walls", "slabs", "roofs", "lines", "circles", "arcs", "polylines", "splines", "grids", "roomTags", "freeDimensions"] as const;
+const OWN = ["walls", "slabs", "roofs", "lines", "circles", "arcs", "polylines", "splines", "blockInstances", "grids", "roomTags", "freeDimensions"] as const;
 const HOSTED = ["openings", "dimensions"] as const;
 /** The one section line of a design has no record of its own: it is always on the default layer. */
 const SECTION_ID = "section";
@@ -71,7 +71,7 @@ export function withoutHidden(p: ArchitectProject): ArchitectProject {
     ...p,
     walls: keep(p.walls), openings: keep(p.openings), slabs: keep(p.slabs), roofs: keep(p.roofs), lines: keep(p.lines), circles: keep(p.circles), arcs: keep(p.arcs),
     grids: keep(p.grids), roomTags: keep(p.roomTags), dimensions: keep(p.dimensions), ...(p.freeDimensions ? { freeDimensions: keep(p.freeDimensions) } : {}),
-    ...(p.polylines ? { polylines: keep(p.polylines) } : {}), ...(p.splines ? { splines: keep(p.splines) } : {}),
+    ...(p.polylines ? { polylines: keep(p.polylines) } : {}), ...(p.splines ? { splines: keep(p.splines) } : {}), ...(p.blockInstances ? { blockInstances: keep(p.blockInstances) } : {}),
   };
 }
 /** How many objects each layer holds (a door that follows its wall counts on the wall's layer). */
@@ -101,7 +101,7 @@ export function validateDrawingLayers(p: ArchitectProject): void {
 
 export type LockedViolation = { id: string; label: string; layerName: string; what: "changed" | "removed" | "added" };
 const ALL = [...OWN, ...HOSTED] as const;
-const KIND_WORD: Record<string, string> = { walls: "Wall", openings: "Opening", slabs: "Slab", roofs: "Roof", lines: "Reference line", circles: "Reference circle", arcs: "Curve", polylines: "Polyline", splines: "Spline", grids: "Grid line", roomTags: "Room tag", dimensions: "Dimension", freeDimensions: "Free dimension" };
+const KIND_WORD: Record<string, string> = { walls: "Wall", openings: "Opening", slabs: "Slab", roofs: "Roof", lines: "Reference line", circles: "Reference circle", arcs: "Curve", polylines: "Polyline", splines: "Spline", blockInstances: "Block", grids: "Grid line", roomTags: "Room tag", dimensions: "Dimension", freeDimensions: "Free dimension" };
 /** The words that name one object: a wall's name, an opening's tag, a room tag's name, otherwise its kind. */
 function labelOf(key: (typeof ALL)[number], r: Member & { name?: string; tag?: string; label?: string }): string {
   if (key === "walls" || key === "slabs" || key === "roofs" || key === "roomTags") return r.name ?? KIND_WORD[key];

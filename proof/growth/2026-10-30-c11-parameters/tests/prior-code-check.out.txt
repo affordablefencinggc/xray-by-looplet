@@ -1,0 +1,15 @@
+previous code (5 files put back as fc71102a1): 0 pass, 13 fail
+  RED   a rectangle room is four walls at the origin whose width and depth are the parameters, closed corner to corner
+  RED   changing a parameter regenerates every wall it drives in one step, keeps the doors where they are on their walls, and bumps only what changed
+  RED   a change that would put a door outside its wall is refused in a sentence naming the door and the wall, and the design is untouched
+  RED   an offset wall runs parallel to its base wall at the distance a parameter gives, on its left or right as seen on the plan, with the same ends along it, and follows the ba
+  RED   an offset from a driven wall works out in dependency order, and a loop of offsets is refused
+  RED   a driven wall cannot be edited by its ends: a move, a turn or a typed end is refused with the parameters named; removing the constraint frees it
+  RED   a parameter is deleted only when no constraint uses it; deleting a driven wall takes its constraint and leaves the other walls as ordinary walls
+  RED   the rules refuse a name or value that cannot be a parameter, a repeated name, two rooms on one width name, and a stored design that does not match its constraint
+  RED   a design with no parameters saves and reads back with neither key, and one with parameters reads back exactly
+  RED   Undo names the steps: add constraint, remove constraint, change parameters
+  RED   an unchanged DXF restores the design with its parameters and constraints exactly; a file changed in CAD is read as geometry and holds no constraint
+  RED   an issue freezes the walls as they were: after a parameter changes, the re-created sheet draws the old room and the revision delta lists the moved walls
+  RED   a restore preview names the parameters and constraints the design brings
+restored: 13 pass, 0 fail
