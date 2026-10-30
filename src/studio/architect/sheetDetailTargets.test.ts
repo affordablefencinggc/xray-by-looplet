@@ -104,5 +104,5 @@ test("the references form offers the target's details and the paper outlines the
   assert.match(form, /targetViewports\(/);
   assert.match(form, /toViewportId:/);
   assert.match(sheets, /data-reference-target=\{v\.id\}/);
-  assert.match(sheets, /openReference\(c\.toSheetId, c\.toIssueId, c\.toViewportId\)|openReference\(toSheetId, toIssueId, toViewportId\)/);
+  assert.match(sheets, /openReference\(c\.toSheetId, c\.toIssueId, c\.toViewportId \?\? null\)/);
 });
