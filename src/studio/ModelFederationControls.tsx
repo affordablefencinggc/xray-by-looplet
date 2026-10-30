@@ -5,6 +5,7 @@ import {
   FEDERATION_DISCIPLINES, type FederationAlignment, type FederationMember, type FederationMemberState, type FederationRecord, type FederationRecordMember,
 } from "./modelFederation.ts";
 import { FederatedModelView, type FederatedProbe, type FederatedViewMember } from "./FederatedModelView.tsx";
+import { glbModelId, readGlbModel, type FederableModel } from "./glbFederation.ts";
 
 type Triple = [string, string, string];
 type MemberForm = { version: string; discipline: string; origin: Triple; rotation: Triple };
@@ -36,7 +37,7 @@ async function catalogScene(url: string, signal: AbortSignal): Promise<{ model: 
   return { model: parseSourceBuilding(JSON.parse(new TextDecoder().decode(bytes))), sceneSha256 };
 }
 
-function makeMember(id: string, model: SourceBuilding, form: MemberForm): FederationMember {
+function makeMember(id: string, model: Pick<FederableModel, "units" | "bounds"> & { source: { title?: string; name: string } }, form: MemberForm): FederationMember {
   return {
     id, name: model.source.title ?? model.source.name, version: form.version, discipline: form.discipline,
     units: model.units, origin: triple(form.origin, "Origin"), rotationDeg: triple(form.rotation, "Rotation"), bounds: model.bounds,
@@ -105,7 +106,9 @@ function SavedAlignment({ record, states, live, onUse, canUse }: { record: Feder
 export function ModelFederationControls({ projectId, currentId, current }: { projectId: string; currentId: string; current: SourceBuilding }) {
   const options = useMemo(() => BUILDING_CATALOG.filter(item => item.id !== currentId), [currentId]);
   const [otherId, setOtherId] = useState<string>(options[0]?.id ?? "");
-  const [other, setOther] = useState<{ id: string; model: SourceBuilding; sceneSha256: string } | null>(null);
+  const [other, setOther] = useState<{ id: string; model: SourceBuilding | FederableModel; sceneSha256: string } | null>(null);
+  // R-12: a GLB file the person supplied as model B (read in the browser, never uploaded); it stays available while a bundled model is looked at.
+  const [fileModel, setFileModel] = useState<{ id: string; model: FederableModel; sceneSha256: string } | null>(null);
   const [currentIdentity, setCurrentIdentity] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -118,6 +121,19 @@ export function ModelFederationControls({ projectId, currentId, current }: { pro
   const [checkedPoint, setCheckedPoint] = useState<{ memberIndex: 0 | 1; local: [number, number, number] } | null>(null);
   // The fields a saved alignment fills for model B, kept until B has finished loading so the load does not reset them.
   const pendingOtherForm = useRef<{ modelId: string; form: MemberForm } | null>(null);
+  async function supplyGlb(file: File | undefined) {
+    if (!file) return;
+    setError(null); setStatus(`Reading ${file.name}…`);
+    try {
+      const read = await readGlbModel(await file.arrayBuffer(), file.name);
+      const pending = pendingOtherForm.current?.modelId === read.id ? pendingOtherForm.current.form : null;
+      pendingOtherForm.current = null;
+      // The same file name supplied again (an updated export of the same model) keeps the fields already typed for it.
+      const sameModel = fileModel?.id === read.id;
+      setFileModel({ id: read.id, model: read.model, sceneSha256: read.sceneSha256 }); setOtherForm(current => pending ?? (sameModel ? current : zeroForm(read.sceneSha256.slice(0, 16), "Structure"))); setOtherId(read.id);
+      setStatus(`${file.name} read: ${read.model.objects.reduce((n, o) => n + o.positions.length / 3, 0)} vertices in metres${read.skipped ? `; ${read.skipped} line or point ${read.skipped === 1 ? "part was" : "parts were"} not read` : ""}. Its units are metres, from the GLB format.`);
+    } catch (failure) { setError(failure instanceof Error ? failure.message : "The GLB could not be read."); setStatus(null); }
+  }
 
   const storage = () => { try { return window.localStorage; } catch { return null; } };
   const loadSaved = () => {
@@ -127,6 +143,7 @@ export function ModelFederationControls({ projectId, currentId, current }: { pro
   useEffect(loadSaved, [projectId]);
 
   useEffect(() => {
+    if (fileModel && otherId === fileModel.id) { setOther(fileModel); setOtherForm(current => current.version ? current : zeroForm(fileModel.sceneSha256.slice(0, 16), "Structure")); setSummary(null); setCheckedPoint(null); return; }
     const catalogItem = options.find(item => item.id === otherId);
     if (!catalogItem) { setOther(null); return; }
     const controller = new AbortController();
@@ -141,7 +158,7 @@ export function ModelFederationControls({ projectId, currentId, current }: { pro
       setError(failure instanceof Error ? failure.message : "The second model could not be loaded."); setStatus(null);
     });
     return () => controller.abort();
-  }, [otherId, options]);
+  }, [otherId, options, fileModel]);
 
   useEffect(() => {
     setPrimaryForm(zeroForm(current.source.sha256.slice(0, 16), "Architecture"));
@@ -193,7 +210,7 @@ export function ModelFederationControls({ projectId, currentId, current }: { pro
   }
   function saveAlignment() {
     if (!summary || !other || !currentIdentity) return;
-    const member = (placed: FederationMember, model: SourceBuilding, sceneSha256: string): FederationRecordMember => ({
+    const member = (placed: FederationMember, model: { source: { sha256: string } }, sceneSha256: string): FederationRecordMember => ({
       modelId: placed.id, title: placed.name, sourceSha256: model.source.sha256, sceneSha256, version: placed.version.trim(), discipline: placed.discipline.trim(),
       units: placed.units, origin: [...placed.origin] as [number, number, number], rotationDeg: [...placed.rotationDeg] as [number, number, number],
     });
@@ -210,6 +227,8 @@ export function ModelFederationControls({ projectId, currentId, current }: { pro
     const form = (member: FederationRecordMember): MemberForm => ({ version: member.version, discipline: member.discipline, origin: member.origin.map(String) as Triple, rotation: member.rotationDeg.map(String) as Triple });
     setPrimaryForm(form(a)); setOtherForm(form(b)); setSummary(null);
     if (b.modelId !== otherId && options.some(item => item.id === b.modelId)) { pendingOtherForm.current = { modelId: b.modelId, form: form(b) }; setOtherId(b.modelId); }
+    // A model that was a supplied file is not kept: the person supplies the file again, and its identity is then compared with the saved one.
+    else if (b.modelId.startsWith("glb:") && b.modelId !== otherId) { pendingOtherForm.current = { modelId: b.modelId, form: form(b) }; setStatus(`Model B was the file ${b.title}: choose that GLB file again. Its origin, rotation, version and discipline are put in the fields when it is read, and its identity is compared with the saved one.`); return; }
     setStatus("The saved origins, rotations, versions and disciplines are in the fields. Calculate alignment to place the models.");
   }
 
@@ -227,8 +246,10 @@ export function ModelFederationControls({ projectId, currentId, current }: { pro
         <datalist id={DISCIPLINE_LIST_ID}>{FEDERATION_DISCIPLINES.map(item => <option key={item} value={item} />)}</datalist>
         {saved.unreadable && <p role="alert" className="text-sm">The saved alignment on this device cannot be read. It is kept as it is and will not be overwritten.</p>}
         {saved.record && <SavedAlignment record={saved.record} states={savedStates} live={[currentIdentity, other?.sceneSha256 ?? null]} onUse={applySavedAlignment} canUse={!!other} />}
+        <label className="grid gap-1 text-sm">Or a GLB file from this computer as model B<input type="file" accept=".glb,model/gltf-binary" data-testid="federation-glb-file" className="rounded-panel border border-line bg-field px-2 py-2 text-field-ink" onChange={event => { const input = event.currentTarget; void supplyGlb(input.files?.[0]).finally(() => { input.value = ""; }); }} /></label>
         <label className="grid gap-1 text-sm">Model B<select className="rounded-panel border border-line bg-field px-2 py-2 text-field-ink" value={otherId} onChange={event => setOtherId(event.target.value)} data-testid="federation-model-b">
           {options.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
+          {fileModel && <option value={fileModel.id}>GLB file: {fileModel.model.source.name}</option>}
         </select></label>
         <p className="text-xs text-muted">Model A: {current.source.title ?? current.source.name} · {current.source.sha256.slice(0, 16)}<br />Project {projectId}</p>
         <div className="grid gap-2">
