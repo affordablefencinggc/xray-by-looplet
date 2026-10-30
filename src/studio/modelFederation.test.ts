@@ -103,3 +103,28 @@ test("R-12: the saved alignment is refused when it is unreadable or another proj
   assert.throws(() => createFederationRecord("job-1", [recordMember("same", "1".repeat(64)), recordMember("same", "2".repeat(64))], "2026-10-29T10:00:00.000Z"), /different identities/);
   assert.throws(() => createFederationRecord("job-1", [recordMember("a", "not-a-sha"), recordMember("b", "2".repeat(64))], "2026-10-29T10:00:00.000Z"));
 });
+
+// R-12 point check (w-services, 2026-10-30): a known point given in a model's own coordinates and units lands where the hand calculation
+// says, and the drawn mesh has a vertex exactly there (the nearest drawn vertex is 0 m away), so what is drawn agrees with what is stated.
+import { nearestPlacedVertex } from "./federatedScene.ts";
+
+test("R-12: a known point lands where the hand calculation says, and the drawn mesh has a vertex exactly there", () => {
+  // A slab corner at (7.3152, -0.254, 0) in a model turned 90 degrees in plan (Rotation Y) and placed at origin (30, 0.5, -8). The turn sends
+  // (x, y, z) to (z, y, -x), so by hand the corner lands at (0 + 30, -0.254 + 0.5, -7.3152 - 8) = (30, 0.246, -15.3152).
+  const placed = member("structure", [30, 0.5, -8], [0, 90, 0]);
+  const round = (values: readonly number[]) => values.map(value => Math.round(value * 1e6) / 1e6);
+  const landed = transformFederatedPoint([7.3152, -0.254, 0], placed);
+  assert.deepEqual(round(landed), [30, 0.246, -15.3152]);
+  // The same corner given in millimetres in a millimetre model lands in the same place.
+  assert.deepEqual(round(transformFederatedPoint([7315.2, -254, 0], { ...placed, units: "mm" })), [30, 0.246, -15.3152]);
+  const slab = { objects: [{ positions: [0, -0.254, 0, 7.3152, -0.254, 0, 7.3152, -0.254, 4.859867], indices: [0, 1, 2] }] };
+  const drawn = federatedMeshData(slab, placed);
+  const nearest = nearestPlacedVertex(drawn.positions, landed);
+  assert.equal(nearest.index, 1, "the drawn vertex nearest the landed point is the slab corner itself");
+  assert.ok(nearest.distance < 1e-5, `the drawn corner is where the point landed (${nearest.distance} m away)`);
+  assert.deepEqual(round(nearest.vertex).map(value => Math.round(value * 1e4) / 1e4), [30, 0.246, -15.3152]);
+  // A point 2 m above the corner is 2 m from the nearest drawn vertex.
+  assert.ok(Math.abs(nearestPlacedVertex(drawn.positions, [30, 2.246, -15.3152]).distance - 2) < 1e-5);
+  assert.throws(() => nearestPlacedVertex(new Float32Array(0), [0, 0, 0]), /no drawn vertices/);
+  assert.throws(() => nearestPlacedVertex([1, 2], [0, 0, 0]), /whole x, y, z/);
+});

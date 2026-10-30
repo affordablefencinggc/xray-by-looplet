@@ -1,16 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BUILDING_CATALOG, parseSourceBuilding, type SourceBuilding } from "./sourceBuilding.ts";
 import {
-  createFederationRecord, federationAlignmentSummary, federationExtentRelation, federationMemberState, readFederationRecord, writeFederationRecord,
+  createFederationRecord, federationAlignmentSummary, federationExtentRelation, federationMemberState, readFederationRecord, transformFederatedPoint, writeFederationRecord,
   FEDERATION_DISCIPLINES, type FederationAlignment, type FederationMember, type FederationMemberState, type FederationRecord, type FederationRecordMember,
 } from "./modelFederation.ts";
-import { FederatedModelView, type FederatedViewMember } from "./FederatedModelView.tsx";
+import { FederatedModelView, type FederatedProbe, type FederatedViewMember } from "./FederatedModelView.tsx";
 
 type Triple = [string, string, string];
 type MemberForm = { version: string; discipline: string; origin: Triple; rotation: Triple };
 const zeroForm = (version: string, discipline: string): MemberForm => ({ version, discipline, origin: ["0", "0", "0"], rotation: ["0", "0", "0"] });
 const axisLabels = ["X", "Y", "Z"] as const;
-const numberLabel = (value: number) => `${Object.is(value, -0) ? 0 : value.toFixed(3)} m`;
+const fixed3 = (value: number) => { const text = value.toFixed(3); return text === "-0.000" ? "0.000" : text; };
+const numberLabel = (value: number) => `${fixed3(value)} m`;
 const short = (sha: string) => sha.slice(0, 12);
 const COLORS = ["#2f8f86", "#d9822b"] as const;
 const DISCIPLINE_LIST_ID = "federation-disciplines";
@@ -112,6 +113,9 @@ export function ModelFederationControls({ projectId, currentId, current }: { pro
   const [otherForm, setOtherForm] = useState(() => zeroForm("", "Services"));
   const [summary, setSummary] = useState<FederationAlignment | null>(null);
   const [saved, setSaved] = useState<{ record: FederationRecord | null; unreadable: boolean }>({ record: null, unreadable: false });
+  // R-12 point check: a point typed in one model's own coordinates and units, placed by that model's stated transform and marked in the 3D view.
+  const [pointForm, setPointForm] = useState<{ member: "A" | "B"; values: Triple }>({ member: "B", values: ["0", "0", "0"] });
+  const [checkedPoint, setCheckedPoint] = useState<{ memberIndex: 0 | 1; local: [number, number, number] } | null>(null);
   // The fields a saved alignment fills for model B, kept until B has finished loading so the load does not reset them.
   const pendingOtherForm = useRef<{ modelId: string; form: MemberForm } | null>(null);
 
@@ -126,7 +130,7 @@ export function ModelFederationControls({ projectId, currentId, current }: { pro
     const catalogItem = options.find(item => item.id === otherId);
     if (!catalogItem) { setOther(null); return; }
     const controller = new AbortController();
-    setOther(null); setSummary(null); setError(null); setStatus(`Loading ${catalogItem.title} model…`);
+    setOther(null); setSummary(null); setCheckedPoint(null); setError(null); setStatus(`Loading ${catalogItem.title} model…`);
     void catalogScene(catalogItem.sceneUrl, controller.signal).then(loaded => {
       if (controller.signal.aborted) return;
       const pending = pendingOtherForm.current?.modelId === catalogItem.id ? pendingOtherForm.current.form : null;
@@ -141,7 +145,7 @@ export function ModelFederationControls({ projectId, currentId, current }: { pro
 
   useEffect(() => {
     setPrimaryForm(zeroForm(current.source.sha256.slice(0, 16), "Architecture"));
-    setSummary(null); setCurrentIdentity(null);
+    setSummary(null); setCheckedPoint(null); setCurrentIdentity(null);
     // A designed model's scene digest is its source identity; a catalogued model is identified by the SHA-256 of its scene file, as the viewer does.
     if (currentId === "designed") { setCurrentIdentity(current.source.sha256); return; }
     const entry = BUILDING_CATALOG.find(item => item.id === currentId);
@@ -161,6 +165,21 @@ export function ModelFederationControls({ projectId, currentId, current }: { pro
     ];
   }, [summary, other, current]);
 
+  const pointCheck = useMemo(() => {
+    if (!summary || !checkedPoint) return null;
+    const member = summary.members[checkedPoint.memberIndex];
+    try { return { ...checkedPoint, units: member.units, shared: transformFederatedPoint(checkedPoint.local, member) }; } catch { return null; }
+  }, [summary, checkedPoint]);
+  const probe = useMemo<FederatedProbe | null>(() => {
+    if (!pointCheck || !viewMembers) return null;
+    const member = viewMembers[pointCheck.memberIndex]!;
+    return { memberKey: member.key, memberLabel: member.label.split(" · ")[0]!, point: pointCheck.shared };
+  }, [pointCheck, viewMembers]);
+
+  function placePoint() {
+    try { setCheckedPoint({ memberIndex: pointForm.member === "A" ? 0 : 1, local: triple(pointForm.values, "Point") }); setError(null); }
+    catch (failure) { setError(failure instanceof Error ? failure.message : "The point could not be read."); }
+  }
   function align() {
     if (!other) return;
     try {
@@ -234,7 +253,22 @@ export function ModelFederationControls({ projectId, currentId, current }: { pro
             {relation && (relation.overlaps ? `The extents overlap by ${relation.overlap.map(numberLabel).join(" x ")}.` : `The extents do not overlap: the gap is ${relation.gap.map(numberLabel).join(", ")} along X, Y, Z.`)}
           </p>
           <ExtentPreview summary={summary} />
-          {viewMembers && <FederatedModelView members={viewMembers} />}
+          {viewMembers && <FederatedModelView members={viewMembers} probe={probe} />}
+          <fieldset className="grid gap-2 rounded border border-line p-2" aria-label="Check a point" data-testid="federation-point-check">
+            <legend className="px-1 text-sm font-semibold">Check a point</legend>
+            <p className="text-xs text-muted">Type a point in one model's own coordinates and units. It is placed by that model's stated units, rotation and origin, stated in the shared frame and marked in the 3D view, with how far it is from that model's nearest drawn vertex.</p>
+            <label className="grid gap-1 text-xs">Point in model<select className="rounded border border-line bg-field px-2 py-1.5 text-field-ink" value={pointForm.member} onChange={event => setPointForm(current => ({ ...current, member: event.target.value === "A" ? "A" : "B" }))} data-testid="federation-point-model">
+              <option value="A">A · {summary.members[0].name}</option>
+              <option value="B">B · {summary.members[1].name}</option>
+            </select></label>
+            <div className="grid gap-2 sm:grid-cols-3">
+              {axisLabels.map((axis, index) => <label key={`point-${axis}`} className="grid gap-1 text-xs">Point {axis} ({summary.members[pointForm.member === "A" ? 0 : 1].units})<input type="number" step="any" className="min-w-0 rounded border border-line bg-field px-2 py-1.5 text-field-ink" value={pointForm.values[index]} onChange={event => { const value = event.target.value; setPointForm(current => ({ ...current, values: current.values.map((entry, position) => position === index ? value : entry) as Triple })); }} /></label>)}
+            </div>
+            <div><button type="button" className="pill" onClick={placePoint} data-testid="federation-point-place">Place point</button></div>
+            {pointCheck && <p className="text-xs" data-testid="federation-point-text" data-federation-point-shared={JSON.stringify(pointCheck.shared)}>
+              {pointCheck.memberIndex ? "B" : "A"} point {pointCheck.local.map(value => `${fixed3(value)} ${pointCheck.units}`).join(", ")} in its own coordinates lands at {pointCheck.shared.map(numberLabel).join(", ")} in the shared frame.
+            </p>}
+          </fieldset>
           <p className="text-xs text-muted">Top-down transformed extents: A is teal, B is amber; the 3D view draws both meshes, each placed by its own stated units, rotation and origin. This view does not verify a real-world survey origin.</p>
         </div>}
       </div>

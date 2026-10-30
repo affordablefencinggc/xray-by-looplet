@@ -1,4 +1,4 @@
-import { placeFederatedPositions, type FederationBounds, type FederationMember } from "./modelFederation.ts";
+import { placeFederatedPositions, type FederationBounds, type FederationMember, type FederationPoint } from "./modelFederation.ts";
 
 type MeshSource = { objects: readonly { positions: readonly number[]; indices: readonly number[] }[] };
 
@@ -30,4 +30,20 @@ export function federatedMeshData(model: MeshSource, member: FederationMember): 
   }
   if (!positions.length) throw Error("The model has no vertices to place.");
   return { positions, indices, bounds: { min: min as unknown as FederationBounds["min"], max: max as unknown as FederationBounds["max"] }, vertexCount: positions.length / 3 };
+}
+
+/**
+ * R-12 point check: the drawn (placed) vertex nearest a point in the shared frame, and how far away it is in metres. A known point of a model,
+ * placed by its stated transform, should land on one of that model's drawn vertices (distance 0); a wrong offset in the drawing leaves it metres away.
+ */
+export function nearestPlacedVertex(positions: ArrayLike<number>, point: FederationPoint): { index: number; distance: number; vertex: [number, number, number] } {
+  if (positions.length % 3) throw Error("A vertex array must hold whole x, y, z triples.");
+  if (!positions.length) throw Error("The model has no drawn vertices to measure against.");
+  let best = -1, bestSquared = Infinity;
+  for (let i = 0; i < positions.length; i += 3) {
+    const dx = positions[i]! - point[0], dy = positions[i + 1]! - point[1], dz = positions[i + 2]! - point[2];
+    const squared = dx * dx + dy * dy + dz * dz;
+    if (squared < bestSquared) { bestSquared = squared; best = i; }
+  }
+  return { index: best / 3, distance: Math.sqrt(bestSquared), vertex: [positions[best]!, positions[best + 1]!, positions[best + 2]!] };
 }
