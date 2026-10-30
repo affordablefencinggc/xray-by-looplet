@@ -87,6 +87,9 @@ for (const results of [red, green]) {
     assert.ok(frame, `${results.mode} contains MVA ${device}`);
     assert.equal(frame.access, "read-only");
     assert.equal(frame.hydrated, false);
+    if (frame.bodyText !== undefined) {
+      assert.match(frame.bodyText, /Project is currently open in another window \(Read-Only Mode\)/);
+    }
     assert.equal(frame.scrollWidth, width);
   }
   for (const capture of results.screenshots) {
@@ -139,6 +142,7 @@ const report = {
     failedResponses: 0,
     unexpectedRequestFailures: 0,
     MVAReadOnly: true,
+    MVAFeatureRendered: false,
   },
   tests: { focused: 102, source: 5781, sourcePassed: 5780, sourceSkipped: 1, sourceFailed: 0, planning: 34 },
   gates: { typecheck: 0, localBuild: 0, tickedRegisterExpired: 0 },
