@@ -7,7 +7,6 @@
  * each group headed by its role and name, and a kept address with nothing saved is "nothing saved", not "preserve".
  */
 import type { BackupRestorePreflight, RestoreImpactRow } from "./backupRestorePreflight.ts";
-import { projectNameLabel } from "./projectIdentity.ts";
 
 export type RestoreImpactGroup = { scope: RestoreImpactRow["scope"]; heading: string; rows: RestoreImpactRow[] };
 
@@ -26,12 +25,14 @@ const ORDER: RestoreImpactRow["scope"][] = ["target-project", "current-project",
 /** The rows grouped by whose they are, in the order: the snapshot's project, the open project, this browser's workspace, every project. */
 export function restoreImpactGroups(review: Pick<BackupRestorePreflight, "project" | "rows">): RestoreImpactGroup[] {
   const { current, target, sameProject } = review.project;
+  // The names as the review's own "Current: ... / Snapshot: ..." line and the dialog title give them, so one screen uses one name.
+  const name = (value: string) => value.trim() || "Untitled project";
   const heading = (scope: RestoreImpactRow["scope"]) => {
     switch (scope) {
       case "target-project": return sameProject
-        ? `This project: ${projectNameLabel(target.name).text} (open now, and what this backup restores)`
-        : `Snapshot project: ${projectNameLabel(target.name).text} (what this backup restores)`;
-      case "current-project": return `Open project: ${projectNameLabel(current.name).text} (open now; it stays in the library)`;
+        ? `This project: ${name(target.name)} (open now, and what this backup restores)`
+        : `Snapshot project: ${name(target.name)} (what this backup restores)`;
+      case "current-project": return `Open project: ${name(current.name)} (open now; it stays in the library)`;
       case "workspace": return "This browser's workspace";
       case "global": return "Every project on this device";
     }

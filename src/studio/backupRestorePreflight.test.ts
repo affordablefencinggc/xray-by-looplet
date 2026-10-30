@@ -291,10 +291,11 @@ describe("B-09 restore preview words (Codex A finding 9)", () => {
     const f = await fixture();
     const result = await assessBackupRestore(f.backup, f.ports);
     const groups = restoreImpactGroups(result);
-    // Both fixture projects carry the default name, so the role words are what tell them apart.
+    // Both fixture projects carry the default name, so the role words are what tell them apart. The name is the one the review's
+    // "Current: ... / Snapshot: ..." line shows.
     assert.deepEqual(groups.map(g => [g.scope, g.heading]), [
-      ["target-project", "Snapshot project: Untitled project (what this backup restores)"],
-      ["current-project", "Open project: Untitled project (open now; it stays in the library)"],
+      ["target-project", "Snapshot project: New project (what this backup restores)"],
+      ["current-project", "Open project: New project (open now; it stays in the library)"],
       ["workspace", "This browser's workspace"],
     ]);
     assert.equal(groups.reduce((n, g) => n + g.rows.length, 0), result.rows.length, "every row is shown, once");
@@ -306,6 +307,8 @@ describe("B-09 restore preview words (Codex A finding 9)", () => {
   it("a snapshot of the open project itself is one project group, and every project is its own group", () => {
     const row = (id: string, scope: RestoreImpactGroup["scope"]) => ({ id, label: id, storage: "localStorage" as const, key: id, scope, action: "add" as const, existing: false, incoming: true, message: "" });
     const project = { current: { id: "job-a", name: "Garden fence", revision: 4 }, target: { id: "job-a", name: "Garden fence", revision: 3 }, sameProject: true };
+    assert.equal(restoreImpactGroups({ project: { ...project, target: { ...project.target, name: "  " } }, rows: [row("t", "target-project")] })[0].heading,
+      "This project: Untitled project (open now, and what this backup restores)", "a blank name is said as Untitled project");
     const groups = restoreImpactGroups({ project, rows: [row("w", "workspace"), row("t", "target-project"), row("g", "global")] });
     assert.deepEqual(groups.map(g => [g.heading, g.rows.map(r => r.id)]), [
       ["This project: Garden fence (open now, and what this backup restores)", ["t"]],

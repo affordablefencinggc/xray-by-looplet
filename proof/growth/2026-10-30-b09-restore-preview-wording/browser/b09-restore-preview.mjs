@@ -20,8 +20,8 @@ const resultPath = join(import.meta.dirname, `b09-restore-preview${red ? "-red" 
 const evidence = makeEvidence({ schema: "xray.b09.restore-preview-words/v1", baseUrl, mode: red ? "red" : "green", repoRoot,
   sourcePaths: ["src/studio/backupRestorePreflight.ts", "src/studio/BackupRestoreReview.tsx", "src/studio/restoreImpactWords.ts", "src/studio/backupRestoreReview.css"] });
 const shot = shotWriter({ packageDir, evidence, red });
-const SNAPSHOT = "Snapshot project: Untitled project (what this backup restores)";
-const OPEN = "Open project: Untitled project (open now; it stays in the library)";
+const SNAPSHOT = "Snapshot project: New project (what this backup restores)";
+const OPEN = "Open project: New project (open now; it stays in the library)";
 const ABSENT = "Nothing is saved here, and a restore writes nothing here.";
 const NEITHER = "Nothing is saved here and the package has none; a restore writes nothing here.";
 
@@ -79,9 +79,14 @@ try {
     const list = await readList(page);
     found.groups = list.groups.map((g) => ({ heading: clean(g.heading), rows: g.rows.map((r) => ({ label: clean(r.label), action: clean(r.action), message: clean(r.message) })) }));
     found.ungroupedRows = list.ungroupedRows.length;
-    await shot(page, vp.name, "01-snapshot-project-group.png", "recipient: the impact list, the snapshot project's group first", "section.restore-impact-group, .restore-impact-list");
-    if (await page.locator(`section.restore-impact-group[aria-label="${OPEN}"]`).count())
-      await shot(page, vp.name, "02-open-project-group.png", "recipient: the open project's group, its design row says nothing is saved", `section.restore-impact-group[aria-label="${OPEN}"]`);
+    // Each group heading is brought to the middle of the dialog (its sticky header would cover a heading scrolled to the top).
+    const centre = (selector) => page.locator(selector).first().evaluate((el) => el.scrollIntoView({ block: "center" }));
+    if (await page.locator(".restore-impact-group h4").count()) await centre(".restore-impact-group h4"); else await centre(".restore-impact-list");
+    await shot(page, vp.name, "01-snapshot-project-group.png", "recipient: the impact list, the snapshot project's group first");
+    if (await page.locator(`section.restore-impact-group[aria-label="${OPEN}"]`).count()) {
+      await centre(`section.restore-impact-group[aria-label="${OPEN}"] h4`);
+      await shot(page, vp.name, "02-open-project-group.png", "recipient: the open project's group, its design row says nothing is saved");
+    }
     rmSync(packagePath, { force: true });
 
     // ---- checks
