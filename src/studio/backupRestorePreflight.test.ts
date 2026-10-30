@@ -12,6 +12,7 @@ import { LEGACY_REFERENCE_PRICE_SHEET_KEY, referencePriceSheetKey } from "./pric
 import { BACKUP_FORMAT, BACKUP_PREVIOUS_V2_FORMAT, backupDigest, encodeBackupBytes, emptyBackupRecords, type ProjectBackup } from "./projectBackup.ts";
 import { assessBackupRestore, type BackupRestoreReadPorts } from "./backupRestorePreflight.ts";
 import { modelViewRecordKey } from "./modelViewSnapshot.ts";
+import { createFederationRecord, federationStorageKey } from "./modelFederation.ts";
 
 function recordedView(projectId: string, documentId: string, sourceSha256: string, annotation: string) {
   return JSON.stringify({ schema: "xray.model-view/v3", projectId, documentId, sourceSha256,
@@ -117,14 +118,31 @@ describe("read-only backup restore impact", () => {
   it("treats omitted view lists in v2 packages as unsupported and preserves existing view records", async () => {
     const f = await fixture(), document = f.plan.revision, key = modelViewRecordKey(f.target.id, document.id, document.sha256!);
     const previous = recordedView(f.target.id, document.id, document.sha256!, "Keep this note");
-    f.raw.set(key, previous); f.backup.format = BACKUP_PREVIOUS_V2_FORMAT; delete f.backup.records.modelViews; delete f.backup.records.modelIssues;
+    f.raw.set(key, previous); f.backup.format = BACKUP_PREVIOUS_V2_FORMAT; delete f.backup.records.modelViews; delete f.backup.records.modelIssues; delete f.backup.records.modelFederation;
     const result = await assessBackupRestore(f.backup, f.ports);
     assert.equal(result.rows.find(row => row.key === key)?.action, "unsupported");
     assert.equal(f.raw.get(key), previous);
   });
+  it("shows the saved model alignment at its exact project key: replaced, removed, or unsupported for a package that omitted it", async () => {
+    const f = await fixture(), key = federationStorageKey(f.target.id);
+    const member = (modelId: string, scene: string) => ({ modelId, title: modelId, sourceSha256: "a".repeat(64), sceneSha256: scene.repeat(64), version: "rev A", discipline: "Architecture", units: "m" as const, origin: [0, 0, 0] as [number, number, number], rotationDeg: [0, 0, 0] as [number, number, number] });
+    const saved = (at: string) => JSON.stringify(createFederationRecord(f.target.id, [member("designed", "1"), member("caroline", "2")], at));
+    f.raw.set(key, saved("2026-10-01T00:00:00.000Z")); f.backup.records.modelFederation = saved("2026-10-30T00:00:00.000Z");
+    const replace = await assessBackupRestore(f.backup, f.ports);
+    const row = replace.rows.find(item => item.key === key);
+    assert.equal(row?.action, "replace"); assert.equal(row?.scope, "target-project"); assert.match(row?.label ?? "", /model alignment/i);
+    assert.ok(f.reads.includes(key), "the review reads the exact alignment key");
+    f.backup.records.modelFederation = null;
+    assert.equal((await assessBackupRestore(f.backup, f.ports)).rows.find(item => item.key === key)?.action, "remove");
+    delete f.backup.records.modelFederation;
+    const omitted = await assessBackupRestore(f.backup, f.ports);
+    assert.equal(omitted.rows.find(item => item.key === key)?.action, "unsupported");
+    assert.ok(omitted.warnings.some(w => /did not capture the saved model alignment/.test(w)));
+    assert.equal(f.raw.get(key), saved("2026-10-01T00:00:00.000Z"), "the review wrote nothing");
+  });
   it("marks legacy omitted sheet/pricing records unsupported instead of assuming deletion", async () => {
     const f = await fixture(); f.backup.format = "xray.workspace-backup/v1";
-    delete f.backup.records.sheetMetadata; delete f.backup.records.priceBooks; delete f.backup.records.industryDrafts; delete f.backup.records.modelViews; delete f.backup.records.modelIssues;
+    delete f.backup.records.sheetMetadata; delete f.backup.records.priceBooks; delete f.backup.records.industryDrafts; delete f.backup.records.modelViews; delete f.backup.records.modelIssues; delete f.backup.records.modelFederation;
     const result = await assessBackupRestore(f.backup, f.ports);
     assert.equal(result.rows.find(r => r.key === priceBookKey(f.target.id))?.action, "unsupported");
     assert.equal(result.rows.find(r => r.key === sheetLifecycleStorageKey(sheetSourceIdentity(f.target.id, f.plan.revision)!))?.action, "unsupported");

@@ -1,0 +1,11 @@
+--- a/src/studio/projectBackup.ts
++++ b/src/studio/projectBackup.ts
+@@ -171,7 +171,7 @@
+     throw Error("Backup format v4 must explicitly contain its model issue records.");
+   if (value.format !== BACKUP_FORMAT && value.records.modelIssues !== undefined)
+     throw Error("Model issues require backup format v4.");
+-  if (value.format !== BACKUP_FORMAT && value.records.modelFederation !== undefined)
++  if (value.format !== BACKUP_FORMAT && false)
+     throw Error("The saved model alignment requires backup format v4.");
+   await validateBackupRecords(value.records, value.job.id);
+   if (value.records.modelViews !== null && value.records.modelViews !== undefined)

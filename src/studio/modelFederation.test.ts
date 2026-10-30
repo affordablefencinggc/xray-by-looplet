@@ -128,3 +128,33 @@ test("R-12: a known point lands where the hand calculation says, and the drawn m
   assert.throws(() => nearestPlacedVertex(new Float32Array(0), [0, 0, 0]), /no drawn vertices/);
   assert.throws(() => nearestPlacedVertex([1, 2], [0, 0, 0]), /whole x, y, z/);
 });
+
+// R-12 backup (w-services, 2026-10-30): the saved alignment goes into the project backup as it is stored (hashes, names, versions,
+// disciplines, origins and rotations; never a model's bytes), is checked against the project it is restored into, and is refused when unreadable.
+import { storedFederationForBackup, validateBackedUpFederation } from "./modelFederation.ts";
+
+test("R-12 backup: the stored alignment is captured as saved, absence is null, and unreadable bytes stop the capture", () => {
+  const record = createFederationRecord("job-1", [recordMember("designed", "1".repeat(64)), recordMember("caroline", "2".repeat(64), { origin: [30, 0.5, -8], rotationDeg: [0, 90, 0] })], "2026-10-30T10:00:00.000Z");
+  const store = storage();
+  assert.equal(storedFederationForBackup("job-1", store), null);
+  assert.equal(storedFederationForBackup("job-1", null), null);
+  assert.equal(writeFederationRecord(store, record), true);
+  const raw = storedFederationForBackup("job-1", store)!;
+  assert.equal(raw, store.map.get(federationStorageKey("job-1")), "the backup holds exactly the stored bytes");
+  assert.equal(raw.includes("bytes"), false, "no model bytes");
+  assert.deepEqual(validateBackedUpFederation(raw, "job-1"), record);
+  const damaged = storage({ [federationStorageKey("job-1")]: "{not json" });
+  assert.throws(() => storedFederationForBackup("job-1", damaged), /not valid JSON/);
+});
+
+test("R-12 backup: a backed-up alignment must belong to the project it is restored into and pass the same checks as a saved one", () => {
+  const record = createFederationRecord("job-1", [recordMember("designed", "1".repeat(64)), recordMember("caroline", "2".repeat(64))], "2026-10-30T10:00:00.000Z");
+  const raw = JSON.stringify(record);
+  assert.equal(validateBackedUpFederation(null, "job-1"), null);
+  assert.equal(validateBackedUpFederation(undefined, "job-1"), null);
+  assert.throws(() => validateBackedUpFederation(raw, "job-2"), /different project/);
+  assert.throws(() => validateBackedUpFederation("{not json", "job-1"), /not valid JSON/);
+  assert.throws(() => validateBackedUpFederation(JSON.stringify({ ...record, members: [record.members[0], { ...record.members[1], sceneSha256: "nope" }] }), "job-1"));
+  assert.throws(() => validateBackedUpFederation(JSON.stringify({ ...record, extra: true }), "job-1"));
+  assert.throws(() => validateBackedUpFederation(" ".repeat(70 * 1024), "job-1"), /64 KB/);
+});

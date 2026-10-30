@@ -163,6 +163,27 @@ export function writeFederationRecord(storage: FederationStorage | null, recordI
   } catch { return false; }
 }
 
+/**
+ * The project's saved alignment exactly as stored, for the project backup; null when none is saved. It holds hashes, names, versions, disciplines,
+ * origins and rotations, never a model's bytes: a model is supplied again on restore. Unreadable or another project's bytes throw, so a backup
+ * is never taken that silently leaves an alignment out.
+ */
+export function storedFederationForBackup(projectId: string, storage: FederationStorage | null): string | null {
+  if (!storage) return null;
+  const raw = storage.getItem(federationStorageKey(projectId));
+  if (raw === null) return null;
+  validateBackedUpFederation(raw, projectId);
+  return raw;
+}
+
+/** Checks a backed-up alignment against the project it is restored into, with the same checks a saved one passes. Null or absent means none. */
+export function validateBackedUpFederation(raw: string | null | undefined, projectId: string): FederationRecord | null {
+  if (raw == null) return null;
+  const record = parseFederationRecord(raw);
+  if (record.projectId !== projectId) throw Error("The saved model alignment belongs to a different project.");
+  return record;
+}
+
 /** Whether a saved member still describes the model loaded in its place. */
 export function federationMemberState(saved: FederationRecordMember, live: { modelId: string; sceneSha256: string }): FederationMemberState {
   if (saved.modelId !== live.modelId) return "different-model";

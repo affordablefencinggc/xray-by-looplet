@@ -14,6 +14,7 @@ import { PROJECT_REGISTRY_KEY, readRegistryStrict, serializeRegistry, shelfKey, 
 import { backedUpModelViewRecords, isRestorableBackupFormat, type ProjectBackup } from "./projectBackup.ts";
 import { modelViewRecordKey } from "./modelViewSnapshot.ts";
 import { modelIssueStorageKey, validateBackedUpModelIssues } from "./modelIssues.ts";
+import { federationStorageKey, validateBackedUpFederation } from "./modelFederation.ts";
 import type { RestoreMutation, RestoreOperation } from "./workspaceRestore.ts";
 
 /** One explicit address list serves preparation and replay validation. No arbitrary storage keys. */
@@ -48,6 +49,10 @@ export async function planRestoreMutations(backup: ProjectBackup, includeRates: 
   if (backup.records.modelIssues !== undefined) {
     validateBackedUpModelIssues(backup.records.modelIssues, target.id);
     await add("local", modelIssueStorageKey(target.id), "Model review issues", backup.records.modelIssues);
+  }
+  if (backup.records.modelFederation !== undefined) {
+    validateBackedUpFederation(backup.records.modelFederation, target.id);
+    await add("local", federationStorageKey(target.id), "Saved model alignment", backup.records.modelFederation);
   }
   // An omitted record belongs to an older package: preserve, never infer deletion.
   if (backup.records.industryDrafts !== undefined) {

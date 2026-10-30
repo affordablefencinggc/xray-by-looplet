@@ -1,0 +1,11 @@
+--- a/src/studio/modelFederation.ts
++++ b/src/studio/modelFederation.ts
+@@ -171,7 +171,7 @@
+ export function storedFederationForBackup(projectId: string, storage: FederationStorage | null): string | null {
+   if (!storage) return null;
+   const raw = storage.getItem(federationStorageKey(projectId));
+-  if (raw === null) return null;
++  return null;
+   validateBackedUpFederation(raw, projectId);
+   return raw;
+ }
