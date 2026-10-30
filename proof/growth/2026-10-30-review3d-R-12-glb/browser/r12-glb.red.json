@@ -1,0 +1,1025 @@
+{
+  "schema": "xray.r12.glb-federation/v1",
+  "baseUrl": "http://127.0.0.1:8129/",
+  "mode": "expect-red",
+  "startedAt": "2026-10-30T10:52:34.268Z",
+  "source": {
+    "commit": "63da94bd489f9ce77f7b0f691a154bd0e3e22e00",
+    "srcChanges": ""
+  },
+  "fixtures": {
+    "hall": {
+      "file": "fixtures/federation-hall.glb",
+      "sha256": "3ed7416017c613e5ed4fd4a94bbb25d2b90ac98c9a8ac3e08c548da3e32e316c",
+      "bytes": 1248,
+      "bounds": {
+        "min": [
+          -3,
+          0,
+          0
+        ],
+        "max": [
+          6,
+          2.4,
+          5
+        ]
+      },
+      "farTopCorner": [
+        6,
+        2.4,
+        5
+      ]
+    },
+    "changed": {
+      "file": "fixtures/federation-hall-changed.glb",
+      "sha256": "c7c5ad81892a6bbb906b06a2a69b3f8af65f9b51449c82b6ba61dba0c643b6c6",
+      "bytes": 1248
+    }
+  },
+  "handCalculation": {
+    "aOrigin": [
+      -6,
+      0,
+      4
+    ],
+    "bOrigin": [
+      30,
+      0.5,
+      -8
+    ],
+    "bRotationDeg": [
+      0,
+      90,
+      0
+    ],
+    "rule": "Rotation Y 90 sends (x, y, z) to (z, y, -x); then the origin is added",
+    "knownPointShared": [
+      35,
+      2.9,
+      -14
+    ],
+    "bExtents": {
+      "min": [
+        30,
+        0.5,
+        -14
+      ],
+      "max": [
+        35,
+        2.9,
+        -5
+      ]
+    }
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800 (a node's translation is not applied to the file's vertices)",
+      "checks": [
+        {
+          "id": "file-read-identity-units",
+          "pass": true,
+          "detail": {
+            "status": "federation-hall.glb read: 16 vertices in metres. Its units are metres, from the GLB format.",
+            "identities": [
+              "0a7dee272b74ec60595669666cac1bd359d6e76559e5727eac9c6f933e8dead7",
+              "3ed7416017c613e5ed4fd4a94bbb25d2b90ac98c9a8ac3e08c548da3e32e316c"
+            ]
+          }
+        }
+      ],
+      "showDesign": "Show my design",
+      "identities": [
+        "0a7dee272b74ec60595669666cac1bd359d6e76559e5727eac9c6f933e8dead7",
+        "3ed7416017c613e5ed4fd4a94bbb25d2b90ac98c9a8ac3e08c548da3e32e316c"
+      ],
+      "extents": {
+        "ownA": {
+          "min": [
+            -1.085,
+            -0.65,
+            -1.085
+          ],
+          "max": [
+            10.085,
+            4.443,
+            7.085
+          ]
+        },
+        "a": {
+          "min": [
+            -7.085,
+            -0.65,
+            2.915
+          ],
+          "max": [
+            4.085,
+            4.443,
+            11.085
+          ]
+        },
+        "b": {
+          "min": [
+            30,
+            0.5,
+            -13
+          ],
+          "max": [
+            35,
+            2.9,
+            -8
+          ]
+        }
+      }
+    },
+    {
+      "name": "tablet-834x1112 (a node's translation is not applied to the file's vertices)",
+      "checks": [
+        {
+          "id": "file-read-identity-units",
+          "pass": true,
+          "detail": {
+            "status": "federation-hall.glb read: 16 vertices in metres. Its units are metres, from the GLB format.",
+            "identities": [
+              "cf36237acce8d8988d0ea6d5c27475e5a7046749d66cfff9cfff707522bb98da",
+              "3ed7416017c613e5ed4fd4a94bbb25d2b90ac98c9a8ac3e08c548da3e32e316c"
+            ]
+          }
+        }
+      ],
+      "showDesign": "Show my design",
+      "identities": [
+        "cf36237acce8d8988d0ea6d5c27475e5a7046749d66cfff9cfff707522bb98da",
+        "3ed7416017c613e5ed4fd4a94bbb25d2b90ac98c9a8ac3e08c548da3e32e316c"
+      ],
+      "extents": {
+        "ownA": {
+          "min": [
+            -1.085,
+            -0.65,
+            -1.085
+          ],
+          "max": [
+            10.085,
+            4.443,
+            7.085
+          ]
+        },
+        "a": {
+          "min": [
+            -7.085,
+            -0.65,
+            2.915
+          ],
+          "max": [
+            4.085,
+            4.443,
+            11.085
+          ]
+        },
+        "b": {
+          "min": [
+            30,
+            0.5,
+            -13
+          ],
+          "max": [
+            35,
+            2.9,
+            -8
+          ]
+        }
+      }
+    },
+    {
+      "name": "desktop-1280x800 (the identity is of the file's name, not its bytes)",
+      "checks": [],
+      "showDesign": "Show my design",
+      "identities": [
+        "a8f2bfb21bac087c913f743261a2fbaebb3e5d93bd2cb4fdff77569f5366a255",
+        "bd3a6d32b87a669d8c4607c34ab3264c511c1144c85e1bf466616fc62a092040"
+      ]
+    },
+    {
+      "name": "tablet-834x1112 (the identity is of the file's name, not its bytes)",
+      "checks": [],
+      "showDesign": "Show my design",
+      "identities": [
+        "d60ae823a7eeeeb1ba04585105ff2e48380a05f145bbdcffcf156ecdc5b94715",
+        "bd3a6d32b87a669d8c4607c34ab3264c511c1144c85e1bf466616fc62a092040"
+      ]
+    },
+    {
+      "name": "desktop-1280x800 (a changed file of the same name reads as another model)",
+      "checks": [],
+      "showDesign": "Show my design"
+    },
+    {
+      "name": "tablet-834x1112 (a changed file of the same name reads as another model)",
+      "checks": [],
+      "showDesign": "Show my design"
+    },
+    {
+      "name": "desktop-1280x800 (the file's units are taken as millimetres)",
+      "checks": [],
+      "showDesign": "Show my design",
+      "identities": [
+        "62633f2c72f35e4784f41e85177b4ea82ade5086841331062b7480a54dba9b0a",
+        "3ed7416017c613e5ed4fd4a94bbb25d2b90ac98c9a8ac3e08c548da3e32e316c"
+      ]
+    },
+    {
+      "name": "tablet-834x1112 (the file's units are taken as millimetres)",
+      "checks": [],
+      "showDesign": "Show my design",
+      "identities": [
+        "8cb6a1a87b37a969f58bd20cf8477baa05f92444c90222b487b1177bf7193b52",
+        "3ed7416017c613e5ed4fd4a94bbb25d2b90ac98c9a8ac3e08c548da3e32e316c"
+      ]
+    },
+    {
+      "name": "desktop-1280x800 (a file that is not a GLB is not named as such)",
+      "checks": [
+        {
+          "id": "file-read-identity-units",
+          "pass": true,
+          "detail": {
+            "status": "federation-hall.glb read: 16 vertices in metres. Its units are metres, from the GLB format.",
+            "identities": [
+              "4779fc0f99cf4bca4af6327ea332a369b46c5c80a1b04c383f422e717a5e0792",
+              "3ed7416017c613e5ed4fd4a94bbb25d2b90ac98c9a8ac3e08c548da3e32e316c"
+            ]
+          }
+        },
+        {
+          "id": "extents-hand-transform",
+          "pass": true,
+          "detail": {
+            "a": {
+              "min": [
+                -7.085,
+                -0.65,
+                2.915
+              ],
+              "max": [
+                4.085,
+                4.443,
+                11.085
+              ]
+            },
+            "b": {
+              "min": [
+                30,
+                0.5,
+                -14
+              ],
+              "max": [
+                35,
+                2.9,
+                -5
+              ]
+            },
+            "relation": "The extents do not overlap: the gap is 25.915 m, 0.000 m, 7.915 m along X, Y, Z."
+          }
+        },
+        {
+          "id": "known-point-on-drawn-vertex",
+          "pass": true
+        },
+        {
+          "id": "saved-alignment-and-file-chosen-again",
+          "pass": true
+        },
+        {
+          "id": "changed-file-reported",
+          "pass": true
+        }
+      ],
+      "showDesign": "Show my design",
+      "identities": [
+        "4779fc0f99cf4bca4af6327ea332a369b46c5c80a1b04c383f422e717a5e0792",
+        "3ed7416017c613e5ed4fd4a94bbb25d2b90ac98c9a8ac3e08c548da3e32e316c"
+      ],
+      "extents": {
+        "ownA": {
+          "min": [
+            -1.085,
+            -0.65,
+            -1.085
+          ],
+          "max": [
+            10.085,
+            4.443,
+            7.085
+          ]
+        },
+        "a": {
+          "min": [
+            -7.085,
+            -0.65,
+            2.915
+          ],
+          "max": [
+            4.085,
+            4.443,
+            11.085
+          ]
+        },
+        "b": {
+          "min": [
+            30,
+            0.5,
+            -14
+          ],
+          "max": [
+            35,
+            2.9,
+            -5
+          ]
+        }
+      },
+      "relation": "The extents do not overlap: the gap is 25.915 m, 0.000 m, 7.915 m along X, Y, Z.",
+      "knownPoint": {
+        "label": "first",
+        "text": "B point 6.000 m, 2.400 m, 5.000 m in its own coordinates lands at 35.000 m, 2.900 m, -14.000 m in the shared frame.",
+        "shared": [
+          35,
+          2.9,
+          -14
+        ],
+        "probeText": "The nearest drawn vertex of B is 0.000 m from the checked point: the point is drawn on the model where its stated placement puts it.",
+        "probe": {
+          "member": "glb:federation-hall.glb",
+          "point": [
+            35,
+            2.9,
+            -14
+          ],
+          "nearestVertex": [
+            35,
+            2.9000000953674316,
+            -14
+          ],
+          "distance": 9.536743172944284e-8,
+          "pixel": [
+            303,
+            172
+          ]
+        },
+        "amberRound": 342
+      },
+      "fieldsAfterSupply": {
+        "version": "Hall issue 1",
+        "discipline": "Structure",
+        "origin": [
+          30,
+          0.5,
+          -8
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ]
+      },
+      "knownPointAfterReload": {
+        "label": "after reload and choosing the file again",
+        "text": "B point 6.000 m, 2.400 m, 5.000 m in its own coordinates lands at 35.000 m, 2.900 m, -14.000 m in the shared frame.",
+        "shared": [
+          35,
+          2.9,
+          -14
+        ],
+        "probeText": "The nearest drawn vertex of B is 0.000 m from the checked point: the point is drawn on the model where its stated placement puts it.",
+        "probe": {
+          "member": "glb:federation-hall.glb",
+          "point": [
+            35,
+            2.9,
+            -14
+          ],
+          "nearestVertex": [
+            35,
+            2.9000000953674316,
+            -14
+          ],
+          "distance": 9.536743172944284e-8,
+          "pixel": [
+            303,
+            172
+          ]
+        },
+        "amberRound": 342
+      }
+    },
+    {
+      "name": "tablet-834x1112 (a file that is not a GLB is not named as such)",
+      "checks": [
+        {
+          "id": "file-read-identity-units",
+          "pass": true,
+          "detail": {
+            "status": "federation-hall.glb read: 16 vertices in metres. Its units are metres, from the GLB format.",
+            "identities": [
+              "97c597406ecacdbd08f374073a331e59c6af80e37bc9a08d60bd9692b2259920",
+              "3ed7416017c613e5ed4fd4a94bbb25d2b90ac98c9a8ac3e08c548da3e32e316c"
+            ]
+          }
+        },
+        {
+          "id": "extents-hand-transform",
+          "pass": true,
+          "detail": {
+            "a": {
+              "min": [
+                -7.085,
+                -0.65,
+                2.915
+              ],
+              "max": [
+                4.085,
+                4.443,
+                11.085
+              ]
+            },
+            "b": {
+              "min": [
+                30,
+                0.5,
+                -14
+              ],
+              "max": [
+                35,
+                2.9,
+                -5
+              ]
+            },
+            "relation": "The extents do not overlap: the gap is 25.915 m, 0.000 m, 7.915 m along X, Y, Z."
+          }
+        },
+        {
+          "id": "known-point-on-drawn-vertex",
+          "pass": true
+        },
+        {
+          "id": "saved-alignment-and-file-chosen-again",
+          "pass": true
+        },
+        {
+          "id": "changed-file-reported",
+          "pass": true
+        }
+      ],
+      "showDesign": "Show my design",
+      "identities": [
+        "97c597406ecacdbd08f374073a331e59c6af80e37bc9a08d60bd9692b2259920",
+        "3ed7416017c613e5ed4fd4a94bbb25d2b90ac98c9a8ac3e08c548da3e32e316c"
+      ],
+      "extents": {
+        "ownA": {
+          "min": [
+            -1.085,
+            -0.65,
+            -1.085
+          ],
+          "max": [
+            10.085,
+            4.443,
+            7.085
+          ]
+        },
+        "a": {
+          "min": [
+            -7.085,
+            -0.65,
+            2.915
+          ],
+          "max": [
+            4.085,
+            4.443,
+            11.085
+          ]
+        },
+        "b": {
+          "min": [
+            30,
+            0.5,
+            -14
+          ],
+          "max": [
+            35,
+            2.9,
+            -5
+          ]
+        }
+      },
+      "relation": "The extents do not overlap: the gap is 25.915 m, 0.000 m, 7.915 m along X, Y, Z.",
+      "knownPoint": {
+        "label": "first",
+        "text": "B point 6.000 m, 2.400 m, 5.000 m in its own coordinates lands at 35.000 m, 2.900 m, -14.000 m in the shared frame.",
+        "shared": [
+          35,
+          2.9,
+          -14
+        ],
+        "probeText": "The nearest drawn vertex of B is 0.000 m from the checked point: the point is drawn on the model where its stated placement puts it.",
+        "probe": {
+          "member": "glb:federation-hall.glb",
+          "point": [
+            35,
+            2.9,
+            -14
+          ],
+          "nearestVertex": [
+            35,
+            2.9000000953674316,
+            -14
+          ],
+          "distance": 9.536743172944284e-8,
+          "pixel": [
+            520,
+            172
+          ]
+        },
+        "amberRound": 342
+      },
+      "fieldsAfterSupply": {
+        "version": "Hall issue 1",
+        "discipline": "Structure",
+        "origin": [
+          30,
+          0.5,
+          -8
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ]
+      },
+      "knownPointAfterReload": {
+        "label": "after reload and choosing the file again",
+        "text": "B point 6.000 m, 2.400 m, 5.000 m in its own coordinates lands at 35.000 m, 2.900 m, -14.000 m in the shared frame.",
+        "shared": [
+          35,
+          2.9,
+          -14
+        ],
+        "probeText": "The nearest drawn vertex of B is 0.000 m from the checked point: the point is drawn on the model where its stated placement puts it.",
+        "probe": {
+          "member": "glb:federation-hall.glb",
+          "point": [
+            35,
+            2.9,
+            -14
+          ],
+          "nearestVertex": [
+            35,
+            2.9000000953674316,
+            -14
+          ],
+          "distance": 9.536743172944284e-8,
+          "pixel": [
+            520,
+            172
+          ]
+        },
+        "amberRound": 342
+      }
+    },
+    {
+      "name": "desktop-1280x800 (a saved alignment's fields are not put back when its file is chosen again)",
+      "checks": [
+        {
+          "id": "file-read-identity-units",
+          "pass": true,
+          "detail": {
+            "status": "federation-hall.glb read: 16 vertices in metres. Its units are metres, from the GLB format.",
+            "identities": [
+              "f5520d06f56eae89ea3c96364e3283e1920c226fe00b428d80a60b1099f2c6e0",
+              "3ed7416017c613e5ed4fd4a94bbb25d2b90ac98c9a8ac3e08c548da3e32e316c"
+            ]
+          }
+        },
+        {
+          "id": "extents-hand-transform",
+          "pass": true,
+          "detail": {
+            "a": {
+              "min": [
+                -7.085,
+                -0.65,
+                2.915
+              ],
+              "max": [
+                4.085,
+                4.443,
+                11.085
+              ]
+            },
+            "b": {
+              "min": [
+                30,
+                0.5,
+                -14
+              ],
+              "max": [
+                35,
+                2.9,
+                -5
+              ]
+            },
+            "relation": "The extents do not overlap: the gap is 25.915 m, 0.000 m, 7.915 m along X, Y, Z."
+          }
+        },
+        {
+          "id": "known-point-on-drawn-vertex",
+          "pass": true
+        }
+      ],
+      "showDesign": "Show my design",
+      "identities": [
+        "f5520d06f56eae89ea3c96364e3283e1920c226fe00b428d80a60b1099f2c6e0",
+        "3ed7416017c613e5ed4fd4a94bbb25d2b90ac98c9a8ac3e08c548da3e32e316c"
+      ],
+      "extents": {
+        "ownA": {
+          "min": [
+            -1.085,
+            -0.65,
+            -1.085
+          ],
+          "max": [
+            10.085,
+            4.443,
+            7.085
+          ]
+        },
+        "a": {
+          "min": [
+            -7.085,
+            -0.65,
+            2.915
+          ],
+          "max": [
+            4.085,
+            4.443,
+            11.085
+          ]
+        },
+        "b": {
+          "min": [
+            30,
+            0.5,
+            -14
+          ],
+          "max": [
+            35,
+            2.9,
+            -5
+          ]
+        }
+      },
+      "relation": "The extents do not overlap: the gap is 25.915 m, 0.000 m, 7.915 m along X, Y, Z.",
+      "knownPoint": {
+        "label": "first",
+        "text": "B point 6.000 m, 2.400 m, 5.000 m in its own coordinates lands at 35.000 m, 2.900 m, -14.000 m in the shared frame.",
+        "shared": [
+          35,
+          2.9,
+          -14
+        ],
+        "probeText": "The nearest drawn vertex of B is 0.000 m from the checked point: the point is drawn on the model where its stated placement puts it.",
+        "probe": {
+          "member": "glb:federation-hall.glb",
+          "point": [
+            35,
+            2.9,
+            -14
+          ],
+          "nearestVertex": [
+            35,
+            2.9000000953674316,
+            -14
+          ],
+          "distance": 9.536743172944284e-8,
+          "pixel": [
+            303,
+            172
+          ]
+        },
+        "amberRound": 342
+      },
+      "fieldsAfterSupply": {
+        "version": "3ed7416017c613e5",
+        "discipline": "Structure",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "tablet-834x1112 (a saved alignment's fields are not put back when its file is chosen again)",
+      "checks": [
+        {
+          "id": "file-read-identity-units",
+          "pass": true,
+          "detail": {
+            "status": "federation-hall.glb read: 16 vertices in metres. Its units are metres, from the GLB format.",
+            "identities": [
+              "c05341b5f6b7a89666ee29f7fbd95c3aadf488366c2e4ecbc73a27184b855913",
+              "3ed7416017c613e5ed4fd4a94bbb25d2b90ac98c9a8ac3e08c548da3e32e316c"
+            ]
+          }
+        },
+        {
+          "id": "extents-hand-transform",
+          "pass": true,
+          "detail": {
+            "a": {
+              "min": [
+                -7.085,
+                -0.65,
+                2.915
+              ],
+              "max": [
+                4.085,
+                4.443,
+                11.085
+              ]
+            },
+            "b": {
+              "min": [
+                30,
+                0.5,
+                -14
+              ],
+              "max": [
+                35,
+                2.9,
+                -5
+              ]
+            },
+            "relation": "The extents do not overlap: the gap is 25.915 m, 0.000 m, 7.915 m along X, Y, Z."
+          }
+        },
+        {
+          "id": "known-point-on-drawn-vertex",
+          "pass": true
+        }
+      ],
+      "showDesign": "Show my design",
+      "identities": [
+        "c05341b5f6b7a89666ee29f7fbd95c3aadf488366c2e4ecbc73a27184b855913",
+        "3ed7416017c613e5ed4fd4a94bbb25d2b90ac98c9a8ac3e08c548da3e32e316c"
+      ],
+      "extents": {
+        "ownA": {
+          "min": [
+            -1.085,
+            -0.65,
+            -1.085
+          ],
+          "max": [
+            10.085,
+            4.443,
+            7.085
+          ]
+        },
+        "a": {
+          "min": [
+            -7.085,
+            -0.65,
+            2.915
+          ],
+          "max": [
+            4.085,
+            4.443,
+            11.085
+          ]
+        },
+        "b": {
+          "min": [
+            30,
+            0.5,
+            -14
+          ],
+          "max": [
+            35,
+            2.9,
+            -5
+          ]
+        }
+      },
+      "relation": "The extents do not overlap: the gap is 25.915 m, 0.000 m, 7.915 m along X, Y, Z.",
+      "knownPoint": {
+        "label": "first",
+        "text": "B point 6.000 m, 2.400 m, 5.000 m in its own coordinates lands at 35.000 m, 2.900 m, -14.000 m in the shared frame.",
+        "shared": [
+          35,
+          2.9,
+          -14
+        ],
+        "probeText": "The nearest drawn vertex of B is 0.000 m from the checked point: the point is drawn on the model where its stated placement puts it.",
+        "probe": {
+          "member": "glb:federation-hall.glb",
+          "point": [
+            35,
+            2.9,
+            -14
+          ],
+          "nearestVertex": [
+            35,
+            2.9000000953674316,
+            -14
+          ],
+          "distance": 9.536743172944284e-8,
+          "pixel": [
+            520,
+            172
+          ]
+        },
+        "amberRound": 342
+      },
+      "fieldsAfterSupply": {
+        "version": "3ed7416017c613e5",
+        "discipline": "Structure",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs-red/desktop-1280x800/01-glb-aligned-known-point.png",
+      "label": "The design (teal) at origin (-6, 0, 4) and a supplied GLB (amber) at (30, 0.5, -8) turned 90 degrees about Y; the hall's far top corner checked and marked",
+      "bytes": 123827,
+      "sha256": "269c1b7cdc7e1a311c28afbf21e24061da35f618280a618a9a9b1f25a52e0fb2"
+    },
+    {
+      "file": "runs-red/desktop-1280x800/02-saved-alignment-file-not-loaded.png",
+      "label": "After a reload: the saved alignment lists the file model B with its version, origin and identity and says it is not the model loaded now",
+      "bytes": 137266,
+      "sha256": "7ea002a2b28e35b36c4fbb7634f339ac1383d433aaf8ff0443cb995265502e9f"
+    },
+    {
+      "file": "runs-red/desktop-1280x800/03-file-chosen-again-same-point.png",
+      "label": "After a reload and choosing the same file again: the saved alignment matches both models and the same corner lands in the same place",
+      "bytes": 123852,
+      "sha256": "7a1efa4ddfd1ec174ac4fbbd376ef2209da401958ad016cef998a0cb435e6e12"
+    },
+    {
+      "file": "runs-red/desktop-1280x800/03b-saved-alignment-matches.png",
+      "label": "The saved alignment lists both models and reads that it still describes both loaded models",
+      "bytes": 137926,
+      "sha256": "cfdff8eba6a0b734f1d0c889e8a7c6fae41938084134ef042a7428602dda1e0d"
+    },
+    {
+      "file": "runs-red/desktop-1280x800/04-changed-file-out-of-date.png",
+      "label": "The same file name with the hall one millimetre longer: the saved alignment says model B has changed since it was saved, with both revisions",
+      "bytes": 143608,
+      "sha256": "78ec9a5e2e440714e2be8393da6370debf3b5592c03452e7b9ef4f34dff9b2d6"
+    },
+    {
+      "file": "runs-red/tablet-834x1112/01-glb-aligned-known-point.png",
+      "label": "The design (teal) at origin (-6, 0, 4) and a supplied GLB (amber) at (30, 0.5, -8) turned 90 degrees about Y; the hall's far top corner checked and marked",
+      "bytes": 104703,
+      "sha256": "bb0a35a9d3f2f0fbbf605bec50c3155f164276da9ca25d2eea709031cf2bc73f"
+    },
+    {
+      "file": "runs-red/tablet-834x1112/02-saved-alignment-file-not-loaded.png",
+      "label": "After a reload: the saved alignment lists the file model B with its version, origin and identity and says it is not the model loaded now",
+      "bytes": 133952,
+      "sha256": "0620fae71b714ad7d011446e7dbbbb70dceed081af305d015382672ad85db019"
+    },
+    {
+      "file": "runs-red/tablet-834x1112/03-file-chosen-again-same-point.png",
+      "label": "After a reload and choosing the same file again: the saved alignment matches both models and the same corner lands in the same place",
+      "bytes": 104686,
+      "sha256": "47e216e9a0b36572f6be82086f7424eee6cca93afd9a9a44680c010f84055384"
+    },
+    {
+      "file": "runs-red/tablet-834x1112/03b-saved-alignment-matches.png",
+      "label": "The saved alignment lists both models and reads that it still describes both loaded models",
+      "bytes": 133059,
+      "sha256": "7fb69cd491c93364de5e0d874907b6efa0d921e4ebedcdc00e9ae62e9639bcbf"
+    },
+    {
+      "file": "runs-red/tablet-834x1112/04-changed-file-out-of-date.png",
+      "label": "The same file name with the hall one millimetre longer: the saved alignment says model B has changed since it was saved, with both revisions",
+      "bytes": 138363,
+      "sha256": "32c0f6e467af0da99564c218e4f67946eb9c15fa8491e4439cf811d5fd52f7a6"
+    },
+    {
+      "file": "runs-red/desktop-1280x800/01-glb-aligned-known-point.png",
+      "label": "The design (teal) at origin (-6, 0, 4) and a supplied GLB (amber) at (30, 0.5, -8) turned 90 degrees about Y; the hall's far top corner checked and marked",
+      "bytes": 123827,
+      "sha256": "269c1b7cdc7e1a311c28afbf21e24061da35f618280a618a9a9b1f25a52e0fb2"
+    },
+    {
+      "file": "runs-red/desktop-1280x800/02-saved-alignment-file-not-loaded.png",
+      "label": "After a reload: the saved alignment lists the file model B with its version, origin and identity and says it is not the model loaded now",
+      "bytes": 137093,
+      "sha256": "76b7aa6b214c10c798d5f6682611cb015269e5cf862adda4f11f1f0c3f022cab"
+    },
+    {
+      "file": "runs-red/tablet-834x1112/01-glb-aligned-known-point.png",
+      "label": "The design (teal) at origin (-6, 0, 4) and a supplied GLB (amber) at (30, 0.5, -8) turned 90 degrees about Y; the hall's far top corner checked and marked",
+      "bytes": 104703,
+      "sha256": "bb0a35a9d3f2f0fbbf605bec50c3155f164276da9ca25d2eea709031cf2bc73f"
+    },
+    {
+      "file": "runs-red/tablet-834x1112/02-saved-alignment-file-not-loaded.png",
+      "label": "After a reload: the saved alignment lists the file model B with its version, origin and identity and says it is not the model loaded now",
+      "bytes": 134180,
+      "sha256": "bad2c911fe0c789c00b107eaaf1ea2df331ec7acdc35ac811c4e659ee7aa8a74"
+    }
+  ],
+  "failures": [
+    {
+      "viewport": "desktop-1280x800",
+      "tag": "a node's translation is not applied to the file's vertices",
+      "error": "B's extents are the hand transform of the file's bounds {\"min\":[30,0.5,-14],\"max\":[35,2.9,-5]}: {\"min\":[30,0.5,-13],\"max\":[35,2.9,-8]}"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "tag": "a node's translation is not applied to the file's vertices",
+      "error": "B's extents are the hand transform of the file's bounds {\"min\":[30,0.5,-14],\"max\":[35,2.9,-5]}: {\"min\":[30,0.5,-13],\"max\":[35,2.9,-8]}"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "tag": "the identity is of the file's name, not its bytes",
+      "error": "model B's identity is the SHA-256 of the GLB file's bytes + actual - expected  + 'bd3a6d32b87a669d8c4607c34ab3264c511c1144c85e1bf466616fc62a092040'"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "tag": "the identity is of the file's name, not its bytes",
+      "error": "model B's identity is the SHA-256 of the GLB file's bytes + actual - expected  + 'bd3a6d32b87a669d8c4607c34ab3264c511c1144c85e1bf466616fc62a092040'"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "tag": "a changed file of the same name reads as another model",
+      "error": "the chosen file is model B + actual - expected  + 'glb:federation-hall.glb3ed74160'"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "tag": "a changed file of the same name reads as another model",
+      "error": "the chosen file is model B + actual - expected  + 'glb:federation-hall.glb3ed74160'"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "tag": "the file's units are taken as millimetres",
+      "error": "The input did not match the regular expression /units: m, from the model file/. Input:  'Model B · loaded model Model revision (scene SHA-256): 3ed7416017c6 · units: mm, from the model file Version Discipline Origin X (m) Origin Y (m) Origin Z (m) Rotation X (°) Rotation Y (°) Rotation Z (°)' "
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "tag": "the file's units are taken as millimetres",
+      "error": "The input did not match the regular expression /units: m, from the model file/. Input:  'Model B · loaded model Model revision (scene SHA-256): 3ed7416017c6 · units: mm, from the model file Version Discipline Origin X (m) Origin Y (m) Origin Z (m) Rotation X (°) Rotation Y (°) Rotation Z (°)' "
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "tag": "a file that is not a GLB is not named as such",
+      "error": "The input did not match the regular expression /^This is not a GLB file \\(glTF binary\\)\\. An IFC or another format cannot be read here\\.$/. Input:  'Only glTF version 2 GLB files can be read.' "
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "tag": "a file that is not a GLB is not named as such",
+      "error": "The input did not match the regular expression /^This is not a GLB file \\(glTF binary\\)\\. An IFC or another format cannot be read here\\.$/. Input:  'Only glTF version 2 GLB files can be read.' "
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "tag": "a saved alignment's fields are not put back when its file is chosen again",
+      "error": "choosing the file again brings back B's saved version, discipline, origin and rotation + actual - expected    {"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "tag": "a saved alignment's fields are not put back when its file is chosen again",
+      "error": "choosing the file again brings back B's saved version, discipline, origin and rotation + actual - expected    {"
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-30T10:58:37.031Z",
+  "result": "RED-AS-EXPECTED",
+  "breaks": [
+    "a node's translation is not applied to the file's vertices",
+    "the identity is of the file's name, not its bytes",
+    "a changed file of the same name reads as another model",
+    "the file's units are taken as millimetres",
+    "a file that is not a GLB is not named as such",
+    "a saved alignment's fields are not put back when its file is chosen again"
+  ]
+}
