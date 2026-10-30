@@ -337,6 +337,10 @@ test("the live design always has its free-dimension list, an absent one meaning 
   assert.deepEqual(notRecorded(live), []);
   const plainLive = compareDrawingRevisions(a.issues![0], plain);
   assert.deepEqual(notRecorded(plainLive), [], "a live design with no list at all is a design with none");
+  const withOne = issue(design, "issue-w", "2026-10-31T00:00:00Z", "With one");
+  const goneLive = compareDrawingRevisions(withOne.issues![0], plain);
+  assert.deepEqual(itemsOf(goneLive, "Free dimension", "removed").map((i) => i.id), [`freeDimensions:${F1}`], "the issue recorded a free dimension and the live design, with no list at all, has none: it is removed");
+  assert.deepEqual(notRecorded(goneLive), []);
   const oldLive = compareDrawingRevisions(beforeTheRule(a.issues![0]), design);
   assert.deepEqual(notRecorded(oldLive), ["Free dimensions were not recorded in Rev A"], "only the issue is named");
   assert.equal(itemsOf(oldLive, "Free dimension", "added").length, 0);
