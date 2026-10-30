@@ -105,3 +105,10 @@ test("the import preview counts blocks and instances so a restore says what it b
   const text = JSON.stringify(preview);
   assert.match(text, /block/i);
 });
+
+test("the inspector names a selected block instance by its block, and not a deleted one", async () => {
+  const { annotationHeading } = await import("./inspectorHeading.ts");
+  const { p, id } = withBlock();
+  assert.equal(annotationHeading(p, id), "Block Tick");
+  assert.equal(annotationHeading(deleteSelection(p, [id]), id), null);
+});
