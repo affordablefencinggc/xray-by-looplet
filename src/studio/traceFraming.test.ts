@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { researchedFramingDefaults } from "./framingDefaults.ts";
 import { parseSourceBuilding, type SourceBuilding } from "./sourceBuilding.ts";
-import { assertWithinFramingLimit, boxMesh, frameTrace, FramingTooLarge, framingBatches, NothingFramed, runsFromTrace } from "./traceFraming.ts";
+import { ENGINEERED_LINTEL_DEPTH_M, LINTEL_SPAN_TABLE, lintelDepthM } from "./framingLintels.ts";
+import { assertWithinFramingLimit, boxMesh, frameTrace, FramingTooLarge, framingBatches, NothingFramed, notFramedThroughText, runsFromTrace, splitTallOpenings } from "./traceFraming.ts";
 import { WALL_FRAMING_REQUEST_SCHEMA, WallFramingError, type WallFramingRequest, type WallFramingResult } from "./wallFraming.ts";
 
 const PLAN_SHA = "a".repeat(64);
@@ -353,6 +355,152 @@ test("the over-limit message explains a plan line that counts more walls than th
   assert.match(message, /largest group here has 536/);
   assert.match(message, /at most 500/);
 });
+
+// ---- an opening taller than the wall leaves room for ---------------------------------------------------------------------------------------------------
+
+/** The engine's own lintel table (engine/python/xray/assemblies.py), read from its source so this test never trusts a copy: [max span m, depth m] rows and the depth past the table. */
+const PYTHON_ASSEMBLIES = readFileSync(new URL("../../engine/python/xray/assemblies.py", import.meta.url), "utf8");
+const PYTHON_LINTEL_ROWS = [...(/"lintel_span_table":\s*\(([\s\S]*?)\),\s*\n\s*"engineered_lintel_depth_m"/.exec(PYTHON_ASSEMBLIES)?.[1] ?? "")
+  .matchAll(/\(([\d.]+),\s*([\d.]+),\s*"([A-Za-z0-9_]+)"\)/g)].map((match) => [Number(match[1]), Number(match[2])] as const);
+const PYTHON_ENGINEERED_DEPTH = Number(/"engineered_lintel_depth_m":\s*([\d.]+)/.exec(PYTHON_ASSEMBLIES)?.[1]);
+const pythonLintel = (widthM: number) => PYTHON_LINTEL_ROWS.find(([span]) => widthM <= span + 1e-9)?.[1] ?? PYTHON_ENGINEERED_DEPTH;
+
+/** A framer that refuses what the engine refuses (wall_frame.validate_openings: a head plus its lintel above the studs), as /api/wall-framing does with HTTP 422, and records every request. */
+function strictFramer() {
+  const sent: WallFramingRequest[] = [];
+  let refusals = 0;
+  const framer = async (request: WallFramingRequest) => {
+    sent.push(request);
+    request.walls.forEach((wall, index) => {
+      for (const opening of wall.openings ?? []) {
+        const depth = pythonLintel(opening.widthM);
+        if (opening.headM + depth > request.heightM + 1e-9) {
+          refusals += 1;
+          throw new WallFramingError(`Wall ${index + 1}: ${opening.label}: its head (${opening.headM} m) plus a ${depth * 1000} mm lintel is taller than the ${request.heightM} m wall; lower the head or raise the wall height.`, "refused");
+        }
+      }
+    });
+    const result = resultForAll(request);
+    // the engine answers each wall with the openings it framed
+    return { ...result, walls: result.walls.map((wall, index) => ({ ...wall, openings: (request.walls[index]!.openings ?? []).map((opening) => ({ ...opening })) })) };
+  };
+  return { framer, sent, refusals: () => refusals };
+}
+
+/** One 7 m wall (2.7 m high, 90 mm thick) in three traced pieces: a 3.0 m roller door tagged "30-30roller door" from 1.5 to 4.5 m, its head at 2600 mm (100 mm under the wall's top,
+ * as the trace caps a door taller than the walls), and a 1.2 m window from 5.2 to 6.4 m (head 2100, sill 900). Synthetic only. */
+function sceneWithTallDoor(): SourceBuilding {
+  const piece = (id: string, x0: number, x1: number) => ({ id, category: "wall" as const, label: id, ...boxMesh(x0, 0, 0, x1, 2.7, 0.09), material: "wall", sourceRefs: [sourceRef], evidenceState: "traced" as const });
+  const gap = (id: string, label: string, x0: number, x1: number, headM: number, opening: Record<string, unknown>) =>
+    ({ id, category: "opening" as const, label, ...boxMesh(x0, headM, 0, x1, 2.7, 0.09), material: "wall", sourceRefs: [sourceRef], evidenceState: "inferred" as const, opening });
+  const objects = [
+    piece("wall-a", 0, 1.5), piece("wall-b", 4.5, 5.2), piece("wall-c", 6.4, 7),
+    gap("opening-roller", "3000 mm door", 1.5, 4.5, 2.6, { kind: "door", source: "tag", widthMm: 3000, headMm: 2600, sillMm: 0, statedWidthMm: 3000, statedHeightMm: 3000, tag: "30-30roller door" }),
+    gap("opening-window", "1200 mm window", 5.2, 6.4, 2.1, { kind: "window", source: "tag", widthMm: 1200, headMm: 2100, sillMm: 900 }),
+  ];
+  return parseSourceBuilding({
+    schema: "xray.source-building/v1", source: { name: "synthetic-plan.pdf", sha256: PLAN_SHA, pageCount: 1 }, units: "m", coordinateSystem: "Synthetic plan coordinates; metres, Y up.",
+    bounds: { min: [0, 0, 0], max: [7, 2.7, 0.09] }, materials: { wall: { color: "#d5d0c5", roughness: 0.8 } }, objects, assumptions: ["Synthetic regression geometry; no customer drawing."],
+    sourceSheets: [{ page: 1, title: "Synthetic page 1", width: 100, height: 100, role: "plan" }],
+    summary: { wallRuns: 3, openings: 2, roofFaces: 0, objects: objects.length, visibleNamedRooms: 0, method: "synthetic test", status: "synthetic" },
+  });
+}
+
+const alongX = (part: SourceBuilding["objects"][number]) => {
+  const xs = part.positions.filter((_value, index) => index % 3 === 0);
+  return [Math.min(...xs), Math.max(...xs)] as const;
+};
+
+test("an opening whose head and lintel are taller than the wall is never sent: the wall is framed either side of it and the opening is named, with no refusal (no HTTP 422)", async () => {
+  const scene = sceneWithTallDoor();
+  const { framer, sent, refusals } = strictFramer();
+  const outcome = await frameTrace(scene, researchedFramingDefaults(), framer);
+
+  // Nothing the engine would refuse is ever asked of it: no refusal, so no HTTP 422 and no "Failed to load resource" in the browser.
+  assert.equal(refusals(), 0, `the framing request carried an opening the engine refuses: ${JSON.stringify(sent.map((request) => request.walls.map((wall) => wall.openings)))}`);
+  for (const request of sent) {
+    assert.equal(request.heightM, 2.565, "the wall is not raised: the studs stay 2.7 m less the three plates");
+    for (const wall of request.walls) for (const opening of wall.openings ?? []) {
+      assert.ok(opening.headM + pythonLintel(opening.widthM) <= request.heightM + 1e-9, `${wall.label}: ${opening.label} (head ${opening.headM} m, ${opening.widthM} m wide) was sent`);
+    }
+  }
+  assert.ok(sent.some((request) => request.walls.some((wall) => (wall.openings ?? []).some((opening) => opening.widthM === 1.2 && opening.headM === 2.1 && opening.sillM === 0.9))), "the window in the same wall is still framed as drawn");
+
+  // The wall is framed either side of the door and never through it.
+  const frames = outcome.framed.scene.objects.filter((part) => part.category.startsWith("frame-"));
+  assert.ok(frames.length > 0);
+  const through = frames.filter((part) => { const [x0, x1] = alongX(part); return x1 > 1.5 + 0.001 && x0 < 4.5 - 0.001; });
+  assert.deepEqual(through.map((part) => part.label), [], "no plate, stud, noggin or lintel stands in or spans the roller door");
+  const before = frames.filter((part) => alongX(part)[1] <= 1.5 + 0.001), after = frames.filter((part) => alongX(part)[0] >= 4.5 - 0.001);
+  assert.ok(before.length > 0 && after.length > 0, "both sides of the door are framed");
+  assert.equal(before.length + after.length, frames.length);
+  assert.equal(outcome.counts.runs, 1, "one traced wall run, framed in two parts");
+  assert.equal(outcome.counts.openings, 1, "the window is the one opening framed");
+  assert.equal(outcome.counts.parts, frames.length);
+
+  // The panel names the opening: which one, its head, the wall height, the lintel, that it was not framed through, and the parts either side.
+  const named = outcome.notes.filter((note) => note.text.includes("30-30roller door"));
+  assert.equal(named.length, 1, JSON.stringify(outcome.notes));
+  const text = named[0]!.text;
+  assert.equal(named[0]!.level, "warning");
+  assert.match(text, /opening-roller/);
+  assert.match(text, /head (is )?2600 mm/);
+  assert.match(text, /290 mm lintel/);
+  assert.match(text, /2565 mm/);
+  assert.match(text, /2700 mm wall/);
+  assert.match(text, /not framed through/);
+  const sides = /(\d+) parts on one side and (\d+) on the other/.exec(text);
+  assert.ok(sides, text);
+  assert.deepEqual([Number(sides![1]), Number(sides![2])], [before.length, after.length], "the counts said are the parts built either side");
+  assert.ok(!outcome.notes.some((note) => /framed without its openings|refused it/.test(note.text)), "the wall is not framed straight through the door, and nothing was refused");
+
+  // The framing's own record says it too, and the wall keeps its traced height.
+  assert.ok(outcome.framed.scene.assumptions.some((line) => line.includes("30-30roller door") && /not framed through/.test(line)), "the framed model's record names the opening");
+  const walls = outcome.framed.scene.objects.filter((part) => part.category === "wall");
+  assert.ok(walls.every((part) => Math.max(...part.positions.filter((_value, index) => index % 3 === 1)) === 2.7), "the traced walls stay 2.7 m high");
+});
+
+test("the browser's lintel table is the engine's: every row, the depth past the table, and the depth picked at and around each span", () => {
+  assert.ok(PYTHON_LINTEL_ROWS.length >= 5, "the Python table was read");
+  assert.deepEqual(LINTEL_SPAN_TABLE.map(([span, depth]) => [span, depth]), PYTHON_LINTEL_ROWS);
+  assert.equal(ENGINEERED_LINTEL_DEPTH_M, PYTHON_ENGINEERED_DEPTH);
+  for (const width of [0.3, 0.87, 1.2, 1.2001, 1.5, 1.8, 2.4, 2.822, 3, 3.316, 3.6, 4.8, 4.801, 6, 12]) assert.equal(lintelDepthM(width), pythonLintel(width), `${width} m`);
+});
+
+test("a wall divided at a tall opening keeps each corner, junction and other opening on the part it falls in, and a side with under 100 mm of wall is said, not framed", () => {
+  const defaults = researchedFramingDefaults();
+  const traced = runsFromTrace(sceneWithTallDoor());
+  const run = { ...traced.runs[0]!, corners: ["start", "end"] as ("start" | "end")[], junctions: [0.8, 2, 6] };
+  const { runs, notFramedThrough } = splitTallOpenings([run], traced.wallHeightM, defaults);
+  assert.deepEqual(runs.map((part) => [part.id, part.partOf, round(part.a), round(part.b), part.corners, part.junctions, part.openings.map((o) => [o.id, o.atM])]), [
+    ["run-1-part-1", "run-1", 0, 1.5, ["start"], [0.8], []],
+    ["run-1-part-2", "run-1", 4.5, 7, ["end"], [1.5], [["opening-window", 0.7]]],
+  ]);
+  assert.equal(notFramedThrough.length, 1);
+  assert.deepEqual({ ...notFramedThrough[0]! }, {
+    id: "opening-roller", name: "opening-roller", runId: "run-1", runName: "Wall run 1", widthM: 3, headM: 2.6, lintelM: 0.29, studHeightM: 2.565, wallHeightM: 2.7,
+    sides: ["run-1-part-1", "run-1-part-2"], junctionsInside: 1,
+  });
+  assert.match(notFramedThroughText(notFramedThrough[0]!, () => 12), /A wall meeting it inside its width was left out of the framing\./);
+
+  // the same door at the very start of the wall: 50 mm before it is too short to frame
+  const atStart = { ...run, openings: run.openings.map((o) => (o.id === "opening-roller" ? { ...o, atM: 0.05 } : o)) };
+  const started = splitTallOpenings([atStart], traced.wallHeightM, defaults);
+  assert.deepEqual(started.runs.map((part) => [round(part.a), round(part.b), part.corners]), [[3.05, 7, ["end"]]]);
+  assert.deepEqual(started.notFramedThrough[0]!.sides, [null, "run-1-part-1"]);
+  const text = notFramedThroughText(started.notFramedThrough[0]!, () => 20);
+  assert.match(text, /none \(under 100 mm of wall there\) on one side and 20 parts on the other/);
+
+  // a wall whose openings all fit is passed on untouched
+  const ordinary = runsFromTrace(sceneWithOpening(tagged("door", 2040, 0), 2.04));
+  const kept = splitTallOpenings(ordinary.runs, ordinary.wallHeightM, defaults);
+  assert.deepEqual(kept, { runs: ordinary.runs, notFramedThrough: [] });
+  // the edge: a head whose lintel just reaches the studs is framed; one millimetre more is not
+  const at = (headMm: number) => splitTallOpenings(runsFromTrace(sceneWithOpening(tagged("door", headMm, 0), headMm / 1000)).runs, 2.7, defaults).notFramedThrough.length;
+  assert.deepEqual([at(2375), at(2376)], [0, 1], "1.5 m takes a 190 mm lintel: 2375 + 190 = 2565 fits the studs, 2376 does not");
+});
+
+const round = (value: number) => Math.round(value * 1000) / 1000;
 
 test("when no wall can be framed the error is the final kind, so the screen can leave out a Retry that cannot help", async () => {
   const refuse = async () => {
