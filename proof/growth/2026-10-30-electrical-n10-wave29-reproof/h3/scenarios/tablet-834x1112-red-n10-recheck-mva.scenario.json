@@ -1,0 +1,91 @@
+[
+  [
+    "context",
+    "default"
+  ],
+  [
+    "init-script",
+    "default",
+    "Element.prototype.requestPointerLock = function () { return Promise.reject(new DOMException('Pointer lock is disabled in automated proof', 'NotSupportedError')); };"
+  ],
+  [
+    "viewport",
+    "default",
+    "834",
+    "1112"
+  ],
+  [
+    "expect-cancelled-fetch",
+    "http://127.0.0.1:8116/api/pricing-research",
+    2,
+    "The idle supplier-availability GET may be aborted when the initial pane unmounts during this worksheet journey; no search request is sent."
+  ],
+  [
+    "navigate",
+    "default",
+    "http://127.0.0.1:8116/"
+  ],
+  [
+    "wait",
+    "default",
+    "!!document.querySelector('[data-hydration-status=ready]')",
+    "60000"
+  ],
+  [
+    "click-selector",
+    "default",
+    "nav.workflow-nav .workflow-main-tabs button:nth-child(5)"
+  ],
+  [
+    "wait",
+    "default",
+    "!!document.querySelector('details.industry-workbench')",
+    "30000"
+  ],
+  [
+    "eval",
+    "default",
+    "(()=>{const d=document.querySelector('details.industry-workbench');if(d&&!d.open)d.querySelector(':scope > summary')?.click();return !!d?.open})()"
+  ],
+  [
+    "wait",
+    "default",
+    "!!document.querySelector('select[aria-label=\"Industry worksheet\"] option[value=electrical]')",
+    "30000"
+  ],
+  [
+    "select",
+    "default",
+    "select[aria-label=\"Industry worksheet\"]",
+    "electrical"
+  ],
+  [
+    "wait",
+    "default",
+    "!!document.querySelector('form[data-electrical-worksheet=\"true\"]')",
+    "30000"
+  ],
+  [
+    "assert",
+    "default",
+    "!document.querySelector('[data-electrical-telecom]') && !document.body.innerText.includes('Telecommunications and fibre')",
+    "The review parent has no N-10 telecommunications worksheet."
+  ],
+  [
+    "eval",
+    "default",
+    "document.querySelector('[data-electrical-containment-routes]')?.scrollIntoView({block:'center'})"
+  ],
+  [
+    "screenshot",
+    "default",
+    "01-n10-absent-before.png"
+  ],
+  [
+    "errors"
+  ],
+  [
+    "dispose",
+    "default"
+  ]
+]
