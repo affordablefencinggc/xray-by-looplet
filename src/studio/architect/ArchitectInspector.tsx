@@ -30,6 +30,7 @@ import { combineSelection, designObjects } from "./selection.ts";
 import { describeAnchor, detachAnchors } from "./dimensionAnchors.ts";
 import { DraftingEditor } from "./DraftingEditor";
 import { BlocksSection } from "./BlocksSection";
+import { ParametersSection } from "./ParametersSection";
 import { curveOf } from "./draftingCurves.ts";
 import { annotationHeading } from "./inspectorHeading.ts";
 import "./designProblems.css";
@@ -376,6 +377,7 @@ export function ArchitectInspector({
       {many && onSelection && <MultiSelectionPanel project={p} ids={picked} onChange={onChange} onSelection={onSelection} deleteRequest={deleteRequest} />}
       {onSelection && picked.length > 0 && <TransformPanel project={p} ids={picked} onChange={onChange} onSelection={onSelection} />}
       <BlocksSection part="object" project={p} selection={picked} levelId={levelId} onChange={onChange} onSelection={onSelection} />
+      <ParametersSection part="object" project={p} selection={picked} levelId={levelId} onChange={onChange} onSelection={onSelection} />
       {w && (
         <>
           <TextField
@@ -842,6 +844,7 @@ export function ArchitectInspector({
         </button>
       )}
       <BlocksSection part="library" project={p} selection={picked} levelId={levelId} onChange={onChange} onSelection={onSelection} />
+      <ParametersSection part="library" project={p} selection={picked} levelId={levelId} onChange={onChange} onSelection={onSelection} />
       <details className="arch-design-tree">
         <summary>
           Design objects ({objects.length})
