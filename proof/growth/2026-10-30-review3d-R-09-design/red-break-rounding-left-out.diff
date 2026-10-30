@@ -1,0 +1,11 @@
+--- a/src/studio/designMeasurement.ts
++++ b/src/studio/designMeasurement.ts
+@@ -32,7 +32,7 @@
+ export function designMeasurementAccuracyMm(meshes: readonly MeshPrecisionInput[]): number | null {
+   const float = modelMeshPrecisionMm(meshes, 1000);
+   if (float === null) return null;
+-  return float + 2 * DESIGN_VERTEX_ROUNDING_MM * Math.sqrt(3);
++  return float;
+ }
+ 
+ /**
