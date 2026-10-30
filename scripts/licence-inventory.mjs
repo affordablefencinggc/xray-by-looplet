@@ -6,7 +6,8 @@
  *   node scripts/licence-inventory.mjs --check    exit 1 when the committed files do not match the lockfile and node_modules
  *
  * What is counted:
- * - every package package-lock.json installs as a production dependency (not dev). An optional platform package that is not installed on
+ * - every package package-lock.json installs as a production dependency (not dev; a dev-and-optional-peer one is counted, as npm installs
+ *   it with production). An optional platform package that is not installed on
  *   this machine (another operating system's binary) is listed as such with its lockfile licence, and has no notice text here;
  * - every file under public/, which is served as it is: made for X-Ray, a third-party group with the licence files beside it (pdf.js's
  *   decoders and fonts, Tesseract's OCR engine and model, the CC0 walkthrough arms), or named for review (PUBLIC_RULES).
@@ -44,7 +45,9 @@ export function productionPackages(lock, root) {
   // node_modules, so the inventory is the same on every operating system.
   const out = [];
   for (const [key, entry] of entries) {
-    if (entry.dev || entry.devOptional) continue;
+    // "devOptional" is a package a dev dependency needs and a production package takes as an optional peer: npm installs it with
+    // production (npm ls --omit=dev lists it), so it is counted (Z-05 cross-check 2026-10-30: @types/react, csstype and four others).
+    if (entry.dev) continue;
     const name = key.slice(key.lastIndexOf("node_modules/") + "node_modules/".length);
     const dir = join(root, key);
     const platform = Boolean(entry.optional);

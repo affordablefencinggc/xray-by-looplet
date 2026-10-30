@@ -24,6 +24,7 @@ function fixtureRoot() {
   pkg("engine", { version: "6.0.0", license: "MIT", optionalDependencies: { "engine-win32": "6.0.0", "engine-linux": "6.0.0" } }, { LICENSE: "engine licence" });
   pkg("engine-win32", { version: "6.0.0", license: "MIT" });
   pkg("vendors", { version: "7.0.0", license: "MIT AND ISC", author: "Vendor Co" }, { "lib-vendor/tiny/LICENSE": "ISC licence of tiny" });
+  pkg("peer-types", { version: "8.0.0", license: "MIT" }, { LICENSE: "MIT licence of peer-types" });
   const lock = { lockfileVersion: 3, packages: {
     "": { name: "app" },
     "node_modules/left-pad": { version: "1.0.0", license: "MIT" },
@@ -35,6 +36,8 @@ function fixtureRoot() {
     "node_modules/engine-win32": { version: "6.0.0", license: "MIT", optional: true },
     "node_modules/engine-linux": { version: "6.0.0", license: "MIT", optional: true },
     "node_modules/vendors": { version: "7.0.0", license: "MIT AND ISC" },
+    // An optional peer of a production package that a dev dependency also needs: npm installs it with production (npm ls --omit=dev).
+    "node_modules/peer-types": { version: "8.0.0", license: "MIT", devOptional: true },
   } };
   writeFileSync(join(root, "package-lock.json"), JSON.stringify(lock));
   return root;
@@ -46,7 +49,9 @@ test("Z-05 production packages are counted, dev ones are not, and platform binar
     const inventory = buildInventory(root);
     const names = inventory.packages.map((p) => p.name);
     assert.ok(!names.includes("dev-only"));
-    assert.deepEqual(names, ["apache-bare", "copyleft", "engine", "engine-linux", "engine-win32", "left-pad", "readme-only", "vendors"]);
+    assert.deepEqual(names, ["apache-bare", "copyleft", "engine", "engine-linux", "engine-win32", "left-pad", "peer-types", "readme-only", "vendors"]);
+    assert.equal(inventory.packages.find((p) => p.name === "peer-types").installed, true, "a dev-and-optional package npm installs with production is counted and read");
+    assert.match(renderNotices(root, inventory), /---- peer-types 8\.0\.0 \(MIT\)\n\[LICENSE\]\nMIT licence of peer-types/);
     const linux = inventory.packages.find((p) => p.name === "engine-linux");
     assert.equal(linux.installed, false);
     assert.equal(linux.platform, true, "a platform binary is described from the lockfile, the same on every operating system");
