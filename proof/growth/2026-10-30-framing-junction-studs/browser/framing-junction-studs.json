@@ -1,0 +1,1050 @@
+{
+  "schema": "xray.framing-junction-studs/v1",
+  "mode": "green",
+  "baseUrl": "http://127.0.0.1:8132/",
+  "startedAt": "2026-10-30T01:47:05.357Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "991009704c40f2915f9b0b8986bc227d17a09784",
+    "srcChanges": ""
+  },
+  "fixtures": [
+    {
+      "file": "proof/growth/2026-10-30-framing-junction-studs/fixture/Synthetic-Junction-Inside-90.pdf",
+      "sha256": "ce10cd3192f0c9cc6f95a6bcc92d8707af4a0970db83b70594933375ea97f727"
+    },
+    {
+      "file": "proof/growth/2026-10-30-framing-junction-studs/fixture/Synthetic-Junction-Inside-70.pdf",
+      "sha256": "65d81329d5d29946799ecbeee59d0172f2b2b88ce5774de1a551ea12fd4fb5f2"
+    },
+    {
+      "file": "proof/growth/2026-10-30-framing-junction-studs/fixture/Synthetic-Junction-Beside-90.pdf",
+      "sha256": "b03c3960c85b179ac891f384876e71f941c1d180c26fbfb51a7580a03f38ebf3"
+    },
+    {
+      "file": "proof/growth/2026-10-30-framing-junction-studs/fixture/Synthetic-Junction-Beside-70.pdf",
+      "sha256": "a03f12141259ac3fcd4315b4b50e12ff80c81fe0421a6a2898cd3063f81b73ca"
+    }
+  ],
+  "input": "Playwright locator clicks (CDP mouse) and keyboard typing; /api/wall-framing requests and answers, HTTP errors and console errors recorded",
+  "runs": [
+    {
+      "name": "desktop-1280x800 inside-90",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "sheet": "Synthetic-Junction-Inside-90.pdf",
+      "checks": [
+        {
+          "id": "no-422-no-console-error",
+          "pass": true,
+          "requests": [
+            {
+              "status": 200,
+              "stud": "90x45",
+              "walls": 5,
+              "error": null
+            }
+          ],
+          "httpErrors": 0,
+          "consoleErrors": 0,
+          "refusedByEngineRule": 0
+        },
+        {
+          "id": "opening-framed-other-junction-kept",
+          "pass": true,
+          "openingsSent": 3,
+          "junctionsSent": 1,
+          "button": "Framing \u00b7 705 parts"
+        },
+        {
+          "id": "junction-named-always-visible",
+          "pass": true,
+          "summaryText": "Openings and junctions framed differently from the drawing (1): 1 junction without junction studs Another wall meets Wall run 2 at 12.745 m, on the jack and king studs of 2822 mm opening (opening-2, from 10.583 m to 13.405 m): the framing rules refuse a junction there, so no junction studs were added there. The opening is framed and the wall's other junctions are kept.",
+          "notes": [
+            "Another wall meets Wall run 2 at 12.745 m, on the jack and king studs of 2822 mm opening (opening-2, from 10.583 m to 13.405 m): the framing rules refuse a junction there, so no junction studs were added there. The opening is framed and the wall's other junctions are kept."
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/inside-90-01-framed-model.png",
+          "label": "inside-90: plan sheet traced and framed, the framing button with its part count",
+          "bytes": 91684,
+          "sha256": "ce1149a8b5b42556a4307e690cce4aee9da982d400185c30379ef91b5c30086d",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/inside-90-02-summary-always-visible.png",
+          "label": "inside-90: the junction named under the model with the Framing notes still closed",
+          "bytes": 111962,
+          "sha256": "bfab71a3ce8ca018c928e001c11f6f3bdc5bdd8b2f8a7d1a8a8ed42e84333b40",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/inside-90-03-framing-notes-open.png",
+          "label": "inside-90: the Framing notes opened: the same sentence",
+          "bytes": 119595,
+          "sha256": "d7082fc79b1006a6c9e8f9662cb926161c6d9e4956e82b1abc5ad9b84d950caf",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "framing": [
+        {
+          "status": 200,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [
+                12.745
+              ],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 10.583,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-3",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-4",
+              "lengthM": 15.343,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 5.292,
+                  "widthM": 3.438,
+                  "jacksPerSide": 3
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-5",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        }
+      ],
+      "httpErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "name": "desktop-1280x800 inside-70",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "sheet": "Synthetic-Junction-Inside-70.pdf",
+      "checks": [
+        {
+          "id": "no-422-no-console-error",
+          "pass": true,
+          "requests": [
+            {
+              "status": 200,
+              "stud": "70x35",
+              "walls": 5,
+              "error": null
+            }
+          ],
+          "httpErrors": 0,
+          "consoleErrors": 0,
+          "refusedByEngineRule": 0
+        },
+        {
+          "id": "opening-framed-other-junction-kept",
+          "pass": true,
+          "openingsSent": 3,
+          "junctionsSent": 1,
+          "button": "Framing \u00b7 898 parts"
+        },
+        {
+          "id": "junction-named-always-visible",
+          "pass": true,
+          "summaryText": "Openings and junctions framed differently from the drawing (1): 1 junction without junction studs Another wall meets Wall run 2 at 12.735 m, on the jack and king studs of 2822 mm opening (opening-2, from 10.583 m to 13.405 m): the framing rules refuse a junction there, so no junction studs were added there. The opening is framed and the wall's other junctions are kept.",
+          "notes": [
+            "Another wall meets Wall run 2 at 12.735 m, on the jack and king studs of 2822 mm opening (opening-2, from 10.583 m to 13.405 m): the framing rules refuse a junction there, so no junction studs were added there. The opening is framed and the wall's other junctions are kept."
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/inside-70-01-framed-model.png",
+          "label": "inside-70: plan sheet traced and framed, the framing button with its part count",
+          "bytes": 91295,
+          "sha256": "f240cc9c90d310e3cad94b2865776f46312f8e9cf8ae4f2010e341d9f263ad1a",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/inside-70-02-summary-always-visible.png",
+          "label": "inside-70: the junction named under the model with the Framing notes still closed",
+          "bytes": 112140,
+          "sha256": "aacb1c041d1f4b14127b6c07a0f9daa84f4a67bb86c681cd5d41f7a318e7224f",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/inside-70-03-framing-notes-open.png",
+          "label": "inside-70: the Framing notes opened: the same sentence",
+          "bytes": 119823,
+          "sha256": "98a9f82539afe96d660f7a8969fc17b61c098d54a8bdb59a2aa358eba0a58b5a",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "framing": [
+        {
+          "status": 200,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [
+                12.735
+              ],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 10.583,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-3",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-4",
+              "lengthM": 15.383,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 5.292,
+                  "widthM": 3.458,
+                  "jacksPerSide": 3
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-5",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        }
+      ],
+      "httpErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "name": "desktop-1280x800 beside-90",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "sheet": "Synthetic-Junction-Beside-90.pdf",
+      "checks": [
+        {
+          "id": "no-422-no-console-error",
+          "pass": true,
+          "requests": [
+            {
+              "status": 200,
+              "stud": "90x45",
+              "walls": 5,
+              "error": null
+            }
+          ],
+          "httpErrors": 0,
+          "consoleErrors": 0,
+          "refusedByEngineRule": 0
+        },
+        {
+          "id": "opening-framed-other-junction-kept",
+          "pass": true,
+          "openingsSent": 1,
+          "junctionsSent": 1,
+          "button": "Framing \u00b7 702 parts"
+        },
+        {
+          "id": "junction-named-always-visible",
+          "pass": true,
+          "summaryText": "Openings and junctions framed differently from the drawing (1): 1 junction without junction studs Another wall meets Wall run 1 at 5.821 m, on the jack and king studs of 2822 mm opening (opening-1, from 2.822 m to 5.644 m): the framing rules refuse a junction there, so no junction studs were added there. The opening is framed and the wall's other junctions are kept.",
+          "notes": [
+            "Another wall meets Wall run 1 at 5.821 m, on the jack and king studs of 2822 mm opening (opening-1, from 2.822 m to 5.644 m): the framing rules refuse a junction there, so no junction studs were added there. The opening is framed and the wall's other junctions are kept."
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/beside-90-01-framed-model.png",
+          "label": "beside-90: plan sheet traced and framed, the framing button with its part count",
+          "bytes": 91330,
+          "sha256": "84575218220253dfd1e454b284a2a6df1fba212ac18a27e8d35cad36f9bb8902",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/beside-90-02-summary-always-visible.png",
+          "label": "beside-90: the junction named under the model with the Framing notes still closed",
+          "bytes": 110886,
+          "sha256": "9f8a32d1efeab9ee2e0325c18d169405011bf5293792471c699d6f4a7bcfcd81",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/beside-90-03-framing-notes-open.png",
+          "label": "beside-90: the Framing notes opened: the same sentence",
+          "bytes": 117904,
+          "sha256": "ebd8a076901d12152ca956c923b3a9bd1fe9949ff7d5db57d89e5511446e4839",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "framing": [
+        {
+          "status": 200,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [
+                5.821
+              ],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-3",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-4",
+              "lengthM": 15.343,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-5",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        }
+      ],
+      "httpErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "name": "desktop-1280x800 beside-70",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "sheet": "Synthetic-Junction-Beside-70.pdf",
+      "checks": [
+        {
+          "id": "no-422-no-console-error",
+          "pass": true,
+          "requests": [
+            {
+              "status": 200,
+              "stud": "70x35",
+              "walls": 5,
+              "error": null
+            }
+          ],
+          "httpErrors": 0,
+          "consoleErrors": 0,
+          "refusedByEngineRule": 0
+        },
+        {
+          "id": "opening-framed-other-junction-kept",
+          "pass": true,
+          "openingsSent": 1,
+          "junctionsSent": 1,
+          "button": "Framing \u00b7 903 parts"
+        },
+        {
+          "id": "junction-named-always-visible",
+          "pass": true,
+          "summaryText": "Openings and junctions framed differently from the drawing (1): 1 junction without junction studs Another wall meets Wall run 1 at 5.75 m, on the jack and king studs of 2822 mm opening (opening-1, from 2.822 m to 5.644 m): the framing rules refuse a junction there, so no junction studs were added there. The opening is framed and the wall's other junctions are kept.",
+          "notes": [
+            "Another wall meets Wall run 1 at 5.75 m, on the jack and king studs of 2822 mm opening (opening-1, from 2.822 m to 5.644 m): the framing rules refuse a junction there, so no junction studs were added there. The opening is framed and the wall's other junctions are kept."
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/beside-70-01-framed-model.png",
+          "label": "beside-70: plan sheet traced and framed, the framing button with its part count",
+          "bytes": 91666,
+          "sha256": "101eec558d047d52a3318e8fd489ea3825f7f21354783107106c2afe95ac813a",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/beside-70-02-summary-always-visible.png",
+          "label": "beside-70: the junction named under the model with the Framing notes still closed",
+          "bytes": 111275,
+          "sha256": "54400ff94b2fca7c7bd59b22f330b191f299b9a3cf67dbce782c67e9d44f4d15",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/beside-70-03-framing-notes-open.png",
+          "label": "beside-70: the Framing notes opened: the same sentence",
+          "bytes": 118618,
+          "sha256": "94b418ec5e59e28eec30e6ce092733cb0fe7789e2b5594559f61a899c4770b9f",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "framing": [
+        {
+          "status": 200,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [
+                5.75
+              ],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-3",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-4",
+              "lengthM": 15.383,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-5",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        }
+      ],
+      "httpErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "name": "tablet-834x1112 inside-90",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "sheet": "Synthetic-Junction-Inside-90.pdf",
+      "checks": [
+        {
+          "id": "no-422-no-console-error",
+          "pass": true,
+          "requests": [
+            {
+              "status": 200,
+              "stud": "90x45",
+              "walls": 5,
+              "error": null
+            }
+          ],
+          "httpErrors": 0,
+          "consoleErrors": 0,
+          "refusedByEngineRule": 0
+        },
+        {
+          "id": "opening-framed-other-junction-kept",
+          "pass": true,
+          "openingsSent": 3,
+          "junctionsSent": 1,
+          "button": "Framing \u00b7 705 parts"
+        },
+        {
+          "id": "junction-named-always-visible",
+          "pass": true,
+          "summaryText": "Openings and junctions framed differently from the drawing (1): 1 junction without junction studs Another wall meets Wall run 2 at 12.745 m, on the jack and king studs of 2822 mm opening (opening-2, from 10.583 m to 13.405 m): the framing rules refuse a junction there, so no junction studs were added there. The opening is framed and the wall's other junctions are kept.",
+          "notes": [
+            "Another wall meets Wall run 2 at 12.745 m, on the jack and king studs of 2822 mm opening (opening-2, from 10.583 m to 13.405 m): the framing rules refuse a junction there, so no junction studs were added there. The opening is framed and the wall's other junctions are kept."
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/inside-90-01-framed-model.png",
+          "label": "inside-90: plan sheet traced and framed, the framing button with its part count",
+          "bytes": 93583,
+          "sha256": "d1b25146b778f691c011a2e8f7f61f74a4d14e8eb0373075b237ac8888d7fa79",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/inside-90-02-summary-always-visible.png",
+          "label": "inside-90: the junction named under the model with the Framing notes still closed",
+          "bytes": 132271,
+          "sha256": "ba036d20ec921a0d87b94a5c89b42c1fda75f7a5bb81a4292032559b3edf0ac6",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/inside-90-03-framing-notes-open.png",
+          "label": "inside-90: the Framing notes opened: the same sentence",
+          "bytes": 140425,
+          "sha256": "982953d6fc3fb281081cd329ab40ad99046d39b84b7776b624294ff7522de336",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "framing": [
+        {
+          "status": 200,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [
+                12.745
+              ],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 10.583,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-3",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-4",
+              "lengthM": 15.343,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 5.292,
+                  "widthM": 3.438,
+                  "jacksPerSide": 3
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-5",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        }
+      ],
+      "httpErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "name": "tablet-834x1112 inside-70",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "sheet": "Synthetic-Junction-Inside-70.pdf",
+      "checks": [
+        {
+          "id": "no-422-no-console-error",
+          "pass": true,
+          "requests": [
+            {
+              "status": 200,
+              "stud": "70x35",
+              "walls": 5,
+              "error": null
+            }
+          ],
+          "httpErrors": 0,
+          "consoleErrors": 0,
+          "refusedByEngineRule": 0
+        },
+        {
+          "id": "opening-framed-other-junction-kept",
+          "pass": true,
+          "openingsSent": 3,
+          "junctionsSent": 1,
+          "button": "Framing \u00b7 898 parts"
+        },
+        {
+          "id": "junction-named-always-visible",
+          "pass": true,
+          "summaryText": "Openings and junctions framed differently from the drawing (1): 1 junction without junction studs Another wall meets Wall run 2 at 12.735 m, on the jack and king studs of 2822 mm opening (opening-2, from 10.583 m to 13.405 m): the framing rules refuse a junction there, so no junction studs were added there. The opening is framed and the wall's other junctions are kept.",
+          "notes": [
+            "Another wall meets Wall run 2 at 12.735 m, on the jack and king studs of 2822 mm opening (opening-2, from 10.583 m to 13.405 m): the framing rules refuse a junction there, so no junction studs were added there. The opening is framed and the wall's other junctions are kept."
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/inside-70-01-framed-model.png",
+          "label": "inside-70: plan sheet traced and framed, the framing button with its part count",
+          "bytes": 93306,
+          "sha256": "f02dd9cebb7f2e11123cf9abe70377ed3ee4a86b3808144e5528c6f43ffa88e5",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/inside-70-02-summary-always-visible.png",
+          "label": "inside-70: the junction named under the model with the Framing notes still closed",
+          "bytes": 132336,
+          "sha256": "cc0de65f8700c3c8253c25ebb19f5fd6b9d898f4040fce3adeab1a003cf97ae0",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/inside-70-03-framing-notes-open.png",
+          "label": "inside-70: the Framing notes opened: the same sentence",
+          "bytes": 140484,
+          "sha256": "39ae651779ee7e063f67f8f9ff586d0cba40e456ba51d48212cf5ef4967a4306",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "framing": [
+        {
+          "status": 200,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [
+                12.735
+              ],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 10.583,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-3",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-4",
+              "lengthM": 15.383,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 5.292,
+                  "widthM": 3.458,
+                  "jacksPerSide": 3
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-5",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        }
+      ],
+      "httpErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "name": "tablet-834x1112 beside-90",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "sheet": "Synthetic-Junction-Beside-90.pdf",
+      "checks": [
+        {
+          "id": "no-422-no-console-error",
+          "pass": true,
+          "requests": [
+            {
+              "status": 200,
+              "stud": "90x45",
+              "walls": 5,
+              "error": null
+            }
+          ],
+          "httpErrors": 0,
+          "consoleErrors": 0,
+          "refusedByEngineRule": 0
+        },
+        {
+          "id": "opening-framed-other-junction-kept",
+          "pass": true,
+          "openingsSent": 1,
+          "junctionsSent": 1,
+          "button": "Framing \u00b7 702 parts"
+        },
+        {
+          "id": "junction-named-always-visible",
+          "pass": true,
+          "summaryText": "Openings and junctions framed differently from the drawing (1): 1 junction without junction studs Another wall meets Wall run 1 at 5.821 m, on the jack and king studs of 2822 mm opening (opening-1, from 2.822 m to 5.644 m): the framing rules refuse a junction there, so no junction studs were added there. The opening is framed and the wall's other junctions are kept.",
+          "notes": [
+            "Another wall meets Wall run 1 at 5.821 m, on the jack and king studs of 2822 mm opening (opening-1, from 2.822 m to 5.644 m): the framing rules refuse a junction there, so no junction studs were added there. The opening is framed and the wall's other junctions are kept."
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/beside-90-01-framed-model.png",
+          "label": "beside-90: plan sheet traced and framed, the framing button with its part count",
+          "bytes": 93546,
+          "sha256": "14f951ea8cf4482adf9f3ffe2f6bd10d4a4ddedb473aefb033793f75b75008f6",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/beside-90-02-summary-always-visible.png",
+          "label": "beside-90: the junction named under the model with the Framing notes still closed",
+          "bytes": 130909,
+          "sha256": "2a212a39043a115bc0bf9061cecda24581346a9bd3edc5f4ba988d177af160e4",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/beside-90-03-framing-notes-open.png",
+          "label": "beside-90: the Framing notes opened: the same sentence",
+          "bytes": 138461,
+          "sha256": "f95945f4582bb2e105f29c384c6dd2e452b50e1ad138457d5f4527309299d17d",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "framing": [
+        {
+          "status": 200,
+          "heightM": 2.565,
+          "studSize": "90x45",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [
+                5.821
+              ],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-3",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-4",
+              "lengthM": 15.343,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-5",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        }
+      ],
+      "httpErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "name": "tablet-834x1112 beside-70",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "sheet": "Synthetic-Junction-Beside-70.pdf",
+      "checks": [
+        {
+          "id": "no-422-no-console-error",
+          "pass": true,
+          "requests": [
+            {
+              "status": 200,
+              "stud": "70x35",
+              "walls": 5,
+              "error": null
+            }
+          ],
+          "httpErrors": 0,
+          "consoleErrors": 0,
+          "refusedByEngineRule": 0
+        },
+        {
+          "id": "opening-framed-other-junction-kept",
+          "pass": true,
+          "openingsSent": 1,
+          "junctionsSent": 1,
+          "button": "Framing \u00b7 903 parts"
+        },
+        {
+          "id": "junction-named-always-visible",
+          "pass": true,
+          "summaryText": "Openings and junctions framed differently from the drawing (1): 1 junction without junction studs Another wall meets Wall run 1 at 5.75 m, on the jack and king studs of 2822 mm opening (opening-1, from 2.822 m to 5.644 m): the framing rules refuse a junction there, so no junction studs were added there. The opening is framed and the wall's other junctions are kept.",
+          "notes": [
+            "Another wall meets Wall run 1 at 5.75 m, on the jack and king studs of 2822 mm opening (opening-1, from 2.822 m to 5.644 m): the framing rules refuse a junction there, so no junction studs were added there. The opening is framed and the wall's other junctions are kept."
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/beside-70-01-framed-model.png",
+          "label": "beside-70: plan sheet traced and framed, the framing button with its part count",
+          "bytes": 93961,
+          "sha256": "bc56d0a5d5778ece9e51dc9a85ba8572d8aabc24883f5bc409082ef9d06a3420",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/beside-70-02-summary-always-visible.png",
+          "label": "beside-70: the junction named under the model with the Framing notes still closed",
+          "bytes": 130773,
+          "sha256": "a35ea6a262a6be070cfa3838d181c518a44390cbcdfa0a01cafaf0bfe196c7bd",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/beside-70-03-framing-notes-open.png",
+          "label": "beside-70: the Framing notes opened: the same sentence",
+          "bytes": 138435,
+          "sha256": "e345bfb5ef7b058d9ef5f53649a5f23319f5c956f894c09144f0f43265418942",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "framing": [
+        {
+          "status": 200,
+          "heightM": 2.595,
+          "studSize": "70x35",
+          "error": null,
+          "walls": [
+            {
+              "id": "run-1",
+              "lengthM": 22.578,
+              "junctions": [],
+              "openings": [
+                {
+                  "atM": 2.822,
+                  "widthM": 2.822,
+                  "jacksPerSide": 1
+                }
+              ],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-2",
+              "lengthM": 22.578,
+              "junctions": [
+                5.75
+              ],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-3",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-4",
+              "lengthM": 15.383,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            },
+            {
+              "id": "run-5",
+              "lengthM": 15.523,
+              "junctions": [],
+              "openings": [],
+              "refusedByEngineRule": false
+            }
+          ]
+        }
+      ],
+      "httpErrors": [],
+      "consoleErrors": []
+    }
+  ],
+  "finishedAt": "2026-10-30T01:48:00.208Z"
+}
