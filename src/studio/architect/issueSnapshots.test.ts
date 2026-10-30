@@ -359,6 +359,7 @@ test("the issued-versus-model check says free dimensions were not measured when 
   const result = checkIssuedDrawings(later);
   assert.equal(result.status, "agree", "a free dimension drawn since is not a difference the check can measure: it is not called added");
   assert.equal(notes(later).length, 1, "it says so in a note");
+  assert.equal(notes(later)[0].state, "note", "a note, not a difference: the panel counts differing findings");
   assert.match(notes(later)[0].message, /Free dimensions were not measured: this issue did not record its free-dimension list\./);
   assert.doesNotMatch(result.findings.map((f) => f.message).join(" "), /added/);
   const none = revise(old, { ...old, designRevision: "B" });
