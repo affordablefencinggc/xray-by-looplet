@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import type { ArchitectProject } from "./model";
 import { addOffsetWall, addParameter, addRectangleRoom, constraintOn, deleteParameter, describeConstraint, parameterNamed, parameterUse, removeConstraint, setParameter } from "./parameters.ts";
 import "./parametersSection.css";
@@ -6,15 +6,18 @@ import "./parametersSection.css";
 const typed = (text: string) => (text.trim() === "" ? Number.NaN : Number(text));
 const shown = (n: number) => String(Math.round(n * 1e6) / 1e6);
 
-/** One parameter's value, in millimetres: taken when the field is left or Enter is pressed. */
-function ValueRow({ label, value, onTake }: { label: string; value: number; onTake: (v: number) => void }) {
+/**
+ * One parameter's value, in millimetres: taken when the field is left or Enter is pressed. A refused value stays in the box, marked invalid and described by the refusal (as the inspector's other number fields do), only for
+ * as long as the refusal is shown: any change to the design (`revision`) puts the stored value back.
+ */
+function ValueRow({ label, value, revision, refusalId, onTake }: { label: string; value: number; revision: number; refusalId?: string; onTake: (v: number) => void }) {
   const [text, setText] = useState(shown(value));
-  useEffect(() => setText(shown(value)), [value]);
+  useEffect(() => setText(shown(value)), [value, revision]);
   const take = () => { if (typed(text) !== value) onTake(typed(text)); };
   return (
     <label className="arch-field">
       {label} mm
-      <input value={text} inputMode="decimal" aria-label={`Parameter ${label} mm`} onChange={(event) => setText(event.target.value)} onBlur={take} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); take(); } }} />
+      <input value={text} inputMode="decimal" aria-label={`Parameter ${label} mm`} aria-invalid={refusalId ? true : undefined} aria-describedby={refusalId} onChange={(event) => setText(event.target.value)} onBlur={take} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); take(); } }} />
     </label>
   );
 }
@@ -28,19 +31,22 @@ export function ParametersSection({ project, selection, levelId, onChange, onSel
   const parameters = project.parameters ?? [], constraints = project.constraints ?? [];
   const wall = selection.length === 1 ? project.walls.find((w) => w.id === selection[0]) : undefined;
   const driver = wall ? constraintOn(project, wall.id) : undefined;
-  const [open, setOpen] = useState(false), [message, setMessage] = useState<{ text: string; revision: number } | null>(null);
+  const [open, setOpen] = useState(false), [message, setMessage] = useState<{ text: string; revision: number; field?: string } | null>(null), alertId = useId();
   const [name, setName] = useState(""), [value, setValue] = useState("");
   const [cornerX, setCornerX] = useState("0"), [cornerY, setCornerY] = useState("0"), [widthName, setWidthName] = useState("Width"), [widthValue, setWidthValue] = useState("4000"), [depthName, setDepthName] = useState("Depth"), [depthValue, setDepthValue] = useState("3000");
   const [gapName, setGapName] = useState("Gap"), [gapValue, setGapValue] = useState("1000"), [side, setSide] = useState<"left" | "right">("left");
   useEffect(() => setMessage(null), [selection.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
   if (part === "object" && !driver) return null;
 
-  function run(make: () => ArchitectProject, then?: () => void) {
+  /** Make a change; a refusal is kept with the revision it was made at (and the parameter whose box holds the refused value, if one does). */
+  function run(make: () => ArchitectProject, then?: () => void, field?: string) {
     let next: ArchitectProject;
-    try { next = make(); } catch (failure) { setMessage({ text: failure instanceof Error ? failure.message : String(failure), revision: project.revision }); return; }
-    if (onChange(next)) { setMessage(null); then?.(); } else setMessage({ text: "The change was not made. The reason is shown with the drawing.", revision: project.revision });
+    try { next = make(); } catch (failure) { setMessage({ text: failure instanceof Error ? failure.message : String(failure), revision: project.revision, field }); return; }
+    if (onChange(next)) { setMessage(null); then?.(); } else setMessage({ text: "The change was not made. The reason is shown with the drawing.", revision: project.revision, field });
   }
-  const alert = message && message.revision === project.revision && <p role="alert" className="arch-parameters-message">{message.text}</p>;
+  const shownMessage = message && message.revision === project.revision ? message : null;
+  const alert = shownMessage && <p role="alert" id={alertId} className="arch-parameters-message">{shownMessage.text}{shownMessage.field ? " What you typed is still in the box." : ""}</p>;
+  const valueRow = (name: string, value: number) => <ValueRow key={name} label={name} value={value} revision={project.revision} refusalId={shownMessage?.field === name ? alertId : undefined} onTake={(v) => run(() => setParameter(project, name, v), undefined, name)} />;
   const usedBy = driver ? [...(driver.kind === "rectangle" ? [driver.widthParam, driver.depthParam] : [driver.distanceParam])] : [];
 
   if (part === "object")
@@ -48,7 +54,7 @@ export function ParametersSection({ project, selection, levelId, onChange, onSel
       <section className="arch-parameters arch-parameters-driven" aria-label="Driven wall" data-testid="driven-wall">
         {alert}
         <p>This wall is driven by {describeConstraint(driver!)}. Its ends follow the parameters: change them here, or remove the constraint to edit the wall freely.</p>
-        {usedBy.map((n) => { const param = parameterNamed(project, n); return param ? <ValueRow key={n} label={n} value={param.value} onTake={(v) => run(() => setParameter(project, n, v))} /> : null; })}
+        {usedBy.map((n) => { const param = parameterNamed(project, n); return param ? valueRow(n, param.value) : null; })}
         <button type="button" disabled={disabled} onClick={() => run(() => removeConstraint(project, driver!.id))}>Remove constraint</button>
       </section>
     );
@@ -60,7 +66,7 @@ export function ParametersSection({ project, selection, levelId, onChange, onSel
       <p>A parameter is a named dimension in millimetres. A rectangle room and an offset wall can be driven by parameters: change one and the walls follow. Slabs, roofs, room tags, drawn shapes and dimensions are not driven.</p>
       {parameters.map((p) => (
         <div key={p.id} className="arch-parameters-row" data-testid="parameter-row">
-          <ValueRow label={p.name} value={p.value} onTake={(v) => run(() => setParameter(project, p.name, v))} />
+          {valueRow(p.name, p.value)}
           <span>{parameterUse(project, p.name)} {parameterUse(project, p.name) === 1 ? "constraint" : "constraints"}</span>
           <button type="button" disabled={disabled} aria-label={`Delete parameter ${p.name}`} onClick={() => run(() => deleteParameter(project, p.name))}>Delete</button>
         </div>
