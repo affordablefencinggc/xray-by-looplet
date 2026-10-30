@@ -126,6 +126,7 @@ console.log(JSON.stringify({
   branch,
   testedIntegrationPin: integrationPin,
   testedCheckoutCommit: checkoutPin,
+  verificationHead: head,
   captures: captures.length,
   focusedTests: "94/94",
   sourceTests: "5635 passed, 1 skipped, 0 failed of 5636",
