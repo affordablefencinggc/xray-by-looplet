@@ -91,6 +91,16 @@ try {
       await framingButton.click(); const shown = flat(await framingButton.innerText());
       toggled = { hidden, shown, pressed: await framingButton.getAttribute("aria-pressed") };
     }
+    // The framing itself in 3D: the roof hidden with its Object kind button and the model's Plan view from above (real clicks), so each door shows as a break in the
+    // framed wall. (Hiding the roof is a view filter; the roof itself is not changed.)
+    const model3d = page.locator('section[aria-label="Generated wall framing 3D model"]');
+    if (await model3d.count()) {
+      await page.getByRole("button", { name: "Hide Roof", exact: true }).first().click();
+      await model3d.getByRole("button", { name: "Plan", exact: true }).click();
+      await page.waitForTimeout(700);
+      await model3d.locator("canvas").first().evaluate((e) => e.scrollIntoView({ block: "center" })); await page.waitForTimeout(500);
+      await shot("01b-framing-plan-view.png", "The generated wall framing from above (Plan view): the walls framed, with a break at each roller door and the window framed in its wall");
+    }
 
     // The Framing notes, opened with a click on their summary.
     const notesBox = page.getByTestId("live-trace-framing-notes");
@@ -119,7 +129,7 @@ try {
       await page.waitForTimeout(400);
       const footer = page.locator('section[aria-label="Generated wall framing 3D model"] footer');
       inspector = { stud: besideWall.firstStud, wall: besideWall.id, text: flat(await footer.innerText()).slice(0, 1600) };
-      await footer.evaluate((e) => e.scrollIntoView({ block: "center" })); await page.waitForTimeout(300);
+      await footer.evaluate((e) => e.scrollIntoView({ block: "start" })); await page.waitForTimeout(300);
       await shot("03-part-beside-the-door.png", `Stud ${besideWall.firstStud} picked by its tag: the part inspector says it is framing for the wall part beside the roller door, not framed through`);
     }
 
