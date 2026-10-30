@@ -47,6 +47,24 @@ const taxOn = (net: bigint, taxPercent: number | null, taxBasis: string) => {
 };
 
 type Merged = { currency: string; taxBasis: string; taxPercent: number | null; decimals: number; count: number; components: ComposedComponent[]; conversions: ComposedConversion[] };
+/** A component before its group's precision is known: converted amounts in its own decimals (toDecimals). */
+type Part = { component: Omit<ComposedComponent, "convertedBaseMinor" | "convertedMinor">; convertedBase: bigint; converted: bigint };
+type Gathered = Omit<Merged, "decimals" | "components"> & { parts: Part[] };
+/**
+ * Codex A finding 12 (2026-10-29): one currency and tax group is ONE group whatever precision its sources keep (a price book keeps 0 to 4
+ * decimals, a preliminary 2, a reviewed conversion its own). The group is composed at the finest of them; every component's converted
+ * amounts are carried up to it exactly (times a power of ten), so nothing is rounded twice and tax is taken once on the whole net.
+ * toDecimals stays the precision the component was converted at (a reviewed conversion still rounds where it was reviewed to).
+ */
+function atFinest(entry: Gathered): Merged {
+  const decimals = Math.max(...entry.parts.map(p => p.component.toDecimals));
+  const up = (minor: bigint, from: number) => minor * 10n ** BigInt(decimals - from);
+  return { currency: entry.currency, taxBasis: entry.taxBasis, taxPercent: entry.taxPercent, decimals, count: entry.count, conversions: entry.conversions,
+    // The same keys in the same order as before, so a record composed from one precision is byte for byte what it was.
+    components: entry.parts.map(({ component: c, convertedBase, converted }) => ({ currency: c.currency, fromDecimals: c.fromDecimals, baseMinor: c.baseMinor, escalatedMinor: c.escalatedMinor,
+      convertedBaseMinor: Number(up(convertedBase, c.toDecimals)), convertedMinor: Number(up(converted, c.toDecimals)), rate: c.rate, toDecimals: c.toDecimals,
+      ...(c.preliminary ? { preliminary: true as const, items: c.items } : {}) })) };
+}
 
 export function composeEstimate(library: PriceBookLibrary, targetCurrency: string | null = null): ComposedEstimate {
   const current = priceBookLibrarySchema.parse(library);
@@ -65,7 +83,7 @@ export function composeEstimate(library: PriceBookLibrary, targetCurrency: strin
     const { minor, basis } = amounts.get(item.id)!;
     entry.base += minor; entry.escalated += minor; entry.items!.push({ label: item.label, basis, minor: Number(minor) }); sources.set(key, entry);
   }
-  const merged = new Map<string, Merged>();
+  const merged = new Map<string, Gathered>();
   const unconverted: ComposedEstimate["unconverted"] = [];
   for (const source of sources.values()) {
     let currency = source.currency, decimals = source.decimals, convertedBase = source.base, converted = source.escalated, rate: string | null = null;
@@ -80,13 +98,14 @@ export function composeEstimate(library: PriceBookLibrary, targetCurrency: strin
         conversions.push({ id: conversion.id, from: conversion.from, to: conversion.to, rate: conversion.rate, source: conversion.source, effectiveDate: conversion.effectiveDate, reviewedBy: conversion.reviewedBy });
       }
     }
-    const component: ComposedComponent = { currency: source.currency, fromDecimals: source.decimals, baseMinor: Number(source.base), escalatedMinor: Number(source.escalated),
-      convertedBaseMinor: Number(convertedBase), convertedMinor: Number(converted), rate, toDecimals: decimals, ...(source.preliminary ? { preliminary: true as const, items: source.items } : {}) };
-    const key = JSON.stringify([currency, source.taxBasis, source.taxPercent, decimals]);
-    const entry = merged.get(key) ?? { currency, taxBasis: source.taxBasis, taxPercent: source.taxPercent, decimals, count: 0, components: [], conversions: [] };
-    entry.count += source.count; entry.components.push(component); entry.conversions.push(...conversions); merged.set(key, entry);
+    const component: Part["component"] = { currency: source.currency, fromDecimals: source.decimals, baseMinor: Number(source.base), escalatedMinor: Number(source.escalated),
+      rate, toDecimals: decimals, ...(source.preliminary ? { preliminary: true as const, items: source.items } : {}) };
+    // One group per currency and tax treatment: the precision a source keeps is not part of the key (finding 12).
+    const key = JSON.stringify([currency, source.taxBasis, source.taxPercent]);
+    const entry = merged.get(key) ?? { currency, taxBasis: source.taxBasis, taxPercent: source.taxPercent, count: 0, parts: [], conversions: [] };
+    entry.count += source.count; entry.parts.push({ component, convertedBase, converted }); entry.conversions.push(...conversions); merged.set(key, entry);
   }
-  return { targetCurrency, groups: [...merged.values()].map(entry => buildGroup(entry, adjustments)), unconverted };
+  return { targetCurrency, groups: [...merged.values()].map(entry => buildGroup(atFinest(entry), adjustments)), unconverted };
 }
 
 function buildGroup(entry: Merged, a: EstimateAdjustments): ComposedGroup {
@@ -120,7 +139,11 @@ export function lineTotalsAreTheEstimate(totals: readonly { currency: string; am
 export function verifyComposedGroup(group: ComposedGroup): boolean {
   let converted = 0n;
   for (const c of group.components) {
-    const expected = c.rate === null ? BigInt(c.escalatedMinor) : convertMinor(BigInt(c.escalatedMinor), c.fromDecimals, c.rate, c.toDecimals);
+    // A component is in its own precision (toDecimals: its source's, or its reviewed conversion's) carried up exactly to the group's (finding 12).
+    // A group recorded before that keeps every component at the group's own precision, so the factor is one and it is checked as before.
+    if (!Number.isInteger(c.toDecimals) || c.toDecimals < 0 || c.toDecimals > group.decimals || (c.rate === null && c.toDecimals !== c.fromDecimals)) return false;
+    const own = c.rate === null ? BigInt(c.escalatedMinor) : convertMinor(BigInt(c.escalatedMinor), c.fromDecimals, c.rate, c.toDecimals);
+    const expected = own * 10n ** BigInt(group.decimals - c.toDecimals);
     if (BigInt(c.convertedMinor) !== expected) return false;
     converted += expected;
   }

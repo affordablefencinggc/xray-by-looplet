@@ -145,3 +145,20 @@ test("a scenario whose base line was later removed reports the problem instead o
   assert.equal(s.rows.length, 0, "no figure is shown for a scenario that no longer applies");
   assert.equal(compareScenarios(lib, "AUD").base[0].total, total(lib));
 });
+
+test("finding 12: a scenario that adds a line kept to three decimals is compared with the base in one group at three decimals, exactly", () => {
+  // Base: 10 x AUD 1.00 kept to two decimals, tax excluded 10%: 11.00. The option adds 3 x AUD 0.333 from a book kept to three decimals.
+  let lib = emptyPriceBookLibrary("job-e11-precision");
+  lib = appendPriceBookRevision(lib, book("AUD", 1), "Two-decimal book", null, makeId, NOW);
+  lib = addPricedLine(lib, lib.books[0].id, 1, 2, "10", makeId, NOW);
+  lib = appendPriceBookRevision(lib, { ...book("AUD", 0.333), metadata: { ...book("AUD", 0.333).metadata, amountDecimals: 3 } }, "Three-decimal book", null, makeId, NOW);
+  lib = addScenario(lib, { name: "Fine option", kind: "option", reason: "Client option", source: "Synthetic request R-3", omits: [],
+    adds: [{ bookId: lib.books[1].id, bookRevision: 1, sourceLine: 2, quantity: "3" }] }, makeId, NOW);
+  const { base: baseGroups, scenarios: [s] } = compareScenarios(lib, "AUD");
+  assert.equal(s.groups.length, 1, "the option composes as one AUD group");
+  // With the option: 10.000 + 0.999 = 10.999, tax 1.0999 -> 1.100, total 12.099. The base 11.00 is 11.000 at three decimals.
+  assert.equal(s.groups[0].total, "12.099");
+  assert.deepEqual(s.rows.map(r => ({ currency: r.currency, decimals: r.decimals, base: r.base, scenario: r.scenario, delta: r.delta, deltaMinor: r.deltaMinor })),
+    [{ currency: "AUD", decimals: 3, base: "11.000", scenario: "12.099", delta: "1.099", deltaMinor: 1099 }]);
+  assert.equal(baseGroups[0].total, "11.00", "the base is untouched and keeps its own two decimals");
+});

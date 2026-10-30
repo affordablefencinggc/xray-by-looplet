@@ -59,7 +59,10 @@ function rows(base: ComposedGroup[], other: ComposedGroup[]): ScenarioRow[] {
   const a = toTotals(base), b = toTotals(other), out: ScenarioRow[] = [];
   for (const key of new Set([...a.keys(), ...b.keys()])) {
     const x = a.get(key), y = b.get(key), g = (x ?? y)!;
-    const baseMinor = x?.totalMinor ?? 0, scenarioMinor = y?.totalMinor ?? 0, decimals = g.decimals;
+    // A scenario can add a line kept to more decimals than the base's, and its group is then composed at those (Codex A finding 12): both
+    // totals are compared at the finer precision, carried up exactly.
+    const decimals = Math.max(x?.decimals ?? 0, y?.decimals ?? 0), up = (t: ComposedGroup | undefined) => t ? t.totalMinor * 10 ** (decimals - t.decimals) : 0;
+    const baseMinor = up(x), scenarioMinor = up(y);
     out.push({ key, currency: g.currency, decimals, baseMinor, scenarioMinor, deltaMinor: scenarioMinor - baseMinor, base: format(baseMinor, decimals), scenario: format(scenarioMinor, decimals), delta: format(scenarioMinor - baseMinor, decimals) });
   }
   return out;

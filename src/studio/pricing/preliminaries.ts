@@ -34,14 +34,17 @@ const groupKey = (p: Pick<Preliminary, "currency" | "taxBasis" | "taxPercent">) 
 const normal = (text: string) => text.trim().replace(/\s+/g, " ").toLowerCase();
 const groupName = (p: Pick<Preliminary, "currency" | "taxBasis" | "taxPercent">) => `${p.currency}, ${p.taxBasis === "exclusive" ? `tax excluded ${p.taxPercent}%` : "tax included"}`;
 
-/** E-15: the measured base of each currency and tax group, after escalation and before conversion and the adjustments. Preliminaries are not in it. */
-function measuredBases(library: PriceBookLibrary): Map<string, MeasuredBase | "mixed"> {
-  const bases = new Map<string, MeasuredBase | "mixed">();
+/**
+ * E-15: the measured base of each currency and tax group, after escalation and before conversion and the adjustments. Preliminaries are not in it.
+ * Lines kept to different decimal places are summed exactly at the finest of them (Codex A finding 12: a group is one group whatever precision
+ * its lines keep; a percentage over them was refused, and one added before a finer line joined fell silently to 0.00).
+ */
+function measuredBases(library: PriceBookLibrary): Map<string, MeasuredBase> {
+  const bases = new Map<string, MeasuredBase>();
   for (const line of escalatedWorksheet(library).lines) {
-    const key = groupKey(line as Pick<Preliminary, "currency" | "taxBasis" | "taxPercent">), seen = bases.get(key);
-    if (seen === "mixed") continue;
-    if (seen && seen.decimals !== line.decimals) { bases.set(key, "mixed"); continue; }
-    bases.set(key, { minor: (seen?.minor ?? 0n) + BigInt(line.escalatedMinor), decimals: line.decimals });
+    const key = groupKey(line as Pick<Preliminary, "currency" | "taxBasis" | "taxPercent">), seen = bases.get(key) ?? { minor: 0n, decimals: line.decimals };
+    const decimals = Math.max(seen.decimals, line.decimals), up = (minor: bigint, from: number) => minor * 10n ** BigInt(decimals - from);
+    bases.set(key, { minor: up(seen.minor, seen.decimals) + up(BigInt(line.escalatedMinor), line.decimals), decimals });
   }
   return bases;
 }
@@ -54,7 +57,7 @@ export function preliminaryAmounts(library: PriceBookLibrary): Map<string, Preli
       out.set(item.id, { minor: preliminaryMinor(item), basis: item.kind === "fixed" ? "fixed" : `${item.weeklyRate} per week x ${item.weeks} weeks` });
       continue;
     }
-    const found = bases.get(groupKey(item)), base = found === "mixed" || !found ? { minor: 0n, decimals: 2 } : found;
+    const base = bases.get(groupKey(item)) ?? { minor: 0n, decimals: 2 };
     out.set(item.id, { minor: preliminaryMinor(item, base), basis: `${item.percent}% of measured ${item.currency} ${formatMinor(base.minor, base.decimals)}` });
   }
   return out;
@@ -70,7 +73,6 @@ export function addPreliminary(library: PriceBookLibrary, input: PreliminaryInpu
   let base: MeasuredBase | undefined;
   if (item.kind === "percent-of-measured") {
     const found = measuredBases(current).get(groupKey(item));
-    if (found === "mixed") throw Error(`The measured lines in ${groupName(item)} use different decimal places, so a percentage of them is not taken. Use a fixed amount.`);
     if (!found || found.minor <= 0n) throw Error(`No measured lines are priced in ${groupName(item)}, so a percentage has nothing to apply to.`);
     base = found;
   }
