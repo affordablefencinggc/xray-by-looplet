@@ -329,3 +329,29 @@ test("quote PDF: a wrapped label keeps 8 pt clear of the amount column from its 
     assert.ok(line.right > amount.x - 8 - 12, `"${line.text}" ends at ${line.right.toFixed(2)}: the line is filled to within a word of the limit`);
   }
 });
+
+test("quote PDF: a wrapped label is never split from its amount or pushed under the bottom margin, wherever the breakdown meets the end of a page", async () => {
+  const { quoteDraftPdf } = await import("./quotePdf.ts");
+  const { addPreliminary } = await import("./preliminaries.ts");
+  const PERCENT_LABEL = "Scaffolding allowance for the full perimeter of the two storey building including erection, scaffold tags, weekly inspections, edge protection, a loading bay, adjustments as work proceeds, dismantling";
+  // Each extra measured line moves the breakdown 16 pt down the page, so 1 to 40 lines bring the two- and three-line labels to every offset from the page end.
+  let checked = 0;
+  for (let n = 1; n <= 40; n++) {
+    let lib = library([["AUD", 100, "1"]]);
+    for (let i = 2; i <= n; i++) lib = addPricedLine(lib, lib.books[0].id, 1, 2, String(i), makeId, "2026-10-22T00:00:00.000Z");
+    lib = addPreliminary(lib, { label: LONG_LABEL, kind: "fixed", currency: "AUD", taxBasis: "exclusive", taxPercent: 10, amount: "500.00", source: "Synthetic", notInMeasuredRates: true }, makeId, "2027-01-02T00:00:00.000Z");
+    lib = addPreliminary(lib, { label: PERCENT_LABEL, kind: "percent-of-measured", currency: "AUD", taxBasis: "exclusive", taxPercent: 10, percent: "3.33", source: "Synthetic", notInMeasuredRates: true }, makeId, "2027-01-02T00:00:00.000Z");
+    const runs = await breakdownGeometry(await quoteDraftPdf(issueQuote(lib, details(`Q-PAGE-${n}`), null, now, makeId, seal()).issuedQuotes!.at(-1)!));
+    const body = runs.filter(r => !/^Issued quote Q-PAGE-\d+ - page \d+ of \d+$/.test(r.text));
+    const low = body.filter(r => r.y < 48 + 30 - 0.01);
+    assert.deepEqual(low.map(r => `p${r.page} y ${r.y.toFixed(1)} "${r.text.slice(0, 30)}"`), [], `${n} lines: nothing is drawn under the bottom margin`);
+    for (const [start, end, lines] of [["of which: Temporary", "(fixed)", 2], ["of which: Scaffolding", "AUD ", 3]] as const) {
+      const first = body.find(r => r.text.startsWith(start))!, amount = body.find(r => r.page === first.page && Math.abs(r.y - first.y) < 0.5 && r.x > 400);
+      const last = body.find(r => r.page === first.page && Math.abs(r.x - first.x) < 0.5 && Math.abs(first.y - 13 * (lines - 1) - r.y) < 0.5);
+      assert.ok(amount, `${n} lines: "${start}" has its amount on its first line`);
+      assert.ok(last && last.text.includes(end), `${n} lines: the ${lines}-line label "${start}..." ends on the same page, ${13 * (lines - 1)} pt under its first line`);
+      checked++;
+    }
+  }
+  assert.equal(checked, 80);
+});
