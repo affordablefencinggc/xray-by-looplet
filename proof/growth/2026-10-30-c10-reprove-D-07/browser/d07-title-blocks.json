@@ -1,0 +1,322 @@
+{
+  "schema": "xray.d07.title-blocks/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "startedAt": "2026-10-30T10:05:36.800Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "62a6a4e97be844ee75f72426f9604e686752682a",
+    "srcChanges": ""
+  },
+  "input": "Playwright locator clicks and real keyboard typing (CDP input, pointerType mouse); the exported PDF is read with pdfjs-dist",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "linked-fields-update",
+          "pass": true,
+          "before": "Courtyard studio / demonstration",
+          "name": "Harbourview Residence",
+          "address": "12 Example Street, Sampleton QLD 4000",
+          "number": "A-101 / REV B / A3",
+          "texts": [
+            "D01",
+            "W01",
+            "D02",
+            "STUDIO",
+            "34.31 m² | P 23.43 m",
+            "CL 2.700 m",
+            "WORKSHOP",
+            "16.79 m² | P 17.43 m",
+            "CL 2.700 m",
+            "6000",
+            "9000",
+            "6000",
+            "2",
+            "A",
+            "A",
+            "Harbourview Residence",
+            "12 Example Street, Sampleton QLD 4000",
+            "DESIGN REVIEW / not for construction",
+            "A-101 / REV B / A3",
+            "Model revision 5 / print at 100%",
+            "0 — 5 m / 1:"
+          ]
+        },
+        {
+          "id": "long-values-fit-a3",
+          "pass": true,
+          "name": "Harbourview Residence Stage Two Extension With Detached Studio And Pool Pavilion And Retaining Works And Landscaped Terraces To…",
+          "address": "Unit 12, Level 3, 1234 Very Long Example Boulevard Extension, Sampleton Heights, Queensland 4000, Australia, Lot 15 on SP123456, Local Government Area of Exampleshire Regional Council, Parish of Sampleton, County…",
+          "nameRight": 685.2904663085938,
+          "numberLeft": 738.7222290039062,
+          "paperRight": 1004
+        },
+        {
+          "id": "pdf-export-a3",
+          "pass": true,
+          "file": "sheet-a3.pdf",
+          "pdfSha256": "acd994ac5026e492e5046da5f3f8eac15e6dee8716c0b1930ba0006a1d5d01dc",
+          "pages": 1,
+          "pageSize": [
+            1191,
+            842
+          ],
+          "name": "Harbourview Residence Stage Two Extension With Detached Studio And Pool Pavilion And Retaining Works And Landscaped Terraces To The R...",
+          "address": "Unit 12, Level 3, 1234 Very Long Example Boulevard Extension, Sampleton Heights, Queensland 4000, Australia, Lot 15 on SP123456, Local Government Area of Exampleshire Regional Council, Parish of Sampleton, County of Examplel...",
+          "number": "A-101 | REV B | A3"
+        },
+        {
+          "id": "long-values-fit-a1",
+          "pass": true,
+          "paperWidth": 841,
+          "name": "Harbourview Residence Stage Two Extension With Detached Studio And Pool Pavilion And Retaining Works And Landscaped Terraces To The Rear Boundary",
+          "address": "Unit 12, Level 3, 1234 Very Long Example Boulevard Extension, Sampleton Heights, Queensland 4000, Australia, Lot 15 on SP123456, Local Government Area of Exampleshire Regional Council, Parish of Sampleton, County of Exampleland, Registered Plan Reference 987654321 and 123456789"
+        },
+        {
+          "id": "pdf-export-a1",
+          "pass": true,
+          "file": "sheet-a1.pdf",
+          "pdfSha256": "4c090fc347293b5fe3a75f5553317a32b6a5b6639406b229a29700a27ae19e4c",
+          "pages": 1,
+          "pageSize": [
+            2384,
+            1684
+          ],
+          "name": "Harbourview Residence Stage Two Extension With Detached Studio And Pool Pavilion And Retaining Works And Landscaped Terraces To The Rear Boundary",
+          "address": "Unit 12, Level 3, 1234 Very Long Example Boulevard Extension, Sampleton Heights, Queensland 4000, Australia, Lot 15 on SP123456, Local Government Area of Exampleshire Regional Council, Parish of Sampleton, County of Exampleland, Registered Plan Reference 987654321 and 123456789",
+          "number": "A-101 | REV B | A1"
+        },
+        {
+          "id": "reload",
+          "pass": true,
+          "name": "Harbourview Residence",
+          "address": "12 Example Street, Sampleton QLD 4000",
+          "number": "A-101 / REV B / A3"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-short-values.png",
+          "label": "Short project name and address appear in full in the title block",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 69179,
+          "sha256": "1684a3e0929df4a4eef51cfd9e7bd216155974c52b96c3c29d5424bb9d507a52",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-long-values-a3.png",
+          "label": "Long name and address shortened with an ellipsis on A3; nothing runs into the sheet number",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 73853,
+          "sha256": "2b5c13dd98f3ee8e6d5afcc771f0283a43b4780981b13a5ea3f09a346779b1bc",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-long-values-a1.png",
+          "label": "On A1 the same long values show more text and still stay clear of the sheet number",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 61215,
+          "sha256": "49702f981aa049e890d148e348dd6a269c42ed1a1931bc84948bf0287c8c3c2e",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-restored.png",
+          "label": "Short values restored: the fields return to full text",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 69157,
+          "sha256": "be24e9f8be96264015f82168e44a9be2d2e40e884354347495ab1b1c18752cd1",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/05-after-reload.png",
+          "label": "After reload the title block still shows the saved name, address and number",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 69142,
+          "sha256": "ed68c0a861fe40a24260d1db0fd5a88d3f5107fd5a7c1949fb1a63111e135f48",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "linked-fields-update",
+          "pass": true,
+          "before": "Courtyard studio / demonstration",
+          "name": "Harbourview Residence",
+          "address": "12 Example Street, Sampleton QLD 4000",
+          "number": "A-101 / REV B / A3",
+          "texts": [
+            "D01",
+            "W01",
+            "D02",
+            "STUDIO",
+            "34.31 m² | P 23.43 m",
+            "CL 2.700 m",
+            "WORKSHOP",
+            "16.79 m² | P 17.43 m",
+            "CL 2.700 m",
+            "6000",
+            "9000",
+            "6000",
+            "2",
+            "A",
+            "A",
+            "Harbourview Residence",
+            "12 Example Street, Sampleton QLD 4000",
+            "DESIGN REVIEW / not for construction",
+            "A-101 / REV B / A3",
+            "Model revision 5 / print at 100%",
+            "0 — 5 m / 1:"
+          ]
+        },
+        {
+          "id": "long-values-fit-a3",
+          "pass": true,
+          "name": "Harbourview Residence Stage Two Extension With Detached Studio And Pool Pavilion And Retaining Works And Landscaped Terraces To…",
+          "address": "Unit 12, Level 3, 1234 Very Long Example Boulevard Extension, Sampleton Heights, Queensland 4000, Australia, Lot 15 on SP123456, Local Government Area of Exampleshire Regional Council, Parish of Sampleton, County…",
+          "nameRight": 398.71277618408203,
+          "numberLeft": 431.52081298828125,
+          "paperRight": 558
+        },
+        {
+          "id": "pdf-export-a3",
+          "pass": true,
+          "file": "sheet-a3.pdf",
+          "pdfSha256": "b92be14e91134a04e5c71777a55c92fdd8f8217ae0cea0ad07cdbbb60e11e2ce",
+          "pages": 1,
+          "pageSize": [
+            1191,
+            842
+          ],
+          "name": "Harbourview Residence Stage Two Extension With Detached Studio And Pool Pavilion And Retaining Works And Landscaped Terraces To The R...",
+          "address": "Unit 12, Level 3, 1234 Very Long Example Boulevard Extension, Sampleton Heights, Queensland 4000, Australia, Lot 15 on SP123456, Local Government Area of Exampleshire Regional Council, Parish of Sampleton, County of Examplel...",
+          "number": "A-101 | REV B | A3"
+        },
+        {
+          "id": "long-values-fit-a1",
+          "pass": true,
+          "paperWidth": 841,
+          "name": "Harbourview Residence Stage Two Extension With Detached Studio And Pool Pavilion And Retaining Works And Landscaped Terraces To The Rear Boundary",
+          "address": "Unit 12, Level 3, 1234 Very Long Example Boulevard Extension, Sampleton Heights, Queensland 4000, Australia, Lot 15 on SP123456, Local Government Area of Exampleshire Regional Council, Parish of Sampleton, County of Exampleland, Registered Plan Reference 987654321 and 123456789"
+        },
+        {
+          "id": "pdf-export-a1",
+          "pass": true,
+          "file": "sheet-a1.pdf",
+          "pdfSha256": "6b96c2074d8fe1015229ebaa48409b756460969ff8d4cbef0f53787b1eecd594",
+          "pages": 1,
+          "pageSize": [
+            2384,
+            1684
+          ],
+          "name": "Harbourview Residence Stage Two Extension With Detached Studio And Pool Pavilion And Retaining Works And Landscaped Terraces To The Rear Boundary",
+          "address": "Unit 12, Level 3, 1234 Very Long Example Boulevard Extension, Sampleton Heights, Queensland 4000, Australia, Lot 15 on SP123456, Local Government Area of Exampleshire Regional Council, Parish of Sampleton, County of Exampleland, Registered Plan Reference 987654321 and 123456789",
+          "number": "A-101 | REV B | A1"
+        },
+        {
+          "id": "reload",
+          "pass": true,
+          "name": "Harbourview Residence",
+          "address": "12 Example Street, Sampleton QLD 4000",
+          "number": "A-101 / REV B / A3"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-short-values.png",
+          "label": "Short project name and address appear in full in the title block",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 93527,
+          "sha256": "696521523ad9c0b4ff9b53b98cc8b2ae080c18e200eb48228728edeae01f7d1f",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-long-values-a3.png",
+          "label": "Long name and address shortened with an ellipsis on A3; nothing runs into the sheet number",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 97398,
+          "sha256": "9224f4a9beeb9957bf42668c13ac0589712f4bea0748bd64c00539702b569e65",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-long-values-a1.png",
+          "label": "On A1 the same long values show more text and still stay clear of the sheet number",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 88365,
+          "sha256": "44fb5806f2066014aab2a0f2eda1511cc72b26d993076f4620c8a18e9de5c75f",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-restored.png",
+          "label": "Short values restored: the fields return to full text",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 93554,
+          "sha256": "f2a93fbe650a808d86f3e126ace3b4fd140dcea44e24ef867fbecd39d2491e33",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/05-after-reload.png",
+          "label": "After reload the title block still shows the saved name, address and number",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 93554,
+          "sha256": "f2a93fbe650a808d86f3e126ace3b4fd140dcea44e24ef867fbecd39d2491e33",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-30T10:06:14.258Z"
+}

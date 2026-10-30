@@ -1,0 +1,170 @@
+baseline: pass 35, fail 0
+RED  a turn is applied in the opposite sense: 3 tests failing
+      - an instance is inserted with a place, a turn and a scale, its values start as the block's defaults, and its shapes are the definition's turned, scaled
+      - an arc keeps its sense and turns with the instance; a polyline and a spline are placed point by point
+      - an INSERT carries the instance's place, scale, turn and attribute values, and a point of the block lands where the design puts it
+RED  the scale does not apply to a point: 3 tests failing
+      - an instance is inserted with a place, a turn and a scale, its values start as the block's defaults, and its shapes are the definition's turned, scaled
+      - exploding an instance turns it back into drafted shapes at its place, turn and scale, with new identities on its level and layer, and says its attribu
+      - an INSERT carries the instance's place, scale, turn and attribute values, and a point of the block lands where the design puts it
+RED  a circle's radius is not scaled: 2 tests failing
+      - an instance is inserted with a place, a turn and a scale, its values start as the block's defaults, and its shapes are the definition's turned, scaled
+      - exploding an instance turns it back into drafted shapes at its place, turn and scale, with new identities on its level and layer, and says its attribu
+RED  an arc is not turned with its instance: 1 tests failing
+      - an arc keeps its sense and turns with the instance; a polyline and a spline are placed point by point
+RED  an attribute shows no default: 4 tests failing
+      - an instance is inserted with a place, a turn and a scale, its values start as the block's defaults, and its shapes are the definition's turned, scaled
+      - redefining a block from other shapes updates every instance, and each instance keeps the values it was given for the tags that remain
+      - an instance draws as its shapes, each mark carrying the instance's id, with its attribute values as text; a hidden layer hides it
+      - a re-created earlier issue draws the blocks it was issued with, whatever the design has done to them since
+RED  the plan's extent leaves out an instance's shapes: 1 tests failing
+      - the plan's extent includes an instance's shapes
+RED  two blocks may share a name: 1 tests failing
+      - a design with blocks saves and reads back as it was; a bad record is refused with a sentence
+RED  an instance may hold a value for a tag the block does not define: 1 tests failing
+      - a design with blocks saves and reads back as it was; a bad record is refused with a sentence
+RED  a block's tags may repeat: 1 tests failing
+      - the rules that are easy to forget each refuse in their own words: a tag used twice (when making a block and in a stored design), shapes on two levels,
+RED  a tag may be used twice when a block is made: 1 tests failing
+      - the rules that are easy to forget each refuse in their own words: a tag used twice (when making a block and in a stored design), shapes on two levels,
+RED  shapes on two levels make one block: 1 tests failing
+      - the rules that are easy to forget each refuse in their own words: a tag used twice (when making a block and in a stored design), shapes on two levels,
+RED  a wall may be part of a block: 2 tests failing
+      - a block refuses what it cannot hold, with a sentence naming it: walls, openings, slabs, roofs, room tags, dimensions, grids; nothing selected; a name 
+      - redefining a block from other shapes updates every instance, and each instance keeps the values it was given for the tags that remain
+RED  a block may take a name already used: 1 tests failing
+      - a block refuses what it cannot hold, with a sentence naming it: walls, openings, slabs, roofs, room tags, dimensions, grids; nothing selected; a name 
+RED  shapes are not measured from the base point: 9 tests failing
+      - a block is defined from the selected drafted shapes around a base point: shapes are kept relative to it, and the originals are replaced by one instanc
+      - an instance is inserted with a place, a turn and a scale, its values start as the block's defaults, and its shapes are the definition's turned, scaled
+      - an arc keeps its sense and turns with the instance; a polyline and a spline are placed point by point
+      - redefining a block from other shapes updates every instance, and each instance keeps the values it was given for the tags that remain
+      - exploding an instance turns it back into drafted shapes at its place, turn and scale, with new identities on its level and layer, and says its attribu
+      - an instance is a selectable object: its kind and label, in the Design objects list, taken by a click on any of its marks and by a rectangle that holds
+      - the DXF writes each definition as a BLOCK with its shapes and one ATTDEF per attribute, and the shapes of an instance are not written as loose entitie
+      - an INSERT carries the instance's place, scale, turn and attribute values, and a point of the block lands where the design puts it
+      - an unchanged drawing restores the design with its blocks exactly; a changed block makes it read as geometry, with the blocks read back
+RED  making a block leaves the shapes in the drawing: 20 tests failing
+      - a block is defined from the selected drafted shapes around a base point: shapes are kept relative to it, and the originals are replaced by one instanc
+      - redefining a block from other shapes updates every instance, and each instance keeps the values it was given for the tags that remain
+      - an attribute value is set by tag, refused for a tag the block does not have or a value that is too long, and keeps the value typed
+      - a block definition is deleted only when nothing uses it, and an instance on a layer keeps the layer
+      - a design with blocks saves and reads back as it was; a bad record is refused with a sentence
+      - the rules that are easy to forget each refuse in their own words: a tag used twice (when making a block and in a stored design), shapes on two levels,
+      - a redefinition takes the shapes it was made from out of the drawing unless they are kept, and an exploded instance keeps the layer it was on
+      - an instance draws as its shapes, each mark carrying the instance's id, with its attribute values as text; a hidden layer hides it
+      - an instance is a selectable object: its kind and label, in the Design objects list, taken by a click on any of its marks and by a rectangle that holds
+      - move, turn, scale and copy carry an instance: its place moves, its turn and scale add up, and a copy has a new identity and its own values
+      - Undo and Redo name the block steps, and an earlier design with no blocks reads exactly as it did
+      - the import preview counts blocks and instances so a restore says what it brings
+      - the inspector names a selected block instance by its block, and not a deleted one
+      - redefining a block is named as that even when it takes its shapes out of the drawing, and making a block is still add block
+      - an instance on a hidden layer is out of the design the plan's snaps and picks see, and the import preview names the blocks of a design
+      - an issue freezes the block definitions and instances as copies, stores neither key for a design without blocks, and reads back as recorded
+      - a re-created earlier issue draws the blocks it was issued with, whatever the design has done to them since
+      - the revision delta lists block instances added, removed and changed, and a definition that changed, each in a sentence
+      - the issued-versus-model check counts a block instance added after the issue, or a definition changed, as a difference
+      - the DXF writes each definition as a BLOCK with its shapes and one ATTDEF per attribute, and the shapes of an instance are not written as loose entitie
+RED  a redefinition drops the values of the instances: 1 tests failing
+      - redefining a block from other shapes updates every instance, and each instance keeps the values it was given for the tags that remain
+RED  a redefinition keeps values of tags the block no longer has: 1 tests failing
+      - redefining a block from other shapes updates every instance, and each instance keeps the values it was given for the tags that remain
+RED  a redefinition leaves the shapes it used in the drawing: 1 tests failing
+      - a redefinition takes the shapes it was made from out of the drawing unless they are kept, and an exploded instance keeps the layer it was on
+RED  a scale out of range is accepted when inserting: 1 tests failing
+      - the rules that are easy to forget each refuse in their own words: a tag used twice (when making a block and in a stored design), shapes on two levels,
+RED  a block can be put on a level the design does not have: 1 tests failing
+      - the rules that are easy to forget each refuse in their own words: a tag used twice (when making a block and in a stored design), shapes on two levels,
+RED  an attribute the block does not define can be set: 1 tests failing
+      - the rules that are easy to forget each refuse in their own words: a tag used twice (when making a block and in a stored design), shapes on two levels,
+RED  an exploded instance loses its layer: 1 tests failing
+      - a redefinition takes the shapes it was made from out of the drawing unless they are kept, and an exploded instance keeps the layer it was on
+RED  an exploded instance stays: 1 tests failing
+      - exploding an instance turns it back into drafted shapes at its place, turn and scale, with new identities on its level and layer, and says its attribu
+RED  a block that instances use can be deleted: 1 tests failing
+      - a block definition is deleted only when nothing uses it, and an instance on a layer keeps the layer
+RED  a turn does not turn an instance: 1 tests failing
+      - move, turn, scale and copy carry an instance: its place moves, its turn and scale add up, and a copy has a new identity and its own values
+RED  a scale does not scale an instance: 1 tests failing
+      - move, turn, scale and copy carry an instance: its place moves, its turn and scale add up, and a copy has a new identity and its own values
+RED  a copy of an instance has no values: 1 tests failing
+      - move, turn, scale and copy carry an instance: its place moves, its turn and scale add up, and a copy has a new identity and its own values
+RED  deleting a selection leaves the instances: 3 tests failing
+      - deleting an instance takes it and only it: the definition stays, and removeEntity agrees
+      - Undo and Redo name the block steps, and an earlier design with no blocks reads exactly as it did
+      - the inspector names a selected block instance by its block, and not a deleted one
+RED  an instance is labelled without its block's name: 1 tests failing
+      - an instance is a selectable object: its kind and label, in the Design objects list, taken by a click on any of its marks and by a rectangle that holds
+RED  an instance is not on a drawing layer: 1 tests failing
+      - an instance on a hidden layer is out of the design the plan's snaps and picks see, and the import preview names the blocks of a design
+RED  the plan's bounds leave out the blocks: 1 tests failing
+      - the plan's extent includes an instance's shapes
+RED  Undo does not name a redefinition: 1 tests failing
+      - redefining a block is named as that even when it takes its shapes out of the drawing, and making a block is still add block
+RED  removing an entity leaves its block instances: 8 tests failing
+      - deleting an instance takes it and only it: the definition stays, and removeEntity agrees
+      - the DXF writes each definition as a BLOCK with its shapes and one ATTDEF per attribute, and the shapes of an instance are not written as loose entitie
+      - an INSERT carries the instance's place, scale, turn and attribute values, and a point of the block lands where the design puts it
+      - an unchanged drawing restores the design with its blocks exactly; a changed block makes it read as geometry, with the blocks read back
+      - a block read from a changed file is drawn where the file put it: the instance's shapes equal the original design's
+      - an INSERT that a block cannot hold is named and left out: a different scale in x and y, a mirrored one, an unknown block
+      - the conversion reports say what each format does with blocks: IFC does not carry them, the DXF and DWG keep them as blocks, the sheet PDF draws them
+      - a changed file with blocks does not call its INSERTs skipped entities: they are read as block instances
+RED  an issue does not freeze the block definitions: 4 tests failing
+      - an issue freezes the block definitions and instances as copies, stores neither key for a design without blocks, and reads back as recorded
+      - a re-created earlier issue draws the blocks it was issued with, whatever the design has done to them since
+      - the revision delta lists block instances added, removed and changed, and a definition that changed, each in a sentence
+      - the issued-versus-model check counts a block instance added after the issue, or a definition changed, as a difference
+RED  an issue does not freeze the block instances: 4 tests failing
+      - an issue freezes the block definitions and instances as copies, stores neither key for a design without blocks, and reads back as recorded
+      - a re-created earlier issue draws the blocks it was issued with, whatever the design has done to them since
+      - the revision delta lists block instances added, removed and changed, and a definition that changed, each in a sentence
+      - the issued-versus-model check counts a block instance added after the issue, or a definition changed, as a difference
+RED  the frozen blocks are shared with the design, not copied: 1 tests failing
+      - an issue freezes the block definitions and instances as copies, stores neither key for a design without blocks, and reads back as recorded
+RED  a re-created issue leaves its blocks out: 1 tests failing
+      - a re-created earlier issue draws the blocks it was issued with, whatever the design has done to them since
+RED  the delta does not compare block instances: 1 tests failing
+      - the revision delta lists block instances added, removed and changed, and a definition that changed, each in a sentence
+RED  an issue with no blocks is read as not recorded: 1 tests failing
+      - a design whose issue froze no blocks compares as having none, never as unavailable
+RED  the issued-versus-model check ignores block instances: 2 tests failing
+      - the issued-versus-model check counts a block instance added after the issue, or a definition changed, as a difference
+      - the issued-versus-model check sees a block definition that changed with its instances as they were (an attribute's default)
+RED  the issued-versus-model check ignores block definitions: 1 tests failing
+      - the issued-versus-model check sees a block definition that changed with its instances as they were (an attribute's default)
+RED  an INSERT's turn is written in the wrong sense: 3 tests failing
+      - an INSERT carries the instance's place, scale, turn and attribute values, and a point of the block lands where the design puts it
+      - an unchanged drawing restores the design with its blocks exactly; a changed block makes it read as geometry, with the blocks read back
+      - a block read from a changed file is drawn where the file put it: the instance's shapes equal the original design's
+RED  an INSERT is written at the wrong height: 3 tests failing
+      - an INSERT carries the instance's place, scale, turn and attribute values, and a point of the block lands where the design puts it
+      - an unchanged drawing restores the design with its blocks exactly; a changed block makes it read as geometry, with the blocks read back
+      - a block read from a changed file is drawn where the file put it: the instance's shapes equal the original design's
+RED  a turn read from a file is in the wrong sense: 2 tests failing
+      - an unchanged drawing restores the design with its blocks exactly; a changed block makes it read as geometry, with the blocks read back
+      - a block read from a changed file is drawn where the file put it: the instance's shapes equal the original design's
+RED  unevenly scaled INSERTs are read as blocks: 1 tests failing
+      - an INSERT that a block cannot hold is named and left out: a different scale in x and y, a mirrored one, an unknown block
+RED  mirrored INSERTs are read as blocks: 1 tests failing
+      - an INSERT that a block cannot hold is named and left out: a different scale in x and y, a mirrored one, an unknown block
+RED  the values of an INSERT are not read back: 1 tests failing
+      - an unchanged drawing restores the design with its blocks exactly; a changed block makes it read as geometry, with the blocks read back
+RED  no ATTDEF is written: 2 tests failing
+      - the DXF writes each definition as a BLOCK with its shapes and one ATTDEF per attribute, and the shapes of an instance are not written as loose entitie
+      - an unchanged drawing restores the design with its blocks exactly; a changed block makes it read as geometry, with the blocks read back
+RED  no ATTRIB is written: 2 tests failing
+      - an INSERT carries the instance's place, scale, turn and attribute values, and a point of the block lands where the design puts it
+      - an unchanged drawing restores the design with its blocks exactly; a changed block makes it read as geometry, with the blocks read back
+RED  a block edited in the file is taken for the design's own: 1 tests failing
+      - an unchanged drawing restores the design with its blocks exactly; a changed block makes it read as geometry, with the blocks read back
+RED  the instance's shapes are written loose as well: 1 tests failing
+      - the DXF writes each definition as a BLOCK with its shapes and one ATTDEF per attribute, and the shapes of an instance are not written as loose entitie
+RED  an INSERT is named as a skipped entity: 1 tests failing
+      - a changed file with blocks does not call its INSERTs skipped entities: they are read as block instances
+RED  the IFC report does not say blocks are lost: 1 tests failing
+      - the conversion reports say what each format does with blocks: IFC does not carry them, the DXF and DWG keep them as blocks, the sheet PDF draws them
+RED  the import preview does not count blocks: 1 tests failing
+      - an instance on a hidden layer is out of the design the plan's snaps and picks see, and the import preview names the blocks of a design
+restored: pass 35, fail 0
+all 54 mutations were caught
