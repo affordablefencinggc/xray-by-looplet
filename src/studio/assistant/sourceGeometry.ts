@@ -1,3 +1,4 @@
+import { safeErrorText } from '../../lib/credentialShapes.ts';
 import { z } from 'zod';
 import type { PlanBinary } from '../documentContract.ts';
 import { hashAttachment } from './attachmentFiles.ts';
@@ -21,7 +22,7 @@ export async function readSourceGeometry(source: PlanBinary, args: z.infer<typeo
   const response = await fetcher('/api/source-geometry', { method: 'POST', headers: { 'Content-Type': 'application/json' },
     signal: AbortSignal.timeout(50000), body: JSON.stringify({ pdfBase64: btoa(binary), sha256: source.sha256, page: args.page, region: args.region, offset: args.offset, minimumLengthPt: args.minimumLengthPt, scaleSegmentId: args.scaleSegmentId, knownLengthMm: args.knownLengthMm }) });
   const result = await response.json();
-  if (!response.ok) throw Error(result.error || 'Python source extraction failed; no guessed fallback was used.');
+  if (!response.ok) throw Error(safeErrorText(result.error, 'Python source extraction failed; no guessed fallback was used.'));
   if (result.sourceSha256 !== source.sha256 || result.page !== args.page || result.schema !== 'xray.assistant-source-geometry/v1') throw Error('Source geometry result identity mismatch.');
   const { image, ...geometry } = result;
   if (image?.mimeType !== 'image/png' || typeof image.data !== 'string' || !image.data.startsWith('iVBORw0KGgo')) throw Error('Source geometry image is unavailable.');

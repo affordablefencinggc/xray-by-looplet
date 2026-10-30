@@ -175,6 +175,11 @@ test("a needs-scale answer is an ordinary state, not a failure, and carries the 
     generatePlanTrace(source, null, undefined, async () => Response.json({ error: "Plan tracing failed." }, { status: 422 })),
     (error: unknown) => !(error instanceof PlanTraceNeedsScale) && /Plan tracing failed/.test(String((error as Error).message)),
   );
+  // Z-08: the engine's own words are shown, with any credential-shaped piece in them replaced.
+  await assert.rejects(
+    generatePlanTrace(source, null, undefined, async () => Response.json({ error: "Plan tracing failed: api_key=PlantedEngineKey0123456789abcdef" }, { status: 500 })),
+    (error: unknown) => error instanceof Error && error.message === "Plan tracing failed: api_key=[redacted]",
+  );
 });
 
 test("a typed wall thickness is sent with the request only when there is one, and a thickness the reader cannot use never leaves the browser", async () => {
