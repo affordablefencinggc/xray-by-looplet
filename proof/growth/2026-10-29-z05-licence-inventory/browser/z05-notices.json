@@ -1,0 +1,131 @@
+{
+  "schema": "xray.z05.notices/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "green",
+  "startedAt": "2026-10-30T01:29:05.177Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "94e1c80e7d1e941b618fe965b60c8f3b1f644ca0",
+    "subject": "fix(z05): only a platform package (one the lockfile marks for some systems with os or cpu, or one bundled inside such a package) is described from the lockfile through the package that installs it; an optional package that installs everywhere (@napi-rs/canvas, pg-cloudflare) is read from node_modules and carries its own licence file. Before, both were called \"Platform binary installed by pdfjs-dist / pg; its licence and notice are that package's\", which was false for @napi-rs/canvas (MIT, under Apache-2.0 pdfjs-dist). A platform package now says its lockfile licence and whether it is the same as its parent's; one that differs is listed under Needs review (none in this lockfile: all 67 match). Notices regenerated: 462 packages, 67 platform, 393 read from node_modules. Test first: red, green, red again with the old rule",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "found": {
+        "tabUrl": "/third-party-notices.txt",
+        "status": 200,
+        "firstLine": "X-Ray by Looplet: third-party software notices",
+        "packagesLine": "Packages: 462 production packages, of which 67 are optional platform packages described from the lockfile (each operating system installs its own).",
+        "mentionsLockfile": true,
+        "sample": [
+          "react 19.2.8 | MIT",
+          "pdfjs-dist 6.3.289 | Apache-2.0",
+          "three 0.185.1 | MIT",
+          "zod 4.5.4 | MIT"
+        ],
+        "nonAscii": {
+          "arms": "PSX First Person Arms - Drillimpact",
+          "armsReadsAsWritten": true,
+          "quotes": true,
+          "mojibake": false
+        },
+        "publicSection": true,
+        "needsReview": 8
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "found": {
+        "tabUrl": "/third-party-notices.txt",
+        "status": 200,
+        "firstLine": "X-Ray by Looplet: third-party software notices",
+        "packagesLine": "Packages: 462 production packages, of which 67 are optional platform packages described from the lockfile (each operating system installs its own).",
+        "mentionsLockfile": true,
+        "sample": [
+          "react 19.2.8 | MIT",
+          "pdfjs-dist 6.3.289 | Apache-2.0",
+          "three 0.185.1 | MIT",
+          "zod 4.5.4 | MIT"
+        ],
+        "nonAscii": {
+          "arms": "PSX First Person Arms - Drillimpact",
+          "armsReadsAsWritten": true,
+          "quotes": true,
+          "mojibake": false
+        },
+        "publicSection": true,
+        "needsReview": 8
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "Settings > About this build with the Third-party software notices link",
+      "file": "runs/desktop-1280x800/01-about-notices-link.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 142750,
+      "sha256": "c2bfab880cbfe9375335a16a277343d7003711ee51e9124d7a583a2323af5855"
+    },
+    {
+      "kind": "the notices file opened from the link, in a new tab",
+      "file": "runs/desktop-1280x800/02-notices-opened.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 80724,
+      "sha256": "7ac060758e51b4fe8d1ea36fb2aa2cf1dbad27f575f7b7293b73faa954dc41b2"
+    },
+    {
+      "kind": "Settings > About this build with the Third-party software notices link",
+      "file": "runs/tablet-834x1112/01-about-notices-link.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 175871,
+      "sha256": "7535ccbf68ff1483ae757b64cf09ca655fe5623fe99ffba2240912ed870e5285"
+    },
+    {
+      "kind": "the notices file opened from the link, in a new tab",
+      "file": "runs/tablet-834x1112/02-notices-opened.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 95961,
+      "sha256": "f1d96aaa3f59f3a69fbf411cca541e3dd3ee4b3d083ba39f9b29a6791bd5a771"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "inventory": {
+    "packages": 462,
+    "problems": 8,
+    "lockfileSha256": "899a59d57330f019676be866b1319634900af8c44b299af3d6137ddd2ea36597",
+    "lockfileNow": "899a59d57330f019676be866b1319634900af8c44b299af3d6137ddd2ea36597"
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "finishedAt": "2026-10-30T01:29:22.288Z"
+}

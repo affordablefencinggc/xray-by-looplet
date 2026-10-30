@@ -248,3 +248,80 @@ it("includes industry drafts in impact fingerprints and preserves uncaptured old
   assert.ok(stale.blockingIssues.some(message => message.includes("stale")));
   assert.equal(f.raw.get(key), draft(3));
 });
+
+// ---------------------------------------------------------------- B-09, Codex A finding 9: the restore preview's words for absent records
+import { readFileSync } from "node:fs";
+import { restoreActionWords, restoreImpactGroups, type RestoreImpactGroup } from "./restoreImpactWords.ts";
+import { bomStorageKey } from "./bomPersistence.ts";
+import { createBomState, serializeBomState } from "./bomState.ts";
+
+describe("B-09 restore preview words (Codex A finding 9)", () => {
+  it("an absent record of the open project is said to have nothing saved, not to be kept, while the snapshot's same record is added", async () => {
+    // The finding's own input: the open project has no saved design; the snapshot, another project, has one.
+    const f = await fixture();
+    const result = await assessBackupRestore(f.backup, f.ports);
+    const open = result.rows.find(r => r.key === architectKey(f.current.id))!, snapshot = result.rows.find(r => r.key === architectKey(f.target.id))!;
+    assert.deepEqual([open.scope, open.action, open.existing], ["current-project", "preserve", false]);
+    assert.equal(open.message, "Nothing is saved here, and a restore writes nothing here.");
+    assert.equal(restoreActionWords(open), "nothing saved");
+    assert.deepEqual([snapshot.scope, snapshot.action, restoreActionWords(snapshot)], ["target-project", "add", "add"]);
+    const absentKept = result.rows.filter(r => r.action === "preserve" && !r.existing);
+    assert.ok(absentKept.length >= 9, "every module record of the open project is absent in this fixture");
+    for (const row of absentKept) {
+      assert.doesNotMatch(row.message, /Existing value/, row.label + ": an absent record has no existing value");
+      assert.equal(restoreActionWords(row), "nothing saved", row.label);
+    }
+    // The same for the snapshot's project: nothing saved here and none in the package is not "Saved value matches the package exactly".
+    const bomKey = bomStorageKey(f.target.id), neither = result.rows.find(r => r.key === bomKey)!;
+    assert.deepEqual([neither.scope, neither.action, neither.existing, neither.incoming], ["target-project", "unchanged", false, false]);
+    assert.equal(neither.message, "Nothing is saved here and the package has none; a restore writes nothing here.");
+    assert.equal(restoreActionWords(neither), "nothing saved");
+    const savedBom = serializeBomState(createBomState(f.target.id));
+    f.raw.set(bomKey, savedBom); f.backup.records.bom = savedBom;
+    const both = (await assessBackupRestore(f.backup, f.ports)).rows.find(r => r.key === bomKey)!;
+    assert.deepEqual([both.action, both.message, restoreActionWords(both)], ["unchanged", "Saved value matches the package exactly.", "unchanged"]);
+    f.raw.delete(bomKey); f.backup.records.bom = null;
+    // A record that is saved keeps the sentence it had.
+    f.raw.set(architectKey(f.current.id), JSON.stringify(demonstration(f.current.id)));
+    const saved = (await assessBackupRestore(f.backup, f.ports)).rows.find(r => r.key === architectKey(f.current.id))!;
+    assert.deepEqual([saved.action, saved.existing, saved.message, restoreActionWords(saved)], ["preserve", true, "Existing value remains untouched.", "preserve"]);
+  });
+
+  it("the preview groups the rows under the project they belong to, so two rows with the same label are told apart", async () => {
+    const f = await fixture();
+    const result = await assessBackupRestore(f.backup, f.ports);
+    const groups = restoreImpactGroups(result);
+    // Both fixture projects carry the default name, so the role words are what tell them apart. The name is the one the review's
+    // "Current: ... / Snapshot: ..." line shows.
+    assert.deepEqual(groups.map(g => [g.scope, g.heading]), [
+      ["target-project", "Snapshot project: New project (what this backup restores)"],
+      ["current-project", "Open project: New project (open now; it stays in the library)"],
+      ["workspace", "This browser's workspace"],
+    ]);
+    assert.equal(groups.reduce((n, g) => n + g.rows.length, 0), result.rows.length, "every row is shown, once");
+    for (const group of groups) assert.ok(group.rows.every(row => row.scope === group.scope), group.heading);
+    const designs = groups.map(g => g.rows.filter(row => row.label === "Architectural design").map(row => [row.key, restoreActionWords(row)]));
+    assert.deepEqual(designs, [[[architectKey(f.target.id), "add"]], [[architectKey(f.current.id), "nothing saved"]], []]);
+  });
+
+  it("a snapshot of the open project itself is one project group, and every project is its own group", () => {
+    const row = (id: string, scope: RestoreImpactGroup["scope"]) => ({ id, label: id, storage: "localStorage" as const, key: id, scope, action: "add" as const, existing: false, incoming: true, message: "" });
+    const project = { current: { id: "job-a", name: "Garden fence", revision: 4 }, target: { id: "job-a", name: "Garden fence", revision: 3 }, sameProject: true };
+    assert.equal(restoreImpactGroups({ project: { ...project, target: { ...project.target, name: "  " } }, rows: [row("t", "target-project")] })[0].heading,
+      "This project: Untitled project (open now, and what this backup restores)", "a blank name is said as Untitled project");
+    const groups = restoreImpactGroups({ project, rows: [row("w", "workspace"), row("t", "target-project"), row("g", "global")] });
+    assert.deepEqual(groups.map(g => [g.heading, g.rows.map(r => r.id)]), [
+      ["This project: Garden fence (open now, and what this backup restores)", ["t"]],
+      ["This browser's workspace", ["w"]],
+      ["Every project on this device", ["g"]],
+    ]);
+  });
+
+  it("the Backups screen shows each group under its heading and the action in words", () => {
+    const screen = readFileSync(new URL("./BackupRestoreReview.tsx", import.meta.url), "utf8");
+    assert.match(screen, /restoreImpactGroups\(review\)\.map\(group => <section key=\{group\.scope\} className="restore-impact-group" aria-label=\{group\.heading\}>/);
+    assert.match(screen, /<h4>\{group\.heading\}<\/h4>/);
+    assert.match(screen, /<span>\{restoreActionWords\(row\)\}<\/span>/);
+    assert.doesNotMatch(screen, /<span>\{row\.action\}<\/span>/, "the raw action is not shown");
+  });
+});

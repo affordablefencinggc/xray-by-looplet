@@ -193,10 +193,13 @@ export async function assessBackupRestore(
     const before = second.raw.get(entry.id)!;
     let action: RestoreImpactAction = entry.policy === "preserve" ? "preserve" : entry.policy === "unsupported" ? "unsupported"
       : before.raw === (entry.next ?? null) ? "unchanged" : entry.next == null ? "remove" : before.raw === null ? "add" : "replace";
-    let message = action === "preserve" ? "Existing value remains untouched." : action === "unsupported" ? "Not captured by this package; absence cannot be inferred."
+    // A kept address with nothing saved at it is not an existing value (B-09, Codex A finding 9).
+    let message = action === "preserve" ? before.raw === null ? "Nothing is saved here, and a restore writes nothing here." : "Existing value remains untouched."
+      : action === "unsupported" ? "Not captured by this package; absence cannot be inferred."
       : action === "remove" ? "The package records absence; a future restore would remove this saved target value after preserving a recovery copy."
       : action === "replace" ? "Different saved target data exists; a recovery before-image and explicit replacement review would be required."
-      : action === "add" ? "No saved value exists at this exact target address." : "Saved value matches the package exactly.";
+      : action === "add" ? "No saved value exists at this exact target address."
+      : before.raw === null ? "Nothing is saved here and the package has none; a restore writes nothing here." : "Saved value matches the package exactly.";
     if (before.error) { action = "conflict"; message = "Existing storage could not be read safely; no absence or replacement assumption is valid."; blockingIssues.push(`${entry.label}: existing storage is unreadable.`); }
     else if (before.raw !== null && entry.modelViewIdentity) {
       if (!parseStoredModelViewRecord(before.raw, entry.modelViewIdentity.projectId, entry.modelViewIdentity.documentId, entry.modelViewIdentity.sourceSha256)) {

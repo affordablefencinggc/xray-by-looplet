@@ -8,6 +8,7 @@ import { useStudio } from "./store";
 import "./backupRestoreReview.css";
 import { stageWorkspaceRestore } from "./workspaceRestoreStorage";
 import { isRestorableBackupFormat } from "./projectBackup";
+import { restoreActionWords, restoreImpactGroups } from "./restoreImpactWords";
 
 type Assessment = Awaited<ReturnType<typeof assessBackupRestore>>;
 export function BackupRestoreReview({ backup }: { backup: ProjectBackup }) {
@@ -57,9 +58,12 @@ export function BackupRestoreReview({ backup }: { backup: ProjectBackup }) {
       <p className="restore-review-result" role="status">{review.blockingIssues.length ? "Conflicts need attention before a restore can be considered." : "Integrity review complete. Workspace unchanged."}</p>
       <p>Current: <b>{review.project.current.name}</b> · revision {review.project.current.revision}<br />Snapshot: <b>{review.project.target.name}</b> · revision {review.project.target.revision}</p>
       {review.blockingIssues.length > 0 && <ul className="restore-conflicts" aria-label="Restore conflicts">{review.blockingIssues.map((item, index) => <li key={index}>{item}</li>)}</ul>}
-      <div className="restore-impact-list">{review.rows.map(row => <article key={row.id}>
-        <div><strong>{row.label}</strong><span>{row.action}</span></div><p>{row.message}</p>
-      </article>)}</div>
+      <div className="restore-impact-list">{restoreImpactGroups(review).map(group => <section key={group.scope} className="restore-impact-group" aria-label={group.heading}>
+        <h4>{group.heading}</h4>
+        {group.rows.map(row => <article key={row.id}>
+          <div><strong>{row.label}</strong><span>{restoreActionWords(row)}</span></div><p>{row.message}</p>
+        </article>)}
+      </section>)}</div>
       {!!review.warnings.length && <details><summary>Scope and compatibility notes ({review.warnings.length})</summary><ul>{review.warnings.map((warning, index) => <li key={index}>{warning}</li>)}</ul></details>}
       <p>Restoring replaces the listed saved records, preserves a recovery copy and reloads the workspace. Close other X-Ray tabs first. Unsaved edits and assistant chats are not included in the snapshot.</p>
       <p>The restored project becomes active in the project library. If it is a different project, your current saved project remains in the library. Existing assistant conversations stay on this device.</p>
