@@ -1,0 +1,31 @@
+[build-resources] Local Windows build: below-normal priority; Rayon workers=6.
+(node:58808) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0mnode_modules/three/examples/jsm/loaders/GLTFLoader.js is dynamically imported by src/studio/SiteImport.tsx but also statically imported by src/studio/FirstPersonArm.ts, dynamic import will not move module into another chunk.
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/studio/tabularXlsx.ts is dynamically imported by src/studio/architect/ArchitectWorkspace.tsx but also statically imported by src/studio/MaterialRegisterPanel.tsx, src/studio/TakeoffItemsPanel.tsx, src/studio/pricing/PriceBookPanel.tsx, src/studio/pricing/quoteHandover.ts, dynamic import will not move module into another chunk.
+
+[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/studio/assistant/workPacketStore.ts is dynamically imported by src/studio/assistant/rejectionJournal.ts but also statically imported by src/studio/assistant/WorkPacketPanel.tsx, src/studio/assistant/appTools.ts, src/studio/assistant/useAssistantChat.ts, src/studio/assistant/workPacketRuntime.ts, dynamic import will not move module into another chunk.
+
+[33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 33.5s of this 44.5s build (75%).
+The slowest hooks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+  - @tailwindcss/vite:generate:build transform (51%, 22.9s, 81 calls)
+  - vite:asset load (27%, 11.9s, 1 call)
+  - vite:worker-import-meta-url transform (26%, 11.8s, 1 call)
+  - tanstack-start-core:import-protection-transform-cache transform (6%, 2.7s, 3018 calls)
+  - app-builder:grok-pwa load (5%, 2.1s, 3114 calls)
+  - vite:css-post renderChunk (4%, 2.0s, 26 calls)
+These rows add up to more than the total. Callbacks can overlap, so the same time counts for more than one row.
+1 hook is listed without a time. Its calls overlapped, so the time inside one call includes work from other calls. To find its cost, profile the build with `node --cpu-prof`:
+  - tanstack-start-core:import-protection resolveId (9392 calls)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/studio/tabularXlsx.ts is dynamically imported by src/studio/architect/ArchitectWorkspace.tsx but also statically imported by src/studio/MaterialRegisterPanel.tsx, src/studio/TakeoffItemsPanel.tsx, src/studio/pricing/PriceBookPanel.tsx, src/studio/pricing/quoteHandover.ts, dynamic import will not move module into another chunk.
+
+[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/studio/assistant/workPacketStore.ts is dynamically imported by src/studio/assistant/rejectionJournal.ts but also statically imported by src/studio/assistant/WorkPacketPanel.tsx, src/studio/assistant/appTools.ts, src/studio/assistant/useAssistantChat.ts, src/studio/assistant/workPacketRuntime.ts, dynamic import will not move module into another chunk.
+
