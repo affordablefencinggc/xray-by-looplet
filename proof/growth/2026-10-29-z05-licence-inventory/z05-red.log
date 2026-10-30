@@ -1,0 +1,11 @@
+$ node proof/growth/2026-10-29-z05-licence-inventory/z05-red.mjs
+notice missing in node_modules: check exit 1, cross-check exit 1
+  Third-party notices are not current: public/third-party-notices.txt, public/third-party-inventory.json. Run node scripts/licence-inventory.mjs.
+  Z-05 cross-check FAIL: 398 production packages in npm's tree, 462 in the inventory (393 installed, 67 platform); 400 notice files found and carried; public/ 134 files, 134 counted; 38 of 39 pdf.js and Tesseract files identical to an installed package file.
+    FAIL: notice files the inventory names are missing in node_modules: class-variance-authority@0.7.1: LICENSE
+  would list: class-variance-authority@0.7.1: Apache-2.0 asks for its notice to be carried; the package has no licence file
+notice text missing from the shipped notices file: check exit 1, cross-check exit 1
+  Third-party notices are not current: public/third-party-notices.txt. Run node scripts/licence-inventory.mjs.
+  Z-05 cross-check FAIL: 398 production packages in npm's tree, 462 in the inventory (393 installed, 67 platform); 401 notice files found and carried; public/ 134 files, 134 counted; 38 of 39 pdf.js and Tesseract files identical to an installed package file.
+    FAIL: notice texts not carried in public/third-party-notices.txt: class-variance-authority@0.7.1: LICENSE
+after: check exit 0, cross-check exit 0. RED AS EXPECTED, GREEN AFTER
