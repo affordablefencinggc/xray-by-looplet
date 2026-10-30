@@ -304,7 +304,7 @@ test("every persisted data store has an adversarial adapter: a new key family fa
   for (const path of sources) for (const m of readFileSync(path, "utf8").matchAll(/["'`](xray:[a-z0-9-]+)/g)) families.add(m[1]);
   const covered = new Set(["xray:architect", "xray:project-materials", "xray:source-takeoff", "xray:price-books", "xray:component-inventory", "xray:fencing-job", "xray:projects",
     "xray:scale-recovery", "xray:project-shelf", "xray:reference-price-sheet", "xray:connection-trial", "xray:bom-state", "xray:migration-audit", "xray:project-workspace-settings", "xray:model-view-record", "xray:building-appearance", "xray:framing-defaults", "xray:fencing-recipe-state", "xray:export-log", "xray:sheet-references",
-    "xray:model-revisions", "xray:model-issues", "xray:model-presentation", "xray:model-federation"]);
+    "xray:model-revisions", "xray:model-issues", "xray:model-presentation", "xray:model-federation", "xray:support-tickets"]);
   // Layout, preference, event and marker keys: losing or corrupting one costs a panel position, not work.
   const notDataStores = new Set([
     "xray:rail-layout", "xray:expand-top-row", "xray:open-project-menu", "xray:last-pane", "xray:design-mode", "xray:open-worksheet", "xray:industry-worksheet", "xray:next-steps-hidden", "xray:unit-system", "xray:unit-system-changed", "xray:monkey-tab", "xray:monkey", "xray:visual-settings-width", "xray:editing-workspace", "xray:draftsman-dock", "xray:assistant-rail",
