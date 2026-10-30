@@ -9,5 +9,7 @@ export function annotationHeading(p: ArchitectProject, id: string | null | undef
   if (p.dimensions.some((d) => d.id === id)) return "Dimension";
   if ((p.freeDimensions ?? []).some((d) => d.id === id)) return "Free dimension";
   if (p.arcs.some((a) => a.id === id)) return "Arc";
+  const block = (p.blockInstances ?? []).find((i) => i.id === id);
+  if (block) return "Block " + ((p.blockDefinitions ?? []).find((d) => d.id === block.definitionId)?.name ?? "");
   return null;
 }

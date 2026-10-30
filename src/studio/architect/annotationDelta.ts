@@ -5,14 +5,14 @@ import { DEFAULT_LAYER_ID, DEFAULT_LAYER_NAME, layersOf } from './drawingLayers.
 const categories = {
   lines: 'Line', circles: 'Circle', arcs: 'Arc', grids: 'Grid',
   roomTags: 'Room tag', dimensions: 'Dimension',
-  polylines: 'Polyline', splines: 'Spline', freeDimensions: 'Free dimension',
+  polylines: 'Polyline', splines: 'Spline', freeDimensions: 'Free dimension', blockInstances: 'Block', blockDefinitions: 'Block definition',
 } as const;
 /**
  * Polylines and splines came after the first issues, so a revision that holds no list of them saved none: for these two an absent list is an empty one. For every other kind it is never assumed.
  * Free dimensions are the third case (the rule of 2026-10-30): every issue made since stores the list, an empty one when there are none, so a missing list in an issue means it was made before the rule
  * and is not read as empty; the live design has no such history, and its absent list is a design with none.
  */
-const ABSENT_IS_EMPTY: ReadonlySet<string> = new Set(['polylines', 'splines']);
+const ABSENT_IS_EMPTY: ReadonlySet<string> = new Set(['polylines', 'splines', 'blockInstances', 'blockDefinitions']);
 
 export type AnnotationChange = {
   id: string;
@@ -49,6 +49,10 @@ function fieldChange(field: string, a: Loose | undefined, b: Loose | undefined, 
     return was === now ? null : `layer: ${was ? nameIn(before, was) : 'absent'} → ${now ? nameIn(after, now) : 'absent'}`;
   }
   const x = a?.[field], y = b?.[field];
+  if (field === 'members' && Array.isArray(x) && Array.isArray(y)) {
+    if (canonical(x) === canonical(y)) return null;
+    return x.length !== y.length ? `members: ${x.length} → ${y.length} shapes` : `members: ${x.filter((member, index) => canonical(member) !== canonical(y[index])).length} of ${x.length} shapes changed`;
+  }
   if ((field === 'points' || field === 'controlPoints') && Array.isArray(x) && Array.isArray(y)) {
     if (canonical(x) === canonical(y)) return null;
     const noun = field === 'points' ? 'points' : 'control points';
@@ -64,6 +68,8 @@ function told(key: string, item: Loose, data: Drafting): string[] | null {
   const layer = item.layerId && item.layerId !== DEFAULT_LAYER_ID ? `, layer ${nameIn(data, item.layerId)}` : '';
   if (key === 'polylines') return [`${item.points.length} points, ${item.closed ? 'closed' : 'open'}${layer}`];
   if (key === 'splines') return [`${item.controlPoints.length} control points, tolerance ${item.tolerance} mm${layer}`];
+  if (key === 'blockInstances') { const name = ((data?.blockDefinitions as Loose[] | undefined) ?? []).find((d) => d.id === item.definitionId)?.name ?? 'a block'; return [`${name}, at ${Math.round(item.at[0])}, ${Math.round(item.at[1])}, turned ${item.rotation} degrees, scale ${item.scale}${layer}`]; }
+  if (key === 'blockDefinitions') return [`${item.members.length} shape${item.members.length === 1 ? '' : 's'}, ${item.attributes.length} attribute${item.attributes.length === 1 ? '' : 's'}`];
   if (key === 'freeDimensions') return [`${Math.round(Math.hypot(item.b[0] - item.a[0], item.b[1] - item.a[1]))} mm between its two points, offset ${item.offset} mm${layer}`];
   return null;
 }

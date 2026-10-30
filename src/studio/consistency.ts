@@ -83,7 +83,7 @@ export function checkDesignAgainstRegister(design: ArchitectProject | null, regi
 
 type Loose = { id?: unknown; name?: unknown; revision?: unknown } & Record<string, unknown>;
 /** Everything a sheet prints from the design: a list a revision never had is none (polylines, splines and free dimensions came after the first issues). */
-const COLLECTIONS = ["levels", "walls", "openings", "slabs", "roofs", "lines", "circles", "arcs", "polylines", "splines", "grids", "roomTags", "dimensions", "freeDimensions"] as const;
+const COLLECTIONS = ["levels", "walls", "openings", "slabs", "roofs", "lines", "circles", "arcs", "polylines", "splines", "grids", "roomTags", "dimensions", "freeDimensions", "blockInstances", "blockDefinitions"] as const;
 const fingerprint = (element: Loose) => JSON.stringify({ ...element, revision: 0 });
 
 export function checkIssuedDrawings(design: ArchitectProject | null): ConsistencySection {

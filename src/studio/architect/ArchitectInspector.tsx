@@ -29,6 +29,7 @@ import { shownMm } from "./displayNumbers.ts";
 import { combineSelection, designObjects } from "./selection.ts";
 import { describeAnchor, detachAnchors } from "./dimensionAnchors.ts";
 import { DraftingEditor } from "./DraftingEditor";
+import { BlocksSection } from "./BlocksSection";
 import { curveOf } from "./draftingCurves.ts";
 import { annotationHeading } from "./inspectorHeading.ts";
 import "./designProblems.css";
@@ -245,6 +246,7 @@ export function ArchitectInspector({
     freeDimension = (p.freeDimensions ?? []).find((d) => d.id === selected),
     arc = p.arcs.find((a) => a.id === selected),
     curve = curveOf(p, selected),
+    block = (p.blockInstances ?? []).find((i) => i.id === selected),
     room = rooms(p, levelId).find((r) => r.id === selected),
     level = p.levels.find((l) => l.id === levelId)!;
   const change = (key: keyof ArchitectProject, id: string, patch: Record<string, unknown>) => {
@@ -256,7 +258,7 @@ export function ArchitectInspector({
     );
     onChange(next);
   };
-  const entity = w ?? o ?? slab ?? roof ?? line ?? circle ?? grid ?? dimension ?? freeDimension ?? arc ?? curve?.object;
+  const entity = w ?? o ?? slab ?? roof ?? line ?? circle ?? grid ?? dimension ?? freeDimension ?? arc ?? block ?? curve?.object;
   const draftScope = createArchitectInspectorDraftScope(
     p.id,
     entity?.id ?? room?.id ?? "design-settings:" + level.id,
@@ -373,6 +375,7 @@ export function ArchitectInspector({
       {onSelection && <SelectAllOfKind project={p} levelId={levelId} selection={picked} onSelection={onSelection} />}
       {many && onSelection && <MultiSelectionPanel project={p} ids={picked} onChange={onChange} onSelection={onSelection} deleteRequest={deleteRequest} />}
       {onSelection && picked.length > 0 && <TransformPanel project={p} ids={picked} onChange={onChange} onSelection={onSelection} />}
+      <BlocksSection part="object" project={p} selection={picked} levelId={levelId} onChange={onChange} onSelection={onSelection} />
       {w && (
         <>
           <TextField
@@ -838,6 +841,7 @@ export function ArchitectInspector({
           Delete selected {o?.kind ?? (w ? "wall" : "element")}
         </button>
       )}
+      <BlocksSection part="library" project={p} selection={picked} levelId={levelId} onChange={onChange} onSelection={onSelection} />
       <details className="arch-design-tree">
         <summary>
           Design objects ({objects.length})

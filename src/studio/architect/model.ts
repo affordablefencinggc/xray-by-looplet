@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { sheetReferenceSchema, validateSheetReferences } from "./sheetReferenceSchema.ts";
+import { blockDefinitionSchema, blockInstanceSchema, validateBlocks } from "./blockSchema.ts";
 import { sheetLayoutSchema, authoredSheetSetSchema, validateAuthoredSheets } from "./authoredSheetSet.ts";
 import { issueRecordSchema, type IssueRecord, type IssuedSheetRecord } from "./issueHistory.ts";
 import { alterationDraftRecordSchema } from "./alterationDraftSchema.ts";
@@ -182,6 +183,9 @@ const schema = z
       .array(z.object({ ...entity, levelId: id, controlPoints: z.array(point).min(4).max(200), tolerance: z.number().finite().min(0.01).max(100) }).strict())
       .max(1000)
       .optional(),
+    // C-10: block definitions (named sets of drafted shapes around a base point, with attributes) and their instances on a level. Optional so earlier records stay valid.
+    blockDefinitions: z.array(blockDefinitionSchema).max(200).optional(),
+    blockInstances: z.array(blockInstanceSchema).max(2000).optional(),
     grids: z
       .array(
         z
@@ -294,6 +298,7 @@ export function validateProject(value: unknown): ArchitectProject {
     p.freeDimensions ?? [],
     p.polylines ?? [],
     p.splines ?? [],
+    p.blockInstances ?? [],
   ])
     for (const e of list) {
       if (ids.has(e.id)) throw Error("Duplicate physical identity.");
@@ -401,6 +406,7 @@ export function validateProject(value: unknown): ArchitectProject {
   }
   validateAuthoredSheets(p);
   validateSheetReferences(p.sheetReferences);
+  validateBlocks(p.blockDefinitions, p.blockInstances);
   if (new Set((p.calloutPlacements ?? []).map((c) => c.referenceId)).size !== (p.calloutPlacements ?? []).length)
     throw Error("A cross-sheet reference can be placed on its sheet only once.");
   validateAlterationDrafts(p);
@@ -543,9 +549,9 @@ export function revise(previous: ArchitectProject, draft: ArchitectProject, opti
           : old.revision + 1
         : 1;
     }
-  for (const key of ["polylines", "splines"] as const)
-    for (const e of p[key] ?? []) {
-      const old = previous[key]?.find((o) => o.id === e.id);
+  for (const key of ["polylines", "splines", "blockInstances", "blockDefinitions"] as const)
+    for (const e of (p[key] ?? []) as { id: string; revision: number }[]) {
+      const old = (previous[key] as { id: string; revision: number }[] | undefined)?.find((o) => o.id === e.id);
       e.revision = old ? (JSON.stringify({ ...old, revision: 0 }) === JSON.stringify({ ...e, revision: 0 }) ? old.revision : old.revision + 1) : 1;
     }
   return validateProject(p);
@@ -560,6 +566,7 @@ export function removeEntity(p: ArchitectProject, id: string) {
     (q[k] as { id: string }[]) = (q[k] as { id: string }[]).filter((e) => e.id !== id);
   if (q.polylines) q.polylines = q.polylines.filter((e) => e.id !== id);
   if (q.splines) q.splines = q.splines.filter((e) => e.id !== id);
+  if (q.blockInstances) q.blockInstances = q.blockInstances.filter((e) => e.id !== id);
   return revise(p, q);
 }
 export function demonstration(projectId: string) {
