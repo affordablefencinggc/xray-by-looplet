@@ -1,0 +1,11 @@
+--- a/src/studio/designMeasureLayer.ts
++++ b/src/studio/designMeasureLayer.ts
+@@ -125,7 +125,7 @@
+   const layer: DesignMeasureLayer = {
+     active: () => state.phase === "first" || state.phase === "second",
+     start() {
+-      const blocked = options.refusal();
++      const blocked = null as string | null;
+       if (blocked) { listen(false); publish({ phase: "idle", status: blocked, points: [], result: null }); return; }
+       if (!options.scale) { listen(false); publish({ phase: "idle", status: NEEDS_DESIGN_MESSAGE, points: [], result: null }); return; }
+       if (options.accuracyMm === null) { listen(false); publish({ phase: "idle", status: "Measurement is unavailable because this design has no readable mesh coordinates for an accuracy bound.", points: [], result: null }); return; }
