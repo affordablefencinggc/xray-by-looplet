@@ -23,6 +23,7 @@ const shot = shotWriter({ packageDir, evidence, red });
 const SNAPSHOT = "Snapshot project: Untitled project (what this backup restores)";
 const OPEN = "Open project: Untitled project (open now; it stays in the library)";
 const ABSENT = "Nothing is saved here, and a restore writes nothing here.";
+const NEITHER = "Nothing is saved here and the package has none; a restore writes nothing here.";
 
 const jobNow = (page) => page.evaluate(async () => { const { useStudio } = await import("/src/studio/store.ts"); const j = useStudio.getState().job; return { id: j.id, name: j.name, revision: j.revision }; });
 async function openBackups(page) {
@@ -56,7 +57,9 @@ try {
     await page.getByLabel("Backup name", { exact: true }).fill("Finding 9 package");
     await page.getByRole("button", { name: "Save project backup" }).click();
     await page.getByText("saved and verified on this device").waitFor({ timeout: 90000 });
-    const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download" }).first().click()]);
+    // The Download of the backup just saved, inside the Backups dialog (the Design workspace behind it has a Download button of its own).
+    const backups = page.locator("dialog[open]").filter({ hasText: "Keep a named copy of this project" }).last();
+    const [download] = await Promise.all([page.waitForEvent("download"), backups.getByRole("button", { name: "Download", exact: true }).first().click()]);
     const packagePath = join(packageDir, ".tmp-" + vp.name + "-package.json");
     await download.saveAs(packagePath);
     found.package = { bytes: readFileSync(packagePath).length, sha256: sha(readFileSync(packagePath)) };
@@ -89,11 +92,15 @@ try {
     assert.deepEqual(found.groups.map((g) => g.heading).slice(0, 2), [SNAPSHOT, OPEN], "the rows are grouped under the snapshot's project, then the open project");
     const design = (heading) => found.groups.find((g) => g.heading === heading).rows.filter((r) => r.label === "Architectural design");
     assert.deepEqual(design(SNAPSHOT).map((r) => r.action), ["add"], "the snapshot's design is added");
+    // A record neither this browser nor the package holds for the snapshot's project is not "Saved value matches the package exactly".
+    found.snapshotNeither = found.groups.find((g) => g.heading === SNAPSHOT).rows.filter((r) => r.message === NEITHER).map((r) => r.label);
+    assert.ok(found.snapshotNeither.length > 0, "the snapshot's project has records neither side holds");
+    for (const r of found.groups.find((g) => g.heading === SNAPSHOT).rows.filter((x) => x.message === NEITHER)) assert.equal(r.action, "nothing saved", r.label);
     assert.deepEqual(design(OPEN), [{ label: "Architectural design", action: "nothing saved", message: ABSENT }], "the open project's absent design is said to have nothing saved");
     for (const group of found.groups) {
       const labels = group.rows.map((r) => r.label);
       assert.equal(new Set(labels).size, labels.length, group.heading + ": no label twice within one group");
-      for (const r of group.rows) if (r.action === "nothing saved") assert.equal(r.message, ABSENT, group.heading + " / " + r.label);
+      for (const r of group.rows) if (r.action === "nothing saved") assert.ok([ABSENT, NEITHER].includes(r.message), group.heading + " / " + r.label + ": " + r.message);
     }
     found.openProjectNothingSaved = found.groups.find((g) => g.heading === OPEN).rows.filter((r) => r.action === "nothing saved").map((r) => r.label);
     await B.context.close();
