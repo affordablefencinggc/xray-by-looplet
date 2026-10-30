@@ -2,13 +2,14 @@ import { authoredSheets } from "./authoredSheetSet.ts";
 import { storageWriteFailure } from "../../lib/storageFailure.ts";
 import { issueHistory } from "./issueHistory.ts";
 import type { ArchitectProject } from "./model.ts";
+import { validateSheetReferences } from "./sheetReferenceSchema.ts";
 
 /**
  * D-12: explicit references from one drawing sheet to another sheet, optionally pinned to the issued revision of that sheet. A reference is a
  * record the person makes in the sheet register: a label ("Detail 3"), the sheet it is on, the sheet it points to, and either the live sheet or
  * one issued revision. Opening it shows the intended sheet at the intended revision. It says so plainly when that revision has since been
  * superseded, or when the target sheet is archived or gone. A reference can also be placed on its sheet as a drawn callout (sheetCallouts.ts), which is a
- * link inside an issued PDF set when its target is a sheet of that issue; the reference itself stays a record kept in this browser, not part of the design.
+ * link inside an issued PDF set when its target is a sheet of that issue; the reference itself is part of the design (sheetReferences); the record in this browser is only read, once, to move older references in (migrateLegacyReferences).
  */
 export const SHEET_REFERENCE_LIMIT = 200;
 export type SheetReference = { id: string; label: string; fromSheetId: string; toSheetId: string; toIssueId: string | null; createdAt: string };
@@ -88,4 +89,22 @@ export function addReference(list: readonly SheetReference[], input: { label: st
   if (list.some(r => r.fromSheetId === input.fromSheetId && r.label.toLowerCase() === label.toLowerCase())) throw Error(`This sheet already has a reference labelled ${label}.`);
   if (list.length >= SHEET_REFERENCE_LIMIT) throw Error("The project has the maximum number of sheet references.");
   return [...list, { id: makeId(), label, fromSheetId: input.fromSheetId, toSheetId: input.toSheetId, toIssueId: input.toIssueId, createdAt: now() }];
+}
+
+/**
+ * The references moved into the design (sheetReferences). A design that has no list of its own yet takes the references saved in this browser, once: the saved record is left exactly as it was
+ * (never rewritten, never deleted), and a design that already has a list, even an empty one, never reads it again. A record that cannot be read, or that a design would refuse, is not moved and is
+ * reported; the design is returned unchanged in every case but a move.
+ */
+export function migrateLegacyReferences(project: ArchitectProject, storage: Pick<Storage, "getItem"> | null): { project: ArchitectProject; moved: number; problem: string | null } {
+  if (project.sheetReferences !== undefined || !storage) return { project, moved: 0, problem: null };
+  const saved = readSheetReferences(storage, project.id);
+  if (saved.blocked) return { project, moved: 0, problem: "Saved sheet references from before could not be read. They are preserved in this browser and were not moved into the design." };
+  if (saved.value.length === 0) return { project, moved: 0, problem: null };
+  try {
+    validateSheetReferences(saved.value);
+  } catch (error) {
+    return { project, moved: 0, problem: `Saved sheet references could not be moved into the design: ${error instanceof Error ? error.message : String(error)} They are preserved in this browser.` };
+  }
+  return { project: { ...project, sheetReferences: saved.value.map((r) => ({ ...r })) }, moved: saved.value.length, problem: null };
 }

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { sheetReferenceSchema, validateSheetReferences } from "./sheetReferenceSchema.ts";
 import { sheetLayoutSchema, authoredSheetSetSchema, validateAuthoredSheets } from "./authoredSheetSet.ts";
 import { issueRecordSchema, type IssueRecord, type IssuedSheetRecord } from "./issueHistory.ts";
 import { alterationDraftRecordSchema } from "./alterationDraftSchema.ts";
@@ -211,6 +212,8 @@ const schema = z
     sheetSet: authoredSheetSetSchema.optional(),
     // D-12: where each cross-sheet reference is printed as a detail callout on its own sheet, in paper millimetres from the sheet's top-left corner.
     // The reference itself is a record in the sheet register (sheetReferenceRules.ts); this says where it is drawn. Optional so earlier records stay valid.
+    // D-12: the cross-sheet references themselves (they were a record kept in this browser only, so a backup carried the places and no callouts). Optional so earlier records stay valid.
+    sheetReferences: z.array(sheetReferenceSchema).max(200).optional(),
     calloutPlacements: z.array(z.object({ referenceId: id, x: z.number().finite().min(0).max(2000), y: z.number().finite().min(0).max(2000) }).strict()).max(200).optional(),
     issues: z.array(issueRecordSchema).optional(),
     alterationDrafts: z.array(alterationDraftRecordSchema).max(5).optional(),
@@ -397,6 +400,7 @@ export function validateProject(value: unknown): ArchitectProject {
       throw Error("A roof needs at least one pitched or flat edge.");
   }
   validateAuthoredSheets(p);
+  validateSheetReferences(p.sheetReferences);
   if (new Set((p.calloutPlacements ?? []).map((c) => c.referenceId)).size !== (p.calloutPlacements ?? []).length)
     throw Error("A cross-sheet reference can be placed on its sheet only once.");
   validateAlterationDrafts(p);

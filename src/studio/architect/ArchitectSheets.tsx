@@ -25,6 +25,7 @@ import { SheetReferences } from "./SheetReferences";
 import { PlotStylesPanel } from "./PlotStylesPanel";
 import { SheetCalloutPlacer } from "./SheetCalloutPlacer";
 import { activeSheetCallouts, savedCalloutData, useSheetCallouts } from "./useSheetCallouts";
+import { migrateLegacyReferences } from "./sheetReferenceRules";
 import { clampCalloutPlacements, placeCallout, placementRefusal } from "./sheetCalloutPlacements";
 import { calloutGlyph } from "./sheetCallouts";
 import { activatesCallout, calloutAriaLabel } from "./sheetCalloutAccess";
@@ -204,6 +205,18 @@ export function ArchitectSheets({
   latest.current = p;
   // D-12: the placed references of the project, kept current, and the callouts of the sheet on the paper (none on a frozen issued sheet).
   const calloutData = useSheetCallouts(p);
+  // D-12: references saved in this browser before they became part of the design are moved into it, once for each project in this page, and said so; an unreadable or refused record is left alone and said.
+  const [referenceNotice, setReferenceNotice] = useState("");
+  const movedFor = useRef(new Set<string>());
+  useEffect(() => {
+    if (disabled || p.sheetReferences !== undefined || movedFor.current.has(p.id)) return;
+    movedFor.current.add(p.id);
+    let storage: Storage | null = null;
+    try { storage = typeof localStorage === "undefined" ? null : localStorage; } catch { storage = null; }
+    const result = migrateLegacyReferences(p, storage);
+    if (result.problem) { setReferenceNotice(result.problem); return; }
+    if (result.moved > 0 && onChange(result.project)) setReferenceNotice(`${result.moved} cross-sheet reference${result.moved === 1 ? " that was" : "s that were"} saved in this browser ${result.moved === 1 ? "was" : "were"} moved into the design.`);
+  }, [p, disabled, onChange]);
   const previewCallouts = inspectingSheet ? [] : activeSheetCallouts(p, calloutData);
 
   function operationIsCurrent(scope: ArchitectSheetsScope) {
@@ -364,7 +377,7 @@ export function ArchitectSheets({
           <button disabled={busy || Boolean(historical.error)} title="The same vector PDF as the Export vector PDF button above the paper preview" onClick={exportPdf}>{busy ? "Preparing vectors…" : "Export sheet as PDF"}</button>
           <span>{live.length} active · {archived.length} archived · {set.sheets.length}/200 sheets</span>
         </div>
-        <SheetReferences project={p} onOpen={openReference} />
+        <SheetReferences project={p} onOpen={openReference} onChange={onChange} notice={referenceNotice} />
         {!inspectingSheet && <SheetCalloutPlacer project={p} sheetId={set.activeId} data={calloutData} placing={placing} onPlacing={setPlacing} onChange={onChange} disabled={disabled} />}
         {notice && <p role="status">{notice}</p>}
         {failure && <p className="arch-sheet-review" role="alert">{failure}</p>}
