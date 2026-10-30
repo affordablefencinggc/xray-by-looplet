@@ -1,0 +1,51 @@
+▶ read-only backup restore impact
+  ✔ validates originals, inventories exact addresses and leaves every byte/record untouched (48.5373ms)
+  ✔ blocks cross-project restore review when a current-project recorded view is corrupt (8.8421ms)
+  ✔ preserves legacy global bytes and scopes explicitly requested reference rates to the snapshot project (11.2253ms)
+  ✔ shows target collisions and null-record removal without changing unrelated current-project modules (6.9681ms)
+  ✔ shows recorded-view replacement and removal at exact project, drawing and source keys (6.6809ms)
+  ✔ treats omitted view lists in v2 packages as unsupported and preserves existing view records (6.3875ms)
+  ✖ shows the saved model alignment at its exact project key: replaced, removed, or unsupported for a package that omitted it (5.6169ms)
+  ✔ marks legacy omitted sheet/pricing records unsupported instead of assuming deletion (3.4374ms)
+  ✔ rejects corrupt backup originals and modules before reading any destination (2.0837ms)
+  ✔ blocks a plan ID reused for different valid bytes, even with a truthful new stored hash (6.1403ms)
+  ✔ keeps matching document IDs separate across current and target project namespaces (5.4953ms)
+  ✔ checks photo metadata as well as actual bytes; a claimed hash does not conceal corruption (5.788ms)
+  ✔ reports absent destination originals as additions without inserting them (5.7641ms)
+  ✔ blocks missing originals referenced by the current job even when the incoming backup contains them (4.4554ms)
+  ✔ checks current-job originals in their own namespace separately from the incoming project's originals (9.4974ms)
+  ✔ blocks corrupt and wrong-owner destination modules while preserving their exact contents (7.7354ms)
+  ✔ detects destination changes during asynchronous review (12.2115ms)
+  ✔ rejects an earlier fingerprint after a target value changes, and accepts an unchanged repeated review (16.0235ms)
+  ✔ blocks a saved main job newer than the open workspace and storage-read failures (11.5482ms)
+✖ read-only backup restore impact (187.269ms)
+✔ includes industry drafts in impact fingerprints and preserves uncaptured older records (14.8454ms)
+ℹ tests 20
+ℹ suites 1
+ℹ pass 19
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 775.9972
+
+✖ failing tests:
+
+test at src\studio\backupRestorePreflight.test.ts:126:3
+✖ shows the saved model alignment at its exact project key: replaced, removed, or unsupported for a package that omitted it (5.6169ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'replace'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/backupRestorePreflight.test.ts:133:12)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'replace',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

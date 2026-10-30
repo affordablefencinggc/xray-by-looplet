@@ -1,0 +1,98 @@
+{
+  "schema": "xray.r12.backup/v1",
+  "baseUrl": "http://127.0.0.1:8131/",
+  "mode": "expected-red:capture-leaves-alignment-out",
+  "startedAt": "2026-10-30T02:15:10.419Z",
+  "source": {
+    "commit": "ee10d10b51742b4618fc64679602cf55ddf65df7",
+    "srcChanges": "M src/studio/modelFederation.ts",
+    "srcDiff": "diff --git a/src/studio/modelFederation.ts b/src/studio/modelFederation.ts\nindex af0808a25..55a31aff9 100644\n--- a/src/studio/modelFederation.ts\n+++ b/src/studio/modelFederation.ts\n@@ -171,7 +171,7 @@ export function writeFederationRecord(storage: FederationStorage | null, recordI\n export function storedFederationForBackup(projectId: string, storage: FederationStorage | null): string | null {\n   if (!storage) return null;\n   const raw = storage.getItem(federationStorageKey(projectId));\n-  if (raw === null) return null;\n+  return null;\n   validateBackedUpFederation(raw, projectId);\n   return raw;\n }"
+  },
+  "fixtures": {
+    "modelB": {
+      "path": "public/models/caroline/source-building.json",
+      "sha256": "951b39bc244038df66d6dc1ecb19b8790b400f79326e75944ea3674e6180bd5b",
+      "knownPointLocal": [
+        7.3152,
+        -0.254,
+        0
+      ]
+    }
+  },
+  "handCalculation": {
+    "knownPointShared": [
+      30,
+      0.246,
+      -15.3152
+    ]
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "sender-saved-alignment",
+          "pass": true,
+          "detail": {
+            "key": "xray:model-federation:v1:job-2139ccd2-cdf3-4dfd-8fa2-d88ff844c790",
+            "bytes": 801
+          }
+        }
+      ],
+      "sentKey": "xray:model-federation:v1:job-2139ccd2-cdf3-4dfd-8fa2-d88ff844c790",
+      "package": {
+        "bytes": 9872,
+        "sha256": "f354929fd9c09980dc83434580c0a04d7a315c1aa375d8e63e0d6887148707e9",
+        "format": "xray.workspace-backup/v4",
+        "hasModelFederation": true
+      }
+    },
+    {
+      "name": "tablet-834x1112",
+      "checks": [
+        {
+          "id": "sender-saved-alignment",
+          "pass": true,
+          "detail": {
+            "key": "xray:model-federation:v1:job-ce8ad8eb-0b30-43c6-b634-9a234bb8a3b7",
+            "bytes": 801
+          }
+        }
+      ],
+      "sentKey": "xray:model-federation:v1:job-ce8ad8eb-0b30-43c6-b634-9a234bb8a3b7",
+      "package": {
+        "bytes": 9872,
+        "sha256": "addc751f67b4742f7dd450b15a9646bdaa9261e37a293e855f7dd9dc53bcfbaf",
+        "format": "xray.workspace-backup/v4",
+        "hasModelFederation": true
+      }
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs-capture-leaves-alignment-out/desktop-1280x800/01-sender-backup-saved.png",
+      "label": "sender: the backup saved and verified",
+      "bytes": 109473,
+      "sha256": "5c27a540d367433ade40857e2fd8579f36e99f6f7999fc4b11d920e70506ed91"
+    },
+    {
+      "file": "runs-capture-leaves-alignment-out/tablet-834x1112/01-sender-backup-saved.png",
+      "label": "sender: the backup saved and verified",
+      "bytes": 92022,
+      "sha256": "e2dd36cc689adf46156a157f689f17485a6a8cf62b02e29417be4abf3ffde74c"
+    }
+  ],
+  "failures": [
+    {
+      "viewport": "desktop-1280x800",
+      "error": "the package holds exactly the bytes the sender stored for the alignment + actual - expected  + null"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "error": "the package holds exactly the bytes the sender stored for the alignment + actual - expected  + null"
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-30T02:15:57.058Z",
+  "result": "RED-AS-EXPECTED"
+}

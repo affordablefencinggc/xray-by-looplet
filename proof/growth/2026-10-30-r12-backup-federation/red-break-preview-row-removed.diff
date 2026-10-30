@@ -1,0 +1,11 @@
+--- a/src/studio/backupRestorePreflight.ts
++++ b/src/studio/backupRestorePreflight.ts
+@@ -75,7 +75,7 @@
+       ["priceBooks", "Supplier price books and worksheet", priceBookKey(job.id)],
+       ["industryDrafts", "Industry drafts", industryDraftKey(job.id)],
+       ["modelIssues", "Model review issues", modelIssueStorageKey(job.id)],
+-      ["modelFederation", "Saved model alignment", federationStorageKey(job.id)],
++      /* removed */
+     ];
+     for (const [record, label, key] of keys) put({ id: local(key), label, storage: "localStorage", key, scope, record, owner: job,
+       policy: !incoming ? "preserve" : target.records[record] === undefined ? "unsupported" : "compare", next: incoming ? target.records[record] : undefined });
