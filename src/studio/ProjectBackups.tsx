@@ -21,7 +21,7 @@ function referencePorts(): ReferencedFilePorts {
 
 /** One label per record a backup can hold: the type makes a new record kind impossible to add without a name for the contents list. */
 const labels: Record<keyof BackupRecords, string> = { architecture: "Architectural design and sheet layout", bom: "BOM and review state",
-  components: "Component inventory", recipes: "Fencing recipes", sourceTakeoff: "Source takeoff and material rates",
+  components: "Component inventory", recipes: "Fencing recipes", modelFederation: "Saved model alignment (models' hashes, names, versions, disciplines, origins and rotations)", sourceTakeoff: "Source takeoff and material rates",
   connectionReview: "Connection review", materials: "Project materials and evidence", referenceRates: "Project reference price sheet (unapplied)",
   sheetMetadata: "Source sheet names, order and archive state", priceBooks: "Supplier price books and priced worksheet",
   industryDrafts: "Industry drafts", modelViews: "Recorded model views (camera, selection and note)", modelIssues: "3D model issues and comment threads" };
