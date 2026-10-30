@@ -27,6 +27,8 @@ import { SheetCalloutPlacer } from "./SheetCalloutPlacer";
 import { activeSheetCallouts, savedCalloutData, useSheetCallouts } from "./useSheetCallouts";
 import { clampCalloutPlacements, placeCallout, placementRefusal } from "./sheetCalloutPlacements";
 import { calloutGlyph } from "./sheetCallouts";
+import { activatesCallout, calloutAriaLabel } from "./sheetCalloutAccess";
+import "./sheetCallouts.css";
 import { referenceStatus } from "./sheetReferenceRules";
 import { lossSummary, pdfReport } from "./conversionReport";
 import { ConversionReportDetails } from "./ConversionReportDetails";
@@ -296,6 +298,16 @@ export function ArchitectSheets({
     return new DOMPoint(e.clientX, e.clientY).matrixTransform(
       svg.current!.getScreenCTM()!.inverse(),
     );
+  }
+  /** D-12: open the target of a callout on the paper (by click or by Enter or Space), or say why it cannot be opened. */
+  function openCallout(c: { referenceId: string; label: string; state: string; toSheetId: string; toIssueId: string | null }) {
+    if (c.state === "unavailable") {
+      // The same targets the Open button of the reference list is disabled for: say why, do not pretend to open them.
+      const ref = calloutData.references.find((r) => r.id === c.referenceId);
+      setNotice(""); setFailure(`${c.label} cannot be opened. ${ref ? referenceStatus(p, ref).text : ""}`.trim());
+      return;
+    }
+    openReference(c.toSheetId, c.toIssueId);
   }
   /** Open what a reference points at: an issued revision, or the live sheet. The reference list and a callout on the paper both use this. */
   function openReference(toSheetId: string, toIssueId: string | null) {
@@ -1080,16 +1092,19 @@ export function ArchitectSheets({
                 data-callout={c.referenceId}
                 data-callout-state={c.state}
                 style={{ cursor: placing ? "crosshair" : "pointer" }}
+                tabIndex={0}
+                role="link"
+                aria-label={calloutAriaLabel(c)}
                 onClick={(e) => {
                   if (placing) return; // armed: the click places a callout, it does not open one
                   e.stopPropagation();
-                  if (c.state === "unavailable") {
-                    // The same targets the Open button of the reference list is disabled for: say why, do not pretend to open them.
-                    const ref = calloutData.references.find((r) => r.id === c.referenceId);
-                    setNotice(""); setFailure(`${c.label} cannot be opened. ${ref ? referenceStatus(p, ref).text : ""}`.trim());
-                    return;
-                  }
-                  openReference(c.toSheetId, c.toIssueId);
+                  openCallout(c);
+                }}
+                onKeyDown={(e) => {
+                  if (!activatesCallout(e.key)) return;
+                  if (placing) return; // armed: nothing opens until the callout is placed
+                  e.preventDefault(); e.stopPropagation();
+                  openCallout(c);
                 }}
               >
                 <title>{`${c.label}: opens ${c.sheetNumber}${c.revision ? ` at Rev ${c.revision}` : ""}${c.state === "ok" ? "" : ` (${c.caption.at(-1)?.toLowerCase()})`}`}</title>
