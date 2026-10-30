@@ -72,4 +72,4 @@ Every fresh capture from those five re-proofs was opened and read. Final expiry 
 
 **Partial:** Imports and exports LandXML 1.2 straight horizontal alignments and TIN surfaces; converts declared linear units to project millimetres and writes metric metres in Northing/Easting order. The review reports omitted vertical profiles. Curved alignments, vertical profiles, grid surfaces, non-civil sections and coordinate-system transformations are outside this subset.
 
-This is browser-development evidence with synthetic inputs. It makes no production, native, hardware, engineering or construction-safety claim. A Jev review receipt: `C:\repos\xray-coordination\jev-reviews\2026-10-31-codex1-i05-delivery-receipt-r2.json`. This is reviewer feedback and does not replace the chief's row decision.
+This is browser-development evidence with synthetic inputs. It makes no production, native, hardware, engineering or construction-safety claim. A Jev review receipt: `C:\repos\xray-coordination\jev-reviews\2026-10-31-codex1-i05-delivery-receipt-r3.json`. This is reviewer feedback and does not replace the chief's row decision.
