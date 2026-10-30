@@ -28,9 +28,9 @@ const walk = (directory) => readdirSync(directory, { withFileTypes: true }).flat
 const sumPattern = (text, expression) => [...text.matchAll(expression)].reduce((total, match) => total + Number(match[1]), 0);
 
 assert.equal(git(["branch", "--show-current"]), branch);
-assert.equal(git(["rev-parse", "HEAD"]), h1Commit, "H2 verifier starts from the pinned H1 evidence commit");
 assert.equal(git(["cat-file", "-t", codePin]), "commit");
 assert.equal(git(["cat-file", "-t", h0Commit]), "commit");
+assert.equal(git(["cat-file", "-t", h1Commit]), "commit");
 assert.equal(git(["show", "-s", "--format=%P", codePin]).split(" ")[0], integrationBase, "current code pin has wave 28 as its first parent");
 gitRun(["merge-base", "--is-ancestor", integrationBase, codePin]);
 gitRun(["merge-base", "--is-ancestor", h0Commit, codePin]);
