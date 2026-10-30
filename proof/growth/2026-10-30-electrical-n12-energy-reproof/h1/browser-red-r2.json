@@ -1,0 +1,225 @@
+{
+  "schema": "xray.n12-browser/v1",
+  "mode": "red",
+  "label": "r2",
+  "startedAt": "2026-10-29T22:43:22.079Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "browser": "installed Chrome, headless, isolated per viewport",
+  "baseUrl": "http://127.0.0.1:8132/",
+  "headCommit": "19ee645067289a553ddfc9fd1d1abbae9447a329",
+  "reviewCommit": "6ae725d7df36eda02d2f30e1fa6071bdd59c6234",
+  "sourcePaths": [
+    "src/studio/industries/electrical/energySystemCheck.ts",
+    "src/studio/industries/electrical/electricalIssueText.ts"
+  ],
+  "sourceBefore": [
+    {
+      "path": "src/studio/industries/electrical/energySystemCheck.ts",
+      "sha256": "8b16e5e67fcf2bacc4303f65933fa6af1acb13c2392caeb271e122146be1fd4c"
+    },
+    {
+      "path": "src/studio/industries/electrical/electricalIssueText.ts",
+      "sha256": "4481b16a98a7a0781d6624ea9fc26fc210f73a4e05ca168e82665cf7074cf9cb"
+    }
+  ],
+  "input": {
+    "inverter": {
+      "id": "INV-1",
+      "maxDcVoltageV": "600",
+      "maxDcPowerKw": "6",
+      "acRatingKw": "5"
+    },
+    "string": {
+      "id": "S-1",
+      "inverterId": "INV-1",
+      "modulesInSeries": "12",
+      "modulePowerW": "500.001",
+      "moduleVocAtColdestV": "50.0001"
+    },
+    "battery": {
+      "id": "BAT-1",
+      "nominalCapacityKwh": "10",
+      "usableFraction": "0.8"
+    },
+    "charger": {
+      "id": "EV-1",
+      "ratedKw": "7.4001",
+      "supplyKw": "7.4",
+      "simultaneityStates": [
+        "blank",
+        "1"
+      ]
+    },
+    "sources": "synthetic QA data entered through the visible form"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "battery-usable-energy-and-unknown-charger-load",
+          "pass": true,
+          "resultText": "Solar, battery and EV charging Array power for each inverter Inverter Array (kW) DC to AC ratio INV-1 6 1.2 Usable battery energy: BAT-1 8 kWh. Chargers: 7.4 kW rated in total. Load at your simultaneity: Unknown, because no simultaneity was entered. No issues reported by this check. The DC to AC ratio is shown, not judged. This compares your figures with each other. It is not a design or a yield estimate. Not included: energy yield, shading and orientation, temperature derating, battery cycle life, grid connection requirements, protection and earthing."
+        },
+        {
+          "id": "unknown-demand-state-captured",
+          "pass": true,
+          "file": "runs-red-r2/desktop-1280x800/battery-and-unknown-load.png",
+          "width": 1280,
+          "height": 800,
+          "bytes": 142137,
+          "sha256": "137819f4e175a104568ff432b2d3c3b473b3716c794a6aeb82d6edaf9bc5ff72"
+        },
+        {
+          "id": "fractional-limit-comparison-lost-on-review-baseline",
+          "pass": true,
+          "absentMessages": [
+            "String S-1: 600.0012 V at the coldest temperature is above the inverter maximum of 600 V.",
+            "Inverter INV-1: the array is 6.000012 kW, above its maximum DC input of 6 kW.",
+            "The chargers need 7.4001 kW at your simultaneity, above the supply of 7.4 kW."
+          ]
+        },
+        {
+          "id": "viewport-size-and-horizontal-overflow",
+          "pass": true,
+          "width": 1280,
+          "height": 800,
+          "documentWidth": 1280,
+          "bodyWidth": 1280
+        },
+        {
+          "id": "result-captured-at-required-viewport",
+          "pass": true,
+          "file": "runs-red-r2/desktop-1280x800/energy-system-result.png",
+          "width": 1280,
+          "height": 800,
+          "bytes": 138323,
+          "sha256": "5004d41b13707657d21356dfe0e9673078b25e651fad410a2c5eed11d6316a59"
+        },
+        {
+          "id": "no-browser-console-or-page-errors",
+          "pass": true,
+          "currentErrorCount": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red-r2/desktop-1280x800/battery-and-unknown-load.png",
+          "width": 1280,
+          "height": 800,
+          "bytes": 142137,
+          "sha256": "137819f4e175a104568ff432b2d3c3b473b3716c794a6aeb82d6edaf9bc5ff72"
+        },
+        {
+          "file": "runs-red-r2/desktop-1280x800/energy-system-result.png",
+          "width": 1280,
+          "height": 800,
+          "bytes": 138323,
+          "sha256": "5004d41b13707657d21356dfe0e9673078b25e651fad410a2c5eed11d6316a59"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "battery-usable-energy-and-unknown-charger-load",
+          "pass": true,
+          "resultText": "Solar, battery and EV charging Array power for each inverter Inverter Array (kW) DC to AC ratio INV-1 6 1.2 Usable battery energy: BAT-1 8 kWh. Chargers: 7.4 kW rated in total. Load at your simultaneity: Unknown, because no simultaneity was entered. No issues reported by this check. The DC to AC ratio is shown, not judged. This compares your figures with each other. It is not a design or a yield estimate. Not included: energy yield, shading and orientation, temperature derating, battery cycle life, grid connection requirements, protection and earthing."
+        },
+        {
+          "id": "unknown-demand-state-captured",
+          "pass": true,
+          "file": "runs-red-r2/tablet-834x1112/battery-and-unknown-load.png",
+          "width": 834,
+          "height": 1112,
+          "bytes": 105410,
+          "sha256": "1bc81df289c53e272b5e55a5b07efd074572da0fa62d8bd324e94a0557f1276d"
+        },
+        {
+          "id": "fractional-limit-comparison-lost-on-review-baseline",
+          "pass": true,
+          "absentMessages": [
+            "String S-1: 600.0012 V at the coldest temperature is above the inverter maximum of 600 V.",
+            "Inverter INV-1: the array is 6.000012 kW, above its maximum DC input of 6 kW.",
+            "The chargers need 7.4001 kW at your simultaneity, above the supply of 7.4 kW."
+          ]
+        },
+        {
+          "id": "viewport-size-and-horizontal-overflow",
+          "pass": true,
+          "width": 834,
+          "height": 1112,
+          "documentWidth": 834,
+          "bodyWidth": 834
+        },
+        {
+          "id": "result-captured-at-required-viewport",
+          "pass": true,
+          "file": "runs-red-r2/tablet-834x1112/energy-system-result.png",
+          "width": 834,
+          "height": 1112,
+          "bytes": 103915,
+          "sha256": "7291054179e9873d3b97db361c687ab5ee3b8332332950943bba252766d5ae70"
+        },
+        {
+          "id": "no-browser-console-or-page-errors",
+          "pass": true,
+          "currentErrorCount": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red-r2/tablet-834x1112/battery-and-unknown-load.png",
+          "width": 834,
+          "height": 1112,
+          "bytes": 105410,
+          "sha256": "1bc81df289c53e272b5e55a5b07efd074572da0fa62d8bd324e94a0557f1276d"
+        },
+        {
+          "file": "runs-red-r2/tablet-834x1112/energy-system-result.png",
+          "width": 834,
+          "height": 1112,
+          "bytes": 103915,
+          "sha256": "7291054179e9873d3b97db361c687ab5ee3b8332332950943bba252766d5ae70"
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "httpFailures": [],
+  "sourceRestoredByteForByte": true,
+  "sourceAfterRestore": [
+    {
+      "path": "src/studio/industries/electrical/energySystemCheck.ts",
+      "sha256": "8b16e5e67fcf2bacc4303f65933fa6af1acb13c2392caeb271e122146be1fd4c"
+    },
+    {
+      "path": "src/studio/industries/electrical/electricalIssueText.ts",
+      "sha256": "4481b16a98a7a0781d6624ea9fc26fc210f73a4e05ca168e82665cf7074cf9cb"
+    }
+  ],
+  "temporarySourceSwitch": [
+    {
+      "path": "src/studio/industries/electrical/energySystemCheck.ts",
+      "temporaryBlobCommit": "6ae725d7df36eda02d2f30e1fa6071bdd59c6234",
+      "workingSha256": "1a547bf5493ac7c44fd549d4144fe40d5c4eb0cb520d356c427bd4cc729fb79e"
+    },
+    {
+      "path": "src/studio/industries/electrical/electricalIssueText.ts",
+      "temporaryBlobCommit": "6ae725d7df36eda02d2f30e1fa6071bdd59c6234",
+      "workingSha256": "beb987dde99902bd47fb50ffd9ab08424d61925d8b419ca5b410991148464bab"
+    }
+  ],
+  "finishedAt": "2026-10-29T22:43:46.664Z",
+  "result": "EXPECTED_RED"
+}

@@ -1,0 +1,81 @@
+break: src/studio/saveChip.css
+  - .save-chip:focus + .save-chip-details { display: grid; gap: 6px; }
+  + 
+exit 1
+
+▶ Resolve before generating
+  ✔ drops an assumption the reviewer has accepted since the check, and keeps everything else (0.8547ms)
+  ✔ once every listed assumption is accepted the list is empty, so the panel leaves its issue list (0.4777ms)
+  ✔ the panel is given the current list, and a missing reviewer is a recipe notice, not a failed build (0.6698ms)
+✔ Resolve before generating (2.6439ms)
+▶ the header save chip
+  ✔ names one module record that did not save, as before (1.1712ms)
+  ✔ says how many when two or three did not save, and keeps every name and sentence in the hover text and the details (0.3886ms)
+  ✔ a sentence about a plural name agrees with it (7.4791ms)
+  ✔ a project record failure, a restore and a clean save are unchanged, with no details (3.4842ms)
+  ✔ the chip takes focus and points at a details box that lists every sentence (2.1617ms)
+  ✖ the header uses it, keeps the chip markup in place, and shows the details only while the chip has focus (1.4517ms)
+✖ the header save chip (17.0085ms)
+ℹ tests 9
+ℹ suites 2
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 363.2346
+
+✖ failing tests:
+
+test at src\studio\saveChip.test.ts:72:3
+✖ the header uses it, keeps the chip markup in place, and shows the details only while the chip has focus (1.4517ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /\.save-chip:focus \+ \.save-chip-details \{ display: grid;/. Input:
+  
+  '/* B-02: the header save chip keeps to one line, and its details box opens under it while the chip has focus (saveChip.ts). */\n' +
+    '.project-identity { position: relative; }\n' +
+    '.project-identity .save-chip { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }\n' +
+    '.project-identity .save-chip[tabindex] { cursor: help; border-radius: 3px; }\n' +
+    '.project-identity .save-chip[tabindex]:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }\n' +
+    '.save-chip-details {\n' +
+    '  display: none;\n' +
+    '  position: absolute;\n' +
+    '  top: calc(100% + 6px);\n' +
+    '  left: 0;\n' +
+    '  z-index: 80;\n' +
+    '  width: max-content;\n' +
+    '  max-width: min(420px, calc(100vw - 32px));\n' +
+    '  padding: 10px 12px;\n' +
+    '  background: var(--color-card, #fff);\n' +
+    '  color: var(--color-ink);\n' +
+    '  border: 1px solid var(--color-line);\n' +
+    '  border-radius: 6px;\n' +
+    '  box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);\n' +
+    '  font-size: 12px;\n' +
+    '  line-height: 17px;\n' +
+    '  font-weight: 400;\n' +
+    '  white-space: normal;\n' +
+    '}\n' +
+    '\n' +
+    '.save-chip-details > strong { color: #a1261c; font-weight: 600; }\n' +
+    '.save-chip-details-list { display: grid; gap: 6px; }\n' +
+    '.save-chip-details-line { display: block; }\n' +
+    '/* On a phone the chip sits beside the Project button, too far right for the box: it opens under the header row, inside the side gutters. */\n' +
+    '@media (max-width: 640px) {\n' +
+    '  .project-identity { position: static; }\n' +
+    '  .save-chip-details { top: calc(100% + 4px); left: 16px; right: 16px; width: auto; max-width: none; }\n' +
+    '}\n'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/saveChip.test.ts:79:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '/* B-02: the header save chip keeps to one line, and its details box opens under it while the chip has focus (saveChip.ts). */\n.project-identity { position: relative; }\n.project-identity .save-chip { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }\n.project-identity .save-chip[tabindex] { cursor: help; border-radius: 3px; }\n.project-identity .save-chip[tabindex]:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }\n.save-chip-details {\n  display: none;\n  position: absolute;\n  top: calc(100% + 6px);\n  left: 0;\n  z-index: 80;\n  width: max-content;\n  max-width: min(420px, calc(100vw - 32px));\n  padding: 10px 12px;\n  background: var(--color-card, #fff);\n  color: var(--color-ink);\n  border: 1px solid var(--color-line);\n  border-radius: 6px;\n  box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);\n  font-size: 12px;\n  line-height: 17px;\n  font-weight: 400;\n  white-space: normal;\n}\n\n.save-chip-details > strong { color: #a1261c; font-weight: 600; }\n.save-chip-details-list { display: grid; gap: 6px; }\n.save-chip-details-line { display: block; }\n/* On a phone the chip sits beside the Project button, too far right for the box: it opens under the header row, inside the side gutters. */\n@media (max-width: 640px) {\n  .project-identity { position: static; }\n  .save-chip-details { top: calc(100% + 4px); left: 16px; right: 16px; width: auto; max-width: none; }\n}\n',
+    expected: /\.save-chip:focus \+ \.save-chip-details \{ display: grid;/,
+    operator: 'match',
+    diff: 'simple'
+  }

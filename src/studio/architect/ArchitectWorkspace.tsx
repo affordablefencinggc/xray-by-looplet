@@ -65,6 +65,12 @@ import { describeArchitectChange, roomBoundariesChanged, wallDeletionEffects } f
 import { combineSelection, describeSelection, entityLabel, rectOf, selectInRect } from "./selection.ts";
 import { anchorAt, dimensionsFollowing } from "./dimensionAnchors.ts";
 import { describeDesignError } from "./designProblems.ts";
+import { DEFAULT_LAYER_ID, currentLayerOf, hiddenIds, placeOnCurrentLayer } from "./drawingLayers.ts";
+import { addPolyline, addSpline, snapSource } from "./draftingCurves.ts";
+import { LayerPanel } from "./LayerPanel";
+import { CoordinatesPanel } from "./CoordinatesPanel";
+import { CursorReadout } from "./CursorReadout";
+import { DraftingInspector } from "./DraftingInspector";
 import {
   snapPoint,
   constrainPoint,
@@ -102,6 +108,8 @@ type Tool =
   | "roof"
   | "line"
   | "circle"
+  | "polyline"
+  | "spline"
   | "dimension"
   | "freedim"
   | "room"
@@ -116,6 +124,8 @@ const toolNames: Record<Tool, string> = {
   roof: "Roof",
   line: "Line",
   circle: "Circle",
+  polyline: "Polyline",
+  spline: "Spline",
   dimension: "Dimension",
   freedim: "Free dimension",
   room: "Room tag",
@@ -196,7 +206,10 @@ export function ArchitectWorkspace() {
     [boundary, setBoundary] = useState(""),
     [gridAxis, setGridAxis] = useState<"x" | "y">("x"),
     [deleteRequest, setDeleteRequest] = useState(0),
-    [marquee, setMarquee] = useState<{ a: Point; b: Point } | null>(null);
+    [marquee, setMarquee] = useState<{ a: Point; b: Point } | null>(null),
+    // C-06 and C-05: the layer new objects are drawn on, and the local origin the cursor is also read in. Neither is part of the design.
+    [currentLayerId, setCurrentLayerId] = useState(DEFAULT_LAYER_ID),
+    [readoutOriginId, setReadoutOriginId] = useState("");
   // C-07: a selection is a list of ids. One object selected is the single selection the screens have always had (`selected`); several are edited together by the inspector selection panel.
   const selected = selection.length === 1 ? selection[0] : null;
   const setSelected = (id: string | null) => setSelection(id ? [id] : []);
@@ -217,6 +230,11 @@ export function ArchitectWorkspace() {
   const nextForRedo = redo.current.at(-1);
   const undoLabel = previousForUndo ? describeArchitectChange(previousForUndo, p) : "last design change";
   const redoLabel = nextForRedo ? describeArchitectChange(p, nextForRedo) : "last undone change";
+  // C-06: what is on a hidden layer is not drawn, so it does not stay selected (a locked object does: it is drawn and can be selected).
+  const hiddenNow = useMemo(() => hiddenIds(p), [p]);
+  useEffect(() => {
+    if (hiddenNow.size) setSelection((current) => (current.some((id) => hiddenNow.has(id)) ? current.filter((id) => !hiddenNow.has(id)) : current));
+  }, [hiddenNow]);
   useEffect(() => {
     // A nested Project Library switch preserves this component instance. Clear
     // every in-progress drawing and visible status before the replacement
@@ -230,6 +248,8 @@ export function ArchitectWorkspace() {
     setSnapKind(null);
     setLength("");
     setBoundary("");
+    setCurrentLayerId(DEFAULT_LAYER_ID);
+    setReadoutOriginId("");
     setTool("select");
     setView("plan");
     setPanel("draw");
@@ -260,7 +280,8 @@ export function ArchitectWorkspace() {
     window.addEventListener("storage", listener);
     return () => window.removeEventListener("storage", listener);
   }, [jobId]);
-  function commit(draft: ArchitectProject, history = true, recovery = false) {
+  /** `replace` is a confirmed replacement of the whole design (an import, the demonstration): like undo, redo and a restore, it is not an edit of objects on a locked layer (C-06). */
+  function commit(draft: ArchitectProject, history = true, recovery = false, replace = false) {
     try {
       const currentJobId = useStudio.getState().job.id;
       const currentSession = architectSessionForJob(sessionRef.current, currentJobId);
@@ -273,7 +294,7 @@ export function ArchitectWorkspace() {
       )
         throw Error("The active architectural project changed. Wait for the current design to finish restoring before editing.");
       if (currentSession.blocked && !recovery) throw Error(currentSession.error ?? "Design is not ready.");
-      const value = revise(currentSession.value, draft);
+      const value = revise(currentSession.value, draft, { ignoreLocks: !history || recovery || replace });
       if (value.id !== currentJobId)
         throw Error("The active architectural project changed. This design cannot be saved into another project.");
       const saved = saveArchitect(currentSession, value, localStorage, recovery);
@@ -312,7 +333,8 @@ export function ArchitectWorkspace() {
   function apply(fn: (next: ArchitectProject) => void) {
     const next = structuredClone(p);
     fn(next);
-    return commit(next);
+    // C-06: what a tool draws goes on the current layer (a door, a window or a dimension on a wall follows its wall).
+    return commit(placeOnCurrentLayer(p, next, currentLayerOf(p, currentLayerId)));
   }
   function resetDrawing() {
     setAnchor(null);
@@ -340,7 +362,14 @@ export function ArchitectWorkspace() {
     const id = selected;
     if (!id) return;
     const effect = wallDeletionEffects(p, id);
-    const next = removeEntity(p, id);
+    // C-06: an object on a locked layer (or a wall that hosts one) cannot be deleted: say so before anything is asked.
+    let next: ArchitectProject;
+    try {
+      next = removeEntity(p, id);
+    } catch (failure) {
+      setError(describeDesignError(failure, p));
+      return;
+    }
     if (!effect) {
       // C-12: a free dimension follows the element it was picked on, so deleting a line, circle or curve takes the dimensions that follow it: say so first.
       const followers = dimensionsFollowing(p, new Set([id])).length;
@@ -417,7 +446,8 @@ export function ArchitectWorkspace() {
   };
   function resolved(raw: Point) {
     const scale = svg.current?.getScreenCTM()?.a ?? 0.1,
-      result = snapPoint(raw, p, levelId, 12 / Math.max(scale, 0.001), snaps, anchor);
+      // C-06, C-01, C-02: the snaps see what is not hidden, a polyline's segments and a spline's two ends (draftingCurves.ts).
+      result = snapPoint(raw, snapSource(p), levelId, 12 / Math.max(scale, 0.001), snaps, anchor);
     let point = result.point;
     if (anchor && !result.kind) point = constrainPoint(anchor, point, tracking, angle);
     const direct = Number(length);
@@ -458,6 +488,22 @@ export function ArchitectWorkspace() {
       })
     ) {
       setSelected(id);
+      resetDrawing();
+      setTool("select");
+    }
+  }
+  /** C-01, C-02: the polyline or spline being drawn is finished with the points picked so far (a polyline may be closed). It goes on the current layer. */
+  function completeCurve(closed: boolean) {
+    if (tool !== "polyline" && tool !== "spline") return;
+    let made: { draft: ArchitectProject; id: string };
+    try {
+      made = tool === "spline" ? addSpline(p, levelId, points) : addPolyline(p, levelId, points, closed);
+    } catch (failure) {
+      setError(describeDesignError(failure, p));
+      return;
+    }
+    if (commit(placeOnCurrentLayer(p, made.draft, currentLayerOf(p, currentLayerId)))) {
+      setSelected(made.id);
       resetDrawing();
       setTool("select");
     }
@@ -562,6 +608,20 @@ export function ArchitectWorkspace() {
     if (tool === "slab" || tool === "roof") {
       if (points.length >= 3 && distance(pt, points[0]) < 100) {
         completeBoundary();
+        return;
+      }
+      setPoints((a) => [...a, pt]);
+      setAnchor(pt);
+      return;
+    }
+    if (tool === "polyline" || tool === "spline") {
+      // C-01, C-02: points are picked one after another. A second click on the last point finishes the object (a double click); on the first point of a polyline of three or more it closes it.
+      if (points.length >= (tool === "spline" ? 4 : 2) && distance(pt, points[points.length - 1]) < 50) {
+        completeCurve(false);
+        return;
+      }
+      if (tool === "polyline" && points.length >= 3 && distance(pt, points[0]) < 100) {
+        completeCurve(true);
         return;
       }
       setPoints((a) => [...a, pt]);
@@ -761,6 +821,8 @@ export function ArchitectWorkspace() {
           id: uuid(),
           revision: 1,
           levelId,
+          // C-06: the fillet arc is on the layer of the line it rounds.
+          ...(source.layerId ? { layerId: source.layerId } : {}),
           center: f.center,
           radius: f.radius,
           startAngle: f.startAngle,
@@ -889,6 +951,7 @@ export function ArchitectWorkspace() {
           e.preventDefault();
           setDeleteRequest((n) => n + 1);
         } else if (e.key === "Enter" && (tool === "slab" || tool === "roof")) completeBoundary();
+        else if (e.key === "Enter" && (tool === "polyline" || tool === "spline")) completeCurve(false);
         else if (e.key.toLowerCase() === "w") {
           setView("plan");
           setTool("wall");
@@ -917,7 +980,7 @@ export function ArchitectWorkspace() {
               )
                 return;
               const q = demonstration(p.id);
-              if (commit(q)) {
+              if (commit(q, true, false, true)) {
                 setLevelId(q.levels[0].id);
                 setSelected(null);
                 setNotice("Demonstration design loaded · not your PDF");
@@ -1066,7 +1129,7 @@ export function ArchitectWorkspace() {
       <AlterationStagePreview project={p} onChange={commit} />
       {panel === "draw" && (
         <>
-          <AdjustableTopRow id="design-tools" label="Drawing tools" minHeight={48} contains="Select, Wall, Door, Window, Slab, Roof, Line, Circle, Dimension, Free dimension, Room tag, Section, Grid, Undo, Redo, Fit, tracking and exact entry">
+          <AdjustableTopRow id="design-tools" label="Drawing tools" minHeight={48} contains="Select, Wall, Door, Window, Slab, Roof, Line, Circle, Polyline, Spline, Dimension, Free dimension, Room tag, Section, Grid, Undo, Redo, Fit, tracking and exact entry">
           <div className="arch-toolbar" aria-label="Architectural drawing tools">
             {(Object.keys(toolNames) as Tool[]).map((t) => (
               <button
@@ -1197,8 +1260,22 @@ export function ArchitectWorkspace() {
                 Finish boundary ({points.length})
               </button>
             )}
+            {(tool === "polyline" || tool === "spline") && (
+              <button onClick={() => completeCurve(false)} disabled={points.length < (tool === "spline" ? 4 : 2)}>
+                Finish {toolNames[tool].toLowerCase()} ({points.length})
+              </button>
+            )}
+            {tool === "polyline" && (
+              <button onClick={() => completeCurve(true)} disabled={points.length < 3}>
+                Close polyline ({points.length})
+              </button>
+            )}
             <span>
-              {anchor
+              {tool === "polyline" || tool === "spline"
+                ? anchor
+                  ? "Pick the next point · Enter, a second click on the last point or the Finish button ends it · Esc cancels"
+                  : "Pick the first point"
+                : anchor
                 ? "Pick the next point or type an entry, then Enter · Esc finishes"
                 : tool === "door" || tool === "window"
                   ? "Click a host wall"
@@ -1340,7 +1417,7 @@ export function ArchitectWorkspace() {
                       fill="none"
                     />
                   )}
-                  {anchor && tool !== "slab" && tool !== "roof" && (
+                  {anchor && tool !== "slab" && tool !== "roof" && tool !== "polyline" && tool !== "spline" && (
                     <line
                       x1={anchor[0]}
                       y1={anchor[1]}
@@ -1383,9 +1460,7 @@ export function ArchitectWorkspace() {
                 )} />
               <div className="arch-status">
                 <b>{toolNames[tool]}</b>
-                <span>
-                  X {cursor[0].toFixed(1)} · Y {cursor[1].toFixed(1)} mm
-                </span>
+                <CursorReadout project={p} cursor={cursor} localId={readoutOriginId} />
                 <span>{snapKind ?? tracking}</span>
                 <span>{anchor ? "L " + distance(anchor, cursor).toFixed(1) + " mm" : ""}</span>
                 {selection.length > 0 && (
@@ -1436,6 +1511,9 @@ export function ArchitectWorkspace() {
                   walls.
                 </p>
               </details>
+              <LayerPanel project={p} selection={selection} currentLayerId={currentLayerId} onCurrentLayer={setCurrentLayerId} onChange={commit} disabled={!ready || session.blocked} />
+              <CoordinatesPanel project={p} cursor={cursor} localId={readoutOriginId} onLocalId={setReadoutOriginId} onChange={commit} disabled={!ready || session.blocked} />
+              <DraftingInspector project={p} selected={selected} onChange={commit} disabled={!ready || session.blocked} />
             </div>
             <ArchitectInspector
               project={p}
@@ -1721,7 +1799,7 @@ export function ArchitectWorkspace() {
         confirm={confirmDesign}
         onError={setError}
         onImport={(result) => {
-          if (commit(result.project)) {
+          if (commit(result.project, true, false, true)) {
             setLevelId(result.project.levels[0].id);
             setNotice(
               result.parametric

@@ -1,0 +1,106 @@
+break: src/studio/bomCurrentIssues.ts
+  - return current.length === issues.length ? (issues as BomIssue[]) : current;
+  + return issues as BomIssue[];
+exit 1
+
+▶ Resolve before generating
+  ✖ drops an assumption the reviewer has accepted since the check, and keeps everything else (2.3144ms)
+  ✖ once every listed assumption is accepted the list is empty, so the panel leaves its issue list (0.2751ms)
+  ✔ the panel is given the current list, and a missing reviewer is a recipe notice, not a failed build (0.8373ms)
+✖ Resolve before generating (4.3434ms)
+▶ the header save chip
+  ✔ names one module record that did not save, as before (0.8025ms)
+  ✔ says how many when two or three did not save, and keeps every name and sentence in the hover text and the details (0.2436ms)
+  ✔ a sentence about a plural name agrees with it (7.3707ms)
+  ✔ a project record failure, a restore and a clean save are unchanged, with no details (2.421ms)
+  ✔ the chip takes focus and points at a details box that lists every sentence (2.0279ms)
+  ✔ the header uses it, keeps the chip markup in place, and shows the details only while the chip has focus (0.7542ms)
+✔ the header save chip (14.4133ms)
+ℹ tests 9
+ℹ suites 2
+ℹ pass 7
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 137.45
+
+✖ failing tests:
+
+test at src\studio\bomCurrentIssues.test.ts:18:3
+✖ drops an assumption the reviewer has accepted since the check, and keeps everything else (2.3144ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      {
+        code: 'assumption',
+        entityId: null,
+        message: 'm',
+  +     path: 'recipeSet.recipe-a.assumptions.cb-spacing'
+  +   },
+  +   {
+  +     code: 'assumption',
+  +     entityId: null,
+  +     message: 'm',
+        path: 'recipeSet.recipe-a.assumptions.cb-material'
+      },
+      {
+        code: 'assumption',
+        entityId: null,
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/bomCurrentIssues.test.ts:20:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at node:internal/test_runner/test:1867:71
+      at node:internal/per_context/primordials:504:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:478:3)
+      at node:internal/per_context/primordials:504:9
+      at Array.map (<anonymous>) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { code: 'assumption', message: 'm', entityId: null, path: 'recipeSet.recipe-a.assumptions.cb-spacing' }, { code: 'assumption', message: 'm', entityId: null, path: 'recipeSet.recipe-a.assumptions.cb-material' }, { code: 'assumption', message: 'm', entityId: null, path: 'recipeSet.recipe-b.assumptions.cb-spacing' }, { code: 'assumption', message: 'm', entityId: null, path: 'recipeSet.recipe-a.allowances.waste' }, { code: 'review', message: 'm', entityId: null, path: 'runs.approval' } ],
+    expected: [ { code: 'assumption', message: 'm', entityId: null, path: 'recipeSet.recipe-a.assumptions.cb-material' }, { code: 'assumption', message: 'm', entityId: null, path: 'recipeSet.recipe-b.assumptions.cb-spacing' }, { code: 'assumption', message: 'm', entityId: null, path: 'recipeSet.recipe-a.allowances.waste' }, { code: 'review', message: 'm', entityId: null, path: 'runs.approval' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\bomCurrentIssues.test.ts:26:3
+✖ once every listed assumption is accepted the list is empty, so the panel leaves its issue list (0.2751ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   {
+  +     code: 'assumption',
+  +     entityId: null,
+  +     message: 'm',
+  +     path: 'recipeSet.recipe-a.assumptions.cb-spacing'
+  +   },
+  +   {
+  +     code: 'assumption',
+  +     entityId: null,
+  +     message: 'm',
+  +     path: 'recipeSet.recipe-a.assumptions.cb-material'
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/bomCurrentIssues.test.ts:28:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1869:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { code: 'assumption', message: 'm', entityId: null, path: 'recipeSet.recipe-a.assumptions.cb-spacing' }, { code: 'assumption', message: 'm', entityId: null, path: 'recipeSet.recipe-a.assumptions.cb-material' } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

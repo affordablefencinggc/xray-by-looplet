@@ -1,0 +1,262 @@
+{
+  "baseline": {
+    "pass": 19,
+    "fail": 0,
+    "failed": []
+  },
+  "mutations": [
+    {
+      "mutation": "a node's x translation is not applied",
+      "file": "src/studio/glbFederation.ts",
+      "pass": 16,
+      "fail": 3,
+      "failed": [
+        "the triangles of every mesh are placed by the node transforms of the file's scene, in the file's metres: the bounds are the hand-calculated ones",
+        "a rotation, a matrix and a parent node compose in glTF's order: the child's own transform first, then its parent's",
+        "a supplied model federates like any other: placed by its stated origin and rotation, a point of the file lands where the hand calculation puts it, on a drawn vertex"
+      ]
+    },
+    {
+      "mutation": "a node's y translation is not applied",
+      "file": "src/studio/glbFederation.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "a rotation, a matrix and a parent node compose in glTF's order: the child's own transform first, then its parent's"
+      ]
+    },
+    {
+      "mutation": "a node's z translation is not applied",
+      "file": "src/studio/glbFederation.ts",
+      "pass": 16,
+      "fail": 3,
+      "failed": [
+        "the triangles of every mesh are placed by the node transforms of the file's scene, in the file's metres: the bounds are the hand-calculated ones",
+        "a rotation, a matrix and a parent node compose in glTF's order: the child's own transform first, then its parent's",
+        "a supplied model federates like any other: placed by its stated origin and rotation, a point of the file lands where the hand calculation puts it, on a drawn vertex"
+      ]
+    },
+    {
+      "mutation": "a parent's transform is applied before the child's",
+      "file": "src/studio/glbFederation.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "a rotation, a matrix and a parent node compose in glTF's order: the child's own transform first, then its parent's"
+      ]
+    },
+    {
+      "mutation": "a node's scale is ignored",
+      "file": "src/studio/glbFederation.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "the triangles of every mesh are placed by the node transforms of the file's scene, in the file's metres: the bounds are the hand-calculated ones"
+      ]
+    },
+    {
+      "mutation": "a node's rotation is turned the other way",
+      "file": "src/studio/glbFederation.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "a rotation, a matrix and a parent node compose in glTF's order: the child's own transform first, then its parent's"
+      ]
+    },
+    {
+      "mutation": "a rotation of no length is accepted",
+      "file": "src/studio/glbFederation.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "a file that is not a whole GLB with its own data is refused in a sentence naming what is wrong"
+      ]
+    },
+    {
+      "mutation": "a matrix is read row by row",
+      "file": "src/studio/glbFederation.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "a rotation, a matrix and a parent node compose in glTF's order: the child's own transform first, then its parent's"
+      ]
+    },
+    {
+      "mutation": "a triangle that uses a missing point is accepted",
+      "file": "src/studio/glbFederation.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "a triangle that uses a point the mesh does not have, indices that are not whole triangles, and a bound set by the last vertex of a mesh"
+      ]
+    },
+    {
+      "mutation": "indices that are not whole triangles are accepted",
+      "file": "src/studio/glbFederation.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "a triangle that uses a point the mesh does not have, indices that are not whole triangles, and a bound set by the last vertex of a mesh"
+      ]
+    },
+    {
+      "mutation": "a file with a wrong length is accepted",
+      "file": "src/studio/glbFederation.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "a file that is not a whole GLB with its own data is refused in a sentence naming what is wrong"
+      ]
+    },
+    {
+      "mutation": "a file that is not a GLB is accepted past the first check",
+      "file": "src/studio/glbFederation.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "a file that is not a whole GLB with its own data is refused in a sentence naming what is wrong"
+      ]
+    },
+    {
+      "mutation": "another version is accepted",
+      "file": "src/studio/glbFederation.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "a file that is not a whole GLB with its own data is refused in a sentence naming what is wrong"
+      ]
+    },
+    {
+      "mutation": "a file that refers to another file is accepted",
+      "file": "src/studio/glbFederation.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "a file that is not a whole GLB with its own data is refused in a sentence naming what is wrong"
+      ]
+    },
+    {
+      "mutation": "mesh compression is not named",
+      "file": "src/studio/glbFederation.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "a file that is not a whole GLB with its own data is refused in a sentence naming what is wrong"
+      ]
+    },
+    {
+      "mutation": "a sparse accessor is accepted",
+      "file": "src/studio/glbFederation.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "a file that is not a whole GLB with its own data is refused in a sentence naming what is wrong"
+      ]
+    },
+    {
+      "mutation": "data past the end of the file is read",
+      "file": "src/studio/glbFederation.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "a file that is not a whole GLB with its own data is refused in a sentence naming what is wrong"
+      ]
+    },
+    {
+      "mutation": "lines and points are read as triangles",
+      "file": "src/studio/glbFederation.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "a primitive that is not triangles is skipped and counted, and a model of nothing but lines is refused"
+      ]
+    },
+    {
+      "mutation": "a loop of nodes is followed",
+      "file": "src/studio/glbFederation.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "a file that is not a whole GLB with its own data is refused in a sentence naming what is wrong"
+      ]
+    },
+    {
+      "mutation": "a missing node is not named",
+      "file": "src/studio/glbFederation.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "a file that is not a whole GLB with its own data is refused in a sentence naming what is wrong"
+      ]
+    },
+    {
+      "mutation": "the identity is not of the file's bytes",
+      "file": "src/studio/glbFederation.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "a supplied file gets the SHA-256 of its bytes as its identity, its name as its id and title, and metres as its units; a changed file of the same name has the same id and another identity"
+      ]
+    },
+    {
+      "mutation": "a changed file of the same name has another id",
+      "file": "src/studio/glbFederation.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "a supplied file gets the SHA-256 of its bytes as its identity, its name as its id and title, and metres as its units; a changed file of the same name has the same id and another identity"
+      ]
+    },
+    {
+      "mutation": "the file's directory is part of its id",
+      "file": "src/studio/glbFederation.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "a supplied file gets the SHA-256 of its bytes as its identity, its name as its id and title, and metres as its units; a changed file of the same name has the same id and another identity"
+      ]
+    },
+    {
+      "mutation": "the units are taken as millimetres",
+      "file": "src/studio/glbFederation.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "a supplied file gets the SHA-256 of its bytes as its identity, its name as its id and title, and metres as its units; a changed file of the same name has the same id and another identity"
+      ]
+    },
+    {
+      "mutation": "the bounds leave out the last vertex of each mesh",
+      "file": "src/studio/glbFederation.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "a triangle that uses a point the mesh does not have, indices that are not whole triangles, and a bound set by the last vertex of a mesh"
+      ]
+    },
+    {
+      "mutation": "the title keeps the extension",
+      "file": "src/studio/glbFederation.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "a supplied file gets the SHA-256 of its bytes as its identity, its name as its id and title, and metres as its units; a changed file of the same name has the same id and another identity"
+      ]
+    },
+    {
+      "mutation": "the data stride is ignored",
+      "file": "src/studio/glbFederation.ts",
+      "pass": 18,
+      "fail": 1,
+      "failed": [
+        "positions stored with a byte stride (interleaved with another attribute) are read vertex by vertex, and a uint32 index and a uint8 index are read"
+      ]
+    }
+  ],
+  "restored": {
+    "pass": 19,
+    "fail": 0,
+    "failed": []
+  },
+  "allRed": true
+}

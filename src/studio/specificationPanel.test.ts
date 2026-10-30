@@ -15,7 +15,10 @@ const cacheRoot = resolve("node_modules/.cache");
 mkdirSync(cacheRoot, { recursive: true });
 const compiledDir = mkdtempSync(join(cacheRoot, "specification-panel-test-"));
 const compiledPath = join(compiledDir, "SpecificationPanel.cjs");
-const source = readFileSync(join(here, "SpecificationPanel.tsx"), "utf8");
+// The panel shows its error through safeErrorText: the harness compiles that module next to it and points the import there.
+const source = readFileSync(join(here, "SpecificationPanel.tsx"), "utf8").replace('from "../lib/credentialShapes"', 'from "./credentialShapes.js"');
+if (!source.includes("./credentialShapes.js")) throw Error("SpecificationPanel must import safeErrorText from ../lib/credentialShapes.");
+writeFileSync(join(compiledDir, "credentialShapes.js"), ts.transpileModule(readFileSync(join(here, "..", "lib", "credentialShapes.ts"), "utf8"), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS }, fileName: "credentialShapes.ts" }).outputText);
 const compiled = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true }, fileName: "SpecificationPanel.tsx" }).outputText;
 writeFileSync(compiledPath, compiled);
 const require = createRequire(import.meta.url);
@@ -46,6 +49,12 @@ describe("run specification panel", () => {
     const markup = renderToStaticMarkup(React.createElement(SpecificationPanel, { run: value, onUpdate: () => {}, quantity: { value: 4, unit: "m³", formula: "10 m × 2 m × 0.2 m", reason: null } }));
     assert.match(markup, /4 m³/); assert.match(markup, /Quantity source reference/);
     assert.doesNotMatch(markup, /Bay width|Post overrides|Sleepers|Corner treatments/);
+  });
+  it("shows its error with any credential-shaped piece (a refused file name, for one) replaced", () => {
+    const markup = renderToStaticMarkup(React.createElement(SpecificationPanel, { run: run(), onUpdate: () => {}, error: "Could not save notes for Quokka plans api_key=PlantedFileKey0123456789abcdef.pdf" }));
+    assert.match(markup, /Run specification needs attention/);
+    assert.ok(markup.includes("Quokka plans api_key=[redacted]"));
+    assert.doesNotMatch(markup, /PlantedFileKey0123456789abcdef/);
   });
   it("renders every frozen estimator group and revision", () => {
     const markup = renderToStaticMarkup(React.createElement(SpecificationPanel, { run: run(), onUpdate: () => {} }));

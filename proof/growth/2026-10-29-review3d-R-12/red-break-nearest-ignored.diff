@@ -1,0 +1,11 @@
+--- a/src/studio/federatedScene.ts
++++ b/src/studio/federatedScene.ts
+@@ -43,7 +43,7 @@
+   for (let i = 0; i < positions.length; i += 3) {
+     const dx = positions[i]! - point[0], dy = positions[i + 1]! - point[1], dz = positions[i + 2]! - point[2];
+     const squared = dx * dx + dy * dy + dz * dz;
+-    if (squared < bestSquared) { bestSquared = squared; best = i; }
++    if (i === 0) { bestSquared = squared; best = i; }
+   }
+   return { index: best / 3, distance: Math.sqrt(bestSquared), vertex: [positions[best]!, positions[best + 1]!, positions[best + 2]!] };
+ }

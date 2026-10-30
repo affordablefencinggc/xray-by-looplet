@@ -1,0 +1,37 @@
+{
+  "schema": "xray.b09.restore-preview-words/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "red",
+  "startedAt": "2026-10-30T01:13:15.296Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "4c330c55017fb730b4648103f5e89fa04fa0f567",
+    "subject": "proof(Z-01): with two synthetic uncommitted changes (a tracked fixture line and an untracked fixture file) About shows the commit, 2 changed files and the changes SHA-256 the harness measured itself when the server started, in the sentence and in full, at both sizes; red at both sizes with the identity made to miss untracked files (About said 2 files, the tree had 6). Fixtures put back",
+    "changes": "M src/studio/BackupRestoreReview.tsx\n M src/studio/backupRestorePreflight.ts"
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "recipient: the impact list, the snapshot project's group first",
+      "file": "runs-red/tablet-834x1112/01-snapshot-project-group.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 86467,
+      "sha256": "88e433aa203907b78e0e76174bdab8f297a6a05116832f2df74475d01c1f2578"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "failure": "every row is under a group heading\n\n23 !== 0\n @ b09-restore-preview.mjs:96:12",
+  "finishedAt": "2026-10-30T01:13:33.016Z"
+}

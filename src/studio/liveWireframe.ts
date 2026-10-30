@@ -1,3 +1,4 @@
+import { safeErrorText } from "../lib/credentialShapes.ts";
 import { z } from "zod";
 import type { PlanBinary } from "./documentContract.ts";
 
@@ -108,6 +109,6 @@ export async function generateLiveWireframe(source: PlanBinary, page: number, si
   if (text.length > 12 * 1024 * 1024) throw Error("Wireframe exceeds the bounded result size.");
   let raw;
   try { raw = JSON.parse(text); } catch { throw Error("The live Python source engine did not return a result. No example model was substituted."); }
-  if (!response.ok) throw Error(typeof raw?.error === "string" ? raw.error : "Live source extraction failed; no example model was substituted.");
+  if (!response.ok) throw Error(typeof raw?.error === "string" ? safeErrorText(raw.error, "") : "Live source extraction failed; no example model was substituted.");
   return parseLiveWireframe(raw, source, page);
 }

@@ -1,0 +1,62 @@
+✖ R-09 design layer: two clicks near two corners measure the corner-to-corner distance, hand-checked (2.7277ms)
+✖ R-09 design layer: a click in the middle of a face keeps the surface point, a click off the model picks nothing (0.4491ms)
+✔ R-09 design layer: it refuses without the design's scale or while a view that displaces parts is on, and cancel and Escape end it (0.7721ms)
+✖ R-09 design layer: a hit the section or cut-away has clipped away is not a point on the displayed model (0.3351ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 1
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 312.7266
+
+✖ failing tests:
+
+test at src\studio\designMeasureLayer.test.ts:28:1
+✖ R-09 design layer: two clicks near two corners measure the corner-to-corner distance, hand-checked (2.7277ms)
+  AssertionError [ERR_ASSERTION]: the first click is taken
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/designMeasureLayer.test.ts:34:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\designMeasureLayer.test.ts:51:1
+✖ R-09 design layer: a click in the middle of a face keeps the surface point, a click off the model picks nothing (0.4491ms)
+  TypeError: Cannot read properties of undefined (reading 'corner')
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/designMeasureLayer.test.ts:57:33)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at src\studio\designMeasureLayer.test.ts:83:1
+✖ R-09 design layer: a hit the section or cut-away has clipped away is not a point on the displayed model (0.3351ms)
+  AssertionError [ERR_ASSERTION]: the clipped part of the wall is not pickable
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/designMeasureLayer.test.ts:91:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'Click a corner or a point on the design for the first point. A click within a few pixels of a corner snaps to it. Y is the vertical axis.',
+    expected: /no visible model surface/i,
+    operator: 'match',
+    diff: 'simple'
+  }

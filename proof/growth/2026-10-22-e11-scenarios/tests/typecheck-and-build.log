@@ -1,28 +1,28 @@
 2026-10-22-e11-scenarios H0 typecheck and build
-captured: 2026-10-29T16:29:34.547Z
-source.commit: 9536bd6840f30be665ef15ceb833927024aeaaa0
-source.subject: Merge w-field: an item held for overlap review cannot be priced until reviewed at the delivered commit 5a142d71 # checkpoint: merge-held-overlap-pricing
+captured: 2026-10-30T02:37:09.908Z
+source.commit: f18496c0a53e7103ae7909b0d87e7c788c4b959c
+source.subject: test(manifest): register inspectorCurves, onScreenRedaction and framingOpeningsSummary suites # checkpoint: wave32-manifest
 source.changes: (clean)
 $ npm run typecheck
-started: 2026-10-29T16:28:25.866Z
-finished: 2026-10-29T16:28:53.743Z
+started: 2026-10-30T02:35:32.858Z
+finished: 2026-10-30T02:36:17.243Z
 exit: 0
 
 
 
 $ vite build (no db:migrate)
-started: 2026-10-29T16:28:53.743Z
-finished: 2026-10-29T16:28:59.429Z
+started: 2026-10-30T02:36:17.243Z
+finished: 2026-10-30T02:36:26.761Z
 exit: 0
 
-[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0mnode_modules/three/examples/jsm/loaders/GLTFLoader.js is dynamically imported by src/studio/SiteImport.tsx but also statically imported by src/studio/FirstPersonArm.ts, dynamic import will not move module into another chunk.
-[39m
-[33m[plugin builtin:vite-reporter] 
-(!) Some chunks are larger than 500 kB after minification. Consider:
 - Using dynamic import() to code-split the application
 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/studio/tabularXlsx.ts is dynamically imported by src/studio/architect/ArchitectWorkspace.tsx but also statically imported by src/studio/MaterialRegisterPanel.tsx, src/studio/TakeoffItemsPanel.tsx, src/studio/pricing/PriceBookPanel.tsx, src/studio/pricing/quoteHandover.ts, dynamic import will not move module into another chunk.
+[39m
 [33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/studio/assistant/workPacketStore.ts is dynamically imported by src/studio/assistant/rejectionJournal.ts but also statically imported by src/studio/assistant/WorkPacketPanel.tsx, src/studio/assistant/appTools.ts, src/studio/assistant/useAssistantChat.ts, src/studio/assistant/workPacketRuntime.ts, dynamic import will not move module into another chunk.
+[39m
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/studio/tabularXlsx.ts is dynamically imported by src/studio/architect/ArchitectWorkspace.tsx but also statically imported by src/studio/MaterialRegisterPanel.tsx, src/studio/TakeoffItemsPanel.tsx, src/studio/pricing/PriceBookPanel.tsx, src/studio/pricing/quoteHandover.ts, dynamic import will not move module into another chunk.
 [39m
 [33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/studio/assistant/workPacketStore.ts is dynamically imported by src/studio/assistant/rejectionJournal.ts but also statically imported by src/studio/assistant/WorkPacketPanel.tsx, src/studio/assistant/appTools.ts, src/studio/assistant/useAssistantChat.ts, src/studio/assistant/workPacketRuntime.ts, dynamic import will not move module into another chunk.
 [39m

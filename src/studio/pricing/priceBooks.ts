@@ -3,6 +3,7 @@ import { issuedQuoteSchema, quoteRate } from "./quoteRecord.ts";
 import { fencingStockRulesSchema } from "../fencingStockContract.ts";
 import { normalizeMaterialQuantity } from "./unitNormalization.ts";
 import { procurementIssues, procurementSchema } from "./procurement.ts";
+import { tableCsv, type Table } from "../tabular.ts";
 
 export const PRICE_CSV_LIMIT = 2 * 1024 * 1024;
 export const PRICE_LIBRARY_LIMIT = 4 * 1024 * 1024;
@@ -413,14 +414,41 @@ export function pricedWorksheetTotals(library: PriceBookLibrary) {
     return { ...group, amount: group.decimals ? `${digits.slice(0, -group.decimals)}.${digits.slice(-group.decimals)}` : digits };
   });
 }
-export function pricedWorksheetCsv(library: PriceBookLibrary) {
-  const cell = (value: unknown) => { let text = value === null ? "" : String(value); if (/^[\s]*[=+@'-]/.test(text)) text = `'${text}`; return `"${text.replaceAll('"', '""')}"`; };
-  // P-05: the supplier's pack, stock and delivery words are appended only when a priced line's rate states one, so earlier exports keep their exact columns.
+function exportedNumber(value: unknown): number | null {
+  if (value === null || value === undefined || value === "") return null;
+  const number = typeof value === "number" ? value : typeof value === "string" && /^-?\d+(?:\.\d+)?$/.test(value) ? Number(value) : Number.NaN;
+  if (!Number.isFinite(number)) throw new Error("The priced worksheet contains a value that is not a finite decimal number.");
+  return number;
+}
+
+export function pricedWorksheetTable(library: PriceBookLibrary): Table {
+  // P-05: supplier pack, stock and delivery words appear only when some priced line states them.
   const conditions = library.worksheet.some(line => resolvePricedLine(library, line).row.conditions);
-  return "\uFEFF" + [["Description", "Stock code", "Quantity", "Unit", "Unit rate", "Line amount", "Currency", "Tax basis", "Tax percent", "Amount decimals", "Supplier", "Effective date", "Book", "Revision", "Newer revision available", "Source reference", "Source file", "Source SHA-256", "Source line", "Project", "Added at", "Source worksheet", "Header row", "Quantity source",
-    ...(conditions ? ["Pack size", "Stock or lead time", "Delivery"] : [])],
-    ...library.worksheet.map(line => { const r = resolvePricedLine(library, line), m = r.revision.metadata;
-      return [...pricedLineCells(library, line, r, m), ...(conditions ? PRICE_CONDITION_FIELDS.map(field => r.row.conditions?.[field] ?? "not stated") : [])]; })].map(row => row.map(cell).join(",")).join("\r\n") + "\r\n";
+  const columns: Table["columns"] = [
+    { header: "Description", type: "text" }, { header: "Stock code", type: "text" },
+    { header: "Quantity", type: "number", unit: "in Unit column" }, { header: "Unit", type: "text" },
+    { header: "Unit rate", type: "number", unit: "Currency per Unit" }, { header: "Line amount", type: "number", unit: "Currency" },
+    { header: "Currency", type: "text" }, { header: "Tax basis", type: "text" },
+    { header: "Tax percent", type: "number", unit: "%" }, { header: "Amount decimals", type: "integer" },
+    { header: "Supplier", type: "text" }, { header: "Effective date", type: "text" },
+    { header: "Book", type: "text" }, { header: "Revision", type: "integer" },
+    { header: "Newer revision available", type: "text" }, { header: "Source reference", type: "text" },
+    { header: "Source file", type: "text" }, { header: "Source SHA-256", type: "text" },
+    { header: "Source line", type: "integer" }, { header: "Project", type: "text" }, { header: "Added at", type: "text" },
+    { header: "Source worksheet", type: "text" }, { header: "Header row", type: "integer" }, { header: "Quantity source", type: "text" },
+    ...(conditions ? [{ header: "Pack size", type: "text" as const }, { header: "Stock or lead time", type: "text" as const }, { header: "Delivery", type: "text" as const }] : []),
+  ];
+  const numberColumns = new Set([2, 4, 5, 8, 9, 13, 18, 22]);
+  const rows = library.worksheet.map(line => {
+    const r = resolvePricedLine(library, line), m = r.revision.metadata;
+    const values = [...pricedLineCells(library, line, r, m), ...(conditions ? PRICE_CONDITION_FIELDS.map(field => r.row.conditions?.[field] ?? "not stated") : [])];
+    return values.map((value, index) => numberColumns.has(index) ? exportedNumber(value) : String(value ?? ""));
+  });
+  return { columns, rows };
+}
+
+export function pricedWorksheetCsv(library: PriceBookLibrary) {
+  return tableCsv(pricedWorksheetTable(library));
 }
 function pricedLineCells(library: PriceBookLibrary, line: PriceBookLibrary["worksheet"][number], r: ReturnType<typeof resolvePricedLine>, m: ReturnType<typeof resolvePricedLine>["revision"]["metadata"]): unknown[] {
       return [r.row.description, r.row.stockCode, line.quantity, r.row.unit, quoteRate(r.row.rate), r.amount, m.currency, m.taxBasis, m.taxPercent, m.amountDecimals, m.supplier, m.effectiveDate,

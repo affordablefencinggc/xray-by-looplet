@@ -1,0 +1,366 @@
+{
+  "baseline": {
+    "pass": 58,
+    "fail": 0,
+    "failed": []
+  },
+  "mutations": [
+    {
+      "mutation": "the issue does not keep the polylines",
+      "file": "src/studio/architect/issueHistory.ts",
+      "pass": 52,
+      "fail": 6,
+      "failed": [
+        "an issue records the design's polylines, splines and layer table with the rest of its geometry, and the saved record reads back as it was recorded",
+        "a re-created earlier issue shows exactly what was issued: its polyline and spline, and the objects of its hidden layer still hidden, whatever the live design has done since",
+        "an issue recorded after objects could be put on layers but before the layer table was kept with an issue is refused with a sentence, not shown as if every layer were visible",
+        "a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden",
+        "the delta says what changed in a polyline in a sentence, however many points it has",
+        "the issued-versus-model check differs when a polyline, a spline or a free dimension was added after the issue, or a layer was shown or hidden: it misses nothing a sheet prints"
+      ]
+    },
+    {
+      "mutation": "the issue does not keep the splines",
+      "file": "src/studio/architect/issueHistory.ts",
+      "pass": 53,
+      "fail": 5,
+      "failed": [
+        "an issue records the design's polylines, splines and layer table with the rest of its geometry, and the saved record reads back as it was recorded",
+        "a re-created earlier issue shows exactly what was issued: its polyline and spline, and the objects of its hidden layer still hidden, whatever the live design has done since",
+        "an issue recorded after objects could be put on layers but before the layer table was kept with an issue is refused with a sentence, not shown as if every layer were visible",
+        "a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden",
+        "the issued-versus-model check differs when a polyline, a spline or a free dimension was added after the issue, or a layer was shown or hidden: it misses nothing a sheet prints"
+      ]
+    },
+    {
+      "mutation": "the issue does not keep the layer table",
+      "file": "src/studio/architect/issueHistory.ts",
+      "pass": 50,
+      "fail": 8,
+      "failed": [
+        "an issue records the design's polylines, splines and layer table with the rest of its geometry, and the saved record reads back as it was recorded",
+        "a re-created earlier issue shows exactly what was issued: its polyline and spline, and the objects of its hidden layer still hidden, whatever the live design has done since",
+        "a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden",
+        "a layer renamed, locked or removed between two issues is a change of the layer and not of the objects on it",
+        "the delta says what changed in a polyline in a sentence, however many points it has",
+        "two issues of the same polylines, splines and layers report nothing about them, and plain designs report no comparison as unavailable for them",
+        "an object moved to another layer between two issues is reported with the layer names, in a wall as in a reference line",
+        "the issued-versus-model check differs when a polyline, a spline or a free dimension was added after the issue, or a layer was shown or hidden: it misses nothing a sheet prints"
+      ]
+    },
+    {
+      "mutation": "the issue keeps the polylines by reference, not as a copy",
+      "file": "src/studio/architect/issueHistory.ts",
+      "pass": 57,
+      "fail": 1,
+      "failed": [
+        "an issue records the design's polylines, splines and layer table with the rest of its geometry, and the saved record reads back as it was recorded"
+      ]
+    },
+    {
+      "mutation": "the issue keeps the layer table by reference, not as a copy",
+      "file": "src/studio/architect/issueHistory.ts",
+      "pass": 57,
+      "fail": 1,
+      "failed": [
+        "an issue records the design's polylines, splines and layer table with the rest of its geometry, and the saved record reads back as it was recorded"
+      ]
+    },
+    {
+      "mutation": "the issue stores an empty list of polylines for a design with none",
+      "file": "src/studio/architect/issueHistory.ts",
+      "pass": 57,
+      "fail": 1,
+      "failed": [
+        "an issue made on a design with no polylines, splines or layer table stores none of the three keys, so a plain issue is exactly what it was"
+      ]
+    },
+    {
+      "mutation": "a re-created issue is built without the polylines",
+      "file": "src/studio/architect/revisionDelta.ts",
+      "pass": 57,
+      "fail": 1,
+      "failed": [
+        "a re-created earlier issue shows exactly what was issued: its polyline and spline, and the objects of its hidden layer still hidden, whatever the live design has done since"
+      ]
+    },
+    {
+      "mutation": "a re-created issue is built without the splines",
+      "file": "src/studio/architect/revisionDelta.ts",
+      "pass": 57,
+      "fail": 1,
+      "failed": [
+        "a re-created earlier issue shows exactly what was issued: its polyline and spline, and the objects of its hidden layer still hidden, whatever the live design has done since"
+      ]
+    },
+    {
+      "mutation": "a re-created issue is built without the layer table",
+      "file": "src/studio/architect/revisionDelta.ts",
+      "pass": 52,
+      "fail": 6,
+      "failed": [
+        "a re-created earlier issue shows exactly what was issued: its polyline and spline, and the objects of its hidden layer still hidden, whatever the live design has done since",
+        "a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden",
+        "a layer renamed, locked or removed between two issues is a change of the layer and not of the objects on it",
+        "the delta says what changed in a polyline in a sentence, however many points it has",
+        "two issues of the same polylines, splines and layers report nothing about them, and plain designs report no comparison as unavailable for them",
+        "an object moved to another layer between two issues is reported with the layer names, in a wall as in a reference line"
+      ]
+    },
+    {
+      "mutation": "a re-created issue shows every layer, whatever was hidden when it was issued",
+      "file": "src/studio/architect/revisionDelta.ts",
+      "pass": 57,
+      "fail": 1,
+      "failed": [
+        "a re-created earlier issue shows exactly what was issued: its polyline and spline, and the objects of its hidden layer still hidden, whatever the live design has done since"
+      ]
+    },
+    {
+      "mutation": "an issue whose objects are on layers but which kept no table is not refused",
+      "file": "src/studio/architect/revisionDelta.ts",
+      "pass": 57,
+      "fail": 1,
+      "failed": [
+        "an issue recorded after objects could be put on layers but before the layer table was kept with an issue is refused with a sentence, not shown as if every layer were visible"
+      ]
+    },
+    {
+      "mutation": "the refusal looks at the walls only",
+      "file": "src/studio/architect/revisionDelta.ts",
+      "pass": 57,
+      "fail": 1,
+      "failed": [
+        "an issue recorded after objects could be put on layers but before the layer table was kept with an issue is refused with a sentence, not shown as if every layer were visible"
+      ]
+    },
+    {
+      "mutation": "the refusal also fires for an issue whose objects are all on the default layer",
+      "file": "src/studio/architect/revisionDelta.ts",
+      "pass": 45,
+      "fail": 13,
+      "failed": [
+        "annotation-only edits are reported without fabricated quantity changes",
+        "an issue made on a design with no polylines, splines or layer table stores none of the three keys, so a plain issue is exactly what it was",
+        "an issue recorded after objects could be put on layers but before the layer table was kept with an issue is refused with a sentence, not shown as if every layer were visible",
+        "two issues of the same polylines, splines and layers report nothing about them, and plain designs report no comparison as unavailable for them",
+        "issued drawing survives live geometry, annotation, section and title changes and JSON persistence",
+        "identical revisions produce zero delta, zero variance, and hasChanges=false",
+        "detects added, removed, and modified sheets with descriptive reason strings",
+        "comparison functions are pure and do not mutate baseline or target inputs",
+        "issued-to-WIP comparison detects viewport placement and preserves sheet identity",
+        "two issued revisions report added, removed and changed geometry by element",
+        "the quantity variance table carries exact baseline, target, variance and status per row",
+        "comparing the working design ignores key order in otherwise identical elements",
+        "comparing issues leaves both stored issue records unchanged"
+      ]
+    },
+    {
+      "mutation": "a wall moved to another layer is not named",
+      "file": "src/studio/architect/revisionDelta.ts",
+      "pass": 57,
+      "fail": 1,
+      "failed": [
+        "an object moved to another layer between two issues is reported with the layer names, in a wall as in a reference line"
+      ]
+    },
+    {
+      "mutation": "the two layers' names are the wrong way round",
+      "file": "src/studio/architect/revisionDelta.ts",
+      "pass": 57,
+      "fail": 1,
+      "failed": [
+        "an object moved to another layer between two issues is reported with the layer names, in a wall as in a reference line"
+      ]
+    },
+    {
+      "mutation": "a layer renamed since is read as a move of its objects",
+      "file": "src/studio/architect/revisionDelta.ts",
+      "pass": 57,
+      "fail": 1,
+      "failed": [
+        "a layer renamed, locked or removed between two issues is a change of the layer and not of the objects on it"
+      ]
+    },
+    {
+      "mutation": "polylines are not compared",
+      "file": "src/studio/architect/annotationDelta.ts",
+      "pass": 56,
+      "fail": 2,
+      "failed": [
+        "a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden",
+        "the delta says what changed in a polyline in a sentence, however many points it has"
+      ]
+    },
+    {
+      "mutation": "splines are not compared",
+      "file": "src/studio/architect/annotationDelta.ts",
+      "pass": 57,
+      "fail": 1,
+      "failed": [
+        "a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden"
+      ]
+    },
+    {
+      "mutation": "a revision with no list of polylines is read as unavailable, not as none",
+      "file": "src/studio/architect/annotationDelta.ts",
+      "pass": 57,
+      "fail": 1,
+      "failed": [
+        "two issues of the same polylines, splines and layers report nothing about them, and plain designs report no comparison as unavailable for them"
+      ]
+    },
+    {
+      "mutation": "a polyline's points are listed in full, however many",
+      "file": "src/studio/architect/annotationDelta.ts",
+      "pass": 56,
+      "fail": 2,
+      "failed": [
+        "a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden",
+        "the delta says what changed in a polyline in a sentence, however many points it has"
+      ]
+    },
+    {
+      "mutation": "every point is counted as moved",
+      "file": "src/studio/architect/annotationDelta.ts",
+      "pass": 56,
+      "fail": 2,
+      "failed": [
+        "a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden",
+        "the delta says what changed in a polyline in a sentence, however many points it has"
+      ]
+    },
+    {
+      "mutation": "a point added or taken out is not said as a change of count",
+      "file": "src/studio/architect/annotationDelta.ts",
+      "pass": 57,
+      "fail": 1,
+      "failed": [
+        "the delta says what changed in a polyline in a sentence, however many points it has"
+      ]
+    },
+    {
+      "mutation": "an added polyline is listed field by field",
+      "file": "src/studio/architect/annotationDelta.ts",
+      "pass": 57,
+      "fail": 1,
+      "failed": [
+        "a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden"
+      ]
+    },
+    {
+      "mutation": "an added or removed curve is told without its layer",
+      "file": "src/studio/architect/annotationDelta.ts",
+      "pass": 57,
+      "fail": 1,
+      "failed": [
+        "a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden"
+      ]
+    },
+    {
+      "mutation": "a layer id is shown instead of the layer's name",
+      "file": "src/studio/architect/annotationDelta.ts",
+      "pass": 57,
+      "fail": 1,
+      "failed": [
+        "an object moved to another layer between two issues is reported with the layer names, in a wall as in a reference line"
+      ]
+    },
+    {
+      "mutation": "a layer shown or hidden between two revisions is not reported",
+      "file": "src/studio/architect/annotationDelta.ts",
+      "pass": 57,
+      "fail": 1,
+      "failed": [
+        "a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden"
+      ]
+    },
+    {
+      "mutation": "a layer added between two revisions is not reported",
+      "file": "src/studio/architect/annotationDelta.ts",
+      "pass": 57,
+      "fail": 1,
+      "failed": [
+        "a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden"
+      ]
+    },
+    {
+      "mutation": "polylines are not compared with the model",
+      "file": "src/studio/consistency.ts",
+      "pass": 57,
+      "fail": 1,
+      "failed": [
+        "the issued-versus-model check differs when a polyline, a spline or a free dimension was added after the issue, or a layer was shown or hidden: it misses nothing a sheet prints"
+      ]
+    },
+    {
+      "mutation": "splines are not compared with the model",
+      "file": "src/studio/consistency.ts",
+      "pass": 57,
+      "fail": 1,
+      "failed": [
+        "the issued-versus-model check differs when a polyline, a spline or a free dimension was added after the issue, or a layer was shown or hidden: it misses nothing a sheet prints"
+      ]
+    },
+    {
+      "mutation": "free dimensions are not compared with the model",
+      "file": "src/studio/consistency.ts",
+      "pass": 57,
+      "fail": 1,
+      "failed": [
+        "the issued-versus-model check differs when a polyline, a spline or a free dimension was added after the issue, or a layer was shown or hidden: it misses nothing a sheet prints"
+      ]
+    },
+    {
+      "mutation": "a layer shown or hidden since the issue is not noticed",
+      "file": "src/studio/consistency.ts",
+      "pass": 57,
+      "fail": 1,
+      "failed": [
+        "the issued-versus-model check differs when a polyline, a spline or a free dimension was added after the issue, or a layer was shown or hidden: it misses nothing a sheet prints"
+      ]
+    },
+    {
+      "mutation": "a layer that is only in the model counts as shown or hidden differently",
+      "file": "src/studio/consistency.ts",
+      "pass": 57,
+      "fail": 1,
+      "failed": [
+        "the issued-versus-model check differs when a polyline, a spline or a free dimension was added after the issue, or a layer was shown or hidden: it misses nothing a sheet prints"
+      ]
+    },
+    {
+      "mutation": "the layer sentence says shown, not shown or hidden differently",
+      "file": "src/studio/consistency.ts",
+      "pass": 57,
+      "fail": 1,
+      "failed": [
+        "the issued-versus-model check differs when a polyline, a spline or a free dimension was added after the issue, or a layer was shown or hidden: it misses nothing a sheet prints"
+      ]
+    },
+    {
+      "mutation": "the layer count is not in the numbers",
+      "file": "src/studio/consistency.ts",
+      "pass": 57,
+      "fail": 1,
+      "failed": [
+        "the issued-versus-model check differs when a polyline, a spline or a free dimension was added after the issue, or a layer was shown or hidden: it misses nothing a sheet prints"
+      ]
+    },
+    {
+      "mutation": "layers alone are not enough to say the sheets differ",
+      "file": "src/studio/consistency.ts",
+      "pass": 57,
+      "fail": 1,
+      "failed": [
+        "the issued-versus-model check differs when a polyline, a spline or a free dimension was added after the issue, or a layer was shown or hidden: it misses nothing a sheet prints"
+      ]
+    }
+  ],
+  "restored": {
+    "pass": 58,
+    "fail": 0,
+    "failed": []
+  },
+  "allRed": true
+}

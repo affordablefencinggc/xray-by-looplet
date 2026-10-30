@@ -154,3 +154,92 @@ test("the CLI still runs when invoked through a symlinked path", {
   ]);
   assert.equal(stdout, "false");
 });
+
+// ---------------------------------------------------------------- Z-01 and Q-11: source identity and build identity
+import { execFileSync } from "node:child_process";
+import { readFileSync as readFileSyncZ01 } from "node:fs";
+import { sourceIdentity, sourceIdentityEnv } from "./source-identity.mjs";
+import { artifactHashes, artifactsDigest, compareToRecord, recordIdentity } from "./build-identity.mjs";
+
+function gitRepo() {
+  const root = mkdtempSync(join(tmpdir(), "source-identity-"));
+  const git = (...args) => execFileSync("git", args, { cwd: root, stdio: ["ignore", "pipe", "ignore"] });
+  git("init", "-q"); git("config", "user.email", "z01@example.invalid"); git("config", "user.name", "Z01"); git("config", "core.autocrlf", "false");
+  writeFileSync(join(root, "a.txt"), "one\n"); writeFileSync(join(root, ".gitignore"), "out/\n");
+  git("add", "a.txt", ".gitignore"); git("commit", "-q", "-m", "first");
+  return { root, git };
+}
+
+test("Z-01 a clean tree is its commit; any uncommitted change, tracked or not, gives a changes hash that names it", () => {
+  const { root, git } = gitRepo();
+  try {
+    const commit = git("rev-parse", "HEAD").toString().trim();
+    assert.deepEqual(sourceIdentity(root), { commit, changedFiles: 0, diffSha256: null });
+    writeFileSync(join(root, "a.txt"), "two\n");
+    const edited = sourceIdentity(root);
+    assert.equal(edited.commit, commit); assert.equal(edited.changedFiles, 1); assert.match(edited.diffSha256, /^[0-9a-f]{64}$/);
+    writeFileSync(join(root, "a.txt"), "three\n");
+    assert.notEqual(sourceIdentity(root).diffSha256, edited.diffSha256, "a different change gives a different hash");
+    writeFileSync(join(root, "a.txt"), "two\n");
+    assert.equal(sourceIdentity(root).diffSha256, edited.diffSha256, "the same change gives the same hash");
+    writeFileSync(join(root, "new.txt"), "untracked\n");
+    const withNew = sourceIdentity(root);
+    assert.equal(withNew.changedFiles, 2); assert.notEqual(withNew.diffSha256, edited.diffSha256, "an untracked file counts");
+    mkdirSync(join(root, "out")); writeFileSync(join(root, "out", "bundle.js"), "x");
+    assert.deepEqual(sourceIdentity(root), withNew, "ignored build output is not source");
+    assert.deepEqual(sourceIdentityEnv(withNew), { VITE_XRAY_SOURCE_COMMIT: commit, VITE_XRAY_SOURCE_CHANGED_FILES: "2", VITE_XRAY_SOURCE_DIFF_SHA256: withNew.diffSha256 });
+    assert.equal(sourceIdentity(mkdtempSync(join(tmpdir(), "not-git-"))), null, "outside a git tree there is no identity");
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test("Z-01 the wrapper hands the source identity to the build as VITE_ variables, and an explicit value still wins", async () => {
+  const print = "process.stdout.write(JSON.stringify({ c: process.env.VITE_XRAY_SOURCE_COMMIT, n: process.env.VITE_XRAY_SOURCE_CHANGED_FILES }));";
+  const { stdout } = await execFileAsync(process.execPath, [WRAPPER, process.execPath, "-e", print], { cwd: projectRoot() });
+  const seen = JSON.parse(stdout), expected = sourceIdentity(projectRoot());
+  assert.equal(seen.c, expected.commit);
+  assert.equal(seen.n, String(expected.changedFiles));
+  const override = await execFileAsync(process.execPath, [WRAPPER, process.execPath, "-e", print], { cwd: projectRoot(), env: { ...process.env, VITE_XRAY_SOURCE_COMMIT: "f".repeat(40) } });
+  assert.equal(JSON.parse(override.stdout).c, "f".repeat(40));
+});
+
+test("Q-11 a build record lists every artifact with its SHA-256, and a rebuild is compared file by file", () => {
+  const { root } = gitRepo();
+  try {
+    const out = join(root, "out");
+    mkdirSync(join(out, "static", "assets"), { recursive: true });
+    writeFileSync(join(out, "static", "index.html"), "<html></html>"); writeFileSync(join(out, "static", "assets", "app.js"), "console.log(1)");
+    const record = recordIdentity(root, out);
+    assert.equal(record.files, 2);
+    assert.deepEqual(record.artifacts.map((a) => a.path), ["static/assets/app.js", "static/index.html"]);
+    assert.equal(record.artifactsSha256, artifactsDigest(artifactHashes(out)));
+    assert.equal(record.source.changedFiles, 0, "build output is ignored, so the source is still clean");
+    assert.deepEqual(compareToRecord(record, out), { identical: true, missing: [], extra: [], changed: [], artifactsSha256: record.artifactsSha256 });
+    writeFileSync(join(out, "static", "assets", "app.js"), "console.log(2)");
+    writeFileSync(join(out, "static", "extra.js"), "x");
+    rmSync(join(out, "static", "index.html"));
+    const diff = compareToRecord(record, out);
+    assert.equal(diff.identical, false);
+    assert.deepEqual([diff.changed, diff.extra, diff.missing], [["static/assets/app.js"], ["static/extra.js"], ["static/index.html"]]);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test("Q-11 the time a build ran (nitro.json date) is named in the record and left out of the hash; any other change still counts", () => {
+  const { root } = gitRepo();
+  try {
+    const out = join(root, "out");
+    mkdirSync(join(out, "static"), { recursive: true });
+    writeFileSync(join(out, "static", "index.html"), "<html></html>");
+    const nitro = (date, preset = "vercel") => JSON.stringify({ date, preset, framework: { name: "nitro" } }, null, 2) + "\n";
+    writeFileSync(join(out, "nitro.json"), nitro("2026-10-29T12:08:16.093Z"));
+    const record = recordIdentity(root, out);
+    assert.deepEqual(record.buildTimeFields, { "nitro.json": ["date"] }, "the record says what it leaves out");
+    const entry = record.artifacts.find((a) => a.path === "nitro.json");
+    assert.deepEqual(entry.leftOut, ["date"]);
+    writeFileSync(join(out, "nitro.json"), nitro("2026-10-29T13:24:24.506Z"));
+    assert.equal(compareToRecord(record, out).identical, true, "a rebuild an hour later is the same build");
+    writeFileSync(join(out, "nitro.json"), nitro("2026-10-29T13:24:24.506Z", "node-server"));
+    assert.deepEqual(compareToRecord(record, out).changed, ["nitro.json"], "a different preset is a different build");
+    writeFileSync(join(out, "nitro.json"), "{ not json");
+    assert.deepEqual(compareToRecord(record, out).changed, ["nitro.json"], "a file that is not JSON is hashed whole, and differs");
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});

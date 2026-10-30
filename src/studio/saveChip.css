@@ -1,0 +1,33 @@
+/* B-02: the header save chip keeps to one line, and its details box opens under it while the chip has focus (saveChip.ts). */
+.project-identity { position: relative; }
+.project-identity .save-chip { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.project-identity .save-chip[tabindex] { cursor: help; border-radius: 3px; }
+.project-identity .save-chip[tabindex]:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.save-chip-details {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 80;
+  width: max-content;
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 10px 12px;
+  background: var(--color-card, #fff);
+  color: var(--color-ink);
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: 400;
+  white-space: normal;
+}
+.save-chip:focus + .save-chip-details { display: grid; gap: 6px; }
+.save-chip-details > strong { color: #a1261c; font-weight: 600; }
+.save-chip-details-list { display: grid; gap: 6px; }
+.save-chip-details-line { display: block; }
+/* On a phone the chip sits beside the Project button, too far right for the box: it opens under the header row, inside the side gutters. */
+@media (max-width: 640px) {
+  .project-identity { position: static; }
+  .save-chip-details { top: calc(100% + 4px); left: 16px; right: 16px; width: auto; max-width: none; }
+}

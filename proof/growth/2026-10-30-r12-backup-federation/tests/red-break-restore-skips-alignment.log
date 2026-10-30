@@ -1,0 +1,53 @@
+✔ durable restore orders recovery plan, originals, module writes, active project and commit (7.9973ms)
+✔ write failure 1 rolls back exact before-images including absent records (0.5994ms)
+✔ write failure 2 rolls back exact before-images including absent records (0.3047ms)
+✔ write failure 3 rolls back exact before-images including absent records (0.3686ms)
+✔ write failure 4 rolls back exact before-images including absent records (0.5183ms)
+✔ prepared startup rolls back even when saved progress missed a write (0.4895ms)
+✔ writing startup rolls back even when saved progress missed a write (0.2647ms)
+✔ recovery-required startup rolls back even when saved progress missed a write (0.2009ms)
+✔ recovery refuses unexpected third-party bytes and remains blocked (0.3543ms)
+✔ preparation and first journal failures do not write active records (0.7392ms)
+✔ committed restart verifies without replaying or rolling back module writes (0.4789ms)
+✔ lost final acknowledgement leaves a durable commit that startup can verify (0.5099ms)
+✔ original-file failure restores previous records and never deletes originals (0.2106ms)
+✔ lost acknowledgement after durable writing is recovered from saved phase (0.2467ms)
+✔ lost acknowledgement after durable committed is recovered from saved phase (0.5288ms)
+✔ planner shelves the previous project, restores absent records and validates its address allowlist (10.9915ms)
+✔ planner preserves omitted price books and sheet organisation in xray.workspace-backup/v2 (9.2377ms)
+✔ planner preserves omitted price books and sheet organisation in xray.workspace-backup/v3 (1.906ms)
+✔ planner preserves omitted price books and sheet organisation in xray.workspace-backup/v4 (1.7835ms)
+✔ planner restores saved views and removes same-project document views omitted by a complete snapshot (4.4116ms)
+✔ planner restores project model issues and preserves them for older packages that omitted the record (3.6895ms)
+✖ planner restores the saved model alignment, clears it for an explicit none, and preserves it for packages that omitted the record (2.4663ms)
+✔ industry restore distinguishes missing snapshots from explicit absence and exact saved inputs (1.4042ms)
+✔ restore generation invalidates delayed saves and survives journal verification (2.9043ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 23
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 951.0047
+
+✖ failing tests:
+
+test at src\studio\workspaceRestore.test.ts:194:1
+✖ planner restores the saved model alignment, clears it for an explicit none, and preserves it for packages that omitted the record (2.4663ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - '{"schema":"xray.model-federation/1","projectId":"job-da068273-8d40-4ebe-afbb-92857e6fdb44","savedAt":"2026-10-01T00:00:00.000Z","members":[{"modelId":"designed","title":"Design","sourceSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","sceneSha256":"1111111111111111111111111111111111111111111111111111111111111111","version":"rev A","discipline":"Architecture","units":"m","origin":[0,0,0],"rotationDeg":[0,0,0]},{"modelId":"caroline","title":"Caroline","sourceSha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","sceneSha256":"2222222222222222222222222222222222222222222222222222222222222222","version":"issue 1","discipline":"Structure","units":"m","origin":[30,0.5,-8],"rotationDeg":[0,90,0]}]}'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/workspaceRestore.test.ts:203:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: '{"schema":"xray.model-federation/1","projectId":"job-da068273-8d40-4ebe-afbb-92857e6fdb44","savedAt":"2026-10-01T00:00:00.000Z","members":[{"modelId":"designed","title":"Design","sourceSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","sceneSha256":"1111111111111111111111111111111111111111111111111111111111111111","version":"rev A","discipline":"Architecture","units":"m","origin":[0,0,0],"rotationDeg":[0,0,0]},{"modelId":"caroline","title":"Caroline","sourceSha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","sceneSha256":"2222222222222222222222222222222222222222222222222222222222222222","version":"issue 1","discipline":"Structure","units":"m","origin":[30,0.5,-8],"rotationDeg":[0,90,0]}]}',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

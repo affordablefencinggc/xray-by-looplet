@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { TakeoffItemsView } from "./TakeoffItemsView";
-import { computeTakeoffTotals, listTakeoffMeasurements, takeoffEvidenceCsv, takeoffItemsCsv, TAKEOFF_EVIDENCE_CSV_FILENAME } from "./takeoffItems.ts";
+import { computeTakeoffTotals, listTakeoffMeasurements, takeoffEvidenceTable, takeoffItemsCsv, takeoffItemsTable, TAKEOFF_EVIDENCE_CSV_FILENAME, TAKEOFF_EVIDENCE_XLSX_FILENAME } from "./takeoffItems.ts";
 import { useStudio } from "./store";
 import { useSourceModelParts } from "./SourceModelPartsContext.tsx";
 import type { ModelPartAssociationDisplay } from "./TakeoffItemsView";
 import type { TakeoffMeasurement } from "./takeoffItems.ts";
 import type { SourceModelPartOption } from "./SourceModelPartsContext.tsx";
+import { tableCsv } from "./tabular.ts";
+import { tableXlsx, XLSX_MIME } from "./tabularXlsx.ts";
 import { getModelPartAssociationState, modelPartExportReferences } from "./takeoffModelPartAssociation.ts";
 import { itemAreaBases } from "./takeoffAreaBasis.ts";
 import { WORKSHEET_PLACE, classificationFor, classificationReport, classificationTree, itemClassificationState, classificationCells, orderedTree, readClassificationHierarchy, type ClassificationRead } from "./takeoffClassification.ts";
@@ -221,7 +223,18 @@ export function TakeoffItemsPanel() {
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
 
-  function exportEvidenceCsv() {
+  function exportXlsx() {
+    const bytes = tableXlsx([{ name: "Takeoff summary", table: takeoffItemsTable(totals, drawingName, csvClassification(job.takeoffItems ?? [])) }]);
+    const blob = new Blob([new Uint8Array(bytes).buffer], { type: XLSX_MIME });
+    const link = window.document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `takeoff-items-${safeFileName(drawingName)}.xlsx`;
+    link.click();
+    logExport("takeoff-summary-xlsx", job.id, link.download, job.revision, new Uint8Array(bytes).buffer as ArrayBuffer);
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+
+  function currentEvidenceTable() {
     const state = useStudio.getState();
     const currentJob = state.job;
     const currentDocument = currentJob.documents.find(item => item.id === currentJob.activeDocumentId) ?? null;
@@ -255,18 +268,36 @@ export function TakeoffItemsPanel() {
       currentJob.takeoffModelPartAssociations ?? [], currentMeasurements, currentModel, currentModelSource,
     );
 
-    const csv = takeoffEvidenceCsv(currentTotals, {
+    return takeoffEvidenceTable(currentTotals, {
       measurements: currentMeasurements,
       sourceLinks: currentLinks,
       relatedParts,
       classification: csvClassification(currentJob.takeoffItems ?? []),
     });
+  }
+
+  function exportEvidenceCsv() {
+    const currentJob = useStudio.getState().job;
+    const csv = tableCsv(currentEvidenceTable());
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     const link = window.document.createElement("a");
     link.href = URL.createObjectURL(blob);
     link.download = TAKEOFF_EVIDENCE_CSV_FILENAME;
     link.click();
     logExport("takeoff-evidence-csv", currentJob.id, TAKEOFF_EVIDENCE_CSV_FILENAME, currentJob.revision, csv);
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+
+  function exportEvidenceXlsx() {
+    const state = useStudio.getState();
+    const currentJob = state.job;
+    const bytes = tableXlsx([{ name: "Takeoff evidence", table: currentEvidenceTable() }]);
+    const blob = new Blob([new Uint8Array(bytes).buffer], { type: XLSX_MIME });
+    const link = window.document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = TAKEOFF_EVIDENCE_XLSX_FILENAME;
+    link.click();
+    logExport("takeoff-evidence-xlsx", currentJob.id, link.download, currentJob.revision, new Uint8Array(bytes).buffer as ArrayBuffer);
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
 
@@ -331,7 +362,9 @@ export function TakeoffItemsPanel() {
       onRemoveModelPartAssociation={(id) => { removeTakeoffModelPartAssociation(id, job.id); }}
       onOpenModel={() => useStudio.getState().setPane("model")}
       onExport={exportCsv}
+      onExportXlsx={exportXlsx}
       onExportEvidence={exportEvidenceCsv}
+      onExportEvidenceXlsx={exportEvidenceXlsx}
       onDismissError={clearError}
     />
   );

@@ -1,0 +1,1199 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-29T19:05:03.516Z",
+  "completedAt": "2026-10-29T19:05:12.130Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "5be54206920077775001420885303a06a025c9ab",
+  "origin": "http://127.0.0.1:8129",
+  "sourceTreeClean": false,
+  "sourceHashes": {
+    "fast-cdp.mjs": "3c4c1b00f32d589fa2fe2808315edf5c45977d3091ec37b240fb2aa5cc201930",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:desktop-1280x800-green-r5.scenario.json": "64cd2dc60f775fe8d6bfb8e2df650b85a5993068684ab3ab2731434561f18050"
+  },
+  "scenarioSha256": "64cd2dc60f775fe8d6bfb8e2df650b85a5993068684ab3ab2731434561f18050",
+  "plannedOperations": 98,
+  "completedOperations": 98,
+  "elapsedMs": 8613.364,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [
+    {
+      "url": "http://127.0.0.1:8129/api/pricing-research",
+      "maximum": 4,
+      "reason": "The optional pricing research status GET is aborted when its pane unmounts; no failed asset or search is exempted.",
+      "observed": 1
+    }
+  ],
+  "observedCancellations": [
+    {
+      "context": "default",
+      "url": "http://127.0.0.1:8129/api/pricing-research",
+      "reason": "The optional pricing research status GET is aborted when its pane unmounts; no failed asset or search is exempted.",
+      "event": {
+        "requestId": "118048.1097",
+        "timestamp": 1135615.652994,
+        "type": "Fetch",
+        "errorText": "net::ERR_ABORTED",
+        "canceled": true
+      },
+      "timestamp": "2026-10-29T19:05:09.698Z"
+    }
+  ],
+  "screenshots": [
+    {
+      "eventId": "c0c412a2-b33f-48a9-b108-2dc7c0533175",
+      "context": "default",
+      "targetId": "0C73DCAC644C63041EC537494FFAF955",
+      "file": "01-measured-plan-route.png",
+      "bytes": 119713,
+      "sha256": "9da8d123a35a9d270bad92ae7283502905dc1162b76bbc188c6ac52e5e49a430"
+    },
+    {
+      "eventId": "ea84ba5e-0511-4c46-8bb4-73eebb7c1b98",
+      "context": "default",
+      "targetId": "0C73DCAC644C63041EC537494FFAF955",
+      "file": "02-supplied-containment-inputs.png",
+      "bytes": 125330,
+      "sha256": "05b8ed82f47a7ed696b6d4d9871c8d2099903d254b27c30b4b04a031a8c94405"
+    },
+    {
+      "eventId": "20b62c40-00c4-4bf3-950c-d9e7d0da37fc",
+      "context": "default",
+      "targetId": "0C73DCAC644C63041EC537494FFAF955",
+      "file": "03-calculated-containment-result.png",
+      "bytes": 136830,
+      "sha256": "3097cdbc73a10e871b711d91e6944cb194455c01883559b05b0255cd80ecb2b8"
+    },
+    {
+      "eventId": "f5f63eb8-90cb-428d-929d-dcd81dcdca2b",
+      "context": "default",
+      "targetId": "0C73DCAC644C63041EC537494FFAF955",
+      "file": "04-mva-phone-390x844.png",
+      "bytes": 127513,
+      "sha256": "75ba4054d63f3906e09df8d35f24ac0a6310ab96bd46698b2d84c2a15a9018a8"
+    },
+    {
+      "eventId": "89a57362-49f4-4aaa-94f2-15920f5025fa",
+      "context": "default",
+      "targetId": "0C73DCAC644C63041EC537494FFAF955",
+      "file": "05-mva-tablet-820x1180.png",
+      "bytes": 106775,
+      "sha256": "a22c3e3677c91154a1174f8048e21fdd2a24a7ba359f54d78a79d87b2e35dcfd"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "default",
+      "elapsedMs": 91.1627,
+      "value": {
+        "created": "default",
+        "targetId": "0C73DCAC644C63041EC537494FFAF955"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "init-script",
+      "context": "default",
+      "elapsedMs": 0.8597000000000037,
+      "value": {
+        "identifier": "1"
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 2.002299999999991,
+      "value": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 16.182000000000016,
+      "value": {
+        "frameId": "0C73DCAC644C63041EC537494FFAF955",
+        "url": "http://127.0.0.1:8129/"
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 4435.5010999999995,
+      "value": true
+    },
+    {
+      "index": 5,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 49.46649999999954,
+      "value": {
+        "role": "button",
+        "name": "Sheets & files",
+        "exact": true,
+        "backendDOMNodeId": 159,
+        "point": {
+          "x": 132.9140625,
+          "y": 144
+        }
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 1.5318999999999505,
+      "value": true
+    },
+    {
+      "index": 7,
+      "opcode": "intercept-file-chooser",
+      "context": "default",
+      "elapsedMs": 0.49830000000019936,
+      "value": {
+        "enabled": true
+      }
+    },
+    {
+      "index": 8,
+      "opcode": "click-selector",
+      "context": "default",
+      "elapsedMs": 7.345399999999245,
+      "value": {
+        "selector": ".source-ingest-action",
+        "count": 1,
+        "x": 325,
+        "y": 384,
+        "label": "Open drawing",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 9,
+      "opcode": "set-files",
+      "context": "default",
+      "elapsedMs": 49.732600000000275,
+      "value": {
+        "selector": "input[type=file][accept*=\"application/pdf\"]",
+        "files": [
+          "proof/growth/2026-10-30-electrical-n08-containment-reproof/fixtures/Synthetic-Printed-Scale-Plan.pdf"
+        ],
+        "changeEventObserved": true,
+        "dispatched": []
+      }
+    },
+    {
+      "index": 10,
+      "opcode": "intercept-file-chooser",
+      "context": "default",
+      "elapsedMs": 2.5586999999995896,
+      "value": {
+        "enabled": false
+      }
+    },
+    {
+      "index": 11,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 50.8809999999994,
+      "value": true
+    },
+    {
+      "index": 12,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 77.1160000000009,
+      "value": {
+        "role": "button",
+        "name": "Takeoff",
+        "exact": true,
+        "backendDOMNodeId": 146,
+        "point": {
+          "x": 513.1953125,
+          "y": 99
+        }
+      }
+    },
+    {
+      "index": 13,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 29.94300000000021,
+      "value": true
+    },
+    {
+      "index": 14,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 598.1896999999999,
+      "value": true
+    },
+    {
+      "index": 15,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 8.029500000000553,
+      "value": {
+        "selector": ".calibration-distance-field input",
+        "value": "10",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 16,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 39.281599999999344,
+      "value": {
+        "role": "button",
+        "name": "Pick two points",
+        "exact": true,
+        "backendDOMNodeId": 865,
+        "point": {
+          "x": 958.96875,
+          "y": 602.296875
+        }
+      }
+    },
+    {
+      "index": 17,
+      "opcode": "mouseDown",
+      "context": "default",
+      "elapsedMs": 22.581199999999626,
+      "value": {
+        "x": 454,
+        "y": 670,
+        "button": "left"
+      }
+    },
+    {
+      "index": 18,
+      "opcode": "mouseUp",
+      "context": "default",
+      "elapsedMs": 4.076499999999214,
+      "value": {
+        "x": 454,
+        "y": 670,
+        "button": "left"
+      }
+    },
+    {
+      "index": 19,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 0.7996999999995751,
+      "value": true
+    },
+    {
+      "index": 20,
+      "opcode": "mouseDown",
+      "context": "default",
+      "elapsedMs": 51.43260000000009,
+      "value": {
+        "x": 674,
+        "y": 670,
+        "button": "left"
+      }
+    },
+    {
+      "index": 21,
+      "opcode": "mouseUp",
+      "context": "default",
+      "elapsedMs": 3.1174000000000888,
+      "value": {
+        "x": 674,
+        "y": 670,
+        "button": "left"
+      }
+    },
+    {
+      "index": 22,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 0.7021000000004278,
+      "value": true
+    },
+    {
+      "index": 23,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 69.42270000000008,
+      "value": {
+        "role": "button",
+        "name": "Lock scale",
+        "exact": true,
+        "backendDOMNodeId": 869,
+        "point": {
+          "x": 1200.6796875,
+          "y": 460.796875
+        }
+      }
+    },
+    {
+      "index": 24,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 19.068699999999808,
+      "value": true
+    },
+    {
+      "index": 25,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 1.4171999999998661,
+      "value": true
+    },
+    {
+      "index": 26,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 4.843499999999949,
+      "value": {
+        "tag": "CANVAS",
+        "rect": {
+          "x": 272,
+          "y": 507.078125,
+          "width": 581,
+          "height": 454.3125
+        },
+        "documentScroll": 0
+      }
+    },
+    {
+      "index": 27,
+      "opcode": "click-selector",
+      "context": "default",
+      "elapsedMs": 36.558499999999185,
+      "value": {
+        "selector": "fieldset[aria-label=\"Measurement tools\"] button:first-of-type",
+        "count": 1,
+        "x": 303,
+        "y": 243,
+        "label": "Run L",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 28,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 2.126299999999901,
+      "value": {
+        "scrollTop": 82,
+        "canvasY": 425.078125
+      }
+    },
+    {
+      "index": 29,
+      "opcode": "mouseDown",
+      "context": "default",
+      "elapsedMs": 46.316100000000006,
+      "value": {
+        "x": 454,
+        "y": 528,
+        "button": "left"
+      }
+    },
+    {
+      "index": 30,
+      "opcode": "mouseUp",
+      "context": "default",
+      "elapsedMs": 3.451000000000022,
+      "value": {
+        "x": 454,
+        "y": 528,
+        "button": "left"
+      }
+    },
+    {
+      "index": 31,
+      "opcode": "mouseDown",
+      "context": "default",
+      "elapsedMs": 31.754700000000412,
+      "value": {
+        "x": 674,
+        "y": 528,
+        "button": "left"
+      }
+    },
+    {
+      "index": 32,
+      "opcode": "mouseUp",
+      "context": "default",
+      "elapsedMs": 4.561200000000099,
+      "value": {
+        "x": 674,
+        "y": 528,
+        "button": "left"
+      }
+    },
+    {
+      "index": 33,
+      "opcode": "mouseDown",
+      "context": "default",
+      "elapsedMs": 17.592999999999847,
+      "value": {
+        "x": 674,
+        "y": 730,
+        "button": "left"
+      }
+    },
+    {
+      "index": 34,
+      "opcode": "mouseUp",
+      "context": "default",
+      "elapsedMs": 3.5864999999994325,
+      "value": {
+        "x": 674,
+        "y": 730,
+        "button": "left"
+      }
+    },
+    {
+      "index": 35,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 1.6201000000000931,
+      "value": true
+    },
+    {
+      "index": 36,
+      "opcode": "click-selector",
+      "context": "default",
+      "elapsedMs": 57.1200000000008,
+      "value": {
+        "selector": "fieldset[aria-label=\"Measurement tools\"] button:nth-last-of-type(2)",
+        "count": 1,
+        "x": 697,
+        "y": 277,
+        "label": "Finish trace",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 37,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 3.618899999999485,
+      "value": true
+    },
+    {
+      "index": 38,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 1.9803000000001703,
+      "value": true
+    },
+    {
+      "index": 39,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 91.74209999999948,
+      "value": {
+        "eventId": "c0c412a2-b33f-48a9-b108-2dc7c0533175",
+        "context": "default",
+        "targetId": "0C73DCAC644C63041EC537494FFAF955",
+        "file": "01-measured-plan-route.png",
+        "bytes": 119713,
+        "sha256": "9da8d123a35a9d270bad92ae7283502905dc1162b76bbc188c6ac52e5e49a430"
+      }
+    },
+    {
+      "index": 40,
+      "opcode": "expect-cancelled-fetch",
+      "context": "http://127.0.0.1:8129/api/pricing-research",
+      "elapsedMs": 0.09200000000055297,
+      "value": {
+        "url": "http://127.0.0.1:8129/api/pricing-research",
+        "maximum": 4,
+        "reason": "The optional pricing research status GET is aborted when its pane unmounts; no failed asset or search is exempted."
+      }
+    },
+    {
+      "index": 41,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 199.21389999999974,
+      "value": {
+        "role": "button",
+        "name": "Estimate",
+        "exact": true,
+        "backendDOMNodeId": 149,
+        "point": {
+          "x": 834.921875,
+          "y": 99
+        }
+      }
+    },
+    {
+      "index": 42,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 80.72889999999916,
+      "value": true
+    },
+    {
+      "index": 43,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 17.507299999999304,
+      "value": true
+    },
+    {
+      "index": 44,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 29.216599999999744,
+      "value": true
+    },
+    {
+      "index": 45,
+      "opcode": "select",
+      "context": "default",
+      "elapsedMs": 22.457800000000134,
+      "value": {
+        "selector": "select[aria-label=\"Industry worksheet\"]",
+        "value": "electrical",
+        "tagName": "select",
+        "action": "select"
+      }
+    },
+    {
+      "index": 46,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 14.393299999999726,
+      "value": true
+    },
+    {
+      "index": 47,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 20.205399999999827,
+      "value": true
+    },
+    {
+      "index": 48,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 3.408599999999751,
+      "value": {
+        "value": "run-35ec548c-3809-41c9-8f16-cf58b333ce47",
+        "label": "Run 01  |  19.176 m"
+      }
+    },
+    {
+      "index": 49,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 112.38519999999971,
+      "value": {
+        "role": "button",
+        "name": "Add measured plan route",
+        "exact": true,
+        "backendDOMNodeId": 4378,
+        "point": {
+          "x": 649.609375,
+          "y": 467.125
+        }
+      }
+    },
+    {
+      "index": 50,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 3.287199999999757,
+      "value": true
+    },
+    {
+      "index": 51,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 11.325399999999718,
+      "value": {
+        "selector": "input[id$=\"-cr-0-circuits\"]",
+        "value": "LIGHT-1",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 52,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 24.612299999999777,
+      "value": {
+        "selector": "input[id$=\"-cr-0-area-value\"]",
+        "value": "500",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 53,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 48.67650000000049,
+      "value": {
+        "selector": "input[id$=\"-cr-0-area-ref\"]",
+        "value": "Synthetic tray record, row 1",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 54,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 43.629799999999705,
+      "value": {
+        "selector": "input[id$=\"-cr-0-fill-value\"]",
+        "value": "50",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 55,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 51.52570000000014,
+      "value": {
+        "selector": "input[id$=\"-cr-0-fill-ref\"]",
+        "value": "Synthetic project input, row 1",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 56,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 141.71630000000005,
+      "value": {
+        "role": "button",
+        "name": "Add listed circuit",
+        "exact": true,
+        "backendDOMNodeId": 4224,
+        "point": {
+          "x": 380.234375,
+          "y": 467.03125
+        }
+      }
+    },
+    {
+      "index": 57,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 7.919499999999971,
+      "value": {
+        "selector": "input[id$=\"-ic-0-id\"]",
+        "value": "LIGHT-1",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 58,
+      "opcode": "key",
+      "context": "default",
+      "elapsedMs": 35.985899999999674,
+      "value": {
+        "key": "Tab",
+        "modifiers": 0,
+        "method": "Input.dispatchKeyEvent down/up"
+      }
+    },
+    {
+      "index": 59,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 12.431999999999789,
+      "value": true
+    },
+    {
+      "index": 60,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 5.373199999999997,
+      "value": {
+        "selector": "input[id$=\"-ic-0-board\"]",
+        "value": "DB-1",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 61,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 10.342099999999846,
+      "value": {
+        "selector": "input[id$=\"-ic-0-desc\"]",
+        "value": "Synthetic containment circuit",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 62,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 11.951899999999114,
+      "value": {
+        "selector": "input[id$=\"-ic-0-ref\"]",
+        "value": "Synthetic circuit list row 1",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 63,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 12.930099999999584,
+      "value": {
+        "selector": "input[id$=\"-ct-id\"]",
+        "value": "SYN-CABLE-DIA",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 64,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 56.63690000000042,
+      "value": {
+        "selector": "input[id$=\"-ct-revision\"]",
+        "value": "A",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 65,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 13.171299999999974,
+      "value": {
+        "selector": "input[id$=\"-ct-source\"]",
+        "value": "Synthetic cable schedule sheet 1",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 66,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 99.0628999999999,
+      "value": {
+        "role": "button",
+        "name": "Add cable diameter row",
+        "exact": true,
+        "backendDOMNodeId": 4386,
+        "point": {
+          "x": 412.0859375,
+          "y": 602.640625
+        }
+      }
+    },
+    {
+      "index": 67,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 11.467599999999948,
+      "value": {
+        "selector": "input[id$=\"-ct-0-id\"]",
+        "value": "CABLE-A",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 68,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 18.809900000000198,
+      "value": {
+        "selector": "input[id$=\"-ct-0-circuit\"]",
+        "value": "LIGHT-1",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 69,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 19.02929999999924,
+      "value": {
+        "selector": "input[id$=\"-ct-0-count\"]",
+        "value": "2",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 70,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 32.10580000000027,
+      "value": {
+        "selector": "input[id$=\"-ct-0-diameter-value\"]",
+        "value": "10",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 71,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 10.951900000000023,
+      "value": {
+        "selector": "input[id$=\"-ct-0-diameter-ref\"]",
+        "value": "Synthetic cable schedule, row 1",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 72,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 123.15669999999955,
+      "value": {
+        "role": "button",
+        "name": "Add typed clearance",
+        "exact": true,
+        "backendDOMNodeId": 4819,
+        "point": {
+          "x": 403.2109375,
+          "y": 467.46875
+        }
+      }
+    },
+    {
+      "index": 73,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 6.182600000000093,
+      "value": {
+        "selector": "input[id$=\"-clr-0-0-id\"]",
+        "value": "CL-1",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 74,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 11.198099999999613,
+      "value": {
+        "selector": "input[id$=\"-clr-0-0-label\"]",
+        "value": "Synthetic beam clearance",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 75,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 11.672300000000178,
+      "value": {
+        "selector": "input[id$=\"-clr-0-0-measured-value\"]",
+        "value": "100",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 76,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 11.676400000000285,
+      "value": {
+        "selector": "input[id$=\"-clr-0-0-measured-ref\"]",
+        "value": "Synthetic plan note line 1",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 77,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 15.962300000000141,
+      "value": {
+        "selector": "input[id$=\"-clr-0-0-required-value\"]",
+        "value": "75",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 78,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 31.15350000000035,
+      "value": {
+        "selector": "input[id$=\"-clr-0-0-required-ref\"]",
+        "value": "Synthetic project note row 1",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 79,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 14.669700000000375,
+      "value": true
+    },
+    {
+      "index": 80,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 3.422599999999875,
+      "value": {
+        "interrupted": false
+      }
+    },
+    {
+      "index": 81,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 101.79550000000017,
+      "value": {
+        "eventId": "ea84ba5e-0511-4c46-8bb4-73eebb7c1b98",
+        "context": "default",
+        "targetId": "0C73DCAC644C63041EC537494FFAF955",
+        "file": "02-supplied-containment-inputs.png",
+        "bytes": 125330,
+        "sha256": "05b8ed82f47a7ed696b6d4d9871c8d2099903d254b27c30b4b04a031a8c94405"
+      }
+    },
+    {
+      "index": 82,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 119.78970000000027,
+      "value": {
+        "role": "button",
+        "name": "Calculate electrical draft",
+        "exact": true,
+        "backendDOMNodeId": 4411,
+        "point": {
+          "x": 387.8515625,
+          "y": 467.453125
+        }
+      }
+    },
+    {
+      "index": 83,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 31.475000000000364,
+      "value": true
+    },
+    {
+      "index": 84,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 35.640300000000025,
+      "value": {
+        "pass": true,
+        "routeLengthM": 19.176,
+        "segmentsM": [
+          10,
+          9.176
+        ],
+        "circuitLengthM": 19.176,
+        "orderLengthM": 20,
+        "fillPercent": 31.42,
+        "withinMaximum": "Yes",
+        "clearance": "Meets your stated requirement"
+      }
+    },
+    {
+      "index": 85,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 6.6878999999999,
+      "value": true
+    },
+    {
+      "index": 86,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 0.5689999999995052,
+      "value": {
+        "interrupted": false
+      }
+    },
+    {
+      "index": 87,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 83.38230000000021,
+      "value": {
+        "eventId": "20b62c40-00c4-4bf3-950c-d9e7d0da37fc",
+        "context": "default",
+        "targetId": "0C73DCAC644C63041EC537494FFAF955",
+        "file": "03-calculated-containment-result.png",
+        "bytes": 136830,
+        "sha256": "3097cdbc73a10e871b711d91e6944cb194455c01883559b05b0255cd80ecb2b8"
+      }
+    },
+    {
+      "index": 88,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 22.302200000000084,
+      "value": "multi-view audit on: Phone 390×844 · 86%"
+    },
+    {
+      "index": 89,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 630.0474999999997,
+      "value": true
+    },
+    {
+      "index": 90,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 1.5395000000007713,
+      "value": {
+        "device": "phone",
+        "viewportWidth": 390,
+        "documentWidth": 390,
+        "bodyWidth": 390,
+        "horizontalOverflow": 0,
+        "workspaceAccess": "read-only",
+        "workspaceHeading": "Project is currently open in another window (Read-Only Mode)",
+        "workspaceStatus": "Editing tools stay closed in this window.",
+        "containmentTables": 0,
+        "routeSource": false,
+        "calculatedFill": false,
+        "calculatedClearance": false
+      }
+    },
+    {
+      "index": 91,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 83.84380000000056,
+      "value": {
+        "eventId": "f5f63eb8-90cb-428d-929d-dcd81dcdca2b",
+        "context": "default",
+        "targetId": "0C73DCAC644C63041EC537494FFAF955",
+        "file": "04-mva-phone-390x844.png",
+        "bytes": 127513,
+        "sha256": "75ba4054d63f3906e09df8d35f24ac0a6310ab96bd46698b2d84c2a15a9018a8"
+      }
+    },
+    {
+      "index": 92,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 2.362600000000384
+    },
+    {
+      "index": 93,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 1.8762000000006083,
+      "value": true
+    },
+    {
+      "index": 94,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 0.4046999999991385,
+      "value": {
+        "device": "tablet",
+        "viewportWidth": 820,
+        "documentWidth": 820,
+        "bodyWidth": 820,
+        "horizontalOverflow": 0,
+        "workspaceAccess": "read-only",
+        "workspaceHeading": "Project is currently open in another window (Read-Only Mode)",
+        "workspaceStatus": "Editing tools stay closed in this window.",
+        "containmentTables": 0,
+        "routeSource": false,
+        "calculatedFill": false,
+        "calculatedClearance": false
+      }
+    },
+    {
+      "index": 95,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 81.61210000000028,
+      "value": {
+        "eventId": "89a57362-49f4-4aaa-94f2-15920f5025fa",
+        "context": "default",
+        "targetId": "0C73DCAC644C63041EC537494FFAF955",
+        "file": "05-mva-tablet-820x1180.png",
+        "bytes": 106775,
+        "sha256": "a22c3e3677c91154a1174f8048e21fdd2a24a7ba359f54d78a79d87b2e35dcfd"
+      }
+    },
+    {
+      "index": 96,
+      "opcode": "errors",
+      "context": null,
+      "elapsedMs": 0.011600000001635635,
+      "value": {
+        "count": 0
+      }
+    },
+    {
+      "index": 97,
+      "opcode": "dispose",
+      "context": "default",
+      "elapsedMs": 8.979599999998754,
+      "value": {
+        "disposed": "default"
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

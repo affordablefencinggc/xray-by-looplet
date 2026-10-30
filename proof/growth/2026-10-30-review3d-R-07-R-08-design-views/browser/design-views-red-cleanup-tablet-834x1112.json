@@ -1,0 +1,207 @@
+{
+  "schema": "xray.r07-r08.design-views/v1",
+  "baseUrl": "http://127.0.0.1:8137/",
+  "mode": "red",
+  "startedAt": "2026-10-29T18:52:43.085Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "a077f6c4c9fb23d48b11e1b80fcba597e0f53904",
+    "subject": "feat(R-07/R-08): an authored design records a view like the reconstruction. While the design is the model last shown in Model, the Render page records, reads back and restores its view (camera, selection, display options, Visual settings, scene SHA-256, note) under the design's identity; the drawings' clean-up keeps the design record and drops only an earlier design revision's once a later one is shown. Logic in renderViewTarget.ts; RenderStudio.tsx and modelViewSnapshot.ts make calls # checkpoint: r07-r08-design-views-h0",
+    "changes": "M src/studio/modelViewSnapshot.ts"
+  },
+  "runs": [
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "the demonstration design shown as Authored design in Visualise",
+          "steps": [
+            {
+              "id": "the-authored-design-is-the-model-in-model",
+              "pass": true,
+              "text": "scene d3b1df085283b983; latest view {\"documentId\":\"designed\",\"sceneId\":\"designed\"}"
+            },
+            {
+              "id": "a-click-on-the-canvas-selects-a-design-part",
+              "pass": true,
+              "text": "selected part: slab-6ec5bf8d-589c-44ea-9c9d-8e393076011c"
+            },
+            {
+              "id": "the-design-is-in-a-changed-state-before-recording",
+              "pass": true,
+              "text": "wireframe wireframe, roof false, selected slab-6ec5bf8d-589c-44ea-9c9d-8e393076011c, camera 5.36, 16.31, -0.56, look custom/storm/1.4"
+            },
+            {
+              "id": "the-render-page-offers-to-record-the-design",
+              "pass": true,
+              "text": "target line: \"The model in Model is your authored design, Courtyard studio / demonstration: its view is recorded and restored here, and kept on this devic\"; blocked: \"\""
+            },
+            {
+              "id": "the-record-keeps-the-selection-and-the-collapsed-note",
+              "pass": true,
+              "text": "Selected part: slab-6ec5bf8d-589c-44ea-9c9d-8e393076011c · Note: Check the stair corner"
+            },
+            {
+              "id": "the-record-keeps-the-camera-the-viewer-had",
+              "pass": true,
+              "text": "shown: 5.36, 16.31, -0.56; viewer: 5.36, 16.31, -0.56"
+            },
+            {
+              "id": "the-page-names-the-design-scene-and-where-it-is-kept",
+              "pass": true,
+              "text": "Scene designed · 04:53:07 · saved with this project on this device LATEST A"
+            },
+            {
+              "id": "the-record-keeps-the-model-revision-and-the-visual-settings",
+              "pass": true,
+              "text": "saved scene d3b1df085283b983 (canvas d3b1df085283b983); saved look {\"preset\":\"custom\",\"background\":\"#14255F\",\"wire\":\"#DBE4FF\",\"opacity\":0.82,\"lighting\":1.4,\"shadows\":true,\"modelPalette\":\"source\",\"modelColor\":\"#C7C5BC\",\"environment\":\"storm\",\"animateWeather\":false,\"weatherIntensity\":0.3}"
+            },
+            {
+              "id": "the-record-is-in-this-device-s-storage-under-the-design",
+              "pass": true,
+              "text": "1 record(s): [\"job-daa7cede-da6f-4845-8bb0-22d26a9b0200\",\"designed\",\"d3b1df085283b9839efb0e57c527d39f942bf799161e00b3e5e8bfe651347fad\"]"
+            },
+            {
+              "id": "everything-is-changed-after-recording",
+              "pass": true,
+              "text": "camera -17.86, 2.96, -11.82; selected \"\"; look custom/daylight; record is export: false"
+            },
+            {
+              "id": "the-record-is-still-offered-after-the-changes",
+              "pass": false,
+              "text": "Restore enabled: false; record: \"\""
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "The authored design before recording: a part selected, wireframe, roof off, orbited and zoomed, a storm look",
+      "file": "runs-red-cleanup/tablet-834x1112/01-design-recorded-state.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 199434,
+      "sha256": "5245ca8246c4e7f57bb1d91905e5b51f0889831f5bf80df749cddb5921fcb009"
+    },
+    {
+      "kind": "Render page after Record camera: the authored design's record with its selection, note, scene and where it is kept",
+      "file": "runs-red-cleanup/tablet-834x1112/02-design-recorded-on-render-page.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 125608,
+      "sha256": "58e0e08c825cfe43058232a9194d419b2ef24fac4be8569b1ffeb9e082b011b9"
+    },
+    {
+      "kind": "The design after the record: camera, selection and look changed",
+      "file": "runs-red-cleanup/tablet-834x1112/03-design-changed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 147775,
+      "sha256": "7c43835eefbddb3214ff7ecdbaaa107134700cbd5b5184f2214a549c5800f098"
+    },
+    {
+      "kind": "Render page after the changes: the design's record is still offered",
+      "file": "runs-red-cleanup/tablet-834x1112/03b-render-page-before-restore.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 115652,
+      "sha256": "938f9e479f9656b8d7d80d6a7a1a1539e45aafaa870b5185299d4c7300ce0c5b"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "the demonstration design shown as Authored design in Visualise",
+      "steps": [
+        {
+          "id": "the-authored-design-is-the-model-in-model",
+          "pass": true,
+          "text": "scene d3b1df085283b983; latest view {\"documentId\":\"designed\",\"sceneId\":\"designed\"}"
+        },
+        {
+          "id": "a-click-on-the-canvas-selects-a-design-part",
+          "pass": true,
+          "text": "selected part: slab-6ec5bf8d-589c-44ea-9c9d-8e393076011c"
+        },
+        {
+          "id": "the-design-is-in-a-changed-state-before-recording",
+          "pass": true,
+          "text": "wireframe wireframe, roof false, selected slab-6ec5bf8d-589c-44ea-9c9d-8e393076011c, camera 5.36, 16.31, -0.56, look custom/storm/1.4"
+        },
+        {
+          "id": "the-render-page-offers-to-record-the-design",
+          "pass": true,
+          "text": "target line: \"The model in Model is your authored design, Courtyard studio / demonstration: its view is recorded and restored here, and kept on this devic\"; blocked: \"\""
+        },
+        {
+          "id": "the-record-keeps-the-selection-and-the-collapsed-note",
+          "pass": true,
+          "text": "Selected part: slab-6ec5bf8d-589c-44ea-9c9d-8e393076011c · Note: Check the stair corner"
+        },
+        {
+          "id": "the-record-keeps-the-camera-the-viewer-had",
+          "pass": true,
+          "text": "shown: 5.36, 16.31, -0.56; viewer: 5.36, 16.31, -0.56"
+        },
+        {
+          "id": "the-page-names-the-design-scene-and-where-it-is-kept",
+          "pass": true,
+          "text": "Scene designed · 04:53:07 · saved with this project on this device LATEST A"
+        },
+        {
+          "id": "the-record-keeps-the-model-revision-and-the-visual-settings",
+          "pass": true,
+          "text": "saved scene d3b1df085283b983 (canvas d3b1df085283b983); saved look {\"preset\":\"custom\",\"background\":\"#14255F\",\"wire\":\"#DBE4FF\",\"opacity\":0.82,\"lighting\":1.4,\"shadows\":true,\"modelPalette\":\"source\",\"modelColor\":\"#C7C5BC\",\"environment\":\"storm\",\"animateWeather\":false,\"weatherIntensity\":0.3}"
+        },
+        {
+          "id": "the-record-is-in-this-device-s-storage-under-the-design",
+          "pass": true,
+          "text": "1 record(s): [\"job-daa7cede-da6f-4845-8bb0-22d26a9b0200\",\"designed\",\"d3b1df085283b9839efb0e57c527d39f942bf799161e00b3e5e8bfe651347fad\"]"
+        },
+        {
+          "id": "everything-is-changed-after-recording",
+          "pass": true,
+          "text": "camera -17.86, 2.96, -11.82; selected \"\"; look custom/daylight; record is export: false"
+        },
+        {
+          "id": "the-record-is-still-offered-after-the-changes",
+          "pass": false,
+          "text": "Restore enabled: false; record: \"\""
+        }
+      ]
+    }
+  ],
+  "failure": "tablet-834x1112: the-record-is-still-offered-after-the-changes: Restore enabled: false; record: \"\"",
+  "finishedAt": "2026-10-29T18:55:25.721Z"
+}

@@ -1,0 +1,280 @@
+{
+  "baseline": {
+    "pass": 50,
+    "fail": 0,
+    "failed": []
+  },
+  "mutations": [
+    {
+      "mutation": "a polyline is not found by its id",
+      "file": "src/studio/architect/draftingCurves.ts",
+      "pass": 46,
+      "fail": 4,
+      "failed": [
+        "the inspector finds the selected polyline or spline by its id and names it, and finds nothing for anything else",
+        "the editor shows a closed polyline: its count, length and state, a Closed box, and each point's two fields, with no heading of its own (the inspector's heading names it)",
+        "a long polyline is shown forty points at a time, with the range and the paging buttons",
+        "a change that is not allowed (the editor is disabled while the design is blocked) leaves every field and button disabled"
+      ]
+    },
+    {
+      "mutation": "a spline is headed Polyline",
+      "file": "src/studio/architect/draftingCurves.ts",
+      "pass": 49,
+      "fail": 1,
+      "failed": [
+        "the inspector finds the selected polyline or spline by its id and names it, and finds nothing for anything else"
+      ]
+    },
+    {
+      "mutation": "a spline is not found by its id",
+      "file": "src/studio/architect/draftingCurves.ts",
+      "pass": 48,
+      "fail": 2,
+      "failed": [
+        "the inspector finds the selected polyline or spline by its id and names it, and finds nothing for anything else",
+        "the editor shows a spline: its control points, its length, cubic and the tolerance with its limits"
+      ]
+    },
+    {
+      "mutation": "the editor draws a heading of its own again",
+      "file": "src/studio/architect/DraftingEditor.tsx",
+      "pass": 49,
+      "fail": 1,
+      "failed": [
+        "the editor shows a closed polyline: its count, length and state, a Closed box, and each point's two fields, with no heading of its own (the inspector's heading names it)"
+      ]
+    },
+    {
+      "mutation": "the Closed box is never ticked",
+      "file": "src/studio/architect/DraftingEditor.tsx",
+      "pass": 49,
+      "fail": 1,
+      "failed": [
+        "the editor shows a closed polyline: its count, length and state, a Closed box, and each point's two fields, with no heading of its own (the inspector's heading names it)"
+      ]
+    },
+    {
+      "mutation": "the editor lists every point, not forty at a time",
+      "file": "src/studio/architect/DraftingEditor.tsx",
+      "pass": 49,
+      "fail": 1,
+      "failed": [
+        "a long polyline is shown forty points at a time, with the range and the paging buttons"
+      ]
+    },
+    {
+      "mutation": "the Remove button is not disabled while the design is blocked",
+      "file": "src/studio/architect/DraftingEditor.tsx",
+      "pass": 49,
+      "fail": 1,
+      "failed": [
+        "a change that is not allowed (the editor is disabled while the design is blocked) leaves every field and button disabled"
+      ]
+    },
+    {
+      "mutation": "the refusal comes after the list of points",
+      "file": "src/studio/architect/DraftingEditor.tsx",
+      "pass": 49,
+      "fail": 1,
+      "failed": [
+        "a refusal is shown above the points, in a message that stays at the top of the inspector while it is scrolled: in a narrow column a point is tall, and a message under the list would be out of sight"
+      ]
+    },
+    {
+      "mutation": "the refusal does not stick to the top of the inspector's scroll",
+      "file": "src/studio/architect/draftingEditor.css",
+      "pass": 49,
+      "fail": 1,
+      "failed": [
+        "a refusal is shown above the points, in a message that stays at the top of the inspector while it is scrolled: in a narrow column a point is tall, and a message under the list would be out of sight"
+      ]
+    },
+    {
+      "mutation": "a point's two fields are stacked again",
+      "file": "src/studio/architect/draftingEditor.css",
+      "pass": 49,
+      "fail": 1,
+      "failed": [
+        "a point's two coordinate fields sit side by side and its two buttons under them, so a point is a short block in the narrow column and not a tall stack"
+      ]
+    },
+    {
+      "mutation": "a point's name does not take the first row",
+      "file": "src/studio/architect/draftingEditor.css",
+      "pass": 49,
+      "fail": 1,
+      "failed": [
+        "a point's two coordinate fields sit side by side and its two buttons under them, so a point is a short block in the narrow column and not a tall stack"
+      ]
+    },
+    {
+      "mutation": "the tolerance's limits are not said",
+      "file": "src/studio/architect/DraftingEditor.tsx",
+      "pass": 49,
+      "fail": 1,
+      "failed": [
+        "the editor shows a spline: its control points, its length, cubic and the tolerance with its limits"
+      ]
+    },
+    {
+      "mutation": "the editor shows something for a wall",
+      "file": "src/studio/architect/DraftingEditor.tsx",
+      "pass": 49,
+      "fail": 1,
+      "failed": [
+        "the editor shows nothing when nothing, or something that is not a polyline or a spline, is selected"
+      ]
+    },
+    {
+      "mutation": "the inspector does not mount the editor",
+      "file": "src/studio/architect/ArchitectInspector.tsx",
+      "pass": 49,
+      "fail": 1,
+      "failed": [
+        "the right-hand inspector mounts the editor for a selected polyline or spline and names it, and the old place in the drawing column shows nothing"
+      ]
+    },
+    {
+      "mutation": "the inspector does not name the curve",
+      "file": "src/studio/architect/ArchitectInspector.tsx",
+      "pass": 49,
+      "fail": 1,
+      "failed": [
+        "the right-hand inspector mounts the editor for a selected polyline or spline and names it, and the old place in the drawing column shows nothing"
+      ]
+    },
+    {
+      "mutation": "a curve has no revision line and no delete button",
+      "file": "src/studio/architect/ArchitectInspector.tsx",
+      "pass": 49,
+      "fail": 1,
+      "failed": [
+        "the right-hand inspector mounts the editor for a selected polyline or spline and names it, and the old place in the drawing column shows nothing"
+      ]
+    },
+    {
+      "mutation": "the old mount in the drawing column shows a section again",
+      "file": "src/studio/architect/DraftingInspector.tsx",
+      "pass": 49,
+      "fail": 1,
+      "failed": [
+        "the right-hand inspector mounts the editor for a selected polyline or spline and names it, and the old place in the drawing column shows nothing"
+      ]
+    },
+    {
+      "mutation": "a design with no free dimensions stores no list",
+      "file": "src/studio/architect/issueHistory.ts",
+      "pass": 45,
+      "fail": 5,
+      "failed": [
+        "a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden",
+        "two issues of the same polylines, splines and layers report nothing about them, and plain designs report no comparison as unavailable for them",
+        "every issue stores the free-dimension list, an empty one when the design has none, so a missing list means only that the issue was made before this rule",
+        "the live design always has its free-dimension list, an absent one meaning none: an issue compared with it is not called unrecorded for the design's sake",
+        "an issue made on a design with no plot styles stores no plot styles key and an empty free-dimension list, and a record from before those fields still validates and reads back unchanged"
+      ]
+    },
+    {
+      "mutation": "the free-dimension list is stored by reference, not as a copy",
+      "file": "src/studio/architect/issueHistory.ts",
+      "pass": 49,
+      "fail": 1,
+      "failed": [
+        "every issue stores the free-dimension list, an empty one when the design has none, so a missing list means only that the issue was made before this rule"
+      ]
+    },
+    {
+      "mutation": "free dimensions are not compared",
+      "file": "src/studio/architect/annotationDelta.ts",
+      "pass": 47,
+      "fail": 3,
+      "failed": [
+        "the delta lists free dimensions added, removed and changed when both issues recorded the list",
+        "when an issue was made before the rule the delta says so in one line under the drafting annotations and never assumes its list was empty",
+        "the live design always has its free-dimension list, an absent one meaning none: an issue compared with it is not called unrecorded for the design's sake"
+      ]
+    },
+    {
+      "mutation": "an issue's missing free-dimension list is read as empty",
+      "file": "src/studio/architect/annotationDelta.ts",
+      "pass": 48,
+      "fail": 2,
+      "failed": [
+        "when an issue was made before the rule the delta says so in one line under the drafting annotations and never assumes its list was empty",
+        "the live design always has its free-dimension list, an absent one meaning none: an issue compared with it is not called unrecorded for the design's sake"
+      ]
+    },
+    {
+      "mutation": "the live design's absent free-dimension list is read as not recorded",
+      "file": "src/studio/architect/annotationDelta.ts",
+      "pass": 49,
+      "fail": 1,
+      "failed": [
+        "the live design always has its free-dimension list, an absent one meaning none: an issue compared with it is not called unrecorded for the design's sake"
+      ]
+    },
+    {
+      "mutation": "the not-recorded line does not name the revision",
+      "file": "src/studio/architect/annotationDelta.ts",
+      "pass": 48,
+      "fail": 2,
+      "failed": [
+        "when an issue was made before the rule the delta says so in one line under the drafting annotations and never assumes its list was empty",
+        "the live design always has its free-dimension list, an absent one meaning none: an issue compared with it is not called unrecorded for the design's sake"
+      ]
+    },
+    {
+      "mutation": "the not-recorded line is not said",
+      "file": "src/studio/architect/annotationDelta.ts",
+      "pass": 48,
+      "fail": 2,
+      "failed": [
+        "when an issue was made before the rule the delta says so in one line under the drafting annotations and never assumes its list was empty",
+        "the live design always has its free-dimension list, an absent one meaning none: an issue compared with it is not called unrecorded for the design's sake"
+      ]
+    },
+    {
+      "mutation": "two issues of the same revision are named twice",
+      "file": "src/studio/architect/annotationDelta.ts",
+      "pass": 49,
+      "fail": 1,
+      "failed": [
+        "when an issue was made before the rule the delta says so in one line under the drafting annotations and never assumes its list was empty"
+      ]
+    },
+    {
+      "mutation": "the revision that did record the list is named too",
+      "file": "src/studio/architect/annotationDelta.ts",
+      "pass": 49,
+      "fail": 1,
+      "failed": [
+        "when an issue was made before the rule the delta says so in one line under the drafting annotations and never assumes its list was empty"
+      ]
+    },
+    {
+      "mutation": "an added free dimension is listed field by field",
+      "file": "src/studio/architect/annotationDelta.ts",
+      "pass": 49,
+      "fail": 1,
+      "failed": [
+        "the delta lists free dimensions added, removed and changed when both issues recorded the list"
+      ]
+    },
+    {
+      "mutation": "a free dimension's length is read from its x only",
+      "file": "src/studio/architect/annotationDelta.ts",
+      "pass": 49,
+      "fail": 1,
+      "failed": [
+        "the delta lists free dimensions added, removed and changed when both issues recorded the list"
+      ]
+    }
+  ],
+  "restored": {
+    "pass": 50,
+    "fail": 0,
+    "failed": []
+  },
+  "allRed": true
+}

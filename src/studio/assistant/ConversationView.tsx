@@ -1,3 +1,4 @@
+import { safeErrorText } from "../../lib/credentialShapes";
 import { NccResultCards } from './NccResultCards';
 import type { NccMatch } from './nccReferences';
 import { readNccMatches } from './nccResultReferences';
@@ -139,9 +140,9 @@ export function ConversationView({ startedAt, selectedNcc = [], onSelectNcc, ent
         {entry.kind !== 'tool' && <small className="assistant-message-time">{entry.timestamp ? <time dateTime={entry.timestamp} title={new Date(entry.timestamp).toLocaleString()}>{new Date(entry.timestamp).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</time> : 'Time not recorded'}</small>}
       </article>;
     })}
-    {notice && <p role="status" className="assistant-retry-notice" data-retry-notice>{notice}</p>}
+    {notice && <p role="status" className="assistant-retry-notice" data-retry-notice>{safeErrorText(notice, "")}</p>}
     {busy && <p role="status" className="assistant-working"><LoaderCircle size={14} className="is-spinning" aria-hidden="true" />Assistant is working…</p>}
-    {error && <p className="assistant-chat-error" role="alert">{error}</p>}
+    {error && <p className="assistant-chat-error" role="alert">{safeErrorText(error, "")}</p>}
   </div>
   {/* Suggestions sit outside the live region so screen readers are not re-read every pill after each reply. */}
   {!busy && !hasChoices && !!suggestions?.length && <div className="assistant-suggestions" role="group" aria-label="Suggested next steps">

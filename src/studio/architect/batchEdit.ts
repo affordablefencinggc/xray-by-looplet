@@ -1,6 +1,8 @@
 import { revise, type ArchitectProject } from "./model.ts";
 import { describeDesignError } from "./designProblems.ts";
 import { KIND_NAMES, SECTION_ID, collectionKey, entityLabel, groupByKind, type EntityKind } from "./selection.ts";
+import { DEFAULT_LAYER_ID, DEFAULT_LAYER_NAME, layersOf } from "./drawingLayers.ts";
+import { withoutConstraintsOn } from "./parameterSchema.ts";
 
 /**
  * C-07 and U-10: editing and deleting a selection. A batch is built as a draft of the whole design, the draft is compared with the design to say what it would change, and only then is it
@@ -65,6 +67,13 @@ export function deleteSelection(p: ArchitectProject, ids: readonly string[]): Ar
   if (q.freeDimensions) q.freeDimensions = q.freeDimensions.filter((d) => !gone.has(d.id) && !(d.aRef && gone.has(d.aRef.id)) && !(d.bRef && gone.has(d.bRef.id)));
   for (const key of ["slabs", "roofs", "lines", "circles", "arcs", "grids", "roomTags"] as const)
     (q[key] as { id: string }[]) = (q[key] as { id: string }[]).filter((e) => !gone.has(e.id));
+  // C-01, C-02: a selection that holds a polyline or a spline deletes it too.
+  if (q.polylines) q.polylines = q.polylines.filter((e) => !gone.has(e.id));
+  if (q.splines) q.splines = q.splines.filter((e) => !gone.has(e.id));
+  // C-10: a block instance goes with a selection that holds it (its definition stays).
+  if (q.blockInstances) q.blockInstances = q.blockInstances.filter((e) => !gone.has(e.id));
+  // C-11: a constraint goes with a wall it drives or offsets from; the other walls it drove stay, as ordinary walls.
+  withoutConstraintsOn(q, gone);
   return q;
 }
 
@@ -74,6 +83,8 @@ export type Affected = { id: string; kind: EntityKind; label: string; effect: "c
 const stable = (value: unknown) => JSON.stringify(value, (_key, v) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v));
 const shown = (value: unknown) => (typeof value === "number" ? String(Math.round(value * 1000) / 1000) : typeof value === "string" ? `"${value}"` : String(value));
 /** A position, as a wall end, a room tag or a circle centre stores one: two numbers. The preview shows where it was and where it would be. */
+/** C-06: a layer as the preview names it, by its name in that design (an object with no layer id is on the default layer). */
+const layerShown = (p: ArchitectProject, id: unknown) => `"${layersOf(p).find((l) => l.id === (id ?? DEFAULT_LAYER_ID))?.name ?? DEFAULT_LAYER_NAME}"`;
 const isPoint = (value: unknown): value is [number, number] => Array.isArray(value) && value.length === 2 && value.every((n) => typeof n === "number");
 
 /** What a draft changes: every object removed, added, or changed in a field other than its revision number, in the order of the design's lists. */
@@ -87,7 +98,7 @@ export function diffDesigns(before: ArchitectProject, after: ArchitectProject): 
       if (!next) { out.push({ id, kind, label: entityLabel(before, id), effect: "removed", detail: "removed" }); continue; }
       const keys = [...new Set([...Object.keys(old), ...Object.keys(next)])].filter((key) => key !== "revision" && stable(old[key]) !== stable(next[key]));
       if (!keys.length) continue;
-      const detail = keys.map((key) => (isPoint(old[key]) && isPoint(next[key]) ? `${key} ${shown(old[key][0])}, ${shown(old[key][1])} → ${shown(next[key][0])}, ${shown(next[key][1])}` : typeof old[key] === "object" || typeof next[key] === "object" ? `${key} changed` : `${key} ${shown(old[key])} → ${shown(next[key])}`)).join(", ");
+      const detail = keys.map((key) => (key === "layerId" ? `layer ${layerShown(before, old[key])} → ${layerShown(after, next[key])}` : isPoint(old[key]) && isPoint(next[key]) ? `${key} ${shown(old[key][0])}, ${shown(old[key][1])} → ${shown(next[key][0])}, ${shown(next[key][1])}` : typeof old[key] === "object" || typeof next[key] === "object" ? `${key} changed` : `${key} ${shown(old[key])} → ${shown(next[key])}`)).join(", ");
       out.push({ id, kind, label: entityLabel(after, id), effect: "changed", detail });
     }
     for (const [id] of now) if (!was.has(id)) out.push({ id, kind, label: entityLabel(after, id), effect: "added", detail: "added" });

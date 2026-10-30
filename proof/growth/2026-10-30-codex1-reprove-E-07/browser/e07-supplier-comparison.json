@@ -1,0 +1,102 @@
+{
+  "schema": "xray.e07.supplier-comparison/v1",
+  "baseUrl": "http://127.0.0.1:8136/",
+  "startedAt": "2026-10-29T19:30:39.347Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "jobId": "job-81000adc-9405-45dc-a9ea-9fdbbc5a0fc5",
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "jobId": "job-97fa68c8-7ce9-43b2-a890-34b5d5e4fdbb",
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "B is cheapest as quoted (352.00) but A is cheapest once B's exclusions are allowed for (473.00 vs 489.50)",
+      "file": "runs/desktop-1280x800/01-landed-cost-and-exclusions.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 119810,
+      "sha256": "070476c8e4946252060ebea04a431bbe5f787e4fdb0a4d8eb222ccc09df85d94"
+    },
+    {
+      "kind": "a different quantity and an unconverted currency are listed as not comparable, never scaled or guessed",
+      "file": "runs/desktop-1280x800/02-not-comparable.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 114299,
+      "sha256": "0462aeca9305e80018b725eee032af8346af183bd785be71aba60ff8b865b0fb"
+    },
+    {
+      "kind": "comparison survives reload; removing Supplier B leaves A alone",
+      "file": "runs/desktop-1280x800/03-after-reload-and-removal.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 129236,
+      "sha256": "235d174e64e5a8e850f1f1882340e9735876de305ccdaa4e447cc06b70ec827d"
+    },
+    {
+      "kind": "B is cheapest as quoted (352.00) but A is cheapest once B's exclusions are allowed for (473.00 vs 489.50)",
+      "file": "runs/tablet-834x1112/01-landed-cost-and-exclusions.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 83456,
+      "sha256": "7b2b464065feeeca425cb21c82c042e88817baf0c43218b93e54174b88807a78"
+    },
+    {
+      "kind": "a different quantity and an unconverted currency are listed as not comparable, never scaled or guessed",
+      "file": "runs/tablet-834x1112/02-not-comparable.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 78152,
+      "sha256": "7daeafe1d5f786638a3862dcc25a336348d453054755072431da8c4033b04573"
+    },
+    {
+      "kind": "comparison survives reload; removing Supplier B leaves A alone",
+      "file": "runs/tablet-834x1112/03-after-reload-and-removal.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93127,
+      "sha256": "760bc7a7588c1dcc1b6e173476f3d89b5a412478f4d6b084a70b702dfb897c5c"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "c6f26bfe2a41b232723e5cec924eba11367e45e1",
+    "subject": "feat(i-09): export typed tabular XLSX workbooks",
+    "changes": ""
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "finishedAt": "2026-10-29T19:31:00.247Z"
+}

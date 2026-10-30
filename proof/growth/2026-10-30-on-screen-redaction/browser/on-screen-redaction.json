@@ -1,0 +1,243 @@
+{
+  "schema": "xray.on-screen-redaction-journey/v1",
+  "baseUrl": "http://127.0.0.1:8133/",
+  "mode": "green",
+  "startedAt": "2026-10-30T02:01:26.232Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "8649b75933fc5be60f3622c17165540404c6fa94",
+    "subject": "fix(Z-08): failure and status text on screen goes through safeErrorText: the Plan source banner and every notice in Studio.tsx, run specification and photo errors, the building viewer, the assistant's failure, retry and attachment lines, the NCC library, Project > Backups and Archive, the recovery notices and the calibration and area errors. Test first: red on 14 sites, green # checkpoint: redact-h0",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "the-banner-shows-the-refusal-with-the-key-piece-replaced",
+              "pass": true,
+              "text": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Quokka plans api_key=[redacted]: The PDF has no complete end marker and cannot be counted safely."
+            },
+            {
+              "id": "the-key-is-not-in-the-banner-text-or-markup",
+              "pass": true,
+              "text": "no key in text or markup"
+            },
+            {
+              "id": "a-name-with-no-key-is-shown-as-it-is",
+              "pass": true,
+              "text": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Ground floor plan rev B.pdf: The PDF has no complete end marker and cannot be counted safely."
+            },
+            {
+              "id": "the-backup-notice-shows-the-name-with-the-key-piece-replaced",
+              "pass": true,
+              "text": "?Before changes token=[redacted]? saved and verified on this device. Download a copy to keep it outside this app."
+            },
+            {
+              "id": "the-assistant-failure-line-shows-neither-planted-token",
+              "pass": true,
+              "text": "upstream failure using Authorization: Bearer [redacted] and api_key=[redacted]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "the-banner-shows-the-refusal-with-the-key-piece-replaced",
+              "pass": true,
+              "text": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Quokka plans api_key=[redacted]: The PDF has no complete end marker and cannot be counted safely."
+            },
+            {
+              "id": "the-key-is-not-in-the-banner-text-or-markup",
+              "pass": true,
+              "text": "no key in text or markup"
+            },
+            {
+              "id": "a-name-with-no-key-is-shown-as-it-is",
+              "pass": true,
+              "text": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Ground floor plan rev B.pdf: The PDF has no complete end marker and cannot be counted safely."
+            },
+            {
+              "id": "the-backup-notice-shows-the-name-with-the-key-piece-replaced",
+              "pass": true,
+              "text": "?Before changes token=[redacted]? saved and verified on this device. Download a copy to keep it outside this app."
+            },
+            {
+              "id": "the-assistant-failure-line-shows-neither-planted-token",
+              "pass": true,
+              "text": "upstream failure using Authorization: Bearer [redacted] and api_key=[redacted]"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "The Plan source banner: the refused file's key-shaped piece is [redacted], the rest of the message is intact",
+      "file": "runs/desktop-1280x800/01-banner-key-redacted.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 124941,
+      "sha256": "b7e6507acd16a7b8e51f2f94167c138a319d0fabd87a7a295d053a1484046f52"
+    },
+    {
+      "kind": "Project > Backups: the notice after saving a backup whose name carried a key-shaped piece",
+      "file": "runs/desktop-1280x800/02-backup-notice-key-redacted.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 112675,
+      "sha256": "e2d18163c3542ff4a6bc50ef777bfe8802be42339954f22f25fa75542568b3b3"
+    },
+    {
+      "kind": "The assistant's failure line with the bearer token and key redacted",
+      "file": "runs/desktop-1280x800/03-assistant-failure-redacted.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 178432,
+      "sha256": "4f89132997225af2093074f86c4740552f0a194edfccb3bb3d39809ec8f9b905"
+    },
+    {
+      "kind": "The Plan source banner: the refused file's key-shaped piece is [redacted], the rest of the message is intact",
+      "file": "runs/tablet-834x1112/01-banner-key-redacted.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 118217,
+      "sha256": "b381182b55d1ea64de3c5917b7ce0667c0caebbe64c72170c30ef0fc236e16ef"
+    },
+    {
+      "kind": "Project > Backups: the notice after saving a backup whose name carried a key-shaped piece",
+      "file": "runs/tablet-834x1112/02-backup-notice-key-redacted.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 97850,
+      "sha256": "47d7624aceb6a073ab475a6a09ddd927de2778b94b6586a8c04ab8b2ea08c9c2"
+    },
+    {
+      "kind": "The assistant's failure line with the bearer token and key redacted",
+      "file": "runs/tablet-834x1112/03-assistant-failure-redacted.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 172914,
+      "sha256": "c4354121a11b8574c53a88364bde84baccaa05feaef515e39253fce066fd2c01"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "the-banner-shows-the-refusal-with-the-key-piece-replaced",
+          "pass": true,
+          "text": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Quokka plans api_key=[redacted]: The PDF has no complete end marker and cannot be counted safely."
+        },
+        {
+          "id": "the-key-is-not-in-the-banner-text-or-markup",
+          "pass": true,
+          "text": "no key in text or markup"
+        },
+        {
+          "id": "a-name-with-no-key-is-shown-as-it-is",
+          "pass": true,
+          "text": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Ground floor plan rev B.pdf: The PDF has no complete end marker and cannot be counted safely."
+        },
+        {
+          "id": "the-backup-notice-shows-the-name-with-the-key-piece-replaced",
+          "pass": true,
+          "text": "?Before changes token=[redacted]? saved and verified on this device. Download a copy to keep it outside this app."
+        },
+        {
+          "id": "the-assistant-failure-line-shows-neither-planted-token",
+          "pass": true,
+          "text": "upstream failure using Authorization: Bearer [redacted] and api_key=[redacted]"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "the-banner-shows-the-refusal-with-the-key-piece-replaced",
+          "pass": true,
+          "text": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Quokka plans api_key=[redacted]: The PDF has no complete end marker and cannot be counted safely."
+        },
+        {
+          "id": "the-key-is-not-in-the-banner-text-or-markup",
+          "pass": true,
+          "text": "no key in text or markup"
+        },
+        {
+          "id": "a-name-with-no-key-is-shown-as-it-is",
+          "pass": true,
+          "text": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Ground floor plan rev B.pdf: The PDF has no complete end marker and cannot be counted safely."
+        },
+        {
+          "id": "the-backup-notice-shows-the-name-with-the-key-piece-replaced",
+          "pass": true,
+          "text": "?Before changes token=[redacted]? saved and verified on this device. Download a copy to keep it outside this app."
+        },
+        {
+          "id": "the-assistant-failure-line-shows-neither-planted-token",
+          "pass": true,
+          "text": "upstream failure using Authorization: Bearer [redacted] and api_key=[redacted]"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-30T02:01:50.507Z"
+}

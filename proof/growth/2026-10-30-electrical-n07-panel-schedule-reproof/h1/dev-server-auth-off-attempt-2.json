@@ -1,0 +1,10 @@
+{
+  "owner": "codex-b",
+  "host": "DANIELS",
+  "wrapper": "node scripts/with-app-env.mjs vite dev --host 127.0.0.1 --port 8117",
+  "result": "failed",
+  "reason": "The second wrapper launch used node_modules/.bin/vite.cmd as the runner target, but the launcher split the node_modules path as a command. The failed-run stderr path was reused by the subsequent successful launch, so the original stderr is not retained. The following launch added node_modules/.bin to PATH and became the recorded server.",
+  "reportedError": "'node_modules' is not recognized as the name of a cmdlet, function, script file, or operable program.",
+  "logRetention": "Original stderr overwritten by successful launch; reason retained from run notes, not presented as an independently retained log.",
+  "finishedAtUtc": "not recorded; before 2026-10-29T19:50:56Z successful launch"
+}

@@ -1,4 +1,7 @@
 import { z } from "zod";
+import { sheetReferenceSchema, validateSheetReferences } from "./sheetReferenceSchema.ts";
+import { blockDefinitionSchema, blockInstanceSchema, validateBlocks } from "./blockSchema.ts";
+import { PARAMETER_LIMIT, CONSTRAINT_LIMIT, constraintSchema, parameterSchema, settleConstraints, validateParameters, withoutConstraintsOn } from "./parameterSchema.ts";
 import { sheetLayoutSchema, authoredSheetSetSchema, validateAuthoredSheets } from "./authoredSheetSet.ts";
 import { issueRecordSchema, type IssueRecord, type IssuedSheetRecord } from "./issueHistory.ts";
 import { alterationDraftRecordSchema } from "./alterationDraftSchema.ts";
@@ -7,12 +10,15 @@ import { alterationIssueRecordSchema } from "./alterationIssueSchema.ts";
 import { validateAlterationIssues } from "./alterationIssues.ts";
 import { plotStylesSchema } from "./plotStyles.ts";
 import { followAnchors } from "./dimensionAnchors.ts";
+import { describeLockedViolations, drawingLayerSchema, lockedViolations, validateDrawingLayers } from "./drawingLayers.ts";
+import { coordinateSystemsSchema, validateCoordinateSystems } from "./coordinateSystems.ts";
 export type Point = [number, number];
 const n = z.number().finite().min(-1e6).max(1e6),
   positive = z.number().finite().positive().max(1e6),
   id = z.string().min(1).max(100),
   point = z.tuple([n, n]);
-const entity = { id, revision: z.number().int().positive() };
+// C-06: layerId (optional, so earlier records stay valid and are on the default layer) puts an object on a drawing layer. Not the wall's `layers`, which are its material layers.
+const entity = { id, revision: z.number().int().positive(), layerId: id.optional() };
 const anchorRefSchema = z.object({ id, end: z.enum(["a", "b", "center", "start", "end"]) }).strict();
 const lifecycle = z.object({
   status: z.enum(["existing", "new", "demolished", "repaired"]),
@@ -164,6 +170,26 @@ const schema = z
           .strict(),
       )
       .max(1000),
+    // C-01 and C-02: a polyline is one object of two or more points (a closed one of three or more); a spline is a cubic B-spline given by its control points and a tolerance in mm. Optional so earlier records stay valid.
+    polylines: z
+      .array(
+        z
+          .object({ ...entity, levelId: id, points: z.array(point).min(2).max(2000), closed: z.boolean() })
+          .strict()
+          .refine((e) => !e.closed || e.points.length >= 3, "A closed polyline needs at least three points."),
+      )
+      .max(1000)
+      .optional(),
+    splines: z
+      .array(z.object({ ...entity, levelId: id, controlPoints: z.array(point).min(4).max(200), tolerance: z.number().finite().min(0.01).max(100) }).strict())
+      .max(1000)
+      .optional(),
+    // C-10: block definitions (named sets of drafted shapes around a base point, with attributes) and their instances on a level. Optional so earlier records stay valid.
+    blockDefinitions: z.array(blockDefinitionSchema).max(200).optional(),
+    blockInstances: z.array(blockInstanceSchema).max(2000).optional(),
+    // C-11: named driving dimensions and the constraints that let them drive walls (see parameterSchema.ts).
+    parameters: z.array(parameterSchema).max(PARAMETER_LIMIT).optional(),
+    constraints: z.array(constraintSchema).max(CONSTRAINT_LIMIT).optional(),
     grids: z
       .array(
         z
@@ -183,6 +209,10 @@ const schema = z
     // C-12: a linear dimension between two picked points, not hosted by a wall. Optional so earlier records stay valid.
     // aRef and bRef (optional too): the wall or line end, circle or curve centre, or curve end that the point was picked on. The point is read from that element again whenever the design is validated (dimensionAnchors.ts).
     freeDimensions: z.array(z.object({ ...entity, levelId: id, a: point, b: point, offset: n, aRef: anchorRefSchema.optional(), bRef: anchorRefSchema.optional() }).strict()).max(3000).optional(),
+    // C-06: the drawing layers (name, visible, locked); the default layer is always in it. Optional so earlier records stay valid: no table means the one default layer.
+    drawingLayers: z.array(drawingLayerSchema).min(1).max(100).optional(),
+    // C-05: where the design's (0, 0) is in the world, and named local origins (user coordinate systems). Optional so earlier records stay valid.
+    coordinateSystems: coordinateSystemsSchema.optional(),
     // C-13: a pen colour and a paper line weight per drawing role, honoured by the sheet preview and the PDF. Optional so earlier records stay valid.
     plotStyles: plotStylesSchema.optional(),
     section: z.object({ a: point, b: point }).strict(),
@@ -190,6 +220,8 @@ const schema = z
     sheetSet: authoredSheetSetSchema.optional(),
     // D-12: where each cross-sheet reference is printed as a detail callout on its own sheet, in paper millimetres from the sheet's top-left corner.
     // The reference itself is a record in the sheet register (sheetReferenceRules.ts); this says where it is drawn. Optional so earlier records stay valid.
+    // D-12: the cross-sheet references themselves (they were a record kept in this browser only, so a backup carried the places and no callouts). Optional so earlier records stay valid.
+    sheetReferences: z.array(sheetReferenceSchema).max(200).optional(),
     calloutPlacements: z.array(z.object({ referenceId: id, x: z.number().finite().min(0).max(2000), y: z.number().finite().min(0).max(2000) }).strict()).max(200).optional(),
     issues: z.array(issueRecordSchema).optional(),
     alterationDrafts: z.array(alterationDraftRecordSchema).max(5).optional(),
@@ -268,6 +300,9 @@ export function validateProject(value: unknown): ArchitectProject {
     p.roomTags,
     p.dimensions,
     p.freeDimensions ?? [],
+    p.polylines ?? [],
+    p.splines ?? [],
+    p.blockInstances ?? [],
   ])
     for (const e of list) {
       if (ids.has(e.id)) throw Error("Duplicate physical identity.");
@@ -275,6 +310,8 @@ export function validateProject(value: unknown): ArchitectProject {
       if ("levelId" in e && !levels.has(e.levelId))
         throw Error("Entity refers to a missing level.");
     }
+  validateDrawingLayers(p);
+  validateCoordinateSystems(p);
   for (const w of p.walls) {
     if (distance(w.a, w.b) < 1) throw Error("A wall must be at least 1 mm long.");
     // A before-alteration shape is meaningless unless the wall is authored as
@@ -372,6 +409,9 @@ export function validateProject(value: unknown): ArchitectProject {
       throw Error("A roof needs at least one pitched or flat edge.");
   }
   validateAuthoredSheets(p);
+  validateSheetReferences(p.sheetReferences);
+  validateBlocks(p.blockDefinitions, p.blockInstances);
+  validateParameters(p);
   if (new Set((p.calloutPlacements ?? []).map((c) => c.referenceId)).size !== (p.calloutPlacements ?? []).length)
     throw Error("A cross-sheet reference can be placed on its sheet only once.");
   validateAlterationDrafts(p);
@@ -482,8 +522,18 @@ export function newWall(
     layers: structuredClone(layers),
   };
 }
-export function revise(previous: ArchitectProject, draft: ArchitectProject) {
+/**
+ * The next revision of a design. A change to an object on a locked layer (C-06), a delete included, is refused with a message naming the object and the layer; `ignoreLocks` is for undo and redo,
+ * which put an earlier state back whatever the layers say now.
+ */
+export function revise(previous: ArchitectProject, draft: ArchitectProject, options: { ignoreLocks?: boolean } = {}) {
   const p = structuredClone(draft);
+  // C-11: a wall a constraint drives follows what it depends on, or the edit of its ends is refused (before the locks are looked at, so a wall that would move on a locked layer is refused too).
+  settleConstraints(previous, p);
+  if (!options.ignoreLocks) {
+    const refused = lockedViolations(previous, p);
+    if (refused.length) throw Error(describeLockedViolations(refused));
+  }
   p.id = previous.id;
   p.revision = previous.revision + 1;
   for (const key of [
@@ -506,6 +556,11 @@ export function revise(previous: ArchitectProject, draft: ArchitectProject) {
           : old.revision + 1
         : 1;
     }
+  for (const key of ["polylines", "splines", "blockInstances", "blockDefinitions", "parameters", "constraints"] as const)
+    for (const e of (p[key] ?? []) as { id: string; revision: number }[]) {
+      const old = (previous[key] as { id: string; revision: number }[] | undefined)?.find((o) => o.id === e.id);
+      e.revision = old ? (JSON.stringify({ ...old, revision: 0 }) === JSON.stringify({ ...e, revision: 0 }) ? old.revision : old.revision + 1) : 1;
+    }
   return validateProject(p);
 }
 export function removeEntity(p: ArchitectProject, id: string) {
@@ -516,6 +571,10 @@ export function removeEntity(p: ArchitectProject, id: string) {
   if (q.freeDimensions) q.freeDimensions = q.freeDimensions.filter((d) => d.id !== id && d.aRef?.id !== id && d.bRef?.id !== id);
   for (const k of ["slabs", "roofs", "lines", "circles", "arcs", "grids", "roomTags"] as const)
     (q[k] as { id: string }[]) = (q[k] as { id: string }[]).filter((e) => e.id !== id);
+  if (q.polylines) q.polylines = q.polylines.filter((e) => e.id !== id);
+  if (q.splines) q.splines = q.splines.filter((e) => e.id !== id);
+  if (q.blockInstances) q.blockInstances = q.blockInstances.filter((e) => e.id !== id);
+  withoutConstraintsOn(q, new Set([id]));
   return revise(p, q);
 }
 export function demonstration(projectId: string) {

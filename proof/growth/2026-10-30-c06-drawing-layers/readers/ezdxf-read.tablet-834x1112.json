@@ -1,0 +1,234 @@
+{
+  "ezdxf": "1.4.4",
+  "files": [
+    "proof/growth/2026-10-30-c06-drawing-layers/runs/tablet-834x1112/architect-design-layers.dxf",
+    "proof/growth/2026-10-30-c05-coordinate-systems/runs/tablet-834x1112/architect-design-world.dxf",
+    "proof/growth/2026-10-30-c01-c02-polyline-spline/runs/tablet-834x1112/architect-design-curves.dxf"
+  ],
+  "checks": [
+    {
+      "name": "C-06: ezdxf opens the layered DXF and its audit finds no error",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "C-06: the layer table names General, Existing and Proposed and nothing else",
+      "ok": true,
+      "detail": [
+        "0",
+        "Defpoints",
+        "Existing",
+        "General",
+        "Proposed"
+      ]
+    },
+    {
+      "name": "C-06: Existing is frozen (the layer is hidden) and not locked",
+      "ok": true,
+      "detail": [
+        true,
+        false
+      ]
+    },
+    {
+      "name": "C-06: Proposed is locked and not frozen",
+      "ok": true,
+      "detail": [
+        true,
+        false
+      ]
+    },
+    {
+      "name": "C-06: General is neither frozen nor locked and is on",
+      "ok": true
+    },
+    {
+      "name": "C-06: every entity is on one of those layers, and what is on the hidden layer is still in the file",
+      "ok": true,
+      "detail": {
+        "General": 133,
+        "Existing": 77,
+        "Proposed": 17
+      }
+    },
+    {
+      "name": "C-06: ezdxf resolves each entity's layer through the table (no entity names a layer that is not there)",
+      "ok": true,
+      "detail": [
+        "Existing",
+        "General",
+        "Proposed"
+      ]
+    },
+    {
+      "name": "C-05: ezdxf opens the DXF written in world coordinates and its audit finds no error",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "C-05: the file declares millimetres ($INSUNITS 4)",
+      "ok": true,
+      "detail": 4
+    },
+    {
+      "name": "C-05: the section line is where the world puts it: (503210500, 6945118450, 12500) to (503219500, 6945118450, 12500) mm",
+      "ok": true,
+      "detail": [
+        "(503210500.0, 6945118450.0, 12500.0)",
+        "(503219500.0, 6945118450.0, 12500.0)"
+      ]
+    },
+    {
+      "name": "C-05: the UCS table holds Grid A",
+      "ok": true,
+      "detail": [
+        "Grid A"
+      ]
+    },
+    {
+      "name": "C-05: Grid A's origin is the design point (1200, 3400) in world millimetres: (503211700, 6945116850, 12500)",
+      "ok": true,
+      "detail": [
+        503211700.0,
+        6945116850.0,
+        12500.0
+      ]
+    },
+    {
+      "name": "C-05: its x axis is turned 30 degrees and its y axis is square to it",
+      "ok": true,
+      "detail": [
+        [
+          0.8660254037844387,
+          0.49999999999999994,
+          0.0
+        ],
+        [
+          -0.49999999999999994,
+          0.8660254037844387,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "C-05: ezdxf's own UCS object turns the point u 1000, v 0 of Grid A into the world point the design says (866.0254 mm east and 500.0 mm north of its origin) to 1e-6 mm",
+      "ok": true,
+      "detail": [
+        503212566.0254038,
+        6945117350.0
+      ]
+    },
+    {
+      "name": "C-01, C-02: ezdxf opens the DXF with a polyline and a spline and its audit finds no error",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "C-01: the closed polyline is one LWPOLYLINE of four vertices",
+      "ok": true,
+      "detail": 16
+    },
+    {
+      "name": "C-01: ezdxf reads its vertices exactly: (500.5, 1100.25), (3500, 1100.25), (3500, 400.5), (500.5, 400.5)",
+      "ok": true,
+      "detail": [
+        [
+          500.5,
+          1100.25
+        ],
+        [
+          3500.0,
+          1100.25
+        ],
+        [
+          3500.0,
+          400.5
+        ],
+        [
+          500.5,
+          400.5
+        ]
+      ]
+    },
+    {
+      "name": "C-01: ezdxf reads it as closed",
+      "ok": true,
+      "detail": true
+    },
+    {
+      "name": "C-02: there is one SPLINE",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "name": "C-02: ezdxf reads degree 3",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "name": "C-02: ezdxf reads the six control points exactly (north up: the design's y negated)",
+      "ok": true,
+      "detail": [
+        [
+          12000.0,
+          -2500.0
+        ],
+        [
+          13000.0,
+          -1700.0
+        ],
+        [
+          14300.0,
+          -2900.0
+        ],
+        [
+          15700.0,
+          -1800.0
+        ],
+        [
+          17100.0,
+          -2800.0
+        ],
+        [
+          18500.0,
+          -2000.0
+        ]
+      ]
+    },
+    {
+      "name": "C-02: ezdxf reads the clamped uniform knots 0 0 0 0 1 2 3 3 3 3",
+      "ok": true,
+      "detail": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        2.0,
+        3.0,
+        3.0,
+        3.0,
+        3.0
+      ]
+    },
+    {
+      "name": "C-02: ezdxf reads the tolerance, 0.25 mm, as the fit tolerance",
+      "ok": true,
+      "detail": 0.25
+    },
+    {
+      "name": "C-02: ezdxf draws the curve itself from those numbers: it starts at the first control point and ends at the last",
+      "ok": true,
+      "detail": [
+        "(12000.0, -2500.0, 0.0)",
+        "(18500.0, -2000.0, 0.0)"
+      ]
+    },
+    {
+      "name": "C-02: and the length ezdxf measures along it is a curve length between the control polygon's chord and its perimeter",
+      "ok": true,
+      "detail": 6782.459792836393
+    }
+  ],
+  "result": "PASS"
+}

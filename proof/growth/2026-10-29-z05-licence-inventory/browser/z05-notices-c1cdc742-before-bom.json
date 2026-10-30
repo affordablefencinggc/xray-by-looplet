@@ -1,0 +1,53 @@
+{
+  "schema": "xray.z05.notices/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "green",
+  "startedAt": "2026-10-29T13:50:28.497Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "c1cdc742384e671120cc09c27615c203963734a7",
+    "subject": "fix(z05): every file served from public/ is accounted for: made for X-Ray, a third-party group with its licence (pdf.js, Tesseract, the CC0 walkthrough arms), or named for review (drawing sets with no recorded permission, promo images, the Grok install assets, the desktop installer); a file no rule covers is listed under Needs review # checkpoint: z05-h0b",
+    "changes": ""
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "Settings > About this build with the Third-party software notices link",
+      "file": "runs/desktop-1280x800/01-about-notices-link.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 143070,
+      "sha256": "d7040884451d15b067fa9a209758841b8caf041c41a3c2f73436be0cc0cce5a1"
+    },
+    {
+      "kind": "the notices file opened from the link, in a new tab",
+      "file": "runs/desktop-1280x800/02-notices-opened.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 80717,
+      "sha256": "a2d5a6080efc8ce6044476bd58b548aecdbd38df72c6bb5a94ce7d88bf117698"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "inventory": {
+    "packages": 456,
+    "problems": 8,
+    "lockfileSha256": "899a59d57330f019676be866b1319634900af8c44b299af3d6137ddd2ea36597",
+    "lockfileNow": "899a59d57330f019676be866b1319634900af8c44b299af3d6137ddd2ea36597"
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "failure": "a dash reads as written\n+ actual - expected\n\n+ 'PSX First Person Arms ??\" Drillimpact'\n- 'PSX First Person Arms - Drillimpact'\n                         ^\n @ z05-notices.mjs:59:12",
+  "finishedAt": "2026-10-29T13:50:40.869Z"
+}

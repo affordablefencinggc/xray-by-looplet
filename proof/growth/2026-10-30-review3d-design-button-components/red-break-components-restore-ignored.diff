@@ -1,0 +1,13 @@
+diff --git a/src/studio/traceRecord.ts b/src/studio/traceRecord.ts
+index ed82d2791..3027d364a 100644
+--- a/src/studio/traceRecord.ts
++++ b/src/studio/traceRecord.ts
+@@ -61,7 +61,7 @@ export type TraceRestoreAction = "ignore" | "wait" | "stale" | "apply";
+  */
+ export function traceRestoreAction(pending: ModelViewSnapshot | null, binding: TraceBinding | undefined, mode: TraceMode, digest: string | null): TraceRestoreAction {
+   // A trace viewer takes trace records (plain or framed); the source-linked components viewer takes its own. Neither takes the other's.
+-  if (!pending || !binding || !(mode === "components" ? isComponentsSceneId(pending.sceneId) : isTraceSceneId(pending.sceneId))) return "ignore";
++  if (!pending || !binding || !(mode === "components" ? false : isTraceSceneId(pending.sceneId))) return "ignore";
+   if (pending.projectId !== binding.projectId || pending.documentId !== binding.documentId || pending.sourceSha256 !== binding.sourceSha256) return "ignore";
+   if (pending.sceneId !== traceSceneId(mode) || !digest) return "wait";
+   return pending.sceneSha256 === digest ? "apply" : "stale";

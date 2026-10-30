@@ -1,3 +1,4 @@
+import { safeErrorText } from "../lib/credentialShapes";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Archive, ArchiveRestore, Download, FolderArchive, Save, Upload } from "lucide-react";
@@ -20,7 +21,7 @@ function referencePorts(): ReferencedFilePorts {
 
 /** One label per record a backup can hold: the type makes a new record kind impossible to add without a name for the contents list. */
 const labels: Record<keyof BackupRecords, string> = { architecture: "Architectural design and sheet layout", bom: "BOM and review state",
-  components: "Component inventory", recipes: "Fencing recipes", sourceTakeoff: "Source takeoff and material rates",
+  components: "Component inventory", recipes: "Fencing recipes", modelFederation: "Saved model alignment (models' hashes, names, versions, disciplines, origins and rotations)", sourceTakeoff: "Source takeoff and material rates",
   connectionReview: "Connection review", materials: "Project materials and evidence", referenceRates: "Project reference price sheet (unapplied)",
   sheetMetadata: "Source sheet names, order and archive state", priceBooks: "Supplier price books and priced worksheet",
   industryDrafts: "Industry drafts", modelViews: "Recorded model views (camera, selection and note)", modelIssues: "3D model issues and comment threads" };
@@ -155,8 +156,8 @@ function BackupLibrary({ onClose }: { onClose: () => void }) {
         <p>Import adds a verified package to this library. Review a v2 snapshot before restoring it; restoration preserves a recovery copy and reloads the workspace. Stored backups are not cloud sync or a staff delivery receipt.</p>
       </details>
       {busy && <p role="status">Checking files and saving data…</p>}
-      {message && <p className="backup-notice" role="status">{message}</p>}
-      {error && <p className="backup-notice" role="alert">{error}</p>}
+      {message && <p className="backup-notice" role="status">{safeErrorText(message, "")}</p>}
+      {error && <p className="backup-notice" role="alert">{safeErrorText(error, "")}</p>}
       {scopedPreview && <section className="backup-preview" aria-label="Backup contents review">
         <h3>{scopedPreview.imported ? "Review imported backup" : "Verified backup contents"}</h3>
         <b>{scopedPreview.label}</b>

@@ -1,0 +1,114 @@
+{
+  "schema": "xray.e13.sealed-quote/v1",
+  "baseUrl": "http://127.0.0.1:8136/",
+  "startedAt": "2026-10-29T19:32:33.822Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "aud": {
+      "path": "proof/growth/2026-10-22-e13-sealed-quote/fixtures/e13-aud.csv",
+      "sha256": "4a3bc663ec0730a70cc028b1e34e5c8ac4d7a28dcc2f8dd1766aeba1169eaecc"
+    },
+    "usd": {
+      "path": "proof/growth/2026-10-22-e13-sealed-quote/fixtures/e13-usd.csv",
+      "sha256": "7b18ea5683bfb9802a4f02aa29f55925f20958ea1d4aca13347518d41699df34"
+    }
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "jobId": "job-544390c6-e2f9-41dd-b800-1dbb968f1b9e",
+      "contentSha256": "25445e93f43d8dde94aca62f4b2a89ef21721fb9eab45db61776e473a0453a25",
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "jobId": "job-1977a92a-bb0f-442d-97e4-c5882a0db223",
+      "contentSha256": "dd39c8cb7cc056c41a2f980a1db8d82ca4279f8757630b784784a8c3eb5691a5",
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "approval form with the composed 1574.06 AUD total and its formula",
+      "file": "runs/desktop-1280x800/01-approve-and-seal.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 131229,
+      "sha256": "411fd3d48b19d90d5e60fc6812e7f140c67a954cb249275b2b988540695d9463"
+    },
+    {
+      "kind": "issued quote showing approval, exclusions, composed total, hash and verified seal",
+      "file": "runs/desktop-1280x800/02-sealed-issued-quote.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 122579,
+      "sha256": "49ba7f9a2098b256e96284241af8a14e8d7f4dcdca8753518853918ea040e133"
+    },
+    {
+      "kind": "one changed byte in the stored frozen set makes the seal check fail",
+      "file": "runs/desktop-1280x800/03-tampered-seal-fails.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 134476,
+      "sha256": "d5453466ada423fbc568fb46d7f84a831cdcb91df094e0c8857e4a70c23a69ef"
+    },
+    {
+      "kind": "approval form with the composed 1574.06 AUD total and its formula",
+      "file": "runs/tablet-834x1112/01-approve-and-seal.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 88943,
+      "sha256": "2d69ed4dd588f8ae5f8f5bff1ddfd5e920414574865384080dc52aa6b4250f8e"
+    },
+    {
+      "kind": "issued quote showing approval, exclusions, composed total, hash and verified seal",
+      "file": "runs/tablet-834x1112/02-sealed-issued-quote.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 94541,
+      "sha256": "97cf453385d91149d019079e2c4a092bd2fa9830f5b1c332bdaa64f1a503466a"
+    },
+    {
+      "kind": "one changed byte in the stored frozen set makes the seal check fail",
+      "file": "runs/tablet-834x1112/03-tampered-seal-fails.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 113667,
+      "sha256": "b3af82efa665af013d5b9cd3d95ae709481e6fba1f609853c836f2c6cfe71446"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "c6f26bfe2a41b232723e5cec924eba11367e45e1",
+    "subject": "feat(i-09): export typed tabular XLSX workbooks",
+    "changes": ""
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "finishedAt": "2026-10-29T19:33:17.212Z"
+}

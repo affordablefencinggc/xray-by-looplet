@@ -1,3 +1,4 @@
+import { safeErrorText } from "../../../lib/credentialShapes";
 import { useId, useState } from "react";
 import {
   LOAD_IMPORT_COLUMNS, MAX_LOAD_IMPORT_CHARS, OPTIONAL_LOAD_IMPORT_COLUMNS, importSourceName, parseLoadScheduleCsv,
@@ -40,7 +41,7 @@ export function LoadScheduleImportBox({ existingLoadSources, existingAssignmentC
     <label htmlFor={`${id}-file`}>Or upload a loads CSV file<input id={`${id}-file`} type="file" accept=".csv,text/csv,text/plain" onChange={(event) => { void read(event.target.files?.[0]); event.target.value = ""; }} /></label>
     <div className="industry-actions"><button type="button" disabled={text.trim() === ""} onClick={run}>Import circuit loads</button></div>
     <div role="status" aria-live="polite" data-load-import-status={message ? (message.ok ? "imported" : "refused") : undefined}>
-      {message && (message.ok ? <p>{message.lines[0]}</p> : <ul>{message.lines.map((line, index) => <li key={index}>{line}</li>)}</ul>)}
+      {message && (message.ok ? <p>{safeErrorText(message.lines[0], "")}</p> : <ul>{message.lines.map((line, index) => <li key={index}>{safeErrorText(line, "")}</li>)}</ul>)}
     </div>
   </fieldset>;
 }
