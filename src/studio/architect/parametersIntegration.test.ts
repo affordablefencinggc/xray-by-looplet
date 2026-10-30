@@ -38,7 +38,7 @@ test("an unchanged DXF restores the design with its parameters and constraints e
 });
 
 test("an issue freezes the walls as they were: after a parameter changes, the re-created sheet draws the old room and the revision delta lists the moved walls", () => {
-  const { p, ids } = design();
+  const { p, ids, offsetId } = design();
   const issue = recordDrawingIssue(p, reviewIssueSet(p, [authoredSheets(p).activeId], "Tender"), new Date("2026-10-30T00:00:00Z"), () => "issue-1");
   const wider = { ...setParameter(issue, "Width", 6000), designRevision: "B" };
   const live = validateProject({ ...wider });
@@ -49,7 +49,7 @@ test("an issue freezes the walls as they were: after a parameter changes, the re
   assert.ok(near(live.walls.find((w) => w.id === ids[0]!)!.b, [26000, 1000]), "the live design has the new width");
   const second = recordDrawingIssue(live, reviewIssueSet(live, [authoredSheets(live).activeId], "Tender"), new Date("2026-10-31T00:00:00Z"), () => "issue-2");
   const report = compareDrawingRevisions(second.issues!.find((i) => i.id === "issue-1")!, second.issues!.find((i) => i.id === "issue-2")!);
-  assert.deepEqual(report.geometry.walls.changed.map((w) => w.id).sort(), [ids[1]!, ids[2]!].sort(), "the delta lists the two walls the width moved (the right wall and the top wall)");
+  assert.deepEqual(report.geometry.walls.changed.map((w) => w.id).sort(), [ids[0]!, ids[1]!, ids[2]!, offsetId].sort(), "the delta lists every wall the width moved: the three that change length or place and the offset wall that follows");
 });
 
 test("a restore preview names the parameters and constraints the design brings", () => {
