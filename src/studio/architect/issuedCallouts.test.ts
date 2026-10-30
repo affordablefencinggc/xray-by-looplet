@@ -42,12 +42,12 @@ test("an issue freezes the references and the places of its callouts, as copies,
   assert.deepEqual(snapshot.sheetReferences, design.sheetReferences);
   assert.deepEqual(snapshot.calloutPlacements, design.calloutPlacements);
   assert.notEqual(snapshot.sheetReferences, design.sheetReferences, "a copy, not the design's own list");
+  const reread = issueRecordSchema.parse(JSON.parse(JSON.stringify(issued.issues![0])));
+  assert.deepEqual(reread.snapshot?.sheetReferences, design.sheetReferences, "and it reads back as recorded");
   design.sheetReferences![0].label = "Renamed afterwards";
   design.calloutPlacements![0].x = 300;
   assert.equal(snapshot.sheetReferences![0].label, "Detail 3", "editing the design's own record does not reach into the issue");
   assert.equal(snapshot.calloutPlacements![0].x, 100);
-  const reread = issueRecordSchema.parse(JSON.parse(JSON.stringify(issued.issues![0])));
-  assert.deepEqual(reread.snapshot?.sheetReferences, design.sheetReferences, "and it reads back as recorded");
   const plain = twoSheets();
   const none = issue(plain.p, [plain.a.id]).issues![0].snapshot!;
   assert.equal("sheetReferences" in none, false);
