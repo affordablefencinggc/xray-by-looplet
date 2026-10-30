@@ -1,41 +1,41 @@
-✔ the summary lists the openings and junctions the framing treated differently, in note order, and none of the other notes (0.8294ms)
-✔ the heading counts each kind in plain words (0.1695ms)
-✔ the viewer mounts the summary once, from the framing outcome's notes, and the component draws nothing when there is nothing to say (0.6055ms)
-✔ source-building contract accepts every generated timber-member category (9.6294ms)
-✔ the traced run keeps the source page and builds requests with the fixed framing rules (1.4066ms)
-✔ an opening the trace sized from its tag is framed with that head and sill (7.0758ms)
-✔ a window sill the framing rules cannot take is raised to 300 mm, and an opening with no tag keeps the head the trace assumed and no sill (0.7321ms)
-✔ a wall drawn at another angle is shown as traced and never framed, and the framing says how many were left (6.0862ms)
-✔ a scene of stacked floors is framed one floor at a time: each floor's walls stand on that floor, belong to its storey and never join the floor below (3.9646ms)
-✔ a window or door head on an upper floor is measured from that floor, not from the ground (0.6568ms)
-✔ a framed scene visibly contains both top members and alternating noggings linked to the original plan (2.4469ms)
-✔ a merged wall run keeps every contributing source wall reference on each generated member (1.1314ms)
-✔ a counted result with omitted geometry is refused instead of shown as an incomplete frame (0.4055ms)
-✔ a sheet with more walls than one framing request can carry is refused in plain words, before anything is sent (0.3924ms)
-✔ when no wall can be framed the message carries the engine's reason for each refusal, not just the fact (0.4543ms)
-✔ the over-limit message explains a plan line that counts more walls than the largest stud-size group (0.1566ms)
-✔ an opening whose head and lintel are taller than the wall is never sent: the wall is framed either side of it and the opening is named, with no refusal (no HTTP 422) (3.2643ms)
-✔ the browser's lintel table is the engine's: every row, the depth past the table, and the depth picked at and around each span (0.2536ms)
-✔ a wall divided at a tall opening keeps each corner, junction and other opening on the part it falls in, and a side with under 100 mm of wall is said, not framed (1.4397ms)
-✔ the browser's junction rule is the engine's: the rule's lines, the king studs and the stud depths are read from the Python source (0.1842ms)
-✔ the junction rule agrees with the real engine at every edge: run through the Python request check at, either side of, and between the edges of each opening's studs (341.7064ms)
-✖ a junction on an opening's studs is dropped alone: the opening stays framed, the other junctions stay, no request is refused, and the dropped one is named (90x45 and 70x35) (5.4372ms)
-✔ a junction on the studs of an opening in the part of a divided wall is dropped and named by its place along the traced wall (0.8533ms)
-✔ a wall with no junction on any opening's studs is passed on untouched, and a junction a millimetre inside the edge of the studs is dropped and one a millimetre beyond is kept (the exact edge is the engine comparison above) (1.169ms)
-✔ when no wall can be framed the error is the final kind, so the screen can leave out a Retry that cannot help (0.6026ms)
-ℹ tests 25
-ℹ suites 0
-ℹ pass 24
-ℹ fail 1
-ℹ cancelled 0
-ℹ skipped 0
-ℹ todo 0
-ℹ duration_ms 578.7265
+ok the summary lists the openings and junctions the framing treated differently, in note order, and none of the other notes (0.8294ms)
+ok the heading counts each kind in plain words (0.1695ms)
+ok the viewer mounts the summary once, from the framing outcome's notes, and the component draws nothing when there is nothing to say (0.6055ms)
+ok source-building contract accepts every generated timber-member category (9.6294ms)
+ok the traced run keeps the source page and builds requests with the fixed framing rules (1.4066ms)
+ok an opening the trace sized from its tag is framed with that head and sill (7.0758ms)
+ok a window sill the framing rules cannot take is raised to 300 mm, and an opening with no tag keeps the head the trace assumed and no sill (0.7321ms)
+ok a wall drawn at another angle is shown as traced and never framed, and the framing says how many were left (6.0862ms)
+ok a scene of stacked floors is framed one floor at a time: each floor's walls stand on that floor, belong to its storey and never join the floor below (3.9646ms)
+ok a window or door head on an upper floor is measured from that floor, not from the ground (0.6568ms)
+ok a framed scene visibly contains both top members and alternating noggings linked to the original plan (2.4469ms)
+ok a merged wall run keeps every contributing source wall reference on each generated member (1.1314ms)
+ok a counted result with omitted geometry is refused instead of shown as an incomplete frame (0.4055ms)
+ok a sheet with more walls than one framing request can carry is refused in plain words, before anything is sent (0.3924ms)
+ok when no wall can be framed the message carries the engine's reason for each refusal, not just the fact (0.4543ms)
+ok the over-limit message explains a plan line that counts more walls than the largest stud-size group (0.1566ms)
+ok an opening whose head and lintel are taller than the wall is never sent: the wall is framed either side of it and the opening is named, with no refusal (no HTTP 422) (3.2643ms)
+ok the browser's lintel table is the engine's: every row, the depth past the table, and the depth picked at and around each span (0.2536ms)
+ok a wall divided at a tall opening keeps each corner, junction and other opening on the part it falls in, and a side with under 100 mm of wall is said, not framed (1.4397ms)
+ok the browser's junction rule is the engine's: the rule's lines, the king studs and the stud depths are read from the Python source (0.1842ms)
+ok the junction rule agrees with the real engine at every edge: run through the Python request check at, either side of, and between the edges of each opening's studs (341.7064ms)
+not ok a junction on an opening's studs is dropped alone: the opening stays framed, the other junctions stay, no request is refused, and the dropped one is named (90x45 and 70x35) (5.4372ms)
+ok a junction on the studs of an opening in the part of a divided wall is dropped and named by its place along the traced wall (0.8533ms)
+ok a wall with no junction on any opening's studs is passed on untouched, and a junction a millimetre inside the edge of the studs is dropped and one a millimetre beyond is kept (the exact edge is the engine comparison above) (1.169ms)
+ok when no wall can be framed the error is the final kind, so the screen can leave out a Retry that cannot help (0.6026ms)
+# tests 25
+# suites 0
+# pass 24
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 578.7265
 
-✖ failing tests:
+not ok failing tests:
 
 test at src\studio\traceFraming.test.ts:595:1
-✖ a junction on an opening's studs is dropped alone: the opening stays framed, the other junctions stay, no request is refused, and the dropped one is named (90x45 and 70x35) (5.4372ms)
+not ok a junction on an opening's studs is dropped alone: the opening stays framed, the other junctions stay, no request is refused, and the dropped one is named (90x45 and 70x35) (5.4372ms)
   AssertionError [ERR_ASSERTION]: []
   
   0 !== 1
