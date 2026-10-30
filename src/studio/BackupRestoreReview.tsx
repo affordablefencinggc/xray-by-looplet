@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { safeErrorText } from "../lib/credentialShapes";
 import { assessBackupRestore } from "./backupRestorePreflight";
 import type { ProjectBackup } from "./projectBackup";
 import { createBrowserPlanStore } from "./documents";
@@ -53,18 +54,18 @@ export function BackupRestoreReview({ backup }: { backup: ProjectBackup }) {
       {review && <button className="pill" disabled={busy} onClick={() => void inspect(true)}>Start a fresh review</button>}
     </div>
     {busy && <p role="status">Verifying saved records and original file identities…</p>}
-    {error && <p role="alert">{error}</p>}
+    {error && <p role="alert">{safeErrorText(error, "")}</p>}
     {review && <>
       <p className="restore-review-result" role="status">{review.blockingIssues.length ? "Conflicts need attention before a restore can be considered." : "Integrity review complete. Workspace unchanged."}</p>
       <p>Current: <b>{review.project.current.name}</b> · revision {review.project.current.revision}<br />Snapshot: <b>{review.project.target.name}</b> · revision {review.project.target.revision}</p>
-      {review.blockingIssues.length > 0 && <ul className="restore-conflicts" aria-label="Restore conflicts">{review.blockingIssues.map((item, index) => <li key={index}>{item}</li>)}</ul>}
+      {review.blockingIssues.length > 0 && <ul className="restore-conflicts" aria-label="Restore conflicts">{review.blockingIssues.map((item, index) => <li key={index}>{safeErrorText(item, "")}</li>)}</ul>}
       <div className="restore-impact-list">{restoreImpactGroups(review).map(group => <section key={group.scope} className="restore-impact-group" aria-label={group.heading}>
         <h4>{group.heading}</h4>
         {group.rows.map(row => <article key={row.id}>
-          <div><strong>{row.label}</strong><span>{restoreActionWords(row)}</span></div><p>{row.message}</p>
+          <div><strong>{row.label}</strong><span>{restoreActionWords(row)}</span></div><p>{safeErrorText(row.message, "")}</p>
         </article>)}
       </section>)}</div>
-      {!!review.warnings.length && <details><summary>Scope and compatibility notes ({review.warnings.length})</summary><ul>{review.warnings.map((warning, index) => <li key={index}>{warning}</li>)}</ul></details>}
+      {!!review.warnings.length && <details><summary>Scope and compatibility notes ({review.warnings.length})</summary><ul>{review.warnings.map((warning, index) => <li key={index}>{safeErrorText(warning, "")}</li>)}</ul></details>}
       <p>Restoring replaces the listed saved records, preserves a recovery copy and reloads the workspace. Close other X-Ray tabs first. Unsaved edits and assistant chats are not included in the snapshot.</p>
       <p>The restored project becomes active in the project library. If it is a different project, your current saved project remains in the library. Existing assistant conversations stay on this device.</p>
       <button className="pill" disabled={busy || review.blockingIssues.length > 0 || !isRestorableBackupFormat(backup.format)} onClick={() => {

@@ -1,3 +1,4 @@
+import { safeErrorText } from "../../lib/credentialShapes.ts";
 import { z } from "zod";
 import { create } from "zustand";
 import type { AppTool, AppToolPort, AppToolResult } from "./appTools.ts";
@@ -102,7 +103,7 @@ export async function requestRenderAi(request: RenderAiRequest, signal: AbortSig
   const raw = JSON.stringify(renderAiRequestSchema.parse(request));
   const response = await fetcher("/api/render-ai", { method: "POST", headers: { "Content-Type": "application/json" }, body: raw, signal });
   const data = await response.json();
-  if (!response.ok) throw Error(typeof data?.error === "string" ? data.error : `Render request failed (${response.status}).`);
+  if (!response.ok) throw Error(typeof data?.error === "string" ? safeErrorText(data.error, "") : `Render request failed (${response.status}).`);
   signal.throwIfAborted();
   const result = renderAiResultSchema.parse(data);
   if (result.id !== request.requestId || result.projectId !== request.projectId || result.sourceImageSha256 !== request.image.sha256 || result.requestDigest !== await sha256Bytes(new TextEncoder().encode(raw))) throw Error("Render response does not match the request.");
