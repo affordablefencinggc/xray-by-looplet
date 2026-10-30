@@ -252,6 +252,8 @@ it("includes industry drafts in impact fingerprints and preserves uncaptured old
 // ---------------------------------------------------------------- B-09, Codex A finding 9: the restore preview's words for absent records
 import { readFileSync } from "node:fs";
 import { restoreActionWords, restoreImpactGroups, type RestoreImpactGroup } from "./restoreImpactWords.ts";
+import { bomStorageKey } from "./bomPersistence.ts";
+import { createBomState, serializeBomState } from "./bomState.ts";
 
 describe("B-09 restore preview words (Codex A finding 9)", () => {
   it("an absent record of the open project is said to have nothing saved, not to be kept, while the snapshot's same record is added", async () => {
@@ -269,6 +271,16 @@ describe("B-09 restore preview words (Codex A finding 9)", () => {
       assert.doesNotMatch(row.message, /Existing value/, row.label + ": an absent record has no existing value");
       assert.equal(restoreActionWords(row), "nothing saved", row.label);
     }
+    // The same for the snapshot's project: nothing saved here and none in the package is not "Saved value matches the package exactly".
+    const bomKey = bomStorageKey(f.target.id), neither = result.rows.find(r => r.key === bomKey)!;
+    assert.deepEqual([neither.scope, neither.action, neither.existing, neither.incoming], ["target-project", "unchanged", false, false]);
+    assert.equal(neither.message, "Nothing is saved here and the package has none; a restore writes nothing here.");
+    assert.equal(restoreActionWords(neither), "nothing saved");
+    const savedBom = serializeBomState(createBomState(f.target.id));
+    f.raw.set(bomKey, savedBom); f.backup.records.bom = savedBom;
+    const both = (await assessBackupRestore(f.backup, f.ports)).rows.find(r => r.key === bomKey)!;
+    assert.deepEqual([both.action, both.message, restoreActionWords(both)], ["unchanged", "Saved value matches the package exactly.", "unchanged"]);
+    f.raw.delete(bomKey); f.backup.records.bom = null;
     // A record that is saved keeps the sentence it had.
     f.raw.set(architectKey(f.current.id), JSON.stringify(demonstration(f.current.id)));
     const saved = (await assessBackupRestore(f.backup, f.ports)).rows.find(r => r.key === architectKey(f.current.id))!;

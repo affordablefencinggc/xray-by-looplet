@@ -11,9 +11,13 @@ import { projectNameLabel } from "./projectIdentity.ts";
 
 export type RestoreImpactGroup = { scope: RestoreImpactRow["scope"]; heading: string; rows: RestoreImpactRow[] };
 
-/** The action as the preview says it. A record the restore leaves alone is "preserve" only when something is saved there. */
+/**
+ * The action as the preview says it. A record the restore leaves alone is "preserve" only when something is saved there, and "unchanged"
+ * only when there is a saved value to match; with nothing saved (and, for "unchanged", nothing in the package) it is "nothing saved".
+ */
 export function restoreActionWords(row: RestoreImpactRow): string {
   if (row.action === "preserve" && !row.existing) return "nothing saved";
+  if (row.action === "unchanged" && !row.existing && !row.incoming) return "nothing saved";
   return row.action;
 }
 
