@@ -128,7 +128,9 @@ export function ModelFederationControls({ projectId, currentId, current }: { pro
       const read = await readGlbModel(await file.arrayBuffer(), file.name);
       const pending = pendingOtherForm.current?.modelId === read.id ? pendingOtherForm.current.form : null;
       pendingOtherForm.current = null;
-      setFileModel({ id: read.id, model: read.model, sceneSha256: read.sceneSha256 }); setOtherForm(pending ?? zeroForm(read.sceneSha256.slice(0, 16), "Structure")); setOtherId(read.id);
+      // The same file name supplied again (an updated export of the same model) keeps the fields already typed for it.
+      const sameModel = fileModel?.id === read.id;
+      setFileModel({ id: read.id, model: read.model, sceneSha256: read.sceneSha256 }); setOtherForm(current => pending ?? (sameModel ? current : zeroForm(read.sceneSha256.slice(0, 16), "Structure"))); setOtherId(read.id);
       setStatus(`${file.name} read: ${read.model.objects.reduce((n, o) => n + o.positions.length / 3, 0)} vertices in metres${read.skipped ? `; ${read.skipped} line or point ${read.skipped === 1 ? "part was" : "parts were"} not read` : ""}. Its units are metres, from the GLB format.`);
     } catch (failure) { setError(failure instanceof Error ? failure.message : "The GLB could not be read."); setStatus(null); }
   }
