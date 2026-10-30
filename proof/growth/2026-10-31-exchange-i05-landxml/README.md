@@ -20,7 +20,7 @@ The UI states the scope before import. This is not complete LandXML interchange:
 
 ## Test-first history
 
-The new LandXML suite was first run red: seven cases exposed unsupported-profile rejection, later TIN face groups being dropped, valid vertical 3D faces being rejected, a 1 mm silent join snap, sub-millimetre segments being rejected, a 9 mm length mismatch being accepted and direction precision being ignored. Follow-up test-first breaks caught a restored 1 mm join tolerance and an exponent-form direction precision that overflowed. Fixes added focused regression tests.
+Test-first evidence in this package includes a deliberate break that restored the 1 mm join tolerance: the 0.5 mm gap test failed with `Missing expected exception` (see `tests/break-fix-red.log`). The first browser layout run recorded a 15.9 px summary, 43 px import control and 30 px export control, then failed the 44 px tablet touch-target check (see `tests/browser-mobile-first-red.log`). The final suite adds regression tests for unsupported profiles, later TIN Faces groups, vertical 3D faces, 0.5 mm joins, sub-millimetre segments, length mismatch, direction precision and non-finite exponent precision; the final focused run passes 40/40.
 
 The first browser layout check also went red: the LandXML section summary measured 15.9 px, import 43 px and export 30 px. The final CSS gives each control a 44 px minimum height. The current browser report confirms 44 px for all three at tablet and phone sizes.
 
