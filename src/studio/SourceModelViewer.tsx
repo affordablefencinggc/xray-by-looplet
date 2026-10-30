@@ -1009,6 +1009,7 @@ function measurementScaleSourceLabel(source: ModelMeasurementResult["scaleSource
     case "takeoff-locked": return "locked Takeoff scale";
     case "calibration": return "verified calibration";
     case "manual-calibration": return "user calibration";
+    case "authored-design": return "the authored design's own scale";
   }
 }
 

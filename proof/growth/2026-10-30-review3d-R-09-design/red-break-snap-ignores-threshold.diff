@@ -1,0 +1,11 @@
+--- a/src/studio/designMeasurement.ts
++++ b/src/studio/designMeasurement.ts
+@@ -49,7 +49,7 @@
+   for (const vertex of vertices) {
+     const [px, py] = project(vertex);
+     const pixels = Math.hypot(px - clickPx[0], py - clickPx[1]);
+-    if (pixels <= thresholdPx && (!best || pixels < best.pixels)) best = { vertex: [vertex[0], vertex[1], vertex[2]], pixels };
++    if ((!best || pixels < best.pixels)) best = { vertex: [vertex[0], vertex[1], vertex[2]], pixels };
+   }
+   return best;
+ }
