@@ -51,6 +51,9 @@ import { LiveWireframeViewer } from "./LiveWireframeViewer";
 import { currentModelKind, MAX_LIVE_TRACE_SOURCE_BYTES, pdfTooBigForTracingText, supportsLiveTraceSource } from "./liveWireframe";
 import { AdjustableTopRow } from "./AdjustableTopRow";
 import { isDesignedBuildingCurrent } from "./designedBuildingScope";
+import { createDesignMeasureLayer, type DesignMeasureState } from "./designMeasureLayer";
+import { designMeasurementAccuracyMm, designMeasurementScale } from "./designMeasurement";
+import { DesignMeasureControls } from "./DesignMeasureControls";
 import { isAuthoredDesignExportName } from "./authoredExport";
 import { projectNameLabel } from "./projectIdentity";
 import { loadArchitect } from "./architect/persistence";
@@ -97,6 +100,8 @@ type SceneApi = {
   png: () => void;
   appearance: (value: BuildingAppearance) => void;
   scope: (value: ModelScopeOptions) => void;
+  /** R-09: the two-point measure of an authored design (a no-op on any other model). */
+  measure: { start: () => void; cancel: () => void; clear: () => void };
   startDraftsman: () => void;
   stopDraftsman: () => void;
   draftsmanPlay: () => void;
@@ -139,6 +144,7 @@ function createBuildingScene(
   onCapture: (capture: "locked" | "drag" | null) => void,
   onDoor: (state: WalkDoorState | null) => void,
   onDraftsmanStatus?: (status: DraftsmanStatus | null) => void,
+  onMeasure?: (state: DesignMeasureState) => void,
 ): SceneApi {
   const renderer = new THREE.WebGLRenderer({
     antialias: true,
@@ -533,6 +539,15 @@ function createBuildingScene(
     renderer.domElement.dataset.visibleObjectIds = JSON.stringify(model.objects.filter(visiblePart).map((part) => part.id).sort());
     invalidate();
   };
+  // R-09: an authored design can be measured (its scale is known by construction); a reconstruction cannot be, here.
+  const measureLayer = designedScene ? createDesignMeasureLayer({
+    scene, camera: () => camera, canvas: renderer.domElement, meshes: () => [...meshMap.values()],
+    hitFilter: (h) => !options.cutaway || !WALL_CATEGORIES.has(parts.get(h.object.userData.partId)!.category) || h.point.y <= plane.constant,
+    scale: designMeasurementScale(model), accuracyMm: designMeasurementAccuracyMm(model.objects),
+    refusal: () => options.explode ? "Turn Explode off to measure: exploded parts are moved away from where the design puts them."
+      : navigation && navigation.mode !== "orbit" ? "Leave Fly or Walk to measure." : null,
+    invalidate, onChange: (state) => onMeasure?.(state),
+  }) : null;
   const pointer = new THREE.Vector2(),
     ray = new THREE.Raycaster();
   let down: { x: number; y: number } | null = null;
@@ -546,6 +561,7 @@ function createBuildingScene(
       return;
     }
     down = null;
+    if (measureLayer?.pick(event.clientX, event.clientY)) return;
     const rect = renderer.domElement.getBoundingClientRect();
     pointer.set(
       ((event.clientX - rect.left) / rect.width) * 2 - 1,
@@ -612,6 +628,7 @@ function createBuildingScene(
       scope?.setOptions(value);
       invalidate();
     },
+    measure: { start: () => measureLayer?.start(), cancel: () => measureLayer?.cancel(), clear: () => measureLayer?.clear() },
     appearance(value) {
       currentAppearance = value;
       environment.set(value);
@@ -818,6 +835,7 @@ function createBuildingScene(
       return draftsman?.getStatus() ?? null;
     },
     dispose() {
+      measureLayer?.dispose();
       environment.dispose();
       disposed = true;
       if (draftsman) {
@@ -1067,6 +1085,8 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
   const [verifiedBytes, setVerifiedBytes] = useState<Uint8Array | null>(null);
   const [draftsmanActive, setDraftsmanActive] = useState(false);
   const [draftsmanStatus, setDraftsmanStatus] = useState<DraftsmanStatus | null>(null);
+  const idleMeasure: DesignMeasureState = { phase: "idle", status: "", points: [], result: null };
+  const [measureState, setMeasureState] = useState<DesignMeasureState>(idleMeasure);
   const [previewMode, setPreviewMode] = useState(false);
   const [exportingBook, setExportingBook] = useState(false);
   useEffect(() => {
@@ -1185,7 +1205,9 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
         setNavigationCapture,
         setDoorState,
         (status) => setDraftsmanStatus(status),
+        setMeasureState,
       );
+      setMeasureState(idleMeasure);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
@@ -1976,6 +1998,8 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
               ? `${part.category} · ${part.evidenceState}`
               : designed ? "Inferred geometry. Compare it against the original sheet before relying on it." : "Select geometry to inspect the original sheet."}
           </p>
+          {isDisplayable && designed && <DesignMeasureControls state={measureState}
+            onStart={() => api.current?.measure.start()} onCancel={() => api.current?.measure.cancel()} onClear={() => api.current?.measure.clear()} />}
           {isDisplayable && (
             <label className="building-part-picker">
               Building part

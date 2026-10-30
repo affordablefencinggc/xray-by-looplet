@@ -1,0 +1,11 @@
+--- a/src/studio/designMeasureLayer.ts
++++ b/src/studio/designMeasureLayer.ts
+@@ -118,7 +118,7 @@
+       return [rect.left + ((p.x + 1) / 2) * rect.width, rect.top + ((1 - p.y) / 2) * rect.height];
+     }, [clientX, clientY], SNAP_PIXELS);
+     // x + 0 turns a negative zero into zero, so a coordinate never reads -0.
+-    const clean = (v: readonly number[]): MeasurementPoint => [v[0]! + 0, v[1]! + 0, v[2]! + 0];
++    const clean = (v: readonly number[]): MeasurementPoint => [v[0]! + 0, v[2]! + 0, v[1]! + 0];
+     return snapped ? { point: clean(snapped.vertex), corner: true } : { point: clean([hit.point.x, hit.point.y, hit.point.z]), corner: false };
+   };
+ 
