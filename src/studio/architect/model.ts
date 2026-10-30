@@ -15,6 +15,51 @@ const n = z.number().finite().min(-1e6).max(1e6),
   positive = z.number().finite().positive().max(1e6),
   id = z.string().min(1).max(100),
   point = z.tuple([n, n]);
+const civilCoordinate = z.number().finite().min(-1e12).max(1e12);
+const civilPoint = z.tuple([civilCoordinate, civilCoordinate]);
+const civilPoint3 = z.tuple([civilCoordinate, civilCoordinate, civilCoordinate]);
+const landXmlAlignmentSchema = z.object({
+  id,
+  name: z.string().trim().min(1).max(120),
+  stationStartMm: civilCoordinate,
+  points: z.array(civilPoint).min(2).max(5000),
+}).strict();
+const landXmlSurfaceSchema = z.object({
+  id,
+  name: z.string().trim().min(1).max(120),
+  points: z.array(civilPoint3).min(3).max(50000),
+  faces: z.array(z.tuple([
+    z.number().int().nonnegative().max(49999),
+    z.number().int().nonnegative().max(49999),
+    z.number().int().nonnegative().max(49999),
+  ])).min(1).max(100000),
+}).strict().superRefine((surface, context) => {
+  surface.faces.forEach((face, index) => {
+    const [a, b, c] = face;
+    if (a >= surface.points.length || b >= surface.points.length || c >= surface.points.length) {
+      context.addIssue({ code: "custom", path: ["faces", index], message: "Surface face refers to a missing point." });
+      return;
+    }
+    if (a === b || b === c || c === a) {
+      context.addIssue({ code: "custom", path: ["faces", index], message: "Surface face repeats a point." });
+      return;
+    }
+    const pa = surface.points[a], pb = surface.points[b], pc = surface.points[c];
+    const ab = [pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2]];
+    const ac = [pc[0] - pa[0], pc[1] - pa[1], pc[2] - pa[2]];
+    const cross = [
+      ab[1] * ac[2] - ab[2] * ac[1],
+      ab[2] * ac[0] - ab[0] * ac[2],
+      ab[0] * ac[1] - ab[1] * ac[0],
+    ];
+    if (cross.every((component) => component === 0))
+      context.addIssue({ code: "custom", path: ["faces", index], message: "Surface face has no three-dimensional area." });
+  });
+});
+const landXmlSchema = z.object({
+  alignments: z.array(landXmlAlignmentSchema).max(1000),
+  surfaces: z.array(landXmlSurfaceSchema).max(100),
+}).strict();
 // C-06: layerId (optional, so earlier records stay valid and are on the default layer) puts an object on a drawing layer. Not the wall's `layers`, which are its material layers.
 const entity = { id, revision: z.number().int().positive(), layerId: id.optional() };
 const anchorRefSchema = z.object({ id, end: z.enum(["a", "b", "center", "start", "end"]) }).strict();
@@ -208,6 +253,8 @@ const schema = z
     // C-13: a pen colour and a paper line weight per drawing role, honoured by the sheet preview and the PDF. Optional so earlier records stay valid.
     plotStyles: plotStylesSchema.optional(),
     section: z.object({ a: point, b: point }).strict(),
+    // I-05: separately retained LandXML civil alignments (horizontal, mm) and TIN surfaces (3D, mm). Optional for older projects.
+    landXml: landXmlSchema.optional(),
     sheet: sheetLayoutSchema,
     sheetSet: authoredSheetSetSchema.optional(),
     // D-12: where each cross-sheet reference is printed as a detail callout on its own sheet, in paper millimetres from the sheet's top-left corner.
@@ -294,6 +341,8 @@ export function validateProject(value: unknown): ArchitectProject {
     p.freeDimensions ?? [],
     p.polylines ?? [],
     p.splines ?? [],
+    p.landXml?.alignments ?? [],
+    p.landXml?.surfaces ?? [],
   ])
     for (const e of list) {
       if (ids.has(e.id)) throw Error("Duplicate physical identity.");
@@ -481,6 +530,7 @@ export function emptyProject(projectId: string): ArchitectProject {
     roomTags: [],
     dimensions: [],
     section: { a: [0, 1800], b: [9000, 1800] },
+    landXml: { alignments: [], surfaces: [] },
     sheet: { size: "A3", scale: "50", number: "A-101", northAngle: 0, viewports: [] },
     notes:
       "Authored design. Dimensions and assemblies require design review; no compliance certification.",
