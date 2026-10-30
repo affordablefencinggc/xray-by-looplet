@@ -15,6 +15,7 @@ const ENTITY_BUCKETS: EntityBucket[] = [
   { key: "arcs", singular: "arc", plural: "arcs" },
   { key: "polylines", singular: "polyline", plural: "polylines" },
   { key: "splines", singular: "spline", plural: "splines" },
+  { key: "blockInstances", singular: "block", plural: "blocks" },
   { key: "grids", singular: "grid", plural: "grids" },
   { key: "roomTags", singular: "room tag", plural: "room tags" },
   { key: "dimensions", singular: "dimension", plural: "dimensions" },
@@ -75,6 +76,8 @@ export function describeArchitectChange(before: ArchitectProject, after: Archite
     // C-05: the project origin and the local origins change no object.
     if (JSON.stringify(before.coordinateSystems ?? null) !== JSON.stringify(after.coordinateSystems ?? null)) return "change coordinate systems";
     // D-12: the cross-sheet references are part of the design (and so is moving older ones in).
+    // C-10: a block definition changes no object: redefining one changes every instance of it.
+    if (JSON.stringify(before.blockDefinitions ?? null) !== JSON.stringify(after.blockDefinitions ?? null)) return "change block definitions";
     if (JSON.stringify(before.sheetReferences ?? null) !== JSON.stringify(after.sheetReferences ?? null)) return "change cross-sheet references";
     if (JSON.stringify(before.calloutPlacements ?? null) !== JSON.stringify(after.calloutPlacements ?? null)) {
       // A smaller paper brings the sheet's callouts inside its frame in the same step (D-12), so that step is named for both.
