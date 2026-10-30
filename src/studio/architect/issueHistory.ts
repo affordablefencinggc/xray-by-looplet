@@ -9,6 +9,7 @@ import {
 } from "./issueSet.ts";
 import { sha256Hex } from "./designedScene.ts";
 import { plotStylesSchema } from "./plotStyles.ts";
+import { drawingLayerSchema } from "./drawingLayers.ts";
 
 /**
  * D-09: Drawing revisions and supersession.
@@ -60,6 +61,14 @@ export const projectGeometrySnapshotSchema = z
     dimensions: z.array(z.any()).default([]),
     /** C-12: free dimensions. Absent when none were drawn, so an issue made before they existed reads back unchanged. */
     freeDimensions: z.array(z.any()).optional(),
+    /** C-01 and C-02: polylines and cubic splines, absent when none were drawn so that an issue made before they existed reads back unchanged. */
+    polylines: z.array(z.any()).optional(),
+    splines: z.array(z.any()).optional(),
+    /**
+     * C-06: the layer table the sheets were issued with, absent when the design had none (every object on the one default layer). Objects carry their own layer ids, so without the table a re-created
+     * issue could not say which layers were hidden when it was issued.
+     */
+    drawingLayers: z.array(drawingLayerSchema).min(1).max(100).optional(),
     /** C-13: the plot styles the sheets were issued with, so a recreated drawing plots as the issued one did. Absent when none were declared. */
     plotStyles: plotStylesSchema.optional(),
     notes: z.string().max(5000).optional(),
@@ -178,6 +187,9 @@ export function recordDrawingIssue(
     roomTags: structuredClone(project.roomTags ?? []),
     dimensions: structuredClone(project.dimensions ?? []),
     ...(project.freeDimensions?.length ? { freeDimensions: structuredClone(project.freeDimensions) } : {}),
+    ...(project.polylines?.length ? { polylines: structuredClone(project.polylines) } : {}),
+    ...(project.splines?.length ? { splines: structuredClone(project.splines) } : {}),
+    ...(project.drawingLayers ? { drawingLayers: structuredClone(project.drawingLayers) } : {}),
     ...(project.plotStyles ? { plotStyles: structuredClone(project.plotStyles) } : {}),
     notes: project.notes,
   };

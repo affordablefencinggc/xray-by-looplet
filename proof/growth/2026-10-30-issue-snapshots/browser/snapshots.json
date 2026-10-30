@@ -1,0 +1,1114 @@
+{
+  "schema": "xray.issue-snapshots.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-10-30T00:13:46.074Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "3177f625798645831d0f025a91108f5d1a0448bb",
+    "subject": "feat(D-13, D-15): an issue freezes the polylines, splines and layer table, a re-created issue and a revision delta read them back, and the issued-versus-model check misses nothing a sheet prints",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/recreate",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "recreate",
+          "checks": [
+            {
+              "name": "set up: one closed polyline of four points on General, one spline of six control points and Wall 2 on the layer Existing, and Existing hidden",
+              "ok": true,
+              "detail": {
+                "polylines": 1,
+                "splines": 1,
+                "layers": [
+                  "General shown",
+                  "Existing hidden"
+                ]
+              }
+            },
+            {
+              "name": "the design is issued: the issue froze the polyline, the spline and the layer table, Existing hidden as it was",
+              "ok": true,
+              "detail": {
+                "polylines": 1,
+                "splines": 1,
+                "layers": [
+                  "General shown",
+                  "Existing hidden"
+                ]
+              }
+            },
+            {
+              "name": "a window drag round the polyline takes it alone",
+              "ok": true,
+              "detail": "Selected: 1 polyline"
+            },
+            {
+              "name": "the live design has moved on: no polyline, Existing shown",
+              "ok": true,
+              "detail": {
+                "polylines": 0
+              }
+            },
+            {
+              "name": "and the issue is exactly what it was: nothing in the saved record changed",
+              "ok": true
+            },
+            {
+              "name": "the earlier issue opens from the revision history with no error",
+              "ok": true,
+              "detail": []
+            },
+            {
+              "name": "the sheet it draws has the polyline, as issued, although the live design has none",
+              "ok": true,
+              "detail": {
+                "drawn": 19
+              }
+            },
+            {
+              "name": "and not the spline or Wall 2 and its dimensions, which were on the layer that was hidden when it was issued",
+              "ok": true,
+              "detail": []
+            },
+            {
+              "name": "it is not an empty sheet: the walls that were on General are drawn",
+              "ok": true,
+              "detail": 19
+            },
+            {
+              "name": "the live design's sheet is as the live design is: Wall 2 and the spline are drawn (their layer is shown now) and the polyline (deleted) is not",
+              "ok": true,
+              "detail": {
+                "drawn": 21
+              }
+            },
+            {
+              "name": "opening an issue and returning changed nothing in the design: the issue is still exactly what it was",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/delta",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "delta",
+          "checks": [
+            {
+              "name": "set up: one closed polyline of four points on General, one spline of six control points and Wall 2 on the layer Existing, and Existing hidden",
+              "ok": true,
+              "detail": {
+                "polylines": 1,
+                "splines": 1,
+                "layers": [
+                  "General shown",
+                  "Existing hidden"
+                ]
+              }
+            },
+            {
+              "name": "the design is issued: the issue froze the polyline, the spline and the layer table, Existing hidden as it was",
+              "ok": true,
+              "detail": {
+                "polylines": 1,
+                "splines": 1,
+                "layers": [
+                  "General shown",
+                  "Existing hidden"
+                ]
+              }
+            },
+            {
+              "name": "a window drag round the polyline takes it alone",
+              "ok": true,
+              "detail": "Selected: 1 polyline"
+            },
+            {
+              "name": "the live design has moved on: no polyline, Existing shown",
+              "ok": true,
+              "detail": {
+                "polylines": 0
+              }
+            },
+            {
+              "name": "and the issue is exactly what it was: nothing in the saved record changed",
+              "ok": true
+            },
+            {
+              "name": "the delta of the issue against the current design counts what changed in the drafting data: 1 removed, 1 changed",
+              "ok": true,
+              "detail": "Drafting annotations (+0 / -1 / 1 changes) Polyline · removed 4 points, closed Layer · changed Existing: hidden → shown"
+            },
+            {
+              "name": "it lists the polyline as removed, in one line",
+              "ok": true,
+              "detail": "Drafting annotations (+0 / -1 / 1 changes) Polyline · removed 4 points, closed Layer · changed Existing: hidden → shown"
+            },
+            {
+              "name": "and the layer Existing as changed: hidden, now shown",
+              "ok": true,
+              "detail": "Drafting annotations (+0 / -1 / 1 changes) Polyline · removed 4 points, closed Layer · changed Existing: hidden → shown"
+            },
+            {
+              "name": "nothing is called unavailable, the spline is not listed (it did not change) and the panel's own summary counts the two",
+              "ok": true,
+              "detail": {
+                "summary": "Compare revisions (Revision Delta) 0 sheet, 0 geometry & 2 annotation changes",
+                "unavailable": false
+              }
+            },
+            {
+              "name": "no error is shown for the comparison",
+              "ok": true,
+              "detail": []
+            },
+            {
+              "name": "comparing changed nothing in the design: the issue is still exactly what it was",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/recreate",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "recreate",
+          "checks": [
+            {
+              "name": "set up: one closed polyline of four points on General, one spline of six control points and Wall 2 on the layer Existing, and Existing hidden",
+              "ok": true,
+              "detail": {
+                "polylines": 1,
+                "splines": 1,
+                "layers": [
+                  "General shown",
+                  "Existing hidden"
+                ]
+              }
+            },
+            {
+              "name": "the design is issued: the issue froze the polyline, the spline and the layer table, Existing hidden as it was",
+              "ok": true,
+              "detail": {
+                "polylines": 1,
+                "splines": 1,
+                "layers": [
+                  "General shown",
+                  "Existing hidden"
+                ]
+              }
+            },
+            {
+              "name": "a window drag round the polyline takes it alone",
+              "ok": true,
+              "detail": "Selected: 1 polyline"
+            },
+            {
+              "name": "the live design has moved on: no polyline, Existing shown",
+              "ok": true,
+              "detail": {
+                "polylines": 0
+              }
+            },
+            {
+              "name": "and the issue is exactly what it was: nothing in the saved record changed",
+              "ok": true
+            },
+            {
+              "name": "the earlier issue opens from the revision history with no error",
+              "ok": true,
+              "detail": []
+            },
+            {
+              "name": "the sheet it draws has the polyline, as issued, although the live design has none",
+              "ok": true,
+              "detail": {
+                "drawn": 19
+              }
+            },
+            {
+              "name": "and not the spline or Wall 2 and its dimensions, which were on the layer that was hidden when it was issued",
+              "ok": true,
+              "detail": []
+            },
+            {
+              "name": "it is not an empty sheet: the walls that were on General are drawn",
+              "ok": true,
+              "detail": 19
+            },
+            {
+              "name": "the live design's sheet is as the live design is: Wall 2 and the spline are drawn (their layer is shown now) and the polyline (deleted) is not",
+              "ok": true,
+              "detail": {
+                "drawn": 21
+              }
+            },
+            {
+              "name": "opening an issue and returning changed nothing in the design: the issue is still exactly what it was",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/delta",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "delta",
+          "checks": [
+            {
+              "name": "set up: one closed polyline of four points on General, one spline of six control points and Wall 2 on the layer Existing, and Existing hidden",
+              "ok": true,
+              "detail": {
+                "polylines": 1,
+                "splines": 1,
+                "layers": [
+                  "General shown",
+                  "Existing hidden"
+                ]
+              }
+            },
+            {
+              "name": "the design is issued: the issue froze the polyline, the spline and the layer table, Existing hidden as it was",
+              "ok": true,
+              "detail": {
+                "polylines": 1,
+                "splines": 1,
+                "layers": [
+                  "General shown",
+                  "Existing hidden"
+                ]
+              }
+            },
+            {
+              "name": "a window drag round the polyline takes it alone",
+              "ok": true,
+              "detail": "Selected: 1 polyline"
+            },
+            {
+              "name": "the live design has moved on: no polyline, Existing shown",
+              "ok": true,
+              "detail": {
+                "polylines": 0
+              }
+            },
+            {
+              "name": "and the issue is exactly what it was: nothing in the saved record changed",
+              "ok": true
+            },
+            {
+              "name": "the delta of the issue against the current design counts what changed in the drafting data: 1 removed, 1 changed",
+              "ok": true,
+              "detail": "Drafting annotations (+0 / -1 / 1 changes) Polyline · removed 4 points, closed Layer · changed Existing: hidden → shown"
+            },
+            {
+              "name": "it lists the polyline as removed, in one line",
+              "ok": true,
+              "detail": "Drafting annotations (+0 / -1 / 1 changes) Polyline · removed 4 points, closed Layer · changed Existing: hidden → shown"
+            },
+            {
+              "name": "and the layer Existing as changed: hidden, now shown",
+              "ok": true,
+              "detail": "Drafting annotations (+0 / -1 / 1 changes) Polyline · removed 4 points, closed Layer · changed Existing: hidden → shown"
+            },
+            {
+              "name": "nothing is called unavailable, the spline is not listed (it did not change) and the panel's own summary counts the two",
+              "ok": true,
+              "detail": {
+                "summary": "Compare revisions (Revision Delta) 0 sheet, 0 geometry & 2 annotation changes",
+                "unavailable": false
+              }
+            },
+            {
+              "name": "no error is shown for the comparison",
+              "ok": true,
+              "detail": []
+            },
+            {
+              "name": "comparing changed nothing in the design: the issue is still exactly what it was",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the earlier issue opened from the revision history: the polyline is drawn, the spline and Wall 2 (on the layer that was hidden) are not",
+      "file": "runs/desktop-1280x800/01-issued-sheet-recreated.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 57231,
+      "sha256": "be12f1057b043f0dfb014793278a627dedca07109deee2f75a85511fbcffe70c"
+    },
+    {
+      "kind": "the live design's sheet after returning to it: Wall 2 and the spline are drawn, the deleted polyline is not",
+      "file": "runs/desktop-1280x800/02-live-sheet.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 70543,
+      "sha256": "8ab5d5466a9a6771011c3d2518df0f64922094dec1e1c568a3af515127e374c2"
+    },
+    {
+      "kind": "the earlier issue opened from the revision history: the polyline is drawn, the spline and Wall 2 (on the layer that was hidden) are not",
+      "file": "runs/tablet-834x1112/01-issued-sheet-recreated.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 95550,
+      "sha256": "cd13fe1e8abdbc6eac903e7a13c110c87511f9302660cd29cd0f4b1a3fd7fb35"
+    },
+    {
+      "kind": "the live design's sheet after returning to it: Wall 2 and the spline are drawn, the deleted polyline is not",
+      "file": "runs/tablet-834x1112/02-live-sheet.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 101954,
+      "sha256": "089ab34cda020d1cceea58e8aac0eb45dedad917f7b0b99c86c6c8c584b78555"
+    },
+    {
+      "kind": "the Revision Delta panel, issue against the current design: the polyline removed and the layer Existing shown, listed under the drafting annotations",
+      "file": "runs/desktop-1280x800/03-delta-annotations.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 96580,
+      "sha256": "240bcfbc860be49f1c9137a1a5889d547309b46e92594fe2a6d24ace781d256d"
+    },
+    {
+      "kind": "the Revision Delta panel, issue against the current design: the polyline removed and the layer Existing shown, listed under the drafting annotations",
+      "file": "runs/tablet-834x1112/03-delta-annotations.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 115576,
+      "sha256": "b7a00594ae31a9bbe06fa6429bb075fff8b29fc3413270932c353d2e3d045405"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/recreate",
+      "name": "set up: one closed polyline of four points on General, one spline of six control points and Wall 2 on the layer Existing, and Existing hidden",
+      "ok": true,
+      "detail": {
+        "polylines": 1,
+        "splines": 1,
+        "layers": [
+          "General shown",
+          "Existing hidden"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/recreate",
+      "name": "the design is issued: the issue froze the polyline, the spline and the layer table, Existing hidden as it was",
+      "ok": true,
+      "detail": {
+        "polylines": 1,
+        "splines": 1,
+        "layers": [
+          "General shown",
+          "Existing hidden"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/recreate",
+      "name": "a window drag round the polyline takes it alone",
+      "ok": true,
+      "detail": "Selected: 1 polyline"
+    },
+    {
+      "run": "desktop-1280x800/recreate",
+      "name": "the live design has moved on: no polyline, Existing shown",
+      "ok": true,
+      "detail": {
+        "polylines": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800/recreate",
+      "name": "and the issue is exactly what it was: nothing in the saved record changed",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/recreate",
+      "name": "the earlier issue opens from the revision history with no error",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "run": "desktop-1280x800/recreate",
+      "name": "the sheet it draws has the polyline, as issued, although the live design has none",
+      "ok": true,
+      "detail": {
+        "drawn": 19
+      }
+    },
+    {
+      "run": "desktop-1280x800/recreate",
+      "name": "and not the spline or Wall 2 and its dimensions, which were on the layer that was hidden when it was issued",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "run": "desktop-1280x800/recreate",
+      "name": "it is not an empty sheet: the walls that were on General are drawn",
+      "ok": true,
+      "detail": 19
+    },
+    {
+      "run": "desktop-1280x800/recreate",
+      "name": "the live design's sheet is as the live design is: Wall 2 and the spline are drawn (their layer is shown now) and the polyline (deleted) is not",
+      "ok": true,
+      "detail": {
+        "drawn": 21
+      }
+    },
+    {
+      "run": "desktop-1280x800/recreate",
+      "name": "opening an issue and returning changed nothing in the design: the issue is still exactly what it was",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/recreate",
+      "name": "set up: one closed polyline of four points on General, one spline of six control points and Wall 2 on the layer Existing, and Existing hidden",
+      "ok": true,
+      "detail": {
+        "polylines": 1,
+        "splines": 1,
+        "layers": [
+          "General shown",
+          "Existing hidden"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/recreate",
+      "name": "the design is issued: the issue froze the polyline, the spline and the layer table, Existing hidden as it was",
+      "ok": true,
+      "detail": {
+        "polylines": 1,
+        "splines": 1,
+        "layers": [
+          "General shown",
+          "Existing hidden"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/recreate",
+      "name": "a window drag round the polyline takes it alone",
+      "ok": true,
+      "detail": "Selected: 1 polyline"
+    },
+    {
+      "run": "tablet-834x1112/recreate",
+      "name": "the live design has moved on: no polyline, Existing shown",
+      "ok": true,
+      "detail": {
+        "polylines": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112/recreate",
+      "name": "and the issue is exactly what it was: nothing in the saved record changed",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/recreate",
+      "name": "the earlier issue opens from the revision history with no error",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "run": "tablet-834x1112/recreate",
+      "name": "the sheet it draws has the polyline, as issued, although the live design has none",
+      "ok": true,
+      "detail": {
+        "drawn": 19
+      }
+    },
+    {
+      "run": "tablet-834x1112/recreate",
+      "name": "and not the spline or Wall 2 and its dimensions, which were on the layer that was hidden when it was issued",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "run": "tablet-834x1112/recreate",
+      "name": "it is not an empty sheet: the walls that were on General are drawn",
+      "ok": true,
+      "detail": 19
+    },
+    {
+      "run": "tablet-834x1112/recreate",
+      "name": "the live design's sheet is as the live design is: Wall 2 and the spline are drawn (their layer is shown now) and the polyline (deleted) is not",
+      "ok": true,
+      "detail": {
+        "drawn": 21
+      }
+    },
+    {
+      "run": "tablet-834x1112/recreate",
+      "name": "opening an issue and returning changed nothing in the design: the issue is still exactly what it was",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/delta",
+      "name": "set up: one closed polyline of four points on General, one spline of six control points and Wall 2 on the layer Existing, and Existing hidden",
+      "ok": true,
+      "detail": {
+        "polylines": 1,
+        "splines": 1,
+        "layers": [
+          "General shown",
+          "Existing hidden"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/delta",
+      "name": "the design is issued: the issue froze the polyline, the spline and the layer table, Existing hidden as it was",
+      "ok": true,
+      "detail": {
+        "polylines": 1,
+        "splines": 1,
+        "layers": [
+          "General shown",
+          "Existing hidden"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/delta",
+      "name": "a window drag round the polyline takes it alone",
+      "ok": true,
+      "detail": "Selected: 1 polyline"
+    },
+    {
+      "run": "desktop-1280x800/delta",
+      "name": "the live design has moved on: no polyline, Existing shown",
+      "ok": true,
+      "detail": {
+        "polylines": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800/delta",
+      "name": "and the issue is exactly what it was: nothing in the saved record changed",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/delta",
+      "name": "the delta of the issue against the current design counts what changed in the drafting data: 1 removed, 1 changed",
+      "ok": true,
+      "detail": "Drafting annotations (+0 / -1 / 1 changes) Polyline · removed 4 points, closed Layer · changed Existing: hidden → shown"
+    },
+    {
+      "run": "desktop-1280x800/delta",
+      "name": "it lists the polyline as removed, in one line",
+      "ok": true,
+      "detail": "Drafting annotations (+0 / -1 / 1 changes) Polyline · removed 4 points, closed Layer · changed Existing: hidden → shown"
+    },
+    {
+      "run": "desktop-1280x800/delta",
+      "name": "and the layer Existing as changed: hidden, now shown",
+      "ok": true,
+      "detail": "Drafting annotations (+0 / -1 / 1 changes) Polyline · removed 4 points, closed Layer · changed Existing: hidden → shown"
+    },
+    {
+      "run": "desktop-1280x800/delta",
+      "name": "nothing is called unavailable, the spline is not listed (it did not change) and the panel's own summary counts the two",
+      "ok": true,
+      "detail": {
+        "summary": "Compare revisions (Revision Delta) 0 sheet, 0 geometry & 2 annotation changes",
+        "unavailable": false
+      }
+    },
+    {
+      "run": "desktop-1280x800/delta",
+      "name": "no error is shown for the comparison",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "run": "desktop-1280x800/delta",
+      "name": "comparing changed nothing in the design: the issue is still exactly what it was",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/delta",
+      "name": "set up: one closed polyline of four points on General, one spline of six control points and Wall 2 on the layer Existing, and Existing hidden",
+      "ok": true,
+      "detail": {
+        "polylines": 1,
+        "splines": 1,
+        "layers": [
+          "General shown",
+          "Existing hidden"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/delta",
+      "name": "the design is issued: the issue froze the polyline, the spline and the layer table, Existing hidden as it was",
+      "ok": true,
+      "detail": {
+        "polylines": 1,
+        "splines": 1,
+        "layers": [
+          "General shown",
+          "Existing hidden"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/delta",
+      "name": "a window drag round the polyline takes it alone",
+      "ok": true,
+      "detail": "Selected: 1 polyline"
+    },
+    {
+      "run": "tablet-834x1112/delta",
+      "name": "the live design has moved on: no polyline, Existing shown",
+      "ok": true,
+      "detail": {
+        "polylines": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112/delta",
+      "name": "and the issue is exactly what it was: nothing in the saved record changed",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/delta",
+      "name": "the delta of the issue against the current design counts what changed in the drafting data: 1 removed, 1 changed",
+      "ok": true,
+      "detail": "Drafting annotations (+0 / -1 / 1 changes) Polyline · removed 4 points, closed Layer · changed Existing: hidden → shown"
+    },
+    {
+      "run": "tablet-834x1112/delta",
+      "name": "it lists the polyline as removed, in one line",
+      "ok": true,
+      "detail": "Drafting annotations (+0 / -1 / 1 changes) Polyline · removed 4 points, closed Layer · changed Existing: hidden → shown"
+    },
+    {
+      "run": "tablet-834x1112/delta",
+      "name": "and the layer Existing as changed: hidden, now shown",
+      "ok": true,
+      "detail": "Drafting annotations (+0 / -1 / 1 changes) Polyline · removed 4 points, closed Layer · changed Existing: hidden → shown"
+    },
+    {
+      "run": "tablet-834x1112/delta",
+      "name": "nothing is called unavailable, the spline is not listed (it did not change) and the panel's own summary counts the two",
+      "ok": true,
+      "detail": {
+        "summary": "Compare revisions (Revision Delta) 0 sheet, 0 geometry & 2 annotation changes",
+        "unavailable": false
+      }
+    },
+    {
+      "run": "tablet-834x1112/delta",
+      "name": "no error is shown for the comparison",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "run": "tablet-834x1112/delta",
+      "name": "comparing changed nothing in the design: the issue is still exactly what it was",
+      "ok": true
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/recreate",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "recreate",
+      "checks": [
+        {
+          "name": "set up: one closed polyline of four points on General, one spline of six control points and Wall 2 on the layer Existing, and Existing hidden",
+          "ok": true,
+          "detail": {
+            "polylines": 1,
+            "splines": 1,
+            "layers": [
+              "General shown",
+              "Existing hidden"
+            ]
+          }
+        },
+        {
+          "name": "the design is issued: the issue froze the polyline, the spline and the layer table, Existing hidden as it was",
+          "ok": true,
+          "detail": {
+            "polylines": 1,
+            "splines": 1,
+            "layers": [
+              "General shown",
+              "Existing hidden"
+            ]
+          }
+        },
+        {
+          "name": "a window drag round the polyline takes it alone",
+          "ok": true,
+          "detail": "Selected: 1 polyline"
+        },
+        {
+          "name": "the live design has moved on: no polyline, Existing shown",
+          "ok": true,
+          "detail": {
+            "polylines": 0
+          }
+        },
+        {
+          "name": "and the issue is exactly what it was: nothing in the saved record changed",
+          "ok": true
+        },
+        {
+          "name": "the earlier issue opens from the revision history with no error",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "the sheet it draws has the polyline, as issued, although the live design has none",
+          "ok": true,
+          "detail": {
+            "drawn": 19
+          }
+        },
+        {
+          "name": "and not the spline or Wall 2 and its dimensions, which were on the layer that was hidden when it was issued",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "it is not an empty sheet: the walls that were on General are drawn",
+          "ok": true,
+          "detail": 19
+        },
+        {
+          "name": "the live design's sheet is as the live design is: Wall 2 and the spline are drawn (their layer is shown now) and the polyline (deleted) is not",
+          "ok": true,
+          "detail": {
+            "drawn": 21
+          }
+        },
+        {
+          "name": "opening an issue and returning changed nothing in the design: the issue is still exactly what it was",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/recreate",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "recreate",
+      "checks": [
+        {
+          "name": "set up: one closed polyline of four points on General, one spline of six control points and Wall 2 on the layer Existing, and Existing hidden",
+          "ok": true,
+          "detail": {
+            "polylines": 1,
+            "splines": 1,
+            "layers": [
+              "General shown",
+              "Existing hidden"
+            ]
+          }
+        },
+        {
+          "name": "the design is issued: the issue froze the polyline, the spline and the layer table, Existing hidden as it was",
+          "ok": true,
+          "detail": {
+            "polylines": 1,
+            "splines": 1,
+            "layers": [
+              "General shown",
+              "Existing hidden"
+            ]
+          }
+        },
+        {
+          "name": "a window drag round the polyline takes it alone",
+          "ok": true,
+          "detail": "Selected: 1 polyline"
+        },
+        {
+          "name": "the live design has moved on: no polyline, Existing shown",
+          "ok": true,
+          "detail": {
+            "polylines": 0
+          }
+        },
+        {
+          "name": "and the issue is exactly what it was: nothing in the saved record changed",
+          "ok": true
+        },
+        {
+          "name": "the earlier issue opens from the revision history with no error",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "the sheet it draws has the polyline, as issued, although the live design has none",
+          "ok": true,
+          "detail": {
+            "drawn": 19
+          }
+        },
+        {
+          "name": "and not the spline or Wall 2 and its dimensions, which were on the layer that was hidden when it was issued",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "it is not an empty sheet: the walls that were on General are drawn",
+          "ok": true,
+          "detail": 19
+        },
+        {
+          "name": "the live design's sheet is as the live design is: Wall 2 and the spline are drawn (their layer is shown now) and the polyline (deleted) is not",
+          "ok": true,
+          "detail": {
+            "drawn": 21
+          }
+        },
+        {
+          "name": "opening an issue and returning changed nothing in the design: the issue is still exactly what it was",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/delta",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "delta",
+      "checks": [
+        {
+          "name": "set up: one closed polyline of four points on General, one spline of six control points and Wall 2 on the layer Existing, and Existing hidden",
+          "ok": true,
+          "detail": {
+            "polylines": 1,
+            "splines": 1,
+            "layers": [
+              "General shown",
+              "Existing hidden"
+            ]
+          }
+        },
+        {
+          "name": "the design is issued: the issue froze the polyline, the spline and the layer table, Existing hidden as it was",
+          "ok": true,
+          "detail": {
+            "polylines": 1,
+            "splines": 1,
+            "layers": [
+              "General shown",
+              "Existing hidden"
+            ]
+          }
+        },
+        {
+          "name": "a window drag round the polyline takes it alone",
+          "ok": true,
+          "detail": "Selected: 1 polyline"
+        },
+        {
+          "name": "the live design has moved on: no polyline, Existing shown",
+          "ok": true,
+          "detail": {
+            "polylines": 0
+          }
+        },
+        {
+          "name": "and the issue is exactly what it was: nothing in the saved record changed",
+          "ok": true
+        },
+        {
+          "name": "the delta of the issue against the current design counts what changed in the drafting data: 1 removed, 1 changed",
+          "ok": true,
+          "detail": "Drafting annotations (+0 / -1 / 1 changes) Polyline · removed 4 points, closed Layer · changed Existing: hidden → shown"
+        },
+        {
+          "name": "it lists the polyline as removed, in one line",
+          "ok": true,
+          "detail": "Drafting annotations (+0 / -1 / 1 changes) Polyline · removed 4 points, closed Layer · changed Existing: hidden → shown"
+        },
+        {
+          "name": "and the layer Existing as changed: hidden, now shown",
+          "ok": true,
+          "detail": "Drafting annotations (+0 / -1 / 1 changes) Polyline · removed 4 points, closed Layer · changed Existing: hidden → shown"
+        },
+        {
+          "name": "nothing is called unavailable, the spline is not listed (it did not change) and the panel's own summary counts the two",
+          "ok": true,
+          "detail": {
+            "summary": "Compare revisions (Revision Delta) 0 sheet, 0 geometry & 2 annotation changes",
+            "unavailable": false
+          }
+        },
+        {
+          "name": "no error is shown for the comparison",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "comparing changed nothing in the design: the issue is still exactly what it was",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/delta",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "delta",
+      "checks": [
+        {
+          "name": "set up: one closed polyline of four points on General, one spline of six control points and Wall 2 on the layer Existing, and Existing hidden",
+          "ok": true,
+          "detail": {
+            "polylines": 1,
+            "splines": 1,
+            "layers": [
+              "General shown",
+              "Existing hidden"
+            ]
+          }
+        },
+        {
+          "name": "the design is issued: the issue froze the polyline, the spline and the layer table, Existing hidden as it was",
+          "ok": true,
+          "detail": {
+            "polylines": 1,
+            "splines": 1,
+            "layers": [
+              "General shown",
+              "Existing hidden"
+            ]
+          }
+        },
+        {
+          "name": "a window drag round the polyline takes it alone",
+          "ok": true,
+          "detail": "Selected: 1 polyline"
+        },
+        {
+          "name": "the live design has moved on: no polyline, Existing shown",
+          "ok": true,
+          "detail": {
+            "polylines": 0
+          }
+        },
+        {
+          "name": "and the issue is exactly what it was: nothing in the saved record changed",
+          "ok": true
+        },
+        {
+          "name": "the delta of the issue against the current design counts what changed in the drafting data: 1 removed, 1 changed",
+          "ok": true,
+          "detail": "Drafting annotations (+0 / -1 / 1 changes) Polyline · removed 4 points, closed Layer · changed Existing: hidden → shown"
+        },
+        {
+          "name": "it lists the polyline as removed, in one line",
+          "ok": true,
+          "detail": "Drafting annotations (+0 / -1 / 1 changes) Polyline · removed 4 points, closed Layer · changed Existing: hidden → shown"
+        },
+        {
+          "name": "and the layer Existing as changed: hidden, now shown",
+          "ok": true,
+          "detail": "Drafting annotations (+0 / -1 / 1 changes) Polyline · removed 4 points, closed Layer · changed Existing: hidden → shown"
+        },
+        {
+          "name": "nothing is called unavailable, the spline is not listed (it did not change) and the panel's own summary counts the two",
+          "ok": true,
+          "detail": {
+            "summary": "Compare revisions (Revision Delta) 0 sheet, 0 geometry & 2 annotation changes",
+            "unavailable": false
+          }
+        },
+        {
+          "name": "no error is shown for the comparison",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "comparing changed nothing in the design: the issue is still exactly what it was",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-10-30T00:16:07.087Z"
+}
