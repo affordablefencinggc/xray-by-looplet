@@ -1,44 +1,31 @@
-# N-07 H3 current-integration reproof
+# N-07 panel schedule follow-up - wave 29
 
-## State and tested source
+## Current branch and state
 
-- Row: N-07 remains partial and unchecked; proof only.
-- Branch: `feature/electrical-n07-panel-schedule-reproof`.
-- Integration source pin: `7ffa125d3ef542b6fa724e1fe6419f0ed91a7561` (wave 28).
-- Merge checkout before H3 evidence: `0c90009174625f5052e34017814ede119b57ebeb`; merge base is the integration source pin.
-- No N-07 product source or test files changed. The five runtime file hashes in `browser/green.json` match the integration pin. Register, coverage outputs, `scripts/src-test-files.json`, package manifests and lockfile remain untouched.
-- No package was installed. `@pdf-lib/fontkit` was already present.
+- Feature branch: `feature/electrical-n07-panel-schedule-reproof`.
+- Latest integration: `7683fbe5d2223dae570a744277ac999d5ba56e5d` (wave 29), merged at `c38f0390751e7a5a9a2eeef3debee755395db18a`.
+- N-07 stays partial and unchecked. This branch is proof-only; no electrical source or test file changed.
+- The H3 browser proof ran on wave-28 pin `7ffa125d3ef542b6fa724e1fe6419f0ed91a7561`. Wave 29 changed no electrical source or test paths; the five recorded runtime hashes remain unchanged. H3's red/green browser results and 22 reviewed captures carry forward. Current full source, focused, planning, typecheck, build and expiry gates were rerun on the wave-29 branch in H4.
+- H3's `verify.mjs` and `verification.log` refer to the pre-wave-29 branch snapshot. The current authoritative verifier is `proof/growth/2026-10-30-electrical-n07-panel-schedule-reproof/h4/verify-current.mjs`, whose log reports 106 checks.
 
-This recheck covers synthetic electrical board/load schedules, phase comparison and the explicit unknown-phase boundary. It does not change the row state or establish electrical design correctness.
+## Behavior and visual evidence
 
-## Red and green browser evidence
+The red-first unit mutation removed only the unknown 3-phase-way guidance. The target assertion is the sole failure (9 pass, 1 expected fail), and the exact original source hash was restored. The expected-red browser checks pass. Green wording passes 6/6 and the panel schedule passes 8/8 at desktop 1280x800 and tablet 834x1112.
 
-The red-first unit mutation removed only the 3-phase/unknown-way guidance return in `circuitBoardJoin.ts`. The focused assertion failed as intended: 9 passed and 1 failed. The file was restored to SHA-256 `bea1828dcb5d45a1cf6d50a73edad9a11c0693654d667598972bb5bc574982e3`. Expected-red browser assertions passed at desktop 1280x800 and tablet 834x1112: 6 checks per viewport, with no browser errors.
+Eighteen accepted browser captures plus four excluded raw-Vite setup captures were opened/read and indexed in `h3/capture-review.md`. The raw-Vite attempt is not accepted because it produced `/api/auth/get-session` 404s; the corrected app-env server diagnostic is clean and the server is stopped. The direct feature runs at desktop and tablet pass. In the separate MVA paired view, the phone 390x844 and tablet 820x1180 frames show the existing Read-Only Mode lease; feature behavior inside these frames is unverified and takeover was not attempted.
 
-The green wording journey passed 6/6 at each viewport. It states that the source records must show either three ways, one per phase, or the 3-pole device in the way equipment fields; the supplied records do not show which arrangement applies. The panel-schedule green journey passed 8/8 at each viewport, covering two distinct pasted sources, phase/load cards, board way counts, equipment source fields, phase uncertainty, reload and overflow checks. Four pricing-research requests were cancelled by navigation and are recorded as `net::ERR_ABORTED`; there were no browser errors or failed HTTP responses.
+The fixture is synthetic: C1=9 kW on L1, C2=3 kW on L2, C3=6 kW three-phase with way phase unstated, C4=1 kW on L3. Total is 9+3+6+1=19 kW. Equal C3 distribution adds 2 kW per phase, giving L1/L2/L3 11/5/3 kW. The imbalance (11-3)/11=72.727...% displays as 72.7%, above the supplied 20% threshold. DB-1 has 6 ways, 4 used and spares 5 and 6. The 37 A source is labelled `SYNTHETIC TEST TABLE - not a standard`, revision `SYNTH-REV-A`.
 
-Eighteen accepted H3 captures were opened and read: 4 expected-red, 4 wording-green and 10 schedule-green. Four additional screenshots from the first raw-Vite setup attempt were also opened and read, but excluded from the accepted count because that launch produced `/api/auth/get-session` 404s. The corrected app-env launch had a clean read-only diagnostic. All 22 image observations are in `capture-review.md`, with manifest hashes and dimensions checked by `verify.mjs`.
-
-The separate multi-view audit shows the desktop page with phone 390x844 and tablet 820x1180 frames. Both frames displayed an existing Read-Only Mode workspace lease, so neither frame verifies feature behavior. No takeover was attempted. Direct feature runs at desktop 1280x800 and tablet 834x1112 passed.
-
-## Hand-checked synthetic numbers
-
-The fixture inputs are C1=9 kW on L1, C2=3 kW on L2, C3=6 kW three-phase with its way phase unstated, and C4=1 kW on L3. Total connected load is 9+3+6+1=19 kW. Dividing C3 equally across the three phases adds 2 kW to each: L1=9+2=11, L2=3+2=5, L3=1+2=3 kW. The reported largest imbalance is (11-3)/11=72.727...%, displayed as 72.7%. It exceeds the fixture's supplied 20% threshold. DB-1 has 6 total ways, 4 used and spare ways 5 and 6.
-
-The 37 A device rating cites `SYNTHETIC TEST TABLE - not a standard`, revision `SYNTH-REV-A`. The calculation and threshold are synthetic or user-entered values; they are not electrical advice or a compliance result.
-
-## Tests and gates on the current source pin
+## Gates on the wave-29 branch
 
 - Focused electrical suites: 96 passed, 0 failed.
-- Full registered source suite: 14 batches, 5592 tests, 5591 passed, 1 skipped, 0 failed.
-- Exact `npx tsc --noEmit`: exit 0, empty diagnostics log.
-- Planning: `verify-master-plan.mjs` exit 0, `verify-bom-goldens.mjs` exit 0, planning Node tests 70/70.
-- Build: `npm run build` exit 0 under a Windows Job Object hard cap verified at 20% before resume; 0 active job processes after exit. Migration did not run because `DATABASE_URL` was unset. Existing dynamic-import and chunk-size warnings are logged.
-- Default expiry: 20 verified rows current, 0 expired, 0 unpinned; 38 partial rows have pins (2 fresh, 36 stale).
-- Register expiry: 53 ticked rows current, 0 expired, 0 missing or invalid. No ticked row expired.
-- `verify-master-plan.mjs` regenerated two digest lines as a side effect. The original `proof/master-plan.json` was restored exactly and rechecked against the integration pin; it is not part of this delivery.
-- The server wrapper and listener recorded for port 8117 are stopped; no listener remains. Attempt history and process details are in `dev-server-process.json` and `attempt-1/`.
+- Full registered source suite: 14 batches; 5602 tests, 5601 passed, 1 skipped, 0 failed.
+- Exact `npx tsc --noEmit`: exit 0, no diagnostics.
+- All nine planning Node test files: 70 passed, 0 failed.
+- `npm run build`: exit 0 under a Windows Job Object hard cap read back at 20% before resume; zero job processes remained. Database migration was skipped because `DATABASE_URL` was unset. Existing build warnings are retained in the log.
+- Default proof expiry: 20 verified rows current, 0 expired, 0 unpinned; 38 partial pins, 2 fresh and 36 stale.
+- `node scripts/proof-expiry.mjs --register`: 54 ticked rows current, 0 expired, 0 missing/invalid. No ticked row expired.
+- Chief-owned register, coverage, test-manifest and master-plan files are unchanged relative to the wave-29 base. The wave-28 master-plan verifier passed earlier and its generated side effect was restored; that potentially mutating verifier was not rerun on wave 29.
+- No package was installed.
 
-## Delivery boundary
-
-The chief owns row register, coverage and test-manifest changes and will re-gate and merge. Keep N-07 partial and unchecked. The synthetic panel schedule does not validate real circuit data, equipment, standards, installation, safety, compliance or qualified engineering review. No production, native, hardware or construction claim is made.
+The chief re-gates and merges. Keep N-07 partial and unchecked. This evidence does not validate real electrical records, standards, installation, safety, compliance or qualified engineering review. No production, native, hardware or construction claim is made. Keep the register's `Jev review pending` state until Daniel says a model receipt counts.
