@@ -1,0 +1,2165 @@
+{
+  "schema": "xray.d12-boundaries.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-10-30T05:07:51.090Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "f633e4dabe56ac8682dbab0e24ec31f380b3c6eb",
+    "subject": "test(D-12): order the copy check after the read-back check",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/keyboard",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "keyboard",
+          "checks": [
+            {
+              "name": "a callout is placed on A-101 for a reference to S-002",
+              "ok": true,
+              "detail": "A-101 | A-101"
+            },
+            {
+              "name": "Tab reaches the callout from the sheet picker",
+              "ok": true,
+              "detail": 24
+            },
+            {
+              "name": "it is a link with a spoken name that says what it opens",
+              "ok": true,
+              "detail": {
+                "role": "link",
+                "label": "Detail 3: opens S-002",
+                "tab": "0",
+                "stroke": "rgb(31, 95, 191)",
+                "strokeWidth": "0.9px",
+                "text": [
+                  "Detail 3",
+                  "S-002"
+                ]
+              }
+            },
+            {
+              "name": "a keyboard focus ring is drawn on its circle (blue, thicker than the 0.35 mm outline)",
+              "ok": true,
+              "detail": {
+                "role": "link",
+                "label": "Detail 3: opens S-002",
+                "tab": "0",
+                "stroke": "rgb(31, 95, 191)",
+                "strokeWidth": "0.9px",
+                "text": [
+                  "Detail 3",
+                  "S-002"
+                ]
+              }
+            },
+            {
+              "name": "another key opens nothing: A-101 is still the sheet on the paper",
+              "ok": true,
+              "detail": "A-101 | A-101"
+            },
+            {
+              "name": "Enter opens its target: S-002 is the sheet on the paper, and the panel says so",
+              "ok": true,
+              "detail": {
+                "sheet": "S-002 | Drawing sheet 2",
+                "status": "Saved on this device |  |  | Saved. | Opened the referenced sheet."
+              }
+            },
+            {
+              "name": "back on A-101 the callout is there again",
+              "ok": true,
+              "detail": "A-101 | A-101"
+            },
+            {
+              "name": "Space opens it too",
+              "ok": true,
+              "detail": "S-002 | Drawing sheet 2"
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/inDesign",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "inDesign",
+          "checks": [
+            {
+              "name": "before any reference the design has none and nothing is kept in the browser's own record",
+              "ok": true
+            },
+            {
+              "name": "a reference made in the form is part of the saved design",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "b70d91bb-71f0-4c69-8857-65c6d237fa92",
+                  "label": "Detail 3",
+                  "fromSheetId": "legacy-sheet",
+                  "toSheetId": "d89cd4fc-b9e2-4546-acdc-9d49dab61a5d",
+                  "toIssueId": null,
+                  "createdAt": "2026-10-30T05:08:54.191Z"
+                }
+              ]
+            },
+            {
+              "name": "and nothing was written to the browser-only record",
+              "ok": true,
+              "detail": []
+            },
+            {
+              "name": "after a reload the callout is still on the paper, taken from the design",
+              "ok": true
+            },
+            {
+              "name": "Undo names the last step",
+              "ok": true,
+              "detail": [
+                "Undo: change callouts"
+              ]
+            },
+            {
+              "name": "and the step before it is the reference itself",
+              "ok": true,
+              "detail": "Undo: change cross-sheet references"
+            },
+            {
+              "name": "Undo takes the reference out of the design; Redo brings it back",
+              "ok": true
+            },
+            {
+              "name": "Redo puts it back",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/moveIn",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "moveIn",
+          "checks": [
+            {
+              "name": "a reference saved in the browser before the move is copied into the design when the sheets are opened",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "legacy-1",
+                  "label": "Old detail",
+                  "fromSheetId": "legacy-sheet",
+                  "toSheetId": "80b6c66d-943f-40f2-a71b-aaa180dab667",
+                  "toIssueId": null,
+                  "createdAt": "2026-10-01T00:00:00.000Z"
+                }
+              ]
+            },
+            {
+              "name": "the panel says it was moved",
+              "ok": true,
+              "detail": "Cross-sheet references References from A-101 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a callout to another sheet of that issue is a link. "
+            },
+            {
+              "name": "the reference is listed on its sheet",
+              "ok": true
+            },
+            {
+              "name": "the old record is left exactly as it was",
+              "ok": true
+            },
+            {
+              "name": "with the old record deleted the design still holds the reference",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/issued",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "issued",
+          "checks": [
+            {
+              "name": "the issue froze the reference and where its callout is placed",
+              "ok": true,
+              "detail": {
+                "refs": 1,
+                "places": 1
+              }
+            },
+            {
+              "name": "the live design has no reference and no callout any more",
+              "ok": true
+            },
+            {
+              "name": "the issue still holds what it froze",
+              "ok": true
+            },
+            {
+              "name": "the earlier issue opened from the history shows its callout on the paper",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "53b9dbaf-695a-4e8a-bd90-f957a27308e2",
+                  "texts": [
+                    "Detail 3",
+                    "S-002"
+                  ],
+                  "cx": 99.9,
+                  "cy": 79.6,
+                  "box": {
+                    "x": 93.9000015258789,
+                    "y": 73.5999984741211,
+                    "w": 12,
+                    "h": 12
+                  }
+                }
+              ]
+            },
+            {
+              "name": "the re-created sheet's PDF prints the callout: its label and the number of the sheet it points to",
+              "ok": true,
+              "detail": [
+                "Detail 3",
+                "A-101 | REV A | A3"
+              ]
+            },
+            {
+              "name": "opened by keyboard from the earlier issue, its callout opens the sheet it pointed at",
+              "ok": true,
+              "detail": "S-002 | Drawing sheet 2"
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/detail",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "detail",
+          "checks": [
+            {
+              "name": "the form offers the whole sheet and the target's detail, named as the paper names it",
+              "ok": true,
+              "detail": [
+                "Whole sheet",
+                "PLAN / Ground / 1:50"
+              ]
+            },
+            {
+              "name": "the reference names the detail",
+              "ok": true,
+              "detail": {
+                "id": "8345380e-97b2-4082-a63e-6d417139748d",
+                "label": "Detail 3",
+                "fromSheetId": "legacy-sheet",
+                "toSheetId": "a9513409-6318-4f6a-8ee2-5b4ecdb1d41f",
+                "toIssueId": null,
+                "toViewportId": "8e271daf-508b-408b-bc5c-573b07ec97ba",
+                "createdAt": "2026-10-30T05:11:46.918Z"
+              }
+            },
+            {
+              "name": "the list says which detail it points at",
+              "ok": true,
+              "detail": "Detail 3 to Drawing sheet 2, PLAN / Ground / 1:50 (live sheet) Points to Drawing sheet 2, PLAN / Ground / 1:50, the live sheet (not a fixed revision). Open Detail 3 Remove Detail 3"
+            },
+            {
+              "name": "the callout's spoken name carries the detail",
+              "ok": true,
+              "detail": "Detail 3: opens S-002, PLAN / Ground / 1:50"
+            },
+            {
+              "name": "opening it shows S-002 and outlines the detail on the paper",
+              "ok": true,
+              "detail": {
+                "sheet": "S-002 | Drawing sheet 2",
+                "outlines": 1
+              }
+            },
+            {
+              "name": "and the panel says which detail is outlined",
+              "ok": true,
+              "detail": "Saved on this device |  |  | Saved. | Opened the referenced sheet. The detail PLAN / Ground / 1:50 is outlined."
+            },
+            {
+              "name": "the outline belongs to the sheet it points at: on A-101 there is none",
+              "ok": true
+            },
+            {
+              "name": "when the detail is gone the reference says it cannot be opened and why",
+              "ok": true,
+              "detail": "Detail 3 to Drawing sheet 2, a detail that is gone (live sheet) Cannot open: The detail this points to is no longer on that sheet. Open Detail 3 Remove Detail 3"
+            },
+            {
+              "name": "and its callout is drawn as unavailable: TARGET MISSING, and spoken as cannot be opened",
+              "ok": true,
+              "detail": {
+                "state": "unavailable",
+                "texts": [
+                  "Detail 3",
+                  "S-002",
+                  "TARGET MISSING"
+                ],
+                "label": "Detail 3: cannot be opened (target missing)"
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/headline",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "headline",
+          "checks": [
+            {
+              "name": "set up: Rev A has no free-dimension list in the saved design and the page was loaded again",
+              "ok": true,
+              "detail": 1
+            },
+            {
+              "name": "the drawings section says what was measured, not that the sheets still show the model",
+              "ok": true,
+              "detail": "Issued drawings and the model The latest issued drawing set matches the model for what could be measured; free dimensions were not recorded. Free dimensions were not measured: this issue did not record its free-dimension list. Issue \"For tender\" (design revision A, issued 2026-10-30) was made at model revision 2; the model is now revision 4 but its geometry is unchanged for what could be measured."
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/keyboard",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "keyboard",
+          "checks": [
+            {
+              "name": "a callout is placed on A-101 for a reference to S-002",
+              "ok": true,
+              "detail": "A-101 | A-101"
+            },
+            {
+              "name": "Tab reaches the callout from the sheet picker",
+              "ok": true,
+              "detail": 24
+            },
+            {
+              "name": "it is a link with a spoken name that says what it opens",
+              "ok": true,
+              "detail": {
+                "role": "link",
+                "label": "Detail 3: opens S-002",
+                "tab": "0",
+                "stroke": "rgb(31, 95, 191)",
+                "strokeWidth": "0.9px",
+                "text": [
+                  "Detail 3",
+                  "S-002"
+                ]
+              }
+            },
+            {
+              "name": "a keyboard focus ring is drawn on its circle (blue, thicker than the 0.35 mm outline)",
+              "ok": true,
+              "detail": {
+                "role": "link",
+                "label": "Detail 3: opens S-002",
+                "tab": "0",
+                "stroke": "rgb(31, 95, 191)",
+                "strokeWidth": "0.9px",
+                "text": [
+                  "Detail 3",
+                  "S-002"
+                ]
+              }
+            },
+            {
+              "name": "another key opens nothing: A-101 is still the sheet on the paper",
+              "ok": true,
+              "detail": "A-101 | A-101"
+            },
+            {
+              "name": "Enter opens its target: S-002 is the sheet on the paper, and the panel says so",
+              "ok": true,
+              "detail": {
+                "sheet": "S-002 | Drawing sheet 2",
+                "status": "Saved on this device |  |  | Saved. | Opened the referenced sheet."
+              }
+            },
+            {
+              "name": "back on A-101 the callout is there again",
+              "ok": true,
+              "detail": "A-101 | A-101"
+            },
+            {
+              "name": "Space opens it too",
+              "ok": true,
+              "detail": "S-002 | Drawing sheet 2"
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/inDesign",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "inDesign",
+          "checks": [
+            {
+              "name": "before any reference the design has none and nothing is kept in the browser's own record",
+              "ok": true
+            },
+            {
+              "name": "a reference made in the form is part of the saved design",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "73e7c53c-b3d7-4c10-87a6-b2f177277ca4",
+                  "label": "Detail 3",
+                  "fromSheetId": "legacy-sheet",
+                  "toSheetId": "6197d523-a408-4d1f-adb0-f109d925d39b",
+                  "toIssueId": null,
+                  "createdAt": "2026-10-30T05:09:25.573Z"
+                }
+              ]
+            },
+            {
+              "name": "and nothing was written to the browser-only record",
+              "ok": true,
+              "detail": []
+            },
+            {
+              "name": "after a reload the callout is still on the paper, taken from the design",
+              "ok": true
+            },
+            {
+              "name": "Undo names the last step",
+              "ok": true,
+              "detail": [
+                "Undo: change callouts"
+              ]
+            },
+            {
+              "name": "and the step before it is the reference itself",
+              "ok": true,
+              "detail": "Undo: change cross-sheet references"
+            },
+            {
+              "name": "Undo takes the reference out of the design; Redo brings it back",
+              "ok": true
+            },
+            {
+              "name": "Redo puts it back",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/moveIn",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "moveIn",
+          "checks": [
+            {
+              "name": "a reference saved in the browser before the move is copied into the design when the sheets are opened",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "legacy-1",
+                  "label": "Old detail",
+                  "fromSheetId": "legacy-sheet",
+                  "toSheetId": "376aeb22-6cff-49e4-9211-b9b694598d01",
+                  "toIssueId": null,
+                  "createdAt": "2026-10-01T00:00:00.000Z"
+                }
+              ]
+            },
+            {
+              "name": "the panel says it was moved",
+              "ok": true,
+              "detail": "Cross-sheet references References from A-101 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a callout to another sheet of that issue is a link. "
+            },
+            {
+              "name": "the reference is listed on its sheet",
+              "ok": true
+            },
+            {
+              "name": "the old record is left exactly as it was",
+              "ok": true
+            },
+            {
+              "name": "with the old record deleted the design still holds the reference",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/issued",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "issued",
+          "checks": [
+            {
+              "name": "the issue froze the reference and where its callout is placed",
+              "ok": true,
+              "detail": {
+                "refs": 1,
+                "places": 1
+              }
+            },
+            {
+              "name": "the live design has no reference and no callout any more",
+              "ok": true
+            },
+            {
+              "name": "the issue still holds what it froze",
+              "ok": true
+            },
+            {
+              "name": "the earlier issue opened from the history shows its callout on the paper",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "769346d7-3bc4-4fa4-b67b-76f4b2a3eead",
+                  "texts": [
+                    "Detail 3",
+                    "S-002"
+                  ],
+                  "cx": 99.6,
+                  "cy": 79.8,
+                  "box": {
+                    "x": 93.5999984741211,
+                    "y": 73.80000305175781,
+                    "w": 12,
+                    "h": 12
+                  }
+                }
+              ]
+            },
+            {
+              "name": "the re-created sheet's PDF prints the callout: its label and the number of the sheet it points to",
+              "ok": true,
+              "detail": [
+                "Detail 3",
+                "A-101 | REV A | A3"
+              ]
+            },
+            {
+              "name": "opened by keyboard from the earlier issue, its callout opens the sheet it pointed at",
+              "ok": true,
+              "detail": "S-002 | Drawing sheet 2"
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/detail",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "detail",
+          "checks": [
+            {
+              "name": "the form offers the whole sheet and the target's detail, named as the paper names it",
+              "ok": true,
+              "detail": [
+                "Whole sheet",
+                "PLAN / Ground / 1:50"
+              ]
+            },
+            {
+              "name": "the reference names the detail",
+              "ok": true,
+              "detail": {
+                "id": "08b758f5-254a-4ea8-abbb-6f147b0bb531",
+                "label": "Detail 3",
+                "fromSheetId": "legacy-sheet",
+                "toSheetId": "c536fc39-d992-4aae-8d98-4e523f1e7db9",
+                "toIssueId": null,
+                "toViewportId": "c7c6a778-4493-4b87-a89d-7d4388eca23a",
+                "createdAt": "2026-10-30T05:12:13.084Z"
+              }
+            },
+            {
+              "name": "the list says which detail it points at",
+              "ok": true,
+              "detail": "Detail 3 to Drawing sheet 2, PLAN / Ground / 1:50 (live sheet) Points to Drawing sheet 2, PLAN / Ground / 1:50, the live sheet (not a fixed revision). Open Detail 3 Remove Detail 3"
+            },
+            {
+              "name": "the callout's spoken name carries the detail",
+              "ok": true,
+              "detail": "Detail 3: opens S-002, PLAN / Ground / 1:50"
+            },
+            {
+              "name": "opening it shows S-002 and outlines the detail on the paper",
+              "ok": true,
+              "detail": {
+                "sheet": "S-002 | Drawing sheet 2",
+                "outlines": 1
+              }
+            },
+            {
+              "name": "and the panel says which detail is outlined",
+              "ok": true,
+              "detail": "Saved on this device |  |  | Saved. | Opened the referenced sheet. The detail PLAN / Ground / 1:50 is outlined."
+            },
+            {
+              "name": "the outline belongs to the sheet it points at: on A-101 there is none",
+              "ok": true
+            },
+            {
+              "name": "when the detail is gone the reference says it cannot be opened and why",
+              "ok": true,
+              "detail": "Detail 3 to Drawing sheet 2, a detail that is gone (live sheet) Cannot open: The detail this points to is no longer on that sheet. Open Detail 3 Remove Detail 3"
+            },
+            {
+              "name": "and its callout is drawn as unavailable: TARGET MISSING, and spoken as cannot be opened",
+              "ok": true,
+              "detail": {
+                "state": "unavailable",
+                "texts": [
+                  "Detail 3",
+                  "S-002",
+                  "TARGET MISSING"
+                ],
+                "label": "Detail 3: cannot be opened (target missing)"
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/headline",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "headline",
+          "checks": [
+            {
+              "name": "set up: Rev A has no free-dimension list in the saved design and the page was loaded again",
+              "ok": true,
+              "detail": 1
+            },
+            {
+              "name": "the drawings section says what was measured, not that the sheets still show the model",
+              "ok": true,
+              "detail": "Issued drawings and the model The latest issued drawing set matches the model for what could be measured; free dimensions were not recorded. Free dimensions were not measured: this issue did not record its free-dimension list. Issue \"For tender\" (design revision A, issued 2026-10-30) was made at model revision 2; the model is now revision 4 but its geometry is unchanged for what could be measured."
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "kind": "the re-created earlier issue's sheet PDF",
+      "file": "runs/desktop-1280x800/reissued-A-101.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 32492,
+      "sha256": "5d2152e23cb95a524c383f9e926f15ecc264dd050e95f390d9d2ff3a28b64ea6"
+    },
+    {
+      "kind": "the re-created earlier issue's sheet PDF",
+      "file": "runs/tablet-834x1112/reissued-A-101.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 32492,
+      "sha256": "52b9ac4719531f33ef523ac7b47ad8031b396fadde7417aec1a6286faa138581"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the callout on the paper preview with the keyboard focus ring, reached with Tab",
+      "file": "runs/desktop-1280x800/01-callout-focused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 70084,
+      "sha256": "5980a17ff3a41f08fbcaf77ec2265e601186bb50ce1f2f0cb1b9f22375e70373"
+    },
+    {
+      "kind": "the callout on the paper preview with the keyboard focus ring, reached with Tab",
+      "file": "runs/tablet-834x1112/01-callout-focused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 95776,
+      "sha256": "abca2de20595742dbfeea36d85842fc62291d9a66f7a8d017a2d8d9d6fd4113f"
+    },
+    {
+      "kind": "the callout on the paper after a reload: its reference is part of the design, nothing is read from the browser's own record",
+      "file": "runs/desktop-1280x800/02-callout-from-design.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 69865,
+      "sha256": "0b44ba3dec92fc44b62d22a7fd8dd25118515bf6d194eb619a2fc279e6a60a5f"
+    },
+    {
+      "kind": "the callout on the paper after a reload: its reference is part of the design, nothing is read from the browser's own record",
+      "file": "runs/tablet-834x1112/02-callout-from-design.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 95707,
+      "sha256": "fa1b1cc29e11a3f9fd9fce463a8a36d72245aec2b0d83bdc740c3f40dd959d5f"
+    },
+    {
+      "kind": "the Cross-sheet references section after the browser-only reference was moved into the design, with the notice",
+      "file": "runs/desktop-1280x800/03-references-moved-in.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 84603,
+      "sha256": "83befdbb34981f9a18ab99d96f6e667ab41d1ceed1f48b2f84ce1e1f90b6b653"
+    },
+    {
+      "kind": "the Cross-sheet references section after the browser-only reference was moved into the design, with the notice",
+      "file": "runs/tablet-834x1112/03-references-moved-in.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102825,
+      "sha256": "b2d60f0f9299b002d42508423d2187cb94cb668bc9a7074161f984ce1964bf7c"
+    },
+    {
+      "kind": "the earlier issue re-created on the paper: its callout is there although the live design has removed the reference",
+      "file": "runs/desktop-1280x800/04-issued-sheet-callout.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 59915,
+      "sha256": "789bf169214dc3a115a146f6ddcc449afa77d47eebd1052d700c39be95305f2b"
+    },
+    {
+      "kind": "the earlier issue re-created on the paper: its callout is there although the live design has removed the reference",
+      "file": "runs/tablet-834x1112/04-issued-sheet-callout.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 97881,
+      "sha256": "574423dde04dedd25624670e71c6a4b6a6566c572eb734f39d4ca9cca95a009a"
+    },
+    {
+      "kind": "the target sheet opened from the reference: the detail it points at is outlined on the paper",
+      "file": "runs/desktop-1280x800/05-detail-outlined.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 73163,
+      "sha256": "577f21e91ad564231f5a6b0331ab83e9fd5659a8ba647a4eeda3459ba80616bb"
+    },
+    {
+      "kind": "the callout after its detail was removed from the target sheet: dashed, TARGET MISSING",
+      "file": "runs/desktop-1280x800/06-detail-gone.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 70145,
+      "sha256": "be19d7e4d4ec273c584cebd1ad0fe86435db966c2186894750e248945df68cf4"
+    },
+    {
+      "kind": "the target sheet opened from the reference: the detail it points at is outlined on the paper",
+      "file": "runs/tablet-834x1112/05-detail-outlined.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102653,
+      "sha256": "67c0b958273b3197ae13040ab7f2fddcdbde99a34be3f20b77031406561db7ca"
+    },
+    {
+      "kind": "the callout after its detail was removed from the target sheet: dashed, TARGET MISSING",
+      "file": "runs/tablet-834x1112/06-detail-gone.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 95887,
+      "sha256": "43298781f896ca61ab0e5e235d5f67e927d3decdb6173e18cab279d22d7371be"
+    },
+    {
+      "kind": "Checks, Evidence and exports, drawings section: the headline says it matches the model for what could be measured and that free dimensions were not recorded",
+      "file": "runs/desktop-1280x800/07-headline.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 120910,
+      "sha256": "5875dd4ae2314fa03c34b627f6e7737c991cd1d189cf226a3f93d325dae577f4"
+    },
+    {
+      "kind": "Checks, Evidence and exports, drawings section: the headline says it matches the model for what could be measured and that free dimensions were not recorded",
+      "file": "runs/tablet-834x1112/07-headline.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102370,
+      "sha256": "5b629bdac66c93311738ebd8b305d6ce9b5cf44d1eec7825a9f418b404f5f35e"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/keyboard",
+      "name": "a callout is placed on A-101 for a reference to S-002",
+      "ok": true,
+      "detail": "A-101 | A-101"
+    },
+    {
+      "run": "desktop-1280x800/keyboard",
+      "name": "Tab reaches the callout from the sheet picker",
+      "ok": true,
+      "detail": 24
+    },
+    {
+      "run": "desktop-1280x800/keyboard",
+      "name": "it is a link with a spoken name that says what it opens",
+      "ok": true,
+      "detail": {
+        "role": "link",
+        "label": "Detail 3: opens S-002",
+        "tab": "0",
+        "stroke": "rgb(31, 95, 191)",
+        "strokeWidth": "0.9px",
+        "text": [
+          "Detail 3",
+          "S-002"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/keyboard",
+      "name": "a keyboard focus ring is drawn on its circle (blue, thicker than the 0.35 mm outline)",
+      "ok": true,
+      "detail": {
+        "role": "link",
+        "label": "Detail 3: opens S-002",
+        "tab": "0",
+        "stroke": "rgb(31, 95, 191)",
+        "strokeWidth": "0.9px",
+        "text": [
+          "Detail 3",
+          "S-002"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/keyboard",
+      "name": "another key opens nothing: A-101 is still the sheet on the paper",
+      "ok": true,
+      "detail": "A-101 | A-101"
+    },
+    {
+      "run": "desktop-1280x800/keyboard",
+      "name": "Enter opens its target: S-002 is the sheet on the paper, and the panel says so",
+      "ok": true,
+      "detail": {
+        "sheet": "S-002 | Drawing sheet 2",
+        "status": "Saved on this device |  |  | Saved. | Opened the referenced sheet."
+      }
+    },
+    {
+      "run": "desktop-1280x800/keyboard",
+      "name": "back on A-101 the callout is there again",
+      "ok": true,
+      "detail": "A-101 | A-101"
+    },
+    {
+      "run": "desktop-1280x800/keyboard",
+      "name": "Space opens it too",
+      "ok": true,
+      "detail": "S-002 | Drawing sheet 2"
+    },
+    {
+      "run": "tablet-834x1112/keyboard",
+      "name": "a callout is placed on A-101 for a reference to S-002",
+      "ok": true,
+      "detail": "A-101 | A-101"
+    },
+    {
+      "run": "tablet-834x1112/keyboard",
+      "name": "Tab reaches the callout from the sheet picker",
+      "ok": true,
+      "detail": 24
+    },
+    {
+      "run": "tablet-834x1112/keyboard",
+      "name": "it is a link with a spoken name that says what it opens",
+      "ok": true,
+      "detail": {
+        "role": "link",
+        "label": "Detail 3: opens S-002",
+        "tab": "0",
+        "stroke": "rgb(31, 95, 191)",
+        "strokeWidth": "0.9px",
+        "text": [
+          "Detail 3",
+          "S-002"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/keyboard",
+      "name": "a keyboard focus ring is drawn on its circle (blue, thicker than the 0.35 mm outline)",
+      "ok": true,
+      "detail": {
+        "role": "link",
+        "label": "Detail 3: opens S-002",
+        "tab": "0",
+        "stroke": "rgb(31, 95, 191)",
+        "strokeWidth": "0.9px",
+        "text": [
+          "Detail 3",
+          "S-002"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/keyboard",
+      "name": "another key opens nothing: A-101 is still the sheet on the paper",
+      "ok": true,
+      "detail": "A-101 | A-101"
+    },
+    {
+      "run": "tablet-834x1112/keyboard",
+      "name": "Enter opens its target: S-002 is the sheet on the paper, and the panel says so",
+      "ok": true,
+      "detail": {
+        "sheet": "S-002 | Drawing sheet 2",
+        "status": "Saved on this device |  |  | Saved. | Opened the referenced sheet."
+      }
+    },
+    {
+      "run": "tablet-834x1112/keyboard",
+      "name": "back on A-101 the callout is there again",
+      "ok": true,
+      "detail": "A-101 | A-101"
+    },
+    {
+      "run": "tablet-834x1112/keyboard",
+      "name": "Space opens it too",
+      "ok": true,
+      "detail": "S-002 | Drawing sheet 2"
+    },
+    {
+      "run": "desktop-1280x800/inDesign",
+      "name": "before any reference the design has none and nothing is kept in the browser's own record",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/inDesign",
+      "name": "a reference made in the form is part of the saved design",
+      "ok": true,
+      "detail": [
+        {
+          "id": "b70d91bb-71f0-4c69-8857-65c6d237fa92",
+          "label": "Detail 3",
+          "fromSheetId": "legacy-sheet",
+          "toSheetId": "d89cd4fc-b9e2-4546-acdc-9d49dab61a5d",
+          "toIssueId": null,
+          "createdAt": "2026-10-30T05:08:54.191Z"
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800/inDesign",
+      "name": "and nothing was written to the browser-only record",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "run": "desktop-1280x800/inDesign",
+      "name": "after a reload the callout is still on the paper, taken from the design",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/inDesign",
+      "name": "Undo names the last step",
+      "ok": true,
+      "detail": [
+        "Undo: change callouts"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/inDesign",
+      "name": "and the step before it is the reference itself",
+      "ok": true,
+      "detail": "Undo: change cross-sheet references"
+    },
+    {
+      "run": "desktop-1280x800/inDesign",
+      "name": "Undo takes the reference out of the design; Redo brings it back",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/inDesign",
+      "name": "Redo puts it back",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/inDesign",
+      "name": "before any reference the design has none and nothing is kept in the browser's own record",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/inDesign",
+      "name": "a reference made in the form is part of the saved design",
+      "ok": true,
+      "detail": [
+        {
+          "id": "73e7c53c-b3d7-4c10-87a6-b2f177277ca4",
+          "label": "Detail 3",
+          "fromSheetId": "legacy-sheet",
+          "toSheetId": "6197d523-a408-4d1f-adb0-f109d925d39b",
+          "toIssueId": null,
+          "createdAt": "2026-10-30T05:09:25.573Z"
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112/inDesign",
+      "name": "and nothing was written to the browser-only record",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "run": "tablet-834x1112/inDesign",
+      "name": "after a reload the callout is still on the paper, taken from the design",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/inDesign",
+      "name": "Undo names the last step",
+      "ok": true,
+      "detail": [
+        "Undo: change callouts"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/inDesign",
+      "name": "and the step before it is the reference itself",
+      "ok": true,
+      "detail": "Undo: change cross-sheet references"
+    },
+    {
+      "run": "tablet-834x1112/inDesign",
+      "name": "Undo takes the reference out of the design; Redo brings it back",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/inDesign",
+      "name": "Redo puts it back",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/moveIn",
+      "name": "a reference saved in the browser before the move is copied into the design when the sheets are opened",
+      "ok": true,
+      "detail": [
+        {
+          "id": "legacy-1",
+          "label": "Old detail",
+          "fromSheetId": "legacy-sheet",
+          "toSheetId": "80b6c66d-943f-40f2-a71b-aaa180dab667",
+          "toIssueId": null,
+          "createdAt": "2026-10-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800/moveIn",
+      "name": "the panel says it was moved",
+      "ok": true,
+      "detail": "Cross-sheet references References from A-101 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a callout to another sheet of that issue is a link. "
+    },
+    {
+      "run": "desktop-1280x800/moveIn",
+      "name": "the reference is listed on its sheet",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/moveIn",
+      "name": "the old record is left exactly as it was",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/moveIn",
+      "name": "with the old record deleted the design still holds the reference",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/moveIn",
+      "name": "a reference saved in the browser before the move is copied into the design when the sheets are opened",
+      "ok": true,
+      "detail": [
+        {
+          "id": "legacy-1",
+          "label": "Old detail",
+          "fromSheetId": "legacy-sheet",
+          "toSheetId": "376aeb22-6cff-49e4-9211-b9b694598d01",
+          "toIssueId": null,
+          "createdAt": "2026-10-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112/moveIn",
+      "name": "the panel says it was moved",
+      "ok": true,
+      "detail": "Cross-sheet references References from A-101 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a callout to another sheet of that issue is a link. "
+    },
+    {
+      "run": "tablet-834x1112/moveIn",
+      "name": "the reference is listed on its sheet",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/moveIn",
+      "name": "the old record is left exactly as it was",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/moveIn",
+      "name": "with the old record deleted the design still holds the reference",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/issued",
+      "name": "the issue froze the reference and where its callout is placed",
+      "ok": true,
+      "detail": {
+        "refs": 1,
+        "places": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/issued",
+      "name": "the live design has no reference and no callout any more",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/issued",
+      "name": "the issue still holds what it froze",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/issued",
+      "name": "the earlier issue opened from the history shows its callout on the paper",
+      "ok": true,
+      "detail": [
+        {
+          "id": "53b9dbaf-695a-4e8a-bd90-f957a27308e2",
+          "texts": [
+            "Detail 3",
+            "S-002"
+          ],
+          "cx": 99.9,
+          "cy": 79.6,
+          "box": {
+            "x": 93.9000015258789,
+            "y": 73.5999984741211,
+            "w": 12,
+            "h": 12
+          }
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800/issued",
+      "name": "the re-created sheet's PDF prints the callout: its label and the number of the sheet it points to",
+      "ok": true,
+      "detail": [
+        "Detail 3",
+        "A-101 | REV A | A3"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/issued",
+      "name": "opened by keyboard from the earlier issue, its callout opens the sheet it pointed at",
+      "ok": true,
+      "detail": "S-002 | Drawing sheet 2"
+    },
+    {
+      "run": "tablet-834x1112/issued",
+      "name": "the issue froze the reference and where its callout is placed",
+      "ok": true,
+      "detail": {
+        "refs": 1,
+        "places": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112/issued",
+      "name": "the live design has no reference and no callout any more",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/issued",
+      "name": "the issue still holds what it froze",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/issued",
+      "name": "the earlier issue opened from the history shows its callout on the paper",
+      "ok": true,
+      "detail": [
+        {
+          "id": "769346d7-3bc4-4fa4-b67b-76f4b2a3eead",
+          "texts": [
+            "Detail 3",
+            "S-002"
+          ],
+          "cx": 99.6,
+          "cy": 79.8,
+          "box": {
+            "x": 93.5999984741211,
+            "y": 73.80000305175781,
+            "w": 12,
+            "h": 12
+          }
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112/issued",
+      "name": "the re-created sheet's PDF prints the callout: its label and the number of the sheet it points to",
+      "ok": true,
+      "detail": [
+        "Detail 3",
+        "A-101 | REV A | A3"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/issued",
+      "name": "opened by keyboard from the earlier issue, its callout opens the sheet it pointed at",
+      "ok": true,
+      "detail": "S-002 | Drawing sheet 2"
+    },
+    {
+      "run": "desktop-1280x800/detail",
+      "name": "the form offers the whole sheet and the target's detail, named as the paper names it",
+      "ok": true,
+      "detail": [
+        "Whole sheet",
+        "PLAN / Ground / 1:50"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/detail",
+      "name": "the reference names the detail",
+      "ok": true,
+      "detail": {
+        "id": "8345380e-97b2-4082-a63e-6d417139748d",
+        "label": "Detail 3",
+        "fromSheetId": "legacy-sheet",
+        "toSheetId": "a9513409-6318-4f6a-8ee2-5b4ecdb1d41f",
+        "toIssueId": null,
+        "toViewportId": "8e271daf-508b-408b-bc5c-573b07ec97ba",
+        "createdAt": "2026-10-30T05:11:46.918Z"
+      }
+    },
+    {
+      "run": "desktop-1280x800/detail",
+      "name": "the list says which detail it points at",
+      "ok": true,
+      "detail": "Detail 3 to Drawing sheet 2, PLAN / Ground / 1:50 (live sheet) Points to Drawing sheet 2, PLAN / Ground / 1:50, the live sheet (not a fixed revision). Open Detail 3 Remove Detail 3"
+    },
+    {
+      "run": "desktop-1280x800/detail",
+      "name": "the callout's spoken name carries the detail",
+      "ok": true,
+      "detail": "Detail 3: opens S-002, PLAN / Ground / 1:50"
+    },
+    {
+      "run": "desktop-1280x800/detail",
+      "name": "opening it shows S-002 and outlines the detail on the paper",
+      "ok": true,
+      "detail": {
+        "sheet": "S-002 | Drawing sheet 2",
+        "outlines": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/detail",
+      "name": "and the panel says which detail is outlined",
+      "ok": true,
+      "detail": "Saved on this device |  |  | Saved. | Opened the referenced sheet. The detail PLAN / Ground / 1:50 is outlined."
+    },
+    {
+      "run": "desktop-1280x800/detail",
+      "name": "the outline belongs to the sheet it points at: on A-101 there is none",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/detail",
+      "name": "when the detail is gone the reference says it cannot be opened and why",
+      "ok": true,
+      "detail": "Detail 3 to Drawing sheet 2, a detail that is gone (live sheet) Cannot open: The detail this points to is no longer on that sheet. Open Detail 3 Remove Detail 3"
+    },
+    {
+      "run": "desktop-1280x800/detail",
+      "name": "and its callout is drawn as unavailable: TARGET MISSING, and spoken as cannot be opened",
+      "ok": true,
+      "detail": {
+        "state": "unavailable",
+        "texts": [
+          "Detail 3",
+          "S-002",
+          "TARGET MISSING"
+        ],
+        "label": "Detail 3: cannot be opened (target missing)"
+      }
+    },
+    {
+      "run": "tablet-834x1112/detail",
+      "name": "the form offers the whole sheet and the target's detail, named as the paper names it",
+      "ok": true,
+      "detail": [
+        "Whole sheet",
+        "PLAN / Ground / 1:50"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/detail",
+      "name": "the reference names the detail",
+      "ok": true,
+      "detail": {
+        "id": "08b758f5-254a-4ea8-abbb-6f147b0bb531",
+        "label": "Detail 3",
+        "fromSheetId": "legacy-sheet",
+        "toSheetId": "c536fc39-d992-4aae-8d98-4e523f1e7db9",
+        "toIssueId": null,
+        "toViewportId": "c7c6a778-4493-4b87-a89d-7d4388eca23a",
+        "createdAt": "2026-10-30T05:12:13.084Z"
+      }
+    },
+    {
+      "run": "tablet-834x1112/detail",
+      "name": "the list says which detail it points at",
+      "ok": true,
+      "detail": "Detail 3 to Drawing sheet 2, PLAN / Ground / 1:50 (live sheet) Points to Drawing sheet 2, PLAN / Ground / 1:50, the live sheet (not a fixed revision). Open Detail 3 Remove Detail 3"
+    },
+    {
+      "run": "tablet-834x1112/detail",
+      "name": "the callout's spoken name carries the detail",
+      "ok": true,
+      "detail": "Detail 3: opens S-002, PLAN / Ground / 1:50"
+    },
+    {
+      "run": "tablet-834x1112/detail",
+      "name": "opening it shows S-002 and outlines the detail on the paper",
+      "ok": true,
+      "detail": {
+        "sheet": "S-002 | Drawing sheet 2",
+        "outlines": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112/detail",
+      "name": "and the panel says which detail is outlined",
+      "ok": true,
+      "detail": "Saved on this device |  |  | Saved. | Opened the referenced sheet. The detail PLAN / Ground / 1:50 is outlined."
+    },
+    {
+      "run": "tablet-834x1112/detail",
+      "name": "the outline belongs to the sheet it points at: on A-101 there is none",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/detail",
+      "name": "when the detail is gone the reference says it cannot be opened and why",
+      "ok": true,
+      "detail": "Detail 3 to Drawing sheet 2, a detail that is gone (live sheet) Cannot open: The detail this points to is no longer on that sheet. Open Detail 3 Remove Detail 3"
+    },
+    {
+      "run": "tablet-834x1112/detail",
+      "name": "and its callout is drawn as unavailable: TARGET MISSING, and spoken as cannot be opened",
+      "ok": true,
+      "detail": {
+        "state": "unavailable",
+        "texts": [
+          "Detail 3",
+          "S-002",
+          "TARGET MISSING"
+        ],
+        "label": "Detail 3: cannot be opened (target missing)"
+      }
+    },
+    {
+      "run": "desktop-1280x800/headline",
+      "name": "set up: Rev A has no free-dimension list in the saved design and the page was loaded again",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "run": "desktop-1280x800/headline",
+      "name": "the drawings section says what was measured, not that the sheets still show the model",
+      "ok": true,
+      "detail": "Issued drawings and the model The latest issued drawing set matches the model for what could be measured; free dimensions were not recorded. Free dimensions were not measured: this issue did not record its free-dimension list. Issue \"For tender\" (design revision A, issued 2026-10-30) was made at model revision 2; the model is now revision 4 but its geometry is unchanged for what could be measured."
+    },
+    {
+      "run": "tablet-834x1112/headline",
+      "name": "set up: Rev A has no free-dimension list in the saved design and the page was loaded again",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "run": "tablet-834x1112/headline",
+      "name": "the drawings section says what was measured, not that the sheets still show the model",
+      "ok": true,
+      "detail": "Issued drawings and the model The latest issued drawing set matches the model for what could be measured; free dimensions were not recorded. Free dimensions were not measured: this issue did not record its free-dimension list. Issue \"For tender\" (design revision A, issued 2026-10-30) was made at model revision 2; the model is now revision 4 but its geometry is unchanged for what could be measured."
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/keyboard",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "keyboard",
+      "checks": [
+        {
+          "name": "a callout is placed on A-101 for a reference to S-002",
+          "ok": true,
+          "detail": "A-101 | A-101"
+        },
+        {
+          "name": "Tab reaches the callout from the sheet picker",
+          "ok": true,
+          "detail": 24
+        },
+        {
+          "name": "it is a link with a spoken name that says what it opens",
+          "ok": true,
+          "detail": {
+            "role": "link",
+            "label": "Detail 3: opens S-002",
+            "tab": "0",
+            "stroke": "rgb(31, 95, 191)",
+            "strokeWidth": "0.9px",
+            "text": [
+              "Detail 3",
+              "S-002"
+            ]
+          }
+        },
+        {
+          "name": "a keyboard focus ring is drawn on its circle (blue, thicker than the 0.35 mm outline)",
+          "ok": true,
+          "detail": {
+            "role": "link",
+            "label": "Detail 3: opens S-002",
+            "tab": "0",
+            "stroke": "rgb(31, 95, 191)",
+            "strokeWidth": "0.9px",
+            "text": [
+              "Detail 3",
+              "S-002"
+            ]
+          }
+        },
+        {
+          "name": "another key opens nothing: A-101 is still the sheet on the paper",
+          "ok": true,
+          "detail": "A-101 | A-101"
+        },
+        {
+          "name": "Enter opens its target: S-002 is the sheet on the paper, and the panel says so",
+          "ok": true,
+          "detail": {
+            "sheet": "S-002 | Drawing sheet 2",
+            "status": "Saved on this device |  |  | Saved. | Opened the referenced sheet."
+          }
+        },
+        {
+          "name": "back on A-101 the callout is there again",
+          "ok": true,
+          "detail": "A-101 | A-101"
+        },
+        {
+          "name": "Space opens it too",
+          "ok": true,
+          "detail": "S-002 | Drawing sheet 2"
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/keyboard",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "keyboard",
+      "checks": [
+        {
+          "name": "a callout is placed on A-101 for a reference to S-002",
+          "ok": true,
+          "detail": "A-101 | A-101"
+        },
+        {
+          "name": "Tab reaches the callout from the sheet picker",
+          "ok": true,
+          "detail": 24
+        },
+        {
+          "name": "it is a link with a spoken name that says what it opens",
+          "ok": true,
+          "detail": {
+            "role": "link",
+            "label": "Detail 3: opens S-002",
+            "tab": "0",
+            "stroke": "rgb(31, 95, 191)",
+            "strokeWidth": "0.9px",
+            "text": [
+              "Detail 3",
+              "S-002"
+            ]
+          }
+        },
+        {
+          "name": "a keyboard focus ring is drawn on its circle (blue, thicker than the 0.35 mm outline)",
+          "ok": true,
+          "detail": {
+            "role": "link",
+            "label": "Detail 3: opens S-002",
+            "tab": "0",
+            "stroke": "rgb(31, 95, 191)",
+            "strokeWidth": "0.9px",
+            "text": [
+              "Detail 3",
+              "S-002"
+            ]
+          }
+        },
+        {
+          "name": "another key opens nothing: A-101 is still the sheet on the paper",
+          "ok": true,
+          "detail": "A-101 | A-101"
+        },
+        {
+          "name": "Enter opens its target: S-002 is the sheet on the paper, and the panel says so",
+          "ok": true,
+          "detail": {
+            "sheet": "S-002 | Drawing sheet 2",
+            "status": "Saved on this device |  |  | Saved. | Opened the referenced sheet."
+          }
+        },
+        {
+          "name": "back on A-101 the callout is there again",
+          "ok": true,
+          "detail": "A-101 | A-101"
+        },
+        {
+          "name": "Space opens it too",
+          "ok": true,
+          "detail": "S-002 | Drawing sheet 2"
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/inDesign",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "inDesign",
+      "checks": [
+        {
+          "name": "before any reference the design has none and nothing is kept in the browser's own record",
+          "ok": true
+        },
+        {
+          "name": "a reference made in the form is part of the saved design",
+          "ok": true,
+          "detail": [
+            {
+              "id": "b70d91bb-71f0-4c69-8857-65c6d237fa92",
+              "label": "Detail 3",
+              "fromSheetId": "legacy-sheet",
+              "toSheetId": "d89cd4fc-b9e2-4546-acdc-9d49dab61a5d",
+              "toIssueId": null,
+              "createdAt": "2026-10-30T05:08:54.191Z"
+            }
+          ]
+        },
+        {
+          "name": "and nothing was written to the browser-only record",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "after a reload the callout is still on the paper, taken from the design",
+          "ok": true
+        },
+        {
+          "name": "Undo names the last step",
+          "ok": true,
+          "detail": [
+            "Undo: change callouts"
+          ]
+        },
+        {
+          "name": "and the step before it is the reference itself",
+          "ok": true,
+          "detail": "Undo: change cross-sheet references"
+        },
+        {
+          "name": "Undo takes the reference out of the design; Redo brings it back",
+          "ok": true
+        },
+        {
+          "name": "Redo puts it back",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/inDesign",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "inDesign",
+      "checks": [
+        {
+          "name": "before any reference the design has none and nothing is kept in the browser's own record",
+          "ok": true
+        },
+        {
+          "name": "a reference made in the form is part of the saved design",
+          "ok": true,
+          "detail": [
+            {
+              "id": "73e7c53c-b3d7-4c10-87a6-b2f177277ca4",
+              "label": "Detail 3",
+              "fromSheetId": "legacy-sheet",
+              "toSheetId": "6197d523-a408-4d1f-adb0-f109d925d39b",
+              "toIssueId": null,
+              "createdAt": "2026-10-30T05:09:25.573Z"
+            }
+          ]
+        },
+        {
+          "name": "and nothing was written to the browser-only record",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "after a reload the callout is still on the paper, taken from the design",
+          "ok": true
+        },
+        {
+          "name": "Undo names the last step",
+          "ok": true,
+          "detail": [
+            "Undo: change callouts"
+          ]
+        },
+        {
+          "name": "and the step before it is the reference itself",
+          "ok": true,
+          "detail": "Undo: change cross-sheet references"
+        },
+        {
+          "name": "Undo takes the reference out of the design; Redo brings it back",
+          "ok": true
+        },
+        {
+          "name": "Redo puts it back",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/moveIn",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "moveIn",
+      "checks": [
+        {
+          "name": "a reference saved in the browser before the move is copied into the design when the sheets are opened",
+          "ok": true,
+          "detail": [
+            {
+              "id": "legacy-1",
+              "label": "Old detail",
+              "fromSheetId": "legacy-sheet",
+              "toSheetId": "80b6c66d-943f-40f2-a71b-aaa180dab667",
+              "toIssueId": null,
+              "createdAt": "2026-10-01T00:00:00.000Z"
+            }
+          ]
+        },
+        {
+          "name": "the panel says it was moved",
+          "ok": true,
+          "detail": "Cross-sheet references References from A-101 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a callout to another sheet of that issue is a link. "
+        },
+        {
+          "name": "the reference is listed on its sheet",
+          "ok": true
+        },
+        {
+          "name": "the old record is left exactly as it was",
+          "ok": true
+        },
+        {
+          "name": "with the old record deleted the design still holds the reference",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/moveIn",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "moveIn",
+      "checks": [
+        {
+          "name": "a reference saved in the browser before the move is copied into the design when the sheets are opened",
+          "ok": true,
+          "detail": [
+            {
+              "id": "legacy-1",
+              "label": "Old detail",
+              "fromSheetId": "legacy-sheet",
+              "toSheetId": "376aeb22-6cff-49e4-9211-b9b694598d01",
+              "toIssueId": null,
+              "createdAt": "2026-10-01T00:00:00.000Z"
+            }
+          ]
+        },
+        {
+          "name": "the panel says it was moved",
+          "ok": true,
+          "detail": "Cross-sheet references References from A-101 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a callout to another sheet of that issue is a link. "
+        },
+        {
+          "name": "the reference is listed on its sheet",
+          "ok": true
+        },
+        {
+          "name": "the old record is left exactly as it was",
+          "ok": true
+        },
+        {
+          "name": "with the old record deleted the design still holds the reference",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/issued",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "issued",
+      "checks": [
+        {
+          "name": "the issue froze the reference and where its callout is placed",
+          "ok": true,
+          "detail": {
+            "refs": 1,
+            "places": 1
+          }
+        },
+        {
+          "name": "the live design has no reference and no callout any more",
+          "ok": true
+        },
+        {
+          "name": "the issue still holds what it froze",
+          "ok": true
+        },
+        {
+          "name": "the earlier issue opened from the history shows its callout on the paper",
+          "ok": true,
+          "detail": [
+            {
+              "id": "53b9dbaf-695a-4e8a-bd90-f957a27308e2",
+              "texts": [
+                "Detail 3",
+                "S-002"
+              ],
+              "cx": 99.9,
+              "cy": 79.6,
+              "box": {
+                "x": 93.9000015258789,
+                "y": 73.5999984741211,
+                "w": 12,
+                "h": 12
+              }
+            }
+          ]
+        },
+        {
+          "name": "the re-created sheet's PDF prints the callout: its label and the number of the sheet it points to",
+          "ok": true,
+          "detail": [
+            "Detail 3",
+            "A-101 | REV A | A3"
+          ]
+        },
+        {
+          "name": "opened by keyboard from the earlier issue, its callout opens the sheet it pointed at",
+          "ok": true,
+          "detail": "S-002 | Drawing sheet 2"
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/issued",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "issued",
+      "checks": [
+        {
+          "name": "the issue froze the reference and where its callout is placed",
+          "ok": true,
+          "detail": {
+            "refs": 1,
+            "places": 1
+          }
+        },
+        {
+          "name": "the live design has no reference and no callout any more",
+          "ok": true
+        },
+        {
+          "name": "the issue still holds what it froze",
+          "ok": true
+        },
+        {
+          "name": "the earlier issue opened from the history shows its callout on the paper",
+          "ok": true,
+          "detail": [
+            {
+              "id": "769346d7-3bc4-4fa4-b67b-76f4b2a3eead",
+              "texts": [
+                "Detail 3",
+                "S-002"
+              ],
+              "cx": 99.6,
+              "cy": 79.8,
+              "box": {
+                "x": 93.5999984741211,
+                "y": 73.80000305175781,
+                "w": 12,
+                "h": 12
+              }
+            }
+          ]
+        },
+        {
+          "name": "the re-created sheet's PDF prints the callout: its label and the number of the sheet it points to",
+          "ok": true,
+          "detail": [
+            "Detail 3",
+            "A-101 | REV A | A3"
+          ]
+        },
+        {
+          "name": "opened by keyboard from the earlier issue, its callout opens the sheet it pointed at",
+          "ok": true,
+          "detail": "S-002 | Drawing sheet 2"
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/detail",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "detail",
+      "checks": [
+        {
+          "name": "the form offers the whole sheet and the target's detail, named as the paper names it",
+          "ok": true,
+          "detail": [
+            "Whole sheet",
+            "PLAN / Ground / 1:50"
+          ]
+        },
+        {
+          "name": "the reference names the detail",
+          "ok": true,
+          "detail": {
+            "id": "8345380e-97b2-4082-a63e-6d417139748d",
+            "label": "Detail 3",
+            "fromSheetId": "legacy-sheet",
+            "toSheetId": "a9513409-6318-4f6a-8ee2-5b4ecdb1d41f",
+            "toIssueId": null,
+            "toViewportId": "8e271daf-508b-408b-bc5c-573b07ec97ba",
+            "createdAt": "2026-10-30T05:11:46.918Z"
+          }
+        },
+        {
+          "name": "the list says which detail it points at",
+          "ok": true,
+          "detail": "Detail 3 to Drawing sheet 2, PLAN / Ground / 1:50 (live sheet) Points to Drawing sheet 2, PLAN / Ground / 1:50, the live sheet (not a fixed revision). Open Detail 3 Remove Detail 3"
+        },
+        {
+          "name": "the callout's spoken name carries the detail",
+          "ok": true,
+          "detail": "Detail 3: opens S-002, PLAN / Ground / 1:50"
+        },
+        {
+          "name": "opening it shows S-002 and outlines the detail on the paper",
+          "ok": true,
+          "detail": {
+            "sheet": "S-002 | Drawing sheet 2",
+            "outlines": 1
+          }
+        },
+        {
+          "name": "and the panel says which detail is outlined",
+          "ok": true,
+          "detail": "Saved on this device |  |  | Saved. | Opened the referenced sheet. The detail PLAN / Ground / 1:50 is outlined."
+        },
+        {
+          "name": "the outline belongs to the sheet it points at: on A-101 there is none",
+          "ok": true
+        },
+        {
+          "name": "when the detail is gone the reference says it cannot be opened and why",
+          "ok": true,
+          "detail": "Detail 3 to Drawing sheet 2, a detail that is gone (live sheet) Cannot open: The detail this points to is no longer on that sheet. Open Detail 3 Remove Detail 3"
+        },
+        {
+          "name": "and its callout is drawn as unavailable: TARGET MISSING, and spoken as cannot be opened",
+          "ok": true,
+          "detail": {
+            "state": "unavailable",
+            "texts": [
+              "Detail 3",
+              "S-002",
+              "TARGET MISSING"
+            ],
+            "label": "Detail 3: cannot be opened (target missing)"
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/detail",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "detail",
+      "checks": [
+        {
+          "name": "the form offers the whole sheet and the target's detail, named as the paper names it",
+          "ok": true,
+          "detail": [
+            "Whole sheet",
+            "PLAN / Ground / 1:50"
+          ]
+        },
+        {
+          "name": "the reference names the detail",
+          "ok": true,
+          "detail": {
+            "id": "08b758f5-254a-4ea8-abbb-6f147b0bb531",
+            "label": "Detail 3",
+            "fromSheetId": "legacy-sheet",
+            "toSheetId": "c536fc39-d992-4aae-8d98-4e523f1e7db9",
+            "toIssueId": null,
+            "toViewportId": "c7c6a778-4493-4b87-a89d-7d4388eca23a",
+            "createdAt": "2026-10-30T05:12:13.084Z"
+          }
+        },
+        {
+          "name": "the list says which detail it points at",
+          "ok": true,
+          "detail": "Detail 3 to Drawing sheet 2, PLAN / Ground / 1:50 (live sheet) Points to Drawing sheet 2, PLAN / Ground / 1:50, the live sheet (not a fixed revision). Open Detail 3 Remove Detail 3"
+        },
+        {
+          "name": "the callout's spoken name carries the detail",
+          "ok": true,
+          "detail": "Detail 3: opens S-002, PLAN / Ground / 1:50"
+        },
+        {
+          "name": "opening it shows S-002 and outlines the detail on the paper",
+          "ok": true,
+          "detail": {
+            "sheet": "S-002 | Drawing sheet 2",
+            "outlines": 1
+          }
+        },
+        {
+          "name": "and the panel says which detail is outlined",
+          "ok": true,
+          "detail": "Saved on this device |  |  | Saved. | Opened the referenced sheet. The detail PLAN / Ground / 1:50 is outlined."
+        },
+        {
+          "name": "the outline belongs to the sheet it points at: on A-101 there is none",
+          "ok": true
+        },
+        {
+          "name": "when the detail is gone the reference says it cannot be opened and why",
+          "ok": true,
+          "detail": "Detail 3 to Drawing sheet 2, a detail that is gone (live sheet) Cannot open: The detail this points to is no longer on that sheet. Open Detail 3 Remove Detail 3"
+        },
+        {
+          "name": "and its callout is drawn as unavailable: TARGET MISSING, and spoken as cannot be opened",
+          "ok": true,
+          "detail": {
+            "state": "unavailable",
+            "texts": [
+              "Detail 3",
+              "S-002",
+              "TARGET MISSING"
+            ],
+            "label": "Detail 3: cannot be opened (target missing)"
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/headline",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "headline",
+      "checks": [
+        {
+          "name": "set up: Rev A has no free-dimension list in the saved design and the page was loaded again",
+          "ok": true,
+          "detail": 1
+        },
+        {
+          "name": "the drawings section says what was measured, not that the sheets still show the model",
+          "ok": true,
+          "detail": "Issued drawings and the model The latest issued drawing set matches the model for what could be measured; free dimensions were not recorded. Free dimensions were not measured: this issue did not record its free-dimension list. Issue \"For tender\" (design revision A, issued 2026-10-30) was made at model revision 2; the model is now revision 4 but its geometry is unchanged for what could be measured."
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/headline",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "headline",
+      "checks": [
+        {
+          "name": "set up: Rev A has no free-dimension list in the saved design and the page was loaded again",
+          "ok": true,
+          "detail": 1
+        },
+        {
+          "name": "the drawings section says what was measured, not that the sheets still show the model",
+          "ok": true,
+          "detail": "Issued drawings and the model The latest issued drawing set matches the model for what could be measured; free dimensions were not recorded. Free dimensions were not measured: this issue did not record its free-dimension list. Issue \"For tender\" (design revision A, issued 2026-10-30) was made at model revision 2; the model is now revision 4 but its geometry is unchanged for what could be measured."
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-10-30T05:13:11.670Z"
+}

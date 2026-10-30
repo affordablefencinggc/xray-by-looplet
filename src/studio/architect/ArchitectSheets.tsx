@@ -25,8 +25,13 @@ import { SheetReferences } from "./SheetReferences";
 import { PlotStylesPanel } from "./PlotStylesPanel";
 import { SheetCalloutPlacer } from "./SheetCalloutPlacer";
 import { activeSheetCallouts, savedCalloutData, useSheetCallouts } from "./useSheetCallouts";
+import { migrateLegacyReferences } from "./sheetReferenceRules";
+import { issuedCallouts } from "./issuedCallouts";
+import { targetViewports } from "./sheetDetailTargets";
 import { clampCalloutPlacements, placeCallout, placementRefusal } from "./sheetCalloutPlacements";
 import { calloutGlyph } from "./sheetCallouts";
+import { activatesCallout, calloutAriaLabel } from "./sheetCalloutAccess";
+import "./sheetCallouts.css";
 import { referenceStatus } from "./sheetReferenceRules";
 import { lossSummary, pdfReport } from "./conversionReport";
 import { ConversionReportDetails } from "./ConversionReportDetails";
@@ -202,7 +207,22 @@ export function ArchitectSheets({
   latest.current = p;
   // D-12: the placed references of the project, kept current, and the callouts of the sheet on the paper (none on a frozen issued sheet).
   const calloutData = useSheetCallouts(p);
-  const previewCallouts = inspectingSheet ? [] : activeSheetCallouts(p, calloutData);
+  // D-12: references saved in this browser before they became part of the design are moved into it, once for each project in this page, and said so; an unreadable or refused record is left alone and said.
+  const [referenceNotice, setReferenceNotice] = useState("");
+  const [referenceTarget, setReferenceTarget] = useState<{ sheetId: string; issueId: string | null; viewportId: string } | null>(null);
+  const movedFor = useRef(new Set<string>());
+  useEffect(() => {
+    if (disabled || p.sheetReferences !== undefined || movedFor.current.has(p.id)) return;
+    movedFor.current.add(p.id);
+    let storage: Storage | null = null;
+    try { storage = typeof localStorage === "undefined" ? null : localStorage; } catch { storage = null; }
+    const result = migrateLegacyReferences(p, storage);
+    if (result.problem) { setReferenceNotice(result.problem); return; }
+    if (result.moved > 0 && onChange(result.project)) setReferenceNotice(`${result.moved} cross-sheet reference${result.moved === 1 ? " that was" : "s that were"} saved in this browser ${result.moved === 1 ? "was" : "were"} moved into the design.`);
+  }, [p, disabled, onChange]);
+  // D-12: the detail an opened reference points at, outlined while its sheet (and revision) is the one on the paper.
+  const outlinedViewport = referenceTarget && referenceTarget.sheetId === (inspectingSheet?.sheetId ?? set.activeId) && referenceTarget.issueId === (inspectingIssue?.id ?? null) ? referenceTarget.viewportId : null;
+  const previewCallouts = inspectingSheet ? issuedCallouts(inspectingIssue!, inspectingSheet.sheetId, p) : activeSheetCallouts(p, calloutData);
 
   function operationIsCurrent(scope: ArchitectSheetsScope) {
     return architectSheetsScopeIsCurrent(
@@ -297,13 +317,27 @@ export function ArchitectSheets({
       svg.current!.getScreenCTM()!.inverse(),
     );
   }
+  /** D-12: open the target of a callout on the paper (by click or by Enter or Space), or say why it cannot be opened. */
+  function openCallout(c: { referenceId: string; label: string; state: string; toSheetId: string; toIssueId: string | null; toViewportId?: string | null }) {
+    if (c.state === "unavailable") {
+      // The same targets the Open button of the reference list is disabled for: say why, do not pretend to open them.
+      const ref = (inspectingIssue?.snapshot?.sheetReferences ?? calloutData.references).find((r) => r.id === c.referenceId);
+      setNotice(""); setFailure(`${c.label} cannot be opened. ${ref ? referenceStatus(p, ref).text : ""}`.trim());
+      return;
+    }
+    openReference(c.toSheetId, c.toIssueId, c.toViewportId ?? null);
+  }
   /** Open what a reference points at: an issued revision, or the live sheet. The reference list and a callout on the paper both use this. */
-  function openReference(toSheetId: string, toIssueId: string | null) {
-    if (!toIssueId) { setInspectingIssueId(null); setHistoricalSheetId(null); change({ type: "select", sheetId: toSheetId }, "Opened the referenced sheet."); return; }
+  function openReference(toSheetId: string, toIssueId: string | null, toViewportId: string | null = null) {
+    // D-12: a reference to a detail outlines that viewport on the paper once the sheet is open; the outline belongs to that sheet and goes when another is opened.
+    const detailLabel = toViewportId ? targetViewports(p, toSheetId, toIssueId).find((d) => d.id === toViewportId)?.label ?? null : null;
+    setReferenceTarget(detailLabel && toViewportId ? { sheetId: toSheetId, issueId: toIssueId, viewportId: toViewportId } : null);
+    const outlined = detailLabel ? ` The detail ${detailLabel} is outlined.` : "";
+    if (!toIssueId) { setInspectingIssueId(null); setHistoricalSheetId(null); change({ type: "select", sheetId: toSheetId }, `Opened the referenced sheet.${outlined}`); return; }
     // An issue that is not in the history (undone, or restored from an earlier design) cannot be shown, and its id must not be kept: a later Redo that
     // brought the issue back would then switch the paper into it unasked.
     if (!issues.find((i) => i.id === toIssueId)?.sheets.some((s) => s.sheetId === toSheetId)) { setNotice(""); setFailure("That issued revision is no longer in this design's issue history, so it cannot be opened."); return; }
-    setInspectingIssueId(toIssueId); setHistoricalSheetId(toSheetId); setNotice("Opened the referenced issued revision.");
+    setInspectingIssueId(toIssueId); setHistoricalSheetId(toSheetId); setNotice(`Opened the referenced issued revision.${outlined}`);
   }
   async function exportPdf() {
       const scope = createArchitectSheetsScope(p, ++operationGeneration.current);
@@ -319,7 +353,7 @@ export function ArchitectSheets({
           scope,
           operationIsCurrent,
           async () => {
-            if (issueSnapshot && sheetId) return exportIssuedDrawingPdf(issueSnapshot, sheetId);
+            if (issueSnapshot && sheetId) return exportIssuedDrawingPdf(issueSnapshot, sheetId, { callouts: issuedCallouts(issueSnapshot, sheetId, projectSnapshot) });
             // D-12: the callouts placed on this sheet print in the PDF. If the saved record cannot be read, the sheet is exported without them and the person is told.
             const saved = savedCalloutData(projectSnapshot);
             const callouts = activeSheetCallouts(projectSnapshot, saved);
@@ -352,7 +386,7 @@ export function ArchitectSheets({
           <button disabled={busy || Boolean(historical.error)} title="The same vector PDF as the Export vector PDF button above the paper preview" onClick={exportPdf}>{busy ? "Preparing vectors…" : "Export sheet as PDF"}</button>
           <span>{live.length} active · {archived.length} archived · {set.sheets.length}/200 sheets</span>
         </div>
-        <SheetReferences project={p} onOpen={openReference} />
+        <SheetReferences project={p} onOpen={openReference} onChange={onChange} notice={referenceNotice} />
         {!inspectingSheet && <SheetCalloutPlacer project={p} sheetId={set.activeId} data={calloutData} placing={placing} onPlacing={setPlacing} onChange={onChange} disabled={disabled} />}
         {notice && <p role="status">{notice}</p>}
         {failure && <p className="arch-sheet-review" role="alert">{failure}</p>}
@@ -1050,6 +1084,7 @@ export function ArchitectSheets({
                   svg.current?.setPointerCapture(e.pointerId);
                 }}
               >
+                {outlinedViewport === v.id && <rect data-reference-target={v.id} x={-1} y={-1} width={v.width + 2} height={v.height + 2} fill="none" stroke="#1f5fbf" strokeWidth=".8" strokeDasharray="3 1.5" style={{ pointerEvents: "none" }} />}
                 <rect
                   width={v.width}
                   height={v.height}
@@ -1080,16 +1115,19 @@ export function ArchitectSheets({
                 data-callout={c.referenceId}
                 data-callout-state={c.state}
                 style={{ cursor: placing ? "crosshair" : "pointer" }}
+                tabIndex={0}
+                role="link"
+                aria-label={calloutAriaLabel(c)}
                 onClick={(e) => {
                   if (placing) return; // armed: the click places a callout, it does not open one
                   e.stopPropagation();
-                  if (c.state === "unavailable") {
-                    // The same targets the Open button of the reference list is disabled for: say why, do not pretend to open them.
-                    const ref = calloutData.references.find((r) => r.id === c.referenceId);
-                    setNotice(""); setFailure(`${c.label} cannot be opened. ${ref ? referenceStatus(p, ref).text : ""}`.trim());
-                    return;
-                  }
-                  openReference(c.toSheetId, c.toIssueId);
+                  openCallout(c);
+                }}
+                onKeyDown={(e) => {
+                  if (!activatesCallout(e.key)) return;
+                  if (placing) return; // armed: nothing opens until the callout is placed
+                  e.preventDefault(); e.stopPropagation();
+                  openCallout(c);
                 }}
               >
                 <title>{`${c.label}: opens ${c.sheetNumber}${c.revision ? ` at Rev ${c.revision}` : ""}${c.state === "ok" ? "" : ` (${c.caption.at(-1)?.toLowerCase()})`}`}</title>

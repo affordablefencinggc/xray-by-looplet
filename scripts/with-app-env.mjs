@@ -21,6 +21,7 @@
  */
 import { spawn } from "node:child_process";
 import { prepareLocalBuild } from "./build-resources.mjs";
+import { sourceIdentity, sourceIdentityEnv } from "./source-identity.mjs";
 import { readFileSync, realpathSync } from "node:fs";
 import { constants as osConstants } from "node:os";
 import { dirname, join } from "node:path";
@@ -113,7 +114,9 @@ function main(argv) {
   }
   // Local interactive Windows builds (vite build through this wrapper) run at
   // below-normal priority with bounded Rayon workers; see build-resources.mjs.
-  const env = prepareLocalBuild(command, args, mergeAppEnv(readAppEnv(projectRoot()), process.env));
+  // Z-01: the source commit and any uncommitted changes go into the build (and the dev server) as VITE_ variables; an explicit
+  // environment value still wins.
+  const env = prepareLocalBuild(command, args, mergeAppEnv({ ...sourceIdentityEnv(sourceIdentity(projectRoot())), ...readAppEnv(projectRoot()) }, process.env));
   // On Windows, `shell: true` routes through `cmd /d /s /c`, which joins
   // `command` and `args` with spaces verbatim — no quoting — so a command
   // whose path contains spaces (`C:\Program Files\nodejs\node.exe`) can never

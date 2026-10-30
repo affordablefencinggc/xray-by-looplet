@@ -2,6 +2,7 @@
 // The arithmetic and the cut optimiser live in Python (engine/python/xray/assemblies.py and orders.py), reached through
 // /api/wall-framing. This file holds what the browser and the server both need: the request/response shapes, picking walls out of
 // the takeoff, the client call, and the CSV. It is a recipe estimate for ordering discussion and never enters a quote or a total.
+import { safeErrorText } from "../lib/credentialShapes.ts";
 import { z } from "zod";
 import type { TakeoffMeasurement } from "./takeoffItems.ts";
 
@@ -256,7 +257,7 @@ export async function requestWallFraming(
     /* handled below */
   }
   if (!response.ok) {
-    const message = typeof (body as { error?: unknown } | null)?.error === "string" ? (body as { error: string }).error : `The engine answered with HTTP ${response.status}.`;
+    const message = typeof (body as { error?: unknown } | null)?.error === "string" ? safeErrorText((body as { error: string }).error, "") : `The engine answered with HTTP ${response.status}.`;
     throw new WallFramingError(message, response.status === 503 || response.status === 403 ? "unavailable" : "refused");
   }
   const parsed = wallFramingResultSchema.safeParse(body);

@@ -1,3 +1,4 @@
+import { safeErrorText } from "../../../lib/credentialShapes";
 import { useId, useState } from "react";
 import { importSourceName, nextPastedCsvName } from "./csvTable.ts";
 
@@ -44,7 +45,7 @@ export function CsvImportBox({ marker, legend, note, pasteLabel, uploadLabel, bu
     <label htmlFor={`${id}-file`}>{uploadLabel}<input id={`${id}-file`} type="file" accept=".csv,text/csv,text/plain" onChange={(event) => { void read(event.target.files?.[0]); event.target.value = ""; }} /></label>
     <div className="industry-actions"><button type="button" disabled={text.trim() === ""} onClick={apply}>{buttonLabel}</button></div>
     <div role="status" aria-live="polite" {...statusProps}>
-      {message && (message.ok ? <p>{message.lines[0]}</p> : <ul>{message.lines.map((line, index) => <li key={index}>{line}</li>)}</ul>)}
+      {message && (message.ok ? <p>{safeErrorText(message.lines[0], "")}</p> : <ul>{message.lines.map((line, index) => <li key={index}>{safeErrorText(line, "")}</li>)}</ul>)}
     </div>
   </fieldset>;
 }

@@ -1,0 +1,35 @@
+✔ R-09 design layer: two clicks near two corners measure the corner-to-corner distance, hand-checked (4.7989ms)
+✔ R-09 design layer: a click in the middle of a face keeps the surface point, a click off the model picks nothing (0.6752ms)
+✖ R-09 design layer: it refuses without the design's scale or while a view that displaces parts is on, and cancel and Escape end it (0.9074ms)
+✔ R-09 design layer: a hit the section or cut-away has clipped away is not a point on the displayed model (0.5869ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 302.2624
+
+✖ failing tests:
+
+test at src\studio\designMeasureLayer.test.ts:66:1
+✖ R-09 design layer: it refuses without the design's scale or while a view that displaces parts is on, and cancel and Escape end it (0.9074ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/designMeasureLayer.test.ts:73:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

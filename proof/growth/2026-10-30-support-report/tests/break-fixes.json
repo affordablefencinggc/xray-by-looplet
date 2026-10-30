@@ -1,0 +1,139 @@
+{
+  "commit": "f5c2271e031fc600f4f235ab2d33eb593910a5c4",
+  "results": [
+    {
+      "id": "person-not-cleaned",
+      "file": "src/studio/supportReport.ts",
+      "pass": 14,
+      "fail": 1,
+      "red": [
+        "not ok 2 - Z-08: no credential, chat message, assistant reply, project name or file name survives anywhere in the report"
+      ]
+    },
+    {
+      "id": "escape-blind-word-edge",
+      "file": "src/studio/supportReport.ts",
+      "pass": 14,
+      "fail": 1,
+      "red": [
+        "not ok 6 - a private text echoed inside JSON (after an escaped line break, or with escaped quotes) is still removed"
+      ]
+    },
+    {
+      "id": "no-json-escaped-spelling",
+      "file": "src/studio/supportReport.ts",
+      "pass": 14,
+      "fail": 1,
+      "red": [
+        "not ok 6 - a private text echoed inside JSON (after an escaped line break, or with escaped quotes) is still removed"
+      ]
+    },
+    {
+      "id": "no-redacted-spelling",
+      "file": "src/studio/supportReport.ts",
+      "pass": 14,
+      "fail": 1,
+      "red": [
+        "not ok 7 - a private text that held a key is removed whole even where the key in it was already redacted (the chat's own"
+      ]
+    },
+    {
+      "id": "case-sensitive",
+      "file": "src/studio/supportReport.ts",
+      "pass": 13,
+      "fail": 2,
+      "red": [
+        "not ok 2 - Z-08: no credential, chat message, assistant reply, project name or file name survives anywhere in the report",
+        "not ok 5 - a short private name is removed only as a whole word, so ordinary words around it stay readable"
+      ]
+    },
+    {
+      "id": "no-url-encoded-spelling",
+      "file": "src/studio/supportReport.ts",
+      "pass": 13,
+      "fail": 2,
+      "red": [
+        "not ok 2 - Z-08: no credential, chat message, assistant reply, project name or file name survives anywhere in the report",
+        "not ok 4 - a long chat: only the private pieces present are compiled, with exactly the result of compiling them all, in "
+      ]
+    },
+    {
+      "id": "unchecked-chat-not-withheld",
+      "file": "src/studio/supportReport.ts",
+      "pass": 14,
+      "fail": 1,
+      "red": [
+        "not ok 3 - when this project's chat history cannot be read, the lines that could quote a chat are withheld, not guessed "
+      ]
+    },
+    {
+      "id": "seal-hashes-other-bytes",
+      "file": "src/studio/supportReport.ts",
+      "pass": 14,
+      "fail": 1,
+      "red": [
+        "not ok 11 - the sealed report: the downloaded file's name, its exact bytes and their SHA-256, and the ticket that names "
+      ]
+    },
+    {
+      "id": "prefilter-drops-a-present-piece",
+      "file": "src/studio/supportReport.ts",
+      "pass": 13,
+      "fail": 2,
+      "red": [
+        "not ok 2 - Z-08: no credential, chat message, assistant reply, project name or file name survives anywhere in the report",
+        "not ok 6 - a private text echoed inside JSON (after an escaped line break, or with escaped quotes) is still removed"
+      ]
+    },
+    {
+      "id": "no-credential-redaction",
+      "file": "src/studio/supportReport.ts",
+      "pass": 14,
+      "fail": 1,
+      "red": [
+        "not ok 2 - Z-08: no credential, chat message, assistant reply, project name or file name survives anywhere in the report"
+      ]
+    },
+    {
+      "id": "registry-names-not-private",
+      "file": "src/studio/supportReport.ts",
+      "pass": 14,
+      "fail": 1,
+      "red": [
+        "not ok 8 - the private texts are gathered from the project, its site, files, photos and takeoff names, every project on "
+      ]
+    },
+    {
+      "id": "tickets-added-over-unreadable-bytes",
+      "file": "src/studio/supportTickets.ts",
+      "pass": 13,
+      "fail": 2,
+      "red": [
+        "not ok 13 - a ticket list that cannot be read is left as it is and adding is refused in words; a full store changes noth",
+        "not ok 14 - Q-12 contract on the ticket list: hostile stored bytes are read as unreadable, never thrown on, never rewrit"
+      ]
+    },
+    {
+      "id": "tickets-read-throws",
+      "file": "src/studio/supportTickets.ts",
+      "pass": 13,
+      "fail": 2,
+      "red": [
+        "not ok 13 - a ticket list that cannot be read is left as it is and adding is refused in words; a full store changes noth",
+        "not ok 14 - Q-12 contract on the ticket list: hostile stored bytes are read as unreadable, never thrown on, never rewrit"
+      ]
+    },
+    {
+      "id": "tickets-not-validated-on-read",
+      "file": "src/studio/supportTickets.ts",
+      "pass": 13,
+      "fail": 2,
+      "red": [
+        "not ok 13 - a ticket list that cannot be read is left as it is and adding is refused in words; a full store changes noth",
+        "not ok 14 - Q-12 contract on the ticket list: hostile stored bytes are read as unreadable, never thrown on, never rewrit"
+      ]
+    }
+  ],
+  "everyBreakWentRed": true,
+  "restored": true
+}

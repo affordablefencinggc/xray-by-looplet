@@ -17,6 +17,13 @@ export const xrayExtensions = [
       "src/studio/ProjectFloorLab.tsx",
       "src/studio/SourceModelViewer.tsx",
       "src/studio/projectFloorLab.css",
+      "src/studio/traceFraming.ts",
+      "src/studio/framingLintels.ts",
+      "src/studio/traceFraming.test.ts",
+      "src/studio/framingJunctions.ts",
+      "src/studio/FramingOpeningsSummary.tsx",
+      "src/studio/framingOpeningsModel.ts",
+      "src/studio/framingOpeningsSummary.test.ts",
     ],
     evidence: [
       "proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/README.md",
@@ -26,6 +33,8 @@ export const xrayExtensions = [
       "proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/focused-tests.log",
       "proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/jev-review-request-r1.json",
       "proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/jev-review-receipt-r1.json",
+      "proof/growth/2026-10-29-framing-tall-openings/README.md",
+      "proof/growth/2026-10-30-framing-junction-studs/README.md",
     ],
   },
 ];

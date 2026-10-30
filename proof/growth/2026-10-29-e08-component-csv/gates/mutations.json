@@ -1,0 +1,85 @@
+{
+  "note": "Each break was applied alone to the committed qsPackageExport.ts at c0a18600a, qsBuildUpExport.test.ts was run (4/4 green before each), and the file was restored. Every break turned at least one test red.",
+  "total": 7,
+  "red": 7,
+  "mutations": [
+    {
+      "file": "src/studio/industries/quantity-surveying/qsPackageExport.ts",
+      "test": "src/studio/industries/quantity-surveying/qsBuildUpExport.test.ts",
+      "name": "the component columns are never appended",
+      "from": "  const assemblies = assemblyColumns ? Math.max(0, ...value.current.items.map(item => item.rate.components?.length ?? 0)) : 0;",
+      "to": "  const assemblies = 0;",
+      "failCount": 2,
+      "failingTests": [
+        "E-08: each assembly component has its own CSV columns, matching its build-up line and source",
+        "E-08: an assembly package exported before the component columns still reopens; a changed component figure does not"
+      ]
+    },
+    {
+      "file": "src/studio/industries/quantity-surveying/qsPackageExport.ts",
+      "test": "src/studio/industries/quantity-surveying/qsBuildUpExport.test.ts",
+      "name": "the component lines are taken from the start of the build-up (the main lines)",
+      "from": "lines = item.buildUp?.slice(item.buildUp.length - components.length) ?? [];",
+      "to": "lines = item.buildUp ?? [];",
+      "failCount": 1,
+      "failingTests": [
+        "E-08: each assembly component has its own CSV columns, matching its build-up line and source"
+      ]
+    },
+    {
+      "file": "src/studio/industries/quantity-surveying/qsPackageExport.ts",
+      "test": "src/studio/industries/quantity-surveying/qsBuildUpExport.test.ts",
+      "name": "the quantity column shows the units per measured unit",
+      "from": "component.basis, line.quantity, line.unit,",
+      "to": "component.basis, component.quantityPerUnit, line.unit,",
+      "failCount": 1,
+      "failingTests": [
+        "E-08: each assembly component has its own CSV columns, matching its build-up line and source"
+      ]
+    },
+    {
+      "file": "src/studio/industries/quantity-surveying/qsPackageExport.ts",
+      "test": "src/studio/industries/quantity-surveying/qsBuildUpExport.test.ts",
+      "name": "the markup column shows the net",
+      "from": "money(line.netMinor), money(line.markupMinor), money(line.taxMinor),",
+      "to": "money(line.netMinor), money(line.netMinor), money(line.taxMinor),",
+      "failCount": 1,
+      "failingTests": [
+        "E-08: each assembly component has its own CSV columns, matching its build-up line and source"
+      ]
+    },
+    {
+      "file": "src/studio/industries/quantity-surveying/qsPackageExport.ts",
+      "test": "src/studio/industries/quantity-surveying/qsBuildUpExport.test.ts",
+      "name": "the assembly rate is left out",
+      "from": "components.length ? money(qsAssemblyRateMinor(item.netMinor, item.quantity)) : \"\"",
+      "to": "\"\"",
+      "failCount": 1,
+      "failingTests": [
+        "E-08: each assembly component has its own CSV columns, matching its build-up line and source"
+      ]
+    },
+    {
+      "file": "src/studio/industries/quantity-surveying/qsPackageExport.ts",
+      "test": "src/studio/industries/quantity-surveying/qsBuildUpExport.test.ts",
+      "name": "a package from before the columns is no longer recognised",
+      "from": "(schedule !== csv(value) && schedule !== csv(value, { assemblyColumns: false }))",
+      "to": "schedule !== csv(value)",
+      "failCount": 1,
+      "failingTests": [
+        "E-08: an assembly package exported before the component columns still reopens; a changed component figure does not"
+      ]
+    },
+    {
+      "file": "src/studio/industries/quantity-surveying/qsPackageExport.ts",
+      "test": "src/studio/industries/quantity-surveying/qsBuildUpExport.test.ts",
+      "name": "any schedule is accepted",
+      "from": "(schedule !== csv(value) && schedule !== csv(value, { assemblyColumns: false }))",
+      "to": "false",
+      "failCount": 1,
+      "failingTests": [
+        "E-08: an assembly package exported before the component columns still reopens; a changed component figure does not"
+      ]
+    }
+  ]
+}

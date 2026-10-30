@@ -1,0 +1,143 @@
+{
+  "schema": "xray.restore-review-redaction-journey/v1",
+  "baseUrl": "http://127.0.0.1:8133/",
+  "mode": "red",
+  "startedAt": "2026-10-30T03:27:05.404Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "2fb760091edbe6bc2c968e9563c84fed3a8123df",
+    "subject": "fix(Z-08): the electrical CSV import boxes show their result lines (which echo the chosen file's name and row text) through safeErrorText. Test first: red, green # checkpoint: csv-boxes-h0",
+    "changes": "M src/studio/BackupRestoreReview.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "the-drawing-is-open-under-its-stored-name",
+              "pass": true,
+              "text": "No source plan | Quokka plans api_key=PlantedFileKey0123456789abcdef.svg"
+            },
+            {
+              "id": "the-original-is-removed-from-this-browser-s-plan-store",
+              "pass": true,
+              "text": "1 stored originals removed"
+            },
+            {
+              "id": "the-conflict-is-reported-with-the-name-and-the-key-piece-replaced",
+              "pass": false,
+              "text": "Current original plan ?Quokka plans api_key=PlantedFileKey0123456789abcdef.svg? is missing; a complete before-restore backup cannot yet be made."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "the-drawing-is-open-under-its-stored-name",
+              "pass": true,
+              "text": "No source plan | Quokka plans api_key=PlantedFileKey0123456789abcdef.svg"
+            },
+            {
+              "id": "the-original-is-removed-from-this-browser-s-plan-store",
+              "pass": true,
+              "text": "1 stored originals removed"
+            },
+            {
+              "id": "the-conflict-is-reported-with-the-name-and-the-key-piece-replaced",
+              "pass": false,
+              "text": "Current original plan ?Quokka plans api_key=PlantedFileKey0123456789abcdef.svg? is missing; a complete before-restore backup cannot yet be made."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "the-drawing-is-open-under-its-stored-name",
+          "pass": true,
+          "text": "No source plan | Quokka plans api_key=PlantedFileKey0123456789abcdef.svg"
+        },
+        {
+          "id": "the-original-is-removed-from-this-browser-s-plan-store",
+          "pass": true,
+          "text": "1 stored originals removed"
+        },
+        {
+          "id": "the-conflict-is-reported-with-the-name-and-the-key-piece-replaced",
+          "pass": false,
+          "text": "Current original plan ?Quokka plans api_key=PlantedFileKey0123456789abcdef.svg? is missing; a complete before-restore backup cannot yet be made."
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "the-drawing-is-open-under-its-stored-name",
+          "pass": true,
+          "text": "No source plan | Quokka plans api_key=PlantedFileKey0123456789abcdef.svg"
+        },
+        {
+          "id": "the-original-is-removed-from-this-browser-s-plan-store",
+          "pass": true,
+          "text": "1 stored originals removed"
+        },
+        {
+          "id": "the-conflict-is-reported-with-the-name-and-the-key-piece-replaced",
+          "pass": false,
+          "text": "Current original plan ?Quokka plans api_key=PlantedFileKey0123456789abcdef.svg? is missing; a complete before-restore backup cannot yet be made."
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: the-conflict-is-reported-with-the-name-and-the-key-piece-replaced: Current original plan ?Quokka plans api_key=PlantedFileKey0123456789abcdef.svg? is missing; a complete before-restore backup cannot yet be made. || tablet-834x1112: the-conflict-is-reported-with-the-name-and-the-key-piece-replaced: Current original plan ?Quokka plans api_key=PlantedFileKey0123456789abcdef.svg? is missing; a complete before-restore backup cannot yet be made.",
+  "finishedAt": "2026-10-30T03:27:21.212Z"
+}

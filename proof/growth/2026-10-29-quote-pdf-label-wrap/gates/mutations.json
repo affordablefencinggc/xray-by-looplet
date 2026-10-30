@@ -1,0 +1,115 @@
+{
+  "note": "Each mutation applied alone to the committed quotePdf.ts, the two quote suites run, the file restored byte for byte.",
+  "suites": [
+    "src/studio/pricing/quoteSeal.test.ts",
+    "src/studio/pricing/quotePdf.test.ts"
+  ],
+  "baseline": {
+    "tests": 29,
+    "pass": 29
+  },
+  "total": 8,
+  "red": 8,
+  "afterRestore": {
+    "tests": 29,
+    "pass": 29,
+    "fail": 0
+  },
+  "mutations": [
+    {
+      "name": "no wrap: the label is drawn on one line (the defect as found)",
+      "file": "src/studio/pricing/quotePdf.ts",
+      "from": "const lines = regular.width(label, 9) <= room ? [label] : wrapText(regular, label, 9, room);",
+      "to": "const lines = [label];",
+      "red": true,
+      "failCount": 3,
+      "failingTests": [
+        "quote PDF: a long breakdown label wraps left of its amount, never over it or past the page, on a sealed and a draft quote",
+        "quote PDF: a wrapped label keeps 8 pt clear of the amount column from its own indent (one-letter words fill each line to the limit)",
+        "quote PDF: a wrapped label is never split from its amount or pushed under the bottom margin, wherever the breakdown meets the end of a page"
+      ]
+    },
+    {
+      "name": "a label that fits is run through the wrapper too (white space would be rewritten in sealed PDFs)",
+      "file": "src/studio/pricing/quotePdf.ts",
+      "from": "const lines = regular.width(label, 9) <= room ? [label] : wrapText(regular, label, 9, room);",
+      "to": "const lines = wrapText(regular, label, 9, room);",
+      "red": true,
+      "failCount": 1,
+      "failingTests": [
+        "draft quote total: a sealed quote PDF is byte for byte the PDF made at 05937e5d9"
+      ]
+    },
+    {
+      "name": "no 8 pt gap before the amount column",
+      "file": "src/studio/pricing/quotePdf.ts",
+      "from": "room = cols[4].x - x - 8;",
+      "to": "room = cols[4].x - x;",
+      "red": true,
+      "failCount": 1,
+      "failingTests": [
+        "quote PDF: a wrapped label keeps 8 pt clear of the amount column from its own indent (one-letter words fill each line to the limit)"
+      ]
+    },
+    {
+      "name": "the room is measured from the page margin, not from the item's indent",
+      "file": "src/studio/pricing/quotePdf.ts",
+      "from": "room = cols[4].x - x - 8;",
+      "to": "room = cols[4].x - PAGE.margin - 8;",
+      "red": true,
+      "failCount": 1,
+      "failingTests": [
+        "quote PDF: a wrapped label keeps 8 pt clear of the amount column from its own indent (one-letter words fill each line to the limit)"
+      ]
+    },
+    {
+      "name": "the amount is drawn on the label's last line",
+      "file": "src/studio/pricing/quotePdf.ts",
+      "from": "text(lines[0] ?? \"\", x, 9); text(`${row.currency ?? group.currency} ${row.amount}`, cols[4].x, 9);\n        for (const line of lines.slice(1)) { y -= 13; text(line, x, 9); }",
+      "to": "text(lines[0] ?? \"\", x, 9);\n        for (const line of lines.slice(1)) { y -= 13; text(line, x, 9); }\n        text(`${row.currency ?? group.currency} ${row.amount}`, cols[4].x, 9);",
+      "red": true,
+      "failCount": 3,
+      "failingTests": [
+        "quote PDF: a long breakdown label wraps left of its amount, never over it or past the page, on a sealed and a draft quote",
+        "quote PDF: a wrapped label keeps 8 pt clear of the amount column from its own indent (one-letter words fill each line to the limit)",
+        "quote PDF: a wrapped label is never split from its amount or pushed under the bottom margin, wherever the breakdown meets the end of a page"
+      ]
+    },
+    {
+      "name": "the extra lines are 12 pt apart instead of 13",
+      "file": "src/studio/pricing/quotePdf.ts",
+      "from": "for (const line of lines.slice(1)) { y -= 13; text(line, x, 9); }",
+      "to": "for (const line of lines.slice(1)) { y -= 12; text(line, x, 9); }",
+      "red": true,
+      "failCount": 2,
+      "failingTests": [
+        "quote PDF: a long breakdown label wraps left of its amount, never over it or past the page, on a sealed and a draft quote",
+        "quote PDF: a wrapped label is never split from its amount or pushed under the bottom margin, wherever the breakdown meets the end of a page"
+      ]
+    },
+    {
+      "name": "the extra lines start at the page margin instead of the item's indent",
+      "file": "src/studio/pricing/quotePdf.ts",
+      "from": "for (const line of lines.slice(1)) { y -= 13; text(line, x, 9); }",
+      "to": "for (const line of lines.slice(1)) { y -= 13; text(line, PAGE.margin, 9); }",
+      "red": true,
+      "failCount": 3,
+      "failingTests": [
+        "quote PDF: a long breakdown label wraps left of its amount, never over it or past the page, on a sealed and a draft quote",
+        "quote PDF: a wrapped label keeps 8 pt clear of the amount column from its own indent (one-letter words fill each line to the limit)",
+        "quote PDF: a wrapped label is never split from its amount or pushed under the bottom margin, wherever the breakdown meets the end of a page"
+      ]
+    },
+    {
+      "name": "the room for the extra lines is not reserved at a page end",
+      "file": "src/studio/pricing/quotePdf.ts",
+      "from": "ensure(14 + 13 * (lines.length - 1));",
+      "to": "ensure(14);",
+      "red": true,
+      "failCount": 1,
+      "failingTests": [
+        "quote PDF: a wrapped label is never split from its amount or pushed under the bottom margin, wherever the breakdown meets the end of a page"
+      ]
+    }
+  ]
+}

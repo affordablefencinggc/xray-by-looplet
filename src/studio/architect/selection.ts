@@ -6,10 +6,10 @@ import { hiddenIds } from "./drawingLayers.ts";
  * C-07: what a selection holds. A selection is a list of stable ids; this module knows what each id is, which level it is on, what the plan draws for it, and which ids a rectangle on the plan
  * takes. It reads the design and the drawing and changes nothing.
  */
-export type EntityKind = "wall" | "opening" | "slab" | "roof" | "line" | "circle" | "arc" | "polyline" | "spline" | "grid" | "roomTag" | "dimension" | "freeDimension" | "section";
+export type EntityKind = "wall" | "opening" | "slab" | "roof" | "line" | "circle" | "arc" | "polyline" | "spline" | "blockInstance" | "grid" | "roomTag" | "dimension" | "freeDimension" | "section";
 
 /** Every kind a selection can hold, in the order the screens list them. */
-export const ENTITY_KINDS: readonly EntityKind[] = ["wall", "opening", "slab", "roof", "line", "circle", "arc", "polyline", "spline", "grid", "roomTag", "dimension", "freeDimension", "section"];
+export const ENTITY_KINDS: readonly EntityKind[] = ["wall", "opening", "slab", "roof", "line", "circle", "arc", "polyline", "spline", "blockInstance", "grid", "roomTag", "dimension", "freeDimension", "section"];
 
 /** Singular and plural, as a person says them. */
 export const KIND_NAMES: Record<EntityKind, readonly [string, string]> = {
@@ -22,6 +22,7 @@ export const KIND_NAMES: Record<EntityKind, readonly [string, string]> = {
   arc: ["curve", "curves"],
   polyline: ["polyline", "polylines"],
   spline: ["spline", "splines"],
+  blockInstance: ["block", "blocks"],
   grid: ["grid line", "grid lines"],
   roomTag: ["room tag", "room tags"],
   dimension: ["dimension", "dimensions"],
@@ -29,7 +30,7 @@ export const KIND_NAMES: Record<EntityKind, readonly [string, string]> = {
   section: ["section line", "section lines"],
 };
 
-export type Collection = "walls" | "openings" | "slabs" | "roofs" | "lines" | "circles" | "arcs" | "polylines" | "splines" | "grids" | "roomTags" | "dimensions" | "freeDimensions";
+export type Collection = "walls" | "openings" | "slabs" | "roofs" | "lines" | "circles" | "arcs" | "polylines" | "splines" | "blockInstances" | "grids" | "roomTags" | "dimensions" | "freeDimensions";
 const COLLECTIONS: readonly { key: Collection; kind: EntityKind }[] = [
   { key: "walls", kind: "wall" },
   { key: "openings", kind: "opening" },
@@ -40,6 +41,7 @@ const COLLECTIONS: readonly { key: Collection; kind: EntityKind }[] = [
   { key: "arcs", kind: "arc" },
   { key: "polylines", kind: "polyline" },
   { key: "splines", kind: "spline" },
+  { key: "blockInstances", kind: "blockInstance" },
   { key: "grids", kind: "grid" },
   { key: "roomTags", kind: "roomTag" },
   { key: "dimensions", kind: "dimension" },
@@ -76,6 +78,8 @@ export function entityLabel(p: ArchitectProject, id: string): string {
   if (p.arcs.some((a) => a.id === id)) return "Curve";
   if ((p.polylines ?? []).some((e) => e.id === id)) return "Polyline";
   if ((p.splines ?? []).some((e) => e.id === id)) return "Spline";
+  const block = (p.blockInstances ?? []).find((e) => e.id === id);
+  if (block) return "Block " + ((p.blockDefinitions ?? []).find((d) => d.id === block.definitionId)?.name ?? "");
   const grid = p.grids.find((g) => g.id === id);
   if (grid) return "Grid " + grid.label;
   const tag = p.roomTags.find((t) => t.id === id);

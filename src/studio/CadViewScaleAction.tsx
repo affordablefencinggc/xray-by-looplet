@@ -1,3 +1,4 @@
+import { safeErrorText } from "../lib/credentialShapes";
 import { useState } from 'react';
 import { saveScaleRecovery } from "./scaleRecovery.ts";
 import { plainStorageMessage } from "../lib/storageFailure";
@@ -58,6 +59,6 @@ export function CadViewScaleAction() {
         : `Units (${view.unit}) come from the file header and are not confirmed by the drawing. Check one known dimension after applying.`}
     </span>
     <button className="pill" type="button" onClick={apply}>Use drawing scale {label}</button>
-    {error && <span role="alert">{error}</span>}
+    {error && <span role="alert">{safeErrorText(error, "")}</span>}
   </section>;
 }

@@ -149,6 +149,10 @@ test('a server error surfaces its message and is not cached', async () => {
   await assert.rejects(
     requestCadView(dxf, sha, { fetcher: reply(422, { error: 'This drawing cannot be shown: the drawing has no geometry to draw.' }) }),
     (e: unknown) => e instanceof CadViewError && e.status === 422 && /no geometry/.test(e.message));
+  // Z-08: the engine's own words are shown, with any credential-shaped piece in them replaced.
+  await assert.rejects(
+    requestCadView(dxf, sha, { fetcher: reply(500, { error: 'The drawing failed: api_key=PlantedEngineKey0123456789abcdef' }) }),
+    (e: unknown) => e instanceof CadViewError && e.message === 'The drawing failed: api_key=[redacted]');
   const view = await requestCadView(dxf, sha, { fetcher: reply(200, good) });
   assert.equal(view.sourceSha256, sha);
 });

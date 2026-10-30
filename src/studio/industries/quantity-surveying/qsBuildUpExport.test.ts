@@ -129,3 +129,43 @@ test("E-08: each assembly component reaches the PDF audit trail with its source 
   assert.ok(text.includes("line 5; rate 12.5 AUD/ea"));
   assert.ok(text.includes("quantity 1.65 ea; net 20.63; markup 4.13."));
 });
+
+// E-08 (third slice): each assembly component has its own CSV columns.
+const RAILS = { label: "Rails", kind: "material", pin: { bookId: BOOK, bookRevision: 1, sourceLine: 5 }, quantityPerUnit: "0.5", basis: "One rail for every 2 m of wall." };
+const FIXING = { label: "Fixing labour", kind: "labour", pin: { bookId: BOOK, bookRevision: 1, sourceLine: 3 }, quantityPerUnit: "0.2", basis: "Fix rails at 0.2 h per metre." };
+async function assemblyPackage() {
+  const { qsAssemblyCsvColumns } = await import("./qsPackageExport.ts");
+  const current = priced(1, "3", "item-1", { components: [RAILS, FIXING] });
+  const base = fixture();
+  const worksheet = parseWorksheet({ ...base.worksheet, pricing: { ...base.worksheet.pricing, rateBook: current.input.rateBook, snapshots: [current] } });
+  return { qsAssemblyCsvColumns, current, ...(await build({ ...base, worksheet, current })) };
+}
+
+test("E-08: each assembly component has its own CSV columns, matching its build-up line and source", async () => {
+  const { qsAssemblyCsvColumns, current, exported } = await assemblyPackage();
+  const rows = csvRows(exported.csv), col = (name: string) => rows[0].indexOf(name);
+  assert.deepEqual(rows[0], [...QS_COST_CSV_COLUMNS, ...QS_COST_BUILD_UP_CSV_COLUMNS, ...qsAssemblyCsvColumns(2)], "appended after the build-up columns");
+  const item = current.items[0], rails = item.buildUp!.find(line => line.label === "Rails")!, fixing = item.buildUp!.find(line => line.label === "Fixing labour")!;
+  // 3 m x 0.5 = 1.5 ea x 1.10 wastage = 1.65 ea x 12.50 = 20.625 -> 20.63, markup 20% -> 4.13. Labour 3 m x 0.2 = 0.6 h x 40.00 = 24.00, markup 4.80.
+  const cells = (i: number) => qsAssemblyCsvColumns(2).slice((i - 1) * 14, i * 14).map(name => rows[1][col(name)]);
+  assert.deepEqual(cells(1), ["Rails", "material", "0.5", "One rail for every 2 m of wall.", "1.65", "ea", "20.63", "4.13", (rails.taxMinor / 100).toFixed(2), "12.5", "AUD", "Quotation A-001", "1", "5"]);
+  assert.deepEqual(cells(2), ["Fixing labour", "labour", "0.2", "Fix rails at 0.2 h per metre.", "0.6", "h", "24.00", "4.80", (fixing.taxMinor / 100).toFixed(2), "40", "AUD", "Quotation A-001", "1", "3"]);
+  assert.equal(rows[1][col("Assembly rate (net per measured unit)")], ((item.netMinor / 3) / 100).toFixed(2), "the item net per measured metre");
+  const money = (name: string) => Math.round(Number(rows[1][col(name)]) * 100);
+  const mainMaterial = item.buildUp!.find(line => line.label === "Material")!.netMinor, mainLabour = item.buildUp!.find(line => line.label === "Labour")!.netMinor;
+  assert.equal(money("Material"), mainMaterial + money("Component 1 net"), "the Material column is the main material plus the material component");
+  assert.equal(money("Labour"), mainLabour + money("Component 2 net"), "the Labour column is the main labour plus the labour component");
+});
+
+test("E-08: an assembly package exported before the component columns still reopens; a changed component figure does not", async () => {
+  const { qsAssemblyCsvColumns, exported } = await assemblyPackage();
+  const files = unzipSync(exported.bytes), width = qsAssemblyCsvColumns(2).length;
+  const rows = csvRows(new TextDecoder().decode(files["schedule.csv"]));
+  // The export quotes every cell (csvCell), and cells read back keep any guard it added (a leading apostrophe), so this writes them out the same way.
+  const asCsv = (table: string[][]) => table.map(row => row.map(cell => `"${cell.replace(/"/g, '""')}"`).join(",")).join("\r\n") + "\r\n";
+  assert.equal(asCsv(rows), new TextDecoder().decode(files["schedule.csv"]), "the test's CSV writer reproduces the export exactly");
+  const earlier = { ...files, "schedule.csv": new TextEncoder().encode(asCsv(rows.map(row => row.slice(0, row.length - width)))) };
+  await assert.doesNotReject(parseQsCostPlanPackage(await reseal(earlier), parseWorksheet), "the layout before the component columns is still recognised");
+  const changed = rows.map((row, i) => i === 1 ? row.map((cell, j) => j === rows[0].indexOf("Component 1 net") ? "20.64" : cell) : row);
+  await assert.rejects(parseQsCostPlanPackage(await reseal({ ...files, "schedule.csv": new TextEncoder().encode(asCsv(changed)) }), parseWorksheet), /does not reconcile/);
+});

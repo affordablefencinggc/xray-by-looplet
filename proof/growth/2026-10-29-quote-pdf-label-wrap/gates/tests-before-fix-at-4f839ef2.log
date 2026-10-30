@@ -1,0 +1,40 @@
+ok a sealed issue freezes approval, exclusions, revision, ONE composed total and the frozen sets under a content hash (23.4222ms)
+ok one changed byte in the frozen sets fails assertDeliveryContentIntact and the seal verification (4.8788ms)
+ok later changes to adjustments, escalations or conversions never alter an issued quote, and persistence refuses edits to it (3.5536ms)
+ok a tax-included group gets no added tax and an unconverted currency stays a separate group in the sealed total (2.7244ms)
+ok approval, at least one exclusion and a revision label are required to seal (5.2079ms)
+ok an unsealed issue behaves exactly as before and carries no seal (1.0612ms)
+ok the canonical form is stable under key order (0.1252ms)
+ok a sealed quote renders to a PDF and its handover JSON carries the seal (145.2098ms)
+ok the printed breakdown, including the conversion lines, sums exactly to the sealed 1574.06 (189.823ms)
+ok an unsealed quote keeps today's PDF text exactly (golden generated from the HEAD quotePdf.ts) (92.4725ms)
+ok draft quote total: a sealed quote PDF is byte for byte the PDF made at 05937e5d9 (133.6242ms)
+ok draft quote total: the draft PDF prints the composed breakdown and the same total as the review and the sealed quote (97.8611ms)
+ok draft quote total: a draft PDF with its estimate is byte for byte the one made when this change was delivered (67c62ef1e) (24.8569ms)
+ok draft quote total: the Estimate panel hands the review's composed estimate to the draft PDF; an issued quote keeps its own (0.7284ms)
+x quote PDF: a long breakdown label wraps left of its amount, never over it or past the page, on a sealed and a draft quote (84.5622ms)
+# tests 15
+# suites 0
+# pass 14
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1162.5303
+
+x failing tests:
+
+test at src\studio\pricing\quoteSeal.test.ts:288:1
+x quote PDF: a long breakdown label wraps left of its amount, never over it or past the page, on a sealed and a draft quote (84.5622ms)
+  AssertionError [ERR_ASSERTION]: sealed: the long label takes more than one line: ["of which: Temporary site fencing, hoarding and gates around the whole works area including hire, delivery, erection, weekly inspection"]
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/pricing/quoteSeal.test.ts:305:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

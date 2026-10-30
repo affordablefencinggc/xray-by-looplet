@@ -1,12 +1,19 @@
 import { CAPABILITY_CONTRACT } from "./capabilityContract";
+import { thisCopySource } from "./sourceIdentityLabel";
 
 /** Settings > About this build: what is delivered, where it is verified and what it does not do (Z-13). */
 export function AboutBuildSection() {
   const c = CAPABILITY_CONTRACT;
+  const source = thisCopySource();
   return (
     <>
       <h3>About this build</h3>
       <p data-testid="about-build-id">Latest verified build <strong>{c.buildId}</strong>.</p>
+      {/* Z-01: the source this copy itself came from, which can differ from the latest verified build. */}
+      <p data-testid="about-this-copy" data-source-known={source.known ? "true" : "false"}>This copy: {source.text}</p>
+      {source.full ? <p data-testid="about-this-copy-full" style={{ fontFamily: "ui-monospace, Consolas, monospace", fontSize: 12, overflowWrap: "anywhere" }}>{source.full}</p> : null}
+      {/* Z-05: the third-party packages and files this app ships, with their versions, licences and notice texts. */}
+      <p><a href="/third-party-notices.txt" target="_blank" rel="noopener" data-testid="about-third-party-notices" style={{ color: "var(--color-accent, #0b6b8a)", textDecoration: "underline" }}>Third-party software notices</a>: every package and file this app ships from others, with its version, licence and notice text.</p>
       <p>{c.summary}</p>
       <h4>What it delivers</h4>
       <ul aria-label="What this build delivers">

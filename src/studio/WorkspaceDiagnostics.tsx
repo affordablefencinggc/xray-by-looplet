@@ -9,9 +9,12 @@ import {
   DIAGNOSTIC_LIMIT,
   type DiagnosticEntry,
 } from "./diagnosticsBuffer";
+import { SupportReportPanel } from "./SupportReportPanel";
 import "./workspace-shell.css";
 
-const TABS = ["Logs", "Console", "Errors", "Status"] as const;
+const TABS = ["Logs", "Console", "Errors", "Status", "Report a problem"] as const;
+/** An element id for a tab: its name with the spaces replaced. */
+const tabId = (name: string) => `workspace-tab-${name.replaceAll(" ", "-")}`;
 const buildId = import.meta.env.VITE_XRAY_BUILD_ID;
 const buildLabel = typeof buildId === "string" && /^[a-f0-9]{12}$/.test(buildId)
   ? `Build ${buildId}` : import.meta.env.DEV ? "Development" : "Build not identified";
@@ -31,6 +34,12 @@ export function WorkspaceDiagnostics() {
     const next = Math.max(collapsedBarHeight(), Math.min(600, innerHeight * 0.65, value));
     setExpanded(next > 45);
     if (next > 45) setDrawerHeight(Math.max(100, next));
+  };
+  /** Report a problem: the form, with the drawer tall enough to show it whole. */
+  const openReport = () => {
+    setTab("Report a problem");
+    setExpanded(true);
+    setDrawerHeight((height) => Math.max(height, Math.min(440, Math.round(innerHeight * 0.6))));
   };
   const toggleDrawer = () => {
     if (suppressClick.current) {
@@ -249,7 +258,7 @@ export function WorkspaceDiagnostics() {
               key={name}
               type="button"
               role="tab"
-              id={`workspace-tab-${name}`}
+              id={tabId(name)}
               tabIndex={tab === name ? 0 : -1}
               aria-selected={tab === name}
               aria-controls="workspace-diagnostics-content"
@@ -277,7 +286,7 @@ export function WorkspaceDiagnostics() {
                 setTab(TABS[next]);
                 setExpanded(true);
                 root.current
-                  ?.querySelector<HTMLButtonElement>(`#workspace-tab-${TABS[next]}`)
+                  ?.querySelector<HTMLButtonElement>(`#${tabId(TABS[next])}`)
                   ?.focus();
               }}
             >
@@ -289,6 +298,9 @@ export function WorkspaceDiagnostics() {
           ))}
         </div>}
         {expanded && <span className="workspace-build-label" data-xray-build={buildId || "development"} title="Identifies the application build currently running">{buildLabel}</span>}
+        {!expanded && <button type="button" className="workspace-report-problem" aria-controls="workspace-diagnostics-content" onClick={openReport}>
+          Report a problem
+        </button>}
         <button
           type="button"
           className="workspace-diagnostics-toggle"
@@ -305,10 +317,12 @@ export function WorkspaceDiagnostics() {
         <section
           id="workspace-diagnostics-content"
           role="tabpanel"
-          aria-labelledby={`workspace-tab-${tab}`}
+          aria-labelledby={tabId(tab)}
           tabIndex={0}
         >
-          {tab === "Status" ? (
+          {tab === "Report a problem" ? (
+            <SupportReportPanel entries={entries} />
+          ) : tab === "Status" ? (
             <div className="workspace-diagnostic-status">
               <dl>
                 <div>

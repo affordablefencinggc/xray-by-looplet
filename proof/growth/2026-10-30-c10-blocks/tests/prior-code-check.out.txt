@@ -1,0 +1,37 @@
+previous code (16 files put back as ec38ebd80): 1 pass, 34 fail
+  RED   a block is defined from the selected drafted shapes around a base point: shapes are kept relative to it, and the originals are replaced by one instance by default
+  RED   a block refuses what it cannot hold, with a sentence naming it: walls, openings, slabs, roofs, room tags, dimensions, grids; nothing selected; a name used or blank; a bad
+  RED   an instance is inserted with a place, a turn and a scale, its values start as the block's defaults, and its shapes are the definition's turned, scaled and moved
+  RED   an arc keeps its sense and turns with the instance; a polyline and a spline are placed point by point
+  RED   redefining a block from other shapes updates every instance, and each instance keeps the values it was given for the tags that remain
+  RED   an attribute value is set by tag, refused for a tag the block does not have or a value that is too long, and keeps the value typed
+  RED   exploding an instance turns it back into drafted shapes at its place, turn and scale, with new identities on its level and layer, and says its attribute values are not ke
+  RED   a block definition is deleted only when nothing uses it, and an instance on a layer keeps the layer
+  RED   a design with blocks saves and reads back as it was; a bad record is refused with a sentence
+  RED   the rules that are easy to forget each refuse in their own words: a tag used twice (when making a block and in a stored design), shapes on two levels, a scale out of rang
+  RED   a redefinition takes the shapes it was made from out of the drawing unless they are kept, and an exploded instance keeps the layer it was on
+  RED   an instance draws as its shapes, each mark carrying the instance's id, with its attribute values as text; a hidden layer hides it
+  RED   the plan's extent includes an instance's shapes
+  RED   an instance is a selectable object: its kind and label, in the Design objects list, taken by a click on any of its marks and by a rectangle that holds it
+  RED   move, turn, scale and copy carry an instance: its place moves, its turn and scale add up, and a copy has a new identity and its own values
+  RED   deleting an instance takes it and only it: the definition stays, and removeEntity agrees
+  RED   Undo and Redo name the block steps, and an earlier design with no blocks reads exactly as it did
+  RED   the import preview counts blocks and instances so a restore says what it brings
+  RED   the inspector names a selected block instance by its block, and not a deleted one
+  RED   redefining a block is named as that even when it takes its shapes out of the drawing, and making a block is still add block
+  RED   an instance on a hidden layer is out of the design the plan's snaps and picks see, and the import preview names the blocks of a design
+  RED   an issue freezes the block definitions and instances as copies, stores neither key for a design without blocks, and reads back as recorded
+  RED   a re-created earlier issue draws the blocks it was issued with, whatever the design has done to them since
+  RED   the revision delta lists block instances added, removed and changed, and a definition that changed, each in a sentence
+  RED   the issued-versus-model check counts a block instance added after the issue, or a definition changed, as a difference
+  RED   the issued-versus-model check sees a block definition that changed with its instances as they were (an attribute's default)
+  RED   the DXF writes each definition as a BLOCK with its shapes and one ATTDEF per attribute, and the shapes of an instance are not written as loose entities
+  RED   an INSERT carries the instance's place, scale, turn and attribute values, and a point of the block lands where the design puts it
+  RED   an unchanged drawing restores the design with its blocks exactly; a changed block makes it read as geometry, with the blocks read back
+  RED   a block read from a changed file is drawn where the file put it: the instance's shapes equal the original design's
+  RED   an INSERT that a block cannot hold is named and left out: a different scale in x and y, a mirrored one, an unknown block
+  RED   a block name a DXF cannot hold is written safely and read back as written; two names that differ only by case stay two blocks
+  RED   the conversion reports say what each format does with blocks: IFC does not carry them, the DXF and DWG keep them as blocks, the sheet PDF draws them
+  RED   a changed file with blocks does not call its INSERTs skipped entities: they are read as block instances
+  green a design whose issue froze no blocks compares as having none, never as unavailable
+restored: 35 pass, 0 fail
