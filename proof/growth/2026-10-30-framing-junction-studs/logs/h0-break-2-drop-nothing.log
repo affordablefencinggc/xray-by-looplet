@@ -1,0 +1,115 @@
+✔ the summary lists the openings and junctions the framing treated differently, in note order, and none of the other notes (1.2196ms)
+✔ the heading counts each kind in plain words (0.2319ms)
+✔ the viewer mounts the summary once, from the framing outcome's notes, and the component draws nothing when there is nothing to say (1.2616ms)
+✔ source-building contract accepts every generated timber-member category (10.6913ms)
+✔ the traced run keeps the source page and builds requests with the fixed framing rules (1.3539ms)
+✔ an opening the trace sized from its tag is framed with that head and sill (8.116ms)
+✔ a window sill the framing rules cannot take is raised to 300 mm, and an opening with no tag keeps the head the trace assumed and no sill (1.5856ms)
+✔ a wall drawn at another angle is shown as traced and never framed, and the framing says how many were left (5.7445ms)
+✔ a scene of stacked floors is framed one floor at a time: each floor's walls stand on that floor, belong to its storey and never join the floor below (3.57ms)
+✔ a window or door head on an upper floor is measured from that floor, not from the ground (0.4651ms)
+✔ a framed scene visibly contains both top members and alternating noggings linked to the original plan (1.2174ms)
+✔ a merged wall run keeps every contributing source wall reference on each generated member (3.0883ms)
+✔ a counted result with omitted geometry is refused instead of shown as an incomplete frame (2.9467ms)
+✔ a sheet with more walls than one framing request can carry is refused in plain words, before anything is sent (0.5262ms)
+✔ when no wall can be framed the message carries the engine's reason for each refusal, not just the fact (0.5554ms)
+✔ the over-limit message explains a plan line that counts more walls than the largest stud-size group (0.1716ms)
+✔ an opening whose head and lintel are taller than the wall is never sent: the wall is framed either side of it and the opening is named, with no refusal (no HTTP 422) (2.6129ms)
+✔ the browser's lintel table is the engine's: every row, the depth past the table, and the depth picked at and around each span (0.1322ms)
+✔ a wall divided at a tall opening keeps each corner, junction and other opening on the part it falls in, and a side with under 100 mm of wall is said, not framed (0.8973ms)
+✔ the browser's junction rule is the engine's: the rule's lines, the king studs and the stud depths are read from the Python source (0.1899ms)
+✔ the junction rule agrees with the real engine at every edge: run through the Python request check at, either side of, and between the edges of each opening's studs (75.1373ms)
+✖ a junction on an opening's studs is dropped alone: the opening stays framed, the other junctions stay, no request is refused, and the dropped one is named (90x45 and 70x35) (4.7988ms)
+✖ a junction on the studs of an opening in the part of a divided wall is dropped and named by its place along the traced wall (0.8945ms)
+✖ a wall with no junction on any opening's studs is passed on untouched, and a junction a millimetre inside the edge of the studs is dropped and one a millimetre beyond is kept (the exact edge is the engine comparison above) (0.7822ms)
+✔ when no wall can be framed the error is the final kind, so the screen can leave out a Retry that cannot help (0.4183ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 22
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 572.6572
+
+✖ failing tests:
+
+test at src\studio\traceFraming.test.ts:595:1
+✖ a junction on an opening's studs is dropped alone: the opening stays framed, the other junctions stay, no request is refused, and the dropped one is named (90x45 and 70x35) (4.7988ms)
+  AssertionError [ERR_ASSERTION]: 90x45: the engine would have refused a request: [[[[0.7,0.85,3.3],1],[[],0],[[],0],[[],0]],[[[0.7,0.85,3.3],1]],[[[],1]],[[[],0]],[[[],0]],[[[],0]],[[[],1],[[],0],[[],0],[[],0]]]
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-plan/src/studio/traceFraming.test.ts:606:12)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\traceFraming.test.ts:625:1
+✖ a junction on the studs of an opening in the part of a divided wall is dropped and named by its place along the traced wall (0.8945ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      [
+        'run-1-part-1',
+        [
+          0.8
+  ...
+        [
+  +       1.5,
+          2.4
+        ]
+      ]
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-plan/src/studio/traceFraming.test.ts:632:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'run-1-part-1', [Array] ], [ 'run-1-part-2', [Array] ] ],
+    expected: [ [ 'run-1-part-1', [Array] ], [ 'run-1-part-2', [Array] ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\traceFraming.test.ts:636:1
+✖ a wall with no junction on any opening's studs is passed on untouched, and a junction a millimetre inside the edge of the studs is dropped and one a millimetre beyond is kept (the exact edge is the engine comparison above) (0.7822ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  -   1,
+      0,
+  -   1,
+      0,
+  +   0,
+  +   0
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-plan/src/studio/traceFraming.test.ts:642:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 0, 0, 0, 0 ],
+    expected: [ 1, 0, 1, 0 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
