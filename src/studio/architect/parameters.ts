@@ -1,0 +1,134 @@
+import { defaultLayers, newWall, revise, uuid, type ArchitectProject, type Point } from "./model.ts";
+import { PARAMETER_LIMIT, PARAMETER_MAX, PARAMETER_MIN, PARAMETER_NAME, CONSTRAINT_LIMIT, drivenWalls, parameterNamed, type Constraint } from "./parameterSchema.ts";
+
+/**
+ * C-11: the operations on parameters and the constraints they drive. Each returns a new design that has been through `revise` (so locked layers and the design's own rules apply) and never changes the one it was given.
+ * Changing a parameter regenerates every wall that depends on it in the same step; the step is refused, in a sentence naming what would not fit, when a door or window would no longer sit within its wall.
+ */
+export { parameterNamed };
+const mm = (n: number) => `${Math.round(n * 100) / 100} mm`;
+
+function checkName(name: string) {
+  if (!PARAMETER_NAME.test(name)) throw Error(`The parameter name "${name}" is not allowed: a name starts with a letter and holds letters, digits and underscores (at most 30).`);
+}
+function checkValue(name: string, value: number) {
+  if (!Number.isFinite(value) || value < PARAMETER_MIN || value > PARAMETER_MAX) throw Error(`${name} must be a number of millimetres from ${PARAMETER_MIN} to ${PARAMETER_MAX.toLocaleString("en-AU")}.`);
+}
+/** Set every constrained wall to the geometry its constraint gives. */
+function regenerate(q: ArchitectProject) {
+  for (const [wallId, d] of drivenWalls(q)) {
+    const w = q.walls.find((x) => x.id === wallId)!;
+    w.a = d.a;
+    w.b = d.b;
+  }
+}
+/** A door or window that would no longer sit within its wall once the walls are regenerated, named. */
+function refuseDisplacedOpenings(q: ArchitectProject, because: string) {
+  for (const o of q.openings) {
+    const w = q.walls.find((x) => x.id === o.wallId);
+    if (!w) continue;
+    const length = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]);
+    if (o.offset - o.width / 2 < -0.001 || o.offset + o.width / 2 > length + 0.001)
+      throw Error(`${because} would put ${o.tag} outside ${w.name}: it needs the wall from ${mm(o.offset - o.width / 2)} to ${mm(o.offset + o.width / 2)} and the wall would be ${mm(length)} long. Move or narrow ${o.tag} first.`);
+  }
+}
+/** How many constraints use a parameter. */
+export function parameterUse(p: ArchitectProject, name: string): number {
+  return (p.constraints ?? []).filter((c) => (c.kind === "rectangle" ? [c.widthParam, c.depthParam] : [c.distanceParam]).some((n) => n.toLowerCase() === name.toLowerCase())).length;
+}
+/** The constraint that drives a wall, if one does. */
+export const constraintOn = (p: ArchitectProject, wallId: string): Constraint | undefined => (p.constraints ?? []).find((c) => (c.kind === "rectangle" ? c.wallIds.includes(wallId) : c.wallId === wallId));
+/** A constraint in words: "a rectangle room: Width by Depth", "an offset wall: Gap to the left". */
+export const describeConstraint = (c: Constraint) => (c.kind === "rectangle" ? `a rectangle room: ${c.widthParam} by ${c.depthParam}` : `an offset wall: ${c.distanceParam} to the ${c.side}`);
+
+export function addParameter(p: ArchitectProject, name: string, value: number, makeId: () => string = uuid): ArchitectProject {
+  const n = name.trim();
+  checkName(n);
+  checkValue(n, value);
+  if (parameterNamed(p, n)) throw Error(`There is already a parameter called ${n}.`);
+  if ((p.parameters ?? []).length >= PARAMETER_LIMIT) throw Error(`A design can have at most ${PARAMETER_LIMIT} parameters.`);
+  const q = structuredClone(p);
+  (q.parameters ??= []).push({ id: makeId(), revision: 1, name: n, value });
+  return revise(p, q);
+}
+/** Give a parameter another value: every wall it drives is regenerated in the same step. */
+export function setParameter(p: ArchitectProject, name: string, value: number): ArchitectProject {
+  const param = parameterNamed(p, name.trim());
+  if (!param) throw Error(`There is no parameter called ${name.trim()}.`);
+  checkValue(param.name, value);
+  const q = structuredClone(p);
+  q.parameters!.find((x) => x.id === param.id)!.value = value;
+  regenerate(q);
+  refuseDisplacedOpenings(q, `Making ${param.name} ${mm(value)}`);
+  return revise(p, q);
+}
+export function deleteParameter(p: ArchitectProject, name: string): ArchitectProject {
+  const param = parameterNamed(p, name.trim());
+  if (!param) throw Error(`There is no parameter called ${name.trim()}.`);
+  const uses = parameterUse(p, param.name);
+  if (uses) throw Error(`${param.name} drives ${uses} ${uses === 1 ? "constraint" : "constraints"}: remove ${uses === 1 ? "it" : "them"} first.`);
+  const q = structuredClone(p);
+  q.parameters = q.parameters!.filter((x) => x.id !== param.id);
+  if (!q.parameters.length) delete q.parameters;
+  return revise(p, q);
+}
+/** The parameter a constraint is to use: an existing one as it stands (so two rooms can share a width), or a new one with the value given. */
+function parameterFor(q: ArchitectProject, name: string, value: number, makeId: () => string): string {
+  const n = name.trim();
+  checkName(n);
+  const existing = parameterNamed(q, n);
+  if (existing) return existing.name;
+  checkValue(n, value);
+  if ((q.parameters ?? []).length >= PARAMETER_LIMIT) throw Error(`A design can have at most ${PARAMETER_LIMIT} parameters.`);
+  (q.parameters ??= []).push({ id: makeId(), revision: 1, name: n, value });
+  return n;
+}
+
+export type RoomInput = { levelId: string; origin: Point; widthName: string; width: number; depthName: string; depth: number };
+/** Four walls in a rectangle at the origin, whose width and depth are parameters. An existing parameter is used as it is (its value, not the one given). */
+export function addRectangleRoom(p: ArchitectProject, input: RoomInput, makeId: () => string = uuid): { project: ArchitectProject; constraintId: string; wallIds: string[] } {
+  if (!p.levels.some((l) => l.id === input.levelId)) throw Error("Choose a level of the design to put the room on.");
+  if (input.origin.length !== 2 || !input.origin.every(Number.isFinite)) throw Error("Give the room's corner as two numbers.");
+  if (input.widthName.trim().toLowerCase() === input.depthName.trim().toLowerCase()) throw Error("The width and the depth need two different parameters.");
+  if ((p.constraints ?? []).length >= CONSTRAINT_LIMIT) throw Error(`A design can have at most ${CONSTRAINT_LIMIT} constraints.`);
+  const q = structuredClone(p);
+  const widthParam = parameterFor(q, input.widthName, input.width, makeId), depthParam = parameterFor(q, input.depthName, input.depth, makeId);
+  const wallIds: string[] = [];
+  for (let i = 0; i < 4; i++) {
+    const w = newWall(q, input.levelId, [0, 0], [1, 0], defaultLayers());
+    w.id = makeId();
+    q.walls.push(w);
+    wallIds.push(w.id);
+  }
+  const constraintId = makeId();
+  (q.constraints ??= []).push({ id: constraintId, revision: 1, kind: "rectangle", levelId: input.levelId, origin: [input.origin[0], input.origin[1]], widthParam, depthParam, wallIds: wallIds as [string, string, string, string] });
+  regenerate(q);
+  return { project: revise(p, q), constraintId, wallIds };
+}
+
+export type OffsetInput = { baseWallId: string; distanceName: string; distance: number; side: "left" | "right" };
+/** A new wall parallel to a base wall at the distance a parameter gives, on its left or right as seen on the plan from the base wall's start to its end. */
+export function addOffsetWall(p: ArchitectProject, input: OffsetInput, makeId: () => string = uuid): { project: ArchitectProject; wallId: string; constraintId: string } {
+  const base = p.walls.find((w) => w.id === input.baseWallId);
+  if (!base) throw Error("Select the wall to offset from.");
+  if (input.side !== "left" && input.side !== "right") throw Error("Choose the left or the right of the base wall.");
+  if ((p.constraints ?? []).length >= CONSTRAINT_LIMIT) throw Error(`A design can have at most ${CONSTRAINT_LIMIT} constraints.`);
+  const q = structuredClone(p);
+  const distanceParam = parameterFor(q, input.distanceName, input.distance, makeId);
+  const wall = newWall(q, base.levelId, [0, 0], [1, 0], base.layers.map((l) => ({ ...structuredClone(l), id: makeId() })));
+  wall.id = makeId();
+  wall.height = base.height;
+  q.walls.push(wall);
+  const constraintId = makeId();
+  (q.constraints ??= []).push({ id: constraintId, revision: 1, kind: "offsetWall", levelId: base.levelId, baseWallId: base.id, wallId: wall.id, distanceParam, side: input.side });
+  regenerate(q);
+  return { project: revise(p, q), wallId: wall.id, constraintId };
+}
+/** Free the walls a constraint drives: they stay where they are, as ordinary walls. */
+export function removeConstraint(p: ArchitectProject, constraintId: string): ArchitectProject {
+  if (!(p.constraints ?? []).some((c) => c.id === constraintId)) throw Error("That constraint is not in the design.");
+  const q = structuredClone(p);
+  q.constraints = q.constraints!.filter((c) => c.id !== constraintId);
+  if (!q.constraints.length) delete q.constraints;
+  return revise(p, q);
+}

@@ -1,0 +1,42 @@
+/* The parameters panel (C-11), part of the right-hand inspector, so it is laid out for a narrow column. The base button, field and note styles come from architect.css; this only lays the panel out. */
+.arch-parameters {
+  margin: 6px 0 10px;
+}
+.arch-parameters > summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 6px 0;
+}
+.arch-parameters h3 {
+  margin: 10px 0 6px;
+  font-size: 0.95em;
+}
+.arch-parameters p {
+  margin: 4px 0 8px;
+}
+/* A parameter in the narrow column: its value field, then how many constraints use it and its delete button on one line that wraps. */
+.arch-parameters-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 4px 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--arch-line);
+}
+.arch-parameters-row .arch-field {
+  flex: 1 1 100%;
+  margin-bottom: 0;
+}
+.arch-parameters-constraints ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.arch-parameters-constraints li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--arch-line);
+}

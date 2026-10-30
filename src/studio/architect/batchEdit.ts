@@ -2,6 +2,7 @@ import { revise, type ArchitectProject } from "./model.ts";
 import { describeDesignError } from "./designProblems.ts";
 import { KIND_NAMES, SECTION_ID, collectionKey, entityLabel, groupByKind, type EntityKind } from "./selection.ts";
 import { DEFAULT_LAYER_ID, DEFAULT_LAYER_NAME, layersOf } from "./drawingLayers.ts";
+import { withoutConstraintsOn } from "./parameterSchema.ts";
 
 /**
  * C-07 and U-10: editing and deleting a selection. A batch is built as a draft of the whole design, the draft is compared with the design to say what it would change, and only then is it
@@ -71,6 +72,8 @@ export function deleteSelection(p: ArchitectProject, ids: readonly string[]): Ar
   if (q.splines) q.splines = q.splines.filter((e) => !gone.has(e.id));
   // C-10: a block instance goes with a selection that holds it (its definition stays).
   if (q.blockInstances) q.blockInstances = q.blockInstances.filter((e) => !gone.has(e.id));
+  // C-11: a constraint goes with a wall it drives or offsets from; the other walls it drove stay, as ordinary walls.
+  withoutConstraintsOn(q, gone);
   return q;
 }
 

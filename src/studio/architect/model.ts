@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { sheetReferenceSchema, validateSheetReferences } from "./sheetReferenceSchema.ts";
 import { blockDefinitionSchema, blockInstanceSchema, validateBlocks } from "./blockSchema.ts";
+import { PARAMETER_LIMIT, CONSTRAINT_LIMIT, constraintSchema, parameterSchema, settleConstraints, validateParameters, withoutConstraintsOn } from "./parameterSchema.ts";
 import { sheetLayoutSchema, authoredSheetSetSchema, validateAuthoredSheets } from "./authoredSheetSet.ts";
 import { issueRecordSchema, type IssueRecord, type IssuedSheetRecord } from "./issueHistory.ts";
 import { alterationDraftRecordSchema } from "./alterationDraftSchema.ts";
@@ -186,6 +187,9 @@ const schema = z
     // C-10: block definitions (named sets of drafted shapes around a base point, with attributes) and their instances on a level. Optional so earlier records stay valid.
     blockDefinitions: z.array(blockDefinitionSchema).max(200).optional(),
     blockInstances: z.array(blockInstanceSchema).max(2000).optional(),
+    // C-11: named driving dimensions and the constraints that let them drive walls (see parameterSchema.ts).
+    parameters: z.array(parameterSchema).max(PARAMETER_LIMIT).optional(),
+    constraints: z.array(constraintSchema).max(CONSTRAINT_LIMIT).optional(),
     grids: z
       .array(
         z
@@ -407,6 +411,7 @@ export function validateProject(value: unknown): ArchitectProject {
   validateAuthoredSheets(p);
   validateSheetReferences(p.sheetReferences);
   validateBlocks(p.blockDefinitions, p.blockInstances);
+  validateParameters(p);
   if (new Set((p.calloutPlacements ?? []).map((c) => c.referenceId)).size !== (p.calloutPlacements ?? []).length)
     throw Error("A cross-sheet reference can be placed on its sheet only once.");
   validateAlterationDrafts(p);
@@ -522,11 +527,13 @@ export function newWall(
  * which put an earlier state back whatever the layers say now.
  */
 export function revise(previous: ArchitectProject, draft: ArchitectProject, options: { ignoreLocks?: boolean } = {}) {
+  const p = structuredClone(draft);
+  // C-11: a wall a constraint drives follows what it depends on, or the edit of its ends is refused (before the locks are looked at, so a wall that would move on a locked layer is refused too).
+  settleConstraints(previous, p);
   if (!options.ignoreLocks) {
-    const refused = lockedViolations(previous, draft);
+    const refused = lockedViolations(previous, p);
     if (refused.length) throw Error(describeLockedViolations(refused));
   }
-  const p = structuredClone(draft);
   p.id = previous.id;
   p.revision = previous.revision + 1;
   for (const key of [
@@ -549,7 +556,7 @@ export function revise(previous: ArchitectProject, draft: ArchitectProject, opti
           : old.revision + 1
         : 1;
     }
-  for (const key of ["polylines", "splines", "blockInstances", "blockDefinitions"] as const)
+  for (const key of ["polylines", "splines", "blockInstances", "blockDefinitions", "parameters", "constraints"] as const)
     for (const e of (p[key] ?? []) as { id: string; revision: number }[]) {
       const old = (previous[key] as { id: string; revision: number }[] | undefined)?.find((o) => o.id === e.id);
       e.revision = old ? (JSON.stringify({ ...old, revision: 0 }) === JSON.stringify({ ...e, revision: 0 }) ? old.revision : old.revision + 1) : 1;
@@ -567,6 +574,7 @@ export function removeEntity(p: ArchitectProject, id: string) {
   if (q.polylines) q.polylines = q.polylines.filter((e) => e.id !== id);
   if (q.splines) q.splines = q.splines.filter((e) => e.id !== id);
   if (q.blockInstances) q.blockInstances = q.blockInstances.filter((e) => e.id !== id);
+  withoutConstraintsOn(q, new Set([id]));
   return revise(p, q);
 }
 export function demonstration(projectId: string) {

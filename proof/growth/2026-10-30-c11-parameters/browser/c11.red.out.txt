@@ -1,0 +1,205 @@
+  FAIL the four walls run corner to corner at the places the rule gives: (11000, 0), (15200, 0), (15200, 3000), (11000, 3000): [[[11000,0],[15200,0]],[[15200,0],[15200,3000]],[[15200,3000],[11000,3001]],[[11000,3001],[11000,0]]]
+  FAIL Width set to 5000 and Enter moves the walls it drives in the same step: the room is 5000 by 3000 at the same corner: [[[11000,0],[16000,0]],[[16000,0],[16000,3000]],[[16000,3000],[11000,3001]],[[11000,3001],[11000,0]]]
+  FAIL Undo names the step (change parameters) and puts Width back to 4200 with the walls: "Undo: change parameters"
+  FAIL a Width of 3000 would put the door outside its wall: refused in a sentence naming the door and the wall, and the design is unchanged: "Making Width 3000 mm would put D03 outside Wall 6: it needs the wall from 3050 mm to 3950 mm and the wall would be 3000 mm long. Move or narrow D03 first. What you typed is still in the box."
+  FAIL another change accepted (Depth 3200) puts the stored 4200 back in the Width box, no longer invalid, and the refusal is gone: {"box":{"value":"4200","invalid":null,"describedBy":""},"alerts":""}
+  FAIL a Width of 6000 is accepted and the door keeps its place along its wall: 3500
+  FAIL after a reload the saved design still holds the parameters and the constraint, and the room is where the parameters put it
+RED  desktop-1280x800/room (the room's last corner is one millimetre off): 6/13 checks held
+       - the four walls run corner to corner at the places the rule gives: (11000, 0), (15200, 0), (15200, 3000), (11000, 3000)
+       - Width set to 5000 and Enter moves the walls it drives in the same step: the room is 5000 by 3000 at the same corner
+       - Undo names the step (change parameters) and puts Width back to 4200 with the walls
+       - a Width of 3000 would put the door outside its wall: refused in a sentence naming the door and the wall, and the design is unchanged
+       - another change accepted (Depth 3200) puts the stored 4200 back in the Width box, no longer invalid, and the refusal is gone
+       - a Width of 6000 is accepted and the door keeps its place along its wall
+       - after a reload the saved design still holds the parameters and the constraint, and the room is where the parameters put it
+  FAIL the four walls run corner to corner at the places the rule gives: (11000, 0), (15200, 0), (15200, 3000), (11000, 3000): [[[11000,0],[15200,0]],[[15200,0],[15200,3000]],[[15200,3000],[11000,3001]],[[11000,3001],[11000,0]]]
+  FAIL Width set to 5000 and Enter moves the walls it drives in the same step: the room is 5000 by 3000 at the same corner: [[[11000,0],[16000,0]],[[16000,0],[16000,3000]],[[16000,3000],[11000,3001]],[[11000,3001],[11000,0]]]
+  FAIL Undo names the step (change parameters) and puts Width back to 4200 with the walls: "Undo: change parameters"
+  FAIL a Width of 3000 would put the door outside its wall: refused in a sentence naming the door and the wall, and the design is unchanged: "Making Width 3000 mm would put D03 outside Wall 6: it needs the wall from 3050 mm to 3950 mm and the wall would be 3000 mm long. Move or narrow D03 first. What you typed is still in the box."
+  FAIL another change accepted (Depth 3200) puts the stored 4200 back in the Width box, no longer invalid, and the refusal is gone: {"box":{"value":"4200","invalid":null,"describedBy":""},"alerts":""}
+  FAIL a Width of 6000 is accepted and the door keeps its place along its wall: 3500
+  FAIL after a reload the saved design still holds the parameters and the constraint, and the room is where the parameters put it
+RED  tablet-834x1112/room (the room's last corner is one millimetre off): 6/13 checks held
+       - the four walls run corner to corner at the places the rule gives: (11000, 0), (15200, 0), (15200, 3000), (11000, 3000)
+       - Width set to 5000 and Enter moves the walls it drives in the same step: the room is 5000 by 3000 at the same corner
+       - Undo names the step (change parameters) and puts Width back to 4200 with the walls
+       - a Width of 3000 would put the door outside its wall: refused in a sentence naming the door and the wall, and the design is unchanged
+       - another change accepted (Depth 3200) puts the stored 4200 back in the Width box, no longer invalid, and the refusal is gone
+       - a Width of 6000 is accepted and the door keeps its place along its wall
+       - after a reload the saved design still holds the parameters and the constraint, and the room is where the parameters put it
+  FAIL a Width of 3000 would put the door outside its wall: refused in a sentence naming the door and the wall, and the design is unchanged: "Opening must fit within its host wall. What you typed is still in the box."
+  FAIL the refused 3000 stays in the Width box marked as not taken: the box is invalid, described by the refusal, and the sentence says what was typed is still in the box: {"value":"3000","invalid":"true","describedBy":"Opening must fit within its host wall. What you typed is still in the box."}
+RED  desktop-1280x800/room (a width that puts a door outside its wall is not named): 11/13 checks held
+       - a Width of 3000 would put the door outside its wall: refused in a sentence naming the door and the wall, and the design is unchanged
+       - the refused 3000 stays in the Width box marked as not taken: the box is invalid, described by the refusal, and the sentence says what was typed is still in the box
+  FAIL a Width of 3000 would put the door outside its wall: refused in a sentence naming the door and the wall, and the design is unchanged: "Opening must fit within its host wall. What you typed is still in the box."
+  FAIL the refused 3000 stays in the Width box marked as not taken: the box is invalid, described by the refusal, and the sentence says what was typed is still in the box: {"value":"3000","invalid":"true","describedBy":"Opening must fit within its host wall. What you typed is still in the box."}
+RED  tablet-834x1112/room (a width that puts a door outside its wall is not named): 11/13 checks held
+       - a Width of 3000 would put the door outside its wall: refused in a sentence naming the door and the wall, and the design is unchanged
+       - the refused 3000 stays in the Width box marked as not taken: the box is invalid, described by the refusal, and the sentence says what was typed is still in the box
+  FAIL Width set to 5000 and Enter moves the walls it drives in the same step: the room is 5000 by 3000 at the same corner: [[[11000,0],[16001,0]],[[16001,0],[16001,3000]],[[16001,3000],[11000,3000]],[[11000,3000],[11000,0]]]
+  FAIL a Width of 3000 would put the door outside its wall: refused in a sentence naming the door and the wall, and the design is unchanged: "Making Width 3001 mm would put D03 outside Wall 6: it needs the wall from 3050 mm to 3950 mm and the wall would be 3001 mm long. Move or narrow D03 first. What you typed is still in the box."
+  FAIL the refused 3000 stays in the Width box marked as not taken: the box is invalid, described by the refusal, and the sentence says what was typed is still in the box: {"value":"3000","invalid":"true","describedBy":"Making Width 3001 mm would put D03 outside Wall 6: it needs the wall from 3050 mm to 3950 mm and the wall would be 3001 mm long. Move or narrow D03 first. What you typed is still in the box."}
+  FAIL another change accepted (Depth 3200) puts the stored 4200 back in the Width box, no longer invalid, and the refusal is gone: {"box":{"value":"4200","invalid":null,"describedBy":""},"alerts":""}
+  FAIL a Width of 6000 is accepted and the door keeps its place along its wall: 3500
+  FAIL after a reload the saved design still holds the parameters and the constraint, and the room is where the parameters put it
+RED  desktop-1280x800/room (a parameter's value is stored with a millimetre added): 7/13 checks held
+       - Width set to 5000 and Enter moves the walls it drives in the same step: the room is 5000 by 3000 at the same corner
+       - a Width of 3000 would put the door outside its wall: refused in a sentence naming the door and the wall, and the design is unchanged
+       - the refused 3000 stays in the Width box marked as not taken: the box is invalid, described by the refusal, and the sentence says what was typed is still in the box
+       - another change accepted (Depth 3200) puts the stored 4200 back in the Width box, no longer invalid, and the refusal is gone
+       - a Width of 6000 is accepted and the door keeps its place along its wall
+       - after a reload the saved design still holds the parameters and the constraint, and the room is where the parameters put it
+  FAIL Width set to 5000 and Enter moves the walls it drives in the same step: the room is 5000 by 3000 at the same corner: [[[11000,0],[16001,0]],[[16001,0],[16001,3000]],[[16001,3000],[11000,3000]],[[11000,3000],[11000,0]]]
+  FAIL a Width of 3000 would put the door outside its wall: refused in a sentence naming the door and the wall, and the design is unchanged: "Making Width 3001 mm would put D03 outside Wall 6: it needs the wall from 3050 mm to 3950 mm and the wall would be 3001 mm long. Move or narrow D03 first. What you typed is still in the box."
+  FAIL the refused 3000 stays in the Width box marked as not taken: the box is invalid, described by the refusal, and the sentence says what was typed is still in the box: {"value":"3000","invalid":"true","describedBy":"Making Width 3001 mm would put D03 outside Wall 6: it needs the wall from 3050 mm to 3950 mm and the wall would be 3001 mm long. Move or narrow D03 first. What you typed is still in the box."}
+  FAIL another change accepted (Depth 3200) puts the stored 4200 back in the Width box, no longer invalid, and the refusal is gone: {"box":{"value":"4200","invalid":null,"describedBy":""},"alerts":""}
+  FAIL a Width of 6000 is accepted and the door keeps its place along its wall: 3500
+  FAIL after a reload the saved design still holds the parameters and the constraint, and the room is where the parameters put it
+RED  tablet-834x1112/room (a parameter's value is stored with a millimetre added): 7/13 checks held
+       - Width set to 5000 and Enter moves the walls it drives in the same step: the room is 5000 by 3000 at the same corner
+       - a Width of 3000 would put the door outside its wall: refused in a sentence naming the door and the wall, and the design is unchanged
+       - the refused 3000 stays in the Width box marked as not taken: the box is invalid, described by the refusal, and the sentence says what was typed is still in the box
+       - another change accepted (Depth 3200) puts the stored 4200 back in the Width box, no longer invalid, and the refusal is gone
+       - a Width of 6000 is accepted and the door keeps its place along its wall
+       - after a reload the saved design still holds the parameters and the constraint, and the room is where the parameters put it
+  FAIL the refused 3000 stays in the Width box marked as not taken: the box is invalid, described by the refusal, and the sentence says what was typed is still in the box: {"value":"3000","invalid":null,"describedBy":"Making Width 3000 mm would put D03 outside Wall 6: it needs the wall from 3050 mm to 3950 mm and the wall would be 3000 mm long. Move or narrow D03 first. What you typed is still in the box."}
+RED  desktop-1280x800/room (a refused value is not marked in its box): 12/13 checks held
+       - the refused 3000 stays in the Width box marked as not taken: the box is invalid, described by the refusal, and the sentence says what was typed is still in the box
+  FAIL the refused 3000 stays in the Width box marked as not taken: the box is invalid, described by the refusal, and the sentence says what was typed is still in the box: {"value":"3000","invalid":null,"describedBy":"Making Width 3000 mm would put D03 outside Wall 6: it needs the wall from 3050 mm to 3950 mm and the wall would be 3000 mm long. Move or narrow D03 first. What you typed is still in the box."}
+RED  tablet-834x1112/room (a refused value is not marked in its box): 12/13 checks held
+       - the refused 3000 stays in the Width box marked as not taken: the box is invalid, described by the refusal, and the sentence says what was typed is still in the box
+  FAIL the refused 3000 stays in the Width box marked as not taken: the box is invalid, described by the refusal, and the sentence says what was typed is still in the box: {"value":"3000","invalid":"true","describedBy":"Making Width 3000 mm would put D03 outside Wall 6: it needs the wall from 3050 mm to 3950 mm and the wall would be 3000 mm long. Move or narrow D03 first."}
+RED  desktop-1280x800/room (the refusal does not say the typed value is still in the box): 12/13 checks held
+       - the refused 3000 stays in the Width box marked as not taken: the box is invalid, described by the refusal, and the sentence says what was typed is still in the box
+  FAIL the refused 3000 stays in the Width box marked as not taken: the box is invalid, described by the refusal, and the sentence says what was typed is still in the box: {"value":"3000","invalid":"true","describedBy":"Making Width 3000 mm would put D03 outside Wall 6: it needs the wall from 3050 mm to 3950 mm and the wall would be 3000 mm long. Move or narrow D03 first."}
+RED  tablet-834x1112/room (the refusal does not say the typed value is still in the box): 12/13 checks held
+       - the refused 3000 stays in the Width box marked as not taken: the box is invalid, described by the refusal, and the sentence says what was typed is still in the box
+  FAIL another change accepted (Depth 3200) puts the stored 4200 back in the Width box, no longer invalid, and the refusal is gone: {"box":{"value":"3000","invalid":null,"describedBy":""},"alerts":""}
+RED  desktop-1280x800/room (a refused value stays in its box after another change): 12/13 checks held
+       - another change accepted (Depth 3200) puts the stored 4200 back in the Width box, no longer invalid, and the refusal is gone
+  FAIL another change accepted (Depth 3200) puts the stored 4200 back in the Width box, no longer invalid, and the refusal is gone: {"box":{"value":"3000","invalid":null,"describedBy":""},"alerts":""}
+RED  tablet-834x1112/room (a refused value stays in its box after another change): 12/13 checks held
+       - another change accepted (Depth 3200) puts the stored 4200 back in the Width box, no longer invalid, and the refusal is gone
+  FAIL Undo names the step (change parameters) and puts Width back to 4200 with the walls: "Undo: change design settings"
+RED  desktop-1280x800/room (Undo does not name a change of parameters): 12/13 checks held
+       - Undo names the step (change parameters) and puts Width back to 4200 with the walls
+  FAIL Undo names the step (change parameters) and puts Width back to 4200 with the walls: "Undo: change design settings"
+RED  tablet-834x1112/room (Undo does not name a change of parameters): 12/13 checks held
+       - Undo names the step (change parameters) and puts Width back to 4200 with the walls
+  FAIL the four walls run corner to corner at the places the rule gives: (11000, 0), (15200, 0), (15200, 3000), (11000, 3000): [[[11000,0],[15200,3000]],[[15200,0],[11000,3000]],[[15200,3000],[11000,0]],[[11000,3000],[15200,0]]]
+  FAIL Width set to 5000 and Enter moves the walls it drives in the same step: the room is 5000 by 3000 at the same corner: [[[11000,0],[16000,3000]],[[16000,0],[11000,3000]],[[16000,3000],[11000,0]],[[11000,3000],[16000,0]]]
+  FAIL the wall on the corner side did not move and kept its revision; the walls that moved have a new one: [2,2,2,2]
+  FAIL Undo names the step (change parameters) and puts Width back to 4200 with the walls: "Undo: change parameters"
+  FAIL a door is placed on the room's first wall near 3500 mm from its start
+  FAIL a Width of 3000 would put the door outside its wall: refused in a sentence naming the door and the wall, and the design is unchanged: "Making Width 3000 mm would put D03 outside Wall 9: it needs the wall from 4141.78 mm to 5041.78 mm and the wall would be 4242.64 mm long. Move or narrow D03 first. What you typed is still in the box."
+  FAIL another change accepted (Depth 3200) puts the stored 4200 back in the Width box, no longer invalid, and the refusal is gone: {"box":{"value":"4200","invalid":null,"describedBy":""},"alerts":""}
+  FAIL the scenario ran to its end (Cannot read properties of undefined (reading 'id'))
+RED  desktop-1280x800/room (a room's walls run to the wrong corner): 4/12 checks held
+       - the four walls run corner to corner at the places the rule gives: (11000, 0), (15200, 0), (15200, 3000), (11000, 3000)
+       - Width set to 5000 and Enter moves the walls it drives in the same step: the room is 5000 by 3000 at the same corner
+       - the wall on the corner side did not move and kept its revision; the walls that moved have a new one
+       - Undo names the step (change parameters) and puts Width back to 4200 with the walls
+       - a door is placed on the room's first wall near 3500 mm from its start
+       - a Width of 3000 would put the door outside its wall: refused in a sentence naming the door and the wall, and the design is unchanged
+       - another change accepted (Depth 3200) puts the stored 4200 back in the Width box, no longer invalid, and the refusal is gone
+       - the scenario ran to its end (Cannot read properties of undefined (reading 'id'))
+  FAIL the four walls run corner to corner at the places the rule gives: (11000, 0), (15200, 0), (15200, 3000), (11000, 3000): [[[11000,0],[15200,3000]],[[15200,0],[11000,3000]],[[15200,3000],[11000,0]],[[11000,3000],[15200,0]]]
+  FAIL Width set to 5000 and Enter moves the walls it drives in the same step: the room is 5000 by 3000 at the same corner: [[[11000,0],[16000,3000]],[[16000,0],[11000,3000]],[[16000,3000],[11000,0]],[[11000,3000],[16000,0]]]
+  FAIL the wall on the corner side did not move and kept its revision; the walls that moved have a new one: [2,2,2,2]
+  FAIL Undo names the step (change parameters) and puts Width back to 4200 with the walls: "Undo: change parameters"
+  FAIL a door is placed on the room's first wall near 3500 mm from its start
+  FAIL a Width of 3000 would put the door outside its wall: refused in a sentence naming the door and the wall, and the design is unchanged: "Making Width 3000 mm would put D03 outside Wall 9: it needs the wall from 4141.78 mm to 5041.78 mm and the wall would be 4242.64 mm long. Move or narrow D03 first. What you typed is still in the box."
+  FAIL another change accepted (Depth 3200) puts the stored 4200 back in the Width box, no longer invalid, and the refusal is gone: {"box":{"value":"4200","invalid":null,"describedBy":""},"alerts":""}
+  FAIL the scenario ran to its end (Cannot read properties of undefined (reading 'id'))
+RED  tablet-834x1112/room (a room's walls run to the wrong corner): 4/12 checks held
+       - the four walls run corner to corner at the places the rule gives: (11000, 0), (15200, 0), (15200, 3000), (11000, 3000)
+       - Width set to 5000 and Enter moves the walls it drives in the same step: the room is 5000 by 3000 at the same corner
+       - the wall on the corner side did not move and kept its revision; the walls that moved have a new one
+       - Undo names the step (change parameters) and puts Width back to 4200 with the walls
+       - a door is placed on the room's first wall near 3500 mm from its start
+       - a Width of 3000 would put the door outside its wall: refused in a sentence naming the door and the wall, and the design is unchanged
+       - another change accepted (Depth 3200) puts the stored 4200 back in the Width box, no longer invalid, and the refusal is gone
+       - the scenario ran to its end (Cannot read properties of undefined (reading 'id'))
+  FAIL typing another end Y into the driven wall is refused with the parameters named, and the wall does not move: ""
+RED  desktop-1280x800/driven (a typed end of a driven wall is quietly put back): 6/7 checks held
+       - typing another end Y into the driven wall is refused with the parameters named, and the wall does not move
+  FAIL typing another end Y into the driven wall is refused with the parameters named, and the wall does not move: ""
+RED  tablet-834x1112/driven (a typed end of a driven wall is quietly put back): 6/7 checks held
+       - typing another end Y into the driven wall is refused with the parameters named, and the wall does not move
+  FAIL Remove constraint frees the walls where they are: no constraint in the design, both parameters kept, the room as it was: {"constraints":[{"id":"580b3cc8-6cd3-4e29-af8a-fea7672e8927","revision":1,"kind":"rectangle","levelId":"10ccfd28-eac3-43cc-ac7b-a4fa1f1fb98e","origin":[11000,0],"widthParam":"Width","depthParam":"Depth","wallIds":["4d50410d-e538-4398-a8d6-58d6b7d8a2c0","e5e70686-b433-426f-8525-2feaba1b2ad0","3fd9ad92-5779-453c-8ac9-4b234dfe4ea5","b1e6558e-b9ef-495e-8ea5-10261c34f216"]}],"parameters":2}
+  FAIL the inspector no longer says the wall is driven
+  FAIL and the same typed end now moves the wall: [15200,3500]
+RED  desktop-1280x800/driven (Remove constraint does nothing): 4/7 checks held
+       - Remove constraint frees the walls where they are: no constraint in the design, both parameters kept, the room as it was
+       - the inspector no longer says the wall is driven
+       - and the same typed end now moves the wall
+  FAIL Remove constraint frees the walls where they are: no constraint in the design, both parameters kept, the room as it was: {"constraints":[{"id":"f7443573-23f6-4ddb-adba-ababa5d24d92","revision":1,"kind":"rectangle","levelId":"10508d4b-2879-4541-8b5b-fd546fdd2f5e","origin":[11000,0],"widthParam":"Width","depthParam":"Depth","wallIds":["4c5dcbd9-a2bc-48f3-a2a1-6bf852348ab5","75a883aa-36ae-43f8-ae10-e7d6457c129e","52693540-c0a0-4103-9101-55ee8d53762a","178f8fda-be41-4035-8e0e-43b2fa993a96"]}],"parameters":2}
+  FAIL the inspector no longer says the wall is driven
+  FAIL and the same typed end now moves the wall: [15200,3500]
+RED  tablet-834x1112/driven (Remove constraint does nothing): 4/7 checks held
+       - Remove constraint frees the walls where they are: no constraint in the design, both parameters kept, the room as it was
+       - the inspector no longer says the wall is driven
+       - and the same typed end now moves the wall
+  FAIL the scenario ran to its end (locator.innerText: Timeout 60000ms exceeded.)
+RED  desktop-1280x800/driven (the inspector does not say what drives a wall): 1/2 checks held
+       - the scenario ran to its end (locator.innerText: Timeout 60000ms exceeded.)
+  FAIL the scenario ran to its end (locator.innerText: Timeout 60000ms exceeded.)
+RED  tablet-834x1112/driven (the inspector does not say what drives a wall): 1/2 checks held
+       - the scenario ran to its end (locator.innerText: Timeout 60000ms exceeded.)
+  FAIL Make offset wall adds a wall and a constraint and the parameter Gap 1000; on the left of a wall running south, as seen on the plan, is the east side: x = 10000: [[8000,0],[8000,6000]]
+  FAIL Gap 1500 moves the offset wall to x = 10500: [[7500,0],[7500,6000]]
+  FAIL the base wall's end typed to 7000 moves the base wall and the offset wall follows: it now ends at (10500, 7000): [[9000,7000],[7500,7000]]
+  FAIL Undo takes both back in one step: "Undo: edit 2 walls"
+RED  desktop-1280x800/offset (an offset wall is on the wrong side): 3/7 checks held
+       - Make offset wall adds a wall and a constraint and the parameter Gap 1000; on the left of a wall running south, as seen on the plan, is the east side: x = 10000
+       - Gap 1500 moves the offset wall to x = 10500
+       - the base wall's end typed to 7000 moves the base wall and the offset wall follows: it now ends at (10500, 7000)
+       - Undo takes both back in one step
+  FAIL Make offset wall adds a wall and a constraint and the parameter Gap 1000; on the left of a wall running south, as seen on the plan, is the east side: x = 10000: [[8000,0],[8000,6000]]
+  FAIL Gap 1500 moves the offset wall to x = 10500: [[7500,0],[7500,6000]]
+  FAIL the base wall's end typed to 7000 moves the base wall and the offset wall follows: it now ends at (10500, 7000): [[9000,7000],[7500,7000]]
+  FAIL Undo takes both back in one step: "Undo: edit 2 walls"
+RED  tablet-834x1112/offset (an offset wall is on the wrong side): 3/7 checks held
+       - Make offset wall adds a wall and a constraint and the parameter Gap 1000; on the left of a wall running south, as seen on the plan, is the east side: x = 10000
+       - Gap 1500 moves the offset wall to x = 10500
+       - the base wall's end typed to 7000 moves the base wall and the offset wall follows: it now ends at (10500, 7000)
+       - Undo takes both back in one step
+  FAIL the base wall's end typed to 7000 moves the base wall and the offset wall follows: it now ends at (10500, 7000): [[9000,6000],[10500,6000]]
+  FAIL Undo takes both back in one step: "Undo: change parameters"
+RED  desktop-1280x800/offset (an offset wall does not follow its base wall): 5/7 checks held
+       - the base wall's end typed to 7000 moves the base wall and the offset wall follows: it now ends at (10500, 7000)
+       - Undo takes both back in one step
+  FAIL the base wall's end typed to 7000 moves the base wall and the offset wall follows: it now ends at (10500, 7000): [[9000,6000],[10500,6000]]
+  FAIL Undo takes both back in one step: "Undo: change parameters"
+RED  tablet-834x1112/offset (an offset wall does not follow its base wall): 5/7 checks held
+       - the base wall's end typed to 7000 moves the base wall and the offset wall follows: it now ends at (10500, 7000)
+       - Undo takes both back in one step
+  FAIL it has the base wall's height (3100, not the level's 2700) and layers, and is the selected wall, driven (the inspector says so): "This wall is driven by an offset wall: Gap to the left. Its ends follow the parameters: change them here, or remove the "
+RED  desktop-1280x800/offset (an offset wall does not take its base wall's height): 6/7 checks held
+       - it has the base wall's height (3100, not the level's 2700) and layers, and is the selected wall, driven (the inspector says so)
+  FAIL it has the base wall's height (3100, not the level's 2700) and layers, and is the selected wall, driven (the inspector says so): "This wall is driven by an offset wall: Gap to the left. Its ends follow the parameters: change them here, or remove the "
+RED  tablet-834x1112/offset (an offset wall does not take its base wall's height): 6/7 checks held
+       - it has the base wall's height (3100, not the level's 2700) and layers, and is the selected wall, driven (the inspector says so)
+  FAIL the restore preview of the design's backup names the 2 parameters and the 1 constraint it brings, and the design it would replace holds the same: {"incoming":{"parameters":"0 parameters","constraints":"0 constraints"},"current":{"parameters":"0 parameters","constraints":"0 constraints"}}
+  FAIL the backup restores the parameters and the constraint exactly, and the room is where they put it: {"revision":[2,3]}
+  FAIL the unchanged file restores the design with its parameters and constraint exactly: {}
+RED  desktop-1280x800/dxf (a design cannot hold its parameters): 2/5 checks held
+       - the restore preview of the design's backup names the 2 parameters and the 1 constraint it brings, and the design it would replace holds the same
+       - the backup restores the parameters and the constraint exactly, and the room is where they put it
+       - the unchanged file restores the design with its parameters and constraint exactly
+  FAIL the restore preview of the design's backup names the 2 parameters and the 1 constraint it brings, and the design it would replace holds the same: {"incoming":{"parameters":"0 parameters","constraints":"0 constraints"},"current":{"parameters":"0 parameters","constraints":"0 constraints"}}
+  FAIL the backup restores the parameters and the constraint exactly, and the room is where they put it: {"revision":[2,3]}
+  FAIL the unchanged file restores the design with its parameters and constraint exactly: {}
+RED  tablet-834x1112/dxf (a design cannot hold its parameters): 2/5 checks held
+       - the restore preview of the design's backup names the 2 parameters and the 1 constraint it brings, and the design it would replace holds the same
+       - the backup restores the parameters and the constraint exactly, and the room is where they put it
+       - the unchanged file restores the design with its parameters and constraint exactly
+  FAIL the restore preview of the design's backup names the 2 parameters and the 1 constraint it brings, and the design it would replace holds the same: {"incoming":{"constraints":"1 constraint"},"current":{"constraints":"1 constraint"}}
+RED  desktop-1280x800/dxf (the restore preview does not count parameters): 4/5 checks held
+       - the restore preview of the design's backup names the 2 parameters and the 1 constraint it brings, and the design it would replace holds the same
+  FAIL the restore preview of the design's backup names the 2 parameters and the 1 constraint it brings, and the design it would replace holds the same: {"incoming":{"constraints":"1 constraint"},"current":{"constraints":"1 constraint"}}
+RED  tablet-834x1112/dxf (the restore preview does not count parameters): 4/5 checks held
+       - the restore preview of the design's backup names the 2 parameters and the 1 constraint it brings, and the design it would replace holds the same
+every break was caught

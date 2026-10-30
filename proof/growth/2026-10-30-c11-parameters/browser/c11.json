@@ -1,0 +1,2737 @@
+{
+  "schema": "xray.c11-parameters.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-10-30T12:26:44.723Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "0bec18396dff4ef2fe70ddece53cc2f4960608ec",
+    "subject": "test(C-11): an offset of an offset follows a parameter in the same step; an offset wall's height is seen to come from its base wall; a changed parameter's revision",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/room",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "room",
+          "checks": [
+            {
+              "name": "before anything is made the design holds no parameters and no constraint, and the panel is closed and says so",
+              "ok": true,
+              "detail": "Parameters | 0 parameters | 0 constraints"
+            },
+            {
+              "name": "Make rectangle room adds four walls and one constraint, and creates the parameters Width 4200 and Depth 3000",
+              "ok": true,
+              "detail": {
+                "walls": 9,
+                "constraints": 1,
+                "parameters": [
+                  {
+                    "id": "147c26dc-0bdd-4e6d-aaee-e8f1b209c540",
+                    "revision": 1,
+                    "name": "Width",
+                    "value": 4200
+                  },
+                  {
+                    "id": "0580f8e0-41f9-48b9-9540-7eac1f9320ec",
+                    "revision": 1,
+                    "name": "Depth",
+                    "value": 3000
+                  }
+                ]
+              }
+            },
+            {
+              "name": "the four walls run corner to corner at the places the rule gives: (11000, 0), (15200, 0), (15200, 3000), (11000, 3000)",
+              "ok": true,
+              "detail": [
+                [
+                  [
+                    11000,
+                    0
+                  ],
+                  [
+                    15200,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    15200,
+                    0
+                  ],
+                  [
+                    15200,
+                    3000
+                  ]
+                ],
+                [
+                  [
+                    15200,
+                    3000
+                  ],
+                  [
+                    11000,
+                    3000
+                  ]
+                ],
+                [
+                  [
+                    11000,
+                    3000
+                  ],
+                  [
+                    11000,
+                    0
+                  ]
+                ]
+              ]
+            },
+            {
+              "name": "the panel says 2 parameters and 1 constraint, lists Width and Depth with one constraint each, and names the constraint",
+              "ok": true,
+              "detail": "Parameters | 2 parameters | 1 constraint A parameter is a named dimension in millimetres. A rectangle room and an offset wall can be driven by parameters: change one and the walls follow. Slabs, roofs"
+            },
+            {
+              "name": "Width set to 5000 and Enter moves the walls it drives in the same step: the room is 5000 by 3000 at the same corner",
+              "ok": true,
+              "detail": [
+                [
+                  [
+                    11000,
+                    0
+                  ],
+                  [
+                    16000,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    16000,
+                    0
+                  ],
+                  [
+                    16000,
+                    3000
+                  ]
+                ],
+                [
+                  [
+                    16000,
+                    3000
+                  ],
+                  [
+                    11000,
+                    3000
+                  ]
+                ],
+                [
+                  [
+                    11000,
+                    3000
+                  ],
+                  [
+                    11000,
+                    0
+                  ]
+                ]
+              ]
+            },
+            {
+              "name": "the wall on the corner side did not move and kept its revision; the walls that moved have a new one",
+              "ok": true,
+              "detail": [
+                2,
+                2,
+                2,
+                1
+              ]
+            },
+            {
+              "name": "Undo names the step (change parameters) and puts Width back to 4200 with the walls",
+              "ok": true,
+              "detail": "Undo: change parameters"
+            },
+            {
+              "name": "a door is placed on the room's first wall near 3500 mm from its start",
+              "ok": true,
+              "detail": {
+                "offset": 3500,
+                "width": 900,
+                "tag": "D03"
+              }
+            },
+            {
+              "name": "a Width of 3000 would put the door outside its wall: refused in a sentence naming the door and the wall, and the design is unchanged",
+              "ok": true,
+              "detail": "Making Width 3000 mm would put D03 outside Wall 6: it needs the wall from 3050 mm to 3950 mm and the wall would be 3000 mm long. Move or narrow D03 first. What you typed is still in the box."
+            },
+            {
+              "name": "the refused 3000 stays in the Width box marked as not taken: the box is invalid, described by the refusal, and the sentence says what was typed is still in the box",
+              "ok": true,
+              "detail": {
+                "value": "3000",
+                "invalid": "true",
+                "describedBy": "Making Width 3000 mm would put D03 outside Wall 6: it needs the wall from 3050 mm to 3950 mm and the wall would be 3000 mm long. Move or narrow D03 first. What you typed is still in the box."
+              }
+            },
+            {
+              "name": "another change accepted (Depth 3200) puts the stored 4200 back in the Width box, no longer invalid, and the refusal is gone",
+              "ok": true,
+              "detail": {
+                "box": {
+                  "value": "4200",
+                  "invalid": null,
+                  "describedBy": ""
+                },
+                "alerts": ""
+              }
+            },
+            {
+              "name": "a Width of 6000 is accepted and the door keeps its place along its wall",
+              "ok": true,
+              "detail": 3500
+            },
+            {
+              "name": "after a reload the saved design still holds the parameters and the constraint, and the room is where the parameters put it",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/driven",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "driven",
+          "checks": [
+            {
+              "name": "the room's right wall is selected from the Design objects list, alone",
+              "ok": true,
+              "detail": {
+                "picked": [
+                  "12f21c9f-ff98-476a-9749-987435087f53"
+                ],
+                "status": "Selected: 1 wall"
+              }
+            },
+            {
+              "name": "the inspector says what drives it: a rectangle room, Width by Depth, and offers both parameters with their values",
+              "ok": true,
+              "detail": "This wall is driven by a rectangle room: Width by Depth. Its ends follow the parameters: change them here, or remove the constraint to edit the wall freely. Wid"
+            },
+            {
+              "name": "typing another end Y into the driven wall is refused with the parameters named, and the wall does not move",
+              "ok": true,
+              "detail": "Wall 7 is driven by the parameters Width and Depth: its ends cannot be changed directly. Change the parameter, or remove the constraint to edit the wall freely. x"
+            },
+            {
+              "name": "Depth changed from the wall's own inspector moves the room: the right wall now runs 3500 mm",
+              "ok": true,
+              "detail": [
+                [
+                  [
+                    11000,
+                    0
+                  ],
+                  [
+                    15200,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    15200,
+                    0
+                  ],
+                  [
+                    15200,
+                    3500
+                  ]
+                ],
+                [
+                  [
+                    15200,
+                    3500
+                  ],
+                  [
+                    11000,
+                    3500
+                  ]
+                ],
+                [
+                  [
+                    11000,
+                    3500
+                  ],
+                  [
+                    11000,
+                    0
+                  ]
+                ]
+              ]
+            },
+            {
+              "name": "Remove constraint frees the walls where they are: no constraint in the design, both parameters kept, the room as it was",
+              "ok": true,
+              "detail": {
+                "parameters": 2
+              }
+            },
+            {
+              "name": "the inspector no longer says the wall is driven",
+              "ok": true
+            },
+            {
+              "name": "and the same typed end now moves the wall",
+              "ok": true,
+              "detail": [
+                15200,
+                4000
+              ]
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/offset",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "offset",
+          "checks": [
+            {
+              "name": "the building's right wall (9000, 0) to (9000, 6000) is selected from the Design objects list, alone",
+              "ok": true,
+              "detail": {
+                "picked": [
+                  "cbae1409-4d4d-499e-ab3f-bd59c1b4b900"
+                ],
+                "status": "Selected: 1 wall"
+              }
+            },
+            {
+              "name": "the base wall's height is typed to 3100 (the level's is 2700)",
+              "ok": true,
+              "detail": 3100
+            },
+            {
+              "name": "Make offset wall adds a wall and a constraint and the parameter Gap 1000; on the left of a wall running south, as seen on the plan, is the east side: x = 10000",
+              "ok": true,
+              "detail": [
+                [
+                  10000,
+                  0
+                ],
+                [
+                  10000,
+                  6000
+                ]
+              ]
+            },
+            {
+              "name": "it has the base wall's height (3100, not the level's 2700) and layers, and is the selected wall, driven (the inspector says so)",
+              "ok": true,
+              "detail": "This wall is driven by an offset wall: Gap to the left. Its ends follow the parameters: change them here, or remove the "
+            },
+            {
+              "name": "Gap 1500 moves the offset wall to x = 10500",
+              "ok": true,
+              "detail": [
+                [
+                  10500,
+                  0
+                ],
+                [
+                  10500,
+                  6000
+                ]
+              ]
+            },
+            {
+              "name": "the base wall's end typed to 7000 moves the base wall and the offset wall follows: it now ends at (10500, 7000)",
+              "ok": true,
+              "detail": [
+                [
+                  9000,
+                  7000
+                ],
+                [
+                  10500,
+                  7000
+                ]
+              ]
+            },
+            {
+              "name": "Undo takes both back in one step",
+              "ok": true,
+              "detail": "Undo: edit 2 walls"
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/dxf",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "dxf",
+          "checks": [
+            {
+              "name": "the restore preview of the design's backup names the 2 parameters and the 1 constraint it brings, and the design it would replace holds the same",
+              "ok": true,
+              "detail": {
+                "incoming": {
+                  "parameters": "2 parameters",
+                  "constraints": "1 constraint"
+                },
+                "current": {
+                  "parameters": "2 parameters",
+                  "constraints": "1 constraint"
+                }
+              }
+            },
+            {
+              "name": "the backup restores the parameters and the constraint exactly, and the room is where they put it",
+              "ok": true,
+              "detail": {
+                "parameters": 2,
+                "constraints": 1,
+                "revision": [
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "name": "the unchanged file restores the design with its parameters and constraint exactly",
+              "ok": true,
+              "detail": {
+                "parameters": 2,
+                "constraints": 1
+              }
+            },
+            {
+              "name": "a LINE is added to the file's ENTITIES section",
+              "ok": true
+            },
+            {
+              "name": "the changed file is read as geometry: it holds the added line, and no parameters and no constraint",
+              "ok": true,
+              "detail": {
+                "addedLine": true,
+                "lines": 487
+              }
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/room",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "room",
+          "checks": [
+            {
+              "name": "before anything is made the design holds no parameters and no constraint, and the panel is closed and says so",
+              "ok": true,
+              "detail": "Parameters | 0 parameters | 0 constraints"
+            },
+            {
+              "name": "Make rectangle room adds four walls and one constraint, and creates the parameters Width 4200 and Depth 3000",
+              "ok": true,
+              "detail": {
+                "walls": 9,
+                "constraints": 1,
+                "parameters": [
+                  {
+                    "id": "af435087-1405-4b44-ad58-a7bbbcda26e0",
+                    "revision": 1,
+                    "name": "Width",
+                    "value": 4200
+                  },
+                  {
+                    "id": "cdeffed8-45be-46fb-b550-cf8932501154",
+                    "revision": 1,
+                    "name": "Depth",
+                    "value": 3000
+                  }
+                ]
+              }
+            },
+            {
+              "name": "the four walls run corner to corner at the places the rule gives: (11000, 0), (15200, 0), (15200, 3000), (11000, 3000)",
+              "ok": true,
+              "detail": [
+                [
+                  [
+                    11000,
+                    0
+                  ],
+                  [
+                    15200,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    15200,
+                    0
+                  ],
+                  [
+                    15200,
+                    3000
+                  ]
+                ],
+                [
+                  [
+                    15200,
+                    3000
+                  ],
+                  [
+                    11000,
+                    3000
+                  ]
+                ],
+                [
+                  [
+                    11000,
+                    3000
+                  ],
+                  [
+                    11000,
+                    0
+                  ]
+                ]
+              ]
+            },
+            {
+              "name": "the panel says 2 parameters and 1 constraint, lists Width and Depth with one constraint each, and names the constraint",
+              "ok": true,
+              "detail": "Parameters | 2 parameters | 1 constraint A parameter is a named dimension in millimetres. A rectangle room and an offset wall can be driven by parameters: change one and the walls follow. Slabs, roofs"
+            },
+            {
+              "name": "Width set to 5000 and Enter moves the walls it drives in the same step: the room is 5000 by 3000 at the same corner",
+              "ok": true,
+              "detail": [
+                [
+                  [
+                    11000,
+                    0
+                  ],
+                  [
+                    16000,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    16000,
+                    0
+                  ],
+                  [
+                    16000,
+                    3000
+                  ]
+                ],
+                [
+                  [
+                    16000,
+                    3000
+                  ],
+                  [
+                    11000,
+                    3000
+                  ]
+                ],
+                [
+                  [
+                    11000,
+                    3000
+                  ],
+                  [
+                    11000,
+                    0
+                  ]
+                ]
+              ]
+            },
+            {
+              "name": "the wall on the corner side did not move and kept its revision; the walls that moved have a new one",
+              "ok": true,
+              "detail": [
+                2,
+                2,
+                2,
+                1
+              ]
+            },
+            {
+              "name": "Undo names the step (change parameters) and puts Width back to 4200 with the walls",
+              "ok": true,
+              "detail": "Undo: change parameters"
+            },
+            {
+              "name": "a door is placed on the room's first wall near 3500 mm from its start",
+              "ok": true,
+              "detail": {
+                "offset": 3500,
+                "width": 900,
+                "tag": "D03"
+              }
+            },
+            {
+              "name": "a Width of 3000 would put the door outside its wall: refused in a sentence naming the door and the wall, and the design is unchanged",
+              "ok": true,
+              "detail": "Making Width 3000 mm would put D03 outside Wall 6: it needs the wall from 3050 mm to 3950 mm and the wall would be 3000 mm long. Move or narrow D03 first. What you typed is still in the box."
+            },
+            {
+              "name": "the refused 3000 stays in the Width box marked as not taken: the box is invalid, described by the refusal, and the sentence says what was typed is still in the box",
+              "ok": true,
+              "detail": {
+                "value": "3000",
+                "invalid": "true",
+                "describedBy": "Making Width 3000 mm would put D03 outside Wall 6: it needs the wall from 3050 mm to 3950 mm and the wall would be 3000 mm long. Move or narrow D03 first. What you typed is still in the box."
+              }
+            },
+            {
+              "name": "another change accepted (Depth 3200) puts the stored 4200 back in the Width box, no longer invalid, and the refusal is gone",
+              "ok": true,
+              "detail": {
+                "box": {
+                  "value": "4200",
+                  "invalid": null,
+                  "describedBy": ""
+                },
+                "alerts": ""
+              }
+            },
+            {
+              "name": "a Width of 6000 is accepted and the door keeps its place along its wall",
+              "ok": true,
+              "detail": 3500
+            },
+            {
+              "name": "after a reload the saved design still holds the parameters and the constraint, and the room is where the parameters put it",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/driven",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "driven",
+          "checks": [
+            {
+              "name": "the room's right wall is selected from the Design objects list, alone",
+              "ok": true,
+              "detail": {
+                "picked": [
+                  "144942cd-09c9-421f-9e10-2925fecd3583"
+                ],
+                "status": "Selected: 1 wall"
+              }
+            },
+            {
+              "name": "the inspector says what drives it: a rectangle room, Width by Depth, and offers both parameters with their values",
+              "ok": true,
+              "detail": "This wall is driven by a rectangle room: Width by Depth. Its ends follow the parameters: change them here, or remove the constraint to edit the wall freely. Wid"
+            },
+            {
+              "name": "typing another end Y into the driven wall is refused with the parameters named, and the wall does not move",
+              "ok": true,
+              "detail": "Wall 7 is driven by the parameters Width and Depth: its ends cannot be changed directly. Change the parameter, or remove the constraint to edit the wall freely. x"
+            },
+            {
+              "name": "Depth changed from the wall's own inspector moves the room: the right wall now runs 3500 mm",
+              "ok": true,
+              "detail": [
+                [
+                  [
+                    11000,
+                    0
+                  ],
+                  [
+                    15200,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    15200,
+                    0
+                  ],
+                  [
+                    15200,
+                    3500
+                  ]
+                ],
+                [
+                  [
+                    15200,
+                    3500
+                  ],
+                  [
+                    11000,
+                    3500
+                  ]
+                ],
+                [
+                  [
+                    11000,
+                    3500
+                  ],
+                  [
+                    11000,
+                    0
+                  ]
+                ]
+              ]
+            },
+            {
+              "name": "Remove constraint frees the walls where they are: no constraint in the design, both parameters kept, the room as it was",
+              "ok": true,
+              "detail": {
+                "parameters": 2
+              }
+            },
+            {
+              "name": "the inspector no longer says the wall is driven",
+              "ok": true
+            },
+            {
+              "name": "and the same typed end now moves the wall",
+              "ok": true,
+              "detail": [
+                15200,
+                4000
+              ]
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/offset",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "offset",
+          "checks": [
+            {
+              "name": "the building's right wall (9000, 0) to (9000, 6000) is selected from the Design objects list, alone",
+              "ok": true,
+              "detail": {
+                "picked": [
+                  "9737a542-89ff-4ede-aa76-e66ed07c6122"
+                ],
+                "status": "Selected: 1 wall"
+              }
+            },
+            {
+              "name": "the base wall's height is typed to 3100 (the level's is 2700)",
+              "ok": true,
+              "detail": 3100
+            },
+            {
+              "name": "Make offset wall adds a wall and a constraint and the parameter Gap 1000; on the left of a wall running south, as seen on the plan, is the east side: x = 10000",
+              "ok": true,
+              "detail": [
+                [
+                  10000,
+                  0
+                ],
+                [
+                  10000,
+                  6000
+                ]
+              ]
+            },
+            {
+              "name": "it has the base wall's height (3100, not the level's 2700) and layers, and is the selected wall, driven (the inspector says so)",
+              "ok": true,
+              "detail": "This wall is driven by an offset wall: Gap to the left. Its ends follow the parameters: change them here, or remove the "
+            },
+            {
+              "name": "Gap 1500 moves the offset wall to x = 10500",
+              "ok": true,
+              "detail": [
+                [
+                  10500,
+                  0
+                ],
+                [
+                  10500,
+                  6000
+                ]
+              ]
+            },
+            {
+              "name": "the base wall's end typed to 7000 moves the base wall and the offset wall follows: it now ends at (10500, 7000)",
+              "ok": true,
+              "detail": [
+                [
+                  9000,
+                  7000
+                ],
+                [
+                  10500,
+                  7000
+                ]
+              ]
+            },
+            {
+              "name": "Undo takes both back in one step",
+              "ok": true,
+              "detail": "Undo: edit 2 walls"
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/dxf",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "dxf",
+          "checks": [
+            {
+              "name": "the restore preview of the design's backup names the 2 parameters and the 1 constraint it brings, and the design it would replace holds the same",
+              "ok": true,
+              "detail": {
+                "incoming": {
+                  "parameters": "2 parameters",
+                  "constraints": "1 constraint"
+                },
+                "current": {
+                  "parameters": "2 parameters",
+                  "constraints": "1 constraint"
+                }
+              }
+            },
+            {
+              "name": "the backup restores the parameters and the constraint exactly, and the room is where they put it",
+              "ok": true,
+              "detail": {
+                "parameters": 2,
+                "constraints": 1,
+                "revision": [
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "name": "the unchanged file restores the design with its parameters and constraint exactly",
+              "ok": true,
+              "detail": {
+                "parameters": 2,
+                "constraints": 1
+              }
+            },
+            {
+              "name": "a LINE is added to the file's ENTITIES section",
+              "ok": true
+            },
+            {
+              "name": "the changed file is read as geometry: it holds the added line, and no parameters and no constraint",
+              "ok": true,
+              "detail": {
+                "addedLine": true,
+                "lines": 487
+              }
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "file": "runs/desktop-1280x800/architect-design-parameters.dxf",
+      "bytes": 56785,
+      "what": "the DXF of the design with a rectangle room driven by Width and Depth"
+    },
+    {
+      "file": "runs/tablet-834x1112/architect-design-parameters.dxf",
+      "bytes": 56785,
+      "what": "the DXF of the design with a rectangle room driven by Width and Depth"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the Parameters panel open after Make rectangle room: Width and Depth with their values, one constraint named",
+      "file": "runs/desktop-1280x800/01-room-made.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 140266,
+      "sha256": "ce78b8b7b825721fa96573e58c0d3e3bbda61ff64aecfd5581d421d1356504f5"
+    },
+    {
+      "kind": "the room after Width 5000: the right wall and the top wall have moved, the plan draws the wider room",
+      "file": "runs/desktop-1280x800/02-room-wider.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 126536,
+      "sha256": "be57d04091c57557067664f0aca4b1163215fb035b64c1ba12f099a3b83ff089"
+    },
+    {
+      "kind": "Width 3000 refused: the sentence names the door and the wall, says how long the wall would be and that what was typed is still in the box; the Width box keeps 3000, marked invalid; the plan still draws the room 4200 wide",
+      "file": "runs/desktop-1280x800/03-door-refusal.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 140323,
+      "sha256": "14cf5331480d62b67404885b086883d86211e8b4db36c2eb4f5fa96b8cf97876"
+    },
+    {
+      "kind": "the Parameters panel open after Make rectangle room: Width and Depth with their values, one constraint named",
+      "file": "runs/tablet-834x1112/01-room-made.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 153249,
+      "sha256": "096fe653a636d0d64a6c84939dc13cc644e503fc2c9f1e0fa3892067df33c8c9"
+    },
+    {
+      "kind": "the room after Width 5000: the right wall and the top wall have moved, the plan draws the wider room",
+      "file": "runs/tablet-834x1112/02-room-wider.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 166895,
+      "sha256": "16c82455bdc6f841c641292168b218b873e1afe7af0eaafb012b274adfcbfa73"
+    },
+    {
+      "kind": "Width 3000 refused: the sentence names the door and the wall, says how long the wall would be and that what was typed is still in the box; the Width box keeps 3000, marked invalid; the plan still draws the room 4200 wide",
+      "file": "runs/tablet-834x1112/03-door-refusal.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 173240,
+      "sha256": "7783530de1aa07eedc1849039c6fd7d463e28034e6571a98bdb5e9f431085f4b"
+    },
+    {
+      "kind": "a driven wall selected: the inspector names the constraint, offers Width and Depth, and Remove constraint",
+      "file": "runs/desktop-1280x800/04-driven-wall.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 141897,
+      "sha256": "c9d3b145cb6b346b66365ea4e951a2530545116f1d636781124f821c76e7165e"
+    },
+    {
+      "kind": "a driven wall selected: the inspector names the constraint, offers Width and Depth, and Remove constraint",
+      "file": "runs/tablet-834x1112/04-driven-wall.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 157285,
+      "sha256": "6af0ca98ccaa2e4f8f9f8e32e1c0b32d9aecee8cb44be2a7d256035a351cb693"
+    },
+    {
+      "kind": "an offset wall 1500 mm east of the building's right wall, parallel and the same length",
+      "file": "runs/desktop-1280x800/05-offset-wall.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 147872,
+      "sha256": "de3b8c6510222179cacfc021c0404ed7bd7567a61b9baa999ca71cdb5621640d"
+    },
+    {
+      "kind": "an offset wall 1500 mm east of the building's right wall, parallel and the same length",
+      "file": "runs/tablet-834x1112/05-offset-wall.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 166836,
+      "sha256": "491eff65d209e760728d83c6b1b3cbd078bb2b2b02adf811ed5c97e10ca6d0e6"
+    },
+    {
+      "kind": "the design backup's restore preview: the backup to restore and the current design each hold 2 parameters and 1 constraint",
+      "file": "runs/desktop-1280x800/06-backup-preview.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 161294,
+      "sha256": "cbd1a2b7479a6289f72c08fd75148def4355e1fbd66a9264346e081a30913748"
+    },
+    {
+      "kind": "the exported and edited DXF imported: reference geometry with no parameters, the added line to the right of the room",
+      "file": "runs/desktop-1280x800/07-dxf-read-back.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 87277,
+      "sha256": "661cef8a9e29eba2c603ff35821742c7a6c9703a1d4c7a25ea5c650276aba126"
+    },
+    {
+      "kind": "the design backup's restore preview: the backup to restore and the current design each hold 2 parameters and 1 constraint",
+      "file": "runs/tablet-834x1112/06-backup-preview.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 135673,
+      "sha256": "c095ed4fecf03737e93b369b6792fce78b7557a65b87ea2b6bb4d726eed33512"
+    },
+    {
+      "kind": "the exported and edited DXF imported: reference geometry with no parameters, the added line to the right of the room",
+      "file": "runs/tablet-834x1112/07-dxf-read-back.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 110919,
+      "sha256": "f3fb95601344999646f9760b63802b15f370e7123addd33938f83628ea92a195"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/room",
+      "name": "before anything is made the design holds no parameters and no constraint, and the panel is closed and says so",
+      "ok": true,
+      "detail": "Parameters | 0 parameters | 0 constraints"
+    },
+    {
+      "run": "desktop-1280x800/room",
+      "name": "Make rectangle room adds four walls and one constraint, and creates the parameters Width 4200 and Depth 3000",
+      "ok": true,
+      "detail": {
+        "walls": 9,
+        "constraints": 1,
+        "parameters": [
+          {
+            "id": "147c26dc-0bdd-4e6d-aaee-e8f1b209c540",
+            "revision": 1,
+            "name": "Width",
+            "value": 4200
+          },
+          {
+            "id": "0580f8e0-41f9-48b9-9540-7eac1f9320ec",
+            "revision": 1,
+            "name": "Depth",
+            "value": 3000
+          }
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/room",
+      "name": "the four walls run corner to corner at the places the rule gives: (11000, 0), (15200, 0), (15200, 3000), (11000, 3000)",
+      "ok": true,
+      "detail": [
+        [
+          [
+            11000,
+            0
+          ],
+          [
+            15200,
+            0
+          ]
+        ],
+        [
+          [
+            15200,
+            0
+          ],
+          [
+            15200,
+            3000
+          ]
+        ],
+        [
+          [
+            15200,
+            3000
+          ],
+          [
+            11000,
+            3000
+          ]
+        ],
+        [
+          [
+            11000,
+            3000
+          ],
+          [
+            11000,
+            0
+          ]
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/room",
+      "name": "the panel says 2 parameters and 1 constraint, lists Width and Depth with one constraint each, and names the constraint",
+      "ok": true,
+      "detail": "Parameters | 2 parameters | 1 constraint A parameter is a named dimension in millimetres. A rectangle room and an offset wall can be driven by parameters: change one and the walls follow. Slabs, roofs"
+    },
+    {
+      "run": "desktop-1280x800/room",
+      "name": "Width set to 5000 and Enter moves the walls it drives in the same step: the room is 5000 by 3000 at the same corner",
+      "ok": true,
+      "detail": [
+        [
+          [
+            11000,
+            0
+          ],
+          [
+            16000,
+            0
+          ]
+        ],
+        [
+          [
+            16000,
+            0
+          ],
+          [
+            16000,
+            3000
+          ]
+        ],
+        [
+          [
+            16000,
+            3000
+          ],
+          [
+            11000,
+            3000
+          ]
+        ],
+        [
+          [
+            11000,
+            3000
+          ],
+          [
+            11000,
+            0
+          ]
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/room",
+      "name": "the wall on the corner side did not move and kept its revision; the walls that moved have a new one",
+      "ok": true,
+      "detail": [
+        2,
+        2,
+        2,
+        1
+      ]
+    },
+    {
+      "run": "desktop-1280x800/room",
+      "name": "Undo names the step (change parameters) and puts Width back to 4200 with the walls",
+      "ok": true,
+      "detail": "Undo: change parameters"
+    },
+    {
+      "run": "desktop-1280x800/room",
+      "name": "a door is placed on the room's first wall near 3500 mm from its start",
+      "ok": true,
+      "detail": {
+        "offset": 3500,
+        "width": 900,
+        "tag": "D03"
+      }
+    },
+    {
+      "run": "desktop-1280x800/room",
+      "name": "a Width of 3000 would put the door outside its wall: refused in a sentence naming the door and the wall, and the design is unchanged",
+      "ok": true,
+      "detail": "Making Width 3000 mm would put D03 outside Wall 6: it needs the wall from 3050 mm to 3950 mm and the wall would be 3000 mm long. Move or narrow D03 first. What you typed is still in the box."
+    },
+    {
+      "run": "desktop-1280x800/room",
+      "name": "the refused 3000 stays in the Width box marked as not taken: the box is invalid, described by the refusal, and the sentence says what was typed is still in the box",
+      "ok": true,
+      "detail": {
+        "value": "3000",
+        "invalid": "true",
+        "describedBy": "Making Width 3000 mm would put D03 outside Wall 6: it needs the wall from 3050 mm to 3950 mm and the wall would be 3000 mm long. Move or narrow D03 first. What you typed is still in the box."
+      }
+    },
+    {
+      "run": "desktop-1280x800/room",
+      "name": "another change accepted (Depth 3200) puts the stored 4200 back in the Width box, no longer invalid, and the refusal is gone",
+      "ok": true,
+      "detail": {
+        "box": {
+          "value": "4200",
+          "invalid": null,
+          "describedBy": ""
+        },
+        "alerts": ""
+      }
+    },
+    {
+      "run": "desktop-1280x800/room",
+      "name": "a Width of 6000 is accepted and the door keeps its place along its wall",
+      "ok": true,
+      "detail": 3500
+    },
+    {
+      "run": "desktop-1280x800/room",
+      "name": "after a reload the saved design still holds the parameters and the constraint, and the room is where the parameters put it",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/room",
+      "name": "before anything is made the design holds no parameters and no constraint, and the panel is closed and says so",
+      "ok": true,
+      "detail": "Parameters | 0 parameters | 0 constraints"
+    },
+    {
+      "run": "tablet-834x1112/room",
+      "name": "Make rectangle room adds four walls and one constraint, and creates the parameters Width 4200 and Depth 3000",
+      "ok": true,
+      "detail": {
+        "walls": 9,
+        "constraints": 1,
+        "parameters": [
+          {
+            "id": "af435087-1405-4b44-ad58-a7bbbcda26e0",
+            "revision": 1,
+            "name": "Width",
+            "value": 4200
+          },
+          {
+            "id": "cdeffed8-45be-46fb-b550-cf8932501154",
+            "revision": 1,
+            "name": "Depth",
+            "value": 3000
+          }
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/room",
+      "name": "the four walls run corner to corner at the places the rule gives: (11000, 0), (15200, 0), (15200, 3000), (11000, 3000)",
+      "ok": true,
+      "detail": [
+        [
+          [
+            11000,
+            0
+          ],
+          [
+            15200,
+            0
+          ]
+        ],
+        [
+          [
+            15200,
+            0
+          ],
+          [
+            15200,
+            3000
+          ]
+        ],
+        [
+          [
+            15200,
+            3000
+          ],
+          [
+            11000,
+            3000
+          ]
+        ],
+        [
+          [
+            11000,
+            3000
+          ],
+          [
+            11000,
+            0
+          ]
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/room",
+      "name": "the panel says 2 parameters and 1 constraint, lists Width and Depth with one constraint each, and names the constraint",
+      "ok": true,
+      "detail": "Parameters | 2 parameters | 1 constraint A parameter is a named dimension in millimetres. A rectangle room and an offset wall can be driven by parameters: change one and the walls follow. Slabs, roofs"
+    },
+    {
+      "run": "tablet-834x1112/room",
+      "name": "Width set to 5000 and Enter moves the walls it drives in the same step: the room is 5000 by 3000 at the same corner",
+      "ok": true,
+      "detail": [
+        [
+          [
+            11000,
+            0
+          ],
+          [
+            16000,
+            0
+          ]
+        ],
+        [
+          [
+            16000,
+            0
+          ],
+          [
+            16000,
+            3000
+          ]
+        ],
+        [
+          [
+            16000,
+            3000
+          ],
+          [
+            11000,
+            3000
+          ]
+        ],
+        [
+          [
+            11000,
+            3000
+          ],
+          [
+            11000,
+            0
+          ]
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/room",
+      "name": "the wall on the corner side did not move and kept its revision; the walls that moved have a new one",
+      "ok": true,
+      "detail": [
+        2,
+        2,
+        2,
+        1
+      ]
+    },
+    {
+      "run": "tablet-834x1112/room",
+      "name": "Undo names the step (change parameters) and puts Width back to 4200 with the walls",
+      "ok": true,
+      "detail": "Undo: change parameters"
+    },
+    {
+      "run": "tablet-834x1112/room",
+      "name": "a door is placed on the room's first wall near 3500 mm from its start",
+      "ok": true,
+      "detail": {
+        "offset": 3500,
+        "width": 900,
+        "tag": "D03"
+      }
+    },
+    {
+      "run": "tablet-834x1112/room",
+      "name": "a Width of 3000 would put the door outside its wall: refused in a sentence naming the door and the wall, and the design is unchanged",
+      "ok": true,
+      "detail": "Making Width 3000 mm would put D03 outside Wall 6: it needs the wall from 3050 mm to 3950 mm and the wall would be 3000 mm long. Move or narrow D03 first. What you typed is still in the box."
+    },
+    {
+      "run": "tablet-834x1112/room",
+      "name": "the refused 3000 stays in the Width box marked as not taken: the box is invalid, described by the refusal, and the sentence says what was typed is still in the box",
+      "ok": true,
+      "detail": {
+        "value": "3000",
+        "invalid": "true",
+        "describedBy": "Making Width 3000 mm would put D03 outside Wall 6: it needs the wall from 3050 mm to 3950 mm and the wall would be 3000 mm long. Move or narrow D03 first. What you typed is still in the box."
+      }
+    },
+    {
+      "run": "tablet-834x1112/room",
+      "name": "another change accepted (Depth 3200) puts the stored 4200 back in the Width box, no longer invalid, and the refusal is gone",
+      "ok": true,
+      "detail": {
+        "box": {
+          "value": "4200",
+          "invalid": null,
+          "describedBy": ""
+        },
+        "alerts": ""
+      }
+    },
+    {
+      "run": "tablet-834x1112/room",
+      "name": "a Width of 6000 is accepted and the door keeps its place along its wall",
+      "ok": true,
+      "detail": 3500
+    },
+    {
+      "run": "tablet-834x1112/room",
+      "name": "after a reload the saved design still holds the parameters and the constraint, and the room is where the parameters put it",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/driven",
+      "name": "the room's right wall is selected from the Design objects list, alone",
+      "ok": true,
+      "detail": {
+        "picked": [
+          "12f21c9f-ff98-476a-9749-987435087f53"
+        ],
+        "status": "Selected: 1 wall"
+      }
+    },
+    {
+      "run": "desktop-1280x800/driven",
+      "name": "the inspector says what drives it: a rectangle room, Width by Depth, and offers both parameters with their values",
+      "ok": true,
+      "detail": "This wall is driven by a rectangle room: Width by Depth. Its ends follow the parameters: change them here, or remove the constraint to edit the wall freely. Wid"
+    },
+    {
+      "run": "desktop-1280x800/driven",
+      "name": "typing another end Y into the driven wall is refused with the parameters named, and the wall does not move",
+      "ok": true,
+      "detail": "Wall 7 is driven by the parameters Width and Depth: its ends cannot be changed directly. Change the parameter, or remove the constraint to edit the wall freely. x"
+    },
+    {
+      "run": "desktop-1280x800/driven",
+      "name": "Depth changed from the wall's own inspector moves the room: the right wall now runs 3500 mm",
+      "ok": true,
+      "detail": [
+        [
+          [
+            11000,
+            0
+          ],
+          [
+            15200,
+            0
+          ]
+        ],
+        [
+          [
+            15200,
+            0
+          ],
+          [
+            15200,
+            3500
+          ]
+        ],
+        [
+          [
+            15200,
+            3500
+          ],
+          [
+            11000,
+            3500
+          ]
+        ],
+        [
+          [
+            11000,
+            3500
+          ],
+          [
+            11000,
+            0
+          ]
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/driven",
+      "name": "Remove constraint frees the walls where they are: no constraint in the design, both parameters kept, the room as it was",
+      "ok": true,
+      "detail": {
+        "parameters": 2
+      }
+    },
+    {
+      "run": "desktop-1280x800/driven",
+      "name": "the inspector no longer says the wall is driven",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/driven",
+      "name": "and the same typed end now moves the wall",
+      "ok": true,
+      "detail": [
+        15200,
+        4000
+      ]
+    },
+    {
+      "run": "tablet-834x1112/driven",
+      "name": "the room's right wall is selected from the Design objects list, alone",
+      "ok": true,
+      "detail": {
+        "picked": [
+          "144942cd-09c9-421f-9e10-2925fecd3583"
+        ],
+        "status": "Selected: 1 wall"
+      }
+    },
+    {
+      "run": "tablet-834x1112/driven",
+      "name": "the inspector says what drives it: a rectangle room, Width by Depth, and offers both parameters with their values",
+      "ok": true,
+      "detail": "This wall is driven by a rectangle room: Width by Depth. Its ends follow the parameters: change them here, or remove the constraint to edit the wall freely. Wid"
+    },
+    {
+      "run": "tablet-834x1112/driven",
+      "name": "typing another end Y into the driven wall is refused with the parameters named, and the wall does not move",
+      "ok": true,
+      "detail": "Wall 7 is driven by the parameters Width and Depth: its ends cannot be changed directly. Change the parameter, or remove the constraint to edit the wall freely. x"
+    },
+    {
+      "run": "tablet-834x1112/driven",
+      "name": "Depth changed from the wall's own inspector moves the room: the right wall now runs 3500 mm",
+      "ok": true,
+      "detail": [
+        [
+          [
+            11000,
+            0
+          ],
+          [
+            15200,
+            0
+          ]
+        ],
+        [
+          [
+            15200,
+            0
+          ],
+          [
+            15200,
+            3500
+          ]
+        ],
+        [
+          [
+            15200,
+            3500
+          ],
+          [
+            11000,
+            3500
+          ]
+        ],
+        [
+          [
+            11000,
+            3500
+          ],
+          [
+            11000,
+            0
+          ]
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/driven",
+      "name": "Remove constraint frees the walls where they are: no constraint in the design, both parameters kept, the room as it was",
+      "ok": true,
+      "detail": {
+        "parameters": 2
+      }
+    },
+    {
+      "run": "tablet-834x1112/driven",
+      "name": "the inspector no longer says the wall is driven",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/driven",
+      "name": "and the same typed end now moves the wall",
+      "ok": true,
+      "detail": [
+        15200,
+        4000
+      ]
+    },
+    {
+      "run": "desktop-1280x800/offset",
+      "name": "the building's right wall (9000, 0) to (9000, 6000) is selected from the Design objects list, alone",
+      "ok": true,
+      "detail": {
+        "picked": [
+          "cbae1409-4d4d-499e-ab3f-bd59c1b4b900"
+        ],
+        "status": "Selected: 1 wall"
+      }
+    },
+    {
+      "run": "desktop-1280x800/offset",
+      "name": "the base wall's height is typed to 3100 (the level's is 2700)",
+      "ok": true,
+      "detail": 3100
+    },
+    {
+      "run": "desktop-1280x800/offset",
+      "name": "Make offset wall adds a wall and a constraint and the parameter Gap 1000; on the left of a wall running south, as seen on the plan, is the east side: x = 10000",
+      "ok": true,
+      "detail": [
+        [
+          10000,
+          0
+        ],
+        [
+          10000,
+          6000
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/offset",
+      "name": "it has the base wall's height (3100, not the level's 2700) and layers, and is the selected wall, driven (the inspector says so)",
+      "ok": true,
+      "detail": "This wall is driven by an offset wall: Gap to the left. Its ends follow the parameters: change them here, or remove the "
+    },
+    {
+      "run": "desktop-1280x800/offset",
+      "name": "Gap 1500 moves the offset wall to x = 10500",
+      "ok": true,
+      "detail": [
+        [
+          10500,
+          0
+        ],
+        [
+          10500,
+          6000
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/offset",
+      "name": "the base wall's end typed to 7000 moves the base wall and the offset wall follows: it now ends at (10500, 7000)",
+      "ok": true,
+      "detail": [
+        [
+          9000,
+          7000
+        ],
+        [
+          10500,
+          7000
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/offset",
+      "name": "Undo takes both back in one step",
+      "ok": true,
+      "detail": "Undo: edit 2 walls"
+    },
+    {
+      "run": "tablet-834x1112/offset",
+      "name": "the building's right wall (9000, 0) to (9000, 6000) is selected from the Design objects list, alone",
+      "ok": true,
+      "detail": {
+        "picked": [
+          "9737a542-89ff-4ede-aa76-e66ed07c6122"
+        ],
+        "status": "Selected: 1 wall"
+      }
+    },
+    {
+      "run": "tablet-834x1112/offset",
+      "name": "the base wall's height is typed to 3100 (the level's is 2700)",
+      "ok": true,
+      "detail": 3100
+    },
+    {
+      "run": "tablet-834x1112/offset",
+      "name": "Make offset wall adds a wall and a constraint and the parameter Gap 1000; on the left of a wall running south, as seen on the plan, is the east side: x = 10000",
+      "ok": true,
+      "detail": [
+        [
+          10000,
+          0
+        ],
+        [
+          10000,
+          6000
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/offset",
+      "name": "it has the base wall's height (3100, not the level's 2700) and layers, and is the selected wall, driven (the inspector says so)",
+      "ok": true,
+      "detail": "This wall is driven by an offset wall: Gap to the left. Its ends follow the parameters: change them here, or remove the "
+    },
+    {
+      "run": "tablet-834x1112/offset",
+      "name": "Gap 1500 moves the offset wall to x = 10500",
+      "ok": true,
+      "detail": [
+        [
+          10500,
+          0
+        ],
+        [
+          10500,
+          6000
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/offset",
+      "name": "the base wall's end typed to 7000 moves the base wall and the offset wall follows: it now ends at (10500, 7000)",
+      "ok": true,
+      "detail": [
+        [
+          9000,
+          7000
+        ],
+        [
+          10500,
+          7000
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/offset",
+      "name": "Undo takes both back in one step",
+      "ok": true,
+      "detail": "Undo: edit 2 walls"
+    },
+    {
+      "run": "desktop-1280x800/dxf",
+      "name": "the restore preview of the design's backup names the 2 parameters and the 1 constraint it brings, and the design it would replace holds the same",
+      "ok": true,
+      "detail": {
+        "incoming": {
+          "parameters": "2 parameters",
+          "constraints": "1 constraint"
+        },
+        "current": {
+          "parameters": "2 parameters",
+          "constraints": "1 constraint"
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/dxf",
+      "name": "the backup restores the parameters and the constraint exactly, and the room is where they put it",
+      "ok": true,
+      "detail": {
+        "parameters": 2,
+        "constraints": 1,
+        "revision": [
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/dxf",
+      "name": "the unchanged file restores the design with its parameters and constraint exactly",
+      "ok": true,
+      "detail": {
+        "parameters": 2,
+        "constraints": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/dxf",
+      "name": "a LINE is added to the file's ENTITIES section",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/dxf",
+      "name": "the changed file is read as geometry: it holds the added line, and no parameters and no constraint",
+      "ok": true,
+      "detail": {
+        "addedLine": true,
+        "lines": 487
+      }
+    },
+    {
+      "run": "tablet-834x1112/dxf",
+      "name": "the restore preview of the design's backup names the 2 parameters and the 1 constraint it brings, and the design it would replace holds the same",
+      "ok": true,
+      "detail": {
+        "incoming": {
+          "parameters": "2 parameters",
+          "constraints": "1 constraint"
+        },
+        "current": {
+          "parameters": "2 parameters",
+          "constraints": "1 constraint"
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/dxf",
+      "name": "the backup restores the parameters and the constraint exactly, and the room is where they put it",
+      "ok": true,
+      "detail": {
+        "parameters": 2,
+        "constraints": 1,
+        "revision": [
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/dxf",
+      "name": "the unchanged file restores the design with its parameters and constraint exactly",
+      "ok": true,
+      "detail": {
+        "parameters": 2,
+        "constraints": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112/dxf",
+      "name": "a LINE is added to the file's ENTITIES section",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/dxf",
+      "name": "the changed file is read as geometry: it holds the added line, and no parameters and no constraint",
+      "ok": true,
+      "detail": {
+        "addedLine": true,
+        "lines": 487
+      }
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/room",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "room",
+      "checks": [
+        {
+          "name": "before anything is made the design holds no parameters and no constraint, and the panel is closed and says so",
+          "ok": true,
+          "detail": "Parameters | 0 parameters | 0 constraints"
+        },
+        {
+          "name": "Make rectangle room adds four walls and one constraint, and creates the parameters Width 4200 and Depth 3000",
+          "ok": true,
+          "detail": {
+            "walls": 9,
+            "constraints": 1,
+            "parameters": [
+              {
+                "id": "147c26dc-0bdd-4e6d-aaee-e8f1b209c540",
+                "revision": 1,
+                "name": "Width",
+                "value": 4200
+              },
+              {
+                "id": "0580f8e0-41f9-48b9-9540-7eac1f9320ec",
+                "revision": 1,
+                "name": "Depth",
+                "value": 3000
+              }
+            ]
+          }
+        },
+        {
+          "name": "the four walls run corner to corner at the places the rule gives: (11000, 0), (15200, 0), (15200, 3000), (11000, 3000)",
+          "ok": true,
+          "detail": [
+            [
+              [
+                11000,
+                0
+              ],
+              [
+                15200,
+                0
+              ]
+            ],
+            [
+              [
+                15200,
+                0
+              ],
+              [
+                15200,
+                3000
+              ]
+            ],
+            [
+              [
+                15200,
+                3000
+              ],
+              [
+                11000,
+                3000
+              ]
+            ],
+            [
+              [
+                11000,
+                3000
+              ],
+              [
+                11000,
+                0
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "the panel says 2 parameters and 1 constraint, lists Width and Depth with one constraint each, and names the constraint",
+          "ok": true,
+          "detail": "Parameters | 2 parameters | 1 constraint A parameter is a named dimension in millimetres. A rectangle room and an offset wall can be driven by parameters: change one and the walls follow. Slabs, roofs"
+        },
+        {
+          "name": "Width set to 5000 and Enter moves the walls it drives in the same step: the room is 5000 by 3000 at the same corner",
+          "ok": true,
+          "detail": [
+            [
+              [
+                11000,
+                0
+              ],
+              [
+                16000,
+                0
+              ]
+            ],
+            [
+              [
+                16000,
+                0
+              ],
+              [
+                16000,
+                3000
+              ]
+            ],
+            [
+              [
+                16000,
+                3000
+              ],
+              [
+                11000,
+                3000
+              ]
+            ],
+            [
+              [
+                11000,
+                3000
+              ],
+              [
+                11000,
+                0
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "the wall on the corner side did not move and kept its revision; the walls that moved have a new one",
+          "ok": true,
+          "detail": [
+            2,
+            2,
+            2,
+            1
+          ]
+        },
+        {
+          "name": "Undo names the step (change parameters) and puts Width back to 4200 with the walls",
+          "ok": true,
+          "detail": "Undo: change parameters"
+        },
+        {
+          "name": "a door is placed on the room's first wall near 3500 mm from its start",
+          "ok": true,
+          "detail": {
+            "offset": 3500,
+            "width": 900,
+            "tag": "D03"
+          }
+        },
+        {
+          "name": "a Width of 3000 would put the door outside its wall: refused in a sentence naming the door and the wall, and the design is unchanged",
+          "ok": true,
+          "detail": "Making Width 3000 mm would put D03 outside Wall 6: it needs the wall from 3050 mm to 3950 mm and the wall would be 3000 mm long. Move or narrow D03 first. What you typed is still in the box."
+        },
+        {
+          "name": "the refused 3000 stays in the Width box marked as not taken: the box is invalid, described by the refusal, and the sentence says what was typed is still in the box",
+          "ok": true,
+          "detail": {
+            "value": "3000",
+            "invalid": "true",
+            "describedBy": "Making Width 3000 mm would put D03 outside Wall 6: it needs the wall from 3050 mm to 3950 mm and the wall would be 3000 mm long. Move or narrow D03 first. What you typed is still in the box."
+          }
+        },
+        {
+          "name": "another change accepted (Depth 3200) puts the stored 4200 back in the Width box, no longer invalid, and the refusal is gone",
+          "ok": true,
+          "detail": {
+            "box": {
+              "value": "4200",
+              "invalid": null,
+              "describedBy": ""
+            },
+            "alerts": ""
+          }
+        },
+        {
+          "name": "a Width of 6000 is accepted and the door keeps its place along its wall",
+          "ok": true,
+          "detail": 3500
+        },
+        {
+          "name": "after a reload the saved design still holds the parameters and the constraint, and the room is where the parameters put it",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/room",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "room",
+      "checks": [
+        {
+          "name": "before anything is made the design holds no parameters and no constraint, and the panel is closed and says so",
+          "ok": true,
+          "detail": "Parameters | 0 parameters | 0 constraints"
+        },
+        {
+          "name": "Make rectangle room adds four walls and one constraint, and creates the parameters Width 4200 and Depth 3000",
+          "ok": true,
+          "detail": {
+            "walls": 9,
+            "constraints": 1,
+            "parameters": [
+              {
+                "id": "af435087-1405-4b44-ad58-a7bbbcda26e0",
+                "revision": 1,
+                "name": "Width",
+                "value": 4200
+              },
+              {
+                "id": "cdeffed8-45be-46fb-b550-cf8932501154",
+                "revision": 1,
+                "name": "Depth",
+                "value": 3000
+              }
+            ]
+          }
+        },
+        {
+          "name": "the four walls run corner to corner at the places the rule gives: (11000, 0), (15200, 0), (15200, 3000), (11000, 3000)",
+          "ok": true,
+          "detail": [
+            [
+              [
+                11000,
+                0
+              ],
+              [
+                15200,
+                0
+              ]
+            ],
+            [
+              [
+                15200,
+                0
+              ],
+              [
+                15200,
+                3000
+              ]
+            ],
+            [
+              [
+                15200,
+                3000
+              ],
+              [
+                11000,
+                3000
+              ]
+            ],
+            [
+              [
+                11000,
+                3000
+              ],
+              [
+                11000,
+                0
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "the panel says 2 parameters and 1 constraint, lists Width and Depth with one constraint each, and names the constraint",
+          "ok": true,
+          "detail": "Parameters | 2 parameters | 1 constraint A parameter is a named dimension in millimetres. A rectangle room and an offset wall can be driven by parameters: change one and the walls follow. Slabs, roofs"
+        },
+        {
+          "name": "Width set to 5000 and Enter moves the walls it drives in the same step: the room is 5000 by 3000 at the same corner",
+          "ok": true,
+          "detail": [
+            [
+              [
+                11000,
+                0
+              ],
+              [
+                16000,
+                0
+              ]
+            ],
+            [
+              [
+                16000,
+                0
+              ],
+              [
+                16000,
+                3000
+              ]
+            ],
+            [
+              [
+                16000,
+                3000
+              ],
+              [
+                11000,
+                3000
+              ]
+            ],
+            [
+              [
+                11000,
+                3000
+              ],
+              [
+                11000,
+                0
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "the wall on the corner side did not move and kept its revision; the walls that moved have a new one",
+          "ok": true,
+          "detail": [
+            2,
+            2,
+            2,
+            1
+          ]
+        },
+        {
+          "name": "Undo names the step (change parameters) and puts Width back to 4200 with the walls",
+          "ok": true,
+          "detail": "Undo: change parameters"
+        },
+        {
+          "name": "a door is placed on the room's first wall near 3500 mm from its start",
+          "ok": true,
+          "detail": {
+            "offset": 3500,
+            "width": 900,
+            "tag": "D03"
+          }
+        },
+        {
+          "name": "a Width of 3000 would put the door outside its wall: refused in a sentence naming the door and the wall, and the design is unchanged",
+          "ok": true,
+          "detail": "Making Width 3000 mm would put D03 outside Wall 6: it needs the wall from 3050 mm to 3950 mm and the wall would be 3000 mm long. Move or narrow D03 first. What you typed is still in the box."
+        },
+        {
+          "name": "the refused 3000 stays in the Width box marked as not taken: the box is invalid, described by the refusal, and the sentence says what was typed is still in the box",
+          "ok": true,
+          "detail": {
+            "value": "3000",
+            "invalid": "true",
+            "describedBy": "Making Width 3000 mm would put D03 outside Wall 6: it needs the wall from 3050 mm to 3950 mm and the wall would be 3000 mm long. Move or narrow D03 first. What you typed is still in the box."
+          }
+        },
+        {
+          "name": "another change accepted (Depth 3200) puts the stored 4200 back in the Width box, no longer invalid, and the refusal is gone",
+          "ok": true,
+          "detail": {
+            "box": {
+              "value": "4200",
+              "invalid": null,
+              "describedBy": ""
+            },
+            "alerts": ""
+          }
+        },
+        {
+          "name": "a Width of 6000 is accepted and the door keeps its place along its wall",
+          "ok": true,
+          "detail": 3500
+        },
+        {
+          "name": "after a reload the saved design still holds the parameters and the constraint, and the room is where the parameters put it",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/driven",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "driven",
+      "checks": [
+        {
+          "name": "the room's right wall is selected from the Design objects list, alone",
+          "ok": true,
+          "detail": {
+            "picked": [
+              "12f21c9f-ff98-476a-9749-987435087f53"
+            ],
+            "status": "Selected: 1 wall"
+          }
+        },
+        {
+          "name": "the inspector says what drives it: a rectangle room, Width by Depth, and offers both parameters with their values",
+          "ok": true,
+          "detail": "This wall is driven by a rectangle room: Width by Depth. Its ends follow the parameters: change them here, or remove the constraint to edit the wall freely. Wid"
+        },
+        {
+          "name": "typing another end Y into the driven wall is refused with the parameters named, and the wall does not move",
+          "ok": true,
+          "detail": "Wall 7 is driven by the parameters Width and Depth: its ends cannot be changed directly. Change the parameter, or remove the constraint to edit the wall freely. x"
+        },
+        {
+          "name": "Depth changed from the wall's own inspector moves the room: the right wall now runs 3500 mm",
+          "ok": true,
+          "detail": [
+            [
+              [
+                11000,
+                0
+              ],
+              [
+                15200,
+                0
+              ]
+            ],
+            [
+              [
+                15200,
+                0
+              ],
+              [
+                15200,
+                3500
+              ]
+            ],
+            [
+              [
+                15200,
+                3500
+              ],
+              [
+                11000,
+                3500
+              ]
+            ],
+            [
+              [
+                11000,
+                3500
+              ],
+              [
+                11000,
+                0
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "Remove constraint frees the walls where they are: no constraint in the design, both parameters kept, the room as it was",
+          "ok": true,
+          "detail": {
+            "parameters": 2
+          }
+        },
+        {
+          "name": "the inspector no longer says the wall is driven",
+          "ok": true
+        },
+        {
+          "name": "and the same typed end now moves the wall",
+          "ok": true,
+          "detail": [
+            15200,
+            4000
+          ]
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/driven",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "driven",
+      "checks": [
+        {
+          "name": "the room's right wall is selected from the Design objects list, alone",
+          "ok": true,
+          "detail": {
+            "picked": [
+              "144942cd-09c9-421f-9e10-2925fecd3583"
+            ],
+            "status": "Selected: 1 wall"
+          }
+        },
+        {
+          "name": "the inspector says what drives it: a rectangle room, Width by Depth, and offers both parameters with their values",
+          "ok": true,
+          "detail": "This wall is driven by a rectangle room: Width by Depth. Its ends follow the parameters: change them here, or remove the constraint to edit the wall freely. Wid"
+        },
+        {
+          "name": "typing another end Y into the driven wall is refused with the parameters named, and the wall does not move",
+          "ok": true,
+          "detail": "Wall 7 is driven by the parameters Width and Depth: its ends cannot be changed directly. Change the parameter, or remove the constraint to edit the wall freely. x"
+        },
+        {
+          "name": "Depth changed from the wall's own inspector moves the room: the right wall now runs 3500 mm",
+          "ok": true,
+          "detail": [
+            [
+              [
+                11000,
+                0
+              ],
+              [
+                15200,
+                0
+              ]
+            ],
+            [
+              [
+                15200,
+                0
+              ],
+              [
+                15200,
+                3500
+              ]
+            ],
+            [
+              [
+                15200,
+                3500
+              ],
+              [
+                11000,
+                3500
+              ]
+            ],
+            [
+              [
+                11000,
+                3500
+              ],
+              [
+                11000,
+                0
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "Remove constraint frees the walls where they are: no constraint in the design, both parameters kept, the room as it was",
+          "ok": true,
+          "detail": {
+            "parameters": 2
+          }
+        },
+        {
+          "name": "the inspector no longer says the wall is driven",
+          "ok": true
+        },
+        {
+          "name": "and the same typed end now moves the wall",
+          "ok": true,
+          "detail": [
+            15200,
+            4000
+          ]
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/offset",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "offset",
+      "checks": [
+        {
+          "name": "the building's right wall (9000, 0) to (9000, 6000) is selected from the Design objects list, alone",
+          "ok": true,
+          "detail": {
+            "picked": [
+              "cbae1409-4d4d-499e-ab3f-bd59c1b4b900"
+            ],
+            "status": "Selected: 1 wall"
+          }
+        },
+        {
+          "name": "the base wall's height is typed to 3100 (the level's is 2700)",
+          "ok": true,
+          "detail": 3100
+        },
+        {
+          "name": "Make offset wall adds a wall and a constraint and the parameter Gap 1000; on the left of a wall running south, as seen on the plan, is the east side: x = 10000",
+          "ok": true,
+          "detail": [
+            [
+              10000,
+              0
+            ],
+            [
+              10000,
+              6000
+            ]
+          ]
+        },
+        {
+          "name": "it has the base wall's height (3100, not the level's 2700) and layers, and is the selected wall, driven (the inspector says so)",
+          "ok": true,
+          "detail": "This wall is driven by an offset wall: Gap to the left. Its ends follow the parameters: change them here, or remove the "
+        },
+        {
+          "name": "Gap 1500 moves the offset wall to x = 10500",
+          "ok": true,
+          "detail": [
+            [
+              10500,
+              0
+            ],
+            [
+              10500,
+              6000
+            ]
+          ]
+        },
+        {
+          "name": "the base wall's end typed to 7000 moves the base wall and the offset wall follows: it now ends at (10500, 7000)",
+          "ok": true,
+          "detail": [
+            [
+              9000,
+              7000
+            ],
+            [
+              10500,
+              7000
+            ]
+          ]
+        },
+        {
+          "name": "Undo takes both back in one step",
+          "ok": true,
+          "detail": "Undo: edit 2 walls"
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/offset",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "offset",
+      "checks": [
+        {
+          "name": "the building's right wall (9000, 0) to (9000, 6000) is selected from the Design objects list, alone",
+          "ok": true,
+          "detail": {
+            "picked": [
+              "9737a542-89ff-4ede-aa76-e66ed07c6122"
+            ],
+            "status": "Selected: 1 wall"
+          }
+        },
+        {
+          "name": "the base wall's height is typed to 3100 (the level's is 2700)",
+          "ok": true,
+          "detail": 3100
+        },
+        {
+          "name": "Make offset wall adds a wall and a constraint and the parameter Gap 1000; on the left of a wall running south, as seen on the plan, is the east side: x = 10000",
+          "ok": true,
+          "detail": [
+            [
+              10000,
+              0
+            ],
+            [
+              10000,
+              6000
+            ]
+          ]
+        },
+        {
+          "name": "it has the base wall's height (3100, not the level's 2700) and layers, and is the selected wall, driven (the inspector says so)",
+          "ok": true,
+          "detail": "This wall is driven by an offset wall: Gap to the left. Its ends follow the parameters: change them here, or remove the "
+        },
+        {
+          "name": "Gap 1500 moves the offset wall to x = 10500",
+          "ok": true,
+          "detail": [
+            [
+              10500,
+              0
+            ],
+            [
+              10500,
+              6000
+            ]
+          ]
+        },
+        {
+          "name": "the base wall's end typed to 7000 moves the base wall and the offset wall follows: it now ends at (10500, 7000)",
+          "ok": true,
+          "detail": [
+            [
+              9000,
+              7000
+            ],
+            [
+              10500,
+              7000
+            ]
+          ]
+        },
+        {
+          "name": "Undo takes both back in one step",
+          "ok": true,
+          "detail": "Undo: edit 2 walls"
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/dxf",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "dxf",
+      "checks": [
+        {
+          "name": "the restore preview of the design's backup names the 2 parameters and the 1 constraint it brings, and the design it would replace holds the same",
+          "ok": true,
+          "detail": {
+            "incoming": {
+              "parameters": "2 parameters",
+              "constraints": "1 constraint"
+            },
+            "current": {
+              "parameters": "2 parameters",
+              "constraints": "1 constraint"
+            }
+          }
+        },
+        {
+          "name": "the backup restores the parameters and the constraint exactly, and the room is where they put it",
+          "ok": true,
+          "detail": {
+            "parameters": 2,
+            "constraints": 1,
+            "revision": [
+              3,
+              4
+            ]
+          }
+        },
+        {
+          "name": "the unchanged file restores the design with its parameters and constraint exactly",
+          "ok": true,
+          "detail": {
+            "parameters": 2,
+            "constraints": 1
+          }
+        },
+        {
+          "name": "a LINE is added to the file's ENTITIES section",
+          "ok": true
+        },
+        {
+          "name": "the changed file is read as geometry: it holds the added line, and no parameters and no constraint",
+          "ok": true,
+          "detail": {
+            "addedLine": true,
+            "lines": 487
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/dxf",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "dxf",
+      "checks": [
+        {
+          "name": "the restore preview of the design's backup names the 2 parameters and the 1 constraint it brings, and the design it would replace holds the same",
+          "ok": true,
+          "detail": {
+            "incoming": {
+              "parameters": "2 parameters",
+              "constraints": "1 constraint"
+            },
+            "current": {
+              "parameters": "2 parameters",
+              "constraints": "1 constraint"
+            }
+          }
+        },
+        {
+          "name": "the backup restores the parameters and the constraint exactly, and the room is where they put it",
+          "ok": true,
+          "detail": {
+            "parameters": 2,
+            "constraints": 1,
+            "revision": [
+              3,
+              4
+            ]
+          }
+        },
+        {
+          "name": "the unchanged file restores the design with its parameters and constraint exactly",
+          "ok": true,
+          "detail": {
+            "parameters": 2,
+            "constraints": 1
+          }
+        },
+        {
+          "name": "a LINE is added to the file's ENTITIES section",
+          "ok": true
+        },
+        {
+          "name": "the changed file is read as geometry: it holds the added line, and no parameters and no constraint",
+          "ok": true,
+          "detail": {
+            "addedLine": true,
+            "lines": 487
+          }
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-10-30T12:30:09.094Z"
+}
