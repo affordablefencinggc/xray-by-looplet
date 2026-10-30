@@ -33,6 +33,8 @@ The first browser layout check also went red: the LandXML section summary measur
 - `npm run build`: passed. The build's migration step skipped because `DATABASE_URL` was unset.
 - Planning suites: 70 passed, 0 failed.
 
+Global source-batch, TypeScript and build results describe the working tree at run time, which also contained separate uncommitted I-08 edits to `src/studio/architect/ArchitectSheets.scope.test.ts`, `src/studio/architect/ArchitectSheets.tsx`, `src/studio/architect/issuedDrawingPdf.ts`, `src/studio/architect/sheetExport.test.ts` and untracked `src/studio/architect/sheetImageExport.ts`. None of those paths is included in this I-05 proof commit. The focused I-05 suites, browser journey and XML readback are recorded for the I-05 behavior.
+
 Browser journey: `browser/landxml-proof.mjs`, headless Chromium, real file-picker, pointer and keyboard events.
 
 | View | Checks | Result |
@@ -70,4 +72,4 @@ Every fresh capture from those five re-proofs was opened and read. Final expiry 
 
 **Partial:** Imports and exports LandXML 1.2 straight horizontal alignments and TIN surfaces; converts declared linear units to project millimetres and writes metric metres in Northing/Easting order. The review reports omitted vertical profiles. Curved alignments, vertical profiles, grid surfaces, non-civil sections and coordinate-system transformations are outside this subset.
 
-This is browser-development evidence with synthetic inputs. It makes no production, native, hardware, engineering or construction-safety claim. A Jev review receipt: `C:\repos\xray-coordination\jev-reviews\2026-10-31-codex1-i05-delivery-receipt.json`. This is reviewer feedback and does not replace the chief's row decision.
+This is browser-development evidence with synthetic inputs. It makes no production, native, hardware, engineering or construction-safety claim. A Jev review receipt: `C:\repos\xray-coordination\jev-reviews\2026-10-31-codex1-i05-delivery-receipt-r2.json`. This is reviewer feedback and does not replace the chief's row decision.
