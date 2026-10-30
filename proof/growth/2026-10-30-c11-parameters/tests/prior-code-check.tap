@@ -1,0 +1,282 @@
+TAP version 13
+# Subtest: a rectangle room is four walls at the origin whose width and depth are the parameters, closed corner to corner
+not ok 1 - a rectangle room is four walls at the origin whose width and depth are the parameters, closed corner to corner
+  ---
+  duration_ms: 15.2354
+  type: 'test'
+  location: 'src\\studio\\architect\\parameters.test.ts:23:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:283:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:557:10)
+    addRectangleRoom (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parameters.ts:106:21)
+    room (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parameters.test.ts:17:16)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parameters.test.ts:24:30)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.start (node:internal/test_runner/test:1242:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: changing a parameter regenerates every wall it drives in one step, keeps the doors where they are on their walls, and bumps only what changed
+not ok 2 - changing a parameter regenerates every wall it drives in one step, keeps the doors where they are on their walls, and bumps only what changed
+  ---
+  duration_ms: 2.0623
+  type: 'test'
+  location: 'src\\studio\\architect\\parameters.test.ts:38:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:283:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:557:10)
+    addRectangleRoom (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parameters.ts:106:21)
+    room (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parameters.test.ts:17:16)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parameters.test.ts:39:22)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+  ...
+# Subtest: a change that would put a door outside its wall is refused in a sentence naming the door and the wall, and the design is untouched
+not ok 3 - a change that would put a door outside its wall is refused in a sentence naming the door and the wall, and the design is untouched
+  ---
+  duration_ms: 1.1673
+  type: 'test'
+  location: 'src\\studio\\architect\\parameters.test.ts:55:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:283:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:557:10)
+    addRectangleRoom (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parameters.ts:106:21)
+    room (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parameters.test.ts:17:16)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parameters.test.ts:56:22)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+  ...
+# Subtest: an offset wall runs parallel to its base wall at the distance a parameter gives, on its left or right as seen on the plan, with the same ends along it, and follows the base wall
+not ok 4 - an offset wall runs parallel to its base wall at the distance a parameter gives, on its left or right as seen on the plan, with the same ends along it, and follows the base wall
+  ---
+  duration_ms: 1.189
+  type: 'test'
+  location: 'src\\studio\\architect\\parameters.test.ts:65:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:283:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:557:10)
+    addOffsetWall (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parameters.ts:125:21)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parameters.test.ts:69:16)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: an offset from a driven wall works out in dependency order, and a loop of offsets is refused
+not ok 5 - an offset from a driven wall works out in dependency order, and a loop of offsets is refused
+  ---
+  duration_ms: 1.1002
+  type: 'test'
+  location: 'src\\studio\\architect\\parameters.test.ts:91:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:283:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:557:10)
+    addRectangleRoom (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parameters.ts:106:21)
+    room (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parameters.test.ts:17:16)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parameters.test.ts:92:22)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+  ...
+# Subtest: a driven wall cannot be edited by its ends: a move, a turn or a typed end is refused with the parameters named; removing the constraint frees it
+not ok 6 - a driven wall cannot be edited by its ends: a move, a turn or a typed end is refused with the parameters named; removing the constraint frees it
+  ---
+  duration_ms: 1.1246
+  type: 'test'
+  location: 'src\\studio\\architect\\parameters.test.ts:111:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:283:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:557:10)
+    addRectangleRoom (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parameters.ts:106:21)
+    room (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parameters.test.ts:17:16)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parameters.test.ts:112:36)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+  ...
+# Subtest: a parameter is deleted only when no constraint uses it; deleting a driven wall takes its constraint and leaves the other walls as ordinary walls
+not ok 7 - a parameter is deleted only when no constraint uses it; deleting a driven wall takes its constraint and leaves the other walls as ordinary walls
+  ---
+  duration_ms: 1.0905
+  type: 'test'
+  location: 'src\\studio\\architect\\parameters.test.ts:127:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:283:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:557:10)
+    addRectangleRoom (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parameters.ts:106:21)
+    room (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parameters.test.ts:17:16)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parameters.test.ts:128:22)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+  ...
+# Subtest: the rules refuse a name or value that cannot be a parameter, a repeated name, two rooms on one width name, and a stored design that does not match its constraint
+not ok 8 - the rules refuse a name or value that cannot be a parameter, a repeated name, two rooms on one width name, and a stored design that does not match its constraint
+  ---
+  duration_ms: 10.7324
+  type: 'test'
+  location: 'src\\studio\\architect\\parameters.test.ts:146:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:283:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:557:10)
+    addParameter (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parameters.ts:52:10)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parameters.test.ts:152:15)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: a design with no parameters saves and reads back with neither key, and one with parameters reads back exactly
+not ok 9 - a design with no parameters saves and reads back with neither key, and one with parameters reads back exactly
+  ---
+  duration_ms: 2.148
+  type: 'test'
+  location: 'src\\studio\\architect\\parameters.test.ts:173:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:283:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:557:10)
+    addRectangleRoom (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parameters.ts:106:21)
+    room (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parameters.test.ts:17:16)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parameters.test.ts:177:25)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+  ...
+# Subtest: Undo names the steps: add constraint, remove constraint, change parameters
+not ok 10 - Undo names the steps: add constraint, remove constraint, change parameters
+  ---
+  duration_ms: 0.7597
+  type: 'test'
+  location: 'src\\studio\\architect\\parameters.test.ts:181:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:283:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:557:10)
+    addRectangleRoom (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parameters.ts:106:21)
+    room (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parameters.test.ts:17:16)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parameters.test.ts:182:39)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+  ...
+# Subtest: an unchanged DXF restores the design with its parameters and constraints exactly; a file changed in CAD is read as geometry and holds no constraint
+not ok 11 - an unchanged DXF restores the design with its parameters and constraints exactly; a file changed in CAD is read as geometry and holds no constraint
+  ---
+  duration_ms: 12.7823
+  type: 'test'
+  location: 'src\\studio\\architect\\parametersIntegration.test.ts:25:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:283:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:557:10)
+    addRectangleRoom (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parameters.ts:106:21)
+    design (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parametersIntegration.test.ts:19:16)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parametersIntegration.test.ts:26:17)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.start (node:internal/test_runner/test:1242:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: an issue freezes the walls as they were: after a parameter changes, the re-created sheet draws the old room and the revision delta lists the moved walls
+not ok 12 - an issue freezes the walls as they were: after a parameter changes, the re-created sheet draws the old room and the revision delta lists the moved walls
+  ---
+  duration_ms: 1.3328
+  type: 'test'
+  location: 'src\\studio\\architect\\parametersIntegration.test.ts:40:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:283:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:557:10)
+    addRectangleRoom (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parameters.ts:106:21)
+    design (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parametersIntegration.test.ts:19:16)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parametersIntegration.test.ts:41:32)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+  ...
+# Subtest: a restore preview names the parameters and constraints the design brings
+not ok 13 - a restore preview names the parameters and constraints the design brings
+  ---
+  duration_ms: 1.2796
+  type: 'test'
+  location: 'src\\studio\\architect\\parametersIntegration.test.ts:55:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:283:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:557:10)
+    addRectangleRoom (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parameters.ts:106:21)
+    design (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parametersIntegration.test.ts:19:16)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/parametersIntegration.test.ts:56:17)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 0
+# fail 13
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 408.1144
+

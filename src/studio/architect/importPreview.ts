@@ -95,6 +95,8 @@ function designBackupSummary(project: ArchitectProject): DesignBackupSummary {
     { label: "polylines", count: project.polylines?.length ?? 0, one: "polyline" },
     { label: "splines", count: project.splines?.length ?? 0, one: "spline" },
     { label: "block instances", count: project.blockInstances?.length ?? 0, one: "block instance" },
+    { label: "parameters", count: project.parameters?.length ?? 0, one: "parameter" },
+    { label: "constraints", count: project.constraints?.length ?? 0, one: "constraint" },
     { label: "grid lines", count: project.grids.length, one: "grid line" },
     { label: "room tags", count: project.roomTags.length, one: "room tag" },
     { label: "dimensions", count: project.dimensions.length + (project.freeDimensions?.length ?? 0), one: "dimension" },

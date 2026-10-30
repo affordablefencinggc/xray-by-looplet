@@ -1,0 +1,110 @@
+baseline: pass 13, fail 0
+RED  a room's width and depth are swapped: 7 tests failing
+      - a rectangle room is four walls at the origin whose width and depth are the parameters, closed corner to corner
+      - changing a parameter regenerates every wall it drives in one step, keeps the doors where they are on their walls, and bumps only what changed
+      - a change that would put a door outside its wall is refused in a sentence naming the door and the wall, and the design is untouched
+      - an offset from a driven wall works out in dependency order, and a loop of offsets is refused
+      - a driven wall cannot be edited by its ends: a move, a turn or a typed end is refused with the parameters named; removing the constraint frees it
+      - an unchanged DXF restores the design with its parameters and constraints exactly; a file changed in CAD is read as geometry and holds no constraint
+      - an issue freezes the walls as they were: after a parameter changes, the re-created sheet draws the old room and the revision delta lists the moved wal
+RED  a room's last corner is one millimetre off: 2 tests failing
+      - a rectangle room is four walls at the origin whose width and depth are the parameters, closed corner to corner
+      - changing a parameter regenerates every wall it drives in one step, keeps the doors where they are on their walls, and bumps only what changed
+RED  a room's walls run to the wrong corner: 7 tests failing
+      - a rectangle room is four walls at the origin whose width and depth are the parameters, closed corner to corner
+      - changing a parameter regenerates every wall it drives in one step, keeps the doors where they are on their walls, and bumps only what changed
+      - a change that would put a door outside its wall is refused in a sentence naming the door and the wall, and the design is untouched
+      - an offset from a driven wall works out in dependency order, and a loop of offsets is refused
+      - a driven wall cannot be edited by its ends: a move, a turn or a typed end is refused with the parameters named; removing the constraint frees it
+      - an unchanged DXF restores the design with its parameters and constraints exactly; a file changed in CAD is read as geometry and holds no constraint
+      - an issue freezes the walls as they were: after a parameter changes, the re-created sheet draws the old room and the revision delta lists the moved wal
+RED  an offset wall is on the wrong side: 2 tests failing
+      - an offset wall runs parallel to its base wall at the distance a parameter gives, on its left or right as seen on the plan, with the same ends along it
+      - an offset from a driven wall works out in dependency order, and a loop of offsets is refused
+RED  an offset wall is at half the distance: 2 tests failing
+      - an offset wall runs parallel to its base wall at the distance a parameter gives, on its left or right as seen on the plan, with the same ends along it
+      - an offset from a driven wall works out in dependency order, and a loop of offsets is refused
+RED  an offset from a driven wall uses the base wall as stored, not as regenerated: 1 tests failing
+      - an offset from a driven wall works out in dependency order, and a loop of offsets is refused
+RED  a loop of offsets is not refused: 1 tests failing
+      - an offset from a driven wall works out in dependency order, and a loop of offsets is refused
+RED  a constraint's missing parameter is not named: 1 tests failing
+      - the rules refuse a name or value that cannot be a parameter, a repeated name, two rooms on one width name, and a stored design that does not match its
+RED  two parameter names that differ only in case are accepted: 1 tests failing
+      - the rules refuse a name or value that cannot be a parameter, a repeated name, two rooms on one width name, and a stored design that does not match its
+RED  a wall may be driven by two constraints: 1 tests failing
+      - an offset from a driven wall works out in dependency order, and a loop of offsets is refused
+RED  a stored wall that is not where its constraint puts it is accepted: 1 tests failing
+      - the rules refuse a name or value that cannot be a parameter, a repeated name, two rooms on one width name, and a stored design that does not match its
+RED  deleting an offset's base wall leaves its constraint: 1 tests failing
+      - a parameter is deleted only when no constraint uses it; deleting a driven wall takes its constraint and leaves the other walls as ordinary walls
+RED  an empty constraint list is kept when a wall goes: 1 tests failing
+      - a parameter is deleted only when no constraint uses it; deleting a driven wall takes its constraint and leaves the other walls as ordinary walls
+RED  a typed end of a driven wall is quietly put back: 1 tests failing
+      - a driven wall cannot be edited by its ends: a move, a turn or a typed end is refused with the parameters named; removing the constraint frees it
+RED  a driven wall does not follow what it depends on: 1 tests failing
+      - an offset wall runs parallel to its base wall at the distance a parameter gives, on its left or right as seen on the plan, with the same ends along it
+RED  a parameter is found by its name with the same case only: 3 tests failing
+      - changing a parameter regenerates every wall it drives in one step, keeps the doors where they are on their walls, and bumps only what changed
+      - a parameter is deleted only when no constraint uses it; deleting a driven wall takes its constraint and leaves the other walls as ordinary walls
+      - the rules refuse a name or value that cannot be a parameter, a repeated name, two rooms on one width name, and a stored design that does not match its
+RED  a parameter changed is checked for doors before the walls follow: 1 tests failing
+      - a change that would put a door outside its wall is refused in a sentence naming the door and the wall, and the design is untouched
+RED  a door beyond the end of its wall is not refused: 1 tests failing
+      - a change that would put a door outside its wall is refused in a sentence naming the door and the wall, and the design is untouched
+RED  a value above the largest is accepted: 1 tests failing
+      - the rules refuse a name or value that cannot be a parameter, a repeated name, two rooms on one width name, and a stored design that does not match its
+RED  a parameter a constraint uses can be deleted: 1 tests failing
+      - a parameter is deleted only when no constraint uses it; deleting a driven wall takes its constraint and leaves the other walls as ordinary walls
+RED  a shared parameter takes the value given: 1 tests failing
+      - an offset wall runs parallel to its base wall at the distance a parameter gives, on its left or right as seen on the plan, with the same ends along it
+RED  a room's width and depth may be one parameter: 1 tests failing
+      - the rules refuse a name or value that cannot be a parameter, a repeated name, two rooms on one width name, and a stored design that does not match its
+RED  a room may be put on a level the design does not have: 1 tests failing
+      - the rules refuse a name or value that cannot be a parameter, a repeated name, two rooms on one width name, and a stored design that does not match its
+RED  an offset wall shares its base wall's layer identities: 1 tests failing
+      - an offset wall runs parallel to its base wall at the distance a parameter gives, on its left or right as seen on the plan, with the same ends along it
+RED  an offset wall does not take its base wall's height: 1 tests failing
+      - an offset wall runs parallel to its base wall at the distance a parameter gives, on its left or right as seen on the plan, with the same ends along it
+RED  Remove constraint leaves the constraint: 2 tests failing
+      - a driven wall cannot be edited by its ends: a move, a turn or a typed end is refused with the parameters named; removing the constraint frees it
+      - Undo names the steps: add constraint, remove constraint, change parameters
+RED  a parameter name that is not allowed is accepted: 1 tests failing
+      - the rules refuse a name or value that cannot be a parameter, a repeated name, two rooms on one width name, and a stored design that does not match its
+RED  revise does not settle the constraints: 1 tests failing
+      - an offset wall runs parallel to its base wall at the distance a parameter gives, on its left or right as seen on the plan, with the same ends along it
+RED  the rules between parameters are not checked when a design is read: 2 tests failing
+      - an offset from a driven wall works out in dependency order, and a loop of offsets is refused
+      - the rules refuse a name or value that cannot be a parameter, a repeated name, two rooms on one width name, and a stored design that does not match its
+RED  a design cannot hold its parameters: 13 tests failing
+      - a rectangle room is four walls at the origin whose width and depth are the parameters, closed corner to corner
+      - changing a parameter regenerates every wall it drives in one step, keeps the doors where they are on their walls, and bumps only what changed
+      - a change that would put a door outside its wall is refused in a sentence naming the door and the wall, and the design is untouched
+      - an offset wall runs parallel to its base wall at the distance a parameter gives, on its left or right as seen on the plan, with the same ends along it
+      - an offset from a driven wall works out in dependency order, and a loop of offsets is refused
+      - a driven wall cannot be edited by its ends: a move, a turn or a typed end is refused with the parameters named; removing the constraint frees it
+      - a parameter is deleted only when no constraint uses it; deleting a driven wall takes its constraint and leaves the other walls as ordinary walls
+      - the rules refuse a name or value that cannot be a parameter, a repeated name, two rooms on one width name, and a stored design that does not match its
+      - a design with no parameters saves and reads back with neither key, and one with parameters reads back exactly
+      - Undo names the steps: add constraint, remove constraint, change parameters
+      - an unchanged DXF restores the design with its parameters and constraints exactly; a file changed in CAD is read as geometry and holds no constraint
+      - an issue freezes the walls as they were: after a parameter changes, the re-created sheet draws the old room and the revision delta lists the moved wal
+      - a restore preview names the parameters and constraints the design brings
+RED  a parameter's revision is not kept or bumped: 1 tests failing
+      - changing a parameter regenerates every wall it drives in one step, keeps the doors where they are on their walls, and bumps only what changed
+RED  removing an entity leaves the constraints on it: 1 tests failing
+      - a parameter is deleted only when no constraint uses it; deleting a driven wall takes its constraint and leaves the other walls as ordinary walls
+RED  deleting a selection leaves the constraints on it: 1 tests failing
+      - a parameter is deleted only when no constraint uses it; deleting a driven wall takes its constraint and leaves the other walls as ordinary walls
+RED  Undo does not name an added constraint: 1 tests failing
+      - Undo names the steps: add constraint, remove constraint, change parameters
+RED  Undo does not name a removed constraint: 1 tests failing
+      - Undo names the steps: add constraint, remove constraint, change parameters
+RED  Undo does not name a change of parameters: 1 tests failing
+      - Undo names the steps: add constraint, remove constraint, change parameters
+RED  the restore preview does not count parameters: 1 tests failing
+      - a restore preview names the parameters and constraints the design brings
+RED  the restore preview does not count constraints: 1 tests failing
+      - a restore preview names the parameters and constraints the design brings
+restored: pass 13, fail 0
+all 38 mutations were caught
