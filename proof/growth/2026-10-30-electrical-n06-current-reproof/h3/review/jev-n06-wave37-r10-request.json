@@ -1,0 +1,115 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "review_purpose": "Exact-content review of the N-06 wave-37 reproof after correcting the r8 MVA overstatement and r9 expiry scope. Current checkpoint 10750e2b1b39d52f12edb8f396a4613c2fc1ac69. The retained review history is disclosed. This is not owner approval, qualified electrical review, a standards decision or a register update.",
+    "branch": "feature/electrical-n06-current-reproof",
+    "code_commit": "c74e349fc798c04ad8b9be0b3e303b9dbaa3b04f",
+    "proof_commit": "10750e2b1b39d52f12edb8f396a4613c2fc1ac69",
+    "integration_base": "fc71102a1374439e231b718ada88f31e5c488af6",
+    "proposed_delivery": "# Delivery: N-06 current-integration reproof at wave 37\n\n**Branch:** `feature/electrical-n06-current-reproof`\n\n**Evidence checkpoint:** `c30e4edc29bee991854f297fd47a881b235c0372` contains the proof bundle and passing final verifier output. The branch will be pushed normally after the final content review; the timestamped DELIVERED line will name and verify the pushed tip.\n\n**Row:** N-06, partial to partial, unchecked. No register tick is requested.\n\n## What this follow-up does\n\nMerged the current integration tip `fc71102a1374439e231b718ada88f31e5c488af6` into the existing N-06 criteria-link branch at `a80f0cce41457f1822f4e7315bc7d1985fcb11c1`. The integration tip contains wave 29 `7683fbe5d2223dae570a744277ac999d5ba56e5d`. The eight N-06 source and test paths are byte-identical to their earlier code pin `c74e349fc798c04ad8b9be0b3e303b9dbaa3b04f`; this branch update is a proof refresh, with no new electrical behavior.\n\n## Evidence and checks\n\n- H3 expected-red: 10 passing absence checks and 8 captures; green: 13 passing checks and 17 captures. Direct browser journeys ran at 1280x800, 390x844 and 834x1112 with real events. All 25 final PNGs were opened and reviewed.\n- Browser results: 0 browser errors, 0 failed responses and 0 unexpected request failures. The MVA phone 390x844 and tablet 820x1180 frames reported `access=read-only` and `hydrated=false`; their screenshots show only “Project is currently open in another window (Read-Only Mode),” not the N-06 screen. `WorkspaceStartup.tsx` mounts editing only with an exclusive workspace session, and `workspaceRecoveryScreen.ts` displays the read-only state when another window holds the lease. This is a frame limitation: no N-06 visual or interaction check is claimed inside those frames, and no takeover was attempted. Direct phone and tablet journeys exercised the feature and found no horizontal overflow.\n- Focused tests 102/102; source suite 5,781 total, 5,780 passed, 1 skipped, 0 failed; planning 34/34; `npx tsc --noEmit` exit 0; local foreground `npm run build` exit 0 (migration skipped because `DATABASE_URL` was unset).\n- Expiry: 20 verified rows current, 0 expired, 0 unpinned. The `--register` log covers 56 ticked rows outside the pricing-rows package: 56 current, 0 expired. It does not report the pricing-rows package. The N-06 row remains partial.\n- `verify-wave37.mjs` checks the integration merge, N-06 source hashes, byte-for-byte red-run restore, test and expiry logs, and all capture hashes and dimensions. Proof package: `proof/growth/2026-10-30-electrical-n06-current-reproof/h3/`.\n- Re-gate logs: `h3/focused-tests.log`, `source-tests.log`, `planning-tests.log`, `tsc-noEmit.log`, `build.log`, `browser-expected-red.log`, `browser-green.log`, `proof-expiry.log`, `proof-expiry-register.log` and `verification-run.log`; every capture is indexed in `h3/capture-review.md`.\n\n## Limits\n\nThe fixture is synthetic. The 0.4 ohm value is a user-entered expected criterion, not a measurement or standard value. X-Ray stores the supplied document identity, source and user-reported review metadata; it does not read the linked document, verify reviewer identity or qualified review, judge measured test results, select conductors or design lightning protection. No engineering, safety, standards, compliance, production, native or hardware claim is made.\n\nNo package was installed. This N-06 update does not edit the register, generated coverage or source-test manifest.\n\nJev model review receipt r6: approve, lowest confidence 0.46. The review was of this content and supplied evidence; it is not owner approval or electrical sign-off. The register remains `Jev review pending` until Daniel says a model review receipt counts. Request and receipt: `proof/growth/2026-10-30-electrical-n06-current-reproof/h3/review/jev-n06-wave37-r6-request.json` and `proof/growth/2026-10-30-electrical-n06-current-reproof/h3/review/jev-n06-wave37-r6-receipt.json`.\n\nReview r7 returned `revise` on accuracy and actionability without explanatory text; review r8 returned `revise` on accuracy, and its evidence summary described MVA frames too broadly. Review r9 returned `revise` on test/browser counts. Investigation found two wording errors: MVA frames were unhydrated lock screens, and the register expiry log covers 56 ticked rows outside the pricing-rows package, not every package. This handoff now states that no N-06 visual or interaction check is claimed inside MVA frames and qualifies the expiry count. Requests and receipts r6-r9 are retained in `h3/review/`; the register remains pending.\n",
+    "proof_readme": "# N-06 current integration follow-up: wave 37\n\n**Result:** partial remains partial and unchecked. This follow-up re-merges the latest integration into the existing N-06 branch and refreshes its proof. It does not add another electrical capability.\n\n## Pins and source scope\n\n- Branch: `feature/electrical-n06-current-reproof`\n- Evidence checkpoint: `c30e4edc29bee991854f297fd47a881b235c0372` contains the proof bundle and passing final verifier output; the branch will be pushed normally after the final content review, and the DELIVERED line will identify the verified pushed tip.\n- Latest integration: `fc71102a1374439e231b718ada88f31e5c488af6` (wave 37); it contains the requested wave-29 commit `7683fbe5d2223dae570a744277ac999d5ba56e5d`.\n- Merge commit: `a80f0cce41457f1822f4e7315bc7d1985fcb11c1`, with the N-06 reproof branch as first parent and wave 37 as second parent.\n- N-06 implementation/code pin: `c74e349fc798c04ad8b9be0b3e303b9dbaa3b04f`.\n- All eight N-06 source and test paths are byte-identical to the code pin. Wave 37 changed the three shared CSV importer error renderers; the N-06 code and tests did not change. The prior N-06 H2 verifier remains recorded at `h2/verification.log`; H3 adds a fresh integration and browser check.\n\nThe current integration branch still lacks the N-06 criteria-document links. The H3 expected-red run switched the five N-06 runtime files to the latest integration versions, then restored the branch source byte-for-byte. The green run exercised the N-06 implementation on the merged tip. Source-switch backup and restore records are in this folder; temporary source backups remained inside the clone.\n\n## Browser proof\n\n- Expected-red: 10 passing absence assertions and 8 captures at desktop 1280x800, phone 390x844 and tablet 834x1112.\n- Green: 13 passing behavior assertions and 17 captures at the same three direct viewports. The journey saved and reloaded the synthetic criteria document and both links.\n- All 25 final captures were opened and read; see `capture-review.md`. The expected-red and green results JSON files carry capture hashes and dimensions. `verify-wave37.mjs` checks each retained PNG against those values.\n- Both runs recorded 0 browser errors, 0 failed responses and 0 unexpected request failures. Expected best-effort pricing-research GET cancellations were 3 in expected-red and 6 in green.\n- The desktop captures also include draggable MVA phone and tablet frames. The result JSON records `access=read-only` and `hydrated=false`; the green frame body text is “Project is currently open in another window (Read-Only Mode).” The frames do not render the N-06 screen, so no N-06 visual or interaction check is claimed inside them. `WorkspaceStartup.tsx` mounts editing only while a workspace session is exclusive; `workspaceRecoveryScreen.ts` displays the read-only state when another window holds the lease. This is a frame limitation. No takeover was attempted. Direct phone and tablet runs exercised the feature and found no horizontal overflow.\n- One initial setup attempt did not source-switch the baseline and stopped before browser interaction. The next cold SSR navigation timed out and the source restore still completed byte-for-byte. After the route warmed, the final expected-red and green runs passed. Both earlier attempts and their logs are retained separately.\n\nThe data is synthetic. `0.4 ohm` is a user-entered expected criterion, not a measurement or standards value. The app stores user-reported review status, reviewer reference and date. It does not read the document, verify the reviewer or the qualified review, judge a measured test result, select conductors, design lightning protection or establish safety or compliance.\n\n## Gates on the merged branch\n\n- Focused electrical tests: 102/102 passed.\n- `node scripts/run-src-tests.mjs`: 15 batches, 5,781 tests; 5,780 passed, 1 skipped, 0 failed.\n- Planning tests: 34/34 passed.\n- `npx tsc --noEmit`: exit 0.\n- Local foreground `npm run build`: exit 0. `DATABASE_URL` was unset, so migration skipped. This is not a DANS1 build-worker result.\n- `node scripts/proof-expiry.mjs`: 20 verified rows current, 0 expired, 0 unpinned; 38 partial rows with pins, 2 fresh and 36 stale.\n- `node scripts/proof-expiry.mjs --register`: the log covers 56 ticked rows outside the pricing-rows package; 56 current, 0 expired. This command output does not report the pricing-rows package.\n- No package was installed. This N-06 follow-up did not edit the register, generated coverage or source-test manifest.\n- The task-owned Vite listener on loopback port 8145 was stopped after the browser runs; `vite-owner.json` records the process identity and cleanup.\n\nLogs, browser results and the verifier are in this `h3/` folder. Run `node proof/growth/2026-10-30-electrical-n06-current-reproof/h3/verify-wave37.mjs` to check the integration pin, source restoration, test summaries, expiry summaries, capture hashes and dimensions, plus the MVA read-only, unhydrated lock-screen state.\n\n## Content review\n\nJev model review receipt r6: approve, lowest confidence 0.46. The exact request and response are `review/jev-n06-wave37-r6-request.json` and `review/jev-n06-wave37-r6-receipt.json`. This is a content review only, not owner approval or electrical sign-off.\n\nReview r7 returned `revise` on accuracy and actionability; review r8 returned `revise` on accuracy; review r9 returned `revise` on test/browser counts. Their responses contain no explanatory text. Investigating r8 found the MVA frames were unhydrated lock screens, not N-06 views. Investigating r9 found that the expiry command output covers 56 ticked rows outside the pricing-rows package; an earlier summary had overgeneralized this as all ticked register rows. The README and delivery note now limit the claim to the checked subset, and the verifier reports that subset explicitly. No N-06 visual or interaction check is claimed inside MVA frames. Requests and receipts r7-r9 are retained under `review/`; the full evidence checkpoint, gate-log index and source-based read-only explanation are stated.\n\nN-06 stays partial and unchecked. A criteria document, reviewer identity, measured test result and lightning-protection design were not independently validated. No engineering, safety, standards, compliance, production, native or hardware claim is made. The register remains `Jev review pending` until Daniel says a model review receipt counts.\n",
+    "evidence_summary": {
+      "integration_merge": "a80f0cce41457f1822f4e7315bc7d1985fcb11c1",
+      "proof_commit": "da799a99e",
+      "code_pin": "c74e349fc798c04ad8b9be0b3e303b9dbaa3b04f",
+      "changed_electrical_source": "none; all eight N-06 source and test paths match the code pin",
+      "verifier": "h3/verification.json and verification-run.log: PASS; verifier checks merge ancestry, unchanged N-06 code paths, source restoration, test and expiry summaries, and all capture hashes and dimensions",
+      "focused_tests": "102/102",
+      "source_tests": "5781 total; 5780 passed; 1 skipped; 0 failed",
+      "planning_tests": "34/34",
+      "typecheck": "npx tsc --noEmit; exit 0; h3/tsc-noEmit.log",
+      "build": "local foreground npm run build; exit 0; database migration skipped because DATABASE_URL was unset",
+      "browser_expected_red": "10/10 absence checks; 8 screenshots; desktop 1280x800, phone 390x844, tablet 834x1112",
+      "browser_green": "13/13 checks; 17 screenshots; desktop 1280x800, phone 390x844, tablet 834x1112",
+      "browser_failures": "zero browser errors, failed responses or unexpected request failures; expected best-effort pricing-research cancellations are recorded separately",
+      "capture_review": "25 final PNG captures opened and read; capture-review.md lists them; hashes and dimensions checked by verifier",
+      "multi_view": "Both expected-red and green MVA result objects record phone/tablet frames as access=read-only and hydrated=false. Green frame bodyText is the project-open-in-another-window lock notice. No N-06 screen rendered in MVA; direct device journeys contain the interaction proof.",
+      "expiry": "proof-expiry.log: 20 verified rows current, 0 expired, 0 unpinned; 38 partial pinned, 2 fresh/36 stale. proof-expiry-register.log: 56 ticked rows outside pricing-rows package, 56 current/0 expired. This output does not cover the pricing-rows package.",
+      "package_changes": "no packages installed",
+      "register_changes": "none; register remains Jev review pending",
+      "other_limits": "synthetic data only; no qualified electrical, standards, safety, compliance, production, native or hardware claim",
+      "proof_checkpoint": "10750e2b1b39d52f12edb8f396a4613c2fc1ac69",
+      "workspace_read_only_root_cause": "WorkspaceStartup.tsx sets ready=false/readOnly=true when session.mode is read-only; workspaceRecoveryScreen.ts defines the other-window Read-Only Mode notice and closed-editing message.",
+      "retrieval": "Branch and full checkpoint SHA are explicit. Normal push and origin-ref verification remain the delivery step after approval.",
+      "source_suite": "source-tests.log records 15 batches: 5781 tests, 5780 pass, 1 skipped, 0 fail, exit 0; verifier sums all batch summaries.",
+      "focused_suite": "focused-tests.log: 102 pass, 0 fail, exit 0.",
+      "planning_suite": "planning-tests.log: 34 pass, 0 fail, exit 0.",
+      "browser": "Expected-red 10 checks/8 screenshots; green 13 checks/17 screenshots. Both direct suites cover desktop 1280x800, phone 390x844 and tablet 834x1112. 0 browser errors, failed responses or unexpected request failures; all 25 captures reviewed."
+    },
+    "proposed_outbox_intent": "If applicable checks approve, push the branch normally, verify the origin ref and append a timestamped DELIVERED line. State N-06 is proof-only, partial-to-partial and unchecked; identify its code pin, integration, full proof checkpoint and evidence paths; separate source, planning, browser and expiry counts; report this model receipt with its actual verdict/confidence; keep Jev review pending in the chief-owned register until Daniel says a receipt counts."
+  },
+  "questions": {
+    "code_and_scope": {
+      "type": "choice",
+      "instructions": "Does the handoff accurately identify the wave-37 integration, N-06 code pin, unchanged eight source/test paths, proof-only scope and partial/unchecked state?",
+      "criteria": {
+        "approve": "The commit relationships and scope match the supplied evidence.",
+        "revise": "A pin, merge, path-scope or row-state claim conflicts with evidence.",
+        "insufficient_evidence": "The supplied evidence does not establish the code relationship or scope."
+      }
+    },
+    "test_counts": {
+      "type": "choice",
+      "instructions": "Do the focused 102/102, source 5781 total (5780 pass, 1 skipped, 0 fail), planning 34/34, typecheck exit 0, and local build exit 0 with migration skipped because DATABASE_URL was unset match their logs?",
+      "criteria": {
+        "approve": "Each test and gate count/status matches its named log.",
+        "revise": "A reported number or outcome differs from a log.",
+        "insufficient_evidence": "A test or gate result lacks supporting log evidence."
+      }
+    },
+    "browser_counts": {
+      "type": "choice",
+      "instructions": "Do expected-red 10 checks/8 captures and green 13 checks/17 captures at the stated direct viewports, with zero browser errors/failed responses/unexpected request failures and 25 reviewed PNGs, match the results and review index?",
+      "criteria": {
+        "approve": "The result JSONs and capture index support every browser and image claim.",
+        "revise": "A count, viewport, error result or capture claim conflicts with artifacts.",
+        "insufficient_evidence": "The artifacts do not establish a browser or capture claim."
+      }
+    },
+    "expiry_scope": {
+      "type": "choice",
+      "instructions": "Does the expiry wording accurately separate 20 verified rows from the register output of 56 ticked rows outside the pricing-rows package, and refrain from claiming that the excluded package was checked?",
+      "criteria": {
+        "approve": "Counts and the excluded-package boundary match the two expiry logs.",
+        "revise": "The count or scope is still overstated or inconsistent with a log.",
+        "insufficient_evidence": "The expiry logs do not establish the stated counts or boundary."
+      }
+    },
+    "mva_scope": {
+      "type": "choice",
+      "instructions": "Does the handoff accurately say the MVA frames were read-only and unhydrated lock screens, with no N-06 UI claim there, while direct phone/tablet runs provide interaction evidence?",
+      "criteria": {
+        "approve": "The statement matches the result objects, lock text and direct runs.",
+        "revise": "The handoff implies N-06 rendered or was interacted with inside MVA.",
+        "insufficient_evidence": "The artifacts do not establish frame state or direct interactions."
+      }
+    },
+    "actionability": {
+      "type": "choice",
+      "instructions": "Does the full local branch checkpoint, proof path, individual logs and remaining normal push/ref-verification step let the chief retrieve and re-gate after delivery?",
+      "criteria": {
+        "approve": "After the stated push, the location, pins, logs and chief follow-up are clear.",
+        "revise": "A material branch, checkpoint, path, gate or retrieval detail is missing.",
+        "insufficient_evidence": "The handoff omits what is needed for chief re-gating."
+      }
+    },
+    "evidence_scope": {
+      "type": "choice",
+      "instructions": "Does the handoff stay within synthetic user-entered data and avoid claims of document validation, reviewer verification, measured results, engineering, standards, safety or compliance?",
+      "criteria": {
+        "approve": "Claims stay within the documented synthetic scope and limits.",
+        "revise": "A claim exceeds evidence or omits a material limit.",
+        "insufficient_evidence": "Evidence does not establish the stated limits."
+      }
+    },
+    "owner_rule": {
+      "type": "choice",
+      "instructions": "Does the delivery leave the chief-owned register unchanged and keep Jev review pending until Daniel says a model receipt counts?",
+      "criteria": {
+        "approve": "The register remains pending; the content receipt is not owner approval.",
+        "revise": "The wording changes register status or mislabels the model receipt.",
+        "insufficient_evidence": "Owner and register status handling is unclear."
+      }
+    }
+  }
+}
