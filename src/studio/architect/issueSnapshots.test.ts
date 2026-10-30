@@ -362,6 +362,8 @@ test("the issued-versus-model check says free dimensions were not measured when 
   assert.equal(notes(later)[0].state, "note", "a note, not a difference: the panel counts differing findings");
   assert.match(notes(later)[0].message, /Free dimensions were not measured: this issue did not record its free-dimension list\./);
   assert.doesNotMatch(result.findings.map((f) => f.message).join(" "), /added/);
+  assert.equal(result.summary, "The latest issued drawing set matches the model for what could be measured; free dimensions were not recorded.", "the headline says what was measured, not that the sheets still show the model");
+  assert.doesNotMatch(result.findings.map((f) => f.message).join(" "), /still show/, "and no sentence under it says the sheets still show the model");
   const none = revise(old, { ...old, designRevision: "B" });
   assert.equal(notes(none).length, 1, "the note is made for an issue without the list whatever the model has, because what the issue held is not known");
   // Something else that a sheet prints changed: the check differs on that and still says the free dimensions were not measured.
@@ -377,4 +379,5 @@ test("the issued-versus-model check says free dimensions were not measured when 
   assert.equal(checkIssuedDrawings(drawn).status, "differ", "a free dimension drawn after a recorded list is added");
   assert.match(checkIssuedDrawings(drawn).findings[0].message, /0 elements changed, 1 added, 0 removed\./);
   assert.equal(notes(drawn).length, 0);
+  assert.equal(checkIssuedDrawings(revise(recorded, { ...recorded, designRevision: "B" })).summary, "The latest issued drawing set still shows the model.", "an issue that recorded the list keeps the plain sentence");
 });
