@@ -1,0 +1,34 @@
+{
+  "base": "7ffa125d3",
+  "suites": [
+    "src/studio/architect/issueSnapshots.test.ts"
+  ],
+  "swapped": [
+    "src/studio/architect/annotationDelta.ts",
+    "src/studio/architect/issueHistory.ts",
+    "src/studio/architect/revisionDelta.ts",
+    "src/studio/consistency.ts"
+  ],
+  "previous": {
+    "pass": 1,
+    "fail": 9,
+    "failed": [
+      "an issue records the design's polylines, splines and layer table with the rest of its geometry, and the saved record reads back as it was recorded",
+      "a re-created earlier issue shows exactly what was issued: its polyline and spline, and the objects of its hidden layer still hidden, whatever the live design has done since",
+      "an issue recorded after objects could be put on layers but before the layer table was kept with an issue is refused with a sentence, not shown as if every layer were visible",
+      "a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden",
+      "a layer renamed, locked or removed between two issues is a change of the layer and not of the objects on it",
+      "the delta says what changed in a polyline in a sentence, however many points it has",
+      "two issues of the same polylines, splines and layers report nothing about them, and plain designs report no comparison as unavailable for them",
+      "an object moved to another layer between two issues is reported with the layer names, in a wall as in a reference line",
+      "the issued-versus-model check differs when a polyline, a spline or a free dimension was added after the issue, or a layer was shown or hidden: it misses nothing a sheet prints"
+    ],
+    "passed": [
+      "an issue made on a design with no polylines, splines or layer table stores none of the three keys, so a plain issue is exactly what it was"
+    ]
+  },
+  "restored": {
+    "pass": 10,
+    "fail": 0
+  }
+}
