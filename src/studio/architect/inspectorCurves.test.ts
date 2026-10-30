@@ -134,3 +134,22 @@ test("the right-hand inspector mounts the editor for a selected polyline or spli
   assert.doesNotMatch(old, /<section|<input|<button/, "and holds no editor of its own");
   assert.match(workspace, /<DraftingInspector project=\{p\} selected=\{selected\} onChange=\{commit\}/, "the workspace is not edited: it is listed by six ticked rows, so its empty mount waits for the next edit of that file");
 });
+
+test("a refusal is shown above the points, in a message that stays at the top of the inspector while it is scrolled: in a narrow column a point is tall, and a message under the list would be out of sight", () => {
+  const editor = readFileSync(join(here, "DraftingEditor.tsx"), "utf8"), css = readFileSync(join(here, "draftingEditor.css"), "utf8");
+  const message = editor.indexOf('role="alert"'), list = editor.indexOf("<ol");
+  assert.ok(message > 0 && list > 0, "the editor has its message and its list of points");
+  assert.ok(message < list, "the message comes before the list of points, not after it");
+  assert.match(editor, /message && message\.revision === project\.revision && <p role="alert"/, "and it is still shown only while the design is the revision it was made against");
+  const rule = css.match(/\.arch-drafting-message \{[^}]*\}/)?.[0] ?? "";
+  assert.match(rule, /position: sticky;/, "it sticks to the top of the inspector's own scroll");
+  assert.match(rule, /top: 0;/);
+});
+
+test("a point's two coordinate fields sit side by side and its two buttons under them, so a point is a short block in the narrow column and not a tall stack", () => {
+  const css = readFileSync(join(here, "draftingEditor.css"), "utf8");
+  const row = css.match(/\.arch-drafting-points li \{[^}]*\}/)?.[0] ?? "", index = css.match(/\.arch-drafting-index \{[^}]*\}/)?.[0] ?? "";
+  assert.match(row, /display: grid;/);
+  assert.match(row, /grid-template-columns: 1fr 1fr;/, "two columns: X and Y, then Add after and Remove");
+  assert.match(index, /grid-column: 1 \/ -1;/, "the point's name has the whole first row");
+});

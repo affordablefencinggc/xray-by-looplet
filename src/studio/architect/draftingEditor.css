@@ -23,21 +23,26 @@
   margin: 0;
   padding: 0;
 }
+/* A point is a short block in the narrow column: its name, then X and Y side by side, then Add after and Remove side by side. */
 .arch-drafting-points li {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   align-items: end;
   gap: 4px 8px;
   padding: 5px 0;
   border-top: 1px solid var(--arch-line);
 }
 .arch-drafting-index {
-  flex: 0 0 100%;
+  grid-column: 1 / -1;
   font-weight: 700;
 }
+.arch-drafting-points .arch-field {
+  margin-bottom: 0;
+}
 .arch-drafting-points input {
-  width: 9ch;
+  width: 100%;
   min-width: 0;
+  box-sizing: border-box;
 }
 .arch-drafting-pager {
   display: flex;
@@ -45,7 +50,15 @@
   align-items: center;
   gap: 6px 10px;
 }
+/* The message is above the points and stays at the top of the inspector's own scroll, so a refusal is seen wherever in a long list the point being edited is. */
 .arch-drafting-message {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 6px 8px;
+  border: 1px solid #d9a79d;
+  border-radius: 4px;
+  background: #fff4f1;
   color: #8c2f1f;
   line-height: 1.5;
 }

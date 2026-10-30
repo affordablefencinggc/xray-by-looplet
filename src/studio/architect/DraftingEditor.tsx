@@ -61,6 +61,7 @@ export function DraftingEditor({ project, selected, onChange, disabled = false }
         {points.length} {poly ? "points" : "control points"} · {millimetres(poly ? polylineLength(poly) : splineLength(spline!))} long
         {poly ? (poly.closed ? " · closed" : " · open") : ` · cubic, within ${shown(spline!.tolerance)} mm`}
       </p>
+      {message && message.revision === project.revision && <p role="alert" className="arch-drafting-message">{message.text}</p>}
       {poly && (
         <label className="arch-drafting-closed">
           <input type="checkbox" checked={poly.closed} disabled={disabled} onChange={(event) => run(() => setPolylineClosed(project, id, event.target.checked))} />
@@ -102,7 +103,6 @@ export function DraftingEditor({ project, selected, onChange, disabled = false }
           <button type="button" disabled={from + PAGE >= points.length} onClick={() => setPage(from / PAGE + 1)}>Later points</button>
         </p>
       )}
-      {message && message.revision === project.revision && <p role="alert" className="arch-drafting-message">{message.text}</p>}
     </section>
   );
 }
