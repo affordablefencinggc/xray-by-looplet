@@ -218,6 +218,46 @@ test("a ticket list that cannot be read is left as it is and adding is refused i
   assert.throws(() => addSupportTicket(memory(), { ...ticket(1), reportSha256: "not a hash" }));
 });
 
+// Q-12's contract for a store that holds a record, applied to the ticket list (its standing suite, persistence/adversarialStores.test.ts, is
+// held by another chat): loading never throws and never changes what is stored; unreadable bytes are never overwritten; a failed write
+// leaves the stored bytes as they were; the list is read fresh on every write, so two windows adding tickets keep both.
+test("Q-12 contract on the ticket list: hostile stored bytes are read as unreadable, never thrown on, never rewritten, and every write is refused over them", () => {
+  const valid = JSON.stringify({ schema: "xray.support-tickets/v1", tickets: [ticket(1)] });
+  const hostile: Array<[string, string]> = [
+    ["empty", ""], ["null", "null"], ["array", "[]"], ["object", "{}"], ["truncated", valid.slice(0, valid.length - 7)], ["byte order mark", "﻿" + valid],
+    ["another schema", valid.replace("xray.support-tickets/v1", "xray.support-tickets/v2")], ["extra field", valid.replace('"status":"open"', '"status":"open","note":"x"')],
+    ["prototype key", valid.replace('{"schema"', '{"__proto__":{"polluted":true},"schema"')], ["bad hash", valid.replace("b".repeat(64), "B".repeat(64))],
+    ["too many", JSON.stringify({ schema: "xray.support-tickets/v1", tickets: Array.from({ length: SUPPORT_TICKET_LIMIT + 1 }, (_, i) => ticket(i + 1)) })],
+    ["large", "x".repeat(3_000_000)], ["number", "42"], ["nested escape", '{"schema":"xray.support-tickets/v1","tickets":[{"id":"XR-20261029-00000\\u0031"}]}'],
+  ];
+  for (const [label, bytes] of hostile) {
+    const store = memory({ [SUPPORT_TICKETS_KEY]: bytes });
+    let read: ReturnType<typeof readSupportTickets> | undefined;
+    assert.doesNotThrow(() => { read = readSupportTickets(store); }, label);
+    assert.equal(read?.readable, false, label + " reads as unreadable");
+    assert.equal(addSupportTicket(store, ticket(2)).ok, false, label + ": adding is refused");
+    assert.equal(resolveSupportTicket(store, ticket(1).id, "2026-10-30T09:00:00.000Z").ok, false, label + ": resolving is refused");
+    assert.equal(store.map.get(SUPPORT_TICKETS_KEY), bytes, label + ": the stored bytes are unchanged");
+    assert.equal(store.map.size, 1, label + ": nothing else was written");
+  }
+  assert.equal(({} as Record<string, unknown>).polluted, undefined, "no prototype was polluted");
+  const throwing = { getItem: () => { throw new DOMException("denied", "SecurityError"); }, setItem: () => { throw new Error("must not write"); } };
+  assert.equal(readSupportTickets(throwing).readable, false, "a store that throws on read is unreadable, not a crash");
+  assert.equal(addSupportTicket(throwing, ticket(1)).ok, false);
+  assert.deepEqual(readSupportTickets(null), { readable: true, tickets: [] }, "no storage at all reads as an empty list");
+  const store = memory({ [SUPPORT_TICKETS_KEY]: valid });
+  let fail = true;
+  const failing = { getItem: store.getItem, setItem: (k: string, v: string) => { if (fail) throw new DOMException("full", "QuotaExceededError"); store.setItem(k, v); } };
+  assert.equal(addSupportTicket(failing, ticket(2)).ok, false);
+  assert.equal(store.map.get(SUPPORT_TICKETS_KEY), valid, "a refused write leaves the stored bytes as they were");
+  fail = false;
+  const windowA = { getItem: store.getItem, setItem: store.setItem }, windowB = { getItem: store.getItem, setItem: store.setItem };
+  assert.equal(addSupportTicket(windowA, ticket(3)).ok, true);
+  assert.equal(addSupportTicket(windowB, ticket(4)).ok, true);
+  const both = readSupportTickets(store);
+  assert.ok(both.readable && both.tickets.map((t) => t.id).join() === [ticket(4).id, ticket(3).id, ticket(1).id].join(), "two windows adding keep every ticket");
+});
+
 test("the Diagnostics strip offers one Report a problem control; the panel builds the report from the stores with every private text named, downloads it and records the ticket", () => {
   const drawer = readFileSync(new URL("./WorkspaceDiagnostics.tsx", import.meta.url), "utf8");
   const panel = readFileSync(new URL("./SupportReportPanel.tsx", import.meta.url), "utf8");
