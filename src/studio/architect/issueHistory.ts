@@ -11,6 +11,7 @@ import { sha256Hex } from "./designedScene.ts";
 import { plotStylesSchema } from "./plotStyles.ts";
 import { drawingLayerSchema } from "./drawingLayers.ts";
 import { sheetReferenceSchema } from "./sheetReferenceSchema.ts";
+import { blockDefinitionSchema, blockInstanceSchema } from "./blockSchema.ts";
 
 /**
  * D-09: Drawing revisions and supersession.
@@ -75,6 +76,9 @@ export const projectGeometrySnapshotSchema = z
     drawingLayers: z.array(drawingLayerSchema).min(1).max(100).optional(),
     /** C-13: the plot styles the sheets were issued with, so a recreated drawing plots as the issued one did. Absent when none were declared. */
     plotStyles: plotStylesSchema.optional(),
+    /** C-10: the block definitions and instances the design had, absent when it had none, so a re-created sheet draws them as issued. */
+    blockDefinitions: z.array(blockDefinitionSchema).max(200).optional(),
+    blockInstances: z.array(blockInstanceSchema).max(2000).optional(),
     /**
      * D-12: the cross-sheet references and the places of the callouts the design had when the issue was made, absent when it had none (or when the issue was made before they were frozen), so that a
      * re-created sheet prints the callouts the issued sheet had.
@@ -201,6 +205,8 @@ export function recordDrawingIssue(
     ...(project.splines?.length ? { splines: structuredClone(project.splines) } : {}),
     ...(project.drawingLayers ? { drawingLayers: structuredClone(project.drawingLayers) } : {}),
     ...(project.plotStyles ? { plotStyles: structuredClone(project.plotStyles) } : {}),
+    ...(project.blockDefinitions?.length ? { blockDefinitions: structuredClone(project.blockDefinitions) } : {}),
+    ...(project.blockInstances?.length ? { blockInstances: structuredClone(project.blockInstances) } : {}),
     ...(project.sheetReferences?.length ? { sheetReferences: structuredClone(project.sheetReferences) } : {}),
     ...(project.calloutPlacements?.length ? { calloutPlacements: structuredClone(project.calloutPlacements) } : {}),
     notes: project.notes,
