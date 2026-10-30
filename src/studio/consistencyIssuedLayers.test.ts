@@ -4,7 +4,7 @@ import { demonstration, revise, validateProject, type ArchitectProject } from ".
 import { authoredSheets } from "./architect/authoredSheetSet.ts";
 import { recordDrawingIssue } from "./architect/issueHistory.ts";
 import { reviewIssueSet } from "./architect/issueSet.ts";
-import { addLayer, moveToLayer, setLayerVisible } from "./architect/drawingLayers.ts";
+import { DEFAULT_LAYER_ID, addLayer, moveToLayer, setLayerVisible } from "./architect/drawingLayers.ts";
 import { checkIssuedDrawings } from "./consistency.ts";
 
 /**
@@ -76,4 +76,8 @@ test("review finding 17: when both the layer table and the free-dimension list a
   assert.equal(checkIssuedDrawings(differ).status, "differ");
   assert.ok(codes(differ).includes("issue-layers-not-measured"));
   assert.doesNotMatch(text(differ), /shown or hidden differently/);
+  // General hidden since: what General was at the issue is not known either, so no layer difference is counted against the General-only table such an issue reads as.
+  const generalHidden = revise(old, setLayerVisible(old, DEFAULT_LAYER_ID, false));
+  assert.doesNotMatch(text(generalHidden), /shown or hidden differently/);
+  assert.ok(codes(generalHidden).includes("issue-layers-not-measured"));
 });
