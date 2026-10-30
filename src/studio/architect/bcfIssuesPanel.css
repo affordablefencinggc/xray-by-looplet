@@ -1,0 +1,78 @@
+.bcf-panel {
+  min-width: 0;
+  min-height: 550px;
+  padding: 20px;
+  color: var(--arch-ink, #26343d);
+  background: var(--arch-paper, #fffefa);
+}
+.bcf-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--arch-line, #c8cece);
+}
+.bcf-panel-header h2 { margin: 2px 0 5px; font-size: 19px; }
+.bcf-panel-header p { margin: 0; color: #5d6c68; }
+.bcf-kicker { color: #55716b !important; font-size: 9px; font-weight: 700; letter-spacing: 1.4px; }
+.bcf-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.bcf-file-input { position: absolute; width: 1px; height: 1px; padding: 0 !important; opacity: 0; overflow: hidden; clip-path: inset(50%); }
+.bcf-message { margin: 12px 0 0; padding: 9px 11px; border: 1px solid #bdc9c1; border-radius: 5px; overflow-wrap: anywhere; }
+.bcf-error { color: #7a2c25; background: #fff1ed; border-color: #dfaaa1; }
+.bcf-notice { color: #365c4b; background: #edf5ef; }
+.bcf-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.82fr) minmax(320px, 1.18fr);
+  align-items: start;
+  gap: 16px;
+  margin-top: 16px;
+}
+.bcf-card { min-width: 0; padding: 15px; border: 1px solid #cbd2cd; border-radius: 7px; background: #f7f8f2; }
+.bcf-card h3 { margin: 0 0 12px; font-size: 14px; }
+.bcf-create > label,
+.bcf-comment-form > label { display: grid; gap: 5px; margin-bottom: 11px; font-weight: 650; }
+.bcf-create input:not([type="checkbox"]),
+.bcf-create textarea,
+.bcf-comment-form textarea { width: 100%; }
+.bcf-create textarea,
+.bcf-comment-form textarea { resize: vertical; }
+.bcf-part-list { display: grid; gap: 5px; max-height: 245px; min-width: 0; margin: 0 0 12px; padding: 8px 10px; overflow: auto; border: 1px solid #d0d6d1; border-radius: 5px; }
+.bcf-part-list legend { padding: 0 4px; font-weight: 700; }
+.bcf-part-list > p { margin: 0 0 3px; color: #65726c; font-size: 10px; }
+.bcf-part-option { display: flex; align-items: start; gap: 7px; min-width: 0; padding: 4px 2px; border-bottom: 1px solid #e2e6e0; cursor: pointer; }
+.bcf-part-option:last-child { border-bottom: 0; }
+.bcf-part-option input { flex: 0 0 auto; margin: 2px 0 0; }
+.bcf-part-option span { min-width: 0; overflow-wrap: anywhere; }
+.bcf-topics-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.bcf-topics-heading > span { color: #65726c; font-variant-numeric: tabular-nums; }
+.bcf-topic-list { display: grid; gap: 6px; max-height: 270px; overflow: auto; }
+.bcf-topic-row { display: grid !important; justify-content: start !important; gap: 3px !important; min-width: 0; text-align: left; white-space: normal !important; }
+.bcf-topic-title { font-weight: 700; overflow-wrap: anywhere; }
+.bcf-topic-meta { color: #5f6f69; font-size: 10px; overflow-wrap: anywhere; }
+.bcf-empty { margin: 8px 0; color: #68756f; }
+.bcf-detail { min-width: 0; margin-top: 14px; padding-top: 14px; border-top: 1px solid #cbd2cd; }
+.bcf-detail h3 { overflow-wrap: anywhere; }
+.bcf-detail h4 { margin: 15px 0 6px; font-size: 11px; }
+.bcf-topic-status { margin: -6px 0 8px; color: #5f6f69; font-size: 10px; }
+.bcf-description { overflow-wrap: anywhere; }
+.bcf-reference-list { display: grid; gap: 7px; margin: 0; padding-left: 18px; }
+.bcf-reference-list li { overflow-wrap: anywhere; }
+.bcf-reference-list code { display: inline-block; max-width: 100%; font-size: 10px; overflow-wrap: anywhere; }
+.bcf-comments { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.bcf-comments li { min-width: 0; padding: 8px 9px; border: 1px solid #d7dcd6; border-radius: 5px; background: #fffefa; }
+.bcf-comments li b { display: inline-block; max-width: 55%; overflow-wrap: anywhere; }
+.bcf-comments time { float: right; max-width: 45%; color: #68756f; font-size: 9px; text-align: right; }
+.bcf-comments li p { margin: 6px 0 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.bcf-comment-form { display: grid; gap: 8px; margin-top: 12px; }
+.bcf-comment-form > label { margin: 0; }
+@media (max-width: 860px) {
+  .bcf-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .bcf-panel { padding: 13px; }
+  .bcf-card { padding: 11px; }
+  .bcf-actions { width: 100%; }
+  .bcf-actions button { flex: 1 1 auto; }
+}
