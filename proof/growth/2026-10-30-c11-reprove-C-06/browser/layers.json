@@ -1,0 +1,3829 @@
+{
+  "schema": "xray.c06-drawing-layers.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-10-30T12:52:46.252Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "0bec18396dff4ef2fe70ddece53cc2f4960608ec",
+    "subject": "test(C-11): an offset of an offset follows a parameter in the same step; an offset wall's height is seen to come from its base wall; a changed parameter's revision",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/hide",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "hide",
+          "checks": [
+            {
+              "name": "the layer is added and made the one drawn on",
+              "ok": true,
+              "detail": {
+                "hidden": "false",
+                "locked": "false",
+                "current": "true",
+                "text": "Existing 5 objects · 2 selected · drawing here Hide Lock Isolate Rename Delete"
+              }
+            },
+            {
+              "name": "Wall 1 and Wall 2 are on it, with the window W01 and the two dimensions their walls host: 5 objects",
+              "ok": true,
+              "detail": 5
+            },
+            {
+              "name": "the panel says so",
+              "ok": true,
+              "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 4. | Section settings are saved on this device for project revision 4. | Selected: 2 walls | 5 objects moved to layer \"Existing\". | 2 objects selected: 2 walls"
+            },
+            {
+              "name": "only the two walls carry a layer id; the door, window and dimensions follow their wall",
+              "ok": true
+            },
+            {
+              "name": "moving changed no object but for the layer id",
+              "ok": true
+            },
+            {
+              "name": "before hiding, the plan draws every one of the 5 objects",
+              "ok": true,
+              "detail": 20
+            },
+            {
+              "name": "the row says Hidden",
+              "ok": true,
+              "detail": {
+                "hidden": "true",
+                "locked": "false",
+                "current": "true",
+                "text": "Existing 5 objects · drawing here Hidden Hide Lock Isolate Rename Delete"
+              }
+            },
+            {
+              "name": "hiding changed the layer table and no object: every saved object is byte for byte what it was",
+              "ok": true
+            },
+            {
+              "name": "the two walls that were selected are no longer selected: a hidden object does not stay selected",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the plan draws nothing of Wall 1, Wall 2, W01 or their dimensions",
+              "ok": true,
+              "detail": []
+            },
+            {
+              "name": "and draws everything else as before",
+              "ok": true,
+              "detail": []
+            },
+            {
+              "name": "the quantities of the design, its schedule and the room tags are still there: W01 and both tags are drawn or listed",
+              "ok": true
+            },
+            {
+              "name": "a click where Wall 1 was picks what is drawn there now, the slab, and not the hidden wall",
+              "ok": true,
+              "detail": "Selected: 1 slab"
+            },
+            {
+              "name": "a window round the whole plan takes the 3 walls that are drawn and not the 2 that are hidden",
+              "ok": true,
+              "detail": "Selected: 3 walls, 2 openings, 1 slab, 4 grid lines, 2 room tags, 2 dimensions, 1 section line"
+            },
+            {
+              "name": "the Door & window schedule still lists the window on the hidden layer",
+              "ok": true
+            },
+            {
+              "name": "showing the layer puts every mark back",
+              "ok": true,
+              "detail": 20
+            },
+            {
+              "name": "and changes no object",
+              "ok": true
+            },
+            {
+              "name": "the Undo button names the step as a change of layers",
+              "ok": true,
+              "detail": "Undo: change layers"
+            },
+            {
+              "name": "Undo hides the layer again",
+              "ok": true
+            },
+            {
+              "name": "and the panel does not go on saying the layer was shown: an Undo that changed the design takes the panel's last message away",
+              "ok": true,
+              "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 7. | Section settings are saved on this device for project revision 7. | New objects are going onto the hidden layer \"Existing\", so they will not show. Show the layer or make another one current."
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/sheet",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "sheet",
+          "checks": [
+            {
+              "name": "both room tags are selected",
+              "ok": true,
+              "detail": "Selected: 2 room tags"
+            },
+            {
+              "name": "they are on the layer Rooms",
+              "ok": true
+            },
+            {
+              "name": "with the layer shown the sheet prints the room names STUDIO and WORKSHOP",
+              "ok": true,
+              "detail": [
+                "Ground slab",
+                "D01",
+                "W01",
+                "D02",
+                "STUDIO",
+                "34.31 m² | P 23.43 m",
+                "CL 2.700 m",
+                "WORKSHOP",
+                "16.79 m² | P 17.43 m",
+                "CL 2.700 m",
+                "9000",
+                "6000"
+              ]
+            },
+            {
+              "name": "with it hidden the sheet prints neither",
+              "ok": true,
+              "detail": []
+            },
+            {
+              "name": "and still prints the rest of the drawing: the dimension text 9000 and the title",
+              "ok": true,
+              "detail": 20
+            },
+            {
+              "name": "shown again, the names are printed again",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/lock",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "lock",
+          "checks": [
+            {
+              "name": "the row says Locked, and locking changed the table and no object",
+              "ok": true
+            },
+            {
+              "name": "a locked object is still drawn and can be selected",
+              "ok": true,
+              "detail": "Selected: 1 wall"
+            },
+            {
+              "name": "changing its height is refused with a sentence naming the wall and the layer",
+              "ok": true,
+              "detail": "Wall 1 is on the locked layer \"Existing\", so it cannot be changed. Unlock the layer first. ×"
+            },
+            {
+              "name": "and the saved wall is as it was",
+              "ok": true
+            },
+            {
+              "name": "deleting it is refused and names everything the delete would take: Wall 1, W01 and the dimension",
+              "ok": true,
+              "detail": "3 objects are on the locked layer \"Existing\" and cannot be changed or deleted: Wall 1, W01, Dimension. Unlock it first. ×"
+            },
+            {
+              "name": "nothing was deleted",
+              "ok": true
+            },
+            {
+              "name": "with the locked layer current, the panel warns that nothing can be added to it",
+              "ok": true,
+              "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 5. | Section settings are saved on this device for project revision 5. | Selected: 1 wall | The current layer \"Existing\" is locked, so nothing can be added to it. Unlock it or make another layer current. | Layer \"Existing\" locked."
+            },
+            {
+              "name": "a line drawn onto it is refused with a sentence",
+              "ok": true,
+              "detail": "The layer \"Existing\" is locked, so nothing can be added to it. Unlock it or make another layer current. ×"
+            },
+            {
+              "name": "and no line was added",
+              "ok": true
+            },
+            {
+              "name": "drawn on General it goes through, with no layer id",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "4201c94c-8640-4835-8dd4-46b772e610c4",
+                  "revision": 1,
+                  "a": [
+                    500,
+                    -1000
+                  ],
+                  "b": [
+                    3500,
+                    -1000
+                  ],
+                  "levelId": "46c8492f-10fc-48cf-8a3c-db051fd1d06d"
+                }
+              ]
+            },
+            {
+              "name": "unlocked, the same height change is accepted",
+              "ok": true
+            },
+            {
+              "name": "and the wall is 2900 high",
+              "ok": true,
+              "detail": 2900
+            },
+            {
+              "name": "locked again",
+              "ok": true
+            },
+            {
+              "name": "Undo is not refused with a lock around: the first Undo takes the lock off again",
+              "ok": true,
+              "detail": {
+                "firstUndo": "Undo: change layers",
+                "alerts": ""
+              }
+            },
+            {
+              "name": "and the next Undo puts the wall's height back",
+              "ok": true,
+              "detail": {
+                "secondUndo": "Undo: edit wall",
+                "height": 2700
+              }
+            },
+            {
+              "name": "locked once more, before the reload",
+              "ok": true
+            },
+            {
+              "name": "after a reload the layer is still locked",
+              "ok": true,
+              "detail": {
+                "hidden": "false",
+                "locked": "true",
+                "current": "false",
+                "text": "Existing 5 objects Locked Hide Lock Isolate Rename Delete"
+              }
+            },
+            {
+              "name": "and the saved table says so",
+              "ok": true
+            },
+            {
+              "name": "and a delete is still refused",
+              "ok": true,
+              "detail": "3 objects are on the locked layer \"Existing\" and cannot be changed or deleted: Wall 1, W01, Dimension. Unlock it first. ×"
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/current",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "current",
+          "checks": [
+            {
+              "name": "a line drawn with the Line tool is on the current layer",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "1c2981e4-d83d-4a88-9fa5-9d67d135aeb0",
+                  "revision": 1,
+                  "layerId": "c41b34a6-1e95-4c95-957f-5babfaedf492",
+                  "a": [
+                    500,
+                    -1100
+                  ],
+                  "b": [
+                    3500,
+                    -1100
+                  ],
+                  "levelId": "20d9373f-74ad-412b-925f-8cf1c9d1081b"
+                }
+              ]
+            },
+            {
+              "name": "a wall drawn with the Wall tool is on it too",
+              "ok": true,
+              "detail": {
+                "id": "35fd77ef-b8c8-4b5a-bc8f-8219cfa4aae3",
+                "revision": 1,
+                "layerId": "c41b34a6-1e95-4c95-957f-5babfaedf492",
+                "levelId": "20d9373f-74ad-412b-925f-8cf1c9d1081b",
+                "name": "Wall 6",
+                "a": [
+                  4500,
+                  -1100
+                ],
+                "b": [
+                  8000,
+                  -1100
+                ],
+                "height": 2700,
+                "layers": [
+                  {
+                    "id": "211589fb-b2e0-45aa-83fb-c60af6228762",
+                    "name": "Brickwork",
+                    "thickness": 110,
+                    "kind": "solid",
+                    "hatch": "brick",
+                    "densityKgM3": null,
+                    "rateM2": null,
+                    "supplierReference": "",
+                    "rateRevision": "",
+                    "wastePercent": 0
+                  },
+                  {
+                    "id": "ca902795-0760-4988-af05-6792f6936835",
+                    "name": "Cavity",
+                    "thickness": 50,
+                    "kind": "void",
+                    "hatch": "none",
+                    "densityKgM3": null,
+                    "rateM2": null,
+                    "supplierReference": "",
+                    "rateRevision": "",
+                    "wastePercent": 0
+                  },
+                  {
+                    "id": "dcb17640-944e-4218-a780-292fb8fd7877",
+                    "name": "Stud assembly",
+                    "thickness": 90,
+                    "kind": "assembly",
+                    "hatch": "timber",
+                    "densityKgM3": null,
+                    "rateM2": null,
+                    "supplierReference": "",
+                    "rateRevision": "",
+                    "wastePercent": 0
+                  },
+                  {
+                    "id": "3fde5ccc-16f4-40af-938d-caeb9e01ba36",
+                    "name": "Plasterboard",
+                    "thickness": 10,
+                    "kind": "solid",
+                    "hatch": "none",
+                    "densityKgM3": null,
+                    "rateM2": null,
+                    "supplierReference": "",
+                    "rateRevision": "",
+                    "wastePercent": 0
+                  }
+                ]
+              }
+            },
+            {
+              "name": "a door put on that wall follows its wall: it carries no layer id of its own and is on the layer through the wall",
+              "ok": true,
+              "detail": {
+                "id": "0297bbfe-0500-40cb-9851-f0c55283fe2f",
+                "revision": 1,
+                "wallId": "35fd77ef-b8c8-4b5a-bc8f-8219cfa4aae3",
+                "tag": "D03",
+                "kind": "door",
+                "offset": 1700,
+                "width": 900,
+                "height": 2100,
+                "sill": 0,
+                "hinge": "left",
+                "swing": "in"
+              }
+            },
+            {
+              "name": "the line is selected",
+              "ok": true,
+              "detail": "Selected: 1 reference line"
+            },
+            {
+              "name": "an offset copy of it is on the same layer: the layer of what it was made from",
+              "ok": true,
+              "detail": [
+                "c41b34a6-1e95-4c95-957f-5babfaedf492",
+                "c41b34a6-1e95-4c95-957f-5babfaedf492"
+              ]
+            },
+            {
+              "name": "with General current, the next line carries no layer id",
+              "ok": true,
+              "detail": [
+                "c41b34a6-1e95-4c95-957f-5babfaedf492",
+                "c41b34a6-1e95-4c95-957f-5babfaedf492",
+                null
+              ]
+            },
+            {
+              "name": "the panel counts what Proposed holds: 2 lines, the wall and its door",
+              "ok": true,
+              "detail": "Proposed 4 objects Hide Lock Isolate Rename Delete"
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/dxf",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "dxf",
+          "checks": [
+            {
+              "name": "Wall 3 is on Proposed (locked) and Wall 1 and Wall 2 on Existing (hidden)",
+              "ok": true,
+              "detail": {
+                "wall3": "47183684-5484-40e5-9ccb-7d9f3db94e25"
+              }
+            },
+            {
+              "name": "the file has a layer for each: General, Existing and Proposed, and no LEVEL_ layer",
+              "ok": true,
+              "detail": [
+                {
+                  "name": "General",
+                  "flags": 0,
+                  "colour": 7
+                },
+                {
+                  "name": "Existing",
+                  "flags": 1,
+                  "colour": 7
+                },
+                {
+                  "name": "Proposed",
+                  "flags": 4,
+                  "colour": 7
+                }
+              ]
+            },
+            {
+              "name": "Existing is written frozen (group 70 = 1) and Proposed locked (4); General is neither",
+              "ok": true,
+              "detail": [
+                {
+                  "name": "General",
+                  "flags": 0,
+                  "colour": 7
+                },
+                {
+                  "name": "Existing",
+                  "flags": 1,
+                  "colour": 7
+                },
+                {
+                  "name": "Proposed",
+                  "flags": 4,
+                  "colour": 7
+                }
+              ]
+            },
+            {
+              "name": "what is on the hidden layer is still in the file: the entities of Wall 1 and Wall 2 are on Existing",
+              "ok": true,
+              "detail": {
+                "General": 133,
+                "Existing": 77,
+                "Proposed": 17
+              }
+            },
+            {
+              "name": "the unchanged file restores the same design: the layers, their states and every object",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "layer-default",
+                  "name": "General",
+                  "visible": true,
+                  "locked": false
+                },
+                {
+                  "id": "9f41acb3-ff60-4eb9-bb57-1f5bf17e5399",
+                  "name": "Existing",
+                  "visible": false,
+                  "locked": false
+                },
+                {
+                  "id": "47183684-5484-40e5-9ccb-7d9f3db94e25",
+                  "name": "Proposed",
+                  "visible": true,
+                  "locked": true
+                }
+              ]
+            },
+            {
+              "name": "the panel shows the layers as they were: Existing Hidden, Proposed Locked",
+              "ok": true,
+              "detail": [
+                {
+                  "hidden": "true",
+                  "locked": "false",
+                  "current": "false",
+                  "text": "Existing 5 objects Hidden Hide Lock Isolate Rename Delete"
+                },
+                {
+                  "hidden": "false",
+                  "locked": "true",
+                  "current": "true",
+                  "text": "Proposed 3 objects · drawing here Locked Hide Lock Isolate Rename Delete"
+                }
+              ]
+            },
+            {
+              "name": "the design is revised by the import and replaced as a whole (a lock does not refuse a confirmed import)",
+              "ok": true
+            },
+            {
+              "name": "the panel does not keep what it said before the import (the layer was hidden by its own button): the import takes the last message away",
+              "ok": true,
+              "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 9. | Section settings are saved on this device for project revision 9. | The current layer \"Proposed\" is locked, so nothing can be added to it. Unlock it or make another layer current."
+            },
+            {
+              "name": "the changed file is read as geometry: the layers are General, Existing, Proposed and NEW, in the file's order",
+              "ok": true,
+              "detail": [
+                "General",
+                "Existing",
+                "Proposed",
+                "NEW"
+              ]
+            },
+            {
+              "name": "each object is on the layer of its DXF layer's name: the counts match the file's own entities",
+              "ok": true,
+              "detail": {
+                "got": [
+                  133,
+                  92,
+                  27,
+                  1
+                ],
+                "expected": {
+                  "NEW": 1,
+                  "General": 133,
+                  "Existing": 92,
+                  "Proposed": 27
+                }
+              }
+            },
+            {
+              "name": "Existing came back hidden and Proposed locked, as the file's layer table says",
+              "ok": true
+            },
+            {
+              "name": "the import says what it did with them",
+              "ok": true,
+              "detail": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Layers frozen or switched off in the file are hidden here: Existing. Show them in the Layers panel. Layers locked in the file are locked here: Proposed. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/hide",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "hide",
+          "checks": [
+            {
+              "name": "the layer is added and made the one drawn on",
+              "ok": true,
+              "detail": {
+                "hidden": "false",
+                "locked": "false",
+                "current": "true",
+                "text": "Existing 5 objects · 2 selected · drawing here Hide Lock Isolate Rename Delete"
+              }
+            },
+            {
+              "name": "Wall 1 and Wall 2 are on it, with the window W01 and the two dimensions their walls host: 5 objects",
+              "ok": true,
+              "detail": 5
+            },
+            {
+              "name": "the panel says so",
+              "ok": true,
+              "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 4. | Section settings are saved on this device for project revision 4. | Selected: 2 walls | 5 objects moved to layer \"Existing\". | 2 objects selected: 2 walls"
+            },
+            {
+              "name": "only the two walls carry a layer id; the door, window and dimensions follow their wall",
+              "ok": true
+            },
+            {
+              "name": "moving changed no object but for the layer id",
+              "ok": true
+            },
+            {
+              "name": "before hiding, the plan draws every one of the 5 objects",
+              "ok": true,
+              "detail": 20
+            },
+            {
+              "name": "the row says Hidden",
+              "ok": true,
+              "detail": {
+                "hidden": "true",
+                "locked": "false",
+                "current": "true",
+                "text": "Existing 5 objects · drawing here Hidden Hide Lock Isolate Rename Delete"
+              }
+            },
+            {
+              "name": "hiding changed the layer table and no object: every saved object is byte for byte what it was",
+              "ok": true
+            },
+            {
+              "name": "the two walls that were selected are no longer selected: a hidden object does not stay selected",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the plan draws nothing of Wall 1, Wall 2, W01 or their dimensions",
+              "ok": true,
+              "detail": []
+            },
+            {
+              "name": "and draws everything else as before",
+              "ok": true,
+              "detail": []
+            },
+            {
+              "name": "the quantities of the design, its schedule and the room tags are still there: W01 and both tags are drawn or listed",
+              "ok": true
+            },
+            {
+              "name": "a click where Wall 1 was picks what is drawn there now, the slab, and not the hidden wall",
+              "ok": true,
+              "detail": "Selected: 1 slab"
+            },
+            {
+              "name": "a window round the whole plan takes the 3 walls that are drawn and not the 2 that are hidden",
+              "ok": true,
+              "detail": "Selected: 3 walls, 2 openings, 1 slab, 4 grid lines, 2 room tags, 2 dimensions, 1 section line"
+            },
+            {
+              "name": "the Door & window schedule still lists the window on the hidden layer",
+              "ok": true
+            },
+            {
+              "name": "showing the layer puts every mark back",
+              "ok": true,
+              "detail": 20
+            },
+            {
+              "name": "and changes no object",
+              "ok": true
+            },
+            {
+              "name": "the Undo button names the step as a change of layers",
+              "ok": true,
+              "detail": "Undo: change layers"
+            },
+            {
+              "name": "Undo hides the layer again",
+              "ok": true
+            },
+            {
+              "name": "and the panel does not go on saying the layer was shown: an Undo that changed the design takes the panel's last message away",
+              "ok": true,
+              "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 7. | Section settings are saved on this device for project revision 7. | New objects are going onto the hidden layer \"Existing\", so they will not show. Show the layer or make another one current."
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/sheet",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "sheet",
+          "checks": [
+            {
+              "name": "both room tags are selected",
+              "ok": true,
+              "detail": "Selected: 2 room tags"
+            },
+            {
+              "name": "they are on the layer Rooms",
+              "ok": true
+            },
+            {
+              "name": "with the layer shown the sheet prints the room names STUDIO and WORKSHOP",
+              "ok": true,
+              "detail": [
+                "Ground slab",
+                "D01",
+                "W01",
+                "D02",
+                "STUDIO",
+                "34.31 m² | P 23.43 m",
+                "CL 2.700 m",
+                "WORKSHOP",
+                "16.79 m² | P 17.43 m",
+                "CL 2.700 m",
+                "9000",
+                "6000"
+              ]
+            },
+            {
+              "name": "with it hidden the sheet prints neither",
+              "ok": true,
+              "detail": []
+            },
+            {
+              "name": "and still prints the rest of the drawing: the dimension text 9000 and the title",
+              "ok": true,
+              "detail": 20
+            },
+            {
+              "name": "shown again, the names are printed again",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/lock",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "lock",
+          "checks": [
+            {
+              "name": "the row says Locked, and locking changed the table and no object",
+              "ok": true
+            },
+            {
+              "name": "a locked object is still drawn and can be selected",
+              "ok": true,
+              "detail": "Selected: 1 wall"
+            },
+            {
+              "name": "changing its height is refused with a sentence naming the wall and the layer",
+              "ok": true,
+              "detail": "Wall 1 is on the locked layer \"Existing\", so it cannot be changed. Unlock the layer first. ×"
+            },
+            {
+              "name": "and the saved wall is as it was",
+              "ok": true
+            },
+            {
+              "name": "deleting it is refused and names everything the delete would take: Wall 1, W01 and the dimension",
+              "ok": true,
+              "detail": "3 objects are on the locked layer \"Existing\" and cannot be changed or deleted: Wall 1, W01, Dimension. Unlock it first. ×"
+            },
+            {
+              "name": "nothing was deleted",
+              "ok": true
+            },
+            {
+              "name": "with the locked layer current, the panel warns that nothing can be added to it",
+              "ok": true,
+              "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 5. | Section settings are saved on this device for project revision 5. | Selected: 1 wall | The current layer \"Existing\" is locked, so nothing can be added to it. Unlock it or make another layer current. | Layer \"Existing\" locked."
+            },
+            {
+              "name": "a line drawn onto it is refused with a sentence",
+              "ok": true,
+              "detail": "The layer \"Existing\" is locked, so nothing can be added to it. Unlock it or make another layer current. ×"
+            },
+            {
+              "name": "and no line was added",
+              "ok": true
+            },
+            {
+              "name": "drawn on General it goes through, with no layer id",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "aad5aef6-0662-4b6e-a654-e647e4d78f71",
+                  "revision": 1,
+                  "a": [
+                    500,
+                    -1000
+                  ],
+                  "b": [
+                    3500,
+                    -1000
+                  ],
+                  "levelId": "e6266ef8-0d8d-4098-91f8-b1d4bad93f8a"
+                }
+              ]
+            },
+            {
+              "name": "unlocked, the same height change is accepted",
+              "ok": true
+            },
+            {
+              "name": "and the wall is 2900 high",
+              "ok": true,
+              "detail": 2900
+            },
+            {
+              "name": "locked again",
+              "ok": true
+            },
+            {
+              "name": "Undo is not refused with a lock around: the first Undo takes the lock off again",
+              "ok": true,
+              "detail": {
+                "firstUndo": "Undo: change layers",
+                "alerts": ""
+              }
+            },
+            {
+              "name": "and the next Undo puts the wall's height back",
+              "ok": true,
+              "detail": {
+                "secondUndo": "Undo: edit wall",
+                "height": 2700
+              }
+            },
+            {
+              "name": "locked once more, before the reload",
+              "ok": true
+            },
+            {
+              "name": "after a reload the layer is still locked",
+              "ok": true,
+              "detail": {
+                "hidden": "false",
+                "locked": "true",
+                "current": "false",
+                "text": "Existing 5 objects Locked Hide Lock Isolate Rename Delete"
+              }
+            },
+            {
+              "name": "and the saved table says so",
+              "ok": true
+            },
+            {
+              "name": "and a delete is still refused",
+              "ok": true,
+              "detail": "3 objects are on the locked layer \"Existing\" and cannot be changed or deleted: Wall 1, W01, Dimension. Unlock it first. ×"
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/current",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "current",
+          "checks": [
+            {
+              "name": "a line drawn with the Line tool is on the current layer",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "ec9a7e09-345c-4042-baec-3d104283623b",
+                  "revision": 1,
+                  "layerId": "bcefb987-f91f-4591-a9bd-1d6de77172e7",
+                  "a": [
+                    500,
+                    -1100
+                  ],
+                  "b": [
+                    3500,
+                    -1100
+                  ],
+                  "levelId": "9dc321a0-429a-4b73-a980-ca3b13a3e072"
+                }
+              ]
+            },
+            {
+              "name": "a wall drawn with the Wall tool is on it too",
+              "ok": true,
+              "detail": {
+                "id": "b4ef7696-e338-4371-8290-625d6c775096",
+                "revision": 1,
+                "layerId": "bcefb987-f91f-4591-a9bd-1d6de77172e7",
+                "levelId": "9dc321a0-429a-4b73-a980-ca3b13a3e072",
+                "name": "Wall 6",
+                "a": [
+                  4500,
+                  -1100
+                ],
+                "b": [
+                  8000,
+                  -1100
+                ],
+                "height": 2700,
+                "layers": [
+                  {
+                    "id": "c05404ae-9ebf-4a78-a546-477f0a86a8fc",
+                    "name": "Brickwork",
+                    "thickness": 110,
+                    "kind": "solid",
+                    "hatch": "brick",
+                    "densityKgM3": null,
+                    "rateM2": null,
+                    "supplierReference": "",
+                    "rateRevision": "",
+                    "wastePercent": 0
+                  },
+                  {
+                    "id": "6b3cee17-2738-4934-a2fc-c162311639c9",
+                    "name": "Cavity",
+                    "thickness": 50,
+                    "kind": "void",
+                    "hatch": "none",
+                    "densityKgM3": null,
+                    "rateM2": null,
+                    "supplierReference": "",
+                    "rateRevision": "",
+                    "wastePercent": 0
+                  },
+                  {
+                    "id": "2cdf17e1-0073-46f3-8ff8-dc02237b74f9",
+                    "name": "Stud assembly",
+                    "thickness": 90,
+                    "kind": "assembly",
+                    "hatch": "timber",
+                    "densityKgM3": null,
+                    "rateM2": null,
+                    "supplierReference": "",
+                    "rateRevision": "",
+                    "wastePercent": 0
+                  },
+                  {
+                    "id": "76f4ea72-b69d-4078-840f-5dab66ae1473",
+                    "name": "Plasterboard",
+                    "thickness": 10,
+                    "kind": "solid",
+                    "hatch": "none",
+                    "densityKgM3": null,
+                    "rateM2": null,
+                    "supplierReference": "",
+                    "rateRevision": "",
+                    "wastePercent": 0
+                  }
+                ]
+              }
+            },
+            {
+              "name": "a door put on that wall follows its wall: it carries no layer id of its own and is on the layer through the wall",
+              "ok": true,
+              "detail": {
+                "id": "de776246-f0d2-413c-8145-81751b1bb153",
+                "revision": 1,
+                "wallId": "b4ef7696-e338-4371-8290-625d6c775096",
+                "tag": "D03",
+                "kind": "door",
+                "offset": 1700,
+                "width": 900,
+                "height": 2100,
+                "sill": 0,
+                "hinge": "left",
+                "swing": "in"
+              }
+            },
+            {
+              "name": "the line is selected",
+              "ok": true,
+              "detail": "Selected: 1 reference line"
+            },
+            {
+              "name": "an offset copy of it is on the same layer: the layer of what it was made from",
+              "ok": true,
+              "detail": [
+                "bcefb987-f91f-4591-a9bd-1d6de77172e7",
+                "bcefb987-f91f-4591-a9bd-1d6de77172e7"
+              ]
+            },
+            {
+              "name": "with General current, the next line carries no layer id",
+              "ok": true,
+              "detail": [
+                "bcefb987-f91f-4591-a9bd-1d6de77172e7",
+                "bcefb987-f91f-4591-a9bd-1d6de77172e7",
+                null
+              ]
+            },
+            {
+              "name": "the panel counts what Proposed holds: 2 lines, the wall and its door",
+              "ok": true,
+              "detail": "Proposed 4 objects Hide Lock Isolate Rename Delete"
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/dxf",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "dxf",
+          "checks": [
+            {
+              "name": "Wall 3 is on Proposed (locked) and Wall 1 and Wall 2 on Existing (hidden)",
+              "ok": true,
+              "detail": {
+                "wall3": "00f861eb-2e80-4d18-945c-0c636c9b2c7c"
+              }
+            },
+            {
+              "name": "the file has a layer for each: General, Existing and Proposed, and no LEVEL_ layer",
+              "ok": true,
+              "detail": [
+                {
+                  "name": "General",
+                  "flags": 0,
+                  "colour": 7
+                },
+                {
+                  "name": "Existing",
+                  "flags": 1,
+                  "colour": 7
+                },
+                {
+                  "name": "Proposed",
+                  "flags": 4,
+                  "colour": 7
+                }
+              ]
+            },
+            {
+              "name": "Existing is written frozen (group 70 = 1) and Proposed locked (4); General is neither",
+              "ok": true,
+              "detail": [
+                {
+                  "name": "General",
+                  "flags": 0,
+                  "colour": 7
+                },
+                {
+                  "name": "Existing",
+                  "flags": 1,
+                  "colour": 7
+                },
+                {
+                  "name": "Proposed",
+                  "flags": 4,
+                  "colour": 7
+                }
+              ]
+            },
+            {
+              "name": "what is on the hidden layer is still in the file: the entities of Wall 1 and Wall 2 are on Existing",
+              "ok": true,
+              "detail": {
+                "General": 133,
+                "Existing": 77,
+                "Proposed": 17
+              }
+            },
+            {
+              "name": "the unchanged file restores the same design: the layers, their states and every object",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "layer-default",
+                  "name": "General",
+                  "visible": true,
+                  "locked": false
+                },
+                {
+                  "id": "33ca6949-5a94-491c-a831-e6d290b47b18",
+                  "name": "Existing",
+                  "visible": false,
+                  "locked": false
+                },
+                {
+                  "id": "00f861eb-2e80-4d18-945c-0c636c9b2c7c",
+                  "name": "Proposed",
+                  "visible": true,
+                  "locked": true
+                }
+              ]
+            },
+            {
+              "name": "the panel shows the layers as they were: Existing Hidden, Proposed Locked",
+              "ok": true,
+              "detail": [
+                {
+                  "hidden": "true",
+                  "locked": "false",
+                  "current": "false",
+                  "text": "Existing 5 objects Hidden Hide Lock Isolate Rename Delete"
+                },
+                {
+                  "hidden": "false",
+                  "locked": "true",
+                  "current": "true",
+                  "text": "Proposed 3 objects · drawing here Locked Hide Lock Isolate Rename Delete"
+                }
+              ]
+            },
+            {
+              "name": "the design is revised by the import and replaced as a whole (a lock does not refuse a confirmed import)",
+              "ok": true
+            },
+            {
+              "name": "the panel does not keep what it said before the import (the layer was hidden by its own button): the import takes the last message away",
+              "ok": true,
+              "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 9. | Section settings are saved on this device for project revision 9. | The current layer \"Proposed\" is locked, so nothing can be added to it. Unlock it or make another layer current."
+            },
+            {
+              "name": "the changed file is read as geometry: the layers are General, Existing, Proposed and NEW, in the file's order",
+              "ok": true,
+              "detail": [
+                "General",
+                "Existing",
+                "Proposed",
+                "NEW"
+              ]
+            },
+            {
+              "name": "each object is on the layer of its DXF layer's name: the counts match the file's own entities",
+              "ok": true,
+              "detail": {
+                "got": [
+                  133,
+                  92,
+                  27,
+                  1
+                ],
+                "expected": {
+                  "NEW": 1,
+                  "General": 133,
+                  "Existing": 92,
+                  "Proposed": 27
+                }
+              }
+            },
+            {
+              "name": "Existing came back hidden and Proposed locked, as the file's layer table says",
+              "ok": true
+            },
+            {
+              "name": "the import says what it did with them",
+              "ok": true,
+              "detail": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Layers frozen or switched off in the file are hidden here: Existing. Show them in the Layers panel. Layers locked in the file are locked here: Proposed. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "file": "runs/desktop-1280x800/sheet-rooms-shown.pdf",
+      "bytes": 22126,
+      "what": "the sheet PDF while the layer Rooms is shown"
+    },
+    {
+      "file": "runs/desktop-1280x800/sheet-rooms-hidden.pdf",
+      "bytes": 20276,
+      "what": "the sheet PDF while the layer Rooms is hidden"
+    },
+    {
+      "file": "runs/desktop-1280x800/sheet-rooms-shown-again.pdf",
+      "bytes": 22125,
+      "what": "the sheet PDF after the layer Rooms is shown again"
+    },
+    {
+      "file": "runs/tablet-834x1112/sheet-rooms-shown.pdf",
+      "bytes": 22125,
+      "what": "the sheet PDF while the layer Rooms is shown"
+    },
+    {
+      "file": "runs/tablet-834x1112/sheet-rooms-hidden.pdf",
+      "bytes": 20275,
+      "what": "the sheet PDF while the layer Rooms is hidden"
+    },
+    {
+      "file": "runs/tablet-834x1112/sheet-rooms-shown-again.pdf",
+      "bytes": 22125,
+      "what": "the sheet PDF after the layer Rooms is shown again"
+    },
+    {
+      "file": "runs/desktop-1280x800/architect-design-layers.dxf",
+      "bytes": 30452,
+      "what": "the DXF of the design with three layers, Existing hidden and Proposed locked"
+    },
+    {
+      "file": "runs/tablet-834x1112/architect-design-layers.dxf",
+      "bytes": 30452,
+      "what": "the DXF of the design with three layers, Existing hidden and Proposed locked"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the plan with Wall 1 and Wall 2 selected on the layer Existing, before it is hidden",
+      "file": "runs/desktop-1280x800/01-before-hiding.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 155897,
+      "sha256": "cf5d39a81f80dc20f5982e2b2ca2690329518aeb4fa1068ecdab02be4cc5be67"
+    },
+    {
+      "kind": "the plan with the layer Existing hidden: Wall 1, Wall 2, the window and their dimensions are gone, the rest is as it was",
+      "file": "runs/desktop-1280x800/02-plan-hidden.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 145532,
+      "sha256": "3ef107206d465def98748416b6088980aa9e17c6885ab59cd1f62e3774a59784"
+    },
+    {
+      "kind": "the Layers panel: Existing hidden, General drawn on",
+      "file": "runs/desktop-1280x800/03-layers-panel.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 107972,
+      "sha256": "6bd477f85cb2b420e484ea7dbf02b23720ab7c589db98b69d3cd5af970a8fc68"
+    },
+    {
+      "kind": "the plan with Wall 1 and Wall 2 selected on the layer Existing, before it is hidden",
+      "file": "runs/tablet-834x1112/01-before-hiding.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 151339,
+      "sha256": "5dc27da31d5539cd24237e28e0fd4d8bdfbfb435419bb6774c96cd74e0b39490"
+    },
+    {
+      "kind": "the plan with the layer Existing hidden: Wall 1, Wall 2, the window and their dimensions are gone, the rest is as it was",
+      "file": "runs/tablet-834x1112/02-plan-hidden.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 152448,
+      "sha256": "0f0d8e1d9588dce841294feb7ed25f4a366c3181b10be4227b1ae80126d7815b"
+    },
+    {
+      "kind": "the Layers panel: Existing hidden, General drawn on",
+      "file": "runs/tablet-834x1112/03-layers-panel.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 152848,
+      "sha256": "ca15bfb3b00335e38cc2b566fa0769b82b00c14d64a528d4a737991cf29e2de1"
+    },
+    {
+      "kind": "the Layers panel with the layer Rooms holding the two room tags",
+      "file": "runs/desktop-1280x800/04-rooms-layer.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 110319,
+      "sha256": "e7e671bef5c79b04ef163345912e9b3a85d782fe1b28c5e9030260a8b6461677"
+    },
+    {
+      "kind": "the Layers panel with the layer Rooms holding the two room tags",
+      "file": "runs/tablet-834x1112/04-rooms-layer.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 143528,
+      "sha256": "da3d4014f6ffbb69204354c7ee04d3776cbe998b66c00121a2e770f29045491f"
+    },
+    {
+      "kind": "the refusal of a delete of Wall 1, shown above the drawing: it names the three objects and the layer",
+      "file": "runs/desktop-1280x800/05-delete-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 115961,
+      "sha256": "d8ddba828f855de9cc0c05cfb16a20b2e734edcac6b665f3acec1ede95c20e23"
+    },
+    {
+      "kind": "the Layers panel with Existing locked: the badge, the pressed Lock button and the warning about the locked current layer",
+      "file": "runs/desktop-1280x800/05-lock-panel.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 107947,
+      "sha256": "78be9dfcbb7f423be95ebbb254b7cbe0fb8ef135765dc28f8bd61026069d6bb1"
+    },
+    {
+      "kind": "the refusal of a delete of Wall 1, shown above the drawing: it names the three objects and the layer",
+      "file": "runs/tablet-834x1112/05-delete-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 128886,
+      "sha256": "bf986fefedbe161fd0eb9c317be61275e5014fdff299390117f5c3adcdf28eed"
+    },
+    {
+      "kind": "the Layers panel with Existing locked: the badge, the pressed Lock button and the warning about the locked current layer",
+      "file": "runs/tablet-834x1112/05-lock-panel.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 154220,
+      "sha256": "3cc677dcaff5fa95ad5d99502181e92e0a437c9c321890aef8c094ce52a595cc"
+    },
+    {
+      "kind": "the Layers panel after drawing on two layers: Proposed holds two lines, a wall and its door",
+      "file": "runs/desktop-1280x800/06-current-layer.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 92622,
+      "sha256": "5c38f3962fcb73d4fdc3603090388ec33afd33c90b7e52a94222e22c5811c4e1"
+    },
+    {
+      "kind": "the Layers panel after drawing on two layers: Proposed holds two lines, a wall and its door",
+      "file": "runs/tablet-834x1112/06-current-layer.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 133436,
+      "sha256": "897b4b177b825ab755dca8d597a86ebe706be747e873506f76cdda912d1f2f68"
+    },
+    {
+      "kind": "the Layers panel after the changed DXF is imported: the layers of the file, Existing hidden, Proposed locked, NEW holding the line added in CAD",
+      "file": "runs/desktop-1280x800/07-imported-layers.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 94392,
+      "sha256": "33ece8b39e7695d3ae82ef8daafa719706aa360f5ec0f3c84ace0674183b334b"
+    },
+    {
+      "kind": "the Layers panel after the changed DXF is imported: the layers of the file, Existing hidden, Proposed locked, NEW holding the line added in CAD",
+      "file": "runs/tablet-834x1112/07-imported-layers.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 108069,
+      "sha256": "e2b6c5f63924b63da104580b1c6b5cfbc1a42d12cf397cb6ae4ded3fe352c27d"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/hide",
+      "name": "the layer is added and made the one drawn on",
+      "ok": true,
+      "detail": {
+        "hidden": "false",
+        "locked": "false",
+        "current": "true",
+        "text": "Existing 5 objects · 2 selected · drawing here Hide Lock Isolate Rename Delete"
+      }
+    },
+    {
+      "run": "desktop-1280x800/hide",
+      "name": "Wall 1 and Wall 2 are on it, with the window W01 and the two dimensions their walls host: 5 objects",
+      "ok": true,
+      "detail": 5
+    },
+    {
+      "run": "desktop-1280x800/hide",
+      "name": "the panel says so",
+      "ok": true,
+      "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 4. | Section settings are saved on this device for project revision 4. | Selected: 2 walls | 5 objects moved to layer \"Existing\". | 2 objects selected: 2 walls"
+    },
+    {
+      "run": "desktop-1280x800/hide",
+      "name": "only the two walls carry a layer id; the door, window and dimensions follow their wall",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/hide",
+      "name": "moving changed no object but for the layer id",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/hide",
+      "name": "before hiding, the plan draws every one of the 5 objects",
+      "ok": true,
+      "detail": 20
+    },
+    {
+      "run": "desktop-1280x800/hide",
+      "name": "the row says Hidden",
+      "ok": true,
+      "detail": {
+        "hidden": "true",
+        "locked": "false",
+        "current": "true",
+        "text": "Existing 5 objects · drawing here Hidden Hide Lock Isolate Rename Delete"
+      }
+    },
+    {
+      "run": "desktop-1280x800/hide",
+      "name": "hiding changed the layer table and no object: every saved object is byte for byte what it was",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/hide",
+      "name": "the two walls that were selected are no longer selected: a hidden object does not stay selected",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "run": "desktop-1280x800/hide",
+      "name": "the plan draws nothing of Wall 1, Wall 2, W01 or their dimensions",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "run": "desktop-1280x800/hide",
+      "name": "and draws everything else as before",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "run": "desktop-1280x800/hide",
+      "name": "the quantities of the design, its schedule and the room tags are still there: W01 and both tags are drawn or listed",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/hide",
+      "name": "a click where Wall 1 was picks what is drawn there now, the slab, and not the hidden wall",
+      "ok": true,
+      "detail": "Selected: 1 slab"
+    },
+    {
+      "run": "desktop-1280x800/hide",
+      "name": "a window round the whole plan takes the 3 walls that are drawn and not the 2 that are hidden",
+      "ok": true,
+      "detail": "Selected: 3 walls, 2 openings, 1 slab, 4 grid lines, 2 room tags, 2 dimensions, 1 section line"
+    },
+    {
+      "run": "desktop-1280x800/hide",
+      "name": "the Door & window schedule still lists the window on the hidden layer",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/hide",
+      "name": "showing the layer puts every mark back",
+      "ok": true,
+      "detail": 20
+    },
+    {
+      "run": "desktop-1280x800/hide",
+      "name": "and changes no object",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/hide",
+      "name": "the Undo button names the step as a change of layers",
+      "ok": true,
+      "detail": "Undo: change layers"
+    },
+    {
+      "run": "desktop-1280x800/hide",
+      "name": "Undo hides the layer again",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/hide",
+      "name": "and the panel does not go on saying the layer was shown: an Undo that changed the design takes the panel's last message away",
+      "ok": true,
+      "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 7. | Section settings are saved on this device for project revision 7. | New objects are going onto the hidden layer \"Existing\", so they will not show. Show the layer or make another one current."
+    },
+    {
+      "run": "tablet-834x1112/hide",
+      "name": "the layer is added and made the one drawn on",
+      "ok": true,
+      "detail": {
+        "hidden": "false",
+        "locked": "false",
+        "current": "true",
+        "text": "Existing 5 objects · 2 selected · drawing here Hide Lock Isolate Rename Delete"
+      }
+    },
+    {
+      "run": "tablet-834x1112/hide",
+      "name": "Wall 1 and Wall 2 are on it, with the window W01 and the two dimensions their walls host: 5 objects",
+      "ok": true,
+      "detail": 5
+    },
+    {
+      "run": "tablet-834x1112/hide",
+      "name": "the panel says so",
+      "ok": true,
+      "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 4. | Section settings are saved on this device for project revision 4. | Selected: 2 walls | 5 objects moved to layer \"Existing\". | 2 objects selected: 2 walls"
+    },
+    {
+      "run": "tablet-834x1112/hide",
+      "name": "only the two walls carry a layer id; the door, window and dimensions follow their wall",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/hide",
+      "name": "moving changed no object but for the layer id",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/hide",
+      "name": "before hiding, the plan draws every one of the 5 objects",
+      "ok": true,
+      "detail": 20
+    },
+    {
+      "run": "tablet-834x1112/hide",
+      "name": "the row says Hidden",
+      "ok": true,
+      "detail": {
+        "hidden": "true",
+        "locked": "false",
+        "current": "true",
+        "text": "Existing 5 objects · drawing here Hidden Hide Lock Isolate Rename Delete"
+      }
+    },
+    {
+      "run": "tablet-834x1112/hide",
+      "name": "hiding changed the layer table and no object: every saved object is byte for byte what it was",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/hide",
+      "name": "the two walls that were selected are no longer selected: a hidden object does not stay selected",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "run": "tablet-834x1112/hide",
+      "name": "the plan draws nothing of Wall 1, Wall 2, W01 or their dimensions",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "run": "tablet-834x1112/hide",
+      "name": "and draws everything else as before",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "run": "tablet-834x1112/hide",
+      "name": "the quantities of the design, its schedule and the room tags are still there: W01 and both tags are drawn or listed",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/hide",
+      "name": "a click where Wall 1 was picks what is drawn there now, the slab, and not the hidden wall",
+      "ok": true,
+      "detail": "Selected: 1 slab"
+    },
+    {
+      "run": "tablet-834x1112/hide",
+      "name": "a window round the whole plan takes the 3 walls that are drawn and not the 2 that are hidden",
+      "ok": true,
+      "detail": "Selected: 3 walls, 2 openings, 1 slab, 4 grid lines, 2 room tags, 2 dimensions, 1 section line"
+    },
+    {
+      "run": "tablet-834x1112/hide",
+      "name": "the Door & window schedule still lists the window on the hidden layer",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/hide",
+      "name": "showing the layer puts every mark back",
+      "ok": true,
+      "detail": 20
+    },
+    {
+      "run": "tablet-834x1112/hide",
+      "name": "and changes no object",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/hide",
+      "name": "the Undo button names the step as a change of layers",
+      "ok": true,
+      "detail": "Undo: change layers"
+    },
+    {
+      "run": "tablet-834x1112/hide",
+      "name": "Undo hides the layer again",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/hide",
+      "name": "and the panel does not go on saying the layer was shown: an Undo that changed the design takes the panel's last message away",
+      "ok": true,
+      "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 7. | Section settings are saved on this device for project revision 7. | New objects are going onto the hidden layer \"Existing\", so they will not show. Show the layer or make another one current."
+    },
+    {
+      "run": "desktop-1280x800/sheet",
+      "name": "both room tags are selected",
+      "ok": true,
+      "detail": "Selected: 2 room tags"
+    },
+    {
+      "run": "desktop-1280x800/sheet",
+      "name": "they are on the layer Rooms",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/sheet",
+      "name": "with the layer shown the sheet prints the room names STUDIO and WORKSHOP",
+      "ok": true,
+      "detail": [
+        "Ground slab",
+        "D01",
+        "W01",
+        "D02",
+        "STUDIO",
+        "34.31 m² | P 23.43 m",
+        "CL 2.700 m",
+        "WORKSHOP",
+        "16.79 m² | P 17.43 m",
+        "CL 2.700 m",
+        "9000",
+        "6000"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/sheet",
+      "name": "with it hidden the sheet prints neither",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "run": "desktop-1280x800/sheet",
+      "name": "and still prints the rest of the drawing: the dimension text 9000 and the title",
+      "ok": true,
+      "detail": 20
+    },
+    {
+      "run": "desktop-1280x800/sheet",
+      "name": "shown again, the names are printed again",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/sheet",
+      "name": "both room tags are selected",
+      "ok": true,
+      "detail": "Selected: 2 room tags"
+    },
+    {
+      "run": "tablet-834x1112/sheet",
+      "name": "they are on the layer Rooms",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/sheet",
+      "name": "with the layer shown the sheet prints the room names STUDIO and WORKSHOP",
+      "ok": true,
+      "detail": [
+        "Ground slab",
+        "D01",
+        "W01",
+        "D02",
+        "STUDIO",
+        "34.31 m² | P 23.43 m",
+        "CL 2.700 m",
+        "WORKSHOP",
+        "16.79 m² | P 17.43 m",
+        "CL 2.700 m",
+        "9000",
+        "6000"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/sheet",
+      "name": "with it hidden the sheet prints neither",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "run": "tablet-834x1112/sheet",
+      "name": "and still prints the rest of the drawing: the dimension text 9000 and the title",
+      "ok": true,
+      "detail": 20
+    },
+    {
+      "run": "tablet-834x1112/sheet",
+      "name": "shown again, the names are printed again",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/lock",
+      "name": "the row says Locked, and locking changed the table and no object",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/lock",
+      "name": "a locked object is still drawn and can be selected",
+      "ok": true,
+      "detail": "Selected: 1 wall"
+    },
+    {
+      "run": "desktop-1280x800/lock",
+      "name": "changing its height is refused with a sentence naming the wall and the layer",
+      "ok": true,
+      "detail": "Wall 1 is on the locked layer \"Existing\", so it cannot be changed. Unlock the layer first. ×"
+    },
+    {
+      "run": "desktop-1280x800/lock",
+      "name": "and the saved wall is as it was",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/lock",
+      "name": "deleting it is refused and names everything the delete would take: Wall 1, W01 and the dimension",
+      "ok": true,
+      "detail": "3 objects are on the locked layer \"Existing\" and cannot be changed or deleted: Wall 1, W01, Dimension. Unlock it first. ×"
+    },
+    {
+      "run": "desktop-1280x800/lock",
+      "name": "nothing was deleted",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/lock",
+      "name": "with the locked layer current, the panel warns that nothing can be added to it",
+      "ok": true,
+      "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 5. | Section settings are saved on this device for project revision 5. | Selected: 1 wall | The current layer \"Existing\" is locked, so nothing can be added to it. Unlock it or make another layer current. | Layer \"Existing\" locked."
+    },
+    {
+      "run": "desktop-1280x800/lock",
+      "name": "a line drawn onto it is refused with a sentence",
+      "ok": true,
+      "detail": "The layer \"Existing\" is locked, so nothing can be added to it. Unlock it or make another layer current. ×"
+    },
+    {
+      "run": "desktop-1280x800/lock",
+      "name": "and no line was added",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/lock",
+      "name": "drawn on General it goes through, with no layer id",
+      "ok": true,
+      "detail": [
+        {
+          "id": "4201c94c-8640-4835-8dd4-46b772e610c4",
+          "revision": 1,
+          "a": [
+            500,
+            -1000
+          ],
+          "b": [
+            3500,
+            -1000
+          ],
+          "levelId": "46c8492f-10fc-48cf-8a3c-db051fd1d06d"
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800/lock",
+      "name": "unlocked, the same height change is accepted",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/lock",
+      "name": "and the wall is 2900 high",
+      "ok": true,
+      "detail": 2900
+    },
+    {
+      "run": "desktop-1280x800/lock",
+      "name": "locked again",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/lock",
+      "name": "Undo is not refused with a lock around: the first Undo takes the lock off again",
+      "ok": true,
+      "detail": {
+        "firstUndo": "Undo: change layers",
+        "alerts": ""
+      }
+    },
+    {
+      "run": "desktop-1280x800/lock",
+      "name": "and the next Undo puts the wall's height back",
+      "ok": true,
+      "detail": {
+        "secondUndo": "Undo: edit wall",
+        "height": 2700
+      }
+    },
+    {
+      "run": "desktop-1280x800/lock",
+      "name": "locked once more, before the reload",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/lock",
+      "name": "after a reload the layer is still locked",
+      "ok": true,
+      "detail": {
+        "hidden": "false",
+        "locked": "true",
+        "current": "false",
+        "text": "Existing 5 objects Locked Hide Lock Isolate Rename Delete"
+      }
+    },
+    {
+      "run": "desktop-1280x800/lock",
+      "name": "and the saved table says so",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/lock",
+      "name": "and a delete is still refused",
+      "ok": true,
+      "detail": "3 objects are on the locked layer \"Existing\" and cannot be changed or deleted: Wall 1, W01, Dimension. Unlock it first. ×"
+    },
+    {
+      "run": "tablet-834x1112/lock",
+      "name": "the row says Locked, and locking changed the table and no object",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/lock",
+      "name": "a locked object is still drawn and can be selected",
+      "ok": true,
+      "detail": "Selected: 1 wall"
+    },
+    {
+      "run": "tablet-834x1112/lock",
+      "name": "changing its height is refused with a sentence naming the wall and the layer",
+      "ok": true,
+      "detail": "Wall 1 is on the locked layer \"Existing\", so it cannot be changed. Unlock the layer first. ×"
+    },
+    {
+      "run": "tablet-834x1112/lock",
+      "name": "and the saved wall is as it was",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/lock",
+      "name": "deleting it is refused and names everything the delete would take: Wall 1, W01 and the dimension",
+      "ok": true,
+      "detail": "3 objects are on the locked layer \"Existing\" and cannot be changed or deleted: Wall 1, W01, Dimension. Unlock it first. ×"
+    },
+    {
+      "run": "tablet-834x1112/lock",
+      "name": "nothing was deleted",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/lock",
+      "name": "with the locked layer current, the panel warns that nothing can be added to it",
+      "ok": true,
+      "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 5. | Section settings are saved on this device for project revision 5. | Selected: 1 wall | The current layer \"Existing\" is locked, so nothing can be added to it. Unlock it or make another layer current. | Layer \"Existing\" locked."
+    },
+    {
+      "run": "tablet-834x1112/lock",
+      "name": "a line drawn onto it is refused with a sentence",
+      "ok": true,
+      "detail": "The layer \"Existing\" is locked, so nothing can be added to it. Unlock it or make another layer current. ×"
+    },
+    {
+      "run": "tablet-834x1112/lock",
+      "name": "and no line was added",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/lock",
+      "name": "drawn on General it goes through, with no layer id",
+      "ok": true,
+      "detail": [
+        {
+          "id": "aad5aef6-0662-4b6e-a654-e647e4d78f71",
+          "revision": 1,
+          "a": [
+            500,
+            -1000
+          ],
+          "b": [
+            3500,
+            -1000
+          ],
+          "levelId": "e6266ef8-0d8d-4098-91f8-b1d4bad93f8a"
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112/lock",
+      "name": "unlocked, the same height change is accepted",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/lock",
+      "name": "and the wall is 2900 high",
+      "ok": true,
+      "detail": 2900
+    },
+    {
+      "run": "tablet-834x1112/lock",
+      "name": "locked again",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/lock",
+      "name": "Undo is not refused with a lock around: the first Undo takes the lock off again",
+      "ok": true,
+      "detail": {
+        "firstUndo": "Undo: change layers",
+        "alerts": ""
+      }
+    },
+    {
+      "run": "tablet-834x1112/lock",
+      "name": "and the next Undo puts the wall's height back",
+      "ok": true,
+      "detail": {
+        "secondUndo": "Undo: edit wall",
+        "height": 2700
+      }
+    },
+    {
+      "run": "tablet-834x1112/lock",
+      "name": "locked once more, before the reload",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/lock",
+      "name": "after a reload the layer is still locked",
+      "ok": true,
+      "detail": {
+        "hidden": "false",
+        "locked": "true",
+        "current": "false",
+        "text": "Existing 5 objects Locked Hide Lock Isolate Rename Delete"
+      }
+    },
+    {
+      "run": "tablet-834x1112/lock",
+      "name": "and the saved table says so",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/lock",
+      "name": "and a delete is still refused",
+      "ok": true,
+      "detail": "3 objects are on the locked layer \"Existing\" and cannot be changed or deleted: Wall 1, W01, Dimension. Unlock it first. ×"
+    },
+    {
+      "run": "desktop-1280x800/current",
+      "name": "a line drawn with the Line tool is on the current layer",
+      "ok": true,
+      "detail": [
+        {
+          "id": "1c2981e4-d83d-4a88-9fa5-9d67d135aeb0",
+          "revision": 1,
+          "layerId": "c41b34a6-1e95-4c95-957f-5babfaedf492",
+          "a": [
+            500,
+            -1100
+          ],
+          "b": [
+            3500,
+            -1100
+          ],
+          "levelId": "20d9373f-74ad-412b-925f-8cf1c9d1081b"
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800/current",
+      "name": "a wall drawn with the Wall tool is on it too",
+      "ok": true,
+      "detail": {
+        "id": "35fd77ef-b8c8-4b5a-bc8f-8219cfa4aae3",
+        "revision": 1,
+        "layerId": "c41b34a6-1e95-4c95-957f-5babfaedf492",
+        "levelId": "20d9373f-74ad-412b-925f-8cf1c9d1081b",
+        "name": "Wall 6",
+        "a": [
+          4500,
+          -1100
+        ],
+        "b": [
+          8000,
+          -1100
+        ],
+        "height": 2700,
+        "layers": [
+          {
+            "id": "211589fb-b2e0-45aa-83fb-c60af6228762",
+            "name": "Brickwork",
+            "thickness": 110,
+            "kind": "solid",
+            "hatch": "brick",
+            "densityKgM3": null,
+            "rateM2": null,
+            "supplierReference": "",
+            "rateRevision": "",
+            "wastePercent": 0
+          },
+          {
+            "id": "ca902795-0760-4988-af05-6792f6936835",
+            "name": "Cavity",
+            "thickness": 50,
+            "kind": "void",
+            "hatch": "none",
+            "densityKgM3": null,
+            "rateM2": null,
+            "supplierReference": "",
+            "rateRevision": "",
+            "wastePercent": 0
+          },
+          {
+            "id": "dcb17640-944e-4218-a780-292fb8fd7877",
+            "name": "Stud assembly",
+            "thickness": 90,
+            "kind": "assembly",
+            "hatch": "timber",
+            "densityKgM3": null,
+            "rateM2": null,
+            "supplierReference": "",
+            "rateRevision": "",
+            "wastePercent": 0
+          },
+          {
+            "id": "3fde5ccc-16f4-40af-938d-caeb9e01ba36",
+            "name": "Plasterboard",
+            "thickness": 10,
+            "kind": "solid",
+            "hatch": "none",
+            "densityKgM3": null,
+            "rateM2": null,
+            "supplierReference": "",
+            "rateRevision": "",
+            "wastePercent": 0
+          }
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/current",
+      "name": "a door put on that wall follows its wall: it carries no layer id of its own and is on the layer through the wall",
+      "ok": true,
+      "detail": {
+        "id": "0297bbfe-0500-40cb-9851-f0c55283fe2f",
+        "revision": 1,
+        "wallId": "35fd77ef-b8c8-4b5a-bc8f-8219cfa4aae3",
+        "tag": "D03",
+        "kind": "door",
+        "offset": 1700,
+        "width": 900,
+        "height": 2100,
+        "sill": 0,
+        "hinge": "left",
+        "swing": "in"
+      }
+    },
+    {
+      "run": "desktop-1280x800/current",
+      "name": "the line is selected",
+      "ok": true,
+      "detail": "Selected: 1 reference line"
+    },
+    {
+      "run": "desktop-1280x800/current",
+      "name": "an offset copy of it is on the same layer: the layer of what it was made from",
+      "ok": true,
+      "detail": [
+        "c41b34a6-1e95-4c95-957f-5babfaedf492",
+        "c41b34a6-1e95-4c95-957f-5babfaedf492"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/current",
+      "name": "with General current, the next line carries no layer id",
+      "ok": true,
+      "detail": [
+        "c41b34a6-1e95-4c95-957f-5babfaedf492",
+        "c41b34a6-1e95-4c95-957f-5babfaedf492",
+        null
+      ]
+    },
+    {
+      "run": "desktop-1280x800/current",
+      "name": "the panel counts what Proposed holds: 2 lines, the wall and its door",
+      "ok": true,
+      "detail": "Proposed 4 objects Hide Lock Isolate Rename Delete"
+    },
+    {
+      "run": "tablet-834x1112/current",
+      "name": "a line drawn with the Line tool is on the current layer",
+      "ok": true,
+      "detail": [
+        {
+          "id": "ec9a7e09-345c-4042-baec-3d104283623b",
+          "revision": 1,
+          "layerId": "bcefb987-f91f-4591-a9bd-1d6de77172e7",
+          "a": [
+            500,
+            -1100
+          ],
+          "b": [
+            3500,
+            -1100
+          ],
+          "levelId": "9dc321a0-429a-4b73-a980-ca3b13a3e072"
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112/current",
+      "name": "a wall drawn with the Wall tool is on it too",
+      "ok": true,
+      "detail": {
+        "id": "b4ef7696-e338-4371-8290-625d6c775096",
+        "revision": 1,
+        "layerId": "bcefb987-f91f-4591-a9bd-1d6de77172e7",
+        "levelId": "9dc321a0-429a-4b73-a980-ca3b13a3e072",
+        "name": "Wall 6",
+        "a": [
+          4500,
+          -1100
+        ],
+        "b": [
+          8000,
+          -1100
+        ],
+        "height": 2700,
+        "layers": [
+          {
+            "id": "c05404ae-9ebf-4a78-a546-477f0a86a8fc",
+            "name": "Brickwork",
+            "thickness": 110,
+            "kind": "solid",
+            "hatch": "brick",
+            "densityKgM3": null,
+            "rateM2": null,
+            "supplierReference": "",
+            "rateRevision": "",
+            "wastePercent": 0
+          },
+          {
+            "id": "6b3cee17-2738-4934-a2fc-c162311639c9",
+            "name": "Cavity",
+            "thickness": 50,
+            "kind": "void",
+            "hatch": "none",
+            "densityKgM3": null,
+            "rateM2": null,
+            "supplierReference": "",
+            "rateRevision": "",
+            "wastePercent": 0
+          },
+          {
+            "id": "2cdf17e1-0073-46f3-8ff8-dc02237b74f9",
+            "name": "Stud assembly",
+            "thickness": 90,
+            "kind": "assembly",
+            "hatch": "timber",
+            "densityKgM3": null,
+            "rateM2": null,
+            "supplierReference": "",
+            "rateRevision": "",
+            "wastePercent": 0
+          },
+          {
+            "id": "76f4ea72-b69d-4078-840f-5dab66ae1473",
+            "name": "Plasterboard",
+            "thickness": 10,
+            "kind": "solid",
+            "hatch": "none",
+            "densityKgM3": null,
+            "rateM2": null,
+            "supplierReference": "",
+            "rateRevision": "",
+            "wastePercent": 0
+          }
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/current",
+      "name": "a door put on that wall follows its wall: it carries no layer id of its own and is on the layer through the wall",
+      "ok": true,
+      "detail": {
+        "id": "de776246-f0d2-413c-8145-81751b1bb153",
+        "revision": 1,
+        "wallId": "b4ef7696-e338-4371-8290-625d6c775096",
+        "tag": "D03",
+        "kind": "door",
+        "offset": 1700,
+        "width": 900,
+        "height": 2100,
+        "sill": 0,
+        "hinge": "left",
+        "swing": "in"
+      }
+    },
+    {
+      "run": "tablet-834x1112/current",
+      "name": "the line is selected",
+      "ok": true,
+      "detail": "Selected: 1 reference line"
+    },
+    {
+      "run": "tablet-834x1112/current",
+      "name": "an offset copy of it is on the same layer: the layer of what it was made from",
+      "ok": true,
+      "detail": [
+        "bcefb987-f91f-4591-a9bd-1d6de77172e7",
+        "bcefb987-f91f-4591-a9bd-1d6de77172e7"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/current",
+      "name": "with General current, the next line carries no layer id",
+      "ok": true,
+      "detail": [
+        "bcefb987-f91f-4591-a9bd-1d6de77172e7",
+        "bcefb987-f91f-4591-a9bd-1d6de77172e7",
+        null
+      ]
+    },
+    {
+      "run": "tablet-834x1112/current",
+      "name": "the panel counts what Proposed holds: 2 lines, the wall and its door",
+      "ok": true,
+      "detail": "Proposed 4 objects Hide Lock Isolate Rename Delete"
+    },
+    {
+      "run": "desktop-1280x800/dxf",
+      "name": "Wall 3 is on Proposed (locked) and Wall 1 and Wall 2 on Existing (hidden)",
+      "ok": true,
+      "detail": {
+        "wall3": "47183684-5484-40e5-9ccb-7d9f3db94e25"
+      }
+    },
+    {
+      "run": "desktop-1280x800/dxf",
+      "name": "the file has a layer for each: General, Existing and Proposed, and no LEVEL_ layer",
+      "ok": true,
+      "detail": [
+        {
+          "name": "General",
+          "flags": 0,
+          "colour": 7
+        },
+        {
+          "name": "Existing",
+          "flags": 1,
+          "colour": 7
+        },
+        {
+          "name": "Proposed",
+          "flags": 4,
+          "colour": 7
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800/dxf",
+      "name": "Existing is written frozen (group 70 = 1) and Proposed locked (4); General is neither",
+      "ok": true,
+      "detail": [
+        {
+          "name": "General",
+          "flags": 0,
+          "colour": 7
+        },
+        {
+          "name": "Existing",
+          "flags": 1,
+          "colour": 7
+        },
+        {
+          "name": "Proposed",
+          "flags": 4,
+          "colour": 7
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800/dxf",
+      "name": "what is on the hidden layer is still in the file: the entities of Wall 1 and Wall 2 are on Existing",
+      "ok": true,
+      "detail": {
+        "General": 133,
+        "Existing": 77,
+        "Proposed": 17
+      }
+    },
+    {
+      "run": "desktop-1280x800/dxf",
+      "name": "the unchanged file restores the same design: the layers, their states and every object",
+      "ok": true,
+      "detail": [
+        {
+          "id": "layer-default",
+          "name": "General",
+          "visible": true,
+          "locked": false
+        },
+        {
+          "id": "9f41acb3-ff60-4eb9-bb57-1f5bf17e5399",
+          "name": "Existing",
+          "visible": false,
+          "locked": false
+        },
+        {
+          "id": "47183684-5484-40e5-9ccb-7d9f3db94e25",
+          "name": "Proposed",
+          "visible": true,
+          "locked": true
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800/dxf",
+      "name": "the panel shows the layers as they were: Existing Hidden, Proposed Locked",
+      "ok": true,
+      "detail": [
+        {
+          "hidden": "true",
+          "locked": "false",
+          "current": "false",
+          "text": "Existing 5 objects Hidden Hide Lock Isolate Rename Delete"
+        },
+        {
+          "hidden": "false",
+          "locked": "true",
+          "current": "true",
+          "text": "Proposed 3 objects · drawing here Locked Hide Lock Isolate Rename Delete"
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800/dxf",
+      "name": "the design is revised by the import and replaced as a whole (a lock does not refuse a confirmed import)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/dxf",
+      "name": "the panel does not keep what it said before the import (the layer was hidden by its own button): the import takes the last message away",
+      "ok": true,
+      "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 9. | Section settings are saved on this device for project revision 9. | The current layer \"Proposed\" is locked, so nothing can be added to it. Unlock it or make another layer current."
+    },
+    {
+      "run": "desktop-1280x800/dxf",
+      "name": "the changed file is read as geometry: the layers are General, Existing, Proposed and NEW, in the file's order",
+      "ok": true,
+      "detail": [
+        "General",
+        "Existing",
+        "Proposed",
+        "NEW"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/dxf",
+      "name": "each object is on the layer of its DXF layer's name: the counts match the file's own entities",
+      "ok": true,
+      "detail": {
+        "got": [
+          133,
+          92,
+          27,
+          1
+        ],
+        "expected": {
+          "NEW": 1,
+          "General": 133,
+          "Existing": 92,
+          "Proposed": 27
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/dxf",
+      "name": "Existing came back hidden and Proposed locked, as the file's layer table says",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/dxf",
+      "name": "the import says what it did with them",
+      "ok": true,
+      "detail": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Layers frozen or switched off in the file are hidden here: Existing. Show them in the Layers panel. Layers locked in the file are locked here: Proposed. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+    },
+    {
+      "run": "tablet-834x1112/dxf",
+      "name": "Wall 3 is on Proposed (locked) and Wall 1 and Wall 2 on Existing (hidden)",
+      "ok": true,
+      "detail": {
+        "wall3": "00f861eb-2e80-4d18-945c-0c636c9b2c7c"
+      }
+    },
+    {
+      "run": "tablet-834x1112/dxf",
+      "name": "the file has a layer for each: General, Existing and Proposed, and no LEVEL_ layer",
+      "ok": true,
+      "detail": [
+        {
+          "name": "General",
+          "flags": 0,
+          "colour": 7
+        },
+        {
+          "name": "Existing",
+          "flags": 1,
+          "colour": 7
+        },
+        {
+          "name": "Proposed",
+          "flags": 4,
+          "colour": 7
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112/dxf",
+      "name": "Existing is written frozen (group 70 = 1) and Proposed locked (4); General is neither",
+      "ok": true,
+      "detail": [
+        {
+          "name": "General",
+          "flags": 0,
+          "colour": 7
+        },
+        {
+          "name": "Existing",
+          "flags": 1,
+          "colour": 7
+        },
+        {
+          "name": "Proposed",
+          "flags": 4,
+          "colour": 7
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112/dxf",
+      "name": "what is on the hidden layer is still in the file: the entities of Wall 1 and Wall 2 are on Existing",
+      "ok": true,
+      "detail": {
+        "General": 133,
+        "Existing": 77,
+        "Proposed": 17
+      }
+    },
+    {
+      "run": "tablet-834x1112/dxf",
+      "name": "the unchanged file restores the same design: the layers, their states and every object",
+      "ok": true,
+      "detail": [
+        {
+          "id": "layer-default",
+          "name": "General",
+          "visible": true,
+          "locked": false
+        },
+        {
+          "id": "33ca6949-5a94-491c-a831-e6d290b47b18",
+          "name": "Existing",
+          "visible": false,
+          "locked": false
+        },
+        {
+          "id": "00f861eb-2e80-4d18-945c-0c636c9b2c7c",
+          "name": "Proposed",
+          "visible": true,
+          "locked": true
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112/dxf",
+      "name": "the panel shows the layers as they were: Existing Hidden, Proposed Locked",
+      "ok": true,
+      "detail": [
+        {
+          "hidden": "true",
+          "locked": "false",
+          "current": "false",
+          "text": "Existing 5 objects Hidden Hide Lock Isolate Rename Delete"
+        },
+        {
+          "hidden": "false",
+          "locked": "true",
+          "current": "true",
+          "text": "Proposed 3 objects · drawing here Locked Hide Lock Isolate Rename Delete"
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112/dxf",
+      "name": "the design is revised by the import and replaced as a whole (a lock does not refuse a confirmed import)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/dxf",
+      "name": "the panel does not keep what it said before the import (the layer was hidden by its own button): the import takes the last message away",
+      "ok": true,
+      "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 9. | Section settings are saved on this device for project revision 9. | The current layer \"Proposed\" is locked, so nothing can be added to it. Unlock it or make another layer current."
+    },
+    {
+      "run": "tablet-834x1112/dxf",
+      "name": "the changed file is read as geometry: the layers are General, Existing, Proposed and NEW, in the file's order",
+      "ok": true,
+      "detail": [
+        "General",
+        "Existing",
+        "Proposed",
+        "NEW"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/dxf",
+      "name": "each object is on the layer of its DXF layer's name: the counts match the file's own entities",
+      "ok": true,
+      "detail": {
+        "got": [
+          133,
+          92,
+          27,
+          1
+        ],
+        "expected": {
+          "NEW": 1,
+          "General": 133,
+          "Existing": 92,
+          "Proposed": 27
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/dxf",
+      "name": "Existing came back hidden and Proposed locked, as the file's layer table says",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/dxf",
+      "name": "the import says what it did with them",
+      "ok": true,
+      "detail": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Layers frozen or switched off in the file are hidden here: Existing. Show them in the Layers panel. Layers locked in the file are locked here: Proposed. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/hide",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "hide",
+      "checks": [
+        {
+          "name": "the layer is added and made the one drawn on",
+          "ok": true,
+          "detail": {
+            "hidden": "false",
+            "locked": "false",
+            "current": "true",
+            "text": "Existing 5 objects · 2 selected · drawing here Hide Lock Isolate Rename Delete"
+          }
+        },
+        {
+          "name": "Wall 1 and Wall 2 are on it, with the window W01 and the two dimensions their walls host: 5 objects",
+          "ok": true,
+          "detail": 5
+        },
+        {
+          "name": "the panel says so",
+          "ok": true,
+          "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 4. | Section settings are saved on this device for project revision 4. | Selected: 2 walls | 5 objects moved to layer \"Existing\". | 2 objects selected: 2 walls"
+        },
+        {
+          "name": "only the two walls carry a layer id; the door, window and dimensions follow their wall",
+          "ok": true
+        },
+        {
+          "name": "moving changed no object but for the layer id",
+          "ok": true
+        },
+        {
+          "name": "before hiding, the plan draws every one of the 5 objects",
+          "ok": true,
+          "detail": 20
+        },
+        {
+          "name": "the row says Hidden",
+          "ok": true,
+          "detail": {
+            "hidden": "true",
+            "locked": "false",
+            "current": "true",
+            "text": "Existing 5 objects · drawing here Hidden Hide Lock Isolate Rename Delete"
+          }
+        },
+        {
+          "name": "hiding changed the layer table and no object: every saved object is byte for byte what it was",
+          "ok": true
+        },
+        {
+          "name": "the two walls that were selected are no longer selected: a hidden object does not stay selected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the plan draws nothing of Wall 1, Wall 2, W01 or their dimensions",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "and draws everything else as before",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "the quantities of the design, its schedule and the room tags are still there: W01 and both tags are drawn or listed",
+          "ok": true
+        },
+        {
+          "name": "a click where Wall 1 was picks what is drawn there now, the slab, and not the hidden wall",
+          "ok": true,
+          "detail": "Selected: 1 slab"
+        },
+        {
+          "name": "a window round the whole plan takes the 3 walls that are drawn and not the 2 that are hidden",
+          "ok": true,
+          "detail": "Selected: 3 walls, 2 openings, 1 slab, 4 grid lines, 2 room tags, 2 dimensions, 1 section line"
+        },
+        {
+          "name": "the Door & window schedule still lists the window on the hidden layer",
+          "ok": true
+        },
+        {
+          "name": "showing the layer puts every mark back",
+          "ok": true,
+          "detail": 20
+        },
+        {
+          "name": "and changes no object",
+          "ok": true
+        },
+        {
+          "name": "the Undo button names the step as a change of layers",
+          "ok": true,
+          "detail": "Undo: change layers"
+        },
+        {
+          "name": "Undo hides the layer again",
+          "ok": true
+        },
+        {
+          "name": "and the panel does not go on saying the layer was shown: an Undo that changed the design takes the panel's last message away",
+          "ok": true,
+          "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 7. | Section settings are saved on this device for project revision 7. | New objects are going onto the hidden layer \"Existing\", so they will not show. Show the layer or make another one current."
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/hide",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "hide",
+      "checks": [
+        {
+          "name": "the layer is added and made the one drawn on",
+          "ok": true,
+          "detail": {
+            "hidden": "false",
+            "locked": "false",
+            "current": "true",
+            "text": "Existing 5 objects · 2 selected · drawing here Hide Lock Isolate Rename Delete"
+          }
+        },
+        {
+          "name": "Wall 1 and Wall 2 are on it, with the window W01 and the two dimensions their walls host: 5 objects",
+          "ok": true,
+          "detail": 5
+        },
+        {
+          "name": "the panel says so",
+          "ok": true,
+          "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 4. | Section settings are saved on this device for project revision 4. | Selected: 2 walls | 5 objects moved to layer \"Existing\". | 2 objects selected: 2 walls"
+        },
+        {
+          "name": "only the two walls carry a layer id; the door, window and dimensions follow their wall",
+          "ok": true
+        },
+        {
+          "name": "moving changed no object but for the layer id",
+          "ok": true
+        },
+        {
+          "name": "before hiding, the plan draws every one of the 5 objects",
+          "ok": true,
+          "detail": 20
+        },
+        {
+          "name": "the row says Hidden",
+          "ok": true,
+          "detail": {
+            "hidden": "true",
+            "locked": "false",
+            "current": "true",
+            "text": "Existing 5 objects · drawing here Hidden Hide Lock Isolate Rename Delete"
+          }
+        },
+        {
+          "name": "hiding changed the layer table and no object: every saved object is byte for byte what it was",
+          "ok": true
+        },
+        {
+          "name": "the two walls that were selected are no longer selected: a hidden object does not stay selected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the plan draws nothing of Wall 1, Wall 2, W01 or their dimensions",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "and draws everything else as before",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "the quantities of the design, its schedule and the room tags are still there: W01 and both tags are drawn or listed",
+          "ok": true
+        },
+        {
+          "name": "a click where Wall 1 was picks what is drawn there now, the slab, and not the hidden wall",
+          "ok": true,
+          "detail": "Selected: 1 slab"
+        },
+        {
+          "name": "a window round the whole plan takes the 3 walls that are drawn and not the 2 that are hidden",
+          "ok": true,
+          "detail": "Selected: 3 walls, 2 openings, 1 slab, 4 grid lines, 2 room tags, 2 dimensions, 1 section line"
+        },
+        {
+          "name": "the Door & window schedule still lists the window on the hidden layer",
+          "ok": true
+        },
+        {
+          "name": "showing the layer puts every mark back",
+          "ok": true,
+          "detail": 20
+        },
+        {
+          "name": "and changes no object",
+          "ok": true
+        },
+        {
+          "name": "the Undo button names the step as a change of layers",
+          "ok": true,
+          "detail": "Undo: change layers"
+        },
+        {
+          "name": "Undo hides the layer again",
+          "ok": true
+        },
+        {
+          "name": "and the panel does not go on saying the layer was shown: an Undo that changed the design takes the panel's last message away",
+          "ok": true,
+          "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 7. | Section settings are saved on this device for project revision 7. | New objects are going onto the hidden layer \"Existing\", so they will not show. Show the layer or make another one current."
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/sheet",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "sheet",
+      "checks": [
+        {
+          "name": "both room tags are selected",
+          "ok": true,
+          "detail": "Selected: 2 room tags"
+        },
+        {
+          "name": "they are on the layer Rooms",
+          "ok": true
+        },
+        {
+          "name": "with the layer shown the sheet prints the room names STUDIO and WORKSHOP",
+          "ok": true,
+          "detail": [
+            "Ground slab",
+            "D01",
+            "W01",
+            "D02",
+            "STUDIO",
+            "34.31 m² | P 23.43 m",
+            "CL 2.700 m",
+            "WORKSHOP",
+            "16.79 m² | P 17.43 m",
+            "CL 2.700 m",
+            "9000",
+            "6000"
+          ]
+        },
+        {
+          "name": "with it hidden the sheet prints neither",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "and still prints the rest of the drawing: the dimension text 9000 and the title",
+          "ok": true,
+          "detail": 20
+        },
+        {
+          "name": "shown again, the names are printed again",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/sheet",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "sheet",
+      "checks": [
+        {
+          "name": "both room tags are selected",
+          "ok": true,
+          "detail": "Selected: 2 room tags"
+        },
+        {
+          "name": "they are on the layer Rooms",
+          "ok": true
+        },
+        {
+          "name": "with the layer shown the sheet prints the room names STUDIO and WORKSHOP",
+          "ok": true,
+          "detail": [
+            "Ground slab",
+            "D01",
+            "W01",
+            "D02",
+            "STUDIO",
+            "34.31 m² | P 23.43 m",
+            "CL 2.700 m",
+            "WORKSHOP",
+            "16.79 m² | P 17.43 m",
+            "CL 2.700 m",
+            "9000",
+            "6000"
+          ]
+        },
+        {
+          "name": "with it hidden the sheet prints neither",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "and still prints the rest of the drawing: the dimension text 9000 and the title",
+          "ok": true,
+          "detail": 20
+        },
+        {
+          "name": "shown again, the names are printed again",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/lock",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "lock",
+      "checks": [
+        {
+          "name": "the row says Locked, and locking changed the table and no object",
+          "ok": true
+        },
+        {
+          "name": "a locked object is still drawn and can be selected",
+          "ok": true,
+          "detail": "Selected: 1 wall"
+        },
+        {
+          "name": "changing its height is refused with a sentence naming the wall and the layer",
+          "ok": true,
+          "detail": "Wall 1 is on the locked layer \"Existing\", so it cannot be changed. Unlock the layer first. ×"
+        },
+        {
+          "name": "and the saved wall is as it was",
+          "ok": true
+        },
+        {
+          "name": "deleting it is refused and names everything the delete would take: Wall 1, W01 and the dimension",
+          "ok": true,
+          "detail": "3 objects are on the locked layer \"Existing\" and cannot be changed or deleted: Wall 1, W01, Dimension. Unlock it first. ×"
+        },
+        {
+          "name": "nothing was deleted",
+          "ok": true
+        },
+        {
+          "name": "with the locked layer current, the panel warns that nothing can be added to it",
+          "ok": true,
+          "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 5. | Section settings are saved on this device for project revision 5. | Selected: 1 wall | The current layer \"Existing\" is locked, so nothing can be added to it. Unlock it or make another layer current. | Layer \"Existing\" locked."
+        },
+        {
+          "name": "a line drawn onto it is refused with a sentence",
+          "ok": true,
+          "detail": "The layer \"Existing\" is locked, so nothing can be added to it. Unlock it or make another layer current. ×"
+        },
+        {
+          "name": "and no line was added",
+          "ok": true
+        },
+        {
+          "name": "drawn on General it goes through, with no layer id",
+          "ok": true,
+          "detail": [
+            {
+              "id": "4201c94c-8640-4835-8dd4-46b772e610c4",
+              "revision": 1,
+              "a": [
+                500,
+                -1000
+              ],
+              "b": [
+                3500,
+                -1000
+              ],
+              "levelId": "46c8492f-10fc-48cf-8a3c-db051fd1d06d"
+            }
+          ]
+        },
+        {
+          "name": "unlocked, the same height change is accepted",
+          "ok": true
+        },
+        {
+          "name": "and the wall is 2900 high",
+          "ok": true,
+          "detail": 2900
+        },
+        {
+          "name": "locked again",
+          "ok": true
+        },
+        {
+          "name": "Undo is not refused with a lock around: the first Undo takes the lock off again",
+          "ok": true,
+          "detail": {
+            "firstUndo": "Undo: change layers",
+            "alerts": ""
+          }
+        },
+        {
+          "name": "and the next Undo puts the wall's height back",
+          "ok": true,
+          "detail": {
+            "secondUndo": "Undo: edit wall",
+            "height": 2700
+          }
+        },
+        {
+          "name": "locked once more, before the reload",
+          "ok": true
+        },
+        {
+          "name": "after a reload the layer is still locked",
+          "ok": true,
+          "detail": {
+            "hidden": "false",
+            "locked": "true",
+            "current": "false",
+            "text": "Existing 5 objects Locked Hide Lock Isolate Rename Delete"
+          }
+        },
+        {
+          "name": "and the saved table says so",
+          "ok": true
+        },
+        {
+          "name": "and a delete is still refused",
+          "ok": true,
+          "detail": "3 objects are on the locked layer \"Existing\" and cannot be changed or deleted: Wall 1, W01, Dimension. Unlock it first. ×"
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/lock",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "lock",
+      "checks": [
+        {
+          "name": "the row says Locked, and locking changed the table and no object",
+          "ok": true
+        },
+        {
+          "name": "a locked object is still drawn and can be selected",
+          "ok": true,
+          "detail": "Selected: 1 wall"
+        },
+        {
+          "name": "changing its height is refused with a sentence naming the wall and the layer",
+          "ok": true,
+          "detail": "Wall 1 is on the locked layer \"Existing\", so it cannot be changed. Unlock the layer first. ×"
+        },
+        {
+          "name": "and the saved wall is as it was",
+          "ok": true
+        },
+        {
+          "name": "deleting it is refused and names everything the delete would take: Wall 1, W01 and the dimension",
+          "ok": true,
+          "detail": "3 objects are on the locked layer \"Existing\" and cannot be changed or deleted: Wall 1, W01, Dimension. Unlock it first. ×"
+        },
+        {
+          "name": "nothing was deleted",
+          "ok": true
+        },
+        {
+          "name": "with the locked layer current, the panel warns that nothing can be added to it",
+          "ok": true,
+          "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 5. | Section settings are saved on this device for project revision 5. | Selected: 1 wall | The current layer \"Existing\" is locked, so nothing can be added to it. Unlock it or make another layer current. | Layer \"Existing\" locked."
+        },
+        {
+          "name": "a line drawn onto it is refused with a sentence",
+          "ok": true,
+          "detail": "The layer \"Existing\" is locked, so nothing can be added to it. Unlock it or make another layer current. ×"
+        },
+        {
+          "name": "and no line was added",
+          "ok": true
+        },
+        {
+          "name": "drawn on General it goes through, with no layer id",
+          "ok": true,
+          "detail": [
+            {
+              "id": "aad5aef6-0662-4b6e-a654-e647e4d78f71",
+              "revision": 1,
+              "a": [
+                500,
+                -1000
+              ],
+              "b": [
+                3500,
+                -1000
+              ],
+              "levelId": "e6266ef8-0d8d-4098-91f8-b1d4bad93f8a"
+            }
+          ]
+        },
+        {
+          "name": "unlocked, the same height change is accepted",
+          "ok": true
+        },
+        {
+          "name": "and the wall is 2900 high",
+          "ok": true,
+          "detail": 2900
+        },
+        {
+          "name": "locked again",
+          "ok": true
+        },
+        {
+          "name": "Undo is not refused with a lock around: the first Undo takes the lock off again",
+          "ok": true,
+          "detail": {
+            "firstUndo": "Undo: change layers",
+            "alerts": ""
+          }
+        },
+        {
+          "name": "and the next Undo puts the wall's height back",
+          "ok": true,
+          "detail": {
+            "secondUndo": "Undo: edit wall",
+            "height": 2700
+          }
+        },
+        {
+          "name": "locked once more, before the reload",
+          "ok": true
+        },
+        {
+          "name": "after a reload the layer is still locked",
+          "ok": true,
+          "detail": {
+            "hidden": "false",
+            "locked": "true",
+            "current": "false",
+            "text": "Existing 5 objects Locked Hide Lock Isolate Rename Delete"
+          }
+        },
+        {
+          "name": "and the saved table says so",
+          "ok": true
+        },
+        {
+          "name": "and a delete is still refused",
+          "ok": true,
+          "detail": "3 objects are on the locked layer \"Existing\" and cannot be changed or deleted: Wall 1, W01, Dimension. Unlock it first. ×"
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/current",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "current",
+      "checks": [
+        {
+          "name": "a line drawn with the Line tool is on the current layer",
+          "ok": true,
+          "detail": [
+            {
+              "id": "1c2981e4-d83d-4a88-9fa5-9d67d135aeb0",
+              "revision": 1,
+              "layerId": "c41b34a6-1e95-4c95-957f-5babfaedf492",
+              "a": [
+                500,
+                -1100
+              ],
+              "b": [
+                3500,
+                -1100
+              ],
+              "levelId": "20d9373f-74ad-412b-925f-8cf1c9d1081b"
+            }
+          ]
+        },
+        {
+          "name": "a wall drawn with the Wall tool is on it too",
+          "ok": true,
+          "detail": {
+            "id": "35fd77ef-b8c8-4b5a-bc8f-8219cfa4aae3",
+            "revision": 1,
+            "layerId": "c41b34a6-1e95-4c95-957f-5babfaedf492",
+            "levelId": "20d9373f-74ad-412b-925f-8cf1c9d1081b",
+            "name": "Wall 6",
+            "a": [
+              4500,
+              -1100
+            ],
+            "b": [
+              8000,
+              -1100
+            ],
+            "height": 2700,
+            "layers": [
+              {
+                "id": "211589fb-b2e0-45aa-83fb-c60af6228762",
+                "name": "Brickwork",
+                "thickness": 110,
+                "kind": "solid",
+                "hatch": "brick",
+                "densityKgM3": null,
+                "rateM2": null,
+                "supplierReference": "",
+                "rateRevision": "",
+                "wastePercent": 0
+              },
+              {
+                "id": "ca902795-0760-4988-af05-6792f6936835",
+                "name": "Cavity",
+                "thickness": 50,
+                "kind": "void",
+                "hatch": "none",
+                "densityKgM3": null,
+                "rateM2": null,
+                "supplierReference": "",
+                "rateRevision": "",
+                "wastePercent": 0
+              },
+              {
+                "id": "dcb17640-944e-4218-a780-292fb8fd7877",
+                "name": "Stud assembly",
+                "thickness": 90,
+                "kind": "assembly",
+                "hatch": "timber",
+                "densityKgM3": null,
+                "rateM2": null,
+                "supplierReference": "",
+                "rateRevision": "",
+                "wastePercent": 0
+              },
+              {
+                "id": "3fde5ccc-16f4-40af-938d-caeb9e01ba36",
+                "name": "Plasterboard",
+                "thickness": 10,
+                "kind": "solid",
+                "hatch": "none",
+                "densityKgM3": null,
+                "rateM2": null,
+                "supplierReference": "",
+                "rateRevision": "",
+                "wastePercent": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "a door put on that wall follows its wall: it carries no layer id of its own and is on the layer through the wall",
+          "ok": true,
+          "detail": {
+            "id": "0297bbfe-0500-40cb-9851-f0c55283fe2f",
+            "revision": 1,
+            "wallId": "35fd77ef-b8c8-4b5a-bc8f-8219cfa4aae3",
+            "tag": "D03",
+            "kind": "door",
+            "offset": 1700,
+            "width": 900,
+            "height": 2100,
+            "sill": 0,
+            "hinge": "left",
+            "swing": "in"
+          }
+        },
+        {
+          "name": "the line is selected",
+          "ok": true,
+          "detail": "Selected: 1 reference line"
+        },
+        {
+          "name": "an offset copy of it is on the same layer: the layer of what it was made from",
+          "ok": true,
+          "detail": [
+            "c41b34a6-1e95-4c95-957f-5babfaedf492",
+            "c41b34a6-1e95-4c95-957f-5babfaedf492"
+          ]
+        },
+        {
+          "name": "with General current, the next line carries no layer id",
+          "ok": true,
+          "detail": [
+            "c41b34a6-1e95-4c95-957f-5babfaedf492",
+            "c41b34a6-1e95-4c95-957f-5babfaedf492",
+            null
+          ]
+        },
+        {
+          "name": "the panel counts what Proposed holds: 2 lines, the wall and its door",
+          "ok": true,
+          "detail": "Proposed 4 objects Hide Lock Isolate Rename Delete"
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/current",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "current",
+      "checks": [
+        {
+          "name": "a line drawn with the Line tool is on the current layer",
+          "ok": true,
+          "detail": [
+            {
+              "id": "ec9a7e09-345c-4042-baec-3d104283623b",
+              "revision": 1,
+              "layerId": "bcefb987-f91f-4591-a9bd-1d6de77172e7",
+              "a": [
+                500,
+                -1100
+              ],
+              "b": [
+                3500,
+                -1100
+              ],
+              "levelId": "9dc321a0-429a-4b73-a980-ca3b13a3e072"
+            }
+          ]
+        },
+        {
+          "name": "a wall drawn with the Wall tool is on it too",
+          "ok": true,
+          "detail": {
+            "id": "b4ef7696-e338-4371-8290-625d6c775096",
+            "revision": 1,
+            "layerId": "bcefb987-f91f-4591-a9bd-1d6de77172e7",
+            "levelId": "9dc321a0-429a-4b73-a980-ca3b13a3e072",
+            "name": "Wall 6",
+            "a": [
+              4500,
+              -1100
+            ],
+            "b": [
+              8000,
+              -1100
+            ],
+            "height": 2700,
+            "layers": [
+              {
+                "id": "c05404ae-9ebf-4a78-a546-477f0a86a8fc",
+                "name": "Brickwork",
+                "thickness": 110,
+                "kind": "solid",
+                "hatch": "brick",
+                "densityKgM3": null,
+                "rateM2": null,
+                "supplierReference": "",
+                "rateRevision": "",
+                "wastePercent": 0
+              },
+              {
+                "id": "6b3cee17-2738-4934-a2fc-c162311639c9",
+                "name": "Cavity",
+                "thickness": 50,
+                "kind": "void",
+                "hatch": "none",
+                "densityKgM3": null,
+                "rateM2": null,
+                "supplierReference": "",
+                "rateRevision": "",
+                "wastePercent": 0
+              },
+              {
+                "id": "2cdf17e1-0073-46f3-8ff8-dc02237b74f9",
+                "name": "Stud assembly",
+                "thickness": 90,
+                "kind": "assembly",
+                "hatch": "timber",
+                "densityKgM3": null,
+                "rateM2": null,
+                "supplierReference": "",
+                "rateRevision": "",
+                "wastePercent": 0
+              },
+              {
+                "id": "76f4ea72-b69d-4078-840f-5dab66ae1473",
+                "name": "Plasterboard",
+                "thickness": 10,
+                "kind": "solid",
+                "hatch": "none",
+                "densityKgM3": null,
+                "rateM2": null,
+                "supplierReference": "",
+                "rateRevision": "",
+                "wastePercent": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "a door put on that wall follows its wall: it carries no layer id of its own and is on the layer through the wall",
+          "ok": true,
+          "detail": {
+            "id": "de776246-f0d2-413c-8145-81751b1bb153",
+            "revision": 1,
+            "wallId": "b4ef7696-e338-4371-8290-625d6c775096",
+            "tag": "D03",
+            "kind": "door",
+            "offset": 1700,
+            "width": 900,
+            "height": 2100,
+            "sill": 0,
+            "hinge": "left",
+            "swing": "in"
+          }
+        },
+        {
+          "name": "the line is selected",
+          "ok": true,
+          "detail": "Selected: 1 reference line"
+        },
+        {
+          "name": "an offset copy of it is on the same layer: the layer of what it was made from",
+          "ok": true,
+          "detail": [
+            "bcefb987-f91f-4591-a9bd-1d6de77172e7",
+            "bcefb987-f91f-4591-a9bd-1d6de77172e7"
+          ]
+        },
+        {
+          "name": "with General current, the next line carries no layer id",
+          "ok": true,
+          "detail": [
+            "bcefb987-f91f-4591-a9bd-1d6de77172e7",
+            "bcefb987-f91f-4591-a9bd-1d6de77172e7",
+            null
+          ]
+        },
+        {
+          "name": "the panel counts what Proposed holds: 2 lines, the wall and its door",
+          "ok": true,
+          "detail": "Proposed 4 objects Hide Lock Isolate Rename Delete"
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/dxf",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "dxf",
+      "checks": [
+        {
+          "name": "Wall 3 is on Proposed (locked) and Wall 1 and Wall 2 on Existing (hidden)",
+          "ok": true,
+          "detail": {
+            "wall3": "47183684-5484-40e5-9ccb-7d9f3db94e25"
+          }
+        },
+        {
+          "name": "the file has a layer for each: General, Existing and Proposed, and no LEVEL_ layer",
+          "ok": true,
+          "detail": [
+            {
+              "name": "General",
+              "flags": 0,
+              "colour": 7
+            },
+            {
+              "name": "Existing",
+              "flags": 1,
+              "colour": 7
+            },
+            {
+              "name": "Proposed",
+              "flags": 4,
+              "colour": 7
+            }
+          ]
+        },
+        {
+          "name": "Existing is written frozen (group 70 = 1) and Proposed locked (4); General is neither",
+          "ok": true,
+          "detail": [
+            {
+              "name": "General",
+              "flags": 0,
+              "colour": 7
+            },
+            {
+              "name": "Existing",
+              "flags": 1,
+              "colour": 7
+            },
+            {
+              "name": "Proposed",
+              "flags": 4,
+              "colour": 7
+            }
+          ]
+        },
+        {
+          "name": "what is on the hidden layer is still in the file: the entities of Wall 1 and Wall 2 are on Existing",
+          "ok": true,
+          "detail": {
+            "General": 133,
+            "Existing": 77,
+            "Proposed": 17
+          }
+        },
+        {
+          "name": "the unchanged file restores the same design: the layers, their states and every object",
+          "ok": true,
+          "detail": [
+            {
+              "id": "layer-default",
+              "name": "General",
+              "visible": true,
+              "locked": false
+            },
+            {
+              "id": "9f41acb3-ff60-4eb9-bb57-1f5bf17e5399",
+              "name": "Existing",
+              "visible": false,
+              "locked": false
+            },
+            {
+              "id": "47183684-5484-40e5-9ccb-7d9f3db94e25",
+              "name": "Proposed",
+              "visible": true,
+              "locked": true
+            }
+          ]
+        },
+        {
+          "name": "the panel shows the layers as they were: Existing Hidden, Proposed Locked",
+          "ok": true,
+          "detail": [
+            {
+              "hidden": "true",
+              "locked": "false",
+              "current": "false",
+              "text": "Existing 5 objects Hidden Hide Lock Isolate Rename Delete"
+            },
+            {
+              "hidden": "false",
+              "locked": "true",
+              "current": "true",
+              "text": "Proposed 3 objects · drawing here Locked Hide Lock Isolate Rename Delete"
+            }
+          ]
+        },
+        {
+          "name": "the design is revised by the import and replaced as a whole (a lock does not refuse a confirmed import)",
+          "ok": true
+        },
+        {
+          "name": "the panel does not keep what it said before the import (the layer was hidden by its own button): the import takes the last message away",
+          "ok": true,
+          "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 9. | Section settings are saved on this device for project revision 9. | The current layer \"Proposed\" is locked, so nothing can be added to it. Unlock it or make another layer current."
+        },
+        {
+          "name": "the changed file is read as geometry: the layers are General, Existing, Proposed and NEW, in the file's order",
+          "ok": true,
+          "detail": [
+            "General",
+            "Existing",
+            "Proposed",
+            "NEW"
+          ]
+        },
+        {
+          "name": "each object is on the layer of its DXF layer's name: the counts match the file's own entities",
+          "ok": true,
+          "detail": {
+            "got": [
+              133,
+              92,
+              27,
+              1
+            ],
+            "expected": {
+              "NEW": 1,
+              "General": 133,
+              "Existing": 92,
+              "Proposed": 27
+            }
+          }
+        },
+        {
+          "name": "Existing came back hidden and Proposed locked, as the file's layer table says",
+          "ok": true
+        },
+        {
+          "name": "the import says what it did with them",
+          "ok": true,
+          "detail": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Layers frozen or switched off in the file are hidden here: Existing. Show them in the Layers panel. Layers locked in the file are locked here: Proposed. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/dxf",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "dxf",
+      "checks": [
+        {
+          "name": "Wall 3 is on Proposed (locked) and Wall 1 and Wall 2 on Existing (hidden)",
+          "ok": true,
+          "detail": {
+            "wall3": "00f861eb-2e80-4d18-945c-0c636c9b2c7c"
+          }
+        },
+        {
+          "name": "the file has a layer for each: General, Existing and Proposed, and no LEVEL_ layer",
+          "ok": true,
+          "detail": [
+            {
+              "name": "General",
+              "flags": 0,
+              "colour": 7
+            },
+            {
+              "name": "Existing",
+              "flags": 1,
+              "colour": 7
+            },
+            {
+              "name": "Proposed",
+              "flags": 4,
+              "colour": 7
+            }
+          ]
+        },
+        {
+          "name": "Existing is written frozen (group 70 = 1) and Proposed locked (4); General is neither",
+          "ok": true,
+          "detail": [
+            {
+              "name": "General",
+              "flags": 0,
+              "colour": 7
+            },
+            {
+              "name": "Existing",
+              "flags": 1,
+              "colour": 7
+            },
+            {
+              "name": "Proposed",
+              "flags": 4,
+              "colour": 7
+            }
+          ]
+        },
+        {
+          "name": "what is on the hidden layer is still in the file: the entities of Wall 1 and Wall 2 are on Existing",
+          "ok": true,
+          "detail": {
+            "General": 133,
+            "Existing": 77,
+            "Proposed": 17
+          }
+        },
+        {
+          "name": "the unchanged file restores the same design: the layers, their states and every object",
+          "ok": true,
+          "detail": [
+            {
+              "id": "layer-default",
+              "name": "General",
+              "visible": true,
+              "locked": false
+            },
+            {
+              "id": "33ca6949-5a94-491c-a831-e6d290b47b18",
+              "name": "Existing",
+              "visible": false,
+              "locked": false
+            },
+            {
+              "id": "00f861eb-2e80-4d18-945c-0c636c9b2c7c",
+              "name": "Proposed",
+              "visible": true,
+              "locked": true
+            }
+          ]
+        },
+        {
+          "name": "the panel shows the layers as they were: Existing Hidden, Proposed Locked",
+          "ok": true,
+          "detail": [
+            {
+              "hidden": "true",
+              "locked": "false",
+              "current": "false",
+              "text": "Existing 5 objects Hidden Hide Lock Isolate Rename Delete"
+            },
+            {
+              "hidden": "false",
+              "locked": "true",
+              "current": "true",
+              "text": "Proposed 3 objects · drawing here Locked Hide Lock Isolate Rename Delete"
+            }
+          ]
+        },
+        {
+          "name": "the design is revised by the import and replaced as a whole (a lock does not refuse a confirmed import)",
+          "ok": true
+        },
+        {
+          "name": "the panel does not keep what it said before the import (the layer was hidden by its own button): the import takes the last message away",
+          "ok": true,
+          "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 9. | Section settings are saved on this device for project revision 9. | The current layer \"Proposed\" is locked, so nothing can be added to it. Unlock it or make another layer current."
+        },
+        {
+          "name": "the changed file is read as geometry: the layers are General, Existing, Proposed and NEW, in the file's order",
+          "ok": true,
+          "detail": [
+            "General",
+            "Existing",
+            "Proposed",
+            "NEW"
+          ]
+        },
+        {
+          "name": "each object is on the layer of its DXF layer's name: the counts match the file's own entities",
+          "ok": true,
+          "detail": {
+            "got": [
+              133,
+              92,
+              27,
+              1
+            ],
+            "expected": {
+              "NEW": 1,
+              "General": 133,
+              "Existing": 92,
+              "Proposed": 27
+            }
+          }
+        },
+        {
+          "name": "Existing came back hidden and Proposed locked, as the file's layer table says",
+          "ok": true
+        },
+        {
+          "name": "the import says what it did with them",
+          "ok": true,
+          "detail": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Layers frozen or switched off in the file are hidden here: Existing. Show them in the Layers panel. Layers locked in the file are locked here: Proposed. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-10-30T12:57:21.195Z"
+}
