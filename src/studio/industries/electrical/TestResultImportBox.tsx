@@ -1,3 +1,4 @@
+import { safeErrorText } from "../../../lib/credentialShapes";
 import { useId, useState } from "react";
 import { IMPORT_COLUMNS, MAX_IMPORT_CHARS, OPTIONAL_IMPORT_COLUMNS, importSourceName, parseTestResultCsv, type ImportedTestResult } from "./testResultImport.ts";
 import { nextPastedCsvName } from "./csvTable.ts";
@@ -34,7 +35,7 @@ export function TestResultImportBox({ existingResultIds, existingSources, onImpo
     <label htmlFor={`${id}-by`}>Tested by for rows without a tester column<input id={`${id}-by`} value={testedBy} onChange={(event) => setTestedBy(event.target.value)} /></label>
     <div className="industry-actions"><button type="button" disabled={text.trim() === ""} onClick={run}>Import test results</button></div>
     <div role="status" aria-live="polite" data-test-import-status={message ? (message.ok ? "imported" : "refused") : undefined}>
-      {message && (message.ok ? <p>{message.lines[0]}</p> : <ul>{message.lines.map((line, index) => <li key={index}>{line}</li>)}</ul>)}
+      {message && (message.ok ? <p>{safeErrorText(message.lines[0], "")}</p> : <ul>{message.lines.map((line, index) => <li key={index}>{safeErrorText(line, "")}</li>)}</ul>)}
     </div>
   </fieldset>;
 }
