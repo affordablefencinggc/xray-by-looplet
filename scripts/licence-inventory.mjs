@@ -41,8 +41,17 @@ export function licenceReviewed(expression) {
 /** The production packages of a lockfile (v2 or v3 "packages" map), in a stable order. */
 export function productionPackages(lock, root) {
   const entries = Object.entries(lock.packages ?? {}).filter(([key]) => key.startsWith("node_modules/"));
-  // An optional package (a platform binary or a dependency only one platform installs) is described from the lockfile alone, never from
-  // node_modules, so the inventory is the same on every operating system.
+  // A platform package (a binary for some systems only, or a package bundled inside one) is described from the lockfile alone, never
+  // from node_modules, so the inventory is the same on every operating system.
+  // A platform package is an optional one the lockfile marks for some systems only (os or cpu), or one bundled inside such a package.
+  // An optional package with neither (for example @napi-rs/canvas, pg-cloudflare) installs everywhere and is read like any other.
+  const platformPackage = (key) => {
+    for (let at = key; ; at = at.slice(0, at.lastIndexOf("/node_modules/"))) {
+      const entry = lock.packages[at];
+      if (entry && (entry.os || entry.cpu)) return true;
+      if (at.lastIndexOf("/node_modules/") < 0) return false;
+    }
+  };
   const out = [];
   for (const [key, entry] of entries) {
     // "devOptional" is a package a dev dependency needs and a production package takes as an optional peer: npm installs it with
@@ -50,7 +59,7 @@ export function productionPackages(lock, root) {
     if (entry.dev) continue;
     const name = key.slice(key.lastIndexOf("node_modules/") + "node_modules/".length);
     const dir = join(root, key);
-    const platform = Boolean(entry.optional);
+    const platform = Boolean(entry.optional) && platformPackage(key);
     const installed = !platform && existsSync(join(dir, "package.json"));
     let manifest = {};
     if (installed) { try { manifest = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")); } catch { manifest = {}; } }
@@ -142,9 +151,15 @@ const nameOfPath = (path) => path.slice(path.lastIndexOf("node_modules/") + "nod
  * copyright holder from its package.json author, clearly marked as supplied by this inventory.
  */
 export function fallbackNotice(pkg, lock, root) {
-  const parent = Object.entries(lock.packages ?? {}).find(([key, entry]) => key.startsWith("node_modules/") && !entry.dev && entry.optionalDependencies && pkg.name in entry.optionalDependencies);
+  // Only a platform package is described through the package that installs it; any other package carries its own notice.
+  const parent = pkg.platform ? Object.entries(lock.packages ?? {}).find(([key, entry]) => key.startsWith("node_modules/") && !entry.dev && entry.optionalDependencies && pkg.name in entry.optionalDependencies) : null;
   if (!parent && pkg.platform) return { source: "optional", text: `Optional package, installed only on the platforms that need it (it is not described from node_modules, so this file is the same on every operating system). Licence from the lockfile: ${pkg.licence ?? "none declared"}; its licence file ships inside the package.` };
-  if (parent) return { source: "parent", parent: nameOfPath(parent[0]), text: `Platform binary installed by ${nameOfPath(parent[0])}; its licence and notice are that package's (above or below in this file).` };
+  if (parent) {
+    const parentName = nameOfPath(parent[0]), parentLicence = typeof parent[1].license === "string" ? parent[1].license : null;
+    const same = Boolean(pkg.licence) && pkg.licence === parentLicence;
+    return { source: "parent", parent: parentName, parentLicence, sameLicence: same,
+      text: `Platform binary of ${parentName}, installed only on the systems that need it and described from the lockfile, so this file is the same on every operating system. Licence from the lockfile: ${pkg.licence ?? "none declared"}${same ? `, the same as ${parentName}, whose notice is in this file.` : `; ${parentName}'s is ${parentLicence ?? "not declared"}. Its own notice ships inside the package and is not in this file.`}` };
+  }
   const dir = join(root, pkg.path);
   let manifest = {};
   try { manifest = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")); } catch { manifest = {}; }
@@ -174,6 +189,8 @@ export function buildInventory(root) {
     const fullTextCarried = pkg.notices.some((file) => !file.includes("/")) || Boolean(pkg.fallback && (pkg.fallback.source === "parent" || pkg.fallback.source === "optional" || (licenceParts(pkg.licence).includes("MIT") && (pkg.licence === "MIT" || pkg.notices.length > 0))));
     if (pkg.installed && !fullTextCarried && pkg.licence && !/^(0BSD|Unlicense|CC0-1\.0|WTFPL)$/.test(pkg.licence))
       problems.push(`${pkg.name}@${pkg.version}: ${pkg.licence} asks for its notice to be carried; the package has no licence file${pkg.fallback ? " (its README licence section is included)" : ""}`);
+    if (pkg.fallback?.source === "parent" && !pkg.fallback.sameLicence)
+      problems.push(`${pkg.name}@${pkg.version}: a platform package whose licence (${pkg.licence ?? "none declared"}) differs from ${pkg.fallback.parent}'s (${pkg.fallback.parentLicence ?? "none declared"}); its own notice ships inside the package and is not in this file`);
   }
   for (const asset of assets) if (!asset.notices.length && asset.id !== "ocr") problems.push(`${asset.dir}: no licence file beside the files`);
   for (const rule of publicServed.rules) if (rule.kind === "review") problems.push(`${rule.prefix}: ${rule.component} (${rule.files} ${rule.files === 1 ? "file" : "files"}): ${rule.reason}`);

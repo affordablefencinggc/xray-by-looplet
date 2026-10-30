@@ -25,6 +25,8 @@ function fixtureRoot() {
   pkg("engine-win32", { version: "6.0.0", license: "MIT" });
   pkg("vendors", { version: "7.0.0", license: "MIT AND ISC", author: "Vendor Co" }, { "lib-vendor/tiny/LICENSE": "ISC licence of tiny" });
   pkg("peer-types", { version: "8.0.0", license: "MIT" }, { LICENSE: "MIT licence of peer-types" });
+  // An optional package that is not a platform binary (no os or cpu): installed on every system, so it is read like any other.
+  pkg("canvas-like", { version: "9.0.0", license: "MIT" }, { LICENSE: "MIT licence of canvas-like" });
   const lock = { lockfileVersion: 3, packages: {
     "": { name: "app" },
     "node_modules/left-pad": { version: "1.0.0", license: "MIT" },
@@ -32,9 +34,13 @@ function fixtureRoot() {
     "node_modules/readme-only": { version: "3.0.0", license: "MIT" },
     "node_modules/copyleft": { version: "4.0.0", license: "GPL-3.0" },
     "node_modules/apache-bare": { version: "5.0.0", license: "Apache-2.0" },
-    "node_modules/engine": { version: "6.0.0", license: "MIT", optionalDependencies: { "engine-win32": "6.0.0", "engine-linux": "6.0.0" } },
-    "node_modules/engine-win32": { version: "6.0.0", license: "MIT", optional: true },
-    "node_modules/engine-linux": { version: "6.0.0", license: "MIT", optional: true },
+    "node_modules/engine": { version: "6.0.0", license: "MIT", optionalDependencies: { "engine-win32": "6.0.0", "engine-linux": "6.0.0", "engine-wasm": "6.0.0", "canvas-like": "9.0.0" } },
+    "node_modules/engine-win32": { version: "6.0.0", license: "MIT", optional: true, os: ["win32"], cpu: ["x64"] },
+    "node_modules/engine-linux": { version: "6.0.0", license: "MIT", optional: true, os: ["linux"] },
+    // A platform package whose licence differs from the package that installs it, and a package bundled inside a platform package.
+    "node_modules/engine-wasm": { version: "6.0.0", license: "Apache-2.0", optional: true, cpu: ["wasm32"] },
+    "node_modules/engine-wasm/node_modules/wasm-helper": { version: "1.0.0", license: "MIT", optional: true },
+    "node_modules/canvas-like": { version: "9.0.0", license: "MIT", optional: true },
     "node_modules/vendors": { version: "7.0.0", license: "MIT AND ISC" },
     // An optional peer of a production package that a dev dependency also needs: npm installs it with production (npm ls --omit=dev).
     "node_modules/peer-types": { version: "8.0.0", license: "MIT", devOptional: true },
@@ -49,7 +55,10 @@ test("Z-05 production packages are counted, dev ones are not, and platform binar
     const inventory = buildInventory(root);
     const names = inventory.packages.map((p) => p.name);
     assert.ok(!names.includes("dev-only"));
-    assert.deepEqual(names, ["apache-bare", "copyleft", "engine", "engine-linux", "engine-win32", "left-pad", "peer-types", "readme-only", "vendors"]);
+    assert.deepEqual(names, ["apache-bare", "canvas-like", "copyleft", "engine", "engine-linux", "engine-wasm", "wasm-helper", "engine-win32", "left-pad", "peer-types", "readme-only", "vendors"]);
+    const canvas = inventory.packages.find((p) => p.name === "canvas-like");
+    assert.deepEqual([canvas.optional, canvas.platform, canvas.installed, canvas.notices], [true, false, true, ["LICENSE"]], "an optional package with no os or cpu is read from node_modules");
+    assert.equal(inventory.packages.find((p) => p.name === "wasm-helper").platform, true, "a package inside a platform package is described from the lockfile");
     assert.equal(inventory.packages.find((p) => p.name === "peer-types").installed, true, "a dev-and-optional package npm installs with production is counted and read");
     assert.match(renderNotices(root, inventory), /---- peer-types 8\.0\.0 \(MIT\)\n\[LICENSE\]\nMIT licence of peer-types/);
     const linux = inventory.packages.find((p) => p.name === "engine-linux");
@@ -70,7 +79,9 @@ test("Z-05 every notice is carried: licence files, vendored licences, README sec
     assert.match(text, /---- readme-only 3\.0\.0 \(MIT\)\n\[README\.md, licence section\]\n## License\n\nMIT\n\[standard MIT licence text/);
     assert.match(text, /Copyright \(c\) Readme Author\n\nPermission is hereby granted/);
     assert.doesNotMatch(text, /not this/, "the README section stops at the next heading");
-    assert.match(text, /---- engine-win32 6\.0\.0 \(MIT\)\nPlatform binary installed by engine/);
+    assert.match(text, /---- engine-win32 6\.0\.0 \(MIT\)\nPlatform binary of engine, installed only on the systems that need it and described from the lockfile, so this file is the same on every operating system\. Licence from the lockfile: MIT, the same as engine, whose notice is in this file\./);
+    assert.match(text, /---- canvas-like 9\.0\.0 \(MIT\)\n\[LICENSE\]\nMIT licence of canvas-like/, "an optional package that is not a platform binary carries its own notice");
+    assert.doesNotMatch(text, /canvas-like[^\n]*\nPlatform binary/, "and is not called a platform binary of the package that installs it");
     assert.match(text, /Copyright \(c\) Vendor Co/, "a package whose only licence files are vendored still gets its own MIT notice");
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
@@ -82,6 +93,7 @@ test("Z-05 what cannot be accounted for is named under Needs review", () => {
     assert.deepEqual(problems, [
       "apache-bare@5.0.0: Apache-2.0 asks for its notice to be carried; the package has no licence file",
       "copyleft@4.0.0: licence \"GPL-3.0\" is not in the reviewed list",
+      "engine-wasm@6.0.0: a platform package whose licence (Apache-2.0) differs from engine's (MIT); its own notice ships inside the package and is not in this file",
     ]);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
