@@ -4,9 +4,8 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { attachOrbitKeyboard } from "./orbitKeyboard.ts";
 import { federatedMeshData, nearestPlacedVertex } from "./federatedScene.ts";
 import type { FederationBounds, FederationMember, FederationPoint } from "./modelFederation.ts";
-import type { SourceBuilding } from "./sourceBuilding.ts";
 
-export type FederatedViewMember = { key: string; label: string; color: string; model: SourceBuilding; placement: FederationMember };
+export type FederatedViewMember = { key: string; label: string; color: string; model: { objects: readonly { positions: readonly number[]; indices: readonly number[] }[] }; placement: FederationMember };
 /** A checked point: where a point given in one model's own coordinates lands in the shared frame (metres). */
 export type FederatedProbe = { memberKey: string; memberLabel: string; point: FederationPoint };
 
