@@ -112,3 +112,14 @@ test("the inspector names a selected block instance by its block, and not a dele
   assert.equal(annotationHeading(p, id), "Block Tick");
   assert.equal(annotationHeading(deleteSelection(p, [id]), id), null);
 });
+
+test("redefining a block is named as that even when it takes its shapes out of the drawing, and making a block is still add block", async () => {
+  const { redefineBlock } = await import("./blocks.ts");
+  const { p, level } = withBlock();
+  const drawn = validateProject({ ...p, lines: [{ id: "n1", revision: 1, levelId: level, a: [0, 0] as Point, b: [10, 0] as Point }] });
+  const redefined = redefineBlock(drawn, { definitionId: p.blockDefinitions![0].id, ids: ["n1"], base: [0, 0], attributes: [{ tag: "NO", defaultValue: "1" }] });
+  assert.equal(describeArchitectChange(drawn, redefined), "change block definitions");
+  assert.equal(describeArchitectChange(redefined, drawn), "change block definitions");
+  const made = defineBlock(drawn, { name: "Other", ids: ["n1"], base: [0, 0], attributes: [] }, nid);
+  assert.notEqual(describeArchitectChange(drawn, made.project), "change block definitions");
+});

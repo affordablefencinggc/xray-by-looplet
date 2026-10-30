@@ -48,6 +48,9 @@ export function describeArchitectChange(before: ArchitectProject, after: Archite
     else changes.set(key, { verb, singular, plural, count: 1 });
   };
 
+  // C-10: the same blocks with other shapes or attributes is a redefinition, named so even though it takes the shapes it was made from out of the drawing (and a new block is "add block").
+  if (before.blockDefinitions?.length && before.blockDefinitions.length === after.blockDefinitions?.length && before.blockDefinitions.every((d, i) => d.id === after.blockDefinitions![i]!.id) && JSON.stringify(before.blockDefinitions) !== JSON.stringify(after.blockDefinitions)) return "change block definitions";
+
   for (const bucket of ENTITY_BUCKETS) {
     const oldRecords = new Map(entities(before, bucket.key).map(record => [record.id, record]));
     const newRecords = new Map(entities(after, bucket.key).map(record => [record.id, record]));

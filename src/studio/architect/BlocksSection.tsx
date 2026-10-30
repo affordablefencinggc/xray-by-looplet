@@ -42,7 +42,7 @@ export function BlocksSection({ project, selection, levelId, onChange, onSelecti
   const centre = useMemo(() => (shapes.length ? selectionCentre(project, shapes) : null), [project, shapes]);
   const [name, setName] = useState(""), [baseX, setBaseX] = useState(""), [baseY, setBaseY] = useState(""), [attributes, setAttributes] = useState(""), [keep, setKeep] = useState(false);
   const [atX, setAtX] = useState("0"), [atY, setAtY] = useState("0"), [turn, setTurn] = useState("0"), [scale, setScale] = useState("1");
-  const [message, setMessage] = useState<{ text: string; revision: number } | null>(null);
+  const [message, setMessage] = useState<{ text: string; revision: number } | null>(null), [notice, setNotice] = useState<{ text: string; revision: number } | null>(null);
   const key = shapes.join("|");
   // The base point starts at the centre of the shapes selected, rounded to a millimetre; typing in the fields overrides it until the selection changes.
   useEffect(() => { setBaseX(centre ? shown(Math.round(centre[0])) : ""); setBaseY(centre ? shown(Math.round(centre[1])) : ""); setMessage(null); }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -50,10 +50,10 @@ export function BlocksSection({ project, selection, levelId, onChange, onSelecti
   if (!shapes.length && !definitions.length && !instance) return null;
 
   const base = (): Point => [typed(baseX), typed(baseY)];
-  function run(make: () => ArchitectProject, then?: () => void) {
+  function run(make: () => ArchitectProject, then?: () => void, told?: () => string) {
     let next: ArchitectProject;
     try { next = make(); } catch (failure) { setMessage({ text: failure instanceof Error ? failure.message : String(failure), revision: project.revision }); return; }
-    if (onChange(next)) { setMessage(null); then?.(); } else setMessage({ text: "The change was not made. The reason is shown with the drawing.", revision: project.revision });
+    if (onChange(next)) { setMessage(null); setNotice(told ? { text: told(), revision: project.revision } : null); then?.(); } else setMessage({ text: "The change was not made. The reason is shown with the drawing.", revision: project.revision });
   }
   const make = () => {
     let made: ReturnType<typeof defineBlock> | undefined;
@@ -67,6 +67,7 @@ export function BlocksSection({ project, selection, levelId, onChange, onSelecti
   return (
     <section className="arch-blocks" aria-label="Blocks" data-testid="blocks-section">
       {message && message.revision === project.revision && <p role="alert" className="arch-blocks-message">{message.text}</p>}
+      {notice && project.revision === notice.revision + 1 && <p role="status" className="arch-blocks-notice">{notice.text}</p>}
       {instance && instanceDefinition && (
         <div className="arch-blocks-instance" data-testid="block-instance">
           <p>{instanceDefinition.name} · {instanceDefinition.members.length} {instanceDefinition.members.length === 1 ? "shape" : "shapes"} · turned {shown(instance.rotation)} degrees · scale {shown(instance.scale)}</p>
@@ -74,7 +75,7 @@ export function BlocksSection({ project, selection, levelId, onChange, onSelecti
           {instanceDefinition.attributes.map((a) => (
             <ValueRow key={`${instance.id}-${a.tag}`} tag={a.tag} value={attributeValue(instanceDefinition, instance, a.tag)} onTake={(v) => run(() => setBlockAttribute(project, instance.id, a.tag, v))} />
           ))}
-          <button type="button" disabled={disabled} onClick={() => run(() => explodeBlock(project, instance.id).project, () => onSelection?.([]))}>Explode block</button>
+          <button type="button" disabled={disabled} onClick={() => { let note = ""; run(() => { const made = explodeBlock(project, instance.id); note = made.note; return made.project; }, () => onSelection?.([]), () => note); }}>Explode block</button>
           <small>Exploding turns the instance into its drawn shapes and drops its attributes.</small>
         </div>
       )}
@@ -106,7 +107,7 @@ export function BlocksSection({ project, selection, levelId, onChange, onSelecti
                   <strong>{d.name}</strong>
                   <span>{d.members.length} {d.members.length === 1 ? "shape" : "shapes"} · {d.attributes.length ? attributesText(d.attributes) : "no attributes"} · {used} {used === 1 ? "instance" : "instances"}</span>
                   <button type="button" disabled={disabled} aria-label={`Insert block ${d.name}`} onClick={() => insertAt(d.id)}>Insert</button>
-                  <button type="button" disabled={disabled || !shapes.length} aria-label={`Redefine ${d.name} from the selection`} onClick={() => run(() => redefineBlock(project, { definitionId: d.id, ids: shapes, base: base(), attributes: attributes.trim() ? parseAttributes(attributes) : d.attributes, keepOriginals: keep }))}>Redefine from selection</button>
+                  <button type="button" disabled={disabled || !shapes.length} aria-label={`Redefine ${d.name} from the selection`} onClick={() => run(() => redefineBlock(project, { definitionId: d.id, ids: shapes, base: base(), attributes: attributes.trim() ? parseAttributes(attributes) : d.attributes, keepOriginals: keep }), () => onSelection?.(instances.filter((i) => i.definitionId === d.id).map((i) => i.id)))}>Redefine from selection</button>
                   <button type="button" disabled={disabled} aria-label={`Delete block ${d.name}`} onClick={() => run(() => deleteBlockDefinition(project, d.id))}>Delete</button>
                 </li>
               );
