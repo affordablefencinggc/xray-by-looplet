@@ -26,6 +26,6 @@ The first wave 31 expected-red launcher attempt (`browser-red-wave31-r1`) was an
 - `node scripts/with-app-env.mjs vite build`: exit 0 on Daniels inside a Windows Job Object hard-capped at 20%; cap read-back succeeded and no child process remained.
 - Default expiry: 20 verified rows current, 0 expired, 0 unpinned; 38 partial rows with pinned proofs, 2 fresh and 36 stale.
 - `node scripts/proof-expiry.mjs --register`: 55 checked rows current, 0 expired; no ticked row expired.
-- Database migration was skipped because `DATABASE_URL` was unset. No package was installed.
+- No database migration command was invoked. No package was installed.
 
 Gate commands and full logs are under `gates/`. `steps/N-11-wave31.md` records the requirement, evidence, and remaining limits.
