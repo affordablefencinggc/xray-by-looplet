@@ -458,7 +458,7 @@ describe("totals from real measurements", () => {
     assert.equal(totals.items[0]!.overlapHeld, 2);
     assert.equal(totals.items[0]!.countedMeasurements, 0);
     const summary = takeoffItemsCsv(totals, "Synthetic drawing");
-    assert.match(summary, /"all","0","0","0","0","0","2","10","0","0"/);
+    assert.match(summary, /"all",0,0,0,0,0,2,10,0,0/);
     const evidence = takeoffEvidenceCsv(totals, { measurements, sourceLinks: new Map() });
     assert.match(evidence, /Held pending operator review/);
     assert.match(evidence, /no · overlap review pending/);
@@ -797,12 +797,12 @@ describe("csv export", () => {
       },
       "house.dxf",
     );
-    const lines = csv.replace("﻿", "").trim().split("\r\n");
+    const lines = csv.trim().split("\r\n");
     assert.equal(lines[0], '"Drawing","Item","Measures","Unit","Sheet","Measurements","Quantity (m or m2 or ea per Unit)","WastePercent","OrderQuantity (m or m2 or ea per Unit)","Uncounted","OverlapHeldMeasurements","OverlapHeldQuantity (m or m2 or ea per Unit)","OverlapExcludedMeasurements","OverlapExcludedQuantity (m or m2 or ea per Unit)","PackSize (m or m2 or ea per Unit)","PacksToBuy","PurchasedQuantity (m or m2 or ea per Unit)","SurplusQuantity (m or m2 or ea per Unit)"');
-    assert.equal(lines[1], '"house.dxf","Boundary fence","length","m","1","2","15","","","","","","","","","","",""');
-    assert.equal(lines[2], '"house.dxf","Boundary fence","length","m","all","2","15","10","16.5","0","2","6","1","3","","","",""');
-    assert.equal(lines[3], '"house.dxf","(unassigned)","length","m","2","1","20","","","0","","","","","","","",""');
-    assert.ok(csv.startsWith("﻿"), "UTF-8 BOM so spreadsheets open it correctly");
+    assert.match(lines[1], /^"house\.dxf","Boundary fence","length","m","1",2,15,/);
+    assert.match(lines[2], /^"house\.dxf","Boundary fence","length","m","all",2,15,10,16\.5,0,2,6,1,3,/);
+    assert.match(lines[3], /^"house\.dxf","\(unassigned\)","length","m","2",1,20,/);
+    assert.ok(!csv.startsWith("﻿"), "typed CSV uses the shared UTF-8 table writer");
   });
 
   it("defuses names that a spreadsheet would run as a formula", () => {
@@ -863,7 +863,7 @@ describe("csv export", () => {
     const unassignedRow = measurementRows.find((record) => record["Entity ID"] === "g1")!;
     const totalRow = records.find((record) => record["Record type"] === "item-total")!;
 
-    assert.match(oldCsv, /"Synthetic drawing","Boundary fence","length","m","all","2","10\.457","10","11\.502","1"/);
+    assert.match(oldCsv, /"Synthetic drawing","Boundary fence","length","m","all",2,10\.457,10,11\.502,1/);
     assert.equal(totalRow["Quantity (m or m2 or ea per Unit)"], "10.457");
     assert.equal(totalRow.Drawing, "Active drawing", "new evidence export uses a neutral project label");
     assert.equal(TAKEOFF_EVIDENCE_CSV_FILENAME, "takeoff-evidence.csv", "download filename does not expose the active source name");

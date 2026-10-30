@@ -1,0 +1,46 @@
+break: src/studio/showDesignInViewer.ts
+  - if (state.pending?.length || state.calibrationCapture?.points.length) throw Error(SHOW_DESIGN_REFUSALS.pendingTrace);
+  + 
+exit 1
+
+▶ a recorded view of the source-linked components
+  ✔ belongs to the open CAD drawing, and only while the model on screen is that drawing's (1.8819ms)
+  ✔ is a view the record store accepts, with its own scene id, which a trace viewer never takes and the components viewer always does (1.4811ms)
+  ✔ its model revision is what the engine read: the same reading gives the same digest, another reading another (5.1141ms)
+  ✔ the viewer records the components under that binding, and the page no longer says they cannot be recorded (0.7482ms)
+✔ a recorded view of the source-linked components (10.1915ms)
+▶ Show my design
+  ✔ mounts the same scene the assistant's tool builds, from the saved design when Design is not open (39.7526ms)
+  ✔ reads the open Design workspace first, so unsaved live state is what is shown (6.8093ms)
+  ✖ refuses with the tool's sentences and mounts nothing (6.8192ms)
+  ✔ the button is offered only while there is a design the viewer does not already show (0.6955ms)
+  ✔ the sentences are the assistant tool's, and the viewer renders the button in its model source row (1.0023ms)
+✖ Show my design (55.8748ms)
+▶ the section bounds of a source-linked model
+  ✔ are the model's bounds in the viewer's axes, and a section box can be made from them (0.9991ms)
+  ✔ are none for a model with no parts, a flat model or non-finite bounds, which createModelSection would refuse (0.3025ms)
+  ✔ the viewer uses it (0.5232ms)
+✔ the section bounds of a source-linked model (2.524ms)
+ℹ tests 12
+ℹ suites 3
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 585.5023
+
+✖ failing tests:
+
+test at src\studio\showDesignInViewer.test.ts:33:3
+✖ refuses with the tool's sentences and mounts nothing (6.8192ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection: Finish or cancel the pending trace or calibration before opening Model mode.
+      at async TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/showDesignInViewer.test.ts:46:7)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }

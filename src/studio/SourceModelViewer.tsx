@@ -11,7 +11,10 @@ import { attachOrbitKeyboard, revealCanvas } from "./orbitKeyboard.ts";
 import { BLANK_VIEW_MESSAGE, canvasIsBlank } from "./canvasBlank.ts";
 import { clearViewRestore, pendingViewRestore, publishModelView, recordedViewForExport } from "./modelViewSnapshot.ts";
 import { withRecordedViewNote } from "./recordedViewPng.ts";
-import { TRACE_RESTORE_STALE, traceRestoreAction, traceSceneDigest, traceSceneId, traceViewInput, type TraceBinding } from "./traceRecord.ts";
+import { TRACE_RESTORE_STALE, traceRestoreAction, traceSceneDigest, traceSceneId, traceViewInput, type TraceBinding, type TraceMode } from "./traceRecord.ts";
+import { componentsModelRevision, componentsRecordBinding } from "./componentsRecord.ts";
+import { viewerSectionBounds } from "./viewerSectionBounds.ts";
+import { useStudio } from "./store.ts";
 import { GLOSSARY } from "./glossary.ts";
 import { setMaterialTransparency } from "./materialTransparency.ts";
 import { SCALE_NEEDED_MESSAGE } from "./planTraceGate.ts";
@@ -85,10 +88,8 @@ export function SourceModelViewer({ model, planName, message, mode = "components
   const isPlanTrace = mode === "plan-trace";
   const isFraming = mode === "framing";
   const [visibility, setVisibility] = useState<ModelVisibility>(EMPTY_MODEL_VISIBILITY);
-  const sectionBounds = useMemo(() => model ? {
-    min: [model.bounds.min[0], model.bounds.min[2], -model.bounds.max[1]] as const,
-    max: [model.bounds.max[0], model.bounds.max[2], -model.bounds.min[1]] as const,
-  } : null, [model]);
+  // A flat or empty model has no section box (viewerSectionBounds.ts), so it never takes the page down.
+  const sectionBounds = useMemo(() => viewerSectionBounds(model), [model]);
   const [section, setSection] = useState<ModelSection | null>(null);
   const sectionRef = useRef<ModelSection | null>(section);
   sectionRef.current = section;
@@ -97,7 +98,14 @@ export function SourceModelViewer({ model, planName, message, mode = "components
   const visibilityRef = useRef<ModelVisibility>(visibility);
   visibilityRef.current = visibility;
   const [sceneDigest, setSceneDigest] = useState<string | null>(null);
-  const recordRef = useRef<{ binding: TraceBinding | undefined; digest: string | null; mode: "plan-trace" | "framing" }>({ binding: recordBinding, digest: null, mode: "plan-trace" });
+  // R-07/R-08: the source-linked components (no recordBinding prop) record under the open CAD drawing, when the model on screen is that drawing's (componentsRecord.ts).
+  const projectId = useStudio((s) => s.job.id), activeDocumentId = useStudio((s) => s.job.activeDocumentId), documents = useStudio((s) => s.job.documents);
+  const activePlanProjectId = useStudio((s) => s.activePlanProjectId), activePlanBinary = useStudio((s) => s.activePlanBinary);
+  const componentsBinding = useMemo(() => mode === "components" ? componentsRecordBinding({ job: { id: projectId, activeDocumentId, documents }, activePlanProjectId, activePlanBinary }, model) : undefined,
+    [mode, projectId, activeDocumentId, documents, activePlanProjectId, activePlanBinary, model]);
+  const binding = recordBinding ?? componentsBinding;
+  const recordRevision = useMemo(() => mode === "components" && model ? componentsModelRevision(model) : modelRevision, [mode, model, modelRevision]);
+  const recordRef = useRef<{ binding: TraceBinding | undefined; digest: string | null; mode: TraceMode }>({ binding, digest: null, mode: "plan-trace" });
   const [sceneVersion, setSceneVersion] = useState(0);
   const [restoreNote, setRestoreNote] = useState<string | null>(null);
   const [measuring, setMeasuring] = useState(false);
@@ -300,21 +308,21 @@ export function SourceModelViewer({ model, planName, message, mode = "components
   }, [model, mode, modelRevision, publishSourceModelParts, clearSourceModelParts]);
 
   // R-08: the same digest means the same trace; the camera is published (and a saved view restored) only against it.
-  const traceMode: "plan-trace" | "framing" = isFraming ? "framing" : "plan-trace";
+  const traceMode: TraceMode = isFraming ? "framing" : isPlanTrace ? "plan-trace" : "components";
   useEffect(() => {
-    recordRef.current = { binding: recordBinding, digest: null, mode: traceMode };
+    recordRef.current = { binding, digest: null, mode: traceMode };
     setSceneDigest(null);
-    if (!recordBinding || !model || (!isPlanTrace && !isFraming)) return;
+    if (!binding || !model) return;
     let live = true;
-    void traceSceneDigest(recordBinding.sourceSha256, modelRevision, traceMode).then((digest) => {
+    void traceSceneDigest(binding.sourceSha256, recordRevision, traceMode).then((digest) => {
       if (!live) return;
-      recordRef.current = { binding: recordBinding, digest, mode: traceMode };
+      recordRef.current = { binding, digest, mode: traceMode };
       setSceneDigest(digest);
       controlsRef.current?.render();
     });
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [recordBinding?.projectId, recordBinding?.documentId, recordBinding?.sourceSha256, model, modelRevision, traceMode, isPlanTrace, isFraming]);
+  }, [binding?.projectId, binding?.documentId, binding?.sourceSha256, model, recordRevision, traceMode]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -806,7 +814,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
 
   // R-08: a saved view of this drawing's trace is put back once this is the trace it was taken of: options, selection, then the exact camera.
   useEffect(() => {
-    const pending = pendingViewRestore(), action = traceRestoreAction(pending, recordBinding, traceMode, sceneDigest);
+    const pending = pendingViewRestore(), action = traceRestoreAction(pending, binding, traceMode, sceneDigest);
     if (action === "stale") { clearViewRestore(); setRestoreNote(TRACE_RESTORE_STALE); return; }
     if (action !== "apply" || !pending || !controlsRef.current) return;
     setRestoreNote(null);
@@ -822,7 +830,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     controlsRef.current.restoreCamera(pending.camera);
     clearViewRestore();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sceneDigest, sceneVersion, recordBinding?.projectId, recordBinding?.documentId, recordBinding?.sourceSha256, traceMode]);
+  }, [sceneDigest, sceneVersion, binding?.projectId, binding?.documentId, binding?.sourceSha256, traceMode]);
 
   useEffect(() => {
     for (const group of groupsRef.current) {
@@ -957,8 +965,8 @@ export function SourceModelViewer({ model, planName, message, mode = "components
           {searchResults.length === 20 && <span className="self-center text-muted">Showing up to 20 matches.</span>}
         </div>}
       </div>
-      {model && recordBinding && sceneDigest && <ModelReviewControls projectId={recordBinding.projectId}
-        identity={{ projectId: recordBinding.projectId, documentId: recordBinding.documentId, sourceSha256: recordBinding.sourceSha256,
+      {model && binding && sceneDigest && <ModelReviewControls projectId={binding.projectId}
+        identity={{ projectId: binding.projectId, documentId: binding.documentId, sourceSha256: binding.sourceSha256,
           sceneId: traceSceneId(traceMode), sceneSha256: sceneDigest }}
         objectIds={model.objects.map(part => part.nodeId)}
         modelObjects={model.objects.map(part => ({

@@ -1,0 +1,515 @@
+{
+  "schema": "xray.i09.browser-proof/v1",
+  "baseUrl": "http://127.0.0.1:8136/",
+  "startedAt": "2026-10-29T19:54:23.930Z",
+  "codeCommit": "c6f26bfe2a41b232723e5cec924eba11367e45e1",
+  "method": "Headless Chromium; Playwright locator clicks and page.keyboard input; isolated synthetic project contexts.",
+  "green": [
+    {
+      "name": "phone-390x844",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "checks": [
+        {
+          "id": "takeoff-item-added-by-keyboard",
+          "pass": true,
+          "item": "=HYPERLINK(\"x\",\"QA takeoff\")"
+        },
+        {
+          "id": "summary-csv-independent-readback",
+          "pass": true,
+          "rows": 1,
+          "itemText": "'=HYPERLINK(\"x\",\"QA takeoff\")",
+          "sheet": "all"
+        },
+        {
+          "id": "summary-xlsx-independent-ooxml-readback",
+          "pass": true,
+          "itemCell": {
+            "ref": "B2",
+            "type": "str",
+            "value": "=HYPERLINK(\"x\",\"QA takeoff\")",
+            "formula": false
+          },
+          "quantityCell": {
+            "ref": "G2",
+            "type": "n",
+            "value": 0,
+            "formula": false
+          },
+          "worksheet": "xl/worksheets/sheet1.xml"
+        },
+        {
+          "id": "evidence-csv-independent-readback",
+          "pass": true,
+          "rows": 1,
+          "formulaNeutralised": true
+        },
+        {
+          "id": "evidence-xlsx-independent-ooxml-readback",
+          "pass": true,
+          "itemCell": {
+            "ref": "C2",
+            "type": "str",
+            "value": "=HYPERLINK(\"x\",\"QA takeoff\")",
+            "formula": false
+          },
+          "quantityCell": {
+            "ref": "J2",
+            "type": "n",
+            "value": 0,
+            "formula": false
+          },
+          "worksheet": "xl/worksheets/sheet1.xml"
+        },
+        {
+          "id": "priced-worksheet-csv-independent-readback",
+          "pass": true,
+          "quantity": "2.5 m",
+          "rate": "12.75 AUD/m",
+          "lineAmount": "31.88 AUD"
+        },
+        {
+          "id": "priced-worksheet-xlsx-independent-ooxml-readback",
+          "pass": true,
+          "quantity": {
+            "ref": "C2",
+            "type": "n",
+            "value": 2.5,
+            "formula": false
+          },
+          "rate": {
+            "ref": "E2",
+            "type": "n",
+            "value": 12.75,
+            "formula": false
+          },
+          "amount": {
+            "ref": "F2",
+            "type": "n",
+            "value": 31.88,
+            "formula": false
+          }
+        },
+        {
+          "id": "quote-handover-zip-independent-readback",
+          "pass": true,
+          "files": [
+            "QA-I09-01-draft-quote-lines.csv",
+            "QA-I09-01-draft-quote-lines.xlsx",
+            "QA-I09-01-draft-quote.json",
+            "QA-I09-01-draft-quote.pdf"
+          ],
+          "quantity": {
+            "ref": "G2",
+            "type": "n",
+            "value": 2.5,
+            "formula": false
+          },
+          "rate": {
+            "ref": "I2",
+            "type": "n",
+            "value": 12.75,
+            "formula": false
+          },
+          "amount": {
+            "ref": "J2",
+            "type": "n",
+            "value": 31.88,
+            "formula": false
+          }
+        },
+        {
+          "id": "export-history-lists-new-xlsx-downloads",
+          "pass": true,
+          "kinds": [
+            "takeoff-summary-xlsx",
+            "takeoff-evidence-xlsx",
+            "priced-worksheet-xlsx"
+          ]
+        },
+        {
+          "id": "material-register-csv-independent-readback",
+          "pass": true,
+          "stockQuantity": "2.5",
+          "unit": "m",
+          "description": "'=HYPERLINK(\"x\",\"QA copper pipe\")"
+        },
+        {
+          "id": "material-register-xlsx-independent-ooxml-readback",
+          "pass": true,
+          "quantity": {
+            "ref": "C2",
+            "type": "n",
+            "value": 2.5,
+            "formula": false
+          },
+          "unit": {
+            "ref": "D2",
+            "type": "str",
+            "value": "m",
+            "formula": false
+          },
+          "description": {
+            "ref": "B2",
+            "type": "str",
+            "value": "=HYPERLINK(\"x\",\"QA copper pipe\")",
+            "formula": false
+          }
+        }
+      ],
+      "downloads": [
+        {
+          "kind": "takeoff-summary-csv",
+          "name": "takeoff-items-No-source-plan.csv",
+          "sha256": "df34c84875dd01593c89d0620ec59888859678463babe41bc9ca2b6105e6538a",
+          "header": [
+            "Drawing",
+            "Item",
+            "Measures",
+            "Unit",
+            "Sheet",
+            "Measurements",
+            "Quantity (m or m2 or ea per Unit)",
+            "WastePercent",
+            "OrderQuantity (m or m2 or ea per Unit)",
+            "Uncounted",
+            "OverlapHeldMeasurements",
+            "OverlapHeldQuantity (m or m2 or ea per Unit)",
+            "OverlapExcludedMeasurements",
+            "OverlapExcludedQuantity (m or m2 or ea per Unit)",
+            "PackSize (m or m2 or ea per Unit)",
+            "PacksToBuy",
+            "PurchasedQuantity (m or m2 or ea per Unit)",
+            "SurplusQuantity (m or m2 or ea per Unit)"
+          ]
+        },
+        {
+          "kind": "takeoff-summary-xlsx",
+          "name": "takeoff-items-No-source-plan.xlsx",
+          "sha256": "44d1593b5b676bdaa29084154161630f3b9c10ad54725ff9e1f1a6e306411672",
+          "header": [
+            "Drawing",
+            "Item",
+            "Measures",
+            "Unit",
+            "Sheet",
+            "Measurements",
+            "Quantity (m or m2 or ea per Unit)",
+            "WastePercent",
+            "OrderQuantity (m or m2 or ea per Unit)",
+            "Uncounted",
+            "OverlapHeldMeasurements",
+            "OverlapHeldQuantity (m or m2 or ea per Unit)",
+            "OverlapExcludedMeasurements",
+            "OverlapExcludedQuantity (m or m2 or ea per Unit)",
+            "PackSize (m or m2 or ea per Unit)",
+            "PacksToBuy",
+            "PurchasedQuantity (m or m2 or ea per Unit)",
+            "SurplusQuantity (m or m2 or ea per Unit)"
+          ]
+        },
+        {
+          "kind": "takeoff-evidence-csv",
+          "name": "takeoff-evidence.csv",
+          "sha256": "bf95fea3403cc85562b27aa4fe2ba687988f008f82c90bdabc798ad892925485",
+          "header": [
+            "Record type",
+            "Drawing",
+            "Item",
+            "Measurement",
+            "Entity type",
+            "Entity ID",
+            "Unit",
+            "Sheet",
+            "Measurement count",
+            "Quantity (m or m2 or ea per Unit)",
+            "Waste percent",
+            "Order quantity (m or m2 or ea per Unit)",
+            "Uncounted",
+            "Evidence status",
+            "Source page",
+            "Source region",
+            "Related part ID",
+            "Related part status",
+            "Review reason",
+            "Rounding rule",
+            "Quantity origin",
+            "Overlap review",
+            "Overlap partners",
+            "Included in total",
+            "Overlap held measurement count",
+            "Overlap held quantity (m or m2 or ea per Unit)",
+            "Overlap excluded measurement count",
+            "Overlap excluded quantity (m or m2 or ea per Unit)",
+            "Pack size (m or m2 or ea per Unit)",
+            "Packs to buy",
+            "Purchased quantity (m or m2 or ea per Unit)",
+            "Surplus quantity (m or m2 or ea per Unit)",
+            "Area basis",
+            "Plan (projected) area m2",
+            "Roof pitch degrees",
+            "Area formula"
+          ]
+        },
+        {
+          "kind": "takeoff-evidence-xlsx",
+          "name": "takeoff-evidence.xlsx",
+          "sha256": "a744d33a89307ba195e67122bce4a02ef66bad0474fada7840d1c6f7caf359f8",
+          "header": [
+            "Record type",
+            "Drawing",
+            "Item",
+            "Measurement",
+            "Entity type",
+            "Entity ID",
+            "Unit",
+            "Sheet",
+            "Measurement count",
+            "Quantity (m or m2 or ea per Unit)",
+            "Waste percent",
+            "Order quantity (m or m2 or ea per Unit)",
+            "Uncounted",
+            "Evidence status",
+            "Source page",
+            "Source region",
+            "Related part ID",
+            "Related part status",
+            "Review reason",
+            "Rounding rule",
+            "Quantity origin",
+            "Overlap review",
+            "Overlap partners",
+            "Included in total",
+            "Overlap held measurement count",
+            "Overlap held quantity (m or m2 or ea per Unit)",
+            "Overlap excluded measurement count",
+            "Overlap excluded quantity (m or m2 or ea per Unit)",
+            "Pack size (m or m2 or ea per Unit)",
+            "Packs to buy",
+            "Purchased quantity (m or m2 or ea per Unit)",
+            "Surplus quantity (m or m2 or ea per Unit)",
+            "Area basis",
+            "Plan (projected) area m2",
+            "Roof pitch degrees",
+            "Area formula"
+          ]
+        },
+        {
+          "kind": "priced-worksheet-csv",
+          "name": "project-priced-worksheet.csv",
+          "sha256": "0254f23509ff87a4eed08c0597ee62a927356a6ee481ef9384163e848c577505",
+          "header": [
+            "Description",
+            "Stock code",
+            "Quantity (in Unit column)",
+            "Unit",
+            "Unit rate (Currency per Unit)",
+            "Line amount (Currency)",
+            "Currency",
+            "Tax basis",
+            "Tax percent (%)",
+            "Amount decimals",
+            "Supplier",
+            "Effective date",
+            "Book",
+            "Revision",
+            "Newer revision available",
+            "Source reference",
+            "Source file",
+            "Source SHA-256",
+            "Source line",
+            "Project",
+            "Added at",
+            "Source worksheet",
+            "Header row",
+            "Quantity source"
+          ]
+        },
+        {
+          "kind": "priced-worksheet-xlsx",
+          "name": "project-priced-worksheet.xlsx",
+          "sha256": "f50d3b17f3b0bad51192645dc7c722dfa3ed17c3ba80f9f272198fa09e4ba173",
+          "header": [
+            "Description",
+            "Stock code",
+            "Quantity (in Unit column)",
+            "Unit",
+            "Unit rate (Currency per Unit)",
+            "Line amount (Currency)",
+            "Currency",
+            "Tax basis",
+            "Tax percent (%)",
+            "Amount decimals",
+            "Supplier",
+            "Effective date",
+            "Book",
+            "Revision",
+            "Newer revision available",
+            "Source reference",
+            "Source file",
+            "Source SHA-256",
+            "Source line",
+            "Project",
+            "Added at",
+            "Source worksheet",
+            "Header row",
+            "Quantity source"
+          ]
+        },
+        {
+          "kind": "quote-handover-zip",
+          "name": "QA-I09-01-draft-quote-handover.zip",
+          "sha256": "814d9c1c179df91671e20d90efb2f7c483e7e12bca12c267cd2c4ff6bc911c55",
+          "files": [
+            "QA-I09-01-draft-quote-lines.csv",
+            "QA-I09-01-draft-quote-lines.xlsx",
+            "QA-I09-01-draft-quote.json",
+            "QA-I09-01-draft-quote.pdf"
+          ]
+        },
+        {
+          "kind": "material-register-csv",
+          "name": "altitude-material-register.csv",
+          "sha256": "57c627cfe50366501ed3e410c8823c5cd87a73b723e1a0a3295859d7b4d6a693",
+          "header": [
+            "Stock code",
+            "Description",
+            "Stock quantity (in Unit column)",
+            "Unit",
+            "Units per package",
+            "Package length (m)",
+            "Package width (m)",
+            "Package height (m)",
+            "Package count",
+            "Capacity of counted packages (in Unit column)",
+            "Storage (m3)",
+            "Specified weight (kg)",
+            "Weight basis",
+            "Calculated weight (kg)",
+            "Source reference",
+            "Revision",
+            "Project",
+            "Drawing SHA-256",
+            "Text encoding"
+          ]
+        },
+        {
+          "kind": "material-register-xlsx",
+          "name": "altitude-material-register.xlsx",
+          "sha256": "49e53bb784a93f8bdc59c6f015de5ce89216aa2845c5a3ecea567e00e10e981c",
+          "header": [
+            "Stock code",
+            "Description",
+            "Stock quantity (in Unit column)",
+            "Unit",
+            "Units per package",
+            "Package length (m)",
+            "Package width (m)",
+            "Package height (m)",
+            "Package count",
+            "Capacity of counted packages (in Unit column)",
+            "Storage (m3)",
+            "Specified weight (kg)",
+            "Weight basis",
+            "Calculated weight (kg)",
+            "Source reference",
+            "Revision",
+            "Project",
+            "Drawing SHA-256",
+            "Text encoding"
+          ]
+        }
+      ],
+      "captures": [
+        {
+          "id": "takeoff-item",
+          "path": "runs/phone-390x844/01-takeoff-item.png",
+          "width": 390,
+          "height": 844,
+          "bytes": 59911,
+          "sha256": "001c883a435dddfec210280aefee9a0b1af20a5eff707d923803e015521795f9"
+        },
+        {
+          "id": "takeoff-exports",
+          "path": "runs/phone-390x844/02-takeoff-exports.png",
+          "width": 390,
+          "height": 844,
+          "bytes": 59444,
+          "sha256": "9a794cead795efd99a4e48e2c1ca7b23699130c727ffe2cce556e20f341ab20c"
+        },
+        {
+          "id": "priced-worksheet",
+          "path": "runs/phone-390x844/03-priced-worksheet.png",
+          "width": 390,
+          "height": 844,
+          "bytes": 56851,
+          "sha256": "0f3da3e7baa98a0e552f60ec7d443e2dc16bfc8369ae6fb084feb4826f9da074"
+        },
+        {
+          "id": "quote-handover",
+          "path": "runs/phone-390x844/04-quote-handover.png",
+          "width": 390,
+          "height": 844,
+          "bytes": 60259,
+          "sha256": "cb353be50f86c43f1d19a55345ccc2df8e709c3cd5b38c163e3fa4e77ed714ad"
+        },
+        {
+          "id": "export-history",
+          "path": "runs/phone-390x844/05-export-history.png",
+          "width": 390,
+          "height": 844,
+          "bytes": 54173,
+          "sha256": "74eaf8c6a08cdc8b1f75a861fe1189d7b52a27a185f7ea6f5505ae1ba93f7a22"
+        },
+        {
+          "id": "material-register-panel",
+          "path": "runs/phone-390x844/06-material-register.png",
+          "width": 390,
+          "height": 844,
+          "bytes": 54074,
+          "sha256": "71dfcdfb6f67ae284529139d16d31fb764e4ea3ba47c2f4c9760f96c35b7aba1"
+        },
+        {
+          "id": "material-register-exported",
+          "path": "runs/phone-390x844/07-material-register-exported.png",
+          "width": 390,
+          "height": 844,
+          "bytes": 54074,
+          "sha256": "71dfcdfb6f67ae284529139d16d31fb764e4ea3ba47c2f4c9760f96c35b7aba1"
+        }
+      ],
+      "overflow": {
+        "viewport": 390,
+        "document": 390
+      }
+    }
+  ],
+  "expectedRed": [
+    {
+      "name": "phone-390x844",
+      "expected": "numeric takeoff quantity incorrectly expected to be a string",
+      "observed": {
+        "assertionFailedAsExpected": true,
+        "actualType": "n",
+        "actualValue": 0,
+        "message": "expected-red mutation: quantity must be a string cell"
+      },
+      "captures": [
+        {
+          "id": "expected-red-before-assertion",
+          "path": "runs/phone-390x844/01-before-mutated-expectation.png",
+          "width": 390,
+          "height": 844,
+          "bytes": 59336,
+          "sha256": "b4ca4d46ff3dab50edf3b6ef1230de6c58f6c3b2b5086c654733026ac5723f29"
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-29T19:54:43.508Z"
+}

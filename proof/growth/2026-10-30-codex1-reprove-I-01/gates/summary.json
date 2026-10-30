@@ -1,0 +1,58 @@
+{
+  "sourceCommit": "b614b730c6094de2b12fa9868b89c87b63eecc19",
+  "planningFiles": [
+    "planning/industry-specs/validate.test.mjs",
+    "planning/industry-work/coordination.test.mjs",
+    "planning/industry-work/workflows.test.mjs",
+    "planning/professional-coverage/assessment.test.mjs",
+    "planning/professional-coverage/audit-crosswalk.test.mjs",
+    "planning/professional-coverage/audit-reference-lock.test.mjs",
+    "planning/professional-coverage/evidence-paths.test.mjs",
+    "planning/professional-coverage/industries.test.mjs",
+    "planning/professional-coverage/public-assets.test.mjs"
+  ],
+  "results": [
+    {
+      "name": "source-tests",
+      "command": "node scripts/run-src-tests.mjs",
+      "exitCode": 0,
+      "required": true,
+      "error": null
+    },
+    {
+      "name": "typecheck",
+      "command": "npx tsc --noEmit",
+      "exitCode": 0,
+      "required": true,
+      "error": null
+    },
+    {
+      "name": "build",
+      "command": "npm run build",
+      "exitCode": 0,
+      "required": true,
+      "error": null
+    },
+    {
+      "name": "planning",
+      "command": "node --test planning/industry-specs/validate.test.mjs planning/industry-work/coordination.test.mjs planning/industry-work/workflows.test.mjs planning/professional-coverage/assessment.test.mjs planning/professional-coverage/audit-crosswalk.test.mjs planning/professional-coverage/audit-reference-lock.test.mjs planning/professional-coverage/evidence-paths.test.mjs planning/professional-coverage/industries.test.mjs planning/professional-coverage/public-assets.test.mjs",
+      "exitCode": 0,
+      "required": true,
+      "error": null
+    },
+    {
+      "name": "proof-expiry-default",
+      "command": "node scripts/proof-expiry.mjs",
+      "exitCode": 0,
+      "required": false,
+      "error": null
+    },
+    {
+      "name": "proof-expiry-register",
+      "command": "node scripts/proof-expiry.mjs --register",
+      "exitCode": 0,
+      "required": false,
+      "error": null
+    }
+  ]
+}

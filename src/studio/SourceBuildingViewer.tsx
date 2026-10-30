@@ -55,6 +55,8 @@ import { projectNameLabel } from "./projectIdentity";
 import { loadArchitect } from "./architect/persistence";
 import { buildDesignedScene } from "./architect/designedScene";
 import { isTraceSceneId } from "./traceRecord";
+import { ShowDesignButton, useSavedDesignDigest } from "./ShowDesignButton";
+import { showDesignOffered } from "./showDesignInViewer";
 import { SCALE_NEEDED_MESSAGE } from "./planTraceGate.ts";
 import { measurementScaleForModel } from "./modelMeasurement.ts";
 import { ModelVisibilityControls } from "./ModelVisibilityControls.tsx";
@@ -889,6 +891,10 @@ export function SourceBuildingViewer() {
     } catch { /* the notice below says the design could not be shown */ }
   }, [authoredExport, hydrated, boundDesign, binary, job.id]);
   const canBuildFromActiveDrawing = !authoredExport && supportsLiveTraceSource(binary, import.meta.env.DEV);
+  // R-07/R-08/R-11: the person's design can be shown here with one button (ShowDesignButton.tsx), not only by asking the assistant.
+  const boundDesignDigest = boundDesign ? designed!.source.sha256 : null;
+  const savedDesign = useSavedDesignDigest(job.id, boundDesignDigest);
+  const designOffered = showDesignOffered(savedDesign, boundDesignDigest);
   if (!hydrated || blocked || kind === "waiting") return <div className="source-building p-5" role="status">
     <strong>{projectNameLabel(job.name).text}</strong><p>{documentError || (blocked ? "Project recovery is active; model generation is paused." : !hydrated ? "Loading the current project…" : "Select a saved plan or import your drawing into this project. No example building is shown as your job.")}</p>
   </div>;
@@ -899,7 +905,7 @@ export function SourceBuildingViewer() {
   return <div className="source-building">
     {/* A selector with one choice is noise: when the live trace is the only model, the row (and its page height) goes. */}
     {authoredExport && !boundDesign && <p role="status" className="live-wireframe-notice" data-testid="authored-export-no-design">This sheet is X-Ray's own export of your design, so it is not traced. The design could not be shown here: open it in Design, then Architectural workspace, which shows it in 3D.</p>}
-    {binary && (!canBuildFromActiveDrawing || catalog || boundDesign) && <AdjustableTopRow id="model-source-selection" label="Model source selection" minHeight={50}>
+    {binary && (!canBuildFromActiveDrawing || catalog || boundDesign || designOffered) && <AdjustableTopRow id="model-source-selection" label="Model source selection" minHeight={50}>
       <div className="live-wireframe-controls p-3">
         <strong>Project: {projectNameLabel(job.name).text}</strong>
         {authoredExport && <span className="text-sm text-muted" role="status" data-testid="authored-export-notice">This sheet is X-Ray's own export of your design, so Visualise shows the design itself, not a trace of it.</span>}
@@ -908,6 +914,7 @@ export function SourceBuildingViewer() {
           : !authoredExport && <span className="text-sm text-muted" role="status" data-testid="live-trace-source-unavailable">{binary?.kind === "pdf" && binary.sizeBytes > MAX_LIVE_TRACE_SOURCE_BYTES ? pdfTooBigForTracingText(binary.sizeBytes) : "Live model generation needs a matching PDF up to 30 MB in the local preview."}</span>}
         {catalog && <button type="button" className="pill" aria-pressed={kind === "catalog"} onClick={() => setSelection({ key: viewKey, kind: "catalog" })}>Prepared reconstruction · not a live engine run</button>}
         {boundDesign && <button type="button" className="pill" aria-pressed={showDesign} onClick={() => setSelection({ key: viewKey, kind: "designed" })}>Authored design · not measured from PDF</button>}
+        <ShowDesignButton savedDigest={savedDesign} boundDesignDigest={boundDesignDigest} onShown={(sha) => setSelection({ key: `${key}:${sha}`, kind: "designed" })} />
       </div>
     </AdjustableTopRow>}
     {binary && (kind === "catalog" || kind === "designed") && (

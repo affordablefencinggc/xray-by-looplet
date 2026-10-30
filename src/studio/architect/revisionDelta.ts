@@ -6,6 +6,7 @@ import { sha256Hex } from "./designedScene.ts";
 import { designQuantities } from "./geometry.ts";
 import { compareAnnotations, type AnnotationDelta } from "./annotationDelta.ts";
 import { canonicalJson } from "../persistence/portableArchive.ts";
+import { DEFAULT_LAYER_ID, DEFAULT_LAYER_NAME, layersOf } from "./drawingLayers.ts";
 
 /**
  * D-15: Visual and vector revision delta engine.
@@ -171,9 +172,16 @@ export type RevisionDeltaReport = {
   };
 };
 
+/** Every kind of stored object, to find out whether a frozen design has put any of them on a layer. */
+const LAYERED_KINDS = ["walls", "openings", "slabs", "roofs", "lines", "circles", "arcs", "grids", "roomTags", "dimensions", "freeDimensions", "polylines", "splines"] as const;
+
 /**
  * Reconstructs or extracts an ArchitectProject model suitable for geometry analysis
  * and quantity calculations from an IssueRecord or ArchitectProject.
+ *
+ * A frozen design holds its polylines, splines and layer table when it had them (C-01, C-02, C-06), so a re-created issue draws what the issued sheets drew and keeps hidden what they kept
+ * hidden. An issue whose objects are on layers but which kept no layer table (it was recorded before the table was kept with an issue) cannot say which layers were hidden: it is refused with a
+ * sentence rather than shown as if every layer were visible.
  */
 export function extractProjectModel(source: IssueRecord | ArchitectProject): ArchitectProject {
   if ("schema" in source && "sheet" in source && "walls" in source) {
@@ -181,6 +189,10 @@ export function extractProjectModel(source: IssueRecord | ArchitectProject): Arc
   }
   const issue = source as IssueRecord;
   if (issue.snapshot) {
+    const frozen = issue.snapshot as unknown as Record<string, { layerId?: string }[] | undefined>;
+    if (!issue.snapshot.drawingLayers && LAYERED_KINDS.some((kind) => frozen[kind]?.some((object) => object.layerId))) {
+      throw new Error("This issue was recorded before the drawing layers were kept with it: its objects are on layers but the layer table was not saved, so the historical drawing and the comparison cannot show which layers were hidden. Its saved layout and register remain available; select a newer issue.");
+    }
     return validateProject({
       schema: "xray.architect/v1",
       id: issue.id,
@@ -201,6 +213,9 @@ export function extractProjectModel(source: IssueRecord | ArchitectProject): Arc
       roomTags: structuredClone(issue.snapshot.roomTags ?? []),
       dimensions: structuredClone(issue.snapshot.dimensions ?? []),
       ...(issue.snapshot.freeDimensions ? { freeDimensions: structuredClone(issue.snapshot.freeDimensions) } : {}),
+      ...(issue.snapshot.polylines ? { polylines: structuredClone(issue.snapshot.polylines) } : {}),
+      ...(issue.snapshot.splines ? { splines: structuredClone(issue.snapshot.splines) } : {}),
+      ...(issue.snapshot.drawingLayers ? { drawingLayers: structuredClone(issue.snapshot.drawingLayers) } : {}),
       ...(issue.snapshot.plotStyles ? { plotStyles: structuredClone(issue.snapshot.plotStyles) } : {}),
       section: structuredClone(issue.snapshot.section ?? { a: [0, 0], b: [10000, 0] }),
       sheet: {
@@ -349,6 +364,17 @@ function remainingChanges<T extends { revision: number }>(baseline: T, target: T
 }
 
 /**
+ * An object moved to another drawing layer (C-06) is a change the sheets show whenever one of the layers is hidden, so it is named, with the layers' names, instead of being left to the catch-all
+ * "modified". An object with no layer id is on the default layer, General; a layer renamed since is not a change of the object, so the layer ids are compared and the names only read.
+ */
+function layerChange(baselineProj: ArchitectProject, targetProj: ArchitectProject, baseline: { layerId?: string }, target: { layerId?: string }, changes: string[]) {
+  const from = baseline.layerId ?? DEFAULT_LAYER_ID, to = target.layerId ?? DEFAULT_LAYER_ID;
+  if (from === to) return;
+  const nameIn = (project: ArchitectProject, id: string) => layersOf(project).find((layer) => layer.id === id)?.name ?? (id === DEFAULT_LAYER_ID ? DEFAULT_LAYER_NAME : id);
+  changes.push(`Layer changed ${nameIn(baselineProj, from)} → ${nameIn(targetProj, to)}`);
+}
+
+/**
  * Compares two vector geometry models (walls, openings, slabs, roofs)
  * and detects additions, removals, and detailed parameter alterations.
  */
@@ -397,6 +423,7 @@ export function compareGeometry(
         changes.push(`Layer build-up modified (${layerDiffs.map((l) => l.name).join(", ")})`);
       }
     }
+    layerChange(baselineProj, targetProj, bw, tw, changes);
     remainingChanges(bw, tw, changes);
     const baselineLevel = baselineProj.levels.find(l => l.id === bw.levelId);
     const targetLevel = targetProj.levels.find(l => l.id === tw.levelId);
@@ -450,6 +477,7 @@ export function compareGeometry(
     if (bo.tag !== to.tag) {
       changes.push(`Schedule tag renamed ${bo.tag} → ${to.tag}`);
     }
+    layerChange(baselineProj, targetProj, bo, to, changes);
     remainingChanges(bo, to, changes);
     const baselineLevel = baselineProj.levels.find(l => l.id === baselineProj.walls.find(w => w.id === bo.wallId)?.levelId);
     const targetLevel = targetProj.levels.find(l => l.id === targetProj.walls.find(w => w.id === to.wallId)?.levelId);
@@ -496,6 +524,7 @@ export function compareGeometry(
     if (Math.abs(bArea - tArea) > 0.01) {
       changes.push(`Surface area changed ${bArea.toFixed(2)}m² → ${tArea.toFixed(2)}m²`);
     }
+    layerChange(baselineProj, targetProj, bs, ts, changes);
     remainingChanges(bs, ts, changes);
     const baselineLevel = baselineProj.levels.find(l => l.id === bs.levelId);
     const targetLevel = targetProj.levels.find(l => l.id === ts.levelId);
@@ -542,6 +571,7 @@ export function compareGeometry(
     if (Math.abs(bArea - tArea) > 0.01) {
       changes.push(`Footprint area changed ${bArea.toFixed(2)}m² → ${tArea.toFixed(2)}m²`);
     }
+    layerChange(baselineProj, targetProj, br, tr, changes);
     remainingChanges(br, tr, changes);
     const baselineLevel = baselineProj.levels.find(l => l.id === br.levelId);
     const targetLevel = targetProj.levels.find(l => l.id === tr.levelId);

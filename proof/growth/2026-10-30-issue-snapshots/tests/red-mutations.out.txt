@@ -1,0 +1,109 @@
+baseline: pass 58, fail 0
+RED  the issue does not keep the polylines: 6 tests failing
+      - an issue records the design's polylines, splines and layer table with the rest of its geometry, and the saved record reads back as it was recorded
+      - a re-created earlier issue shows exactly what was issued: its polyline and spline, and the objects of its hidden layer still hidden, whatever the live
+      - an issue recorded after objects could be put on layers but before the layer table was kept with an issue is refused with a sentence, not shown as if e
+      - a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden
+      - the delta says what changed in a polyline in a sentence, however many points it has
+      - the issued-versus-model check differs when a polyline, a spline or a free dimension was added after the issue, or a layer was shown or hidden: it miss
+RED  the issue does not keep the splines: 5 tests failing
+      - an issue records the design's polylines, splines and layer table with the rest of its geometry, and the saved record reads back as it was recorded
+      - a re-created earlier issue shows exactly what was issued: its polyline and spline, and the objects of its hidden layer still hidden, whatever the live
+      - an issue recorded after objects could be put on layers but before the layer table was kept with an issue is refused with a sentence, not shown as if e
+      - a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden
+      - the issued-versus-model check differs when a polyline, a spline or a free dimension was added after the issue, or a layer was shown or hidden: it miss
+RED  the issue does not keep the layer table: 8 tests failing
+      - an issue records the design's polylines, splines and layer table with the rest of its geometry, and the saved record reads back as it was recorded
+      - a re-created earlier issue shows exactly what was issued: its polyline and spline, and the objects of its hidden layer still hidden, whatever the live
+      - a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden
+      - a layer renamed, locked or removed between two issues is a change of the layer and not of the objects on it
+      - the delta says what changed in a polyline in a sentence, however many points it has
+      - two issues of the same polylines, splines and layers report nothing about them, and plain designs report no comparison as unavailable for them
+      - an object moved to another layer between two issues is reported with the layer names, in a wall as in a reference line
+      - the issued-versus-model check differs when a polyline, a spline or a free dimension was added after the issue, or a layer was shown or hidden: it miss
+RED  the issue keeps the polylines by reference, not as a copy: 1 tests failing
+      - an issue records the design's polylines, splines and layer table with the rest of its geometry, and the saved record reads back as it was recorded
+RED  the issue keeps the layer table by reference, not as a copy: 1 tests failing
+      - an issue records the design's polylines, splines and layer table with the rest of its geometry, and the saved record reads back as it was recorded
+RED  the issue stores an empty list of polylines for a design with none: 1 tests failing
+      - an issue made on a design with no polylines, splines or layer table stores none of the three keys, so a plain issue is exactly what it was
+RED  a re-created issue is built without the polylines: 1 tests failing
+      - a re-created earlier issue shows exactly what was issued: its polyline and spline, and the objects of its hidden layer still hidden, whatever the live
+RED  a re-created issue is built without the splines: 1 tests failing
+      - a re-created earlier issue shows exactly what was issued: its polyline and spline, and the objects of its hidden layer still hidden, whatever the live
+RED  a re-created issue is built without the layer table: 6 tests failing
+      - a re-created earlier issue shows exactly what was issued: its polyline and spline, and the objects of its hidden layer still hidden, whatever the live
+      - a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden
+      - a layer renamed, locked or removed between two issues is a change of the layer and not of the objects on it
+      - the delta says what changed in a polyline in a sentence, however many points it has
+      - two issues of the same polylines, splines and layers report nothing about them, and plain designs report no comparison as unavailable for them
+      - an object moved to another layer between two issues is reported with the layer names, in a wall as in a reference line
+RED  a re-created issue shows every layer, whatever was hidden when it was issued: 1 tests failing
+      - a re-created earlier issue shows exactly what was issued: its polyline and spline, and the objects of its hidden layer still hidden, whatever the live
+RED  an issue whose objects are on layers but which kept no table is not refused: 1 tests failing
+      - an issue recorded after objects could be put on layers but before the layer table was kept with an issue is refused with a sentence, not shown as if e
+RED  the refusal looks at the walls only: 1 tests failing
+      - an issue recorded after objects could be put on layers but before the layer table was kept with an issue is refused with a sentence, not shown as if e
+RED  the refusal also fires for an issue whose objects are all on the default layer: 13 tests failing
+      - annotation-only edits are reported without fabricated quantity changes
+      - an issue made on a design with no polylines, splines or layer table stores none of the three keys, so a plain issue is exactly what it was
+      - an issue recorded after objects could be put on layers but before the layer table was kept with an issue is refused with a sentence, not shown as if e
+      - two issues of the same polylines, splines and layers report nothing about them, and plain designs report no comparison as unavailable for them
+      - issued drawing survives live geometry, annotation, section and title changes and JSON persistence
+      - identical revisions produce zero delta, zero variance, and hasChanges=false
+      - detects added, removed, and modified sheets with descriptive reason strings
+      - comparison functions are pure and do not mutate baseline or target inputs
+      - issued-to-WIP comparison detects viewport placement and preserves sheet identity
+      - two issued revisions report added, removed and changed geometry by element
+      - the quantity variance table carries exact baseline, target, variance and status per row
+      - comparing the working design ignores key order in otherwise identical elements
+      - comparing issues leaves both stored issue records unchanged
+RED  a wall moved to another layer is not named: 1 tests failing
+      - an object moved to another layer between two issues is reported with the layer names, in a wall as in a reference line
+RED  the two layers' names are the wrong way round: 1 tests failing
+      - an object moved to another layer between two issues is reported with the layer names, in a wall as in a reference line
+RED  a layer renamed since is read as a move of its objects: 1 tests failing
+      - a layer renamed, locked or removed between two issues is a change of the layer and not of the objects on it
+RED  polylines are not compared: 2 tests failing
+      - a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden
+      - the delta says what changed in a polyline in a sentence, however many points it has
+RED  splines are not compared: 1 tests failing
+      - a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden
+RED  a revision with no list of polylines is read as unavailable, not as none: 1 tests failing
+      - two issues of the same polylines, splines and layers report nothing about them, and plain designs report no comparison as unavailable for them
+RED  a polyline's points are listed in full, however many: 2 tests failing
+      - a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden
+      - the delta says what changed in a polyline in a sentence, however many points it has
+RED  every point is counted as moved: 2 tests failing
+      - a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden
+      - the delta says what changed in a polyline in a sentence, however many points it has
+RED  a point added or taken out is not said as a change of count: 1 tests failing
+      - the delta says what changed in a polyline in a sentence, however many points it has
+RED  an added polyline is listed field by field: 1 tests failing
+      - a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden
+RED  an added or removed curve is told without its layer: 1 tests failing
+      - a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden
+RED  a layer id is shown instead of the layer's name: 1 tests failing
+      - an object moved to another layer between two issues is reported with the layer names, in a wall as in a reference line
+RED  a layer shown or hidden between two revisions is not reported: 1 tests failing
+      - a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden
+RED  a layer added between two revisions is not reported: 1 tests failing
+      - a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden
+RED  polylines are not compared with the model: 1 tests failing
+      - the issued-versus-model check differs when a polyline, a spline or a free dimension was added after the issue, or a layer was shown or hidden: it miss
+RED  splines are not compared with the model: 1 tests failing
+      - the issued-versus-model check differs when a polyline, a spline or a free dimension was added after the issue, or a layer was shown or hidden: it miss
+RED  free dimensions are not compared with the model: 1 tests failing
+      - the issued-versus-model check differs when a polyline, a spline or a free dimension was added after the issue, or a layer was shown or hidden: it miss
+RED  a layer shown or hidden since the issue is not noticed: 1 tests failing
+      - the issued-versus-model check differs when a polyline, a spline or a free dimension was added after the issue, or a layer was shown or hidden: it miss
+RED  a layer that is only in the model counts as shown or hidden differently: 1 tests failing
+      - the issued-versus-model check differs when a polyline, a spline or a free dimension was added after the issue, or a layer was shown or hidden: it miss
+RED  the layer sentence says shown, not shown or hidden differently: 1 tests failing
+      - the issued-versus-model check differs when a polyline, a spline or a free dimension was added after the issue, or a layer was shown or hidden: it miss
+RED  the layer count is not in the numbers: 1 tests failing
+      - the issued-versus-model check differs when a polyline, a spline or a free dimension was added after the issue, or a layer was shown or hidden: it miss
+RED  layers alone are not enough to say the sheets differ: 1 tests failing
+      - the issued-versus-model check differs when a polyline, a spline or a free dimension was added after the issue, or a layer was shown or hidden: it miss
+restored: pass 58, fail 0
+all 35 mutations were caught

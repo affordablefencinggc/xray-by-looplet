@@ -1,0 +1,65 @@
+break: src/studio/showDesignInViewer.ts
+  - const read = (await ports.readLive(state.job.id)) ?? ports.readSaved(state.job.id);
+  + const read = ports.readSaved(state.job.id);
+exit 1
+
+▶ a recorded view of the source-linked components
+  ✔ belongs to the open CAD drawing, and only while the model on screen is that drawing's (1.0554ms)
+  ✔ is a view the record store accepts, with its own scene id, which a trace viewer never takes and the components viewer always does (1.4072ms)
+  ✔ its model revision is what the engine read: the same reading gives the same digest, another reading another (5.5581ms)
+  ✔ the viewer records the components under that binding, and the page no longer says they cannot be recorded (0.7384ms)
+✔ a recorded view of the source-linked components (9.5695ms)
+▶ Show my design
+  ✔ mounts the same scene the assistant's tool builds, from the saved design when Design is not open (38.6758ms)
+  ✖ reads the open Design workspace first, so unsaved live state is what is shown (7.985ms)
+  ✖ refuses with the tool's sentences and mounts nothing (7.132ms)
+  ✔ the button is offered only while there is a design the viewer does not already show (0.6427ms)
+  ✔ the sentences are the assistant tool's, and the viewer renders the button in its model source row (0.9921ms)
+✖ Show my design (56.37ms)
+▶ the section bounds of a source-linked model
+  ✔ are the model's bounds in the viewer's axes, and a section box can be made from them (0.9497ms)
+  ✔ are none for a model with no parts, a flat model or non-finite bounds, which createModelSection would refuse (0.2884ms)
+  ✔ the viewer uses it (0.6015ms)
+✔ the section bounds of a source-linked model (2.5076ms)
+ℹ tests 12
+ℹ suites 3
+ℹ pass 10
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 361.7316
+
+✖ failing tests:
+
+test at src\studio\showDesignInViewer.test.ts:27:3
+✖ reads the open Design workspace first, so unsaved live state is what is shown (7.985ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'b8bff93ba6308017e5bf886fc334a41edcfd0a153908419c64efe9c60c5b6b33'
+  - 'a6d13991902bb9887d1100f1b86d0bc729ec117e4723bae2e85e47864e12ca81'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/showDesignInViewer.test.ts:31:12)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'b8bff93ba6308017e5bf886fc334a41edcfd0a153908419c64efe9c60c5b6b33',
+    expected: 'a6d13991902bb9887d1100f1b86d0bc729ec117e4723bae2e85e47864e12ca81',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\showDesignInViewer.test.ts:33:3
+✖ refuses with the tool's sentences and mounts nothing (7.132ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection: Finish or cancel the pending draft before showing the design in Model.
+      at async TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/showDesignInViewer.test.ts:46:7)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }

@@ -104,10 +104,10 @@ test("recording is refused unless the model on screen is the one that publishes 
   assert.equal(recordBlockedReason(), null);
   markModelShown(false);
   const reason = recordBlockedReason();
-  assert.match(reason ?? "", /cannot be recorded yet/);
+  assert.match(reason ?? "", /No view can be recorded yet/);
   assert.match(reason ?? "", /PNG button in Model/, "the advice is something the person can do for any drawing");
   assert.doesNotMatch(reason ?? "", /Prepared reconstruction/);
-  assert.throws(() => recordModelView("project-alpha", "plan-a", SHA_A), /cannot be recorded yet/);
+  assert.throws(() => recordModelView("project-alpha", "plan-a", SHA_A), /No view can be recorded yet/);
   assert.equal(recordedModelView(), null, "nothing was recorded");
   publishModelView({ ...inputFor("project-alpha", "plan-a", SHA_A), selection: "wall-1" });
   assert.equal(recordBlockedReason(), null, "the reconstruction publishing a view again makes it recordable");

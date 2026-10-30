@@ -16,6 +16,7 @@ import {
   type QuantityOrigin,
 } from "./domain.ts";
 import { measureSourceArea, measureSourcePerimeter, type SourceAreaBasis } from "./sourceAreaMeasurement.ts";
+import { tableCsv, type Table } from "./tabular.ts";
 import { calculatePolylineDistanceM, calculateRunLengths } from "./tracing.ts";
 
 /**
@@ -1153,13 +1154,6 @@ export function pruneAssignments(job: FencingJob): TakeoffAssignment[] {
 
 // ---- export ------------------------------------------------------------------
 
-function csvCell(value: unknown): string {
-  let text = String(value ?? "");
-  // A name is user text; a leading = + - @ would be a formula in a spreadsheet.
-  if (/^[\s]*[=+@'-]/.test(text)) text = `'${text}`;
-  return `"${text.replaceAll('"', '""')}"`;
-}
-
 /** Pack size, packs to buy, purchased and surplus quantity; blank when the item has no stock length or pack size. */
 function purchaseCells(total: ItemTotal, round: (n: number) => number): unknown[] {
   const purchase = total.purchase;
@@ -1171,7 +1165,7 @@ function purchaseCells(total: ItemTotal, round: (n: number) => number): unknown[
 export type TakeoffCsvClassification = (itemId: string | null) => [string, string];
 
 /** One row per item per sheet, plus an item total and the unassigned remainder. */
-export function takeoffItemsCsv(totals: TakeoffTotals, drawingName: string, classification?: TakeoffCsvClassification): string {
+export function takeoffItemsTable(totals: TakeoffTotals, drawingName: string, classification?: TakeoffCsvClassification): Table {
   const rows: unknown[][] = [
     // U-11: values are always metric; each quantity column names its unit (the Unit column says which, row by row).
     ["Drawing", "Item", "Measures", "Unit", "Sheet", "Measurements", "Quantity (m or m2 or ea per Unit)", "WastePercent", "OrderQuantity (m or m2 or ea per Unit)", "Uncounted", "OverlapHeldMeasurements", "OverlapHeldQuantity (m or m2 or ea per Unit)", "OverlapExcludedMeasurements", "OverlapExcludedQuantity (m or m2 or ea per Unit)", "PackSize (m or m2 or ea per Unit)", "PacksToBuy", "PurchasedQuantity (m or m2 or ea per Unit)", "SurplusQuantity (m or m2 or ea per Unit)"],
@@ -1198,7 +1192,38 @@ export function takeoffItemsCsv(totals: TakeoffTotals, drawingName: string, clas
     ]);
     rowItems.push(null);
   }
-  return csvWithClassification(rows, rowItems, classification, tradeCells(totals));
+  const baseWidth = rows[0].length;
+  for (const row of rows) while (row.length < baseWidth) row.push("");
+  const columns: Table["columns"] = rows[0].map((header, index) => ({
+    header: String(header),
+    type: index === 5 || index === 9 || index === 10 || index === 12 || index === 15 ? "integer"
+      : index === 6 || index === 7 || index === 8 || index === 11 || index === 13 || index === 14 || index === 16 || index === 17 ? "number" : "text",
+  }));
+  rows.shift();
+  rowItems.shift();
+  if (classification) {
+    columns.push({ header: "ClassificationCode", type: "text" }, { header: "ClassificationPath", type: "text" });
+    rows.forEach((_row, index) => rows[index].push(...classification(rowItems[index] ?? null)));
+  }
+  const trades = tradeCells(totals);
+  if (trades) {
+    columns.push({ header: "Trade", type: "text" }, { header: "WorkPackage", type: "text" });
+    rows.forEach((_row, index) => {
+      const itemId = rowItems[index];
+      rows[index].push(...(itemId ? trades.get(itemId) ?? ["", ""] : ["", ""]));
+    });
+  }
+  const numberColumns = new Set(columns.flatMap((column, index) => column.type === "number" || column.type === "integer" ? [index] : []));
+  const typedRows = rows.map(row => row.map((value, index) => {
+    if (numberColumns.has(index) && (value === "" || value === undefined)) return null;
+    if (index === 4 && typeof value === "number") return String(value);
+    return value as string | number | null;
+  }));
+  return { columns, rows: typedRows };
+}
+
+export function takeoffItemsCsv(totals: TakeoffTotals, drawingName: string, classification?: TakeoffCsvClassification): string {
+  return tableCsv(takeoffItemsTable(totals, drawingName, classification));
 }
 
 /** T-06: each item's trade and work package, or null when no item has either, so earlier exports keep their exact columns. */
@@ -1207,7 +1232,7 @@ function tradeCells(totals: TakeoffTotals): ReadonlyMap<string, [string, string]
   return new Map(totals.items.map((total) => [total.item.id, [total.item.trade ?? "", total.item.workPackage ?? ""]]));
 }
 
-function csvWithClassification(rows: unknown[][], rowItems: (string | null | undefined)[], classification?: TakeoffCsvClassification, trades?: ReadonlyMap<string, [string, string]> | null): string {
+function rowsWithClassification(rows: unknown[][], rowItems: (string | null | undefined)[], classification?: TakeoffCsvClassification, trades?: ReadonlyMap<string, [string, string]> | null): unknown[][] {
   const width = rows[0].length;
   for (const row of rows) while (row.length < width) row.push("");
   if (classification) rows.forEach((row, index) => {
@@ -1219,7 +1244,7 @@ function csvWithClassification(rows: unknown[][], rowItems: (string | null | und
     if (index === 0) row.push("Trade", "WorkPackage");
     else row.push(...(itemId ? trades.get(itemId) ?? ["", ""] : ["", ""]));
   });
-  return "﻿" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
+  return rows;
 }
 
 export type TakeoffCsvSourceReference = {
@@ -1238,6 +1263,7 @@ export type TakeoffEvidenceCsvOptions = {
 };
 
 export const TAKEOFF_EVIDENCE_CSV_FILENAME = "takeoff-evidence.csv";
+export const TAKEOFF_EVIDENCE_XLSX_FILENAME = "takeoff-evidence.xlsx";
 
 /** Area basis, plan area, pitch and formula for an area measurement; blank for every other row. The plan area is exported at full precision, like the quantity. */
 function areaBasisCells(measurement: TakeoffMeasurement): unknown[] {
@@ -1250,10 +1276,10 @@ function areaBasisCells(measurement: TakeoffMeasurement): unknown[] {
  * every measurement. A source region is included only when the live resolver
  * supplied a matching entity and sheet; no model-part identity is inferred.
  */
-export function takeoffEvidenceCsv(
+export function takeoffEvidenceTable(
   totals: TakeoffTotals,
   evidence: TakeoffEvidenceCsvOptions,
-): string {
+): Table {
   // Keep this exported artifact independent of customer filenames and project
   // names. A generic label retains the column's meaning without disclosing the
   // active source identity in a downloaded file.
@@ -1361,5 +1387,18 @@ export function takeoffEvidenceCsv(
     rowItems.push(item ? measurement.itemId : null);
   }
 
-  return csvWithClassification(rows, rowItems, evidence.classification, tradeCells(totals));
+  const completed = rowsWithClassification(rows, rowItems, evidence.classification, tradeCells(totals));
+  const integerColumns = new Set([8, 12, 14, 24, 26, 29]);
+  const numberColumns = new Set([9, 10, 11, 25, 27, 28, 30, 31, 33, 34]);
+  const columns: Table["columns"] = completed[0].map((header, index) => ({ header: String(header), type: integerColumns.has(index) ? "integer" : numberColumns.has(index) ? "number" : "text" }));
+  const typedRows = completed.slice(1).map(row => row.map((value, index) => {
+    if ((integerColumns.has(index) || numberColumns.has(index)) && (value === "" || value === undefined)) return null;
+    if (index === 7 && typeof value === "number") return String(value);
+    return value as string | number | null;
+  }));
+  return { columns, rows: typedRows };
+}
+
+export function takeoffEvidenceCsv(totals: TakeoffTotals, evidence: TakeoffEvidenceCsvOptions): string {
+  return tableCsv(takeoffEvidenceTable(totals, evidence));
 }

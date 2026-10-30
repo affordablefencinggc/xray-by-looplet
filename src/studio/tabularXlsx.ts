@@ -1,6 +1,8 @@
 import * as XLSX from "xlsx";
 import { checkTable, headerText, type Table } from "./tabular.ts";
 
+export const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
 /**
  * I-09: the same typed tables as an XLSX workbook. Every cell is written with its type: text as a string cell (a workbook never runs a string
  * cell, so it keeps exactly the characters typed, no apostrophe), numbers as number cells (whole-number columns formatted "0"), missing values as

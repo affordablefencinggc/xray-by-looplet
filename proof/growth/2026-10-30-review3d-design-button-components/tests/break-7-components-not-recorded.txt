@@ -1,0 +1,211 @@
+break: src/studio/SourceModelViewer.tsx
+  - const binding = recordBinding ?? componentsBinding;
+  + const binding = recordBinding;
+exit 1
+
+▶ a recorded view of the source-linked components
+  ✔ belongs to the open CAD drawing, and only while the model on screen is that drawing's (1.3807ms)
+  ✔ is a view the record store accepts, with its own scene id, which a trace viewer never takes and the components viewer always does (1.18ms)
+  ✔ its model revision is what the engine read: the same reading gives the same digest, another reading another (5.2314ms)
+  ✖ the viewer records the components under that binding, and the page no longer says they cannot be recorded (2.0428ms)
+✖ a recorded view of the source-linked components (10.9383ms)
+▶ Show my design
+  ✔ mounts the same scene the assistant's tool builds, from the saved design when Design is not open (51.9451ms)
+  ✔ reads the open Design workspace first, so unsaved live state is what is shown (9.4592ms)
+  ✔ refuses with the tool's sentences and mounts nothing (7.2805ms)
+  ✔ the button is offered only while there is a design the viewer does not already show (1.0937ms)
+  ✔ the sentences are the assistant tool's, and the viewer renders the button in its model source row (1.258ms)
+✔ Show my design (72.2539ms)
+▶ the section bounds of a source-linked model
+  ✔ are the model's bounds in the viewer's axes, and a section box can be made from them (0.9191ms)
+  ✔ are none for a model with no parts, a flat model or non-finite bounds, which createModelSection would refuse (0.2931ms)
+  ✔ the viewer uses it (0.534ms)
+✔ the section bounds of a source-linked model (2.4345ms)
+ℹ tests 12
+ℹ suites 3
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 383.9557
+
+✖ failing tests:
+
+test at src\studio\componentsRecord.test.ts:56:3
+✖ the viewer records the components under that binding, and the page no longer says they cannot be recorded (2.0428ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /const binding = recordBinding \?\? componentsBinding;/. Input:
+  
+  'import { planHighlightFor, type PlanHighlight } from "./planTraceHighlight.ts";\n' +
+    'import { traceKindLabel } from "./planTraceVisibility.ts";\n' +
+    'import { firstVisible, movedLikeADrag, pickWithAssist } from "./pickAssist.ts";\n' +
+    'import { useCallback, useEffect, useMemo, useRef, useState } from "react";\n' +
+    'import * as THREE from "three";\n' +
+    'import { OrbitControls } from "three/addons/controls/OrbitControls.js";\n' +
+    'import type { PresentationModel, PresentationPart } from "./sourceModel.ts";\n' +
+    'import { FRAMING_ROLE_COLORS, FRAMING_ROLE_LEGEND, framingRoleColor } from "./framingPalette.ts";\n' +
+    'import { useSourceModelParts } from "./SourceModelPartsContext.tsx";\n' +
+    'import { attachOrbitKeyboard, revealCanvas } from "./orbitKeyboard.ts";\n' +
+    'import { BLANK_VIEW_MESSAGE, canvasIsBlank } from "./canvasBlank.ts";\n' +
+    'import { clearViewRestore, pendingViewRestore, publishModelView, recordedViewForExport } from "./modelViewSnapshot.ts";\n' +
+    'import { withRecordedViewNote } from "./recordedViewPng.ts";\n' +
+    'import { TRACE_RESTORE_STALE, traceRestoreAction, traceSceneDigest, traceSceneId, traceViewInput, type TraceBinding, type TraceMode } from "./traceRecord.ts";\n' +
+    'import { componentsModelRevision, componentsRecordBinding } from "./componentsRecord.ts";\n' +
+    'import { viewerSectionBounds } from "./viewerSectionBounds.ts";\n' +
+    'import { useStudio } from "./store.ts";\n' +
+    'import { GLOSSARY } from "./glossary.ts";\n' +
+    'import { setMaterialTransparency } from "./materialTransparency.ts";\n' +
+    'import { SCALE_NEEDED_MESSAGE } from "./planTraceGate.ts";\n' +
+    'import {\n' +
+    '  measureModelSegment,\n' +
+    '  measurementCalibrationIdentity,\n' +
+    '  measurementScaleForModel,\n' +
+    '  modelMeshPrecisionMm,\n' +
+    '  type MeasurementPoint,\n' +
+    '  type ModelMeasurementCalibration,\n' +
+    '  type ModelMeasurementResult,\n' +
+    '} from "./modelMeasurement.ts";\n' +
+    'import { ModelVisibilityControls } from "./ModelVisibilityControls.tsx";\n' +
+    'import { collectVisibilityFacets, EMPTY_MODEL_VISIBILITY, visibilityFacet, visibleObjectIds, type ModelVisibility, type VisibilityFacet, type VisibilityObject } from "./modelVisibility.ts";\n' +
+    'import { createModelSection, modelSectionPlanes, sectionCapSurfaces, sectionForModelBounds, threeSectionPlanes, type ModelSection } from "./modelSection.ts";\n' +
+    'import { ModelSectionControls } from "./ModelSectionControls.tsx";\n' +
+    'import { ModelReviewControls } from "./ModelReviewControls.tsx";\n' +
+    'import { ModelIntegrityControls } from "./ModelIntegrityControls.tsx";\n' +
+    'import type { ModelIntegrityFinding } from "./modelIntegrity.ts";\n' +
+    '\n' +
+    'type Props = {\n' +
+    '  model: PresentationModel | null;\n' +
+    '  planName: string;\n' +
+    '  message?: string | null;\n' +
+    '  mode?: "components" | "plan-trace" | "framing";\n' +
+    '  modelRevision?: string | number;\n' +
+    '  /** When supplied, only these part identities are visible and selectable. */\n' +
+    '  visibleNodeIds?: readonly string[];\n' +
+    "  /** Plan trace and framing views: open the picked object's source page region on the plan. */\n" +
+    '  onShowOnPlan?: (target: PlanHighlight) => void;\n' +
+    '  /** The picked object survives the viewer being replaced (for example by the plan view and back). */\n' +
+    '  initialSelectedId?: string | null;\n' +
+    '  onSelectedChange?: (id: string | null) => void;\n' +
+    '  /** The plan trace only: the project, drawing and source this trace belongs to. With it the viewer publishes its camera, so the Render page can record it and put it back. */\n' +
+    '  recordBinding?: TraceBinding;\n' +
+    '  /** Only a verified printed or locked Takeoff scale can authorize 3D measurement. */\n' +
+    '  measurementCalibration?: ModelMeasurementCalibration | null;\n' +
+    '};\n' +
+    '\n' +
+    'type InstanceGroup = { mesh: THREE.InstancedMesh; edges: THREE.LineSegments; parts: PresentationPart[]; edgePositions: Float32Array; color: string; selectedColor: string };\n' +
+    'type DirectMeshGroup = { meshes: THREE.Mesh[]; edges: THREE.LineSegments[]; parts: PresentationPart[]; color: string; selectedColor: string };\n' +
+    'type SceneControls = {\n' +
+    '  setView: (view: "plan" | "iso") => void;\n' +
+    '  fit: () => void;\n' +
+    '  setWireframe: (enabled: boolean) => void;\n' +
+    '  setSection: (section: ModelSection) => void;\n' +
+    '  render: () => void;\n' +
+    '  restoreCamera: (camera: { position: readonly number[]; target: readonly number[]; up: readonly number[]; zoom: number; near: number; far: number }) => void;\n' +
+    '};\n' +
+    '\n' +
+    'const TYPE_COLOR_TOKENS = ["--color-model-part-one", "--color-model-part-two", "--color-model-part-three"];\n' +
+    '\n' +
+    '/** Interactive, source-bound CAD component view; it does not invent missing parts. */\n' +
+    'export function SourceModelViewer({ model, planName, message, mode = "components", modelRevision, visibleNodeIds, onShowOnPlan, initialSelectedId = null, onSelectedChange, recordBinding, measurementCalibration }: Props) {\n' +
+    '  const hostRef = useRef<HTMLDivElement>(null);\n' +
+    '  const { publish: publishSourceModelParts, clear: clearSourceModelParts } = useSourceModelParts();\n' +
+    '  const controlsRef = useRef<SceneControls | null>(null);\n' +
+    '  const selectedRef = useRef<string | null>(null);\n' +
+    '  const visibleNodeIdsRef = useRef<Set<string> | null>(null);\n' +
+    '  const groupsRef = useRef<InstanceGroup[]>([]);\n' +
+    '  const directGroupsRef = useRef<DirectMeshGroup[]>([]);\n' +
+    '  const viewRef = useRef<"plan" | "iso">("iso");\n' +
+    '  const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId);\n' +
+    '  const [integrityIsolationIds, setIntegrityIsolationIds] = useState<Set<string> | null>(null);\n' +
+    '  useEffect(() => { onSelectedChange?.(selectedId); }, [selectedId, onSelectedChange]);\n' +
+    '  const [view, setView] = useState<"plan" | "iso">("iso");\n' +
+    '  const [wireframe, setWireframe] = useState(mode === "plan-trace");\n' +
+    '  const wireframeRef = useRef(wireframe);\n' +
+    '  const [rendererError, setRendererError] = useState<string | null>(null);\n' +
+    '  const [search, setSearch] = useState("");\n' +
+    '  const isPlanTrace = mode === "plan-trace";\n' +
+    '  const isFraming = mode === "framing";\n' +
+    '  const [visibility, setVisibility] = useState<ModelVisibility>(EMPTY_MODEL_VISIBILITY);\n' +
+    '  // A flat or empty model has no section box (viewerSectionBounds.ts), so it never takes the page down.\n' +
+    '  const sectionBounds = useMemo(() => viewerSectionBounds(model), [model]);\n' +
+    '  const [section, setSection] = useState<ModelSection | null>(null);\n' +
+    '  const sectionRef = useRef<ModelSection | null>(section);\n' +
+    '  sectionRef.current = section;\n' +
+    '  useEffect(() => { if (section) controlsRef.current?.setSection(section); }, [section]);\n' +
+    '  // R-08: the plan trace publishes its camera. The scene effect reads these, so a draw always publishes the options on screen.\n' +
+    '  const visibilityRef = useRef<ModelVisibility>(visibility);\n' +
+    '  visibilityRef.current = visibility;\n' +
+    '  const [sceneDigest, setSceneDigest] = useState<string | null>(null);\n' +
+    "  // R-07/R-08: the source-linked components (no recordBinding prop) record under the open CAD drawing, when the model on screen is that drawing's (componentsRecord.ts).\n" +
+    '  const projectId = useStudio((s) => s.job.id), activeDocumentId = useStudio((s) => s.job.activeDocumentId), documents = useStudio((s) => s.job.documents);\n' +
+    '  const activePlanProjectId = useStudio((s) => s.activePlanProjectId), activePlanBinary = useStudio((s) => s.activePlanBinary);\n' +
+    '  const componentsBinding = useMemo(() => mode === "components" ? componentsRecordBinding({ job: { id: projectId, activeDocumentId, documents }, activePlanProjectId, activePlanBinary }, model) : undefined,\n' +
+    '    [mode, projectId, activeDocumentId, documents, activePlanProjectId, activePlanBinary, model]);\n' +
+    '  const binding = recordBinding;\n' +
+    '  const recordRevision = useMemo(() => mode === "components" && model ? componentsModelRevision(model) : modelRevision, [mode, model, modelRevision]);\n' +
+    '  const recordRef = useRef<{ binding: TraceBinding | undefined; digest: string | null; mode: TraceMode }>({ binding, digest: null, mode: "plan-trace" });\n' +
+    '  const [sceneVersion, setSceneVersion] = useState(0);\n' +
+    '  const [restoreNote, setRestoreNote] = useState<string | null>(null);\n' +
+    '  const [measuring, setMeasuring] = useState(false);\n' +
+    '  const [measurementPoints, setMeasurementPoints] = useState<MeasurementPoint[]>([]);\n' +
+    '  const [measurementResult, setMeasurementResult] = useState<ModelMeasurementResult | null>(null);\n' +
+    '  const [measurementStatus, setMeasurementStatus] = useState<string | null>(null);\n' +
+    '  const measurementCalibrationKey = measurementCalibrationIdentity(measurementCalibration);\n' +
+    '  const measurementScale = useMemo(\n' +
+    '    () => measurementScaleForModel(measurementCalibration, model?.source.units ?? ""),\n' +
+    '    [measurementCalibrationKey, model?.source.units],\n' +
+    '  );\n' +
+    '  const measurementPrecisionMm = useMemo(() => {\n' +
+    '    if (!measurementScale || !model) return null;\n' +
+    '    const meshes = model.objects.flatMap((part) => part.mesh ? [{ positions: part.mesh.positions }] : []);\n' +
+    '    return modelMeshPrecisionMm(meshes, measurementScale.millimetresPerModelUnit);\n' +
+    '  }, [measurementScale, model]);\n' +
+    '  const measurementStateRef = useRef({\n' +
+    '    active: false,\n' +
+    '    points: [] as MeasurementPoint[],\n' +
+    '    scale: measurementScale,\n' +
+    '    accuracyMm: measurementPrecisionMm,\n' +
+    '  });\n' +
+    '  measurementStateRef.current = {\n' +
+    '    active: measuring,\n' +
+    '    points: measurementPoints,\n' +
+    '    scale: measurementScale,\n' +
+    '    accuracyMm: measurementPrecisionMm,\n' +
+    '  };\n' +
+    '  useEffect(() => {\n' +
+    '    const cancelOnEscape = (event: KeyboardEvent) => {\n' +
+    '      if (event.key !== "Escape" || !measurementStateRef.current.active) return;\n' +
+    '      event.preventDefault();\n' +
+    '      setMeasuring(false);\n' +
+    '      setMeasurementPoints([]);\n' +
+    '      setMeasurementStatus("Measurement cancelled.");\n' +
+    '    };\n' +
+    '    window.addEventListener("keydown", cancelOnEscape);\n' +
+    '    return () => window.removeEventListener("keydown", cancelOnEscape);\n' +
+    '  }, []);\n' +
+    '  const visibilityObjects = useMemo<VisibilityObject[]>(() => (model?.objects ?? []).map((part) => {\n' +
+    '    const facets: VisibilityFacet[] = [];\n' +
+    '    const kind = visibilityFacet("kind", part.type, traceKindLabel(part.type));\n' +
+    '    if (kind) facets.push(kind);\n' +
+    '    const layer = part.source.layer.trim();\n' +
+    '    const layerFacet = layer ? visibilityFacet("layer", layer, layer) : null;\n' +
+    '    if (layerFacet) facets.push(layerFacet);\n' +
+    '    const stage = part.source.attributes.alterationStage;\n' +
+    '    if (stage === "before" || stage === "proposed") {\n' +
+    '      const phase = visibilityFacet("phase", stage, stage === "before" ? "Before" : "Proposed");\n' +
+    '      '... 49963 more characters
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/componentsRecord.test.ts:58:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `import { planHighlightFor, type PlanHighlight } from "./planTraceHighlight.ts";\nimport { traceKindLabel } from "./planTraceVisibility.ts";\nimport { firstVisible, movedLikeADrag, pickWithAssist } from "./pickAssist.ts";\nimport { useCallback, useEffect, useMemo, useRef, useState } from "react";\nimport * as THREE from "three";\nimport { OrbitControls } from "three/addons/controls/OrbitControls.js";\nimport type { PresentationModel, PresentationPart } from "./sourceModel.ts";\nimport { FRAMING_ROLE_COLORS, FRAMING_ROLE_LEGEND, framingRoleColor } from "./framingPalette.ts";\nimport { useSourceModelParts } from "./SourceModelPartsContext.tsx";\nimport { attachOrbitKeyboard, revealCanvas } from "./orbitKeyboard.ts";\nimport { BLANK_VIEW_MESSAGE, canvasIsBlank } from "./canvasBlank.ts";\nimport { clearViewRestore, pendingViewRestore, publishModelView, recordedViewForExport } from "./modelViewSnapshot.ts";\nimport { withRecordedViewNote } from "./recordedViewPng.ts";\nimport { TRACE_RESTORE_STALE, traceRestoreAction, traceSceneDigest, traceSceneId, traceViewInput, type TraceBinding, type TraceMode } from "./traceRecord.ts";\nimport { componentsModelRevision, componentsRecordBinding } from "./componentsRecord.ts";\nimport { viewerSectionBounds } from "./viewerSectionBounds.ts";\nimport { useStudio } from "./store.ts";\nimport { GLOSSARY } from "./glossary.ts";\nimport { setMaterialTransparency } from "./materialTransparency.ts";\nimport { SCALE_NEEDED_MESSAGE } from "./planTraceGate.ts";\nimport {\n  measureModelSegment,\n  measurementCalibrationIdentity,\n  measurementScaleForModel,\n  modelMeshPrecisionMm,\n  type MeasurementPoint,\n  type ModelMeasurementCalibration,\n  type ModelMeasurementResult,\n} from "./modelMeasurement.ts";\nimport { ModelVisibilityControls } from "./ModelVisibilityControls.tsx";\nimport { collectVisibilityFacets, EMPTY_MODEL_VISIBILITY, visibilityFacet, visibleObjectIds, type ModelVisibility, type VisibilityFacet, type VisibilityObject } from "./modelVisibility.ts";\nimport { createModelSection, modelSectionPlanes, sectionCapSurfaces, sectionForModelBounds, threeSectionPlanes, type ModelSection } from "./modelSection.ts";\nimport { ModelSectionControls } from "./ModelSectionControls.tsx";\nimport { ModelReviewControls } from "./ModelReviewControls.tsx";\nimport { ModelIntegrityControls } from "./ModelIntegrityControls.tsx";\nimport type { ModelIntegrityFinding } from "./modelIntegrity.ts";\n\ntype Props = {\n  model: PresentationModel | null;\n  planName: string;\n  message?: string | null;\n  mode?: "components" | "plan-trace" | "framing";\n  modelRevision?: string | number;\n  /** When supplied, only these part identities are visible and selectable. */\n  visibleNodeIds?: readonly string[];\n  /** Plan trace and framing views: open the picked object's source page region on the plan. */\n  onShowOnPlan?: (target: PlanHighlight) => void;\n  /** The picked object survives the viewer being replaced (for example by the plan view and back). */\n  initialSelectedId?: string | null;\n  onSelectedChange?: (id: string | null) => void;\n  /** The plan trace only: the project, drawing and source this trace belongs to. With it the viewer publishes its camera, so the Render page can record it and put it back. */\n  recordBinding?: TraceBinding;\n  /** Only a verified printed or locked Takeoff scale can authorize 3D measurement. */\n  measurementCalibration?: ModelMeasurementCalibration | null;\n};\n\ntype InstanceGroup = { mesh: THREE.InstancedMesh; edges: THREE.LineSegments; parts: PresentationPart[]; edgePositions: Float32Array; color: string; selectedColor: string };\ntype DirectMeshGroup = { meshes: THREE.Mesh[]; edges: THREE.LineSegments[]; parts: PresentationPart[]; color: string; selectedColor: string };\ntype SceneControls = {\n  setView: (view: "plan" | "iso") => void;\n  fit: () => void;\n  setWireframe: (enabled: boolean) => void;\n  setSection: (section: ModelSection) => void;\n  render: () => void;\n  restoreCamera: (camera: { position: readonly number[]; target: readonly number[]; up: readonly number[]; zoom: number; near: number; far: number }) => void;\n};\n\nconst TYPE_COLOR_TOKENS = ["--color-model-part-one", "--color-model-part-two", "--color-model-part-three"];\n\n/** Interactive, source-bound CAD component view; it does not invent missing parts. */\nexport function SourceModelViewer({ model, planName, message, mode = "components", modelRevision, visibleNodeIds, onShowOnPlan, initialSelectedId = null, onSelectedChange, recordBinding, measurementCalibration }: Props) {\n  const hostRef = useRef<HTMLDivElement>(null);\n  const { publish: publishSourceModelParts, clear: clearSourceModelParts } = useSourceModelParts();\n  const controlsRef = useRef<SceneControls | null>(null);\n  const selectedRef = useRef<string | null>(null);\n  const visibleNodeIdsRef = useRef<Set<string> | null>(null);\n  const groupsRef = useRef<InstanceGroup[]>([]);\n  const directGroupsRef = useRef<DirectMeshGroup[]>([]);\n  const viewRef = useRef<"plan" | "iso">("iso");\n  const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId);\n  const [integrityIsolationIds, setIntegrityIsolationIds] = useState<Set<string> | null>(null);\n  useEffect(() => { onSelectedChange?.(selectedId); }, [selectedId, onSelectedChange]);\n  const [view, setView] = useState<"plan" | "iso">("iso");\n  const [wireframe, setWireframe] = useState(mode === "plan-trace");\n  const wireframeRef = useRef(wireframe);\n  const [rendererError, setRendererError] = useState<string | null>(null);\n  const [search, setSearch] = useState("");\n  const isPlanTrace = mode === "plan-trace";\n  const isFraming = mode === "framing";\n  const [visibility, setVisibility] = useState<ModelVisibility>(EMPTY_MODEL_VISIBILITY);\n  // A flat or empty model has no section box (viewerSectionBounds.ts), so it never takes the page down.\n  const sectionBounds = useMemo(() => viewerSectionBounds(model), [model]);\n  const [section, setSection] = useState<ModelSection | null>(null);\n  const sectionRef = useRef<ModelSection | null>(section);\n  sectionRef.current = section;\n  useEffect(() => { if (section) controlsRef.current?.setSection(section); }, [section]);\n  // R-08: the plan trace publishes its camera. The scene effect reads these, so a draw always publishes the options on screen.\n  const visibilityRef = useRef<ModelVisibility>(visibility);\n  visibilityRef.current = visibility;\n  const [sceneDigest, setSceneDigest] = useState<string | null>(null);\n  // R-07/R-08: the source-linked components (no recordBinding prop) record under the open CAD drawing, when the model on screen is that drawing's (componentsRecord.ts).\n  const projectId = useStudio((s) => s.job.id), activeDocumentId = useStudio((s) => s.job.activeDocumentId), documents = useStudio((s) => s.job.documents);\n  const activePlanProjectId = useStudio((s) => s.activePlanProjectId), activePlanBinary = useStudio((s) => s.activePlanBinary);\n  const componentsBinding = useMemo(() => mode === "components" ? componentsRecordBinding({ job: { id: projectId, activeDocumentId, documents }, activePlanProjectId, activePlanBinary }, model) : undefined,\n    [mode, projectId, activeDocumentId, documents, activePlanProjectId, activePlanBinary, model]);\n  const binding = recordBinding;\n  const recordRevision = useMemo(() => mode === "components" && model ? componentsModelRevision(model) : modelRevision, [mode, model, modelRevision]);\n  const recordRef = useRef<{ binding: TraceBinding | undefined; digest: string | null; mode: TraceMode }>({ binding, digest: null, mode: "plan-trace" });\n  const [sceneVersion, setSceneVersion] = useState(0);\n  const [restoreNote, setRestoreNote] = useState<string | null>(null);\n  const [measuring, setMeasuring] = useState(false);\n  const [measurementPoints, setMeasurementPoints] = useState<MeasurementPoint[]>([]);\n  const [measurementResult, setMeasurementResult] = useState<ModelMeasurementResult | null>(null);\n  const [measurementStatus, setMeasurementStatus] = useState<string | null>(null);\n  const measurementCalibrationKey = measurementCalibrationIdentity(measurementCalibration);\n  const measurementScale = useMemo(\n    () => measurementScaleForModel(measurementCalibration, model?.source.units ?? ""),\n    [measurementCalibrationKey, model?.source.units],\n  );\n  const measurementPrecisionMm = useMemo(() => {\n    if (!measurementScale || !model) return null;\n    const meshes = model.objects.flatMap((part) => part.mesh ? [{ positions: part.mesh.positions }] : []);\n    return modelMeshPrecisionMm(meshes, measurementScale.millimetresPerModelUnit);\n  }, [measurementScale, model]);\n  const measurementStateRef = useRef({\n    active: false,\n    points: [] as MeasurementPoint[],\n    scale: measurementScale,\n    accuracyMm: measurementPrecisionMm,\n  });\n  measurementStateRef.current = {\n    active: measuring,\n    points: measurementPoints,\n    scale: measurementScale,\n    accuracyMm: measurementPrecisionMm,\n  };\n  useEffect(() => {\n    const cancelOnEscape = (event: KeyboardEvent) => {\n      if (event.key !== "Escape" || !measurementStateRef.current.active) return;\n      event.preventDefault();\n      setMeasuring(false);\n      setMeasurementPoints([]);\n      setMeasurementStatus("Measurement cancelled.");\n    };\n    window.addEventListener("keydown", cancelOnEscape);\n    return () => window.removeEventListener("keydown", cancelOnEscape);\n  }, []);\n  const visibilityObjects = useMemo<VisibilityObject[]>(() => (model?.objects ?? []).map((part) => {\n    const facets: VisibilityFacet[] = [];\n    const kind = visibilityFacet("kind", part.type, traceKindLabel(part.type));\n    if (kind) facets.push(kind);\n    const layer = part.source.layer.trim();\n    const layerFacet = layer ? visibilityFacet("layer", layer, layer) : null;\n    if (layerFacet) facets.push(layerFacet);\n    const stage = part.source.attributes.alterationStage;\n    if (stage === "before" || stage === "proposed") {\n      const phase = visibilityFacet("phase", stage, stage === "before" ? "Before" : "Proposed");\n      `... 49963 more characters,
+    expected: /const binding = recordBinding \?\? componentsBinding;/,
+    operator: 'match',
+    diff: 'simple'
+  }

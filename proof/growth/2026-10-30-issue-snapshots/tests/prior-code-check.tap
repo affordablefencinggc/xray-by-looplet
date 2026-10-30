@@ -1,0 +1,314 @@
+TAP version 13
+# Subtest: an issue records the design's polylines, splines and layer table with the rest of its geometry, and the saved record reads back as it was recorded
+not ok 1 - an issue records the design's polylines, splines and layer table with the rest of its geometry, and the saved record reads back as it was recorded
+  ---
+  duration_ms: 15.3958
+  type: 'test'
+  location: 'src\\studio\\architect\\issueSnapshots.test.ts:48:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + undefined
+    - [
+    -   {
+    -     closed: true,
+    -     id: '00000000-0000-4000-8000-000000000011',
+    -     layerId: '00000000-0000-4000-8000-000000000901',
+    -     levelId: '4cecf457-e56f-48ae-a572-6b8fefb58c20',
+    -     points: [
+    -       [
+    -         500,
+    -         -1100
+    -       ],
+    -       [
+    -         3500,
+    -         -1100
+    -       ],
+    -       [
+    -         3500,
+    -         -400
+    -       ],
+    -       [
+    -         500,
+    -         -400
+    -       ]
+    -     ],
+    -     revision: 1
+    -   },
+    -   {
+    -     closed: false,
+    -     id: '00000000-0000-4000-8000-000000000012',
+    -     layerId: '00000000-0000-4000-8000-000000000901',
+    -     levelId: '4cecf457-e56f-48ae-a572-6b8fefb58c20',
+    -     points: [
+    -       [
+    -         500,
+    -         -2000
+    -       ],
+    -       [
+    -         1500,
+    -         -2200
+    -       ],
+    -       [
+    -         2500,
+    -         -2000
+    -       ]
+    -     ],
+    -     revision: 1
+    -   }
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      id: '00000000-0000-4000-8000-000000000011'
+      revision: 1
+      layerId: '00000000-0000-4000-8000-000000000901'
+      levelId: '4cecf457-e56f-48ae-a572-6b8fefb58c20'
+      points:
+        0:
+          0: 500
+          1: -1100
+        1:
+          0: 3500
+          1: -1100
+        2:
+          0: 3500
+          1: -400
+        3:
+          0: 500
+          1: -400
+      closed: true
+    1:
+      id: '00000000-0000-4000-8000-000000000012'
+      revision: 1
+      layerId: '00000000-0000-4000-8000-000000000901'
+      levelId: '4cecf457-e56f-48ae-a572-6b8fefb58c20'
+      points:
+        0:
+          0: 500
+          1: -2000
+        1:
+          0: 1500
+          1: -2200
+        2:
+          0: 2500
+          1: -2000
+      closed: false
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/issueSnapshots.test.ts:53:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.start (node:internal/test_runner/test:1242:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: an issue made on a design with no polylines, splines or layer table stores none of the three keys, so a plain issue is exactly what it was
+ok 2 - an issue made on a design with no polylines, splines or layer table stores none of the three keys, so a plain issue is exactly what it was
+  ---
+  duration_ms: 5.1194
+  type: 'test'
+  ...
+# Subtest: a re-created earlier issue shows exactly what was issued: its polyline and spline, and the objects of its hidden layer still hidden, whatever the live design has done since
+not ok 3 - a re-created earlier issue shows exactly what was issued: its polyline and spline, and the objects of its hidden layer still hidden, whatever the live design has done since
+  ---
+  duration_ms: 4.2814
+  type: 'test'
+  location: 'src\\studio\\architect\\issueSnapshots.test.ts:84:1'
+  failureType: 'testCodeFailure'
+  error: 'An object refers to a layer that is not in the design.'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateDrawingLayers (file:///C:/repos/xray-engine-w-editor/src/studio/architect/drawingLayers.ts:97:135)
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:301:3)
+    extractProjectModel (file:///C:/repos/xray-engine-w-editor/src/studio/architect/revisionDelta.ts:184:12)
+    issuedDrawing (file:///C:/repos/xray-engine-w-editor/src/studio/architect/issuedDrawing.ts:16:31)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/issueSnapshots.test.ts:92:20)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+  ...
+# Subtest: an issue recorded after objects could be put on layers but before the layer table was kept with an issue is refused with a sentence, not shown as if every layer were visible
+not ok 4 - an issue recorded after objects could be put on layers but before the layer table was kept with an issue is refused with a sentence, not shown as if every layer were visible
+  ---
+  duration_ms: 2.2319
+  type: 'test'
+  location: 'src\\studio\\architect\\issueSnapshots.test.ts:105:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /before the drawing layers were kept/. Input:
+    
+    'Error: An object refers to a layer that is not in the design.'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'An object refers to a layer that is not in the design.'
+  stack: |-
+    validateDrawingLayers (file:///C:/repos/xray-engine-w-editor/src/studio/architect/drawingLayers.ts:97:135)
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:301:3)
+    extractProjectModel (file:///C:/repos/xray-engine-w-editor/src/studio/architect/revisionDelta.ts:184:12)
+    issuedDrawing (file:///C:/repos/xray-engine-w-editor/src/studio/architect/issuedDrawing.ts:16:31)
+    file:///C:/repos/xray-engine-w-editor/src/studio/architect/issueSnapshots.test.ts:111:23
+    getActual (node:assert:611:5)
+    strict.throws (node:assert:759:24)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/issueSnapshots.test.ts:111:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/issueSnapshots.test.ts:111:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden
+not ok 5 - a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden
+  ---
+  duration_ms: 7.4252
+  type: 'test'
+  location: 'src\\studio\\architect\\issueSnapshots.test.ts:127:1'
+  failureType: 'testCodeFailure'
+  error: 'An object refers to a layer that is not in the design.'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateDrawingLayers (file:///C:/repos/xray-engine-w-editor/src/studio/architect/drawingLayers.ts:97:135)
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:301:3)
+    extractProjectModel (file:///C:/repos/xray-engine-w-editor/src/studio/architect/revisionDelta.ts:184:12)
+    compareDrawingRevisions (file:///C:/repos/xray-engine-w-editor/src/studio/architect/revisionDelta.ts:756:25)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/issueSnapshots.test.ts:140:18)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+  ...
+# Subtest: a layer renamed, locked or removed between two issues is a change of the layer and not of the objects on it
+not ok 6 - a layer renamed, locked or removed between two issues is a change of the layer and not of the objects on it
+  ---
+  duration_ms: 2.9037
+  type: 'test'
+  location: 'src\\studio\\architect\\issueSnapshots.test.ts:162:1'
+  failureType: 'testCodeFailure'
+  error: 'An object refers to a layer that is not in the design.'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateDrawingLayers (file:///C:/repos/xray-engine-w-editor/src/studio/architect/drawingLayers.ts:97:135)
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:301:3)
+    extractProjectModel (file:///C:/repos/xray-engine-w-editor/src/studio/architect/revisionDelta.ts:184:12)
+    compareDrawingRevisions (file:///C:/repos/xray-engine-w-editor/src/studio/architect/revisionDelta.ts:756:25)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/issueSnapshots.test.ts:169:18)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+  ...
+# Subtest: the delta says what changed in a polyline in a sentence, however many points it has
+not ok 7 - the delta says what changed in a polyline in a sentence, however many points it has
+  ---
+  duration_ms: 8.3541
+  type: 'test'
+  location: 'src\\studio\\architect\\issueSnapshots.test.ts:181:1'
+  failureType: 'testCodeFailure'
+  error: 'An object refers to a layer that is not in the design.'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateDrawingLayers (file:///C:/repos/xray-engine-w-editor/src/studio/architect/drawingLayers.ts:97:135)
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:301:3)
+    extractProjectModel (file:///C:/repos/xray-engine-w-editor/src/studio/architect/revisionDelta.ts:184:12)
+    compareDrawingRevisions (file:///C:/repos/xray-engine-w-editor/src/studio/architect/revisionDelta.ts:756:25)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/issueSnapshots.test.ts:189:29)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+  ...
+# Subtest: two issues of the same polylines, splines and layers report nothing about them, and plain designs report no comparison as unavailable for them
+not ok 8 - two issues of the same polylines, splines and layers report nothing about them, and plain designs report no comparison as unavailable for them
+  ---
+  duration_ms: 2.3194
+  type: 'test'
+  location: 'src\\studio\\architect\\issueSnapshots.test.ts:198:1'
+  failureType: 'testCodeFailure'
+  error: 'An object refers to a layer that is not in the design.'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateDrawingLayers (file:///C:/repos/xray-engine-w-editor/src/studio/architect/drawingLayers.ts:97:135)
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:301:3)
+    extractProjectModel (file:///C:/repos/xray-engine-w-editor/src/studio/architect/revisionDelta.ts:184:12)
+    compareDrawingRevisions (file:///C:/repos/xray-engine-w-editor/src/studio/architect/revisionDelta.ts:756:25)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/issueSnapshots.test.ts:203:16)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+  ...
+# Subtest: an object moved to another layer between two issues is reported with the layer names, in a wall as in a reference line
+not ok 9 - an object moved to another layer between two issues is reported with the layer names, in a wall as in a reference line
+  ---
+  duration_ms: 3.2668
+  type: 'test'
+  location: 'src\\studio\\architect\\issueSnapshots.test.ts:216:1'
+  failureType: 'testCodeFailure'
+  error: 'An object refers to a layer that is not in the design.'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateDrawingLayers (file:///C:/repos/xray-engine-w-editor/src/studio/architect/drawingLayers.ts:97:135)
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:301:3)
+    extractProjectModel (file:///C:/repos/xray-engine-w-editor/src/studio/architect/revisionDelta.ts:184:12)
+    compareDrawingRevisions (file:///C:/repos/xray-engine-w-editor/src/studio/architect/revisionDelta.ts:756:25)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/issueSnapshots.test.ts:224:18)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+  ...
+# Subtest: the issued-versus-model check differs when a polyline, a spline or a free dimension was added after the issue, or a layer was shown or hidden: it misses nothing a sheet prints
+not ok 10 - the issued-versus-model check differs when a polyline, a spline or a free dimension was added after the issue, or a layer was shown or hidden: it misses nothing a sheet prints
+  ---
+  duration_ms: 29.8823
+  type: 'test'
+  location: 'src\\studio\\architect\\issueSnapshots.test.ts:229:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    'agree' !== 'differ'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'differ'
+  actual: 'agree'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/issueSnapshots.test.ts:236:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 1
+# fail 9
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 366.8534
+

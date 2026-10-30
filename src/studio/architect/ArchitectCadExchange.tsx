@@ -9,6 +9,8 @@ import { dwgReport, dxfReport, ifcReport, lossSummary } from "./conversionReport
 import { ConversionReportDetails } from "./ConversionReportDetails";
 import { importPreview } from "./importPreview";
 import { ImportPreviewFigure } from "./ImportPreviewFigure";
+import { exportReferenceGeoJson, importReferenceGeoJson, type GeoJsonAnchor } from "./geoJsonExchange";
+import { GeoJsonExchangeControls } from "./GeoJsonExchangeControls";
 
 /** I-14: after an export, the notice names every loss the report detected and points at the full list. */
 const afterExport = (file: string, summary: string) => `Exported ${file}. ${summary} The full list is under What each export keeps and does not carry.`;
@@ -97,6 +99,7 @@ export function ArchitectCadExchange({
   onError: (message: string) => void;
 }) {
   const [status, setStatus] = useState<CadStatus>({ available: false });
+  const [busyLabel, setBusyLabel] = useState("Converting CAD…");
   const [busyOperation, setBusyOperation] = useState<ArchitectCadExchangeScope | null>(null);
   const [noticeState, setNoticeState] = useState<ProjectScoped<string> | null>(null);
   const [importDiagnosticsState, setImportDiagnosticsState] = useState<ProjectScoped<string[]> | null>(null);
@@ -180,6 +183,7 @@ export function ArchitectCadExchange({
   async function run(
     snapshot: ArchitectProject,
     task: (signal: AbortSignal, scope: ArchitectCadExchangeScope) => Promise<void>,
+    label = "Converting CAD…",
   ) {
     if (pending.current) return;
     const scope = createArchitectCadExchangeScope(snapshot, ++operationGeneration.current);
@@ -190,6 +194,7 @@ export function ArchitectCadExchange({
       pending.current = null;
       return;
     }
+    setBusyLabel(label);
     setBusyOperation(scope);
     writeNotice(scope, null);
     writeImportDiagnostics(scope, null);
@@ -216,6 +221,40 @@ export function ArchitectCadExchange({
   const busy = activeBusyOperation !== null;
   const notice = activeNotice?.value ?? "";
   const importDiagnostics = activeImportDiagnostics?.value ?? [];
+
+  function exportGeoJson(anchor: GeoJsonAnchor) {
+    const snapshot = project;
+    void run(snapshot, async (signal, scope) => {
+      assertOperationCurrent(scope, signal);
+      const geoJson = exportReferenceGeoJson(snapshot, anchor);
+      assertOperationCurrent(scope, signal);
+      download(geoJson, "architect-reference-lines.geojson", "application/geo+json");
+      logExport("architect-geojson", snapshot.id, "architect-reference-lines.geojson", snapshot.revision, geoJson);
+      writeNotice(scope, `Exported ${snapshot.lines.length} reference line(s) as anchored GeoJSON.`);
+    }, "Preparing GeoJSON…");
+  }
+
+  function importGeoJsonFile(file: File, targetOrigin: [number, number]) {
+    const snapshot = project;
+    void run(snapshot, async (signal, scope) => {
+      if (!file.size || file.size > 5 * 1024 * 1024)
+        throw Error("GeoJSON file is empty or exceeds 5 MB.");
+      const text = await file.text();
+      assertOperationCurrent(scope, signal);
+      const imported = importReferenceGeoJson(text, snapshot, targetOrigin);
+      assertOperationCurrent(scope, signal);
+      const count = imported.importedLines;
+      const message = `Add ${count} GeoJSON reference line${count === 1 ? "" : "s"} to the current design? Existing project content will be kept.`;
+      if (!(await confirm(message))) return;
+      assertOperationCurrent(scope, signal);
+      if (!operationIsCurrent(scope)) return;
+      onImport({
+        project: imported.project,
+        parametric: false,
+        warnings: [`Added ${count} GeoJSON reference line${count === 1 ? "" : "s"}.`, ...imported.warnings],
+      });
+    }, "Reading GeoJSON…");
+  }
 
   return (
     <footer className="arch-exchange">
@@ -369,10 +408,18 @@ export function ArchitectCadExchange({
       >
         Export IFC
       </button>
+      <GeoJsonExchangeControls
+        project={project}
+        disabled={busy}
+        onExport={exportGeoJson}
+        onImportFile={importGeoJsonFile}
+      />
       {busy && (
         <>
-          <span role="status">Converting CAD…</span>
-          <button onClick={() => pending.current?.controller.abort()}>Cancel CAD</button>
+          <span role="status">{busyLabel}</span>
+          <button onClick={() => pending.current?.controller.abort()}>
+            Cancel {busyLabel.includes("GeoJSON") ? "GeoJSON" : "CAD"}
+          </button>
         </>
       )}
       {notice && (
