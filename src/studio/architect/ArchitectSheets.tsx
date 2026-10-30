@@ -35,6 +35,7 @@ import "./sheetCallouts.css";
 import { referenceStatus } from "./sheetReferenceRules";
 import { lossSummary, pdfReport } from "./conversionReport";
 import { ConversionReportDetails } from "./ConversionReportDetails";
+import { assertArchitectExternalReferencesReady } from "./externalReferences.ts";
 
 type ArchitectSheetsScope = { projectId: string; revision: number; generation: number };
 type ProjectScoped<T> = { projectId: string; value: T };
@@ -353,6 +354,7 @@ export function ArchitectSheets({
           scope,
           operationIsCurrent,
           async () => {
+            await assertArchitectExternalReferencesReady(projectSnapshot);
             if (issueSnapshot && sheetId) return exportIssuedDrawingPdf(issueSnapshot, sheetId, { callouts: issuedCallouts(issueSnapshot, sheetId, projectSnapshot) });
             // D-12: the callouts placed on this sheet print in the PDF. If the saved record cannot be read, the sheet is exported without them and the person is told.
             const saved = savedCalloutData(projectSnapshot);
@@ -517,7 +519,8 @@ export function ArchitectSheets({
                       await exportArchitectSheetsInScope(
                         scope,
                         operationIsCurrent,
-                        () => {
+                        async () => {
+                          await assertArchitectExternalReferencesReady(projectSnapshot);
                           const saved = savedCalloutData(projectSnapshot);
                           calloutProblem = saved.problem;
                           return exportIssueSetPdf(projectSnapshot, reviewSnapshot, issuedAt, { references: saved.references, placements: saved.placements });
