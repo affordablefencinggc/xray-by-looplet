@@ -481,7 +481,7 @@ test("a wall divided at a tall opening keeps each corner, junction and other ope
     id: "opening-roller", name: "opening-roller", runId: "run-1", runName: "Wall run 1", widthM: 3, headM: 2.6, lintelM: 0.29, studHeightM: 2.565, wallHeightM: 2.7,
     sides: ["run-1-part-1", "run-1-part-2"], junctionsInside: 1,
   });
-  assert.match(notFramedThroughText(notFramedThrough[0]!, () => 12), /A wall meeting it inside its width was left out of the framing\./);
+  assert.match(notFramedThroughText(notFramedThrough[0]!, () => 12), /Another wall meets this one inside the opening's width; no junction studs were added there\./);
 
   // the same door at the very start of the wall: 50 mm before it is too short to frame
   const atStart = { ...run, openings: run.openings.map((o) => (o.id === "opening-roller" ? { ...o, atM: 0.05 } : o)) };

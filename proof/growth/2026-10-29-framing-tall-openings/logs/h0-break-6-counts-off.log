@@ -1,0 +1,50 @@
+✔ source-building contract accepts every generated timber-member category (9.4215ms)
+✔ the traced run keeps the source page and builds requests with the fixed framing rules (1.2911ms)
+✔ an opening the trace sized from its tag is framed with that head and sill (6.9842ms)
+✔ a window sill the framing rules cannot take is raised to 300 mm, and an opening with no tag keeps the head the trace assumed and no sill (0.7052ms)
+✔ a wall drawn at another angle is shown as traced and never framed, and the framing says how many were left (4.6153ms)
+✔ a scene of stacked floors is framed one floor at a time: each floor's walls stand on that floor, belong to its storey and never join the floor below (4.022ms)
+✔ a window or door head on an upper floor is measured from that floor, not from the ground (0.533ms)
+✔ a framed scene visibly contains both top members and alternating noggings linked to the original plan (1.4718ms)
+✔ a merged wall run keeps every contributing source wall reference on each generated member (2.8025ms)
+✔ a counted result with omitted geometry is refused instead of shown as an incomplete frame (0.6608ms)
+✔ a sheet with more walls than one framing request can carry is refused in plain words, before anything is sent (0.4409ms)
+✔ when no wall can be framed the message carries the engine's reason for each refusal, not just the fact (0.4859ms)
+✔ the over-limit message explains a plan line that counts more walls than the largest stud-size group (0.1961ms)
+✖ an opening whose head and lintel are taller than the wall is never sent: the wall is framed either side of it and the opening is named, with no refusal (no HTTP 422) (3.5199ms)
+✔ the browser's lintel table is the engine's: every row, the depth past the table, and the depth picked at and around each span (0.2275ms)
+✔ a wall divided at a tall opening keeps each corner, junction and other opening on the part it falls in, and a side with under 100 mm of wall is said, not framed (2.5823ms)
+✔ when no wall can be framed the error is the final kind, so the screen can leave out a Retry that cannot help (0.5562ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 16
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 212.28
+
+✖ failing tests:
+
+test at src\studio\traceFraming.test.ts:414:1
+✖ an opening whose head and lintel are taller than the wall is never sent: the wall is framed either side of it and the opening is named, with no refusal (no HTTP 422) (3.5199ms)
+  AssertionError [ERR_ASSERTION]: the counts said are the parts built either side
+  + actual - expected
+  
+    [
+  +   18,
+  +   26
+  -   17,
+  -   25
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-plan/src/studio/traceFraming.test.ts:454:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 18, 26 ],
+    expected: [ 17, 25 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -413,7 +413,9 @@ export function notFramedThroughText(item: OpeningNotFramedThrough, partsOf: (wa
   const either = sides.every((parts) => typeof parts === "number" && parts > 0)
     ? `The wall is framed either side of it (${count(sides[0]!)} on one side and ${sides[1]} on the other)`
     : `The wall is framed either side of it where it can be: ${said[0]} on one side and ${said[1]} on the other`;
-  const inside = item.junctionsInside ? ` ${item.junctionsInside === 1 ? "A wall meeting it inside its width was" : `${item.junctionsInside} walls meeting it inside its width were`} left out of the framing.` : "";
+  const inside = item.junctionsInside
+    ? ` ${item.junctionsInside === 1 ? "Another wall meets this one" : `${item.junctionsInside} other walls meet this one`} inside the opening's width; no junction studs were added there.`
+    : "";
   return `Opening ${item.name} (${item.id}, ${metres(item.widthM)} wide) in ${item.runName} was not framed through: its head is ${mm(item.headM)} and the ${mm(item.lintelM)} lintel a ${metres(item.widthM)} opening takes would reach ${mm(reach)}, above the ${mm(item.studHeightM)} studs of the ${mm(item.wallHeightM)} wall. ` +
     `${either}; the wall height and the roof stay as traced.${inside}`;
 }
