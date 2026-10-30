@@ -1,0 +1,69 @@
+Issue snapshots and the revision delta (with the C-06 Isolate journey): gate results on the branch tip (plain text, real numbers)
+
+Branch: feature/editor-isolate-snapshots in C:\repos\xray-engine-w-editor
+Based on: 7ffa125d3 (the integration tip of wave 28, which holds the first delivery's tip 2c43c53a3).
+Code commit: 3177f625798645831d0f025a91108f5d1a0448bb. It is the only source commit of this branch: 5 files under src, +362 -7 against 7ffa125d3
+  (annotationDelta.ts, issueHistory.ts, revisionDelta.ts, src/studio/consistency.ts, and the new suite src/studio/architect/issueSnapshots.test.ts). Nothing under engine/python changed.
+Other commits: f4797a73c (proof only: the C-06 Isolate and Show all journey) and the proof commit(s) that hold this package.
+Tip when the gates ran: 3177f6257, no uncommitted change in the tracked tree.
+Machine run: 2026-10-30 10:11 to 10:13 Brisbane, Windows 11, node v24.19.0, npm 11.17.0, tsc 5.9.3. Nothing was installed.
+The raw output of steps 1 to 6 is in tests/gates/ and the step-by-step log in tests/run-log.txt.
+
+1. node --experimental-strip-types --test src/studio/architect/*.test.ts
+   641 tests, 641 pass, 0 fail, 0 cancelled, 0 skipped.
+   One suite is new: issueSnapshots.test.ts, 10 tests (written first: 9 of the 10 went red on the previous code, the tenth guards a plain issue). No existing test file was edited.
+
+2. node scripts/run-src-tests.mjs
+   exit 0. 14 batches. 5602 tests, 5601 pass, 0 fail, 1 skipped (the existing "real Python bridge ..." test, as before).
+   The new suite is NOT in scripts/src-test-files.json on this branch (the chief registers it). For this run it was added to the manifest (544 files) and the manifest was put back
+   from HEAD afterwards (git shows it unchanged).
+
+3. node node_modules/typescript/bin/tsc --noEmit
+   exit 0, no output.
+
+4. npm run build
+   exit 0.
+
+5. Planning suites (assessment, audit-crosswalk, audit-reference-lock, evidence-paths, industry-work/coordination)
+   34 tests, 34 pass, 0 fail.
+
+6. node scripts/proof-expiry.mjs --register
+   20 verified rows: 20 current, 0 expired, 0 unpinned.
+   53 ticked rows outside the pricing-rows package: 51 current, 2 expired: D-13 (changed since 07a71cc8: issueHistory.ts) and D-15 (changed since c34ff1db: revisionDelta.ts). tests/newly-expired.txt
+   (tests/newly-expired.mjs 7ffa125d3): neither was expired at 7ffa125d3, so both are newly expired by this branch. They are re-run in this delivery (item 11).
+   No ticked row lists src/studio/consistency.ts, annotationDelta.ts, issuedDrawing.ts or the new suite, so nothing else expires and no further row needed a re-run for consistency.ts.
+   38 partial rows with a pinned proof: 2 fresh, 36 stale. This branch makes no partial row newly stale: the one whose list names a file this branch changed (Q-10, issueHistory.ts) had all
+   five of its changed files already changed at 7ffa125d3.
+
+7. Python engine suite
+   NOT RUN: no file under engine/python changed.
+
+8. Deliberate breaks of the code (tests/red-mutations.mjs; each break matches its target exactly once, is applied, the suites run, the file is restored)
+   35 breaks of what an issue freezes, how a re-created issue and a delta read it back, the delta's drafting comparison and the issued-versus-model check: 35 turn a test red, none is missed.
+   The suites run per break: issueSnapshots, issuedDrawing, annotationDelta, revisionDelta, revisionDeltaIssues and exportLog (58 tests, all green before and after).
+   Two of my own tests were found too weak by planning the breaks (the copy check mutated the wrong object, the refusal was only tested through a wall, an empty new layer was untested) and were
+   strengthened before the run.
+
+9. Red first against the previous code (tests/prior-code-check.mjs 7ffa125d3: the 4 existing source files this branch changed are put back as the base has them, the new suite stays)
+   9 of 10 tests red, 1 green (the plain-issue guard); restored, 10 pass. The red output also showed the defect was worse than the register note: for any design with an object on a layer, re-creating
+   an earlier issue and comparing two revisions threw "An object refers to a layer that is not in the design."
+
+10. Browser journeys (headless Chromium, Playwright, real pointer events and typing, own dev server on port 8127 from this clone, restarted after the last source edit; each scenario in its own context)
+    C-06 Isolate and Show all layers (proof/growth/2026-10-30-c06-isolate-show-all/, commit f4797a73c): 54 checks, 0 browser errors, red against two breaks (Isolate keeping General shown fails 6 checks,
+    Show all also unlocking fails 3, at both sizes). No source file had changed.
+    Issue snapshots (proof/growth/2026-10-30-issue-snapshots/browser/snapshots.mjs) at code commit 3177f6257, tracked tree clean: 44 checks (recreate 11 + 11, delta 11 + 11), 0 browser errors.
+    Red: five breaks, each caught at both sizes (the issue not keeping the polylines: 2 checks fail; not keeping the layer table: 5 fail; a re-created issue showing every layer: 1 fails; the delta not
+    comparing polylines: 3 fail; not reporting a layer shown or hidden: 3 fail). The source tree was clean after every red run.
+    Every capture of both journeys was opened and read at both sizes (8 and 6).
+
+11. The re-runs of the two newly expired rows, harnesses copied unchanged from the previous re-runs (cmp shows them byte for byte equal), against the restarted dev server at 3177f6257 with a clean tree
+    (proof/growth/2026-10-30-w-editor-reprove-<row>/):
+      D-13 exit 0 "D-13 acceptance passed at desktop-1280x800 and tablet-834x1112."
+      D-15 exit 0 "D-15 acceptance passed at desktop-1280x800 and tablet-834x1112."
+    Evidence JSON of each compared with the previous run (times, hosts, random ids, dates and PDF font subset tags dropped): no difference.
+    Captures compared pixel by pixel with the previous run's: D-15 all 14 identical; D-13 16 of 18 identical, the other two (tablet 06 and 08) differ by a 20 px page scroll offset only and their sheet
+    region is pixel-identical once it is taken out. I opened desktop 06 and tablet 06 of D-13 (new and previous) and desktop 02 and tablet 03 of D-15; the rest are identical to captures read earlier.
+
+12. NOT run, NOT claimed
+    No native build, no installed-app run, no hardware; no multi-monitor or touch run (tablet means an 834x1112 headless window with a mouse pointer); the issued-versus-model check is covered by unit tests
+    and breaks, but the Checks panel that shows it was not driven in a browser; no DWG translator; no Jev review (pending; nothing here claims approval).
