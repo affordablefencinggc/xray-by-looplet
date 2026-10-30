@@ -1,0 +1,17 @@
+SAME   E-13 example, target AUD: AUD 1574.06 (1283 bytes of JSON)
+SAME   E-13 example, no target: AUD 1210.81, USD 242.17 (1832 bytes of JSON)
+SAME   no conversion recorded, target AUD: AUD 1164.24, USD 232.85 (1938 bytes of JSON)
+SAME   tax included: AUD 116.43 (931 bytes of JSON)
+SAME   tax included and excluded in one currency: AUD 116.43, AUD 349.27 (1811 bytes of JSON)
+SAME   E-15 fixed, time-related and percent items: AUD 5689.23 (1761 bytes of JSON)
+SAME   E-15 USD item converted: AUD 2447.24 (1746 bytes of JSON)
+SAME   three decimals throughout, converted to three: AUD 1.789 (1221 bytes of JSON)
+SAME   four decimals only: AUD 0.0050 (887 bytes of JSON)
+SAME   zero decimals only: JPY 528 (855 bytes of JSON)
+SAME   E-11 scenario comparison with an option (4481 bytes of JSON)
+
+11 of 11 single-precision cases are byte for byte the same before (28cd4e335) and after.
+
+Finding 12 input (AUD 0.005 x 1 kept to 3 dp; fixed preliminary AUD 0.01; both tax excluded 10%):
+  before: AUD 3 dp: net 0.005, tax 0.001, total 0.006 | AUD 2 dp: net 0.01, tax 0.00, total 0.01
+  after:  AUD 3 dp: net 0.015, tax 0.002, total 0.017

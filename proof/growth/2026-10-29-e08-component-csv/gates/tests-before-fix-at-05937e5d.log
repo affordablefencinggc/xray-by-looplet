@@ -1,0 +1,28 @@
+ok plant, yield and labour hours reach the CSV, the PDF audit trail and the reopened package (617.5698ms)
+ok E-08: each assembly component reaches the PDF audit trail with its source and its own net (423.6214ms)
+not ok E-08: each assembly component has its own CSV columns, matching its build-up line and source (197.1164ms)
+not ok E-08: an assembly package exported before the component columns still reopens; a changed component figure does not (265.8739ms)
+# tests 4
+# suites 0
+# pass 2
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2018.9977
+
+not ok failing tests:
+
+test at src\studio\industries\quantity-surveying\qsBuildUpExport.test.ts:144:1
+not ok E-08: each assembly component has its own CSV columns, matching its build-up line and source (197.1164ms)
+  TypeError: qsAssemblyCsvColumns is not a function or its return value is not iterable
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/industries/quantity-surveying/qsBuildUpExport.test.ts:147:90)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\quantity-surveying\qsBuildUpExport.test.ts:160:1
+not ok E-08: an assembly package exported before the component columns still reopens; a changed component figure does not (265.8739ms)
+  TypeError: qsAssemblyCsvColumns is not a function
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/industries/quantity-surveying/qsBuildUpExport.test.ts:162:52)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)

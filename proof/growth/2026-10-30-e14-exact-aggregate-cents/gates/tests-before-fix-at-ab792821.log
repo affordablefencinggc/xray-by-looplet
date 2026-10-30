@@ -1,0 +1,48 @@
+ok the baseline is the sealed total and cost-to-complete starts equal to it (20.1726ms)
+ok approved variations and costs reconcile: cost-to-complete is the approved total minus cost to date (14.0466ms)
+ok an issued quote is byte-identical after a variation, a decision and a cost are added (4.3934ms)
+ok each event references the quote's hash and the events are append-only through persistence (7.3141ms)
+ok a variation is decided once, and only a proposed one can be decided (5.3207ms)
+ok only an intact sealed quote can be a baseline (3.2135ms)
+ok every input is typed and sourced: label, reason, source, decider, amount and date are required and bounded (13.3501ms)
+ok spending beyond the approved total is flagged as an overrun with a negative cost-to-complete (2.5995ms)
+ok a sealed quote with several currencies needs an explicit currency, which must exist (2.5028ms)
+ok the independent check catches a tampered reconciliation (2.1532ms)
+ok a sealed quote with two tax groups in one currency measures against both: 1650.00 + 3000.00 = 4650.00, with the parts listed (4.8753ms)
+ok the independent check refuses an original budget that is not the sum of its listed parts (1.4413ms)
+ok the cost control panel shows the parts of an original budget made of several tax groups (0.9737ms)
+ok J-09: a proposed variation is outside the approved total until a named decision; a rejected one never enters (4.6574ms)
+ok J-09: a stored record cannot smuggle an approval in: a decision without its proposal, a decision before its proposal, a second decision, or a decision citing another quote's hash is refused when the library is read (3.5578ms)
+ok E-14 forecast: forecast final cost is the cost to date plus the estimate to complete, and the variance is against the approved total (5.1096ms)
+ok E-14 forecast: the latest forecast counts and earlier ones are kept; a cost recorded after it is flagged, not counted twice (5.0846ms)
+ok E-14 forecast: every figure is typed and sourced; zero to complete is allowed; the record cites the quote and survives a reload (7.2341ms)
+ok E-14 forecast: the independent check catches a tampered forecast (4.1983ms)
+ok E-14 forecast: the cost control panel records a forecast and shows the forecast final cost and its variance (0.4357ms)
+x Codex A finding 14: aggregate cents above Number.MAX_SAFE_INTEGER stay exact (91 costs of AUD 999999999999.99, then a forecast of 0 to complete) (89.923ms)
+# tests 21
+# suites 0
+# pass 20
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 762.7119
+
+x failing tests:
+
+test at src\studio\pricing\costControl.test.ts:322:1
+x Codex A finding 14: aggregate cents above Number.MAX_SAFE_INTEGER stay exact (91 costs of AUD 999999999999.99, then a forecast of 0 to complete) (89.923ms)
+  AssertionError [ERR_ASSERTION]: the schema-valid reconciliation reconciles
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/pricing/costControl.test.ts:330:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

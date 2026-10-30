@@ -1,0 +1,317 @@
+{
+  "schema": "xray.e15-one-group-precision/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "green",
+  "startedAt": "2026-10-30T01:36:44.019Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "priceSheet": {
+      "path": "proof/growth/2026-10-30-e15-one-group-precision/fixtures/aud-three-decimals.csv",
+      "sha256": "e3473536000d3b354cfafc4652f8df7f6f34f0b57e945a473a0363fa591b6439"
+    }
+  },
+  "source": {
+    "commit": "41b001027488b823e73c956c7bf5e999c327c21f",
+    "subject": "test(quote PDF): a wrapped breakdown label is never split from its amount or drawn under the bottom margin wherever the breakdown meets a page end (1 to 40 measured lines move a two-line and a three-line label through every offset; with the page-end room not reserved the label runs under the margin at 28 lines) # checkpoint: quote-pdf-label-wrap-h0c",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "the-review-shows-one-aud-group",
+              "pass": true,
+              "text": "[[[\"Subtotal AUD\",\"0.005\"],[\"Preliminaries and site allowances\",\"0.010\"],[\"of which: Site sign allowance (fixed)\",\"0.01\"],[\"Escalation\",\"+0.000\"],[\"Discount 0%\",\"+0.000\"],[\"Contingency 0%\",\"+0.000\"],[\"Margin 0%\",\"+0.000\"],[\"Tax 10% (once, on the final net)\",\"+0.002\"],[\"Total AUD\",\"0.017\"]]]"
+            },
+            {
+              "id": "the-draft-pdf-prints-one-group-and-total-0.017",
+              "pass": true,
+              "text": "Estimate - draft, not yet approved Subtotal AUD 0.005 Preliminaries and site allowances AUD 0.010 of which: Site sign allowance (fixed) AUD 0.01 Tax 10% (once, on the final net) AUD +0.002 Total AUD 0.017 "
+            },
+            {
+              "id": "the-sealed-quote-holds-one-group-and-verifies",
+              "pass": true,
+              "text": "[[[\"Subtotal AUD\",\"0.005\"],[\"Preliminaries and site allowances\",\"0.010\"],[\"of which: Site sign allowance (fixed)\",\"0.01\"],[\"Escalation\",\"+0.000\"],[\"Discount 0%\",\"+0.000\"],[\"Contingency 0%\",\"+0.000\"],[\"Margin 0%\",\"+0.000\"],[\"Tax 10% (once, on the final net)\",\"+0.002\"],[\"Total AUD\",\"0.017\"]]] | Seal verified: the content still matches its hash and the total reconciles."
+            },
+            {
+              "id": "the-issued-pdf-prints-one-group-and-total-0.017",
+              "pass": true,
+              "text": "Approved estimate - Rev A Subtotal AUD 0.005 Preliminaries and site allowances AUD 0.010 of which: Site sign allowance (fixed) AUD 0.01 Tax 10% (once, on the final net) AUD +0.002 Total AUD 0.017 "
+            },
+            {
+              "id": "after-a-reload-the-seal-verifies",
+              "pass": true,
+              "text": "[[[\"Subtotal AUD\",\"0.005\"],[\"Preliminaries and site allowances\",\"0.010\"],[\"of which: Site sign allowance (fixed)\",\"0.01\"],[\"Escalation\",\"+0.000\"],[\"Discount 0%\",\"+0.000\"],[\"Contingency 0%\",\"+0.000\"],[\"Margin 0%\",\"+0.000\"],[\"Tax 10% (once, on the final net)\",\"+0.002\"],[\"Total AUD\",\"0.017\"]]] | Seal verified: the content still matches its hash and the total reconciles."
+            },
+            {
+              "id": "no-browser-errors",
+              "pass": true,
+              "text": "none"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "the-review-shows-one-aud-group",
+              "pass": true,
+              "text": "[[[\"Subtotal AUD\",\"0.005\"],[\"Preliminaries and site allowances\",\"0.010\"],[\"of which: Site sign allowance (fixed)\",\"0.01\"],[\"Escalation\",\"+0.000\"],[\"Discount 0%\",\"+0.000\"],[\"Contingency 0%\",\"+0.000\"],[\"Margin 0%\",\"+0.000\"],[\"Tax 10% (once, on the final net)\",\"+0.002\"],[\"Total AUD\",\"0.017\"]]]"
+            },
+            {
+              "id": "the-draft-pdf-prints-one-group-and-total-0.017",
+              "pass": true,
+              "text": "Estimate - draft, not yet approved Subtotal AUD 0.005 Preliminaries and site allowances AUD 0.010 of which: Site sign allowance (fixed) AUD 0.01 Tax 10% (once, on the final net) AUD +0.002 Total AUD 0.017 "
+            },
+            {
+              "id": "the-sealed-quote-holds-one-group-and-verifies",
+              "pass": true,
+              "text": "[[[\"Subtotal AUD\",\"0.005\"],[\"Preliminaries and site allowances\",\"0.010\"],[\"of which: Site sign allowance (fixed)\",\"0.01\"],[\"Escalation\",\"+0.000\"],[\"Discount 0%\",\"+0.000\"],[\"Contingency 0%\",\"+0.000\"],[\"Margin 0%\",\"+0.000\"],[\"Tax 10% (once, on the final net)\",\"+0.002\"],[\"Total AUD\",\"0.017\"]]] | Seal verified: the content still matches its hash and the total reconciles."
+            },
+            {
+              "id": "the-issued-pdf-prints-one-group-and-total-0.017",
+              "pass": true,
+              "text": "Approved estimate - Rev A Subtotal AUD 0.005 Preliminaries and site allowances AUD 0.010 of which: Site sign allowance (fixed) AUD 0.01 Tax 10% (once, on the final net) AUD +0.002 Total AUD 0.017 "
+            },
+            {
+              "id": "after-a-reload-the-seal-verifies",
+              "pass": true,
+              "text": "[[[\"Subtotal AUD\",\"0.005\"],[\"Preliminaries and site allowances\",\"0.010\"],[\"of which: Site sign allowance (fixed)\",\"0.01\"],[\"Escalation\",\"+0.000\"],[\"Discount 0%\",\"+0.000\"],[\"Contingency 0%\",\"+0.000\"],[\"Margin 0%\",\"+0.000\"],[\"Tax 10% (once, on the final net)\",\"+0.002\"],[\"Total AUD\",\"0.017\"]]] | Seal verified: the content still matches its hash and the total reconciles."
+            },
+            {
+              "id": "no-browser-errors",
+              "pass": true,
+              "text": "none"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "viewport": "desktop-1280x800",
+      "name": "Q-F12-draft-quote.pdf",
+      "bytes": 27288,
+      "sha256": "bef7d1c47b11fe53180d4214d6f7babcc663ec26e39ac86a86293a2fe6e59653",
+      "saved": "runs/desktop-1280x800/Q-F12-draft-quote.pdf"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "name": "Q-F12-issued-quote.pdf",
+      "bytes": 30102,
+      "sha256": "d9d2952c9fc69e4d37101616b499a81424fa7933c16c3f113331773c453eff85",
+      "saved": "runs/desktop-1280x800/Q-F12-issued-quote.pdf"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "name": "Q-F12-draft-quote.pdf",
+      "bytes": 27289,
+      "sha256": "62b0b0d38c36b715043a86473b3f5791a9c5e3d1a3b5e0579e192d10ae0cdf7f",
+      "saved": "runs/tablet-834x1112/Q-F12-draft-quote.pdf"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "name": "Q-F12-issued-quote.pdf",
+      "bytes": 30110,
+      "sha256": "7c817a57b7cb77db5e87fa29bb92bb0f18ce41b4096b740a7dac498e7e845de5",
+      "saved": "runs/tablet-834x1112/Q-F12-issued-quote.pdf"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "Review quote for issue: the estimate breakdown for the AUD 0.005 line kept to three decimals and the AUD 0.01 preliminary",
+      "file": "runs/desktop-1280x800/01-review-one-group.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 119649,
+      "sha256": "b23d81be691e8eb8c8a1e2f0b492700119152d4cdb7f2fd24f73727bf720596b"
+    },
+    {
+      "kind": "the draft quote PDF, page 1, drawn with pdf.js: the estimate breakdown",
+      "file": "runs/desktop-1280x800/02-draft-pdf-page-1.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 83794,
+      "sha256": "1df60c9fd77106cfba8e26faed87ee406c120417031b7233ff0ef83c13bcb169"
+    },
+    {
+      "kind": "the sealed approval: one AUD breakdown, Total 0.017, Seal verified",
+      "file": "runs/desktop-1280x800/03-sealed-one-group.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 123034,
+      "sha256": "317e748833874bf0bce1213340782d2572e65c518b2656f3560f8eaccad87b77"
+    },
+    {
+      "kind": "the issued quote PDF, page 1, drawn with pdf.js: Approved estimate - Rev A with the one AUD group",
+      "file": "runs/desktop-1280x800/04-issued-pdf-page-1.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 111921,
+      "sha256": "d5799c1eb23532a466e48dcf593e612df64fc5a60bad80d62fb0cf0d89b13060"
+    },
+    {
+      "kind": "Review quote for issue: the estimate breakdown for the AUD 0.005 line kept to three decimals and the AUD 0.01 preliminary",
+      "file": "runs/tablet-834x1112/01-review-one-group.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 80907,
+      "sha256": "e79d34605beb0150d1570b43c5efb6b5049757c053e7a005bfe89376fcfc286b"
+    },
+    {
+      "kind": "the draft quote PDF, page 1, drawn with pdf.js: the estimate breakdown",
+      "file": "runs/tablet-834x1112/02-draft-pdf-page-1.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 44030,
+      "sha256": "a5f67facbc2b4787955322c01affe54e6c3f02e0b0d0aa8774511f565da1ad75"
+    },
+    {
+      "kind": "the sealed approval: one AUD breakdown, Total 0.017, Seal verified",
+      "file": "runs/tablet-834x1112/03-sealed-one-group.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 88307,
+      "sha256": "12bf61fabd0a6ffe8128d5cc070cb4777d1ace88883d050c82716c7265090afa"
+    },
+    {
+      "kind": "the issued quote PDF, page 1, drawn with pdf.js: Approved estimate - Rev A with the one AUD group",
+      "file": "runs/tablet-834x1112/04-issued-pdf-page-1.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 61101,
+      "sha256": "4fe25f2d85d1128c99cb1842e9b63d49e01f61ad5252f4289484607a28891c8d"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "the-review-shows-one-aud-group",
+          "pass": true,
+          "text": "[[[\"Subtotal AUD\",\"0.005\"],[\"Preliminaries and site allowances\",\"0.010\"],[\"of which: Site sign allowance (fixed)\",\"0.01\"],[\"Escalation\",\"+0.000\"],[\"Discount 0%\",\"+0.000\"],[\"Contingency 0%\",\"+0.000\"],[\"Margin 0%\",\"+0.000\"],[\"Tax 10% (once, on the final net)\",\"+0.002\"],[\"Total AUD\",\"0.017\"]]]"
+        },
+        {
+          "id": "the-draft-pdf-prints-one-group-and-total-0.017",
+          "pass": true,
+          "text": "Estimate - draft, not yet approved Subtotal AUD 0.005 Preliminaries and site allowances AUD 0.010 of which: Site sign allowance (fixed) AUD 0.01 Tax 10% (once, on the final net) AUD +0.002 Total AUD 0.017 "
+        },
+        {
+          "id": "the-sealed-quote-holds-one-group-and-verifies",
+          "pass": true,
+          "text": "[[[\"Subtotal AUD\",\"0.005\"],[\"Preliminaries and site allowances\",\"0.010\"],[\"of which: Site sign allowance (fixed)\",\"0.01\"],[\"Escalation\",\"+0.000\"],[\"Discount 0%\",\"+0.000\"],[\"Contingency 0%\",\"+0.000\"],[\"Margin 0%\",\"+0.000\"],[\"Tax 10% (once, on the final net)\",\"+0.002\"],[\"Total AUD\",\"0.017\"]]] | Seal verified: the content still matches its hash and the total reconciles."
+        },
+        {
+          "id": "the-issued-pdf-prints-one-group-and-total-0.017",
+          "pass": true,
+          "text": "Approved estimate - Rev A Subtotal AUD 0.005 Preliminaries and site allowances AUD 0.010 of which: Site sign allowance (fixed) AUD 0.01 Tax 10% (once, on the final net) AUD +0.002 Total AUD 0.017 "
+        },
+        {
+          "id": "after-a-reload-the-seal-verifies",
+          "pass": true,
+          "text": "[[[\"Subtotal AUD\",\"0.005\"],[\"Preliminaries and site allowances\",\"0.010\"],[\"of which: Site sign allowance (fixed)\",\"0.01\"],[\"Escalation\",\"+0.000\"],[\"Discount 0%\",\"+0.000\"],[\"Contingency 0%\",\"+0.000\"],[\"Margin 0%\",\"+0.000\"],[\"Tax 10% (once, on the final net)\",\"+0.002\"],[\"Total AUD\",\"0.017\"]]] | Seal verified: the content still matches its hash and the total reconciles."
+        },
+        {
+          "id": "no-browser-errors",
+          "pass": true,
+          "text": "none"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "the-review-shows-one-aud-group",
+          "pass": true,
+          "text": "[[[\"Subtotal AUD\",\"0.005\"],[\"Preliminaries and site allowances\",\"0.010\"],[\"of which: Site sign allowance (fixed)\",\"0.01\"],[\"Escalation\",\"+0.000\"],[\"Discount 0%\",\"+0.000\"],[\"Contingency 0%\",\"+0.000\"],[\"Margin 0%\",\"+0.000\"],[\"Tax 10% (once, on the final net)\",\"+0.002\"],[\"Total AUD\",\"0.017\"]]]"
+        },
+        {
+          "id": "the-draft-pdf-prints-one-group-and-total-0.017",
+          "pass": true,
+          "text": "Estimate - draft, not yet approved Subtotal AUD 0.005 Preliminaries and site allowances AUD 0.010 of which: Site sign allowance (fixed) AUD 0.01 Tax 10% (once, on the final net) AUD +0.002 Total AUD 0.017 "
+        },
+        {
+          "id": "the-sealed-quote-holds-one-group-and-verifies",
+          "pass": true,
+          "text": "[[[\"Subtotal AUD\",\"0.005\"],[\"Preliminaries and site allowances\",\"0.010\"],[\"of which: Site sign allowance (fixed)\",\"0.01\"],[\"Escalation\",\"+0.000\"],[\"Discount 0%\",\"+0.000\"],[\"Contingency 0%\",\"+0.000\"],[\"Margin 0%\",\"+0.000\"],[\"Tax 10% (once, on the final net)\",\"+0.002\"],[\"Total AUD\",\"0.017\"]]] | Seal verified: the content still matches its hash and the total reconciles."
+        },
+        {
+          "id": "the-issued-pdf-prints-one-group-and-total-0.017",
+          "pass": true,
+          "text": "Approved estimate - Rev A Subtotal AUD 0.005 Preliminaries and site allowances AUD 0.010 of which: Site sign allowance (fixed) AUD 0.01 Tax 10% (once, on the final net) AUD +0.002 Total AUD 0.017 "
+        },
+        {
+          "id": "after-a-reload-the-seal-verifies",
+          "pass": true,
+          "text": "[[[\"Subtotal AUD\",\"0.005\"],[\"Preliminaries and site allowances\",\"0.010\"],[\"of which: Site sign allowance (fixed)\",\"0.01\"],[\"Escalation\",\"+0.000\"],[\"Discount 0%\",\"+0.000\"],[\"Contingency 0%\",\"+0.000\"],[\"Margin 0%\",\"+0.000\"],[\"Tax 10% (once, on the final net)\",\"+0.002\"],[\"Total AUD\",\"0.017\"]]] | Seal verified: the content still matches its hash and the total reconciles."
+        },
+        {
+          "id": "no-browser-errors",
+          "pass": true,
+          "text": "none"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-30T01:37:36.581Z"
+}
