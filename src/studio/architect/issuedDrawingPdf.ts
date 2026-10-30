@@ -4,12 +4,13 @@ import { issuedDrawing } from "./issuedDrawing.ts";
 import { exportDrawingPdf } from "./sheets.ts";
 import { fitTextMeasured } from "./titleBlock.ts";
 import { textKit } from "./pdfFonts.ts";
+import type { Callout } from "./sheetCallouts.ts";
 
 /** Recreates a saved issue; never represents these bytes as the original issued file. */
-export async function exportIssuedDrawingPdf(issue: IssueRecord, sheetId: string) {
+export async function exportIssuedDrawingPdf(issue: IssueRecord, sheetId: string, options: { callouts?: Callout[] } = {}) {
   const model = issuedDrawing(issue, sheetId);
   const sheet = issue.sheets.find(sheet => sheet.sheetId === sheetId)!;
-  const document = await PDFDocument.load(await exportDrawingPdf(model));
+  const document = await PDFDocument.load(await exportDrawingPdf(model, { callouts: options.callouts }));
   const page = document.getPage(0), kit = await textKit(document, { bold: true, key: `issued|${issue.id}|${sheetId}` });
   const superseded = sheet.status === "superseded", mm = 72 / 25.4;
   const status = superseded ? "SUPERSEDED" : "HISTORICAL ISSUE";

@@ -26,6 +26,7 @@ import { PlotStylesPanel } from "./PlotStylesPanel";
 import { SheetCalloutPlacer } from "./SheetCalloutPlacer";
 import { activeSheetCallouts, savedCalloutData, useSheetCallouts } from "./useSheetCallouts";
 import { migrateLegacyReferences } from "./sheetReferenceRules";
+import { issuedCallouts } from "./issuedCallouts";
 import { clampCalloutPlacements, placeCallout, placementRefusal } from "./sheetCalloutPlacements";
 import { calloutGlyph } from "./sheetCallouts";
 import { activatesCallout, calloutAriaLabel } from "./sheetCalloutAccess";
@@ -217,7 +218,7 @@ export function ArchitectSheets({
     if (result.problem) { setReferenceNotice(result.problem); return; }
     if (result.moved > 0 && onChange(result.project)) setReferenceNotice(`${result.moved} cross-sheet reference${result.moved === 1 ? " that was" : "s that were"} saved in this browser ${result.moved === 1 ? "was" : "were"} moved into the design.`);
   }, [p, disabled, onChange]);
-  const previewCallouts = inspectingSheet ? [] : activeSheetCallouts(p, calloutData);
+  const previewCallouts = inspectingSheet ? issuedCallouts(inspectingIssue!, inspectingSheet.sheetId, p) : activeSheetCallouts(p, calloutData);
 
   function operationIsCurrent(scope: ArchitectSheetsScope) {
     return architectSheetsScopeIsCurrent(
@@ -316,7 +317,7 @@ export function ArchitectSheets({
   function openCallout(c: { referenceId: string; label: string; state: string; toSheetId: string; toIssueId: string | null }) {
     if (c.state === "unavailable") {
       // The same targets the Open button of the reference list is disabled for: say why, do not pretend to open them.
-      const ref = calloutData.references.find((r) => r.id === c.referenceId);
+      const ref = (inspectingIssue?.snapshot?.sheetReferences ?? calloutData.references).find((r) => r.id === c.referenceId);
       setNotice(""); setFailure(`${c.label} cannot be opened. ${ref ? referenceStatus(p, ref).text : ""}`.trim());
       return;
     }
@@ -344,7 +345,7 @@ export function ArchitectSheets({
           scope,
           operationIsCurrent,
           async () => {
-            if (issueSnapshot && sheetId) return exportIssuedDrawingPdf(issueSnapshot, sheetId);
+            if (issueSnapshot && sheetId) return exportIssuedDrawingPdf(issueSnapshot, sheetId, { callouts: issuedCallouts(issueSnapshot, sheetId, projectSnapshot) });
             // D-12: the callouts placed on this sheet print in the PDF. If the saved record cannot be read, the sheet is exported without them and the person is told.
             const saved = savedCalloutData(projectSnapshot);
             const callouts = activeSheetCallouts(projectSnapshot, saved);

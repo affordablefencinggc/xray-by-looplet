@@ -10,6 +10,7 @@ import {
 import { sha256Hex } from "./designedScene.ts";
 import { plotStylesSchema } from "./plotStyles.ts";
 import { drawingLayerSchema } from "./drawingLayers.ts";
+import { sheetReferenceSchema } from "./sheetReferenceSchema.ts";
 
 /**
  * D-09: Drawing revisions and supersession.
@@ -74,6 +75,12 @@ export const projectGeometrySnapshotSchema = z
     drawingLayers: z.array(drawingLayerSchema).min(1).max(100).optional(),
     /** C-13: the plot styles the sheets were issued with, so a recreated drawing plots as the issued one did. Absent when none were declared. */
     plotStyles: plotStylesSchema.optional(),
+    /**
+     * D-12: the cross-sheet references and the places of the callouts the design had when the issue was made, absent when it had none (or when the issue was made before they were frozen), so that a
+     * re-created sheet prints the callouts the issued sheet had.
+     */
+    sheetReferences: z.array(sheetReferenceSchema).max(200).optional(),
+    calloutPlacements: z.array(z.object({ referenceId: z.string().min(1).max(100), x: z.number().finite().min(0).max(2000), y: z.number().finite().min(0).max(2000) }).strict()).max(200).optional(),
     notes: z.string().max(5000).optional(),
   })
   .strict();
@@ -194,6 +201,8 @@ export function recordDrawingIssue(
     ...(project.splines?.length ? { splines: structuredClone(project.splines) } : {}),
     ...(project.drawingLayers ? { drawingLayers: structuredClone(project.drawingLayers) } : {}),
     ...(project.plotStyles ? { plotStyles: structuredClone(project.plotStyles) } : {}),
+    ...(project.sheetReferences?.length ? { sheetReferences: structuredClone(project.sheetReferences) } : {}),
+    ...(project.calloutPlacements?.length ? { calloutPlacements: structuredClone(project.calloutPlacements) } : {}),
     notes: project.notes,
   };
 
