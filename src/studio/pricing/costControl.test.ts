@@ -43,7 +43,7 @@ test("the baseline is the sealed total and cost-to-complete starts equal to it",
   const r = reconcileCosts(lib, quoteId);
   assert.equal(r.quoteSha256, hash);
   assert.equal(r.currency, "AUD");
-  assert.equal(r.originalMinor, 157406);
+  assert.equal(r.originalMinor, 157406n);
   assert.equal(r.original, "1574.06");
   assert.equal(r.approvedTotal, "1574.06");
   assert.equal(r.costToDate, "0.00");
@@ -157,8 +157,8 @@ test("the independent check catches a tampered reconciliation", () => {
   let { lib, quoteId } = sealedLibrary();
   lib = recordCost(lib, quoteId, { label: "Posts", amount: "10.00", incurredOn: "2027-01-10", source: "Synthetic INV" }, makeId, NOW);
   const r = reconcileCosts(lib, quoteId);
-  assert.equal(verifyReconciliation({ ...r, costToCompleteMinor: r.costToCompleteMinor + 1 }), false);
-  assert.equal(verifyReconciliation({ ...r, approvedTotalMinor: r.approvedTotalMinor - 1 }), false);
+  assert.equal(verifyReconciliation({ ...r, costToCompleteMinor: r.costToCompleteMinor + 1n }), false);
+  assert.equal(verifyReconciliation({ ...r, approvedTotalMinor: r.approvedTotalMinor - 1n }), false);
 });
 
 // Chrome QA 2026-10-28 (E-14): a sealed quote with an AUD tax-exclusive group (1650.00) and an AUD tax-inclusive group (3000.00) showed an
@@ -297,18 +297,18 @@ test("E-14 forecast: the independent check catches a tampered forecast", async (
   let { lib, quoteId } = withCosts();
   lib = recordForecast(lib, quoteId, forecast(), makeId, NOW);
   const r = reconcileCosts(lib, quoteId), f = r.forecast!;
-  assert.equal(verifyReconciliation({ ...r, forecast: { ...f, forecastFinalMinor: f.forecastFinalMinor + 1 } }), false);
-  assert.equal(verifyReconciliation({ ...r, forecast: { ...f, varianceMinor: f.varianceMinor + 1 } }), false);
+  assert.equal(verifyReconciliation({ ...r, forecast: { ...f, forecastFinalMinor: f.forecastFinalMinor + 1n } }), false);
+  assert.equal(verifyReconciliation({ ...r, forecast: { ...f, varianceMinor: f.varianceMinor + 1n } }), false);
   assert.equal(verifyReconciliation({ ...r, forecast: { ...f, overApproved: !f.overApproved } }), false);
   assert.equal(verifyReconciliation({ ...r, forecast: { ...f, forecastFinal: "1.00" } }), false);
   assert.equal(verifyReconciliation({ ...r, forecasts: [] }), false, "the counted forecast must be the latest recorded");
   // The same change in both copies: only re-deriving each forecast from its own figures catches it.
-  for (const changed of [{ ...f, forecastFinalMinor: f.forecastFinalMinor + 1 }, { ...f, estimateToCompleteMinor: f.estimateToCompleteMinor + 1 }, { ...f, costToDateAtForecastMinor: f.costToDateAtForecastMinor + 1 }])
+  for (const changed of [{ ...f, forecastFinalMinor: f.forecastFinalMinor + 1n }, { ...f, estimateToCompleteMinor: f.estimateToCompleteMinor + 1n }, { ...f, costToDateAtForecastMinor: f.costToDateAtForecastMinor + 1n }])
     assert.equal(verifyReconciliation({ ...r, forecast: changed, forecasts: [changed] }), false);
   // A coherent forgery: final and variance moved together with their texts. Only the sum of cost to date and estimate to complete catches it.
-  const cents = (m: number) => `${m < 0 ? "-" : ""}${(Math.abs(m) / 100).toFixed(2)}`;
-  const forged = { ...f, forecastFinalMinor: f.forecastFinalMinor - 10000, forecastFinal: cents(f.forecastFinalMinor - 10000), varianceMinor: f.varianceMinor + 10000, variance: cents(f.varianceMinor + 10000) };
-  forged.overApproved = forged.varianceMinor < 0;
+  const cents = (m: bigint) => { const abs = m < 0n ? -m : m; return `${m < 0n ? "-" : ""}${abs / 100n}.${String(abs % 100n).padStart(2, "0")}`; };
+  const forged = { ...f, forecastFinalMinor: f.forecastFinalMinor - 10000n, forecastFinal: cents(f.forecastFinalMinor - 10000n), varianceMinor: f.varianceMinor + 10000n, variance: cents(f.varianceMinor + 10000n) };
+  forged.overApproved = forged.varianceMinor < 0n;
   assert.equal(verifyReconciliation({ ...r, forecast: forged, forecasts: [forged] }), false, "a final 100.00 lower than its own parts");
 });
 
@@ -317,4 +317,33 @@ test("E-14 forecast: the cost control panel records a forecast and shows the for
   const panel = readFileSync(new URL("./CostControlSection.tsx", import.meta.url), "utf8");
   for (const wanted of ['aria-label="Estimate to complete"', 'aria-label="Forecast as of"', 'aria-label="Forecast basis"', 'aria-label="Forecast by"', ">Record forecast<",
     "recordForecast(library, selected!.issue.id,", "data-forecast-final", "data-forecast-variance", "costsSinceForecast"]) assert.ok(panel.includes(wanted), wanted);
+});
+
+test("Codex A finding 14: aggregate cents above Number.MAX_SAFE_INTEGER stay exact (91 costs of AUD 999999999999.99, then a forecast of 0 to complete)", async () => {
+  const { recordForecast } = await import("./costControl.ts");
+  let { lib, quoteId } = sealedLibrary();
+  // Each cost is within the 12-digit amount schema and 91 is within the 5,000-event limit; together they are 9099999999999909 cents.
+  for (let i = 1; i <= 91; i++) lib = recordCost(lib, quoteId, { label: `Synthetic cost ${i}`, amount: "999999999999.99", incurredOn: "2027-01-10", source: `Synthetic invoice INV-${i}` }, makeId, NOW);
+  lib = recordForecast(lib, quoteId, forecast({ estimateToComplete: "0" }), makeId, NOW);
+  const r = reconcileCosts(lib, quoteId);
+  assert.ok(9099999999999909 > Number.MAX_SAFE_INTEGER, "the aggregate is past the exact range of a JavaScript number");
+  assert.equal(verifyReconciliation(r), true, "the schema-valid reconciliation reconciles");
+  // No minor-unit figure anywhere in the reconciliation is a number that has lost cents.
+  const unsafe: string[] = [];
+  const walk = (value: unknown, path: string) => {
+    if (typeof value === "number" && /Minor$/.test(path) && !Number.isSafeInteger(value)) unsafe.push(`${path} = ${value}`);
+    else if (value && typeof value === "object") for (const [k, v] of Object.entries(value)) walk(v, path ? `${path}.${k}` : k);
+  };
+  walk(r, "");
+  assert.deepEqual(unsafe, []);
+  // 1574.06 approved (the sealed E-13 example); cost to date and forecast final 90999999999999.09; to complete and variance 1574.06 - 90999999999999.09.
+  assert.deepEqual({ costToDate: r.costToDate, costToDateMinor: String(r.costToDateMinor), final: r.forecast?.forecastFinal, finalMinor: String(r.forecast?.forecastFinalMinor),
+    atForecastMinor: String(r.forecast?.costToDateAtForecastMinor), toComplete: r.costToComplete, toCompleteMinor: String(r.costToCompleteMinor), variance: r.forecast?.variance,
+    varianceMinor: String(r.forecast?.varianceMinor), overrun: r.overrun, over: r.forecast?.overApproved },
+  { costToDate: "90999999999999.09", costToDateMinor: "9099999999999909", final: "90999999999999.09", finalMinor: "9099999999999909", atForecastMinor: "9099999999999909",
+    toComplete: "-90999999998425.03", toCompleteMinor: "-9099999999842503", variance: "-90999999998425.03", varianceMinor: "-9099999999842503", overrun: true, over: true });
+  // One cent off at this size is still caught (a number this large cannot even hold the changed cent).
+  assert.equal(verifyReconciliation({ ...r, costToDateMinor: r.costToDateMinor + 1n }), false);
+  const f = r.forecast!, nudged = { ...f, forecastFinalMinor: f.forecastFinalMinor + 1n };
+  assert.equal(verifyReconciliation({ ...r, forecast: nudged, forecasts: [nudged] }), false);
 });

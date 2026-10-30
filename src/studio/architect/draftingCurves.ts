@@ -101,6 +101,18 @@ export function polylineSegments(poly: PolylineLike): [Point, Point][] {
 }
 export const polylineLength = (poly: PolylineLike): number => polylineSegments(poly).reduce((sum, [a, b]) => sum + dist(a, b), 0);
 
+/** The selected polyline or spline of a design, found by its id, with the heading the inspector gives its panel. Anything else, or nothing, is null. */
+export type Curve =
+  | { kind: "polyline"; heading: "Polyline"; object: NonNullable<ArchitectProject["polylines"]>[number] }
+  | { kind: "spline"; heading: "Spline"; object: NonNullable<ArchitectProject["splines"]>[number] };
+export function curveOf(p: ArchitectProject, id: string | null | undefined): Curve | null {
+  if (!id) return null;
+  const polyline = (p.polylines ?? []).find((e) => e.id === id);
+  if (polyline) return { kind: "polyline", heading: "Polyline", object: polyline };
+  const spline = (p.splines ?? []).find((e) => e.id === id);
+  return spline ? { kind: "spline", heading: "Spline", object: spline } : null;
+}
+
 // ---- changes (each returns a draft for the caller to commit) -----------------------------------------------------------------------------------------------------------------------
 
 const newId = () => globalThis.crypto.randomUUID();

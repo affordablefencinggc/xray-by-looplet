@@ -1,3 +1,4 @@
+import { safeErrorText } from "../lib/credentialShapes";
 import { useDiagramPreferences } from './assistant/diagramPreferences';
 import { setDeveloperMode, useDeveloperMode } from './assistant/developerPreferences';
 import { MonkeyPanel } from './assistant/MonkeyPanel';
@@ -1322,7 +1323,7 @@ export function LiveAssistant() {
             )}
             {message && (
               <p className="live-assistant-message" role="status">
-                {message}
+                {safeErrorText(message, "")}
               </p>
             )}
           </div>

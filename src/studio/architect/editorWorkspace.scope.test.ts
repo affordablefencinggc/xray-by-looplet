@@ -47,7 +47,7 @@ test("C-01, C-02: the Polyline and Spline tools pick points, finish with Enter, 
   assert.match(workspace, /tool !== "polyline" && tool !== "spline" && \(\s*<line/, "the dashed rubber line is only for the tools that have no points list");
 });
 
-test("C-06, C-05, C-01, C-02: the Layers and Coordinates panels and the polyline and spline inspector are mounted in the drawing column, and the status bar reads the cursor in every system that applies", () => {
+test("C-06, C-05, C-01, C-02: the Layers and Coordinates panels are mounted in the drawing column (the polyline and spline mount there shows nothing now: the editor is in the right-hand inspector), and the status bar reads the cursor in every system that applies", () => {
   assert.match(workspace, /<LayerPanel project=\{p\} selection=\{selection\} currentLayerId=\{currentLayerId\} onCurrentLayer=\{setCurrentLayerId\} onChange=\{commit\}/);
   assert.match(workspace, /<CoordinatesPanel project=\{p\} cursor=\{cursor\} localId=\{readoutOriginId\} onLocalId=\{setReadoutOriginId\} onChange=\{commit\}/);
   assert.match(workspace, /<DraftingInspector project=\{p\} selected=\{selected\} onChange=\{commit\}/);
@@ -65,7 +65,7 @@ test("C-06: what is on a hidden layer does not stay selected, and what is on a l
 
 test("C-06, C-05, C-01, C-02: a panel's last message is shown only while the design is the revision it was made against, so an Undo or an import leaves no message that is no longer true", () => {
   const read = (file: string) => readFileSync(join(here, file), "utf8");
-  const layers = read("LayerPanel.tsx"), origins = read("CoordinatesPanel.tsx"), curves = read("DraftingInspector.tsx");
+  const layers = read("LayerPanel.tsx"), origins = read("CoordinatesPanel.tsx"), curves = read("DraftingEditor.tsx");
   assert.match(layers, /\{message && message\.revision === project\.revision && <p role=\{message\.kind === "error" \? "alert" : "status"\}/, "the Layers panel");
   assert.match(origins, /\{message && message\.revision === project\.revision && <p role=\{message\.kind === "error" \? "alert" : "status"\}/, "the Coordinates panel");
   assert.match(curves, /\{message && message\.revision === project\.revision && <p role="alert"/, "the polyline and spline inspector");

@@ -1,3 +1,4 @@
+import { safeErrorText } from "../lib/credentialShapes";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import * as THREE from "three";
@@ -896,7 +897,7 @@ export function SourceBuildingViewer() {
   const savedDesign = useSavedDesignDigest(job.id, boundDesignDigest);
   const designOffered = showDesignOffered(savedDesign, boundDesignDigest);
   if (!hydrated || blocked || kind === "waiting") return <div className="source-building p-5" role="status">
-    <strong>{projectNameLabel(job.name).text}</strong><p>{documentError || (blocked ? "Project recovery is active; model generation is paused." : !hydrated ? "Loading the current project…" : "Select a saved plan or import your drawing into this project. No example building is shown as your job.")}</p>
+    <strong>{projectNameLabel(job.name).text}</strong><p>{safeErrorText(documentError, "") || (blocked ? "Project recovery is active; model generation is paused." : !hydrated ? "Loading the current project…" : "Select a saved plan or import your drawing into this project. No example building is shown as your job.")}</p>
   </div>;
   const content = kind === "live" && binary && !authoredExport
     ? <LiveWireframeViewer key={key} source={binary} jobId={job.id} jobName={job.name}
@@ -1629,7 +1630,7 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
           {binary && <button type="button" className="building-compare-toggle" aria-pressed={compareSource} onClick={() => setCompareSource(value => !value)}>{compareSource ? 'Model only' : 'Sheet beside model'}</button>}
           {(error || documentError) && (
             <div className="building-error" role="alert">
-              {error || documentError}
+              {safeErrorText(error || documentError, "")}
               <button
                 type="button"
                 aria-label="Dismiss model error"

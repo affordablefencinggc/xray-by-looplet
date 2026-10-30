@@ -1,0 +1,263 @@
+{
+  "schema": "xray.e14-exact-aggregate-cents/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "green",
+  "startedAt": "2026-10-30T01:09:32.189Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "30fab33e2b99cf17ef8f6d595afc26fc360239c5",
+    "subject": "fix(E-14, Codex A finding 14): every cent figure of the cost reconciliation is a bigint, so an aggregate past Number.MAX_SAFE_INTEGER stays exact. 91 schema-valid costs of AUD 999999999999.99 and a forecast of 0 to complete add to 9099999999999909 cents; held as a number that lost cents and the independent check refused the reconciliation (the panel showed DOES NOT RECONCILE). The check now re-derives every total in exact integer cents and compares forecast copies with bigint-aware JSON; the panel shows only the decimal texts, which are unchanged; tamper tests move to bigint cents # checkpoint: finding14-exact-cents-h0",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "setup-sealed-quote-is-the-original-budget",
+              "pass": true,
+              "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"0.00\",\"Approved total\":\"1143.99\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"1143.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"No forecast yet\",\"Forecast variance\":\"-\"}"
+            },
+            {
+              "id": "ninety-one-costs-recorded-through-the-form",
+              "pass": true,
+              "text": "91 cost lines in 132 s"
+            },
+            {
+              "id": "the-figures-are-exact-to-the-cent",
+              "pass": true,
+              "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"0.00\",\"Approved total\":\"1143.99\",\"Cost to date\":\"90999999999999.09\",\"Cost to complete\":\"-90999999998855.10\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"90999999999999.09\",\"Forecast variance\":\"-90999999998855.10 (over the approved total)\"}"
+            },
+            {
+              "id": "the-independent-check-reconciles",
+              "pass": true,
+              "text": "Quote hash 142af939fd364575733be48961e2ae78e0820cf70568f0c73e20b018664e76e1"
+            },
+            {
+              "id": "after-a-reload-the-same-and-it-reconciles",
+              "pass": true,
+              "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"0.00\",\"Approved total\":\"1143.99\",\"Cost to date\":\"90999999999999.09\",\"Cost to complete\":\"-90999999998855.10\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"90999999999999.09\",\"Forecast variance\":\"-90999999998855.10 (over the approved total)\"} | Quote hash 142af939fd364575733be48961e2ae78e0820cf70568f0c73e20b018664e76e1"
+            },
+            {
+              "id": "no-browser-errors",
+              "pass": true,
+              "text": "none"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "setup-sealed-quote-is-the-original-budget",
+              "pass": true,
+              "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"0.00\",\"Approved total\":\"1143.99\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"1143.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"No forecast yet\",\"Forecast variance\":\"-\"}"
+            },
+            {
+              "id": "ninety-one-costs-recorded-through-the-form",
+              "pass": true,
+              "text": "91 cost lines in 138 s"
+            },
+            {
+              "id": "the-figures-are-exact-to-the-cent",
+              "pass": true,
+              "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"0.00\",\"Approved total\":\"1143.99\",\"Cost to date\":\"90999999999999.09\",\"Cost to complete\":\"-90999999998855.10\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"90999999999999.09\",\"Forecast variance\":\"-90999999998855.10 (over the approved total)\"}"
+            },
+            {
+              "id": "the-independent-check-reconciles",
+              "pass": true,
+              "text": "Quote hash 6d17cecaece2212300d706bb4213b49b85aca05aa3a6b19291c3a7909b2e9bc4"
+            },
+            {
+              "id": "after-a-reload-the-same-and-it-reconciles",
+              "pass": true,
+              "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"0.00\",\"Approved total\":\"1143.99\",\"Cost to date\":\"90999999999999.09\",\"Cost to complete\":\"-90999999998855.10\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"90999999999999.09\",\"Forecast variance\":\"-90999999998855.10 (over the approved total)\"} | Quote hash 6d17cecaece2212300d706bb4213b49b85aca05aa3a6b19291c3a7909b2e9bc4"
+            },
+            {
+              "id": "no-browser-errors",
+              "pass": true,
+              "text": "none"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "after 91 costs of AUD 999999999999.99 and a forecast of 0.00 to complete: the reconciliation figures",
+      "file": "runs/desktop-1280x800/01-reconciliation-exact.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 152815,
+      "sha256": "9be0aa48e8a4284fc6d9c61482074cb8fd121ab6d1f6a37b557cd54e6b010c81"
+    },
+    {
+      "kind": "the quote hash line under the figures: it says DOES NOT RECONCILE when the independent check refuses the reconciliation",
+      "file": "runs/desktop-1280x800/02-quote-hash-line.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 152815,
+      "sha256": "9be0aa48e8a4284fc6d9c61482074cb8fd121ab6d1f6a37b557cd54e6b010c81"
+    },
+    {
+      "kind": "after a reload: the same figures",
+      "file": "runs/desktop-1280x800/03-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 152748,
+      "sha256": "086a8464cc71be74cdddceade74e9caac5b8799fb5b9f00deb1cb9ff12b6d39f"
+    },
+    {
+      "kind": "after 91 costs of AUD 999999999999.99 and a forecast of 0.00 to complete: the reconciliation figures",
+      "file": "runs/tablet-834x1112/01-reconciliation-exact.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 124305,
+      "sha256": "d607c4430c21111040a61fb4c526fe714ffc27cb85d372cb8ff962a03e5436a5"
+    },
+    {
+      "kind": "the quote hash line under the figures: it says DOES NOT RECONCILE when the independent check refuses the reconciliation",
+      "file": "runs/tablet-834x1112/02-quote-hash-line.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 124305,
+      "sha256": "d607c4430c21111040a61fb4c526fe714ffc27cb85d372cb8ff962a03e5436a5"
+    },
+    {
+      "kind": "after a reload: the same figures",
+      "file": "runs/tablet-834x1112/03-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 124299,
+      "sha256": "32f0b4bbb1affaa308ba7ef03e95ee9b27e4ec16c56b8c97da2d5c7bd74c3629"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "setup-sealed-quote-is-the-original-budget",
+          "pass": true,
+          "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"0.00\",\"Approved total\":\"1143.99\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"1143.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"No forecast yet\",\"Forecast variance\":\"-\"}"
+        },
+        {
+          "id": "ninety-one-costs-recorded-through-the-form",
+          "pass": true,
+          "text": "91 cost lines in 132 s"
+        },
+        {
+          "id": "the-figures-are-exact-to-the-cent",
+          "pass": true,
+          "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"0.00\",\"Approved total\":\"1143.99\",\"Cost to date\":\"90999999999999.09\",\"Cost to complete\":\"-90999999998855.10\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"90999999999999.09\",\"Forecast variance\":\"-90999999998855.10 (over the approved total)\"}"
+        },
+        {
+          "id": "the-independent-check-reconciles",
+          "pass": true,
+          "text": "Quote hash 142af939fd364575733be48961e2ae78e0820cf70568f0c73e20b018664e76e1"
+        },
+        {
+          "id": "after-a-reload-the-same-and-it-reconciles",
+          "pass": true,
+          "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"0.00\",\"Approved total\":\"1143.99\",\"Cost to date\":\"90999999999999.09\",\"Cost to complete\":\"-90999999998855.10\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"90999999999999.09\",\"Forecast variance\":\"-90999999998855.10 (over the approved total)\"} | Quote hash 142af939fd364575733be48961e2ae78e0820cf70568f0c73e20b018664e76e1"
+        },
+        {
+          "id": "no-browser-errors",
+          "pass": true,
+          "text": "none"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "setup-sealed-quote-is-the-original-budget",
+          "pass": true,
+          "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"0.00\",\"Approved total\":\"1143.99\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"1143.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"No forecast yet\",\"Forecast variance\":\"-\"}"
+        },
+        {
+          "id": "ninety-one-costs-recorded-through-the-form",
+          "pass": true,
+          "text": "91 cost lines in 138 s"
+        },
+        {
+          "id": "the-figures-are-exact-to-the-cent",
+          "pass": true,
+          "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"0.00\",\"Approved total\":\"1143.99\",\"Cost to date\":\"90999999999999.09\",\"Cost to complete\":\"-90999999998855.10\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"90999999999999.09\",\"Forecast variance\":\"-90999999998855.10 (over the approved total)\"}"
+        },
+        {
+          "id": "the-independent-check-reconciles",
+          "pass": true,
+          "text": "Quote hash 6d17cecaece2212300d706bb4213b49b85aca05aa3a6b19291c3a7909b2e9bc4"
+        },
+        {
+          "id": "after-a-reload-the-same-and-it-reconciles",
+          "pass": true,
+          "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"0.00\",\"Approved total\":\"1143.99\",\"Cost to date\":\"90999999999999.09\",\"Cost to complete\":\"-90999999998855.10\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"90999999999999.09\",\"Forecast variance\":\"-90999999998855.10 (over the approved total)\"} | Quote hash 6d17cecaece2212300d706bb4213b49b85aca05aa3a6b19291c3a7909b2e9bc4"
+        },
+        {
+          "id": "no-browser-errors",
+          "pass": true,
+          "text": "none"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-30T01:14:40.916Z"
+}

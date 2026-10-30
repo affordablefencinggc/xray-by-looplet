@@ -28,6 +28,8 @@ import { TransformPanel } from "./TransformPanel";
 import { shownMm } from "./displayNumbers.ts";
 import { combineSelection, designObjects } from "./selection.ts";
 import { describeAnchor, detachAnchors } from "./dimensionAnchors.ts";
+import { DraftingEditor } from "./DraftingEditor";
+import { curveOf } from "./draftingCurves.ts";
 import "./designProblems.css";
 
 type ArchitectInspectorDraftScope = { projectId: string; entityId: string };
@@ -241,6 +243,7 @@ export function ArchitectInspector({
     dimension = p.dimensions.find((d) => d.id === selected),
     freeDimension = (p.freeDimensions ?? []).find((d) => d.id === selected),
     arc = p.arcs.find((a) => a.id === selected),
+    curve = curveOf(p, selected),
     room = rooms(p, levelId).find((r) => r.id === selected),
     level = p.levels.find((l) => l.id === levelId)!;
   const change = (key: keyof ArchitectProject, id: string, patch: Record<string, unknown>) => {
@@ -252,7 +255,7 @@ export function ArchitectInspector({
     );
     onChange(next);
   };
-  const entity = w ?? o ?? slab ?? roof ?? line ?? circle ?? grid ?? dimension ?? freeDimension ?? arc;
+  const entity = w ?? o ?? slab ?? roof ?? line ?? circle ?? grid ?? dimension ?? freeDimension ?? arc ?? curve?.object;
   const draftScope = createArchitectInspectorDraftScope(
     p.id,
     entity?.id ?? room?.id ?? "design-settings:" + level.id,
@@ -353,7 +356,7 @@ export function ArchitectInspector({
                 ? "Reference circle"
                 : grid
                   ? "Grid " + grid.label
-                  : (room?.name ?? "Design settings"))}
+                  : (curve?.heading ?? room?.name ?? "Design settings"))}
         </h2>
         {entity && (
           <small>
@@ -766,6 +769,7 @@ export function ArchitectInspector({
           />
         </>
       )}
+      {curve && <DraftingEditor project={p} selected={selected} onChange={onChange} />}
       {room && (
         <>
           <TextField

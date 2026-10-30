@@ -1,3 +1,4 @@
+import { safeErrorText } from "../lib/credentialShapes";
 import { useState } from "react";
 import type { FencingJob, SourceAreaMeasurement } from "./domain.ts";
 import { measureSourceArea, roofSlopeNotice } from "./sourceAreaMeasurement.ts";
@@ -70,7 +71,7 @@ function AreaBasisEditor({ annotation, sourceReady, editing, onEdit }: { annotat
       <button type="button" className="pill" disabled={!measurement || s.deductionAreaId === annotation.id} aria-pressed={s.deductionAreaId === annotation.id} onClick={() => s.beginAreaDeduction(annotation.id)}>Add deduction (opening)</button>
       {s.deductionAreaId === annotation.id && <button type="button" className="pill" onClick={() => s.cancelAreaDeduction()}>Cancel deduction</button>}
     </fieldset>
-    {error && <p role="alert">{error}</p>}
+    {error && <p role="alert">{safeErrorText(error, "")}</p>}
     {s.deductionAreaId === annotation.id && <p role="status">Click the corners of the opening inside this area, then Finish trace. The opening is subtracted once; one that touches the outline or overlaps another is refused.</p>}
     {(measurement?.holes.length ?? 0) > 0 && <ul className="source-area-deductions" aria-label="Deductions">
       {measurement!.holes.map((hole, index) => <li key={index}>Deduction {index + 1} · {hole.length} corners <button type="button" className="pill" disabled={disabled} aria-label={`Remove deduction ${index + 1}`} onClick={() => { if (!s.updateSourceArea(annotation.id, measurement!.revision, { kind: "remove-hole", holeIndex: index })) setError(useStudio.getState().traceError ?? "The deduction could not be removed."); }}>Remove</button></li>)}

@@ -1,0 +1,136 @@
+TAP version 13
+# Subtest: the baseline is the sealed total and cost-to-complete starts equal to it
+ok 1 - the baseline is the sealed total and cost-to-complete starts equal to it
+  ---
+  duration_ms: 30.0593
+  type: 'test'
+  ...
+# Subtest: approved variations and costs reconcile: cost-to-complete is the approved total minus cost to date
+ok 2 - approved variations and costs reconcile: cost-to-complete is the approved total minus cost to date
+  ---
+  duration_ms: 22.8304
+  type: 'test'
+  ...
+# Subtest: an issued quote is byte-identical after a variation, a decision and a cost are added
+ok 3 - an issued quote is byte-identical after a variation, a decision and a cost are added
+  ---
+  duration_ms: 8.1315
+  type: 'test'
+  ...
+# Subtest: each event references the quote's hash and the events are append-only through persistence
+ok 4 - each event references the quote's hash and the events are append-only through persistence
+  ---
+  duration_ms: 5.3397
+  type: 'test'
+  ...
+# Subtest: a variation is decided once, and only a proposed one can be decided
+ok 5 - a variation is decided once, and only a proposed one can be decided
+  ---
+  duration_ms: 9.0072
+  type: 'test'
+  ...
+# Subtest: only an intact sealed quote can be a baseline
+ok 6 - only an intact sealed quote can be a baseline
+  ---
+  duration_ms: 4.9121
+  type: 'test'
+  ...
+# Subtest: every input is typed and sourced: label, reason, source, decider, amount and date are required and bounded
+ok 7 - every input is typed and sourced: label, reason, source, decider, amount and date are required and bounded
+  ---
+  duration_ms: 12.027
+  type: 'test'
+  ...
+# Subtest: spending beyond the approved total is flagged as an overrun with a negative cost-to-complete
+ok 8 - spending beyond the approved total is flagged as an overrun with a negative cost-to-complete
+  ---
+  duration_ms: 2.011
+  type: 'test'
+  ...
+# Subtest: a sealed quote with several currencies needs an explicit currency, which must exist
+ok 9 - a sealed quote with several currencies needs an explicit currency, which must exist
+  ---
+  duration_ms: 2.5659
+  type: 'test'
+  ...
+# Subtest: the independent check catches a tampered reconciliation
+ok 10 - the independent check catches a tampered reconciliation
+  ---
+  duration_ms: 3.3903
+  type: 'test'
+  ...
+# Subtest: a sealed quote with two tax groups in one currency measures against both: 1650.00 + 3000.00 = 4650.00, with the parts listed
+ok 11 - a sealed quote with two tax groups in one currency measures against both: 1650.00 + 3000.00 = 4650.00, with the parts listed
+  ---
+  duration_ms: 4.5888
+  type: 'test'
+  ...
+# Subtest: the independent check refuses an original budget that is not the sum of its listed parts
+ok 12 - the independent check refuses an original budget that is not the sum of its listed parts
+  ---
+  duration_ms: 1.742
+  type: 'test'
+  ...
+# Subtest: the cost control panel shows the parts of an original budget made of several tax groups
+ok 13 - the cost control panel shows the parts of an original budget made of several tax groups
+  ---
+  duration_ms: 1.0242
+  type: 'test'
+  ...
+# Subtest: J-09: a proposed variation is outside the approved total until a named decision; a rejected one never enters
+ok 14 - J-09: a proposed variation is outside the approved total until a named decision; a rejected one never enters
+  ---
+  duration_ms: 3.5432
+  type: 'test'
+  ...
+# Subtest: J-09: a stored record cannot smuggle an approval in: a decision without its proposal, a decision before its proposal, a second decision, or a decision citing another quote's hash is refused when the library is read
+ok 15 - J-09: a stored record cannot smuggle an approval in: a decision without its proposal, a decision before its proposal, a second decision, or a decision citing another quote's hash is refused when the library is read
+  ---
+  duration_ms: 4.1845
+  type: 'test'
+  ...
+# Subtest: E-14 forecast: forecast final cost is the cost to date plus the estimate to complete, and the variance is against the approved total
+ok 16 - E-14 forecast: forecast final cost is the cost to date plus the estimate to complete, and the variance is against the approved total
+  ---
+  duration_ms: 7.4771
+  type: 'test'
+  ...
+# Subtest: E-14 forecast: the latest forecast counts and earlier ones are kept; a cost recorded after it is flagged, not counted twice
+ok 17 - E-14 forecast: the latest forecast counts and earlier ones are kept; a cost recorded after it is flagged, not counted twice
+  ---
+  duration_ms: 5.8828
+  type: 'test'
+  ...
+# Subtest: E-14 forecast: every figure is typed and sourced; zero to complete is allowed; the record cites the quote and survives a reload
+ok 18 - E-14 forecast: every figure is typed and sourced; zero to complete is allowed; the record cites the quote and survives a reload
+  ---
+  duration_ms: 6.5239
+  type: 'test'
+  ...
+# Subtest: E-14 forecast: the independent check catches a tampered forecast
+ok 19 - E-14 forecast: the independent check catches a tampered forecast
+  ---
+  duration_ms: 5.9968
+  type: 'test'
+  ...
+# Subtest: E-14 forecast: the cost control panel records a forecast and shows the forecast final cost and its variance
+ok 20 - E-14 forecast: the cost control panel records a forecast and shows the forecast final cost and its variance
+  ---
+  duration_ms: 0.3656
+  type: 'test'
+  ...
+# Subtest: Codex A finding 14: aggregate cents above Number.MAX_SAFE_INTEGER stay exact (91 costs of AUD 999999999999.99, then a forecast of 0 to complete)
+ok 21 - Codex A finding 14: aggregate cents above Number.MAX_SAFE_INTEGER stay exact (91 costs of AUD 999999999999.99, then a forecast of 0 to complete)
+  ---
+  duration_ms: 80.4665
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 648.393

@@ -5,7 +5,7 @@ import { Unzip, UnzipInflate, zipSync } from "fflate";
 import { deliveryRecordSchema, type DeliveryRecord } from "../deliveryRecord.ts";
 import { classifyQuantities } from "./classification.ts";
 import { csvCell } from "./report.ts";
-import { canonicalQsJson, createQsRateBook, freeze, parseQsCostSnapshot, qsQuantityDecimalSchema, type QsCostSnapshot } from "./qsRateBook.ts";
+import { canonicalQsJson, createQsRateBook, freeze, parseQsCostSnapshot, qsAssemblyRateMinor, qsQuantityDecimalSchema, type QsCostSnapshot } from "./qsRateBook.ts";
 import { compareQsCostPlans, type QsCostDelta } from "./qsDeltaComparison.ts";
 import { qsItemBindingSchema } from "./qsItemBinding.ts";
 
@@ -146,7 +146,23 @@ async function validatePackage<T extends Record<string, unknown>>(raw: QsVerifie
 export const QS_COST_BUILD_UP_CSV_COLUMNS = ["Yield (supplier units used per measured unit)", "Labour hours per measured unit", "Plant", "Plant source", "Plant hours per measured unit", "Plant basis",
   "Plant rate", "Plant currency", "Plant tax basis", "Plant tax percent", "Plant book revision", "Plant source line", "Plant FX"] as const;
 export const QS_COST_CSV_COLUMNS = ["Item", "Description", "Classification path", "Quantity", "Unit", "Evidence", "Currency", "Option", "Included in accepted total", "Material", "Labour", "Markup", "Net", "Tax", "Gross", "Contractor rate", "Rate revision", "Material supplier", "Material source reference", "Material source SHA-256", "Material book revision", "Material source line", "Labour source reference", "Wastage percent", "Markup percent", "Entity", "Geometry SHA-256", "Drawing SHA-256", "Calibration", "Material unit rate", "Material currency", "Material tax basis", "Material tax percent", "Material FX record", "Labour unit rate", "Labour currency", "Labour tax basis", "Labour tax percent", "Labour FX record", "Delivery state", "Content SHA-256"] as const;
+/** E-08: one group of columns per assembly component, in the rate's component order, as many groups as the largest assembly has, then the
+ * assembly rate. Appended only when an item is an assembly, so other exports keep their exact columns. */
+const QS_ASSEMBLY_COMPONENT_FIELDS = ["", " kind", " units per measured unit", " basis", " quantity", " unit", " net", " markup", " tax", " rate", " currency", " source", " book revision", " source line"] as const;
+export function qsAssemblyCsvColumns(count: number): string[] {
+  return [...Array.from({ length: count }, (_, i) => QS_ASSEMBLY_COMPONENT_FIELDS.map(field => `Component ${i + 1}${field}`)).flat(), "Assembly rate (net per measured unit)"];
+}
 const money = (minor: number) => `${minor < 0 ? "-" : ""}${Math.floor(Math.abs(minor) / 100)}.${String(Math.abs(minor) % 100).padStart(2, "0")}`;
+function assemblyCells(item: QsCostSnapshot["items"][number], count: number): string[] {
+  const components = item.rate.components ?? [], lines = item.buildUp?.slice(item.buildUp.length - components.length) ?? [];
+  const groups = Array.from({ length: count }, (_, i) => {
+    const component = components[i], line = lines[i], source = item.componentSources?.[i];
+    if (!component || !line || !source) return QS_ASSEMBLY_COMPONENT_FIELDS.map(() => "");
+    return [component.label, component.kind, component.quantityPerUnit, component.basis, line.quantity, line.unit, money(line.netMinor), money(line.markupMinor), money(line.taxMinor),
+      source.rate, source.currency, source.sourceReference, String(source.bookRevision), String(source.sourceLine)];
+  });
+  return [...groups.flat(), components.length ? money(qsAssemblyRateMinor(item.netMinor, item.quantity)) : ""];
+}
 function paths(form: WorksheetProjection): Map<string, string[]> {
   const nodes = new Map(form.nodes.map(node => [node.key, node]));
   return new Map(form.items.map(item => {
@@ -155,9 +171,11 @@ function paths(form: WorksheetProjection): Map<string, string[]> {
     return [item.reference, path];
   }));
 }
-function csv<T extends Record<string, unknown>>(value: QsVerifiedPackage<T>): string {
+/** `assemblyColumns: false` is the layout before E-08's component columns: a package exported then is still recognised when it is reopened. */
+function csv<T extends Record<string, unknown>>(value: QsVerifiedPackage<T>, { assemblyColumns = true } = {}): string {
   const form = worksheetProjection.parse(value.worksheet), hierarchy = paths(form);
   const usesBuildUp = value.current.items.some(item => item.plantSource || item.rate.yieldFactor !== undefined || item.rate.labourHoursPerUnit !== undefined);
+  const assemblies = assemblyColumns ? Math.max(0, ...value.current.items.map(item => item.rate.components?.length ?? 0)) : 0;
   const rows = value.current.items.map(item => [item.itemId, item.description, JSON.stringify(hierarchy.get(item.itemId)), item.quantity, item.unit,
     form.items.find(row => row.reference === item.itemId)!.evidence, value.current.input.currency, item.optionId ?? "BASE", String(item.included),
     money(item.materialMinor), money(item.labourMinor), money(item.markupMinor), money(item.netMinor), money(item.taxMinor), money(item.totalMinor),
@@ -169,8 +187,9 @@ function csv<T extends Record<string, unknown>>(value: QsVerifiedPackage<T>): st
     value.delivery.state, value.delivery.contentSha256,
     ...(usesBuildUp ? [item.rate.yieldFactor ?? "", item.rate.labourHoursPerUnit ?? "", money(item.plantMinor ?? 0), item.plantSource?.sourceReference ?? (item.rate.plant ? "" : "No plant"),
       item.rate.plant?.hoursPerUnit ?? "", item.rate.plant?.assumption ?? "", item.plantSource?.rate ?? "", item.plantSource?.currency ?? "", item.plantSource?.taxBasis ?? "",
-      item.plantSource?.taxPercent ?? "", item.plantSource ? String(item.plantSource.bookRevision) : "", item.plantSource ? String(item.plantSource.sourceLine) : "", canonicalQsJson(item.plantSource?.exchangeRate ?? null)] : [])]);
-  const columns = usesBuildUp ? [...QS_COST_CSV_COLUMNS, ...QS_COST_BUILD_UP_CSV_COLUMNS] : QS_COST_CSV_COLUMNS;
+      item.plantSource?.taxPercent ?? "", item.plantSource ? String(item.plantSource.bookRevision) : "", item.plantSource ? String(item.plantSource.sourceLine) : "", canonicalQsJson(item.plantSource?.exchangeRate ?? null)] : []),
+    ...(assemblies ? assemblyCells(item, assemblies) : [])]);
+  const columns = [...QS_COST_CSV_COLUMNS, ...(usesBuildUp ? QS_COST_BUILD_UP_CSV_COLUMNS : []), ...(assemblies ? qsAssemblyCsvColumns(assemblies) : [])];
   return [columns, ...rows].map(row => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }
 
@@ -429,7 +448,8 @@ export async function parseQsCostPlanPackage<T extends Record<string, unknown>>(
   // Digests alone cannot establish that the displayed schedule matches its
   // worksheet if an attacker recalculates the whole manifest. Rebuild visible
   // artifacts from validated inputs and compare their exact deterministic bytes.
-  if (decoder.decode(files["schedule.csv"]) !== csv(value) || await qsPackageDigest(files["cost-plan.pdf"]) !== await qsPackageDigest(await pdf(value)))
+  const schedule = decoder.decode(files["schedule.csv"]);
+  if ((schedule !== csv(value) && schedule !== csv(value, { assemblyColumns: false })) || await qsPackageDigest(files["cost-plan.pdf"]) !== await qsPackageDigest(await pdf(value)))
     throw Error("The PDF or CSV does not reconcile with the frozen worksheet.");
   return value;
 }

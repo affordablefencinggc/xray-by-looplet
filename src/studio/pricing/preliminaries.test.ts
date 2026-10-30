@@ -278,3 +278,28 @@ test("an unchosen tax basis is refused by the model too, not only by the form", 
   const base = { label: "Scaffold", kind: "fixed" as const, currency: "AUD", taxPercent: null, amount: "500.00", source: "Synthetic quote", notInMeasuredRates: true };
   assert.throws(() => addPreliminary(emptyPriceBookLibrary("job-e15"), { ...base, taxBasis: "" as unknown as "inclusive" }));
 });
+
+test("finding 12: a percentage of measured lines kept to two and to three decimals is taken of their exact sum, and stays right when a finer line joins later", async () => {
+  const { preliminaryAmounts } = await import("./preliminaries.ts");
+  const at = (rate: number, amountDecimals: number): PriceImport => ({ ...book("AUD", rate), metadata: { ...book("AUD", rate).metadata, amountDecimals } });
+  const percent: PreliminaryInput = { label: "Scaffold allowance", kind: "percent-of-measured", currency: "AUD", taxBasis: "exclusive", taxPercent: 10, percent: "10", source: "Synthetic allowance sheet", notInMeasuredRates: true };
+  // 10 x 1.00 (two decimals) + 3 x 0.333 (three decimals) = 10.999; 10% = 1.0999, rounded up to the cent = 1.10.
+  let lib = emptyPriceBookLibrary("job-e15-precision");
+  lib = appendPriceBookRevision(lib, at(1, 2), "Two-decimal book", null, makeId, NOW);
+  lib = addPricedLine(lib, lib.books[0].id, 1, 2, "10", makeId, NOW);
+  // The item is added while only the two-decimal line is priced (10% of 10.00 = 1.00), then the three-decimal line joins the group.
+  lib = addPreliminary(lib, percent, makeId, NOW);
+  assert.equal(preliminaryAmounts(lib).get(lib.preliminaries![0].id)!.minor, 100n);
+  lib = appendPriceBookRevision(lib, at(0.333, 3), "Three-decimal book", null, makeId, NOW);
+  lib = addPricedLine(lib, lib.books[1].id, 1, 2, "3", makeId, NOW);
+  const amount = preliminaryAmounts(lib).get(lib.preliminaries![0].id)!;
+  assert.deepEqual({ minor: amount.minor, basis: amount.basis }, { minor: 110n, basis: "10% of measured AUD 10.999" }, "not 0.00 because the lines keep different decimals");
+  const [g, ...rest] = composeEstimate(lib).groups;
+  assert.equal(rest.length, 0);
+  // 10.999 + 1.100 = 12.099; tax 1.2099 -> 1.210; total 13.309.
+  assert.deepEqual({ decimals: g.decimals, net: g.net, tax: g.tax, total: g.total }, { decimals: 3, net: "12.099", tax: "1.210", total: "13.309" });
+  assert.equal(verifyComposedGroup(g), true);
+  // A second percentage item is now accepted over the mixed lines instead of refused.
+  const more = addPreliminary(lib, { ...percent, label: "Waste allowance", percent: "5" }, makeId, NOW);
+  assert.equal(preliminaryAmounts(more).get(more.preliminaries![1].id)!.minor, 55n, "5% of 10.999 = 0.54995, rounded up to 0.55");
+});
