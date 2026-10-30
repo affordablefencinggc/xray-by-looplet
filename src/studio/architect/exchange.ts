@@ -5,6 +5,7 @@ import { DEFAULT_LAYER_ID, layerIndex } from "./drawingLayers.ts";
 import { dxfLayerNames, dxfLayerTable, importedLayers, readDxfLayerTable, withEveryLayerShown } from "./dxfLayers.ts";
 import { dxfShift, localOriginsFromUcs, readDxfUcsTable, rebaseFor, ucsTable } from "./dxfOrigins.ts";
 import { curveEntities, readSpline } from "./dxfCurves.ts";
+import { blocksSection, insertEntities, readDxfBlocks, readInsertAttributes } from "./dxfBlocks.ts";
 const hash = async (s: string) =>
   Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))))
     .map((b) => b.toString(16).padStart(2, "0"))
@@ -21,7 +22,8 @@ export async function exportDxf(project: ArchitectProject) {
     shift = dxfShift(p),
     layerFor = (id: string | undefined, level: { name: string }) => (names ? names.get(onLayer.get(id ?? "") ?? DEFAULT_LAYER_ID)! : "LEVEL_" + level.name.replace(/[^a-z0-9_-]/gi, "_")),
     // C-01 and C-02: a polyline and a spline are written as their own entities below, not as the straight pieces the plan draws them with.
-    curves = new Set([...(p.polylines ?? []), ...(p.splines ?? [])].map((e) => e.id));
+    // C-10: a block instance is written as an INSERT below, not as the shapes the plan draws it with.
+    curves = new Set([...(p.polylines ?? []), ...(p.splines ?? []), ...(p.blockInstances ?? [])].map((e) => e.id));
   for (const l of p.levels)
     for (const item of primitives(drawn, l.id, "plan")) {
       if (item.id && curves.has(item.id)) continue;
@@ -96,9 +98,12 @@ export async function exportDxf(project: ArchitectProject) {
           (item.text ?? "").replace(/[\r\n]/g, " "),
         );
     }
-  out.push(...curveEntities(p, layerFor, shift));
-  const body = out.join("\n") + "\n",
-    payload = JSON.stringify({ hash: await hash(body), project: p }),
+  out.push(...curveEntities(p, layerFor, shift), ...insertEntities(p, layerFor, shift));
+  // C-10: the BLOCKS section is covered by the hash as well, so a block edited in CAD is not mistaken for X-Ray's own design.
+  const blocks = blocksSection(p),
+    body = out.join("\n") + "\n",
+    blocksText = blocks.length ? blocks.slice(4, -2).join("\n") + "\n" : "",
+    payload = JSON.stringify({ hash: await hash(body + blocksText), project: p }),
     encoded = btoa(unescape(encodeURIComponent(payload))),
     chunks = encoded.match(/.{1,180}/g) ?? [],
     layers = dxfLayerTable(p, names);
@@ -181,6 +186,7 @@ export async function exportDxf(project: ArchitectProject) {
     ...ucsTable(p, shift),
     "0",
     "ENDSEC",
+    ...blocks,
     "0",
     "SECTION",
     "2",
@@ -209,7 +215,7 @@ export async function importDxf(text: string, jobId: string) {
           .map((p) => p[3])
           .join(""),
         payload = JSON.parse(decodeURIComponent(escape(atob(encoded))));
-      if (payload.hash === (await hash(body))) {
+      if (payload.hash === (await hash(body + (normalized.match(/0\nSECTION\n2\nBLOCKS\n([\s\S]*?)0\nENDSEC/)?.[1] ?? "")))) {
         const p = validateProject(payload.project);
         const warnings: string[] = [];
         if (p.id !== jobId && p.alterationDrafts?.length) {
@@ -294,18 +300,30 @@ export async function importDxf(text: string, jobId: string) {
         warnings.add("Splines were read as straight segments within 1 mm of the curve; X-Ray keeps spline control points only in a drawing it wrote and that has not changed.");
         for (let i = 1; i < curve.length; i++) if (Math.hypot(curve[i]![0] - curve[i - 1]![0], curve[i]![1] - curve[i - 1]![1]) >= 1) keep(p.lines, { id: uuid(), revision: 1, levelId: level, a: curve[i - 1]!, b: curve[i]! }, e.layer);
       }
-    } else warnings.add(e.type + " entities are not editable reference geometry and were skipped.");
+    } else if (e.type !== "INSERT") warnings.add(e.type + " entities are not editable reference geometry and were skipped.");
   }
-  if (!p.lines.length && !p.circles.length && !p.arcs.length)
+  // C-10: the blocks a file defines and inserts (see dxfBlocks.ts); the instances are moved with the shapes below.
+  const blocks = readDxfBlocks(doc as never, readInsertAttributes(normalized), { factor, pt, newId: uuid, levelId: level });
+  if (blocks.definitions.length) p.blockDefinitions = blocks.definitions;
+  if (blocks.instances.length) {
+    p.blockInstances = [];
+    for (const i of blocks.instances) {
+      const { dxfLayer, ...instance } = i;
+      keep(p.blockInstances, instance, dxfLayer);
+    }
+  }
+  for (const w of blocks.warnings) warnings.add(w);
+  if (!p.lines.length && !p.circles.length && !p.arcs.length && !p.blockInstances?.length)
     throw Error("No supported reference geometry found.");
   // C-05: a drawing farther from the origin than a design reaches (a survey DXF) is brought back to it, and the project origin records where it was; a UCS becomes a local origin.
-  const far = rebaseFor([...p.lines.flatMap((l) => [l.a, l.b]), ...p.circles.map((c) => c.center), ...p.arcs.map((a) => a.center)]),
+  const far = rebaseFor([...p.lines.flatMap((l) => [l.a, l.b]), ...p.circles.map((c) => c.center), ...p.arcs.map((a) => a.center), ...(p.blockInstances ?? []).map((i) => i.at)]),
     move = far ?? { moveX: 0, moveY: 0 },
     moved = (q: Point): Point => [q[0] + move.moveX, q[1] + move.moveY];
   if (far) {
     for (const l of p.lines) [l.a, l.b] = [moved(l.a), moved(l.b)];
     for (const c of p.circles) c.center = moved(c.center);
     for (const a of p.arcs) a.center = moved(a.center);
+    for (const i of p.blockInstances ?? []) i.at = moved(i.at);
     p.coordinateSystems = { project: { easting: far.easting, northing: far.northing, height: 0 }, local: [] };
     warnings.add(`The drawing lies farther from the origin than a design reaches, so it was moved back to the origin and the project origin set to E ${far.easting} m, N ${far.northing} m. Exporting it puts it back where it is in the file.`);
   }
