@@ -30,6 +30,33 @@ The design schema remains compatible with earlier records that have no `external
 - Production-build output: [build.log](tests/build.log).
 - Desktop, tablet, phone and multi-view captures are under [runs](runs/).
 
+## Fresh proofs for adjacent rows affected by I-10
+
+The I-10 source change touched paths used by 14 already-ticked rows. The unchanged browser harness for each was run again at code commit `b3e1c7cac1c3f3001a0ae408aba4905386712fe9` against this clone at port 8133. All 14 runs passed at desktop 1280×800 and tablet 834×1112. The 144 resulting captures were opened and read. Per-row READMEs include each row's code path, result JSON, exact capture count, and runner output.
+
+| Row | I-10 changed code path named by expiry scan | Fresh evidence |
+| --- | --- | --- |
+| C-03 | `src/studio/architect/ArchitectWorkspace.tsx` | [C-03](../2026-10-31-i10-reproof-C-03/README.md) |
+| C-04 | `src/studio/architect/ArchitectWorkspace.tsx` | [C-04](../2026-10-31-i10-reproof-C-04/README.md) |
+| C-05 | `src/studio/architect/ArchitectWorkspace.tsx`, `src/studio/architect/model.ts` | [C-05](../2026-10-31-i10-reproof-C-05/README.md) |
+| C-06 | `src/studio/architect/ArchitectWorkspace.tsx`, `src/studio/architect/model.ts` | [C-06](../2026-10-31-i10-reproof-C-06/README.md) |
+| C-09 | `src/studio/architect/ArchitectWorkspace.tsx` | [C-09](../2026-10-31-i10-reproof-C-09/README.md) |
+| C-10 | `src/studio/architect/model.ts` | [C-10](../2026-10-31-i10-reproof-C-10/README.md) |
+| C-14 | `src/studio/architect/ArchitectWorkspace.tsx` | [C-14](../2026-10-31-i10-reproof-C-14/README.md) |
+| D-03 | `src/studio/architect/ArchitectSheets.tsx` | [D-03](../2026-10-31-i10-reproof-D-03/README.md) |
+| D-07 | `src/studio/architect/ArchitectSheets.tsx` | [D-07](../2026-10-31-i10-reproof-D-07/README.md) |
+| D-08 | `src/studio/architect/ArchitectSheets.tsx` | [D-08](../2026-10-31-i10-reproof-D-08/README.md) |
+| D-13 | `src/studio/architect/ArchitectSheets.tsx` | [D-13](../2026-10-31-i10-reproof-D-13/README.md) |
+| D-15 | `src/studio/architect/ArchitectSheets.tsx` | [D-15](../2026-10-31-i10-reproof-D-15/README.md) |
+| T-07 | `src/studio/architect/ArchitectWorkspace.tsx` | [T-07](../2026-10-31-i10-reproof-T-07/README.md) |
+| T-12 | `src/studio/architect/ArchitectWorkspace.tsx` | [T-12](../2026-10-31-i10-reproof-T-12/README.md) |
+
+The planning suite was also rerun at this tip: `node --test` over the tracked `planning/*.test.mjs` and `planning/**/*.test.mjs` files, 70 passed and 0 failed. Its output is [planning-suite.log](tests/planning-suite.log).
+
+For C-10, the first isolated rerun lacked the committed companion DXF reader; the exact reader was restored to the proof package (SHA-256 `388B9F4E93635E39BF4C0145F0D44BE1FA7A47F6DDB8C5CA1E6002CE6B305E9E`) and the full four-scenario harness was rerun. Only the completed full green rerun is the fresh C-10 result.
+
+The proof-expiry register's existing pins are still expired until the Chief re-pins them. These runs supply new evidence; they do not edit or change the register. I-10 remains proposed for Chief review and is not marked verified here.
 ## Limits
 
 The browser proof uses synthetic DXF bytes and the existing browser project store. It does not claim cloud synchronization, production deployment, native or hardware support, professional sign-off, or engineering compliance. The register was not changed.
+
