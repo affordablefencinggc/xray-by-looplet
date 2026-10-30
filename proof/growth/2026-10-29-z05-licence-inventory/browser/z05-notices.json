@@ -2,13 +2,13 @@
   "schema": "xray.z05.notices/v1",
   "baseUrl": "http://127.0.0.1:8126/",
   "mode": "green",
-  "startedAt": "2026-10-30T00:58:43.679Z",
+  "startedAt": "2026-10-30T01:29:05.177Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {},
   "source": {
-    "commit": "34e4bed8a096d9823aafface8cce389648bddf42",
-    "subject": "proof(harness): Z-01 About check against a tree measured by the harness's own code when the server or build starts (measure-tree.mjs, synthetic dirty-tree fixture); Z-05 cross-check against npm ls --omit=dev, node_modules and public/, and its red driver; Z-05 notices harness kept ASCII; Q-11 reproduce driver (build, record, verify, one-byte flip, compare); B-09 finding 9 browser harness; Z-13 and B-10 harnesses copied unchanged for the re-runs. No product code",
+    "commit": "94e1c80e7d1e941b618fe965b60c8f3b1f644ca0",
+    "subject": "fix(z05): only a platform package (one the lockfile marks for some systems with os or cpu, or one bundled inside such a package) is described from the lockfile through the package that installs it; an optional package that installs everywhere (@napi-rs/canvas, pg-cloudflare) is read from node_modules and carries its own licence file. Before, both were called \"Platform binary installed by pdfjs-dist / pg; its licence and notice are that package's\", which was false for @napi-rs/canvas (MIT, under Apache-2.0 pdfjs-dist). A platform package now says its lockfile licence and whether it is the same as its parent's; one that differs is listed under Needs review (none in this lockfile: all 67 match). Notices regenerated: 462 packages, 67 platform, 393 read from node_modules. Test first: red, green, red again with the old rule",
     "changes": ""
   },
   "runs": [
@@ -22,7 +22,7 @@
         "tabUrl": "/third-party-notices.txt",
         "status": 200,
         "firstLine": "X-Ray by Looplet: third-party software notices",
-        "packagesLine": "Packages: 462 production packages, of which 69 are optional platform packages described from the lockfile (each operating system installs its own).",
+        "packagesLine": "Packages: 462 production packages, of which 67 are optional platform packages described from the lockfile (each operating system installs its own).",
         "mentionsLockfile": true,
         "sample": [
           "react 19.2.8 | MIT",
@@ -51,7 +51,7 @@
         "tabUrl": "/third-party-notices.txt",
         "status": 200,
         "firstLine": "X-Ray by Looplet: third-party software notices",
-        "packagesLine": "Packages: 462 production packages, of which 69 are optional platform packages described from the lockfile (each operating system installs its own).",
+        "packagesLine": "Packages: 462 production packages, of which 67 are optional platform packages described from the lockfile (each operating system installs its own).",
         "mentionsLockfile": true,
         "sample": [
           "react 19.2.8 | MIT",
@@ -79,8 +79,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 140676,
-      "sha256": "716851741893baeb77ac380f1979d6fdf04944e527df63b19958e073efe94ca2"
+      "bytes": 142750,
+      "sha256": "c2bfab880cbfe9375335a16a277343d7003711ee51e9124d7a583a2323af5855"
     },
     {
       "kind": "the notices file opened from the link, in a new tab",
@@ -89,8 +89,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 80731,
-      "sha256": "215cb785778e796c97a7958c7ca46af69be992923f42d268c5036804ccefba0d"
+      "bytes": 80724,
+      "sha256": "7ac060758e51b4fe8d1ea36fb2aa2cf1dbad27f575f7b7293b73faa954dc41b2"
     },
     {
       "kind": "Settings > About this build with the Third-party software notices link",
@@ -99,8 +99,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 172525,
-      "sha256": "0eaa1e0b25156476957a0f8288c780d748c5f58f8f87fa310a04f808fd324913"
+      "bytes": 175871,
+      "sha256": "7535ccbf68ff1483ae757b64cf09ca655fe5623fe99ffba2240912ed870e5285"
     },
     {
       "kind": "the notices file opened from the link, in a new tab",
@@ -109,8 +109,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 95999,
-      "sha256": "b930f3131504ac41161d1de0c7ebcf8a65e097b88b3dd46ab510c31d44022397"
+      "bytes": 95961,
+      "sha256": "f1d96aaa3f59f3a69fbf411cca541e3dd3ee4b3d083ba39f9b29a6791bd5a771"
     }
   ],
   "browserErrors": [],
@@ -127,5 +127,5 @@
     "headless": true,
     "version": "151.0.7922.34"
   },
-  "finishedAt": "2026-10-30T00:58:56.394Z"
+  "finishedAt": "2026-10-30T01:29:22.288Z"
 }
