@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { delimiter, resolve } from "node:path";
 import { test } from "node:test";
 import { researchedFramingDefaults } from "./framingDefaults.ts";
 import { parseSourceBuilding, type SourceBuilding } from "./sourceBuilding.ts";
+import { KING_STUDS_PER_SIDE, junctionOnOpeningStuds } from "./framingJunctions.ts";
 import { ENGINEERED_LINTEL_DEPTH_M, LINTEL_SPAN_TABLE, lintelDepthM } from "./framingLintels.ts";
-import { assertWithinFramingLimit, boxMesh, frameTrace, FramingTooLarge, framingBatches, NothingFramed, notFramedThroughText, runsFromTrace, splitTallOpenings } from "./traceFraming.ts";
-import { WALL_FRAMING_REQUEST_SCHEMA, WallFramingError, type WallFramingRequest, type WallFramingResult } from "./wallFraming.ts";
+import { assertWithinFramingLimit, boxMesh, dropJunctionsOnOpenings, frameTrace, FramingTooLarge, framingBatches, NothingFramed, notFramedThroughText, runsFromTrace, splitTallOpenings } from "./traceFraming.ts";
+import { STUD_SIZES, WALL_FRAMING_REQUEST_SCHEMA, WallFramingError, type WallFramingRequest, type WallFramingResult } from "./wallFraming.ts";
 
 const PLAN_SHA = "a".repeat(64);
 const sourceRef = { page: 1, region: [0, 0, 100, 100] as [number, number, number, number], evidenceState: "traced" as const, note: "Synthetic wall source." };
@@ -363,6 +366,7 @@ const PYTHON_ASSEMBLIES = readFileSync(new URL("../../engine/python/xray/assembl
 const PYTHON_LINTEL_ROWS = [...(/"lintel_span_table":\s*\(([\s\S]*?)\),\s*\n\s*"engineered_lintel_depth_m"/.exec(PYTHON_ASSEMBLIES)?.[1] ?? "")
   .matchAll(/\(([\d.]+),\s*([\d.]+),\s*"([A-Za-z0-9_]+)"\)/g)].map((match) => [Number(match[1]), Number(match[2])] as const);
 const PYTHON_ENGINEERED_DEPTH = Number(/"engineered_lintel_depth_m":\s*([\d.]+)/.exec(PYTHON_ASSEMBLIES)?.[1]);
+const PYTHON_KING_STUDS = Number(/"king_studs_per_side":\s*(\d+)/.exec(PYTHON_ASSEMBLIES)?.[1]);
 const pythonLintel = (widthM: number) => PYTHON_LINTEL_ROWS.find(([span]) => widthM <= span + 1e-9)?.[1] ?? PYTHON_ENGINEERED_DEPTH;
 
 /** A framer that refuses what the engine refuses (wall_frame.validate_openings: a head plus its lintel above the studs), as /api/wall-framing does with HTTP 422, and records every request. */
@@ -377,6 +381,17 @@ function strictFramer() {
         if (opening.headM + depth > request.heightM + 1e-9) {
           refusals += 1;
           throw new WallFramingError(`Wall ${index + 1}: ${opening.label}: its head (${opening.headM} m) plus a ${depth * 1000} mm lintel is taller than the ${request.heightM} m wall; lower the head or raise the wall height.`, "refused");
+        }
+      }
+      // wall_frame.validate_openings, read from the Python source below: a junction within an opening's jack and king studs (and half a stud beyond) is refused
+      const stud = request.studSize === "90x45" ? 0.09 : 0.07;
+      for (const opening of wall.openings ?? []) {
+        const zone = (opening.jacksPerSide + PYTHON_KING_STUDS) * stud;
+        for (const at of wall.junctions ?? []) {
+          if (opening.atM - zone - stud / 2 <= at && at <= opening.atM + opening.widthM + zone + stud / 2) {
+            refusals += 1;
+            throw new WallFramingError(`Wall ${index + 1}: A junction at ${at} m falls on the studs of ${opening.label}; move one of them.`, "refused");
+          }
         }
       }
     });
@@ -501,6 +516,131 @@ test("a wall divided at a tall opening keeps each corner, junction and other ope
 });
 
 const round = (value: number) => Math.round(value * 1000) / 1000;
+
+// ---- a wall that meets another wall inside an opening's jack and king studs -----------------------------------------------------------------------------
+
+const PYTHON_WALL_FRAME = readFileSync(new URL("../../engine/python/xray/wall_frame.py", import.meta.url), "utf8");
+const PYTHON_PROTOCOL = readFileSync(new URL("../../engine/python/xray/wall_framing_protocol.py", import.meta.url), "utf8");
+
+/** A 4 m wall (2.7 m high, `t` thick: 0.09 frames as 90x45, 0.07 as 70x35) with a 1.5 m opening from 1.0 to 2.5 m, and a wall of the same thickness meeting it from the front at each x in `meets`. */
+function sceneWithMeetingWalls(t: 0.09 | 0.07, meets: readonly number[]): SourceBuilding {
+  const piece = (id: string, x0: number, x1: number) => ({ id, category: "wall" as const, label: id, ...boxMesh(x0, 0, 0, x1, 2.7, t), material: "wall", sourceRefs: [sourceRef], evidenceState: "traced" as const });
+  const crossing = (x: number) => ({ id: `meet-${x}`, category: "wall" as const, label: `meet-${x}`, ...boxMesh(x - t / 2, 0, t, x + t / 2, 2.7, 3), material: "wall", sourceRefs: [sourceRef], evidenceState: "traced" as const });
+  const objects = [piece("wall-a", 0, 1), piece("wall-b", 2.5, 4), ...meets.map(crossing),
+    { id: "opening-1", category: "opening" as const, label: "1500 mm opening", ...boxMesh(1, 2.1, 0, 2.5, 2.7, t), material: "wall", sourceRefs: [sourceRef], evidenceState: "inferred" as const }];
+  return parseSourceBuilding({
+    schema: "xray.source-building/v1", source: { name: "synthetic-plan.pdf", sha256: PLAN_SHA, pageCount: 1 }, units: "m", coordinateSystem: "Synthetic plan coordinates; metres, Y up.",
+    bounds: { min: [0, 0, 0], max: [4, 2.7, 3] }, materials: { wall: { color: "#d5d0c5", roughness: 0.8 } }, objects, assumptions: ["Synthetic regression geometry; no customer drawing."],
+    sourceSheets: [{ page: 1, title: "Synthetic page 1", width: 100, height: 100, role: "plan" }],
+    summary: { wallRuns: 2 + meets.length, openings: 1, roofFaces: 0, objects: objects.length, visibleNamedRooms: 0, method: "synthetic test", status: "synthetic" },
+  });
+}
+
+test("the browser's junction rule is the engine's: the rule's lines, the king studs and the stud depths are read from the Python source", () => {
+  assert.match(PYTHON_WALL_FRAME, /if a - zone - t \/ 2 <= at <= b \+ zone \+ t \/ 2:\s*\n\s*raise ValueError\(f"A junction at/, "the engine's junction test");
+  assert.match(PYTHON_WALL_FRAME, /t = float\(cfg\["stud_depth_m"\]\)/);
+  assert.match(PYTHON_WALL_FRAME, /return \(int\(opening\.jacks_per_side\) \+ int\(cfg\.get\("king_studs_per_side", 1\)\)\) \* float\(cfg\["stud_depth_m"\]\)/, "the zone of studs each side");
+  assert.equal(KING_STUDS_PER_SIDE, PYTHON_KING_STUDS);
+  for (const size of STUD_SIZES) {
+    const depth = Number(new RegExp(`"${size.id}": \\{[^}]*"depthM": ([\\d.]+)`).exec(PYTHON_PROTOCOL)?.[1]);
+    assert.equal(size.depthMm / 1000, depth, `${size.id} stud depth`);
+  }
+});
+
+test("the junction rule agrees with the real engine at every edge: run through the Python request check at, either side of, and between the edges of each opening's studs", (t) => {
+  const cases: { stud: "90x45" | "70x35"; atM: number; widthM: number; jacks: number; junction: number }[] = [];
+  for (const stud of ["90x45", "70x35"] as const) {
+    const depth = STUD_SIZES.find((entry) => entry.id === stud)!.depthMm / 1000;
+    for (const [atM, widthM, jacks] of [[3, 0.87, 1], [2.5, 1.2, 2], [4, 3, 3], [1.2, 1.8, 3]] as const) {
+      const zone = (jacks + KING_STUDS_PER_SIDE) * depth, lo = atM - zone - depth / 2, hi = atM + widthM + zone + depth / 2;
+      for (const junction of [lo - 0.01, lo - 0.001, lo - 1e-9, lo, lo + 1e-9, lo + 0.001, atM, atM + widthM / 2, hi - 0.001, hi - 1e-9, hi, hi + 1e-9, hi + 0.001, hi + 0.01]) {
+        if (junction >= 0 && junction <= 12) cases.push({ stud, atM, widthM, jacks, junction });
+      }
+    }
+  }
+  const request = (c: (typeof cases)[number]) => ({
+    schema: WALL_FRAMING_REQUEST_SCHEMA, heightM: 2.565, studSize: c.stud, doubleTopPlate: true, staggerStuds: true, staggerNoggings: true, noggingRows: 1, kerfM: 0,
+    walls: [{ id: "w", label: "w", lengthM: 12, frameDepthM: c.stud === "90x45" ? 0.14 : 0.12, junctions: [c.junction],
+      openings: [{ label: "Opening 1", atM: c.atM, widthM: c.widthM, headM: 2.1, sillM: 0, jacksPerSide: c.jacks }] }],
+  });
+  const script = [
+    "import json, sys",
+    "from xray.wall_framing_protocol import parse_request, ProtocolError",
+    "out = []",
+    "for raw in json.load(sys.stdin):",
+    "    try:",
+    "        parse_request(raw); out.append('')",
+    "    except ProtocolError as error:",
+    "        out.append(str(error))",
+    "json.dump(out, sys.stdout)",
+  ].join("\n");
+  const run = spawnSync(process.env.XRAY_PYTHON_EXECUTABLE || (process.platform === "win32" ? "python.exe" : "python3"), ["-B", "-c", script], {
+    input: JSON.stringify(cases.map(request)), encoding: "utf8", maxBuffer: 1 << 24,
+    env: { ...process.env, PYTHONPATH: [resolve("engine/python"), process.env.PYTHONPATH].filter(Boolean).join(delimiter), PYTHONIOENCODING: "utf-8" },
+  });
+  if (run.error || run.status !== 0) { t.skip(`the Python engine could not be run here: ${run.error?.message ?? run.stderr.slice(0, 200)}`); return; }
+  const answers = JSON.parse(run.stdout) as string[];
+  assert.equal(answers.length, cases.length);
+  let refused = 0;
+  cases.forEach((c, index) => {
+    const depth = STUD_SIZES.find((entry) => entry.id === c.stud)!.depthMm / 1000;
+    const engine = /A junction at/.test(answers[index]!);
+    assert.equal(answers[index]!.length === 0 || engine, true, `the only refusal in this request is a junction: ${answers[index]}`);
+    assert.equal(junctionOnOpeningStuds(c.junction, c.atM, c.widthM, c.jacks, depth), engine, `${c.stud} opening at ${c.atM} m, ${c.widthM} m wide, ${c.jacks} jacks, junction ${c.junction}: engine says "${answers[index]}"`);
+    if (engine) refused += 1;
+  });
+  assert.ok(refused > 20 && refused < cases.length - 20, `both answers were exercised (${refused} of ${cases.length} refused)`);
+});
+
+test("a junction on an opening's studs is dropped alone: the opening stays framed, the other junctions stay, no request is refused, and the dropped one is named (90x45 and 70x35)", async () => {
+  for (const [t, keep, drop, far] of [[0.09, 0.7, 0.85, 3.3], [0.07, 0.78, 0.9, 3.3]] as const) {
+    const scene = sceneWithMeetingWalls(t, [keep, drop, far]);
+    const traced = runsFromTrace(scene);
+    assert.deepEqual(traced.runs.find((run) => run.axis === "x")!.junctions, [keep, drop, far], `${t} m walls: all three walls meet the run`);
+    const { framer, sent, refusals } = strictFramer();
+    const outcome = await frameTrace(scene, researchedFramingDefaults(), async (request) => {
+      const result = await framer(request);
+      return { ...result, walls: result.walls.map((wall, index) => ({ ...wall, junctions: request.walls[index]!.junctions ?? [] })) };
+    });
+    const size = t === 0.09 ? "90x45" : "70x35";
+    assert.equal(refusals(), 0, `${size}: the engine would have refused a request: ${JSON.stringify(sent.map((request) => request.walls.map((wall) => [wall.junctions, wall.openings?.length])))}`);
+    assert.deepEqual(sent.map((request) => request.studSize), [size], `${size}: one request`);
+    const along = sent[0]!.walls.find((wall) => (wall.openings ?? []).length > 0)!;
+    assert.deepEqual(along.junctions, [keep, far], `${size}: only the junction on the studs is left out`);
+    assert.equal(along.openings!.length, 1, `${size}: the opening is still framed`);
+    assert.equal(outcome.counts.junctions, 2, `${size}: the other two junctions are framed`);
+    assert.equal(outcome.counts.openings, 1);
+    assert.ok(!outcome.notes.some((note) => /framed without|refused it/.test(note.text)), "nothing fell back to framing a wall without its openings or junctions");
+    assert.equal(outcome.droppedJunctions.length, 1);
+    assert.deepEqual({ ...outcome.droppedJunctions[0]! }, { runId: "run-1", runName: "Wall run 1", atM: drop, openingId: "opening-1", openingName: "1500 mm opening", fromM: 1, toM: 2.5 });
+    const named = outcome.notes.filter((note) => note.about === "junction");
+    assert.equal(named.length, 1, JSON.stringify(outcome.notes));
+    assert.equal(named[0]!.level, "warning");
+    assert.match(named[0]!.text, new RegExp(`^Another wall meets Wall run 1 at ${drop} m, on the jack and king studs of 1500 mm opening \\(opening-1, from 1 m to 2.5 m\\)`));
+    assert.match(named[0]!.text, /no junction studs were added there/);
+    assert.match(named[0]!.text, /The opening is framed and the wall's other junctions are kept\.$/);
+  }
+});
+
+test("a junction on the studs of an opening in the part of a divided wall is dropped and named by its place along the traced wall", () => {
+  const defaults = researchedFramingDefaults();
+  const traced = runsFromTrace(sceneWithTallDoor());
+  const run = { ...traced.runs[0]!, junctions: [0.8, 2, 6, 6.9] };
+  const split = splitTallOpenings([run], traced.wallHeightM, defaults);
+  const { runs, dropped } = dropJunctionsOnOpenings(split.runs, traced.runs, traced.wallHeightM, defaults);
+  // part 2 starts at 4.5 m with the window at 0.7 to 1.9 m: its studs reach from 0.475 to 2.125 m, so 6 m (1.5 m into the part) is on them; 6.9 m (2.4 m in) is not
+  assert.deepEqual(runs.map((part) => [part.id, part.junctions]), [["run-1-part-1", [0.8]], ["run-1-part-2", [2.4]]]);
+  assert.deepEqual(dropped.map((item) => [item.runId, item.runName, item.atM, item.openingId, item.fromM, item.toM]), [["run-1-part-2", "Wall run 1, part 2 of 2", 6, "opening-window", 5.2, 6.4]]);
+});
+
+test("a wall with no junction on any opening's studs is passed on untouched, and a junction a millimetre inside the edge of the studs is dropped and one a millimetre beyond is kept (the exact edge is the engine comparison above)", () => {
+  const defaults = researchedFramingDefaults();
+  const traced = runsFromTrace(sceneWithMeetingWalls(0.09, [0.7, 3.3]));
+  assert.deepEqual(dropJunctionsOnOpenings(traced.runs, traced.runs, traced.wallHeightM, defaults), { runs: traced.runs, dropped: [] });
+  // 90x45, a 1.5 m opening at 1.0 m with one jack each side: studs from 1.0 - 0.18 - 0.045 = 0.775 m to 2.5 + 0.225 = 2.725 m
+  const at = (x: number) => dropJunctionsOnOpenings(runsFromTrace(sceneWithMeetingWalls(0.09, [x])).runs, traced.runs, traced.wallHeightM, defaults).dropped.length;
+  assert.deepEqual([at(0.776), at(0.774), at(2.724), at(2.726)], [1, 0, 1, 0]);
+});
 
 test("when no wall can be framed the error is the final kind, so the screen can leave out a Retry that cannot help", async () => {
   const refuse = async () => {

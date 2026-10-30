@@ -19,6 +19,7 @@ import { dimensionCheckNote, openingsNote, openingsText, planTraceReadNotes, she
 import { generateLiveWireframe, pathData, type LiveWireframe } from "./liveWireframe";
 import { useFramingDefaults } from "./framingDefaultsStore";
 import { frameTrace, FramingTooLarge, NothingFramed, type FramingOutcome } from "./traceFraming";
+import { FramingOpeningsSummary } from "./FramingOpeningsSummary";
 import { planHighlightRect, type PlanHighlight } from "./planTraceHighlight";
 import "./liveWireframe.css";
 import { GLOSSARY } from "./glossary";
@@ -353,6 +354,7 @@ export function LiveWireframeViewer({
           {framingOutcome.counts.parts.toLocaleString()} individually tagged timber parts · two stud faces staggered by half a centre across an inferred {Math.round(Math.max(...framingOutcome.merged.walls.map((wall) => wall.frameDepthM)) * 1000)} mm plate · a separate ribbon plate above the top plate · noggings alternating above and below the row centreline, applied from saved framing defaults. Inferred presentation geometry; not an engineered design or takeoff.
         </p>
       )}
+      {framingOutcome && showFraming && <FramingOpeningsSummary notes={framingOutcome.notes} />}
       {framingOutcome && showFraming && framingOutcome.notes.length > 0 && (
         <details className="live-wireframe-notice" data-testid="live-trace-framing-notes">
           <summary>
