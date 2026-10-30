@@ -53,10 +53,10 @@ function MemberFields({ title, form, setForm, identity, units }: { title: string
     <label className="grid gap-1 text-xs">Version<input className="rounded border border-line bg-field px-2 py-1.5 text-field-ink" maxLength={100} value={form.version} onChange={event => setForm(current => ({ ...current, version: event.target.value }))} /></label>
     <label className="grid gap-1 text-xs">Discipline<input className="rounded border border-line bg-field px-2 py-1.5 text-field-ink" maxLength={100} list={DISCIPLINE_LIST_ID} value={form.discipline} onChange={event => setForm(current => ({ ...current, discipline: event.target.value }))} /></label>
     <div className="grid gap-2 sm:grid-cols-3">
-      {axisLabels.map((axis, index) => <label key={`origin-${axis}`} className="grid gap-1 text-xs">Origin {axis} (m)<input type="number" step="any" className="min-w-0 rounded border border-line bg-field px-2 py-1.5 text-field-ink" value={form.origin[index]} onChange={event => update("origin", index, event.target.value)} /></label>)}
+      {axisLabels.map((axis, index) => <label key={`origin-${axis}`} className="grid min-w-0 gap-1 text-xs">Origin {axis} (m)<input type="number" step="any" className="w-full min-w-0 rounded border border-line bg-field px-2 py-1.5 text-field-ink" value={form.origin[index]} onChange={event => update("origin", index, event.target.value)} /></label>)}
     </div>
     <div className="grid gap-2 sm:grid-cols-3">
-      {axisLabels.map((axis, index) => <label key={`rotation-${axis}`} className="grid gap-1 text-xs">Rotation {axis} (°)<input type="number" step="any" className="min-w-0 rounded border border-line bg-field px-2 py-1.5 text-field-ink" value={form.rotation[index]} onChange={event => update("rotation", index, event.target.value)} /></label>)}
+      {axisLabels.map((axis, index) => <label key={`rotation-${axis}`} className="grid min-w-0 gap-1 text-xs">Rotation {axis} (°)<input type="number" step="any" className="w-full min-w-0 rounded border border-line bg-field px-2 py-1.5 text-field-ink" value={form.rotation[index]} onChange={event => update("rotation", index, event.target.value)} /></label>)}
     </div>
   </fieldset>;
 }
@@ -262,7 +262,7 @@ export function ModelFederationControls({ projectId, currentId, current }: { pro
               <option value="B">B · {summary.members[1].name}</option>
             </select></label>
             <div className="grid gap-2 sm:grid-cols-3">
-              {axisLabels.map((axis, index) => <label key={`point-${axis}`} className="grid gap-1 text-xs">Point {axis} ({summary.members[pointForm.member === "A" ? 0 : 1].units})<input type="number" step="any" className="min-w-0 rounded border border-line bg-field px-2 py-1.5 text-field-ink" value={pointForm.values[index]} onChange={event => { const value = event.target.value; setPointForm(current => ({ ...current, values: current.values.map((entry, position) => position === index ? value : entry) as Triple })); }} /></label>)}
+              {axisLabels.map((axis, index) => <label key={`point-${axis}`} className="grid min-w-0 gap-1 text-xs">Point {axis} ({summary.members[pointForm.member === "A" ? 0 : 1].units})<input type="number" step="any" className="w-full min-w-0 rounded border border-line bg-field px-2 py-1.5 text-field-ink" value={pointForm.values[index]} onChange={event => { const value = event.target.value; setPointForm(current => ({ ...current, values: current.values.map((entry, position) => position === index ? value : entry) as Triple })); }} /></label>)}
             </div>
             <div><button type="button" className="pill" onClick={placePoint} data-testid="federation-point-place">Place point</button></div>
             {pointCheck && <p className="text-xs" data-testid="federation-point-text" data-federation-point-shared={JSON.stringify(pointCheck.shared)}>
