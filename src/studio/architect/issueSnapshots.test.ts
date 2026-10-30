@@ -253,3 +253,89 @@ test("the issued-versus-model check differs when a polyline, a spline or a free 
   assert.equal(checkIssuedDrawings(revise(issued, addLayer(issued, "Notes", () => uid(903)).draft)).status, "agree", "a new layer with nothing on it prints nothing");
   assert.equal(checkIssuedDrawings(revise(shown, setLayerVisible(shown, EXISTING, false))).status, "agree", "put back as it was issued, it is in step again");
 });
+
+// ---- the free-dimension rule (the chief's decision, 2026-10-30) -----------------------------------------------------------------------------------------------------------------------------
+// From now on every issue stores the free-dimension list, an empty one when the design has none, so a missing list means only that the issue was made before the rule. The delta lists free dimensions
+// added, removed and changed when both revisions recorded the list, and otherwise says so in one line and never assumes the list was empty.
+
+const F1 = uid(31), F2 = uid(32), F3 = uid(33);
+const free = (level: string, id: string, length: number, offset: number) => ({ id, revision: 1, levelId: level, a: [0, 0] as Point, b: [length, 0] as Point, offset });
+/** A plain design with revision A, and the same design with the free dimensions given. */
+function withFree(name: string, list: { id: string; length: number; offset: number }[]) {
+  const plain = validateProject(demonstration(name));
+  plain.address = "Issued address"; plain.designRevision = "A";
+  const level = plain.levels[0].id;
+  return { plain, level, design: list.length ? revise(plain, { ...plain, freeDimensions: list.map((f) => free(level, f.id, f.length, f.offset)) }) : plain };
+}
+const notRecorded = (report: ReturnType<typeof compareDrawingRevisions>) => report.annotations.unavailable.filter((line) => /^Free dimensions were not recorded in /.test(line));
+/** An issue as it was made before the rule: no free-dimension list in its frozen design. */
+const beforeTheRule = (record: ReturnType<typeof issue>["issues"] extends (infer R)[] | undefined ? R : never) => { const old = structuredClone(record); delete old.snapshot!.freeDimensions; return old; };
+
+test("every issue stores the free-dimension list, an empty one when the design has none, so a missing list means only that the issue was made before this rule", () => {
+  const { plain, design } = withFree("free-stored", [{ id: F1, length: 3000, offset: 500 }]);
+  const none = issue(plain, "none", "2026-10-30T00:00:00Z").issues![0].snapshot!;
+  assert.deepEqual(none.freeDimensions, [], "a design with none stores an empty list");
+  assert.equal("plotStyles" in none, false, "what is still stored only when declared is still not stored");
+  const some = issue(design, "some", "2026-10-30T00:00:00Z");
+  const snapshot = some.issues![0].snapshot!;
+  assert.deepEqual(snapshot.freeDimensions, design.freeDimensions);
+  design.freeDimensions![0].offset += 999;
+  some.freeDimensions![0].offset += 777;
+  assert.equal(snapshot.freeDimensions![0].offset, 500, "the record holds a copy");
+  const reread = validateProject(JSON.parse(JSON.stringify(some)));
+  assert.deepEqual(reread.issues![0].snapshot, snapshot);
+  const old = beforeTheRule(some.issues![0]);
+  const stillValid = validateProject({ ...JSON.parse(JSON.stringify(some)), issues: [old] });
+  assert.equal(stillValid.issues![0].snapshot!.freeDimensions, undefined, "an issue made before the rule still validates and reads back as it was");
+  assert.equal(issuedDrawing(old, sheetOf(plain)).freeDimensions, undefined, "and can still be re-created");
+});
+
+test("the delta lists free dimensions added, removed and changed when both issues recorded the list", () => {
+  const { design, level } = withFree("free-delta", [{ id: F1, length: 3000, offset: 500 }, { id: F2, length: 2000, offset: 400 }]);
+  const a = issue(design, "issue-a", "2026-10-30T00:00:00Z", "Tender");
+  let d = revise(a, { ...a, freeDimensions: [{ ...a.freeDimensions![0], offset: 800 }, free(level, F3, 4000, 600)] });
+  d = revise(d, { ...d, designRevision: "B" });
+  const b = issue(d, "issue-b", "2026-10-31T00:00:00Z", "Revision B");
+  const report = compareDrawingRevisions(a.issues![0], b.issues![1]);
+  const ids = (status: string) => itemsOf(report, "Free dimension", status).map((i) => i.id);
+  assert.deepEqual(ids("added"), [`freeDimensions:${F3}`]);
+  assert.deepEqual(ids("removed"), [`freeDimensions:${F2}`]);
+  assert.deepEqual(ids("changed"), [`freeDimensions:${F1}`]);
+  assert.deepEqual(itemsOf(report, "Free dimension", "added")[0].changes, ["4000 mm between its two points, offset 600 mm"]);
+  assert.deepEqual(itemsOf(report, "Free dimension", "removed")[0].changes, ["2000 mm between its two points, offset 400 mm"]);
+  assert.deepEqual(itemsOf(report, "Free dimension", "changed")[0].changes, ["offset: 500 → 800"]);
+  assert.deepEqual(notRecorded(report), [], "both issues recorded the list: nothing to say about it");
+  assert.equal(report.summary.hasChanges, true);
+});
+
+test("when an issue was made before the rule the delta says so in one line under the drafting annotations and never assumes its list was empty", () => {
+  const { design, level } = withFree("free-before", [{ id: F1, length: 3000, offset: 500 }]);
+  const a = issue(design, "issue-a", "2026-10-30T00:00:00Z", "Tender");
+  let d = revise(a, { ...a, freeDimensions: [...a.freeDimensions!, free(level, F3, 4000, 600)] });
+  d = revise(d, { ...d, designRevision: "B" });
+  const b = issue(d, "issue-b", "2026-10-31T00:00:00Z", "Revision B");
+  const oldA = beforeTheRule(a.issues![0]), oldB = beforeTheRule(b.issues![1]);
+  const onlyA = compareDrawingRevisions(oldA, b.issues![1]);
+  assert.deepEqual(notRecorded(onlyA), ["Free dimensions were not recorded in Rev A"]);
+  assert.deepEqual(itemsOf(onlyA, "Free dimension", "added").concat(itemsOf(onlyA, "Free dimension", "changed")), [], "Rev B has two free dimensions and nothing is called added: Rev A's list is unknown, not empty");
+  const onlyB = compareDrawingRevisions(a.issues![0], oldB);
+  assert.deepEqual(notRecorded(onlyB), ["Free dimensions were not recorded in Rev B"]);
+  assert.deepEqual(itemsOf(onlyB, "Free dimension", "removed"), [], "and nothing is called removed either");
+  const both = compareDrawingRevisions(oldA, oldB);
+  assert.deepEqual(notRecorded(both), ["Free dimensions were not recorded in Rev A and Rev B"]);
+  assert.equal(both.annotations.items.filter((i) => i.category === "Free dimension").length, 0);
+  assert.ok(onlyA.annotations.unavailable.indexOf(notRecorded(onlyA)[0]) >= 0, "the line is among the delta's unavailable lines, which the panel shows under the drafting annotations");
+});
+
+test("the live design always has its free-dimension list, an absent one meaning none: an issue compared with it is not called unrecorded for the design's sake", () => {
+  const { plain, design } = withFree("free-live", [{ id: F1, length: 3000, offset: 500 }]);
+  const a = issue(plain, "issue-a", "2026-10-30T00:00:00Z", "Tender");
+  const live = compareDrawingRevisions(a.issues![0], design);
+  assert.deepEqual(itemsOf(live, "Free dimension", "added").map((i) => i.id), [`freeDimensions:${F1}`], "the issue recorded none and the live design has one");
+  assert.deepEqual(notRecorded(live), []);
+  const plainLive = compareDrawingRevisions(a.issues![0], plain);
+  assert.deepEqual(notRecorded(plainLive), [], "a live design with no list at all is a design with none");
+  const oldLive = compareDrawingRevisions(beforeTheRule(a.issues![0]), design);
+  assert.deepEqual(notRecorded(oldLive), ["Free dimensions were not recorded in Rev A"], "only the issue is named");
+  assert.equal(itemsOf(oldLive, "Free dimension", "added").length, 0);
+});
