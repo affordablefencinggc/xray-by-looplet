@@ -13,6 +13,7 @@ import { createSheetLifecycle, changeSheetLifecycle, sheetSourceIdentity } from 
 import { emptyPriceBookLibrary } from "./pricing/priceBooks.ts";
 import { BACKUP_EXCLUSIONS, BACKUP_FORMAT, backupContents, backupImportProblem, backupDigest, captureProjectBackup, decodeBackupBytes, emptyBackupRecords, parseProjectBackup, validateProjectBackup, type BackupCapturePort } from "./projectBackup.ts";
 import { addModelIssueComment, createModelIssue, filterModelIssues, modelIssueArchive, modelIssueStorageKey, modelIssuesCsv, parseModelIssueArchive, readModelIssues, writeModelIssues } from "./modelIssues.ts";
+import { createFederationRecord } from "./modelFederation.ts";
 import { parseStoredModelViewRecord } from "./modelViewSnapshot.ts";
 import { browserRestorePorts } from "./workspaceRestoreStorage.ts";
 import {
@@ -61,15 +62,38 @@ describe("portable main workspace backups", () => {
   it("keeps v1, v2 and v3 packages readable while version-binding newer records", async () => {
     const { value } = await fixture();
     const legacy = structuredClone(value); legacy.format = "xray.workspace-backup/v1";
-    delete legacy.records.sheetMetadata; delete legacy.records.priceBooks; delete legacy.records.industryDrafts; delete legacy.records.modelViews; delete legacy.records.modelIssues;
+    delete legacy.records.sheetMetadata; delete legacy.records.priceBooks; delete legacy.records.industryDrafts; delete legacy.records.modelViews; delete legacy.records.modelIssues; delete legacy.records.modelFederation;
     assert.deepEqual(await parseProjectBackup(JSON.stringify(legacy)), legacy);
     await assert.rejects(validateProjectBackup({ ...legacy, records: { ...legacy.records, priceBooks: null } }), /require backup format v2/);
-    const previousV2 = structuredClone(value); previousV2.format = "xray.workspace-backup/v2"; delete previousV2.records.modelViews; delete previousV2.records.modelIssues;
+    const previousV2 = structuredClone(value); previousV2.format = "xray.workspace-backup/v2"; delete previousV2.records.modelViews; delete previousV2.records.modelIssues; delete previousV2.records.modelFederation;
     assert.deepEqual(await parseProjectBackup(JSON.stringify(previousV2)), previousV2);
     await assert.rejects(validateProjectBackup({ ...previousV2, records: { ...previousV2.records, modelViews: null } }), /require backup format v3 or later/);
-    const previousV3 = structuredClone(value); previousV3.format = "xray.workspace-backup/v3"; delete previousV3.records.modelIssues;
+    const previousV3 = structuredClone(value); previousV3.format = "xray.workspace-backup/v3"; delete previousV3.records.modelIssues; delete previousV3.records.modelFederation;
     assert.deepEqual(await parseProjectBackup(JSON.stringify(previousV3)), previousV3);
     await assert.rejects(validateProjectBackup({ ...previousV3, records: { ...previousV3.records, modelIssues: null } }), /require backup format v4/);
+  });
+  it("version-binds the saved model alignment, keeps it optional in v4 and refuses another project's or damaged one", async () => {
+    const { value } = await fixture();
+    const record = createFederationRecord(value.job.id, [
+      { modelId: "designed", title: "Design", sourceSha256: "a".repeat(64), sceneSha256: "1".repeat(64), version: "rev A", discipline: "Architecture", units: "m", origin: [0, 0, 0], rotationDeg: [0, 0, 0] },
+      { modelId: "caroline", title: "Caroline", sourceSha256: "b".repeat(64), sceneSha256: "2".repeat(64), version: "issue 1", discipline: "Structure", units: "m", origin: [30, 0.5, -8], rotationDeg: [0, 90, 0] }], "2026-10-30T10:00:00.000Z");
+    assert.equal(emptyBackupRecords().modelFederation, null);
+    value.records.modelFederation = JSON.stringify(record);
+    assert.deepEqual(await parseProjectBackup(JSON.stringify(value)), value);
+    assert.ok(backupContents(value).records.includes("modelFederation"));
+    const earlierV4 = structuredClone(value); delete earlierV4.records.modelFederation;
+    assert.deepEqual(await parseProjectBackup(JSON.stringify(earlierV4)), earlierV4, "a v4 package written before the alignment was backed up stays valid");
+    for (const format of ["xray.workspace-backup/v3", "xray.workspace-backup/v2", "xray.workspace-backup/v1"] as const) {
+      const older = structuredClone(value); older.format = format; delete older.records.modelIssues;
+      if (format !== "xray.workspace-backup/v3") delete older.records.modelViews;
+      if (format === "xray.workspace-backup/v1") { delete older.records.sheetMetadata; delete older.records.priceBooks; delete older.records.industryDrafts; }
+      await assert.rejects(validateProjectBackup(older), /alignment.*backup format v4/i, format);
+    }
+    const wrongProject = structuredClone(value);
+    wrongProject.records.modelFederation = JSON.stringify({ ...record, projectId: "another-project" });
+    await assert.rejects(validateProjectBackup(wrongProject), /different project/);
+    const damaged = structuredClone(value); damaged.records.modelFederation = "{not json";
+    await assert.rejects(validateProjectBackup(damaged), /not valid JSON/);
   });
   it("captures only validated recorded views bound to the backed-up project's current document hashes", async () => {
     const { value, first } = await fixture();
