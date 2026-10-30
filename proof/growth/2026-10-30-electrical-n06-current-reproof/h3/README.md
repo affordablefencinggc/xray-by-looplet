@@ -5,6 +5,7 @@
 ## Pins and source scope
 
 - Branch: `feature/electrical-n06-current-reproof`
+- Evidence checkpoint: `c30e4edc29bee991854f297fd47a881b235c0372` contains the proof bundle and passing final verifier output; the branch will be pushed normally after the final content review, and the DELIVERED line will identify the verified pushed tip.
 - Latest integration: `fc71102a1374439e231b718ada88f31e5c488af6` (wave 37); it contains the requested wave-29 commit `7683fbe5d2223dae570a744277ac999d5ba56e5d`.
 - Merge commit: `a80f0cce41457f1822f4e7315bc7d1985fcb11c1`, with the N-06 reproof branch as first parent and wave 37 as second parent.
 - N-06 implementation/code pin: `c74e349fc798c04ad8b9be0b3e303b9dbaa3b04f`.
@@ -18,7 +19,7 @@ The current integration branch still lacks the N-06 criteria-document links. The
 - Green: 13 passing behavior assertions and 17 captures at the same three direct viewports. The journey saved and reloaded the synthetic criteria document and both links.
 - All 25 final captures were opened and read; see `capture-review.md`. The expected-red and green results JSON files carry capture hashes and dimensions. `verify-wave37.mjs` checks each retained PNG against those values.
 - Both runs recorded 0 browser errors, 0 failed responses and 0 unexpected request failures. Expected best-effort pricing-research GET cancellations were 3 in expected-red and 6 in green.
-- The desktop captures also include draggable MVA phone and tablet frames. The app's single-window lease keeps those embedded same-origin frames in Read-Only Mode, so they provide visual checks only; this is a frame limitation for interaction proof. No takeover was attempted. Direct phone and tablet runs exercised the feature. The harness found no horizontal overflow in the direct viewports or MVA frames.
+- The desktop captures also include draggable MVA phone and tablet frames. `WorkspaceStartup.tsx` only mounts editing while a workspace session is exclusive; `workspaceRecoveryScreen.ts` displays Read-Only Mode when another window holds the lease. Those embedded same-origin frames provide visual checks only, a frame limitation for interaction proof. No takeover was attempted. Direct phone and tablet runs exercised the feature. The harness found no horizontal overflow in the direct viewports or MVA frames.
 - One initial setup attempt did not source-switch the baseline and stopped before browser interaction. The next cold SSR navigation timed out and the source restore still completed byte-for-byte. After the route warmed, the final expected-red and green runs passed. Both earlier attempts and their logs are retained separately.
 
 The data is synthetic. `0.4 ohm` is a user-entered expected criterion, not a measurement or standards value. The app stores user-reported review status, reviewer reference and date. It does not read the document, verify the reviewer or the qualified review, judge a measured test result, select conductors, design lightning protection or establish safety or compliance.
@@ -40,5 +41,7 @@ Logs, browser results and the verifier are in this `h3/` folder. Run `node proof
 ## Content review
 
 Jev model review receipt r6: approve, lowest confidence 0.46. The exact request and response are `review/jev-n06-wave37-r6-request.json` and `review/jev-n06-wave37-r6-receipt.json`. This is a content review only, not owner approval or electrical sign-off.
+
+The next exact-content review (r7) returned `revise` on accuracy and actionability without explanatory text. The review artifacts are retained under `review/`. The handoff was clarified with the full evidence checkpoint SHA and gate-log index; the MVA Read-Only Mode cause was checked against `WorkspaceStartup.tsx` and `workspaceRecoveryScreen.ts`.
 
 N-06 stays partial and unchecked. A criteria document, reviewer identity, measured test result and lightning-protection design were not independently validated. No engineering, safety, standards, compliance, production, native or hardware claim is made. The register remains `Jev review pending` until Daniel says a model review receipt counts.

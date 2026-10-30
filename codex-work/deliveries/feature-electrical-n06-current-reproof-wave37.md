@@ -2,6 +2,8 @@
 
 **Branch:** `feature/electrical-n06-current-reproof`
 
+**Evidence checkpoint:** `c30e4edc29bee991854f297fd47a881b235c0372` contains the proof bundle and passing final verifier output. The branch will be pushed normally after the final content review; the timestamped DELIVERED line will name and verify the pushed tip.
+
 **Row:** N-06, partial to partial, unchecked. No register tick is requested.
 
 ## What this follow-up does
@@ -11,10 +13,11 @@ Merged the current integration tip `fc71102a1374439e231b718ada88f31e5c488af6` in
 ## Evidence and checks
 
 - H3 expected-red: 10 passing absence checks and 8 captures; green: 13 passing checks and 17 captures. Direct browser journeys ran at 1280x800, 390x844 and 834x1112 with real events. All 25 final PNGs were opened and reviewed.
-- Browser results: 0 browser errors, 0 failed responses and 0 unexpected request failures. MVA phone 390x844 and tablet 820x1180 frames were visible beside desktop but showed Read-Only Mode because the app's single-window lease keeps embedded same-origin frames view-only; these frames are a visual-only interaction-proof limitation. No takeover was attempted. Direct phone and tablet journeys exercised the feature and found no horizontal overflow.
+- Browser results: 0 browser errors, 0 failed responses and 0 unexpected request failures. MVA phone 390x844 and tablet 820x1180 frames were visible beside desktop but showed Read-Only Mode. `WorkspaceStartup.tsx` only mounts editing while the workspace session is exclusive; `workspaceRecoveryScreen.ts` shows the read-only state when another window holds the lease. The embedded frames therefore provide visual checks only, a frame limitation for interaction proof. No takeover was attempted. Direct phone and tablet journeys exercised the feature and found no horizontal overflow.
 - Focused tests 102/102; source suite 5,781 total, 5,780 passed, 1 skipped, 0 failed; planning 34/34; `npx tsc --noEmit` exit 0; local foreground `npm run build` exit 0 (migration skipped because `DATABASE_URL` was unset).
 - Expiry: 20 verified rows current, 0 expired, 0 unpinned; 56/56 ticked register rows current, 0 expired. No ticked row expired. The row remains partial.
 - `verify-wave37.mjs` checks the integration merge, N-06 source hashes, byte-for-byte red-run restore, test and expiry logs, and all capture hashes and dimensions. Proof package: `proof/growth/2026-10-30-electrical-n06-current-reproof/h3/`.
+- Re-gate logs: `h3/focused-tests.log`, `source-tests.log`, `planning-tests.log`, `tsc-noEmit.log`, `build.log`, `browser-expected-red.log`, `browser-green.log`, `proof-expiry.log`, `proof-expiry-register.log` and `verification-run.log`; every capture is indexed in `h3/capture-review.md`.
 
 ## Limits
 
@@ -23,3 +26,5 @@ The fixture is synthetic. The 0.4 ohm value is a user-entered expected criterion
 No package was installed. This N-06 update does not edit the register, generated coverage or source-test manifest.
 
 Jev model review receipt r6: approve, lowest confidence 0.46. The review was of this content and supplied evidence; it is not owner approval or electrical sign-off. The register remains `Jev review pending` until Daniel says a model review receipt counts. Request and receipt: `proof/growth/2026-10-30-electrical-n06-current-reproof/h3/review/jev-n06-wave37-r6-request.json` and `proof/growth/2026-10-30-electrical-n06-current-reproof/h3/review/jev-n06-wave37-r6-receipt.json`.
+
+The subsequent exact-content review r7 returned `revise` on accuracy and actionability without explanatory text. I verified the read-only behavior in the workspace-startup source and clarified the full evidence checkpoint and log paths. The r7 request and receipt are retained in `h3/review/`; the register remains pending.
