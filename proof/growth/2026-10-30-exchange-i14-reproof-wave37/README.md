@@ -3,7 +3,7 @@
 Branch: feature/exchange-i14-issued-reports
 Code commit: 2ca7a7f1b453597380fcf238dbf86e4f252a7fce
 Integration merged: fc71102a1 (wave 37)
-State: partial -> partial; unchecked. Register and checklist remain chief-owned.
+Requested row state: retain partial. The current register row in public/industry-coverage/requirements.csv is state `partial`, checked `no`. This branch did not edit the register or checklist; the chief retains those actions.
 
 ## Change and remaining boundary
 
@@ -51,7 +51,7 @@ Each reproof uses an unchanged copied browser harness and the code tip above. Al
 
 ## Proposed register wording
 
-Keep I-14 partial and unchecked. The issue-set PDF report names its reviewed register, selected sheets, saved layouts and callouts, and detected unsupported text; a recreated historical sheet report names its saved issue and states that it is a recreation, including frozen callouts when present. The proof covers synthetic issue/export flows in this web lane only. IFC import, native translated DWG readback and comprehensive receiving-application property loss detection remain open.
+Keep I-14 at state `partial`, checked `no`, as currently recorded in public/industry-coverage/requirements.csv. This branch makes no register change. The issue-set PDF report names its reviewed register, selected sheets, saved layouts and callouts, and detected unsupported text; a recreated historical sheet report names its saved issue and states that it is a recreation, including frozen callouts when present. The proof covers synthetic issue/export flows in this web lane only. IFC import, native translated DWG readback and comprehensive receiving-application property loss detection remain open.
 
 Pin: Code commit 2ca7a7f1b453597380fcf238dbf86e4f252a7fce. Code: src/studio/architect/ArchitectSheets.tsx; src/studio/architect/issuedConversionReport.ts. Reproof packages and row-specific pins: the five README paths above.
 
