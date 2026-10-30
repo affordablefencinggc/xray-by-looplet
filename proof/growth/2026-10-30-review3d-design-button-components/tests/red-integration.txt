@@ -1,0 +1,453 @@
+file:///C:/repos/xray-engine-w-reprove/src/studio/componentsRecord.test.ts:5
+import { COMPONENTS_SCENE_ID, isComponentsSceneId, isTraceSceneId, traceRestoreAction, traceSceneDigest, traceSceneId, traceViewInput } from "./traceRecord.ts";
+         ^^^^^^^^^^^^^^^^^^^
+SyntaxError: The requested module './traceRecord.ts' does not provide an export named 'COMPONENTS_SCENE_ID'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:327:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:431:5)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.19.0
+✖ src\studio\componentsRecord.test.ts (146.2599ms)
+▶ Show my design
+  ✔ mounts the same scene the assistant's tool builds, from the saved design when Design is not open (45.7186ms)
+  ✔ reads the open Design workspace first, so unsaved live state is what is shown (6.0816ms)
+  ✔ refuses with the tool's sentences and mounts nothing (6.3452ms)
+  ✔ the button is offered only while there is a design the viewer does not already show (0.8712ms)
+  ✖ the sentences are the assistant tool's, and the viewer renders the button in its model source row (1.9519ms)
+✖ Show my design (61.8016ms)
+▶ the section bounds of a source-linked model
+  ✔ are the model's bounds in the viewer's axes, and a section box can be made from them (0.9256ms)
+  ✔ are none for a model with no parts, a flat model or non-finite bounds, which createModelSection would refuse (0.3048ms)
+  ✖ the viewer uses it (1.3966ms)
+✖ the section bounds of a source-linked model (3.4226ms)
+ℹ tests 9
+ℹ suites 2
+ℹ pass 6
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 397.5645
+
+✖ failing tests:
+
+test at src\studio\componentsRecord.test.ts:1:1
+✖ src\studio\componentsRecord.test.ts (146.2599ms)
+  'test failed'
+
+test at src\studio\showDesignInViewer.test.ts:62:3
+✖ the sentences are the assistant tool's, and the viewer renders the button in its model source row (1.9519ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /\{binary && \(!canBuildFromActiveDrawing \|\| catalog \|\| boundDesign \|\| designOffered\) && <AdjustableTopRow id="model-source-selection"/. Input:
+  
+  'import { useEffect, useMemo, useRef, useState } from "react";\n' +
+    'import { Link } from "@tanstack/react-router";\n' +
+    'import * as THREE from "three";\n' +
+    'import { OrbitControls } from "three/addons/controls/OrbitControls.js";\n' +
+    'import { Box, Download, Expand, Layers, MousePointer2, Pencil, ScanLine, X, ZoomIn, ZoomOut } from "lucide-react";\n' +
+    'import { useStudio } from "./store";\n' +
+    'import { inspectPlanBytes } from "./documents";\n' +
+    'import { activePlanForCurrentProject } from "./activePlanScope";\n' +
+    'import {\n' +
+    '  BUILDING_CATALOG,\n' +
+    '  ROOF_CATEGORIES,\n' +
+    '  WALL_CATEGORIES,\n' +
+    '  fetchBuildingBytes,\n' +
+    '  parseSourceBuilding,\n' +
+    '  sourceBytesMatch,\n' +
+    '  type SourceBuilding,\n' +
+    '} from "./sourceBuilding";\n' +
+    'import "./sourceBuilding.css";\n' +
+    "import { DocumentPreview } from './DocumentPreview';\n" +
+    "import { useLiveAssistant } from './liveAssistantState';\n" +
+    'import { createModelScope, type ModelScopeOptions } from "./ModelScope";\n' +
+    'import { BuildingVisualSettings } from "./BuildingVisualSettings";\n' +
+    'import { createBuildingEnvironment } from "./BuildingEnvironment";\n' +
+    'import { createFirstPersonNavigation } from "./FirstPersonNavigation";\n' +
+    'import { attachOrbitKeyboard, revealCanvas } from "./orbitKeyboard";\n' +
+    'import { BLANK_VIEW_MESSAGE, canvasIsBlank } from "./canvasBlank";\n' +
+    'import { WalkStartDialog, type WalkStart } from "./WalkStartDialog";\n' +
+    'import type { NavigationMode } from "./navigationMovement";\n' +
+    'import { createWalkCollisionWorld } from "./walkCollision";\n' +
+    'import { createWalkDoors, type WalkDoorState } from "./WalkDoors";\n' +
+    'import { WalkDoorPrompt } from "./WalkDoorPrompt";\n' +
+    'import { prepareSourceWalkDoors } from "./sourceWalkDoors";\n' +
+    'import { createFirstPersonArm } from "./FirstPersonArm";\n' +
+    'import { clearViewRestore, markModelShown, pendingViewRestore, publishModelView, recordedViewForExport, viewerSessionOptionsKey, type ModelViewSnapshot } from "./modelViewSnapshot";\n' +
+    'import { withRecordedViewNote } from "./recordedViewPng";\n' +
+    'import {\n' +
+    '  DEFAULT_APPEARANCE,\n' +
+    '  MODEL_PALETTES,\n' +
+    '  appearanceForCurrentProject,\n' +
+    '  appearanceSessionIsCurrent,\n' +
+    '  loadAppearance,\n' +
+    '  saveAppearance,\n' +
+    '  type BuildingAppearance,\n' +
+    '  type ProjectAppearanceSession,\n' +
+    '} from "./buildingAppearance";\n' +
+    'import { createMagicPencilDraftsman, type DraftsmanStatus } from "./MagicPencilDraftsman";\n' +
+    'import { DraftsmanControlDock } from "./DraftsmanControlDock";\n' +
+    'import { registerDraftsmanController, type DraftsmanScope } from "./assistant/draftsmanBridge";\n' +
+    'import { LiveWireframeViewer } from "./LiveWireframeViewer";\n' +
+    'import { currentModelKind, MAX_LIVE_TRACE_SOURCE_BYTES, pdfTooBigForTracingText, supportsLiveTraceSource } from "./liveWireframe";\n' +
+    'import { AdjustableTopRow } from "./AdjustableTopRow";\n' +
+    'import { isDesignedBuildingCurrent } from "./designedBuildingScope";\n' +
+    'import { isAuthoredDesignExportName } from "./authoredExport";\n' +
+    'import { projectNameLabel } from "./projectIdentity";\n' +
+    'import { loadArchitect } from "./architect/persistence";\n' +
+    'import { buildDesignedScene } from "./architect/designedScene";\n' +
+    'import { isTraceSceneId } from "./traceRecord";\n' +
+    'import { SCALE_NEEDED_MESSAGE } from "./planTraceGate.ts";\n' +
+    'import { measurementScaleForModel } from "./modelMeasurement.ts";\n' +
+    'import { ModelVisibilityControls } from "./ModelVisibilityControls.tsx";\n' +
+    'import { ModelReviewControls } from "./ModelReviewControls.tsx";\n' +
+    'import { collectVisibilityFacets, EMPTY_MODEL_VISIBILITY, visibilityFacet, visibleObjectIds, type ModelVisibility, type VisibilityFacet, type VisibilityObject } from "./modelVisibility.ts";\n' +
+    'import { createModelSection, modelSectionPlanes, sectionCapSurfaces, sectionForModelBounds, threeSectionPlanes, type ModelSection } from "./modelSection.ts";\n' +
+    'import { ModelSectionControls } from "./ModelSectionControls.tsx";\n' +
+    'import { ModelIntegrityControls } from "./ModelIntegrityControls.tsx";\n' +
+    'import { ModelFederationControls } from "./ModelFederationControls.tsx";\n' +
+    'import { modelExportFooterLines } from "./modelExportFooter.ts";\n' +
+    'import type { ModelIntegrityFinding } from "./modelIntegrity.ts";\n' +
+    '\n' +
+    'type ViewOptions = {\n' +
+    '  wireframe: boolean;\n' +
+    '  roof: boolean;\n' +
+    '  cutaway: boolean;\n' +
+    '  explode: boolean;\n' +
+    '  plan: boolean;\n' +
+    '  level: string;\n' +
+    '  visibility: ModelVisibility;\n' +
+    '  section?: ModelSection;\n' +
+    '  sectionScope?: string;\n' +
+    '};\n' +
+    'type SceneApi = {\n' +
+    '  navigate: (mode: "fly" | "walk", start?: WalkStart) => Promise<void>;\n' +
+    '  captureNavigation: () => Promise<boolean>;\n' +
+    '  stopNavigation: () => void;\n' +
+    '  interactDoor: () => void;\n' +
+    '  options: (value: ViewOptions) => void;\n' +
+    '  select: (id: string | null) => void;\n' +
+    '  isolate: (ids: readonly string[] | null) => void;\n' +
+    '  fit: () => void;\n' +
+    '  /** R-08: put the camera back where a recorded view had it. False when the projection no longer matches (the display options are applied first). */\n' +
+    '  restoreCamera: (camera: ModelViewSnapshot["camera"]) => boolean;\n' +
+    '  view: (direction: [number, number, number]) => void;\n' +
+    '  zoom: (factor: number) => void;\n' +
+    '  png: () => void;\n' +
+    '  appearance: (value: BuildingAppearance) => void;\n' +
+    '  scope: (value: ModelScopeOptions) => void;\n' +
+    '  startDraftsman: () => void;\n' +
+    '  stopDraftsman: () => void;\n' +
+    '  draftsmanPlay: () => void;\n' +
+    '  draftsmanPause: () => void;\n' +
+    '  draftsmanReplay: () => void;\n' +
+    '  draftsmanSeek: (p: number) => void;\n' +
+    '  draftsmanSpeed: (s: number) => void;\n' +
+    '  draftsmanFinish: () => void;\n' +
+    '  draftsmanToggleOrbit: () => void;\n' +
+    '  draftsmanJumpToStorey: (storey: number | string) => void;\n' +
+    '  draftsmanCaptureBlueprint: (filename?: string) => unknown;\n' +
+    '  draftsmanCapturePlanBook: () => Promise<void>;\n' +
+    '  draftsmanSetPencilScale: (scale: number) => void;\n' +
+    '  draftsmanSetPencilColor: (color: string) => void;\n' +
+    '  draftsmanSetDockPosition: (pos: "bottom-left" | "bottom-center") => void;\n' +
+    '  getDraftsmanStatus: () => DraftsmanStatus | null;\n' +
+    '  dispose: () => void;\n' +
+    '};\n' +
+    'const sessionViewOptions = new Map<string, ViewOptions>();\n' +
+    'const sessionSectionOptions = new Map<string, ModelSection>();\n' +
+    '\n' +
+    'const categoryLabel = (category: string) => category.replace(/[-_]+/g, " ").replace(/\\b[a-z]/g, (letter) => letter.toUpperCase());\n' +
+    'function sourceBuildingVisibilityObjects(model: SourceBuilding | null): VisibilityObject[] {\n' +
+    '  return (model?.objects ?? []).map((part) => {\n' +
+    '    const facets: VisibilityFacet[] = [];\n' +
+    '    const kind = visibilityFacet("kind", part.category, categoryLabel(part.category));\n' +
+    '    if (kind) facets.push(kind);\n' +
+    '    return { id: part.id, facets };\n' +
+    '  });\n' +
+    '}\n' +
+    '\n' +
+    'function createBuildingScene(\n' +
+    '  host: HTMLDivElement,\n' +
+    '  model: SourceBuilding,\n' +
+    '  onSelect: (id: string | null) => void,\n' +
+    '  onError: (message: string) => void,\n' +
+    '  onScopeZoom: (zoom: number) => void,\n' +
+    '  binding: { projectId: string; documentId: string; sceneId: string; sceneSha256: string },\n' +
+    '  onNavigation: (mode: NavigationMode) => void,\n' +
+    '  onCapture: (capture: "locked" | "drag" | null) => void,\n' +
+    '  onDoor: (state: WalkDoorState | null) => void,\n' +
+    '  onDraftsmanStatus?: (status: DraftsmanStatus | null) => void,\n' +
+    '): SceneApi {\n' +
+    '  const renderer = new THREE.WebGLRenderer({\n' +
+    '    antialias: true,\n' +
+    '    alpha: false,\n' +
+    '    preserveDrawingBuffer: true,\n' +
+    '  });\n' +
+    '  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));\n' +
+    '  renderer.outputColorSpace = THREE.SRGBColorSpace;\n' +
+    '  renderer.toneMapping = THREE.ACESFilmicToneMapping;\n' +
+    '  renderer.toneMappingExposure = 1.15;\n' +
+    '  renderer.shadowMap.enabled = true;\n' +
+    '  renderer.shadowMap.type = THREE.PCFShadowMap;\n' +
+    '  renderer.localClippingEnabled = true;\n' +
+    '  renderer.domElement.setAttribute("aria-label", "Interactive source building model");\n' +
+    '  renderer.domElement.setAttribute("role", "application");\n' +
+    '  // [SC-21 designed model] begin: a designed scene has no source drawing, so it reports no source identity.\n' +
+    '  const designedScene = binding.documentId === "designed";\n' +
+    '  if (designedScene) delete renderer.domElement.dataset.sourceSha256;\n' +
+    '  else renderer.domElement.dataset.sourceSha256 = model.source.sha256;\n' +
+    '  // [SC-21 designed model] end\n' +
+    '  renderer.domElement.dataset.sceneSha256 = binding.sceneSha256;\n' +
+    '  renderer.domElement.dataset.meshCount = String(model.objects.length);\n' +
+    '  host.appendChild(renderer.domElement);\n' +
+    '  const scene = new THREE.Scene();\n' +
+    '  const environment = createBuildingEnvironment(scene);\n' +
+    '  scene.background = new THREE.Color("#e5e5df");\n' +
+    '  const bounds = new THREE.Box3(\n' +
+    '      new THREE.Vector3(...model.bounds.min),\n' +
+    '      new THREE.Vector3(...model.bounds.max),\n' +
+    '    ),\n' +
+    '    center = bounds.getCenter(new THREE.Vector3()),\n' +
+    '    size = bounds.getSize(new THREE.Vector3()),\n' +
+    '    span = Math.max(size.x, size.z);\n' +
+    '  const perspective = new THREE.PerspectiveCamera(36, 1, 0.05, span * 12),\n' +
+    '    orthographic = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.05, span * 12);\n' +
+    '  let camera: THREE.PerspectiveCamera | THREE.OrthographicCamera = perspective;\n' +
+    '  let controls: OrbitControls<THREE.PerspectiveCamera | THREE.OrthographicCamera> =\n' +
+    '    new OrbitControls(camera, renderer.domElement);\n' +
+    '  // R-07: the Visual settings this scene is showing, published with every view so a recorded view keeps them.\n' +
+    '  let currentAppearance: BuildingAppearance | undefined;\n' +
+    '  let options: ViewOptions = {\n' +
+    '    wireframe: false,\n' +
+    '    roof: true,\n' +
+    '    cutaway: false,\n' +
+    '    explode: false,\n' +
+    '    plan: false,\n' +
+    '    level: "all",\n' +
+    '    visibility: EMPTY_MODEL_VISIBILITY,\n' +
+    '  };\n' +
+    '  let scope: ReturnType<typeof createModelScope> | null = null;\n' +
+    '  let navigation: ReturnType<typeof createFirstPersonNavigation> | null = null;\n' +
+    '  let syncKeyHint = () => {};\n' +
+    '  let doors: ReturnType<typeof createWalkDoors> | null = null;\n' +
+    '  let arm: ReturnType<typeof createFirstPersonArm> | null = null;\n' +
+    '  let currentDoorState: WalkDoorState | null = null;\n' +
+    '  let draftsman: ReturnType<typeof createMagicPencilDraftsman> | null = null;\n' +
+    '  let disposed = false,\n' +
+    '    frame = 0;\n' +
+    '  const render = () => {\n' +
+    '    frame = 0;\n' +
+    '    if (disposed) return;\n' +
+    '    const changing = navigation && navigation.mode !== "orbit" ? navigation.tick() : controls.update();\n' +
+    '    const doorChanging = doors?.tick(navigation?.mode === "walk" && renderer.domElement.dataset.navigationTransition === "idle");\n' +
+    '    const draftsmanChanging = draftsman ? draftsman.tick(performance.now()) : false;\n' +
+    '    arm?.tick(navigation?.mode === "walk" ? currentDoorState : null);\n' +
+    '    renderer.render(scene, camera);\n' +
+    '    scope?.render();\n' +
+    '    r'... 92192 more characters
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/showDesignInViewer.test.ts:67:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `import { useEffect, useMemo, useRef, useState } from "react";\nimport { Link } from "@tanstack/react-router";\nimport * as THREE from "three";\nimport { OrbitControls } from "three/addons/controls/OrbitControls.js";\nimport { Box, Download, Expand, Layers, MousePointer2, Pencil, ScanLine, X, ZoomIn, ZoomOut } from "lucide-react";\nimport { useStudio } from "./store";\nimport { inspectPlanBytes } from "./documents";\nimport { activePlanForCurrentProject } from "./activePlanScope";\nimport {\n  BUILDING_CATALOG,\n  ROOF_CATEGORIES,\n  WALL_CATEGORIES,\n  fetchBuildingBytes,\n  parseSourceBuilding,\n  sourceBytesMatch,\n  type SourceBuilding,\n} from "./sourceBuilding";\nimport "./sourceBuilding.css";\nimport { DocumentPreview } from './DocumentPreview';\nimport { useLiveAssistant } from './liveAssistantState';\nimport { createModelScope, type ModelScopeOptions } from "./ModelScope";\nimport { BuildingVisualSettings } from "./BuildingVisualSettings";\nimport { createBuildingEnvironment } from "./BuildingEnvironment";\nimport { createFirstPersonNavigation } from "./FirstPersonNavigation";\nimport { attachOrbitKeyboard, revealCanvas } from "./orbitKeyboard";\nimport { BLANK_VIEW_MESSAGE, canvasIsBlank } from "./canvasBlank";\nimport { WalkStartDialog, type WalkStart } from "./WalkStartDialog";\nimport type { NavigationMode } from "./navigationMovement";\nimport { createWalkCollisionWorld } from "./walkCollision";\nimport { createWalkDoors, type WalkDoorState } from "./WalkDoors";\nimport { WalkDoorPrompt } from "./WalkDoorPrompt";\nimport { prepareSourceWalkDoors } from "./sourceWalkDoors";\nimport { createFirstPersonArm } from "./FirstPersonArm";\nimport { clearViewRestore, markModelShown, pendingViewRestore, publishModelView, recordedViewForExport, viewerSessionOptionsKey, type ModelViewSnapshot } from "./modelViewSnapshot";\nimport { withRecordedViewNote } from "./recordedViewPng";\nimport {\n  DEFAULT_APPEARANCE,\n  MODEL_PALETTES,\n  appearanceForCurrentProject,\n  appearanceSessionIsCurrent,\n  loadAppearance,\n  saveAppearance,\n  type BuildingAppearance,\n  type ProjectAppearanceSession,\n} from "./buildingAppearance";\nimport { createMagicPencilDraftsman, type DraftsmanStatus } from "./MagicPencilDraftsman";\nimport { DraftsmanControlDock } from "./DraftsmanControlDock";\nimport { registerDraftsmanController, type DraftsmanScope } from "./assistant/draftsmanBridge";\nimport { LiveWireframeViewer } from "./LiveWireframeViewer";\nimport { currentModelKind, MAX_LIVE_TRACE_SOURCE_BYTES, pdfTooBigForTracingText, supportsLiveTraceSource } from "./liveWireframe";\nimport { AdjustableTopRow } from "./AdjustableTopRow";\nimport { isDesignedBuildingCurrent } from "./designedBuildingScope";\nimport { isAuthoredDesignExportName } from "./authoredExport";\nimport { projectNameLabel } from "./projectIdentity";\nimport { loadArchitect } from "./architect/persistence";\nimport { buildDesignedScene } from "./architect/designedScene";\nimport { isTraceSceneId } from "./traceRecord";\nimport { SCALE_NEEDED_MESSAGE } from "./planTraceGate.ts";\nimport { measurementScaleForModel } from "./modelMeasurement.ts";\nimport { ModelVisibilityControls } from "./ModelVisibilityControls.tsx";\nimport { ModelReviewControls } from "./ModelReviewControls.tsx";\nimport { collectVisibilityFacets, EMPTY_MODEL_VISIBILITY, visibilityFacet, visibleObjectIds, type ModelVisibility, type VisibilityFacet, type VisibilityObject } from "./modelVisibility.ts";\nimport { createModelSection, modelSectionPlanes, sectionCapSurfaces, sectionForModelBounds, threeSectionPlanes, type ModelSection } from "./modelSection.ts";\nimport { ModelSectionControls } from "./ModelSectionControls.tsx";\nimport { ModelIntegrityControls } from "./ModelIntegrityControls.tsx";\nimport { ModelFederationControls } from "./ModelFederationControls.tsx";\nimport { modelExportFooterLines } from "./modelExportFooter.ts";\nimport type { ModelIntegrityFinding } from "./modelIntegrity.ts";\n\ntype ViewOptions = {\n  wireframe: boolean;\n  roof: boolean;\n  cutaway: boolean;\n  explode: boolean;\n  plan: boolean;\n  level: string;\n  visibility: ModelVisibility;\n  section?: ModelSection;\n  sectionScope?: string;\n};\ntype SceneApi = {\n  navigate: (mode: "fly" | "walk", start?: WalkStart) => Promise<void>;\n  captureNavigation: () => Promise<boolean>;\n  stopNavigation: () => void;\n  interactDoor: () => void;\n  options: (value: ViewOptions) => void;\n  select: (id: string | null) => void;\n  isolate: (ids: readonly string[] | null) => void;\n  fit: () => void;\n  /** R-08: put the camera back where a recorded view had it. False when the projection no longer matches (the display options are applied first). */\n  restoreCamera: (camera: ModelViewSnapshot["camera"]) => boolean;\n  view: (direction: [number, number, number]) => void;\n  zoom: (factor: number) => void;\n  png: () => void;\n  appearance: (value: BuildingAppearance) => void;\n  scope: (value: ModelScopeOptions) => void;\n  startDraftsman: () => void;\n  stopDraftsman: () => void;\n  draftsmanPlay: () => void;\n  draftsmanPause: () => void;\n  draftsmanReplay: () => void;\n  draftsmanSeek: (p: number) => void;\n  draftsmanSpeed: (s: number) => void;\n  draftsmanFinish: () => void;\n  draftsmanToggleOrbit: () => void;\n  draftsmanJumpToStorey: (storey: number | string) => void;\n  draftsmanCaptureBlueprint: (filename?: string) => unknown;\n  draftsmanCapturePlanBook: () => Promise<void>;\n  draftsmanSetPencilScale: (scale: number) => void;\n  draftsmanSetPencilColor: (color: string) => void;\n  draftsmanSetDockPosition: (pos: "bottom-left" | "bottom-center") => void;\n  getDraftsmanStatus: () => DraftsmanStatus | null;\n  dispose: () => void;\n};\nconst sessionViewOptions = new Map<string, ViewOptions>();\nconst sessionSectionOptions = new Map<string, ModelSection>();\n\nconst categoryLabel = (category: string) => category.replace(/[-_]+/g, " ").replace(/\\b[a-z]/g, (letter) => letter.toUpperCase());\nfunction sourceBuildingVisibilityObjects(model: SourceBuilding | null): VisibilityObject[] {\n  return (model?.objects ?? []).map((part) => {\n    const facets: VisibilityFacet[] = [];\n    const kind = visibilityFacet("kind", part.category, categoryLabel(part.category));\n    if (kind) facets.push(kind);\n    return { id: part.id, facets };\n  });\n}\n\nfunction createBuildingScene(\n  host: HTMLDivElement,\n  model: SourceBuilding,\n  onSelect: (id: string | null) => void,\n  onError: (message: string) => void,\n  onScopeZoom: (zoom: number) => void,\n  binding: { projectId: string; documentId: string; sceneId: string; sceneSha256: string },\n  onNavigation: (mode: NavigationMode) => void,\n  onCapture: (capture: "locked" | "drag" | null) => void,\n  onDoor: (state: WalkDoorState | null) => void,\n  onDraftsmanStatus?: (status: DraftsmanStatus | null) => void,\n): SceneApi {\n  const renderer = new THREE.WebGLRenderer({\n    antialias: true,\n    alpha: false,\n    preserveDrawingBuffer: true,\n  });\n  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));\n  renderer.outputColorSpace = THREE.SRGBColorSpace;\n  renderer.toneMapping = THREE.ACESFilmicToneMapping;\n  renderer.toneMappingExposure = 1.15;\n  renderer.shadowMap.enabled = true;\n  renderer.shadowMap.type = THREE.PCFShadowMap;\n  renderer.localClippingEnabled = true;\n  renderer.domElement.setAttribute("aria-label", "Interactive source building model");\n  renderer.domElement.setAttribute("role", "application");\n  // [SC-21 designed model] begin: a designed scene has no source drawing, so it reports no source identity.\n  const designedScene = binding.documentId === "designed";\n  if (designedScene) delete renderer.domElement.dataset.sourceSha256;\n  else renderer.domElement.dataset.sourceSha256 = model.source.sha256;\n  // [SC-21 designed model] end\n  renderer.domElement.dataset.sceneSha256 = binding.sceneSha256;\n  renderer.domElement.dataset.meshCount = String(model.objects.length);\n  host.appendChild(renderer.domElement);\n  const scene = new THREE.Scene();\n  const environment = createBuildingEnvironment(scene);\n  scene.background = new THREE.Color("#e5e5df");\n  const bounds = new THREE.Box3(\n      new THREE.Vector3(...model.bounds.min),\n      new THREE.Vector3(...model.bounds.max),\n    ),\n    center = bounds.getCenter(new THREE.Vector3()),\n    size = bounds.getSize(new THREE.Vector3()),\n    span = Math.max(size.x, size.z);\n  const perspective = new THREE.PerspectiveCamera(36, 1, 0.05, span * 12),\n    orthographic = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.05, span * 12);\n  let camera: THREE.PerspectiveCamera | THREE.OrthographicCamera = perspective;\n  let controls: OrbitControls<THREE.PerspectiveCamera | THREE.OrthographicCamera> =\n    new OrbitControls(camera, renderer.domElement);\n  // R-07: the Visual settings this scene is showing, published with every view so a recorded view keeps them.\n  let currentAppearance: BuildingAppearance | undefined;\n  let options: ViewOptions = {\n    wireframe: false,\n    roof: true,\n    cutaway: false,\n    explode: false,\n    plan: false,\n    level: "all",\n    visibility: EMPTY_MODEL_VISIBILITY,\n  };\n  let scope: ReturnType<typeof createModelScope> | null = null;\n  let navigation: ReturnType<typeof createFirstPersonNavigation> | null = null;\n  let syncKeyHint = () => {};\n  let doors: ReturnType<typeof createWalkDoors> | null = null;\n  let arm: ReturnType<typeof createFirstPersonArm> | null = null;\n  let currentDoorState: WalkDoorState | null = null;\n  let draftsman: ReturnType<typeof createMagicPencilDraftsman> | null = null;\n  let disposed = false,\n    frame = 0;\n  const render = () => {\n    frame = 0;\n    if (disposed) return;\n    const changing = navigation && navigation.mode !== "orbit" ? navigation.tick() : controls.update();\n    const doorChanging = doors?.tick(navigation?.mode === "walk" && renderer.domElement.dataset.navigationTransition === "idle");\n    const draftsmanChanging = draftsman ? draftsman.tick(performance.now()) : false;\n    arm?.tick(navigation?.mode === "walk" ? currentDoorState : null);\n    renderer.render(scene, camera);\n    scope?.render();\n    r`... 92192 more characters,
+    expected: /\{binary && \(!canBuildFromActiveDrawing \|\| catalog \|\| boundDesign \|\| designOffered\) && <AdjustableTopRow id="model-source-selection"/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\studio\viewerSectionBounds.test.ts:24:3
+✖ the viewer uses it (1.3966ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /const sectionBounds = useMemo\(\(\) => viewerSectionBounds\(model\), \[model\]\);/. Input:
+  
+  'import { planHighlightFor, type PlanHighlight } from "./planTraceHighlight.ts";\n' +
+    'import { traceKindLabel } from "./planTraceVisibility.ts";\n' +
+    'import { firstVisible, movedLikeADrag, pickWithAssist } from "./pickAssist.ts";\n' +
+    'import { useCallback, useEffect, useMemo, useRef, useState } from "react";\n' +
+    'import * as THREE from "three";\n' +
+    'import { OrbitControls } from "three/addons/controls/OrbitControls.js";\n' +
+    'import type { PresentationModel, PresentationPart } from "./sourceModel.ts";\n' +
+    'import { FRAMING_ROLE_COLORS, FRAMING_ROLE_LEGEND, framingRoleColor } from "./framingPalette.ts";\n' +
+    'import { useSourceModelParts } from "./SourceModelPartsContext.tsx";\n' +
+    'import { attachOrbitKeyboard, revealCanvas } from "./orbitKeyboard.ts";\n' +
+    'import { BLANK_VIEW_MESSAGE, canvasIsBlank } from "./canvasBlank.ts";\n' +
+    'import { clearViewRestore, pendingViewRestore, publishModelView, recordedViewForExport } from "./modelViewSnapshot.ts";\n' +
+    'import { withRecordedViewNote } from "./recordedViewPng.ts";\n' +
+    'import { TRACE_RESTORE_STALE, traceRestoreAction, traceSceneDigest, traceSceneId, traceViewInput, type TraceBinding } from "./traceRecord.ts";\n' +
+    'import { GLOSSARY } from "./glossary.ts";\n' +
+    'import { setMaterialTransparency } from "./materialTransparency.ts";\n' +
+    'import { SCALE_NEEDED_MESSAGE } from "./planTraceGate.ts";\n' +
+    'import {\n' +
+    '  measureModelSegment,\n' +
+    '  measurementCalibrationIdentity,\n' +
+    '  measurementScaleForModel,\n' +
+    '  modelMeshPrecisionMm,\n' +
+    '  type MeasurementPoint,\n' +
+    '  type ModelMeasurementCalibration,\n' +
+    '  type ModelMeasurementResult,\n' +
+    '} from "./modelMeasurement.ts";\n' +
+    'import { ModelVisibilityControls } from "./ModelVisibilityControls.tsx";\n' +
+    'import { collectVisibilityFacets, EMPTY_MODEL_VISIBILITY, visibilityFacet, visibleObjectIds, type ModelVisibility, type VisibilityFacet, type VisibilityObject } from "./modelVisibility.ts";\n' +
+    'import { createModelSection, modelSectionPlanes, sectionCapSurfaces, sectionForModelBounds, threeSectionPlanes, type ModelSection } from "./modelSection.ts";\n' +
+    'import { ModelSectionControls } from "./ModelSectionControls.tsx";\n' +
+    'import { ModelReviewControls } from "./ModelReviewControls.tsx";\n' +
+    'import { ModelIntegrityControls } from "./ModelIntegrityControls.tsx";\n' +
+    'import type { ModelIntegrityFinding } from "./modelIntegrity.ts";\n' +
+    '\n' +
+    'type Props = {\n' +
+    '  model: PresentationModel | null;\n' +
+    '  planName: string;\n' +
+    '  message?: string | null;\n' +
+    '  mode?: "components" | "plan-trace" | "framing";\n' +
+    '  modelRevision?: string | number;\n' +
+    '  /** When supplied, only these part identities are visible and selectable. */\n' +
+    '  visibleNodeIds?: readonly string[];\n' +
+    "  /** Plan trace and framing views: open the picked object's source page region on the plan. */\n" +
+    '  onShowOnPlan?: (target: PlanHighlight) => void;\n' +
+    '  /** The picked object survives the viewer being replaced (for example by the plan view and back). */\n' +
+    '  initialSelectedId?: string | null;\n' +
+    '  onSelectedChange?: (id: string | null) => void;\n' +
+    '  /** The plan trace only: the project, drawing and source this trace belongs to. With it the viewer publishes its camera, so the Render page can record it and put it back. */\n' +
+    '  recordBinding?: TraceBinding;\n' +
+    '  /** Only a verified printed or locked Takeoff scale can authorize 3D measurement. */\n' +
+    '  measurementCalibration?: ModelMeasurementCalibration | null;\n' +
+    '};\n' +
+    '\n' +
+    'type InstanceGroup = { mesh: THREE.InstancedMesh; edges: THREE.LineSegments; parts: PresentationPart[]; edgePositions: Float32Array; color: string; selectedColor: string };\n' +
+    'type DirectMeshGroup = { meshes: THREE.Mesh[]; edges: THREE.LineSegments[]; parts: PresentationPart[]; color: string; selectedColor: string };\n' +
+    'type SceneControls = {\n' +
+    '  setView: (view: "plan" | "iso") => void;\n' +
+    '  fit: () => void;\n' +
+    '  setWireframe: (enabled: boolean) => void;\n' +
+    '  setSection: (section: ModelSection) => void;\n' +
+    '  render: () => void;\n' +
+    '  restoreCamera: (camera: { position: readonly number[]; target: readonly number[]; up: readonly number[]; zoom: number; near: number; far: number }) => void;\n' +
+    '};\n' +
+    '\n' +
+    'const TYPE_COLOR_TOKENS = ["--color-model-part-one", "--color-model-part-two", "--color-model-part-three"];\n' +
+    '\n' +
+    '/** Interactive, source-bound CAD component view; it does not invent missing parts. */\n' +
+    'export function SourceModelViewer({ model, planName, message, mode = "components", modelRevision, visibleNodeIds, onShowOnPlan, initialSelectedId = null, onSelectedChange, recordBinding, measurementCalibration }: Props) {\n' +
+    '  const hostRef = useRef<HTMLDivElement>(null);\n' +
+    '  const { publish: publishSourceModelParts, clear: clearSourceModelParts } = useSourceModelParts();\n' +
+    '  const controlsRef = useRef<SceneControls | null>(null);\n' +
+    '  const selectedRef = useRef<string | null>(null);\n' +
+    '  const visibleNodeIdsRef = useRef<Set<string> | null>(null);\n' +
+    '  const groupsRef = useRef<InstanceGroup[]>([]);\n' +
+    '  const directGroupsRef = useRef<DirectMeshGroup[]>([]);\n' +
+    '  const viewRef = useRef<"plan" | "iso">("iso");\n' +
+    '  const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId);\n' +
+    '  const [integrityIsolationIds, setIntegrityIsolationIds] = useState<Set<string> | null>(null);\n' +
+    '  useEffect(() => { onSelectedChange?.(selectedId); }, [selectedId, onSelectedChange]);\n' +
+    '  const [view, setView] = useState<"plan" | "iso">("iso");\n' +
+    '  const [wireframe, setWireframe] = useState(mode === "plan-trace");\n' +
+    '  const wireframeRef = useRef(wireframe);\n' +
+    '  const [rendererError, setRendererError] = useState<string | null>(null);\n' +
+    '  const [search, setSearch] = useState("");\n' +
+    '  const isPlanTrace = mode === "plan-trace";\n' +
+    '  const isFraming = mode === "framing";\n' +
+    '  const [visibility, setVisibility] = useState<ModelVisibility>(EMPTY_MODEL_VISIBILITY);\n' +
+    '  const sectionBounds = useMemo(() => model ? {\n' +
+    '    min: [model.bounds.min[0], model.bounds.min[2], -model.bounds.max[1]] as const,\n' +
+    '    max: [model.bounds.max[0], model.bounds.max[2], -model.bounds.min[1]] as const,\n' +
+    '  } : null, [model]);\n' +
+    '  const [section, setSection] = useState<ModelSection | null>(null);\n' +
+    '  const sectionRef = useRef<ModelSection | null>(section);\n' +
+    '  sectionRef.current = section;\n' +
+    '  useEffect(() => { if (section) controlsRef.current?.setSection(section); }, [section]);\n' +
+    '  // R-08: the plan trace publishes its camera. The scene effect reads these, so a draw always publishes the options on screen.\n' +
+    '  const visibilityRef = useRef<ModelVisibility>(visibility);\n' +
+    '  visibilityRef.current = visibility;\n' +
+    '  const [sceneDigest, setSceneDigest] = useState<string | null>(null);\n' +
+    '  const recordRef = useRef<{ binding: TraceBinding | undefined; digest: string | null; mode: "plan-trace" | "framing" }>({ binding: recordBinding, digest: null, mode: "plan-trace" });\n' +
+    '  const [sceneVersion, setSceneVersion] = useState(0);\n' +
+    '  const [restoreNote, setRestoreNote] = useState<string | null>(null);\n' +
+    '  const [measuring, setMeasuring] = useState(false);\n' +
+    '  const [measurementPoints, setMeasurementPoints] = useState<MeasurementPoint[]>([]);\n' +
+    '  const [measurementResult, setMeasurementResult] = useState<ModelMeasurementResult | null>(null);\n' +
+    '  const [measurementStatus, setMeasurementStatus] = useState<string | null>(null);\n' +
+    '  const measurementCalibrationKey = measurementCalibrationIdentity(measurementCalibration);\n' +
+    '  const measurementScale = useMemo(\n' +
+    '    () => measurementScaleForModel(measurementCalibration, model?.source.units ?? ""),\n' +
+    '    [measurementCalibrationKey, model?.source.units],\n' +
+    '  );\n' +
+    '  const measurementPrecisionMm = useMemo(() => {\n' +
+    '    if (!measurementScale || !model) return null;\n' +
+    '    const meshes = model.objects.flatMap((part) => part.mesh ? [{ positions: part.mesh.positions }] : []);\n' +
+    '    return modelMeshPrecisionMm(meshes, measurementScale.millimetresPerModelUnit);\n' +
+    '  }, [measurementScale, model]);\n' +
+    '  const measurementStateRef = useRef({\n' +
+    '    active: false,\n' +
+    '    points: [] as MeasurementPoint[],\n' +
+    '    scale: measurementScale,\n' +
+    '    accuracyMm: measurementPrecisionMm,\n' +
+    '  });\n' +
+    '  measurementStateRef.current = {\n' +
+    '    active: measuring,\n' +
+    '    points: measurementPoints,\n' +
+    '    scale: measurementScale,\n' +
+    '    accuracyMm: measurementPrecisionMm,\n' +
+    '  };\n' +
+    '  useEffect(() => {\n' +
+    '    const cancelOnEscape = (event: KeyboardEvent) => {\n' +
+    '      if (event.key !== "Escape" || !measurementStateRef.current.active) return;\n' +
+    '      event.preventDefault();\n' +
+    '      setMeasuring(false);\n' +
+    '      setMeasurementPoints([]);\n' +
+    '      setMeasurementStatus("Measurement cancelled.");\n' +
+    '    };\n' +
+    '    window.addEventListener("keydown", cancelOnEscape);\n' +
+    '    return () => window.removeEventListener("keydown", cancelOnEscape);\n' +
+    '  }, []);\n' +
+    '  const visibilityObjects = useMemo<VisibilityObject[]>(() => (model?.objects ?? []).map((part) => {\n' +
+    '    const facets: VisibilityFacet[] = [];\n' +
+    '    const kind = visibilityFacet("kind", part.type, traceKindLabel(part.type));\n' +
+    '    if (kind) facets.push(kind);\n' +
+    '    const layer = part.source.layer.trim();\n' +
+    '    const layerFacet = layer ? visibilityFacet("layer", layer, layer) : null;\n' +
+    '    if (layerFacet) facets.push(layerFacet);\n' +
+    '    const stage = part.source.attributes.alterationStage;\n' +
+    '    if (stage === "before" || stage === "proposed") {\n' +
+    '      const phase = visibilityFacet("phase", stage, stage === "before" ? "Before" : "Proposed");\n' +
+    '      if (phase) facets.push(phase);\n' +
+    '    }\n' +
+    '    return { id: part.nodeId, facets };\n' +
+    '  }), [model]);\n' +
+    '  const visibilityFacets = useMemo(() => collectVisibilityFacets(visibilityObjects), [visibilityObjects]);\n' +
+    '  const visibleByVisibility = useMemo(() => visibleObjectIds(visibilityObjects, visibility), [visibilityObjects, visibility]);\n' +
+    '  const visibleIdSet = useMemo(() => {\n' +
+    '    const allowed = visibleNodeIds === undefined ? null : new Set(visibleNodeIds);\n' +
+    '    return new Set([...visibleByVisibility].filter((id) => (!allowed || allowed.has(id)) && (!integrityIsolationIds || integrityIsolationIds.has(id))));\n' +
+    '  }, [visibleByVisibility, visibleNodeIds, integrityIsolationIds]);\n' +
+    '  visibleNodeIdsRef.current = visibleIdSet;\n' +
+    '  const visibleObjects = useMemo(\n' +
+    '    () => model?.objects.filter((part) => !visibleIdSet || visibleIdSet.has(part.nodeId)) ?? [],\n' +
+    '    [model, visibleIdSet],\n' +
+    '  );\n' +
+    '\n' +
+    '  const selectedPart = useMemo(\n' +
+    '    () => visibleObjects.find((part) => part.nodeId === selectedId) ?? null,\n' +
+    '    [visibleObjects, selectedId],\n' +
+    '  );\n' +
+    '  const integrityMeshes = useMemo(() => '... 49051 more characters
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/viewerSectionBounds.test.ts:26:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `import { planHighlightFor, type PlanHighlight } from "./planTraceHighlight.ts";\nimport { traceKindLabel } from "./planTraceVisibility.ts";\nimport { firstVisible, movedLikeADrag, pickWithAssist } from "./pickAssist.ts";\nimport { useCallback, useEffect, useMemo, useRef, useState } from "react";\nimport * as THREE from "three";\nimport { OrbitControls } from "three/addons/controls/OrbitControls.js";\nimport type { PresentationModel, PresentationPart } from "./sourceModel.ts";\nimport { FRAMING_ROLE_COLORS, FRAMING_ROLE_LEGEND, framingRoleColor } from "./framingPalette.ts";\nimport { useSourceModelParts } from "./SourceModelPartsContext.tsx";\nimport { attachOrbitKeyboard, revealCanvas } from "./orbitKeyboard.ts";\nimport { BLANK_VIEW_MESSAGE, canvasIsBlank } from "./canvasBlank.ts";\nimport { clearViewRestore, pendingViewRestore, publishModelView, recordedViewForExport } from "./modelViewSnapshot.ts";\nimport { withRecordedViewNote } from "./recordedViewPng.ts";\nimport { TRACE_RESTORE_STALE, traceRestoreAction, traceSceneDigest, traceSceneId, traceViewInput, type TraceBinding } from "./traceRecord.ts";\nimport { GLOSSARY } from "./glossary.ts";\nimport { setMaterialTransparency } from "./materialTransparency.ts";\nimport { SCALE_NEEDED_MESSAGE } from "./planTraceGate.ts";\nimport {\n  measureModelSegment,\n  measurementCalibrationIdentity,\n  measurementScaleForModel,\n  modelMeshPrecisionMm,\n  type MeasurementPoint,\n  type ModelMeasurementCalibration,\n  type ModelMeasurementResult,\n} from "./modelMeasurement.ts";\nimport { ModelVisibilityControls } from "./ModelVisibilityControls.tsx";\nimport { collectVisibilityFacets, EMPTY_MODEL_VISIBILITY, visibilityFacet, visibleObjectIds, type ModelVisibility, type VisibilityFacet, type VisibilityObject } from "./modelVisibility.ts";\nimport { createModelSection, modelSectionPlanes, sectionCapSurfaces, sectionForModelBounds, threeSectionPlanes, type ModelSection } from "./modelSection.ts";\nimport { ModelSectionControls } from "./ModelSectionControls.tsx";\nimport { ModelReviewControls } from "./ModelReviewControls.tsx";\nimport { ModelIntegrityControls } from "./ModelIntegrityControls.tsx";\nimport type { ModelIntegrityFinding } from "./modelIntegrity.ts";\n\ntype Props = {\n  model: PresentationModel | null;\n  planName: string;\n  message?: string | null;\n  mode?: "components" | "plan-trace" | "framing";\n  modelRevision?: string | number;\n  /** When supplied, only these part identities are visible and selectable. */\n  visibleNodeIds?: readonly string[];\n  /** Plan trace and framing views: open the picked object's source page region on the plan. */\n  onShowOnPlan?: (target: PlanHighlight) => void;\n  /** The picked object survives the viewer being replaced (for example by the plan view and back). */\n  initialSelectedId?: string | null;\n  onSelectedChange?: (id: string | null) => void;\n  /** The plan trace only: the project, drawing and source this trace belongs to. With it the viewer publishes its camera, so the Render page can record it and put it back. */\n  recordBinding?: TraceBinding;\n  /** Only a verified printed or locked Takeoff scale can authorize 3D measurement. */\n  measurementCalibration?: ModelMeasurementCalibration | null;\n};\n\ntype InstanceGroup = { mesh: THREE.InstancedMesh; edges: THREE.LineSegments; parts: PresentationPart[]; edgePositions: Float32Array; color: string; selectedColor: string };\ntype DirectMeshGroup = { meshes: THREE.Mesh[]; edges: THREE.LineSegments[]; parts: PresentationPart[]; color: string; selectedColor: string };\ntype SceneControls = {\n  setView: (view: "plan" | "iso") => void;\n  fit: () => void;\n  setWireframe: (enabled: boolean) => void;\n  setSection: (section: ModelSection) => void;\n  render: () => void;\n  restoreCamera: (camera: { position: readonly number[]; target: readonly number[]; up: readonly number[]; zoom: number; near: number; far: number }) => void;\n};\n\nconst TYPE_COLOR_TOKENS = ["--color-model-part-one", "--color-model-part-two", "--color-model-part-three"];\n\n/** Interactive, source-bound CAD component view; it does not invent missing parts. */\nexport function SourceModelViewer({ model, planName, message, mode = "components", modelRevision, visibleNodeIds, onShowOnPlan, initialSelectedId = null, onSelectedChange, recordBinding, measurementCalibration }: Props) {\n  const hostRef = useRef<HTMLDivElement>(null);\n  const { publish: publishSourceModelParts, clear: clearSourceModelParts } = useSourceModelParts();\n  const controlsRef = useRef<SceneControls | null>(null);\n  const selectedRef = useRef<string | null>(null);\n  const visibleNodeIdsRef = useRef<Set<string> | null>(null);\n  const groupsRef = useRef<InstanceGroup[]>([]);\n  const directGroupsRef = useRef<DirectMeshGroup[]>([]);\n  const viewRef = useRef<"plan" | "iso">("iso");\n  const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId);\n  const [integrityIsolationIds, setIntegrityIsolationIds] = useState<Set<string> | null>(null);\n  useEffect(() => { onSelectedChange?.(selectedId); }, [selectedId, onSelectedChange]);\n  const [view, setView] = useState<"plan" | "iso">("iso");\n  const [wireframe, setWireframe] = useState(mode === "plan-trace");\n  const wireframeRef = useRef(wireframe);\n  const [rendererError, setRendererError] = useState<string | null>(null);\n  const [search, setSearch] = useState("");\n  const isPlanTrace = mode === "plan-trace";\n  const isFraming = mode === "framing";\n  const [visibility, setVisibility] = useState<ModelVisibility>(EMPTY_MODEL_VISIBILITY);\n  const sectionBounds = useMemo(() => model ? {\n    min: [model.bounds.min[0], model.bounds.min[2], -model.bounds.max[1]] as const,\n    max: [model.bounds.max[0], model.bounds.max[2], -model.bounds.min[1]] as const,\n  } : null, [model]);\n  const [section, setSection] = useState<ModelSection | null>(null);\n  const sectionRef = useRef<ModelSection | null>(section);\n  sectionRef.current = section;\n  useEffect(() => { if (section) controlsRef.current?.setSection(section); }, [section]);\n  // R-08: the plan trace publishes its camera. The scene effect reads these, so a draw always publishes the options on screen.\n  const visibilityRef = useRef<ModelVisibility>(visibility);\n  visibilityRef.current = visibility;\n  const [sceneDigest, setSceneDigest] = useState<string | null>(null);\n  const recordRef = useRef<{ binding: TraceBinding | undefined; digest: string | null; mode: "plan-trace" | "framing" }>({ binding: recordBinding, digest: null, mode: "plan-trace" });\n  const [sceneVersion, setSceneVersion] = useState(0);\n  const [restoreNote, setRestoreNote] = useState<string | null>(null);\n  const [measuring, setMeasuring] = useState(false);\n  const [measurementPoints, setMeasurementPoints] = useState<MeasurementPoint[]>([]);\n  const [measurementResult, setMeasurementResult] = useState<ModelMeasurementResult | null>(null);\n  const [measurementStatus, setMeasurementStatus] = useState<string | null>(null);\n  const measurementCalibrationKey = measurementCalibrationIdentity(measurementCalibration);\n  const measurementScale = useMemo(\n    () => measurementScaleForModel(measurementCalibration, model?.source.units ?? ""),\n    [measurementCalibrationKey, model?.source.units],\n  );\n  const measurementPrecisionMm = useMemo(() => {\n    if (!measurementScale || !model) return null;\n    const meshes = model.objects.flatMap((part) => part.mesh ? [{ positions: part.mesh.positions }] : []);\n    return modelMeshPrecisionMm(meshes, measurementScale.millimetresPerModelUnit);\n  }, [measurementScale, model]);\n  const measurementStateRef = useRef({\n    active: false,\n    points: [] as MeasurementPoint[],\n    scale: measurementScale,\n    accuracyMm: measurementPrecisionMm,\n  });\n  measurementStateRef.current = {\n    active: measuring,\n    points: measurementPoints,\n    scale: measurementScale,\n    accuracyMm: measurementPrecisionMm,\n  };\n  useEffect(() => {\n    const cancelOnEscape = (event: KeyboardEvent) => {\n      if (event.key !== "Escape" || !measurementStateRef.current.active) return;\n      event.preventDefault();\n      setMeasuring(false);\n      setMeasurementPoints([]);\n      setMeasurementStatus("Measurement cancelled.");\n    };\n    window.addEventListener("keydown", cancelOnEscape);\n    return () => window.removeEventListener("keydown", cancelOnEscape);\n  }, []);\n  const visibilityObjects = useMemo<VisibilityObject[]>(() => (model?.objects ?? []).map((part) => {\n    const facets: VisibilityFacet[] = [];\n    const kind = visibilityFacet("kind", part.type, traceKindLabel(part.type));\n    if (kind) facets.push(kind);\n    const layer = part.source.layer.trim();\n    const layerFacet = layer ? visibilityFacet("layer", layer, layer) : null;\n    if (layerFacet) facets.push(layerFacet);\n    const stage = part.source.attributes.alterationStage;\n    if (stage === "before" || stage === "proposed") {\n      const phase = visibilityFacet("phase", stage, stage === "before" ? "Before" : "Proposed");\n      if (phase) facets.push(phase);\n    }\n    return { id: part.nodeId, facets };\n  }), [model]);\n  const visibilityFacets = useMemo(() => collectVisibilityFacets(visibilityObjects), [visibilityObjects]);\n  const visibleByVisibility = useMemo(() => visibleObjectIds(visibilityObjects, visibility), [visibilityObjects, visibility]);\n  const visibleIdSet = useMemo(() => {\n    const allowed = visibleNodeIds === undefined ? null : new Set(visibleNodeIds);\n    return new Set([...visibleByVisibility].filter((id) => (!allowed || allowed.has(id)) && (!integrityIsolationIds || integrityIsolationIds.has(id))));\n  }, [visibleByVisibility, visibleNodeIds, integrityIsolationIds]);\n  visibleNodeIdsRef.current = visibleIdSet;\n  const visibleObjects = useMemo(\n    () => model?.objects.filter((part) => !visibleIdSet || visibleIdSet.has(part.nodeId)) ?? [],\n    [model, visibleIdSet],\n  );\n\n  const selectedPart = useMemo(\n    () => visibleObjects.find((part) => part.nodeId === selectedId) ?? null,\n    [visibleObjects, selectedId],\n  );\n  const integrityMeshes = useMemo(() => `... 49051 more characters,
+    expected: /const sectionBounds = useMemo\(\(\) => viewerSectionBounds\(model\), \[model\]\);/,
+    operator: 'match',
+    diff: 'simple'
+  }

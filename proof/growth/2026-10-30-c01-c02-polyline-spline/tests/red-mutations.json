@@ -1,0 +1,405 @@
+{
+  "baseline": {
+    "pass": 23,
+    "fail": 0,
+    "failed": []
+  },
+  "mutations": [
+    {
+      "mutation": "the knots stop one short: the last interior knot is missing",
+      "file": "src/studio/architect/draftingCurves.ts",
+      "pass": 19,
+      "fail": 4,
+      "failed": [
+        "C-02: the knots are clamped and uniform, the curve starts and ends at the first and last control point, and a straight row of control points is a straight line",
+        "C-02: the curve is drawn within the spline's tolerance of the true curve, a smaller tolerance draws more pieces, and the ends are exact",
+        "C-01 and C-02: the DXF holds a polyline as one LWPOLYLINE with its vertices exact and a spline as one SPLINE with its control points, degree, knots and tolerance, and an unchanged drawing restores both",
+        "C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as straight pieces within a millimetre of the curve; what cannot be evaluated is named"
+      ]
+    },
+    {
+      "mutation": "de Boor blends from the wrong side",
+      "file": "src/studio/architect/draftingCurves.ts",
+      "pass": 19,
+      "fail": 4,
+      "failed": [
+        "C-02: the knots are clamped and uniform, the curve starts and ends at the first and last control point, and a straight row of control points is a straight line",
+        "C-02: the curve is drawn within the spline's tolerance of the true curve, a smaller tolerance draws more pieces, and the ends are exact",
+        "C-01 and C-02: both are drawn on the plan as marks that carry their own id, picked and boxed as one object, labelled, deleted and worded for undo",
+        "C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as straight pieces within a millimetre of the curve; what cannot be evaluated is named"
+      ]
+    },
+    {
+      "mutation": "the curve is cut into pieces forty times coarser than the tolerance says",
+      "file": "src/studio/architect/draftingCurves.ts",
+      "pass": 21,
+      "fail": 2,
+      "failed": [
+        "C-02: the curve is drawn within the spline's tolerance of the true curve, a smaller tolerance draws more pieces, and the ends are exact",
+        "C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as straight pieces within a millimetre of the curve; what cannot be evaluated is named"
+      ]
+    },
+    {
+      "mutation": "the curve is cut into pieces that are not checked at the quarter points",
+      "file": "src/studio/architect/draftingCurves.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-02: the curve is drawn within the spline's tolerance of the true curve, a smaller tolerance draws more pieces, and the ends are exact"
+      ]
+    },
+    {
+      "mutation": "a closed polyline has no closing segment",
+      "file": "src/studio/architect/draftingCurves.ts",
+      "pass": 21,
+      "fail": 2,
+      "failed": [
+        "C-01: a polyline is one object of exact points, a repeated point is taken out, and what cannot be a polyline is refused in words",
+        "C-01 and C-02: both are drawn on the plan as marks that carry their own id, picked and boxed as one object, labelled, deleted and worded for undo"
+      ]
+    },
+    {
+      "mutation": "a repeated point is kept",
+      "file": "src/studio/architect/draftingCurves.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-01: a polyline is one object of exact points, a repeated point is taken out, and what cannot be a polyline is refused in words"
+      ]
+    },
+    {
+      "mutation": "a closed polyline of two points is made",
+      "file": "src/studio/architect/draftingCurves.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-01: a polyline is one object of exact points, a repeated point is taken out, and what cannot be a polyline is refused in words"
+      ]
+    },
+    {
+      "mutation": "a closed polyline can be taken down to two points",
+      "file": "src/studio/architect/draftingCurves.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-01: a polyline's points are moved, added and taken out one at a time, with the least a polyline can have kept"
+      ]
+    },
+    {
+      "mutation": "a point added after the last point of a closed polyline is put east, not halfway back to the first",
+      "file": "src/studio/architect/draftingCurves.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-01: a polyline's points are moved, added and taken out one at a time, with the least a polyline can have kept"
+      ]
+    },
+    {
+      "mutation": "a spline of three control points is made",
+      "file": "src/studio/architect/draftingCurves.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-02: a spline needs four control points and a tolerance between 0.01 and 100 mm, its points move, are added and taken out, and the least is kept"
+      ]
+    },
+    {
+      "mutation": "a spline can be taken down to three control points",
+      "file": "src/studio/architect/draftingCurves.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-02: a spline needs four control points and a tolerance between 0.01 and 100 mm, its points move, are added and taken out, and the least is kept"
+      ]
+    },
+    {
+      "mutation": "a spline's last end does not snap",
+      "file": "src/studio/architect/draftingCurves.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-01 and C-02: the snaps see a polyline's points, middles and crossings, and a spline's two ends, and never a number that is not one"
+      ]
+    },
+    {
+      "mutation": "a polyline's segments do not snap",
+      "file": "src/studio/architect/draftingCurves.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-01 and C-02: the snaps see a polyline's points, middles and crossings, and a spline's two ends, and never a number that is not one"
+      ]
+    },
+    {
+      "mutation": "what is hidden still snaps",
+      "file": "src/studio/architect/draftingCurves.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-01 and C-02: they are on layers like any object (hidden marks are gone, a locked layer refuses a change), and a copy, a move, a turn and a scale reach them exactly"
+      ]
+    },
+    {
+      "mutation": "a polyline is not drawn",
+      "file": "src/studio/architect/drawing.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-01 and C-02: both are drawn on the plan as marks that carry their own id, picked and boxed as one object, labelled, deleted and worded for undo"
+      ]
+    },
+    {
+      "mutation": "a spline is drawn as its first piece only",
+      "file": "src/studio/architect/drawing.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-01 and C-02: both are drawn on the plan as marks that carry their own id, picked and boxed as one object, labelled, deleted and worded for undo"
+      ]
+    },
+    {
+      "mutation": "the view does not fit a polyline",
+      "file": "src/studio/architect/drawing.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-01 and C-02: both are drawn on the plan as marks that carry their own id, picked and boxed as one object, labelled, deleted and worded for undo"
+      ]
+    },
+    {
+      "mutation": "the view does not fit a spline",
+      "file": "src/studio/architect/drawing.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-01 and C-02: both are drawn on the plan as marks that carry their own id, picked and boxed as one object, labelled, deleted and worded for undo"
+      ]
+    },
+    {
+      "mutation": "a polyline is not a kind of object that can be selected all at once",
+      "file": "src/studio/architect/selection.ts",
+      "pass": 21,
+      "fail": 2,
+      "failed": [
+        "C-01 and C-02: both are drawn on the plan as marks that carry their own id, picked and boxed as one object, labelled, deleted and worded for undo",
+        "C-01 and C-02: they are on layers like any object (hidden marks are gone, a locked layer refuses a change), and a copy, a move, a turn and a scale reach them exactly"
+      ]
+    },
+    {
+      "mutation": "a polyline is labelled by its id",
+      "file": "src/studio/architect/selection.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-01 and C-02: both are drawn on the plan as marks that carry their own id, picked and boxed as one object, labelled, deleted and worded for undo"
+      ]
+    },
+    {
+      "mutation": "a polyline is never on a layer of its own",
+      "file": "src/studio/architect/drawingLayers.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-01 and C-02: they are on layers like any object (hidden marks are gone, a locked layer refuses a change), and a copy, a move, a turn and a scale reach them exactly"
+      ]
+    },
+    {
+      "mutation": "deleting several objects leaves a polyline in the design",
+      "file": "src/studio/architect/batchEdit.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-01 and C-02: both are drawn on the plan as marks that carry their own id, picked and boxed as one object, labelled, deleted and worded for undo"
+      ]
+    },
+    {
+      "mutation": "deleting several objects leaves a spline in the design",
+      "file": "src/studio/architect/batchEdit.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-01 and C-02: both are drawn on the plan as marks that carry their own id, picked and boxed as one object, labelled, deleted and worded for undo"
+      ]
+    },
+    {
+      "mutation": "deleting a polyline leaves it in the design",
+      "file": "src/studio/architect/model.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-01 and C-02: both are drawn on the plan as marks that carry their own id, picked and boxed as one object, labelled, deleted and worded for undo"
+      ]
+    },
+    {
+      "mutation": "a changed polyline or spline keeps its revision",
+      "file": "src/studio/architect/model.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-01 and C-02: both are drawn on the plan as marks that carry their own id, picked and boxed as one object, labelled, deleted and worded for undo"
+      ]
+    },
+    {
+      "mutation": "a closed polyline of two points is valid",
+      "file": "src/studio/architect/model.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-01: a polyline is one object of exact points, a repeated point is taken out, and what cannot be a polyline is refused in words"
+      ]
+    },
+    {
+      "mutation": "a move leaves a polyline where it was",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-01 and C-02: they are on layers like any object (hidden marks are gone, a locked layer refuses a change), and a copy, a move, a turn and a scale reach them exactly"
+      ]
+    },
+    {
+      "mutation": "a move leaves a spline where it was",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-01 and C-02: they are on layers like any object (hidden marks are gone, a locked layer refuses a change), and a copy, a move, a turn and a scale reach them exactly"
+      ]
+    },
+    {
+      "mutation": "a copy of a polyline is put where the original is",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-01 and C-02: they are on layers like any object (hidden marks are gone, a locked layer refuses a change), and a copy, a move, a turn and a scale reach them exactly"
+      ]
+    },
+    {
+      "mutation": "the centre of a selection leaves out a polyline",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-01 and C-02: they are on layers like any object (hidden marks are gone, a locked layer refuses a change), and a copy, a move, a turn and a scale reach them exactly"
+      ]
+    },
+    {
+      "mutation": "a closed polyline is written as an open one",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-01 and C-02: the DXF holds a polyline as one LWPOLYLINE with its vertices exact and a spline as one SPLINE with its control points, degree, knots and tolerance, and an unchanged drawing restores both"
+      ]
+    },
+    {
+      "mutation": "a spline is written as degree 2",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 21,
+      "fail": 2,
+      "failed": [
+        "C-01 and C-02: the DXF holds a polyline as one LWPOLYLINE with its vertices exact and a spline as one SPLINE with its control points, degree, knots and tolerance, and an unchanged drawing restores both",
+        "C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as straight pieces within a millimetre of the curve; what cannot be evaluated is named"
+      ]
+    },
+    {
+      "mutation": "a spline is written without its knots",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 21,
+      "fail": 2,
+      "failed": [
+        "C-01 and C-02: the DXF holds a polyline as one LWPOLYLINE with its vertices exact and a spline as one SPLINE with its control points, degree, knots and tolerance, and an unchanged drawing restores both",
+        "C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as straight pieces within a millimetre of the curve; what cannot be evaluated is named"
+      ]
+    },
+    {
+      "mutation": "a spline's tolerance is not written",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-01 and C-02: the DXF holds a polyline as one LWPOLYLINE with its vertices exact and a spline as one SPLINE with its control points, degree, knots and tolerance, and an unchanged drawing restores both"
+      ]
+    },
+    {
+      "mutation": "a spline's control points are written without their y flipped north",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 21,
+      "fail": 2,
+      "failed": [
+        "C-01 and C-02: the DXF holds a polyline as one LWPOLYLINE with its vertices exact and a spline as one SPLINE with its control points, degree, knots and tolerance, and an unchanged drawing restores both",
+        "C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as straight pieces within a millimetre of the curve; what cannot be evaluated is named"
+      ]
+    },
+    {
+      "mutation": "a rational spline is read as if it were not",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as straight pieces within a millimetre of the curve; what cannot be evaluated is named"
+      ]
+    },
+    {
+      "mutation": "a spline whose knots do not fit its control points is read",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as straight pieces within a millimetre of the curve; what cannot be evaluated is named"
+      ]
+    },
+    {
+      "mutation": "a spline's control points are read without their y flipped south",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as straight pieces within a millimetre of the curve; what cannot be evaluated is named"
+      ]
+    },
+    {
+      "mutation": "the pieces of a polyline and a spline are written as lines as well",
+      "file": "src/studio/architect/exchange.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-01 and C-02: the DXF holds a polyline as one LWPOLYLINE with its vertices exact and a spline as one SPLINE with its control points, degree, knots and tolerance, and an unchanged drawing restores both"
+      ]
+    },
+    {
+      "mutation": "the DXF report does not count the splines",
+      "file": "src/studio/architect/conversionReport.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-01 and C-02: the reports say what each exchange carries: a DXF keeps both, IFC carries neither, and the DWG translator's handling of a SPLINE is not checked"
+      ]
+    },
+    {
+      "mutation": "the IFC report does not count polylines and splines as drafting",
+      "file": "src/studio/architect/conversionReport.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-01 and C-02: the reports say what each exchange carries: a DXF keeps both, IFC carries neither, and the DWG translator's handling of a SPLINE is not checked"
+      ]
+    },
+    {
+      "mutation": "the restore preview does not count polylines",
+      "file": "src/studio/architect/importPreview.ts",
+      "pass": 22,
+      "fail": 1,
+      "failed": [
+        "C-01, C-02, C-05, C-06: the restore preview counts polylines, splines, drawing layers and local origins among what the design being replaced and the backup hold"
+      ]
+    }
+  ],
+  "restored": {
+    "pass": 23,
+    "fail": 0,
+    "failed": []
+  },
+  "allRed": true
+}

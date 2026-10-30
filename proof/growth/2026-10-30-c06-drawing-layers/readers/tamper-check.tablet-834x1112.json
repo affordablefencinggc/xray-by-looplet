@@ -1,0 +1,94 @@
+{
+  "viewport": "tablet-834x1112",
+  "untouched": {
+    "status": 0,
+    "passed": 25,
+    "failed": [],
+    "stderr": ""
+  },
+  "tampered": [
+    {
+      "tamper": "the hidden layer is written not frozen",
+      "file": "layers",
+      "readerStatus": 1,
+      "failed": [
+        "C-06: Existing is frozen (the layer is hidden) and not locked"
+      ],
+      "caught": true
+    },
+    {
+      "tamper": "the locked layer is written not locked",
+      "file": "layers",
+      "readerStatus": 1,
+      "failed": [
+        "C-06: Proposed is locked and not frozen"
+      ],
+      "caught": true
+    },
+    {
+      "tamper": "the hidden layer's objects are moved onto General",
+      "file": "layers",
+      "readerStatus": 1,
+      "failed": [
+        "C-06: every entity is on one of those layers, and what is on the hidden layer is still in the file"
+      ],
+      "caught": true
+    },
+    {
+      "tamper": "Grid A's UCS origin is a millimetre east of where the design puts it",
+      "file": "world",
+      "readerStatus": 1,
+      "failed": [
+        "C-05: Grid A's origin is the design point (1200, 3400) in world millimetres: (503211700, 6945116850, 12500)"
+      ],
+      "caught": true
+    },
+    {
+      "tamper": "the section line is written without the project height",
+      "file": "world",
+      "readerStatus": 1,
+      "failed": [
+        "C-05: the section line is where the world puts it: (503210500, 6945118450, 12500) to (503219500, 6945118450, 12500) mm"
+      ],
+      "caught": true
+    },
+    {
+      "tamper": "the polyline's first vertex is 0.1 mm east",
+      "file": "curves",
+      "readerStatus": 1,
+      "failed": [
+        "C-01: ezdxf reads its vertices exactly: (500.5, 1100.25), (3500, 1100.25), (3500, 400.5), (500.5, 400.5)"
+      ],
+      "caught": true
+    },
+    {
+      "tamper": "the polyline is written open",
+      "file": "curves",
+      "readerStatus": 1,
+      "failed": [
+        "C-01: ezdxf reads it as closed"
+      ],
+      "caught": true
+    },
+    {
+      "tamper": "the spline's first control point is a millimetre east",
+      "file": "curves",
+      "readerStatus": 1,
+      "failed": [
+        "C-02: ezdxf reads the six control points exactly (north up: the design's y negated)",
+        "C-02: ezdxf draws the curve itself from those numbers: it starts at the first control point and ends at the last"
+      ],
+      "caught": true
+    },
+    {
+      "tamper": "the spline's tolerance is written as 0.5",
+      "file": "curves",
+      "readerStatus": 1,
+      "failed": [
+        "C-02: ezdxf reads the tolerance, 0.25 mm, as the fit tolerance"
+      ],
+      "caught": true
+    }
+  ],
+  "result": "PASS"
+}

@@ -23,8 +23,8 @@ test("JSON handover carries the documented schema, lines and draft status", () =
 
 test("line CSV has import-friendly columns, expiry date and a spreadsheet-formula guard", () => {
   const csv = quoteLinesCsv(draft);
-  assert.ok(csv.startsWith('\uFEFF"ContactName","Reference","Date","ExpiryDate","ItemCode"'));
-  assert.ok(csv.includes(`"'=QA customer","Q 7/1","2026-09-23","2026-10-23","FEN-M005","Paling 150x12x1800mm","815","ea","3.00","2445.00","AUD"`));
+  assert.ok(csv.startsWith('"ContactName","Reference","Date","ExpiryDate","ItemCode"'));
+  assert.ok(csv.includes(`"'=QA customer","Q 7/1","2026-09-23","2026-10-23","FEN-M005","Paling 150x12x1800mm",815,"ea",3,2445,"AUD"`));
 });
 
 test("mixed tax bases in one currency retain the per-line tax declaration", () => {
@@ -40,14 +40,14 @@ test("issued exports identify the issue and frozen price revisions while preserv
   const value = JSON.parse(quoteHandoverJson(issued));
   assert.equal(value.status, "issued"); assert.deepEqual(value.issue, issued.issue);
   assert.deepEqual(value.pricingBasis, draft.pricingBasis);
-  assert.ok(quoteLinesCsv(issued).includes('"3.123456"'));
-  assert.ok(quoteLinesCsv(issued).includes('"issued","2026-09-23T11:00:00.000Z","4"'));
+  assert.ok(quoteLinesCsv(issued).includes(',3.123456,'));
+  assert.ok(quoteLinesCsv(issued).includes('"issued","2026-09-23T11:00:00.000Z",4'));
   assert.equal(quoteHandoverFiles(issued, new Uint8Array())[0].name, "Q-7-1-issued-quote.pdf");
 });
 
-test("handover files use safe names and the ZIP holds all three", () => {
+test("handover files use safe names and the ZIP holds CSV and XLSX line exports", () => {
   const files = quoteHandoverFiles(draft, new Uint8Array([37, 80, 68, 70]));
-  assert.deepEqual(files.map(f => f.name), ["Q-7-1-draft-quote.pdf", "Q-7-1-draft-quote-lines.csv", "Q-7-1-draft-quote.json"]);
+  assert.deepEqual(files.map(f => f.name), ["Q-7-1-draft-quote.pdf", "Q-7-1-draft-quote-lines.csv", "Q-7-1-draft-quote-lines.xlsx", "Q-7-1-draft-quote.json"]);
   const zip = quoteHandoverZip(draft, files);
   assert.equal(zip.name, "Q-7-1-draft-quote-handover.zip");
   const entries = unzipSync(zip.bytes);

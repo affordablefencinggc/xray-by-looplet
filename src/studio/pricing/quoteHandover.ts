@@ -1,6 +1,8 @@
 import { zipSync, strToU8 } from "fflate";
 import type { QuoteDraft } from "./quotePdf.ts";
 import { quoteRate } from "./quoteRecord.ts";
+import { tableCsv, type Table } from "../tabular.ts";
+import { tableXlsx, XLSX_MIME } from "../tabularXlsx.ts";
 
 /** Stable, documented shape for other apps and automations (import scripts, Zapier/Make, custom CRMs). */
 export const QUOTE_HANDOVER_SCHEMA = "xray.quote-handover/v1" as const;
@@ -30,13 +32,33 @@ export function quoteHandoverJson(draft: QuoteDraft): string {
  * One row per line with the fields most quoting and accounting imports ask for. Column names are
  * plain so they can be mapped in the receiving app; no account codes or tax types are guessed.
  */
-export function quoteLinesCsv(draft: QuoteDraft): string {
-  const cell = (value: unknown) => { let text = value === null || value === undefined ? "" : String(value); if (/^[\s]*[=+@'-]/.test(text)) text = `'${text}`; return `"${text.replaceAll('"', '""')}"`; };
+function decimalCell(value: string | null | undefined): number | null {
+  if (value === null || value === undefined || value === "") return null;
+  const number = Number(value);
+  if (!Number.isFinite(number)) throw new Error("A quote export contains a non-finite decimal value.");
+  return number;
+}
+
+export function quoteLinesTable(draft: QuoteDraft): Table {
+  const columns: Table["columns"] = [
+    { header: "ContactName", type: "text" }, { header: "Reference", type: "text" },
+    { header: "Date", type: "text" }, { header: "ExpiryDate", type: "text" },
+    { header: "ItemCode", type: "text" }, { header: "Description", type: "text" },
+    { header: "Quantity", type: "number", unit: "in Unit column" }, { header: "Unit", type: "text" },
+    { header: "UnitAmount", type: "number", unit: "Currency per Unit" }, { header: "LineAmount", type: "number", unit: "Currency" },
+    { header: "Currency", type: "text" }, { header: "Tax", type: "text" }, { header: "QuantitySource", type: "text" },
+    { header: "SiteAddress", type: "text" }, { header: "Status", type: "text" }, { header: "IssuedAt", type: "text" },
+    { header: "PriceLibraryRevision", type: "integer" },
+  ];
   const expiry = new Date(Date.parse(draft.preparedAt) + draft.validDays * 86_400_000).toISOString().slice(0, 10);
-  const rows = draft.lines.map(line => [draft.customer, draft.reference, draft.preparedAt.slice(0, 10), expiry, line.stockCode, line.description, line.quantity, line.unit, quoteRate(line.rate), line.amount, line.currency,
+  const rows = draft.lines.map(line => [draft.customer, draft.reference, draft.preparedAt.slice(0, 10), expiry, line.stockCode, line.description, decimalCell(line.quantity), line.unit,
+    decimalCell(quoteRate(line.rate)), decimalCell(line.amount), line.currency,
     line.taxLabel ?? (draft.totals.filter(total => total.currency === line.currency).length === 1 ? draft.totals.find(total => total.currency === line.currency)!.taxLabel : "Mixed tax basis; see quote totals"), line.source, draft.siteAddress, draft.issue ? "issued" : "draft-not-sent", draft.issue?.issuedAt ?? "", draft.pricingBasis.libraryRevision]);
-  return "\uFEFF" + [["ContactName", "Reference", "Date", "ExpiryDate", "ItemCode", "Description", "Quantity", "Unit", "UnitAmount", "LineAmount", "Currency", "Tax", "QuantitySource", "SiteAddress", "Status", "IssuedAt", "PriceLibraryRevision"], ...rows]
-    .map(row => row.map(cell).join(",")).join("\r\n") + "\r\n";
+  return { columns, rows };
+}
+
+export function quoteLinesCsv(draft: QuoteDraft): string {
+  return tableCsv(quoteLinesTable(draft));
 }
 
 export function quoteHandoverFiles(draft: QuoteDraft, pdf: Uint8Array): HandoverFile[] {
@@ -44,16 +66,27 @@ export function quoteHandoverFiles(draft: QuoteDraft, pdf: Uint8Array): Handover
   return [
     { name: `${base}.pdf`, mime: "application/pdf", bytes: pdf },
     { name: `${base}-lines.csv`, mime: "text/csv", bytes: strToU8(quoteLinesCsv(draft)) },
+    { name: `${base}-lines.xlsx`, mime: XLSX_MIME, bytes: tableXlsx([{ name: "Quote lines", table: quoteLinesTable(draft) }]) },
     { name: `${base}.json`, mime: "application/json", bytes: strToU8(quoteHandoverJson(draft)) },
     ...(draft.materialCoverage ? [{ name: `${base}-material-coverage.csv`, mime: "text/csv", bytes: strToU8(materialCoverageCsv(draft)) }] : []),
+    ...(draft.materialCoverage ? [{ name: `${base}-material-coverage.xlsx`, mime: XLSX_MIME, bytes: tableXlsx([{ name: "Material coverage", table: materialCoverageTable(draft) }]) }] : []),
   ];
 }
 
+export function materialCoverageTable(draft: QuoteDraft): Table {
+  return {
+    columns: [
+      { header: "Reference", type: "text" }, { header: "RegisterRevision", type: "integer" },
+      { header: "Material", type: "text" }, { header: "Description", type: "text" },
+      { header: "Quantity", type: "number", unit: "in Unit column" }, { header: "Unit", type: "text" },
+      { header: "Status", type: "text" }, { header: "Reason", type: "text" },
+    ],
+    rows: (draft.materialCoverage?.lines ?? []).map(line => [draft.reference, draft.materialCoverage!.commitRevision, line.key, line.description, decimalCell(line.quantity), line.unit, line.status, line.reason]),
+  };
+}
+
 export function materialCoverageCsv(draft: QuoteDraft): string {
-  const cell = (value: unknown) => { let text = String(value ?? ""); if (/^[\s]*[=+@'-]/.test(text)) text = `'${text}`; return `"${text.replaceAll('"', '""')}"`; };
-  return "\uFEFF" + [["Reference", "RegisterRevision", "Material", "Description", "Quantity", "Unit", "Status", "Reason"],
-    ...(draft.materialCoverage?.lines ?? []).map(line => [draft.reference, draft.materialCoverage!.commitRevision, line.key, line.description, line.quantity, line.unit, line.status, line.reason])]
-    .map(row => row.map(cell).join(",")).join("\r\n") + "\r\n";
+  return tableCsv(materialCoverageTable(draft));
 }
 
 export function quoteHandoverZip(draft: QuoteDraft, files: HandoverFile[]): HandoverFile {

@@ -1,0 +1,260 @@
+TAP version 13
+# Subtest: C-01: a polyline is one object of exact points, a repeated point is taken out, and what cannot be a polyline is refused in words
+not ok 1 - C-01: a polyline is one object of exact points, a repeated point is taken out, and what cannot be a polyline is refused in words
+  ---
+  duration_ms: 13.596
+  type: 'test'
+  location: 'src\\studio\\architect\\draftingCurves.test.ts:54:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /closed polyline needs at least three points/. Input:
+    
+    '[\n' +
+      '  {\n' +
+      '    "code": "unrecognized_keys",\n' +
+      '    "keys": [\n' +
+      '      "polylines"\n' +
+      '    ],\n' +
+      '    "path": [],\n' +
+      '    "message": "Unrecognized key: \\"polylines\\""\n' +
+      '  }\n' +
+      ']'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: ''
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:255:20)
+    file:///C:/repos/xray-engine-w-editor/src/studio/architect/draftingCurves.test.ts:68:23
+    getActual (node:assert:611:5)
+    strict.throws (node:assert:759:24)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/draftingCurves.test.ts:68:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.start (node:internal/test_runner/test:1242:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/draftingCurves.test.ts:68:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.start (node:internal/test_runner/test:1242:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: C-01: a polyline's points are moved, added and taken out one at a time, with the least a polyline can have kept
+ok 2 - C-01: a polyline's points are moved, added and taken out one at a time, with the least a polyline can have kept
+  ---
+  duration_ms: 1.8941
+  type: 'test'
+  ...
+# Subtest: C-02: the knots are clamped and uniform, the curve starts and ends at the first and last control point, and a straight row of control points is a straight line
+ok 3 - C-02: the knots are clamped and uniform, the curve starts and ends at the first and last control point, and a straight row of control points is a straight line
+  ---
+  duration_ms: 0.5701
+  type: 'test'
+  ...
+# Subtest: C-02: the curve is drawn within the spline's tolerance of the true curve, a smaller tolerance draws more pieces, and the ends are exact
+ok 4 - C-02: the curve is drawn within the spline's tolerance of the true curve, a smaller tolerance draws more pieces, and the ends are exact
+  ---
+  duration_ms: 295.4782
+  type: 'test'
+  ...
+# Subtest: C-02: a spline needs four control points and a tolerance between 0.01 and 100 mm, its points move, are added and taken out, and the least is kept
+not ok 5 - C-02: a spline needs four control points and a tolerance between 0.01 and 100 mm, its points move, are added and taken out, and the least is kept
+  ---
+  duration_ms: 1.8543
+  type: 'test'
+  location: 'src\\studio\\architect\\draftingCurves.test.ts:125:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Too small|at least 4|>=4/i. Input:
+    
+    '[\n' +
+      '  {\n' +
+      '    "code": "unrecognized_keys",\n' +
+      '    "keys": [\n' +
+      '      "splines"\n' +
+      '    ],\n' +
+      '    "path": [],\n' +
+      '    "message": "Unrecognized key: \\"splines\\""\n' +
+      '  }\n' +
+      ']'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: ''
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:255:20)
+    file:///C:/repos/xray-engine-w-editor/src/studio/architect/draftingCurves.test.ts:141:23
+    getActual (node:assert:611:5)
+    strict.throws (node:assert:759:24)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/draftingCurves.test.ts:141:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/draftingCurves.test.ts:141:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: C-01 and C-02: both are drawn on the plan as marks that carry their own id, picked and boxed as one object, labelled, deleted and worded for undo
+not ok 6 - C-01 and C-02: both are drawn on the plan as marks that carry their own id, picked and boxed as one object, labelled, deleted and worded for undo
+  ---
+  duration_ms: 1.1234
+  type: 'test'
+  location: 'src\\studio\\architect\\draftingCurves.test.ts:146:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:255:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:509:10)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/draftingCurves.test.ts:148:13)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: C-01 and C-02: they are on layers like any object (hidden marks are gone, a locked layer refuses a change), and a copy, a move, a turn and a scale reach them exactly
+not ok 7 - C-01 and C-02: they are on layers like any object (hidden marks are gone, a locked layer refuses a change), and a copy, a move, a turn and a scale reach them exactly
+  ---
+  duration_ms: 1.3106
+  type: 'test'
+  location: 'src\\studio\\architect\\draftingCurves.test.ts:179:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:255:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:509:10)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/draftingCurves.test.ts:181:55)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: C-01 and C-02: the snaps see a polyline's points, middles and crossings, and a spline's two ends, and never a number that is not one
+not ok 8 - C-01 and C-02: the snaps see a polyline's points, middles and crossings, and a spline's two ends, and never a number that is not one
+  ---
+  duration_ms: 0.8866
+  type: 'test'
+  location: 'src\\studio\\architect\\draftingCurves.test.ts:211:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:255:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:509:10)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/draftingCurves.test.ts:213:20)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: C-01 and C-02: the DXF holds a polyline as one LWPOLYLINE with its vertices exact and a spline as one SPLINE with its control points, degree, knots and tolerance, and an unchanged drawing restores both
+not ok 9 - C-01 and C-02: the DXF holds a polyline as one LWPOLYLINE with its vertices exact and a spline as one SPLINE with its control points, degree, knots and tolerance, and an unchanged drawing restores both
+  ---
+  duration_ms: 0.404
+  type: 'test'
+  location: 'src\\studio\\architect\\draftingCurves.test.ts:228:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:255:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:509:10)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/draftingCurves.test.ts:230:20)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as straight pieces within a millimetre of the curve; what cannot be evaluated is named
+not ok 10 - C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as straight pieces within a millimetre of the curve; what cannot be evaluated is named
+  ---
+  duration_ms: 0.3797
+  type: 'test'
+  location: 'src\\studio\\architect\\draftingCurves.test.ts:252:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:255:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:509:10)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/draftingCurves.test.ts:254:20)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: C-01 and C-02: the reports say what each exchange carries: a DXF keeps both, IFC carries neither, and the DWG translator's handling of a SPLINE is not checked
+not ok 11 - C-01 and C-02: the reports say what each exchange carries: a DXF keeps both, IFC carries neither, and the DWG translator's handling of a SPLINE is not checked
+  ---
+  duration_ms: 0.2115
+  type: 'test'
+  location: 'src\\studio\\architect\\draftingCurves.test.ts:281:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:255:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:509:10)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/draftingCurves.test.ts:283:36)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: C-01, C-02, C-05, C-06: the restore preview counts polylines, splines, drawing layers and local origins among what the design being replaced and the backup hold
+not ok 12 - C-01, C-02, C-05, C-06: the restore preview counts polylines, splines, drawing layers and local origins among what the design being replaced and the backup hold
+  ---
+  duration_ms: 0.2378
+  type: 'test'
+  location: 'src\\studio\\architect\\draftingCurves.test.ts:294:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    validateProject (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:255:20)
+    revise (file:///C:/repos/xray-engine-w-editor/src/studio/architect/model.ts:509:10)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-w-editor/src/studio/architect/draftingCurves.test.ts:296:34)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 3
+# fail 9
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 618.8466
+

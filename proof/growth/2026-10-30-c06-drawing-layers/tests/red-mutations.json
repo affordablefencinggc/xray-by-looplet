@@ -1,0 +1,518 @@
+{
+  "baseline": {
+    "pass": 30,
+    "fail": 0,
+    "failed": []
+  },
+  "mutations": [
+    {
+      "mutation": "a hosted opening or dimension does not follow its wall's layer",
+      "file": "src/studio/architect/drawingLayers.ts",
+      "pass": 22,
+      "fail": 8,
+      "failed": [
+        "C-06: a layer needs a name that no other layer has (without regard to case), at most 60 characters and at most 100 layers; the default layer cannot be deleted and a layer that holds objects cannot either",
+        "C-06: an object is on the layer its record says; a door and a hosted dimension follow their wall until they are given a layer of their own",
+        "C-06: the plan does not draw what is on a hidden layer, and nothing that is computed from the design changes: rooms, quantities and the schedule are the same",
+        "C-06: the marquee, a click and Select all of a kind do not take what is on a hidden layer, and a locked object is still taken; snaps do not land on a hidden wall",
+        "C-06: an object on a locked layer cannot be changed, moved to another layer or deleted, the refusal names the object and the layer, and nothing else is refused",
+        "C-06: objects drawn with the tools go on the current layer, doors and hosted dimensions follow their wall, and a copy keeps the layer of what it was copied from",
+        "C-06: the layers panel's rows count what each layer holds and what is selected on it, a hidden or locked current layer is warned about, and a move says how many objects changed layer",
+        "C-06 DXF: the report words the layer rule for a design with layers and leaves a design without them as it was; the PDF report counts what a hidden layer leaves off the sheet"
+      ]
+    },
+    {
+      "mutation": "moving to the default layer stores its id instead of none",
+      "file": "src/studio/architect/drawingLayers.ts",
+      "pass": 28,
+      "fail": 2,
+      "failed": [
+        "C-06: an object is on the layer its record says; a door and a hosted dimension follow their wall until they are given a layer of their own",
+        "C-06: the layers panel's rows count what each layer holds and what is selected on it, a hidden or locked current layer is warned about, and a move says how many objects changed layer"
+      ]
+    },
+    {
+      "mutation": "a door moved to its wall's layer keeps a layer id of its own",
+      "file": "src/studio/architect/drawingLayers.ts",
+      "pass": 29,
+      "fail": 1,
+      "failed": [
+        "C-06: an object is on the layer its record says; a door and a hosted dimension follow their wall until they are given a layer of their own"
+      ]
+    },
+    {
+      "mutation": "the table is kept when only the untouched default layer is left",
+      "file": "src/studio/architect/drawingLayers.ts",
+      "pass": 29,
+      "fail": 1,
+      "failed": [
+        "C-06: an earlier design has the one default layer implied, round-trips byte for byte, and a design that adds a layer and removes it again is stored as it was"
+      ]
+    },
+    {
+      "mutation": "no object is ever on a hidden layer",
+      "file": "src/studio/architect/drawingLayers.ts",
+      "pass": 26,
+      "fail": 4,
+      "failed": [
+        "C-06: the plan does not draw what is on a hidden layer, and nothing that is computed from the design changes: rooms, quantities and the schedule are the same",
+        "C-06: isolate shows one layer and hides the rest, show all puts every layer back, and the locks are left as they were",
+        "C-06: the marquee, a click and Select all of a kind do not take what is on a hidden layer, and a locked object is still taken; snaps do not land on a hidden wall",
+        "C-06 DXF: the report words the layer rule for a design with layers and leaves a design without them as it was; the PDF report counts what a hidden layer leaves off the sheet"
+      ]
+    },
+    {
+      "mutation": "the plan draws what is on a hidden layer",
+      "file": "src/studio/architect/drawing.ts",
+      "pass": 27,
+      "fail": 3,
+      "failed": [
+        "C-06: the plan does not draw what is on a hidden layer, and nothing that is computed from the design changes: rooms, quantities and the schedule are the same",
+        "C-06: isolate shows one layer and hides the rest, show all puts every layer back, and the locks are left as they were",
+        "C-06: the marquee, a click and Select all of a kind do not take what is on a hidden layer, and a locked object is still taken; snaps do not land on a hidden wall"
+      ]
+    },
+    {
+      "mutation": "Select all of a kind takes what is on a hidden layer",
+      "file": "src/studio/architect/selection.ts",
+      "pass": 29,
+      "fail": 1,
+      "failed": [
+        "C-06: the marquee, a click and Select all of a kind do not take what is on a hidden layer, and a locked object is still taken; snaps do not land on a hidden wall"
+      ]
+    },
+    {
+      "mutation": "the snaps still see a hidden wall",
+      "file": "src/studio/architect/drawingLayers.ts",
+      "pass": 29,
+      "fail": 1,
+      "failed": [
+        "C-06: the marquee, a click and Select all of a kind do not take what is on a hidden layer, and a locked object is still taken; snaps do not land on a hidden wall"
+      ]
+    },
+    {
+      "mutation": "isolating a layer leaves the other layers shown",
+      "file": "src/studio/architect/drawingLayers.ts",
+      "pass": 28,
+      "fail": 2,
+      "failed": [
+        "C-06: isolate shows one layer and hides the rest, show all puts every layer back, and the locks are left as they were",
+        "C-06: the layers panel's rows count what each layer holds and what is selected on it, a hidden or locked current layer is warned about, and a move says how many objects changed layer"
+      ]
+    },
+    {
+      "mutation": "show all leaves the hidden layers hidden",
+      "file": "src/studio/architect/drawingLayers.ts",
+      "pass": 28,
+      "fail": 2,
+      "failed": [
+        "C-06: isolate shows one layer and hides the rest, show all puts every layer back, and the locks are left as they were",
+        "C-06: the layers panel's rows count what each layer holds and what is selected on it, a hidden or locked current layer is warned about, and a move says how many objects changed layer"
+      ]
+    },
+    {
+      "mutation": "no object is ever on a locked layer",
+      "file": "src/studio/architect/drawingLayers.ts",
+      "pass": 28,
+      "fail": 2,
+      "failed": [
+        "C-06: an object on a locked layer cannot be changed, moved to another layer or deleted, the refusal names the object and the layer, and nothing else is refused",
+        "C-06: a layer change is worded for undo and for the preview: 'change layers' when only the table changed, and a move to a layer names both layers"
+      ]
+    },
+    {
+      "mutation": "a change is never checked against the locked layers",
+      "file": "src/studio/architect/drawingLayers.ts",
+      "pass": 28,
+      "fail": 2,
+      "failed": [
+        "C-06: an object on a locked layer cannot be changed, moved to another layer or deleted, the refusal names the object and the layer, and nothing else is refused",
+        "C-06: a layer change is worded for undo and for the preview: 'change layers' when only the table changed, and a move to a layer names both layers"
+      ]
+    },
+    {
+      "mutation": "deleting an object on a locked layer is allowed",
+      "file": "src/studio/architect/drawingLayers.ts",
+      "pass": 29,
+      "fail": 1,
+      "failed": [
+        "C-06: an object on a locked layer cannot be changed, moved to another layer or deleted, the refusal names the object and the layer, and nothing else is refused"
+      ]
+    },
+    {
+      "mutation": "adding an object to a locked layer is allowed",
+      "file": "src/studio/architect/drawingLayers.ts",
+      "pass": 29,
+      "fail": 1,
+      "failed": [
+        "C-06: an object on a locked layer cannot be changed, moved to another layer or deleted, the refusal names the object and the layer, and nothing else is refused"
+      ]
+    },
+    {
+      "mutation": "revise does not refuse a change to a locked object",
+      "file": "src/studio/architect/model.ts",
+      "pass": 28,
+      "fail": 2,
+      "failed": [
+        "C-06: an object on a locked layer cannot be changed, moved to another layer or deleted, the refusal names the object and the layer, and nothing else is refused",
+        "C-06: a layer change is worded for undo and for the preview: 'change layers' when only the table changed, and a move to a layer names both layers"
+      ]
+    },
+    {
+      "mutation": "undo and redo are refused by a lock",
+      "file": "src/studio/architect/model.ts",
+      "pass": 29,
+      "fail": 1,
+      "failed": [
+        "C-06: an object on a locked layer cannot be changed, moved to another layer or deleted, the refusal names the object and the layer, and nothing else is refused"
+      ]
+    },
+    {
+      "mutation": "a layer that holds objects can be deleted",
+      "file": "src/studio/architect/drawingLayers.ts",
+      "pass": 29,
+      "fail": 1,
+      "failed": [
+        "C-06: a layer needs a name that no other layer has (without regard to case), at most 60 characters and at most 100 layers; the default layer cannot be deleted and a layer that holds objects cannot either"
+      ]
+    },
+    {
+      "mutation": "the default layer can be deleted",
+      "file": "src/studio/architect/drawingLayers.ts",
+      "pass": 29,
+      "fail": 1,
+      "failed": [
+        "C-06: a layer needs a name that no other layer has (without regard to case), at most 60 characters and at most 100 layers; the default layer cannot be deleted and a layer that holds objects cannot either"
+      ]
+    },
+    {
+      "mutation": "the default layer can be renamed",
+      "file": "src/studio/architect/drawingLayers.ts",
+      "pass": 29,
+      "fail": 1,
+      "failed": [
+        "C-06: an earlier design has the one default layer implied, round-trips byte for byte, and a design that adds a layer and removes it again is stored as it was"
+      ]
+    },
+    {
+      "mutation": "two layers may have the same name",
+      "file": "src/studio/architect/drawingLayers.ts",
+      "pass": 29,
+      "fail": 1,
+      "failed": [
+        "C-06: validation refuses a layer id that is not in the table, a table without the default layer, a repeated id or name; objects keep their layer id through save and reload"
+      ]
+    },
+    {
+      "mutation": "an object may refer to a layer that is not in the table",
+      "file": "src/studio/architect/drawingLayers.ts",
+      "pass": 29,
+      "fail": 1,
+      "failed": [
+        "C-06: validation refuses a layer id that is not in the table, a table without the default layer, a repeated id or name; objects keep their layer id through save and reload"
+      ]
+    },
+    {
+      "mutation": "new objects are not put on the current layer",
+      "file": "src/studio/architect/drawingLayers.ts",
+      "pass": 29,
+      "fail": 1,
+      "failed": [
+        "C-06: objects drawn with the tools go on the current layer, doors and hosted dimensions follow their wall, and a copy keeps the layer of what it was copied from"
+      ]
+    },
+    {
+      "mutation": "every object without a layer id is moved to the current layer, not only the new ones",
+      "file": "src/studio/architect/drawingLayers.ts",
+      "pass": 29,
+      "fail": 1,
+      "failed": [
+        "C-06: objects drawn with the tools go on the current layer, doors and hosted dimensions follow their wall, and a copy keeps the layer of what it was copied from"
+      ]
+    },
+    {
+      "mutation": "the panel does not isolate: no row is marked isolated",
+      "file": "src/studio/architect/drawingLayers.ts",
+      "pass": 29,
+      "fail": 1,
+      "failed": [
+        "C-06: the layers panel's rows count what each layer holds and what is selected on it, a hidden or locked current layer is warned about, and a move says how many objects changed layer"
+      ]
+    },
+    {
+      "mutation": "a hidden current layer is not warned about",
+      "file": "src/studio/architect/drawingLayers.ts",
+      "pass": 29,
+      "fail": 1,
+      "failed": [
+        "C-06: the layers panel's rows count what each layer holds and what is selected on it, a hidden or locked current layer is warned about, and a move says how many objects changed layer"
+      ]
+    },
+    {
+      "mutation": "the layers panel keeps its last message after the design has changed",
+      "file": "src/studio/architect/LayerPanel.tsx",
+      "pass": 29,
+      "fail": 1,
+      "failed": [
+        "C-06, C-05, C-01, C-02: a panel's last message is shown only while the design is the revision it was made against, so an Undo or an import leaves no message that is no longer true"
+      ]
+    },
+    {
+      "mutation": "a layers panel message is not tied to the revision it was made against",
+      "file": "src/studio/architect/LayerPanel.tsx",
+      "pass": 29,
+      "fail": 1,
+      "failed": [
+        "C-06, C-05, C-01, C-02: a panel's last message is shown only while the design is the revision it was made against, so an Undo or an import leaves no message that is no longer true"
+      ]
+    },
+    {
+      "mutation": "what is on a hidden layer stays selected",
+      "file": "src/studio/architect/ArchitectWorkspace.tsx",
+      "pass": 29,
+      "fail": 1,
+      "failed": [
+        "C-06: what is on a hidden layer does not stay selected, and what is on a locked layer does"
+      ]
+    },
+    {
+      "mutation": "a lock refuses an import or the demonstration",
+      "file": "src/studio/architect/ArchitectWorkspace.tsx",
+      "pass": 29,
+      "fail": 1,
+      "failed": [
+        "C-06: what a tool draws goes on the current layer, and undo, redo, a restore, an import and the demonstration are not refused by a lock"
+      ]
+    },
+    {
+      "mutation": "deleting an object on a locked layer is not caught and rejects unseen",
+      "file": "src/studio/architect/ArchitectWorkspace.tsx",
+      "pass": 29,
+      "fail": 1,
+      "failed": [
+        "C-06: deleting an object on a locked layer says so instead of rejecting unseen, and a fillet arc is on the layer of the line it rounds"
+      ]
+    },
+    {
+      "mutation": "a step that changes only the layers is named as a settings change",
+      "file": "src/studio/architect/editingFeedback.ts",
+      "pass": 29,
+      "fail": 1,
+      "failed": [
+        "C-06: a layer change is worded for undo and for the preview: 'change layers' when only the table changed, and a move to a layer names both layers"
+      ]
+    },
+    {
+      "mutation": "the preview words a move without the layers' names",
+      "file": "src/studio/architect/batchEdit.ts",
+      "pass": 29,
+      "fail": 1,
+      "failed": [
+        "C-06: a layer change is worded for undo and for the preview: 'change layers' when only the table changed, and a move to a layer names both layers"
+      ]
+    },
+    {
+      "mutation": "the DXF writes every object on its level's layer whatever layers the design has",
+      "file": "src/studio/architect/exchange.ts",
+      "pass": 28,
+      "fail": 2,
+      "failed": [
+        "C-06 DXF: a design with layers is written one DXF layer per layer, each object on the layer it is on, a hidden layer frozen and a locked layer locked",
+        "C-06 DXF: a changed drawing brings each object back on the layer of its DXF layer's name, with the hidden and locked states, and the geometry as it was"
+      ]
+    },
+    {
+      "mutation": "the DXF leaves out what is on a hidden layer",
+      "file": "src/studio/architect/dxfLayers.ts",
+      "pass": 28,
+      "fail": 2,
+      "failed": [
+        "C-06 DXF: a design with layers is written one DXF layer per layer, each object on the layer it is on, a hidden layer frozen and a locked layer locked",
+        "C-06 DXF: a changed drawing brings each object back on the layer of its DXF layer's name, with the hidden and locked states, and the geometry as it was"
+      ]
+    },
+    {
+      "mutation": "a locked layer is written unlocked",
+      "file": "src/studio/architect/dxfLayers.ts",
+      "pass": 28,
+      "fail": 2,
+      "failed": [
+        "C-06 DXF: a design with layers is written one DXF layer per layer, each object on the layer it is on, a hidden layer frozen and a locked layer locked",
+        "C-06 DXF: a changed drawing brings each object back on the layer of its DXF layer's name, with the hidden and locked states, and the geometry as it was"
+      ]
+    },
+    {
+      "mutation": "a hidden layer is written shown",
+      "file": "src/studio/architect/dxfLayers.ts",
+      "pass": 28,
+      "fail": 2,
+      "failed": [
+        "C-06 DXF: a design with layers is written one DXF layer per layer, each object on the layer it is on, a hidden layer frozen and a locked layer locked",
+        "C-06 DXF: a changed drawing brings each object back on the layer of its DXF layer's name, with the hidden and locked states, and the geometry as it was"
+      ]
+    },
+    {
+      "mutation": "the layer table flags are all written 0",
+      "file": "src/studio/architect/exchange.ts",
+      "pass": 28,
+      "fail": 2,
+      "failed": [
+        "C-06 DXF: a design with layers is written one DXF layer per layer, each object on the layer it is on, a hidden layer frozen and a locked layer locked",
+        "C-06 DXF: a changed drawing brings each object back on the layer of its DXF layer's name, with the hidden and locked states, and the geometry as it was"
+      ]
+    },
+    {
+      "mutation": "two layers whose DXF names differ only in case are written under one name",
+      "file": "src/studio/architect/dxfLayers.ts",
+      "pass": 29,
+      "fail": 1,
+      "failed": [
+        "C-06 DXF: layer names are made safe for a CAD reader and kept apart, and the table lists each once"
+      ]
+    },
+    {
+      "mutation": "a layer called 0 may take CAD's own layer name",
+      "file": "src/studio/architect/dxfLayers.ts",
+      "pass": 29,
+      "fail": 1,
+      "failed": [
+        "C-06 DXF: layer names are made safe for a CAD reader and kept apart, and the table lists each once"
+      ]
+    },
+    {
+      "mutation": "a layer called LEVEL_ may take X-Ray's own prefix",
+      "file": "src/studio/architect/dxfLayers.ts",
+      "pass": 29,
+      "fail": 1,
+      "failed": [
+        "C-06 DXF: layer names are made safe for a CAD reader and kept apart, and the table lists each once"
+      ]
+    },
+    {
+      "mutation": "the table is read without the locked state",
+      "file": "src/studio/architect/dxfLayers.ts",
+      "pass": 27,
+      "fail": 3,
+      "failed": [
+        "C-06 DXF: a changed drawing brings each object back on the layer of its DXF layer's name, with the hidden and locked states, and the geometry as it was",
+        "C-06 DXF: a file from another CAD application: layer 0 and General are the default layer, other names become layers, frozen and off are hidden, locked is locked",
+        "C-06 DXF: the layer table is read from the text: names, frozen, off and locked, in any line ending, and not from anywhere else in the file"
+      ]
+    },
+    {
+      "mutation": "the table is read without the switched off state",
+      "file": "src/studio/architect/dxfLayers.ts",
+      "pass": 28,
+      "fail": 2,
+      "failed": [
+        "C-06 DXF: a file from another CAD application: layer 0 and General are the default layer, other names become layers, frozen and off are hidden, locked is locked",
+        "C-06 DXF: the layer table is read from the text: names, frozen, off and locked, in any line ending, and not from anywhere else in the file"
+      ]
+    },
+    {
+      "mutation": "layer 0 is not the default layer",
+      "file": "src/studio/architect/dxfLayers.ts",
+      "pass": 28,
+      "fail": 2,
+      "failed": [
+        "C-06 DXF: a file from another CAD application: layer 0 and General are the default layer, other names become layers, frozen and off are hidden, locked is locked",
+        "C-06 DXF: a file with no layer other than 0 imports as it did before layers: no layer table"
+      ]
+    },
+    {
+      "mutation": "X-Ray's own LEVEL_ layers are layers like any other",
+      "file": "src/studio/architect/dxfLayers.ts",
+      "pass": 28,
+      "fail": 2,
+      "failed": [
+        "C-06 DXF: X-Ray's own LEVEL_ layers are the default layer when the file carries an X-Ray design, so a changed drawing of a design without layers imports as it did before",
+        "C-06 DXF: layer names are made safe for a CAD reader and kept apart, and the table lists each once"
+      ]
+    },
+    {
+      "mutation": "100 layers beyond General are made",
+      "file": "src/studio/architect/dxfLayers.ts",
+      "pass": 29,
+      "fail": 1,
+      "failed": [
+        "C-06 DXF: at most 100 layers are made, a name is at most 60 characters and names that differ only in case are one layer, and the warnings say what happened"
+      ]
+    },
+    {
+      "mutation": "a long layer name is kept whole",
+      "file": "src/studio/architect/dxfLayers.ts",
+      "pass": 29,
+      "fail": 1,
+      "failed": [
+        "C-06 DXF: at most 100 layers are made, a name is at most 60 characters and names that differ only in case are one layer, and the warnings say what happened"
+      ]
+    },
+    {
+      "mutation": "the layers are put in the order the objects use them, not the file's layer table",
+      "file": "src/studio/architect/dxfLayers.ts",
+      "pass": 29,
+      "fail": 1,
+      "failed": [
+        "C-06 DXF: a changed drawing brings each object back on the layer of its DXF layer's name, with the hidden and locked states, and the geometry as it was"
+      ]
+    },
+    {
+      "mutation": "an imported object is not put on its layer",
+      "file": "src/studio/architect/exchange.ts",
+      "pass": 27,
+      "fail": 3,
+      "failed": [
+        "C-06 DXF: a changed drawing brings each object back on the layer of its DXF layer's name, with the hidden and locked states, and the geometry as it was",
+        "C-06 DXF: a file from another CAD application: layer 0 and General are the default layer, other names become layers, frozen and off are hidden, locked is locked",
+        "C-06 DXF: at most 100 layers are made, a name is at most 60 characters and names that differ only in case are one layer, and the warnings say what happened"
+      ]
+    },
+    {
+      "mutation": "the imported layer table is not stored",
+      "file": "src/studio/architect/exchange.ts",
+      "pass": 26,
+      "fail": 4,
+      "failed": [
+        "C-06 DXF: a changed drawing brings each object back on the layer of its DXF layer's name, with the hidden and locked states, and the geometry as it was",
+        "C-06 DXF: a file from another CAD application: layer 0 and General are the default layer, other names become layers, frozen and off are hidden, locked is locked",
+        "C-06 DXF: a file with no layer other than 0 imports as it did before layers: no layer table",
+        "C-06 DXF: at most 100 layers are made, a name is at most 60 characters and names that differ only in case are one layer, and the warnings say what happened"
+      ]
+    },
+    {
+      "mutation": "the import does not say what it did with the layers",
+      "file": "src/studio/architect/exchange.ts",
+      "pass": 27,
+      "fail": 3,
+      "failed": [
+        "C-06 DXF: a changed drawing brings each object back on the layer of its DXF layer's name, with the hidden and locked states, and the geometry as it was",
+        "C-06 DXF: a file from another CAD application: layer 0 and General are the default layer, other names become layers, frozen and off are hidden, locked is locked",
+        "C-06 DXF: at most 100 layers are made, a name is at most 60 characters and names that differ only in case are one layer, and the warnings say what happened"
+      ]
+    },
+    {
+      "mutation": "the DXF report says one layer per level for a design with layers",
+      "file": "src/studio/architect/conversionReport.ts",
+      "pass": 29,
+      "fail": 1,
+      "failed": [
+        "C-06 DXF: the report words the layer rule for a design with layers and leaves a design without them as it was; the PDF report counts what a hidden layer leaves off the sheet"
+      ]
+    },
+    {
+      "mutation": "the PDF report does not count the objects a hidden layer leaves off the sheet",
+      "file": "src/studio/architect/conversionReport.ts",
+      "pass": 29,
+      "fail": 1,
+      "failed": [
+        "C-06 DXF: the report words the layer rule for a design with layers and leaves a design without them as it was; the PDF report counts what a hidden layer leaves off the sheet"
+      ]
+    }
+  ],
+  "restored": {
+    "pass": 30,
+    "fail": 0,
+    "failed": []
+  },
+  "allRed": true
+}

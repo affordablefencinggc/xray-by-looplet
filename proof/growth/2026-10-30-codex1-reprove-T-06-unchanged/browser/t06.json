@@ -1,0 +1,706 @@
+{
+  "schema": "xray.t06.trade-packages/v1",
+  "baseUrl": "http://127.0.0.1:8136/",
+  "mode": "green",
+  "startedAt": "2026-10-29T19:47:20.926Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "seed": {
+      "path": "proof/growth/2026-10-22-e08-e09-build-up/browser/seed-source.mjs",
+      "sha256": "37f374261b8300f4f0d1ec42fe4871afee09b7abca4cd22c3f5516244434c150"
+    }
+  },
+  "source": {
+    "commit": "c6f26bfe2a41b232723e5cec924eba11367e45e1",
+    "subject": "feat(i-09): export typed tabular XLSX workbooks",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "setup-seeded",
+              "pass": true,
+              "text": "5 m run Measured wall A and 4 m run Measured wall B on a calibrated synthetic drawing"
+            },
+            {
+              "id": "setup-assigned",
+              "pass": true,
+              "text": "[\"run:run-sc10-a=External wall\",\"run:run-sc10-b=Partition\"]"
+            },
+            {
+              "id": "typed-trade-and-package",
+              "pass": true,
+              "text": "[[\"External wall\",\"Carpentry\",\"WP-1 Envelope\"],[\"Partition\",\"Carpentry\",\"WP-2 Fit-out\"]]"
+            },
+            {
+              "id": "one-carpentry-row-holds-both",
+              "pass": true,
+              "text": "{\"rows\":[[\"Carpentry\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"All trades\",\"1 trade\",\"2\",\"9.00 m\"]],\"check\":\"balanced\",\"checkText\":\"Check: the trade rows add up to the item totals (9.00 m), and each of the 2 counted measurements is in one row only.\"}"
+            },
+            {
+              "id": "typing-a-trade-changes-no-measurement",
+              "pass": true,
+              "text": "runs 02c001ffd02d vs 02c001ffd02d; measurements run:run-sc10-a,run:run-sc10-b"
+            },
+            {
+              "id": "moving-an-item-moves-its-whole-quantity",
+              "pass": true,
+              "text": "[[\"Carpentry\",\"External wall\",\"1\",\"5.00 m\"],[\"Plasterboard\",\"Partition\",\"1\",\"4.00 m\"],[\"All trades\",\"2 trades\",\"2\",\"9.00 m\"]]"
+            },
+            {
+              "id": "moving-a-trade-changes-no-measurement",
+              "pass": true,
+              "text": "runs 02c001ffd02d vs 02c001ffd02d; measurements run:run-sc10-a,run:run-sc10-b"
+            },
+            {
+              "id": "assignments-untouched",
+              "pass": true,
+              "text": "[\"run:run-sc10-a=External wall\",\"run:run-sc10-b=Partition\"]"
+            },
+            {
+              "id": "the-preview-lists-items-package-totals-and-the-whole",
+              "pass": true,
+              "text": "{\"rows\":[\"External wall (5.00 m): WP-1 Envelope -> WP-3 Walls\",\"Partition (4.00 m): WP-2 Fit-out -> WP-3 Walls\"],\"totals\":[\"WP-1 Envelope: 5.00 m -> nothing\",\"WP-2 Fit-out: 4.00 m -> nothing\",\"WP-3 Walls: nothing -> 9.00 m\"],\"overall\":[\"All work packages together: 9.00 m -> 9.00 m\",\"Measurements counted: 2 -> 2. Moving items adds no measurement and removes none.\"]}"
+            },
+            {
+              "id": "previewing-changes-nothing",
+              "pass": true,
+              "text": "[[\"External wall\",\"Carpentry\",\"WP-1 Envelope\"],[\"Partition\",\"Plasterboard\",\"WP-2 Fit-out\"]]"
+            },
+            {
+              "id": "applied-as-one-step",
+              "pass": true,
+              "text": "[[\"WP-3 Walls\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"All work packages\",\"1 work package\",\"2\",\"9.00 m\"]] | Last change: Moved 2 takeoff items to work package \"WP-3 Walls\".\nUndo last takeoff change"
+            },
+            {
+              "id": "moving-a-package-changes-no-measurement",
+              "pass": true,
+              "text": "runs 02c001ffd02d vs 02c001ffd02d; measurements run:run-sc10-a,run:run-sc10-b"
+            },
+            {
+              "id": "one-undo-puts-both-back",
+              "pass": true,
+              "text": "[[\"WP-1 Envelope\",\"External wall\",\"1\",\"5.00 m\"],[\"WP-2 Fit-out\",\"Partition\",\"1\",\"4.00 m\"],[\"All work packages\",\"2 work packages\",\"2\",\"9.00 m\"]]"
+            },
+            {
+              "id": "ctrl-y-applies-it-again",
+              "pass": true,
+              "text": "[[\"WP-3 Walls\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"All work packages\",\"1 work package\",\"2\",\"9.00 m\"]]"
+            },
+            {
+              "id": "undo-and-redo-change-no-measurement",
+              "pass": true,
+              "text": "runs 02c001ffd02d vs 02c001ffd02d; measurements run:run-sc10-a,run:run-sc10-b"
+            },
+            {
+              "id": "a-rename-into-another-trade-merges-the-rows",
+              "pass": true,
+              "text": "[[\"Carpentry\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"All trades\",\"1 trade\",\"2\",\"9.00 m\"]]"
+            },
+            {
+              "id": "ctrl-z-splits-them-again",
+              "pass": true,
+              "text": "[[\"Carpentry\",\"External wall\",\"1\",\"5.00 m\"],[\"Plasterboard\",\"Partition\",\"1\",\"4.00 m\"],[\"All trades\",\"2 trades\",\"2\",\"9.00 m\"]]"
+            },
+            {
+              "id": "rename-and-undo-change-no-measurement",
+              "pass": true,
+              "text": "runs 02c001ffd02d vs 02c001ffd02d; measurements run:run-sc10-a,run:run-sc10-b"
+            },
+            {
+              "id": "a-measurement-moved-between-trades-counts-once",
+              "pass": true,
+              "text": "[[\"Carpentry\",\"External wall\",\"2\",\"9.00 m\"],[\"Plasterboard\",\"Partition\",\"0\",\"0.00 m\"],[\"All trades\",\"2 trades\",\"2\",\"9.00 m\"]]"
+            },
+            {
+              "id": "moving-a-measurement-adds-none",
+              "pass": true,
+              "text": "runs 02c001ffd02d vs 02c001ffd02d; measurements run:run-sc10-a,run:run-sc10-b"
+            },
+            {
+              "id": "summary-csv-has-trade-and-package-and-adds-up",
+              "pass": false,
+              "text": "[\"Trade\",\"WorkPackage\"] {\"(none)\":null}"
+            }
+          ],
+          "failure": "desktop-1280x800: summary-csv-has-trade-and-package-and-adds-up: [\"Trade\",\"WorkPackage\"] {\"(none)\":null}"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "setup-seeded",
+              "pass": true,
+              "text": "5 m run Measured wall A and 4 m run Measured wall B on a calibrated synthetic drawing"
+            },
+            {
+              "id": "setup-assigned",
+              "pass": true,
+              "text": "[\"run:run-sc10-a=External wall\",\"run:run-sc10-b=Partition\"]"
+            },
+            {
+              "id": "typed-trade-and-package",
+              "pass": true,
+              "text": "[[\"External wall\",\"Carpentry\",\"WP-1 Envelope\"],[\"Partition\",\"Carpentry\",\"WP-2 Fit-out\"]]"
+            },
+            {
+              "id": "one-carpentry-row-holds-both",
+              "pass": true,
+              "text": "{\"rows\":[[\"Carpentry\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"All trades\",\"1 trade\",\"2\",\"9.00 m\"]],\"check\":\"balanced\",\"checkText\":\"Check: the trade rows add up to the item totals (9.00 m), and each of the 2 counted measurements is in one row only.\"}"
+            },
+            {
+              "id": "typing-a-trade-changes-no-measurement",
+              "pass": true,
+              "text": "runs 02c001ffd02d vs 02c001ffd02d; measurements run:run-sc10-a,run:run-sc10-b"
+            },
+            {
+              "id": "moving-an-item-moves-its-whole-quantity",
+              "pass": true,
+              "text": "[[\"Carpentry\",\"External wall\",\"1\",\"5.00 m\"],[\"Plasterboard\",\"Partition\",\"1\",\"4.00 m\"],[\"All trades\",\"2 trades\",\"2\",\"9.00 m\"]]"
+            },
+            {
+              "id": "moving-a-trade-changes-no-measurement",
+              "pass": true,
+              "text": "runs 02c001ffd02d vs 02c001ffd02d; measurements run:run-sc10-a,run:run-sc10-b"
+            },
+            {
+              "id": "assignments-untouched",
+              "pass": true,
+              "text": "[\"run:run-sc10-a=External wall\",\"run:run-sc10-b=Partition\"]"
+            },
+            {
+              "id": "the-preview-lists-items-package-totals-and-the-whole",
+              "pass": true,
+              "text": "{\"rows\":[\"External wall (5.00 m): WP-1 Envelope -> WP-3 Walls\",\"Partition (4.00 m): WP-2 Fit-out -> WP-3 Walls\"],\"totals\":[\"WP-1 Envelope: 5.00 m -> nothing\",\"WP-2 Fit-out: 4.00 m -> nothing\",\"WP-3 Walls: nothing -> 9.00 m\"],\"overall\":[\"All work packages together: 9.00 m -> 9.00 m\",\"Measurements counted: 2 -> 2. Moving items adds no measurement and removes none.\"]}"
+            },
+            {
+              "id": "previewing-changes-nothing",
+              "pass": true,
+              "text": "[[\"External wall\",\"Carpentry\",\"WP-1 Envelope\"],[\"Partition\",\"Plasterboard\",\"WP-2 Fit-out\"]]"
+            },
+            {
+              "id": "applied-as-one-step",
+              "pass": true,
+              "text": "[[\"WP-3 Walls\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"All work packages\",\"1 work package\",\"2\",\"9.00 m\"]] | Last change: Moved 2 takeoff items to work package \"WP-3 Walls\".\nUndo last takeoff change"
+            },
+            {
+              "id": "moving-a-package-changes-no-measurement",
+              "pass": true,
+              "text": "runs 02c001ffd02d vs 02c001ffd02d; measurements run:run-sc10-a,run:run-sc10-b"
+            },
+            {
+              "id": "one-undo-puts-both-back",
+              "pass": true,
+              "text": "[[\"WP-1 Envelope\",\"External wall\",\"1\",\"5.00 m\"],[\"WP-2 Fit-out\",\"Partition\",\"1\",\"4.00 m\"],[\"All work packages\",\"2 work packages\",\"2\",\"9.00 m\"]]"
+            },
+            {
+              "id": "ctrl-y-applies-it-again",
+              "pass": true,
+              "text": "[[\"WP-3 Walls\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"All work packages\",\"1 work package\",\"2\",\"9.00 m\"]]"
+            },
+            {
+              "id": "undo-and-redo-change-no-measurement",
+              "pass": true,
+              "text": "runs 02c001ffd02d vs 02c001ffd02d; measurements run:run-sc10-a,run:run-sc10-b"
+            },
+            {
+              "id": "a-rename-into-another-trade-merges-the-rows",
+              "pass": true,
+              "text": "[[\"Carpentry\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"All trades\",\"1 trade\",\"2\",\"9.00 m\"]]"
+            },
+            {
+              "id": "ctrl-z-splits-them-again",
+              "pass": true,
+              "text": "[[\"Carpentry\",\"External wall\",\"1\",\"5.00 m\"],[\"Plasterboard\",\"Partition\",\"1\",\"4.00 m\"],[\"All trades\",\"2 trades\",\"2\",\"9.00 m\"]]"
+            },
+            {
+              "id": "rename-and-undo-change-no-measurement",
+              "pass": true,
+              "text": "runs 02c001ffd02d vs 02c001ffd02d; measurements run:run-sc10-a,run:run-sc10-b"
+            },
+            {
+              "id": "a-measurement-moved-between-trades-counts-once",
+              "pass": true,
+              "text": "[[\"Carpentry\",\"External wall\",\"2\",\"9.00 m\"],[\"Plasterboard\",\"Partition\",\"0\",\"0.00 m\"],[\"All trades\",\"2 trades\",\"2\",\"9.00 m\"]]"
+            },
+            {
+              "id": "moving-a-measurement-adds-none",
+              "pass": true,
+              "text": "runs 02c001ffd02d vs 02c001ffd02d; measurements run:run-sc10-a,run:run-sc10-b"
+            },
+            {
+              "id": "summary-csv-has-trade-and-package-and-adds-up",
+              "pass": false,
+              "text": "[\"Trade\",\"WorkPackage\"] {\"(none)\":null}"
+            }
+          ],
+          "failure": "tablet-834x1112: summary-csv-has-trade-and-package-and-adds-up: [\"Trade\",\"WorkPackage\"] {\"(none)\":null}"
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "viewport": "desktop-1280x800",
+      "name": "takeoff-items-SC10-measured-walls-Rev-C.csv",
+      "bytes": 913,
+      "sha256": "3d5123a3556f11a8192d26a4b7787c052713dbd4fd1edfe9e71d9e7f9ba3f605"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "name": "takeoff-items-SC10-measured-walls-Rev-C.csv",
+      "bytes": 913,
+      "sha256": "3d5123a3556f11a8192d26a4b7787c052713dbd4fd1edfe9e71d9e7f9ba3f605"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the item rows: each with its Trade and Work package field, External wall Carpentry / WP-1 Envelope, Partition Carpentry / WP-2 Fit-out",
+      "file": "runs/desktop-1280x800/01a-item-rows.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 120425,
+      "sha256": "f750290016d012612efd2f7465672dc78317d466e9d21ab89d90a97ece2feb82"
+    },
+    {
+      "kind": "each item has a trade and a work package; carpentry typed in lower case joined Carpentry, one row of 9.00 m",
+      "file": "runs/desktop-1280x800/01-trade-and-package-typed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 126496,
+      "sha256": "ed2cb3eae0d62b9528cb8e88eb6e4c4594e8b666ea8ddc5f246187344c94a1a1"
+    },
+    {
+      "kind": "Partition moved to Plasterboard: Carpentry 5.00 m, Plasterboard 4.00 m, all trades still 9.00 m and 2 measurements",
+      "file": "runs/desktop-1280x800/02-one-item-moved.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 124539,
+      "sha256": "27b20bdfaee9ea7295876ba37c82739df19237a7269c28a8783b958285f0f34b"
+    },
+    {
+      "kind": "two items chosen for WP-3 Walls: each item before and after, each package total before and after, and the whole unchanged at 9.00 m and 2 measurements",
+      "file": "runs/desktop-1280x800/03-move-preview.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 133293,
+      "sha256": "8045c9db5384c8b75ef311169b7d7b528118998c717f48c35e695d8c009e0f2f"
+    },
+    {
+      "kind": "applied in one step: WP-3 Walls holds both items, 9.00 m and 2 measurements",
+      "file": "runs/desktop-1280x800/04-moved-to-one-package.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 139989,
+      "sha256": "daed90309fb028926f0fbd6bfb57aa4f5525a049030390c72b8dd2e038fba888"
+    },
+    {
+      "kind": "after one undo: WP-1 Envelope 5.00 m and WP-2 Fit-out 4.00 m again",
+      "file": "runs/desktop-1280x800/05-after-undo.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 137052,
+      "sha256": "58b4375b0d9196ab0acabc7ee5dd3165e780d26d6bce7a4a36d48c058b64fb32"
+    },
+    {
+      "kind": "Plasterboard renamed carpentry: it joins Carpentry, one row of 9.00 m and 2 measurements, nothing counted twice",
+      "file": "runs/desktop-1280x800/06-rename-merges.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 131989,
+      "sha256": "7476b0f6db2f98192912b419fbc792086630262b6429444db930ff2adff10224"
+    },
+    {
+      "kind": "Measured wall B moved to External wall: Carpentry 9.00 m with 2 measurements, Plasterboard 0.00 m, all trades still 9.00 m and 2",
+      "file": "runs/desktop-1280x800/07-measurement-moved.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 131347,
+      "sha256": "ca747da6155aaaa40eb3d278a4284116bed00436c9b629cf43e71df7b5b9b6be"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 123702,
+      "sha256": "babf5a7bff30a0477eb555427d4dfae583182a37c716b6ee23e14b39ae9097e4"
+    },
+    {
+      "kind": "the item rows: each with its Trade and Work package field, External wall Carpentry / WP-1 Envelope, Partition Carpentry / WP-2 Fit-out",
+      "file": "runs/tablet-834x1112/01a-item-rows.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102451,
+      "sha256": "1771a286c33d19930d98adb017b9992c22c5bf1b945b3c85e189e65348dd9539"
+    },
+    {
+      "kind": "each item has a trade and a work package; carpentry typed in lower case joined Carpentry, one row of 9.00 m",
+      "file": "runs/tablet-834x1112/01-trade-and-package-typed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 114719,
+      "sha256": "b20d0ee73f42830b3822c768fcca6f95bbdd727a00920ffb1d0f30937796f3c7"
+    },
+    {
+      "kind": "Partition moved to Plasterboard: Carpentry 5.00 m, Plasterboard 4.00 m, all trades still 9.00 m and 2 measurements",
+      "file": "runs/tablet-834x1112/02-one-item-moved.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 104922,
+      "sha256": "6bd9cd9437e192969b351a110e36f195d169f7f7d6dcd335a12f1f632eaef1d5"
+    },
+    {
+      "kind": "two items chosen for WP-3 Walls: each item before and after, each package total before and after, and the whole unchanged at 9.00 m and 2 measurements",
+      "file": "runs/tablet-834x1112/03-move-preview.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 100991,
+      "sha256": "91cb7d8f2a957b5a9e8c68f4dd4abfebc471783e4b25b0ee1058b8d167f75b46"
+    },
+    {
+      "kind": "applied in one step: WP-3 Walls holds both items, 9.00 m and 2 measurements",
+      "file": "runs/tablet-834x1112/04-moved-to-one-package.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 106909,
+      "sha256": "2d2b63c19911bad326a0e23ccc76ac7affef3d4e9b61077f158955b0eae5f1dd"
+    },
+    {
+      "kind": "after one undo: WP-1 Envelope 5.00 m and WP-2 Fit-out 4.00 m again",
+      "file": "runs/tablet-834x1112/05-after-undo.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 106733,
+      "sha256": "d7a7cb52b0c8825cb541409aac4a5fa1facb850e695bf9060a83c9fa423ebb6d"
+    },
+    {
+      "kind": "Plasterboard renamed carpentry: it joins Carpentry, one row of 9.00 m and 2 measurements, nothing counted twice",
+      "file": "runs/tablet-834x1112/06-rename-merges.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 110631,
+      "sha256": "042c7e653e99d9829c42d6e5dc687a2a5eb384252e725200fa4c2188b43e2071"
+    },
+    {
+      "kind": "Measured wall B moved to External wall: Carpentry 9.00 m with 2 measurements, Plasterboard 0.00 m, all trades still 9.00 m and 2",
+      "file": "runs/tablet-834x1112/07-measurement-moved.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 107778,
+      "sha256": "aa7cd5882301ee62106be546a25fb797b452b878cc5928ac0f733f0c3f8e2c4d"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 113098,
+      "sha256": "faf0cdb8b4f24d4ec990faa5406b7e602e830fb35484bf5b6374cbd449e699e3"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "setup-seeded",
+          "pass": true,
+          "text": "5 m run Measured wall A and 4 m run Measured wall B on a calibrated synthetic drawing"
+        },
+        {
+          "id": "setup-assigned",
+          "pass": true,
+          "text": "[\"run:run-sc10-a=External wall\",\"run:run-sc10-b=Partition\"]"
+        },
+        {
+          "id": "typed-trade-and-package",
+          "pass": true,
+          "text": "[[\"External wall\",\"Carpentry\",\"WP-1 Envelope\"],[\"Partition\",\"Carpentry\",\"WP-2 Fit-out\"]]"
+        },
+        {
+          "id": "one-carpentry-row-holds-both",
+          "pass": true,
+          "text": "{\"rows\":[[\"Carpentry\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"All trades\",\"1 trade\",\"2\",\"9.00 m\"]],\"check\":\"balanced\",\"checkText\":\"Check: the trade rows add up to the item totals (9.00 m), and each of the 2 counted measurements is in one row only.\"}"
+        },
+        {
+          "id": "typing-a-trade-changes-no-measurement",
+          "pass": true,
+          "text": "runs 02c001ffd02d vs 02c001ffd02d; measurements run:run-sc10-a,run:run-sc10-b"
+        },
+        {
+          "id": "moving-an-item-moves-its-whole-quantity",
+          "pass": true,
+          "text": "[[\"Carpentry\",\"External wall\",\"1\",\"5.00 m\"],[\"Plasterboard\",\"Partition\",\"1\",\"4.00 m\"],[\"All trades\",\"2 trades\",\"2\",\"9.00 m\"]]"
+        },
+        {
+          "id": "moving-a-trade-changes-no-measurement",
+          "pass": true,
+          "text": "runs 02c001ffd02d vs 02c001ffd02d; measurements run:run-sc10-a,run:run-sc10-b"
+        },
+        {
+          "id": "assignments-untouched",
+          "pass": true,
+          "text": "[\"run:run-sc10-a=External wall\",\"run:run-sc10-b=Partition\"]"
+        },
+        {
+          "id": "the-preview-lists-items-package-totals-and-the-whole",
+          "pass": true,
+          "text": "{\"rows\":[\"External wall (5.00 m): WP-1 Envelope -> WP-3 Walls\",\"Partition (4.00 m): WP-2 Fit-out -> WP-3 Walls\"],\"totals\":[\"WP-1 Envelope: 5.00 m -> nothing\",\"WP-2 Fit-out: 4.00 m -> nothing\",\"WP-3 Walls: nothing -> 9.00 m\"],\"overall\":[\"All work packages together: 9.00 m -> 9.00 m\",\"Measurements counted: 2 -> 2. Moving items adds no measurement and removes none.\"]}"
+        },
+        {
+          "id": "previewing-changes-nothing",
+          "pass": true,
+          "text": "[[\"External wall\",\"Carpentry\",\"WP-1 Envelope\"],[\"Partition\",\"Plasterboard\",\"WP-2 Fit-out\"]]"
+        },
+        {
+          "id": "applied-as-one-step",
+          "pass": true,
+          "text": "[[\"WP-3 Walls\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"All work packages\",\"1 work package\",\"2\",\"9.00 m\"]] | Last change: Moved 2 takeoff items to work package \"WP-3 Walls\".\nUndo last takeoff change"
+        },
+        {
+          "id": "moving-a-package-changes-no-measurement",
+          "pass": true,
+          "text": "runs 02c001ffd02d vs 02c001ffd02d; measurements run:run-sc10-a,run:run-sc10-b"
+        },
+        {
+          "id": "one-undo-puts-both-back",
+          "pass": true,
+          "text": "[[\"WP-1 Envelope\",\"External wall\",\"1\",\"5.00 m\"],[\"WP-2 Fit-out\",\"Partition\",\"1\",\"4.00 m\"],[\"All work packages\",\"2 work packages\",\"2\",\"9.00 m\"]]"
+        },
+        {
+          "id": "ctrl-y-applies-it-again",
+          "pass": true,
+          "text": "[[\"WP-3 Walls\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"All work packages\",\"1 work package\",\"2\",\"9.00 m\"]]"
+        },
+        {
+          "id": "undo-and-redo-change-no-measurement",
+          "pass": true,
+          "text": "runs 02c001ffd02d vs 02c001ffd02d; measurements run:run-sc10-a,run:run-sc10-b"
+        },
+        {
+          "id": "a-rename-into-another-trade-merges-the-rows",
+          "pass": true,
+          "text": "[[\"Carpentry\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"All trades\",\"1 trade\",\"2\",\"9.00 m\"]]"
+        },
+        {
+          "id": "ctrl-z-splits-them-again",
+          "pass": true,
+          "text": "[[\"Carpentry\",\"External wall\",\"1\",\"5.00 m\"],[\"Plasterboard\",\"Partition\",\"1\",\"4.00 m\"],[\"All trades\",\"2 trades\",\"2\",\"9.00 m\"]]"
+        },
+        {
+          "id": "rename-and-undo-change-no-measurement",
+          "pass": true,
+          "text": "runs 02c001ffd02d vs 02c001ffd02d; measurements run:run-sc10-a,run:run-sc10-b"
+        },
+        {
+          "id": "a-measurement-moved-between-trades-counts-once",
+          "pass": true,
+          "text": "[[\"Carpentry\",\"External wall\",\"2\",\"9.00 m\"],[\"Plasterboard\",\"Partition\",\"0\",\"0.00 m\"],[\"All trades\",\"2 trades\",\"2\",\"9.00 m\"]]"
+        },
+        {
+          "id": "moving-a-measurement-adds-none",
+          "pass": true,
+          "text": "runs 02c001ffd02d vs 02c001ffd02d; measurements run:run-sc10-a,run:run-sc10-b"
+        },
+        {
+          "id": "summary-csv-has-trade-and-package-and-adds-up",
+          "pass": false,
+          "text": "[\"Trade\",\"WorkPackage\"] {\"(none)\":null}"
+        }
+      ],
+      "failure": "desktop-1280x800: summary-csv-has-trade-and-package-and-adds-up: [\"Trade\",\"WorkPackage\"] {\"(none)\":null}"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "setup-seeded",
+          "pass": true,
+          "text": "5 m run Measured wall A and 4 m run Measured wall B on a calibrated synthetic drawing"
+        },
+        {
+          "id": "setup-assigned",
+          "pass": true,
+          "text": "[\"run:run-sc10-a=External wall\",\"run:run-sc10-b=Partition\"]"
+        },
+        {
+          "id": "typed-trade-and-package",
+          "pass": true,
+          "text": "[[\"External wall\",\"Carpentry\",\"WP-1 Envelope\"],[\"Partition\",\"Carpentry\",\"WP-2 Fit-out\"]]"
+        },
+        {
+          "id": "one-carpentry-row-holds-both",
+          "pass": true,
+          "text": "{\"rows\":[[\"Carpentry\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"All trades\",\"1 trade\",\"2\",\"9.00 m\"]],\"check\":\"balanced\",\"checkText\":\"Check: the trade rows add up to the item totals (9.00 m), and each of the 2 counted measurements is in one row only.\"}"
+        },
+        {
+          "id": "typing-a-trade-changes-no-measurement",
+          "pass": true,
+          "text": "runs 02c001ffd02d vs 02c001ffd02d; measurements run:run-sc10-a,run:run-sc10-b"
+        },
+        {
+          "id": "moving-an-item-moves-its-whole-quantity",
+          "pass": true,
+          "text": "[[\"Carpentry\",\"External wall\",\"1\",\"5.00 m\"],[\"Plasterboard\",\"Partition\",\"1\",\"4.00 m\"],[\"All trades\",\"2 trades\",\"2\",\"9.00 m\"]]"
+        },
+        {
+          "id": "moving-a-trade-changes-no-measurement",
+          "pass": true,
+          "text": "runs 02c001ffd02d vs 02c001ffd02d; measurements run:run-sc10-a,run:run-sc10-b"
+        },
+        {
+          "id": "assignments-untouched",
+          "pass": true,
+          "text": "[\"run:run-sc10-a=External wall\",\"run:run-sc10-b=Partition\"]"
+        },
+        {
+          "id": "the-preview-lists-items-package-totals-and-the-whole",
+          "pass": true,
+          "text": "{\"rows\":[\"External wall (5.00 m): WP-1 Envelope -> WP-3 Walls\",\"Partition (4.00 m): WP-2 Fit-out -> WP-3 Walls\"],\"totals\":[\"WP-1 Envelope: 5.00 m -> nothing\",\"WP-2 Fit-out: 4.00 m -> nothing\",\"WP-3 Walls: nothing -> 9.00 m\"],\"overall\":[\"All work packages together: 9.00 m -> 9.00 m\",\"Measurements counted: 2 -> 2. Moving items adds no measurement and removes none.\"]}"
+        },
+        {
+          "id": "previewing-changes-nothing",
+          "pass": true,
+          "text": "[[\"External wall\",\"Carpentry\",\"WP-1 Envelope\"],[\"Partition\",\"Plasterboard\",\"WP-2 Fit-out\"]]"
+        },
+        {
+          "id": "applied-as-one-step",
+          "pass": true,
+          "text": "[[\"WP-3 Walls\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"All work packages\",\"1 work package\",\"2\",\"9.00 m\"]] | Last change: Moved 2 takeoff items to work package \"WP-3 Walls\".\nUndo last takeoff change"
+        },
+        {
+          "id": "moving-a-package-changes-no-measurement",
+          "pass": true,
+          "text": "runs 02c001ffd02d vs 02c001ffd02d; measurements run:run-sc10-a,run:run-sc10-b"
+        },
+        {
+          "id": "one-undo-puts-both-back",
+          "pass": true,
+          "text": "[[\"WP-1 Envelope\",\"External wall\",\"1\",\"5.00 m\"],[\"WP-2 Fit-out\",\"Partition\",\"1\",\"4.00 m\"],[\"All work packages\",\"2 work packages\",\"2\",\"9.00 m\"]]"
+        },
+        {
+          "id": "ctrl-y-applies-it-again",
+          "pass": true,
+          "text": "[[\"WP-3 Walls\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"All work packages\",\"1 work package\",\"2\",\"9.00 m\"]]"
+        },
+        {
+          "id": "undo-and-redo-change-no-measurement",
+          "pass": true,
+          "text": "runs 02c001ffd02d vs 02c001ffd02d; measurements run:run-sc10-a,run:run-sc10-b"
+        },
+        {
+          "id": "a-rename-into-another-trade-merges-the-rows",
+          "pass": true,
+          "text": "[[\"Carpentry\",\"External wall, Partition\",\"2\",\"9.00 m\"],[\"All trades\",\"1 trade\",\"2\",\"9.00 m\"]]"
+        },
+        {
+          "id": "ctrl-z-splits-them-again",
+          "pass": true,
+          "text": "[[\"Carpentry\",\"External wall\",\"1\",\"5.00 m\"],[\"Plasterboard\",\"Partition\",\"1\",\"4.00 m\"],[\"All trades\",\"2 trades\",\"2\",\"9.00 m\"]]"
+        },
+        {
+          "id": "rename-and-undo-change-no-measurement",
+          "pass": true,
+          "text": "runs 02c001ffd02d vs 02c001ffd02d; measurements run:run-sc10-a,run:run-sc10-b"
+        },
+        {
+          "id": "a-measurement-moved-between-trades-counts-once",
+          "pass": true,
+          "text": "[[\"Carpentry\",\"External wall\",\"2\",\"9.00 m\"],[\"Plasterboard\",\"Partition\",\"0\",\"0.00 m\"],[\"All trades\",\"2 trades\",\"2\",\"9.00 m\"]]"
+        },
+        {
+          "id": "moving-a-measurement-adds-none",
+          "pass": true,
+          "text": "runs 02c001ffd02d vs 02c001ffd02d; measurements run:run-sc10-a,run:run-sc10-b"
+        },
+        {
+          "id": "summary-csv-has-trade-and-package-and-adds-up",
+          "pass": false,
+          "text": "[\"Trade\",\"WorkPackage\"] {\"(none)\":null}"
+        }
+      ],
+      "failure": "tablet-834x1112: summary-csv-has-trade-and-package-and-adds-up: [\"Trade\",\"WorkPackage\"] {\"(none)\":null}"
+    }
+  ],
+  "failure": "desktop-1280x800: summary-csv-has-trade-and-package-and-adds-up: [\"Trade\",\"WorkPackage\"] {\"(none)\":null} || tablet-834x1112: summary-csv-has-trade-and-package-and-adds-up: [\"Trade\",\"WorkPackage\"] {\"(none)\":null}",
+  "finishedAt": "2026-10-29T19:48:07.803Z"
+}
