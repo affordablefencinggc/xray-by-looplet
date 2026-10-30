@@ -32,7 +32,7 @@ The data is synthetic. `0.4 ohm` is a user-entered expected criterion, not a mea
 - `npx tsc --noEmit`: exit 0.
 - Local foreground `npm run build`: exit 0. `DATABASE_URL` was unset, so migration skipped. This is not a DANS1 build-worker result.
 - `node scripts/proof-expiry.mjs`: 20 verified rows current, 0 expired, 0 unpinned; 38 partial rows with pins, 2 fresh and 36 stale.
-- `node scripts/proof-expiry.mjs --register`: 56/56 ticked rows current, 0 expired. No ticked row expired.
+- `node scripts/proof-expiry.mjs --register`: the log covers 56 ticked rows outside the pricing-rows package; 56 current, 0 expired. This command output does not report the pricing-rows package.
 - No package was installed. This N-06 follow-up did not edit the register, generated coverage or source-test manifest.
 - The task-owned Vite listener on loopback port 8145 was stopped after the browser runs; `vite-owner.json` records the process identity and cleanup.
 
@@ -42,6 +42,6 @@ Logs, browser results and the verifier are in this `h3/` folder. Run `node proof
 
 Jev model review receipt r6: approve, lowest confidence 0.46. The exact request and response are `review/jev-n06-wave37-r6-request.json` and `review/jev-n06-wave37-r6-receipt.json`. This is a content review only, not owner approval or electrical sign-off.
 
-The next exact-content review (r7) returned `revise` on accuracy and actionability without explanatory text. Review r8 returned `revise` on accuracy without an explanation. Its evidence summary described the MVA frames too broadly; the results show they did not hydrate and rendered only the lock notice. This handoff now states that no N-06 visual or interaction check is claimed inside those frames, and the verifier checks their read-only, unhydrated state. The r7 and r8 artifacts are retained under `review/`. The full evidence checkpoint SHA and gate-log index are stated, and the Read-Only Mode cause was checked against `WorkspaceStartup.tsx` and `workspaceRecoveryScreen.ts`.
+Review r7 returned `revise` on accuracy and actionability; review r8 returned `revise` on accuracy; review r9 returned `revise` on test/browser counts. Their responses contain no explanatory text. Investigating r8 found the MVA frames were unhydrated lock screens, not N-06 views. Investigating r9 found that the expiry command output covers 56 ticked rows outside the pricing-rows package; an earlier summary had overgeneralized this as all ticked register rows. The README and delivery note now limit the claim to the checked subset, and the verifier reports that subset explicitly. No N-06 visual or interaction check is claimed inside MVA frames. Requests and receipts r7-r9 are retained under `review/`; the full evidence checkpoint, gate-log index and source-based read-only explanation are stated.
 
 N-06 stays partial and unchecked. A criteria document, reviewer identity, measured test result and lightning-protection design were not independently validated. No engineering, safety, standards, compliance, production, native or hardware claim is made. The register remains `Jev review pending` until Daniel says a model review receipt counts.

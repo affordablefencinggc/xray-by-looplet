@@ -145,7 +145,12 @@ const report = {
     MVAFeatureRendered: false,
   },
   tests: { focused: 102, source: 5781, sourcePassed: 5780, sourceSkipped: 1, sourceFailed: 0, planning: 34 },
-  gates: { typecheck: 0, localBuild: 0, tickedRegisterExpired: 0 },
+  gates: {
+    typecheck: 0,
+    localBuild: 0,
+    tickedRowsOutsidePricingPackage: 56,
+    expiredTickedRowsOutsidePricingPackage: 0,
+  },
 };
 writeFileSync(join(scriptDir, "verification.json"), JSON.stringify(report, null, 2) + "\n", "ascii");
 console.log(JSON.stringify(report, null, 2));
