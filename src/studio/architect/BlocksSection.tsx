@@ -48,7 +48,9 @@ export function BlocksSection({ project, selection, levelId, onChange, onSelecti
   // The base point starts at the centre of the shapes selected, rounded to a millimetre; typing in the fields overrides it until the selection changes.
   useEffect(() => { setBaseX(centre ? shown(Math.round(centre[0])) : ""); setBaseY(centre ? shown(Math.round(centre[1])) : ""); setMessage(null); }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => setMessage(null), [selection.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (part === "object" ? !instance : !shapes.length && !definitions.length) return null;
+  // The sentence an explode leaves is shown in the object part after the instance is gone, one step later.
+  const noticeShown = notice !== null && project.revision === notice.revision + 1;
+  if (part === "object" ? !instance && !noticeShown : !shapes.length && !definitions.length) return null;
 
   const base = (): Point => [typed(baseX), typed(baseY)];
   function run(make: () => ArchitectProject, then?: () => void, told?: () => string) {
@@ -68,7 +70,7 @@ export function BlocksSection({ project, selection, levelId, onChange, onSelecti
   return (
     <section className="arch-blocks" aria-label={part === "object" ? "Selected block" : "Blocks"} data-testid={part === "object" ? "block-object" : "blocks-section"}>
       {message && message.revision === project.revision && <p role="alert" className="arch-blocks-message">{message.text}</p>}
-      {notice && project.revision === notice.revision + 1 && <p role="status" className="arch-blocks-notice">{notice.text}</p>}
+      {notice && noticeShown && <p role="status" className="arch-blocks-notice">{notice.text}</p>}
       {part === "object" && instance && instanceDefinition && (
         <div className="arch-blocks-instance" data-testid="block-instance">
           <p>{instanceDefinition.name} · {instanceDefinition.members.length} {instanceDefinition.members.length === 1 ? "shape" : "shapes"} · turned {shown(instance.rotation)} degrees · scale {shown(instance.scale)}</p>
