@@ -19,7 +19,7 @@ import { titleBlockFields, titleBlockField } from "./titleBlock";
 import { NumberField, TextField } from "./ArchitectInspector";
 import { compareDrawingRevisions, type RevisionDeltaReport } from "./revisionDelta";
 import { issuedDrawing } from "./issuedDrawing";
-import { exportIssuedDrawingPdf } from "./issuedDrawingPdf";
+import { exportIssuedDrawingPdf, ISSUE_SUPERSEDED_WATERMARK_OPACITY } from "./issuedDrawingPdf";
 import { logExport } from "../exportLogBrowser";
 import { SheetReferences } from "./SheetReferences";
 import { PlotStylesPanel } from "./PlotStylesPanel";
@@ -35,6 +35,7 @@ import "./sheetCallouts.css";
 import { referenceStatus } from "./sheetReferenceRules";
 import { lossSummary, pdfReport } from "./conversionReport";
 import { ConversionReportDetails } from "./ConversionReportDetails";
+import { renderSheetPng, sheetImagePixelSize } from "./sheetImageExport.ts";
 
 type ArchitectSheetsScope = { projectId: string; revision: number; generation: number };
 type ProjectScoped<T> = { projectId: string; value: T };
@@ -370,7 +371,39 @@ export function ArchitectSheets({
         setBusy(false);
       }
   }
-  return (
+  async function exportSheetPng() {
+    const source = svg.current;
+    if (!source || !drawingModel) return;
+    const scope = createArchitectSheetsScope(p, ++operationGeneration.current);
+    if (!operationIsCurrent(scope)) return;
+    const sourceMarkup = source.outerHTML;
+    const size = sheetImagePixelSize(w, h);
+    const filenamePart = (value: string) => value.replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 64) || "sheet";
+    const issueSuffix = inspectingSheet
+      ? "-rev-" + filenamePart(inspectingIssue?.designRevision ?? "issue") + "-" + inspectingSheet.status
+      : "";
+    const filename = "xray-" + filenamePart(effectiveLayout.number) + issueSuffix + ".png";
+    setNotice("");
+    setFailure("");
+    setBusy(true);
+    try {
+      await exportArchitectSheetsInScope(
+        scope,
+        operationIsCurrent,
+        async () => ({ bytes: await renderSheetPng(sourceMarkup, w, h), filename }),
+        result => saveDownload(result.bytes, result.filename, "image/png"),
+        undefined,
+        () => setNotice("Exported " + filename + " as a " + w + " x " + h + " mm sheet PNG (" + size.width + " x " + size.height + " px at " + size.dpi.toFixed(1) + " dpi" + (size.capped ? ", 16 megapixel limit applied" : "") + ")."),
+        error => {
+          const message = "Sheet PNG export failed: " + (error instanceof Error ? error.message : String(error));
+          setFailure(message);
+          onError(message);
+        },
+      );
+    } finally {
+      setBusy(false);
+    }
+  }  return (
     <fieldset className="arch-sheet-layout" disabled={disabled}>
       <section className="arch-sheet-register" aria-label="Authored drawing sheets">
         <div><h2>Drawing sheets</h2><p>Save independent layouts in this design. Archived sheets remain recoverable after reopening.</p></div>
@@ -993,6 +1026,14 @@ export function ArchitectSheets({
           >
             {busy ? "Preparing vectors…" : inspectingSheet ? "Export issued PDF" : "Export vector PDF"}
           </button>
+          <button
+            type="button"
+            disabled={busy || Boolean(historical.error) || !drawingModel}
+            title="A sheet-sized PNG at up to 144 dpi, capped at 16 megapixels."
+            onClick={() => void exportSheetPng()}
+          >
+            {busy ? "Rendering sheet…" : inspectingSheet ? "Export issued sheet PNG" : "Export sheet PNG"}
+          </button>
         </div>
         {!inspectingSheet && <PlotStylesPanel key={p.id} project={p} onChange={onChange} disabled={disabled} />}
         {!inspectingSheet && <ConversionReportDetails title="What the PDF keeps and does not carry" reports={[pdfReport(p, { callouts: previewCallouts })]} />}
@@ -1179,7 +1220,7 @@ export function ArchitectSheets({
               className="arch-superseded-watermark"
               x={w / 2}
               y={h / 2}
-              fill="rgba(196, 48, 48, 0.16)"
+              fill={`rgba(196, 48, 48, ${ISSUE_SUPERSEDED_WATERMARK_OPACITY})`}
               fontSize={Math.min(w, h) / 7}
               fontWeight="bold"
               letterSpacing="6"

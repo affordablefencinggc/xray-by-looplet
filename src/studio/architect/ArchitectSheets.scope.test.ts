@@ -172,14 +172,14 @@ test("the matching project and revision can complete its own sheet export", asyn
   assert.equal(errors, 0);
 });
 
-test("ArchitectSheets scopes local state and rechecks each async issue and vector boundary", () => {
+test("ArchitectSheets scopes local state and rechecks each async issue and sheet export boundary", () => {
   for (const state of [
     "selected", "busy", "issueSelection", "issuePurpose", "issueReview",
     "selectedHistoricalIssueId", "inspectingIssueId", "historicalSheetId", "notice", "failure",
   ]) assert.match(source, new RegExp(`\\[${state}, set[A-Za-z]+\\] = useProjectScopedState`));
   assert.match(source, /latest\.current = p;/);
   assert.match(source, /useStudio\.getState\(\)\.job\.id/);
-  assert.equal((source.match(/await exportArchitectSheetsInScope\(/g) ?? []).length, 2);
+  assert.equal((source.match(/await exportArchitectSheetsInScope\(/g) ?? []).length, 3);
   assert.match(source, /recordDrawingIssue\(projectSnapshot, reviewSnapshot, issuedAt\)/);
   assert.match(source, /if \(!operationIsCurrent\(scope\)\) return;\s*const updated = recordDrawingIssue/);
   assert.match(source, /const issueSnapshot = inspectingIssue \? structuredClone\(inspectingIssue\) : null;/);
