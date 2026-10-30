@@ -59,7 +59,10 @@ export const projectGeometrySnapshotSchema = z
     grids: z.array(z.any()).default([]),
     roomTags: z.array(z.any()).default([]),
     dimensions: z.array(z.any()).default([]),
-    /** C-12: free dimensions. Absent when none were drawn, so an issue made before they existed reads back unchanged. */
+    /**
+     * C-12: free dimensions. Every issue made from the rule of 2026-10-30 stores the list, an empty one when the design had none, so a missing list means only that the issue was made before the rule:
+     * a comparison then says the list was not recorded and never assumes it was empty.
+     */
     freeDimensions: z.array(z.any()).optional(),
     /** C-01 and C-02: polylines and cubic splines, absent when none were drawn so that an issue made before they existed reads back unchanged. */
     polylines: z.array(z.any()).optional(),
@@ -186,7 +189,7 @@ export function recordDrawingIssue(
     grids: structuredClone(project.grids ?? []),
     roomTags: structuredClone(project.roomTags ?? []),
     dimensions: structuredClone(project.dimensions ?? []),
-    ...(project.freeDimensions?.length ? { freeDimensions: structuredClone(project.freeDimensions) } : {}),
+    freeDimensions: structuredClone(project.freeDimensions ?? []),
     ...(project.polylines?.length ? { polylines: structuredClone(project.polylines) } : {}),
     ...(project.splines?.length ? { splines: structuredClone(project.splines) } : {}),
     ...(project.drawingLayers ? { drawingLayers: structuredClone(project.drawingLayers) } : {}),

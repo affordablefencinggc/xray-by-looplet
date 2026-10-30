@@ -1,0 +1,3406 @@
+{
+  "schema": "xray.inspector-curves.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-10-30T01:15:10.353Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "b8b5a4f1e720d0628f918559c4960eb109fdf9aa",
+    "subject": "fix(C-01, C-02): in the narrow inspector column the editor's refusal is shown above the points and stays at the top while the inspector scrolls, and a point's X and Y sit side by side",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/polyline",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "polyline",
+          "checks": [
+            {
+              "name": "before anything is drawn the inspector reads Design settings and the page holds no polyline or spline editor",
+              "ok": true,
+              "detail": {
+                "heading": "Design settings",
+                "editors": 0
+              }
+            },
+            {
+              "name": "four clicks and Close polyline make one closed polyline of four points, selected",
+              "ok": true,
+              "detail": {
+                "points": 4,
+                "selection": "Selected: 1 polyline"
+              }
+            },
+            {
+              "name": "the inspector beside the plan is headed Polyline, not Design settings",
+              "ok": true,
+              "detail": "Polyline"
+            },
+            {
+              "name": "under the heading it gives the revision and the first eight characters of the polyline's stable ID",
+              "ok": true,
+              "detail": "Revision 1 | stable ID fec7cefb"
+            },
+            {
+              "name": "the page holds exactly one editor and it is inside the inspector: the drawing column has none",
+              "ok": true,
+              "detail": {
+                "onPage": 1,
+                "inInspector": 1
+              }
+            },
+            {
+              "name": "the editor, which has no heading of its own, opens with the count, the length and that it is closed",
+              "ok": true,
+              "detail": "4 points | 7,400 mm long | closed Closed (the last point joins the first) Point 1 X mm Y m"
+            },
+            {
+              "name": "the inspector is a column of its own, not a section of the drawing column under the Layers and Coordinates panels: the editor lies within the inspector's box",
+              "ok": true,
+              "detail": {
+                "plan": {
+                  "x": 13,
+                  "y": 505.5,
+                  "width": 513.234375,
+                  "height": 400
+                },
+                "inspector": {
+                  "x": 1012,
+                  "y": 461.5,
+                  "width": 255,
+                  "height": 550
+                },
+                "editor": {
+                  "x": 1029,
+                  "y": 768.90625,
+                  "width": 222,
+                  "height": 526.34375
+                }
+              }
+            },
+            {
+              "name": "typed into the editor, every point is stored to the digit",
+              "ok": true,
+              "detail": [
+                [
+                  500.5,
+                  -1100.25
+                ],
+                [
+                  3500,
+                  -1100.25
+                ],
+                [
+                  3500,
+                  -400.5
+                ],
+                [
+                  500.5,
+                  -400.5
+                ]
+              ]
+            },
+            {
+              "name": "the heading still reads Polyline after the edits and the length reads 7,398.5 mm",
+              "ok": true,
+              "detail": "4 points | 7,398.5 mm long | closed Closed (the last point joins the first) Point 1 X mm Y"
+            },
+            {
+              "name": "Add after Point 2 puts a fifth point halfway along that edge",
+              "ok": true,
+              "detail": [
+                3500,
+                -750.375
+              ]
+            },
+            {
+              "name": "Remove Point 3 takes it out again: the four points are as they were",
+              "ok": true,
+              "detail": 4
+            },
+            {
+              "name": "Closed unticked makes it open: stored open, and the editor says open",
+              "ok": true,
+              "detail": "4 points | 6,698.8 mm long | open Closed (the last point joins the first) Point 1 X mm Y mm Add after Remove Point 2 X mm Y mm Add after Remove Point 3 X mm Y mm Add after Remove Point 4 X mm Y mm Add after Remove"
+            },
+            {
+              "name": "ticked again it is closed",
+              "ok": true
+            },
+            {
+              "name": "Clear selection puts Design settings back and takes the editor away; the polyline is still in the design",
+              "ok": true,
+              "detail": {
+                "heading": "Design settings",
+                "editors": 0
+              }
+            },
+            {
+              "name": "a window drag round it selects it again and the inspector is headed Polyline",
+              "ok": true,
+              "detail": {
+                "selection": "Selected: 1 polyline",
+                "heading": "Polyline"
+              }
+            },
+            {
+              "name": "the inspector's delete button deletes the polyline and only it; the inspector reads Design settings and holds no editor",
+              "ok": true,
+              "detail": {
+                "polylines": 0,
+                "heading": "Design settings"
+              }
+            },
+            {
+              "name": "an Undo brings the polyline back with its four exact points and says what it undid",
+              "ok": true,
+              "detail": "Undo: remove polyline"
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/spline",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "spline",
+          "checks": [
+            {
+              "name": "an open polyline of three points is drawn first",
+              "ok": true,
+              "detail": 3
+            },
+            {
+              "name": "six clicks and Enter make one spline of six control points, selected",
+              "ok": true,
+              "detail": {
+                "n": 6,
+                "selection": "Selected: 1 spline"
+              }
+            },
+            {
+              "name": "the inspector beside the plan is headed Spline, not Design settings",
+              "ok": true,
+              "detail": "Spline"
+            },
+            {
+              "name": "under the heading it gives the revision and the first eight characters of the spline's stable ID",
+              "ok": true,
+              "detail": "Revision 1 | stable ID 7a1881a1"
+            },
+            {
+              "name": "the page holds exactly one editor, inside the inspector, and it is the spline's",
+              "ok": true,
+              "detail": {
+                "onPage": 1,
+                "kind": "spline"
+              }
+            },
+            {
+              "name": "the editor, which has no heading of its own, opens with the count and the length and says cubic, within 1 mm",
+              "ok": true,
+              "detail": "6 control points | 6,527 mm long | cubic, within 1 mm Tolerance mm (0.01 to 100) Set toler"
+            },
+            {
+              "name": "a control point is a short block in the narrow column: X and Y side by side, Add after and Remove side by side under them, and the next point starts less than 150 px lower",
+              "ok": true,
+              "detail": {
+                "x1": {
+                  "x": 1029,
+                  "y": 693.078125,
+                  "width": 107,
+                  "height": 29
+                },
+                "y1": {
+                  "x": 1144,
+                  "y": 693.078125,
+                  "width": 107,
+                  "height": 29
+                },
+                "add1": {
+                  "x": 1029,
+                  "y": 726.078125,
+                  "width": 107,
+                  "height": 30
+                },
+                "remove1": {
+                  "x": 1144,
+                  "y": 726.078125,
+                  "width": 107,
+                  "height": 30
+                },
+                "blockHeight": 118.890625
+              }
+            },
+            {
+              "name": "typed into the editor, every control point is stored to the digit",
+              "ok": true,
+              "detail": [
+                [
+                  12000,
+                  2500
+                ],
+                [
+                  13000,
+                  1700
+                ],
+                [
+                  14300,
+                  2900
+                ],
+                [
+                  15700,
+                  1800
+                ],
+                [
+                  17100,
+                  2800
+                ],
+                [
+                  18500,
+                  2000
+                ]
+              ]
+            },
+            {
+              "name": "the tolerance 0.05 is saved as typed and the heading still reads Spline",
+              "ok": true,
+              "detail": 0.05
+            },
+            {
+              "name": "a tolerance below 0.01 mm is refused in the inspector with the limits, and the saved tolerance stays 0.05",
+              "ok": true,
+              "detail": "The spline tolerance must be between 0.01 and 100 mm."
+            },
+            {
+              "name": "the refusal is in view, above the control points and under the count: it is not under the list, out of sight",
+              "ok": true,
+              "detail": "The spline tolerance must be between 0.01 and 100 mm."
+            },
+            {
+              "name": "a refusal made at the last control point, with the inspector scrolled to the end of the list, is in view too, and the control point is not changed",
+              "ok": true,
+              "detail": {
+                "alerts": "A control point must be within a kilometre of the origin.",
+                "scrollTop": 788
+              }
+            },
+            {
+              "name": "a spline cannot go below four control points: the inspector says so and the spline keeps its four",
+              "ok": true,
+              "detail": {
+                "alert": "A spline needs at least 4 control points. Delete the spline instead.",
+                "n": 4
+              }
+            },
+            {
+              "name": "a window drag round the polyline selects it: the inspector is headed Polyline and the editor is the polyline's",
+              "ok": true,
+              "detail": {
+                "selection": "Selected: 1 polyline",
+                "heading": "Polyline"
+              }
+            },
+            {
+              "name": "the polyline's own message is not carried over: the spline's refusal is gone from the inspector",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a click on Wall 2 selects it: the inspector is headed with the wall's own name and holds no polyline or spline editor",
+              "ok": true,
+              "detail": {
+                "heading": "Wall 2",
+                "editors": 0
+              }
+            },
+            {
+              "name": "Clear selection: Design settings and no editor",
+              "ok": true,
+              "detail": "Design settings"
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/freedim",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "freedim",
+          "checks": [
+            {
+              "name": "set up: two free dimensions are drawn on the plan, each of its own length",
+              "ok": true,
+              "detail": [
+                [
+                  3000,
+                  650
+                ],
+                [
+                  2000,
+                  650
+                ]
+              ]
+            },
+            {
+              "name": "Rev A is issued and its snapshot holds the two free dimensions exactly as drawn",
+              "ok": true,
+              "detail": {
+                "issues": 1,
+                "listed": 2
+              }
+            },
+            {
+              "name": "a window drag round the first free dimension takes it alone and the inspector offers its offset",
+              "ok": true,
+              "detail": {
+                "selection": "Selected: 1 free dimension",
+                "offsetFields": 1
+              }
+            },
+            {
+              "name": "a window drag round the second takes it alone",
+              "ok": true,
+              "detail": "Selected: 1 free dimension"
+            },
+            {
+              "name": "the live design has moved on: the first free dimension's offset is 900, the second is gone and a new one is drawn",
+              "ok": true,
+              "detail": [
+                [
+                  "3b9b45",
+                  3000,
+                  900
+                ],
+                [
+                  "c2f6d2",
+                  1400,
+                  650
+                ]
+              ]
+            },
+            {
+              "name": "and Rev A is exactly what it was",
+              "ok": true
+            },
+            {
+              "name": "Rev A against the current design counts one added, one removed and one changed",
+              "ok": true,
+              "detail": "Drafting annotations (+1 / -1 / 1 changes)"
+            },
+            {
+              "name": "it lists the new free dimension as added, in one line with its length and offset",
+              "ok": true,
+              "detail": "Drafting annotations (+1 / -1 / 1 changes) Free dimension | changed offset: 650 -> 900 Free dimension | removed 2000 mm between its two points, offset 650 mm Free dimension | added 1400 mm between its two points, offset 650 mm"
+            },
+            {
+              "name": "the deleted one as removed, in one line",
+              "ok": true,
+              "detail": "Drafting annotations (+1 / -1 / 1 changes) Free dimension | changed offset: 650 -> 900 Free dimension | removed 2000 mm between its two points, offset 650 mm Free dimension | added 1400 mm between its two points, offset 650 mm"
+            },
+            {
+              "name": "and the first as changed: its offset 650 to 900 and nothing else",
+              "ok": true,
+              "detail": "Drafting annotations (+1 / -1 / 1 changes) Free dimension | changed offset: 650 -> 900 Free dimension | removed 2000 mm between its two points, offset 650 mm Free dimension | added 1400 mm between its two points, offset 650 mm"
+            },
+            {
+              "name": "both sides recorded the free-dimension list, so no line says it was not recorded",
+              "ok": true,
+              "detail": []
+            },
+            {
+              "name": "Rev B is issued and its snapshot holds the design's two free dimensions as they are now",
+              "ok": true,
+              "detail": {
+                "issues": 2,
+                "listed": 2
+              }
+            },
+            {
+              "name": "Rev A against Rev B counts one added, one removed and one changed too, and lists the same three lines",
+              "ok": true,
+              "detail": "Drafting annotations (+1 / -1 / 1 changes) Free dimension | changed offset: 650 -> 900 Free dimension | removed 2000 mm between its two points, offset 650 mm Free dimension | added 1400 mm between its two points, offset 650 mm"
+            },
+            {
+              "name": "both issues recorded the list, so no line says it was not recorded",
+              "ok": true,
+              "detail": []
+            },
+            {
+              "name": "comparing changed nothing in the design: both issues are exactly what they were",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/unrecorded",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "unrecorded",
+          "checks": [
+            {
+              "name": "set up: the demonstration design has no free dimensions",
+              "ok": true
+            },
+            {
+              "name": "an issue made on a design with no free dimensions stores the list, empty",
+              "ok": true,
+              "detail": {
+                "issues": 1,
+                "list": []
+              }
+            },
+            {
+              "name": "so does the second issue",
+              "ok": true,
+              "detail": {
+                "issues": 2,
+                "list": []
+              }
+            },
+            {
+              "name": "Rev A against Rev B says nothing about free dimensions: both recorded an empty list",
+              "ok": true,
+              "detail": "Drafting annotations (+0 / -0 / 0 changes) No changes in the available drafting data."
+            },
+            {
+              "name": "set up: Rev A's saved snapshot has no free-dimension list now, Rev B's still has one, and the page is loaded again from what is saved",
+              "ok": true,
+              "detail": {
+                "removed": 1,
+                "a": false,
+                "b": true
+              }
+            },
+            {
+              "name": "Rev A against the current design says, in one line under the drafting annotations, that free dimensions were not recorded in Rev A",
+              "ok": true,
+              "detail": {
+                "lines": [
+                  {
+                    "tag": "H4",
+                    "role": null,
+                    "text": "Drafting annotations (+0 / -0 / 0 changes)"
+                  },
+                  {
+                    "tag": "P",
+                    "role": "status",
+                    "text": "Free dimensions were not recorded in Rev A"
+                  },
+                  {
+                    "tag": "P",
+                    "role": null,
+                    "text": "No changes in the available drafting data."
+                  }
+                ]
+              }
+            },
+            {
+              "name": "the line is the only mention of free dimensions: no item is listed for them",
+              "ok": true,
+              "detail": "Drafting annotations (+0 / -0 / 0 changes) Free dimensions were not recorded in Rev A No changes in the available drafting data."
+            },
+            {
+              "name": "Rev A against Rev B names only Rev A: Rev B did record the list",
+              "ok": true,
+              "detail": [
+                "Free dimensions were not recorded in Rev A"
+              ]
+            },
+            {
+              "name": "a free dimension is drawn on the live design",
+              "ok": true
+            },
+            {
+              "name": "Rev A (not recorded) against the current design, which now has a free dimension, does not call it added: the earlier list is not assumed empty",
+              "ok": true,
+              "detail": "Drafting annotations (+0 / -0 / 0 changes) Free dimensions were not recorded in Rev A No changes in the available drafting data."
+            },
+            {
+              "name": "set up: Rev B's list is taken out as well",
+              "ok": true,
+              "detail": 1
+            },
+            {
+              "name": "Rev A against Rev B names both in the one line: Free dimensions were not recorded in Rev A and Rev B",
+              "ok": true,
+              "detail": [
+                "Free dimensions were not recorded in Rev A and Rev B"
+              ]
+            },
+            {
+              "name": "comparing changed nothing in the design",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/polyline",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "polyline",
+          "checks": [
+            {
+              "name": "before anything is drawn the inspector reads Design settings and the page holds no polyline or spline editor",
+              "ok": true,
+              "detail": {
+                "heading": "Design settings",
+                "editors": 0
+              }
+            },
+            {
+              "name": "four clicks and Close polyline make one closed polyline of four points, selected",
+              "ok": true,
+              "detail": {
+                "points": 4,
+                "selection": "Selected: 1 polyline"
+              }
+            },
+            {
+              "name": "the inspector beside the plan is headed Polyline, not Design settings",
+              "ok": true,
+              "detail": "Polyline"
+            },
+            {
+              "name": "under the heading it gives the revision and the first eight characters of the polyline's stable ID",
+              "ok": true,
+              "detail": "Revision 1 | stable ID 0c6305df"
+            },
+            {
+              "name": "the page holds exactly one editor and it is inside the inspector: the drawing column has none",
+              "ok": true,
+              "detail": {
+                "onPage": 1,
+                "inInspector": 1
+              }
+            },
+            {
+              "name": "the editor, which has no heading of its own, opens with the count, the length and that it is closed",
+              "ok": true,
+              "detail": "4 points | 7,400 mm long | closed Closed (the last point joins the first) Point 1 X mm Y m"
+            },
+            {
+              "name": "the inspector is a column of its own, not a section of the drawing column under the Layers and Coordinates panels: the editor lies within the inspector's box",
+              "ok": true,
+              "detail": {
+                "plan": {
+                  "x": 13,
+                  "y": 619.890625,
+                  "width": 583,
+                  "height": 360
+                },
+                "inspector": {
+                  "x": 596,
+                  "y": 575.890625,
+                  "width": 225,
+                  "height": 862
+                },
+                "editor": {
+                  "x": 613,
+                  "y": 883.296875,
+                  "width": 192,
+                  "height": 543.734375
+                }
+              }
+            },
+            {
+              "name": "typed into the editor, every point is stored to the digit",
+              "ok": true,
+              "detail": [
+                [
+                  500.5,
+                  -1100.25
+                ],
+                [
+                  3500,
+                  -1100.25
+                ],
+                [
+                  3500,
+                  -400.5
+                ],
+                [
+                  500.5,
+                  -400.5
+                ]
+              ]
+            },
+            {
+              "name": "the heading still reads Polyline after the edits and the length reads 7,398.5 mm",
+              "ok": true,
+              "detail": "4 points | 7,398.5 mm long | closed Closed (the last point joins the first) Point 1 X mm Y"
+            },
+            {
+              "name": "Add after Point 2 puts a fifth point halfway along that edge",
+              "ok": true,
+              "detail": [
+                3500,
+                -750.375
+              ]
+            },
+            {
+              "name": "Remove Point 3 takes it out again: the four points are as they were",
+              "ok": true,
+              "detail": 4
+            },
+            {
+              "name": "Closed unticked makes it open: stored open, and the editor says open",
+              "ok": true,
+              "detail": "4 points | 6,698.8 mm long | open Closed (the last point joins the first) Point 1 X mm Y mm Add after Remove Point 2 X mm Y mm Add after Remove Point 3 X mm Y mm Add after Remove Point 4 X mm Y mm Add after Remove"
+            },
+            {
+              "name": "ticked again it is closed",
+              "ok": true
+            },
+            {
+              "name": "Clear selection puts Design settings back and takes the editor away; the polyline is still in the design",
+              "ok": true,
+              "detail": {
+                "heading": "Design settings",
+                "editors": 0
+              }
+            },
+            {
+              "name": "a window drag round it selects it again and the inspector is headed Polyline",
+              "ok": true,
+              "detail": {
+                "selection": "Selected: 1 polyline",
+                "heading": "Polyline"
+              }
+            },
+            {
+              "name": "the inspector's delete button deletes the polyline and only it; the inspector reads Design settings and holds no editor",
+              "ok": true,
+              "detail": {
+                "polylines": 0,
+                "heading": "Design settings"
+              }
+            },
+            {
+              "name": "an Undo brings the polyline back with its four exact points and says what it undid",
+              "ok": true,
+              "detail": "Undo: remove polyline"
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/spline",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "spline",
+          "checks": [
+            {
+              "name": "an open polyline of three points is drawn first",
+              "ok": true,
+              "detail": 3
+            },
+            {
+              "name": "six clicks and Enter make one spline of six control points, selected",
+              "ok": true,
+              "detail": {
+                "n": 6,
+                "selection": "Selected: 1 spline"
+              }
+            },
+            {
+              "name": "the inspector beside the plan is headed Spline, not Design settings",
+              "ok": true,
+              "detail": "Spline"
+            },
+            {
+              "name": "under the heading it gives the revision and the first eight characters of the spline's stable ID",
+              "ok": true,
+              "detail": "Revision 1 | stable ID a12c293a"
+            },
+            {
+              "name": "the page holds exactly one editor, inside the inspector, and it is the spline's",
+              "ok": true,
+              "detail": {
+                "onPage": 1,
+                "kind": "spline"
+              }
+            },
+            {
+              "name": "the editor, which has no heading of its own, opens with the count and the length and says cubic, within 1 mm",
+              "ok": true,
+              "detail": "6 control points | 6,527 mm long | cubic, within 1 mm Tolerance mm (0.01 to 100) Set toler"
+            },
+            {
+              "name": "a control point is a short block in the narrow column: X and Y side by side, Add after and Remove side by side under them, and the next point starts less than 150 px lower",
+              "ok": true,
+              "detail": {
+                "x1": {
+                  "x": 613,
+                  "y": 843.46875,
+                  "width": 92,
+                  "height": 29
+                },
+                "y1": {
+                  "x": 713,
+                  "y": 843.46875,
+                  "width": 92,
+                  "height": 29
+                },
+                "add1": {
+                  "x": 613,
+                  "y": 876.46875,
+                  "width": 92,
+                  "height": 30
+                },
+                "remove1": {
+                  "x": 713,
+                  "y": 876.46875,
+                  "width": 92,
+                  "height": 30
+                },
+                "blockHeight": 118.890625
+              }
+            },
+            {
+              "name": "typed into the editor, every control point is stored to the digit",
+              "ok": true,
+              "detail": [
+                [
+                  12000,
+                  2500
+                ],
+                [
+                  13000,
+                  1700
+                ],
+                [
+                  14300,
+                  2900
+                ],
+                [
+                  15700,
+                  1800
+                ],
+                [
+                  17100,
+                  2800
+                ],
+                [
+                  18500,
+                  2000
+                ]
+              ]
+            },
+            {
+              "name": "the tolerance 0.05 is saved as typed and the heading still reads Spline",
+              "ok": true,
+              "detail": 0.05
+            },
+            {
+              "name": "a tolerance below 0.01 mm is refused in the inspector with the limits, and the saved tolerance stays 0.05",
+              "ok": true,
+              "detail": "The spline tolerance must be between 0.01 and 100 mm."
+            },
+            {
+              "name": "the refusal is in view, above the control points and under the count: it is not under the list, out of sight",
+              "ok": true,
+              "detail": "The spline tolerance must be between 0.01 and 100 mm."
+            },
+            {
+              "name": "a refusal made at the last control point, with the inspector scrolled to the end of the list, is in view too, and the control point is not changed",
+              "ok": true,
+              "detail": {
+                "alerts": "A control point must be within a kilometre of the origin.",
+                "scrollTop": 476
+              }
+            },
+            {
+              "name": "a spline cannot go below four control points: the inspector says so and the spline keeps its four",
+              "ok": true,
+              "detail": {
+                "alert": "A spline needs at least 4 control points. Delete the spline instead.",
+                "n": 4
+              }
+            },
+            {
+              "name": "a window drag round the polyline selects it: the inspector is headed Polyline and the editor is the polyline's",
+              "ok": true,
+              "detail": {
+                "selection": "Selected: 1 polyline",
+                "heading": "Polyline"
+              }
+            },
+            {
+              "name": "the polyline's own message is not carried over: the spline's refusal is gone from the inspector",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "a click on Wall 2 selects it: the inspector is headed with the wall's own name and holds no polyline or spline editor",
+              "ok": true,
+              "detail": {
+                "heading": "Wall 2",
+                "editors": 0
+              }
+            },
+            {
+              "name": "Clear selection: Design settings and no editor",
+              "ok": true,
+              "detail": "Design settings"
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/freedim",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "freedim",
+          "checks": [
+            {
+              "name": "set up: two free dimensions are drawn on the plan, each of its own length",
+              "ok": true,
+              "detail": [
+                [
+                  3000,
+                  650
+                ],
+                [
+                  2000,
+                  650
+                ]
+              ]
+            },
+            {
+              "name": "Rev A is issued and its snapshot holds the two free dimensions exactly as drawn",
+              "ok": true,
+              "detail": {
+                "issues": 1,
+                "listed": 2
+              }
+            },
+            {
+              "name": "a window drag round the first free dimension takes it alone and the inspector offers its offset",
+              "ok": true,
+              "detail": {
+                "selection": "Selected: 1 free dimension",
+                "offsetFields": 1
+              }
+            },
+            {
+              "name": "a window drag round the second takes it alone",
+              "ok": true,
+              "detail": "Selected: 1 free dimension"
+            },
+            {
+              "name": "the live design has moved on: the first free dimension's offset is 900, the second is gone and a new one is drawn",
+              "ok": true,
+              "detail": [
+                [
+                  "75a047",
+                  3000,
+                  900
+                ],
+                [
+                  "b74e01",
+                  1400,
+                  650
+                ]
+              ]
+            },
+            {
+              "name": "and Rev A is exactly what it was",
+              "ok": true
+            },
+            {
+              "name": "Rev A against the current design counts one added, one removed and one changed",
+              "ok": true,
+              "detail": "Drafting annotations (+1 / -1 / 1 changes)"
+            },
+            {
+              "name": "it lists the new free dimension as added, in one line with its length and offset",
+              "ok": true,
+              "detail": "Drafting annotations (+1 / -1 / 1 changes) Free dimension | changed offset: 650 -> 900 Free dimension | removed 2000 mm between its two points, offset 650 mm Free dimension | added 1400 mm between its two points, offset 650 mm"
+            },
+            {
+              "name": "the deleted one as removed, in one line",
+              "ok": true,
+              "detail": "Drafting annotations (+1 / -1 / 1 changes) Free dimension | changed offset: 650 -> 900 Free dimension | removed 2000 mm between its two points, offset 650 mm Free dimension | added 1400 mm between its two points, offset 650 mm"
+            },
+            {
+              "name": "and the first as changed: its offset 650 to 900 and nothing else",
+              "ok": true,
+              "detail": "Drafting annotations (+1 / -1 / 1 changes) Free dimension | changed offset: 650 -> 900 Free dimension | removed 2000 mm between its two points, offset 650 mm Free dimension | added 1400 mm between its two points, offset 650 mm"
+            },
+            {
+              "name": "both sides recorded the free-dimension list, so no line says it was not recorded",
+              "ok": true,
+              "detail": []
+            },
+            {
+              "name": "Rev B is issued and its snapshot holds the design's two free dimensions as they are now",
+              "ok": true,
+              "detail": {
+                "issues": 2,
+                "listed": 2
+              }
+            },
+            {
+              "name": "Rev A against Rev B counts one added, one removed and one changed too, and lists the same three lines",
+              "ok": true,
+              "detail": "Drafting annotations (+1 / -1 / 1 changes) Free dimension | changed offset: 650 -> 900 Free dimension | removed 2000 mm between its two points, offset 650 mm Free dimension | added 1400 mm between its two points, offset 650 mm"
+            },
+            {
+              "name": "both issues recorded the list, so no line says it was not recorded",
+              "ok": true,
+              "detail": []
+            },
+            {
+              "name": "comparing changed nothing in the design: both issues are exactly what they were",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/unrecorded",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "unrecorded",
+          "checks": [
+            {
+              "name": "set up: the demonstration design has no free dimensions",
+              "ok": true
+            },
+            {
+              "name": "an issue made on a design with no free dimensions stores the list, empty",
+              "ok": true,
+              "detail": {
+                "issues": 1,
+                "list": []
+              }
+            },
+            {
+              "name": "so does the second issue",
+              "ok": true,
+              "detail": {
+                "issues": 2,
+                "list": []
+              }
+            },
+            {
+              "name": "Rev A against Rev B says nothing about free dimensions: both recorded an empty list",
+              "ok": true,
+              "detail": "Drafting annotations (+0 / -0 / 0 changes) No changes in the available drafting data."
+            },
+            {
+              "name": "set up: Rev A's saved snapshot has no free-dimension list now, Rev B's still has one, and the page is loaded again from what is saved",
+              "ok": true,
+              "detail": {
+                "removed": 1,
+                "a": false,
+                "b": true
+              }
+            },
+            {
+              "name": "Rev A against the current design says, in one line under the drafting annotations, that free dimensions were not recorded in Rev A",
+              "ok": true,
+              "detail": {
+                "lines": [
+                  {
+                    "tag": "H4",
+                    "role": null,
+                    "text": "Drafting annotations (+0 / -0 / 0 changes)"
+                  },
+                  {
+                    "tag": "P",
+                    "role": "status",
+                    "text": "Free dimensions were not recorded in Rev A"
+                  },
+                  {
+                    "tag": "P",
+                    "role": null,
+                    "text": "No changes in the available drafting data."
+                  }
+                ]
+              }
+            },
+            {
+              "name": "the line is the only mention of free dimensions: no item is listed for them",
+              "ok": true,
+              "detail": "Drafting annotations (+0 / -0 / 0 changes) Free dimensions were not recorded in Rev A No changes in the available drafting data."
+            },
+            {
+              "name": "Rev A against Rev B names only Rev A: Rev B did record the list",
+              "ok": true,
+              "detail": [
+                "Free dimensions were not recorded in Rev A"
+              ]
+            },
+            {
+              "name": "a free dimension is drawn on the live design",
+              "ok": true
+            },
+            {
+              "name": "Rev A (not recorded) against the current design, which now has a free dimension, does not call it added: the earlier list is not assumed empty",
+              "ok": true,
+              "detail": "Drafting annotations (+0 / -0 / 0 changes) Free dimensions were not recorded in Rev A No changes in the available drafting data."
+            },
+            {
+              "name": "set up: Rev B's list is taken out as well",
+              "ok": true,
+              "detail": 1
+            },
+            {
+              "name": "Rev A against Rev B names both in the one line: Free dimensions were not recorded in Rev A and Rev B",
+              "ok": true,
+              "detail": [
+                "Free dimensions were not recorded in Rev A and Rev B"
+              ]
+            },
+            {
+              "name": "comparing changed nothing in the design",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "a closed polyline selected: the right-hand inspector is headed Polyline and holds the editor (count, length, Closed, each point)",
+      "file": "runs/desktop-1280x800/01-polyline-in-the-inspector.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 158002,
+      "sha256": "b38136fd9bfe24876d90151ec2a478c2fa5d771f02c85fe4f335daccc6767d6f"
+    },
+    {
+      "kind": "a closed polyline selected: the right-hand inspector is headed Polyline and holds the editor (count, length, Closed, each point)",
+      "file": "runs/tablet-834x1112/01-polyline-in-the-inspector.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 155828,
+      "sha256": "bd0ac3624a761faf4066cb38727bd7fbb885848da1baafdac4042327a13afbad"
+    },
+    {
+      "kind": "the spline selected: the inspector is headed Spline and holds the editor, with the refusal of a tolerance below 0.01 mm shown above the control points",
+      "file": "runs/desktop-1280x800/02-spline-in-the-inspector.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 158073,
+      "sha256": "2d9e2aff8b494e6d7aaba4638d32751b0f9cf6115ea8042daadbfe7638ad54c6"
+    },
+    {
+      "kind": "the spline selected: the inspector is headed Spline and holds the editor, with the refusal of a tolerance below 0.01 mm shown above the control points",
+      "file": "runs/tablet-834x1112/02-spline-in-the-inspector.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 156206,
+      "sha256": "69c4c047c88326a105e2c66915934fa1dc46a802a292a0f8cd796abd7cbbb782"
+    },
+    {
+      "kind": "the Revision Delta panel, Rev A against the current design: one free dimension added, one removed and one changed (its offset), listed under the drafting annotations",
+      "file": "runs/desktop-1280x800/03-delta-free-dimensions.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 80916,
+      "sha256": "5bb7a4bab948bfd61a6702021bb9e8c882ff5a98a614591028ea8d083056220f"
+    },
+    {
+      "kind": "the Revision Delta panel, Rev A against Rev B: the same three free-dimension lines, nothing about a list not being recorded",
+      "file": "runs/desktop-1280x800/04-delta-two-issues.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 81396,
+      "sha256": "fa528b4c33989a85e217fe49bd4f1e7b0bba03990f66968479a937ae23a78dde"
+    },
+    {
+      "kind": "the Revision Delta panel, Rev A against the current design: one free dimension added, one removed and one changed (its offset), listed under the drafting annotations",
+      "file": "runs/tablet-834x1112/03-delta-free-dimensions.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 110037,
+      "sha256": "07300e0fec0bb36dfca769243a890b52bba8eac45fef405890a3c206f51f7711"
+    },
+    {
+      "kind": "the Revision Delta panel, Rev A against Rev B: the same three free-dimension lines, nothing about a list not being recorded",
+      "file": "runs/tablet-834x1112/04-delta-two-issues.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 109606,
+      "sha256": "d8a705b058df4ab0618fdc239c8a7349d8795cde9ec736430042a23194ccdb60"
+    },
+    {
+      "kind": "the Revision Delta panel, Rev A (made before the rule) against the current design: the one line 'Free dimensions were not recorded in Rev A' under the drafting annotations, no free-dimension item",
+      "file": "runs/desktop-1280x800/05-delta-not-recorded.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 91689,
+      "sha256": "c89e33c1a9918f82e2c2e9dbb4a8a3ebc310aa98f219e1b89f11afdcb45fd690"
+    },
+    {
+      "kind": "the Revision Delta panel, Rev A (made before the rule) against the current design: the one line 'Free dimensions were not recorded in Rev A' under the drafting annotations, no free-dimension item",
+      "file": "runs/tablet-834x1112/05-delta-not-recorded.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 122292,
+      "sha256": "318115ffae490b5604a04c2333dd859ee4db87b88f94604b03185378d0544ad0"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "before anything is drawn the inspector reads Design settings and the page holds no polyline or spline editor",
+      "ok": true,
+      "detail": {
+        "heading": "Design settings",
+        "editors": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "four clicks and Close polyline make one closed polyline of four points, selected",
+      "ok": true,
+      "detail": {
+        "points": 4,
+        "selection": "Selected: 1 polyline"
+      }
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "the inspector beside the plan is headed Polyline, not Design settings",
+      "ok": true,
+      "detail": "Polyline"
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "under the heading it gives the revision and the first eight characters of the polyline's stable ID",
+      "ok": true,
+      "detail": "Revision 1 | stable ID fec7cefb"
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "the page holds exactly one editor and it is inside the inspector: the drawing column has none",
+      "ok": true,
+      "detail": {
+        "onPage": 1,
+        "inInspector": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "the editor, which has no heading of its own, opens with the count, the length and that it is closed",
+      "ok": true,
+      "detail": "4 points | 7,400 mm long | closed Closed (the last point joins the first) Point 1 X mm Y m"
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "the inspector is a column of its own, not a section of the drawing column under the Layers and Coordinates panels: the editor lies within the inspector's box",
+      "ok": true,
+      "detail": {
+        "plan": {
+          "x": 13,
+          "y": 505.5,
+          "width": 513.234375,
+          "height": 400
+        },
+        "inspector": {
+          "x": 1012,
+          "y": 461.5,
+          "width": 255,
+          "height": 550
+        },
+        "editor": {
+          "x": 1029,
+          "y": 768.90625,
+          "width": 222,
+          "height": 526.34375
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "typed into the editor, every point is stored to the digit",
+      "ok": true,
+      "detail": [
+        [
+          500.5,
+          -1100.25
+        ],
+        [
+          3500,
+          -1100.25
+        ],
+        [
+          3500,
+          -400.5
+        ],
+        [
+          500.5,
+          -400.5
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "the heading still reads Polyline after the edits and the length reads 7,398.5 mm",
+      "ok": true,
+      "detail": "4 points | 7,398.5 mm long | closed Closed (the last point joins the first) Point 1 X mm Y"
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "Add after Point 2 puts a fifth point halfway along that edge",
+      "ok": true,
+      "detail": [
+        3500,
+        -750.375
+      ]
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "Remove Point 3 takes it out again: the four points are as they were",
+      "ok": true,
+      "detail": 4
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "Closed unticked makes it open: stored open, and the editor says open",
+      "ok": true,
+      "detail": "4 points | 6,698.8 mm long | open Closed (the last point joins the first) Point 1 X mm Y mm Add after Remove Point 2 X mm Y mm Add after Remove Point 3 X mm Y mm Add after Remove Point 4 X mm Y mm Add after Remove"
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "ticked again it is closed",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "Clear selection puts Design settings back and takes the editor away; the polyline is still in the design",
+      "ok": true,
+      "detail": {
+        "heading": "Design settings",
+        "editors": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "a window drag round it selects it again and the inspector is headed Polyline",
+      "ok": true,
+      "detail": {
+        "selection": "Selected: 1 polyline",
+        "heading": "Polyline"
+      }
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "the inspector's delete button deletes the polyline and only it; the inspector reads Design settings and holds no editor",
+      "ok": true,
+      "detail": {
+        "polylines": 0,
+        "heading": "Design settings"
+      }
+    },
+    {
+      "run": "desktop-1280x800/polyline",
+      "name": "an Undo brings the polyline back with its four exact points and says what it undid",
+      "ok": true,
+      "detail": "Undo: remove polyline"
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "before anything is drawn the inspector reads Design settings and the page holds no polyline or spline editor",
+      "ok": true,
+      "detail": {
+        "heading": "Design settings",
+        "editors": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "four clicks and Close polyline make one closed polyline of four points, selected",
+      "ok": true,
+      "detail": {
+        "points": 4,
+        "selection": "Selected: 1 polyline"
+      }
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "the inspector beside the plan is headed Polyline, not Design settings",
+      "ok": true,
+      "detail": "Polyline"
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "under the heading it gives the revision and the first eight characters of the polyline's stable ID",
+      "ok": true,
+      "detail": "Revision 1 | stable ID 0c6305df"
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "the page holds exactly one editor and it is inside the inspector: the drawing column has none",
+      "ok": true,
+      "detail": {
+        "onPage": 1,
+        "inInspector": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "the editor, which has no heading of its own, opens with the count, the length and that it is closed",
+      "ok": true,
+      "detail": "4 points | 7,400 mm long | closed Closed (the last point joins the first) Point 1 X mm Y m"
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "the inspector is a column of its own, not a section of the drawing column under the Layers and Coordinates panels: the editor lies within the inspector's box",
+      "ok": true,
+      "detail": {
+        "plan": {
+          "x": 13,
+          "y": 619.890625,
+          "width": 583,
+          "height": 360
+        },
+        "inspector": {
+          "x": 596,
+          "y": 575.890625,
+          "width": 225,
+          "height": 862
+        },
+        "editor": {
+          "x": 613,
+          "y": 883.296875,
+          "width": 192,
+          "height": 543.734375
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "typed into the editor, every point is stored to the digit",
+      "ok": true,
+      "detail": [
+        [
+          500.5,
+          -1100.25
+        ],
+        [
+          3500,
+          -1100.25
+        ],
+        [
+          3500,
+          -400.5
+        ],
+        [
+          500.5,
+          -400.5
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "the heading still reads Polyline after the edits and the length reads 7,398.5 mm",
+      "ok": true,
+      "detail": "4 points | 7,398.5 mm long | closed Closed (the last point joins the first) Point 1 X mm Y"
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "Add after Point 2 puts a fifth point halfway along that edge",
+      "ok": true,
+      "detail": [
+        3500,
+        -750.375
+      ]
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "Remove Point 3 takes it out again: the four points are as they were",
+      "ok": true,
+      "detail": 4
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "Closed unticked makes it open: stored open, and the editor says open",
+      "ok": true,
+      "detail": "4 points | 6,698.8 mm long | open Closed (the last point joins the first) Point 1 X mm Y mm Add after Remove Point 2 X mm Y mm Add after Remove Point 3 X mm Y mm Add after Remove Point 4 X mm Y mm Add after Remove"
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "ticked again it is closed",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "Clear selection puts Design settings back and takes the editor away; the polyline is still in the design",
+      "ok": true,
+      "detail": {
+        "heading": "Design settings",
+        "editors": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "a window drag round it selects it again and the inspector is headed Polyline",
+      "ok": true,
+      "detail": {
+        "selection": "Selected: 1 polyline",
+        "heading": "Polyline"
+      }
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "the inspector's delete button deletes the polyline and only it; the inspector reads Design settings and holds no editor",
+      "ok": true,
+      "detail": {
+        "polylines": 0,
+        "heading": "Design settings"
+      }
+    },
+    {
+      "run": "tablet-834x1112/polyline",
+      "name": "an Undo brings the polyline back with its four exact points and says what it undid",
+      "ok": true,
+      "detail": "Undo: remove polyline"
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "an open polyline of three points is drawn first",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "six clicks and Enter make one spline of six control points, selected",
+      "ok": true,
+      "detail": {
+        "n": 6,
+        "selection": "Selected: 1 spline"
+      }
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "the inspector beside the plan is headed Spline, not Design settings",
+      "ok": true,
+      "detail": "Spline"
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "under the heading it gives the revision and the first eight characters of the spline's stable ID",
+      "ok": true,
+      "detail": "Revision 1 | stable ID 7a1881a1"
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "the page holds exactly one editor, inside the inspector, and it is the spline's",
+      "ok": true,
+      "detail": {
+        "onPage": 1,
+        "kind": "spline"
+      }
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "the editor, which has no heading of its own, opens with the count and the length and says cubic, within 1 mm",
+      "ok": true,
+      "detail": "6 control points | 6,527 mm long | cubic, within 1 mm Tolerance mm (0.01 to 100) Set toler"
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "a control point is a short block in the narrow column: X and Y side by side, Add after and Remove side by side under them, and the next point starts less than 150 px lower",
+      "ok": true,
+      "detail": {
+        "x1": {
+          "x": 1029,
+          "y": 693.078125,
+          "width": 107,
+          "height": 29
+        },
+        "y1": {
+          "x": 1144,
+          "y": 693.078125,
+          "width": 107,
+          "height": 29
+        },
+        "add1": {
+          "x": 1029,
+          "y": 726.078125,
+          "width": 107,
+          "height": 30
+        },
+        "remove1": {
+          "x": 1144,
+          "y": 726.078125,
+          "width": 107,
+          "height": 30
+        },
+        "blockHeight": 118.890625
+      }
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "typed into the editor, every control point is stored to the digit",
+      "ok": true,
+      "detail": [
+        [
+          12000,
+          2500
+        ],
+        [
+          13000,
+          1700
+        ],
+        [
+          14300,
+          2900
+        ],
+        [
+          15700,
+          1800
+        ],
+        [
+          17100,
+          2800
+        ],
+        [
+          18500,
+          2000
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "the tolerance 0.05 is saved as typed and the heading still reads Spline",
+      "ok": true,
+      "detail": 0.05
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "a tolerance below 0.01 mm is refused in the inspector with the limits, and the saved tolerance stays 0.05",
+      "ok": true,
+      "detail": "The spline tolerance must be between 0.01 and 100 mm."
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "the refusal is in view, above the control points and under the count: it is not under the list, out of sight",
+      "ok": true,
+      "detail": "The spline tolerance must be between 0.01 and 100 mm."
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "a refusal made at the last control point, with the inspector scrolled to the end of the list, is in view too, and the control point is not changed",
+      "ok": true,
+      "detail": {
+        "alerts": "A control point must be within a kilometre of the origin.",
+        "scrollTop": 788
+      }
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "a spline cannot go below four control points: the inspector says so and the spline keeps its four",
+      "ok": true,
+      "detail": {
+        "alert": "A spline needs at least 4 control points. Delete the spline instead.",
+        "n": 4
+      }
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "a window drag round the polyline selects it: the inspector is headed Polyline and the editor is the polyline's",
+      "ok": true,
+      "detail": {
+        "selection": "Selected: 1 polyline",
+        "heading": "Polyline"
+      }
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "the polyline's own message is not carried over: the spline's refusal is gone from the inspector",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "a click on Wall 2 selects it: the inspector is headed with the wall's own name and holds no polyline or spline editor",
+      "ok": true,
+      "detail": {
+        "heading": "Wall 2",
+        "editors": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "Clear selection: Design settings and no editor",
+      "ok": true,
+      "detail": "Design settings"
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "an open polyline of three points is drawn first",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "six clicks and Enter make one spline of six control points, selected",
+      "ok": true,
+      "detail": {
+        "n": 6,
+        "selection": "Selected: 1 spline"
+      }
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "the inspector beside the plan is headed Spline, not Design settings",
+      "ok": true,
+      "detail": "Spline"
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "under the heading it gives the revision and the first eight characters of the spline's stable ID",
+      "ok": true,
+      "detail": "Revision 1 | stable ID a12c293a"
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "the page holds exactly one editor, inside the inspector, and it is the spline's",
+      "ok": true,
+      "detail": {
+        "onPage": 1,
+        "kind": "spline"
+      }
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "the editor, which has no heading of its own, opens with the count and the length and says cubic, within 1 mm",
+      "ok": true,
+      "detail": "6 control points | 6,527 mm long | cubic, within 1 mm Tolerance mm (0.01 to 100) Set toler"
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "a control point is a short block in the narrow column: X and Y side by side, Add after and Remove side by side under them, and the next point starts less than 150 px lower",
+      "ok": true,
+      "detail": {
+        "x1": {
+          "x": 613,
+          "y": 843.46875,
+          "width": 92,
+          "height": 29
+        },
+        "y1": {
+          "x": 713,
+          "y": 843.46875,
+          "width": 92,
+          "height": 29
+        },
+        "add1": {
+          "x": 613,
+          "y": 876.46875,
+          "width": 92,
+          "height": 30
+        },
+        "remove1": {
+          "x": 713,
+          "y": 876.46875,
+          "width": 92,
+          "height": 30
+        },
+        "blockHeight": 118.890625
+      }
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "typed into the editor, every control point is stored to the digit",
+      "ok": true,
+      "detail": [
+        [
+          12000,
+          2500
+        ],
+        [
+          13000,
+          1700
+        ],
+        [
+          14300,
+          2900
+        ],
+        [
+          15700,
+          1800
+        ],
+        [
+          17100,
+          2800
+        ],
+        [
+          18500,
+          2000
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "the tolerance 0.05 is saved as typed and the heading still reads Spline",
+      "ok": true,
+      "detail": 0.05
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "a tolerance below 0.01 mm is refused in the inspector with the limits, and the saved tolerance stays 0.05",
+      "ok": true,
+      "detail": "The spline tolerance must be between 0.01 and 100 mm."
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "the refusal is in view, above the control points and under the count: it is not under the list, out of sight",
+      "ok": true,
+      "detail": "The spline tolerance must be between 0.01 and 100 mm."
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "a refusal made at the last control point, with the inspector scrolled to the end of the list, is in view too, and the control point is not changed",
+      "ok": true,
+      "detail": {
+        "alerts": "A control point must be within a kilometre of the origin.",
+        "scrollTop": 476
+      }
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "a spline cannot go below four control points: the inspector says so and the spline keeps its four",
+      "ok": true,
+      "detail": {
+        "alert": "A spline needs at least 4 control points. Delete the spline instead.",
+        "n": 4
+      }
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "a window drag round the polyline selects it: the inspector is headed Polyline and the editor is the polyline's",
+      "ok": true,
+      "detail": {
+        "selection": "Selected: 1 polyline",
+        "heading": "Polyline"
+      }
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "the polyline's own message is not carried over: the spline's refusal is gone from the inspector",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "a click on Wall 2 selects it: the inspector is headed with the wall's own name and holds no polyline or spline editor",
+      "ok": true,
+      "detail": {
+        "heading": "Wall 2",
+        "editors": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "Clear selection: Design settings and no editor",
+      "ok": true,
+      "detail": "Design settings"
+    },
+    {
+      "run": "desktop-1280x800/freedim",
+      "name": "set up: two free dimensions are drawn on the plan, each of its own length",
+      "ok": true,
+      "detail": [
+        [
+          3000,
+          650
+        ],
+        [
+          2000,
+          650
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/freedim",
+      "name": "Rev A is issued and its snapshot holds the two free dimensions exactly as drawn",
+      "ok": true,
+      "detail": {
+        "issues": 1,
+        "listed": 2
+      }
+    },
+    {
+      "run": "desktop-1280x800/freedim",
+      "name": "a window drag round the first free dimension takes it alone and the inspector offers its offset",
+      "ok": true,
+      "detail": {
+        "selection": "Selected: 1 free dimension",
+        "offsetFields": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/freedim",
+      "name": "a window drag round the second takes it alone",
+      "ok": true,
+      "detail": "Selected: 1 free dimension"
+    },
+    {
+      "run": "desktop-1280x800/freedim",
+      "name": "the live design has moved on: the first free dimension's offset is 900, the second is gone and a new one is drawn",
+      "ok": true,
+      "detail": [
+        [
+          "3b9b45",
+          3000,
+          900
+        ],
+        [
+          "c2f6d2",
+          1400,
+          650
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/freedim",
+      "name": "and Rev A is exactly what it was",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/freedim",
+      "name": "Rev A against the current design counts one added, one removed and one changed",
+      "ok": true,
+      "detail": "Drafting annotations (+1 / -1 / 1 changes)"
+    },
+    {
+      "run": "desktop-1280x800/freedim",
+      "name": "it lists the new free dimension as added, in one line with its length and offset",
+      "ok": true,
+      "detail": "Drafting annotations (+1 / -1 / 1 changes) Free dimension | changed offset: 650 -> 900 Free dimension | removed 2000 mm between its two points, offset 650 mm Free dimension | added 1400 mm between its two points, offset 650 mm"
+    },
+    {
+      "run": "desktop-1280x800/freedim",
+      "name": "the deleted one as removed, in one line",
+      "ok": true,
+      "detail": "Drafting annotations (+1 / -1 / 1 changes) Free dimension | changed offset: 650 -> 900 Free dimension | removed 2000 mm between its two points, offset 650 mm Free dimension | added 1400 mm between its two points, offset 650 mm"
+    },
+    {
+      "run": "desktop-1280x800/freedim",
+      "name": "and the first as changed: its offset 650 to 900 and nothing else",
+      "ok": true,
+      "detail": "Drafting annotations (+1 / -1 / 1 changes) Free dimension | changed offset: 650 -> 900 Free dimension | removed 2000 mm between its two points, offset 650 mm Free dimension | added 1400 mm between its two points, offset 650 mm"
+    },
+    {
+      "run": "desktop-1280x800/freedim",
+      "name": "both sides recorded the free-dimension list, so no line says it was not recorded",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "run": "desktop-1280x800/freedim",
+      "name": "Rev B is issued and its snapshot holds the design's two free dimensions as they are now",
+      "ok": true,
+      "detail": {
+        "issues": 2,
+        "listed": 2
+      }
+    },
+    {
+      "run": "desktop-1280x800/freedim",
+      "name": "Rev A against Rev B counts one added, one removed and one changed too, and lists the same three lines",
+      "ok": true,
+      "detail": "Drafting annotations (+1 / -1 / 1 changes) Free dimension | changed offset: 650 -> 900 Free dimension | removed 2000 mm between its two points, offset 650 mm Free dimension | added 1400 mm between its two points, offset 650 mm"
+    },
+    {
+      "run": "desktop-1280x800/freedim",
+      "name": "both issues recorded the list, so no line says it was not recorded",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "run": "desktop-1280x800/freedim",
+      "name": "comparing changed nothing in the design: both issues are exactly what they were",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/freedim",
+      "name": "set up: two free dimensions are drawn on the plan, each of its own length",
+      "ok": true,
+      "detail": [
+        [
+          3000,
+          650
+        ],
+        [
+          2000,
+          650
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/freedim",
+      "name": "Rev A is issued and its snapshot holds the two free dimensions exactly as drawn",
+      "ok": true,
+      "detail": {
+        "issues": 1,
+        "listed": 2
+      }
+    },
+    {
+      "run": "tablet-834x1112/freedim",
+      "name": "a window drag round the first free dimension takes it alone and the inspector offers its offset",
+      "ok": true,
+      "detail": {
+        "selection": "Selected: 1 free dimension",
+        "offsetFields": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112/freedim",
+      "name": "a window drag round the second takes it alone",
+      "ok": true,
+      "detail": "Selected: 1 free dimension"
+    },
+    {
+      "run": "tablet-834x1112/freedim",
+      "name": "the live design has moved on: the first free dimension's offset is 900, the second is gone and a new one is drawn",
+      "ok": true,
+      "detail": [
+        [
+          "75a047",
+          3000,
+          900
+        ],
+        [
+          "b74e01",
+          1400,
+          650
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/freedim",
+      "name": "and Rev A is exactly what it was",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/freedim",
+      "name": "Rev A against the current design counts one added, one removed and one changed",
+      "ok": true,
+      "detail": "Drafting annotations (+1 / -1 / 1 changes)"
+    },
+    {
+      "run": "tablet-834x1112/freedim",
+      "name": "it lists the new free dimension as added, in one line with its length and offset",
+      "ok": true,
+      "detail": "Drafting annotations (+1 / -1 / 1 changes) Free dimension | changed offset: 650 -> 900 Free dimension | removed 2000 mm between its two points, offset 650 mm Free dimension | added 1400 mm between its two points, offset 650 mm"
+    },
+    {
+      "run": "tablet-834x1112/freedim",
+      "name": "the deleted one as removed, in one line",
+      "ok": true,
+      "detail": "Drafting annotations (+1 / -1 / 1 changes) Free dimension | changed offset: 650 -> 900 Free dimension | removed 2000 mm between its two points, offset 650 mm Free dimension | added 1400 mm between its two points, offset 650 mm"
+    },
+    {
+      "run": "tablet-834x1112/freedim",
+      "name": "and the first as changed: its offset 650 to 900 and nothing else",
+      "ok": true,
+      "detail": "Drafting annotations (+1 / -1 / 1 changes) Free dimension | changed offset: 650 -> 900 Free dimension | removed 2000 mm between its two points, offset 650 mm Free dimension | added 1400 mm between its two points, offset 650 mm"
+    },
+    {
+      "run": "tablet-834x1112/freedim",
+      "name": "both sides recorded the free-dimension list, so no line says it was not recorded",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "run": "tablet-834x1112/freedim",
+      "name": "Rev B is issued and its snapshot holds the design's two free dimensions as they are now",
+      "ok": true,
+      "detail": {
+        "issues": 2,
+        "listed": 2
+      }
+    },
+    {
+      "run": "tablet-834x1112/freedim",
+      "name": "Rev A against Rev B counts one added, one removed and one changed too, and lists the same three lines",
+      "ok": true,
+      "detail": "Drafting annotations (+1 / -1 / 1 changes) Free dimension | changed offset: 650 -> 900 Free dimension | removed 2000 mm between its two points, offset 650 mm Free dimension | added 1400 mm between its two points, offset 650 mm"
+    },
+    {
+      "run": "tablet-834x1112/freedim",
+      "name": "both issues recorded the list, so no line says it was not recorded",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "run": "tablet-834x1112/freedim",
+      "name": "comparing changed nothing in the design: both issues are exactly what they were",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/unrecorded",
+      "name": "set up: the demonstration design has no free dimensions",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/unrecorded",
+      "name": "an issue made on a design with no free dimensions stores the list, empty",
+      "ok": true,
+      "detail": {
+        "issues": 1,
+        "list": []
+      }
+    },
+    {
+      "run": "desktop-1280x800/unrecorded",
+      "name": "so does the second issue",
+      "ok": true,
+      "detail": {
+        "issues": 2,
+        "list": []
+      }
+    },
+    {
+      "run": "desktop-1280x800/unrecorded",
+      "name": "Rev A against Rev B says nothing about free dimensions: both recorded an empty list",
+      "ok": true,
+      "detail": "Drafting annotations (+0 / -0 / 0 changes) No changes in the available drafting data."
+    },
+    {
+      "run": "desktop-1280x800/unrecorded",
+      "name": "set up: Rev A's saved snapshot has no free-dimension list now, Rev B's still has one, and the page is loaded again from what is saved",
+      "ok": true,
+      "detail": {
+        "removed": 1,
+        "a": false,
+        "b": true
+      }
+    },
+    {
+      "run": "desktop-1280x800/unrecorded",
+      "name": "Rev A against the current design says, in one line under the drafting annotations, that free dimensions were not recorded in Rev A",
+      "ok": true,
+      "detail": {
+        "lines": [
+          {
+            "tag": "H4",
+            "role": null,
+            "text": "Drafting annotations (+0 / -0 / 0 changes)"
+          },
+          {
+            "tag": "P",
+            "role": "status",
+            "text": "Free dimensions were not recorded in Rev A"
+          },
+          {
+            "tag": "P",
+            "role": null,
+            "text": "No changes in the available drafting data."
+          }
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/unrecorded",
+      "name": "the line is the only mention of free dimensions: no item is listed for them",
+      "ok": true,
+      "detail": "Drafting annotations (+0 / -0 / 0 changes) Free dimensions were not recorded in Rev A No changes in the available drafting data."
+    },
+    {
+      "run": "desktop-1280x800/unrecorded",
+      "name": "Rev A against Rev B names only Rev A: Rev B did record the list",
+      "ok": true,
+      "detail": [
+        "Free dimensions were not recorded in Rev A"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/unrecorded",
+      "name": "a free dimension is drawn on the live design",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/unrecorded",
+      "name": "Rev A (not recorded) against the current design, which now has a free dimension, does not call it added: the earlier list is not assumed empty",
+      "ok": true,
+      "detail": "Drafting annotations (+0 / -0 / 0 changes) Free dimensions were not recorded in Rev A No changes in the available drafting data."
+    },
+    {
+      "run": "desktop-1280x800/unrecorded",
+      "name": "set up: Rev B's list is taken out as well",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "run": "desktop-1280x800/unrecorded",
+      "name": "Rev A against Rev B names both in the one line: Free dimensions were not recorded in Rev A and Rev B",
+      "ok": true,
+      "detail": [
+        "Free dimensions were not recorded in Rev A and Rev B"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/unrecorded",
+      "name": "comparing changed nothing in the design",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/unrecorded",
+      "name": "set up: the demonstration design has no free dimensions",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/unrecorded",
+      "name": "an issue made on a design with no free dimensions stores the list, empty",
+      "ok": true,
+      "detail": {
+        "issues": 1,
+        "list": []
+      }
+    },
+    {
+      "run": "tablet-834x1112/unrecorded",
+      "name": "so does the second issue",
+      "ok": true,
+      "detail": {
+        "issues": 2,
+        "list": []
+      }
+    },
+    {
+      "run": "tablet-834x1112/unrecorded",
+      "name": "Rev A against Rev B says nothing about free dimensions: both recorded an empty list",
+      "ok": true,
+      "detail": "Drafting annotations (+0 / -0 / 0 changes) No changes in the available drafting data."
+    },
+    {
+      "run": "tablet-834x1112/unrecorded",
+      "name": "set up: Rev A's saved snapshot has no free-dimension list now, Rev B's still has one, and the page is loaded again from what is saved",
+      "ok": true,
+      "detail": {
+        "removed": 1,
+        "a": false,
+        "b": true
+      }
+    },
+    {
+      "run": "tablet-834x1112/unrecorded",
+      "name": "Rev A against the current design says, in one line under the drafting annotations, that free dimensions were not recorded in Rev A",
+      "ok": true,
+      "detail": {
+        "lines": [
+          {
+            "tag": "H4",
+            "role": null,
+            "text": "Drafting annotations (+0 / -0 / 0 changes)"
+          },
+          {
+            "tag": "P",
+            "role": "status",
+            "text": "Free dimensions were not recorded in Rev A"
+          },
+          {
+            "tag": "P",
+            "role": null,
+            "text": "No changes in the available drafting data."
+          }
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/unrecorded",
+      "name": "the line is the only mention of free dimensions: no item is listed for them",
+      "ok": true,
+      "detail": "Drafting annotations (+0 / -0 / 0 changes) Free dimensions were not recorded in Rev A No changes in the available drafting data."
+    },
+    {
+      "run": "tablet-834x1112/unrecorded",
+      "name": "Rev A against Rev B names only Rev A: Rev B did record the list",
+      "ok": true,
+      "detail": [
+        "Free dimensions were not recorded in Rev A"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/unrecorded",
+      "name": "a free dimension is drawn on the live design",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/unrecorded",
+      "name": "Rev A (not recorded) against the current design, which now has a free dimension, does not call it added: the earlier list is not assumed empty",
+      "ok": true,
+      "detail": "Drafting annotations (+0 / -0 / 0 changes) Free dimensions were not recorded in Rev A No changes in the available drafting data."
+    },
+    {
+      "run": "tablet-834x1112/unrecorded",
+      "name": "set up: Rev B's list is taken out as well",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "run": "tablet-834x1112/unrecorded",
+      "name": "Rev A against Rev B names both in the one line: Free dimensions were not recorded in Rev A and Rev B",
+      "ok": true,
+      "detail": [
+        "Free dimensions were not recorded in Rev A and Rev B"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/unrecorded",
+      "name": "comparing changed nothing in the design",
+      "ok": true
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/polyline",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "polyline",
+      "checks": [
+        {
+          "name": "before anything is drawn the inspector reads Design settings and the page holds no polyline or spline editor",
+          "ok": true,
+          "detail": {
+            "heading": "Design settings",
+            "editors": 0
+          }
+        },
+        {
+          "name": "four clicks and Close polyline make one closed polyline of four points, selected",
+          "ok": true,
+          "detail": {
+            "points": 4,
+            "selection": "Selected: 1 polyline"
+          }
+        },
+        {
+          "name": "the inspector beside the plan is headed Polyline, not Design settings",
+          "ok": true,
+          "detail": "Polyline"
+        },
+        {
+          "name": "under the heading it gives the revision and the first eight characters of the polyline's stable ID",
+          "ok": true,
+          "detail": "Revision 1 | stable ID fec7cefb"
+        },
+        {
+          "name": "the page holds exactly one editor and it is inside the inspector: the drawing column has none",
+          "ok": true,
+          "detail": {
+            "onPage": 1,
+            "inInspector": 1
+          }
+        },
+        {
+          "name": "the editor, which has no heading of its own, opens with the count, the length and that it is closed",
+          "ok": true,
+          "detail": "4 points | 7,400 mm long | closed Closed (the last point joins the first) Point 1 X mm Y m"
+        },
+        {
+          "name": "the inspector is a column of its own, not a section of the drawing column under the Layers and Coordinates panels: the editor lies within the inspector's box",
+          "ok": true,
+          "detail": {
+            "plan": {
+              "x": 13,
+              "y": 505.5,
+              "width": 513.234375,
+              "height": 400
+            },
+            "inspector": {
+              "x": 1012,
+              "y": 461.5,
+              "width": 255,
+              "height": 550
+            },
+            "editor": {
+              "x": 1029,
+              "y": 768.90625,
+              "width": 222,
+              "height": 526.34375
+            }
+          }
+        },
+        {
+          "name": "typed into the editor, every point is stored to the digit",
+          "ok": true,
+          "detail": [
+            [
+              500.5,
+              -1100.25
+            ],
+            [
+              3500,
+              -1100.25
+            ],
+            [
+              3500,
+              -400.5
+            ],
+            [
+              500.5,
+              -400.5
+            ]
+          ]
+        },
+        {
+          "name": "the heading still reads Polyline after the edits and the length reads 7,398.5 mm",
+          "ok": true,
+          "detail": "4 points | 7,398.5 mm long | closed Closed (the last point joins the first) Point 1 X mm Y"
+        },
+        {
+          "name": "Add after Point 2 puts a fifth point halfway along that edge",
+          "ok": true,
+          "detail": [
+            3500,
+            -750.375
+          ]
+        },
+        {
+          "name": "Remove Point 3 takes it out again: the four points are as they were",
+          "ok": true,
+          "detail": 4
+        },
+        {
+          "name": "Closed unticked makes it open: stored open, and the editor says open",
+          "ok": true,
+          "detail": "4 points | 6,698.8 mm long | open Closed (the last point joins the first) Point 1 X mm Y mm Add after Remove Point 2 X mm Y mm Add after Remove Point 3 X mm Y mm Add after Remove Point 4 X mm Y mm Add after Remove"
+        },
+        {
+          "name": "ticked again it is closed",
+          "ok": true
+        },
+        {
+          "name": "Clear selection puts Design settings back and takes the editor away; the polyline is still in the design",
+          "ok": true,
+          "detail": {
+            "heading": "Design settings",
+            "editors": 0
+          }
+        },
+        {
+          "name": "a window drag round it selects it again and the inspector is headed Polyline",
+          "ok": true,
+          "detail": {
+            "selection": "Selected: 1 polyline",
+            "heading": "Polyline"
+          }
+        },
+        {
+          "name": "the inspector's delete button deletes the polyline and only it; the inspector reads Design settings and holds no editor",
+          "ok": true,
+          "detail": {
+            "polylines": 0,
+            "heading": "Design settings"
+          }
+        },
+        {
+          "name": "an Undo brings the polyline back with its four exact points and says what it undid",
+          "ok": true,
+          "detail": "Undo: remove polyline"
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/polyline",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "polyline",
+      "checks": [
+        {
+          "name": "before anything is drawn the inspector reads Design settings and the page holds no polyline or spline editor",
+          "ok": true,
+          "detail": {
+            "heading": "Design settings",
+            "editors": 0
+          }
+        },
+        {
+          "name": "four clicks and Close polyline make one closed polyline of four points, selected",
+          "ok": true,
+          "detail": {
+            "points": 4,
+            "selection": "Selected: 1 polyline"
+          }
+        },
+        {
+          "name": "the inspector beside the plan is headed Polyline, not Design settings",
+          "ok": true,
+          "detail": "Polyline"
+        },
+        {
+          "name": "under the heading it gives the revision and the first eight characters of the polyline's stable ID",
+          "ok": true,
+          "detail": "Revision 1 | stable ID 0c6305df"
+        },
+        {
+          "name": "the page holds exactly one editor and it is inside the inspector: the drawing column has none",
+          "ok": true,
+          "detail": {
+            "onPage": 1,
+            "inInspector": 1
+          }
+        },
+        {
+          "name": "the editor, which has no heading of its own, opens with the count, the length and that it is closed",
+          "ok": true,
+          "detail": "4 points | 7,400 mm long | closed Closed (the last point joins the first) Point 1 X mm Y m"
+        },
+        {
+          "name": "the inspector is a column of its own, not a section of the drawing column under the Layers and Coordinates panels: the editor lies within the inspector's box",
+          "ok": true,
+          "detail": {
+            "plan": {
+              "x": 13,
+              "y": 619.890625,
+              "width": 583,
+              "height": 360
+            },
+            "inspector": {
+              "x": 596,
+              "y": 575.890625,
+              "width": 225,
+              "height": 862
+            },
+            "editor": {
+              "x": 613,
+              "y": 883.296875,
+              "width": 192,
+              "height": 543.734375
+            }
+          }
+        },
+        {
+          "name": "typed into the editor, every point is stored to the digit",
+          "ok": true,
+          "detail": [
+            [
+              500.5,
+              -1100.25
+            ],
+            [
+              3500,
+              -1100.25
+            ],
+            [
+              3500,
+              -400.5
+            ],
+            [
+              500.5,
+              -400.5
+            ]
+          ]
+        },
+        {
+          "name": "the heading still reads Polyline after the edits and the length reads 7,398.5 mm",
+          "ok": true,
+          "detail": "4 points | 7,398.5 mm long | closed Closed (the last point joins the first) Point 1 X mm Y"
+        },
+        {
+          "name": "Add after Point 2 puts a fifth point halfway along that edge",
+          "ok": true,
+          "detail": [
+            3500,
+            -750.375
+          ]
+        },
+        {
+          "name": "Remove Point 3 takes it out again: the four points are as they were",
+          "ok": true,
+          "detail": 4
+        },
+        {
+          "name": "Closed unticked makes it open: stored open, and the editor says open",
+          "ok": true,
+          "detail": "4 points | 6,698.8 mm long | open Closed (the last point joins the first) Point 1 X mm Y mm Add after Remove Point 2 X mm Y mm Add after Remove Point 3 X mm Y mm Add after Remove Point 4 X mm Y mm Add after Remove"
+        },
+        {
+          "name": "ticked again it is closed",
+          "ok": true
+        },
+        {
+          "name": "Clear selection puts Design settings back and takes the editor away; the polyline is still in the design",
+          "ok": true,
+          "detail": {
+            "heading": "Design settings",
+            "editors": 0
+          }
+        },
+        {
+          "name": "a window drag round it selects it again and the inspector is headed Polyline",
+          "ok": true,
+          "detail": {
+            "selection": "Selected: 1 polyline",
+            "heading": "Polyline"
+          }
+        },
+        {
+          "name": "the inspector's delete button deletes the polyline and only it; the inspector reads Design settings and holds no editor",
+          "ok": true,
+          "detail": {
+            "polylines": 0,
+            "heading": "Design settings"
+          }
+        },
+        {
+          "name": "an Undo brings the polyline back with its four exact points and says what it undid",
+          "ok": true,
+          "detail": "Undo: remove polyline"
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/spline",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "spline",
+      "checks": [
+        {
+          "name": "an open polyline of three points is drawn first",
+          "ok": true,
+          "detail": 3
+        },
+        {
+          "name": "six clicks and Enter make one spline of six control points, selected",
+          "ok": true,
+          "detail": {
+            "n": 6,
+            "selection": "Selected: 1 spline"
+          }
+        },
+        {
+          "name": "the inspector beside the plan is headed Spline, not Design settings",
+          "ok": true,
+          "detail": "Spline"
+        },
+        {
+          "name": "under the heading it gives the revision and the first eight characters of the spline's stable ID",
+          "ok": true,
+          "detail": "Revision 1 | stable ID 7a1881a1"
+        },
+        {
+          "name": "the page holds exactly one editor, inside the inspector, and it is the spline's",
+          "ok": true,
+          "detail": {
+            "onPage": 1,
+            "kind": "spline"
+          }
+        },
+        {
+          "name": "the editor, which has no heading of its own, opens with the count and the length and says cubic, within 1 mm",
+          "ok": true,
+          "detail": "6 control points | 6,527 mm long | cubic, within 1 mm Tolerance mm (0.01 to 100) Set toler"
+        },
+        {
+          "name": "a control point is a short block in the narrow column: X and Y side by side, Add after and Remove side by side under them, and the next point starts less than 150 px lower",
+          "ok": true,
+          "detail": {
+            "x1": {
+              "x": 1029,
+              "y": 693.078125,
+              "width": 107,
+              "height": 29
+            },
+            "y1": {
+              "x": 1144,
+              "y": 693.078125,
+              "width": 107,
+              "height": 29
+            },
+            "add1": {
+              "x": 1029,
+              "y": 726.078125,
+              "width": 107,
+              "height": 30
+            },
+            "remove1": {
+              "x": 1144,
+              "y": 726.078125,
+              "width": 107,
+              "height": 30
+            },
+            "blockHeight": 118.890625
+          }
+        },
+        {
+          "name": "typed into the editor, every control point is stored to the digit",
+          "ok": true,
+          "detail": [
+            [
+              12000,
+              2500
+            ],
+            [
+              13000,
+              1700
+            ],
+            [
+              14300,
+              2900
+            ],
+            [
+              15700,
+              1800
+            ],
+            [
+              17100,
+              2800
+            ],
+            [
+              18500,
+              2000
+            ]
+          ]
+        },
+        {
+          "name": "the tolerance 0.05 is saved as typed and the heading still reads Spline",
+          "ok": true,
+          "detail": 0.05
+        },
+        {
+          "name": "a tolerance below 0.01 mm is refused in the inspector with the limits, and the saved tolerance stays 0.05",
+          "ok": true,
+          "detail": "The spline tolerance must be between 0.01 and 100 mm."
+        },
+        {
+          "name": "the refusal is in view, above the control points and under the count: it is not under the list, out of sight",
+          "ok": true,
+          "detail": "The spline tolerance must be between 0.01 and 100 mm."
+        },
+        {
+          "name": "a refusal made at the last control point, with the inspector scrolled to the end of the list, is in view too, and the control point is not changed",
+          "ok": true,
+          "detail": {
+            "alerts": "A control point must be within a kilometre of the origin.",
+            "scrollTop": 788
+          }
+        },
+        {
+          "name": "a spline cannot go below four control points: the inspector says so and the spline keeps its four",
+          "ok": true,
+          "detail": {
+            "alert": "A spline needs at least 4 control points. Delete the spline instead.",
+            "n": 4
+          }
+        },
+        {
+          "name": "a window drag round the polyline selects it: the inspector is headed Polyline and the editor is the polyline's",
+          "ok": true,
+          "detail": {
+            "selection": "Selected: 1 polyline",
+            "heading": "Polyline"
+          }
+        },
+        {
+          "name": "the polyline's own message is not carried over: the spline's refusal is gone from the inspector",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a click on Wall 2 selects it: the inspector is headed with the wall's own name and holds no polyline or spline editor",
+          "ok": true,
+          "detail": {
+            "heading": "Wall 2",
+            "editors": 0
+          }
+        },
+        {
+          "name": "Clear selection: Design settings and no editor",
+          "ok": true,
+          "detail": "Design settings"
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/spline",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "spline",
+      "checks": [
+        {
+          "name": "an open polyline of three points is drawn first",
+          "ok": true,
+          "detail": 3
+        },
+        {
+          "name": "six clicks and Enter make one spline of six control points, selected",
+          "ok": true,
+          "detail": {
+            "n": 6,
+            "selection": "Selected: 1 spline"
+          }
+        },
+        {
+          "name": "the inspector beside the plan is headed Spline, not Design settings",
+          "ok": true,
+          "detail": "Spline"
+        },
+        {
+          "name": "under the heading it gives the revision and the first eight characters of the spline's stable ID",
+          "ok": true,
+          "detail": "Revision 1 | stable ID a12c293a"
+        },
+        {
+          "name": "the page holds exactly one editor, inside the inspector, and it is the spline's",
+          "ok": true,
+          "detail": {
+            "onPage": 1,
+            "kind": "spline"
+          }
+        },
+        {
+          "name": "the editor, which has no heading of its own, opens with the count and the length and says cubic, within 1 mm",
+          "ok": true,
+          "detail": "6 control points | 6,527 mm long | cubic, within 1 mm Tolerance mm (0.01 to 100) Set toler"
+        },
+        {
+          "name": "a control point is a short block in the narrow column: X and Y side by side, Add after and Remove side by side under them, and the next point starts less than 150 px lower",
+          "ok": true,
+          "detail": {
+            "x1": {
+              "x": 613,
+              "y": 843.46875,
+              "width": 92,
+              "height": 29
+            },
+            "y1": {
+              "x": 713,
+              "y": 843.46875,
+              "width": 92,
+              "height": 29
+            },
+            "add1": {
+              "x": 613,
+              "y": 876.46875,
+              "width": 92,
+              "height": 30
+            },
+            "remove1": {
+              "x": 713,
+              "y": 876.46875,
+              "width": 92,
+              "height": 30
+            },
+            "blockHeight": 118.890625
+          }
+        },
+        {
+          "name": "typed into the editor, every control point is stored to the digit",
+          "ok": true,
+          "detail": [
+            [
+              12000,
+              2500
+            ],
+            [
+              13000,
+              1700
+            ],
+            [
+              14300,
+              2900
+            ],
+            [
+              15700,
+              1800
+            ],
+            [
+              17100,
+              2800
+            ],
+            [
+              18500,
+              2000
+            ]
+          ]
+        },
+        {
+          "name": "the tolerance 0.05 is saved as typed and the heading still reads Spline",
+          "ok": true,
+          "detail": 0.05
+        },
+        {
+          "name": "a tolerance below 0.01 mm is refused in the inspector with the limits, and the saved tolerance stays 0.05",
+          "ok": true,
+          "detail": "The spline tolerance must be between 0.01 and 100 mm."
+        },
+        {
+          "name": "the refusal is in view, above the control points and under the count: it is not under the list, out of sight",
+          "ok": true,
+          "detail": "The spline tolerance must be between 0.01 and 100 mm."
+        },
+        {
+          "name": "a refusal made at the last control point, with the inspector scrolled to the end of the list, is in view too, and the control point is not changed",
+          "ok": true,
+          "detail": {
+            "alerts": "A control point must be within a kilometre of the origin.",
+            "scrollTop": 476
+          }
+        },
+        {
+          "name": "a spline cannot go below four control points: the inspector says so and the spline keeps its four",
+          "ok": true,
+          "detail": {
+            "alert": "A spline needs at least 4 control points. Delete the spline instead.",
+            "n": 4
+          }
+        },
+        {
+          "name": "a window drag round the polyline selects it: the inspector is headed Polyline and the editor is the polyline's",
+          "ok": true,
+          "detail": {
+            "selection": "Selected: 1 polyline",
+            "heading": "Polyline"
+          }
+        },
+        {
+          "name": "the polyline's own message is not carried over: the spline's refusal is gone from the inspector",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a click on Wall 2 selects it: the inspector is headed with the wall's own name and holds no polyline or spline editor",
+          "ok": true,
+          "detail": {
+            "heading": "Wall 2",
+            "editors": 0
+          }
+        },
+        {
+          "name": "Clear selection: Design settings and no editor",
+          "ok": true,
+          "detail": "Design settings"
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/freedim",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "freedim",
+      "checks": [
+        {
+          "name": "set up: two free dimensions are drawn on the plan, each of its own length",
+          "ok": true,
+          "detail": [
+            [
+              3000,
+              650
+            ],
+            [
+              2000,
+              650
+            ]
+          ]
+        },
+        {
+          "name": "Rev A is issued and its snapshot holds the two free dimensions exactly as drawn",
+          "ok": true,
+          "detail": {
+            "issues": 1,
+            "listed": 2
+          }
+        },
+        {
+          "name": "a window drag round the first free dimension takes it alone and the inspector offers its offset",
+          "ok": true,
+          "detail": {
+            "selection": "Selected: 1 free dimension",
+            "offsetFields": 1
+          }
+        },
+        {
+          "name": "a window drag round the second takes it alone",
+          "ok": true,
+          "detail": "Selected: 1 free dimension"
+        },
+        {
+          "name": "the live design has moved on: the first free dimension's offset is 900, the second is gone and a new one is drawn",
+          "ok": true,
+          "detail": [
+            [
+              "3b9b45",
+              3000,
+              900
+            ],
+            [
+              "c2f6d2",
+              1400,
+              650
+            ]
+          ]
+        },
+        {
+          "name": "and Rev A is exactly what it was",
+          "ok": true
+        },
+        {
+          "name": "Rev A against the current design counts one added, one removed and one changed",
+          "ok": true,
+          "detail": "Drafting annotations (+1 / -1 / 1 changes)"
+        },
+        {
+          "name": "it lists the new free dimension as added, in one line with its length and offset",
+          "ok": true,
+          "detail": "Drafting annotations (+1 / -1 / 1 changes) Free dimension | changed offset: 650 -> 900 Free dimension | removed 2000 mm between its two points, offset 650 mm Free dimension | added 1400 mm between its two points, offset 650 mm"
+        },
+        {
+          "name": "the deleted one as removed, in one line",
+          "ok": true,
+          "detail": "Drafting annotations (+1 / -1 / 1 changes) Free dimension | changed offset: 650 -> 900 Free dimension | removed 2000 mm between its two points, offset 650 mm Free dimension | added 1400 mm between its two points, offset 650 mm"
+        },
+        {
+          "name": "and the first as changed: its offset 650 to 900 and nothing else",
+          "ok": true,
+          "detail": "Drafting annotations (+1 / -1 / 1 changes) Free dimension | changed offset: 650 -> 900 Free dimension | removed 2000 mm between its two points, offset 650 mm Free dimension | added 1400 mm between its two points, offset 650 mm"
+        },
+        {
+          "name": "both sides recorded the free-dimension list, so no line says it was not recorded",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "Rev B is issued and its snapshot holds the design's two free dimensions as they are now",
+          "ok": true,
+          "detail": {
+            "issues": 2,
+            "listed": 2
+          }
+        },
+        {
+          "name": "Rev A against Rev B counts one added, one removed and one changed too, and lists the same three lines",
+          "ok": true,
+          "detail": "Drafting annotations (+1 / -1 / 1 changes) Free dimension | changed offset: 650 -> 900 Free dimension | removed 2000 mm between its two points, offset 650 mm Free dimension | added 1400 mm between its two points, offset 650 mm"
+        },
+        {
+          "name": "both issues recorded the list, so no line says it was not recorded",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "comparing changed nothing in the design: both issues are exactly what they were",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/freedim",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "freedim",
+      "checks": [
+        {
+          "name": "set up: two free dimensions are drawn on the plan, each of its own length",
+          "ok": true,
+          "detail": [
+            [
+              3000,
+              650
+            ],
+            [
+              2000,
+              650
+            ]
+          ]
+        },
+        {
+          "name": "Rev A is issued and its snapshot holds the two free dimensions exactly as drawn",
+          "ok": true,
+          "detail": {
+            "issues": 1,
+            "listed": 2
+          }
+        },
+        {
+          "name": "a window drag round the first free dimension takes it alone and the inspector offers its offset",
+          "ok": true,
+          "detail": {
+            "selection": "Selected: 1 free dimension",
+            "offsetFields": 1
+          }
+        },
+        {
+          "name": "a window drag round the second takes it alone",
+          "ok": true,
+          "detail": "Selected: 1 free dimension"
+        },
+        {
+          "name": "the live design has moved on: the first free dimension's offset is 900, the second is gone and a new one is drawn",
+          "ok": true,
+          "detail": [
+            [
+              "75a047",
+              3000,
+              900
+            ],
+            [
+              "b74e01",
+              1400,
+              650
+            ]
+          ]
+        },
+        {
+          "name": "and Rev A is exactly what it was",
+          "ok": true
+        },
+        {
+          "name": "Rev A against the current design counts one added, one removed and one changed",
+          "ok": true,
+          "detail": "Drafting annotations (+1 / -1 / 1 changes)"
+        },
+        {
+          "name": "it lists the new free dimension as added, in one line with its length and offset",
+          "ok": true,
+          "detail": "Drafting annotations (+1 / -1 / 1 changes) Free dimension | changed offset: 650 -> 900 Free dimension | removed 2000 mm between its two points, offset 650 mm Free dimension | added 1400 mm between its two points, offset 650 mm"
+        },
+        {
+          "name": "the deleted one as removed, in one line",
+          "ok": true,
+          "detail": "Drafting annotations (+1 / -1 / 1 changes) Free dimension | changed offset: 650 -> 900 Free dimension | removed 2000 mm between its two points, offset 650 mm Free dimension | added 1400 mm between its two points, offset 650 mm"
+        },
+        {
+          "name": "and the first as changed: its offset 650 to 900 and nothing else",
+          "ok": true,
+          "detail": "Drafting annotations (+1 / -1 / 1 changes) Free dimension | changed offset: 650 -> 900 Free dimension | removed 2000 mm between its two points, offset 650 mm Free dimension | added 1400 mm between its two points, offset 650 mm"
+        },
+        {
+          "name": "both sides recorded the free-dimension list, so no line says it was not recorded",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "Rev B is issued and its snapshot holds the design's two free dimensions as they are now",
+          "ok": true,
+          "detail": {
+            "issues": 2,
+            "listed": 2
+          }
+        },
+        {
+          "name": "Rev A against Rev B counts one added, one removed and one changed too, and lists the same three lines",
+          "ok": true,
+          "detail": "Drafting annotations (+1 / -1 / 1 changes) Free dimension | changed offset: 650 -> 900 Free dimension | removed 2000 mm between its two points, offset 650 mm Free dimension | added 1400 mm between its two points, offset 650 mm"
+        },
+        {
+          "name": "both issues recorded the list, so no line says it was not recorded",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "comparing changed nothing in the design: both issues are exactly what they were",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/unrecorded",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "unrecorded",
+      "checks": [
+        {
+          "name": "set up: the demonstration design has no free dimensions",
+          "ok": true
+        },
+        {
+          "name": "an issue made on a design with no free dimensions stores the list, empty",
+          "ok": true,
+          "detail": {
+            "issues": 1,
+            "list": []
+          }
+        },
+        {
+          "name": "so does the second issue",
+          "ok": true,
+          "detail": {
+            "issues": 2,
+            "list": []
+          }
+        },
+        {
+          "name": "Rev A against Rev B says nothing about free dimensions: both recorded an empty list",
+          "ok": true,
+          "detail": "Drafting annotations (+0 / -0 / 0 changes) No changes in the available drafting data."
+        },
+        {
+          "name": "set up: Rev A's saved snapshot has no free-dimension list now, Rev B's still has one, and the page is loaded again from what is saved",
+          "ok": true,
+          "detail": {
+            "removed": 1,
+            "a": false,
+            "b": true
+          }
+        },
+        {
+          "name": "Rev A against the current design says, in one line under the drafting annotations, that free dimensions were not recorded in Rev A",
+          "ok": true,
+          "detail": {
+            "lines": [
+              {
+                "tag": "H4",
+                "role": null,
+                "text": "Drafting annotations (+0 / -0 / 0 changes)"
+              },
+              {
+                "tag": "P",
+                "role": "status",
+                "text": "Free dimensions were not recorded in Rev A"
+              },
+              {
+                "tag": "P",
+                "role": null,
+                "text": "No changes in the available drafting data."
+              }
+            ]
+          }
+        },
+        {
+          "name": "the line is the only mention of free dimensions: no item is listed for them",
+          "ok": true,
+          "detail": "Drafting annotations (+0 / -0 / 0 changes) Free dimensions were not recorded in Rev A No changes in the available drafting data."
+        },
+        {
+          "name": "Rev A against Rev B names only Rev A: Rev B did record the list",
+          "ok": true,
+          "detail": [
+            "Free dimensions were not recorded in Rev A"
+          ]
+        },
+        {
+          "name": "a free dimension is drawn on the live design",
+          "ok": true
+        },
+        {
+          "name": "Rev A (not recorded) against the current design, which now has a free dimension, does not call it added: the earlier list is not assumed empty",
+          "ok": true,
+          "detail": "Drafting annotations (+0 / -0 / 0 changes) Free dimensions were not recorded in Rev A No changes in the available drafting data."
+        },
+        {
+          "name": "set up: Rev B's list is taken out as well",
+          "ok": true,
+          "detail": 1
+        },
+        {
+          "name": "Rev A against Rev B names both in the one line: Free dimensions were not recorded in Rev A and Rev B",
+          "ok": true,
+          "detail": [
+            "Free dimensions were not recorded in Rev A and Rev B"
+          ]
+        },
+        {
+          "name": "comparing changed nothing in the design",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/unrecorded",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "unrecorded",
+      "checks": [
+        {
+          "name": "set up: the demonstration design has no free dimensions",
+          "ok": true
+        },
+        {
+          "name": "an issue made on a design with no free dimensions stores the list, empty",
+          "ok": true,
+          "detail": {
+            "issues": 1,
+            "list": []
+          }
+        },
+        {
+          "name": "so does the second issue",
+          "ok": true,
+          "detail": {
+            "issues": 2,
+            "list": []
+          }
+        },
+        {
+          "name": "Rev A against Rev B says nothing about free dimensions: both recorded an empty list",
+          "ok": true,
+          "detail": "Drafting annotations (+0 / -0 / 0 changes) No changes in the available drafting data."
+        },
+        {
+          "name": "set up: Rev A's saved snapshot has no free-dimension list now, Rev B's still has one, and the page is loaded again from what is saved",
+          "ok": true,
+          "detail": {
+            "removed": 1,
+            "a": false,
+            "b": true
+          }
+        },
+        {
+          "name": "Rev A against the current design says, in one line under the drafting annotations, that free dimensions were not recorded in Rev A",
+          "ok": true,
+          "detail": {
+            "lines": [
+              {
+                "tag": "H4",
+                "role": null,
+                "text": "Drafting annotations (+0 / -0 / 0 changes)"
+              },
+              {
+                "tag": "P",
+                "role": "status",
+                "text": "Free dimensions were not recorded in Rev A"
+              },
+              {
+                "tag": "P",
+                "role": null,
+                "text": "No changes in the available drafting data."
+              }
+            ]
+          }
+        },
+        {
+          "name": "the line is the only mention of free dimensions: no item is listed for them",
+          "ok": true,
+          "detail": "Drafting annotations (+0 / -0 / 0 changes) Free dimensions were not recorded in Rev A No changes in the available drafting data."
+        },
+        {
+          "name": "Rev A against Rev B names only Rev A: Rev B did record the list",
+          "ok": true,
+          "detail": [
+            "Free dimensions were not recorded in Rev A"
+          ]
+        },
+        {
+          "name": "a free dimension is drawn on the live design",
+          "ok": true
+        },
+        {
+          "name": "Rev A (not recorded) against the current design, which now has a free dimension, does not call it added: the earlier list is not assumed empty",
+          "ok": true,
+          "detail": "Drafting annotations (+0 / -0 / 0 changes) Free dimensions were not recorded in Rev A No changes in the available drafting data."
+        },
+        {
+          "name": "set up: Rev B's list is taken out as well",
+          "ok": true,
+          "detail": 1
+        },
+        {
+          "name": "Rev A against Rev B names both in the one line: Free dimensions were not recorded in Rev A and Rev B",
+          "ok": true,
+          "detail": [
+            "Free dimensions were not recorded in Rev A and Rev B"
+          ]
+        },
+        {
+          "name": "comparing changed nothing in the design",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-10-30T01:22:00.934Z"
+}
