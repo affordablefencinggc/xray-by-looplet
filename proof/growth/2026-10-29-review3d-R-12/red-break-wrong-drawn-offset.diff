@@ -1,0 +1,13 @@
+diff --git a/src/studio/modelFederation.ts b/src/studio/modelFederation.ts
+index aefde5e2f..31464dcaf 100644
+--- a/src/studio/modelFederation.ts
++++ b/src/studio/modelFederation.ts
+@@ -85,7 +85,7 @@ export function placeFederatedPositions(positions: ArrayLike<number>, memberInpu
+     const x2 = cy * x0 + sy * z1, z2 = -sy * x0 + cy * z1;
+     out[index] = cz * x2 - sz * y1 + member.origin[0];
+     out[index + 1] = sz * x2 + cz * y1 + member.origin[1];
+-    out[index + 2] = z2 + member.origin[2];
++    out[index + 2] = z2 - member.origin[2];
+   }
+   return out;
+ }

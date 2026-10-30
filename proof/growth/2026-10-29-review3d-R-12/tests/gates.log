@@ -1,0 +1,37 @@
+3861c6b5d
+== node scripts/run-src-tests.mjs
+exit 0
+  ✔ are the model's bounds in the viewer's axes, and a section box can be made from them (2.51ms)
+  ✔ are none for a model with no parts, a flat model or non-finite bounds, which createModelSection would refuse (0.9663ms)
+  ✔ the viewer uses it (0.8991ms)
+✔ the section bounds of a source-linked model (5.9531ms)
+ℹ tests 185
+ℹ suites 13
+ℹ pass 185
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3160.2521
+src tests: 14 batches, 544 files, 5612 tests, 5611 pass, 0 fail, 1 skipped (log src-tests.log)
+== npx tsc --noEmit
+exit 0
+== npm run build
+exit 0
+> db:migrate
+> node scripts/migrate.mjs
+
+[migrate] DATABASE_URL not set — skipping (the PGLite fallback migrates itself).
+== planning suites
+exit 0
+# tests 34
+# pass 34
+# fail 0
+== node scripts/proof-expiry.mjs
+exit 1
+R-08  expired   changed since ba07277b: src/studio/persistence/adversarialStores.test.ts
+R-07  expired   changed since ba07277b: src/studio/persistence/adversarialStores.test.ts
+20 verified rows: 18 current, 2 expired, 0 unpinned. 38 partial rows with a pinned proof: 2 fresh, 36 stale (they still say partial; what they were proved against has moved).
+== node scripts/proof-expiry.mjs --register
+exit 1
+54 ticked rows outside the pricing-rows package: 54 current, 0 expired (a file they list changed since their proof: the behaviour may be fine, the proof is not current), 0 name no code commit, 0 list no files, 0 name a commit this repository does not have.

@@ -1,0 +1,43 @@
+✔ registry and board schedule that agree are consistent but stay draft (2.0054ms)
+✔ an assigned circuit that the registry does not have is reported (0.5124ms)
+✔ a circuit on a different board than the registry says is reported (0.1468ms)
+✔ a registry circuit with no way is reported, and case differences are not merged (0.137ms)
+✔ a multi-pole device entered one way each passes the join, and the board check flags it separately (1.0888ms)
+✔ empty registry, malformed ways and extra keys are rejected, input unchanged (0.681ms)
+✔ a circuit phase mismatch names the exact board way and both phases (0.1584ms)
+✔ a three-phase circuit needs one assigned way on each stated phase (0.117ms)
+✔ legacy phase records remain explicitly unknown instead of being guessed (0.1502ms)
+✖ a three-phase way with no stated way phase is explicitly uncheckable (0.7537ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 138.8564
+
+✖ failing tests:
+
+test at src\studio\industries\electrical\circuitBoardJoin.test.ts:81:1
+✖ a three-phase way with no stated way phase is explicitly uncheckable (0.7537ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'Phase comparison for circuit C3 at board DB-1 way 1 could not be checked: circuit phase 3-phase, way phase not stated.'
+  - 'Phase comparison for circuit C3 at board DB-1 way 1 could not be checked: circuit phase 3-phase, way phase not stated. For a 3-phase circuit, record three ways, one each for L1, L2 and L3, or identify the 3-pole device in the way equipment fields. The supplied records do not show which arrangement applies, so this tool cannot tell.'
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-n13/src/studio/industries/electrical/circuitBoardJoin.test.ts:90:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Phase comparison for circuit C3 at board DB-1 way 1 could not be checked: circuit phase 3-phase, way phase not stated.',
+    expected: 'Phase comparison for circuit C3 at board DB-1 way 1 could not be checked: circuit phase 3-phase, way phase not stated. For a 3-phase circuit, record three ways, one each for L1, L2 and L3, or identify the 3-pole device in the way equipment fields. The supplied records do not show which arrangement applies, so this tool cannot tell.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
