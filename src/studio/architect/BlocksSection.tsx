@@ -31,10 +31,11 @@ function ValueRow({ tag, value, onTake }: { tag: string; value: string; onTake: 
 }
 
 /**
- * C-10 in the right-hand inspector: make a block of the selected drawn shapes (a name, a base point, attributes), insert it, redefine it from other shapes (every instance follows, keeping its own attribute values),
+ * C-10 in the right-hand inspector, in two parts mounted at two places of it. The "object" part comes with the selected object's own controls: for a selected block instance, its attribute values and Explode. The "library" part comes
+ * after them, where a drawn shape's own fields are not pushed down by it: make a block of the selected drawn shapes (a name, a base point, attributes), insert it, redefine it from other shapes (every instance follows, keeping its own attribute values),
  * delete it when nothing uses it; and, for a selected block instance, edit its attribute values or explode it. Every change is one undo step; a refusal is shown here in words.
  */
-export function BlocksSection({ project, selection, levelId, onChange, onSelection, disabled = false }: { project: ArchitectProject; selection: readonly string[]; levelId: string; onChange: (next: ArchitectProject) => boolean; onSelection?: (ids: string[]) => void; disabled?: boolean }) {
+export function BlocksSection({ project, selection, levelId, onChange, onSelection, disabled = false, part }: { part: "object" | "library"; project: ArchitectProject; selection: readonly string[]; levelId: string; onChange: (next: ArchitectProject) => boolean; onSelection?: (ids: string[]) => void; disabled?: boolean }) {
   const shapes = useMemo(() => selection.filter((id) => blockableKinds.includes(kindOf(project, id) as never)), [project, selection]);
   const definitions = project.blockDefinitions ?? [], instances = project.blockInstances ?? [];
   const instance = selection.length === 1 ? instances.find((i) => i.id === selection[0]) : undefined;
@@ -47,7 +48,7 @@ export function BlocksSection({ project, selection, levelId, onChange, onSelecti
   // The base point starts at the centre of the shapes selected, rounded to a millimetre; typing in the fields overrides it until the selection changes.
   useEffect(() => { setBaseX(centre ? shown(Math.round(centre[0])) : ""); setBaseY(centre ? shown(Math.round(centre[1])) : ""); setMessage(null); }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => setMessage(null), [selection.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!shapes.length && !definitions.length && !instance) return null;
+  if (part === "object" ? !instance : !shapes.length && !definitions.length) return null;
 
   const base = (): Point => [typed(baseX), typed(baseY)];
   function run(make: () => ArchitectProject, then?: () => void, told?: () => string) {
@@ -65,10 +66,10 @@ export function BlocksSection({ project, selection, levelId, onChange, onSelecti
   };
 
   return (
-    <section className="arch-blocks" aria-label="Blocks" data-testid="blocks-section">
+    <section className="arch-blocks" aria-label={part === "object" ? "Selected block" : "Blocks"} data-testid={part === "object" ? "block-object" : "blocks-section"}>
       {message && message.revision === project.revision && <p role="alert" className="arch-blocks-message">{message.text}</p>}
       {notice && project.revision === notice.revision + 1 && <p role="status" className="arch-blocks-notice">{notice.text}</p>}
-      {instance && instanceDefinition && (
+      {part === "object" && instance && instanceDefinition && (
         <div className="arch-blocks-instance" data-testid="block-instance">
           <p>{instanceDefinition.name} · {instanceDefinition.members.length} {instanceDefinition.members.length === 1 ? "shape" : "shapes"} · turned {shown(instance.rotation)} degrees · scale {shown(instance.scale)}</p>
           {instanceDefinition.attributes.length === 0 && <p>This block has no attributes.</p>}
@@ -79,7 +80,7 @@ export function BlocksSection({ project, selection, levelId, onChange, onSelecti
           <small>Exploding turns the instance into its drawn shapes and drops its attributes.</small>
         </div>
       )}
-      {shapes.length > 0 && (
+      {part === "library" && shapes.length > 0 && (
         <form className="arch-blocks-make" onSubmit={(event) => { event.preventDefault(); make(); }}>
           <h3>Make a block of {shapes.length} {shapes.length === 1 ? "shape" : "shapes"}</h3>
           <label className="arch-field">Block name<input value={name} maxLength={60} aria-label="Block name" disabled={disabled} onChange={(event) => setName(event.target.value)} /></label>
@@ -90,7 +91,7 @@ export function BlocksSection({ project, selection, levelId, onChange, onSelecti
           <button type="submit" disabled={disabled}>Make block</button>
         </form>
       )}
-      {definitions.length > 0 && (
+      {part === "library" && definitions.length > 0 && (
         <div className="arch-blocks-list">
           <h3>Blocks in this design</h3>
           <div className="arch-blocks-place">

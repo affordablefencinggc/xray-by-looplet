@@ -375,7 +375,7 @@ export function ArchitectInspector({
       {onSelection && <SelectAllOfKind project={p} levelId={levelId} selection={picked} onSelection={onSelection} />}
       {many && onSelection && <MultiSelectionPanel project={p} ids={picked} onChange={onChange} onSelection={onSelection} deleteRequest={deleteRequest} />}
       {onSelection && picked.length > 0 && <TransformPanel project={p} ids={picked} onChange={onChange} onSelection={onSelection} />}
-      <BlocksSection project={p} selection={picked} levelId={levelId} onChange={onChange} onSelection={onSelection} />
+      <BlocksSection part="object" project={p} selection={picked} levelId={levelId} onChange={onChange} onSelection={onSelection} />
       {w && (
         <>
           <TextField
@@ -841,6 +841,7 @@ export function ArchitectInspector({
           Delete selected {o?.kind ?? (w ? "wall" : "element")}
         </button>
       )}
+      <BlocksSection part="library" project={p} selection={picked} levelId={levelId} onChange={onChange} onSelection={onSelection} />
       <details className="arch-design-tree">
         <summary>
           Design objects ({objects.length})
