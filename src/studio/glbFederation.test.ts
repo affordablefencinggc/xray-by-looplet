@@ -132,3 +132,19 @@ test("a supplied model federates like any other: placed by its stated origin and
   assert.ok(nearest < 1e-4, `a drawn vertex is ${nearest} m from the placed corner`);
   assert.ok(close(mesh.bounds.min, [30, 0.5, -14]) && close(mesh.bounds.max, [35, 2.9, -5]), JSON.stringify(mesh.bounds));
 });
+
+test("positions stored with a byte stride (interleaved with another attribute) are read vertex by vertex, and a uint32 index and a uint8 index are read", () => {
+  // Eight vertices of a unit cube, each followed by one padding float (stride 16 bytes).
+  const cube = boxData(1, 1, 1), interleaved = new Float32Array(8 * 4);
+  for (let i = 0; i < 8; i++) interleaved.set(cube.positions.subarray(i * 3, i * 3 + 3), i * 4);
+  const idx32 = new Uint32Array(cube.indices), bin = concat(interleaved, idx32);
+  const json = { asset: { version: "2.0" }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0 }], meshes: [{ primitives: [{ attributes: { POSITION: 0 }, indices: 1 }] }],
+    accessors: [{ bufferView: 0, componentType: 5126, count: 8, type: "VEC3" }, { bufferView: 1, componentType: 5125, count: 36, type: "SCALAR" }],
+    bufferViews: [{ buffer: 0, byteOffset: 0, byteLength: interleaved.byteLength, byteStride: 16 }, { buffer: 0, byteOffset: interleaved.byteLength, byteLength: idx32.byteLength }], buffers: [{ byteLength: bin.length }] };
+  const m = parseGlb(glb(json, bin));
+  assert.ok(close(m.objects[0]!.positions.slice(18, 21), [1, 1, 1]), "vertex 6 is read from its own stride");
+  assert.deepEqual(m.objects[0]!.indices.slice(0, 6), [0, 2, 1, 0, 3, 2]);
+  const idx8 = new Uint8Array(cube.indices), bin8 = concat(cube.positions, idx8);
+  const json8 = { ...json, accessors: [{ bufferView: 0, componentType: 5126, count: 8, type: "VEC3" }, { bufferView: 1, componentType: 5121, count: 36, type: "SCALAR" }], bufferViews: [{ buffer: 0, byteOffset: 0, byteLength: cube.positions.byteLength }, { buffer: 0, byteOffset: cube.positions.byteLength, byteLength: idx8.byteLength }], buffers: [{ byteLength: bin8.length }] };
+  assert.deepEqual(parseGlb(glb(json8, bin8)).objects[0]!.indices.slice(0, 6), [0, 2, 1, 0, 3, 2]);
+});
