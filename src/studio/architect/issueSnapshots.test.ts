@@ -259,7 +259,7 @@ test("the issued-versus-model check differs when a polyline, a spline or a free 
 // added, removed and changed when both revisions recorded the list, and otherwise says so in one line and never assumes the list was empty.
 
 const F1 = uid(31), F2 = uid(32), F3 = uid(33);
-const free = (level: string, id: string, length: number, offset: number) => ({ id, revision: 1, levelId: level, a: [0, 0] as Point, b: [length, 0] as Point, offset });
+const free = (level: string, id: string, length: number, offset: number, rise = 0) => ({ id, revision: 1, levelId: level, a: [0, 0] as Point, b: [length, rise] as Point, offset });
 /** A plain design with revision A, and the same design with the free dimensions given. */
 function withFree(name: string, list: { id: string; length: number; offset: number }[]) {
   const plain = validateProject(demonstration(name));
@@ -293,7 +293,7 @@ test("every issue stores the free-dimension list, an empty one when the design h
 test("the delta lists free dimensions added, removed and changed when both issues recorded the list", () => {
   const { design, level } = withFree("free-delta", [{ id: F1, length: 3000, offset: 500 }, { id: F2, length: 2000, offset: 400 }]);
   const a = issue(design, "issue-a", "2026-10-30T00:00:00Z", "Tender");
-  let d = revise(a, { ...a, freeDimensions: [{ ...a.freeDimensions![0], offset: 800 }, free(level, F3, 4000, 600)] });
+  let d = revise(a, { ...a, freeDimensions: [{ ...a.freeDimensions![0], offset: 800 }, free(level, F3, 4000, 600, 3000)] });
   d = revise(d, { ...d, designRevision: "B" });
   const b = issue(d, "issue-b", "2026-10-31T00:00:00Z", "Revision B");
   const report = compareDrawingRevisions(a.issues![0], b.issues![1]);
@@ -301,7 +301,7 @@ test("the delta lists free dimensions added, removed and changed when both issue
   assert.deepEqual(ids("added"), [`freeDimensions:${F3}`]);
   assert.deepEqual(ids("removed"), [`freeDimensions:${F2}`]);
   assert.deepEqual(ids("changed"), [`freeDimensions:${F1}`]);
-  assert.deepEqual(itemsOf(report, "Free dimension", "added")[0].changes, ["4000 mm between its two points, offset 600 mm"]);
+  assert.deepEqual(itemsOf(report, "Free dimension", "added")[0].changes, ["5000 mm between its two points, offset 600 mm"]);
   assert.deepEqual(itemsOf(report, "Free dimension", "removed")[0].changes, ["2000 mm between its two points, offset 400 mm"]);
   assert.deepEqual(itemsOf(report, "Free dimension", "changed")[0].changes, ["offset: 500 → 800"]);
   assert.deepEqual(notRecorded(report), [], "both issues recorded the list: nothing to say about it");
@@ -321,6 +321,8 @@ test("when an issue was made before the rule the delta says so in one line under
   const onlyB = compareDrawingRevisions(a.issues![0], oldB);
   assert.deepEqual(notRecorded(onlyB), ["Free dimensions were not recorded in Rev B"]);
   assert.deepEqual(itemsOf(onlyB, "Free dimension", "removed"), [], "and nothing is called removed either");
+  const twin = structuredClone(oldA); twin.id = "twin";
+  assert.deepEqual(notRecorded(compareDrawingRevisions(oldA, twin)), ["Free dimensions were not recorded in Rev A"], "two issues of the same revision are named once");
   const both = compareDrawingRevisions(oldA, oldB);
   assert.deepEqual(notRecorded(both), ["Free dimensions were not recorded in Rev A and Rev B"]);
   assert.equal(both.annotations.items.filter((i) => i.category === "Free dimension").length, 0);
