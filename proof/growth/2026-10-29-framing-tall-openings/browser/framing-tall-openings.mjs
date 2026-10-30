@@ -75,8 +75,8 @@ try {
     await chooser.setFiles({ name: "Synthetic-Tall-Door-Shed.pdf", mimeType: "application/pdf", buffer: pdf });
     await page.locator('.document-preview[data-source-ready="true"]').first().waitFor({ state: "visible", timeout: 120_000 });
     await page.getByRole("button", { name: "See it in 3D", exact: true }).click();
-    await page.waitForFunction(() => /^Plan sheet 1 · 8 wall runs · 3 openings/.test(document.querySelector(".live-wireframe-status")?.textContent ?? ""), undefined, { timeout: 120_000 });
-    // Framing runs by itself once the trace is in; the button reads "Framing · N parts" when it is drawn.
+    await page.waitForFunction(() => /^Plan sheet 1 . 8 wall runs . 3 openings/.test(document.querySelector(".live-wireframe-status")?.textContent ?? ""), undefined, { timeout: 120_000 });
+    // Framing runs by itself once the trace is in; the button reads "Framing - N parts" (a middle dot in the app) when it is drawn.
     await page.waitForFunction(() => { const b = document.querySelector('[data-testid="live-trace-framing"]'); return b && !/Framing walls/.test(b.textContent ?? ""); }, undefined, { timeout: 120_000 });
     await page.waitForTimeout(600);
     const status = flat(await page.locator(".live-wireframe-status").first().innerText());
@@ -86,7 +86,7 @@ try {
 
     // Frame the walls: the person hides the framing and shows it again with the button (real clicks).
     let toggled = null;
-    if (/^Framing · \d+ parts$/.test(buttonAfterTrace)) {
+    if (/^Framing . \d+ parts$/.test(buttonAfterTrace)) {
       await framingButton.click(); const hidden = flat(await framingButton.innerText());
       await framingButton.click(); const shown = flat(await framingButton.innerText());
       toggled = { hidden, shown, pressed: await framingButton.getAttribute("aria-pressed") };
@@ -148,8 +148,9 @@ try {
     check("no-422-no-console-error", { requests: state.requests, httpErrors: run.httpErrors.length, consoleErrors: run.consoleErrors.length, openingsSent: sent.length, tallestReach: Math.max(...sent.map((o) => o.headM + o.lintelM)) });
 
     // Framed, and the two door walls framed either side of their doors.
-    assert.match(buttonAfterTrace, /^Framing · \d+ parts$/);
-    assert.deepEqual(toggled && [toggled.hidden.replace(/\d+/, "N"), toggled.shown.replace(/\d+/, "N"), toggled.pressed], ["Show framing · N parts", "Framing · N parts", "true"]);
+    assert.match(buttonAfterTrace, /^Framing . \d+ parts$/);
+    const plain = (label) => label.replace(/\d+/, "N").replace(/[^ -~]/g, ".");       // the app's middle dot as "."
+    assert.deepEqual(toggled && [plain(toggled.hidden), plain(toggled.shown), toggled.pressed], ["Show framing . N parts", "Framing . N parts", "true"]);
     const parts = run.framing.flatMap((f) => f.walls.filter((w) => / beside "30-3\droller door"( and "30-3\droller door")?, not framed through$/.test(w.label)));
     assert.ok(parts.length >= 3, "the walls of the two doors were sent in parts beside them: " + JSON.stringify(parts.map((p) => p.label)));
     check("framed-either-side", { button: buttonAfterTrace, toggled, partsSent: parts.map((p) => ({ id: p.id, label: p.label, lengthM: p.lengthM })) });
@@ -167,13 +168,13 @@ try {
 
     // The part inspector names the door beside the picked stud.
     assert.ok(inspector, "a stud beside a door was picked");
-    assert.match(inspector.text, /Generated framing for Wall run \d+, part 1 of \d+ · [\d.]+ m · beside "30-3\droller door", not framed through/);
+    assert.match(inspector.text, /Generated framing for Wall run \d+, part 1 of \d+ . [\d.]+ m . beside "30-3\droller door", not framed through/);
     check("part-inspector-names-the-door", inspector);
     await context.close();
   }
 } finally {
   await browser.close();
   evidence.finishedAt = new Date().toISOString();
-  writeFileSync(join(browserDir, red ? "framing-tall-openings-red.json" : "framing-tall-openings.json"), JSON.stringify(evidence, null, 2).replace(/[\u0080-￿]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0")) + "\n");
+  writeFileSync(join(browserDir, red ? "framing-tall-openings-red.json" : "framing-tall-openings.json"), JSON.stringify(evidence, null, 2).replace(/[^ -~\n]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0")) + "\n");
 }
 console.log(`Framing tall openings ${red ? "observed (red mode)" : "passed"} at ${RUNS.map((r) => r.name).join(" and ")}.`);

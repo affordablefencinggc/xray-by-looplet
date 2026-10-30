@@ -1,33 +1,33 @@
-✔ source-building contract accepts every generated timber-member category (8.4916ms)
-✔ the traced run keeps the source page and builds requests with the fixed framing rules (1.2817ms)
-✔ an opening the trace sized from its tag is framed with that head and sill (7.9383ms)
-✔ a window sill the framing rules cannot take is raised to 300 mm, and an opening with no tag keeps the head the trace assumed and no sill (0.6777ms)
-✔ a wall drawn at another angle is shown as traced and never framed, and the framing says how many were left (4.9472ms)
-✔ a scene of stacked floors is framed one floor at a time: each floor's walls stand on that floor, belong to its storey and never join the floor below (3.9773ms)
-✔ a window or door head on an upper floor is measured from that floor, not from the ground (0.5688ms)
-✔ a framed scene visibly contains both top members and alternating noggings linked to the original plan (2.7901ms)
-✔ a merged wall run keeps every contributing source wall reference on each generated member (2.1201ms)
-✔ a counted result with omitted geometry is refused instead of shown as an incomplete frame (0.8341ms)
-✔ a sheet with more walls than one framing request can carry is refused in plain words, before anything is sent (0.6312ms)
-✔ when no wall can be framed the message carries the engine's reason for each refusal, not just the fact (0.5333ms)
-✔ the over-limit message explains a plan line that counts more walls than the largest stud-size group (0.1845ms)
-✖ an opening whose head and lintel are taller than the wall is never sent: the wall is framed either side of it and the opening is named, with no refusal (no HTTP 422) (3.5953ms)
-✖ the browser's lintel table is the engine's: every row, the depth past the table, and the depth picked at and around each span (0.8355ms)
-✖ a wall divided at a tall opening keeps each corner, junction and other opening on the part it falls in, and a side with under 100 mm of wall is said, not framed (0.7966ms)
-✔ when no wall can be framed the error is the final kind, so the screen can leave out a Retry that cannot help (0.4119ms)
-ℹ tests 17
-ℹ suites 0
-ℹ pass 14
-ℹ fail 3
-ℹ cancelled 0
-ℹ skipped 0
-ℹ todo 0
-ℹ duration_ms 221.9454
+ok source-building contract accepts every generated timber-member category (8.4916ms)
+ok the traced run keeps the source page and builds requests with the fixed framing rules (1.2817ms)
+ok an opening the trace sized from its tag is framed with that head and sill (7.9383ms)
+ok a window sill the framing rules cannot take is raised to 300 mm, and an opening with no tag keeps the head the trace assumed and no sill (0.6777ms)
+ok a wall drawn at another angle is shown as traced and never framed, and the framing says how many were left (4.9472ms)
+ok a scene of stacked floors is framed one floor at a time: each floor's walls stand on that floor, belong to its storey and never join the floor below (3.9773ms)
+ok a window or door head on an upper floor is measured from that floor, not from the ground (0.5688ms)
+ok a framed scene visibly contains both top members and alternating noggings linked to the original plan (2.7901ms)
+ok a merged wall run keeps every contributing source wall reference on each generated member (2.1201ms)
+ok a counted result with omitted geometry is refused instead of shown as an incomplete frame (0.8341ms)
+ok a sheet with more walls than one framing request can carry is refused in plain words, before anything is sent (0.6312ms)
+ok when no wall can be framed the message carries the engine's reason for each refusal, not just the fact (0.5333ms)
+ok the over-limit message explains a plan line that counts more walls than the largest stud-size group (0.1845ms)
+not ok an opening whose head and lintel are taller than the wall is never sent: the wall is framed either side of it and the opening is named, with no refusal (no HTTP 422) (3.5953ms)
+not ok the browser's lintel table is the engine's: every row, the depth past the table, and the depth picked at and around each span (0.8355ms)
+not ok a wall divided at a tall opening keeps each corner, junction and other opening on the part it falls in, and a side with under 100 mm of wall is said, not framed (0.7966ms)
+ok when no wall can be framed the error is the final kind, so the screen can leave out a Retry that cannot help (0.4119ms)
+# tests 17
+# suites 0
+# pass 14
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 221.9454
 
-✖ failing tests:
+not ok failing tests:
 
 test at src\studio\traceFraming.test.ts:414:1
-✖ an opening whose head and lintel are taller than the wall is never sent: the wall is framed either side of it and the opening is named, with no refusal (no HTTP 422) (3.5953ms)
+not ok an opening whose head and lintel are taller than the wall is never sent: the wall is framed either side of it and the opening is named, with no refusal (no HTTP 422) (3.5953ms)
   AssertionError [ERR_ASSERTION]: The input did not match the regular expression /290 mm lintel/. Input:
   
   'Opening "30-30roller door" (opening-roller, 3 m wide) in Wall run 1 was not framed through: its head is 2600 mm and the 240 mm lintel a 3 m opening takes would reach 2840 mm, above the 2565 mm studs of the 2700 mm wall. The wall is framed either side of it (17 parts on one side and 25 on the other); the wall height and the roof stay as traced.'
@@ -44,7 +44,7 @@ test at src\studio\traceFraming.test.ts:414:1
   }
 
 test at src\studio\traceFraming.test.ts:463:1
-✖ the browser's lintel table is the engine's: every row, the depth past the table, and the depth picked at and around each span (0.8355ms)
+not ok the browser's lintel table is the engine's: every row, the depth past the table, and the depth picked at and around each span (0.8355ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
   + actual - expected
   ... Skipped lines
@@ -80,7 +80,7 @@ test at src\studio\traceFraming.test.ts:463:1
   }
 
 test at src\studio\traceFraming.test.ts:470:1
-✖ a wall divided at a tall opening keeps each corner, junction and other opening on the part it falls in, and a side with under 100 mm of wall is said, not framed (0.7966ms)
+not ok a wall divided at a tall opening keeps each corner, junction and other opening on the part it falls in, and a side with under 100 mm of wall is said, not framed (0.7966ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
   + actual - expected
   
