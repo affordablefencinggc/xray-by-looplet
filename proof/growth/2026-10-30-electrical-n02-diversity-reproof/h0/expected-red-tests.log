@@ -1,0 +1,440 @@
+TAP version 13
+# file:///C:/repos/xray-engine-codex-b-n13/src/studio/industries/electrical/electricalForm.test.ts:9
+#   createEmptyElectricalControlsIoEntry,
+#   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module './electricalForm.ts' does not provide an export named 'createEmptyElectricalControlsIoEntry'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:327:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:431:5)
+#     at async node:internal/modules/esm/loader:643:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.19.0
+# Subtest: src\\studio\\industries\\electrical\\electricalForm.test.ts
+not ok 1 - src\\studio\\industries\\electrical\\electricalForm.test.ts
+  ---
+  duration_ms: 356.9208
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-b-n13\\src\\studio\\industries\\electrical\\electricalForm.test.ts:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: each known electrical issue reads as one plain sentence naming what to look at
+ok 2 - each known electrical issue reads as one plain sentence naming what to look at
+  ---
+  duration_ms: 0.9334
+  type: 'test'
+  ...
+# Subtest: phase imbalance issue names the board, phases, user threshold, source and exact way
+not ok 3 - phase imbalance issue names the board, phases, user threshold, source and exact way
+  ---
+  duration_ms: 1.2815
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-b-n13\\src\\studio\\industries\\electrical\\electricalIssueText.test.ts:17:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'phase-imbalance-exceeds-threshold (boardId: DB-1, heaviestPhase: L1, lightestPhase: L2, imbalancePercent: 66.666, thresholdPercent: 20, thresholdSourceReference: Synthetic balance schedule, revision A, wayReferences: [object Object])'
+    - 'Board DB-1: the connected-load imbalance is 66.7%, with L1 heaviest and L2 lightest, above your 20% threshold from Synthetic balance schedule, revision A; check DB-1 way 1 (circuit C1).'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Board DB-1: the connected-load imbalance is 66.7%, with L1 heaviest and L2 lightest, above your 20% threshold from Synthetic balance schedule, revision A; check DB-1 way 1 (circuit C1).'
+  actual: 'phase-imbalance-exceeds-threshold (boardId: DB-1, heaviestPhase: L1, lightestPhase: L2, imbalancePercent: 66.666, thresholdPercent: 20, thresholdSourceReference: Synthetic balance schedule, revision A, wayReferences: [object Object])'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-n13/src/studio/industries/electrical/electricalIssueText.test.ts:18:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: controls I/O findings name the supplied identifiers and sources
+not ok 4 - controls I/O findings name the supplied identifiers and sources
+  ---
+  duration_ms: 0.3044
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-b-n13\\src\\studio\\industries\\electrical\\electricalIssueText.test.ts:30:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'incomplete-control-tag-mapping (tag: AI-101, missingFields: terminal,channel, sourceReference: Schedule A, row 2)'
+    - 'Tag AI-101 needs terminal, channel before its mapping is complete. Source: Schedule A, row 2.'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Tag AI-101 needs terminal, channel before its mapping is complete. Source: Schedule A, row 2.'
+  actual: 'incomplete-control-tag-mapping (tag: AI-101, missingFields: terminal,channel, sourceReference: Schedule A, row 2)'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-n13/src/studio/industries/electrical/electricalIssueText.test.ts:31:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: telecom findings name the unresolved identifiers and supplied sources
+not ok 5 - telecom findings name the unresolved identifiers and supplied sources
+  ---
+  duration_ms: 0.2454
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-b-n13\\src\\studio\\industries\\electrical\\electricalIssueText.test.ts:39:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'incomplete-telecom-port (portId: P-1, missingFields: deviceId, sourceReference: ports.csv, line 3)'
+    - 'Port P-1 needs deviceId before it can be traced. Source: ports.csv, line 3.'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Port P-1 needs deviceId before it can be traced. Source: ports.csv, line 3.'
+  actual: 'incomplete-telecom-port (portId: P-1, missingFields: deviceId, sourceReference: ports.csv, line 3)'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-n13/src/studio/industries/electrical/electricalIssueText.test.ts:40:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: security schedule findings name supplied device identifiers and sources
+not ok 6 - security schedule findings name supplied device identifiers and sources
+  ---
+  duration_ms: 0.1887
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-b-n13\\src\\studio\\industries\\electrical\\electricalIssueText.test.ts:53:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'incomplete-security-coverage (deviceId: CAM-01, missingFields: area,sourceReference, sourceReference: Plan A, line 4)'
+    - 'Device CAM-01 needs area, sourceReference before its supplied record is complete. Source: Plan A, line 4.'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Device CAM-01 needs area, sourceReference before its supplied record is complete. Source: Plan A, line 4.'
+  actual: 'incomplete-security-coverage (deviceId: CAM-01, missingFields: area,sourceReference, sourceReference: Plan A, line 4)'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-n13/src/studio/industries/electrical/electricalIssueText.test.ts:54:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: the lighting issues read as plain sentences too
+ok 7 - the lighting issues read as plain sentences too
+  ---
+  duration_ms: 0.1744
+  type: 'test'
+  ...
+# Subtest: the protection issues read as plain sentences too
+not ok 8 - the protection issues read as plain sentences too
+  ---
+  duration_ms: 0.2126
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-b-n13\\src\\studio\\industries\\electrical\\electricalIssueText.test.ts:65:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'fault-assumption-set-not-recorded'
+    - 'No revisioned fault assumption set is attached. Add the supplied set id, revision and source reference before treating this comparison as version-bound.'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'No revisioned fault assumption set is attached. Add the supplied set id, revision and source reference before treating this comparison as version-bound.'
+  actual: 'fault-assumption-set-not-recorded'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-n13/src/studio/industries/electrical/electricalIssueText.test.ts:66:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: the earthing issues read as plain sentences too
+not ok 9 - the earthing issues read as plain sentences too
+  ---
+  duration_ms: 0.2403
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-b-n13\\src\\studio\\industries\\electrical\\electricalIssueText.test.ts:80:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'duplicate-conductor-id (conductorId: CPC-1)'
+    - 'Conductor CPC-1 is listed more than once. Only the first entry is linked.'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Conductor CPC-1 is listed more than once. Only the first entry is linked.'
+  actual: 'duplicate-conductor-id (conductorId: CPC-1)'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-n13/src/studio/industries/electrical/electricalIssueText.test.ts:89:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: the test record issues read as plain sentences too
+ok 10 - the test record issues read as plain sentences too
+  ---
+  duration_ms: 0.1505
+  type: 'test'
+  ...
+# Subtest: the solar, battery and charging issues read as plain sentences too
+not ok 11 - the solar, battery and charging issues read as plain sentences too
+  ---
+  duration_ms: 0.2192
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-b-n13\\src\\studio\\industries\\electrical\\electricalIssueText.test.ts:107:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'String S1: 600 V at the coldest temperature is above the inverter maximum of 600 V.'
+    - 'String S1: 600.0012 V at the coldest temperature is above the inverter maximum of 600 V.'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'String S1: 600.0012 V at the coldest temperature is above the inverter maximum of 600 V.'
+  actual: 'String S1: 600 V at the coldest temperature is above the inverter maximum of 600 V.'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-n13/src/studio/industries/electrical/electricalIssueText.test.ts:114:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: a way used twice still reads sensibly when the circuit list is missing
+ok 12 - a way used twice still reads sensibly when the circuit list is missing
+  ---
+  duration_ms: 0.0792
+  type: 'test'
+  ...
+# Subtest: an issue this does not know is still shown by its kind and fields, never hidden or blank
+ok 13 - an issue this does not know is still shown by its kind and fields, never hidden or blank
+  ---
+  duration_ms: 0.0575
+  type: 'test'
+  ...
+# Subtest: no known sentence contains raw JSON or the issue kind
+ok 14 - no known sentence contains raw JSON or the issue kind
+  ---
+  duration_ms: 0.1288
+  type: 'test'
+  ...
+# Subtest: each circuit-to-board join issue reads as one plain sentence
+ok 15 - each circuit-to-board join issue reads as one plain sentence
+  ---
+  duration_ms: 0.0631
+  type: 'test'
+  ...
+# Subtest: each circuit identity issue reads as one plain sentence
+not ok 16 - each circuit identity issue reads as one plain sentence
+  ---
+  duration_ms: 0.1131
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-b-n13\\src\\studio\\industries\\electrical\\electricalIssueText.test.ts:145:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'E-01 mentions circuit C9, which is not in the circuit list.'
+    - 'E-01 mentions circuit C9, which is not in the circuit list. Source: Imported from stale.csv, line 8.'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'E-01 mentions circuit C9, which is not in the circuit list. Source: Imported from stale.csv, line 8.'
+  actual: 'E-01 mentions circuit C9, which is not in the circuit list.'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-n13/src/studio/industries/electrical/electricalIssueText.test.ts:148:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: phase reconciliation issues name the circuit, board, way and phase in one sentence
+ok 17 - phase reconciliation issues name the circuit, board, way and phase in one sentence
+  ---
+  duration_ms: 0.0508
+  type: 'test'
+  ...
+# Subtest: instrumentation schedule findings read as actionable sentences
+not ok 18 - instrumentation schedule findings read as actionable sentences
+  ---
+  duration_ms: 0.1374
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-b-n13\\src\\studio\\industries\\electrical\\electricalIssueText.test.ts:170:1'
+  failureType: 'testCodeFailure'
+  error: 'incomplete-instrumentation-tag: incomplete-instrumentation-tag (tagId: LT-101, missingFields: device, sourceReference: Synthetic list, row 2)'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-n13/src/studio/industries/electrical/electricalIssueText.test.ts:188:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: a reused controls terminal identifies its device, terminal, mappings, sources and next step
+not ok 19 - a reused controls terminal identifies its device, terminal, mappings, sources and next step
+  ---
+  duration_ms: 0.1099
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-b-n13\\src\\studio\\industries\\electrical\\electricalIssueText.test.ts:192:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'duplicate-control-terminal (device: PLC-SYN-1, terminal: TB-SYN-1, tags: AI-101,AI-102, channels: AI-SYN-01,AI-SYN-02, sourceReferences: Synthetic I/O table, row 2,Synthetic I/O table, row 3)'
+    - 'Device PLC-SYN-1 terminal TB-SYN-1 is mapped more than once to tags AI-101, AI-102 on channels AI-SYN-01, AI-SYN-02 in Synthetic I/O table, row 2; Synthetic I/O table, row 3. Check the supplied mapping.'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Device PLC-SYN-1 terminal TB-SYN-1 is mapped more than once to tags AI-101, AI-102 on channels AI-SYN-01, AI-SYN-02 in Synthetic I/O table, row 2; Synthetic I/O table, row 3. Check the supplied mapping.'
+  actual: 'duplicate-control-terminal (device: PLC-SYN-1, terminal: TB-SYN-1, tags: AI-101,AI-102, channels: AI-SYN-01,AI-SYN-02, sourceReferences: Synthetic I/O table, row 2,Synthetic I/O table, row 3)'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-n13/src/studio/industries/electrical/electricalIssueText.test.ts:193:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# file:///C:/repos/xray-engine-codex-b-n13/src/studio/industries/electrical/loadSchedule.test.ts:3
+# import { calculateLoadScheduleDraft, estimateElectricalLoadCurrent } from "./loadSchedule.ts";
+#                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module './loadSchedule.ts' does not provide an export named 'estimateElectricalLoadCurrent'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:327:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:431:5)
+#     at async node:internal/modules/esm/loader:643:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.19.0
+# Subtest: src\\studio\\industries\\electrical\\loadSchedule.test.ts
+not ok 3 - src\\studio\\industries\\electrical\\loadSchedule.test.ts
+  ---
+  duration_ms: 133.7285
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-b-n13\\src\\studio\\industries\\electrical\\loadSchedule.test.ts:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: N-02/N-07: a well-formed file becomes one load and one way per row, each value sourced to its file and line
+ok 21 - N-02/N-07: a well-formed file becomes one load and one way per row, each value sourced to its file and line
+  ---
+  duration_ms: 1.5374
+  type: 'test'
+  ...
+# Subtest: N-02/N-07: a blank, Unknown, zero or non-numeric load or way is refused by line and never read as zero
+ok 22 - N-02/N-07: a blank, Unknown, zero or non-numeric load or way is refused by line and never read as zero
+  ---
+  duration_ms: 0.4314
+  type: 'test'
+  ...
+# Subtest: N-02/N-07: a diversity is blank (not supplied) or a plain number above zero, never guessed
+ok 23 - N-02/N-07: a diversity is blank (not supplied) or a plain number above zero, never guessed
+  ---
+  duration_ms: 0.2219
+  type: 'test'
+  ...
+# Subtest: N-02/N-07: blank names, field counts and header problems are named by line, and there is no alias for a column
+ok 24 - N-02/N-07: blank names, field counts and header problems are named by line, and there is no alias for a column
+  ---
+  duration_ms: 0.2318
+  type: 'test'
+  ...
+# Subtest: N-02/N-07: the same file again is refused, and the list and size limits hold
+ok 25 - N-02/N-07: the same file again is refused, and the list and size limits hold
+  ---
+  duration_ms: 9.6159
+  type: 'test'
+  ...
+# Subtest: N-02/N-07: imported rows are judged by the same schedules and join as typed rows, with identical issue lists
+ok 26 - N-02/N-07: imported rows are judged by the same schedules and join as typed rows, with identical issue lists
+  ---
+  duration_ms: 7.0719
+  type: 'test'
+  ...
+# Subtest: an old load CSV imports phases as not stated and never guesses them
+ok 27 - an old load CSV imports phases as not stated and never guesses them
+  ---
+  duration_ms: 0.1118
+  type: 'test'
+  ...
+# Subtest: new load CSV columns retain the circuit phase, way phase, equipment revision and both source references
+ok 28 - new load CSV columns retain the circuit phase, way phase, equipment revision and both source references
+  ---
+  duration_ms: 0.1339
+  type: 'test'
+  ...
+# Subtest: invalid phase and incomplete equipment rows are refused all or nothing with their line
+ok 29 - invalid phase and incomplete equipment rows are refused all or nothing with their line
+  ---
+  duration_ms: 0.2074
+  type: 'test'
+  ...
+# Subtest: two distinct pasted load CSVs receive different source names and both import
+ok 30 - two distinct pasted load CSVs receive different source names and both import
+  ---
+  duration_ms: 0.3124
+  type: 'test'
+  ...
+# Subtest: pasted CSV batches skip names already present in imported source references
+ok 31 - pasted CSV batches skip names already present in imported source references
+  ---
+  duration_ms: 0.0852
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 19
+# fail 12
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 423.543

@@ -1,0 +1,14 @@
+I-07 final delivery expiry evidence
+Code under review: 618394d131c77f08f407de4282e641a8ba9e4096
+Branch tip when this expiry evidence was recorded: 2401bb827f5d0b3e1292c4bcb2c76480385e143b
+Command: node scripts/proof-expiry.mjs
+Exit: 1
+X-07  expired   changed since 07a71cc8: src/studio/architect/architect.css
+R-02  expired   changed since 4f839ef2: src/studio/architect/architect.css
+18 verified rows: 16 current, 2 expired, 0 unpinned. 40 partial rows with a pinned proof: 2 fresh, 38 stale (they still say partial; what they were proved against has moved).
+Command: node scripts/proof-expiry.mjs --register
+Exit: 1
+Ticked rows outside the pricing-rows package (judged from the code commit and files their register text names):
+51 ticked rows outside the pricing-rows package: 51 current, 0 expired (a file they list changed since their proof: the behaviour may be fine, the proof is not current), 0 name no code commit, 0 list no files, 0 name a commit this repository does not have.
+Interpretation: the strict command exit remains 1 because the default verified-row summary has two expired pins. X-07 and R-02 unchanged harnesses were rerun and passed at the code pin above; their proof packages contain the repin instructions for the chief.
+The register scan itself reports 51/51 ticked rows current, 0 expired.

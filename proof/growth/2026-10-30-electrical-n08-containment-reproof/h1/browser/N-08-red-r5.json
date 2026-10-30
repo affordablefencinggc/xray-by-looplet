@@ -1,0 +1,207 @@
+{
+  "schema": "xray.electrical.n08-containment-browser/v2",
+  "mode": "red",
+  "result": "EXPECTED RED: the current integration route provider is scoped to an empty route list",
+  "startedAt": "2026-10-29T19:04:16.711Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "branch": "feature/electrical-n08-containment-reproof",
+    "headCommit": "5be54206920077775001420885303a06a025c9ab",
+    "sourceBlobCommit": "5be54206920077775001420885303a06a025c9ab",
+    "sourceFilesMatchPinnedBlobs": false,
+    "redMutation": "The measured-plan-route context receives routes: [] in one source file; all other current integration blobs remain unchanged.",
+    "files": [
+      {
+        "path": "src/studio/industries/quantity-surveying/QsMeasuredGeometryScope.tsx",
+        "workingSha256": "9dfb588bb611fb09f23a57cfd0afaf8946ebbfaecf037f66733b45ba147d6ef8",
+        "currentIntegrationBlobSha256": "83d88f737abbcc6749695f393cdab778b3ed6e015c5970ebe55485fcd8816907",
+        "redMutationSha256": "9dfb588bb611fb09f23a57cfd0afaf8946ebbfaecf037f66733b45ba147d6ef8",
+        "blobCommit": "5be54206920077775001420885303a06a025c9ab"
+      }
+    ]
+  },
+  "input": "Synthetic calibrated plan PDF, route points, cable diameter, usable tray area, fill maximum, and clearance values only.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "runDir": "h1/runs-red-r5/desktop-1280x800",
+      "runner": {
+        "verdict": "PASS",
+        "launcherVerdict": "PASS",
+        "sourceCommitSha": "5be54206920077775001420885303a06a025c9ab",
+        "sourceTreeClean": false,
+        "plannedOperations": 60,
+        "completedOperations": 60,
+        "elapsedMs": 6616.231400000001,
+        "browserErrors": []
+      },
+      "mva": [
+        {
+          "device": "phone",
+          "viewportWidth": 390,
+          "documentWidth": 390,
+          "bodyWidth": 390,
+          "horizontalOverflow": 0,
+          "workspaceAccess": "read-only",
+          "workspaceHeading": "Project is currently open in another window (Read-Only Mode)",
+          "workspaceStatus": "Editing tools stay closed in this window.",
+          "containmentTables": 0,
+          "routeSource": false,
+          "calculatedFill": false,
+          "calculatedClearance": false
+        },
+        {
+          "device": "tablet",
+          "viewportWidth": 820,
+          "documentWidth": 820,
+          "bodyWidth": 820,
+          "horizontalOverflow": 0,
+          "workspaceAccess": "read-only",
+          "workspaceHeading": "Project is currently open in another window (Read-Only Mode)",
+          "workspaceStatus": "Editing tools stay closed in this window.",
+          "containmentTables": 0,
+          "routeSource": false,
+          "calculatedFill": false,
+          "calculatedClearance": false
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "01-measured-plan-route.png",
+          "bytes": 119713,
+          "sha256": "9da8d123a35a9d270bad92ae7283502905dc1162b76bbc188c6ac52e5e49a430"
+        },
+        {
+          "file": "02-baseline-no-plan-link.png",
+          "bytes": 125898,
+          "sha256": "073012a018a51e2b9093503be849b83dcabfe3e93fee68797888af3b22243389"
+        },
+        {
+          "file": "04-mva-phone-390x844.png",
+          "bytes": 116924,
+          "sha256": "362396a7c6cf823178896d66c1534fc817a88d5807a151f984dbf054b36de0b6"
+        },
+        {
+          "file": "05-mva-tablet-820x1180.png",
+          "bytes": 97232,
+          "sha256": "ce0bca93d5996611c4d10d3765ce75656d03cc9aee3433aef6207999a38bea18"
+        }
+      ],
+      "sourceHashes": {
+        "fast-cdp.mjs": "3c4c1b00f32d589fa2fe2808315edf5c45977d3091ec37b240fb2aa5cc201930",
+        "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+        "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+        "scenario:desktop-1280x800-red-r5.scenario.json": "0503ebab3fd2926ebccdffadcc97ee3fbfa642eb1d8b7ca71fadb77f6cbcf3ca"
+      }
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "runDir": "h1/runs-red-r5/tablet-834x1112",
+      "runner": {
+        "verdict": "PASS",
+        "launcherVerdict": "PASS",
+        "sourceCommitSha": "5be54206920077775001420885303a06a025c9ab",
+        "sourceTreeClean": false,
+        "plannedOperations": 55,
+        "completedOperations": 55,
+        "elapsedMs": 7313.0192,
+        "browserErrors": []
+      },
+      "mva": [],
+      "screenshots": [
+        {
+          "file": "01-measured-plan-route.png",
+          "bytes": 71321,
+          "sha256": "c925372ec6912f58262c2d94830dfc59ea9952d096aa5ff897acb56273936d25"
+        },
+        {
+          "file": "02-baseline-no-plan-link.png",
+          "bytes": 86428,
+          "sha256": "4bdd267b571cd670f91672fe6717e86a65644c660edd8aae4162b0016ffa15ac"
+        }
+      ],
+      "sourceHashes": {
+        "fast-cdp.mjs": "3c4c1b00f32d589fa2fe2808315edf5c45977d3091ec37b240fb2aa5cc201930",
+        "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+        "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+        "scenario:tablet-834x1112-red-r5.scenario.json": "a0d05c177bb6e846ec29071348d44539b0ca8e347d8dc7646d0e093af9ffe766"
+      }
+    }
+  ],
+  "browserErrors": [],
+  "screenshots": [
+    {
+      "run": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "file": "01-measured-plan-route.png",
+      "bytes": 119713,
+      "sha256": "9da8d123a35a9d270bad92ae7283502905dc1162b76bbc188c6ac52e5e49a430"
+    },
+    {
+      "run": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "file": "02-baseline-no-plan-link.png",
+      "bytes": 125898,
+      "sha256": "073012a018a51e2b9093503be849b83dcabfe3e93fee68797888af3b22243389"
+    },
+    {
+      "run": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "file": "04-mva-phone-390x844.png",
+      "bytes": 116924,
+      "sha256": "362396a7c6cf823178896d66c1534fc817a88d5807a151f984dbf054b36de0b6"
+    },
+    {
+      "run": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "file": "05-mva-tablet-820x1180.png",
+      "bytes": 97232,
+      "sha256": "ce0bca93d5996611c4d10d3765ce75656d03cc9aee3433aef6207999a38bea18"
+    },
+    {
+      "run": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "file": "01-measured-plan-route.png",
+      "bytes": 71321,
+      "sha256": "c925372ec6912f58262c2d94830dfc59ea9952d096aa5ff897acb56273936d25"
+    },
+    {
+      "run": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "file": "02-baseline-no-plan-link.png",
+      "bytes": 86428,
+      "sha256": "4bdd267b571cd670f91672fe6717e86a65644c660edd8aae4162b0016ffa15ac"
+    }
+  ],
+  "limits": [
+    "This proves a synthetic browser journey and arithmetic against supplied inputs only.",
+    "It does not check installed obstructions, supports, bend radius, licensed standards, safe design, or qualified review."
+  ]
+}

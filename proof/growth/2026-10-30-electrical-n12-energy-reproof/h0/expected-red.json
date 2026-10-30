@@ -1,0 +1,48 @@
+{
+  "schema": "xray.n12-integration-expected-red/v2",
+  "currentIntegrationPin": "b614b730c6094de2b12fa9868b89c87b63eecc19",
+  "temporarySourceBaseline": "6ae725d7df36eda02d2f30e1fa6071bdd59c6234",
+  "sourcePaths": [
+    "src/studio/industries/electrical/energySystemCheck.ts",
+    "src/studio/industries/electrical/electricalIssueText.ts"
+  ],
+  "testRuns": [
+    {
+      "name": "N-12 calculation tests",
+      "command": "node --experimental-strip-types --test src/studio/industries/electrical/energySystemCheck.test.ts",
+      "exitCode": 1
+    },
+    {
+      "name": "N-12 solar issue wording test",
+      "command": "node --experimental-strip-types --test --test-name-pattern solar, battery and charging issues read as plain sentences too src/studio/industries/electrical/electricalIssueText.test.ts",
+      "exitCode": 1
+    }
+  ],
+  "failCounts": [
+    2,
+    1
+  ],
+  "expectedRed": true,
+  "sourceFilesRestoredByteForByte": true,
+  "before": [
+    {
+      "path": "src/studio/industries/electrical/energySystemCheck.ts",
+      "workingSha256": "8b16e5e67fcf2bacc4303f65933fa6af1acb13c2392caeb271e122146be1fd4c"
+    },
+    {
+      "path": "src/studio/industries/electrical/electricalIssueText.ts",
+      "workingSha256": "4481b16a98a7a0781d6624ea9fc26fc210f73a4e05ca168e82665cf7074cf9cb"
+    }
+  ],
+  "after": [
+    {
+      "path": "src/studio/industries/electrical/energySystemCheck.ts",
+      "workingSha256": "8b16e5e67fcf2bacc4303f65933fa6af1acb13c2392caeb271e122146be1fd4c"
+    },
+    {
+      "path": "src/studio/industries/electrical/electricalIssueText.ts",
+      "workingSha256": "4481b16a98a7a0781d6624ea9fc26fc210f73a4e05ca168e82665cf7074cf9cb"
+    }
+  ],
+  "log": "proof/growth/2026-10-30-electrical-n12-energy-reproof/h0/expected-red.log"
+}

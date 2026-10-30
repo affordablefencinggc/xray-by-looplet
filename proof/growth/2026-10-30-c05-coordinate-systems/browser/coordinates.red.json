@@ -1,0 +1,2897 @@
+{
+  "schema": "xray.c05-coordinate-systems.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "expect-red",
+  "startedAt": "2026-10-29T22:49:11.660Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "dce2f90779468d2f7d65b7e90329fa5394191c68",
+    "subject": "fix(C-06, C-05, C-01, C-02): a panel's last message is shown only while the design is the revision it was made against, so an Undo or an import leaves no message that is no longer true (it stood in my own captures: Layer shown under a hidden layer)",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/readout",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "readout",
+          "break": "the world northing runs the wrong way: north is added to y instead of taken from it",
+          "checks": [
+            {
+              "name": "before anything is set the status bar reads the design only, as it always has",
+              "ok": true,
+              "detail": {
+                "design": "X 0.0 · Y 0.0 mm",
+                "world": null,
+                "local": null,
+                "designN": [
+                  0,
+                  0
+                ],
+                "worldN": null,
+                "localN": null
+              }
+            },
+            {
+              "name": "the project origin is set and saved as typed, in metres",
+              "ok": true,
+              "detail": {
+                "project": {
+                  "easting": 503210.5,
+                  "northing": 6945120.25,
+                  "height": 12.5
+                },
+                "local": []
+              }
+            },
+            {
+              "name": "the panel says so",
+              "ok": true,
+              "detail": "Coordinates · project origin E 503210.5 N 6945120.25 · 0 local origins"
+            },
+            {
+              "name": "Grid A is saved at X 1200, Y 3400 mm with its axis turned 30 degrees",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "61b47a29-fabe-4412-a095-a63d53b6f1f6",
+                  "name": "Grid A",
+                  "x": 1200,
+                  "y": 3400,
+                  "rotation": 30
+                }
+              ]
+            },
+            {
+              "name": "at the corner (9000, 0) the design reads exactly that",
+              "ok": true,
+              "detail": "X 9000.0 · Y 0.0 mm"
+            },
+            {
+              "name": "the world reads E 503219.500 N 6945120.250 to a millimetre (1e-3 m)",
+              "ok": true,
+              "detail": "World: E 503219.500 · N 6945120.250 m"
+            },
+            {
+              "name": "Grid A reads U 8455.0 V -955.5 mm to the 0.1 mm the bar shows",
+              "ok": true,
+              "detail": "Grid A: U 8455.0 · V -955.5 mm"
+            },
+            {
+              "name": "at the corner (9000, 6000) the design reads exactly that",
+              "ok": true,
+              "detail": "X 9000.0 · Y 6000.0 mm"
+            },
+            {
+              "name": "the world reads E 503219.500 N 6945114.250 to a millimetre (1e-3 m)",
+              "ok": false,
+              "detail": "World: E 503219.500 · N 6945126.250 m"
+            },
+            {
+              "name": "Grid A reads U 5455.0 V -6151.7 mm to the 0.1 mm the bar shows",
+              "ok": true,
+              "detail": "Grid A: U 5455.0 · V -6151.7 mm"
+            },
+            {
+              "name": "at the corner (0, 6000) the design reads exactly that",
+              "ok": true,
+              "detail": "X 0.0 · Y 6000.0 mm"
+            },
+            {
+              "name": "the world reads E 503210.500 N 6945114.250 to a millimetre (1e-3 m)",
+              "ok": false,
+              "detail": "World: E 503210.500 · N 6945126.250 m"
+            },
+            {
+              "name": "Grid A reads U -2339.2 V -1651.7 mm to the 0.1 mm the bar shows",
+              "ok": true,
+              "detail": "Grid A: U -2339.2 · V -1651.7 mm"
+            },
+            {
+              "name": "at the corner (6000, 0) the design reads exactly that",
+              "ok": true,
+              "detail": "X 6000.0 · Y 0.0 mm"
+            },
+            {
+              "name": "the world reads E 503216.500 N 6945120.250 to a millimetre (1e-3 m)",
+              "ok": true,
+              "detail": "World: E 503216.500 · N 6945120.250 m"
+            },
+            {
+              "name": "Grid A reads U 5856.9 V 544.5 mm to the 0.1 mm the bar shows",
+              "ok": true,
+              "detail": "Grid A: U 5856.9 · V 544.5 mm"
+            },
+            {
+              "name": "Use cursor moves Grid A to the corner under the cursor, (0, 6000)",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "61b47a29-fabe-4412-a095-a63d53b6f1f6",
+                  "name": "Grid A",
+                  "x": 0,
+                  "y": 6000,
+                  "rotation": 30
+                }
+              ]
+            },
+            {
+              "name": "the cursor on its own origin reads U 0.0 V 0.0",
+              "ok": true,
+              "detail": "Grid A: U 0.0 · V 0.0 mm"
+            },
+            {
+              "name": "and the corner 9000 mm east of it reads along its turned axis: U 7794.2 V -4500.0 mm",
+              "ok": true,
+              "detail": "Grid A: U 7794.2 · V -4500.0 mm"
+            },
+            {
+              "name": "Undo names the step and puts Grid A back where it was",
+              "ok": true,
+              "detail": "Undo: change coordinate systems"
+            },
+            {
+              "name": "a typed Easting that is not a number is refused",
+              "ok": true,
+              "detail": "Easting must be a number."
+            },
+            {
+              "name": "an Easting out of range is refused with the limits",
+              "ok": true,
+              "detail": "Easting must be between -100,000,000 and 100,000,000 metres."
+            },
+            {
+              "name": "a second local origin whose name differs only in case is refused",
+              "ok": true,
+              "detail": "A local origin called \"grid a\" already exists."
+            },
+            {
+              "name": "none of these changed the design",
+              "ok": true
+            },
+            {
+              "name": "after a reload the project origin and Grid A are still there",
+              "ok": true,
+              "detail": "Coordinates · project origin E 503210.5 N 6945120.25 · 1 local origin"
+            },
+            {
+              "name": "and the cursor reads in the three systems again",
+              "ok": true,
+              "detail": {
+                "design": "X 9000.0 · Y 0.0 mm",
+                "world": "World: E 503219.500 · N 6945120.250 m",
+                "local": "Grid A: U 8455.0 · V -955.5 mm",
+                "designN": [
+                  9000,
+                  0
+                ],
+                "worldN": [
+                  503219.5,
+                  6945120.25
+                ],
+                "localN": [
+                  8455,
+                  -955.5
+                ]
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/export",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "export",
+          "break": "a polyline's vertices are written without the project origin",
+          "checks": [
+            {
+              "name": "the section line A-A, design (0, 1800) to (9000, 1800), is written at E 503210.5 N 6945120.25 plus its offset, in millimetres: X 503210500 to 503219500, Y 6945118450",
+              "ok": true,
+              "detail": {
+                "x": [
+                  503210500,
+                  503219500
+                ],
+                "y": [
+                  6945118450,
+                  6945118450
+                ]
+              }
+            },
+            {
+              "name": "its height is the project height, 12.5 m, in millimetres",
+              "ok": true,
+              "detail": [
+                12500,
+                12500
+              ]
+            },
+            {
+              "name": "every wall outline vertex is in world coordinates: X within the design's 0 to 9000 mm of the origin easting, Y within its 0 to 6000 mm of the northing (north up)",
+              "ok": false,
+              "detail": {
+                "count": 15,
+                "x": [
+                  -80,
+                  9080
+                ],
+                "y": [
+                  -6080.000000000001,
+                  80.00000000000091
+                ]
+              }
+            },
+            {
+              "name": "Grid A is a UCS of the file at the world position of the design point (1200, 3400): X 503211700, Y 6945116850",
+              "ok": true,
+              "detail": [
+                "Grid A",
+                "503211700",
+                "6945116850",
+                "12500"
+              ]
+            },
+            {
+              "name": "its x axis is turned 30 degrees (cos 0.8660254, sin 0.5) and its y axis is square to it",
+              "ok": true,
+              "detail": [
+                "0.8660254037844387",
+                "0.49999999999999994",
+                "-0.49999999999999994",
+                "0.8660254037844387"
+              ]
+            },
+            {
+              "name": "the unchanged file restores the design: the project origin, Grid A and every object, as they were",
+              "ok": true,
+              "detail": {
+                "project": {
+                  "easting": 503210.5,
+                  "northing": 6945120.25,
+                  "height": 12.5
+                },
+                "local": [
+                  {
+                    "id": "b05c132a-72a4-4167-ba9d-8812176dde05",
+                    "name": "Grid A",
+                    "x": 1200,
+                    "y": 3400,
+                    "rotation": 30
+                  }
+                ]
+              }
+            },
+            {
+              "name": "the import was a replacement of the whole design, saved as a new revision",
+              "ok": true
+            },
+            {
+              "name": "the panel does not keep what it said before the import (a local origin was added): the import takes its last message away",
+              "ok": true,
+              "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 5. | Section settings are saved on this device for project revision 5."
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/import",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "import",
+          "break": "a drawing brought back to the origin is moved 1 mm too far east: a drift of one millimetre",
+          "checks": [
+            {
+              "name": "the file is read as geometry: no walls, the segments of the file as lines",
+              "ok": true,
+              "detail": {
+                "lines": 247,
+                "expected": 247
+              }
+            },
+            {
+              "name": "it lies beyond the design's kilometre, so it was brought back to the origin and the project origin is where it was, in whole metres: E 503209 N 6945122",
+              "ok": true,
+              "detail": {
+                "easting": 503209,
+                "northing": 6945122,
+                "height": 0
+              }
+            },
+            {
+              "name": "the design's own numbers are small again: every line end within 12 metres of the origin",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "04c44f64-ce0b-4e26-8395-cbf33b10a598",
+                  "revision": 1,
+                  "layerId": "b7fce234-e87b-4a06-acb0-a23a5ba24407",
+                  "a": [
+                    1001,
+                    2000
+                  ],
+                  "b": [
+                    1501,
+                    3000
+                  ],
+                  "levelId": "a7153fdb-b6cb-4a25-a50c-525e7cebe413"
+                },
+                {
+                  "id": "61241fd0-b256-4462-9777-b3d7c75bc609",
+                  "revision": 1,
+                  "a": [
+                    1501,
+                    1750
+                  ],
+                  "b": [
+                    10501,
+                    1750
+                  ],
+                  "levelId": "a7153fdb-b6cb-4a25-a50c-525e7cebe413"
+                }
+              ]
+            },
+            {
+              "name": "every segment of the file is a line at the same world position, to 1e-6 m (1e-3 mm in the file's millimetres)",
+              "ok": false,
+              "detail": [
+                [
+                  [
+                    503210000,
+                    6945120000
+                  ],
+                  [
+                    503210500,
+                    6945119000
+                  ]
+                ],
+                [
+                  [
+                    503210500,
+                    6945120250
+                  ],
+                  [
+                    503219500,
+                    6945120250
+                  ]
+                ],
+                [
+                  [
+                    503219500,
+                    6945120250
+                  ],
+                  [
+                    503219500,
+                    6945114250
+                  ]
+                ]
+              ]
+            },
+            {
+              "name": "the line added in CAD is on the layer of its name, NEW, and where the file put it",
+              "ok": false
+            },
+            {
+              "name": "both UCS of the file are local origins, with the names they had",
+              "ok": true,
+              "detail": [
+                "Grid A",
+                "Slab corner"
+              ]
+            },
+            {
+              "name": "Grid A is at the same world position, to 1e-6 m, and its axis at the same angle, to 1e-9 degrees",
+              "ok": false,
+              "detail": {
+                "was": [
+                  503211.7,
+                  6945116.85,
+                  30
+                ],
+                "now": [
+                  503211.701,
+                  6945116.85,
+                  30
+                ]
+              }
+            },
+            {
+              "name": "Slab corner is at the same world position, to 1e-6 m, and its axis at the same angle, to 1e-9 degrees",
+              "ok": false,
+              "detail": {
+                "was": [
+                  503215.50025,
+                  6945118.2495,
+                  -90
+                ],
+                "now": [
+                  503215.50125,
+                  6945118.2495,
+                  -90
+                ]
+              }
+            },
+            {
+              "name": "the end of the section line A-A is among the imported line ends, at file coordinates (503219500, 6945118450)",
+              "ok": false,
+              "detail": [
+                {
+                  "id": "04c44f64-ce0b-4e26-8395-cbf33b10a598",
+                  "revision": 1,
+                  "layerId": "b7fce234-e87b-4a06-acb0-a23a5ba24407",
+                  "a": [
+                    1001,
+                    2000
+                  ],
+                  "b": [
+                    1501,
+                    3000
+                  ],
+                  "levelId": "a7153fdb-b6cb-4a25-a50c-525e7cebe413"
+                }
+              ]
+            },
+            {
+              "name": "the scenario ran to its end (locator.evaluate: TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator)))",
+              "ok": false
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/readout",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "readout",
+          "break": "the world northing runs the wrong way: north is added to y instead of taken from it",
+          "checks": [
+            {
+              "name": "before anything is set the status bar reads the design only, as it always has",
+              "ok": true,
+              "detail": {
+                "design": "X 0.0 · Y 0.0 mm",
+                "world": null,
+                "local": null,
+                "designN": [
+                  0,
+                  0
+                ],
+                "worldN": null,
+                "localN": null
+              }
+            },
+            {
+              "name": "the project origin is set and saved as typed, in metres",
+              "ok": true,
+              "detail": {
+                "project": {
+                  "easting": 503210.5,
+                  "northing": 6945120.25,
+                  "height": 12.5
+                },
+                "local": []
+              }
+            },
+            {
+              "name": "the panel says so",
+              "ok": true,
+              "detail": "Coordinates · project origin E 503210.5 N 6945120.25 · 0 local origins"
+            },
+            {
+              "name": "Grid A is saved at X 1200, Y 3400 mm with its axis turned 30 degrees",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "1381ff99-1663-4566-b548-9efa0e16bf26",
+                  "name": "Grid A",
+                  "x": 1200,
+                  "y": 3400,
+                  "rotation": 30
+                }
+              ]
+            },
+            {
+              "name": "at the corner (9000, 0) the design reads exactly that",
+              "ok": true,
+              "detail": "X 9000.0 · Y 0.0 mm"
+            },
+            {
+              "name": "the world reads E 503219.500 N 6945120.250 to a millimetre (1e-3 m)",
+              "ok": true,
+              "detail": "World: E 503219.500 · N 6945120.250 m"
+            },
+            {
+              "name": "Grid A reads U 8455.0 V -955.5 mm to the 0.1 mm the bar shows",
+              "ok": true,
+              "detail": "Grid A: U 8455.0 · V -955.5 mm"
+            },
+            {
+              "name": "at the corner (9000, 6000) the design reads exactly that",
+              "ok": true,
+              "detail": "X 9000.0 · Y 6000.0 mm"
+            },
+            {
+              "name": "the world reads E 503219.500 N 6945114.250 to a millimetre (1e-3 m)",
+              "ok": false,
+              "detail": "World: E 503219.500 · N 6945126.250 m"
+            },
+            {
+              "name": "Grid A reads U 5455.0 V -6151.7 mm to the 0.1 mm the bar shows",
+              "ok": true,
+              "detail": "Grid A: U 5455.0 · V -6151.7 mm"
+            },
+            {
+              "name": "at the corner (0, 6000) the design reads exactly that",
+              "ok": true,
+              "detail": "X 0.0 · Y 6000.0 mm"
+            },
+            {
+              "name": "the world reads E 503210.500 N 6945114.250 to a millimetre (1e-3 m)",
+              "ok": false,
+              "detail": "World: E 503210.500 · N 6945126.250 m"
+            },
+            {
+              "name": "Grid A reads U -2339.2 V -1651.7 mm to the 0.1 mm the bar shows",
+              "ok": true,
+              "detail": "Grid A: U -2339.2 · V -1651.7 mm"
+            },
+            {
+              "name": "at the corner (6000, 0) the design reads exactly that",
+              "ok": true,
+              "detail": "X 6000.0 · Y 0.0 mm"
+            },
+            {
+              "name": "the world reads E 503216.500 N 6945120.250 to a millimetre (1e-3 m)",
+              "ok": true,
+              "detail": "World: E 503216.500 · N 6945120.250 m"
+            },
+            {
+              "name": "Grid A reads U 5856.9 V 544.5 mm to the 0.1 mm the bar shows",
+              "ok": true,
+              "detail": "Grid A: U 5856.9 · V 544.5 mm"
+            },
+            {
+              "name": "Use cursor moves Grid A to the corner under the cursor, (0, 6000)",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "1381ff99-1663-4566-b548-9efa0e16bf26",
+                  "name": "Grid A",
+                  "x": 0,
+                  "y": 6000,
+                  "rotation": 30
+                }
+              ]
+            },
+            {
+              "name": "the cursor on its own origin reads U 0.0 V 0.0",
+              "ok": true,
+              "detail": "Grid A: U 0.0 · V 0.0 mm"
+            },
+            {
+              "name": "and the corner 9000 mm east of it reads along its turned axis: U 7794.2 V -4500.0 mm",
+              "ok": true,
+              "detail": "Grid A: U 7794.2 · V -4500.0 mm"
+            },
+            {
+              "name": "Undo names the step and puts Grid A back where it was",
+              "ok": true,
+              "detail": "Undo: change coordinate systems"
+            },
+            {
+              "name": "a typed Easting that is not a number is refused",
+              "ok": true,
+              "detail": "Easting must be a number."
+            },
+            {
+              "name": "an Easting out of range is refused with the limits",
+              "ok": true,
+              "detail": "Easting must be between -100,000,000 and 100,000,000 metres."
+            },
+            {
+              "name": "a second local origin whose name differs only in case is refused",
+              "ok": true,
+              "detail": "A local origin called \"grid a\" already exists."
+            },
+            {
+              "name": "none of these changed the design",
+              "ok": true
+            },
+            {
+              "name": "after a reload the project origin and Grid A are still there",
+              "ok": true,
+              "detail": "Coordinates · project origin E 503210.5 N 6945120.25 · 1 local origin"
+            },
+            {
+              "name": "and the cursor reads in the three systems again",
+              "ok": true,
+              "detail": {
+                "design": "X 9000.0 · Y 0.0 mm",
+                "world": "World: E 503219.500 · N 6945120.250 m",
+                "local": "Grid A: U 8455.0 · V -955.5 mm",
+                "designN": [
+                  9000,
+                  0
+                ],
+                "worldN": [
+                  503219.5,
+                  6945120.25
+                ],
+                "localN": [
+                  8455,
+                  -955.5
+                ]
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/export",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "export",
+          "break": "a polyline's vertices are written without the project origin",
+          "checks": [
+            {
+              "name": "the section line A-A, design (0, 1800) to (9000, 1800), is written at E 503210.5 N 6945120.25 plus its offset, in millimetres: X 503210500 to 503219500, Y 6945118450",
+              "ok": true,
+              "detail": {
+                "x": [
+                  503210500,
+                  503219500
+                ],
+                "y": [
+                  6945118450,
+                  6945118450
+                ]
+              }
+            },
+            {
+              "name": "its height is the project height, 12.5 m, in millimetres",
+              "ok": true,
+              "detail": [
+                12500,
+                12500
+              ]
+            },
+            {
+              "name": "every wall outline vertex is in world coordinates: X within the design's 0 to 9000 mm of the origin easting, Y within its 0 to 6000 mm of the northing (north up)",
+              "ok": false,
+              "detail": {
+                "count": 15,
+                "x": [
+                  -80,
+                  9080
+                ],
+                "y": [
+                  -6080.000000000001,
+                  80.00000000000091
+                ]
+              }
+            },
+            {
+              "name": "Grid A is a UCS of the file at the world position of the design point (1200, 3400): X 503211700, Y 6945116850",
+              "ok": true,
+              "detail": [
+                "Grid A",
+                "503211700",
+                "6945116850",
+                "12500"
+              ]
+            },
+            {
+              "name": "its x axis is turned 30 degrees (cos 0.8660254, sin 0.5) and its y axis is square to it",
+              "ok": true,
+              "detail": [
+                "0.8660254037844387",
+                "0.49999999999999994",
+                "-0.49999999999999994",
+                "0.8660254037844387"
+              ]
+            },
+            {
+              "name": "the unchanged file restores the design: the project origin, Grid A and every object, as they were",
+              "ok": true,
+              "detail": {
+                "project": {
+                  "easting": 503210.5,
+                  "northing": 6945120.25,
+                  "height": 12.5
+                },
+                "local": [
+                  {
+                    "id": "fcf6c791-b732-4114-a2ca-fc0682f5e010",
+                    "name": "Grid A",
+                    "x": 1200,
+                    "y": 3400,
+                    "rotation": 30
+                  }
+                ]
+              }
+            },
+            {
+              "name": "the import was a replacement of the whole design, saved as a new revision",
+              "ok": true
+            },
+            {
+              "name": "the panel does not keep what it said before the import (a local origin was added): the import takes its last message away",
+              "ok": true,
+              "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 5. | Section settings are saved on this device for project revision 5."
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/import",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "import",
+          "break": "a drawing brought back to the origin is moved 1 mm too far east: a drift of one millimetre",
+          "checks": [
+            {
+              "name": "the file is read as geometry: no walls, the segments of the file as lines",
+              "ok": true,
+              "detail": {
+                "lines": 247,
+                "expected": 247
+              }
+            },
+            {
+              "name": "it lies beyond the design's kilometre, so it was brought back to the origin and the project origin is where it was, in whole metres: E 503209 N 6945122",
+              "ok": true,
+              "detail": {
+                "easting": 503209,
+                "northing": 6945122,
+                "height": 0
+              }
+            },
+            {
+              "name": "the design's own numbers are small again: every line end within 12 metres of the origin",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "29f15956-6bd2-41b3-bfdf-294bb658b17d",
+                  "revision": 1,
+                  "layerId": "1870ee5f-2ce5-411e-9b52-0a1047a8e72a",
+                  "a": [
+                    1001,
+                    2000
+                  ],
+                  "b": [
+                    1501,
+                    3000
+                  ],
+                  "levelId": "6f92a4dd-a676-4553-94b7-241476c7e65f"
+                },
+                {
+                  "id": "f267a0a3-3ba6-433c-b2f5-45b5f92e6005",
+                  "revision": 1,
+                  "a": [
+                    1501,
+                    1750
+                  ],
+                  "b": [
+                    10501,
+                    1750
+                  ],
+                  "levelId": "6f92a4dd-a676-4553-94b7-241476c7e65f"
+                }
+              ]
+            },
+            {
+              "name": "every segment of the file is a line at the same world position, to 1e-6 m (1e-3 mm in the file's millimetres)",
+              "ok": false,
+              "detail": [
+                [
+                  [
+                    503210000,
+                    6945120000
+                  ],
+                  [
+                    503210500,
+                    6945119000
+                  ]
+                ],
+                [
+                  [
+                    503210500,
+                    6945120250
+                  ],
+                  [
+                    503219500,
+                    6945120250
+                  ]
+                ],
+                [
+                  [
+                    503219500,
+                    6945120250
+                  ],
+                  [
+                    503219500,
+                    6945114250
+                  ]
+                ]
+              ]
+            },
+            {
+              "name": "the line added in CAD is on the layer of its name, NEW, and where the file put it",
+              "ok": false
+            },
+            {
+              "name": "both UCS of the file are local origins, with the names they had",
+              "ok": true,
+              "detail": [
+                "Grid A",
+                "Slab corner"
+              ]
+            },
+            {
+              "name": "Grid A is at the same world position, to 1e-6 m, and its axis at the same angle, to 1e-9 degrees",
+              "ok": false,
+              "detail": {
+                "was": [
+                  503211.7,
+                  6945116.85,
+                  30
+                ],
+                "now": [
+                  503211.701,
+                  6945116.85,
+                  30
+                ]
+              }
+            },
+            {
+              "name": "Slab corner is at the same world position, to 1e-6 m, and its axis at the same angle, to 1e-9 degrees",
+              "ok": false,
+              "detail": {
+                "was": [
+                  503215.50025,
+                  6945118.2495,
+                  -90
+                ],
+                "now": [
+                  503215.50125,
+                  6945118.2495,
+                  -90
+                ]
+              }
+            },
+            {
+              "name": "the end of the section line A-A is among the imported line ends, at file coordinates (503219500, 6945118450)",
+              "ok": false,
+              "detail": [
+                {
+                  "id": "29f15956-6bd2-41b3-bfdf-294bb658b17d",
+                  "revision": 1,
+                  "layerId": "1870ee5f-2ce5-411e-9b52-0a1047a8e72a",
+                  "a": [
+                    1001,
+                    2000
+                  ],
+                  "b": [
+                    1501,
+                    3000
+                  ],
+                  "levelId": "6f92a4dd-a676-4553-94b7-241476c7e65f"
+                }
+              ]
+            },
+            {
+              "name": "the scenario ran to its end (locator.evaluate: TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator)))",
+              "ok": false
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "file": "runs-red/desktop-1280x800/architect-design-world.dxf",
+      "bytes": 37234,
+      "what": "the DXF of the demonstration design with a project origin and one local origin"
+    },
+    {
+      "file": "runs-red/tablet-834x1112/architect-design-world.dxf",
+      "bytes": 37234,
+      "what": "the DXF of the demonstration design with a project origin and one local origin"
+    },
+    {
+      "file": "runs-red/desktop-1280x800/architect-design-world-edited.dxf",
+      "bytes": 38285,
+      "what": "the same DXF with a line added in CAD at world coordinates (changed, so read as geometry)"
+    },
+    {
+      "file": "runs-red/tablet-834x1112/architect-design-world-edited.dxf",
+      "bytes": 38285,
+      "what": "the same DXF with a line added in CAD at world coordinates (changed, so read as geometry)"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the status bar with the cursor on the corner (6000, 0): the same point in the design, in the world and in Grid A",
+      "file": "runs-red/desktop-1280x800/01-cursor-in-three-systems.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 5077,
+      "sha256": "2e78fa448b95b94b5f4e7784c6c6e203cdd3e568ca1b53339aeb09f00d74c81b"
+    },
+    {
+      "kind": "the plan with the snap marker on the corner (6000, 0) that the status bar reads",
+      "file": "runs-red/desktop-1280x800/01b-cursor-on-corner.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 153520,
+      "sha256": "60a1732aaff0819d6a78f63b350c9394f5c2b1836c98997533e0147365bc7635"
+    },
+    {
+      "kind": "the Coordinates panel with the project origin set, Grid A listed and the refusal of a name already used",
+      "file": "runs-red/desktop-1280x800/02-coordinates-panel.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 93405,
+      "sha256": "8c9d3db8d8937e60babb2a53a79d0ee9375056e51ed26a89b476eef97101cef8"
+    },
+    {
+      "kind": "the status bar with the cursor on the corner (6000, 0): the same point in the design, in the world and in Grid A",
+      "file": "runs-red/tablet-834x1112/01-cursor-in-three-systems.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 5251,
+      "sha256": "eff20b26b9c69b61488e51bbf1190707bc3ec7226f7183aa3280c59f79451e2d"
+    },
+    {
+      "kind": "the plan with the snap marker on the corner (6000, 0) that the status bar reads",
+      "file": "runs-red/tablet-834x1112/01b-cursor-on-corner.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 151937,
+      "sha256": "ae3ce1c0004a83f14642d5d74df9aefab857d2464ee34bbc01022a62b4ac7f7c"
+    },
+    {
+      "kind": "the Coordinates panel with the project origin set, Grid A listed and the refusal of a name already used",
+      "file": "runs-red/tablet-834x1112/02-coordinates-panel.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 107930,
+      "sha256": "d1c7578b323bf3a41187e27e744dd025efc358ef1f64191ddb8f42cd589154b4"
+    },
+    {
+      "kind": "the Coordinates panel after the unchanged DXF is imported: the project origin and Grid A are back",
+      "file": "runs-red/desktop-1280x800/03-after-restore.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 92436,
+      "sha256": "a6216ed2212b65196c9e742119d80a2e145e44592b77f2a0f617c7f2638eef05"
+    },
+    {
+      "kind": "the Coordinates panel after the unchanged DXF is imported: the project origin and Grid A are back",
+      "file": "runs-red/tablet-834x1112/03-after-restore.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 115476,
+      "sha256": "2911eb02cb85f29f5d1ba0575576285578ced99ee94c90cafc8a68ca3650c0c8"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/readout",
+      "name": "before anything is set the status bar reads the design only, as it always has",
+      "ok": true,
+      "detail": {
+        "design": "X 0.0 · Y 0.0 mm",
+        "world": null,
+        "local": null,
+        "designN": [
+          0,
+          0
+        ],
+        "worldN": null,
+        "localN": null
+      }
+    },
+    {
+      "run": "desktop-1280x800/readout",
+      "name": "the project origin is set and saved as typed, in metres",
+      "ok": true,
+      "detail": {
+        "project": {
+          "easting": 503210.5,
+          "northing": 6945120.25,
+          "height": 12.5
+        },
+        "local": []
+      }
+    },
+    {
+      "run": "desktop-1280x800/readout",
+      "name": "the panel says so",
+      "ok": true,
+      "detail": "Coordinates · project origin E 503210.5 N 6945120.25 · 0 local origins"
+    },
+    {
+      "run": "desktop-1280x800/readout",
+      "name": "Grid A is saved at X 1200, Y 3400 mm with its axis turned 30 degrees",
+      "ok": true,
+      "detail": [
+        {
+          "id": "61b47a29-fabe-4412-a095-a63d53b6f1f6",
+          "name": "Grid A",
+          "x": 1200,
+          "y": 3400,
+          "rotation": 30
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800/readout",
+      "name": "at the corner (9000, 0) the design reads exactly that",
+      "ok": true,
+      "detail": "X 9000.0 · Y 0.0 mm"
+    },
+    {
+      "run": "desktop-1280x800/readout",
+      "name": "the world reads E 503219.500 N 6945120.250 to a millimetre (1e-3 m)",
+      "ok": true,
+      "detail": "World: E 503219.500 · N 6945120.250 m"
+    },
+    {
+      "run": "desktop-1280x800/readout",
+      "name": "Grid A reads U 8455.0 V -955.5 mm to the 0.1 mm the bar shows",
+      "ok": true,
+      "detail": "Grid A: U 8455.0 · V -955.5 mm"
+    },
+    {
+      "run": "desktop-1280x800/readout",
+      "name": "at the corner (9000, 6000) the design reads exactly that",
+      "ok": true,
+      "detail": "X 9000.0 · Y 6000.0 mm"
+    },
+    {
+      "run": "desktop-1280x800/readout",
+      "name": "the world reads E 503219.500 N 6945114.250 to a millimetre (1e-3 m)",
+      "ok": false,
+      "detail": "World: E 503219.500 · N 6945126.250 m"
+    },
+    {
+      "run": "desktop-1280x800/readout",
+      "name": "Grid A reads U 5455.0 V -6151.7 mm to the 0.1 mm the bar shows",
+      "ok": true,
+      "detail": "Grid A: U 5455.0 · V -6151.7 mm"
+    },
+    {
+      "run": "desktop-1280x800/readout",
+      "name": "at the corner (0, 6000) the design reads exactly that",
+      "ok": true,
+      "detail": "X 0.0 · Y 6000.0 mm"
+    },
+    {
+      "run": "desktop-1280x800/readout",
+      "name": "the world reads E 503210.500 N 6945114.250 to a millimetre (1e-3 m)",
+      "ok": false,
+      "detail": "World: E 503210.500 · N 6945126.250 m"
+    },
+    {
+      "run": "desktop-1280x800/readout",
+      "name": "Grid A reads U -2339.2 V -1651.7 mm to the 0.1 mm the bar shows",
+      "ok": true,
+      "detail": "Grid A: U -2339.2 · V -1651.7 mm"
+    },
+    {
+      "run": "desktop-1280x800/readout",
+      "name": "at the corner (6000, 0) the design reads exactly that",
+      "ok": true,
+      "detail": "X 6000.0 · Y 0.0 mm"
+    },
+    {
+      "run": "desktop-1280x800/readout",
+      "name": "the world reads E 503216.500 N 6945120.250 to a millimetre (1e-3 m)",
+      "ok": true,
+      "detail": "World: E 503216.500 · N 6945120.250 m"
+    },
+    {
+      "run": "desktop-1280x800/readout",
+      "name": "Grid A reads U 5856.9 V 544.5 mm to the 0.1 mm the bar shows",
+      "ok": true,
+      "detail": "Grid A: U 5856.9 · V 544.5 mm"
+    },
+    {
+      "run": "desktop-1280x800/readout",
+      "name": "Use cursor moves Grid A to the corner under the cursor, (0, 6000)",
+      "ok": true,
+      "detail": [
+        {
+          "id": "61b47a29-fabe-4412-a095-a63d53b6f1f6",
+          "name": "Grid A",
+          "x": 0,
+          "y": 6000,
+          "rotation": 30
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800/readout",
+      "name": "the cursor on its own origin reads U 0.0 V 0.0",
+      "ok": true,
+      "detail": "Grid A: U 0.0 · V 0.0 mm"
+    },
+    {
+      "run": "desktop-1280x800/readout",
+      "name": "and the corner 9000 mm east of it reads along its turned axis: U 7794.2 V -4500.0 mm",
+      "ok": true,
+      "detail": "Grid A: U 7794.2 · V -4500.0 mm"
+    },
+    {
+      "run": "desktop-1280x800/readout",
+      "name": "Undo names the step and puts Grid A back where it was",
+      "ok": true,
+      "detail": "Undo: change coordinate systems"
+    },
+    {
+      "run": "desktop-1280x800/readout",
+      "name": "a typed Easting that is not a number is refused",
+      "ok": true,
+      "detail": "Easting must be a number."
+    },
+    {
+      "run": "desktop-1280x800/readout",
+      "name": "an Easting out of range is refused with the limits",
+      "ok": true,
+      "detail": "Easting must be between -100,000,000 and 100,000,000 metres."
+    },
+    {
+      "run": "desktop-1280x800/readout",
+      "name": "a second local origin whose name differs only in case is refused",
+      "ok": true,
+      "detail": "A local origin called \"grid a\" already exists."
+    },
+    {
+      "run": "desktop-1280x800/readout",
+      "name": "none of these changed the design",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/readout",
+      "name": "after a reload the project origin and Grid A are still there",
+      "ok": true,
+      "detail": "Coordinates · project origin E 503210.5 N 6945120.25 · 1 local origin"
+    },
+    {
+      "run": "desktop-1280x800/readout",
+      "name": "and the cursor reads in the three systems again",
+      "ok": true,
+      "detail": {
+        "design": "X 9000.0 · Y 0.0 mm",
+        "world": "World: E 503219.500 · N 6945120.250 m",
+        "local": "Grid A: U 8455.0 · V -955.5 mm",
+        "designN": [
+          9000,
+          0
+        ],
+        "worldN": [
+          503219.5,
+          6945120.25
+        ],
+        "localN": [
+          8455,
+          -955.5
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/readout",
+      "name": "before anything is set the status bar reads the design only, as it always has",
+      "ok": true,
+      "detail": {
+        "design": "X 0.0 · Y 0.0 mm",
+        "world": null,
+        "local": null,
+        "designN": [
+          0,
+          0
+        ],
+        "worldN": null,
+        "localN": null
+      }
+    },
+    {
+      "run": "tablet-834x1112/readout",
+      "name": "the project origin is set and saved as typed, in metres",
+      "ok": true,
+      "detail": {
+        "project": {
+          "easting": 503210.5,
+          "northing": 6945120.25,
+          "height": 12.5
+        },
+        "local": []
+      }
+    },
+    {
+      "run": "tablet-834x1112/readout",
+      "name": "the panel says so",
+      "ok": true,
+      "detail": "Coordinates · project origin E 503210.5 N 6945120.25 · 0 local origins"
+    },
+    {
+      "run": "tablet-834x1112/readout",
+      "name": "Grid A is saved at X 1200, Y 3400 mm with its axis turned 30 degrees",
+      "ok": true,
+      "detail": [
+        {
+          "id": "1381ff99-1663-4566-b548-9efa0e16bf26",
+          "name": "Grid A",
+          "x": 1200,
+          "y": 3400,
+          "rotation": 30
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112/readout",
+      "name": "at the corner (9000, 0) the design reads exactly that",
+      "ok": true,
+      "detail": "X 9000.0 · Y 0.0 mm"
+    },
+    {
+      "run": "tablet-834x1112/readout",
+      "name": "the world reads E 503219.500 N 6945120.250 to a millimetre (1e-3 m)",
+      "ok": true,
+      "detail": "World: E 503219.500 · N 6945120.250 m"
+    },
+    {
+      "run": "tablet-834x1112/readout",
+      "name": "Grid A reads U 8455.0 V -955.5 mm to the 0.1 mm the bar shows",
+      "ok": true,
+      "detail": "Grid A: U 8455.0 · V -955.5 mm"
+    },
+    {
+      "run": "tablet-834x1112/readout",
+      "name": "at the corner (9000, 6000) the design reads exactly that",
+      "ok": true,
+      "detail": "X 9000.0 · Y 6000.0 mm"
+    },
+    {
+      "run": "tablet-834x1112/readout",
+      "name": "the world reads E 503219.500 N 6945114.250 to a millimetre (1e-3 m)",
+      "ok": false,
+      "detail": "World: E 503219.500 · N 6945126.250 m"
+    },
+    {
+      "run": "tablet-834x1112/readout",
+      "name": "Grid A reads U 5455.0 V -6151.7 mm to the 0.1 mm the bar shows",
+      "ok": true,
+      "detail": "Grid A: U 5455.0 · V -6151.7 mm"
+    },
+    {
+      "run": "tablet-834x1112/readout",
+      "name": "at the corner (0, 6000) the design reads exactly that",
+      "ok": true,
+      "detail": "X 0.0 · Y 6000.0 mm"
+    },
+    {
+      "run": "tablet-834x1112/readout",
+      "name": "the world reads E 503210.500 N 6945114.250 to a millimetre (1e-3 m)",
+      "ok": false,
+      "detail": "World: E 503210.500 · N 6945126.250 m"
+    },
+    {
+      "run": "tablet-834x1112/readout",
+      "name": "Grid A reads U -2339.2 V -1651.7 mm to the 0.1 mm the bar shows",
+      "ok": true,
+      "detail": "Grid A: U -2339.2 · V -1651.7 mm"
+    },
+    {
+      "run": "tablet-834x1112/readout",
+      "name": "at the corner (6000, 0) the design reads exactly that",
+      "ok": true,
+      "detail": "X 6000.0 · Y 0.0 mm"
+    },
+    {
+      "run": "tablet-834x1112/readout",
+      "name": "the world reads E 503216.500 N 6945120.250 to a millimetre (1e-3 m)",
+      "ok": true,
+      "detail": "World: E 503216.500 · N 6945120.250 m"
+    },
+    {
+      "run": "tablet-834x1112/readout",
+      "name": "Grid A reads U 5856.9 V 544.5 mm to the 0.1 mm the bar shows",
+      "ok": true,
+      "detail": "Grid A: U 5856.9 · V 544.5 mm"
+    },
+    {
+      "run": "tablet-834x1112/readout",
+      "name": "Use cursor moves Grid A to the corner under the cursor, (0, 6000)",
+      "ok": true,
+      "detail": [
+        {
+          "id": "1381ff99-1663-4566-b548-9efa0e16bf26",
+          "name": "Grid A",
+          "x": 0,
+          "y": 6000,
+          "rotation": 30
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112/readout",
+      "name": "the cursor on its own origin reads U 0.0 V 0.0",
+      "ok": true,
+      "detail": "Grid A: U 0.0 · V 0.0 mm"
+    },
+    {
+      "run": "tablet-834x1112/readout",
+      "name": "and the corner 9000 mm east of it reads along its turned axis: U 7794.2 V -4500.0 mm",
+      "ok": true,
+      "detail": "Grid A: U 7794.2 · V -4500.0 mm"
+    },
+    {
+      "run": "tablet-834x1112/readout",
+      "name": "Undo names the step and puts Grid A back where it was",
+      "ok": true,
+      "detail": "Undo: change coordinate systems"
+    },
+    {
+      "run": "tablet-834x1112/readout",
+      "name": "a typed Easting that is not a number is refused",
+      "ok": true,
+      "detail": "Easting must be a number."
+    },
+    {
+      "run": "tablet-834x1112/readout",
+      "name": "an Easting out of range is refused with the limits",
+      "ok": true,
+      "detail": "Easting must be between -100,000,000 and 100,000,000 metres."
+    },
+    {
+      "run": "tablet-834x1112/readout",
+      "name": "a second local origin whose name differs only in case is refused",
+      "ok": true,
+      "detail": "A local origin called \"grid a\" already exists."
+    },
+    {
+      "run": "tablet-834x1112/readout",
+      "name": "none of these changed the design",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/readout",
+      "name": "after a reload the project origin and Grid A are still there",
+      "ok": true,
+      "detail": "Coordinates · project origin E 503210.5 N 6945120.25 · 1 local origin"
+    },
+    {
+      "run": "tablet-834x1112/readout",
+      "name": "and the cursor reads in the three systems again",
+      "ok": true,
+      "detail": {
+        "design": "X 9000.0 · Y 0.0 mm",
+        "world": "World: E 503219.500 · N 6945120.250 m",
+        "local": "Grid A: U 8455.0 · V -955.5 mm",
+        "designN": [
+          9000,
+          0
+        ],
+        "worldN": [
+          503219.5,
+          6945120.25
+        ],
+        "localN": [
+          8455,
+          -955.5
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/export",
+      "name": "the section line A-A, design (0, 1800) to (9000, 1800), is written at E 503210.5 N 6945120.25 plus its offset, in millimetres: X 503210500 to 503219500, Y 6945118450",
+      "ok": true,
+      "detail": {
+        "x": [
+          503210500,
+          503219500
+        ],
+        "y": [
+          6945118450,
+          6945118450
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/export",
+      "name": "its height is the project height, 12.5 m, in millimetres",
+      "ok": true,
+      "detail": [
+        12500,
+        12500
+      ]
+    },
+    {
+      "run": "desktop-1280x800/export",
+      "name": "every wall outline vertex is in world coordinates: X within the design's 0 to 9000 mm of the origin easting, Y within its 0 to 6000 mm of the northing (north up)",
+      "ok": false,
+      "detail": {
+        "count": 15,
+        "x": [
+          -80,
+          9080
+        ],
+        "y": [
+          -6080.000000000001,
+          80.00000000000091
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/export",
+      "name": "Grid A is a UCS of the file at the world position of the design point (1200, 3400): X 503211700, Y 6945116850",
+      "ok": true,
+      "detail": [
+        "Grid A",
+        "503211700",
+        "6945116850",
+        "12500"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/export",
+      "name": "its x axis is turned 30 degrees (cos 0.8660254, sin 0.5) and its y axis is square to it",
+      "ok": true,
+      "detail": [
+        "0.8660254037844387",
+        "0.49999999999999994",
+        "-0.49999999999999994",
+        "0.8660254037844387"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/export",
+      "name": "the unchanged file restores the design: the project origin, Grid A and every object, as they were",
+      "ok": true,
+      "detail": {
+        "project": {
+          "easting": 503210.5,
+          "northing": 6945120.25,
+          "height": 12.5
+        },
+        "local": [
+          {
+            "id": "b05c132a-72a4-4167-ba9d-8812176dde05",
+            "name": "Grid A",
+            "x": 1200,
+            "y": 3400,
+            "rotation": 30
+          }
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/export",
+      "name": "the import was a replacement of the whole design, saved as a new revision",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/export",
+      "name": "the panel does not keep what it said before the import (a local origin was added): the import takes its last message away",
+      "ok": true,
+      "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 5. | Section settings are saved on this device for project revision 5."
+    },
+    {
+      "run": "tablet-834x1112/export",
+      "name": "the section line A-A, design (0, 1800) to (9000, 1800), is written at E 503210.5 N 6945120.25 plus its offset, in millimetres: X 503210500 to 503219500, Y 6945118450",
+      "ok": true,
+      "detail": {
+        "x": [
+          503210500,
+          503219500
+        ],
+        "y": [
+          6945118450,
+          6945118450
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/export",
+      "name": "its height is the project height, 12.5 m, in millimetres",
+      "ok": true,
+      "detail": [
+        12500,
+        12500
+      ]
+    },
+    {
+      "run": "tablet-834x1112/export",
+      "name": "every wall outline vertex is in world coordinates: X within the design's 0 to 9000 mm of the origin easting, Y within its 0 to 6000 mm of the northing (north up)",
+      "ok": false,
+      "detail": {
+        "count": 15,
+        "x": [
+          -80,
+          9080
+        ],
+        "y": [
+          -6080.000000000001,
+          80.00000000000091
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/export",
+      "name": "Grid A is a UCS of the file at the world position of the design point (1200, 3400): X 503211700, Y 6945116850",
+      "ok": true,
+      "detail": [
+        "Grid A",
+        "503211700",
+        "6945116850",
+        "12500"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/export",
+      "name": "its x axis is turned 30 degrees (cos 0.8660254, sin 0.5) and its y axis is square to it",
+      "ok": true,
+      "detail": [
+        "0.8660254037844387",
+        "0.49999999999999994",
+        "-0.49999999999999994",
+        "0.8660254037844387"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/export",
+      "name": "the unchanged file restores the design: the project origin, Grid A and every object, as they were",
+      "ok": true,
+      "detail": {
+        "project": {
+          "easting": 503210.5,
+          "northing": 6945120.25,
+          "height": 12.5
+        },
+        "local": [
+          {
+            "id": "fcf6c791-b732-4114-a2ca-fc0682f5e010",
+            "name": "Grid A",
+            "x": 1200,
+            "y": 3400,
+            "rotation": 30
+          }
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/export",
+      "name": "the import was a replacement of the whole design, saved as a new revision",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/export",
+      "name": "the panel does not keep what it said before the import (a local origin was added): the import takes its last message away",
+      "ok": true,
+      "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 5. | Section settings are saved on this device for project revision 5."
+    },
+    {
+      "run": "desktop-1280x800/import",
+      "name": "the file is read as geometry: no walls, the segments of the file as lines",
+      "ok": true,
+      "detail": {
+        "lines": 247,
+        "expected": 247
+      }
+    },
+    {
+      "run": "desktop-1280x800/import",
+      "name": "it lies beyond the design's kilometre, so it was brought back to the origin and the project origin is where it was, in whole metres: E 503209 N 6945122",
+      "ok": true,
+      "detail": {
+        "easting": 503209,
+        "northing": 6945122,
+        "height": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800/import",
+      "name": "the design's own numbers are small again: every line end within 12 metres of the origin",
+      "ok": true,
+      "detail": [
+        {
+          "id": "04c44f64-ce0b-4e26-8395-cbf33b10a598",
+          "revision": 1,
+          "layerId": "b7fce234-e87b-4a06-acb0-a23a5ba24407",
+          "a": [
+            1001,
+            2000
+          ],
+          "b": [
+            1501,
+            3000
+          ],
+          "levelId": "a7153fdb-b6cb-4a25-a50c-525e7cebe413"
+        },
+        {
+          "id": "61241fd0-b256-4462-9777-b3d7c75bc609",
+          "revision": 1,
+          "a": [
+            1501,
+            1750
+          ],
+          "b": [
+            10501,
+            1750
+          ],
+          "levelId": "a7153fdb-b6cb-4a25-a50c-525e7cebe413"
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800/import",
+      "name": "every segment of the file is a line at the same world position, to 1e-6 m (1e-3 mm in the file's millimetres)",
+      "ok": false,
+      "detail": [
+        [
+          [
+            503210000,
+            6945120000
+          ],
+          [
+            503210500,
+            6945119000
+          ]
+        ],
+        [
+          [
+            503210500,
+            6945120250
+          ],
+          [
+            503219500,
+            6945120250
+          ]
+        ],
+        [
+          [
+            503219500,
+            6945120250
+          ],
+          [
+            503219500,
+            6945114250
+          ]
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/import",
+      "name": "the line added in CAD is on the layer of its name, NEW, and where the file put it",
+      "ok": false
+    },
+    {
+      "run": "desktop-1280x800/import",
+      "name": "both UCS of the file are local origins, with the names they had",
+      "ok": true,
+      "detail": [
+        "Grid A",
+        "Slab corner"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/import",
+      "name": "Grid A is at the same world position, to 1e-6 m, and its axis at the same angle, to 1e-9 degrees",
+      "ok": false,
+      "detail": {
+        "was": [
+          503211.7,
+          6945116.85,
+          30
+        ],
+        "now": [
+          503211.701,
+          6945116.85,
+          30
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/import",
+      "name": "Slab corner is at the same world position, to 1e-6 m, and its axis at the same angle, to 1e-9 degrees",
+      "ok": false,
+      "detail": {
+        "was": [
+          503215.50025,
+          6945118.2495,
+          -90
+        ],
+        "now": [
+          503215.50125,
+          6945118.2495,
+          -90
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/import",
+      "name": "the end of the section line A-A is among the imported line ends, at file coordinates (503219500, 6945118450)",
+      "ok": false,
+      "detail": [
+        {
+          "id": "04c44f64-ce0b-4e26-8395-cbf33b10a598",
+          "revision": 1,
+          "layerId": "b7fce234-e87b-4a06-acb0-a23a5ba24407",
+          "a": [
+            1001,
+            2000
+          ],
+          "b": [
+            1501,
+            3000
+          ],
+          "levelId": "a7153fdb-b6cb-4a25-a50c-525e7cebe413"
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800/import",
+      "name": "the scenario ran to its end (locator.evaluate: TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator)))",
+      "ok": false
+    },
+    {
+      "run": "tablet-834x1112/import",
+      "name": "the file is read as geometry: no walls, the segments of the file as lines",
+      "ok": true,
+      "detail": {
+        "lines": 247,
+        "expected": 247
+      }
+    },
+    {
+      "run": "tablet-834x1112/import",
+      "name": "it lies beyond the design's kilometre, so it was brought back to the origin and the project origin is where it was, in whole metres: E 503209 N 6945122",
+      "ok": true,
+      "detail": {
+        "easting": 503209,
+        "northing": 6945122,
+        "height": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112/import",
+      "name": "the design's own numbers are small again: every line end within 12 metres of the origin",
+      "ok": true,
+      "detail": [
+        {
+          "id": "29f15956-6bd2-41b3-bfdf-294bb658b17d",
+          "revision": 1,
+          "layerId": "1870ee5f-2ce5-411e-9b52-0a1047a8e72a",
+          "a": [
+            1001,
+            2000
+          ],
+          "b": [
+            1501,
+            3000
+          ],
+          "levelId": "6f92a4dd-a676-4553-94b7-241476c7e65f"
+        },
+        {
+          "id": "f267a0a3-3ba6-433c-b2f5-45b5f92e6005",
+          "revision": 1,
+          "a": [
+            1501,
+            1750
+          ],
+          "b": [
+            10501,
+            1750
+          ],
+          "levelId": "6f92a4dd-a676-4553-94b7-241476c7e65f"
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112/import",
+      "name": "every segment of the file is a line at the same world position, to 1e-6 m (1e-3 mm in the file's millimetres)",
+      "ok": false,
+      "detail": [
+        [
+          [
+            503210000,
+            6945120000
+          ],
+          [
+            503210500,
+            6945119000
+          ]
+        ],
+        [
+          [
+            503210500,
+            6945120250
+          ],
+          [
+            503219500,
+            6945120250
+          ]
+        ],
+        [
+          [
+            503219500,
+            6945120250
+          ],
+          [
+            503219500,
+            6945114250
+          ]
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/import",
+      "name": "the line added in CAD is on the layer of its name, NEW, and where the file put it",
+      "ok": false
+    },
+    {
+      "run": "tablet-834x1112/import",
+      "name": "both UCS of the file are local origins, with the names they had",
+      "ok": true,
+      "detail": [
+        "Grid A",
+        "Slab corner"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/import",
+      "name": "Grid A is at the same world position, to 1e-6 m, and its axis at the same angle, to 1e-9 degrees",
+      "ok": false,
+      "detail": {
+        "was": [
+          503211.7,
+          6945116.85,
+          30
+        ],
+        "now": [
+          503211.701,
+          6945116.85,
+          30
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/import",
+      "name": "Slab corner is at the same world position, to 1e-6 m, and its axis at the same angle, to 1e-9 degrees",
+      "ok": false,
+      "detail": {
+        "was": [
+          503215.50025,
+          6945118.2495,
+          -90
+        ],
+        "now": [
+          503215.50125,
+          6945118.2495,
+          -90
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/import",
+      "name": "the end of the section line A-A is among the imported line ends, at file coordinates (503219500, 6945118450)",
+      "ok": false,
+      "detail": [
+        {
+          "id": "29f15956-6bd2-41b3-bfdf-294bb658b17d",
+          "revision": 1,
+          "layerId": "1870ee5f-2ce5-411e-9b52-0a1047a8e72a",
+          "a": [
+            1001,
+            2000
+          ],
+          "b": [
+            1501,
+            3000
+          ],
+          "levelId": "6f92a4dd-a676-4553-94b7-241476c7e65f"
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112/import",
+      "name": "the scenario ran to its end (locator.evaluate: TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator)))",
+      "ok": false
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/readout",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "readout",
+      "break": "the world northing runs the wrong way: north is added to y instead of taken from it",
+      "checks": [
+        {
+          "name": "before anything is set the status bar reads the design only, as it always has",
+          "ok": true,
+          "detail": {
+            "design": "X 0.0 · Y 0.0 mm",
+            "world": null,
+            "local": null,
+            "designN": [
+              0,
+              0
+            ],
+            "worldN": null,
+            "localN": null
+          }
+        },
+        {
+          "name": "the project origin is set and saved as typed, in metres",
+          "ok": true,
+          "detail": {
+            "project": {
+              "easting": 503210.5,
+              "northing": 6945120.25,
+              "height": 12.5
+            },
+            "local": []
+          }
+        },
+        {
+          "name": "the panel says so",
+          "ok": true,
+          "detail": "Coordinates · project origin E 503210.5 N 6945120.25 · 0 local origins"
+        },
+        {
+          "name": "Grid A is saved at X 1200, Y 3400 mm with its axis turned 30 degrees",
+          "ok": true,
+          "detail": [
+            {
+              "id": "61b47a29-fabe-4412-a095-a63d53b6f1f6",
+              "name": "Grid A",
+              "x": 1200,
+              "y": 3400,
+              "rotation": 30
+            }
+          ]
+        },
+        {
+          "name": "at the corner (9000, 0) the design reads exactly that",
+          "ok": true,
+          "detail": "X 9000.0 · Y 0.0 mm"
+        },
+        {
+          "name": "the world reads E 503219.500 N 6945120.250 to a millimetre (1e-3 m)",
+          "ok": true,
+          "detail": "World: E 503219.500 · N 6945120.250 m"
+        },
+        {
+          "name": "Grid A reads U 8455.0 V -955.5 mm to the 0.1 mm the bar shows",
+          "ok": true,
+          "detail": "Grid A: U 8455.0 · V -955.5 mm"
+        },
+        {
+          "name": "at the corner (9000, 6000) the design reads exactly that",
+          "ok": true,
+          "detail": "X 9000.0 · Y 6000.0 mm"
+        },
+        {
+          "name": "the world reads E 503219.500 N 6945114.250 to a millimetre (1e-3 m)",
+          "ok": false,
+          "detail": "World: E 503219.500 · N 6945126.250 m"
+        },
+        {
+          "name": "Grid A reads U 5455.0 V -6151.7 mm to the 0.1 mm the bar shows",
+          "ok": true,
+          "detail": "Grid A: U 5455.0 · V -6151.7 mm"
+        },
+        {
+          "name": "at the corner (0, 6000) the design reads exactly that",
+          "ok": true,
+          "detail": "X 0.0 · Y 6000.0 mm"
+        },
+        {
+          "name": "the world reads E 503210.500 N 6945114.250 to a millimetre (1e-3 m)",
+          "ok": false,
+          "detail": "World: E 503210.500 · N 6945126.250 m"
+        },
+        {
+          "name": "Grid A reads U -2339.2 V -1651.7 mm to the 0.1 mm the bar shows",
+          "ok": true,
+          "detail": "Grid A: U -2339.2 · V -1651.7 mm"
+        },
+        {
+          "name": "at the corner (6000, 0) the design reads exactly that",
+          "ok": true,
+          "detail": "X 6000.0 · Y 0.0 mm"
+        },
+        {
+          "name": "the world reads E 503216.500 N 6945120.250 to a millimetre (1e-3 m)",
+          "ok": true,
+          "detail": "World: E 503216.500 · N 6945120.250 m"
+        },
+        {
+          "name": "Grid A reads U 5856.9 V 544.5 mm to the 0.1 mm the bar shows",
+          "ok": true,
+          "detail": "Grid A: U 5856.9 · V 544.5 mm"
+        },
+        {
+          "name": "Use cursor moves Grid A to the corner under the cursor, (0, 6000)",
+          "ok": true,
+          "detail": [
+            {
+              "id": "61b47a29-fabe-4412-a095-a63d53b6f1f6",
+              "name": "Grid A",
+              "x": 0,
+              "y": 6000,
+              "rotation": 30
+            }
+          ]
+        },
+        {
+          "name": "the cursor on its own origin reads U 0.0 V 0.0",
+          "ok": true,
+          "detail": "Grid A: U 0.0 · V 0.0 mm"
+        },
+        {
+          "name": "and the corner 9000 mm east of it reads along its turned axis: U 7794.2 V -4500.0 mm",
+          "ok": true,
+          "detail": "Grid A: U 7794.2 · V -4500.0 mm"
+        },
+        {
+          "name": "Undo names the step and puts Grid A back where it was",
+          "ok": true,
+          "detail": "Undo: change coordinate systems"
+        },
+        {
+          "name": "a typed Easting that is not a number is refused",
+          "ok": true,
+          "detail": "Easting must be a number."
+        },
+        {
+          "name": "an Easting out of range is refused with the limits",
+          "ok": true,
+          "detail": "Easting must be between -100,000,000 and 100,000,000 metres."
+        },
+        {
+          "name": "a second local origin whose name differs only in case is refused",
+          "ok": true,
+          "detail": "A local origin called \"grid a\" already exists."
+        },
+        {
+          "name": "none of these changed the design",
+          "ok": true
+        },
+        {
+          "name": "after a reload the project origin and Grid A are still there",
+          "ok": true,
+          "detail": "Coordinates · project origin E 503210.5 N 6945120.25 · 1 local origin"
+        },
+        {
+          "name": "and the cursor reads in the three systems again",
+          "ok": true,
+          "detail": {
+            "design": "X 9000.0 · Y 0.0 mm",
+            "world": "World: E 503219.500 · N 6945120.250 m",
+            "local": "Grid A: U 8455.0 · V -955.5 mm",
+            "designN": [
+              9000,
+              0
+            ],
+            "worldN": [
+              503219.5,
+              6945120.25
+            ],
+            "localN": [
+              8455,
+              -955.5
+            ]
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/readout",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "readout",
+      "break": "the world northing runs the wrong way: north is added to y instead of taken from it",
+      "checks": [
+        {
+          "name": "before anything is set the status bar reads the design only, as it always has",
+          "ok": true,
+          "detail": {
+            "design": "X 0.0 · Y 0.0 mm",
+            "world": null,
+            "local": null,
+            "designN": [
+              0,
+              0
+            ],
+            "worldN": null,
+            "localN": null
+          }
+        },
+        {
+          "name": "the project origin is set and saved as typed, in metres",
+          "ok": true,
+          "detail": {
+            "project": {
+              "easting": 503210.5,
+              "northing": 6945120.25,
+              "height": 12.5
+            },
+            "local": []
+          }
+        },
+        {
+          "name": "the panel says so",
+          "ok": true,
+          "detail": "Coordinates · project origin E 503210.5 N 6945120.25 · 0 local origins"
+        },
+        {
+          "name": "Grid A is saved at X 1200, Y 3400 mm with its axis turned 30 degrees",
+          "ok": true,
+          "detail": [
+            {
+              "id": "1381ff99-1663-4566-b548-9efa0e16bf26",
+              "name": "Grid A",
+              "x": 1200,
+              "y": 3400,
+              "rotation": 30
+            }
+          ]
+        },
+        {
+          "name": "at the corner (9000, 0) the design reads exactly that",
+          "ok": true,
+          "detail": "X 9000.0 · Y 0.0 mm"
+        },
+        {
+          "name": "the world reads E 503219.500 N 6945120.250 to a millimetre (1e-3 m)",
+          "ok": true,
+          "detail": "World: E 503219.500 · N 6945120.250 m"
+        },
+        {
+          "name": "Grid A reads U 8455.0 V -955.5 mm to the 0.1 mm the bar shows",
+          "ok": true,
+          "detail": "Grid A: U 8455.0 · V -955.5 mm"
+        },
+        {
+          "name": "at the corner (9000, 6000) the design reads exactly that",
+          "ok": true,
+          "detail": "X 9000.0 · Y 6000.0 mm"
+        },
+        {
+          "name": "the world reads E 503219.500 N 6945114.250 to a millimetre (1e-3 m)",
+          "ok": false,
+          "detail": "World: E 503219.500 · N 6945126.250 m"
+        },
+        {
+          "name": "Grid A reads U 5455.0 V -6151.7 mm to the 0.1 mm the bar shows",
+          "ok": true,
+          "detail": "Grid A: U 5455.0 · V -6151.7 mm"
+        },
+        {
+          "name": "at the corner (0, 6000) the design reads exactly that",
+          "ok": true,
+          "detail": "X 0.0 · Y 6000.0 mm"
+        },
+        {
+          "name": "the world reads E 503210.500 N 6945114.250 to a millimetre (1e-3 m)",
+          "ok": false,
+          "detail": "World: E 503210.500 · N 6945126.250 m"
+        },
+        {
+          "name": "Grid A reads U -2339.2 V -1651.7 mm to the 0.1 mm the bar shows",
+          "ok": true,
+          "detail": "Grid A: U -2339.2 · V -1651.7 mm"
+        },
+        {
+          "name": "at the corner (6000, 0) the design reads exactly that",
+          "ok": true,
+          "detail": "X 6000.0 · Y 0.0 mm"
+        },
+        {
+          "name": "the world reads E 503216.500 N 6945120.250 to a millimetre (1e-3 m)",
+          "ok": true,
+          "detail": "World: E 503216.500 · N 6945120.250 m"
+        },
+        {
+          "name": "Grid A reads U 5856.9 V 544.5 mm to the 0.1 mm the bar shows",
+          "ok": true,
+          "detail": "Grid A: U 5856.9 · V 544.5 mm"
+        },
+        {
+          "name": "Use cursor moves Grid A to the corner under the cursor, (0, 6000)",
+          "ok": true,
+          "detail": [
+            {
+              "id": "1381ff99-1663-4566-b548-9efa0e16bf26",
+              "name": "Grid A",
+              "x": 0,
+              "y": 6000,
+              "rotation": 30
+            }
+          ]
+        },
+        {
+          "name": "the cursor on its own origin reads U 0.0 V 0.0",
+          "ok": true,
+          "detail": "Grid A: U 0.0 · V 0.0 mm"
+        },
+        {
+          "name": "and the corner 9000 mm east of it reads along its turned axis: U 7794.2 V -4500.0 mm",
+          "ok": true,
+          "detail": "Grid A: U 7794.2 · V -4500.0 mm"
+        },
+        {
+          "name": "Undo names the step and puts Grid A back where it was",
+          "ok": true,
+          "detail": "Undo: change coordinate systems"
+        },
+        {
+          "name": "a typed Easting that is not a number is refused",
+          "ok": true,
+          "detail": "Easting must be a number."
+        },
+        {
+          "name": "an Easting out of range is refused with the limits",
+          "ok": true,
+          "detail": "Easting must be between -100,000,000 and 100,000,000 metres."
+        },
+        {
+          "name": "a second local origin whose name differs only in case is refused",
+          "ok": true,
+          "detail": "A local origin called \"grid a\" already exists."
+        },
+        {
+          "name": "none of these changed the design",
+          "ok": true
+        },
+        {
+          "name": "after a reload the project origin and Grid A are still there",
+          "ok": true,
+          "detail": "Coordinates · project origin E 503210.5 N 6945120.25 · 1 local origin"
+        },
+        {
+          "name": "and the cursor reads in the three systems again",
+          "ok": true,
+          "detail": {
+            "design": "X 9000.0 · Y 0.0 mm",
+            "world": "World: E 503219.500 · N 6945120.250 m",
+            "local": "Grid A: U 8455.0 · V -955.5 mm",
+            "designN": [
+              9000,
+              0
+            ],
+            "worldN": [
+              503219.5,
+              6945120.25
+            ],
+            "localN": [
+              8455,
+              -955.5
+            ]
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/export",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "export",
+      "break": "a polyline's vertices are written without the project origin",
+      "checks": [
+        {
+          "name": "the section line A-A, design (0, 1800) to (9000, 1800), is written at E 503210.5 N 6945120.25 plus its offset, in millimetres: X 503210500 to 503219500, Y 6945118450",
+          "ok": true,
+          "detail": {
+            "x": [
+              503210500,
+              503219500
+            ],
+            "y": [
+              6945118450,
+              6945118450
+            ]
+          }
+        },
+        {
+          "name": "its height is the project height, 12.5 m, in millimetres",
+          "ok": true,
+          "detail": [
+            12500,
+            12500
+          ]
+        },
+        {
+          "name": "every wall outline vertex is in world coordinates: X within the design's 0 to 9000 mm of the origin easting, Y within its 0 to 6000 mm of the northing (north up)",
+          "ok": false,
+          "detail": {
+            "count": 15,
+            "x": [
+              -80,
+              9080
+            ],
+            "y": [
+              -6080.000000000001,
+              80.00000000000091
+            ]
+          }
+        },
+        {
+          "name": "Grid A is a UCS of the file at the world position of the design point (1200, 3400): X 503211700, Y 6945116850",
+          "ok": true,
+          "detail": [
+            "Grid A",
+            "503211700",
+            "6945116850",
+            "12500"
+          ]
+        },
+        {
+          "name": "its x axis is turned 30 degrees (cos 0.8660254, sin 0.5) and its y axis is square to it",
+          "ok": true,
+          "detail": [
+            "0.8660254037844387",
+            "0.49999999999999994",
+            "-0.49999999999999994",
+            "0.8660254037844387"
+          ]
+        },
+        {
+          "name": "the unchanged file restores the design: the project origin, Grid A and every object, as they were",
+          "ok": true,
+          "detail": {
+            "project": {
+              "easting": 503210.5,
+              "northing": 6945120.25,
+              "height": 12.5
+            },
+            "local": [
+              {
+                "id": "b05c132a-72a4-4167-ba9d-8812176dde05",
+                "name": "Grid A",
+                "x": 1200,
+                "y": 3400,
+                "rotation": 30
+              }
+            ]
+          }
+        },
+        {
+          "name": "the import was a replacement of the whole design, saved as a new revision",
+          "ok": true
+        },
+        {
+          "name": "the panel does not keep what it said before the import (a local origin was added): the import takes its last message away",
+          "ok": true,
+          "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 5. | Section settings are saved on this device for project revision 5."
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/export",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "export",
+      "break": "a polyline's vertices are written without the project origin",
+      "checks": [
+        {
+          "name": "the section line A-A, design (0, 1800) to (9000, 1800), is written at E 503210.5 N 6945120.25 plus its offset, in millimetres: X 503210500 to 503219500, Y 6945118450",
+          "ok": true,
+          "detail": {
+            "x": [
+              503210500,
+              503219500
+            ],
+            "y": [
+              6945118450,
+              6945118450
+            ]
+          }
+        },
+        {
+          "name": "its height is the project height, 12.5 m, in millimetres",
+          "ok": true,
+          "detail": [
+            12500,
+            12500
+          ]
+        },
+        {
+          "name": "every wall outline vertex is in world coordinates: X within the design's 0 to 9000 mm of the origin easting, Y within its 0 to 6000 mm of the northing (north up)",
+          "ok": false,
+          "detail": {
+            "count": 15,
+            "x": [
+              -80,
+              9080
+            ],
+            "y": [
+              -6080.000000000001,
+              80.00000000000091
+            ]
+          }
+        },
+        {
+          "name": "Grid A is a UCS of the file at the world position of the design point (1200, 3400): X 503211700, Y 6945116850",
+          "ok": true,
+          "detail": [
+            "Grid A",
+            "503211700",
+            "6945116850",
+            "12500"
+          ]
+        },
+        {
+          "name": "its x axis is turned 30 degrees (cos 0.8660254, sin 0.5) and its y axis is square to it",
+          "ok": true,
+          "detail": [
+            "0.8660254037844387",
+            "0.49999999999999994",
+            "-0.49999999999999994",
+            "0.8660254037844387"
+          ]
+        },
+        {
+          "name": "the unchanged file restores the design: the project origin, Grid A and every object, as they were",
+          "ok": true,
+          "detail": {
+            "project": {
+              "easting": 503210.5,
+              "northing": 6945120.25,
+              "height": 12.5
+            },
+            "local": [
+              {
+                "id": "fcf6c791-b732-4114-a2ca-fc0682f5e010",
+                "name": "Grid A",
+                "x": 1200,
+                "y": 3400,
+                "rotation": 30
+              }
+            ]
+          }
+        },
+        {
+          "name": "the import was a replacement of the whole design, saved as a new revision",
+          "ok": true
+        },
+        {
+          "name": "the panel does not keep what it said before the import (a local origin was added): the import takes its last message away",
+          "ok": true,
+          "detail": "Saved on this device | Active tool: Select | Filters are saved on this device for project revision 5. | Section settings are saved on this device for project revision 5."
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/import",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "import",
+      "break": "a drawing brought back to the origin is moved 1 mm too far east: a drift of one millimetre",
+      "checks": [
+        {
+          "name": "the file is read as geometry: no walls, the segments of the file as lines",
+          "ok": true,
+          "detail": {
+            "lines": 247,
+            "expected": 247
+          }
+        },
+        {
+          "name": "it lies beyond the design's kilometre, so it was brought back to the origin and the project origin is where it was, in whole metres: E 503209 N 6945122",
+          "ok": true,
+          "detail": {
+            "easting": 503209,
+            "northing": 6945122,
+            "height": 0
+          }
+        },
+        {
+          "name": "the design's own numbers are small again: every line end within 12 metres of the origin",
+          "ok": true,
+          "detail": [
+            {
+              "id": "04c44f64-ce0b-4e26-8395-cbf33b10a598",
+              "revision": 1,
+              "layerId": "b7fce234-e87b-4a06-acb0-a23a5ba24407",
+              "a": [
+                1001,
+                2000
+              ],
+              "b": [
+                1501,
+                3000
+              ],
+              "levelId": "a7153fdb-b6cb-4a25-a50c-525e7cebe413"
+            },
+            {
+              "id": "61241fd0-b256-4462-9777-b3d7c75bc609",
+              "revision": 1,
+              "a": [
+                1501,
+                1750
+              ],
+              "b": [
+                10501,
+                1750
+              ],
+              "levelId": "a7153fdb-b6cb-4a25-a50c-525e7cebe413"
+            }
+          ]
+        },
+        {
+          "name": "every segment of the file is a line at the same world position, to 1e-6 m (1e-3 mm in the file's millimetres)",
+          "ok": false,
+          "detail": [
+            [
+              [
+                503210000,
+                6945120000
+              ],
+              [
+                503210500,
+                6945119000
+              ]
+            ],
+            [
+              [
+                503210500,
+                6945120250
+              ],
+              [
+                503219500,
+                6945120250
+              ]
+            ],
+            [
+              [
+                503219500,
+                6945120250
+              ],
+              [
+                503219500,
+                6945114250
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "the line added in CAD is on the layer of its name, NEW, and where the file put it",
+          "ok": false
+        },
+        {
+          "name": "both UCS of the file are local origins, with the names they had",
+          "ok": true,
+          "detail": [
+            "Grid A",
+            "Slab corner"
+          ]
+        },
+        {
+          "name": "Grid A is at the same world position, to 1e-6 m, and its axis at the same angle, to 1e-9 degrees",
+          "ok": false,
+          "detail": {
+            "was": [
+              503211.7,
+              6945116.85,
+              30
+            ],
+            "now": [
+              503211.701,
+              6945116.85,
+              30
+            ]
+          }
+        },
+        {
+          "name": "Slab corner is at the same world position, to 1e-6 m, and its axis at the same angle, to 1e-9 degrees",
+          "ok": false,
+          "detail": {
+            "was": [
+              503215.50025,
+              6945118.2495,
+              -90
+            ],
+            "now": [
+              503215.50125,
+              6945118.2495,
+              -90
+            ]
+          }
+        },
+        {
+          "name": "the end of the section line A-A is among the imported line ends, at file coordinates (503219500, 6945118450)",
+          "ok": false,
+          "detail": [
+            {
+              "id": "04c44f64-ce0b-4e26-8395-cbf33b10a598",
+              "revision": 1,
+              "layerId": "b7fce234-e87b-4a06-acb0-a23a5ba24407",
+              "a": [
+                1001,
+                2000
+              ],
+              "b": [
+                1501,
+                3000
+              ],
+              "levelId": "a7153fdb-b6cb-4a25-a50c-525e7cebe413"
+            }
+          ]
+        },
+        {
+          "name": "the scenario ran to its end (locator.evaluate: TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator)))",
+          "ok": false
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/import",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "import",
+      "break": "a drawing brought back to the origin is moved 1 mm too far east: a drift of one millimetre",
+      "checks": [
+        {
+          "name": "the file is read as geometry: no walls, the segments of the file as lines",
+          "ok": true,
+          "detail": {
+            "lines": 247,
+            "expected": 247
+          }
+        },
+        {
+          "name": "it lies beyond the design's kilometre, so it was brought back to the origin and the project origin is where it was, in whole metres: E 503209 N 6945122",
+          "ok": true,
+          "detail": {
+            "easting": 503209,
+            "northing": 6945122,
+            "height": 0
+          }
+        },
+        {
+          "name": "the design's own numbers are small again: every line end within 12 metres of the origin",
+          "ok": true,
+          "detail": [
+            {
+              "id": "29f15956-6bd2-41b3-bfdf-294bb658b17d",
+              "revision": 1,
+              "layerId": "1870ee5f-2ce5-411e-9b52-0a1047a8e72a",
+              "a": [
+                1001,
+                2000
+              ],
+              "b": [
+                1501,
+                3000
+              ],
+              "levelId": "6f92a4dd-a676-4553-94b7-241476c7e65f"
+            },
+            {
+              "id": "f267a0a3-3ba6-433c-b2f5-45b5f92e6005",
+              "revision": 1,
+              "a": [
+                1501,
+                1750
+              ],
+              "b": [
+                10501,
+                1750
+              ],
+              "levelId": "6f92a4dd-a676-4553-94b7-241476c7e65f"
+            }
+          ]
+        },
+        {
+          "name": "every segment of the file is a line at the same world position, to 1e-6 m (1e-3 mm in the file's millimetres)",
+          "ok": false,
+          "detail": [
+            [
+              [
+                503210000,
+                6945120000
+              ],
+              [
+                503210500,
+                6945119000
+              ]
+            ],
+            [
+              [
+                503210500,
+                6945120250
+              ],
+              [
+                503219500,
+                6945120250
+              ]
+            ],
+            [
+              [
+                503219500,
+                6945120250
+              ],
+              [
+                503219500,
+                6945114250
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "the line added in CAD is on the layer of its name, NEW, and where the file put it",
+          "ok": false
+        },
+        {
+          "name": "both UCS of the file are local origins, with the names they had",
+          "ok": true,
+          "detail": [
+            "Grid A",
+            "Slab corner"
+          ]
+        },
+        {
+          "name": "Grid A is at the same world position, to 1e-6 m, and its axis at the same angle, to 1e-9 degrees",
+          "ok": false,
+          "detail": {
+            "was": [
+              503211.7,
+              6945116.85,
+              30
+            ],
+            "now": [
+              503211.701,
+              6945116.85,
+              30
+            ]
+          }
+        },
+        {
+          "name": "Slab corner is at the same world position, to 1e-6 m, and its axis at the same angle, to 1e-9 degrees",
+          "ok": false,
+          "detail": {
+            "was": [
+              503215.50025,
+              6945118.2495,
+              -90
+            ],
+            "now": [
+              503215.50125,
+              6945118.2495,
+              -90
+            ]
+          }
+        },
+        {
+          "name": "the end of the section line A-A is among the imported line ends, at file coordinates (503219500, 6945118450)",
+          "ok": false,
+          "detail": [
+            {
+              "id": "29f15956-6bd2-41b3-bfdf-294bb658b17d",
+              "revision": 1,
+              "layerId": "1870ee5f-2ce5-411e-9b52-0a1047a8e72a",
+              "a": [
+                1001,
+                2000
+              ],
+              "b": [
+                1501,
+                3000
+              ],
+              "levelId": "6f92a4dd-a676-4553-94b7-241476c7e65f"
+            }
+          ]
+        },
+        {
+          "name": "the scenario ran to its end (locator.evaluate: TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator)))",
+          "ok": false
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-10-29T22:51:54.935Z"
+}

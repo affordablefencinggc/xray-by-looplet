@@ -1,0 +1,142 @@
+baseline: pass 30, fail 0
+RED  a hosted opening or dimension does not follow its wall's layer: 8 tests failing
+      - C-06: a layer needs a name that no other layer has (without regard to case), at most 60 characters and at most 100 layers; the default layer cannot be
+      - C-06: an object is on the layer its record says; a door and a hosted dimension follow their wall until they are given a layer of their own
+      - C-06: the plan does not draw what is on a hidden layer, and nothing that is computed from the design changes: rooms, quantities and the schedule are t
+      - C-06: the marquee, a click and Select all of a kind do not take what is on a hidden layer, and a locked object is still taken; snaps do not land on a 
+      - C-06: an object on a locked layer cannot be changed, moved to another layer or deleted, the refusal names the object and the layer, and nothing else i
+      - C-06: objects drawn with the tools go on the current layer, doors and hosted dimensions follow their wall, and a copy keeps the layer of what it was c
+      - C-06: the layers panel's rows count what each layer holds and what is selected on it, a hidden or locked current layer is warned about, and a move say
+      - C-06 DXF: the report words the layer rule for a design with layers and leaves a design without them as it was; the PDF report counts what a hidden lay
+RED  moving to the default layer stores its id instead of none: 2 tests failing
+      - C-06: an object is on the layer its record says; a door and a hosted dimension follow their wall until they are given a layer of their own
+      - C-06: the layers panel's rows count what each layer holds and what is selected on it, a hidden or locked current layer is warned about, and a move say
+RED  a door moved to its wall's layer keeps a layer id of its own: 1 tests failing
+      - C-06: an object is on the layer its record says; a door and a hosted dimension follow their wall until they are given a layer of their own
+RED  the table is kept when only the untouched default layer is left: 1 tests failing
+      - C-06: an earlier design has the one default layer implied, round-trips byte for byte, and a design that adds a layer and removes it again is stored as
+RED  no object is ever on a hidden layer: 4 tests failing
+      - C-06: the plan does not draw what is on a hidden layer, and nothing that is computed from the design changes: rooms, quantities and the schedule are t
+      - C-06: isolate shows one layer and hides the rest, show all puts every layer back, and the locks are left as they were
+      - C-06: the marquee, a click and Select all of a kind do not take what is on a hidden layer, and a locked object is still taken; snaps do not land on a 
+      - C-06 DXF: the report words the layer rule for a design with layers and leaves a design without them as it was; the PDF report counts what a hidden lay
+RED  the plan draws what is on a hidden layer: 3 tests failing
+      - C-06: the plan does not draw what is on a hidden layer, and nothing that is computed from the design changes: rooms, quantities and the schedule are t
+      - C-06: isolate shows one layer and hides the rest, show all puts every layer back, and the locks are left as they were
+      - C-06: the marquee, a click and Select all of a kind do not take what is on a hidden layer, and a locked object is still taken; snaps do not land on a 
+RED  Select all of a kind takes what is on a hidden layer: 1 tests failing
+      - C-06: the marquee, a click and Select all of a kind do not take what is on a hidden layer, and a locked object is still taken; snaps do not land on a 
+RED  the snaps still see a hidden wall: 1 tests failing
+      - C-06: the marquee, a click and Select all of a kind do not take what is on a hidden layer, and a locked object is still taken; snaps do not land on a 
+RED  isolating a layer leaves the other layers shown: 2 tests failing
+      - C-06: isolate shows one layer and hides the rest, show all puts every layer back, and the locks are left as they were
+      - C-06: the layers panel's rows count what each layer holds and what is selected on it, a hidden or locked current layer is warned about, and a move say
+RED  show all leaves the hidden layers hidden: 2 tests failing
+      - C-06: isolate shows one layer and hides the rest, show all puts every layer back, and the locks are left as they were
+      - C-06: the layers panel's rows count what each layer holds and what is selected on it, a hidden or locked current layer is warned about, and a move say
+RED  no object is ever on a locked layer: 2 tests failing
+      - C-06: an object on a locked layer cannot be changed, moved to another layer or deleted, the refusal names the object and the layer, and nothing else i
+      - C-06: a layer change is worded for undo and for the preview: 'change layers' when only the table changed, and a move to a layer names both layers
+RED  a change is never checked against the locked layers: 2 tests failing
+      - C-06: an object on a locked layer cannot be changed, moved to another layer or deleted, the refusal names the object and the layer, and nothing else i
+      - C-06: a layer change is worded for undo and for the preview: 'change layers' when only the table changed, and a move to a layer names both layers
+RED  deleting an object on a locked layer is allowed: 1 tests failing
+      - C-06: an object on a locked layer cannot be changed, moved to another layer or deleted, the refusal names the object and the layer, and nothing else i
+RED  adding an object to a locked layer is allowed: 1 tests failing
+      - C-06: an object on a locked layer cannot be changed, moved to another layer or deleted, the refusal names the object and the layer, and nothing else i
+RED  revise does not refuse a change to a locked object: 2 tests failing
+      - C-06: an object on a locked layer cannot be changed, moved to another layer or deleted, the refusal names the object and the layer, and nothing else i
+      - C-06: a layer change is worded for undo and for the preview: 'change layers' when only the table changed, and a move to a layer names both layers
+RED  undo and redo are refused by a lock: 1 tests failing
+      - C-06: an object on a locked layer cannot be changed, moved to another layer or deleted, the refusal names the object and the layer, and nothing else i
+RED  a layer that holds objects can be deleted: 1 tests failing
+      - C-06: a layer needs a name that no other layer has (without regard to case), at most 60 characters and at most 100 layers; the default layer cannot be
+RED  the default layer can be deleted: 1 tests failing
+      - C-06: a layer needs a name that no other layer has (without regard to case), at most 60 characters and at most 100 layers; the default layer cannot be
+RED  the default layer can be renamed: 1 tests failing
+      - C-06: an earlier design has the one default layer implied, round-trips byte for byte, and a design that adds a layer and removes it again is stored as
+RED  two layers may have the same name: 1 tests failing
+      - C-06: validation refuses a layer id that is not in the table, a table without the default layer, a repeated id or name; objects keep their layer id th
+RED  an object may refer to a layer that is not in the table: 1 tests failing
+      - C-06: validation refuses a layer id that is not in the table, a table without the default layer, a repeated id or name; objects keep their layer id th
+RED  new objects are not put on the current layer: 1 tests failing
+      - C-06: objects drawn with the tools go on the current layer, doors and hosted dimensions follow their wall, and a copy keeps the layer of what it was c
+RED  every object without a layer id is moved to the current layer, not only the new ones: 1 tests failing
+      - C-06: objects drawn with the tools go on the current layer, doors and hosted dimensions follow their wall, and a copy keeps the layer of what it was c
+RED  the panel does not isolate: no row is marked isolated: 1 tests failing
+      - C-06: the layers panel's rows count what each layer holds and what is selected on it, a hidden or locked current layer is warned about, and a move say
+RED  a hidden current layer is not warned about: 1 tests failing
+      - C-06: the layers panel's rows count what each layer holds and what is selected on it, a hidden or locked current layer is warned about, and a move say
+RED  the layers panel keeps its last message after the design has changed: 1 tests failing
+      - C-06, C-05, C-01, C-02: a panel's last message is shown only while the design is the revision it was made against, so an Undo or an import leaves no m
+RED  a layers panel message is not tied to the revision it was made against: 1 tests failing
+      - C-06, C-05, C-01, C-02: a panel's last message is shown only while the design is the revision it was made against, so an Undo or an import leaves no m
+RED  what is on a hidden layer stays selected: 1 tests failing
+      - C-06: what is on a hidden layer does not stay selected, and what is on a locked layer does
+RED  a lock refuses an import or the demonstration: 1 tests failing
+      - C-06: what a tool draws goes on the current layer, and undo, redo, a restore, an import and the demonstration are not refused by a lock
+RED  deleting an object on a locked layer is not caught and rejects unseen: 1 tests failing
+      - C-06: deleting an object on a locked layer says so instead of rejecting unseen, and a fillet arc is on the layer of the line it rounds
+RED  a step that changes only the layers is named as a settings change: 1 tests failing
+      - C-06: a layer change is worded for undo and for the preview: 'change layers' when only the table changed, and a move to a layer names both layers
+RED  the preview words a move without the layers' names: 1 tests failing
+      - C-06: a layer change is worded for undo and for the preview: 'change layers' when only the table changed, and a move to a layer names both layers
+RED  the DXF writes every object on its level's layer whatever layers the design has: 2 tests failing
+      - C-06 DXF: a design with layers is written one DXF layer per layer, each object on the layer it is on, a hidden layer frozen and a locked layer locked
+      - C-06 DXF: a changed drawing brings each object back on the layer of its DXF layer's name, with the hidden and locked states, and the geometry as it wa
+RED  the DXF leaves out what is on a hidden layer: 2 tests failing
+      - C-06 DXF: a design with layers is written one DXF layer per layer, each object on the layer it is on, a hidden layer frozen and a locked layer locked
+      - C-06 DXF: a changed drawing brings each object back on the layer of its DXF layer's name, with the hidden and locked states, and the geometry as it wa
+RED  a locked layer is written unlocked: 2 tests failing
+      - C-06 DXF: a design with layers is written one DXF layer per layer, each object on the layer it is on, a hidden layer frozen and a locked layer locked
+      - C-06 DXF: a changed drawing brings each object back on the layer of its DXF layer's name, with the hidden and locked states, and the geometry as it wa
+RED  a hidden layer is written shown: 2 tests failing
+      - C-06 DXF: a design with layers is written one DXF layer per layer, each object on the layer it is on, a hidden layer frozen and a locked layer locked
+      - C-06 DXF: a changed drawing brings each object back on the layer of its DXF layer's name, with the hidden and locked states, and the geometry as it wa
+RED  the layer table flags are all written 0: 2 tests failing
+      - C-06 DXF: a design with layers is written one DXF layer per layer, each object on the layer it is on, a hidden layer frozen and a locked layer locked
+      - C-06 DXF: a changed drawing brings each object back on the layer of its DXF layer's name, with the hidden and locked states, and the geometry as it wa
+RED  two layers whose DXF names differ only in case are written under one name: 1 tests failing
+      - C-06 DXF: layer names are made safe for a CAD reader and kept apart, and the table lists each once
+RED  a layer called 0 may take CAD's own layer name: 1 tests failing
+      - C-06 DXF: layer names are made safe for a CAD reader and kept apart, and the table lists each once
+RED  a layer called LEVEL_ may take X-Ray's own prefix: 1 tests failing
+      - C-06 DXF: layer names are made safe for a CAD reader and kept apart, and the table lists each once
+RED  the table is read without the locked state: 3 tests failing
+      - C-06 DXF: a changed drawing brings each object back on the layer of its DXF layer's name, with the hidden and locked states, and the geometry as it wa
+      - C-06 DXF: a file from another CAD application: layer 0 and General are the default layer, other names become layers, frozen and off are hidden, locked
+      - C-06 DXF: the layer table is read from the text: names, frozen, off and locked, in any line ending, and not from anywhere else in the file
+RED  the table is read without the switched off state: 2 tests failing
+      - C-06 DXF: a file from another CAD application: layer 0 and General are the default layer, other names become layers, frozen and off are hidden, locked
+      - C-06 DXF: the layer table is read from the text: names, frozen, off and locked, in any line ending, and not from anywhere else in the file
+RED  layer 0 is not the default layer: 2 tests failing
+      - C-06 DXF: a file from another CAD application: layer 0 and General are the default layer, other names become layers, frozen and off are hidden, locked
+      - C-06 DXF: a file with no layer other than 0 imports as it did before layers: no layer table
+RED  X-Ray's own LEVEL_ layers are layers like any other: 2 tests failing
+      - C-06 DXF: X-Ray's own LEVEL_ layers are the default layer when the file carries an X-Ray design, so a changed drawing of a design without layers impor
+      - C-06 DXF: layer names are made safe for a CAD reader and kept apart, and the table lists each once
+RED  100 layers beyond General are made: 1 tests failing
+      - C-06 DXF: at most 100 layers are made, a name is at most 60 characters and names that differ only in case are one layer, and the warnings say what hap
+RED  a long layer name is kept whole: 1 tests failing
+      - C-06 DXF: at most 100 layers are made, a name is at most 60 characters and names that differ only in case are one layer, and the warnings say what hap
+RED  the layers are put in the order the objects use them, not the file's layer table: 1 tests failing
+      - C-06 DXF: a changed drawing brings each object back on the layer of its DXF layer's name, with the hidden and locked states, and the geometry as it wa
+RED  an imported object is not put on its layer: 3 tests failing
+      - C-06 DXF: a changed drawing brings each object back on the layer of its DXF layer's name, with the hidden and locked states, and the geometry as it wa
+      - C-06 DXF: a file from another CAD application: layer 0 and General are the default layer, other names become layers, frozen and off are hidden, locked
+      - C-06 DXF: at most 100 layers are made, a name is at most 60 characters and names that differ only in case are one layer, and the warnings say what hap
+RED  the imported layer table is not stored: 4 tests failing
+      - C-06 DXF: a changed drawing brings each object back on the layer of its DXF layer's name, with the hidden and locked states, and the geometry as it wa
+      - C-06 DXF: a file from another CAD application: layer 0 and General are the default layer, other names become layers, frozen and off are hidden, locked
+      - C-06 DXF: a file with no layer other than 0 imports as it did before layers: no layer table
+      - C-06 DXF: at most 100 layers are made, a name is at most 60 characters and names that differ only in case are one layer, and the warnings say what hap
+RED  the import does not say what it did with the layers: 3 tests failing
+      - C-06 DXF: a changed drawing brings each object back on the layer of its DXF layer's name, with the hidden and locked states, and the geometry as it wa
+      - C-06 DXF: a file from another CAD application: layer 0 and General are the default layer, other names become layers, frozen and off are hidden, locked
+      - C-06 DXF: at most 100 layers are made, a name is at most 60 characters and names that differ only in case are one layer, and the warnings say what hap
+RED  the DXF report says one layer per level for a design with layers: 1 tests failing
+      - C-06 DXF: the report words the layer rule for a design with layers and leaves a design without them as it was; the PDF report counts what a hidden lay
+RED  the PDF report does not count the objects a hidden layer leaves off the sheet: 1 tests failing
+      - C-06 DXF: the report words the layer rule for a design with layers and leaves a design without them as it was; the PDF report counts what a hidden lay
+restored: pass 30, fail 0
+all 52 mutations were caught

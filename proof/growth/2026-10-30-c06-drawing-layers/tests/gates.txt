@@ -1,0 +1,93 @@
+C-06, C-05, C-01 and C-02 (one delivery): gate results on the branch tip (plain text, real numbers)
+
+Branch: feature/editor-layers in C:\repos\xray-engine-w-editor
+Based on: 5edefd562 (the integration tip of wave 19; the branch merged wave 17's tip f66a11815 and then 5edefd562 on the way).
+Code commits (all source is under src/studio/architect/: 28 files changed, 3085 insertions, 59 deletions against 5edefd562; nothing under engine/python):
+  c26715646 967cbd70d 48953bd59 9e93b5fb4 f1e5517ef faee5f285 dedfe4637 ecbf560fa e30c8b00a 11724ecad 7650f29b9 2cf7f31e2 dce2f9077
+  (merges: 99557b2e7, 7c6b778d0). The last source change is dce2f90779468d2f7d65b7e90329fa5394191c68.
+Tip when the gates ran: dce2f9077. The one tracked change in the tree was a proof script (proof/growth/2026-10-30-c06-drawing-layers/readers/ezdxf-read.py, edited after the
+evidence runs, see item 11); no source file was uncommitted.
+Machine run: 2026-10-30 09:07 to 09:09 Brisbane, Windows 11, node v24.19.0, npm 11.17.0, tsc 5.9.3, Python 3.12.10 with ezdxf 1.4.4 (already installed; nothing was installed for this work).
+The raw output of steps 1 to 6 is in tests/gates/ and the step-by-step log in tests/run-log.txt.
+
+1. node --experimental-strip-types --test src/studio/architect/*.test.ts
+   623 tests, 623 pass, 0 fail, 0 cancelled, 0 skipped.
+   Five of the suites are new: drawingLayers.test.ts 12 tests, dxfLayers.test.ts 11, coordinateSystems.test.ts 8, draftingCurves.test.ts 12, editorWorkspace.scope.test.ts 7 (50 new tests,
+   each run alone and green). No existing test file was edited (git diff --name-status against 5edefd562 shows only added test files); the new suites guard the new modules and the wiring.
+
+2. node scripts/run-src-tests.mjs
+   exit 0. 14 batches. 5550 tests, 5549 pass, 0 fail, 1 skipped (the existing "real Python bridge emits source-bound paths..." test, skipped as before this work).
+   The five new suites are NOT in scripts/src-test-files.json on this branch (the chief registers them). For this run they were added to the manifest (534 files) and the manifest was
+   put back from HEAD afterwards (git shows it unchanged). The manifest guard refuses an incomplete list, which is why they were added.
+
+3. node node_modules/typescript/bin/tsc --noEmit
+   exit 0, no output.
+
+4. npm run build
+   exit 0 (db:migrate: "DATABASE_URL not set - skipping"; vite built).
+
+5. Planning suites (assessment, audit-crosswalk, audit-reference-lock, evidence-paths, industry-work/coordination)
+   34 tests, 34 pass, 0 fail.
+
+6. node scripts/proof-expiry.mjs --register
+   18 verified rows: 18 current, 0 expired, 0 unpinned. No verified row expires.
+   50 ticked rows outside the pricing-rows package: 44 current, 6 expired: C-03, C-04, C-09, C-14, T-07, T-12. All six list src/studio/architect/ArchitectWorkspace.tsx, which this branch
+   changed (the hook-ins). tests/newly-expired.txt (tests/newly-expired.mjs 5edefd562): none of the six was expired at 5edefd562, so all six are newly expired by this branch. They are
+   re-run in this delivery (item 12). Nothing else expires: precision.ts, geometry.ts, transforms.ts, importPreview.ts, batchEdit.ts, exchange.ts, conversionReport.ts, model.ts, drawing.ts and
+   the other changed files are listed by no ticked row, and ArchitectInspector.tsx (D-07) and sheets.ts (D-08) were not touched.
+   40 partial rows with a pinned proof: 2 fresh, 38 stale. This branch makes no partial row newly stale: the four whose lists name a file this branch changed (Z-09, C-12, C-13, T-05)
+   each had every one of their changed files already changed at 5edefd562 (git diff --name-only pin 5edefd562).
+
+7. Python engine suite
+   NOT RUN: no file under engine/python changed.
+
+8. Browser journeys (headless Chromium, Playwright, real pointer events and real typing, own dev server on port 8127 from this clone; each scenario in its own context)
+   Green runs at code commit dce2f9077 (tracked tree clean), both sizes, 0 browser errors in each:
+     C-06 layers: 128 checks (64 at each size): hide 20, sheet 6, lock 19, current 7, dxf 12 per size. 16 captures, 8 exported files.
+     C-05 coordinates: 92 checks (46 at each size): readout 26, export 8, import 12 per size. 10 captures, 6 exported files.
+     C-01/C-02 curves: 100 checks (50 at each size): polyline 25, spline 14, exchange 11 per size. 8 captures, 2 exported files.
+   Red runs (--expect-red: one deliberate break of the source per scenario, restored afterwards, 2.5 s wait for the dev server to reload; every scenario must fail a check):
+     layers: all five scenarios fail at both sizes (checks failed: hide 3 of 20, sheet 1 of 6, lock 5 of 7, current 6 of 7, dxf 5 of 11).
+     coordinates: all three fail at both sizes (readout 2 of 26, export 1 of 8, import 6 of 10; one of the three is a 1 mm drift).
+     curves: all three fail at both sizes (polyline 6 of 25, spline 2 of 14, exchange 2 of 11).
+   (A red scenario can end early at its break, so it ran fewer checks than the green one.)
+   Result files: browser/layers.json, browser/coordinates.json, browser/curves.json and the .red.json beside them, in the three packages.
+   Every capture of the three journeys was opened and read at both sizes (see each README).
+
+9. Deliberate breaks of the code (tests/red-mutations.mjs in each package; each break matches its target exactly once, is applied, the unit suites run, and the file is restored)
+   C-06: 52 breaks, 52 turn a test red (baseline 30 pass). C-05: 45 breaks, 45 red (baseline 19). C-01/C-02: 42 breaks, 42 red (baseline 23).
+   One break that changed nothing (the schedule view's guard in primitives()) was dropped as an equivalent mutant. Two breaks that first stayed green led to new tests
+   (undo and redo pass ignoreLocks; a minus zero in the cursor readout and the wall outline's world coordinates).
+
+10. Red first against the previous code (tests/prior-code-check.mjs 5edefd562 in each package: the existing source files this branch changed are put back as the base has them, the new modules stay)
+    C-06: 9 files swapped, 19 of 23 tests red and 4 green (the ones that only guard unchanged behaviour); restored, 23 pass.
+    C-05: 9 files swapped, 5 of 8 red, 3 green (pure conversions and the UCS reader); restored, 8 pass.
+    C-01/C-02: 9 files swapped, 9 of 12 red, 3 green (pure curve maths and edits); restored, 12 pass.
+
+11. Independent reader (readers/ezdxf-read.py: ezdxf 1.4.4, a DXF reader that shares no code with this app) and its tamper check (readers/tamper-check.mjs)
+    The exported DXF files of the three journeys, desktop and tablet: audit finds no error and all 25 checks hold at both sizes (readers/ezdxf-read.json, ezdxf-read.tablet-834x1112.json).
+    Tamper check: one thing changed in a copy of the files (a layer written not frozen, not locked, the hidden layer's objects moved to General, a UCS origin 1 mm out, the section line without
+    its height, a polyline vertex 0.1 mm out, the polyline written open, a spline control point 1 mm out, the spline tolerance changed): the reader passes the untouched files and fails all
+    9 copies, each on the check that names the change, at both sizes (readers/tamper-check.json, tamper-check.tablet-834x1112.json).
+    Two faults of my own scripts were found by this run on the final files and fixed (proof scripts, not source): the reader picked "the polyline" by an exact first-vertex match, so a
+    0.1 mm vertex tamper was reported by the identification check and not by the vertex check; and the open-polyline tamper matched 16 closed four-vertex polylines, not one. Both were rerun after
+    the fix and now pass as described.
+    Not done: no CAD application's window was driven, and the DWG translator was not run (the web app has no DWG).
+
+12. The one re-run of the six newly expired rows, with the wave 13 harnesses copied unchanged (cmp shows each .mjs byte for byte equal to codex-1's), against the restarted dev server at dce2f9077
+    with a clean tracked tree, 08:59 to 09:01 (proof/growth/2026-10-30-w-editor-reprove-<row>/):
+      C-03 exit 0 "C-03 acceptance passed at desktop-1280x800 and tablet-834x1112."
+      C-04 exit 0 "C-04 current Chrome retest passed at desktop-1280x800-r4 and tablet-834x1112-r4."
+      C-09 exit 0 "C-09 PASS: connected geometry restored after reload at both viewports; 4 captures written for inspection"
+      C-14 exit 0 "C-14 PASS: 2 viewports, 8 screenshots, keyboard undo/redo survived reload"
+      T-07 exit 0 "T-07 acceptance passed at desktop-1280x800 and tablet-834x1112."
+      T-12 exit 0 "T-12 acceptance passed at desktop-1280x800 and tablet-834x1112."
+    Evidence JSON of each compared with codex-1's earlier run of the same harness (times, hosts, random ids and hashes dropped): C-03, C-04, C-14, T-07 and T-12 no difference. C-09 one
+    difference, in the tablet run only: the page was scrolled 35 px further (scrollTop 302, was 267) and the plan sat 35 px lower (svg y 628.890625, was 593.890625). Cause, seen in the
+    two captures: the tool row now wraps to three rows at 834 px (Polyline and Spline were added to it; before, two rows), so everything below it is one row (35 px) lower. No count or coordinate differs.
+    Captures compared pixel by pixel with codex-1's: T-07 and T-12 all 14 each identical; C-03, C-04, C-09, C-14 differ by 0.2 to 7 percent of the pixels, in the toolbar and, at 834 px, in the 35 px shift.
+    Every capture of C-03, C-04, C-09 and C-14 was opened and read; for T-07 and T-12 (identical to codex-1's, which were read) one desktop and one tablet capture each were opened and read.
+
+13. NOT run, NOT claimed
+    No native build, no installed-app run, no hardware; no multi-monitor or touch-device run (tablet means a 834x1112 headless window with a mouse pointer); no DWG translator; no IFC import
+    of the new objects (IFC does not carry them: the notice says so); no Jev review (pending; nothing here claims approval); no run of the rest of the app's tabs beyond what the six re-runs show.

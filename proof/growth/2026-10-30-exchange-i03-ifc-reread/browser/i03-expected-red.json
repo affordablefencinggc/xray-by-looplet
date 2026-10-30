@@ -1,0 +1,155 @@
+{
+  "schema": "xray.i03-current-ifc-reread/v1",
+  "baseUrl": "http://127.0.0.1:8136/",
+  "codeCommit": "b614b730c6094de2b12fa9868b89c87b63eecc19",
+  "sourceChanges": "",
+  "mode": "expected-red-negative-control",
+  "viewports": [
+    {
+      "width": 1280,
+      "height": 800
+    }
+  ],
+  "runs": [
+    {
+      "name": "expected-red-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "activation": "pointer",
+      "dir": "C:\\repos\\xray-engine-codex-1\\proof\\growth\\2026-10-30-exchange-i03-ifc-reread\\runs\\expected-red-desktop",
+      "captures": [
+        {
+          "path": "runs/expected-red-desktop/01-before-ifc-export.png",
+          "label": "CAD exchange controls before IFC export",
+          "sha256": "edaacf3f5038a9e75dc7836b5e8b2cf022d008af3bca585f85cd83e729610d70",
+          "bytes": 143227,
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "path": "runs/expected-red-desktop/02-after-ifc-export.png",
+          "label": "CAD exchange after IFC download completed",
+          "sha256": "d38980a9ffd94843781e04464c0b4a3f0cfa6a17050c4146a8b8f87d1fb230ee",
+          "bytes": 145346,
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "files": [
+        {
+          "name": "architect-design.ifc",
+          "suggested": "architect-design.ifc",
+          "bytes": 42089,
+          "sha256": "80767ea15306c822c6034fe08898e51cb4ac462255d80551c0dab8f3fa3238c4",
+          "reader": {
+            "reader": "web-ifc independent Node reader",
+            "schema": "IFC4",
+            "projectName": "Courtyard studio / demonstration",
+            "counts": {
+              "project": 1,
+              "site": 1,
+              "building": 1,
+              "storeys": 1,
+              "walls": 5,
+              "doors": 2,
+              "windows": 1,
+              "slabs": 1,
+              "roofs": 1
+            },
+            "units": [
+              {
+                "unitType": "AREAUNIT",
+                "prefix": null,
+                "name": "SQUARE_METRE"
+              },
+              {
+                "unitType": "LENGTHUNIT",
+                "prefix": "MILLI",
+                "name": "METRE"
+              },
+              {
+                "unitType": "VOLUMEUNIT",
+                "prefix": null,
+                "name": "CUBIC_METRE"
+              }
+            ],
+            "globalIds": [
+              "3ogYQZUH8NGNo1jcAnC0lq",
+              "05EqEOoqcLkfbfbGsi1jTl",
+              "1QGgx0PMHekUg0lBfwVqjK",
+              "369RpWM7rBDyBFHSOXvUPE",
+              "2Yy5_H7W4f6gadDKecqzkN",
+              "0K3zifIPTEuHPANcv85mSS",
+              "266UwCwQChOP_CFGcGhHvO",
+              "2TBG5$KZMkOg4m0ZJUVqmd",
+              "3QAMUOJxSB1G2MHoEOw0tu",
+              "1af0KFKwUhqmVdInK4HG1Y",
+              "0D2dKapWeJ2KkqgEJzHsAu",
+              "2$A_Z3czS_SmK9h0Nf2hjE",
+              "2$lUYBQVohNUusv3QlJFpm",
+              "0oWCLGSPiyPZ8S7Kxnqlcp"
+            ],
+            "wallTags": [
+              "4762263e-90cc-409c-8b8c-33e30e8f9e3e",
+              "cd4c50a4-c563-4322-8c30-96194d0b3a5b",
+              "d57b752b-94ed-444b-abb1-71d92a9b6d24",
+              "dcf25ce5-59e6-4fbe-8be0-61acd1294f5c",
+              "ed698e83-6f6c-4293-a985-fd3aa7c7720e"
+            ],
+            "storeyNames": [
+              "Ground"
+            ]
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "real export interaction completed without UI error",
+          "result": "PASS"
+        }
+      ],
+      "expected": {
+        "projectName": "Courtyard studio / demonstration",
+        "counts": {
+          "project": 1,
+          "site": 1,
+          "building": 1,
+          "storeys": 1,
+          "walls": 5,
+          "doors": 2,
+          "windows": 1,
+          "slabs": 1,
+          "roofs": 1
+        },
+        "wallTags": [
+          "4762263e-90cc-409c-8b8c-33e30e8f9e3e",
+          "cd4c50a4-c563-4322-8c30-96194d0b3a5b",
+          "d57b752b-94ed-444b-abb1-71d92a9b6d24",
+          "dcf25ce5-59e6-4fbe-8be0-61acd1294f5c",
+          "ed698e83-6f6c-4293-a985-fd3aa7c7720e"
+        ],
+        "storeyNames": [
+          "Ground"
+        ]
+      },
+      "pointer": {
+        "action": "Playwright real pointer click on Export IFC"
+      },
+      "expectedRed": {
+        "status": "EXPECTED_RED_CAUGHT",
+        "actualWalls": 5,
+        "wrongExpectedWalls": 6,
+        "assertionFailure": "expected-red: deliberately incorrect wall count should be rejected\n\n5 !== 6\n"
+      },
+      "statusText": [
+        "Exported architect-design.ifc. IFC export does not carry: 2 room tags, 4 dimensions, 4 grid lines, hinge side and swing of 2 doors, 1 drawing sheet. The full list is under What each export keeps and does not carry."
+      ],
+      "consoleErrors": []
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-29T21:14:45.059Z",
+  "result": "EXPECTED_RED_CAUGHT"
+}
