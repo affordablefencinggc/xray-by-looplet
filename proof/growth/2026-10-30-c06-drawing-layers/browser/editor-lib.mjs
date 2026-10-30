@@ -72,7 +72,8 @@ export async function downloadOf(page, locator, ms = 40000) {
 }
 /** Import a DXF text through the CAD exchange panel's file input, review the preview and confirm. */
 export async function importDxf(page, file, { confirm = true } = {}) {
-  await page.locator('.arch-file-button input[type="file"]').setInputFiles(file);
+  // The exchange footer has a second file button since the GeoJSON import: take the DXF one by its text.
+  await page.locator(".arch-file-button", { hasText: "Import DXF" }).locator('input[type="file"]').setInputFiles(file);
   await page.waitForTimeout(1500);
   const dialog = page.getByRole("button", { name: confirm ? "Confirm design change" : "Cancel change" });
   await dialog.click(); await page.waitForTimeout(1500);
