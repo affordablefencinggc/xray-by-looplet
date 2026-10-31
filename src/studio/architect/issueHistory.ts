@@ -12,6 +12,7 @@ import { plotStylesSchema } from "./plotStyles.ts";
 import { drawingLayerSchema } from "./drawingLayers.ts";
 import { sheetReferenceSchema } from "./sheetReferenceSchema.ts";
 import { blockDefinitionSchema, blockInstanceSchema } from "./blockSchema.ts";
+import { noteSchema } from "./noteSchema.ts";
 
 /**
  * D-09: Drawing revisions and supersession.
@@ -83,6 +84,11 @@ export const projectGeometrySnapshotSchema = z
      * D-12: the cross-sheet references and the places of the callouts the design had when the issue was made, absent when it had none (or when the issue was made before they were frozen), so that a
      * re-created sheet prints the callouts the issued sheet had.
      */
+    /**
+     * C-12 (b): the placed notes. Every issue made since stores the list, an empty one when the design had none, so a missing list means only that the issue was made before notes were kept: a comparison
+     * then says the list was not recorded and never assumes it was empty (the same rule as the free dimensions).
+     */
+    placedNotes: z.array(noteSchema).max(3000).optional(),
     sheetReferences: z.array(sheetReferenceSchema).max(200).optional(),
     calloutPlacements: z.array(z.object({ referenceId: z.string().min(1).max(100), x: z.number().finite().min(0).max(2000), y: z.number().finite().min(0).max(2000) }).strict()).max(200).optional(),
     notes: z.string().max(5000).optional(),
@@ -207,6 +213,7 @@ export function recordDrawingIssue(
     ...(project.plotStyles ? { plotStyles: structuredClone(project.plotStyles) } : {}),
     ...(project.blockDefinitions?.length ? { blockDefinitions: structuredClone(project.blockDefinitions) } : {}),
     ...(project.blockInstances?.length ? { blockInstances: structuredClone(project.blockInstances) } : {}),
+    placedNotes: structuredClone(project.placedNotes ?? []),
     ...(project.sheetReferences?.length ? { sheetReferences: structuredClone(project.sheetReferences) } : {}),
     ...(project.calloutPlacements?.length ? { calloutPlacements: structuredClone(project.calloutPlacements) } : {}),
     notes: project.notes,
