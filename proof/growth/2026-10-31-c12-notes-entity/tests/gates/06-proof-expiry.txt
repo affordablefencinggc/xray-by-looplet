@@ -137,12 +137,12 @@ U-01  stale     changed since 1d2f3f20: src/studio/SettingsRail.tsx, src/studio/
         19d77496b feat(T-02): a stretched scan is measured with one scale across and one down, solved from two conflicting references and locked only by the person's explicit choice; takeoff lengths, areas, perimeters and gates use each axis; the plan trace and the BOM refuse the sheet with a sentence # checkpoint: t02-h0
         eb345d88f fix(b02): the header never says "Saved on this device" while a module record of the open project did not save: the design, the bill of materials state and the fencing recipes report each write, and the chip says "Not saved: needs attention" and names them # checkpoint: b02-h0
 Z-09  stale     changed since b13d9c82: src/studio/architect/ArchitectWorkspace.tsx, src/studio/architect/persistence.ts, src/studio/documents.ts, src/studio/persistence/adversarialStores.test.ts
+        54c6df062 merge(I-10): retain reference guard and issued PDF loss summary with wave43
+        b3e1c7cac feat(I-10): link exact external source revisions
         71508fdd1 feat(i-04): BCF issue exchange # checkpoint: i04-bcf-h0
         ec7d79a65 test(manifest): register supportReport.test.ts; cover xray:support-tickets in the adversarial store guard (w-assistant's ticket store, found by its own gate) # checkpoint: wave30-manifest
         7b0ed6024 Merge the integration branch at 7683fbe5d (waves 26 to 29, includes 9253473d) into feature/review3d-r12-federation so the R-12 proof runs pin the current tree
         1b4068804 Merge the integration branch at b614b730c into feature/review3d-r12-federation (wave 25 and earlier) before finishing the R-12 proof
-        11724ecad fix(C-06): what is on a hidden layer does not stay selected; the pressed toggle keeps the workspace's own look; the C-06 browser journey (hide, sheet, lock, current, dxf) in development
-        e30c8b00a feat(C-06, C-05, C-01, C-02): the workspace hook-ins: the Layers and Coordinates panels, the polyline and spline tools and inspector, the cursor readout
 Z-12  stale     changed since b13d9c82: scripts/proof-expiry-lib.mjs, scripts/proof-expiry.mjs, scripts/proof-expiry.test.mjs
         289a807ee fix(proof): the register-wide expiry check reads plural 'Code commits' citations and judges a row against the newest commit cited
         e6fe47a50 Merge w-plan feature/plan-opening-evidence (windows read from drawn glazing) # checkpoint: merge-w-plan
@@ -165,12 +165,12 @@ B-13  stale     changed since aad89a10: src/studio/pricing/priceBooks.ts
         53730aae9 feat(e06): the 10 most recent price-book removals are kept and undone newest first, each exactly; a removal can archive the book it emptied (offered only when no kept line, material-register line or mapping still uses it) and undo makes it active again; the old single lastRemoval still loads and joins the history # checkpoint: e06-history-h0
 B-12  fresh     code unchanged since 2cdd71a3
 Q-07  stale     changed since 082ae616: src/studio/ExportLogPanel.tsx, src/studio/Studio.tsx, src/studio/TakeoffItemsPanel.tsx, src/studio/architect/ArchitectCadExchange.tsx, src/studio/architect/ArchitectSheets.tsx, src/studio/exportLog.test.ts, src/studio/exportLog.ts, src/studio/exportLogBrowser.ts, src/studio/pricing/PriceBookPanel.tsx
+        54c6df062 merge(I-10): retain reference guard and issued PDF loss summary with wave43
         64c46d14d Merge codex-1 I14 at the delivered branch tip # checkpoint: merge-I14
+        b3e1c7cac feat(I-10): link exact external source revisions
         b52aaa3e6 merge wave 37 and retain issued PDF loss reports # checkpoint: i14-h0-wave37
         464bf858e feat(I-08): export drawing sheets as calibrated PNGs
         f0a6395a9 feat(D-12): a reference can point at a detail on the target sheet (one of its viewports): the form offers the details, the callout and its spoken name carry it, opening outlines it on the paper, and a detail that is gone cannot be trusted
-        a9ce38527 feat(D-12): an issue freezes its cross-sheet references and callout places, so a re-created earlier issue shows and prints the callouts it was issued with
-        416d53ae3 feat(D-12): the cross-sheet references are part of the design, so a backup or another browser carries the callouts; older references are moved in once
 Q-04  stale     changed since 1d2f3f20: src/studio/ModelCheckPanel.tsx, src/studio/Studio.tsx, src/studio/architect/modelCheck.test.ts, src/studio/architect/modelCheck.ts
         8649b7593 fix(Z-08): failure and status text on screen goes through safeErrorText: the Plan source banner and every notice in Studio.tsx, run specification and photo errors, the building viewer, the assistant's failure, retry and attachment lines, the NCC library, Project > Backups and Archive, the recovery notices and the calibration and area errors. Test first: red on 14 sites, green # checkpoint: redact-h0
         be14c5b70 feat(B-02 follow-up): the header save chip keeps to one row when several module records did not save ("Not saved: 2 parts need attention"; names and sentences on hover and in a details box shown on focus); a sentence about the fencing recipes says "were not"; Accept assumption without a reviewer says plainly that a name is needed and offers no build retry; Resolve before generating drops an accepted assumption at once. Logic in saveChip.ts and bomCurrentIssues.ts; Studio.tsx makes calls # checkpoint: save-chip-observations-h0
@@ -188,33 +188,33 @@ C-13  stale     changed since df067046: src/studio/architect/DrawingPrimitives.t
 D-11  stale     changed since ab137009: src/studio/SheetManager.tsx, src/studio/sheetSuggestions.test.ts, src/studio/sheetSuggestions.ts, src/studio/sheetSuggestionsPdf.ts
         d65a25df2 feat(d-11): a scanned page with no text layer has its printed text read by the bundled OCR, offered as a name labelled OCR with its confidence; text OCR is unsure of is not offered and OCR text is never mixed into page text # checkpoint: d11-ocr-h0
 D-12  stale     changed since 8dbf468a: src/studio/architect/ArchitectSheets.tsx, src/studio/architect/SheetReferences.tsx, src/studio/architect/sheetReferenceRules.ts
+        d2e463d60 merge(I-10): include integration 8584 with both PDF behaviors
         ec0aa4ad7 Merge integration 9ee2886b9 into wave 43; manifest keeps all registered suites # checkpoint: merge-int-w43
+        54c6df062 merge(I-10): retain reference guard and issued PDF loss summary with wave43
         0020edcc0 fix(D-12): the section target checkbox is a normal inline checkbox on its own row, not a 44 px square pushing the form
         dc67757b7 feat(D-12): the section line's target: a cross-sheet reference can be marked as the target of the design's section line, one per design, listed, opened, undone, backed up and frozen into issues
         64c46d14d Merge codex-1 I14 at the delivered branch tip # checkpoint: merge-I14
-        af5954693 Merge codex-1 I08 at the delivered branch tip # checkpoint: merge-I08
-        e4e440d1d fix(D-12): the one-time move of older cross-sheet references into the design is remembered for the project, so Undoing it does not bring them back at the next reload
 C-12  stale     changed since b13d9c82: src/studio/architect/ArchitectInspector.tsx, src/studio/architect/ArchitectWorkspace.tsx, src/studio/architect/drawing.ts, src/studio/architect/freeDimensions.test.ts, src/studio/architect/model.ts
+        53d02c46d Merge integration tip b6709958e (wave 49, I-10) into the C-12 notes branch
         fbf9b2e90 Merge integration tip 8584a22a5 (wave 43) into the C-12 notes branch
         b361f04ad feat(C-12 a): placed notes: text at a point with an optional leader, letter height in mm on paper, typed placement from a Notes panel in the inspector
+        54c6df062 merge(I-10): retain reference guard and issued PDF loss summary with wave43
         7dabfa6a3 Merge codex-1 I04 at the delivered branch tip # checkpoint: merge-I04
-        71508fdd1 feat(i-04): BCF issue exchange # checkpoint: i04-bcf-h0
-        14e76ce5a feat(C-11): the inspector's Parameters panel; DXF, issue and restore-preview tests
-        2f340a9b5 feat(C-11): parameters and constraints: a rectangle room and an offset wall driven by named dimensions; a driven wall follows or is refused
+        b3e1c7cac feat(I-10): link exact external source revisions
 Q-10  stale     changed since 0257463f: src/studio/architect/ArchitectSheets.tsx, src/studio/architect/issueHistory.ts, src/studio/architect/issueSignOff.test.ts, src/studio/architect/issuedDrawingPdf.ts, src/studio/architect/sheets.ts
+        54c6df062 merge(I-10): retain reference guard and issued PDF loss summary with wave43
         64c46d14d Merge codex-1 I14 at the delivered branch tip # checkpoint: merge-I14
+        b3e1c7cac feat(I-10): link exact external source revisions
         b52aaa3e6 merge wave 37 and retain issued PDF loss reports # checkpoint: i14-h0-wave37
         464bf858e feat(I-08): export drawing sheets as calibrated PNGs
         c5d55ef54 feat(C-10): an issue freezes its blocks, so a re-created sheet draws them; the revision delta and the issued-versus-model check see block instances and definitions
-        f0a6395a9 feat(D-12): a reference can point at a detail on the target sheet (one of its viewports): the form offers the details, the callout and its spoken name carry it, opening outlines it on the paper, and a detail that is gone cannot be trusted
-        a9ce38527 feat(D-12): an issue freezes its cross-sheet references and callout places, so a re-created earlier issue shows and prints the callouts it was issued with
 T-05  stale     changed since b13d9c82: src/studio/architect/ArchitectWorkspace.tsx
+        54c6df062 merge(I-10): retain reference guard and issued PDF loss summary with wave43
+        b3e1c7cac feat(I-10): link exact external source revisions
         71508fdd1 feat(i-04): BCF issue exchange # checkpoint: i04-bcf-h0
         11724ecad fix(C-06): what is on a hidden layer does not stay selected; the pressed toggle keeps the workspace's own look; the C-06 browser journey (hide, sheet, lock, current, dxf) in development
         e30c8b00a feat(C-06, C-05, C-01, C-02): the workspace hook-ins: the Layers and Coordinates panels, the polyline and spline tools and inspector, the cursor readout
         f4a90fc08 feat(I-13): preview architectural restore
-        e6295c94a fix(design): a roof, slab, door, window or grid line drawn after a deletion or a rename gets the first unused name (it repeated Roof 4, Slab 4 and grid B, and a door got a random mark)
-        ce67b548e feat(C-12): a free dimension picked on the end of a wall or a line, the centre of a circle or a curve, or the end of a curve follows it: the reading changes when that geometry is edited
 T-08  stale     changed since 9c8adefc: src/studio/TakeoffItemsView.tsx, src/studio/domain.ts, src/studio/takeoffAreaDuplicates.test.ts, src/studio/takeoffItems.ts, src/studio/takeoffOverlapReview.ts
         c6f26bfe2 feat(i-09): export typed tabular XLSX workbooks
         09cf7f18e feat(T-05): the Takeoff items measurement list prints each area's basis under its quantity (plan area, sloped roof surface with its pitch, or why it is not established), the item row says what its counted areas rest on, and an item that adds plan areas and sloped roof surfaces is flagged # checkpoint: t05-basis-h0
@@ -237,13 +237,16 @@ R-07  current   code unchanged since 2090f489
 20 verified rows: 20 current, 0 expired, 0 unpinned. 38 partial rows with a pinned proof: 2 fresh, 36 stale (they still say partial; what they were proved against has moved).
 
 Ticked rows outside the pricing-rows package (judged from the code commit and files their register text names):
-C-05  expired   changed since c5367ea5: src/studio/architect/model.ts
+C-05  expired   changed since d2e463d6: src/studio/architect/model.ts
+        53d02c46d Merge integration tip b6709958e (wave 49, I-10) into the C-12 notes branch
         b361f04ad feat(C-12 a): placed notes: text at a point with an optional leader, letter height in mm on paper, typed placement from a Notes panel in the inspector
-C-06  expired   changed since c5367ea5: src/studio/architect/drawing.ts, src/studio/architect/drawingLayers.ts, src/studio/architect/model.ts, src/studio/architect/selection.ts
+C-06  expired   changed since d2e463d6: src/studio/architect/drawing.ts, src/studio/architect/drawingLayers.ts, src/studio/architect/model.ts, src/studio/architect/selection.ts
+        53d02c46d Merge integration tip b6709958e (wave 49, I-10) into the C-12 notes branch
         b361f04ad feat(C-12 a): placed notes: text at a point with an optional leader, letter height in mm on paper, typed placement from a Notes panel in the inspector
-C-10  expired   changed since 85101164: src/studio/architect/drawing.ts, src/studio/architect/model.ts
+C-10  expired   changed since d2e463d6: src/studio/architect/drawing.ts, src/studio/architect/model.ts
+        53d02c46d Merge integration tip b6709958e (wave 49, I-10) into the C-12 notes branch
         b361f04ad feat(C-12 a): placed notes: text at a point with an optional leader, letter height in mm on paper, typed placement from a Notes panel in the inspector
-D-07  expired   changed since c5367ea5: src/studio/architect/ArchitectInspector.tsx
+D-07  expired   changed since d2e463d6: src/studio/architect/ArchitectInspector.tsx
         b361f04ad feat(C-12 a): placed notes: text at a point with an optional leader, letter height in mm on paper, typed placement from a Notes panel in the inspector
 
-56 ticked rows outside the pricing-rows package: 52 current, 4 expired (a file they list changed since their proof: the behaviour may be fine, the proof is not current), 0 name no code commit, 0 list no files, 0 name a commit this repository does not have.
+57 ticked rows outside the pricing-rows package: 53 current, 4 expired (a file they list changed since their proof: the behaviour may be fine, the proof is not current), 0 name no code commit, 0 list no files, 0 name a commit this repository does not have.
