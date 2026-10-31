@@ -1,0 +1,22 @@
+previous model.ts drawing.ts selection.ts transforms.ts batchEdit.ts editingFeedback.ts inspectorHeading.ts drawingLayers.ts (as at b361f04ad~1) with the two new suites:
+not ok 1 - a design without notes stays valid, and a note validates and round-trips with the height defaulting to 2.5 mm on paper
+not ok 2 - a note with no text, control characters, too many lines or characters, a height outside 1.5 to 25 mm, a leader under 1 mm, an unknown field, a missing level or a repeated id is re
+not ok 3 - removing a note takes it and nothing else; a change to its text is a new revision and an unchanged note keeps its revision
+ok 4 - the size of a note's letters is its height on paper at the editor's 1:50 reference scale, and its lines stack downward from its point
+ok 5 - a leader runs from the note's point to the point it is about, with two arrowhead wings at that point turned 25 degrees either side of the leader
+not ok 6 - the plan draws a note as its lines of text at the size it was given and a leader as three lines in the role of a dimension, every mark carrying the note's id, only on its own leve
+not ok 7 - the view takes in a note and its leader, so one placed outside the building is not cut off
+ok 8 - a typed point reads as two numbers in millimetres, and what cannot be read is refused in words
+not ok 9 - adding a note puts it on the level with a new id, a first revision and its text without the blank space at its ends; changing a note keeps its id and removes a leader or a height 
+ok 10 - a note is titled by its first line, cut to a length a list can show
+not ok 11 - a note is an object the selection knows: its kind, its words, its place in the Design objects list and on its level
+not ok 12 - a window over a note with no leader takes it by its text, and a window or a crossing takes a note with a leader by its leader
+not ok 13 - a move carries a note's point and its leader's end; a quarter turn turns them about the point and the text stays level; a scale moves the points and keeps the letter height on pa
+not ok 14 - a copy puts new notes at the steps with new ids, the same text and height and the leader carried along; the originals stay
+not ok 15 - a copy to another level puts the note on that level at the same place, and the preview counts it
+not ok 16 - a note can be put on a drawing layer; a hidden layer hides it from the plan and from selection; a locked layer refuses to change it
+not ok 17 - deleting a note removes it alone, the preview lists it as removed by its name, and the change is described in words
+not ok 18 - adding a note through the module gives a design that every reader accepts and that the plan draws
+# tests 18
+# pass 4
+# fail 14
