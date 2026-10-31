@@ -2,14 +2,14 @@
   "schema": "xray.c08-copy-to-level.v1",
   "baseUrl": "http://127.0.0.1:8127/",
   "mode": "expect-red",
-  "startedAt": "2026-10-31T04:42:44.188Z",
+  "startedAt": "2026-10-31T05:32:14.225Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {},
   "source": {
-    "commit": "c0f10a7c2f58974725f204ab8fc4ff2ca524bdf5",
-    "subject": "feat(C-08): copy the selection to another level: one copy of each selected object on the level chosen, optionally shifted, nothing merged into what the level already holds",
-    "changes": ""
+    "commit": "85e8d592910b76a46b6dffa6087ab29ab469805c",
+    "subject": "Merge C-08 copy to another level (feature/editor-next-rows 509db983e) as the base of its select follow-up",
+    "changes": "M src/studio/architect/TransformPanel.tsx"
   },
   "runs": [
     {
@@ -79,16 +79,16 @@
             {
               "name": "the panel offers the new level by default, because the selection is not on it",
               "ok": true,
-              "detail": "d51bc4e6-240e-4335-8df6-18560492e4dd"
+              "detail": "7146b171-f3f6-472f-883a-389e092144fe"
             },
             {
-              "name": "and marks Ground as the level where the selection is",
+              "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
               "ok": true
             },
             {
               "name": "the preview's title names the copy and the level",
               "ok": true,
-              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 319b3aa6 Wall 6 added a2647a90 Wall 7 added faf55d97 Wall 8 added 47e029a6 Wall "
+              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 9d54ca4d Wall 6 added 6c6fd7cc Wall 7 added cb1b0d28 Wall 8 added 808d5737 Wall "
             },
             {
               "name": "every listed object is added, and nothing has changed yet",
@@ -172,7 +172,7 @@
             {
               "name": "copying to the level again says the copies lie exactly on objects already there and are not merged",
               "ok": false,
-              "detail": "Copy 10 walls, 6 openings, 2 slabs, 2 room tags, 1 section line to Level 1 28 items will change. Nothing has changed yet. 1c85aeb2 Wall 11 added ae95e523 Wall 12 added 048eba6a Wall 13 added e1c6ea63 Wall 14 added 87c46a5f Wall 15 added c2ae2686 Wall 16 added b761b942 Wall 17 added 3f5dddfc Wall 18 added 642dc709 Wall 19 added f54e7cd1 Wall 20 added 1e85c959 D05 added e4dc6bf1 W03 added b5042dce D06 added 81c836a1 D07 added e254d289 W04 added f70cbd7d D08 added f09918f7 Ground slab 3 added 1fa6ed26 Ground slab 4 ad"
+              "detail": "Copy 10 walls, 6 openings, 2 slabs, 2 room tags, 1 section line to Level 1 28 items will change. Nothing has changed yet. b968b8b0 Wall 11 added 683e366e Wall 12 added 695c8564 Wall 13 added 9d834a73 Wall 14 added 4e316044 Wall 15 added 92bab341 Wall 16 added cd230de9 Wall 17 added 0af2f302 Wall 18 added a2d5d295 Wall 19 added a2ce901e Wall 20 added 10ce860c D05 added 0f6f351b W03 added 5ebd25f4 D06 added 2c9a1f74 D07 added e39536d6 W04 added f9804a0e D08 added c2211f99 Ground slab 3 added ac12dc68 Ground slab 4 ad"
             },
             {
               "name": "the second copy added a third set of walls on Level 1: nothing was merged or replaced",
@@ -193,7 +193,7 @@
             {
               "name": "the preview's title says the shift",
               "ok": true,
-              "detail": "Copy 20 walls, 12 openings, 4 slabs, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 54 items will change. Nothing has changed yet. 83336e98 Wall 2"
+              "detail": "Copy 20 walls, 12 openings, 4 slabs, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 54 items will change. Nothing has changed yet. 9d807433 Wall 2"
             },
             {
               "name": "the third copy stands 1000 mm along X and 500 mm along Y from the originals, on Level 1",
@@ -218,7 +218,7 @@
               "name": "the design's backup holds both levels and the walls on each: 5 on Ground, 15 on Level 1",
               "ok": false,
               "detail": {
-                "07c1f250-f8b4-4b8a-bfa3-1f706b0034b9": 40
+                "db272089-98b3-4471-ac5c-7133e1add2ef": 40
               }
             }
           ],
@@ -284,10 +284,10 @@
             {
               "name": "the panel offers the new level by default, because the selection is not on it",
               "ok": true,
-              "detail": "5863cff8-734e-4f5c-97e6-4ba6f83c9b56"
+              "detail": "61583d58-29dd-40b2-a6e7-3ca3fd4cdc50"
             },
             {
-              "name": "and marks Ground as the level where the selection is",
+              "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
               "ok": true
             },
             {
@@ -366,10 +366,10 @@
             {
               "name": "the panel offers the new level by default, because the selection is not on it",
               "ok": false,
-              "detail": "11158645-7acd-49ee-8d86-32307b94c49c"
+              "detail": "518e7b55-d081-4809-ba53-227862ac9b00"
             },
             {
-              "name": "and marks Ground as the level where the selection is",
+              "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
               "ok": true
             },
             {
@@ -448,16 +448,16 @@
             {
               "name": "the panel offers the new level by default, because the selection is not on it",
               "ok": true,
-              "detail": "5b9a5055-a19a-4e30-8b6e-f50234ebeb3a"
+              "detail": "c1c0de74-b8ed-44f8-a3ba-e11c583d67c3"
             },
             {
-              "name": "and marks Ground as the level where the selection is",
+              "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
               "ok": true
             },
             {
               "name": "the preview's title names the copy and the level",
               "ok": true,
-              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. dc57e7ee Wall 6 added 11d0ec2c Wall 7 added ed85770e Wall 8 added f14edbeb Wall "
+              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. d1257c58 Wall 6 added 6a0327fb Wall 7 added 91110f96 Wall 8 added 080163d5 Wall "
             },
             {
               "name": "every listed object is added, and nothing has changed yet",
@@ -541,7 +541,7 @@
             {
               "name": "copying to the level again says the copies lie exactly on objects already there and are not merged",
               "ok": true,
-              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 17ff98ba Wall 11 added ca229878 Wall 12 added ab92718f Wall 13 added e15d06ff Wall 14 added 91c1b900 Wall 15 added 0c9b3f1f D05 added e3f91e04 W03 added 4ebcdeee D06 added 9eac5d44 Ground slab 3 added 2d794832 STUDIO added 4a1908ca WORKSHOP added 34885723 Dimension added 1ba4a721 Dimension added 33a4a48a Dimension added b6947b71 Dimension added The section line was not copied: a design has one. 5 "
+              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 4f5b8724 Wall 11 added 5a5a25b6 Wall 12 added 7ad68191 Wall 13 added ee759ac1 Wall 14 added e61cd527 Wall 15 added 8a3372f5 D05 added 3e365b8c W03 added bc6da83a D06 added b270e40c Ground slab 3 added 96ac2b61 STUDIO added 8e2756a4 WORKSHOP added 6324bbeb Dimension added 510dc2ef Dimension added 6759dfc0 Dimension added 33797130 Dimension added The section line was not copied: a design has one. 5 "
             },
             {
               "name": "the second copy added a third set of walls on Level 1: nothing was merged or replaced",
@@ -562,7 +562,7 @@
             {
               "name": "the preview's title says the shift",
               "ok": false,
-              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. ea6c34ad Wall 16 added b57e70be Wall 17 "
+              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 26af1bab Wall 16 added 345da2c1 Wall 17 "
             },
             {
               "name": "the third copy stands 1000 mm along X and 500 mm along Y from the originals, on Level 1",
@@ -587,8 +587,8 @@
               "name": "the design's backup holds both levels and the walls on each: 5 on Ground, 15 on Level 1",
               "ok": true,
               "detail": {
-                "46b7ea46-d58c-48c0-95b7-43a3c6a18e97": 5,
-                "5b9a5055-a19a-4e30-8b6e-f50234ebeb3a": 15
+                "f7b5066f-d04f-4eee-b8e9-b20756a3ed11": 5,
+                "c1c0de74-b8ed-44f8-a3ba-e11c583d67c3": 15
               }
             }
           ],
@@ -654,16 +654,16 @@
             {
               "name": "the panel offers the new level by default, because the selection is not on it",
               "ok": true,
-              "detail": "53ee5d9e-5067-4965-9fd9-939d024525da"
+              "detail": "65896836-80c2-4c5e-81aa-f7a2aaac2239"
             },
             {
-              "name": "and marks Ground as the level where the selection is",
+              "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
               "ok": true
             },
             {
               "name": "the preview's title names the copy and the level",
               "ok": true,
-              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. bf7ee381 Wall 6 added 4fa774ca Wall 7 added 89a9b9ab Wall 8 added 50009915 Wall "
+              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 6d0c64b7 Wall 6 added 8703c943 Wall 7 added c4ca88c1 Wall 8 added 2a7089a0 Wall "
             },
             {
               "name": "every listed object is added, and nothing has changed yet",
@@ -747,7 +747,7 @@
             {
               "name": "copying to the level again says the copies lie exactly on objects already there and are not merged",
               "ok": false,
-              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 3de45d4d Wall 11 added 09472a08 Wall 12 added 73a9445b Wall 13 added ca4b5a6d Wall 14 added 0768d140 Wall 15 added 05bac127 D05 added e47d7e3f W03 added 1facf12a D06 added c5c18d9e Ground slab 3 added 1a564e5e STUDIO added 764817e3 WORKSHOP added 6884bf0b Dimension added f0e4a9ca Dimension added d51a123d Dimension added 0ca8e057 Dimension added The section line was not copied: a design has one. 5 "
+              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 298398cd Wall 11 added 93c3f783 Wall 12 added 642c3cb3 Wall 13 added ec2b37f8 Wall 14 added 3ceb2328 Wall 15 added 4c87b5b2 D05 added 419eda8a W03 added 4b3714cc D06 added d5e26a8e Ground slab 3 added 5a7fd820 STUDIO added 1adf0655 WORKSHOP added 2f440590 Dimension added 919f0c14 Dimension added f119cb8a Dimension added 02e52883 Dimension added The section line was not copied: a design has one. 5 "
             },
             {
               "name": "the second copy added a third set of walls on Level 1: nothing was merged or replaced",
@@ -768,7 +768,7 @@
             {
               "name": "the preview's title says the shift",
               "ok": true,
-              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 15 items will change. Nothing has changed yet. d268d556 Wall 16 a"
+              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 15 items will change. Nothing has changed yet. 018a24d8 Wall 16 a"
             },
             {
               "name": "the third copy stands 1000 mm along X and 500 mm along Y from the originals, on Level 1",
@@ -793,8 +793,8 @@
               "name": "the design's backup holds both levels and the walls on each: 5 on Ground, 15 on Level 1",
               "ok": true,
               "detail": {
-                "3a95d94d-3649-4cdd-97ec-0e74519936c4": 5,
-                "53ee5d9e-5067-4965-9fd9-939d024525da": 15
+                "34f552d1-dea8-47bd-9952-a266264cd85e": 5,
+                "65896836-80c2-4c5e-81aa-f7a2aaac2239": 15
               }
             }
           ],
@@ -833,7 +833,7 @@
             {
               "name": "the copy to the only level is refused in words: they are already on it and a copy with no shift would sit on top",
               "ok": false,
-              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Ground 15 items will change. Nothing has changed yet. 2a7d0ffb Wall 6 added 5d626a06 Wall 7 added fddaedc9 Wall 8 added 95642c01 Wall 9 added b48f7793 Wall 10 added e50137b1 D03 added d78ffa1f W0"
+              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Ground 15 items will change. Nothing has changed yet. 50ac1cd9 Wall 6 added 32ecc901 Wall 7 added 51d95f48 Wall 8 added afadf270 Wall 9 added 1f806639 Wall 10 added cefdbd44 D03 added 99882065 W0"
             },
             {
               "name": "the Copy button is disabled, and the design is unchanged",
@@ -860,16 +860,16 @@
             {
               "name": "the panel offers the new level by default, because the selection is not on it",
               "ok": true,
-              "detail": "af6ede8a-3216-4db6-8daf-94fead780744"
+              "detail": "27e5bc1b-ea6c-45a1-a8e6-82ec0a21c101"
             },
             {
-              "name": "and marks Ground as the level where the selection is",
+              "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
               "ok": true
             },
             {
               "name": "the preview's title names the copy and the level",
               "ok": true,
-              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 41fb638f Wall 6 added c0259f35 Wall 7 added 1c98c6ae Wall 8 added 151f4735 Wall "
+              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 62237a88 Wall 6 added 28ecdeee Wall 7 added 0c2d70e8 Wall 8 added 1c86120c Wall "
             },
             {
               "name": "every listed object is added, and nothing has changed yet",
@@ -953,7 +953,7 @@
             {
               "name": "copying to the level again says the copies lie exactly on objects already there and are not merged",
               "ok": true,
-              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 9ec58d7c Wall 11 added af968a1c Wall 12 added 0a5c41cd Wall 13 added f04eb12b Wall 14 added ea0a3cfe Wall 15 added c98079e2 D05 added 9e8d32fd W03 added 7f38b3e5 D06 added 256bf8a9 Ground slab 3 added 58e0401b STUDIO added cafb9414 WORKSHOP added 066bb370 Dimension added b375705c Dimension added 697c6c21 Dimension added 750a7fe6 Dimension added The section line was not copied: a design has one. 5 "
+              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 1cb11182 Wall 11 added d2485c5a Wall 12 added 4203430f Wall 13 added f78d4ffb Wall 14 added 810d4809 Wall 15 added 3937eb19 D05 added 9f1c7103 W03 added 8678ad7f D06 added 299507a1 Ground slab 3 added 60861c7d STUDIO added d210db74 WORKSHOP added fc546506 Dimension added 2dd120aa Dimension added 8039e671 Dimension added 851da22a Dimension added The section line was not copied: a design has one. 5 "
             },
             {
               "name": "the second copy added a third set of walls on Level 1: nothing was merged or replaced",
@@ -974,7 +974,7 @@
             {
               "name": "the preview's title says the shift",
               "ok": true,
-              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 15 items will change. Nothing has changed yet. bee015c0 Wall 16 a"
+              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 15 items will change. Nothing has changed yet. b4666ea3 Wall 16 a"
             },
             {
               "name": "the third copy stands 1000 mm along X and 500 mm along Y from the originals, on Level 1",
@@ -999,8 +999,8 @@
               "name": "the design's backup holds both levels and the walls on each: 5 on Ground, 15 on Level 1",
               "ok": true,
               "detail": {
-                "5883e405-58d7-4c29-b74c-cf824681c438": 5,
-                "af6ede8a-3216-4db6-8daf-94fead780744": 15
+                "20a6c7d4-0180-4909-a18f-78dd13bb8a89": 5,
+                "27e5bc1b-ea6c-45a1-a8e6-82ec0a21c101": 15
               }
             }
           ],
@@ -1075,16 +1075,16 @@
             {
               "name": "the panel offers the new level by default, because the selection is not on it",
               "ok": true,
-              "detail": "cc60c404-b316-4acb-91ac-8816792a1c2a"
+              "detail": "ca94dd6b-2ac0-4fd7-bdd2-ec296db8af5e"
             },
             {
-              "name": "and marks Ground as the level where the selection is",
+              "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
               "ok": true
             },
             {
               "name": "the preview's title names the copy and the level",
               "ok": true,
-              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. caf8c435 Wall 6 added 82d1620e Wall 7 added b613e9ba Wall 8 added a319f2fd Wall "
+              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 40c95c30 Wall 6 added 5f56959c Wall 7 added 1c1065cd Wall 8 added a4c4c540 Wall "
             },
             {
               "name": "every listed object is added, and nothing has changed yet",
@@ -1168,7 +1168,7 @@
             {
               "name": "copying to the level again says the copies lie exactly on objects already there and are not merged",
               "ok": false,
-              "detail": "Copy 10 walls, 6 openings, 2 slabs, 2 room tags, 1 section line to Level 1 28 items will change. Nothing has changed yet. 6ad34cbf Wall 11 added 50275a6d Wall 12 added ee0f1784 Wall 13 added e28451fc Wall 14 added 9f7c7f14 Wall 15 added 99aa1d7c Wall 16 added 7ed5ff2e Wall 17 added 08fd2fc6 Wall 18 added c9043492 Wall 19 added 02219588 Wall 20 added e861d03c D05 added 3604bfff W03 added bfb6812d D06 added 27a1aa18 D07 added 5663125d W04 added 938bca7d D08 added 56a94dea Ground slab 3 added 724331fb Ground slab 4 ad"
+              "detail": "Copy 10 walls, 6 openings, 2 slabs, 2 room tags, 1 section line to Level 1 28 items will change. Nothing has changed yet. 5c04ac42 Wall 11 added 633de93a Wall 12 added 367f47c7 Wall 13 added ca35df82 Wall 14 added 1fd7a9db Wall 15 added 8d1d4a9e Wall 16 added 67b42547 Wall 17 added 65ed8945 Wall 18 added e7246d49 Wall 19 added 39205dbb Wall 20 added 6e8e09ca D05 added 58d71b25 W03 added 037762fc D06 added aa706eab D07 added 34654036 W04 added 47b23443 D08 added 7464efc3 Ground slab 3 added ee20c415 Ground slab 4 ad"
             },
             {
               "name": "the second copy added a third set of walls on Level 1: nothing was merged or replaced",
@@ -1189,7 +1189,7 @@
             {
               "name": "the preview's title says the shift",
               "ok": true,
-              "detail": "Copy 20 walls, 12 openings, 4 slabs, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 54 items will change. Nothing has changed yet. 92ad7c0a Wall 2"
+              "detail": "Copy 20 walls, 12 openings, 4 slabs, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 54 items will change. Nothing has changed yet. 6b6d49ab Wall 2"
             },
             {
               "name": "the third copy stands 1000 mm along X and 500 mm along Y from the originals, on Level 1",
@@ -1214,7 +1214,7 @@
               "name": "the design's backup holds both levels and the walls on each: 5 on Ground, 15 on Level 1",
               "ok": false,
               "detail": {
-                "066e1be5-04c9-424e-9222-17bcd95248f9": 40
+                "3db58902-f8a2-451b-9226-a1bbda95b879": 40
               }
             }
           ],
@@ -1280,10 +1280,10 @@
             {
               "name": "the panel offers the new level by default, because the selection is not on it",
               "ok": true,
-              "detail": "cbd75557-6b47-4553-978e-fd8b66b9d35a"
+              "detail": "b654129b-52e2-484a-a0d9-6848e9f70335"
             },
             {
-              "name": "and marks Ground as the level where the selection is",
+              "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
               "ok": true
             },
             {
@@ -1362,10 +1362,10 @@
             {
               "name": "the panel offers the new level by default, because the selection is not on it",
               "ok": false,
-              "detail": "7f781c86-ad2a-4dcf-9518-06f6b36ae39c"
+              "detail": "20032644-246b-4b91-a928-f4d26173b6de"
             },
             {
-              "name": "and marks Ground as the level where the selection is",
+              "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
               "ok": true
             },
             {
@@ -1444,16 +1444,16 @@
             {
               "name": "the panel offers the new level by default, because the selection is not on it",
               "ok": true,
-              "detail": "30e68a8b-a877-4666-8106-797ef7af00b1"
+              "detail": "990ed71e-27eb-4ef3-bd90-13ffed623121"
             },
             {
-              "name": "and marks Ground as the level where the selection is",
+              "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
               "ok": true
             },
             {
               "name": "the preview's title names the copy and the level",
               "ok": true,
-              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 0e55fbf9 Wall 6 added e4e85ed9 Wall 7 added 6cacb15b Wall 8 added 7f1b508e Wall "
+              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. ec932aad Wall 6 added b20f18c5 Wall 7 added c4afd4f8 Wall 8 added 76aeadb5 Wall "
             },
             {
               "name": "every listed object is added, and nothing has changed yet",
@@ -1537,7 +1537,7 @@
             {
               "name": "copying to the level again says the copies lie exactly on objects already there and are not merged",
               "ok": true,
-              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 6c15b15d Wall 11 added e919340e Wall 12 added 696a6071 Wall 13 added 4485b57b Wall 14 added 8c099a24 Wall 15 added 96754fa7 D05 added 810d8efd W03 added c9d2af7d D06 added e82b10d2 Ground slab 3 added 2f65570a STUDIO added 6ec464db WORKSHOP added e2bae5ab Dimension added e3ed460a Dimension added 810b30d9 Dimension added 350b6917 Dimension added The section line was not copied: a design has one. 5 "
+              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 430b70e4 Wall 11 added df422ecf Wall 12 added 57b7495f Wall 13 added 0cb4eebb Wall 14 added 686d4f7f Wall 15 added 33fbd330 D05 added 9df238ef W03 added c6189418 D06 added b236c89d Ground slab 3 added 00a26690 STUDIO added f104b6a4 WORKSHOP added 758df3c8 Dimension added 6d31da71 Dimension added 3643c7dd Dimension added c539152b Dimension added The section line was not copied: a design has one. 5 "
             },
             {
               "name": "the second copy added a third set of walls on Level 1: nothing was merged or replaced",
@@ -1558,7 +1558,7 @@
             {
               "name": "the preview's title says the shift",
               "ok": false,
-              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. c5ee99a7 Wall 16 added ed162d9e Wall 17 "
+              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 849a87b8 Wall 16 added 9bba2bfc Wall 17 "
             },
             {
               "name": "the third copy stands 1000 mm along X and 500 mm along Y from the originals, on Level 1",
@@ -1583,8 +1583,8 @@
               "name": "the design's backup holds both levels and the walls on each: 5 on Ground, 15 on Level 1",
               "ok": true,
               "detail": {
-                "1e1c0ee2-4692-4466-a712-87474ad5b080": 5,
-                "30e68a8b-a877-4666-8106-797ef7af00b1": 15
+                "ad8fa4be-be28-4a4e-9f3c-b9b0e783c2e5": 5,
+                "990ed71e-27eb-4ef3-bd90-13ffed623121": 15
               }
             }
           ],
@@ -1650,16 +1650,16 @@
             {
               "name": "the panel offers the new level by default, because the selection is not on it",
               "ok": true,
-              "detail": "9edc5c69-24b1-4791-852e-c358ec73aef8"
+              "detail": "cac9d51d-abca-4985-ba59-f2f36c683954"
             },
             {
-              "name": "and marks Ground as the level where the selection is",
+              "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
               "ok": true
             },
             {
               "name": "the preview's title names the copy and the level",
               "ok": true,
-              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. f983c434 Wall 6 added badc3320 Wall 7 added 2314f730 Wall 8 added 80a7edac Wall "
+              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. c02c1fff Wall 6 added 30f64210 Wall 7 added fe38ae6a Wall 8 added 7333e0bf Wall "
             },
             {
               "name": "every listed object is added, and nothing has changed yet",
@@ -1743,7 +1743,7 @@
             {
               "name": "copying to the level again says the copies lie exactly on objects already there and are not merged",
               "ok": false,
-              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. e663496b Wall 11 added caa25d47 Wall 12 added 78b77ef6 Wall 13 added b00d1506 Wall 14 added 3bb9332e Wall 15 added 128fd986 D05 added 73348387 W03 added 5ccacae9 D06 added c988a34f Ground slab 3 added c53a9a3e STUDIO added 640d0fb4 WORKSHOP added f8be1963 Dimension added c20afb80 Dimension added f2eac566 Dimension added 0011b023 Dimension added The section line was not copied: a design has one. 5 "
+              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. a60d72f5 Wall 11 added eb073a61 Wall 12 added c4c81d1c Wall 13 added 46f55815 Wall 14 added 02338118 Wall 15 added 58318601 D05 added 704a3aa9 W03 added 6d2237ee D06 added 7eaba902 Ground slab 3 added 13be342f STUDIO added ac5444d0 WORKSHOP added f414294d Dimension added f3dc895d Dimension added 5efbfb1b Dimension added d4426ef1 Dimension added The section line was not copied: a design has one. 5 "
             },
             {
               "name": "the second copy added a third set of walls on Level 1: nothing was merged or replaced",
@@ -1764,7 +1764,7 @@
             {
               "name": "the preview's title says the shift",
               "ok": true,
-              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 15 items will change. Nothing has changed yet. 626181cd Wall 16 a"
+              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 15 items will change. Nothing has changed yet. 8703dc44 Wall 16 a"
             },
             {
               "name": "the third copy stands 1000 mm along X and 500 mm along Y from the originals, on Level 1",
@@ -1789,8 +1789,8 @@
               "name": "the design's backup holds both levels and the walls on each: 5 on Ground, 15 on Level 1",
               "ok": true,
               "detail": {
-                "dd9995f9-1070-4b89-9b94-390695c00559": 5,
-                "9edc5c69-24b1-4791-852e-c358ec73aef8": 15
+                "5d9946de-ddb4-4c8a-8eb7-b233a78eeee3": 5,
+                "cac9d51d-abca-4985-ba59-f2f36c683954": 15
               }
             }
           ],
@@ -1829,7 +1829,7 @@
             {
               "name": "the copy to the only level is refused in words: they are already on it and a copy with no shift would sit on top",
               "ok": false,
-              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Ground 15 items will change. Nothing has changed yet. f3c52991 Wall 6 added 64aa2af3 Wall 7 added e7cad7a3 Wall 8 added 707adf05 Wall 9 added 9e3bc3b4 Wall 10 added ac8593b9 D03 added 72394cfb W0"
+              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Ground 15 items will change. Nothing has changed yet. b2dacd39 Wall 6 added 755f85ef Wall 7 added 9db4bb6e Wall 8 added bb75053b Wall 9 added bb1856c8 Wall 10 added 471ea344 D03 added cd19bb3b W0"
             },
             {
               "name": "the Copy button is disabled, and the design is unchanged",
@@ -1856,16 +1856,16 @@
             {
               "name": "the panel offers the new level by default, because the selection is not on it",
               "ok": true,
-              "detail": "78c7b6a1-5805-4d0d-a818-d15c8f1fae5a"
+              "detail": "e2d00034-1cc7-4190-991d-72a5e71b5f4e"
             },
             {
-              "name": "and marks Ground as the level where the selection is",
+              "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
               "ok": true
             },
             {
               "name": "the preview's title names the copy and the level",
               "ok": true,
-              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. f0a81fcc Wall 6 added b566f7a5 Wall 7 added 63aa7d64 Wall 8 added 2674025f Wall "
+              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 1c7e4135 Wall 6 added 27eecf06 Wall 7 added 9d20b945 Wall 8 added d799c022 Wall "
             },
             {
               "name": "every listed object is added, and nothing has changed yet",
@@ -1949,7 +1949,7 @@
             {
               "name": "copying to the level again says the copies lie exactly on objects already there and are not merged",
               "ok": true,
-              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 359004fd Wall 11 added dc4ffcb5 Wall 12 added ee78841d Wall 13 added 43d9058f Wall 14 added 996d8545 Wall 15 added 722b8760 D05 added 8b9678b8 W03 added b776806b D06 added 5f4c6377 Ground slab 3 added decd36ff STUDIO added fd65aca8 WORKSHOP added 47629ebd Dimension added 5f7f78ab Dimension added 684e252f Dimension added 63507bdc Dimension added The section line was not copied: a design has one. 5 "
+              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. e7fa758b Wall 11 added 60653b2a Wall 12 added 603aea76 Wall 13 added 1039159f Wall 14 added 9d897ccd Wall 15 added b8e0cbbe D05 added 87f0f9c2 W03 added 50f97ef8 D06 added 24fec3af Ground slab 3 added 8c03e8f4 STUDIO added ede2fe6d WORKSHOP added adc5f022 Dimension added d520f74e Dimension added d41429a9 Dimension added 689cb578 Dimension added The section line was not copied: a design has one. 5 "
             },
             {
               "name": "the second copy added a third set of walls on Level 1: nothing was merged or replaced",
@@ -1970,7 +1970,7 @@
             {
               "name": "the preview's title says the shift",
               "ok": true,
-              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 15 items will change. Nothing has changed yet. fbe4b6a5 Wall 16 a"
+              "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 15 items will change. Nothing has changed yet. f090dd3e Wall 16 a"
             },
             {
               "name": "the third copy stands 1000 mm along X and 500 mm along Y from the originals, on Level 1",
@@ -1995,8 +1995,8 @@
               "name": "the design's backup holds both levels and the walls on each: 5 on Ground, 15 on Level 1",
               "ok": true,
               "detail": {
-                "ce3c6365-bba5-492f-b298-c202f22ee9f0": 5,
-                "78c7b6a1-5805-4d0d-a818-d15c8f1fae5a": 15
+                "647b5adc-d733-41f1-87c2-fb1ed0379d14": 5,
+                "e2d00034-1cc7-4190-991d-72a5e71b5f4e": 15
               }
             }
           ],
@@ -2055,8 +2055,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 164734,
-      "sha256": "ba64e630cb5d60176ac5cfa60268cf954e2663419bbb38bcc696edf0392d62a3"
+      "bytes": 164610,
+      "sha256": "93fc01a71621e1937de63a06f4db5d0b87c4d193e6c96289e6a9f15c13ada67b"
     },
     {
       "kind": "the panel with 'One copy on another level' to Level 1 and the preview listing the added objects, each marked added, with Copy and Cancel; nothing has changed yet",
@@ -2065,8 +2065,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 176841,
-      "sha256": "ae885df244ef8f13cb5cf62718aeea88323143969f833ee7c25e22d148b6e7d1"
+      "bytes": 176865,
+      "sha256": "7ee5bf09cb1dcf3ff7f05673139f0e2f5f346c416f6e747d909b758378f698b3"
     },
     {
       "kind": "the preview of a second copy to Level 1: it says the copied walls and the rest lie exactly on objects already on Level 1 and that they are separate objects, not merged",
@@ -2075,8 +2075,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 166883,
-      "sha256": "3a072888afa9cbde58a6d9de69381874d4fa11e58e21401e641269ea1ca3d3f5"
+      "bytes": 166984,
+      "sha256": "9a2be186930696c2405953bf1bf7eddfb67201872416935b36aafbacf4a7f4ba"
     },
     {
       "kind": "Level 1's plan after three copies of Ground: the walls, doors and windows, the room tags and the dimensions are drawn on it",
@@ -2085,8 +2085,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 99404,
-      "sha256": "52abc6c5041d962188e545338a6263218bd3ac80ee5f14efccba15e6bf7950df"
+      "bytes": 99061,
+      "sha256": "3184151fd467dfa60eef4d6faa81d0da41c100d64cfce9873347c4867a406ccc"
     },
     {
       "kind": "Ground's plan after the copies: unchanged, with none of the Level 1 copies on it",
@@ -2095,8 +2095,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 168554,
-      "sha256": "d02a4059524a146a2f11fc8236305c7b2246e1cb401ddf0a5dd54ff3aa184113"
+      "bytes": 168513,
+      "sha256": "fdec8ddb55f51c3abbbeb618052fc8ac1954b4eb2b5d65322ecec85e5e34b2ac"
     },
     {
       "kind": "the Move, rotate, scale or copy panel with 'One copy on another level' chosen on a design with one level: the note to add a level, and the preview refusing in words because the objects are already on Ground",
@@ -2105,8 +2105,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 158534,
-      "sha256": "e5b7c8aa530967e537c6eaa994317896bdcf245198b71496c6d8637c749808d2"
+      "bytes": 158093,
+      "sha256": "c978d4fa68ab476b36cc4c9879a62d253df0e3233599978b68834dc5358528b5"
     },
     {
       "kind": "the panel with 'One copy on another level' to Level 1 and the preview listing the added objects, each marked added, with Copy and Cancel; nothing has changed yet",
@@ -2115,8 +2115,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 177422,
-      "sha256": "3e2678339495299098184dd82a04f3c85c8b72038d84ef1c4b2f28ff8845bd49"
+      "bytes": 177154,
+      "sha256": "198931cc62a889474fee9c889fe1b5cf9b924e001388e658bcd117b957e04ad5"
     },
     {
       "kind": "the preview of a second copy to Level 1: it says the copied walls and the rest lie exactly on objects already on Level 1 and that they are separate objects, not merged",
@@ -2125,8 +2125,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 162884,
-      "sha256": "bca3818fc79117efe546f5cd1f3b216655661e7dbb33486f45bc82b96a25e58e"
+      "bytes": 163286,
+      "sha256": "39e2bc88cf1b4907abf6c046444c25539ddacb232117a6b250daa216d8dd99f3"
     },
     {
       "kind": "Level 1's plan after three copies of Ground: the walls, doors and windows, the room tags and the dimensions are drawn on it",
@@ -2155,8 +2155,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 164734,
-      "sha256": "ba64e630cb5d60176ac5cfa60268cf954e2663419bbb38bcc696edf0392d62a3"
+      "bytes": 164610,
+      "sha256": "93fc01a71621e1937de63a06f4db5d0b87c4d193e6c96289e6a9f15c13ada67b"
     },
     {
       "kind": "the panel with 'One copy on another level' to Level 1 and the preview listing the added objects, each marked added, with Copy and Cancel; nothing has changed yet",
@@ -2165,8 +2165,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 173852,
-      "sha256": "ab5b608144900b40d24ade3cb75f1ed81aef0eb99f03db0f2d0809b6516c825a"
+      "bytes": 173830,
+      "sha256": "893ffaeac242011f2bf9fbbefe3ebb8107b4f25165816c8d0270787263bb3251"
     },
     {
       "kind": "the Move, rotate, scale or copy panel with 'One copy on another level' chosen on a design with one level: the note to add a level, and the preview refusing in words because the objects are already on Ground",
@@ -2175,8 +2175,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 158534,
-      "sha256": "e5b7c8aa530967e537c6eaa994317896bdcf245198b71496c6d8637c749808d2"
+      "bytes": 158093,
+      "sha256": "c978d4fa68ab476b36cc4c9879a62d253df0e3233599978b68834dc5358528b5"
     },
     {
       "kind": "the panel with 'One copy on another level' to Level 1 and the preview listing the added objects, each marked added, with Copy and Cancel; nothing has changed yet",
@@ -2185,8 +2185,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 171324,
-      "sha256": "39213d6a90299f2e2316e0d6e475ea704b67dafeabc70caaa31ca039bff5efa8"
+      "bytes": 171946,
+      "sha256": "efce5da4d31f9dc70c4c438ec4b875136a36e9ee4d77037710cae7cec217103c"
     },
     {
       "kind": "the Move, rotate, scale or copy panel with 'One copy on another level' chosen on a design with one level: the note to add a level, and the preview refusing in words because the objects are already on Ground",
@@ -2195,8 +2195,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 164734,
-      "sha256": "ba64e630cb5d60176ac5cfa60268cf954e2663419bbb38bcc696edf0392d62a3"
+      "bytes": 164610,
+      "sha256": "93fc01a71621e1937de63a06f4db5d0b87c4d193e6c96289e6a9f15c13ada67b"
     },
     {
       "kind": "the panel with 'One copy on another level' to Level 1 and the preview listing the added objects, each marked added, with Copy and Cancel; nothing has changed yet",
@@ -2205,8 +2205,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 173852,
-      "sha256": "ab5b608144900b40d24ade3cb75f1ed81aef0eb99f03db0f2d0809b6516c825a"
+      "bytes": 173830,
+      "sha256": "893ffaeac242011f2bf9fbbefe3ebb8107b4f25165816c8d0270787263bb3251"
     },
     {
       "kind": "the Move, rotate, scale or copy panel with 'One copy on another level' chosen on a design with one level: the note to add a level, and the preview refusing in words because the objects are already on Ground",
@@ -2215,8 +2215,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 158534,
-      "sha256": "e5b7c8aa530967e537c6eaa994317896bdcf245198b71496c6d8637c749808d2"
+      "bytes": 158093,
+      "sha256": "c978d4fa68ab476b36cc4c9879a62d253df0e3233599978b68834dc5358528b5"
     },
     {
       "kind": "the panel with 'One copy on another level' to Level 1 and the preview listing the added objects, each marked added, with Copy and Cancel; nothing has changed yet",
@@ -2225,8 +2225,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 172284,
-      "sha256": "45835ca1df1a67db37d52c4e0c5c096c22599e83a6953f1fa624a035032dae70"
+      "bytes": 171989,
+      "sha256": "5fd1875949d25a355e9a7c815672feb97298fb0419803918a750a7b32e47cfb5"
     },
     {
       "kind": "the Move, rotate, scale or copy panel with 'One copy on another level' chosen on a design with one level: the note to add a level, and the preview refusing in words because the objects are already on Ground",
@@ -2235,8 +2235,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 164734,
-      "sha256": "ba64e630cb5d60176ac5cfa60268cf954e2663419bbb38bcc696edf0392d62a3"
+      "bytes": 164443,
+      "sha256": "6cdb2af9ae22728084767d8c5b1e69fe32b40ecd98cb3d4f36538975d5c05e94"
     },
     {
       "kind": "the panel with 'One copy on another level' to Level 1 and the preview listing the added objects, each marked added, with Copy and Cancel; nothing has changed yet",
@@ -2245,8 +2245,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 177441,
-      "sha256": "9366f8c65d45e1be550b2036fcc3a864bedc53794d1c08ea7ee80868393e5268"
+      "bytes": 177640,
+      "sha256": "15c9e2ba5c1fef4c6e7806681e3d72db7441b1e3ed953c847a37939ef806fffb"
     },
     {
       "kind": "the preview of a second copy to Level 1: it says the copied walls and the rest lie exactly on objects already on Level 1 and that they are separate objects, not merged",
@@ -2255,8 +2255,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 173769,
-      "sha256": "3dc9c56df2c21de88f8d6ef6a9bf5246f778918c0d47c767b7f84be1eecac9cf"
+      "bytes": 174074,
+      "sha256": "57e5aee472feb216fa4d61cdbc4211f9abccb6d46fdd6816dd8313a36c3292aa"
     },
     {
       "kind": "Level 1's plan after three copies of Ground: the walls, doors and windows, the room tags and the dimensions are drawn on it",
@@ -2265,8 +2265,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 148743,
-      "sha256": "d12eb7a8df8a0b7c07de854d52c05510d1ee0a6abd8b5d2766242826bbf179fa"
+      "bytes": 148354,
+      "sha256": "80c14187f49ee839485da0d389799340b75d4d9f5bd76fc5c391d71669a13776"
     },
     {
       "kind": "Ground's plan after the copies: unchanged, with none of the Level 1 copies on it",
@@ -2275,8 +2275,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 152513,
-      "sha256": "b16362a7d028a1b51a0ac6541549d673b4b5a2e84abd275a410c679a1fffab21"
+      "bytes": 152253,
+      "sha256": "b8e19bd6e32aa30eab2ab4203903c230bf061078b513854da2a2e2f8a8336690"
     },
     {
       "kind": "the Move, rotate, scale or copy panel with 'One copy on another level' chosen on a design with one level: the note to add a level, and the preview refusing in words because the objects are already on Ground",
@@ -2285,8 +2285,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 158534,
-      "sha256": "e5b7c8aa530967e537c6eaa994317896bdcf245198b71496c6d8637c749808d2"
+      "bytes": 158093,
+      "sha256": "c978d4fa68ab476b36cc4c9879a62d253df0e3233599978b68834dc5358528b5"
     },
     {
       "kind": "the panel with 'One copy on another level' to Level 1 and the preview listing the added objects, each marked added, with Copy and Cancel; nothing has changed yet",
@@ -2295,8 +2295,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 177882,
-      "sha256": "c8d12087f0dd41ffc78997bc8d3c054d0c9524712d0ef74bb985eda7210d485c"
+      "bytes": 178587,
+      "sha256": "8a02d02691a908aa98e5f6abf5b4e8d29ccc87056e54ada10f23a3e584cdab83"
     },
     {
       "kind": "the preview of a second copy to Level 1: it says the copied walls and the rest lie exactly on objects already on Level 1 and that they are separate objects, not merged",
@@ -2305,8 +2305,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 166460,
-      "sha256": "1682203a7484541e361d39709fc5665c6686d3d63d2979ec02b393e550986b67"
+      "bytes": 166382,
+      "sha256": "2bb88e418e4058add09dbbd7802fd5176f232c1938267be204ae6b26af3e35ee"
     },
     {
       "kind": "Level 1's plan after three copies of Ground: the walls, doors and windows, the room tags and the dimensions are drawn on it",
@@ -2335,8 +2335,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 164734,
-      "sha256": "ba64e630cb5d60176ac5cfa60268cf954e2663419bbb38bcc696edf0392d62a3"
+      "bytes": 164610,
+      "sha256": "93fc01a71621e1937de63a06f4db5d0b87c4d193e6c96289e6a9f15c13ada67b"
     },
     {
       "kind": "the panel with 'One copy on another level' to Level 1 and the preview listing the added objects, each marked added, with Copy and Cancel; nothing has changed yet",
@@ -2345,8 +2345,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 177305,
-      "sha256": "3b4ca2102dfa763660567902a702d49aac0b9918fa4907d36986ee653900e8e1"
+      "bytes": 177515,
+      "sha256": "d527fe5045d0b188333ccc3a063181b179b5b4bec2d5d8e6d2896283fdf09b8a"
     },
     {
       "kind": "the preview of a second copy to Level 1: it says the copied walls and the rest lie exactly on objects already on Level 1 and that they are separate objects, not merged",
@@ -2355,8 +2355,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 169062,
-      "sha256": "5197a420450a04e9c6a067b4ff57b55375c3a8f42dfbf85b68b964480ab20b89"
+      "bytes": 168794,
+      "sha256": "c05bddbf01cacec6e8ca46a40fc26839bc625e204c83c4ca2770453e2505fd2e"
     },
     {
       "kind": "Level 1's plan after three copies of Ground: the walls, doors and windows, the room tags and the dimensions are drawn on it",
@@ -2365,8 +2365,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 173888,
-      "sha256": "230a1006d77996455c9bc3c633ff7c07499b9965f39c8e231b2cbc5b0a123fc2"
+      "bytes": 173676,
+      "sha256": "b7c1980c6689bb9d126c950c70e61ab54fb7980199f7b2ad32004c5a37382024"
     },
     {
       "kind": "Ground's plan after the copies: unchanged, with none of the Level 1 copies on it",
@@ -2375,8 +2375,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 152741,
-      "sha256": "b06cecc6601fb05a45c36f813cd16bd9dd45b671b0cc06806b9005e1bc0d76c6"
+      "bytes": 152554,
+      "sha256": "70caa57bc26168ca186a15ab3df3e6a54d0eb7e5e4fff25f9d6f6a56762fa969"
     },
     {
       "kind": "the Move, rotate, scale or copy panel with 'One copy on another level' chosen on a design with one level: the note to add a level, and the preview refusing in words because the objects are already on Ground",
@@ -2385,8 +2385,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 150283,
-      "sha256": "20aeb1630860810b51f12045bdfd81083a27a5a775e7f26ec2c914d010db7b09"
+      "bytes": 158093,
+      "sha256": "c978d4fa68ab476b36cc4c9879a62d253df0e3233599978b68834dc5358528b5"
     },
     {
       "kind": "the panel with 'One copy on another level' to Level 1 and the preview listing the added objects, each marked added, with Copy and Cancel; nothing has changed yet",
@@ -2395,8 +2395,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 170529,
-      "sha256": "2846179a830a0b19c26f28d612718399bb7bc29f70b80324ac4d0696c86dac00"
+      "bytes": 178501,
+      "sha256": "767accd666d97d58331972050cac0d4f9bf415df4f0de5afc907c301b6a31678"
     },
     {
       "kind": "the preview of a second copy to Level 1: it says the copied walls and the rest lie exactly on objects already on Level 1 and that they are separate objects, not merged",
@@ -2405,108 +2405,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 154984,
-      "sha256": "e5023c0612bb3a045e87e3ffc1f8476568d0bf3fee4ad50ff1db3f4e791bd5df"
-    },
-    {
-      "kind": "Level 1's plan after three copies of Ground: the walls, doors and windows, the room tags and the dimensions are drawn on it",
-      "file": "runs-red/tablet-834x1112/04-level-1-plan.png",
-      "viewport": {
-        "width": 834,
-        "height": 1112
-      },
-      "bytes": 164832,
-      "sha256": "da51ad70bce02541883e2eae2f3a0f6972c923f16ef9bde1e5dc453400e7955c"
-    },
-    {
-      "kind": "Ground's plan after the copies: unchanged, with none of the Level 1 copies on it",
-      "file": "runs-red/tablet-834x1112/05-ground-plan.png",
-      "viewport": {
-        "width": 834,
-        "height": 1112
-      },
-      "bytes": 146204,
-      "sha256": "edc669b54d12d258347db9dca42546bdbc6e848452dc67e42ce6b66d4344be44"
-    },
-    {
-      "kind": "the Move, rotate, scale or copy panel with 'One copy on another level' chosen on a design with one level: the note to add a level, and the preview refusing in words because the objects are already on Ground",
-      "file": "runs-red/desktop-1280x800/01-one-level-refused.png",
-      "viewport": {
-        "width": 1280,
-        "height": 800
-      },
-      "bytes": 173697,
-      "sha256": "e081b28985f543275aff50ff5e5ca846e3e883a701f7df6ce286f230904f1b68"
-    },
-    {
-      "kind": "the panel with 'One copy on another level' to Level 1 and the preview listing the added objects, each marked added, with Copy and Cancel; nothing has changed yet",
-      "file": "runs-red/desktop-1280x800/02-copy-preview.png",
-      "viewport": {
-        "width": 1280,
-        "height": 800
-      },
-      "bytes": 177363,
-      "sha256": "0fe0cf7e8c6ffeea3959e43ce167d564fd468d9cd3ccb5b9506efe56191b7702"
-    },
-    {
-      "kind": "the preview of a second copy to Level 1: it says the copied walls and the rest lie exactly on objects already on Level 1 and that they are separate objects, not merged",
-      "file": "runs-red/desktop-1280x800/03-no-merge-preview.png",
-      "viewport": {
-        "width": 1280,
-        "height": 800
-      },
-      "bytes": 174135,
-      "sha256": "6d568b7cee26424f01a1baff184e2798c97e595a1a93c5d08427c42c78b10889"
-    },
-    {
-      "kind": "Level 1's plan after three copies of Ground: the walls, doors and windows, the room tags and the dimensions are drawn on it",
-      "file": "runs-red/desktop-1280x800/04-level-1-plan.png",
-      "viewport": {
-        "width": 1280,
-        "height": 800
-      },
-      "bytes": 173881,
-      "sha256": "2047fc81773bf54a79edcc8c3db89a38b2cd7196ab034b81ad3b74035a105d77"
-    },
-    {
-      "kind": "Ground's plan after the copies: unchanged, with none of the Level 1 copies on it",
-      "file": "runs-red/desktop-1280x800/05-ground-plan.png",
-      "viewport": {
-        "width": 1280,
-        "height": 800
-      },
-      "bytes": 152734,
-      "sha256": "efda0886b59f7b1dc8cd1245a3da8fbd250a3e03e2ca9ea4b2ffffdc0389fbb1"
-    },
-    {
-      "kind": "the Move, rotate, scale or copy panel with 'One copy on another level' chosen on a design with one level: the note to add a level, and the preview refusing in words because the objects are already on Ground",
-      "file": "runs-red/tablet-834x1112/01-one-level-refused.png",
-      "viewport": {
-        "width": 834,
-        "height": 1112
-      },
-      "bytes": 166932,
-      "sha256": "3a3274a5f30d44975cca1b587374c915e2b08f3f5c32cf352aa7d22a67e68844"
-    },
-    {
-      "kind": "the panel with 'One copy on another level' to Level 1 and the preview listing the added objects, each marked added, with Copy and Cancel; nothing has changed yet",
-      "file": "runs-red/tablet-834x1112/02-copy-preview.png",
-      "viewport": {
-        "width": 834,
-        "height": 1112
-      },
-      "bytes": 177985,
-      "sha256": "c6aab8841864564d815c7104a108befbbb84ef81d386ae7590bfc7b86b9bd04b"
-    },
-    {
-      "kind": "the preview of a second copy to Level 1: it says the copied walls and the rest lie exactly on objects already on Level 1 and that they are separate objects, not merged",
-      "file": "runs-red/tablet-834x1112/03-no-merge-preview.png",
-      "viewport": {
-        "width": 834,
-        "height": 1112
-      },
-      "bytes": 166542,
-      "sha256": "94742689e7b8aa34f1b69b7e7960a79cfa815d5f3c152a9622cef0bd5a5ae0d4"
+      "bytes": 163798,
+      "sha256": "144a321801efd7af45cdc3742bb0a50d31242e1a44a0081672d99199d1e73cc8"
     },
     {
       "kind": "Level 1's plan after three copies of Ground: the walls, doors and windows, the room tags and the dimensions are drawn on it",
@@ -2527,6 +2427,106 @@
       },
       "bytes": 154966,
       "sha256": "b1f9ce10fe6c0058f78da4018f730537d1410fac6730ac5602cfeaaaf12b8942"
+    },
+    {
+      "kind": "the Move, rotate, scale or copy panel with 'One copy on another level' chosen on a design with one level: the note to add a level, and the preview refusing in words because the objects are already on Ground",
+      "file": "runs-red/desktop-1280x800/01-one-level-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 173784,
+      "sha256": "6f429572ea368ee5a65f7c8326efc516d63082aa4188fdc1c7db82173d26ea8e"
+    },
+    {
+      "kind": "the panel with 'One copy on another level' to Level 1 and the preview listing the added objects, each marked added, with Copy and Cancel; nothing has changed yet",
+      "file": "runs-red/desktop-1280x800/02-copy-preview.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 177456,
+      "sha256": "7bfb0f5536d696b51b1c609d85f7c9eaae8584f4b3b401a9e890b254aa04c36e"
+    },
+    {
+      "kind": "the preview of a second copy to Level 1: it says the copied walls and the rest lie exactly on objects already on Level 1 and that they are separate objects, not merged",
+      "file": "runs-red/desktop-1280x800/03-no-merge-preview.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 173795,
+      "sha256": "f77aae8d8f73d1bd8b56df97bf7e0d5f5030559bcb5de7e8751bea7e263aeddc"
+    },
+    {
+      "kind": "Level 1's plan after three copies of Ground: the walls, doors and windows, the room tags and the dimensions are drawn on it",
+      "file": "runs-red/desktop-1280x800/04-level-1-plan.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 173657,
+      "sha256": "cbb36b296775d933316a44573358a45e34de8bbd0e242f9ce9dc8b56a16282a3"
+    },
+    {
+      "kind": "Ground's plan after the copies: unchanged, with none of the Level 1 copies on it",
+      "file": "runs-red/desktop-1280x800/05-ground-plan.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 152531,
+      "sha256": "9a439cabb21a65744431dd85a09499ec43cedc667a5d8d2c7609b28c96d187b2"
+    },
+    {
+      "kind": "the Move, rotate, scale or copy panel with 'One copy on another level' chosen on a design with one level: the note to add a level, and the preview refusing in words because the objects are already on Ground",
+      "file": "runs-red/tablet-834x1112/01-one-level-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 166587,
+      "sha256": "8aa50c13b5aa35cdd5facc72f509d3f22dbf33d74402d746abbf67577b6e00ee"
+    },
+    {
+      "kind": "the panel with 'One copy on another level' to Level 1 and the preview listing the added objects, each marked added, with Copy and Cancel; nothing has changed yet",
+      "file": "runs-red/tablet-834x1112/02-copy-preview.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 178622,
+      "sha256": "764a71f97c6a36045cc7b4325ffcd3f882360aa4538f59e8f9141fdfb297c405"
+    },
+    {
+      "kind": "the preview of a second copy to Level 1: it says the copied walls and the rest lie exactly on objects already on Level 1 and that they are separate objects, not merged",
+      "file": "runs-red/tablet-834x1112/03-no-merge-preview.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 166444,
+      "sha256": "f8378edd248e57b2d8247b932699090d8834c6994f78dafbb66b49b32e2d0fb6"
+    },
+    {
+      "kind": "Level 1's plan after three copies of Ground: the walls, doors and windows, the room tags and the dimensions are drawn on it",
+      "file": "runs-red/tablet-834x1112/04-level-1-plan.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 174114,
+      "sha256": "e21ccc6ca6996ebc031fb571372a5fc183f2ac9197990d828ea2a2ed299f9044"
+    },
+    {
+      "kind": "Ground's plan after the copies: unchanged, with none of the Level 1 copies on it",
+      "file": "runs-red/tablet-834x1112/05-ground-plan.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 154960,
+      "sha256": "58dffe850ef5e01f76fd079ce9364b55a098b6ade9933a29c0713908018bcf8d"
     }
   ],
   "browserErrors": [],
@@ -2590,18 +2590,18 @@
       "run": "desktop-1280x800/copyToLevel (a copy is not put on the level asked for)",
       "name": "the panel offers the new level by default, because the selection is not on it",
       "ok": true,
-      "detail": "d51bc4e6-240e-4335-8df6-18560492e4dd"
+      "detail": "7146b171-f3f6-472f-883a-389e092144fe"
     },
     {
       "run": "desktop-1280x800/copyToLevel (a copy is not put on the level asked for)",
-      "name": "and marks Ground as the level where the selection is",
+      "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
       "ok": true
     },
     {
       "run": "desktop-1280x800/copyToLevel (a copy is not put on the level asked for)",
       "name": "the preview's title names the copy and the level",
       "ok": true,
-      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 319b3aa6 Wall 6 added a2647a90 Wall 7 added faf55d97 Wall 8 added 47e029a6 Wall "
+      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 9d54ca4d Wall 6 added 6c6fd7cc Wall 7 added cb1b0d28 Wall 8 added 808d5737 Wall "
     },
     {
       "run": "desktop-1280x800/copyToLevel (a copy is not put on the level asked for)",
@@ -2698,7 +2698,7 @@
       "run": "desktop-1280x800/copyToLevel (a copy is not put on the level asked for)",
       "name": "copying to the level again says the copies lie exactly on objects already there and are not merged",
       "ok": false,
-      "detail": "Copy 10 walls, 6 openings, 2 slabs, 2 room tags, 1 section line to Level 1 28 items will change. Nothing has changed yet. 1c85aeb2 Wall 11 added ae95e523 Wall 12 added 048eba6a Wall 13 added e1c6ea63 Wall 14 added 87c46a5f Wall 15 added c2ae2686 Wall 16 added b761b942 Wall 17 added 3f5dddfc Wall 18 added 642dc709 Wall 19 added f54e7cd1 Wall 20 added 1e85c959 D05 added e4dc6bf1 W03 added b5042dce D06 added 81c836a1 D07 added e254d289 W04 added f70cbd7d D08 added f09918f7 Ground slab 3 added 1fa6ed26 Ground slab 4 ad"
+      "detail": "Copy 10 walls, 6 openings, 2 slabs, 2 room tags, 1 section line to Level 1 28 items will change. Nothing has changed yet. b968b8b0 Wall 11 added 683e366e Wall 12 added 695c8564 Wall 13 added 9d834a73 Wall 14 added 4e316044 Wall 15 added 92bab341 Wall 16 added cd230de9 Wall 17 added 0af2f302 Wall 18 added a2d5d295 Wall 19 added a2ce901e Wall 20 added 10ce860c D05 added 0f6f351b W03 added 5ebd25f4 D06 added 2c9a1f74 D07 added e39536d6 W04 added f9804a0e D08 added c2211f99 Ground slab 3 added ac12dc68 Ground slab 4 ad"
     },
     {
       "run": "desktop-1280x800/copyToLevel (a copy is not put on the level asked for)",
@@ -2723,7 +2723,7 @@
       "run": "desktop-1280x800/copyToLevel (a copy is not put on the level asked for)",
       "name": "the preview's title says the shift",
       "ok": true,
-      "detail": "Copy 20 walls, 12 openings, 4 slabs, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 54 items will change. Nothing has changed yet. 83336e98 Wall 2"
+      "detail": "Copy 20 walls, 12 openings, 4 slabs, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 54 items will change. Nothing has changed yet. 9d807433 Wall 2"
     },
     {
       "run": "desktop-1280x800/copyToLevel (a copy is not put on the level asked for)",
@@ -2753,7 +2753,7 @@
       "name": "the design's backup holds both levels and the walls on each: 5 on Ground, 15 on Level 1",
       "ok": false,
       "detail": {
-        "07c1f250-f8b4-4b8a-bfa3-1f706b0034b9": 40
+        "db272089-98b3-4471-ac5c-7133e1add2ef": 40
       }
     },
     {
@@ -2815,18 +2815,18 @@
       "run": "tablet-834x1112/copyToLevel (a copy is not put on the level asked for)",
       "name": "the panel offers the new level by default, because the selection is not on it",
       "ok": true,
-      "detail": "cc60c404-b316-4acb-91ac-8816792a1c2a"
+      "detail": "ca94dd6b-2ac0-4fd7-bdd2-ec296db8af5e"
     },
     {
       "run": "tablet-834x1112/copyToLevel (a copy is not put on the level asked for)",
-      "name": "and marks Ground as the level where the selection is",
+      "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
       "ok": true
     },
     {
       "run": "tablet-834x1112/copyToLevel (a copy is not put on the level asked for)",
       "name": "the preview's title names the copy and the level",
       "ok": true,
-      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. caf8c435 Wall 6 added 82d1620e Wall 7 added b613e9ba Wall 8 added a319f2fd Wall "
+      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 40c95c30 Wall 6 added 5f56959c Wall 7 added 1c1065cd Wall 8 added a4c4c540 Wall "
     },
     {
       "run": "tablet-834x1112/copyToLevel (a copy is not put on the level asked for)",
@@ -2923,7 +2923,7 @@
       "run": "tablet-834x1112/copyToLevel (a copy is not put on the level asked for)",
       "name": "copying to the level again says the copies lie exactly on objects already there and are not merged",
       "ok": false,
-      "detail": "Copy 10 walls, 6 openings, 2 slabs, 2 room tags, 1 section line to Level 1 28 items will change. Nothing has changed yet. 6ad34cbf Wall 11 added 50275a6d Wall 12 added ee0f1784 Wall 13 added e28451fc Wall 14 added 9f7c7f14 Wall 15 added 99aa1d7c Wall 16 added 7ed5ff2e Wall 17 added 08fd2fc6 Wall 18 added c9043492 Wall 19 added 02219588 Wall 20 added e861d03c D05 added 3604bfff W03 added bfb6812d D06 added 27a1aa18 D07 added 5663125d W04 added 938bca7d D08 added 56a94dea Ground slab 3 added 724331fb Ground slab 4 ad"
+      "detail": "Copy 10 walls, 6 openings, 2 slabs, 2 room tags, 1 section line to Level 1 28 items will change. Nothing has changed yet. 5c04ac42 Wall 11 added 633de93a Wall 12 added 367f47c7 Wall 13 added ca35df82 Wall 14 added 1fd7a9db Wall 15 added 8d1d4a9e Wall 16 added 67b42547 Wall 17 added 65ed8945 Wall 18 added e7246d49 Wall 19 added 39205dbb Wall 20 added 6e8e09ca D05 added 58d71b25 W03 added 037762fc D06 added aa706eab D07 added 34654036 W04 added 47b23443 D08 added 7464efc3 Ground slab 3 added ee20c415 Ground slab 4 ad"
     },
     {
       "run": "tablet-834x1112/copyToLevel (a copy is not put on the level asked for)",
@@ -2948,7 +2948,7 @@
       "run": "tablet-834x1112/copyToLevel (a copy is not put on the level asked for)",
       "name": "the preview's title says the shift",
       "ok": true,
-      "detail": "Copy 20 walls, 12 openings, 4 slabs, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 54 items will change. Nothing has changed yet. 92ad7c0a Wall 2"
+      "detail": "Copy 20 walls, 12 openings, 4 slabs, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 54 items will change. Nothing has changed yet. 6b6d49ab Wall 2"
     },
     {
       "run": "tablet-834x1112/copyToLevel (a copy is not put on the level asked for)",
@@ -2978,7 +2978,7 @@
       "name": "the design's backup holds both levels and the walls on each: 5 on Ground, 15 on Level 1",
       "ok": false,
       "detail": {
-        "066e1be5-04c9-424e-9222-17bcd95248f9": 40
+        "3db58902-f8a2-451b-9226-a1bbda95b879": 40
       }
     },
     {
@@ -3040,11 +3040,11 @@
       "run": "desktop-1280x800/copyToLevel (the panel always asks for the first level)",
       "name": "the panel offers the new level by default, because the selection is not on it",
       "ok": true,
-      "detail": "5863cff8-734e-4f5c-97e6-4ba6f83c9b56"
+      "detail": "61583d58-29dd-40b2-a6e7-3ca3fd4cdc50"
     },
     {
       "run": "desktop-1280x800/copyToLevel (the panel always asks for the first level)",
-      "name": "and marks Ground as the level where the selection is",
+      "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
       "ok": true
     },
     {
@@ -3122,11 +3122,11 @@
       "run": "tablet-834x1112/copyToLevel (the panel always asks for the first level)",
       "name": "the panel offers the new level by default, because the selection is not on it",
       "ok": true,
-      "detail": "cbd75557-6b47-4553-978e-fd8b66b9d35a"
+      "detail": "b654129b-52e2-484a-a0d9-6848e9f70335"
     },
     {
       "run": "tablet-834x1112/copyToLevel (the panel always asks for the first level)",
-      "name": "and marks Ground as the level where the selection is",
+      "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
       "ok": true
     },
     {
@@ -3204,11 +3204,11 @@
       "run": "desktop-1280x800/copyToLevel (the panel does not offer a level the selection is not on)",
       "name": "the panel offers the new level by default, because the selection is not on it",
       "ok": false,
-      "detail": "11158645-7acd-49ee-8d86-32307b94c49c"
+      "detail": "518e7b55-d081-4809-ba53-227862ac9b00"
     },
     {
       "run": "desktop-1280x800/copyToLevel (the panel does not offer a level the selection is not on)",
-      "name": "and marks Ground as the level where the selection is",
+      "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
       "ok": true
     },
     {
@@ -3286,11 +3286,11 @@
       "run": "tablet-834x1112/copyToLevel (the panel does not offer a level the selection is not on)",
       "name": "the panel offers the new level by default, because the selection is not on it",
       "ok": false,
-      "detail": "7f781c86-ad2a-4dcf-9518-06f6b36ae39c"
+      "detail": "20032644-246b-4b91-a928-f4d26173b6de"
     },
     {
       "run": "tablet-834x1112/copyToLevel (the panel does not offer a level the selection is not on)",
-      "name": "and marks Ground as the level where the selection is",
+      "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
       "ok": true
     },
     {
@@ -3368,18 +3368,18 @@
       "run": "desktop-1280x800/copyToLevel (the shift on the new level is ignored)",
       "name": "the panel offers the new level by default, because the selection is not on it",
       "ok": true,
-      "detail": "5b9a5055-a19a-4e30-8b6e-f50234ebeb3a"
+      "detail": "c1c0de74-b8ed-44f8-a3ba-e11c583d67c3"
     },
     {
       "run": "desktop-1280x800/copyToLevel (the shift on the new level is ignored)",
-      "name": "and marks Ground as the level where the selection is",
+      "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
       "ok": true
     },
     {
       "run": "desktop-1280x800/copyToLevel (the shift on the new level is ignored)",
       "name": "the preview's title names the copy and the level",
       "ok": true,
-      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. dc57e7ee Wall 6 added 11d0ec2c Wall 7 added ed85770e Wall 8 added f14edbeb Wall "
+      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. d1257c58 Wall 6 added 6a0327fb Wall 7 added 91110f96 Wall 8 added 080163d5 Wall "
     },
     {
       "run": "desktop-1280x800/copyToLevel (the shift on the new level is ignored)",
@@ -3476,7 +3476,7 @@
       "run": "desktop-1280x800/copyToLevel (the shift on the new level is ignored)",
       "name": "copying to the level again says the copies lie exactly on objects already there and are not merged",
       "ok": true,
-      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 17ff98ba Wall 11 added ca229878 Wall 12 added ab92718f Wall 13 added e15d06ff Wall 14 added 91c1b900 Wall 15 added 0c9b3f1f D05 added e3f91e04 W03 added 4ebcdeee D06 added 9eac5d44 Ground slab 3 added 2d794832 STUDIO added 4a1908ca WORKSHOP added 34885723 Dimension added 1ba4a721 Dimension added 33a4a48a Dimension added b6947b71 Dimension added The section line was not copied: a design has one. 5 "
+      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 4f5b8724 Wall 11 added 5a5a25b6 Wall 12 added 7ad68191 Wall 13 added ee759ac1 Wall 14 added e61cd527 Wall 15 added 8a3372f5 D05 added 3e365b8c W03 added bc6da83a D06 added b270e40c Ground slab 3 added 96ac2b61 STUDIO added 8e2756a4 WORKSHOP added 6324bbeb Dimension added 510dc2ef Dimension added 6759dfc0 Dimension added 33797130 Dimension added The section line was not copied: a design has one. 5 "
     },
     {
       "run": "desktop-1280x800/copyToLevel (the shift on the new level is ignored)",
@@ -3501,7 +3501,7 @@
       "run": "desktop-1280x800/copyToLevel (the shift on the new level is ignored)",
       "name": "the preview's title says the shift",
       "ok": false,
-      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. ea6c34ad Wall 16 added b57e70be Wall 17 "
+      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 26af1bab Wall 16 added 345da2c1 Wall 17 "
     },
     {
       "run": "desktop-1280x800/copyToLevel (the shift on the new level is ignored)",
@@ -3531,8 +3531,8 @@
       "name": "the design's backup holds both levels and the walls on each: 5 on Ground, 15 on Level 1",
       "ok": true,
       "detail": {
-        "46b7ea46-d58c-48c0-95b7-43a3c6a18e97": 5,
-        "5b9a5055-a19a-4e30-8b6e-f50234ebeb3a": 15
+        "f7b5066f-d04f-4eee-b8e9-b20756a3ed11": 5,
+        "c1c0de74-b8ed-44f8-a3ba-e11c583d67c3": 15
       }
     },
     {
@@ -3594,18 +3594,18 @@
       "run": "tablet-834x1112/copyToLevel (the shift on the new level is ignored)",
       "name": "the panel offers the new level by default, because the selection is not on it",
       "ok": true,
-      "detail": "30e68a8b-a877-4666-8106-797ef7af00b1"
+      "detail": "990ed71e-27eb-4ef3-bd90-13ffed623121"
     },
     {
       "run": "tablet-834x1112/copyToLevel (the shift on the new level is ignored)",
-      "name": "and marks Ground as the level where the selection is",
+      "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
       "ok": true
     },
     {
       "run": "tablet-834x1112/copyToLevel (the shift on the new level is ignored)",
       "name": "the preview's title names the copy and the level",
       "ok": true,
-      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 0e55fbf9 Wall 6 added e4e85ed9 Wall 7 added 6cacb15b Wall 8 added 7f1b508e Wall "
+      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. ec932aad Wall 6 added b20f18c5 Wall 7 added c4afd4f8 Wall 8 added 76aeadb5 Wall "
     },
     {
       "run": "tablet-834x1112/copyToLevel (the shift on the new level is ignored)",
@@ -3702,7 +3702,7 @@
       "run": "tablet-834x1112/copyToLevel (the shift on the new level is ignored)",
       "name": "copying to the level again says the copies lie exactly on objects already there and are not merged",
       "ok": true,
-      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 6c15b15d Wall 11 added e919340e Wall 12 added 696a6071 Wall 13 added 4485b57b Wall 14 added 8c099a24 Wall 15 added 96754fa7 D05 added 810d8efd W03 added c9d2af7d D06 added e82b10d2 Ground slab 3 added 2f65570a STUDIO added 6ec464db WORKSHOP added e2bae5ab Dimension added e3ed460a Dimension added 810b30d9 Dimension added 350b6917 Dimension added The section line was not copied: a design has one. 5 "
+      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 430b70e4 Wall 11 added df422ecf Wall 12 added 57b7495f Wall 13 added 0cb4eebb Wall 14 added 686d4f7f Wall 15 added 33fbd330 D05 added 9df238ef W03 added c6189418 D06 added b236c89d Ground slab 3 added 00a26690 STUDIO added f104b6a4 WORKSHOP added 758df3c8 Dimension added 6d31da71 Dimension added 3643c7dd Dimension added c539152b Dimension added The section line was not copied: a design has one. 5 "
     },
     {
       "run": "tablet-834x1112/copyToLevel (the shift on the new level is ignored)",
@@ -3727,7 +3727,7 @@
       "run": "tablet-834x1112/copyToLevel (the shift on the new level is ignored)",
       "name": "the preview's title says the shift",
       "ok": false,
-      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. c5ee99a7 Wall 16 added ed162d9e Wall 17 "
+      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 849a87b8 Wall 16 added 9bba2bfc Wall 17 "
     },
     {
       "run": "tablet-834x1112/copyToLevel (the shift on the new level is ignored)",
@@ -3757,8 +3757,8 @@
       "name": "the design's backup holds both levels and the walls on each: 5 on Ground, 15 on Level 1",
       "ok": true,
       "detail": {
-        "1e1c0ee2-4692-4466-a712-87474ad5b080": 5,
-        "30e68a8b-a877-4666-8106-797ef7af00b1": 15
+        "ad8fa4be-be28-4a4e-9f3c-b9b0e783c2e5": 5,
+        "990ed71e-27eb-4ef3-bd90-13ffed623121": 15
       }
     },
     {
@@ -3820,18 +3820,18 @@
       "run": "desktop-1280x800/copyToLevel (the preview does not say the copies are not merged)",
       "name": "the panel offers the new level by default, because the selection is not on it",
       "ok": true,
-      "detail": "53ee5d9e-5067-4965-9fd9-939d024525da"
+      "detail": "65896836-80c2-4c5e-81aa-f7a2aaac2239"
     },
     {
       "run": "desktop-1280x800/copyToLevel (the preview does not say the copies are not merged)",
-      "name": "and marks Ground as the level where the selection is",
+      "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
       "ok": true
     },
     {
       "run": "desktop-1280x800/copyToLevel (the preview does not say the copies are not merged)",
       "name": "the preview's title names the copy and the level",
       "ok": true,
-      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. bf7ee381 Wall 6 added 4fa774ca Wall 7 added 89a9b9ab Wall 8 added 50009915 Wall "
+      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 6d0c64b7 Wall 6 added 8703c943 Wall 7 added c4ca88c1 Wall 8 added 2a7089a0 Wall "
     },
     {
       "run": "desktop-1280x800/copyToLevel (the preview does not say the copies are not merged)",
@@ -3928,7 +3928,7 @@
       "run": "desktop-1280x800/copyToLevel (the preview does not say the copies are not merged)",
       "name": "copying to the level again says the copies lie exactly on objects already there and are not merged",
       "ok": false,
-      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 3de45d4d Wall 11 added 09472a08 Wall 12 added 73a9445b Wall 13 added ca4b5a6d Wall 14 added 0768d140 Wall 15 added 05bac127 D05 added e47d7e3f W03 added 1facf12a D06 added c5c18d9e Ground slab 3 added 1a564e5e STUDIO added 764817e3 WORKSHOP added 6884bf0b Dimension added f0e4a9ca Dimension added d51a123d Dimension added 0ca8e057 Dimension added The section line was not copied: a design has one. 5 "
+      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 298398cd Wall 11 added 93c3f783 Wall 12 added 642c3cb3 Wall 13 added ec2b37f8 Wall 14 added 3ceb2328 Wall 15 added 4c87b5b2 D05 added 419eda8a W03 added 4b3714cc D06 added d5e26a8e Ground slab 3 added 5a7fd820 STUDIO added 1adf0655 WORKSHOP added 2f440590 Dimension added 919f0c14 Dimension added f119cb8a Dimension added 02e52883 Dimension added The section line was not copied: a design has one. 5 "
     },
     {
       "run": "desktop-1280x800/copyToLevel (the preview does not say the copies are not merged)",
@@ -3953,7 +3953,7 @@
       "run": "desktop-1280x800/copyToLevel (the preview does not say the copies are not merged)",
       "name": "the preview's title says the shift",
       "ok": true,
-      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 15 items will change. Nothing has changed yet. d268d556 Wall 16 a"
+      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 15 items will change. Nothing has changed yet. 018a24d8 Wall 16 a"
     },
     {
       "run": "desktop-1280x800/copyToLevel (the preview does not say the copies are not merged)",
@@ -3983,8 +3983,8 @@
       "name": "the design's backup holds both levels and the walls on each: 5 on Ground, 15 on Level 1",
       "ok": true,
       "detail": {
-        "3a95d94d-3649-4cdd-97ec-0e74519936c4": 5,
-        "53ee5d9e-5067-4965-9fd9-939d024525da": 15
+        "34f552d1-dea8-47bd-9952-a266264cd85e": 5,
+        "65896836-80c2-4c5e-81aa-f7a2aaac2239": 15
       }
     },
     {
@@ -4046,18 +4046,18 @@
       "run": "tablet-834x1112/copyToLevel (the preview does not say the copies are not merged)",
       "name": "the panel offers the new level by default, because the selection is not on it",
       "ok": true,
-      "detail": "9edc5c69-24b1-4791-852e-c358ec73aef8"
+      "detail": "cac9d51d-abca-4985-ba59-f2f36c683954"
     },
     {
       "run": "tablet-834x1112/copyToLevel (the preview does not say the copies are not merged)",
-      "name": "and marks Ground as the level where the selection is",
+      "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
       "ok": true
     },
     {
       "run": "tablet-834x1112/copyToLevel (the preview does not say the copies are not merged)",
       "name": "the preview's title names the copy and the level",
       "ok": true,
-      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. f983c434 Wall 6 added badc3320 Wall 7 added 2314f730 Wall 8 added 80a7edac Wall "
+      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. c02c1fff Wall 6 added 30f64210 Wall 7 added fe38ae6a Wall 8 added 7333e0bf Wall "
     },
     {
       "run": "tablet-834x1112/copyToLevel (the preview does not say the copies are not merged)",
@@ -4154,7 +4154,7 @@
       "run": "tablet-834x1112/copyToLevel (the preview does not say the copies are not merged)",
       "name": "copying to the level again says the copies lie exactly on objects already there and are not merged",
       "ok": false,
-      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. e663496b Wall 11 added caa25d47 Wall 12 added 78b77ef6 Wall 13 added b00d1506 Wall 14 added 3bb9332e Wall 15 added 128fd986 D05 added 73348387 W03 added 5ccacae9 D06 added c988a34f Ground slab 3 added c53a9a3e STUDIO added 640d0fb4 WORKSHOP added f8be1963 Dimension added c20afb80 Dimension added f2eac566 Dimension added 0011b023 Dimension added The section line was not copied: a design has one. 5 "
+      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. a60d72f5 Wall 11 added eb073a61 Wall 12 added c4c81d1c Wall 13 added 46f55815 Wall 14 added 02338118 Wall 15 added 58318601 D05 added 704a3aa9 W03 added 6d2237ee D06 added 7eaba902 Ground slab 3 added 13be342f STUDIO added ac5444d0 WORKSHOP added f414294d Dimension added f3dc895d Dimension added 5efbfb1b Dimension added d4426ef1 Dimension added The section line was not copied: a design has one. 5 "
     },
     {
       "run": "tablet-834x1112/copyToLevel (the preview does not say the copies are not merged)",
@@ -4179,7 +4179,7 @@
       "run": "tablet-834x1112/copyToLevel (the preview does not say the copies are not merged)",
       "name": "the preview's title says the shift",
       "ok": true,
-      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 15 items will change. Nothing has changed yet. 626181cd Wall 16 a"
+      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 15 items will change. Nothing has changed yet. 8703dc44 Wall 16 a"
     },
     {
       "run": "tablet-834x1112/copyToLevel (the preview does not say the copies are not merged)",
@@ -4209,8 +4209,8 @@
       "name": "the design's backup holds both levels and the walls on each: 5 on Ground, 15 on Level 1",
       "ok": true,
       "detail": {
-        "dd9995f9-1070-4b89-9b94-390695c00559": 5,
-        "9edc5c69-24b1-4791-852e-c358ec73aef8": 15
+        "5d9946de-ddb4-4c8a-8eb7-b233a78eeee3": 5,
+        "cac9d51d-abca-4985-ba59-f2f36c683954": 15
       }
     },
     {
@@ -4241,7 +4241,7 @@
       "run": "desktop-1280x800/copyToLevel (a copy onto the level the objects are on, with no shift, is accepted)",
       "name": "the copy to the only level is refused in words: they are already on it and a copy with no shift would sit on top",
       "ok": false,
-      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Ground 15 items will change. Nothing has changed yet. 2a7d0ffb Wall 6 added 5d626a06 Wall 7 added fddaedc9 Wall 8 added 95642c01 Wall 9 added b48f7793 Wall 10 added e50137b1 D03 added d78ffa1f W0"
+      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Ground 15 items will change. Nothing has changed yet. 50ac1cd9 Wall 6 added 32ecc901 Wall 7 added 51d95f48 Wall 8 added afadf270 Wall 9 added 1f806639 Wall 10 added cefdbd44 D03 added 99882065 W0"
     },
     {
       "run": "desktop-1280x800/copyToLevel (a copy onto the level the objects are on, with no shift, is accepted)",
@@ -4272,18 +4272,18 @@
       "run": "desktop-1280x800/copyToLevel (a copy onto the level the objects are on, with no shift, is accepted)",
       "name": "the panel offers the new level by default, because the selection is not on it",
       "ok": true,
-      "detail": "af6ede8a-3216-4db6-8daf-94fead780744"
+      "detail": "27e5bc1b-ea6c-45a1-a8e6-82ec0a21c101"
     },
     {
       "run": "desktop-1280x800/copyToLevel (a copy onto the level the objects are on, with no shift, is accepted)",
-      "name": "and marks Ground as the level where the selection is",
+      "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
       "ok": true
     },
     {
       "run": "desktop-1280x800/copyToLevel (a copy onto the level the objects are on, with no shift, is accepted)",
       "name": "the preview's title names the copy and the level",
       "ok": true,
-      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 41fb638f Wall 6 added c0259f35 Wall 7 added 1c98c6ae Wall 8 added 151f4735 Wall "
+      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 62237a88 Wall 6 added 28ecdeee Wall 7 added 0c2d70e8 Wall 8 added 1c86120c Wall "
     },
     {
       "run": "desktop-1280x800/copyToLevel (a copy onto the level the objects are on, with no shift, is accepted)",
@@ -4380,7 +4380,7 @@
       "run": "desktop-1280x800/copyToLevel (a copy onto the level the objects are on, with no shift, is accepted)",
       "name": "copying to the level again says the copies lie exactly on objects already there and are not merged",
       "ok": true,
-      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 9ec58d7c Wall 11 added af968a1c Wall 12 added 0a5c41cd Wall 13 added f04eb12b Wall 14 added ea0a3cfe Wall 15 added c98079e2 D05 added 9e8d32fd W03 added 7f38b3e5 D06 added 256bf8a9 Ground slab 3 added 58e0401b STUDIO added cafb9414 WORKSHOP added 066bb370 Dimension added b375705c Dimension added 697c6c21 Dimension added 750a7fe6 Dimension added The section line was not copied: a design has one. 5 "
+      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 1cb11182 Wall 11 added d2485c5a Wall 12 added 4203430f Wall 13 added f78d4ffb Wall 14 added 810d4809 Wall 15 added 3937eb19 D05 added 9f1c7103 W03 added 8678ad7f D06 added 299507a1 Ground slab 3 added 60861c7d STUDIO added d210db74 WORKSHOP added fc546506 Dimension added 2dd120aa Dimension added 8039e671 Dimension added 851da22a Dimension added The section line was not copied: a design has one. 5 "
     },
     {
       "run": "desktop-1280x800/copyToLevel (a copy onto the level the objects are on, with no shift, is accepted)",
@@ -4405,7 +4405,7 @@
       "run": "desktop-1280x800/copyToLevel (a copy onto the level the objects are on, with no shift, is accepted)",
       "name": "the preview's title says the shift",
       "ok": true,
-      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 15 items will change. Nothing has changed yet. bee015c0 Wall 16 a"
+      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 15 items will change. Nothing has changed yet. b4666ea3 Wall 16 a"
     },
     {
       "run": "desktop-1280x800/copyToLevel (a copy onto the level the objects are on, with no shift, is accepted)",
@@ -4435,8 +4435,8 @@
       "name": "the design's backup holds both levels and the walls on each: 5 on Ground, 15 on Level 1",
       "ok": true,
       "detail": {
-        "5883e405-58d7-4c29-b74c-cf824681c438": 5,
-        "af6ede8a-3216-4db6-8daf-94fead780744": 15
+        "20a6c7d4-0180-4909-a18f-78dd13bb8a89": 5,
+        "27e5bc1b-ea6c-45a1-a8e6-82ec0a21c101": 15
       }
     },
     {
@@ -4467,7 +4467,7 @@
       "run": "tablet-834x1112/copyToLevel (a copy onto the level the objects are on, with no shift, is accepted)",
       "name": "the copy to the only level is refused in words: they are already on it and a copy with no shift would sit on top",
       "ok": false,
-      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Ground 15 items will change. Nothing has changed yet. f3c52991 Wall 6 added 64aa2af3 Wall 7 added e7cad7a3 Wall 8 added 707adf05 Wall 9 added 9e3bc3b4 Wall 10 added ac8593b9 D03 added 72394cfb W0"
+      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Ground 15 items will change. Nothing has changed yet. b2dacd39 Wall 6 added 755f85ef Wall 7 added 9db4bb6e Wall 8 added bb75053b Wall 9 added bb1856c8 Wall 10 added 471ea344 D03 added cd19bb3b W0"
     },
     {
       "run": "tablet-834x1112/copyToLevel (a copy onto the level the objects are on, with no shift, is accepted)",
@@ -4498,18 +4498,18 @@
       "run": "tablet-834x1112/copyToLevel (a copy onto the level the objects are on, with no shift, is accepted)",
       "name": "the panel offers the new level by default, because the selection is not on it",
       "ok": true,
-      "detail": "78c7b6a1-5805-4d0d-a818-d15c8f1fae5a"
+      "detail": "e2d00034-1cc7-4190-991d-72a5e71b5f4e"
     },
     {
       "run": "tablet-834x1112/copyToLevel (a copy onto the level the objects are on, with no shift, is accepted)",
-      "name": "and marks Ground as the level where the selection is",
+      "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
       "ok": true
     },
     {
       "run": "tablet-834x1112/copyToLevel (a copy onto the level the objects are on, with no shift, is accepted)",
       "name": "the preview's title names the copy and the level",
       "ok": true,
-      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. f0a81fcc Wall 6 added b566f7a5 Wall 7 added 63aa7d64 Wall 8 added 2674025f Wall "
+      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 1c7e4135 Wall 6 added 27eecf06 Wall 7 added 9d20b945 Wall 8 added d799c022 Wall "
     },
     {
       "run": "tablet-834x1112/copyToLevel (a copy onto the level the objects are on, with no shift, is accepted)",
@@ -4606,7 +4606,7 @@
       "run": "tablet-834x1112/copyToLevel (a copy onto the level the objects are on, with no shift, is accepted)",
       "name": "copying to the level again says the copies lie exactly on objects already there and are not merged",
       "ok": true,
-      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 359004fd Wall 11 added dc4ffcb5 Wall 12 added ee78841d Wall 13 added 43d9058f Wall 14 added 996d8545 Wall 15 added 722b8760 D05 added 8b9678b8 W03 added b776806b D06 added 5f4c6377 Ground slab 3 added decd36ff STUDIO added fd65aca8 WORKSHOP added 47629ebd Dimension added 5f7f78ab Dimension added 684e252f Dimension added 63507bdc Dimension added The section line was not copied: a design has one. 5 "
+      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. e7fa758b Wall 11 added 60653b2a Wall 12 added 603aea76 Wall 13 added 1039159f Wall 14 added 9d897ccd Wall 15 added b8e0cbbe D05 added 87f0f9c2 W03 added 50f97ef8 D06 added 24fec3af Ground slab 3 added 8c03e8f4 STUDIO added ede2fe6d WORKSHOP added adc5f022 Dimension added d520f74e Dimension added d41429a9 Dimension added 689cb578 Dimension added The section line was not copied: a design has one. 5 "
     },
     {
       "run": "tablet-834x1112/copyToLevel (a copy onto the level the objects are on, with no shift, is accepted)",
@@ -4631,7 +4631,7 @@
       "run": "tablet-834x1112/copyToLevel (a copy onto the level the objects are on, with no shift, is accepted)",
       "name": "the preview's title says the shift",
       "ok": true,
-      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 15 items will change. Nothing has changed yet. fbe4b6a5 Wall 16 a"
+      "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 15 items will change. Nothing has changed yet. f090dd3e Wall 16 a"
     },
     {
       "run": "tablet-834x1112/copyToLevel (a copy onto the level the objects are on, with no shift, is accepted)",
@@ -4661,8 +4661,8 @@
       "name": "the design's backup holds both levels and the walls on each: 5 on Ground, 15 on Level 1",
       "ok": true,
       "detail": {
-        "ce3c6365-bba5-492f-b298-c202f22ee9f0": 5,
-        "78c7b6a1-5805-4d0d-a818-d15c8f1fae5a": 15
+        "647b5adc-d733-41f1-87c2-fb1ed0379d14": 5,
+        "e2d00034-1cc7-4190-991d-72a5e71b5f4e": 15
       }
     }
   ],
@@ -4728,16 +4728,16 @@
         {
           "name": "the panel offers the new level by default, because the selection is not on it",
           "ok": true,
-          "detail": "d51bc4e6-240e-4335-8df6-18560492e4dd"
+          "detail": "7146b171-f3f6-472f-883a-389e092144fe"
         },
         {
-          "name": "and marks Ground as the level where the selection is",
+          "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
           "ok": true
         },
         {
           "name": "the preview's title names the copy and the level",
           "ok": true,
-          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 319b3aa6 Wall 6 added a2647a90 Wall 7 added faf55d97 Wall 8 added 47e029a6 Wall "
+          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 9d54ca4d Wall 6 added 6c6fd7cc Wall 7 added cb1b0d28 Wall 8 added 808d5737 Wall "
         },
         {
           "name": "every listed object is added, and nothing has changed yet",
@@ -4821,7 +4821,7 @@
         {
           "name": "copying to the level again says the copies lie exactly on objects already there and are not merged",
           "ok": false,
-          "detail": "Copy 10 walls, 6 openings, 2 slabs, 2 room tags, 1 section line to Level 1 28 items will change. Nothing has changed yet. 1c85aeb2 Wall 11 added ae95e523 Wall 12 added 048eba6a Wall 13 added e1c6ea63 Wall 14 added 87c46a5f Wall 15 added c2ae2686 Wall 16 added b761b942 Wall 17 added 3f5dddfc Wall 18 added 642dc709 Wall 19 added f54e7cd1 Wall 20 added 1e85c959 D05 added e4dc6bf1 W03 added b5042dce D06 added 81c836a1 D07 added e254d289 W04 added f70cbd7d D08 added f09918f7 Ground slab 3 added 1fa6ed26 Ground slab 4 ad"
+          "detail": "Copy 10 walls, 6 openings, 2 slabs, 2 room tags, 1 section line to Level 1 28 items will change. Nothing has changed yet. b968b8b0 Wall 11 added 683e366e Wall 12 added 695c8564 Wall 13 added 9d834a73 Wall 14 added 4e316044 Wall 15 added 92bab341 Wall 16 added cd230de9 Wall 17 added 0af2f302 Wall 18 added a2d5d295 Wall 19 added a2ce901e Wall 20 added 10ce860c D05 added 0f6f351b W03 added 5ebd25f4 D06 added 2c9a1f74 D07 added e39536d6 W04 added f9804a0e D08 added c2211f99 Ground slab 3 added ac12dc68 Ground slab 4 ad"
         },
         {
           "name": "the second copy added a third set of walls on Level 1: nothing was merged or replaced",
@@ -4842,7 +4842,7 @@
         {
           "name": "the preview's title says the shift",
           "ok": true,
-          "detail": "Copy 20 walls, 12 openings, 4 slabs, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 54 items will change. Nothing has changed yet. 83336e98 Wall 2"
+          "detail": "Copy 20 walls, 12 openings, 4 slabs, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 54 items will change. Nothing has changed yet. 9d807433 Wall 2"
         },
         {
           "name": "the third copy stands 1000 mm along X and 500 mm along Y from the originals, on Level 1",
@@ -4867,7 +4867,7 @@
           "name": "the design's backup holds both levels and the walls on each: 5 on Ground, 15 on Level 1",
           "ok": false,
           "detail": {
-            "07c1f250-f8b4-4b8a-bfa3-1f706b0034b9": 40
+            "db272089-98b3-4471-ac5c-7133e1add2ef": 40
           }
         }
       ],
@@ -4933,16 +4933,16 @@
         {
           "name": "the panel offers the new level by default, because the selection is not on it",
           "ok": true,
-          "detail": "cc60c404-b316-4acb-91ac-8816792a1c2a"
+          "detail": "ca94dd6b-2ac0-4fd7-bdd2-ec296db8af5e"
         },
         {
-          "name": "and marks Ground as the level where the selection is",
+          "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
           "ok": true
         },
         {
           "name": "the preview's title names the copy and the level",
           "ok": true,
-          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. caf8c435 Wall 6 added 82d1620e Wall 7 added b613e9ba Wall 8 added a319f2fd Wall "
+          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 40c95c30 Wall 6 added 5f56959c Wall 7 added 1c1065cd Wall 8 added a4c4c540 Wall "
         },
         {
           "name": "every listed object is added, and nothing has changed yet",
@@ -5026,7 +5026,7 @@
         {
           "name": "copying to the level again says the copies lie exactly on objects already there and are not merged",
           "ok": false,
-          "detail": "Copy 10 walls, 6 openings, 2 slabs, 2 room tags, 1 section line to Level 1 28 items will change. Nothing has changed yet. 6ad34cbf Wall 11 added 50275a6d Wall 12 added ee0f1784 Wall 13 added e28451fc Wall 14 added 9f7c7f14 Wall 15 added 99aa1d7c Wall 16 added 7ed5ff2e Wall 17 added 08fd2fc6 Wall 18 added c9043492 Wall 19 added 02219588 Wall 20 added e861d03c D05 added 3604bfff W03 added bfb6812d D06 added 27a1aa18 D07 added 5663125d W04 added 938bca7d D08 added 56a94dea Ground slab 3 added 724331fb Ground slab 4 ad"
+          "detail": "Copy 10 walls, 6 openings, 2 slabs, 2 room tags, 1 section line to Level 1 28 items will change. Nothing has changed yet. 5c04ac42 Wall 11 added 633de93a Wall 12 added 367f47c7 Wall 13 added ca35df82 Wall 14 added 1fd7a9db Wall 15 added 8d1d4a9e Wall 16 added 67b42547 Wall 17 added 65ed8945 Wall 18 added e7246d49 Wall 19 added 39205dbb Wall 20 added 6e8e09ca D05 added 58d71b25 W03 added 037762fc D06 added aa706eab D07 added 34654036 W04 added 47b23443 D08 added 7464efc3 Ground slab 3 added ee20c415 Ground slab 4 ad"
         },
         {
           "name": "the second copy added a third set of walls on Level 1: nothing was merged or replaced",
@@ -5047,7 +5047,7 @@
         {
           "name": "the preview's title says the shift",
           "ok": true,
-          "detail": "Copy 20 walls, 12 openings, 4 slabs, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 54 items will change. Nothing has changed yet. 92ad7c0a Wall 2"
+          "detail": "Copy 20 walls, 12 openings, 4 slabs, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 54 items will change. Nothing has changed yet. 6b6d49ab Wall 2"
         },
         {
           "name": "the third copy stands 1000 mm along X and 500 mm along Y from the originals, on Level 1",
@@ -5072,7 +5072,7 @@
           "name": "the design's backup holds both levels and the walls on each: 5 on Ground, 15 on Level 1",
           "ok": false,
           "detail": {
-            "066e1be5-04c9-424e-9222-17bcd95248f9": 40
+            "3db58902-f8a2-451b-9226-a1bbda95b879": 40
           }
         }
       ],
@@ -5138,10 +5138,10 @@
         {
           "name": "the panel offers the new level by default, because the selection is not on it",
           "ok": true,
-          "detail": "5863cff8-734e-4f5c-97e6-4ba6f83c9b56"
+          "detail": "61583d58-29dd-40b2-a6e7-3ca3fd4cdc50"
         },
         {
-          "name": "and marks Ground as the level where the selection is",
+          "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
           "ok": true
         },
         {
@@ -5220,10 +5220,10 @@
         {
           "name": "the panel offers the new level by default, because the selection is not on it",
           "ok": true,
-          "detail": "cbd75557-6b47-4553-978e-fd8b66b9d35a"
+          "detail": "b654129b-52e2-484a-a0d9-6848e9f70335"
         },
         {
-          "name": "and marks Ground as the level where the selection is",
+          "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
           "ok": true
         },
         {
@@ -5302,10 +5302,10 @@
         {
           "name": "the panel offers the new level by default, because the selection is not on it",
           "ok": false,
-          "detail": "11158645-7acd-49ee-8d86-32307b94c49c"
+          "detail": "518e7b55-d081-4809-ba53-227862ac9b00"
         },
         {
-          "name": "and marks Ground as the level where the selection is",
+          "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
           "ok": true
         },
         {
@@ -5384,10 +5384,10 @@
         {
           "name": "the panel offers the new level by default, because the selection is not on it",
           "ok": false,
-          "detail": "7f781c86-ad2a-4dcf-9518-06f6b36ae39c"
+          "detail": "20032644-246b-4b91-a928-f4d26173b6de"
         },
         {
-          "name": "and marks Ground as the level where the selection is",
+          "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
           "ok": true
         },
         {
@@ -5466,16 +5466,16 @@
         {
           "name": "the panel offers the new level by default, because the selection is not on it",
           "ok": true,
-          "detail": "5b9a5055-a19a-4e30-8b6e-f50234ebeb3a"
+          "detail": "c1c0de74-b8ed-44f8-a3ba-e11c583d67c3"
         },
         {
-          "name": "and marks Ground as the level where the selection is",
+          "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
           "ok": true
         },
         {
           "name": "the preview's title names the copy and the level",
           "ok": true,
-          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. dc57e7ee Wall 6 added 11d0ec2c Wall 7 added ed85770e Wall 8 added f14edbeb Wall "
+          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. d1257c58 Wall 6 added 6a0327fb Wall 7 added 91110f96 Wall 8 added 080163d5 Wall "
         },
         {
           "name": "every listed object is added, and nothing has changed yet",
@@ -5559,7 +5559,7 @@
         {
           "name": "copying to the level again says the copies lie exactly on objects already there and are not merged",
           "ok": true,
-          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 17ff98ba Wall 11 added ca229878 Wall 12 added ab92718f Wall 13 added e15d06ff Wall 14 added 91c1b900 Wall 15 added 0c9b3f1f D05 added e3f91e04 W03 added 4ebcdeee D06 added 9eac5d44 Ground slab 3 added 2d794832 STUDIO added 4a1908ca WORKSHOP added 34885723 Dimension added 1ba4a721 Dimension added 33a4a48a Dimension added b6947b71 Dimension added The section line was not copied: a design has one. 5 "
+          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 4f5b8724 Wall 11 added 5a5a25b6 Wall 12 added 7ad68191 Wall 13 added ee759ac1 Wall 14 added e61cd527 Wall 15 added 8a3372f5 D05 added 3e365b8c W03 added bc6da83a D06 added b270e40c Ground slab 3 added 96ac2b61 STUDIO added 8e2756a4 WORKSHOP added 6324bbeb Dimension added 510dc2ef Dimension added 6759dfc0 Dimension added 33797130 Dimension added The section line was not copied: a design has one. 5 "
         },
         {
           "name": "the second copy added a third set of walls on Level 1: nothing was merged or replaced",
@@ -5580,7 +5580,7 @@
         {
           "name": "the preview's title says the shift",
           "ok": false,
-          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. ea6c34ad Wall 16 added b57e70be Wall 17 "
+          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 26af1bab Wall 16 added 345da2c1 Wall 17 "
         },
         {
           "name": "the third copy stands 1000 mm along X and 500 mm along Y from the originals, on Level 1",
@@ -5605,8 +5605,8 @@
           "name": "the design's backup holds both levels and the walls on each: 5 on Ground, 15 on Level 1",
           "ok": true,
           "detail": {
-            "46b7ea46-d58c-48c0-95b7-43a3c6a18e97": 5,
-            "5b9a5055-a19a-4e30-8b6e-f50234ebeb3a": 15
+            "f7b5066f-d04f-4eee-b8e9-b20756a3ed11": 5,
+            "c1c0de74-b8ed-44f8-a3ba-e11c583d67c3": 15
           }
         }
       ],
@@ -5672,16 +5672,16 @@
         {
           "name": "the panel offers the new level by default, because the selection is not on it",
           "ok": true,
-          "detail": "30e68a8b-a877-4666-8106-797ef7af00b1"
+          "detail": "990ed71e-27eb-4ef3-bd90-13ffed623121"
         },
         {
-          "name": "and marks Ground as the level where the selection is",
+          "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
           "ok": true
         },
         {
           "name": "the preview's title names the copy and the level",
           "ok": true,
-          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 0e55fbf9 Wall 6 added e4e85ed9 Wall 7 added 6cacb15b Wall 8 added 7f1b508e Wall "
+          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. ec932aad Wall 6 added b20f18c5 Wall 7 added c4afd4f8 Wall 8 added 76aeadb5 Wall "
         },
         {
           "name": "every listed object is added, and nothing has changed yet",
@@ -5765,7 +5765,7 @@
         {
           "name": "copying to the level again says the copies lie exactly on objects already there and are not merged",
           "ok": true,
-          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 6c15b15d Wall 11 added e919340e Wall 12 added 696a6071 Wall 13 added 4485b57b Wall 14 added 8c099a24 Wall 15 added 96754fa7 D05 added 810d8efd W03 added c9d2af7d D06 added e82b10d2 Ground slab 3 added 2f65570a STUDIO added 6ec464db WORKSHOP added e2bae5ab Dimension added e3ed460a Dimension added 810b30d9 Dimension added 350b6917 Dimension added The section line was not copied: a design has one. 5 "
+          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 430b70e4 Wall 11 added df422ecf Wall 12 added 57b7495f Wall 13 added 0cb4eebb Wall 14 added 686d4f7f Wall 15 added 33fbd330 D05 added 9df238ef W03 added c6189418 D06 added b236c89d Ground slab 3 added 00a26690 STUDIO added f104b6a4 WORKSHOP added 758df3c8 Dimension added 6d31da71 Dimension added 3643c7dd Dimension added c539152b Dimension added The section line was not copied: a design has one. 5 "
         },
         {
           "name": "the second copy added a third set of walls on Level 1: nothing was merged or replaced",
@@ -5786,7 +5786,7 @@
         {
           "name": "the preview's title says the shift",
           "ok": false,
-          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. c5ee99a7 Wall 16 added ed162d9e Wall 17 "
+          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 849a87b8 Wall 16 added 9bba2bfc Wall 17 "
         },
         {
           "name": "the third copy stands 1000 mm along X and 500 mm along Y from the originals, on Level 1",
@@ -5811,8 +5811,8 @@
           "name": "the design's backup holds both levels and the walls on each: 5 on Ground, 15 on Level 1",
           "ok": true,
           "detail": {
-            "1e1c0ee2-4692-4466-a712-87474ad5b080": 5,
-            "30e68a8b-a877-4666-8106-797ef7af00b1": 15
+            "ad8fa4be-be28-4a4e-9f3c-b9b0e783c2e5": 5,
+            "990ed71e-27eb-4ef3-bd90-13ffed623121": 15
           }
         }
       ],
@@ -5878,16 +5878,16 @@
         {
           "name": "the panel offers the new level by default, because the selection is not on it",
           "ok": true,
-          "detail": "53ee5d9e-5067-4965-9fd9-939d024525da"
+          "detail": "65896836-80c2-4c5e-81aa-f7a2aaac2239"
         },
         {
-          "name": "and marks Ground as the level where the selection is",
+          "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
           "ok": true
         },
         {
           "name": "the preview's title names the copy and the level",
           "ok": true,
-          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. bf7ee381 Wall 6 added 4fa774ca Wall 7 added 89a9b9ab Wall 8 added 50009915 Wall "
+          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 6d0c64b7 Wall 6 added 8703c943 Wall 7 added c4ca88c1 Wall 8 added 2a7089a0 Wall "
         },
         {
           "name": "every listed object is added, and nothing has changed yet",
@@ -5971,7 +5971,7 @@
         {
           "name": "copying to the level again says the copies lie exactly on objects already there and are not merged",
           "ok": false,
-          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 3de45d4d Wall 11 added 09472a08 Wall 12 added 73a9445b Wall 13 added ca4b5a6d Wall 14 added 0768d140 Wall 15 added 05bac127 D05 added e47d7e3f W03 added 1facf12a D06 added c5c18d9e Ground slab 3 added 1a564e5e STUDIO added 764817e3 WORKSHOP added 6884bf0b Dimension added f0e4a9ca Dimension added d51a123d Dimension added 0ca8e057 Dimension added The section line was not copied: a design has one. 5 "
+          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 298398cd Wall 11 added 93c3f783 Wall 12 added 642c3cb3 Wall 13 added ec2b37f8 Wall 14 added 3ceb2328 Wall 15 added 4c87b5b2 D05 added 419eda8a W03 added 4b3714cc D06 added d5e26a8e Ground slab 3 added 5a7fd820 STUDIO added 1adf0655 WORKSHOP added 2f440590 Dimension added 919f0c14 Dimension added f119cb8a Dimension added 02e52883 Dimension added The section line was not copied: a design has one. 5 "
         },
         {
           "name": "the second copy added a third set of walls on Level 1: nothing was merged or replaced",
@@ -5992,7 +5992,7 @@
         {
           "name": "the preview's title says the shift",
           "ok": true,
-          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 15 items will change. Nothing has changed yet. d268d556 Wall 16 a"
+          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 15 items will change. Nothing has changed yet. 018a24d8 Wall 16 a"
         },
         {
           "name": "the third copy stands 1000 mm along X and 500 mm along Y from the originals, on Level 1",
@@ -6017,8 +6017,8 @@
           "name": "the design's backup holds both levels and the walls on each: 5 on Ground, 15 on Level 1",
           "ok": true,
           "detail": {
-            "3a95d94d-3649-4cdd-97ec-0e74519936c4": 5,
-            "53ee5d9e-5067-4965-9fd9-939d024525da": 15
+            "34f552d1-dea8-47bd-9952-a266264cd85e": 5,
+            "65896836-80c2-4c5e-81aa-f7a2aaac2239": 15
           }
         }
       ],
@@ -6084,16 +6084,16 @@
         {
           "name": "the panel offers the new level by default, because the selection is not on it",
           "ok": true,
-          "detail": "9edc5c69-24b1-4791-852e-c358ec73aef8"
+          "detail": "cac9d51d-abca-4985-ba59-f2f36c683954"
         },
         {
-          "name": "and marks Ground as the level where the selection is",
+          "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
           "ok": true
         },
         {
           "name": "the preview's title names the copy and the level",
           "ok": true,
-          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. f983c434 Wall 6 added badc3320 Wall 7 added 2314f730 Wall 8 added 80a7edac Wall "
+          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. c02c1fff Wall 6 added 30f64210 Wall 7 added fe38ae6a Wall 8 added 7333e0bf Wall "
         },
         {
           "name": "every listed object is added, and nothing has changed yet",
@@ -6177,7 +6177,7 @@
         {
           "name": "copying to the level again says the copies lie exactly on objects already there and are not merged",
           "ok": false,
-          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. e663496b Wall 11 added caa25d47 Wall 12 added 78b77ef6 Wall 13 added b00d1506 Wall 14 added 3bb9332e Wall 15 added 128fd986 D05 added 73348387 W03 added 5ccacae9 D06 added c988a34f Ground slab 3 added c53a9a3e STUDIO added 640d0fb4 WORKSHOP added f8be1963 Dimension added c20afb80 Dimension added f2eac566 Dimension added 0011b023 Dimension added The section line was not copied: a design has one. 5 "
+          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. a60d72f5 Wall 11 added eb073a61 Wall 12 added c4c81d1c Wall 13 added 46f55815 Wall 14 added 02338118 Wall 15 added 58318601 D05 added 704a3aa9 W03 added 6d2237ee D06 added 7eaba902 Ground slab 3 added 13be342f STUDIO added ac5444d0 WORKSHOP added f414294d Dimension added f3dc895d Dimension added 5efbfb1b Dimension added d4426ef1 Dimension added The section line was not copied: a design has one. 5 "
         },
         {
           "name": "the second copy added a third set of walls on Level 1: nothing was merged or replaced",
@@ -6198,7 +6198,7 @@
         {
           "name": "the preview's title says the shift",
           "ok": true,
-          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 15 items will change. Nothing has changed yet. 626181cd Wall 16 a"
+          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 15 items will change. Nothing has changed yet. 8703dc44 Wall 16 a"
         },
         {
           "name": "the third copy stands 1000 mm along X and 500 mm along Y from the originals, on Level 1",
@@ -6223,8 +6223,8 @@
           "name": "the design's backup holds both levels and the walls on each: 5 on Ground, 15 on Level 1",
           "ok": true,
           "detail": {
-            "dd9995f9-1070-4b89-9b94-390695c00559": 5,
-            "9edc5c69-24b1-4791-852e-c358ec73aef8": 15
+            "5d9946de-ddb4-4c8a-8eb7-b233a78eeee3": 5,
+            "cac9d51d-abca-4985-ba59-f2f36c683954": 15
           }
         }
       ],
@@ -6263,7 +6263,7 @@
         {
           "name": "the copy to the only level is refused in words: they are already on it and a copy with no shift would sit on top",
           "ok": false,
-          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Ground 15 items will change. Nothing has changed yet. 2a7d0ffb Wall 6 added 5d626a06 Wall 7 added fddaedc9 Wall 8 added 95642c01 Wall 9 added b48f7793 Wall 10 added e50137b1 D03 added d78ffa1f W0"
+          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Ground 15 items will change. Nothing has changed yet. 50ac1cd9 Wall 6 added 32ecc901 Wall 7 added 51d95f48 Wall 8 added afadf270 Wall 9 added 1f806639 Wall 10 added cefdbd44 D03 added 99882065 W0"
         },
         {
           "name": "the Copy button is disabled, and the design is unchanged",
@@ -6290,16 +6290,16 @@
         {
           "name": "the panel offers the new level by default, because the selection is not on it",
           "ok": true,
-          "detail": "af6ede8a-3216-4db6-8daf-94fead780744"
+          "detail": "27e5bc1b-ea6c-45a1-a8e6-82ec0a21c101"
         },
         {
-          "name": "and marks Ground as the level where the selection is",
+          "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
           "ok": true
         },
         {
           "name": "the preview's title names the copy and the level",
           "ok": true,
-          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 41fb638f Wall 6 added c0259f35 Wall 7 added 1c98c6ae Wall 8 added 151f4735 Wall "
+          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 62237a88 Wall 6 added 28ecdeee Wall 7 added 0c2d70e8 Wall 8 added 1c86120c Wall "
         },
         {
           "name": "every listed object is added, and nothing has changed yet",
@@ -6383,7 +6383,7 @@
         {
           "name": "copying to the level again says the copies lie exactly on objects already there and are not merged",
           "ok": true,
-          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 9ec58d7c Wall 11 added af968a1c Wall 12 added 0a5c41cd Wall 13 added f04eb12b Wall 14 added ea0a3cfe Wall 15 added c98079e2 D05 added 9e8d32fd W03 added 7f38b3e5 D06 added 256bf8a9 Ground slab 3 added 58e0401b STUDIO added cafb9414 WORKSHOP added 066bb370 Dimension added b375705c Dimension added 697c6c21 Dimension added 750a7fe6 Dimension added The section line was not copied: a design has one. 5 "
+          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 1cb11182 Wall 11 added d2485c5a Wall 12 added 4203430f Wall 13 added f78d4ffb Wall 14 added 810d4809 Wall 15 added 3937eb19 D05 added 9f1c7103 W03 added 8678ad7f D06 added 299507a1 Ground slab 3 added 60861c7d STUDIO added d210db74 WORKSHOP added fc546506 Dimension added 2dd120aa Dimension added 8039e671 Dimension added 851da22a Dimension added The section line was not copied: a design has one. 5 "
         },
         {
           "name": "the second copy added a third set of walls on Level 1: nothing was merged or replaced",
@@ -6404,7 +6404,7 @@
         {
           "name": "the preview's title says the shift",
           "ok": true,
-          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 15 items will change. Nothing has changed yet. bee015c0 Wall 16 a"
+          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 15 items will change. Nothing has changed yet. b4666ea3 Wall 16 a"
         },
         {
           "name": "the third copy stands 1000 mm along X and 500 mm along Y from the originals, on Level 1",
@@ -6429,8 +6429,8 @@
           "name": "the design's backup holds both levels and the walls on each: 5 on Ground, 15 on Level 1",
           "ok": true,
           "detail": {
-            "5883e405-58d7-4c29-b74c-cf824681c438": 5,
-            "af6ede8a-3216-4db6-8daf-94fead780744": 15
+            "20a6c7d4-0180-4909-a18f-78dd13bb8a89": 5,
+            "27e5bc1b-ea6c-45a1-a8e6-82ec0a21c101": 15
           }
         }
       ],
@@ -6469,7 +6469,7 @@
         {
           "name": "the copy to the only level is refused in words: they are already on it and a copy with no shift would sit on top",
           "ok": false,
-          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Ground 15 items will change. Nothing has changed yet. f3c52991 Wall 6 added 64aa2af3 Wall 7 added e7cad7a3 Wall 8 added 707adf05 Wall 9 added 9e3bc3b4 Wall 10 added ac8593b9 D03 added 72394cfb W0"
+          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Ground 15 items will change. Nothing has changed yet. b2dacd39 Wall 6 added 755f85ef Wall 7 added 9db4bb6e Wall 8 added bb75053b Wall 9 added bb1856c8 Wall 10 added 471ea344 D03 added cd19bb3b W0"
         },
         {
           "name": "the Copy button is disabled, and the design is unchanged",
@@ -6496,16 +6496,16 @@
         {
           "name": "the panel offers the new level by default, because the selection is not on it",
           "ok": true,
-          "detail": "78c7b6a1-5805-4d0d-a818-d15c8f1fae5a"
+          "detail": "e2d00034-1cc7-4190-991d-72a5e71b5f4e"
         },
         {
-          "name": "and marks Ground as the level where the selection is",
+          "name": "and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)",
           "ok": true
         },
         {
           "name": "the preview's title names the copy and the level",
           "ok": true,
-          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. f0a81fcc Wall 6 added b566f7a5 Wall 7 added 63aa7d64 Wall 8 added 2674025f Wall "
+          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 1c7e4135 Wall 6 added 27eecf06 Wall 7 added 9d20b945 Wall 8 added d799c022 Wall "
         },
         {
           "name": "every listed object is added, and nothing has changed yet",
@@ -6589,7 +6589,7 @@
         {
           "name": "copying to the level again says the copies lie exactly on objects already there and are not merged",
           "ok": true,
-          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. 359004fd Wall 11 added dc4ffcb5 Wall 12 added ee78841d Wall 13 added 43d9058f Wall 14 added 996d8545 Wall 15 added 722b8760 D05 added 8b9678b8 W03 added b776806b D06 added 5f4c6377 Ground slab 3 added decd36ff STUDIO added fd65aca8 WORKSHOP added 47629ebd Dimension added 5f7f78ab Dimension added 684e252f Dimension added 63507bdc Dimension added The section line was not copied: a design has one. 5 "
+          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1 15 items will change. Nothing has changed yet. e7fa758b Wall 11 added 60653b2a Wall 12 added 603aea76 Wall 13 added 1039159f Wall 14 added 9d897ccd Wall 15 added b8e0cbbe D05 added 87f0f9c2 W03 added 50f97ef8 D06 added 24fec3af Ground slab 3 added 8c03e8f4 STUDIO added ede2fe6d WORKSHOP added adc5f022 Dimension added d520f74e Dimension added d41429a9 Dimension added 689cb578 Dimension added The section line was not copied: a design has one. 5 "
         },
         {
           "name": "the second copy added a third set of walls on Level 1: nothing was merged or replaced",
@@ -6610,7 +6610,7 @@
         {
           "name": "the preview's title says the shift",
           "ok": true,
-          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 15 items will change. Nothing has changed yet. fbe4b6a5 Wall 16 a"
+          "detail": "Copy 5 walls, 3 openings, 1 slab, 2 room tags, 1 section line to Level 1, shifted 1000, 500 mm 15 items will change. Nothing has changed yet. f090dd3e Wall 16 a"
         },
         {
           "name": "the third copy stands 1000 mm along X and 500 mm along Y from the originals, on Level 1",
@@ -6635,13 +6635,13 @@
           "name": "the design's backup holds both levels and the walls on each: 5 on Ground, 15 on Level 1",
           "ok": true,
           "detail": {
-            "ce3c6365-bba5-492f-b298-c202f22ee9f0": 5,
-            "78c7b6a1-5805-4d0d-a818-d15c8f1fae5a": 15
+            "647b5adc-d733-41f1-87c2-fb1ed0379d14": 5,
+            "e2d00034-1cc7-4190-991d-72a5e71b5f4e": 15
           }
         }
       ],
       "browserErrors": []
     }
   ],
-  "finishedAt": "2026-10-31T04:54:46.916Z"
+  "finishedAt": "2026-10-31T05:44:33.111Z"
 }

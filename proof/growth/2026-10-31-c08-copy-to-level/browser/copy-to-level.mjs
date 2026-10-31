@@ -130,7 +130,7 @@ async function copyToLevel({ page, vp, check, keepFile }) {
   await t.choose("Copy as", "level");
   const chooser = page.getByLabel("Put the copy on level", { exact: true });
   check("the panel offers the new level by default, because the selection is not on it", (await chooser.inputValue()) === upper.id, await chooser.inputValue());
-  check("and marks Ground as the level where the selection is", (await chooser.locator("option", { hasText: "(where the selection is)" }).innerText()).startsWith(ground.name));
+  check("and a line under it says the selection is on Ground (a follow-up moved this out of the option text, which a 156 px select cut off)", flat(await page.getByTestId("selection-level-note").innerText()) === `The selection is on ${ground.name}.`);
   await t.copyToLevelAsk();
   const text = flat(await t.preview.innerText());
   check("the preview's title names the copy and the level", new RegExp(`Copy .* to ${upper.name}`).test(text), text.slice(0, 200));
