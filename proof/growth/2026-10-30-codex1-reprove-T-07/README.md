@@ -6,7 +6,7 @@ Result: PASS at desktop 1280x800 and tablet 834x1112; zero browser errors.
 
 ## Harness and evidence
 
-The browser harness is copied unchanged from `proof/growth/2026-10-29-wave13-reprove-T-07/browser/t07-chrome-audit.mjs` (SHA-256 `e66afc6b8a87b2b15cddd29de5713a1fc6b48cac46a67b94deddeb8958376c49`).
+The browser harness is copied unchanged from `proof/growth/2026-10-29-wave13-reprove-T-07/browser/t07-chrome-audit.mjs` (SHA-256 `e66afc6b8a87b2b15cddd29de5713a1f6fcb48cac46a67b94dedeb8958376c49`).
 The run used real mouse clicks and keyboard entry against synthetic geometry.
 
 Command: `node proof/growth/2026-10-30-codex1-reprove-T-07/browser/t07-chrome-audit.mjs http://127.0.0.1:8136/`.
