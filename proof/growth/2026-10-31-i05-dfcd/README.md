@@ -29,3 +29,5 @@ Two C-05 launch attempts encountered a refused server connection and are retaine
 Proposed register wording (chief only): I-05 partial, supports the LandXML subset and explicit omissions above. Independent browser-download XML readback is established for synthetic fixtures; another CAD application's import is untested. No production, native, hardware, customer-data or engineering claim. Jev review pending in the register. No packages installed.
 
 Named step: [I-05](steps/I-05.md). Executed receipts and counts: tests/summary.json. Raw logs: tests/. Old captures were retained in their original packages; this folder is a fresh run.
+
+Supplement: [fresh Cancel, authored/civil retention and second-import proof](../2026-10-31-i05-retention-proof/README.md), 24 additional direct browser checks plus two look-only MVA checks, 10 additional opened captures, independent readback of both two-alignment/two-TIN exports. Total fresh campaign captures now 119; the 109 count above describes the base pass. Source unchanged.
