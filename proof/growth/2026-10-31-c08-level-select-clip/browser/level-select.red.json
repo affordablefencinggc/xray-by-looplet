@@ -1,0 +1,692 @@
+{
+  "schema": "xray.c08-level-select.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "expect-red",
+  "startedAt": "2026-10-31T05:46:06.661Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "85e8d592910b76a46b6dffa6087ab29ab469805c",
+    "subject": "Merge C-08 copy to another level (feature/editor-next-rows 509db983e) as the base of its select follow-up",
+    "changes": "M src/studio/architect/TransformPanel.tsx\n M src/studio/architect/transformPanel.css"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/levelSelect (the marker is back inside the option text)",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "levelSelect",
+          "break": "the marker is back inside the option text",
+          "checks": [
+            {
+              "name": "the select lists the design's levels by their names, nothing added to them",
+              "ok": false,
+              "detail": [
+                "Ground (where the selection is)",
+                "Level 1"
+              ]
+            },
+            {
+              "name": "under the select a line says where the selection is",
+              "ok": true,
+              "detail": "The selection is on Ground."
+            },
+            {
+              "name": "every option's text fits inside the select (nothing is cut off)",
+              "ok": false,
+              "detail": {
+                "room": 150,
+                "widest": 154,
+                "selectWidth": 186
+              }
+            },
+            {
+              "name": "the select stays inside the panel's column",
+              "ok": true,
+              "detail": {
+                "selectRight": 1233,
+                "columnRight": 1251,
+                "selectLeft": 1047,
+                "columnLeft": 1029
+              }
+            },
+            {
+              "name": "the note stays inside the column too, wrapping if it must",
+              "ok": true
+            },
+            {
+              "name": "choosing Ground, where the selection is, shows its name whole",
+              "ok": false
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/levelSelect (the note about where the selection is is not shown)",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "levelSelect",
+          "break": "the note about where the selection is is not shown",
+          "checks": [
+            {
+              "name": "the select lists the design's levels by their names, nothing added to them",
+              "ok": true,
+              "detail": [
+                "Ground",
+                "Level 1"
+              ]
+            },
+            {
+              "name": "under the select a line says where the selection is",
+              "ok": false,
+              "detail": "no note"
+            },
+            {
+              "name": "every option's text fits inside the select (nothing is cut off)",
+              "ok": true,
+              "detail": {
+                "room": 150,
+                "widest": 37,
+                "selectWidth": 186
+              }
+            },
+            {
+              "name": "the select stays inside the panel's column",
+              "ok": true,
+              "detail": {
+                "selectRight": 1233,
+                "columnRight": 1251,
+                "selectLeft": 1047,
+                "columnLeft": 1029
+              }
+            },
+            {
+              "name": "the note stays inside the column too, wrapping if it must",
+              "ok": false
+            },
+            {
+              "name": "choosing Ground, where the selection is, shows its name whole",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/levelSelect (the marker is back inside the option text)",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "levelSelect",
+          "break": "the marker is back inside the option text",
+          "checks": [
+            {
+              "name": "the select lists the design's levels by their names, nothing added to them",
+              "ok": false,
+              "detail": [
+                "Ground (where the selection is)",
+                "Level 1"
+              ]
+            },
+            {
+              "name": "under the select a line says where the selection is",
+              "ok": true,
+              "detail": "The selection is on Ground."
+            },
+            {
+              "name": "every option's text fits inside the select (nothing is cut off)",
+              "ok": false,
+              "detail": {
+                "room": 120,
+                "widest": 154,
+                "selectWidth": 156
+              }
+            },
+            {
+              "name": "the select stays inside the panel's column",
+              "ok": true,
+              "detail": {
+                "selectRight": 787,
+                "columnRight": 805,
+                "selectLeft": 631,
+                "columnLeft": 613
+              }
+            },
+            {
+              "name": "the note stays inside the column too, wrapping if it must",
+              "ok": true
+            },
+            {
+              "name": "choosing Ground, where the selection is, shows its name whole",
+              "ok": false
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/levelSelect (the note about where the selection is is not shown)",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "levelSelect",
+          "break": "the note about where the selection is is not shown",
+          "checks": [
+            {
+              "name": "the select lists the design's levels by their names, nothing added to them",
+              "ok": true,
+              "detail": [
+                "Ground",
+                "Level 1"
+              ]
+            },
+            {
+              "name": "under the select a line says where the selection is",
+              "ok": false,
+              "detail": "no note"
+            },
+            {
+              "name": "every option's text fits inside the select (nothing is cut off)",
+              "ok": true,
+              "detail": {
+                "room": 120,
+                "widest": 37,
+                "selectWidth": 156
+              }
+            },
+            {
+              "name": "the select stays inside the panel's column",
+              "ok": true,
+              "detail": {
+                "selectRight": 787,
+                "columnRight": 805,
+                "selectLeft": 631,
+                "columnLeft": 613
+              }
+            },
+            {
+              "name": "the note stays inside the column too, wrapping if it must",
+              "ok": false
+            },
+            {
+              "name": "choosing Ground, where the selection is, shows its name whole",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the panel with 'One copy on another level' chosen on a design with Ground and Level 1: the select reads Level 1, and the line under it says the selection is on Ground",
+      "file": "runs-red/desktop-1280x800/01-level-select.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 169018,
+      "sha256": "ca5a636e7fa012eedeebb2e6f7bf062824259ad7593916c79e90ca801cd0d98a"
+    },
+    {
+      "kind": "the panel with 'One copy on another level' chosen on a design with Ground and Level 1: the select reads Level 1, and the line under it says the selection is on Ground",
+      "file": "runs-red/tablet-834x1112/01-level-select.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 164952,
+      "sha256": "fd936247684caccb46cd4739e4d13e0459f31f5afbfb9c7b398c4e010bfdd578"
+    },
+    {
+      "kind": "the panel with 'One copy on another level' chosen on a design with Ground and Level 1: the select reads Level 1, and the line under it says the selection is on Ground",
+      "file": "runs-red/desktop-1280x800/01-level-select.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 168697,
+      "sha256": "c6715dcf77258ae24a7e953140e59da7f4916700cdd0f5d68ee9761b03f038dc"
+    },
+    {
+      "kind": "the panel with 'One copy on another level' chosen on a design with Ground and Level 1: the select reads Level 1, and the line under it says the selection is on Ground",
+      "file": "runs-red/tablet-834x1112/01-level-select.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 162665,
+      "sha256": "76e4c68b4d7768a5c527090ee32e0f4aedbf2c992e27f3bededb2c787b2db8a6"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/levelSelect (the marker is back inside the option text)",
+      "name": "the select lists the design's levels by their names, nothing added to them",
+      "ok": false,
+      "detail": [
+        "Ground (where the selection is)",
+        "Level 1"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/levelSelect (the marker is back inside the option text)",
+      "name": "under the select a line says where the selection is",
+      "ok": true,
+      "detail": "The selection is on Ground."
+    },
+    {
+      "run": "desktop-1280x800/levelSelect (the marker is back inside the option text)",
+      "name": "every option's text fits inside the select (nothing is cut off)",
+      "ok": false,
+      "detail": {
+        "room": 150,
+        "widest": 154,
+        "selectWidth": 186
+      }
+    },
+    {
+      "run": "desktop-1280x800/levelSelect (the marker is back inside the option text)",
+      "name": "the select stays inside the panel's column",
+      "ok": true,
+      "detail": {
+        "selectRight": 1233,
+        "columnRight": 1251,
+        "selectLeft": 1047,
+        "columnLeft": 1029
+      }
+    },
+    {
+      "run": "desktop-1280x800/levelSelect (the marker is back inside the option text)",
+      "name": "the note stays inside the column too, wrapping if it must",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/levelSelect (the marker is back inside the option text)",
+      "name": "choosing Ground, where the selection is, shows its name whole",
+      "ok": false
+    },
+    {
+      "run": "tablet-834x1112/levelSelect (the marker is back inside the option text)",
+      "name": "the select lists the design's levels by their names, nothing added to them",
+      "ok": false,
+      "detail": [
+        "Ground (where the selection is)",
+        "Level 1"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/levelSelect (the marker is back inside the option text)",
+      "name": "under the select a line says where the selection is",
+      "ok": true,
+      "detail": "The selection is on Ground."
+    },
+    {
+      "run": "tablet-834x1112/levelSelect (the marker is back inside the option text)",
+      "name": "every option's text fits inside the select (nothing is cut off)",
+      "ok": false,
+      "detail": {
+        "room": 120,
+        "widest": 154,
+        "selectWidth": 156
+      }
+    },
+    {
+      "run": "tablet-834x1112/levelSelect (the marker is back inside the option text)",
+      "name": "the select stays inside the panel's column",
+      "ok": true,
+      "detail": {
+        "selectRight": 787,
+        "columnRight": 805,
+        "selectLeft": 631,
+        "columnLeft": 613
+      }
+    },
+    {
+      "run": "tablet-834x1112/levelSelect (the marker is back inside the option text)",
+      "name": "the note stays inside the column too, wrapping if it must",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/levelSelect (the marker is back inside the option text)",
+      "name": "choosing Ground, where the selection is, shows its name whole",
+      "ok": false
+    },
+    {
+      "run": "desktop-1280x800/levelSelect (the note about where the selection is is not shown)",
+      "name": "the select lists the design's levels by their names, nothing added to them",
+      "ok": true,
+      "detail": [
+        "Ground",
+        "Level 1"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/levelSelect (the note about where the selection is is not shown)",
+      "name": "under the select a line says where the selection is",
+      "ok": false,
+      "detail": "no note"
+    },
+    {
+      "run": "desktop-1280x800/levelSelect (the note about where the selection is is not shown)",
+      "name": "every option's text fits inside the select (nothing is cut off)",
+      "ok": true,
+      "detail": {
+        "room": 150,
+        "widest": 37,
+        "selectWidth": 186
+      }
+    },
+    {
+      "run": "desktop-1280x800/levelSelect (the note about where the selection is is not shown)",
+      "name": "the select stays inside the panel's column",
+      "ok": true,
+      "detail": {
+        "selectRight": 1233,
+        "columnRight": 1251,
+        "selectLeft": 1047,
+        "columnLeft": 1029
+      }
+    },
+    {
+      "run": "desktop-1280x800/levelSelect (the note about where the selection is is not shown)",
+      "name": "the note stays inside the column too, wrapping if it must",
+      "ok": false
+    },
+    {
+      "run": "desktop-1280x800/levelSelect (the note about where the selection is is not shown)",
+      "name": "choosing Ground, where the selection is, shows its name whole",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/levelSelect (the note about where the selection is is not shown)",
+      "name": "the select lists the design's levels by their names, nothing added to them",
+      "ok": true,
+      "detail": [
+        "Ground",
+        "Level 1"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/levelSelect (the note about where the selection is is not shown)",
+      "name": "under the select a line says where the selection is",
+      "ok": false,
+      "detail": "no note"
+    },
+    {
+      "run": "tablet-834x1112/levelSelect (the note about where the selection is is not shown)",
+      "name": "every option's text fits inside the select (nothing is cut off)",
+      "ok": true,
+      "detail": {
+        "room": 120,
+        "widest": 37,
+        "selectWidth": 156
+      }
+    },
+    {
+      "run": "tablet-834x1112/levelSelect (the note about where the selection is is not shown)",
+      "name": "the select stays inside the panel's column",
+      "ok": true,
+      "detail": {
+        "selectRight": 787,
+        "columnRight": 805,
+        "selectLeft": 631,
+        "columnLeft": 613
+      }
+    },
+    {
+      "run": "tablet-834x1112/levelSelect (the note about where the selection is is not shown)",
+      "name": "the note stays inside the column too, wrapping if it must",
+      "ok": false
+    },
+    {
+      "run": "tablet-834x1112/levelSelect (the note about where the selection is is not shown)",
+      "name": "choosing Ground, where the selection is, shows its name whole",
+      "ok": true
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/levelSelect (the marker is back inside the option text)",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "levelSelect",
+      "break": "the marker is back inside the option text",
+      "checks": [
+        {
+          "name": "the select lists the design's levels by their names, nothing added to them",
+          "ok": false,
+          "detail": [
+            "Ground (where the selection is)",
+            "Level 1"
+          ]
+        },
+        {
+          "name": "under the select a line says where the selection is",
+          "ok": true,
+          "detail": "The selection is on Ground."
+        },
+        {
+          "name": "every option's text fits inside the select (nothing is cut off)",
+          "ok": false,
+          "detail": {
+            "room": 150,
+            "widest": 154,
+            "selectWidth": 186
+          }
+        },
+        {
+          "name": "the select stays inside the panel's column",
+          "ok": true,
+          "detail": {
+            "selectRight": 1233,
+            "columnRight": 1251,
+            "selectLeft": 1047,
+            "columnLeft": 1029
+          }
+        },
+        {
+          "name": "the note stays inside the column too, wrapping if it must",
+          "ok": true
+        },
+        {
+          "name": "choosing Ground, where the selection is, shows its name whole",
+          "ok": false
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/levelSelect (the marker is back inside the option text)",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "levelSelect",
+      "break": "the marker is back inside the option text",
+      "checks": [
+        {
+          "name": "the select lists the design's levels by their names, nothing added to them",
+          "ok": false,
+          "detail": [
+            "Ground (where the selection is)",
+            "Level 1"
+          ]
+        },
+        {
+          "name": "under the select a line says where the selection is",
+          "ok": true,
+          "detail": "The selection is on Ground."
+        },
+        {
+          "name": "every option's text fits inside the select (nothing is cut off)",
+          "ok": false,
+          "detail": {
+            "room": 120,
+            "widest": 154,
+            "selectWidth": 156
+          }
+        },
+        {
+          "name": "the select stays inside the panel's column",
+          "ok": true,
+          "detail": {
+            "selectRight": 787,
+            "columnRight": 805,
+            "selectLeft": 631,
+            "columnLeft": 613
+          }
+        },
+        {
+          "name": "the note stays inside the column too, wrapping if it must",
+          "ok": true
+        },
+        {
+          "name": "choosing Ground, where the selection is, shows its name whole",
+          "ok": false
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/levelSelect (the note about where the selection is is not shown)",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "levelSelect",
+      "break": "the note about where the selection is is not shown",
+      "checks": [
+        {
+          "name": "the select lists the design's levels by their names, nothing added to them",
+          "ok": true,
+          "detail": [
+            "Ground",
+            "Level 1"
+          ]
+        },
+        {
+          "name": "under the select a line says where the selection is",
+          "ok": false,
+          "detail": "no note"
+        },
+        {
+          "name": "every option's text fits inside the select (nothing is cut off)",
+          "ok": true,
+          "detail": {
+            "room": 150,
+            "widest": 37,
+            "selectWidth": 186
+          }
+        },
+        {
+          "name": "the select stays inside the panel's column",
+          "ok": true,
+          "detail": {
+            "selectRight": 1233,
+            "columnRight": 1251,
+            "selectLeft": 1047,
+            "columnLeft": 1029
+          }
+        },
+        {
+          "name": "the note stays inside the column too, wrapping if it must",
+          "ok": false
+        },
+        {
+          "name": "choosing Ground, where the selection is, shows its name whole",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/levelSelect (the note about where the selection is is not shown)",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "levelSelect",
+      "break": "the note about where the selection is is not shown",
+      "checks": [
+        {
+          "name": "the select lists the design's levels by their names, nothing added to them",
+          "ok": true,
+          "detail": [
+            "Ground",
+            "Level 1"
+          ]
+        },
+        {
+          "name": "under the select a line says where the selection is",
+          "ok": false,
+          "detail": "no note"
+        },
+        {
+          "name": "every option's text fits inside the select (nothing is cut off)",
+          "ok": true,
+          "detail": {
+            "room": 120,
+            "widest": 37,
+            "selectWidth": 156
+          }
+        },
+        {
+          "name": "the select stays inside the panel's column",
+          "ok": true,
+          "detail": {
+            "selectRight": 787,
+            "columnRight": 805,
+            "selectLeft": 631,
+            "columnLeft": 613
+          }
+        },
+        {
+          "name": "the note stays inside the column too, wrapping if it must",
+          "ok": false
+        },
+        {
+          "name": "choosing Ground, where the selection is, shows its name whole",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-10-31T05:49:33.451Z"
+}

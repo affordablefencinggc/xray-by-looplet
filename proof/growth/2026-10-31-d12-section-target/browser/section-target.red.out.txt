@@ -1,0 +1,85 @@
+  FAIL the reference is saved in the design with the marker, pointing at A-101's plan: [{"id":"080b2274-36e8-428d-b88d-03fd510af8e4","label":"Section A-A","fromSheetId":"c32297b4-5394-4cb1-9cb4-3e291422e266","toSheetId":"legacy-sheet","toIssueId":null,"toViewportId":"default-plan","createdAt":"2026-10-31T04:09:59.378Z"}]
+  FAIL the list says Section A-A is the target of the section line A-A and where it points: "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a "
+  FAIL the checkbox is now disabled and says why: the design has one section line: null
+  FAIL an ordinary reference can still be made beside it: it is saved without the marker, and the section target keeps its: [["Section A-A",null],["Detail 3",null]]
+  FAIL Undo takes the ordinary reference back (named a change of cross-sheet references) and the section target stays: {"label":"Undo: change cross-sheet references","refs":["Section A-A"]}
+  FAIL Redo twice brings both back, the marker with the first, and the checkbox is disabled again: {"r1":"Redo: change cross-sheet references","r2":"Redo: change cross-sheet references","refs":[["Section A-A",null],["Detail 3",null]]}
+  FAIL the design's backup holds the marker on exactly one reference, Section A-A: [["Section A-A",null],["Detail 3",null]]
+  FAIL restoring the backup keeps the marker: still two references, the first the section target: [["Section A-A",null],["Detail 3",null]]
+RED  desktop-1280x800/sectionTarget (the form does not pass the section marker): 4/12 checks held
+       - the reference is saved in the design with the marker, pointing at A-101's plan
+       - the list says Section A-A is the target of the section line A-A and where it points
+       - the checkbox is now disabled and says why: the design has one section line
+       - an ordinary reference can still be made beside it: it is saved without the marker, and the section target keeps its
+       - Undo takes the ordinary reference back (named a change of cross-sheet references) and the section target stays
+       - Redo twice brings both back, the marker with the first, and the checkbox is disabled again
+       - the design's backup holds the marker on exactly one reference, Section A-A
+       - restoring the backup keeps the marker: still two references, the first the section target
+  FAIL the reference is saved in the design with the marker, pointing at A-101's plan: [{"id":"d9615f2e-6252-41f8-b889-914a64393d31","label":"Section A-A","fromSheetId":"55916c0a-2fd4-4108-8105-936c469f9e39","toSheetId":"legacy-sheet","toIssueId":null,"toViewportId":"default-plan","createdAt":"2026-10-31T04:10:42.994Z"}]
+  FAIL the list says Section A-A is the target of the section line A-A and where it points: "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a "
+  FAIL the checkbox is now disabled and says why: the design has one section line: null
+  FAIL an ordinary reference can still be made beside it: it is saved without the marker, and the section target keeps its: [["Section A-A",null],["Detail 3",null]]
+  FAIL Undo takes the ordinary reference back (named a change of cross-sheet references) and the section target stays: {"label":"Undo: change cross-sheet references","refs":["Section A-A"]}
+  FAIL Redo twice brings both back, the marker with the first, and the checkbox is disabled again: {"r1":"Redo: change cross-sheet references","r2":"Redo: change cross-sheet references","refs":[["Section A-A",null],["Detail 3",null]]}
+  FAIL the design's backup holds the marker on exactly one reference, Section A-A: [["Section A-A",null],["Detail 3",null]]
+  FAIL restoring the backup keeps the marker: still two references, the first the section target: [["Section A-A",null],["Detail 3",null]]
+RED  tablet-834x1112/sectionTarget (the form does not pass the section marker): 4/12 checks held
+       - the reference is saved in the design with the marker, pointing at A-101's plan
+       - the list says Section A-A is the target of the section line A-A and where it points
+       - the checkbox is now disabled and says why: the design has one section line
+       - an ordinary reference can still be made beside it: it is saved without the marker, and the section target keeps its
+       - Undo takes the ordinary reference back (named a change of cross-sheet references) and the section target stays
+       - Redo twice brings both back, the marker with the first, and the checkbox is disabled again
+       - the design's backup holds the marker on exactly one reference, Section A-A
+       - restoring the backup keeps the marker: still two references, the first the section target
+  FAIL the checkbox is now disabled and says why: the design has one section line: "The design has one section line and its target is already set."
+  FAIL Redo twice brings both back, the marker with the first, and the checkbox is disabled again: {"r1":"Redo: change cross-sheet references","r2":"Redo: change cross-sheet references","refs":[["Section A-A",true],["Detail 3",null]]}
+RED  desktop-1280x800/sectionTarget (the checkbox stays offered when a section target exists): 10/12 checks held
+       - the checkbox is now disabled and says why: the design has one section line
+       - Redo twice brings both back, the marker with the first, and the checkbox is disabled again
+  FAIL the checkbox is now disabled and says why: the design has one section line: "The design has one section line and its target is already set."
+  FAIL Redo twice brings both back, the marker with the first, and the checkbox is disabled again: {"r1":"Redo: change cross-sheet references","r2":"Redo: change cross-sheet references","refs":[["Section A-A",true],["Detail 3",null]]}
+RED  tablet-834x1112/sectionTarget (the checkbox stays offered when a section target exists): 10/12 checks held
+       - the checkbox is now disabled and says why: the design has one section line
+       - Redo twice brings both back, the marker with the first, and the checkbox is disabled again
+  FAIL the list says Section A-A is the target of the section line A-A and where it points: "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a "
+RED  desktop-1280x800/sectionTarget (the list does not say which reference is the section line's target): 11/12 checks held
+       - the list says Section A-A is the target of the section line A-A and where it points
+  FAIL the list says Section A-A is the target of the section line A-A and where it points: "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a "
+RED  tablet-834x1112/sectionTarget (the list does not say which reference is the section line's target): 11/12 checks held
+       - the list says Section A-A is the target of the section line A-A and where it points
+  FAIL the reference is saved in the design with the marker, pointing at A-101's plan
+  FAIL the list says Section A-A is the target of the section line A-A and where it points: "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a "
+  FAIL the checkbox is now disabled and says why: the design has one section line: null
+  FAIL an ordinary reference can still be made beside it: it is saved without the marker, and the section target keeps its
+  FAIL Undo takes the ordinary reference back (named a change of cross-sheet references) and the section target stays: {"label":"Undo: change design settings"}
+  FAIL the next Undo takes the section target back, and the checkbox is offered again: {"label":"Undo: replace design","refs":0}
+  FAIL Redo twice brings both back, the marker with the first, and the checkbox is disabled again: {"r1":"Redo: replace design","r2":"Redo: change design settings"}
+  FAIL the scenario ran to its end (locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.)
+RED  desktop-1280x800/sectionTarget (a design does not accept the marker): 2/10 checks held
+       - the reference is saved in the design with the marker, pointing at A-101's plan
+       - the list says Section A-A is the target of the section line A-A and where it points
+       - the checkbox is now disabled and says why: the design has one section line
+       - an ordinary reference can still be made beside it: it is saved without the marker, and the section target keeps its
+       - Undo takes the ordinary reference back (named a change of cross-sheet references) and the section target stays
+       - the next Undo takes the section target back, and the checkbox is offered again
+       - Redo twice brings both back, the marker with the first, and the checkbox is disabled again
+       - the scenario ran to its end (locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.)
+  FAIL the reference is saved in the design with the marker, pointing at A-101's plan
+  FAIL the list says Section A-A is the target of the section line A-A and where it points: "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a "
+  FAIL the checkbox is now disabled and says why: the design has one section line: null
+  FAIL an ordinary reference can still be made beside it: it is saved without the marker, and the section target keeps its
+  FAIL Undo takes the ordinary reference back (named a change of cross-sheet references) and the section target stays: {"label":"Undo: change design settings"}
+  FAIL the next Undo takes the section target back, and the checkbox is offered again: {"label":"Undo: replace design","refs":0}
+  FAIL Redo twice brings both back, the marker with the first, and the checkbox is disabled again: {"r1":"Redo: replace design","r2":"Redo: change design settings"}
+  FAIL the scenario ran to its end (locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.)
+RED  tablet-834x1112/sectionTarget (a design does not accept the marker): 2/10 checks held
+       - the reference is saved in the design with the marker, pointing at A-101's plan
+       - the list says Section A-A is the target of the section line A-A and where it points
+       - the checkbox is now disabled and says why: the design has one section line
+       - an ordinary reference can still be made beside it: it is saved without the marker, and the section target keeps its
+       - Undo takes the ordinary reference back (named a change of cross-sheet references) and the section target stays
+       - the next Undo takes the section target back, and the checkbox is offered again
+       - Redo twice brings both back, the marker with the first, and the checkbox is disabled again
+       - the scenario ran to its end (locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.)
+every break was caught
