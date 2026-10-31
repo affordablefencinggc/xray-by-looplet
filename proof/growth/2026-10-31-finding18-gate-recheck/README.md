@@ -1,0 +1,7 @@
+# Finding 18: chief-requested fresh gate recheck
+
+Code checked 84c015b49d6a6e7c431b84b91da63004d5df4d3e. The named source/script/dependency bytes are identical to prior tested fix a5cfc24b16ef46c18b15273cf18c345da6a68b5f. This folder is a fresh gate run, requested by the chief inbox INFO 2026-10-31 19:14; it contains no new source implementation or browser run. The existing test-first, deliberate-red, desktop/tablet browser and eight individually opened/filed captures remain in ../2026-10-31-finding18-curve-preview/README.md.
+
+Official source 5847 pass, 1 skip, 0 fail (5848 total); exact npx tsc --noEmit 0, CPU-capped build 0 (DATABASE_URL unset; migration skipped), planning 34/34, expiry 20/20 current and register 57/57 current. Actual command and exit receipts, source count summaries and quota receipt are in tests/. No ticked row expired. No protected-file or dependency edit.
+
+Earlier review r4 returned accuracy=revise with no written rationale; its diagnostic had selected branch_or_gate. An executed audit verified dfcd ancestry, pushed branch identity, no post-test source diff and the committed gate receipts. This fresh run found no gate failure; it does not turn the model receipt into owner approval. I-13 remains partial; Jev review pending in the register. Chief action: re-gate and merge feature/exchange-finding18-curve-preview, apply the proposed I-13 note in the original proof; no ticked-row re-pin is needed.
