@@ -11,6 +11,7 @@ import { importPreview } from "./importPreview";
 import { ImportPreviewFigure } from "./ImportPreviewFigure";
 import { exportReferenceGeoJson, importReferenceGeoJson, type GeoJsonAnchor } from "./geoJsonExchange";
 import { GeoJsonExchangeControls } from "./GeoJsonExchangeControls";
+import { exportLandXml, importLandXml } from "./landXmlExchange.ts";
 import { ArchitectExternalReferences } from "./ArchitectExternalReferences.tsx";
 import { assertArchitectExternalReferencesReady } from "./externalReferences.ts";
 
@@ -240,6 +241,20 @@ export function ArchitectCadExchange({
     }, "Preparing GeoJSON…");
   }
 
+  function exportLandXmlFile() {
+    const snapshot = project;
+    void run(snapshot, async (signal, scope) => {
+      assertOperationCurrent(scope, signal);
+      const xml = exportLandXml(snapshot);
+      assertOperationCurrent(scope, signal);
+      download(xml, "architect-civil.landxml", "application/xml;charset=utf-8");
+      logExport("architect-landxml", snapshot.id, "architect-civil.landxml", snapshot.revision, xml);
+      const alignmentCount = snapshot.landXml?.alignments.length ?? 0;
+      const surfaceCount = snapshot.landXml?.surfaces.length ?? 0;
+      writeNotice(scope, `Exported ${alignmentCount} straight alignment(s) and ${surfaceCount} TIN surface(s) as metric LandXML 1.2.`);
+    }, "Preparing LandXML…");
+  }
+
   function importGeoJsonFile(file: File, targetOrigin: [number, number]) {
     const snapshot = project;
     void run(snapshot, async (signal, scope) => {
@@ -260,6 +275,37 @@ export function ArchitectCadExchange({
         warnings: [`Added ${count} GeoJSON reference line${count === 1 ? "" : "s"}.`, ...imported.warnings],
       });
     }, "Reading GeoJSON…");
+  }
+
+  function importLandXmlFile(file: File) {
+    const snapshot = project;
+    void run(snapshot, async (signal, scope) => {
+      if (!file.size || file.size > 5 * 1024 * 1024)
+        throw Error("LandXML file is empty or exceeds 5 MB.");
+      const xml = await file.text();
+      assertOperationCurrent(scope, signal);
+      const result = importLandXml(xml, snapshot);
+      assertOperationCurrent(scope, signal);
+      const summary = `Add ${result.alignmentsImported} straight alignment(s) and ${result.surfacesImported} TIN surface(s) to this project? Existing LandXML civil data will be kept.`;
+      const detail = (
+        <>
+          <p>Coordinates are converted from the declared linear unit to project millimetres. Imported coordinates keep their numeric values; a coordinate-system transformation is not applied.</p>
+          {result.warnings.length > 0 && <ul>{result.warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>}
+          <p>Curves, vertical profiles, grid surfaces and non-civil project sections are outside this supported subset.</p>
+        </>
+      );
+      if (!(await confirm(summary, detail))) return;
+      assertOperationCurrent(scope, signal);
+      if (operationIsCurrent(scope))
+        onImport({
+          project: result.project,
+          parametric: false,
+          warnings: [
+            `Imported ${result.alignmentsImported} straight alignment(s) and ${result.surfacesImported} TIN surface(s). Existing LandXML civil data was kept.`,
+            ...result.warnings,
+          ],
+        });
+    }, "Reading LandXML…");
   }
 
   return (
@@ -424,6 +470,29 @@ export function ArchitectCadExchange({
         onExport={exportGeoJson}
         onImportFile={importGeoJsonFile}
       />
+      <details className="arch-landxml-exchange">
+        <summary>LandXML 1.2 civil exchange</summary>
+        <p>Exchange straight horizontal alignments and TIN surfaces. Import converts declared linear units to project millimetres; export writes metric metres and Northing/Easting coordinates.</p>
+        <p role="status">
+          {project.landXml?.alignments.length ?? 0} alignment(s), {project.landXml?.surfaces.length ?? 0} TIN surface(s) stored in this project.
+        </p>
+        <div className="arch-landxml-actions">
+          <button disabled={busy} onClick={exportLandXmlFile}>Export LandXML</button>
+          <label className="arch-landxml-import">
+            Import LandXML
+            <input
+              type="file"
+              accept=".xml,.landxml,application/xml,text/xml"
+              disabled={busy}
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                event.currentTarget.value = "";
+                if (file) importLandXmlFile(file);
+              }}
+            />
+          </label>
+        </div>
+      </details>
       <ArchitectExternalReferences
         project={project}
         onProjectChange={onProjectChange}
@@ -434,7 +503,7 @@ export function ArchitectCadExchange({
         <>
           <span role="status">{busyLabel}</span>
           <button onClick={() => pending.current?.controller.abort()}>
-            Cancel {busyLabel.includes("GeoJSON") ? "GeoJSON" : "CAD"}
+            Cancel {busyLabel.includes("GeoJSON") ? "GeoJSON" : busyLabel.includes("LandXML") ? "LandXML" : "CAD"}
           </button>
         </>
       )}

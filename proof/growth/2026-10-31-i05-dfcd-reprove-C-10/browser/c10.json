@@ -1,0 +1,4103 @@
+{
+  "schema": "xray.c10-blocks.v1",
+  "baseUrl": "http://127.0.0.1:8136/",
+  "mode": "green",
+  "startedAt": "2026-10-31T09:15:43.523Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "804fd7efedfd55c3f95ce9a56293ad0c75a86e5d",
+    "subject": "WIP proof(I-05): checkpoint merged-tree journey and gate receipts",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/make",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "make",
+          "checks": [
+            {
+              "name": "before anything is drawn the inspector holds no Blocks section and the design has no blocks",
+              "ok": true,
+              "detail": {
+                "sections": 0
+              }
+            },
+            {
+              "name": "two lines and a circle are drawn and a window drag selects the three",
+              "ok": true,
+              "detail": {
+                "lines": 2,
+                "circles": 1,
+                "selection": "Selected: 2 reference lines, 1 reference circle"
+              }
+            },
+            {
+              "name": "the inspector offers to make a block of 3 shapes, with the base point at their centre rounded to a millimetre",
+              "ok": true,
+              "detail": "Make a block of 3 shapes Block name Base point X mm Base point Y mm Attributes ("
+            },
+            {
+              "name": "Make block stores one definition Tick of three shapes with the attribute NO (default 1), measured from the base point",
+              "ok": true,
+              "detail": {
+                "id": "ef1679bf-e82c-42f4-8caa-b3455855d0f2",
+                "revision": 1,
+                "name": "Tick",
+                "members": [
+                  {
+                    "kind": "line",
+                    "a": [
+                      0,
+                      0
+                    ],
+                    "b": [
+                      1000,
+                      0
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "a": [
+                      0,
+                      0
+                    ],
+                    "b": [
+                      0,
+                      800
+                    ]
+                  },
+                  {
+                    "kind": "circle",
+                    "center": [
+                      500,
+                      400
+                    ],
+                    "radius": 200
+                  }
+                ],
+                "attributes": [
+                  {
+                    "tag": "NO",
+                    "defaultValue": "1"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "the three shapes are replaced by one instance at the base point, turned 0 and scaled 1, with no values of its own",
+              "ok": true,
+              "detail": {
+                "id": "8e683431-5b09-4a56-be37-6dbf0e4ea514",
+                "revision": 1,
+                "levelId": "0f089f5c-862b-4248-9ad7-1d9101100d6a",
+                "definitionId": "ef1679bf-e82c-42f4-8caa-b3455855d0f2",
+                "at": [
+                  500,
+                  -1200
+                ],
+                "rotation": 0,
+                "scale": 1,
+                "values": {}
+              }
+            },
+            {
+              "name": "the new instance is selected, the inspector is headed Block Tick and the selection line says one block",
+              "ok": true,
+              "detail": {
+                "heading": "Block Tick",
+                "selection": "Selected: 1 block"
+              }
+            },
+            {
+              "name": "the plan draws it: its marks carry the instance's id and the attribute's default, 1, is drawn as text",
+              "ok": true,
+              "detail": {
+                "marks": 4
+              }
+            },
+            {
+              "name": "the attribute NO is offered as a field showing the default",
+              "ok": true
+            },
+            {
+              "name": "A-7 typed into NO and Enter is stored as the instance's own value and drawn on the plan",
+              "ok": true,
+              "detail": {
+                "values": {
+                  "NO": "A-7"
+                },
+                "texts": [
+                  "Ground slab",
+                  "D01",
+                  "W01",
+                  "D02",
+                  "STUDIO",
+                  "34.31 m? | P 23.43 m",
+                  "CL 2.700 m",
+                  "WORKSHOP",
+                  "16.79 m? | P 17.43 m",
+                  "CL 2.700 m",
+                  "9000",
+                  "6000",
+                  "9000",
+                  "6000",
+                  "A-7",
+                  "A",
+                  "B",
+                  "1",
+                  "2",
+                  "A",
+                  "A"
+                ]
+              }
+            },
+            {
+              "name": "Insert puts a second instance at the typed place, turned 90 degrees and scaled 2, with no value of its own",
+              "ok": true,
+              "detail": {
+                "id": "0b953e88-c90b-4a74-b9a4-7255dfb89759",
+                "revision": 1,
+                "levelId": "0f089f5c-862b-4248-9ad7-1d9101100d6a",
+                "definitionId": "ef1679bf-e82c-42f4-8caa-b3455855d0f2",
+                "at": [
+                  4000,
+                  -900
+                ],
+                "rotation": 90,
+                "scale": 2,
+                "values": {}
+              }
+            },
+            {
+              "name": "the second instance is selected and its NO field shows the default, 1, while the first keeps A-7",
+              "ok": true
+            },
+            {
+              "name": "B-2 is stored for the second instance only",
+              "ok": true
+            },
+            {
+              "name": "the plan draws both values, A-7 and B-2",
+              "ok": true,
+              "detail": [
+                "A-7",
+                "B-2"
+              ]
+            },
+            {
+              "name": "Undo names the step it undoes (edit block) and takes the value B-2 back to the default",
+              "ok": true,
+              "detail": "Undo: edit block"
+            },
+            {
+              "name": "with nothing selected the inspector reads Design settings and still lists the block with its two instances",
+              "ok": true,
+              "detail": "Blocks in this design Insert at X mm Insert at Y mm Turn degrees Scale Tick 3 shapes | NO=1 | 2 instances Insert Redefin"
+            },
+            {
+              "name": "a click on the second instance's line on the plan selects the instance (its shapes are where the rule puts them)",
+              "ok": true,
+              "detail": {
+                "selection": "Selected: 1 block",
+                "line": {
+                  "kind": "line",
+                  "a": [
+                    4000,
+                    -900
+                  ],
+                  "b": [
+                    4000,
+                    1100
+                  ]
+                }
+              }
+            },
+            {
+              "name": "deleting the block while two instances use it is refused with a sentence, and the block is still there",
+              "ok": true,
+              "detail": "2 instances use the block Tick: explode or delete them first."
+            },
+            {
+              "name": "after a reload the saved design holds the block and both instances, and the plan draws them",
+              "ok": true,
+              "detail": {
+                "defs": 1,
+                "instances": 2
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/redefine",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "redefine",
+          "checks": [
+            {
+              "name": "two instances, each with a value of its own (A-7, B-2), the second turned 180 and scaled 1.5",
+              "ok": true,
+              "detail": [
+                {
+                  "NO": "A-7"
+                },
+                {
+                  "NO": "B-2"
+                }
+              ]
+            },
+            {
+              "name": "a new line and circle are drawn and selected",
+              "ok": true,
+              "detail": "Selected: 1 reference line, 1 reference circle"
+            },
+            {
+              "name": "the definition now holds the two new shapes and the attributes NO and REV",
+              "ok": true,
+              "detail": {
+                "id": "277c2931-9aa8-4625-878a-0cfbe4743e8e",
+                "revision": 2,
+                "name": "Tick",
+                "members": [
+                  {
+                    "kind": "line",
+                    "a": [
+                      0,
+                      0
+                    ],
+                    "b": [
+                      1000,
+                      0
+                    ]
+                  },
+                  {
+                    "kind": "circle",
+                    "center": [
+                      500,
+                      400
+                    ],
+                    "radius": 300
+                  }
+                ],
+                "attributes": [
+                  {
+                    "tag": "NO",
+                    "defaultValue": "1"
+                  },
+                  {
+                    "tag": "REV",
+                    "defaultValue": "X"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "both instances are still there with their ids, and each kept its own value for NO",
+              "ok": true,
+              "detail": [
+                {
+                  "NO": "A-7"
+                },
+                {
+                  "NO": "B-2"
+                }
+              ]
+            },
+            {
+              "name": "the shapes used for the redefinition are gone from the drawing (the block holds them now)",
+              "ok": true,
+              "detail": {
+                "lines": 0,
+                "circles": 0
+              }
+            },
+            {
+              "name": "the two instances are then the selection (the shapes that were selected are gone), so the inspector does not name objects that no longer exist",
+              "ok": true,
+              "detail": {
+                "selection": "Selected: 2 blocks",
+                "heading": "2 objects selected"
+              }
+            },
+            {
+              "name": "the plan draws the new attribute's default, X, under each instance, with the values A-7 and B-2",
+              "ok": true,
+              "detail": [
+                "A-7",
+                "X",
+                "B-2",
+                "X"
+              ]
+            },
+            {
+              "name": "each instance is drawn from the new definition: the same number of marks for both, a line, a circle and two texts",
+              "ok": true,
+              "detail": [
+                4,
+                4
+              ]
+            },
+            {
+              "name": "selecting the first instance offers both attributes, NO showing A-7 and REV the default X",
+              "ok": true,
+              "detail": {
+                "nO": "A-7"
+              }
+            },
+            {
+              "name": "REV set to Z on the first instance leaves the second on the default",
+              "ok": true
+            },
+            {
+              "name": "two Undos take the value and then the redefinition back; the second names the step: change block definitions",
+              "ok": true,
+              "detail": {
+                "undoneRev": "Undo: edit block",
+                "undone": "Undo: change block definitions"
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/explode",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "explode",
+          "checks": [
+            {
+              "name": "the instance is gone and the other instance and the definition stay",
+              "ok": true,
+              "detail": [
+                "f0a9a719-6562-4794-97ce-a4d45c6b271b"
+              ]
+            },
+            {
+              "name": "in its place are two lines and a circle at the places the definition, the instance's place, its turn of 90 degrees and its scale of 1.5 give (computed here)",
+              "ok": true,
+              "detail": {
+                "made": [
+                  "{\"kind\":\"circle\",\"center\":[5400,-750],\"radius\":300}",
+                  "{\"kind\":\"line\",\"a\":[6000,-1500],\"b\":[4800,-1500]}",
+                  "{\"kind\":\"line\",\"a\":[6000,-1500],\"b\":[6000,0]}"
+                ],
+                "expected": [
+                  "{\"kind\":\"circle\",\"center\":[5400,-750],\"radius\":300}",
+                  "{\"kind\":\"line\",\"a\":[6000,-1500],\"b\":[4800,-1500]}",
+                  "{\"kind\":\"line\",\"a\":[6000,-1500],\"b\":[6000,0]}"
+                ]
+              }
+            },
+            {
+              "name": "the inspector says what became of the values, and nothing is selected any more",
+              "ok": true,
+              "detail": {
+                "status": "Exploded Tick into 3 shapes. Its attribute value was not kept: drafted shapes hold no attributes.",
+                "heading": "Design settings"
+              }
+            },
+            {
+              "name": "Undo brings the instance back with its value B-2 and takes the loose shapes away again",
+              "ok": true,
+              "detail": {
+                "undone": "Undo: add 2 lines and circle; remove block"
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/dxf",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "dxf",
+          "checks": [
+            {
+              "name": "ezdxf reads the file without an audit error",
+              "ok": true,
+              "detail": 0
+            },
+            {
+              "name": "it has the BLOCK Tick (flag 2: with attributes), an ATTDEF NO with the default 1, two lines and a circle measured from the base point (y mirrored as the DXF's axis points up)",
+              "ok": true,
+              "detail": {
+                "flags": 2,
+                "attdefs": [
+                  {
+                    "tag": "NO",
+                    "text": "1"
+                  }
+                ],
+                "shapes": [
+                  {
+                    "type": "LINE",
+                    "start": [
+                      0,
+                      0
+                    ],
+                    "end": [
+                      1000,
+                      0
+                    ]
+                  },
+                  {
+                    "type": "LINE",
+                    "start": [
+                      0,
+                      0
+                    ],
+                    "end": [
+                      0,
+                      -800
+                    ]
+                  },
+                  {
+                    "type": "CIRCLE",
+                    "center": [
+                      500,
+                      -400
+                    ],
+                    "radius": 200
+                  }
+                ]
+              }
+            },
+            {
+              "name": "it has two INSERTs of Tick carrying the values A-7 and B-2",
+              "ok": true,
+              "detail": [
+                [
+                  "Tick",
+                  {
+                    "NO": "A-7"
+                  }
+                ],
+                [
+                  "Tick",
+                  {
+                    "NO": "B-2"
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "the turned INSERT is at (8000, 1500), scale 2, rotation 270 (the design's 90 degrees in the file's mirrored axes)",
+              "ok": true,
+              "detail": {
+                "name": "Tick",
+                "at": [
+                  8000,
+                  1500
+                ],
+                "scale": [
+                  2,
+                  2,
+                  2
+                ],
+                "rotation": 270,
+                "attribs": {
+                  "NO": "B-2"
+                },
+                "placed": [
+                  {
+                    "type": "LINE",
+                    "start": [
+                      8000,
+                      1500
+                    ],
+                    "end": [
+                      8000,
+                      -500
+                    ]
+                  },
+                  {
+                    "type": "LINE",
+                    "start": [
+                      8000,
+                      1500
+                    ],
+                    "end": [
+                      6400,
+                      1500
+                    ]
+                  },
+                  {
+                    "type": "CIRCLE",
+                    "center": [
+                      7200,
+                      500
+                    ],
+                    "radius": 400
+                  }
+                ]
+              }
+            },
+            {
+              "name": "as ezdxf itself places the INSERT's shapes they are where the design draws them (the design's rule, y mirrored)",
+              "ok": true,
+              "detail": {
+                "ezdxfPlaced": [
+                  "{\"kind\":\"circle\",\"center\":[7200,500],\"radius\":400}",
+                  "{\"kind\":\"line\",\"a\":[8000,1500],\"b\":[6400,1500]}",
+                  "{\"kind\":\"line\",\"a\":[8000,1500],\"b\":[8000,-500]}"
+                ],
+                "expected": [
+                  "{\"kind\":\"circle\",\"center\":[7200,500],\"radius\":400}",
+                  "{\"kind\":\"line\",\"a\":[8000,1500],\"b\":[6400,1500]}",
+                  "{\"kind\":\"line\",\"a\":[8000,1500],\"b\":[8000,-500]}"
+                ]
+              }
+            },
+            {
+              "name": "the shapes of the instances are not written as loose entities: the model space holds INSERTs and the design's own entities, none of the block's 200 mm circle",
+              "ok": true
+            },
+            {
+              "name": "the unchanged file restores the design with its block and both instances exactly",
+              "ok": true,
+              "detail": {
+                "defs": 1,
+                "instances": 2
+              }
+            },
+            {
+              "name": "the edit is made inside the BLOCKS section (a different text)",
+              "ok": true
+            },
+            {
+              "name": "the changed file is read as geometry, with the block: one definition Tick with the circle now 250 mm, and the attribute NO",
+              "ok": true,
+              "detail": {
+                "id": "4b596987-2b76-4655-813c-c093e92a4cc1",
+                "revision": 1,
+                "name": "Tick",
+                "members": [
+                  {
+                    "kind": "line",
+                    "a": [
+                      0,
+                      0
+                    ],
+                    "b": [
+                      1000,
+                      0
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "a": [
+                      0,
+                      0
+                    ],
+                    "b": [
+                      0,
+                      800
+                    ]
+                  },
+                  {
+                    "kind": "circle",
+                    "center": [
+                      500,
+                      400
+                    ],
+                    "radius": 250
+                  }
+                ],
+                "attributes": [
+                  {
+                    "tag": "NO",
+                    "defaultValue": "1"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "both instances are read with the values the file gives them (A-7, B-2), the turned one at its place, 90 degrees and scale 2",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "f1d51b7b-a471-4927-b733-af831fa62914",
+                  "revision": 1,
+                  "levelId": "dfd3b492-80fd-4b9f-8e49-01e0cc370b97",
+                  "definitionId": "4b596987-2b76-4655-813c-c093e92a4cc1",
+                  "at": [
+                    500,
+                    -1200
+                  ],
+                  "rotation": 0,
+                  "scale": 1,
+                  "values": {
+                    "NO": "A-7"
+                  }
+                },
+                {
+                  "id": "460585c4-4b21-494b-bf5b-d16cb3cc1950",
+                  "revision": 1,
+                  "levelId": "dfd3b492-80fd-4b9f-8e49-01e0cc370b97",
+                  "definitionId": "4b596987-2b76-4655-813c-c093e92a4cc1",
+                  "at": [
+                    8000,
+                    -1500
+                  ],
+                  "rotation": 90,
+                  "scale": 2,
+                  "values": {
+                    "NO": "B-2"
+                  }
+                }
+              ]
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/make",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "make",
+          "checks": [
+            {
+              "name": "before anything is drawn the inspector holds no Blocks section and the design has no blocks",
+              "ok": true,
+              "detail": {
+                "sections": 0
+              }
+            },
+            {
+              "name": "two lines and a circle are drawn and a window drag selects the three",
+              "ok": true,
+              "detail": {
+                "lines": 2,
+                "circles": 1,
+                "selection": "Selected: 2 reference lines, 1 reference circle"
+              }
+            },
+            {
+              "name": "the inspector offers to make a block of 3 shapes, with the base point at their centre rounded to a millimetre",
+              "ok": true,
+              "detail": "Make a block of 3 shapes Block name Base point X mm Base point Y mm Attributes ("
+            },
+            {
+              "name": "Make block stores one definition Tick of three shapes with the attribute NO (default 1), measured from the base point",
+              "ok": true,
+              "detail": {
+                "id": "c19f7c3a-fdd9-4ef3-89e7-d49372edae15",
+                "revision": 1,
+                "name": "Tick",
+                "members": [
+                  {
+                    "kind": "line",
+                    "a": [
+                      0,
+                      0
+                    ],
+                    "b": [
+                      1000,
+                      0
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "a": [
+                      0,
+                      0
+                    ],
+                    "b": [
+                      0,
+                      800
+                    ]
+                  },
+                  {
+                    "kind": "circle",
+                    "center": [
+                      500,
+                      400
+                    ],
+                    "radius": 200
+                  }
+                ],
+                "attributes": [
+                  {
+                    "tag": "NO",
+                    "defaultValue": "1"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "the three shapes are replaced by one instance at the base point, turned 0 and scaled 1, with no values of its own",
+              "ok": true,
+              "detail": {
+                "id": "a87f07f6-e5fc-4658-a7e6-bd9d2cb2b2b1",
+                "revision": 1,
+                "levelId": "44737153-c57b-4c45-ac0e-b80b94cdb0f2",
+                "definitionId": "c19f7c3a-fdd9-4ef3-89e7-d49372edae15",
+                "at": [
+                  500,
+                  -1200
+                ],
+                "rotation": 0,
+                "scale": 1,
+                "values": {}
+              }
+            },
+            {
+              "name": "the new instance is selected, the inspector is headed Block Tick and the selection line says one block",
+              "ok": true,
+              "detail": {
+                "heading": "Block Tick",
+                "selection": "Selected: 1 block"
+              }
+            },
+            {
+              "name": "the plan draws it: its marks carry the instance's id and the attribute's default, 1, is drawn as text",
+              "ok": true,
+              "detail": {
+                "marks": 4
+              }
+            },
+            {
+              "name": "the attribute NO is offered as a field showing the default",
+              "ok": true
+            },
+            {
+              "name": "A-7 typed into NO and Enter is stored as the instance's own value and drawn on the plan",
+              "ok": true,
+              "detail": {
+                "values": {
+                  "NO": "A-7"
+                },
+                "texts": [
+                  "Ground slab",
+                  "D01",
+                  "W01",
+                  "D02",
+                  "STUDIO",
+                  "34.31 m? | P 23.43 m",
+                  "CL 2.700 m",
+                  "WORKSHOP",
+                  "16.79 m? | P 17.43 m",
+                  "CL 2.700 m",
+                  "9000",
+                  "6000",
+                  "9000",
+                  "6000",
+                  "A-7",
+                  "A",
+                  "B",
+                  "1",
+                  "2",
+                  "A",
+                  "A"
+                ]
+              }
+            },
+            {
+              "name": "Insert puts a second instance at the typed place, turned 90 degrees and scaled 2, with no value of its own",
+              "ok": true,
+              "detail": {
+                "id": "38e6d1ac-3ab8-4632-9e3c-48f40812861d",
+                "revision": 1,
+                "levelId": "44737153-c57b-4c45-ac0e-b80b94cdb0f2",
+                "definitionId": "c19f7c3a-fdd9-4ef3-89e7-d49372edae15",
+                "at": [
+                  4000,
+                  -900
+                ],
+                "rotation": 90,
+                "scale": 2,
+                "values": {}
+              }
+            },
+            {
+              "name": "the second instance is selected and its NO field shows the default, 1, while the first keeps A-7",
+              "ok": true
+            },
+            {
+              "name": "B-2 is stored for the second instance only",
+              "ok": true
+            },
+            {
+              "name": "the plan draws both values, A-7 and B-2",
+              "ok": true,
+              "detail": [
+                "A-7",
+                "B-2"
+              ]
+            },
+            {
+              "name": "Undo names the step it undoes (edit block) and takes the value B-2 back to the default",
+              "ok": true,
+              "detail": "Undo: edit block"
+            },
+            {
+              "name": "with nothing selected the inspector reads Design settings and still lists the block with its two instances",
+              "ok": true,
+              "detail": "Blocks in this design Insert at X mm Insert at Y mm Turn degrees Scale Tick 3 shapes | NO=1 | 2 instances Insert Redefin"
+            },
+            {
+              "name": "a click on the second instance's line on the plan selects the instance (its shapes are where the rule puts them)",
+              "ok": true,
+              "detail": {
+                "selection": "Selected: 1 block",
+                "line": {
+                  "kind": "line",
+                  "a": [
+                    4000,
+                    -900
+                  ],
+                  "b": [
+                    4000,
+                    1100
+                  ]
+                }
+              }
+            },
+            {
+              "name": "deleting the block while two instances use it is refused with a sentence, and the block is still there",
+              "ok": true,
+              "detail": "2 instances use the block Tick: explode or delete them first."
+            },
+            {
+              "name": "after a reload the saved design holds the block and both instances, and the plan draws them",
+              "ok": true,
+              "detail": {
+                "defs": 1,
+                "instances": 2
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/redefine",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "redefine",
+          "checks": [
+            {
+              "name": "two instances, each with a value of its own (A-7, B-2), the second turned 180 and scaled 1.5",
+              "ok": true,
+              "detail": [
+                {
+                  "NO": "A-7"
+                },
+                {
+                  "NO": "B-2"
+                }
+              ]
+            },
+            {
+              "name": "a new line and circle are drawn and selected",
+              "ok": true,
+              "detail": "Selected: 1 reference line, 1 reference circle"
+            },
+            {
+              "name": "the definition now holds the two new shapes and the attributes NO and REV",
+              "ok": true,
+              "detail": {
+                "id": "27a50867-7263-4f47-8e92-11778e43aefc",
+                "revision": 2,
+                "name": "Tick",
+                "members": [
+                  {
+                    "kind": "line",
+                    "a": [
+                      0,
+                      0
+                    ],
+                    "b": [
+                      1000,
+                      0
+                    ]
+                  },
+                  {
+                    "kind": "circle",
+                    "center": [
+                      500,
+                      400
+                    ],
+                    "radius": 300
+                  }
+                ],
+                "attributes": [
+                  {
+                    "tag": "NO",
+                    "defaultValue": "1"
+                  },
+                  {
+                    "tag": "REV",
+                    "defaultValue": "X"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "both instances are still there with their ids, and each kept its own value for NO",
+              "ok": true,
+              "detail": [
+                {
+                  "NO": "A-7"
+                },
+                {
+                  "NO": "B-2"
+                }
+              ]
+            },
+            {
+              "name": "the shapes used for the redefinition are gone from the drawing (the block holds them now)",
+              "ok": true,
+              "detail": {
+                "lines": 0,
+                "circles": 0
+              }
+            },
+            {
+              "name": "the two instances are then the selection (the shapes that were selected are gone), so the inspector does not name objects that no longer exist",
+              "ok": true,
+              "detail": {
+                "selection": "Selected: 2 blocks",
+                "heading": "2 objects selected"
+              }
+            },
+            {
+              "name": "the plan draws the new attribute's default, X, under each instance, with the values A-7 and B-2",
+              "ok": true,
+              "detail": [
+                "A-7",
+                "X",
+                "B-2",
+                "X"
+              ]
+            },
+            {
+              "name": "each instance is drawn from the new definition: the same number of marks for both, a line, a circle and two texts",
+              "ok": true,
+              "detail": [
+                4,
+                4
+              ]
+            },
+            {
+              "name": "selecting the first instance offers both attributes, NO showing A-7 and REV the default X",
+              "ok": true,
+              "detail": {
+                "nO": "A-7"
+              }
+            },
+            {
+              "name": "REV set to Z on the first instance leaves the second on the default",
+              "ok": true
+            },
+            {
+              "name": "two Undos take the value and then the redefinition back; the second names the step: change block definitions",
+              "ok": true,
+              "detail": {
+                "undoneRev": "Undo: edit block",
+                "undone": "Undo: change block definitions"
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/explode",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "explode",
+          "checks": [
+            {
+              "name": "the instance is gone and the other instance and the definition stay",
+              "ok": true,
+              "detail": [
+                "d0262588-61ea-4654-b2f5-5d278abae3cd"
+              ]
+            },
+            {
+              "name": "in its place are two lines and a circle at the places the definition, the instance's place, its turn of 90 degrees and its scale of 1.5 give (computed here)",
+              "ok": true,
+              "detail": {
+                "made": [
+                  "{\"kind\":\"circle\",\"center\":[5400,-750],\"radius\":300}",
+                  "{\"kind\":\"line\",\"a\":[6000,-1500],\"b\":[4800,-1500]}",
+                  "{\"kind\":\"line\",\"a\":[6000,-1500],\"b\":[6000,0]}"
+                ],
+                "expected": [
+                  "{\"kind\":\"circle\",\"center\":[5400,-750],\"radius\":300}",
+                  "{\"kind\":\"line\",\"a\":[6000,-1500],\"b\":[4800,-1500]}",
+                  "{\"kind\":\"line\",\"a\":[6000,-1500],\"b\":[6000,0]}"
+                ]
+              }
+            },
+            {
+              "name": "the inspector says what became of the values, and nothing is selected any more",
+              "ok": true,
+              "detail": {
+                "status": "Exploded Tick into 3 shapes. Its attribute value was not kept: drafted shapes hold no attributes.",
+                "heading": "Design settings"
+              }
+            },
+            {
+              "name": "Undo brings the instance back with its value B-2 and takes the loose shapes away again",
+              "ok": true,
+              "detail": {
+                "undone": "Undo: add 2 lines and circle; remove block"
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/dxf",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "dxf",
+          "checks": [
+            {
+              "name": "ezdxf reads the file without an audit error",
+              "ok": true,
+              "detail": 0
+            },
+            {
+              "name": "it has the BLOCK Tick (flag 2: with attributes), an ATTDEF NO with the default 1, two lines and a circle measured from the base point (y mirrored as the DXF's axis points up)",
+              "ok": true,
+              "detail": {
+                "flags": 2,
+                "attdefs": [
+                  {
+                    "tag": "NO",
+                    "text": "1"
+                  }
+                ],
+                "shapes": [
+                  {
+                    "type": "LINE",
+                    "start": [
+                      0,
+                      0
+                    ],
+                    "end": [
+                      1000,
+                      0
+                    ]
+                  },
+                  {
+                    "type": "LINE",
+                    "start": [
+                      0,
+                      0
+                    ],
+                    "end": [
+                      0,
+                      -800
+                    ]
+                  },
+                  {
+                    "type": "CIRCLE",
+                    "center": [
+                      500,
+                      -400
+                    ],
+                    "radius": 200
+                  }
+                ]
+              }
+            },
+            {
+              "name": "it has two INSERTs of Tick carrying the values A-7 and B-2",
+              "ok": true,
+              "detail": [
+                [
+                  "Tick",
+                  {
+                    "NO": "A-7"
+                  }
+                ],
+                [
+                  "Tick",
+                  {
+                    "NO": "B-2"
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "the turned INSERT is at (8000, 1500), scale 2, rotation 270 (the design's 90 degrees in the file's mirrored axes)",
+              "ok": true,
+              "detail": {
+                "name": "Tick",
+                "at": [
+                  8000,
+                  1500
+                ],
+                "scale": [
+                  2,
+                  2,
+                  2
+                ],
+                "rotation": 270,
+                "attribs": {
+                  "NO": "B-2"
+                },
+                "placed": [
+                  {
+                    "type": "LINE",
+                    "start": [
+                      8000,
+                      1500
+                    ],
+                    "end": [
+                      8000,
+                      -500
+                    ]
+                  },
+                  {
+                    "type": "LINE",
+                    "start": [
+                      8000,
+                      1500
+                    ],
+                    "end": [
+                      6400,
+                      1500
+                    ]
+                  },
+                  {
+                    "type": "CIRCLE",
+                    "center": [
+                      7200,
+                      500
+                    ],
+                    "radius": 400
+                  }
+                ]
+              }
+            },
+            {
+              "name": "as ezdxf itself places the INSERT's shapes they are where the design draws them (the design's rule, y mirrored)",
+              "ok": true,
+              "detail": {
+                "ezdxfPlaced": [
+                  "{\"kind\":\"circle\",\"center\":[7200,500],\"radius\":400}",
+                  "{\"kind\":\"line\",\"a\":[8000,1500],\"b\":[6400,1500]}",
+                  "{\"kind\":\"line\",\"a\":[8000,1500],\"b\":[8000,-500]}"
+                ],
+                "expected": [
+                  "{\"kind\":\"circle\",\"center\":[7200,500],\"radius\":400}",
+                  "{\"kind\":\"line\",\"a\":[8000,1500],\"b\":[6400,1500]}",
+                  "{\"kind\":\"line\",\"a\":[8000,1500],\"b\":[8000,-500]}"
+                ]
+              }
+            },
+            {
+              "name": "the shapes of the instances are not written as loose entities: the model space holds INSERTs and the design's own entities, none of the block's 200 mm circle",
+              "ok": true
+            },
+            {
+              "name": "the unchanged file restores the design with its block and both instances exactly",
+              "ok": true,
+              "detail": {
+                "defs": 1,
+                "instances": 2
+              }
+            },
+            {
+              "name": "the edit is made inside the BLOCKS section (a different text)",
+              "ok": true
+            },
+            {
+              "name": "the changed file is read as geometry, with the block: one definition Tick with the circle now 250 mm, and the attribute NO",
+              "ok": true,
+              "detail": {
+                "id": "87f8ad85-969d-4557-8388-b18053d7c363",
+                "revision": 1,
+                "name": "Tick",
+                "members": [
+                  {
+                    "kind": "line",
+                    "a": [
+                      0,
+                      0
+                    ],
+                    "b": [
+                      1000,
+                      0
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "a": [
+                      0,
+                      0
+                    ],
+                    "b": [
+                      0,
+                      800
+                    ]
+                  },
+                  {
+                    "kind": "circle",
+                    "center": [
+                      500,
+                      400
+                    ],
+                    "radius": 250
+                  }
+                ],
+                "attributes": [
+                  {
+                    "tag": "NO",
+                    "defaultValue": "1"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "both instances are read with the values the file gives them (A-7, B-2), the turned one at its place, 90 degrees and scale 2",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "b5e672ae-a8e3-4789-8da7-65481f137063",
+                  "revision": 1,
+                  "levelId": "7be7eaa2-d6b6-43d1-ad72-0bb92b6411f5",
+                  "definitionId": "87f8ad85-969d-4557-8388-b18053d7c363",
+                  "at": [
+                    500,
+                    -1200
+                  ],
+                  "rotation": 0,
+                  "scale": 1,
+                  "values": {
+                    "NO": "A-7"
+                  }
+                },
+                {
+                  "id": "01d6fe64-f794-439f-86d3-c55ca3f397a6",
+                  "revision": 1,
+                  "levelId": "7be7eaa2-d6b6-43d1-ad72-0bb92b6411f5",
+                  "definitionId": "87f8ad85-969d-4557-8388-b18053d7c363",
+                  "at": [
+                    8000,
+                    -1500
+                  ],
+                  "rotation": 90,
+                  "scale": 2,
+                  "values": {
+                    "NO": "B-2"
+                  }
+                }
+              ]
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "file": "runs/desktop-1280x800/architect-design-blocks.dxf",
+      "bytes": 32891,
+      "what": "the DXF of the design with the block Tick and two instances"
+    },
+    {
+      "file": "runs/tablet-834x1112/architect-design-blocks.dxf",
+      "bytes": 32891,
+      "what": "the DXF of the design with the block Tick and two instances"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "three drawn shapes selected: below the selected shapes' own fields the inspector offers Make a block of 3 shapes (name, base point, attributes, keep the originals)",
+      "file": "runs/desktop-1280x800/00-make-block-form.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 156584,
+      "sha256": "d9d49fff42843ce92bc6eb95bf432ec6684e0c3477b5e00bc7e4b4aa40c5e399"
+    },
+    {
+      "kind": "the three shapes made into the block Tick: the inspector is headed Block Tick and offers the attribute NO",
+      "file": "runs/desktop-1280x800/01-block-made.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 156459,
+      "sha256": "053447628497c616d0b4c8e005979a97871c9f6d54ef2c9723ce923b48501bb4"
+    },
+    {
+      "kind": "the block Tick twice on the plan: the first as drawn with A-7, the second turned 90 degrees and scaled 2 with B-2",
+      "file": "runs/desktop-1280x800/02-two-instances.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 151088,
+      "sha256": "6d36cd9a467a58712e0ee7bec3814b07dd9819d2b272c8a2e0af38a7087820f7"
+    },
+    {
+      "kind": "three drawn shapes selected: below the selected shapes' own fields the inspector offers Make a block of 3 shapes (name, base point, attributes, keep the originals)",
+      "file": "runs/tablet-834x1112/00-make-block-form.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 147124,
+      "sha256": "47d0795948540ef49536883e608effde2a97eb236ed38c20e1d9e36f8b47143b"
+    },
+    {
+      "kind": "the three shapes made into the block Tick: the inspector is headed Block Tick and offers the attribute NO",
+      "file": "runs/tablet-834x1112/01-block-made.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 154178,
+      "sha256": "38af3e21cc6e6e5ecaea35bdbf08a258fcaa107f09004ffc41962a6ae0ee1c15"
+    },
+    {
+      "kind": "the block Tick twice on the plan: the first as drawn with A-7, the second turned 90 degrees and scaled 2 with B-2",
+      "file": "runs/tablet-834x1112/02-two-instances.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 160940,
+      "sha256": "be595945ede7eb99f68148bd64a90db6845906a071864cd272f8c57b3d8b729f"
+    },
+    {
+      "kind": "the block Tick redefined from new shapes: both instances changed and each shows its own NO value and the new REV default X",
+      "file": "runs/desktop-1280x800/03-redefined.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 154493,
+      "sha256": "8cf778d922b47a25c4ce29a5a782a726ef21b6d18a6401d8009b7a9874bd10e9"
+    },
+    {
+      "kind": "the block Tick redefined from new shapes: both instances changed and each shows its own NO value and the new REV default X",
+      "file": "runs/tablet-834x1112/03-redefined.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 164113,
+      "sha256": "802a5b381db6379a6f99168c59557f95322601fd30c44016a352e43e9ef46bf5"
+    },
+    {
+      "kind": "the second instance selected before it is exploded: the inspector offers Explode block",
+      "file": "runs/desktop-1280x800/04-before-explode.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 160230,
+      "sha256": "c07daf0ce7194e47696ed39c6eeb6110693355795fd07cc9fbf291547f9d4803"
+    },
+    {
+      "kind": "the exploded instance is now plain lines and a circle in the same place; the first instance is unchanged",
+      "file": "runs/desktop-1280x800/05-after-explode.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 152841,
+      "sha256": "56f2e35b521995cccea3edc8d0eb3f96429477cd01175be788c0d81f401f6101"
+    },
+    {
+      "kind": "the second instance selected before it is exploded: the inspector offers Explode block",
+      "file": "runs/tablet-834x1112/04-before-explode.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 158376,
+      "sha256": "7aa32ec42e9eaa819ddad4555c7ddb80b9ccbe1abd9573decbab338c723e3c74"
+    },
+    {
+      "kind": "the exploded instance is now plain lines and a circle in the same place; the first instance is unchanged",
+      "file": "runs/tablet-834x1112/05-after-explode.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 164716,
+      "sha256": "259818876eb0cfdfbe821449a3888213d5a52aae8395ea20fdceaf228a4afe59"
+    },
+    {
+      "kind": "the DXF with a block edited in the file, imported: the block Tick and both instances are in the design, the circle 250 mm",
+      "file": "runs/desktop-1280x800/06-block-read-from-file.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 101982,
+      "sha256": "a9b11473003d5f712b8f717f6e7a8c95b862be2ee96c03562113d685bb833d36"
+    },
+    {
+      "kind": "the DXF with a block edited in the file, imported: the block Tick and both instances are in the design, the circle 250 mm",
+      "file": "runs/tablet-834x1112/06-block-read-from-file.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 108083,
+      "sha256": "645b69f3ab0fa1eff5a82915a035c9fa5cbac4754b836cc1c426311ee33fc4b7"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/make",
+      "name": "before anything is drawn the inspector holds no Blocks section and the design has no blocks",
+      "ok": true,
+      "detail": {
+        "sections": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800/make",
+      "name": "two lines and a circle are drawn and a window drag selects the three",
+      "ok": true,
+      "detail": {
+        "lines": 2,
+        "circles": 1,
+        "selection": "Selected: 2 reference lines, 1 reference circle"
+      }
+    },
+    {
+      "run": "desktop-1280x800/make",
+      "name": "the inspector offers to make a block of 3 shapes, with the base point at their centre rounded to a millimetre",
+      "ok": true,
+      "detail": "Make a block of 3 shapes Block name Base point X mm Base point Y mm Attributes ("
+    },
+    {
+      "run": "desktop-1280x800/make",
+      "name": "Make block stores one definition Tick of three shapes with the attribute NO (default 1), measured from the base point",
+      "ok": true,
+      "detail": {
+        "id": "ef1679bf-e82c-42f4-8caa-b3455855d0f2",
+        "revision": 1,
+        "name": "Tick",
+        "members": [
+          {
+            "kind": "line",
+            "a": [
+              0,
+              0
+            ],
+            "b": [
+              1000,
+              0
+            ]
+          },
+          {
+            "kind": "line",
+            "a": [
+              0,
+              0
+            ],
+            "b": [
+              0,
+              800
+            ]
+          },
+          {
+            "kind": "circle",
+            "center": [
+              500,
+              400
+            ],
+            "radius": 200
+          }
+        ],
+        "attributes": [
+          {
+            "tag": "NO",
+            "defaultValue": "1"
+          }
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/make",
+      "name": "the three shapes are replaced by one instance at the base point, turned 0 and scaled 1, with no values of its own",
+      "ok": true,
+      "detail": {
+        "id": "8e683431-5b09-4a56-be37-6dbf0e4ea514",
+        "revision": 1,
+        "levelId": "0f089f5c-862b-4248-9ad7-1d9101100d6a",
+        "definitionId": "ef1679bf-e82c-42f4-8caa-b3455855d0f2",
+        "at": [
+          500,
+          -1200
+        ],
+        "rotation": 0,
+        "scale": 1,
+        "values": {}
+      }
+    },
+    {
+      "run": "desktop-1280x800/make",
+      "name": "the new instance is selected, the inspector is headed Block Tick and the selection line says one block",
+      "ok": true,
+      "detail": {
+        "heading": "Block Tick",
+        "selection": "Selected: 1 block"
+      }
+    },
+    {
+      "run": "desktop-1280x800/make",
+      "name": "the plan draws it: its marks carry the instance's id and the attribute's default, 1, is drawn as text",
+      "ok": true,
+      "detail": {
+        "marks": 4
+      }
+    },
+    {
+      "run": "desktop-1280x800/make",
+      "name": "the attribute NO is offered as a field showing the default",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/make",
+      "name": "A-7 typed into NO and Enter is stored as the instance's own value and drawn on the plan",
+      "ok": true,
+      "detail": {
+        "values": {
+          "NO": "A-7"
+        },
+        "texts": [
+          "Ground slab",
+          "D01",
+          "W01",
+          "D02",
+          "STUDIO",
+          "34.31 m? | P 23.43 m",
+          "CL 2.700 m",
+          "WORKSHOP",
+          "16.79 m? | P 17.43 m",
+          "CL 2.700 m",
+          "9000",
+          "6000",
+          "9000",
+          "6000",
+          "A-7",
+          "A",
+          "B",
+          "1",
+          "2",
+          "A",
+          "A"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/make",
+      "name": "Insert puts a second instance at the typed place, turned 90 degrees and scaled 2, with no value of its own",
+      "ok": true,
+      "detail": {
+        "id": "0b953e88-c90b-4a74-b9a4-7255dfb89759",
+        "revision": 1,
+        "levelId": "0f089f5c-862b-4248-9ad7-1d9101100d6a",
+        "definitionId": "ef1679bf-e82c-42f4-8caa-b3455855d0f2",
+        "at": [
+          4000,
+          -900
+        ],
+        "rotation": 90,
+        "scale": 2,
+        "values": {}
+      }
+    },
+    {
+      "run": "desktop-1280x800/make",
+      "name": "the second instance is selected and its NO field shows the default, 1, while the first keeps A-7",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/make",
+      "name": "B-2 is stored for the second instance only",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/make",
+      "name": "the plan draws both values, A-7 and B-2",
+      "ok": true,
+      "detail": [
+        "A-7",
+        "B-2"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/make",
+      "name": "Undo names the step it undoes (edit block) and takes the value B-2 back to the default",
+      "ok": true,
+      "detail": "Undo: edit block"
+    },
+    {
+      "run": "desktop-1280x800/make",
+      "name": "with nothing selected the inspector reads Design settings and still lists the block with its two instances",
+      "ok": true,
+      "detail": "Blocks in this design Insert at X mm Insert at Y mm Turn degrees Scale Tick 3 shapes | NO=1 | 2 instances Insert Redefin"
+    },
+    {
+      "run": "desktop-1280x800/make",
+      "name": "a click on the second instance's line on the plan selects the instance (its shapes are where the rule puts them)",
+      "ok": true,
+      "detail": {
+        "selection": "Selected: 1 block",
+        "line": {
+          "kind": "line",
+          "a": [
+            4000,
+            -900
+          ],
+          "b": [
+            4000,
+            1100
+          ]
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/make",
+      "name": "deleting the block while two instances use it is refused with a sentence, and the block is still there",
+      "ok": true,
+      "detail": "2 instances use the block Tick: explode or delete them first."
+    },
+    {
+      "run": "desktop-1280x800/make",
+      "name": "after a reload the saved design holds the block and both instances, and the plan draws them",
+      "ok": true,
+      "detail": {
+        "defs": 1,
+        "instances": 2
+      }
+    },
+    {
+      "run": "tablet-834x1112/make",
+      "name": "before anything is drawn the inspector holds no Blocks section and the design has no blocks",
+      "ok": true,
+      "detail": {
+        "sections": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112/make",
+      "name": "two lines and a circle are drawn and a window drag selects the three",
+      "ok": true,
+      "detail": {
+        "lines": 2,
+        "circles": 1,
+        "selection": "Selected: 2 reference lines, 1 reference circle"
+      }
+    },
+    {
+      "run": "tablet-834x1112/make",
+      "name": "the inspector offers to make a block of 3 shapes, with the base point at their centre rounded to a millimetre",
+      "ok": true,
+      "detail": "Make a block of 3 shapes Block name Base point X mm Base point Y mm Attributes ("
+    },
+    {
+      "run": "tablet-834x1112/make",
+      "name": "Make block stores one definition Tick of three shapes with the attribute NO (default 1), measured from the base point",
+      "ok": true,
+      "detail": {
+        "id": "c19f7c3a-fdd9-4ef3-89e7-d49372edae15",
+        "revision": 1,
+        "name": "Tick",
+        "members": [
+          {
+            "kind": "line",
+            "a": [
+              0,
+              0
+            ],
+            "b": [
+              1000,
+              0
+            ]
+          },
+          {
+            "kind": "line",
+            "a": [
+              0,
+              0
+            ],
+            "b": [
+              0,
+              800
+            ]
+          },
+          {
+            "kind": "circle",
+            "center": [
+              500,
+              400
+            ],
+            "radius": 200
+          }
+        ],
+        "attributes": [
+          {
+            "tag": "NO",
+            "defaultValue": "1"
+          }
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/make",
+      "name": "the three shapes are replaced by one instance at the base point, turned 0 and scaled 1, with no values of its own",
+      "ok": true,
+      "detail": {
+        "id": "a87f07f6-e5fc-4658-a7e6-bd9d2cb2b2b1",
+        "revision": 1,
+        "levelId": "44737153-c57b-4c45-ac0e-b80b94cdb0f2",
+        "definitionId": "c19f7c3a-fdd9-4ef3-89e7-d49372edae15",
+        "at": [
+          500,
+          -1200
+        ],
+        "rotation": 0,
+        "scale": 1,
+        "values": {}
+      }
+    },
+    {
+      "run": "tablet-834x1112/make",
+      "name": "the new instance is selected, the inspector is headed Block Tick and the selection line says one block",
+      "ok": true,
+      "detail": {
+        "heading": "Block Tick",
+        "selection": "Selected: 1 block"
+      }
+    },
+    {
+      "run": "tablet-834x1112/make",
+      "name": "the plan draws it: its marks carry the instance's id and the attribute's default, 1, is drawn as text",
+      "ok": true,
+      "detail": {
+        "marks": 4
+      }
+    },
+    {
+      "run": "tablet-834x1112/make",
+      "name": "the attribute NO is offered as a field showing the default",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/make",
+      "name": "A-7 typed into NO and Enter is stored as the instance's own value and drawn on the plan",
+      "ok": true,
+      "detail": {
+        "values": {
+          "NO": "A-7"
+        },
+        "texts": [
+          "Ground slab",
+          "D01",
+          "W01",
+          "D02",
+          "STUDIO",
+          "34.31 m? | P 23.43 m",
+          "CL 2.700 m",
+          "WORKSHOP",
+          "16.79 m? | P 17.43 m",
+          "CL 2.700 m",
+          "9000",
+          "6000",
+          "9000",
+          "6000",
+          "A-7",
+          "A",
+          "B",
+          "1",
+          "2",
+          "A",
+          "A"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/make",
+      "name": "Insert puts a second instance at the typed place, turned 90 degrees and scaled 2, with no value of its own",
+      "ok": true,
+      "detail": {
+        "id": "38e6d1ac-3ab8-4632-9e3c-48f40812861d",
+        "revision": 1,
+        "levelId": "44737153-c57b-4c45-ac0e-b80b94cdb0f2",
+        "definitionId": "c19f7c3a-fdd9-4ef3-89e7-d49372edae15",
+        "at": [
+          4000,
+          -900
+        ],
+        "rotation": 90,
+        "scale": 2,
+        "values": {}
+      }
+    },
+    {
+      "run": "tablet-834x1112/make",
+      "name": "the second instance is selected and its NO field shows the default, 1, while the first keeps A-7",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/make",
+      "name": "B-2 is stored for the second instance only",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/make",
+      "name": "the plan draws both values, A-7 and B-2",
+      "ok": true,
+      "detail": [
+        "A-7",
+        "B-2"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/make",
+      "name": "Undo names the step it undoes (edit block) and takes the value B-2 back to the default",
+      "ok": true,
+      "detail": "Undo: edit block"
+    },
+    {
+      "run": "tablet-834x1112/make",
+      "name": "with nothing selected the inspector reads Design settings and still lists the block with its two instances",
+      "ok": true,
+      "detail": "Blocks in this design Insert at X mm Insert at Y mm Turn degrees Scale Tick 3 shapes | NO=1 | 2 instances Insert Redefin"
+    },
+    {
+      "run": "tablet-834x1112/make",
+      "name": "a click on the second instance's line on the plan selects the instance (its shapes are where the rule puts them)",
+      "ok": true,
+      "detail": {
+        "selection": "Selected: 1 block",
+        "line": {
+          "kind": "line",
+          "a": [
+            4000,
+            -900
+          ],
+          "b": [
+            4000,
+            1100
+          ]
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/make",
+      "name": "deleting the block while two instances use it is refused with a sentence, and the block is still there",
+      "ok": true,
+      "detail": "2 instances use the block Tick: explode or delete them first."
+    },
+    {
+      "run": "tablet-834x1112/make",
+      "name": "after a reload the saved design holds the block and both instances, and the plan draws them",
+      "ok": true,
+      "detail": {
+        "defs": 1,
+        "instances": 2
+      }
+    },
+    {
+      "run": "desktop-1280x800/redefine",
+      "name": "two instances, each with a value of its own (A-7, B-2), the second turned 180 and scaled 1.5",
+      "ok": true,
+      "detail": [
+        {
+          "NO": "A-7"
+        },
+        {
+          "NO": "B-2"
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800/redefine",
+      "name": "a new line and circle are drawn and selected",
+      "ok": true,
+      "detail": "Selected: 1 reference line, 1 reference circle"
+    },
+    {
+      "run": "desktop-1280x800/redefine",
+      "name": "the definition now holds the two new shapes and the attributes NO and REV",
+      "ok": true,
+      "detail": {
+        "id": "277c2931-9aa8-4625-878a-0cfbe4743e8e",
+        "revision": 2,
+        "name": "Tick",
+        "members": [
+          {
+            "kind": "line",
+            "a": [
+              0,
+              0
+            ],
+            "b": [
+              1000,
+              0
+            ]
+          },
+          {
+            "kind": "circle",
+            "center": [
+              500,
+              400
+            ],
+            "radius": 300
+          }
+        ],
+        "attributes": [
+          {
+            "tag": "NO",
+            "defaultValue": "1"
+          },
+          {
+            "tag": "REV",
+            "defaultValue": "X"
+          }
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/redefine",
+      "name": "both instances are still there with their ids, and each kept its own value for NO",
+      "ok": true,
+      "detail": [
+        {
+          "NO": "A-7"
+        },
+        {
+          "NO": "B-2"
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800/redefine",
+      "name": "the shapes used for the redefinition are gone from the drawing (the block holds them now)",
+      "ok": true,
+      "detail": {
+        "lines": 0,
+        "circles": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800/redefine",
+      "name": "the two instances are then the selection (the shapes that were selected are gone), so the inspector does not name objects that no longer exist",
+      "ok": true,
+      "detail": {
+        "selection": "Selected: 2 blocks",
+        "heading": "2 objects selected"
+      }
+    },
+    {
+      "run": "desktop-1280x800/redefine",
+      "name": "the plan draws the new attribute's default, X, under each instance, with the values A-7 and B-2",
+      "ok": true,
+      "detail": [
+        "A-7",
+        "X",
+        "B-2",
+        "X"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/redefine",
+      "name": "each instance is drawn from the new definition: the same number of marks for both, a line, a circle and two texts",
+      "ok": true,
+      "detail": [
+        4,
+        4
+      ]
+    },
+    {
+      "run": "desktop-1280x800/redefine",
+      "name": "selecting the first instance offers both attributes, NO showing A-7 and REV the default X",
+      "ok": true,
+      "detail": {
+        "nO": "A-7"
+      }
+    },
+    {
+      "run": "desktop-1280x800/redefine",
+      "name": "REV set to Z on the first instance leaves the second on the default",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/redefine",
+      "name": "two Undos take the value and then the redefinition back; the second names the step: change block definitions",
+      "ok": true,
+      "detail": {
+        "undoneRev": "Undo: edit block",
+        "undone": "Undo: change block definitions"
+      }
+    },
+    {
+      "run": "tablet-834x1112/redefine",
+      "name": "two instances, each with a value of its own (A-7, B-2), the second turned 180 and scaled 1.5",
+      "ok": true,
+      "detail": [
+        {
+          "NO": "A-7"
+        },
+        {
+          "NO": "B-2"
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112/redefine",
+      "name": "a new line and circle are drawn and selected",
+      "ok": true,
+      "detail": "Selected: 1 reference line, 1 reference circle"
+    },
+    {
+      "run": "tablet-834x1112/redefine",
+      "name": "the definition now holds the two new shapes and the attributes NO and REV",
+      "ok": true,
+      "detail": {
+        "id": "27a50867-7263-4f47-8e92-11778e43aefc",
+        "revision": 2,
+        "name": "Tick",
+        "members": [
+          {
+            "kind": "line",
+            "a": [
+              0,
+              0
+            ],
+            "b": [
+              1000,
+              0
+            ]
+          },
+          {
+            "kind": "circle",
+            "center": [
+              500,
+              400
+            ],
+            "radius": 300
+          }
+        ],
+        "attributes": [
+          {
+            "tag": "NO",
+            "defaultValue": "1"
+          },
+          {
+            "tag": "REV",
+            "defaultValue": "X"
+          }
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/redefine",
+      "name": "both instances are still there with their ids, and each kept its own value for NO",
+      "ok": true,
+      "detail": [
+        {
+          "NO": "A-7"
+        },
+        {
+          "NO": "B-2"
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112/redefine",
+      "name": "the shapes used for the redefinition are gone from the drawing (the block holds them now)",
+      "ok": true,
+      "detail": {
+        "lines": 0,
+        "circles": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112/redefine",
+      "name": "the two instances are then the selection (the shapes that were selected are gone), so the inspector does not name objects that no longer exist",
+      "ok": true,
+      "detail": {
+        "selection": "Selected: 2 blocks",
+        "heading": "2 objects selected"
+      }
+    },
+    {
+      "run": "tablet-834x1112/redefine",
+      "name": "the plan draws the new attribute's default, X, under each instance, with the values A-7 and B-2",
+      "ok": true,
+      "detail": [
+        "A-7",
+        "X",
+        "B-2",
+        "X"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/redefine",
+      "name": "each instance is drawn from the new definition: the same number of marks for both, a line, a circle and two texts",
+      "ok": true,
+      "detail": [
+        4,
+        4
+      ]
+    },
+    {
+      "run": "tablet-834x1112/redefine",
+      "name": "selecting the first instance offers both attributes, NO showing A-7 and REV the default X",
+      "ok": true,
+      "detail": {
+        "nO": "A-7"
+      }
+    },
+    {
+      "run": "tablet-834x1112/redefine",
+      "name": "REV set to Z on the first instance leaves the second on the default",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/redefine",
+      "name": "two Undos take the value and then the redefinition back; the second names the step: change block definitions",
+      "ok": true,
+      "detail": {
+        "undoneRev": "Undo: edit block",
+        "undone": "Undo: change block definitions"
+      }
+    },
+    {
+      "run": "desktop-1280x800/explode",
+      "name": "the instance is gone and the other instance and the definition stay",
+      "ok": true,
+      "detail": [
+        "f0a9a719-6562-4794-97ce-a4d45c6b271b"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/explode",
+      "name": "in its place are two lines and a circle at the places the definition, the instance's place, its turn of 90 degrees and its scale of 1.5 give (computed here)",
+      "ok": true,
+      "detail": {
+        "made": [
+          "{\"kind\":\"circle\",\"center\":[5400,-750],\"radius\":300}",
+          "{\"kind\":\"line\",\"a\":[6000,-1500],\"b\":[4800,-1500]}",
+          "{\"kind\":\"line\",\"a\":[6000,-1500],\"b\":[6000,0]}"
+        ],
+        "expected": [
+          "{\"kind\":\"circle\",\"center\":[5400,-750],\"radius\":300}",
+          "{\"kind\":\"line\",\"a\":[6000,-1500],\"b\":[4800,-1500]}",
+          "{\"kind\":\"line\",\"a\":[6000,-1500],\"b\":[6000,0]}"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/explode",
+      "name": "the inspector says what became of the values, and nothing is selected any more",
+      "ok": true,
+      "detail": {
+        "status": "Exploded Tick into 3 shapes. Its attribute value was not kept: drafted shapes hold no attributes.",
+        "heading": "Design settings"
+      }
+    },
+    {
+      "run": "desktop-1280x800/explode",
+      "name": "Undo brings the instance back with its value B-2 and takes the loose shapes away again",
+      "ok": true,
+      "detail": {
+        "undone": "Undo: add 2 lines and circle; remove block"
+      }
+    },
+    {
+      "run": "tablet-834x1112/explode",
+      "name": "the instance is gone and the other instance and the definition stay",
+      "ok": true,
+      "detail": [
+        "d0262588-61ea-4654-b2f5-5d278abae3cd"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/explode",
+      "name": "in its place are two lines and a circle at the places the definition, the instance's place, its turn of 90 degrees and its scale of 1.5 give (computed here)",
+      "ok": true,
+      "detail": {
+        "made": [
+          "{\"kind\":\"circle\",\"center\":[5400,-750],\"radius\":300}",
+          "{\"kind\":\"line\",\"a\":[6000,-1500],\"b\":[4800,-1500]}",
+          "{\"kind\":\"line\",\"a\":[6000,-1500],\"b\":[6000,0]}"
+        ],
+        "expected": [
+          "{\"kind\":\"circle\",\"center\":[5400,-750],\"radius\":300}",
+          "{\"kind\":\"line\",\"a\":[6000,-1500],\"b\":[4800,-1500]}",
+          "{\"kind\":\"line\",\"a\":[6000,-1500],\"b\":[6000,0]}"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/explode",
+      "name": "the inspector says what became of the values, and nothing is selected any more",
+      "ok": true,
+      "detail": {
+        "status": "Exploded Tick into 3 shapes. Its attribute value was not kept: drafted shapes hold no attributes.",
+        "heading": "Design settings"
+      }
+    },
+    {
+      "run": "tablet-834x1112/explode",
+      "name": "Undo brings the instance back with its value B-2 and takes the loose shapes away again",
+      "ok": true,
+      "detail": {
+        "undone": "Undo: add 2 lines and circle; remove block"
+      }
+    },
+    {
+      "run": "desktop-1280x800/dxf",
+      "name": "ezdxf reads the file without an audit error",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "run": "desktop-1280x800/dxf",
+      "name": "it has the BLOCK Tick (flag 2: with attributes), an ATTDEF NO with the default 1, two lines and a circle measured from the base point (y mirrored as the DXF's axis points up)",
+      "ok": true,
+      "detail": {
+        "flags": 2,
+        "attdefs": [
+          {
+            "tag": "NO",
+            "text": "1"
+          }
+        ],
+        "shapes": [
+          {
+            "type": "LINE",
+            "start": [
+              0,
+              0
+            ],
+            "end": [
+              1000,
+              0
+            ]
+          },
+          {
+            "type": "LINE",
+            "start": [
+              0,
+              0
+            ],
+            "end": [
+              0,
+              -800
+            ]
+          },
+          {
+            "type": "CIRCLE",
+            "center": [
+              500,
+              -400
+            ],
+            "radius": 200
+          }
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/dxf",
+      "name": "it has two INSERTs of Tick carrying the values A-7 and B-2",
+      "ok": true,
+      "detail": [
+        [
+          "Tick",
+          {
+            "NO": "A-7"
+          }
+        ],
+        [
+          "Tick",
+          {
+            "NO": "B-2"
+          }
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/dxf",
+      "name": "the turned INSERT is at (8000, 1500), scale 2, rotation 270 (the design's 90 degrees in the file's mirrored axes)",
+      "ok": true,
+      "detail": {
+        "name": "Tick",
+        "at": [
+          8000,
+          1500
+        ],
+        "scale": [
+          2,
+          2,
+          2
+        ],
+        "rotation": 270,
+        "attribs": {
+          "NO": "B-2"
+        },
+        "placed": [
+          {
+            "type": "LINE",
+            "start": [
+              8000,
+              1500
+            ],
+            "end": [
+              8000,
+              -500
+            ]
+          },
+          {
+            "type": "LINE",
+            "start": [
+              8000,
+              1500
+            ],
+            "end": [
+              6400,
+              1500
+            ]
+          },
+          {
+            "type": "CIRCLE",
+            "center": [
+              7200,
+              500
+            ],
+            "radius": 400
+          }
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/dxf",
+      "name": "as ezdxf itself places the INSERT's shapes they are where the design draws them (the design's rule, y mirrored)",
+      "ok": true,
+      "detail": {
+        "ezdxfPlaced": [
+          "{\"kind\":\"circle\",\"center\":[7200,500],\"radius\":400}",
+          "{\"kind\":\"line\",\"a\":[8000,1500],\"b\":[6400,1500]}",
+          "{\"kind\":\"line\",\"a\":[8000,1500],\"b\":[8000,-500]}"
+        ],
+        "expected": [
+          "{\"kind\":\"circle\",\"center\":[7200,500],\"radius\":400}",
+          "{\"kind\":\"line\",\"a\":[8000,1500],\"b\":[6400,1500]}",
+          "{\"kind\":\"line\",\"a\":[8000,1500],\"b\":[8000,-500]}"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/dxf",
+      "name": "the shapes of the instances are not written as loose entities: the model space holds INSERTs and the design's own entities, none of the block's 200 mm circle",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/dxf",
+      "name": "the unchanged file restores the design with its block and both instances exactly",
+      "ok": true,
+      "detail": {
+        "defs": 1,
+        "instances": 2
+      }
+    },
+    {
+      "run": "desktop-1280x800/dxf",
+      "name": "the edit is made inside the BLOCKS section (a different text)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/dxf",
+      "name": "the changed file is read as geometry, with the block: one definition Tick with the circle now 250 mm, and the attribute NO",
+      "ok": true,
+      "detail": {
+        "id": "4b596987-2b76-4655-813c-c093e92a4cc1",
+        "revision": 1,
+        "name": "Tick",
+        "members": [
+          {
+            "kind": "line",
+            "a": [
+              0,
+              0
+            ],
+            "b": [
+              1000,
+              0
+            ]
+          },
+          {
+            "kind": "line",
+            "a": [
+              0,
+              0
+            ],
+            "b": [
+              0,
+              800
+            ]
+          },
+          {
+            "kind": "circle",
+            "center": [
+              500,
+              400
+            ],
+            "radius": 250
+          }
+        ],
+        "attributes": [
+          {
+            "tag": "NO",
+            "defaultValue": "1"
+          }
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/dxf",
+      "name": "both instances are read with the values the file gives them (A-7, B-2), the turned one at its place, 90 degrees and scale 2",
+      "ok": true,
+      "detail": [
+        {
+          "id": "f1d51b7b-a471-4927-b733-af831fa62914",
+          "revision": 1,
+          "levelId": "dfd3b492-80fd-4b9f-8e49-01e0cc370b97",
+          "definitionId": "4b596987-2b76-4655-813c-c093e92a4cc1",
+          "at": [
+            500,
+            -1200
+          ],
+          "rotation": 0,
+          "scale": 1,
+          "values": {
+            "NO": "A-7"
+          }
+        },
+        {
+          "id": "460585c4-4b21-494b-bf5b-d16cb3cc1950",
+          "revision": 1,
+          "levelId": "dfd3b492-80fd-4b9f-8e49-01e0cc370b97",
+          "definitionId": "4b596987-2b76-4655-813c-c093e92a4cc1",
+          "at": [
+            8000,
+            -1500
+          ],
+          "rotation": 90,
+          "scale": 2,
+          "values": {
+            "NO": "B-2"
+          }
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112/dxf",
+      "name": "ezdxf reads the file without an audit error",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "run": "tablet-834x1112/dxf",
+      "name": "it has the BLOCK Tick (flag 2: with attributes), an ATTDEF NO with the default 1, two lines and a circle measured from the base point (y mirrored as the DXF's axis points up)",
+      "ok": true,
+      "detail": {
+        "flags": 2,
+        "attdefs": [
+          {
+            "tag": "NO",
+            "text": "1"
+          }
+        ],
+        "shapes": [
+          {
+            "type": "LINE",
+            "start": [
+              0,
+              0
+            ],
+            "end": [
+              1000,
+              0
+            ]
+          },
+          {
+            "type": "LINE",
+            "start": [
+              0,
+              0
+            ],
+            "end": [
+              0,
+              -800
+            ]
+          },
+          {
+            "type": "CIRCLE",
+            "center": [
+              500,
+              -400
+            ],
+            "radius": 200
+          }
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/dxf",
+      "name": "it has two INSERTs of Tick carrying the values A-7 and B-2",
+      "ok": true,
+      "detail": [
+        [
+          "Tick",
+          {
+            "NO": "A-7"
+          }
+        ],
+        [
+          "Tick",
+          {
+            "NO": "B-2"
+          }
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/dxf",
+      "name": "the turned INSERT is at (8000, 1500), scale 2, rotation 270 (the design's 90 degrees in the file's mirrored axes)",
+      "ok": true,
+      "detail": {
+        "name": "Tick",
+        "at": [
+          8000,
+          1500
+        ],
+        "scale": [
+          2,
+          2,
+          2
+        ],
+        "rotation": 270,
+        "attribs": {
+          "NO": "B-2"
+        },
+        "placed": [
+          {
+            "type": "LINE",
+            "start": [
+              8000,
+              1500
+            ],
+            "end": [
+              8000,
+              -500
+            ]
+          },
+          {
+            "type": "LINE",
+            "start": [
+              8000,
+              1500
+            ],
+            "end": [
+              6400,
+              1500
+            ]
+          },
+          {
+            "type": "CIRCLE",
+            "center": [
+              7200,
+              500
+            ],
+            "radius": 400
+          }
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/dxf",
+      "name": "as ezdxf itself places the INSERT's shapes they are where the design draws them (the design's rule, y mirrored)",
+      "ok": true,
+      "detail": {
+        "ezdxfPlaced": [
+          "{\"kind\":\"circle\",\"center\":[7200,500],\"radius\":400}",
+          "{\"kind\":\"line\",\"a\":[8000,1500],\"b\":[6400,1500]}",
+          "{\"kind\":\"line\",\"a\":[8000,1500],\"b\":[8000,-500]}"
+        ],
+        "expected": [
+          "{\"kind\":\"circle\",\"center\":[7200,500],\"radius\":400}",
+          "{\"kind\":\"line\",\"a\":[8000,1500],\"b\":[6400,1500]}",
+          "{\"kind\":\"line\",\"a\":[8000,1500],\"b\":[8000,-500]}"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/dxf",
+      "name": "the shapes of the instances are not written as loose entities: the model space holds INSERTs and the design's own entities, none of the block's 200 mm circle",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/dxf",
+      "name": "the unchanged file restores the design with its block and both instances exactly",
+      "ok": true,
+      "detail": {
+        "defs": 1,
+        "instances": 2
+      }
+    },
+    {
+      "run": "tablet-834x1112/dxf",
+      "name": "the edit is made inside the BLOCKS section (a different text)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/dxf",
+      "name": "the changed file is read as geometry, with the block: one definition Tick with the circle now 250 mm, and the attribute NO",
+      "ok": true,
+      "detail": {
+        "id": "87f8ad85-969d-4557-8388-b18053d7c363",
+        "revision": 1,
+        "name": "Tick",
+        "members": [
+          {
+            "kind": "line",
+            "a": [
+              0,
+              0
+            ],
+            "b": [
+              1000,
+              0
+            ]
+          },
+          {
+            "kind": "line",
+            "a": [
+              0,
+              0
+            ],
+            "b": [
+              0,
+              800
+            ]
+          },
+          {
+            "kind": "circle",
+            "center": [
+              500,
+              400
+            ],
+            "radius": 250
+          }
+        ],
+        "attributes": [
+          {
+            "tag": "NO",
+            "defaultValue": "1"
+          }
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/dxf",
+      "name": "both instances are read with the values the file gives them (A-7, B-2), the turned one at its place, 90 degrees and scale 2",
+      "ok": true,
+      "detail": [
+        {
+          "id": "b5e672ae-a8e3-4789-8da7-65481f137063",
+          "revision": 1,
+          "levelId": "7be7eaa2-d6b6-43d1-ad72-0bb92b6411f5",
+          "definitionId": "87f8ad85-969d-4557-8388-b18053d7c363",
+          "at": [
+            500,
+            -1200
+          ],
+          "rotation": 0,
+          "scale": 1,
+          "values": {
+            "NO": "A-7"
+          }
+        },
+        {
+          "id": "01d6fe64-f794-439f-86d3-c55ca3f397a6",
+          "revision": 1,
+          "levelId": "7be7eaa2-d6b6-43d1-ad72-0bb92b6411f5",
+          "definitionId": "87f8ad85-969d-4557-8388-b18053d7c363",
+          "at": [
+            8000,
+            -1500
+          ],
+          "rotation": 90,
+          "scale": 2,
+          "values": {
+            "NO": "B-2"
+          }
+        }
+      ]
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/make",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "make",
+      "checks": [
+        {
+          "name": "before anything is drawn the inspector holds no Blocks section and the design has no blocks",
+          "ok": true,
+          "detail": {
+            "sections": 0
+          }
+        },
+        {
+          "name": "two lines and a circle are drawn and a window drag selects the three",
+          "ok": true,
+          "detail": {
+            "lines": 2,
+            "circles": 1,
+            "selection": "Selected: 2 reference lines, 1 reference circle"
+          }
+        },
+        {
+          "name": "the inspector offers to make a block of 3 shapes, with the base point at their centre rounded to a millimetre",
+          "ok": true,
+          "detail": "Make a block of 3 shapes Block name Base point X mm Base point Y mm Attributes ("
+        },
+        {
+          "name": "Make block stores one definition Tick of three shapes with the attribute NO (default 1), measured from the base point",
+          "ok": true,
+          "detail": {
+            "id": "ef1679bf-e82c-42f4-8caa-b3455855d0f2",
+            "revision": 1,
+            "name": "Tick",
+            "members": [
+              {
+                "kind": "line",
+                "a": [
+                  0,
+                  0
+                ],
+                "b": [
+                  1000,
+                  0
+                ]
+              },
+              {
+                "kind": "line",
+                "a": [
+                  0,
+                  0
+                ],
+                "b": [
+                  0,
+                  800
+                ]
+              },
+              {
+                "kind": "circle",
+                "center": [
+                  500,
+                  400
+                ],
+                "radius": 200
+              }
+            ],
+            "attributes": [
+              {
+                "tag": "NO",
+                "defaultValue": "1"
+              }
+            ]
+          }
+        },
+        {
+          "name": "the three shapes are replaced by one instance at the base point, turned 0 and scaled 1, with no values of its own",
+          "ok": true,
+          "detail": {
+            "id": "8e683431-5b09-4a56-be37-6dbf0e4ea514",
+            "revision": 1,
+            "levelId": "0f089f5c-862b-4248-9ad7-1d9101100d6a",
+            "definitionId": "ef1679bf-e82c-42f4-8caa-b3455855d0f2",
+            "at": [
+              500,
+              -1200
+            ],
+            "rotation": 0,
+            "scale": 1,
+            "values": {}
+          }
+        },
+        {
+          "name": "the new instance is selected, the inspector is headed Block Tick and the selection line says one block",
+          "ok": true,
+          "detail": {
+            "heading": "Block Tick",
+            "selection": "Selected: 1 block"
+          }
+        },
+        {
+          "name": "the plan draws it: its marks carry the instance's id and the attribute's default, 1, is drawn as text",
+          "ok": true,
+          "detail": {
+            "marks": 4
+          }
+        },
+        {
+          "name": "the attribute NO is offered as a field showing the default",
+          "ok": true
+        },
+        {
+          "name": "A-7 typed into NO and Enter is stored as the instance's own value and drawn on the plan",
+          "ok": true,
+          "detail": {
+            "values": {
+              "NO": "A-7"
+            },
+            "texts": [
+              "Ground slab",
+              "D01",
+              "W01",
+              "D02",
+              "STUDIO",
+              "34.31 m? | P 23.43 m",
+              "CL 2.700 m",
+              "WORKSHOP",
+              "16.79 m? | P 17.43 m",
+              "CL 2.700 m",
+              "9000",
+              "6000",
+              "9000",
+              "6000",
+              "A-7",
+              "A",
+              "B",
+              "1",
+              "2",
+              "A",
+              "A"
+            ]
+          }
+        },
+        {
+          "name": "Insert puts a second instance at the typed place, turned 90 degrees and scaled 2, with no value of its own",
+          "ok": true,
+          "detail": {
+            "id": "0b953e88-c90b-4a74-b9a4-7255dfb89759",
+            "revision": 1,
+            "levelId": "0f089f5c-862b-4248-9ad7-1d9101100d6a",
+            "definitionId": "ef1679bf-e82c-42f4-8caa-b3455855d0f2",
+            "at": [
+              4000,
+              -900
+            ],
+            "rotation": 90,
+            "scale": 2,
+            "values": {}
+          }
+        },
+        {
+          "name": "the second instance is selected and its NO field shows the default, 1, while the first keeps A-7",
+          "ok": true
+        },
+        {
+          "name": "B-2 is stored for the second instance only",
+          "ok": true
+        },
+        {
+          "name": "the plan draws both values, A-7 and B-2",
+          "ok": true,
+          "detail": [
+            "A-7",
+            "B-2"
+          ]
+        },
+        {
+          "name": "Undo names the step it undoes (edit block) and takes the value B-2 back to the default",
+          "ok": true,
+          "detail": "Undo: edit block"
+        },
+        {
+          "name": "with nothing selected the inspector reads Design settings and still lists the block with its two instances",
+          "ok": true,
+          "detail": "Blocks in this design Insert at X mm Insert at Y mm Turn degrees Scale Tick 3 shapes | NO=1 | 2 instances Insert Redefin"
+        },
+        {
+          "name": "a click on the second instance's line on the plan selects the instance (its shapes are where the rule puts them)",
+          "ok": true,
+          "detail": {
+            "selection": "Selected: 1 block",
+            "line": {
+              "kind": "line",
+              "a": [
+                4000,
+                -900
+              ],
+              "b": [
+                4000,
+                1100
+              ]
+            }
+          }
+        },
+        {
+          "name": "deleting the block while two instances use it is refused with a sentence, and the block is still there",
+          "ok": true,
+          "detail": "2 instances use the block Tick: explode or delete them first."
+        },
+        {
+          "name": "after a reload the saved design holds the block and both instances, and the plan draws them",
+          "ok": true,
+          "detail": {
+            "defs": 1,
+            "instances": 2
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/make",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "make",
+      "checks": [
+        {
+          "name": "before anything is drawn the inspector holds no Blocks section and the design has no blocks",
+          "ok": true,
+          "detail": {
+            "sections": 0
+          }
+        },
+        {
+          "name": "two lines and a circle are drawn and a window drag selects the three",
+          "ok": true,
+          "detail": {
+            "lines": 2,
+            "circles": 1,
+            "selection": "Selected: 2 reference lines, 1 reference circle"
+          }
+        },
+        {
+          "name": "the inspector offers to make a block of 3 shapes, with the base point at their centre rounded to a millimetre",
+          "ok": true,
+          "detail": "Make a block of 3 shapes Block name Base point X mm Base point Y mm Attributes ("
+        },
+        {
+          "name": "Make block stores one definition Tick of three shapes with the attribute NO (default 1), measured from the base point",
+          "ok": true,
+          "detail": {
+            "id": "c19f7c3a-fdd9-4ef3-89e7-d49372edae15",
+            "revision": 1,
+            "name": "Tick",
+            "members": [
+              {
+                "kind": "line",
+                "a": [
+                  0,
+                  0
+                ],
+                "b": [
+                  1000,
+                  0
+                ]
+              },
+              {
+                "kind": "line",
+                "a": [
+                  0,
+                  0
+                ],
+                "b": [
+                  0,
+                  800
+                ]
+              },
+              {
+                "kind": "circle",
+                "center": [
+                  500,
+                  400
+                ],
+                "radius": 200
+              }
+            ],
+            "attributes": [
+              {
+                "tag": "NO",
+                "defaultValue": "1"
+              }
+            ]
+          }
+        },
+        {
+          "name": "the three shapes are replaced by one instance at the base point, turned 0 and scaled 1, with no values of its own",
+          "ok": true,
+          "detail": {
+            "id": "a87f07f6-e5fc-4658-a7e6-bd9d2cb2b2b1",
+            "revision": 1,
+            "levelId": "44737153-c57b-4c45-ac0e-b80b94cdb0f2",
+            "definitionId": "c19f7c3a-fdd9-4ef3-89e7-d49372edae15",
+            "at": [
+              500,
+              -1200
+            ],
+            "rotation": 0,
+            "scale": 1,
+            "values": {}
+          }
+        },
+        {
+          "name": "the new instance is selected, the inspector is headed Block Tick and the selection line says one block",
+          "ok": true,
+          "detail": {
+            "heading": "Block Tick",
+            "selection": "Selected: 1 block"
+          }
+        },
+        {
+          "name": "the plan draws it: its marks carry the instance's id and the attribute's default, 1, is drawn as text",
+          "ok": true,
+          "detail": {
+            "marks": 4
+          }
+        },
+        {
+          "name": "the attribute NO is offered as a field showing the default",
+          "ok": true
+        },
+        {
+          "name": "A-7 typed into NO and Enter is stored as the instance's own value and drawn on the plan",
+          "ok": true,
+          "detail": {
+            "values": {
+              "NO": "A-7"
+            },
+            "texts": [
+              "Ground slab",
+              "D01",
+              "W01",
+              "D02",
+              "STUDIO",
+              "34.31 m? | P 23.43 m",
+              "CL 2.700 m",
+              "WORKSHOP",
+              "16.79 m? | P 17.43 m",
+              "CL 2.700 m",
+              "9000",
+              "6000",
+              "9000",
+              "6000",
+              "A-7",
+              "A",
+              "B",
+              "1",
+              "2",
+              "A",
+              "A"
+            ]
+          }
+        },
+        {
+          "name": "Insert puts a second instance at the typed place, turned 90 degrees and scaled 2, with no value of its own",
+          "ok": true,
+          "detail": {
+            "id": "38e6d1ac-3ab8-4632-9e3c-48f40812861d",
+            "revision": 1,
+            "levelId": "44737153-c57b-4c45-ac0e-b80b94cdb0f2",
+            "definitionId": "c19f7c3a-fdd9-4ef3-89e7-d49372edae15",
+            "at": [
+              4000,
+              -900
+            ],
+            "rotation": 90,
+            "scale": 2,
+            "values": {}
+          }
+        },
+        {
+          "name": "the second instance is selected and its NO field shows the default, 1, while the first keeps A-7",
+          "ok": true
+        },
+        {
+          "name": "B-2 is stored for the second instance only",
+          "ok": true
+        },
+        {
+          "name": "the plan draws both values, A-7 and B-2",
+          "ok": true,
+          "detail": [
+            "A-7",
+            "B-2"
+          ]
+        },
+        {
+          "name": "Undo names the step it undoes (edit block) and takes the value B-2 back to the default",
+          "ok": true,
+          "detail": "Undo: edit block"
+        },
+        {
+          "name": "with nothing selected the inspector reads Design settings and still lists the block with its two instances",
+          "ok": true,
+          "detail": "Blocks in this design Insert at X mm Insert at Y mm Turn degrees Scale Tick 3 shapes | NO=1 | 2 instances Insert Redefin"
+        },
+        {
+          "name": "a click on the second instance's line on the plan selects the instance (its shapes are where the rule puts them)",
+          "ok": true,
+          "detail": {
+            "selection": "Selected: 1 block",
+            "line": {
+              "kind": "line",
+              "a": [
+                4000,
+                -900
+              ],
+              "b": [
+                4000,
+                1100
+              ]
+            }
+          }
+        },
+        {
+          "name": "deleting the block while two instances use it is refused with a sentence, and the block is still there",
+          "ok": true,
+          "detail": "2 instances use the block Tick: explode or delete them first."
+        },
+        {
+          "name": "after a reload the saved design holds the block and both instances, and the plan draws them",
+          "ok": true,
+          "detail": {
+            "defs": 1,
+            "instances": 2
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/redefine",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "redefine",
+      "checks": [
+        {
+          "name": "two instances, each with a value of its own (A-7, B-2), the second turned 180 and scaled 1.5",
+          "ok": true,
+          "detail": [
+            {
+              "NO": "A-7"
+            },
+            {
+              "NO": "B-2"
+            }
+          ]
+        },
+        {
+          "name": "a new line and circle are drawn and selected",
+          "ok": true,
+          "detail": "Selected: 1 reference line, 1 reference circle"
+        },
+        {
+          "name": "the definition now holds the two new shapes and the attributes NO and REV",
+          "ok": true,
+          "detail": {
+            "id": "277c2931-9aa8-4625-878a-0cfbe4743e8e",
+            "revision": 2,
+            "name": "Tick",
+            "members": [
+              {
+                "kind": "line",
+                "a": [
+                  0,
+                  0
+                ],
+                "b": [
+                  1000,
+                  0
+                ]
+              },
+              {
+                "kind": "circle",
+                "center": [
+                  500,
+                  400
+                ],
+                "radius": 300
+              }
+            ],
+            "attributes": [
+              {
+                "tag": "NO",
+                "defaultValue": "1"
+              },
+              {
+                "tag": "REV",
+                "defaultValue": "X"
+              }
+            ]
+          }
+        },
+        {
+          "name": "both instances are still there with their ids, and each kept its own value for NO",
+          "ok": true,
+          "detail": [
+            {
+              "NO": "A-7"
+            },
+            {
+              "NO": "B-2"
+            }
+          ]
+        },
+        {
+          "name": "the shapes used for the redefinition are gone from the drawing (the block holds them now)",
+          "ok": true,
+          "detail": {
+            "lines": 0,
+            "circles": 0
+          }
+        },
+        {
+          "name": "the two instances are then the selection (the shapes that were selected are gone), so the inspector does not name objects that no longer exist",
+          "ok": true,
+          "detail": {
+            "selection": "Selected: 2 blocks",
+            "heading": "2 objects selected"
+          }
+        },
+        {
+          "name": "the plan draws the new attribute's default, X, under each instance, with the values A-7 and B-2",
+          "ok": true,
+          "detail": [
+            "A-7",
+            "X",
+            "B-2",
+            "X"
+          ]
+        },
+        {
+          "name": "each instance is drawn from the new definition: the same number of marks for both, a line, a circle and two texts",
+          "ok": true,
+          "detail": [
+            4,
+            4
+          ]
+        },
+        {
+          "name": "selecting the first instance offers both attributes, NO showing A-7 and REV the default X",
+          "ok": true,
+          "detail": {
+            "nO": "A-7"
+          }
+        },
+        {
+          "name": "REV set to Z on the first instance leaves the second on the default",
+          "ok": true
+        },
+        {
+          "name": "two Undos take the value and then the redefinition back; the second names the step: change block definitions",
+          "ok": true,
+          "detail": {
+            "undoneRev": "Undo: edit block",
+            "undone": "Undo: change block definitions"
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/redefine",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "redefine",
+      "checks": [
+        {
+          "name": "two instances, each with a value of its own (A-7, B-2), the second turned 180 and scaled 1.5",
+          "ok": true,
+          "detail": [
+            {
+              "NO": "A-7"
+            },
+            {
+              "NO": "B-2"
+            }
+          ]
+        },
+        {
+          "name": "a new line and circle are drawn and selected",
+          "ok": true,
+          "detail": "Selected: 1 reference line, 1 reference circle"
+        },
+        {
+          "name": "the definition now holds the two new shapes and the attributes NO and REV",
+          "ok": true,
+          "detail": {
+            "id": "27a50867-7263-4f47-8e92-11778e43aefc",
+            "revision": 2,
+            "name": "Tick",
+            "members": [
+              {
+                "kind": "line",
+                "a": [
+                  0,
+                  0
+                ],
+                "b": [
+                  1000,
+                  0
+                ]
+              },
+              {
+                "kind": "circle",
+                "center": [
+                  500,
+                  400
+                ],
+                "radius": 300
+              }
+            ],
+            "attributes": [
+              {
+                "tag": "NO",
+                "defaultValue": "1"
+              },
+              {
+                "tag": "REV",
+                "defaultValue": "X"
+              }
+            ]
+          }
+        },
+        {
+          "name": "both instances are still there with their ids, and each kept its own value for NO",
+          "ok": true,
+          "detail": [
+            {
+              "NO": "A-7"
+            },
+            {
+              "NO": "B-2"
+            }
+          ]
+        },
+        {
+          "name": "the shapes used for the redefinition are gone from the drawing (the block holds them now)",
+          "ok": true,
+          "detail": {
+            "lines": 0,
+            "circles": 0
+          }
+        },
+        {
+          "name": "the two instances are then the selection (the shapes that were selected are gone), so the inspector does not name objects that no longer exist",
+          "ok": true,
+          "detail": {
+            "selection": "Selected: 2 blocks",
+            "heading": "2 objects selected"
+          }
+        },
+        {
+          "name": "the plan draws the new attribute's default, X, under each instance, with the values A-7 and B-2",
+          "ok": true,
+          "detail": [
+            "A-7",
+            "X",
+            "B-2",
+            "X"
+          ]
+        },
+        {
+          "name": "each instance is drawn from the new definition: the same number of marks for both, a line, a circle and two texts",
+          "ok": true,
+          "detail": [
+            4,
+            4
+          ]
+        },
+        {
+          "name": "selecting the first instance offers both attributes, NO showing A-7 and REV the default X",
+          "ok": true,
+          "detail": {
+            "nO": "A-7"
+          }
+        },
+        {
+          "name": "REV set to Z on the first instance leaves the second on the default",
+          "ok": true
+        },
+        {
+          "name": "two Undos take the value and then the redefinition back; the second names the step: change block definitions",
+          "ok": true,
+          "detail": {
+            "undoneRev": "Undo: edit block",
+            "undone": "Undo: change block definitions"
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/explode",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "explode",
+      "checks": [
+        {
+          "name": "the instance is gone and the other instance and the definition stay",
+          "ok": true,
+          "detail": [
+            "f0a9a719-6562-4794-97ce-a4d45c6b271b"
+          ]
+        },
+        {
+          "name": "in its place are two lines and a circle at the places the definition, the instance's place, its turn of 90 degrees and its scale of 1.5 give (computed here)",
+          "ok": true,
+          "detail": {
+            "made": [
+              "{\"kind\":\"circle\",\"center\":[5400,-750],\"radius\":300}",
+              "{\"kind\":\"line\",\"a\":[6000,-1500],\"b\":[4800,-1500]}",
+              "{\"kind\":\"line\",\"a\":[6000,-1500],\"b\":[6000,0]}"
+            ],
+            "expected": [
+              "{\"kind\":\"circle\",\"center\":[5400,-750],\"radius\":300}",
+              "{\"kind\":\"line\",\"a\":[6000,-1500],\"b\":[4800,-1500]}",
+              "{\"kind\":\"line\",\"a\":[6000,-1500],\"b\":[6000,0]}"
+            ]
+          }
+        },
+        {
+          "name": "the inspector says what became of the values, and nothing is selected any more",
+          "ok": true,
+          "detail": {
+            "status": "Exploded Tick into 3 shapes. Its attribute value was not kept: drafted shapes hold no attributes.",
+            "heading": "Design settings"
+          }
+        },
+        {
+          "name": "Undo brings the instance back with its value B-2 and takes the loose shapes away again",
+          "ok": true,
+          "detail": {
+            "undone": "Undo: add 2 lines and circle; remove block"
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/explode",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "explode",
+      "checks": [
+        {
+          "name": "the instance is gone and the other instance and the definition stay",
+          "ok": true,
+          "detail": [
+            "d0262588-61ea-4654-b2f5-5d278abae3cd"
+          ]
+        },
+        {
+          "name": "in its place are two lines and a circle at the places the definition, the instance's place, its turn of 90 degrees and its scale of 1.5 give (computed here)",
+          "ok": true,
+          "detail": {
+            "made": [
+              "{\"kind\":\"circle\",\"center\":[5400,-750],\"radius\":300}",
+              "{\"kind\":\"line\",\"a\":[6000,-1500],\"b\":[4800,-1500]}",
+              "{\"kind\":\"line\",\"a\":[6000,-1500],\"b\":[6000,0]}"
+            ],
+            "expected": [
+              "{\"kind\":\"circle\",\"center\":[5400,-750],\"radius\":300}",
+              "{\"kind\":\"line\",\"a\":[6000,-1500],\"b\":[4800,-1500]}",
+              "{\"kind\":\"line\",\"a\":[6000,-1500],\"b\":[6000,0]}"
+            ]
+          }
+        },
+        {
+          "name": "the inspector says what became of the values, and nothing is selected any more",
+          "ok": true,
+          "detail": {
+            "status": "Exploded Tick into 3 shapes. Its attribute value was not kept: drafted shapes hold no attributes.",
+            "heading": "Design settings"
+          }
+        },
+        {
+          "name": "Undo brings the instance back with its value B-2 and takes the loose shapes away again",
+          "ok": true,
+          "detail": {
+            "undone": "Undo: add 2 lines and circle; remove block"
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/dxf",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "dxf",
+      "checks": [
+        {
+          "name": "ezdxf reads the file without an audit error",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "it has the BLOCK Tick (flag 2: with attributes), an ATTDEF NO with the default 1, two lines and a circle measured from the base point (y mirrored as the DXF's axis points up)",
+          "ok": true,
+          "detail": {
+            "flags": 2,
+            "attdefs": [
+              {
+                "tag": "NO",
+                "text": "1"
+              }
+            ],
+            "shapes": [
+              {
+                "type": "LINE",
+                "start": [
+                  0,
+                  0
+                ],
+                "end": [
+                  1000,
+                  0
+                ]
+              },
+              {
+                "type": "LINE",
+                "start": [
+                  0,
+                  0
+                ],
+                "end": [
+                  0,
+                  -800
+                ]
+              },
+              {
+                "type": "CIRCLE",
+                "center": [
+                  500,
+                  -400
+                ],
+                "radius": 200
+              }
+            ]
+          }
+        },
+        {
+          "name": "it has two INSERTs of Tick carrying the values A-7 and B-2",
+          "ok": true,
+          "detail": [
+            [
+              "Tick",
+              {
+                "NO": "A-7"
+              }
+            ],
+            [
+              "Tick",
+              {
+                "NO": "B-2"
+              }
+            ]
+          ]
+        },
+        {
+          "name": "the turned INSERT is at (8000, 1500), scale 2, rotation 270 (the design's 90 degrees in the file's mirrored axes)",
+          "ok": true,
+          "detail": {
+            "name": "Tick",
+            "at": [
+              8000,
+              1500
+            ],
+            "scale": [
+              2,
+              2,
+              2
+            ],
+            "rotation": 270,
+            "attribs": {
+              "NO": "B-2"
+            },
+            "placed": [
+              {
+                "type": "LINE",
+                "start": [
+                  8000,
+                  1500
+                ],
+                "end": [
+                  8000,
+                  -500
+                ]
+              },
+              {
+                "type": "LINE",
+                "start": [
+                  8000,
+                  1500
+                ],
+                "end": [
+                  6400,
+                  1500
+                ]
+              },
+              {
+                "type": "CIRCLE",
+                "center": [
+                  7200,
+                  500
+                ],
+                "radius": 400
+              }
+            ]
+          }
+        },
+        {
+          "name": "as ezdxf itself places the INSERT's shapes they are where the design draws them (the design's rule, y mirrored)",
+          "ok": true,
+          "detail": {
+            "ezdxfPlaced": [
+              "{\"kind\":\"circle\",\"center\":[7200,500],\"radius\":400}",
+              "{\"kind\":\"line\",\"a\":[8000,1500],\"b\":[6400,1500]}",
+              "{\"kind\":\"line\",\"a\":[8000,1500],\"b\":[8000,-500]}"
+            ],
+            "expected": [
+              "{\"kind\":\"circle\",\"center\":[7200,500],\"radius\":400}",
+              "{\"kind\":\"line\",\"a\":[8000,1500],\"b\":[6400,1500]}",
+              "{\"kind\":\"line\",\"a\":[8000,1500],\"b\":[8000,-500]}"
+            ]
+          }
+        },
+        {
+          "name": "the shapes of the instances are not written as loose entities: the model space holds INSERTs and the design's own entities, none of the block's 200 mm circle",
+          "ok": true
+        },
+        {
+          "name": "the unchanged file restores the design with its block and both instances exactly",
+          "ok": true,
+          "detail": {
+            "defs": 1,
+            "instances": 2
+          }
+        },
+        {
+          "name": "the edit is made inside the BLOCKS section (a different text)",
+          "ok": true
+        },
+        {
+          "name": "the changed file is read as geometry, with the block: one definition Tick with the circle now 250 mm, and the attribute NO",
+          "ok": true,
+          "detail": {
+            "id": "4b596987-2b76-4655-813c-c093e92a4cc1",
+            "revision": 1,
+            "name": "Tick",
+            "members": [
+              {
+                "kind": "line",
+                "a": [
+                  0,
+                  0
+                ],
+                "b": [
+                  1000,
+                  0
+                ]
+              },
+              {
+                "kind": "line",
+                "a": [
+                  0,
+                  0
+                ],
+                "b": [
+                  0,
+                  800
+                ]
+              },
+              {
+                "kind": "circle",
+                "center": [
+                  500,
+                  400
+                ],
+                "radius": 250
+              }
+            ],
+            "attributes": [
+              {
+                "tag": "NO",
+                "defaultValue": "1"
+              }
+            ]
+          }
+        },
+        {
+          "name": "both instances are read with the values the file gives them (A-7, B-2), the turned one at its place, 90 degrees and scale 2",
+          "ok": true,
+          "detail": [
+            {
+              "id": "f1d51b7b-a471-4927-b733-af831fa62914",
+              "revision": 1,
+              "levelId": "dfd3b492-80fd-4b9f-8e49-01e0cc370b97",
+              "definitionId": "4b596987-2b76-4655-813c-c093e92a4cc1",
+              "at": [
+                500,
+                -1200
+              ],
+              "rotation": 0,
+              "scale": 1,
+              "values": {
+                "NO": "A-7"
+              }
+            },
+            {
+              "id": "460585c4-4b21-494b-bf5b-d16cb3cc1950",
+              "revision": 1,
+              "levelId": "dfd3b492-80fd-4b9f-8e49-01e0cc370b97",
+              "definitionId": "4b596987-2b76-4655-813c-c093e92a4cc1",
+              "at": [
+                8000,
+                -1500
+              ],
+              "rotation": 90,
+              "scale": 2,
+              "values": {
+                "NO": "B-2"
+              }
+            }
+          ]
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/dxf",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "dxf",
+      "checks": [
+        {
+          "name": "ezdxf reads the file without an audit error",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "it has the BLOCK Tick (flag 2: with attributes), an ATTDEF NO with the default 1, two lines and a circle measured from the base point (y mirrored as the DXF's axis points up)",
+          "ok": true,
+          "detail": {
+            "flags": 2,
+            "attdefs": [
+              {
+                "tag": "NO",
+                "text": "1"
+              }
+            ],
+            "shapes": [
+              {
+                "type": "LINE",
+                "start": [
+                  0,
+                  0
+                ],
+                "end": [
+                  1000,
+                  0
+                ]
+              },
+              {
+                "type": "LINE",
+                "start": [
+                  0,
+                  0
+                ],
+                "end": [
+                  0,
+                  -800
+                ]
+              },
+              {
+                "type": "CIRCLE",
+                "center": [
+                  500,
+                  -400
+                ],
+                "radius": 200
+              }
+            ]
+          }
+        },
+        {
+          "name": "it has two INSERTs of Tick carrying the values A-7 and B-2",
+          "ok": true,
+          "detail": [
+            [
+              "Tick",
+              {
+                "NO": "A-7"
+              }
+            ],
+            [
+              "Tick",
+              {
+                "NO": "B-2"
+              }
+            ]
+          ]
+        },
+        {
+          "name": "the turned INSERT is at (8000, 1500), scale 2, rotation 270 (the design's 90 degrees in the file's mirrored axes)",
+          "ok": true,
+          "detail": {
+            "name": "Tick",
+            "at": [
+              8000,
+              1500
+            ],
+            "scale": [
+              2,
+              2,
+              2
+            ],
+            "rotation": 270,
+            "attribs": {
+              "NO": "B-2"
+            },
+            "placed": [
+              {
+                "type": "LINE",
+                "start": [
+                  8000,
+                  1500
+                ],
+                "end": [
+                  8000,
+                  -500
+                ]
+              },
+              {
+                "type": "LINE",
+                "start": [
+                  8000,
+                  1500
+                ],
+                "end": [
+                  6400,
+                  1500
+                ]
+              },
+              {
+                "type": "CIRCLE",
+                "center": [
+                  7200,
+                  500
+                ],
+                "radius": 400
+              }
+            ]
+          }
+        },
+        {
+          "name": "as ezdxf itself places the INSERT's shapes they are where the design draws them (the design's rule, y mirrored)",
+          "ok": true,
+          "detail": {
+            "ezdxfPlaced": [
+              "{\"kind\":\"circle\",\"center\":[7200,500],\"radius\":400}",
+              "{\"kind\":\"line\",\"a\":[8000,1500],\"b\":[6400,1500]}",
+              "{\"kind\":\"line\",\"a\":[8000,1500],\"b\":[8000,-500]}"
+            ],
+            "expected": [
+              "{\"kind\":\"circle\",\"center\":[7200,500],\"radius\":400}",
+              "{\"kind\":\"line\",\"a\":[8000,1500],\"b\":[6400,1500]}",
+              "{\"kind\":\"line\",\"a\":[8000,1500],\"b\":[8000,-500]}"
+            ]
+          }
+        },
+        {
+          "name": "the shapes of the instances are not written as loose entities: the model space holds INSERTs and the design's own entities, none of the block's 200 mm circle",
+          "ok": true
+        },
+        {
+          "name": "the unchanged file restores the design with its block and both instances exactly",
+          "ok": true,
+          "detail": {
+            "defs": 1,
+            "instances": 2
+          }
+        },
+        {
+          "name": "the edit is made inside the BLOCKS section (a different text)",
+          "ok": true
+        },
+        {
+          "name": "the changed file is read as geometry, with the block: one definition Tick with the circle now 250 mm, and the attribute NO",
+          "ok": true,
+          "detail": {
+            "id": "87f8ad85-969d-4557-8388-b18053d7c363",
+            "revision": 1,
+            "name": "Tick",
+            "members": [
+              {
+                "kind": "line",
+                "a": [
+                  0,
+                  0
+                ],
+                "b": [
+                  1000,
+                  0
+                ]
+              },
+              {
+                "kind": "line",
+                "a": [
+                  0,
+                  0
+                ],
+                "b": [
+                  0,
+                  800
+                ]
+              },
+              {
+                "kind": "circle",
+                "center": [
+                  500,
+                  400
+                ],
+                "radius": 250
+              }
+            ],
+            "attributes": [
+              {
+                "tag": "NO",
+                "defaultValue": "1"
+              }
+            ]
+          }
+        },
+        {
+          "name": "both instances are read with the values the file gives them (A-7, B-2), the turned one at its place, 90 degrees and scale 2",
+          "ok": true,
+          "detail": [
+            {
+              "id": "b5e672ae-a8e3-4789-8da7-65481f137063",
+              "revision": 1,
+              "levelId": "7be7eaa2-d6b6-43d1-ad72-0bb92b6411f5",
+              "definitionId": "87f8ad85-969d-4557-8388-b18053d7c363",
+              "at": [
+                500,
+                -1200
+              ],
+              "rotation": 0,
+              "scale": 1,
+              "values": {
+                "NO": "A-7"
+              }
+            },
+            {
+              "id": "01d6fe64-f794-439f-86d3-c55ca3f397a6",
+              "revision": 1,
+              "levelId": "7be7eaa2-d6b6-43d1-ad72-0bb92b6411f5",
+              "definitionId": "87f8ad85-969d-4557-8388-b18053d7c363",
+              "at": [
+                8000,
+                -1500
+              ],
+              "rotation": 90,
+              "scale": 2,
+              "values": {
+                "NO": "B-2"
+              }
+            }
+          ]
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-10-31T09:22:36.152Z"
+}

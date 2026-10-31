@@ -1,0 +1,37 @@
+✔ the DXF writes each definition as a BLOCK with its shapes and one ATTDEF per attribute, and the shapes of an instance are not written as loose entities (34.8145ms)
+✔ an INSERT carries the instance's place, scale, turn and attribute values, and a point of the block lands where the design puts it (7.128ms)
+✔ an unchanged drawing restores the design with its blocks exactly; a changed block makes it read as geometry, with the blocks read back (13.6112ms)
+✔ a block read from a changed file is drawn where the file put it: the instance's shapes equal the original design's (10.3701ms)
+✔ an INSERT that a block cannot hold is named and left out: a different scale in x and y, a mirrored one, an unknown block (12.9049ms)
+✔ a block name a DXF cannot hold is written safely and read back as written; two names that differ only by case stay two blocks (7.1019ms)
+✔ the conversion reports say what each format does with blocks: IFC does not carry them, the DXF and DWG keep them as blocks, the sheet PDF draws them (4.7157ms)
+✔ a changed file with blocks does not call its INSERTs skipped entities: they are read as block instances (5.9073ms)
+✔ a rectangle room is four walls at the origin whose width and depth are the parameters, closed corner to corner (14.8293ms)
+✔ changing a parameter regenerates every wall it drives in one step, keeps the doors where they are on their walls, and bumps only what changed (3.7106ms)
+✔ a change that would put a door outside its wall is refused in a sentence naming the door and the wall, and the design is untouched (13.3362ms)
+✔ an offset wall runs parallel to its base wall at the distance a parameter gives, on its left or right as seen on the plan, with the same ends along it, and follows the base wall (3.0417ms)
+✔ an offset from a driven wall works out in dependency order, and a loop of offsets is refused (5.6796ms)
+✔ a driven wall cannot be edited by its ends: a move, a turn or a typed end is refused with the parameters named; removing the constraint frees it (8.4489ms)
+✔ a parameter is deleted only when no constraint uses it; deleting a driven wall takes its constraint and leaves the other walls as ordinary walls (5.1563ms)
+✔ the rules refuse a name or value that cannot be a parameter, a repeated name, two rooms on one width name, and a stored design that does not match its constraint (3.2649ms)
+✔ a design with no parameters saves and reads back with neither key, and one with parameters reads back exactly (2.321ms)
+✔ Undo names the steps: add constraint, remove constraint, change parameters (2.4074ms)
+✔ an unchanged DXF restores the design with its parameters and constraints exactly; a file changed in CAD is read as geometry and holds no constraint (43.7486ms)
+✔ an issue freezes the walls as they were: after a parameter changes, the re-created sheet draws the old room and the revision delta lists the moved walls (62.4911ms)
+✔ a restore preview names the parameters and constraints the design brings (2.4001ms)
+✔ the triangles of every mesh are placed by the node transforms of the file's scene, in the file's metres: the bounds are the hand-calculated ones (1.6815ms)
+✔ a rotation, a matrix and a parent node compose in glTF's order: the child's own transform first, then its parent's (0.336ms)
+✔ a file that is not a whole GLB with its own data is refused in a sentence naming what is wrong (0.9945ms)
+✔ a primitive that is not triangles is skipped and counted, and a model of nothing but lines is refused (0.3445ms)
+✔ a supplied file gets the SHA-256 of its bytes as its identity, its name as its id and title, and metres as its units; a changed file of the same name has the same id and another identity (8.0101ms)
+✔ a supplied model federates like any other: placed by its stated origin and rotation, a point of the file lands where the hand calculation puts it, on a drawn vertex (5.3246ms)
+✔ positions stored with a byte stride (interleaved with another attribute) are read vertex by vertex, and a uint32 index and a uint8 index are read (0.7306ms)
+✔ a triangle that uses a point the mesh does not have, indices that are not whole triangles, and a bound set by the last vertex of a mesh (0.5347ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 494.0219

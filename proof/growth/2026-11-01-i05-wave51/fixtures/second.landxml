@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LandXML xmlns="http://www.landxml.org/schema/LandXML-1.2" version="1.2">
+  <Units><Metric linearUnit="meter" areaUnit="squareMeter" volumeUnit="cubicMeter" angularUnit="decimal degrees" /></Units>
+  <Alignments>
+    <Alignment name="Centerline 2" length="1.5" staStart="100">
+      <CoordGeom>
+        <Line dir="90" length="1.5">
+          <Start>100 200</Start>
+          <End>100 201.5</End>
+        </Line>
+      </CoordGeom>
+      <Profiles><Profile name="Design profile"><ProfAlign /></Profile></Profiles>
+    </Alignment>
+  </Alignments>
+  <Surfaces>
+    <Surface name="Existing ground 2">
+      <Definition surfType="TIN">
+        <Pnts>
+          <P id="5">100 200 3</P>
+          <P id="7">100 210 4</P>
+          <P id="9">110 200 5</P>
+        </Pnts>
+        <Faces><F>5 7 9</F></Faces>
+        <Faces><F>5 9 7</F></Faces>
+      </Definition>
+    </Surface>
+  </Surfaces>
+</LandXML>
