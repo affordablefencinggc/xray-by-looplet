@@ -1,0 +1,10 @@
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { demonstration } from '../../../../src/studio/architect/model.ts';
+import { exportDxf } from '../../../../src/studio/architect/exchange.ts';
+const p=demonstration('synthetic-finding18'), levelId=p.levels[0].id;
+p.polylines=[{id:'synthetic-polyline',revision:1,levelId,points:[[12000,0],[14000,0],[14000,2000]],closed:true}];
+p.splines=[{id:'synthetic-spline',revision:1,levelId,controlPoints:[[16000,0],[17000,2000],[18000,2000],[19000,0]],tolerance:0.25}];
+const own=await exportDxf(p),edited=own.replace('2\nENTITIES\n','2\nENTITIES\n0\nLINE\n8\n0\n10\n0\n20\n0\n11\n1\n21\n0\n');
+mkdirSync(import.meta.dirname,{recursive:true});
+writeFileSync(new URL('./own-curves.dxf',import.meta.url),own);
+writeFileSync(new URL('./edited-curves.dxf',import.meta.url),edited);
