@@ -1,0 +1,132 @@
+{
+  "schema": "xray.i08.sheet-export/v1",
+  "baseUrl": "http://127.0.0.1:8140/",
+  "mode": "expected-red",
+  "startedAt": "2026-10-31T08:41:36.770Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "dcbfb89cd62ec5cf38013eb5c7d65c4bb2b437a1",
+    "subject": "docs(countdown): refresh after wave 48 (I-08 verified) # checkpoint: wave48-countdown",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "PNG-encoding-failure-is-visible-and-produces-no-download",
+              "pass": true,
+              "actual": "Sheet PNG export failed: The browser could not encode the sheet as PNG.; downloads=0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "PNG-encoding-failure-is-visible-and-produces-no-download",
+              "pass": true,
+              "actual": "Sheet PNG export failed: The browser could not encode the sheet as PNG.; downloads=0"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "expected-red run: injected PNG encoding failure with the app's visible error",
+      "file": "runs-red/desktop-1280x800/red-png-encoding-error.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 71069,
+      "sha256": "8f99030ce5ef4b282e1ac0f5511856b117801e5fba20c33af8df99711b018c47"
+    },
+    {
+      "kind": "expected-red run: injected PNG encoding failure with the app's visible error",
+      "file": "runs-red/tablet-834x1112/red-png-encoding-error.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 89840,
+      "sha256": "9751b022c343efaf3f74fce72d23773f8f5b74bd346e607f45c1a59dbac5054e"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "readers": {
+    "image": "Pillow",
+    "pdf": "PyMuPDF + pikepdf"
+  },
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "PNG-encoding-failure-is-visible-and-produces-no-download",
+          "pass": true,
+          "actual": "Sheet PNG export failed: The browser could not encode the sheet as PNG.; downloads=0"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "PNG-encoding-failure-is-visible-and-produces-no-download",
+          "pass": true,
+          "actual": "Sheet PNG export failed: The browser could not encode the sheet as PNG.; downloads=0"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-31T08:41:58.744Z"
+}

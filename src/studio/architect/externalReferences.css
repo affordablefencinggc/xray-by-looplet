@@ -1,0 +1,73 @@
+.arch-external-references {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-card);
+  color: var(--color-ink);
+}
+
+.arch-external-references h3,
+.arch-external-references p { margin: 0; }
+.arch-external-references > p { overflow-wrap: anywhere; }
+.arch-external-references .arch-external-add { justify-self: start; }
+
+.arch-external-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arch-external-list > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 5px;
+  background: var(--color-field);
+}
+
+.arch-external-metadata { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.arch-external-metadata small { color: var(--color-field-muted); }
+.arch-external-status { justify-self: start; padding: 2px 7px; border-radius: 999px; font-size: 0.82rem; font-weight: 650; text-transform: capitalize; }
+.arch-external-status-present { background: #e5f5ec; color: #145b34; }
+.arch-external-status-missing,
+.arch-external-status-stale,
+.arch-external-status-unreadable { background: #fff0e5; color: #7a3510; }
+.arch-external-status-checking { background: #edf1f6; color: #39475a; }
+
+.arch-external-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: 6px; }
+.arch-external-actions button,
+.arch-external-actions .arch-file-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 4px;
+  background: var(--color-card);
+  color: var(--color-ink);
+  text-align: center;
+  white-space: normal;
+  cursor: pointer;
+}
+.arch-external-actions button:disabled,
+.arch-external-actions .arch-file-button:has(input:disabled) { opacity: 0.6; cursor: not-allowed; }
+.arch-external-actions :is(button, .arch-file-button):focus-visible,
+.arch-external-add:focus-within { outline: 2px solid var(--color-blue); outline-offset: 2px; }
+.arch-external-alert { color: #7a3510; font-weight: 600; overflow-wrap: anywhere; }
+
+@media (max-width: 720px) {
+  .arch-external-list > li { grid-template-columns: minmax(0, 1fr); }
+  .arch-external-actions { justify-content: stretch; }
+  .arch-external-actions > * { flex: 1 1 150px; }
+}
