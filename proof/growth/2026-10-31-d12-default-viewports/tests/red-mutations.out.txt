@@ -1,0 +1,32 @@
+baseline: pass 20, fail 0
+RED  a live sheet with no viewport offers nothing (the old rule): 3 tests failing
+      - a sheet with no viewport of its own offers the plan it draws as its detail, named as the paper names it
+      - a reference to the default plan is ok, its callout says which detail it is, and it is the detail 'gone' once the sheet gets a viewport of its own
+      - the default plan is named with the scale of the sheet, whatever it is
+RED  an issue's frozen layout with no viewport offers nothing: 1 tests failing
+      - a reference pinned to an issued revision of the first sheet finds the default plan in the frozen layout, not in the live sheet
+RED  the default plan has another id than the paper's: 3 tests failing
+      - a sheet with no viewport of its own offers the plan it draws as its detail, named as the paper names it
+      - a reference to the default plan is ok, its callout says which detail it is, and it is the detail 'gone' once the sheet gets a viewport of its own
+      - a reference pinned to an issued revision of the first sheet finds the default plan in the frozen layout, not in the live sheet
+RED  the default plan is offered even when the sheet has viewports of its own: 2 tests failing
+      - src\\studio\\architect\\sheetDetailTargets.test.ts
+      - src\\studio\\architect\\sheetReferencesInDesign.test.ts
+RED  the default plan is named with another scale than the sheet's: 1 tests failing
+      - the default plan is named with the scale of the sheet, whatever it is
+RED  the default plan is named as another view: 2 tests failing
+      - a sheet with no viewport of its own offers the plan it draws as its detail, named as the paper names it
+      - the default plan is named with the scale of the sheet, whatever it is
+RED  the default plan is not on the first level: 2 tests failing
+      - a sheet with no viewport of its own offers the plan it draws as its detail, named as the paper names it
+      - the default plan is named with the scale of the sheet, whatever it is
+RED  a viewport of the sheet's own is dropped when there is only one: 7 tests failing
+      - the viewports of a sheet are the details a reference can point at, named as the paper names them
+      - opening status: a detail that is on the sheet is ok and named; one that is gone cannot be trusted; no detail changes nothing
+      - a reference pinned to an issued revision finds its detail in the frozen layout, not in the live sheet
+      - a callout carries its detail, speaks it, and a detail that is gone makes the callout unavailable
+      - a sheet with viewports of its own offers those and no default plan
+      - a reference to the default plan is ok, its callout says which detail it is, and it is the detail 'gone' once the sheet gets a viewport of its own
+      - a reference pinned to an issued revision of the first sheet finds the default plan in the frozen layout, not in the live sheet
+restored: pass 20, fail 0
+all 8 mutations were caught

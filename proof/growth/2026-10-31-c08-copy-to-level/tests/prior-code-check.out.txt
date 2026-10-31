@@ -1,0 +1,14 @@
+previous transforms.ts and TransformPanel.tsx (HEAD~1) with the new suite:
+not ok 1 - a copy to another level puts a copy of each selected object on that level with new ids and the next free names and tags, the doors and windows come with their 
+not ok 2 - copying a whole floor's walls makes the rooms on the new level, and the preview says how many
+not ok 3 - the copy can be shifted on the new level, and a step of 0, 0 is straight above
+not ok 4 - a copy to a level that is not the design's, or to the level the objects are on with no shift, is refused in words, and the plan's own numbers are checked
+not ok 5 - grid lines belong to no level, so a copy to another level leaves them out and says so; a selection of nothing but grid lines is refused
+not ok 6 - nothing is merged into what the level already holds: a copy that lands exactly on an object there is a separate object, and the preview says how many
+not ok 7 - a selection with objects on the target level and objects on another is a copy: those that are already there land on top of themselves, and the preview says so
+not ok 8 - a wall that lies on one already on the level is noticed whichever way round its ends are written
+not ok 9 - a free dimension that follows a copied wall follows the copy; one that follows a wall that was not copied becomes fixed points and says so
+not ok 10 - walls keep their height, and when the new level is a different height the preview says so
+not ok 11 - the preview text names the level and the shift, and the copy kinds that were there still copy on the same level
+# pass 0
+# fail 11

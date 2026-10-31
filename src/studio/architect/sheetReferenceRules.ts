@@ -13,7 +13,7 @@ import { targetViewports } from "./sheetDetailTargets.ts";
  * link inside an issued PDF set when its target is a sheet of that issue; the reference itself is part of the design (sheetReferences); the record in this browser is only read, once, to move older references in (migrateLegacyReferences).
  */
 export const SHEET_REFERENCE_LIMIT = 200;
-export type SheetReference = { id: string; label: string; fromSheetId: string; toSheetId: string; toIssueId: string | null; /** A detail (viewport) on the target sheet, absent for the whole sheet. */ toViewportId?: string | null; createdAt: string };
+export type SheetReference = { id: string; label: string; fromSheetId: string; toSheetId: string; toIssueId: string | null; /** True on the reference that is the target of the design's section line (at most one); absent on every other. */ section?: true; /** A detail (viewport) on the target sheet, absent for the whole sheet. */ toViewportId?: string | null; createdAt: string };
 export type SheetReferenceSession = { projectId: string; value: SheetReference[]; raw: string | null; blocked: boolean; error: string | null };
 type Store = Pick<Storage, "getItem" | "setItem">;
 
@@ -26,7 +26,7 @@ function valid(e: unknown): e is SheetReference {
   if (!e || typeof e !== "object") return false;
   const r = e as Record<string, unknown>;
   return typeof r.id === "string" && r.id.length > 0 && typeof r.label === "string" && r.label.trim().length > 0 && r.label.length <= 60
-    && typeof r.fromSheetId === "string" && typeof r.toSheetId === "string" && (r.toIssueId === null || typeof r.toIssueId === "string") && (r.toViewportId === undefined || r.toViewportId === null || typeof r.toViewportId === "string") && typeof r.createdAt === "string";
+    && typeof r.fromSheetId === "string" && typeof r.toSheetId === "string" && (r.toIssueId === null || typeof r.toIssueId === "string") && (r.toViewportId === undefined || r.toViewportId === null || typeof r.toViewportId === "string") && (r.section === undefined || r.section === true) && typeof r.createdAt === "string";
 }
 
 export function readSheetReferences(storage: Pick<Storage, "getItem">, projectId: string): SheetReferenceSession {
@@ -93,14 +93,15 @@ export function referenceStatus(project: ArchitectProject, ref: SheetReference):
   return { state: "ok", text: `Points to ${live.name}${detail ? `, ${detail}` : ""}, the live sheet (not a fixed revision).` };
 }
 
-export function addReference(list: readonly SheetReference[], input: { label: string; fromSheetId: string; toSheetId: string; toIssueId: string | null; toViewportId?: string | null }, makeId: () => string = () => crypto.randomUUID(), now: () => string = () => new Date().toISOString()): SheetReference[] {
+export function addReference(list: readonly SheetReference[], input: { label: string; fromSheetId: string; toSheetId: string; toIssueId: string | null; toViewportId?: string | null; /** The reference is the target of the design's section line. */ section?: boolean }, makeId: () => string = () => crypto.randomUUID(), now: () => string = () => new Date().toISOString()): SheetReference[] {
   const label = input.label.trim();
   if (!label) throw Error("Give the reference a label, for example Detail 3.");
   if (label.length > 60) throw Error("A reference label can be at most 60 characters.");
   if (input.fromSheetId === input.toSheetId && input.toIssueId === null && !input.toViewportId) throw Error("A reference to the same live sheet it is on does nothing. Pick another sheet or an issued revision.");
   if (list.some(r => r.fromSheetId === input.fromSheetId && r.label.toLowerCase() === label.toLowerCase())) throw Error(`This sheet already has a reference labelled ${label}.`);
   if (list.length >= SHEET_REFERENCE_LIMIT) throw Error("The project has the maximum number of sheet references.");
-  return [...list, { id: makeId(), label, fromSheetId: input.fromSheetId, toSheetId: input.toSheetId, toIssueId: input.toIssueId, ...(input.toViewportId ? { toViewportId: input.toViewportId } : {}), createdAt: now() }];
+  if (input.section && list.some(r => r.section)) throw Error("The design has one section line and its target is already set. Remove that reference first to make another.");
+  return [...list, { id: makeId(), label, fromSheetId: input.fromSheetId, toSheetId: input.toSheetId, toIssueId: input.toIssueId, ...(input.toViewportId ? { toViewportId: input.toViewportId } : {}), ...(input.section ? { section: true as const } : {}), createdAt: now() }];
 }
 
 /**
