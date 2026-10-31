@@ -1,0 +1,1407 @@
+{
+  "schema": "xray.review-findings-15-17.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-10-30T14:08:07.508Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "ea84403f60ee8cb9950742a4a37cb7b28860939e",
+    "subject": "test(Q-07, review finding 17): General hidden since an issue without its layer table is no layer difference either",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/layers",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "layers",
+          "checks": [
+            {
+              "name": "the design holds General and three layers for the three long names, every name its own and at most 60 characters",
+              "ok": true,
+              "detail": [
+                [
+                  7,
+                  "ral",
+                  true,
+                  false
+                ],
+                [
+                  60,
+                  "XXX",
+                  true,
+                  false
+                ],
+                [
+                  60,
+                  "X_2",
+                  false,
+                  false
+                ],
+                [
+                  60,
+                  "X_3",
+                  true,
+                  true
+                ]
+              ]
+            },
+            {
+              "name": "each line is on a layer of its own: A's line, B's line and C's line on three different layers",
+              "ok": true,
+              "detail": [
+                "XXX",
+                "X_2",
+                "X_3"
+              ]
+            },
+            {
+              "name": "A keeps its first 60 characters; B and C, whose first 60 are A's, are named with _2 and _3 to fit",
+              "ok": true,
+              "detail": [
+                "XXXX",
+                "XX_2",
+                "XX_3"
+              ]
+            },
+            {
+              "name": "B is hidden as it was frozen in the file, C is locked, A is shown and unlocked",
+              "ok": true,
+              "detail": [
+                [
+                  true,
+                  false
+                ],
+                [
+                  false,
+                  false
+                ],
+                [
+                  true,
+                  true
+                ]
+              ]
+            },
+            {
+              "name": "the Layers panel lists the three, B marked hidden and C locked, A neither",
+              "ok": true,
+              "detail": {
+                "a": {
+                  "hidden": "false",
+                  "locked": "false"
+                },
+                "b": {
+                  "hidden": "true",
+                  "locked": "false"
+                },
+                "c": {
+                  "hidden": "false",
+                  "locked": "true"
+                }
+              }
+            },
+            {
+              "name": "the plan draws A's line and C's line and not B's, which is on a hidden layer",
+              "ok": true,
+              "detail": [
+                1,
+                0,
+                1
+              ]
+            },
+            {
+              "name": "the import says which long names were shortened and what B became",
+              "ok": true,
+              "detail": "Layers frozen or switched off in the file are hidden here: XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX_2. Show them in the Layers panel. Layers locked in the file are locked here: XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX_3. Unlock them in the Layers panel to edit the"
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/spline",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "spline",
+          "checks": [
+            {
+              "name": "the spline is read as straight lines, more than two",
+              "ok": true,
+              "detail": 4
+            },
+            {
+              "name": "the lines run end to end from the curve's start (0, 0) to its end (1000, 0)",
+              "ok": true,
+              "detail": {
+                "first": [
+                  0,
+                  0
+                ],
+                "last": [
+                  1000,
+                  0
+                ],
+                "ordered": true
+              }
+            },
+            {
+              "name": "everywhere along the true curve (20,001 points, computed here) the drawn lines are within the import tolerance of 1 mm",
+              "ok": true,
+              "detail": {
+                "worstMm": 0.372386,
+                "atT": 0.1181,
+                "lines": 4
+              }
+            },
+            {
+              "name": "the plan draws every one of those lines",
+              "ok": true,
+              "detail": {
+                "drawn": 4,
+                "lines": 4
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/consistency",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "consistency",
+          "checks": [
+            {
+              "name": "set up with real clicks: a layer Existing holds Wall 2 and is hidden",
+              "ok": true,
+              "detail": {
+                "id": "dadb6a4c-d1c8-45d3-96e8-a5c005712a1a",
+                "name": "Existing",
+                "visible": false,
+                "locked": false
+              }
+            },
+            {
+              "name": "the drawing set is issued with Existing hidden, and the issue keeps the layer table",
+              "ok": true,
+              "detail": 1
+            },
+            {
+              "name": "Existing is shown again since the issue",
+              "ok": true
+            },
+            {
+              "name": "the issue kept its table, so the check measures the layer: it differs, with one layer shown or hidden differently",
+              "ok": true,
+              "detail": "Issued drawings and the model The latest issued drawing set no longer matches the model. Issue \"For tender\" (design revision A, model revision 5, issued 2026-10-30) does not match the model any more (now revision 7). The sheets show 230.79 m2 of quantity lines; the model now has 230.79 m2: 0 elements changed, 0 added, 0 removed. 1 layer is shown or hidden differently. Issue a new drawing set befor"
+            },
+            {
+              "name": "set up: the layer table is taken out of the saved issue (Wall 2 keeps its layer id in it) and the page is loaded again",
+              "ok": true,
+              "detail": 1
+            },
+            {
+              "name": "the check does not say the sheets still show the model (the issued sheet left Wall 2 out; the model shows it)",
+              "ok": true,
+              "detail": "Issued drawings and the model The latest issued drawing set matches the model for what could be measured; the drawing layers were not recorded. Drawing layers were not measured: this issue froze objects on layers but not its layer table, so which of them its sheets showed is not known. Issue \"For tender\" (design revision A, issued 2026-10-30) was made at model revision 5; the model is now revision"
+            },
+            {
+              "name": "it says it matches only for what could be measured, and that the drawing layers were not recorded",
+              "ok": true,
+              "detail": "Issued drawings and the model The latest issued drawing set matches the model for what could be measured; the drawing layers were not recorded. Drawing layers were not measured: this issue froze objects on layers but not its layer table, so which of them its sheets showed is not known. Issue \"For tender\" (design revision A, issued 2026-10-30) was made at model revision 5; the model is now revision"
+            },
+            {
+              "name": "a note says the layers were not measured and why",
+              "ok": true,
+              "detail": 1
+            },
+            {
+              "name": "no layer difference is made up against a table the issue did not keep",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/layers",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "layers",
+          "checks": [
+            {
+              "name": "the design holds General and three layers for the three long names, every name its own and at most 60 characters",
+              "ok": true,
+              "detail": [
+                [
+                  7,
+                  "ral",
+                  true,
+                  false
+                ],
+                [
+                  60,
+                  "XXX",
+                  true,
+                  false
+                ],
+                [
+                  60,
+                  "X_2",
+                  false,
+                  false
+                ],
+                [
+                  60,
+                  "X_3",
+                  true,
+                  true
+                ]
+              ]
+            },
+            {
+              "name": "each line is on a layer of its own: A's line, B's line and C's line on three different layers",
+              "ok": true,
+              "detail": [
+                "XXX",
+                "X_2",
+                "X_3"
+              ]
+            },
+            {
+              "name": "A keeps its first 60 characters; B and C, whose first 60 are A's, are named with _2 and _3 to fit",
+              "ok": true,
+              "detail": [
+                "XXXX",
+                "XX_2",
+                "XX_3"
+              ]
+            },
+            {
+              "name": "B is hidden as it was frozen in the file, C is locked, A is shown and unlocked",
+              "ok": true,
+              "detail": [
+                [
+                  true,
+                  false
+                ],
+                [
+                  false,
+                  false
+                ],
+                [
+                  true,
+                  true
+                ]
+              ]
+            },
+            {
+              "name": "the Layers panel lists the three, B marked hidden and C locked, A neither",
+              "ok": true,
+              "detail": {
+                "a": {
+                  "hidden": "false",
+                  "locked": "false"
+                },
+                "b": {
+                  "hidden": "true",
+                  "locked": "false"
+                },
+                "c": {
+                  "hidden": "false",
+                  "locked": "true"
+                }
+              }
+            },
+            {
+              "name": "the plan draws A's line and C's line and not B's, which is on a hidden layer",
+              "ok": true,
+              "detail": [
+                1,
+                0,
+                1
+              ]
+            },
+            {
+              "name": "the import says which long names were shortened and what B became",
+              "ok": true,
+              "detail": "Layers frozen or switched off in the file are hidden here: XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX_2. Show them in the Layers panel. Layers locked in the file are locked here: XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX_3. Unlock them in the Layers panel to edit the"
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/spline",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "spline",
+          "checks": [
+            {
+              "name": "the spline is read as straight lines, more than two",
+              "ok": true,
+              "detail": 4
+            },
+            {
+              "name": "the lines run end to end from the curve's start (0, 0) to its end (1000, 0)",
+              "ok": true,
+              "detail": {
+                "first": [
+                  0,
+                  0
+                ],
+                "last": [
+                  1000,
+                  0
+                ],
+                "ordered": true
+              }
+            },
+            {
+              "name": "everywhere along the true curve (20,001 points, computed here) the drawn lines are within the import tolerance of 1 mm",
+              "ok": true,
+              "detail": {
+                "worstMm": 0.372386,
+                "atT": 0.1181,
+                "lines": 4
+              }
+            },
+            {
+              "name": "the plan draws every one of those lines",
+              "ok": true,
+              "detail": {
+                "drawn": 4,
+                "lines": 4
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/consistency",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "consistency",
+          "checks": [
+            {
+              "name": "set up with real clicks: a layer Existing holds Wall 2 and is hidden",
+              "ok": true,
+              "detail": {
+                "id": "47722c38-e11d-4698-af8a-9bc6fb0af0e2",
+                "name": "Existing",
+                "visible": false,
+                "locked": false
+              }
+            },
+            {
+              "name": "the drawing set is issued with Existing hidden, and the issue keeps the layer table",
+              "ok": true,
+              "detail": 1
+            },
+            {
+              "name": "Existing is shown again since the issue",
+              "ok": true
+            },
+            {
+              "name": "the issue kept its table, so the check measures the layer: it differs, with one layer shown or hidden differently",
+              "ok": true,
+              "detail": "Issued drawings and the model The latest issued drawing set no longer matches the model. Issue \"For tender\" (design revision A, model revision 5, issued 2026-10-30) does not match the model any more (now revision 7). The sheets show 230.79 m2 of quantity lines; the model now has 230.79 m2: 0 elements changed, 0 added, 0 removed. 1 layer is shown or hidden differently. Issue a new drawing set befor"
+            },
+            {
+              "name": "set up: the layer table is taken out of the saved issue (Wall 2 keeps its layer id in it) and the page is loaded again",
+              "ok": true,
+              "detail": 1
+            },
+            {
+              "name": "the check does not say the sheets still show the model (the issued sheet left Wall 2 out; the model shows it)",
+              "ok": true,
+              "detail": "Issued drawings and the model The latest issued drawing set matches the model for what could be measured; the drawing layers were not recorded. Drawing layers were not measured: this issue froze objects on layers but not its layer table, so which of them its sheets showed is not known. Issue \"For tender\" (design revision A, issued 2026-10-30) was made at model revision 5; the model is now revision"
+            },
+            {
+              "name": "it says it matches only for what could be measured, and that the drawing layers were not recorded",
+              "ok": true,
+              "detail": "Issued drawings and the model The latest issued drawing set matches the model for what could be measured; the drawing layers were not recorded. Drawing layers were not measured: this issue froze objects on layers but not its layer table, so which of them its sheets showed is not known. Issue \"For tender\" (design revision A, issued 2026-10-30) was made at model revision 5; the model is now revision"
+            },
+            {
+              "name": "a note says the layers were not measured and why",
+              "ok": true,
+              "detail": 1
+            },
+            {
+              "name": "no layer difference is made up against a table the issue did not keep",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "file": "runs/desktop-1280x800/finding-15-layers.dxf",
+      "bytes": 747,
+      "what": "the finding's file: three layers whose names agree in their first 60 characters (A shown, B frozen, C locked), one LINE on each"
+    },
+    {
+      "file": "runs/tablet-834x1112/finding-15-layers.dxf",
+      "bytes": 747,
+      "what": "the finding's file: three layers whose names agree in their first 60 characters (A shown, B frozen, C locked), one LINE on each"
+    },
+    {
+      "file": "runs/desktop-1280x800/finding-16-spline.dxf",
+      "bytes": 364,
+      "what": "the finding's cubic at a thousandth of its size as one SPLINE: 1000 mm long, 1.016 mm from its chord at most"
+    },
+    {
+      "file": "runs/tablet-834x1112/finding-16-spline.dxf",
+      "bytes": 364,
+      "what": "the finding's cubic at a thousandth of its size as one SPLINE: 1000 mm long, 1.016 mm from its chord at most"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the Layers panel after the finding's file is imported: General and three long-named layers, the second (_2) hidden and the third (_3) locked",
+      "file": "runs/desktop-1280x800/01-layers-kept-apart.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 93386,
+      "sha256": "389764aecfc86dbcd374da013b257f19c77150185b4a37d8658952e1080e9e83"
+    },
+    {
+      "kind": "the Layers panel after the finding's file is imported: General and three long-named layers, the second (_2) hidden and the third (_3) locked",
+      "file": "runs/tablet-834x1112/01-layers-kept-apart.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 92071,
+      "sha256": "a3ce5bf6c7219133c2ae6c9e07029c9d7f7412bcbe0af7b86eb97ba8b720ab5a"
+    },
+    {
+      "kind": "the imported spline drawn as its lines: at this scale a straight metre, the 1 mm bend is far below a pixel; the check above measures it",
+      "file": "runs/desktop-1280x800/02-spline-imported.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 87420,
+      "sha256": "40e4c8bdd306066282bbf9194003a9d8301e82b833e52c932708c052a16aae08"
+    },
+    {
+      "kind": "the imported spline drawn as its lines: at this scale a straight metre, the 1 mm bend is far below a pixel; the check above measures it",
+      "file": "runs/tablet-834x1112/02-spline-imported.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 100800,
+      "sha256": "335d21a8a0c02d5a219a2ec71d1e7446bc1e8be09f870dfe42ad73a5da450234"
+    },
+    {
+      "kind": "Checks, Evidence & exports, drawings section, for an issue without its layer table: matches only for what could be measured, and the note that the drawing layers were not measured",
+      "file": "runs/desktop-1280x800/03-checks-layers-not-measured.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 121523,
+      "sha256": "f393e661705668d04657e99a0e61c327cd4faef9549a01f32f760169832d9217"
+    },
+    {
+      "kind": "Checks, Evidence & exports, drawings section, for an issue without its layer table: matches only for what could be measured, and the note that the drawing layers were not measured",
+      "file": "runs/tablet-834x1112/03-checks-layers-not-measured.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 104717,
+      "sha256": "dfe709ac5bb6bc1dfc43bc7db54db34297ae21d9c5ef42e8602ad0893fb94003"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/layers",
+      "name": "the design holds General and three layers for the three long names, every name its own and at most 60 characters",
+      "ok": true,
+      "detail": [
+        [
+          7,
+          "ral",
+          true,
+          false
+        ],
+        [
+          60,
+          "XXX",
+          true,
+          false
+        ],
+        [
+          60,
+          "X_2",
+          false,
+          false
+        ],
+        [
+          60,
+          "X_3",
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/layers",
+      "name": "each line is on a layer of its own: A's line, B's line and C's line on three different layers",
+      "ok": true,
+      "detail": [
+        "XXX",
+        "X_2",
+        "X_3"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/layers",
+      "name": "A keeps its first 60 characters; B and C, whose first 60 are A's, are named with _2 and _3 to fit",
+      "ok": true,
+      "detail": [
+        "XXXX",
+        "XX_2",
+        "XX_3"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/layers",
+      "name": "B is hidden as it was frozen in the file, C is locked, A is shown and unlocked",
+      "ok": true,
+      "detail": [
+        [
+          true,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/layers",
+      "name": "the Layers panel lists the three, B marked hidden and C locked, A neither",
+      "ok": true,
+      "detail": {
+        "a": {
+          "hidden": "false",
+          "locked": "false"
+        },
+        "b": {
+          "hidden": "true",
+          "locked": "false"
+        },
+        "c": {
+          "hidden": "false",
+          "locked": "true"
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/layers",
+      "name": "the plan draws A's line and C's line and not B's, which is on a hidden layer",
+      "ok": true,
+      "detail": [
+        1,
+        0,
+        1
+      ]
+    },
+    {
+      "run": "desktop-1280x800/layers",
+      "name": "the import says which long names were shortened and what B became",
+      "ok": true,
+      "detail": "Layers frozen or switched off in the file are hidden here: XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX_2. Show them in the Layers panel. Layers locked in the file are locked here: XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX_3. Unlock them in the Layers panel to edit the"
+    },
+    {
+      "run": "tablet-834x1112/layers",
+      "name": "the design holds General and three layers for the three long names, every name its own and at most 60 characters",
+      "ok": true,
+      "detail": [
+        [
+          7,
+          "ral",
+          true,
+          false
+        ],
+        [
+          60,
+          "XXX",
+          true,
+          false
+        ],
+        [
+          60,
+          "X_2",
+          false,
+          false
+        ],
+        [
+          60,
+          "X_3",
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/layers",
+      "name": "each line is on a layer of its own: A's line, B's line and C's line on three different layers",
+      "ok": true,
+      "detail": [
+        "XXX",
+        "X_2",
+        "X_3"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/layers",
+      "name": "A keeps its first 60 characters; B and C, whose first 60 are A's, are named with _2 and _3 to fit",
+      "ok": true,
+      "detail": [
+        "XXXX",
+        "XX_2",
+        "XX_3"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/layers",
+      "name": "B is hidden as it was frozen in the file, C is locked, A is shown and unlocked",
+      "ok": true,
+      "detail": [
+        [
+          true,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/layers",
+      "name": "the Layers panel lists the three, B marked hidden and C locked, A neither",
+      "ok": true,
+      "detail": {
+        "a": {
+          "hidden": "false",
+          "locked": "false"
+        },
+        "b": {
+          "hidden": "true",
+          "locked": "false"
+        },
+        "c": {
+          "hidden": "false",
+          "locked": "true"
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/layers",
+      "name": "the plan draws A's line and C's line and not B's, which is on a hidden layer",
+      "ok": true,
+      "detail": [
+        1,
+        0,
+        1
+      ]
+    },
+    {
+      "run": "tablet-834x1112/layers",
+      "name": "the import says which long names were shortened and what B became",
+      "ok": true,
+      "detail": "Layers frozen or switched off in the file are hidden here: XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX_2. Show them in the Layers panel. Layers locked in the file are locked here: XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX_3. Unlock them in the Layers panel to edit the"
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "the spline is read as straight lines, more than two",
+      "ok": true,
+      "detail": 4
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "the lines run end to end from the curve's start (0, 0) to its end (1000, 0)",
+      "ok": true,
+      "detail": {
+        "first": [
+          0,
+          0
+        ],
+        "last": [
+          1000,
+          0
+        ],
+        "ordered": true
+      }
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "everywhere along the true curve (20,001 points, computed here) the drawn lines are within the import tolerance of 1 mm",
+      "ok": true,
+      "detail": {
+        "worstMm": 0.372386,
+        "atT": 0.1181,
+        "lines": 4
+      }
+    },
+    {
+      "run": "desktop-1280x800/spline",
+      "name": "the plan draws every one of those lines",
+      "ok": true,
+      "detail": {
+        "drawn": 4,
+        "lines": 4
+      }
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "the spline is read as straight lines, more than two",
+      "ok": true,
+      "detail": 4
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "the lines run end to end from the curve's start (0, 0) to its end (1000, 0)",
+      "ok": true,
+      "detail": {
+        "first": [
+          0,
+          0
+        ],
+        "last": [
+          1000,
+          0
+        ],
+        "ordered": true
+      }
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "everywhere along the true curve (20,001 points, computed here) the drawn lines are within the import tolerance of 1 mm",
+      "ok": true,
+      "detail": {
+        "worstMm": 0.372386,
+        "atT": 0.1181,
+        "lines": 4
+      }
+    },
+    {
+      "run": "tablet-834x1112/spline",
+      "name": "the plan draws every one of those lines",
+      "ok": true,
+      "detail": {
+        "drawn": 4,
+        "lines": 4
+      }
+    },
+    {
+      "run": "desktop-1280x800/consistency",
+      "name": "set up with real clicks: a layer Existing holds Wall 2 and is hidden",
+      "ok": true,
+      "detail": {
+        "id": "dadb6a4c-d1c8-45d3-96e8-a5c005712a1a",
+        "name": "Existing",
+        "visible": false,
+        "locked": false
+      }
+    },
+    {
+      "run": "desktop-1280x800/consistency",
+      "name": "the drawing set is issued with Existing hidden, and the issue keeps the layer table",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "run": "desktop-1280x800/consistency",
+      "name": "Existing is shown again since the issue",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/consistency",
+      "name": "the issue kept its table, so the check measures the layer: it differs, with one layer shown or hidden differently",
+      "ok": true,
+      "detail": "Issued drawings and the model The latest issued drawing set no longer matches the model. Issue \"For tender\" (design revision A, model revision 5, issued 2026-10-30) does not match the model any more (now revision 7). The sheets show 230.79 m2 of quantity lines; the model now has 230.79 m2: 0 elements changed, 0 added, 0 removed. 1 layer is shown or hidden differently. Issue a new drawing set befor"
+    },
+    {
+      "run": "desktop-1280x800/consistency",
+      "name": "set up: the layer table is taken out of the saved issue (Wall 2 keeps its layer id in it) and the page is loaded again",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "run": "desktop-1280x800/consistency",
+      "name": "the check does not say the sheets still show the model (the issued sheet left Wall 2 out; the model shows it)",
+      "ok": true,
+      "detail": "Issued drawings and the model The latest issued drawing set matches the model for what could be measured; the drawing layers were not recorded. Drawing layers were not measured: this issue froze objects on layers but not its layer table, so which of them its sheets showed is not known. Issue \"For tender\" (design revision A, issued 2026-10-30) was made at model revision 5; the model is now revision"
+    },
+    {
+      "run": "desktop-1280x800/consistency",
+      "name": "it says it matches only for what could be measured, and that the drawing layers were not recorded",
+      "ok": true,
+      "detail": "Issued drawings and the model The latest issued drawing set matches the model for what could be measured; the drawing layers were not recorded. Drawing layers were not measured: this issue froze objects on layers but not its layer table, so which of them its sheets showed is not known. Issue \"For tender\" (design revision A, issued 2026-10-30) was made at model revision 5; the model is now revision"
+    },
+    {
+      "run": "desktop-1280x800/consistency",
+      "name": "a note says the layers were not measured and why",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "run": "desktop-1280x800/consistency",
+      "name": "no layer difference is made up against a table the issue did not keep",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/consistency",
+      "name": "set up with real clicks: a layer Existing holds Wall 2 and is hidden",
+      "ok": true,
+      "detail": {
+        "id": "47722c38-e11d-4698-af8a-9bc6fb0af0e2",
+        "name": "Existing",
+        "visible": false,
+        "locked": false
+      }
+    },
+    {
+      "run": "tablet-834x1112/consistency",
+      "name": "the drawing set is issued with Existing hidden, and the issue keeps the layer table",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "run": "tablet-834x1112/consistency",
+      "name": "Existing is shown again since the issue",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/consistency",
+      "name": "the issue kept its table, so the check measures the layer: it differs, with one layer shown or hidden differently",
+      "ok": true,
+      "detail": "Issued drawings and the model The latest issued drawing set no longer matches the model. Issue \"For tender\" (design revision A, model revision 5, issued 2026-10-30) does not match the model any more (now revision 7). The sheets show 230.79 m2 of quantity lines; the model now has 230.79 m2: 0 elements changed, 0 added, 0 removed. 1 layer is shown or hidden differently. Issue a new drawing set befor"
+    },
+    {
+      "run": "tablet-834x1112/consistency",
+      "name": "set up: the layer table is taken out of the saved issue (Wall 2 keeps its layer id in it) and the page is loaded again",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "run": "tablet-834x1112/consistency",
+      "name": "the check does not say the sheets still show the model (the issued sheet left Wall 2 out; the model shows it)",
+      "ok": true,
+      "detail": "Issued drawings and the model The latest issued drawing set matches the model for what could be measured; the drawing layers were not recorded. Drawing layers were not measured: this issue froze objects on layers but not its layer table, so which of them its sheets showed is not known. Issue \"For tender\" (design revision A, issued 2026-10-30) was made at model revision 5; the model is now revision"
+    },
+    {
+      "run": "tablet-834x1112/consistency",
+      "name": "it says it matches only for what could be measured, and that the drawing layers were not recorded",
+      "ok": true,
+      "detail": "Issued drawings and the model The latest issued drawing set matches the model for what could be measured; the drawing layers were not recorded. Drawing layers were not measured: this issue froze objects on layers but not its layer table, so which of them its sheets showed is not known. Issue \"For tender\" (design revision A, issued 2026-10-30) was made at model revision 5; the model is now revision"
+    },
+    {
+      "run": "tablet-834x1112/consistency",
+      "name": "a note says the layers were not measured and why",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "run": "tablet-834x1112/consistency",
+      "name": "no layer difference is made up against a table the issue did not keep",
+      "ok": true
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/layers",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "layers",
+      "checks": [
+        {
+          "name": "the design holds General and three layers for the three long names, every name its own and at most 60 characters",
+          "ok": true,
+          "detail": [
+            [
+              7,
+              "ral",
+              true,
+              false
+            ],
+            [
+              60,
+              "XXX",
+              true,
+              false
+            ],
+            [
+              60,
+              "X_2",
+              false,
+              false
+            ],
+            [
+              60,
+              "X_3",
+              true,
+              true
+            ]
+          ]
+        },
+        {
+          "name": "each line is on a layer of its own: A's line, B's line and C's line on three different layers",
+          "ok": true,
+          "detail": [
+            "XXX",
+            "X_2",
+            "X_3"
+          ]
+        },
+        {
+          "name": "A keeps its first 60 characters; B and C, whose first 60 are A's, are named with _2 and _3 to fit",
+          "ok": true,
+          "detail": [
+            "XXXX",
+            "XX_2",
+            "XX_3"
+          ]
+        },
+        {
+          "name": "B is hidden as it was frozen in the file, C is locked, A is shown and unlocked",
+          "ok": true,
+          "detail": [
+            [
+              true,
+              false
+            ],
+            [
+              false,
+              false
+            ],
+            [
+              true,
+              true
+            ]
+          ]
+        },
+        {
+          "name": "the Layers panel lists the three, B marked hidden and C locked, A neither",
+          "ok": true,
+          "detail": {
+            "a": {
+              "hidden": "false",
+              "locked": "false"
+            },
+            "b": {
+              "hidden": "true",
+              "locked": "false"
+            },
+            "c": {
+              "hidden": "false",
+              "locked": "true"
+            }
+          }
+        },
+        {
+          "name": "the plan draws A's line and C's line and not B's, which is on a hidden layer",
+          "ok": true,
+          "detail": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "the import says which long names were shortened and what B became",
+          "ok": true,
+          "detail": "Layers frozen or switched off in the file are hidden here: XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX_2. Show them in the Layers panel. Layers locked in the file are locked here: XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX_3. Unlock them in the Layers panel to edit the"
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/layers",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "layers",
+      "checks": [
+        {
+          "name": "the design holds General and three layers for the three long names, every name its own and at most 60 characters",
+          "ok": true,
+          "detail": [
+            [
+              7,
+              "ral",
+              true,
+              false
+            ],
+            [
+              60,
+              "XXX",
+              true,
+              false
+            ],
+            [
+              60,
+              "X_2",
+              false,
+              false
+            ],
+            [
+              60,
+              "X_3",
+              true,
+              true
+            ]
+          ]
+        },
+        {
+          "name": "each line is on a layer of its own: A's line, B's line and C's line on three different layers",
+          "ok": true,
+          "detail": [
+            "XXX",
+            "X_2",
+            "X_3"
+          ]
+        },
+        {
+          "name": "A keeps its first 60 characters; B and C, whose first 60 are A's, are named with _2 and _3 to fit",
+          "ok": true,
+          "detail": [
+            "XXXX",
+            "XX_2",
+            "XX_3"
+          ]
+        },
+        {
+          "name": "B is hidden as it was frozen in the file, C is locked, A is shown and unlocked",
+          "ok": true,
+          "detail": [
+            [
+              true,
+              false
+            ],
+            [
+              false,
+              false
+            ],
+            [
+              true,
+              true
+            ]
+          ]
+        },
+        {
+          "name": "the Layers panel lists the three, B marked hidden and C locked, A neither",
+          "ok": true,
+          "detail": {
+            "a": {
+              "hidden": "false",
+              "locked": "false"
+            },
+            "b": {
+              "hidden": "true",
+              "locked": "false"
+            },
+            "c": {
+              "hidden": "false",
+              "locked": "true"
+            }
+          }
+        },
+        {
+          "name": "the plan draws A's line and C's line and not B's, which is on a hidden layer",
+          "ok": true,
+          "detail": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "the import says which long names were shortened and what B became",
+          "ok": true,
+          "detail": "Layers frozen or switched off in the file are hidden here: XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX_2. Show them in the Layers panel. Layers locked in the file are locked here: XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX_3. Unlock them in the Layers panel to edit the"
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/spline",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "spline",
+      "checks": [
+        {
+          "name": "the spline is read as straight lines, more than two",
+          "ok": true,
+          "detail": 4
+        },
+        {
+          "name": "the lines run end to end from the curve's start (0, 0) to its end (1000, 0)",
+          "ok": true,
+          "detail": {
+            "first": [
+              0,
+              0
+            ],
+            "last": [
+              1000,
+              0
+            ],
+            "ordered": true
+          }
+        },
+        {
+          "name": "everywhere along the true curve (20,001 points, computed here) the drawn lines are within the import tolerance of 1 mm",
+          "ok": true,
+          "detail": {
+            "worstMm": 0.372386,
+            "atT": 0.1181,
+            "lines": 4
+          }
+        },
+        {
+          "name": "the plan draws every one of those lines",
+          "ok": true,
+          "detail": {
+            "drawn": 4,
+            "lines": 4
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/spline",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "spline",
+      "checks": [
+        {
+          "name": "the spline is read as straight lines, more than two",
+          "ok": true,
+          "detail": 4
+        },
+        {
+          "name": "the lines run end to end from the curve's start (0, 0) to its end (1000, 0)",
+          "ok": true,
+          "detail": {
+            "first": [
+              0,
+              0
+            ],
+            "last": [
+              1000,
+              0
+            ],
+            "ordered": true
+          }
+        },
+        {
+          "name": "everywhere along the true curve (20,001 points, computed here) the drawn lines are within the import tolerance of 1 mm",
+          "ok": true,
+          "detail": {
+            "worstMm": 0.372386,
+            "atT": 0.1181,
+            "lines": 4
+          }
+        },
+        {
+          "name": "the plan draws every one of those lines",
+          "ok": true,
+          "detail": {
+            "drawn": 4,
+            "lines": 4
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/consistency",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "consistency",
+      "checks": [
+        {
+          "name": "set up with real clicks: a layer Existing holds Wall 2 and is hidden",
+          "ok": true,
+          "detail": {
+            "id": "dadb6a4c-d1c8-45d3-96e8-a5c005712a1a",
+            "name": "Existing",
+            "visible": false,
+            "locked": false
+          }
+        },
+        {
+          "name": "the drawing set is issued with Existing hidden, and the issue keeps the layer table",
+          "ok": true,
+          "detail": 1
+        },
+        {
+          "name": "Existing is shown again since the issue",
+          "ok": true
+        },
+        {
+          "name": "the issue kept its table, so the check measures the layer: it differs, with one layer shown or hidden differently",
+          "ok": true,
+          "detail": "Issued drawings and the model The latest issued drawing set no longer matches the model. Issue \"For tender\" (design revision A, model revision 5, issued 2026-10-30) does not match the model any more (now revision 7). The sheets show 230.79 m2 of quantity lines; the model now has 230.79 m2: 0 elements changed, 0 added, 0 removed. 1 layer is shown or hidden differently. Issue a new drawing set befor"
+        },
+        {
+          "name": "set up: the layer table is taken out of the saved issue (Wall 2 keeps its layer id in it) and the page is loaded again",
+          "ok": true,
+          "detail": 1
+        },
+        {
+          "name": "the check does not say the sheets still show the model (the issued sheet left Wall 2 out; the model shows it)",
+          "ok": true,
+          "detail": "Issued drawings and the model The latest issued drawing set matches the model for what could be measured; the drawing layers were not recorded. Drawing layers were not measured: this issue froze objects on layers but not its layer table, so which of them its sheets showed is not known. Issue \"For tender\" (design revision A, issued 2026-10-30) was made at model revision 5; the model is now revision"
+        },
+        {
+          "name": "it says it matches only for what could be measured, and that the drawing layers were not recorded",
+          "ok": true,
+          "detail": "Issued drawings and the model The latest issued drawing set matches the model for what could be measured; the drawing layers were not recorded. Drawing layers were not measured: this issue froze objects on layers but not its layer table, so which of them its sheets showed is not known. Issue \"For tender\" (design revision A, issued 2026-10-30) was made at model revision 5; the model is now revision"
+        },
+        {
+          "name": "a note says the layers were not measured and why",
+          "ok": true,
+          "detail": 1
+        },
+        {
+          "name": "no layer difference is made up against a table the issue did not keep",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/consistency",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "consistency",
+      "checks": [
+        {
+          "name": "set up with real clicks: a layer Existing holds Wall 2 and is hidden",
+          "ok": true,
+          "detail": {
+            "id": "47722c38-e11d-4698-af8a-9bc6fb0af0e2",
+            "name": "Existing",
+            "visible": false,
+            "locked": false
+          }
+        },
+        {
+          "name": "the drawing set is issued with Existing hidden, and the issue keeps the layer table",
+          "ok": true,
+          "detail": 1
+        },
+        {
+          "name": "Existing is shown again since the issue",
+          "ok": true
+        },
+        {
+          "name": "the issue kept its table, so the check measures the layer: it differs, with one layer shown or hidden differently",
+          "ok": true,
+          "detail": "Issued drawings and the model The latest issued drawing set no longer matches the model. Issue \"For tender\" (design revision A, model revision 5, issued 2026-10-30) does not match the model any more (now revision 7). The sheets show 230.79 m2 of quantity lines; the model now has 230.79 m2: 0 elements changed, 0 added, 0 removed. 1 layer is shown or hidden differently. Issue a new drawing set befor"
+        },
+        {
+          "name": "set up: the layer table is taken out of the saved issue (Wall 2 keeps its layer id in it) and the page is loaded again",
+          "ok": true,
+          "detail": 1
+        },
+        {
+          "name": "the check does not say the sheets still show the model (the issued sheet left Wall 2 out; the model shows it)",
+          "ok": true,
+          "detail": "Issued drawings and the model The latest issued drawing set matches the model for what could be measured; the drawing layers were not recorded. Drawing layers were not measured: this issue froze objects on layers but not its layer table, so which of them its sheets showed is not known. Issue \"For tender\" (design revision A, issued 2026-10-30) was made at model revision 5; the model is now revision"
+        },
+        {
+          "name": "it says it matches only for what could be measured, and that the drawing layers were not recorded",
+          "ok": true,
+          "detail": "Issued drawings and the model The latest issued drawing set matches the model for what could be measured; the drawing layers were not recorded. Drawing layers were not measured: this issue froze objects on layers but not its layer table, so which of them its sheets showed is not known. Issue \"For tender\" (design revision A, issued 2026-10-30) was made at model revision 5; the model is now revision"
+        },
+        {
+          "name": "a note says the layers were not measured and why",
+          "ok": true,
+          "detail": 1
+        },
+        {
+          "name": "no layer difference is made up against a table the issue did not keep",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-10-30T14:13:32.804Z"
+}
