@@ -1,0 +1,291 @@
+{
+  "baseline": {
+    "pass": 54,
+    "fail": 0,
+    "failed": []
+  },
+  "mutations": [
+    {
+      "mutation": "the mark is not written",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 49,
+      "fail": 5,
+      "failed": [
+        "C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as a spline with its control points and tolerance; what cannot be evaluated is named",
+        "X-Ray's own polylines are written as LWPOLYLINEs carrying the mark after their vertices, with the application in the file's APPID table; its walls' outlines are not marked",
+        "a changed drawing brings X-Ray's marked polylines back as polylines: exact vertices (y turned), the closed flag, no lines for them, and the design's own outlines still as lines",
+        "a vertex moved in CAD keeps the mark: the polyline comes back with the moved vertex; repeated points are dropped as when drawing",
+        "written again from the imported drawing the polylines are marked LWPOLYLINEs with the same vertices"
+      ]
+    },
+    {
+      "mutation": "the mark is written before the vertices",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 53,
+      "fail": 1,
+      "failed": [
+        "X-Ray's own polylines are written as LWPOLYLINEs carrying the mark after their vertices, with the application in the file's APPID table; its walls' outlines are not marked"
+      ]
+    },
+    {
+      "mutation": "the application is written under another name",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 49,
+      "fail": 5,
+      "failed": [
+        "X-Ray's own polylines are written as LWPOLYLINEs carrying the mark after their vertices, with the application in the file's APPID table; its walls' outlines are not marked",
+        "a vertex moved in CAD keeps the mark: the polyline comes back with the moved vertex; repeated points are dropped as when drawing",
+        "a marked polyline is on its layer here, with the layer's hidden state, and in the file's units",
+        "a polyline far from the origin (a survey drawing) is brought back with the lines, alone or with them",
+        "written again from the imported drawing the polylines are marked LWPOLYLINEs with the same vertices"
+      ]
+    },
+    {
+      "mutation": "the string is written as another",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 49,
+      "fail": 5,
+      "failed": [
+        "X-Ray's own polylines are written as LWPOLYLINEs carrying the mark after their vertices, with the application in the file's APPID table; its walls' outlines are not marked",
+        "a vertex moved in CAD keeps the mark: the polyline comes back with the moved vertex; repeated points are dropped as when drawing",
+        "a marked polyline is on its layer here, with the layer's hidden state, and in the file's units",
+        "a polyline far from the origin (a survey drawing) is brought back with the lines, alone or with them",
+        "written again from the imported drawing the polylines are marked LWPOLYLINEs with the same vertices"
+      ]
+    },
+    {
+      "mutation": "the APPID table is written for every design",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 52,
+      "fail": 2,
+      "failed": [
+        "C-06 DXF: a design with no layer table is written exactly as it was before layers (the recorded hashes are of the earlier exporter's output)",
+        "a design with no polyline is written exactly as before: no mark, no APPID table"
+      ]
+    },
+    {
+      "mutation": "the APPID table is never written",
+      "file": "src/studio/architect/exchange.ts",
+      "pass": 53,
+      "fail": 1,
+      "failed": [
+        "X-Ray's own polylines are written as LWPOLYLINEs carrying the mark after their vertices, with the application in the file's APPID table; its walls' outlines are not marked"
+      ]
+    },
+    {
+      "mutation": "the APPID table does not register the application",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 53,
+      "fail": 1,
+      "failed": [
+        "X-Ray's own polylines are written as LWPOLYLINEs carrying the mark after their vertices, with the application in the file's APPID table; its walls' outlines are not marked"
+      ]
+    },
+    {
+      "mutation": "the application is not checked",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 53,
+      "fail": 1,
+      "failed": [
+        "the mark has to be exactly ours: another application's, another string, the string without the application, or the application without the string is read as lines"
+      ]
+    },
+    {
+      "mutation": "the string is not checked",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 53,
+      "fail": 1,
+      "failed": [
+        "the mark has to be exactly ours: another application's, another string, the string without the application, or the application without the string is read as lines"
+      ]
+    },
+    {
+      "mutation": "the application is compared without regard to case",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 53,
+      "fail": 1,
+      "failed": [
+        "the mark has to be exactly ours: another application's, another string, the string without the application, or the application without the string is read as lines"
+      ]
+    },
+    {
+      "mutation": "an unmarked LWPOLYLINE is read as a polyline",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 49,
+      "fail": 5,
+      "failed": [
+        "C-06 DXF: a file from another CAD application: layer 0 and General are the default layer, other names become layers, frozen and off are hidden, locked is locked",
+        "a changed drawing brings X-Ray's marked polylines back as polylines: exact vertices (y turned), the closed flag, no lines for them, and the design's own outlines still as lines",
+        "an LWPOLYLINE without the mark is read as separate lines, exact, whatever it is: open, closed, three vertices, a rectangle like a wall's outline",
+        "the mark has to be exactly ours: another application's, another string, the string without the application, or the application without the string is read as lines",
+        "written again from the imported drawing the polylines are marked LWPOLYLINEs with the same vertices"
+      ]
+    },
+    {
+      "mutation": "a bulge is accepted",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 53,
+      "fail": 1,
+      "failed": [
+        "a marked LWPOLYLINE that cannot be one of ours is read as it always was: bulges are skipped and named, too few distinct points or too many become lines"
+      ]
+    },
+    {
+      "mutation": "a vertex that is not a number is accepted",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 53,
+      "fail": 1,
+      "failed": [
+        "a marked LWPOLYLINE that cannot be one of ours is read as it always was: bulges are skipped and named, too few distinct points or too many become lines"
+      ]
+    },
+    {
+      "mutation": "repeated points are kept",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 52,
+      "fail": 2,
+      "failed": [
+        "a marked LWPOLYLINE that cannot be one of ours is read as it always was: bulges are skipped and named, too few distinct points or too many become lines",
+        "a vertex moved in CAD keeps the mark: the polyline comes back with the moved vertex; repeated points are dropped as when drawing"
+      ]
+    },
+    {
+      "mutation": "a closed polyline of two points is accepted",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 53,
+      "fail": 1,
+      "failed": [
+        "a marked LWPOLYLINE that cannot be one of ours is read as it always was: bulges are skipped and named, too few distinct points or too many become lines"
+      ]
+    },
+    {
+      "mutation": "a polyline of one point is accepted",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 53,
+      "fail": 1,
+      "failed": [
+        "a marked LWPOLYLINE that cannot be one of ours is read as it always was: bulges are skipped and named, too few distinct points or too many become lines"
+      ]
+    },
+    {
+      "mutation": "more points than a polyline holds are accepted",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 53,
+      "fail": 1,
+      "failed": [
+        "a marked LWPOLYLINE that cannot be one of ours is read as it always was: bulges are skipped and named, too few distinct points or too many become lines"
+      ]
+    },
+    {
+      "mutation": "the closed flag is ignored",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 51,
+      "fail": 3,
+      "failed": [
+        "a changed drawing brings X-Ray's marked polylines back as polylines: exact vertices (y turned), the closed flag, no lines for them, and the design's own outlines still as lines",
+        "a marked LWPOLYLINE that cannot be one of ours is read as it always was: bulges are skipped and named, too few distinct points or too many become lines",
+        "written again from the imported drawing the polylines are marked LWPOLYLINEs with the same vertices"
+      ]
+    },
+    {
+      "mutation": "the y of a vertex is not turned",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 48,
+      "fail": 6,
+      "failed": [
+        "C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as a spline with its control points and tolerance; what cannot be evaluated is named",
+        "a changed drawing brings X-Ray's marked polylines back as polylines: exact vertices (y turned), the closed flag, no lines for them, and the design's own outlines still as lines",
+        "a vertex moved in CAD keeps the mark: the polyline comes back with the moved vertex; repeated points are dropped as when drawing",
+        "a marked polyline is on its layer here, with the layer's hidden state, and in the file's units",
+        "a polyline far from the origin (a survey drawing) is brought back with the lines, alone or with them",
+        "written again from the imported drawing the polylines are marked LWPOLYLINEs with the same vertices"
+      ]
+    },
+    {
+      "mutation": "the file's units are not applied to vertices",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 52,
+      "fail": 2,
+      "failed": [
+        "a marked polyline is on its layer here, with the layer's hidden state, and in the file's units",
+        "a polyline far from the origin (a survey drawing) is brought back with the lines, alone or with them"
+      ]
+    },
+    {
+      "mutation": "a marked polyline is not read as one",
+      "file": "src/studio/architect/exchange.ts",
+      "pass": 48,
+      "fail": 6,
+      "failed": [
+        "C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as a spline with its control points and tolerance; what cannot be evaluated is named",
+        "a changed drawing brings X-Ray's marked polylines back as polylines: exact vertices (y turned), the closed flag, no lines for them, and the design's own outlines still as lines",
+        "a vertex moved in CAD keeps the mark: the polyline comes back with the moved vertex; repeated points are dropped as when drawing",
+        "a marked polyline is on its layer here, with the layer's hidden state, and in the file's units",
+        "a polyline far from the origin (a survey drawing) is brought back with the lines, alone or with them",
+        "written again from the imported drawing the polylines are marked LWPOLYLINEs with the same vertices"
+      ]
+    },
+    {
+      "mutation": "any entity with the mark is read as a polyline, not only an LWPOLYLINE",
+      "file": "src/studio/architect/exchange.ts",
+      "pass": 53,
+      "fail": 1,
+      "failed": [
+        "the mark is for an LWPOLYLINE only: a heavy POLYLINE that carries it is read as lines"
+      ]
+    },
+    {
+      "mutation": "a polyline is not put on its layer",
+      "file": "src/studio/architect/exchange.ts",
+      "pass": 53,
+      "fail": 1,
+      "failed": [
+        "a marked polyline is on its layer here, with the layer's hidden state, and in the file's units"
+      ]
+    },
+    {
+      "mutation": "a file with only polylines is refused as having no geometry",
+      "file": "src/studio/architect/exchange.ts",
+      "pass": 51,
+      "fail": 3,
+      "failed": [
+        "a vertex moved in CAD keeps the mark: the polyline comes back with the moved vertex; repeated points are dropped as when drawing",
+        "a marked polyline is on its layer here, with the layer's hidden state, and in the file's units",
+        "a polyline far from the origin (a survey drawing) is brought back with the lines, alone or with them"
+      ]
+    },
+    {
+      "mutation": "a polyline far from the origin is not moved with the drawing",
+      "file": "src/studio/architect/exchange.ts",
+      "pass": 53,
+      "fail": 1,
+      "failed": [
+        "a polyline far from the origin (a survey drawing) is brought back with the lines, alone or with them"
+      ]
+    },
+    {
+      "mutation": "a polyline's points are not counted in how far a drawing lies",
+      "file": "src/studio/architect/exchange.ts",
+      "pass": 53,
+      "fail": 1,
+      "failed": [
+        "a polyline far from the origin (a survey drawing) is brought back with the lines, alone or with them"
+      ]
+    },
+    {
+      "mutation": "the notice that polylines were read is not said",
+      "file": "src/studio/architect/exchange.ts",
+      "pass": 53,
+      "fail": 1,
+      "failed": [
+        "a changed drawing brings X-Ray's marked polylines back as polylines: exact vertices (y turned), the closed flag, no lines for them, and the design's own outlines still as lines"
+      ]
+    }
+  ],
+  "restored": {
+    "pass": 54,
+    "fail": 0,
+    "failed": []
+  },
+  "allRed": true
+}

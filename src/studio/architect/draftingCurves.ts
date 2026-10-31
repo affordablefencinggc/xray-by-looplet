@@ -158,7 +158,7 @@ export function curveOf(p: ArchitectProject, id: string | null | undefined): Cur
 
 const newId = () => globalThis.crypto.randomUUID();
 /** The points with a repeat of the point before it taken out (a double click puts the same point twice). */
-const withoutRepeats = (points: readonly Point[]): Point[] => points.filter((p, i) => i === 0 || dist(p, points[i - 1]!) > 0.001).map((p) => [p[0], p[1]] as Point);
+export const withoutRepeats = (points: readonly Point[]): Point[] => points.filter((p, i) => i === 0 || dist(p, points[i - 1]!) > 0.001).map((p) => [p[0], p[1]] as Point);
 const bad = (n: number) => !Number.isFinite(n) || Math.abs(n) > 1e6;
 
 export function addPolyline(p: ArchitectProject, levelId: string, points: readonly Point[], closed: boolean, makeId: () => string = newId): { draft: ArchitectProject; id: string } {

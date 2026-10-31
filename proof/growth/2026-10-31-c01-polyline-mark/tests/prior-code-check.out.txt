@@ -1,0 +1,10 @@
+previous dxfCurves.ts, exchange.ts and draftingCurves.ts (HEAD~1) with the new suite and the updated draftingCurves test:
+not ok 11 - C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as a spline with its control points and tolerance; what cannot be evaluated is named
+not ok 14 - X-Ray's own polylines are written as LWPOLYLINEs carrying the mark after their vertices, with the application in the file's APPID table; its walls' outlines are not marked
+not ok 16 - a changed drawing brings X-Ray's marked polylines back as polylines: exact vertices (y turned), the closed flag, no lines for them, and the design's own outlines still as lines
+not ok 21 - a vertex moved in CAD keeps the mark: the polyline comes back with the moved vertex; repeated points are dropped as when drawing
+not ok 22 - a marked polyline is on its layer here, with the layer's hidden state, and in the file's units
+not ok 23 - a polyline far from the origin (a survey drawing) is brought back with the lines, alone or with them
+not ok 24 - written again from the imported drawing the polylines are marked LWPOLYLINEs with the same vertices
+# pass 17
+# fail 7

@@ -288,15 +288,18 @@ test("C-01 and C-02: a changed drawing reads a polyline as its separate lines, e
   const back = await importDxf(edited, "j");
   assert.equal(back.parametric, false);
   const q = back.project;
-  assert.equal(q.polylines, undefined, "a polyline is still read as its lines");
+  // C-01: the polyline is one X-Ray wrote (it carries the mark), so it comes back as a polyline with its exact vertices; one without the mark is read as lines (dxfPolylineMark.test.ts).
+  assert.equal(q.polylines?.length, 1);
+  assert.deepEqual(q.polylines![0]!.points, [[1000, 1000], [4000, 1000], [4000, 3000]]);
+  assert.equal(q.polylines![0]!.closed, false);
   const key = (a: Point, b: Point) => `${a[0] + 0},${a[1] + 0}>${b[0] + 0},${b[1] + 0}`;
   const lines = new Set(q.lines.map((x) => key(x.a, x.b)));
-  assert.ok(lines.has(key([1000, 1000], [4000, 1000])) && lines.has(key([4000, 1000], [4000, 3000])), "the polyline's segments, exact");
-  // C-02: the spline is X-Ray's own form, so it comes back as a spline: its control points and tolerance, and no pieces of it among the lines (only the polyline's two segments, the section line A-A and the line added in CAD).
+  assert.ok(!lines.has(key([1000, 1000], [4000, 1000])) && !lines.has(key([4000, 1000], [4000, 3000])), "and none of its segments is a line");
+  // C-02: the spline is X-Ray's own form, so it comes back as a spline: its control points and tolerance, and no pieces of it among the lines (only the section line A-A and the line added in CAD).
   assert.equal(q.splines?.length, 1);
   q.splines![0]!.controlPoints.forEach((c, i) => assert.ok(Math.abs(c[0] - WAVE[i]![0]) < 1e-6 && Math.abs(c[1] - WAVE[i]![1]) < 1e-6, `control point ${i}`));
   assert.equal(q.splines![0]!.tolerance, 0.25);
-  const known = new Set([key([1000, 1000], [4000, 1000]), key([4000, 1000], [4000, 3000]), key(p.section.a, p.section.b), key([100, -100], [200, -100])]);
+  const known = new Set([key(p.section.a, p.section.b), key([100, -100], [200, -100])]);
   assert.deepEqual(q.lines.filter((x) => !known.has(key(x.a, x.b))), [], "nothing of the curve is left as pieces");
   assert.ok(back.warnings.some((w) => /Splines in X-Ray's own form.*read as splines with their control points/.test(w)));
   // What cannot be evaluated is named and left out.

@@ -1,4 +1,4 @@
-import { MAX_SPLINE_POINTS, MAX_SPLINE_TOLERANCE, MIN_SPLINE_POINTS, MIN_SPLINE_TOLERANCE, SPLINE_DEGREE, clampedKnots, flattenBSpline } from "./draftingCurves.ts";
+import { MAX_POLYLINE_POINTS, MAX_SPLINE_POINTS, MAX_SPLINE_TOLERANCE, MIN_POLYLINE_POINTS, MIN_SPLINE_POINTS, MIN_SPLINE_TOLERANCE, SPLINE_DEGREE, clampedKnots, flattenBSpline, withoutRepeats } from "./draftingCurves.ts";
 import type { Shift } from "./dxfOrigins.ts";
 import type { ArchitectProject, Point } from "./model.ts";
 
@@ -7,10 +7,37 @@ import type { ArchitectProject, Point } from "./model.ts";
  *
  * Out: a polyline is one LWPOLYLINE with its vertices exact (open or closed); a spline is one SPLINE of degree 3 with its control points, its clamped uniform knots and its tolerance (as the
  * entity's fit tolerance, group 44), so a CAD reader draws the true curve and X-Ray gets the control points back from a drawing it wrote and that has not changed.
- * In: a polyline is read as separate lines, as it always was. A SPLINE in X-Ray's own form (a cubic with clamped uniform knots, 4 to 200 control points) is read as a spline object with its control points and
+ * In: an LWPOLYLINE that carries X-Ray's mark (below) is read as a polyline object; any other polyline is read as separate lines, as it always was. A SPLINE in X-Ray's own form (a cubic with clamped uniform knots, 4 to 200 control points) is read as a spline object with its control points and
  * tolerance, so a drawing changed elsewhere keeps the curve; any other SPLINE is read as straight segments within one millimetre of the curve, and one that cannot be evaluated (weights, fit points only,
  * knots that do not fit) is named and left out.
  */
+
+/**
+ * The mark on an LWPOLYLINE X-Ray writes for one of its own polylines: extended data of the application XRAY (group 1001) holding the string "polyline" (group 1000), after the vertices. A walls' outline and
+ * every LWPOLYLINE another program writes carry none, so only the marked ones are read back as polyline objects.
+ */
+export const POLYLINE_APPLICATION = "XRAY", POLYLINE_MARK = "polyline";
+
+/** The APPID table that registers the application, for a strict reader; nothing when the design has no polyline, so such a file is exactly what it was. */
+export function polylineAppIdTable(p: ArchitectProject): string[] {
+  if (!p.polylines?.length) return [];
+  return ["0", "TABLE", "2", "APPID", "100", "AcDbSymbolTable", "70", "1", "0", "APPID", "100", "AcDbSymbolTableRecord", "100", "AcDbRegAppTableRecord", "2", POLYLINE_APPLICATION, "70", "0", "0", "ENDTAB"];
+}
+
+type ParsedPolyline = { vertices?: { x: number; y: number; bulge?: number }[]; shape?: boolean; extendedData?: { applicationName?: string; customStrings?: string[] } };
+/**
+ * A polyline object from an LWPOLYLINE that carries the mark (see POLYLINE_MARK), or null: an unmarked one, one with a bulge (read as it always was), and one that cannot be a polyline (fewer than two different
+ * points, three for a closed one, more than a polyline holds, a point that is not a number) are read as lines by the caller.
+ */
+export function readPolylineObject(e: ParsedPolyline, factor: number): { points: Point[]; closed: boolean } | null {
+  const x = e.extendedData;
+  if (x?.applicationName !== POLYLINE_APPLICATION || !x.customStrings?.includes(POLYLINE_MARK)) return null;
+  const vertices = e.vertices ?? [];
+  if (vertices.some((v) => v.bulge) || vertices.some((v) => !Number.isFinite(v.x) || !Number.isFinite(v.y))) return null;
+  const points = withoutRepeats(vertices.map((v): Point => [v.x * factor, -v.y * factor])), closed = Boolean(e.shape);
+  if (points.length < (closed ? 3 : MIN_POLYLINE_POINTS) || points.length > MAX_POLYLINE_POINTS) return null;
+  return { points, closed };
+}
 
 /** The entities of every polyline and spline of the design, as group code and value rows for the file's ENTITIES section. */
 export function curveEntities(p: ArchitectProject, layerFor: (id: string, level: { name: string }) => string, shift: Shift): string[] {
@@ -20,6 +47,7 @@ export function curveEntities(p: ArchitectProject, layerFor: (id: string, level:
     const l = level(e.levelId);
     put(0, "LWPOLYLINE", 100, "AcDbEntity", 8, layerFor(e.id, l), 100, "AcDbPolyline", 90, e.points.length, 70, e.closed ? 1 : 0, 38, shift.dz + l.elevation);
     for (const pt of e.points) put(10, shift.dx + pt[0], 20, shift.dy - pt[1]);
+    put(1001, POLYLINE_APPLICATION, 1000, POLYLINE_MARK);
   }
   for (const e of p.splines ?? []) {
     const l = level(e.levelId), knots = clampedKnots(e.controlPoints.length);
