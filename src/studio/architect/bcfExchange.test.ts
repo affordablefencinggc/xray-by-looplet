@@ -1,0 +1,225 @@
+import assert from "node:assert/strict";
+import { Buffer } from "node:buffer";
+import { test } from "node:test";
+import { strToU8, unzipSync, zipSync } from "fflate";
+import { demonstration } from "./model.ts";
+import { exportIfc, ifcGlobalId } from "./ifc.ts";
+import {
+  addBcfComment,
+  createBcfIssue,
+  exportBcf21,
+  importBcf21,
+  loadBcfIssues,
+  mergeBcfIssues,
+  saveBcfIssues,
+} from "./bcfExchange.ts";
+
+const TOPIC_GUID = "9a21d0bf-80ef-4c56-9c5a-12aebfd2c001";
+const VIEWPOINT_GUID = "43c11d32-76c8-4788-b8e1-1d7f403c2011";
+const COMMENT_GUID = "a3c11d32-76c8-4788-b8e1-1d7f403c2022";
+
+class MemoryStorage {
+  readonly values = new Map<string, string>();
+  getItem(key: string) { return this.values.get(key) ?? null; }
+  setItem(key: string, value: string) { this.values.set(key, value); }
+}
+
+test("BCF component GUIDs are the same stable IFC GlobalIds written by the IFC export", () => {
+  const project = demonstration("bcf-guid-match"),
+    wall = project.walls[0],
+    globalId = ifcGlobalId(wall.id),
+    ifc = exportIfc(project);
+  assert.match(globalId, /^[0-9A-Za-z_$]{22}$/);
+  assert.ok(ifc.includes(`IFCWALL('${globalId}'`), "BCF uses the wall's exported IFC GlobalId");
+  assert.ok(ifc.includes(`IFCPROJECT('${ifcGlobalId(project.id)}'`), "BCF header can reference the exported IFC project");
+});
+
+test("BCF issues persist in a project-scoped store and survive a BCF 2.1 package round trip", () => {
+  const project = demonstration("bcf-roundtrip"),
+    wall = project.walls[0],
+    viewpointGuid = VIEWPOINT_GUID,
+    foreignIfcGuid = "AAAAAAAAAAAAAAAAAAAAAA",
+    issue = createBcfIssue(project, {
+      guid: TOPIC_GUID,
+      viewpointGuid,
+      title: "Opening clearance & coordination",
+      description: "Review this door with the adjacent wall; retain Ω notes.",
+      topicType: "Issue",
+      topicStatus: "Open",
+      createdAt: "2026-10-30T08:00:00.000Z",
+      createdBy: "X-Ray reviewer",
+      componentRefs: [
+        { ifcGuid: ifcGlobalId(wall.id), elementId: wall.id, label: wall.name },
+        { ifcGuid: foreignIfcGuid, elementId: null, label: "External IFC part" },
+      ],
+    }),
+    withComment = addBcfComment(issue, {
+      guid: COMMENT_GUID,
+      date: "2026-10-30T08:02:00.000Z",
+      author: "X-Ray reviewer",
+      text: "Keep the opening clear & compare it with the IFC element.",
+      viewpointGuid,
+    }),
+    storage = new MemoryStorage();
+
+  saveBcfIssues(project.id, [withComment], storage);
+  assert.deepEqual(loadBcfIssues(project.id, storage), [withComment]);
+  assert.deepEqual(loadBcfIssues("another-project", storage), []);
+
+  const rootFile = { path: "project.bcfp", base64: Buffer.from("<Project ProjectId=\"test\"><Name>Coordination</Name></Project>").toString("base64") },
+    archive = exportBcf21(project, loadBcfIssues(project.id, storage), [rootFile]),
+    files = unzipSync(archive),
+    markupPath = `${TOPIC_GUID}/markup.bcf`,
+    viewpointPath = `${TOPIC_GUID}/viewpoint.bcfv`;
+  assert.ok(files["bcf.version"]);
+  assert.ok(files[`${TOPIC_GUID}/`], "BCF topic folders are explicit ZIP directory entries");
+  assert.ok(files[markupPath]);
+  assert.ok(files[viewpointPath]);
+  assert.match(new TextDecoder().decode(files["bcf.version"]), /VersionId="2\.1"/);
+  const viewpointXml = new TextDecoder().decode(files[viewpointPath]),
+    scale = Number(/<ViewToWorldScale>([^<]+)<\/ViewToWorldScale>/.exec(viewpointXml)?.[1]),
+    cameraX = Number(/<CameraViewPoint><X>([^<]+)<\/X>/.exec(viewpointXml)?.[1]);
+  assert.equal(scale, 9.9, "the 9,000 mm demonstration width becomes a 9.9 m view scale");
+  assert.equal(cameraX, 4.5, "the camera center converts millimetres to metres");
+
+  const importedPackage = importBcf21(archive, project),
+    imported = importedPackage.issues;
+  assert.equal(imported.length, 1);
+  assert.equal(imported[0].guid, TOPIC_GUID);
+  assert.equal(imported[0].title, issue.title);
+  assert.equal(imported[0].description, issue.description);
+  assert.equal(imported[0].comments[0].text, withComment.comments[0].text);
+  assert.equal(imported[0].comments[0].author, "X-Ray reviewer");
+  assert.equal(imported[0].comments[0].viewpointGuid, VIEWPOINT_GUID);
+  assert.equal(imported[0].componentRefs[0].ifcGuid, ifcGlobalId(wall.id));
+  assert.equal(imported[0].componentRefs[0].elementId, wall.id, "the BCF part maps back to the current design by IFC GlobalId");
+  assert.equal(imported[0].componentRefs[1].ifcGuid, foreignIfcGuid, "unmatched IFC references remain in the issue record");
+  assert.equal(imported[0].componentRefs[1].elementId, null);
+  assert.deepEqual(imported[0].viewpoints[0].componentGuids, [ifcGlobalId(wall.id), foreignIfcGuid]);
+  assert.deepEqual(importedPackage.rootFiles, [rootFile]);
+
+  const exportedAgain = exportBcf21(project, imported, importedPackage.rootFiles),
+    importedAgainPackage = importBcf21(exportedAgain, project),
+    importedAgain = importedAgainPackage.issues;
+  assert.equal(importedAgain[0].comments.length, 1);
+  assert.equal(importedAgain[0].comments[0].text, withComment.comments[0].text);
+  assert.equal(importedAgain[0].componentRefs[0].elementId, wall.id);
+  assert.deepEqual(importedAgainPackage.rootFiles, [rootFile]);
+});
+
+test("adding a discussion comment to an imported topic retains its earlier comments and viewpoint", () => {
+  const project = demonstration("bcf-comment-roundtrip"),
+    wall = project.walls[0],
+    issue = createBcfIssue(project, {
+      guid: TOPIC_GUID,
+      viewpointGuid: VIEWPOINT_GUID,
+      title: "Wall review",
+      description: "Check the wall reference.",
+      topicType: "Issue",
+      topicStatus: "Open",
+      createdAt: "2026-10-30T08:00:00.000Z",
+      createdBy: "Designer",
+      componentRefs: [{ ifcGuid: ifcGlobalId(wall.id), elementId: wall.id, label: wall.name }],
+    }),
+    firstComment = addBcfComment(issue, {
+      guid: COMMENT_GUID,
+      date: "2026-10-30T08:02:00.000Z",
+      author: "Designer",
+      text: "Original discussion item.",
+      viewpointGuid: VIEWPOINT_GUID,
+    }),
+    imported = importBcf21(exportBcf21(project, [firstComment]), project).issues[0],
+    updated = addBcfComment(imported, {
+      guid: "b3c11d32-76c8-4788-b8e1-1d7f403c2033",
+      date: "2026-10-30T08:04:00.000Z",
+      author: "Reviewer",
+      text: "Follow-up discussion.",
+      viewpointGuid: VIEWPOINT_GUID,
+    }),
+    roundTripped = importBcf21(exportBcf21(project, [updated]), project).issues[0];
+  assert.deepEqual(roundTripped.comments.map(({ text }) => text), ["Original discussion item.", "Follow-up discussion."]);
+  assert.equal(roundTripped.viewpoints[0].guid, VIEWPOINT_GUID);
+  assert.equal(roundTripped.componentRefs[0].ifcGuid, ifcGlobalId(wall.id));
+});
+
+test("merging an updated BCF topic preserves existing fields and adds a distinct viewpoint and comment", () => {
+  const project = demonstration("bcf-merge-topic"),
+    wall = project.walls[0],
+    first = createBcfIssue(project, {
+      guid: TOPIC_GUID,
+      viewpointGuid: VIEWPOINT_GUID,
+      title: "Original title",
+      description: "Keep the original topic text.",
+      createdAt: "2026-10-30T08:00:00.000Z",
+      createdBy: "Designer",
+      componentRefs: [{ ifcGuid: ifcGlobalId(wall.id), elementId: wall.id, label: wall.name }],
+    }),
+    firstComment = addBcfComment(first, {
+      guid: COMMENT_GUID,
+      date: "2026-10-30T08:02:00.000Z",
+      author: "Designer",
+      text: "Original comment.",
+      viewpointGuid: VIEWPOINT_GUID,
+    }),
+    existing = importBcf21(exportBcf21(project, [firstComment]), project).issues[0],
+    secondViewGuid = "c3c11d32-76c8-4788-b8e1-1d7f403c2044",
+    incoming = createBcfIssue(project, {
+      guid: TOPIC_GUID,
+      viewpointGuid: secondViewGuid,
+      title: "Changed title from another export",
+      description: "Replacement text must not overwrite the saved topic.",
+      createdAt: "2026-10-30T08:03:00.000Z",
+      createdBy: "Other author",
+      componentRefs: [{ ifcGuid: ifcGlobalId(wall.id), elementId: wall.id, label: wall.name }],
+    }),
+    incomingComment = addBcfComment(incoming, {
+      guid: "d4c11d32-76c8-4788-b8e1-1d7f403c2055",
+      date: "2026-10-30T08:04:00.000Z",
+      author: "Reviewer",
+      text: "Added comment.",
+      viewpointGuid: secondViewGuid,
+    }),
+    merged = mergeBcfIssues([existing], [incomingComment])[0];
+
+  assert.equal(merged.title, "Original title");
+  assert.equal(merged.description, "Keep the original topic text.");
+  assert.deepEqual(merged.comments.map(({ text }) => text), ["Original comment.", "Added comment."]);
+  assert.equal(merged.viewpoints.length, 2);
+  assert.equal(new Set(merged.viewpoints.map((view) => view.fileName.toLowerCase())).size, 2);
+  const mergedArchive = exportBcf21(project, [merged]),
+    mergedMarkup = new TextDecoder().decode(unzipSync(mergedArchive)[`${TOPIC_GUID}/markup.bcf`]),
+    reread = importBcf21(mergedArchive, project).issues[0];
+  assert.equal(reread.title, "Original title");
+  assert.deepEqual(reread.comments.map(({ text }) => text), ["Original comment.", "Added comment."]);
+  assert.deepEqual(reread.viewpoints.map(({ guid }) => guid), [VIEWPOINT_GUID, secondViewGuid]);
+  assert.deepEqual([...mergedMarkup.matchAll(/<Index>(\d+)<\/Index>/g)].map((match) => Number(match[1])), [0, 1]);
+});
+
+test("BCF import rejects unsupported versions and leaves existing project issues untouched", () => {
+  const project = demonstration("bcf-unsupported-version"),
+    storage = new MemoryStorage(),
+    existing = createBcfIssue(project, {
+      guid: TOPIC_GUID,
+      viewpointGuid: VIEWPOINT_GUID,
+      title: "Existing issue",
+      description: "Keep me.",
+      topicType: "Issue",
+      topicStatus: "Open",
+      createdAt: "2026-10-30T08:00:00.000Z",
+      createdBy: "Designer",
+      componentRefs: [],
+    }),
+    unsupported = zipSync({
+      "bcf.version": strToU8('<?xml version="1.0"?><Version VersionId="3.0"/>'),
+    });
+  saveBcfIssues(project.id, [existing], storage);
+  assert.throws(() => importBcf21(unsupported, project), /BCF 2\.1/);
+  const unsafePath = zipSync({ "../outside.txt": strToU8("no") });
+  assert.throws(() => importBcf21(unsafePath, project), /unsafe file path/);
+  assert.throws(() => importBcf21(new Uint8Array(22), project), /no end record/);
+  const entityDeclaration = zipSync({
+    "bcf.version": strToU8('<!DOCTYPE Version [<!ENTITY x "expanded">]><Version VersionId="2.1"/>'),
+  });
+  assert.throws(() => importBcf21(entityDeclaration, project), /declares entities/);
+  assert.deepEqual(loadBcfIssues(project.id, storage), [existing]);
+});

@@ -1,0 +1,47 @@
+  FAIL it holds one spline with the same six control points and tolerance 0.25
+  FAIL none of the curve is left as pieces: no line lies in the spline's place, and the line added in CAD is there (the design's own outlines come in as reference lines as before): {"pieces":77,"lines":324}
+  FAIL the import says X-Ray's own splines were read with their control points: "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Splines were read as straight segments withi"
+  FAIL the plan draws the spline
+  FAIL the scenario ran to its end (locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.)
+RED  desktop-1280x800/own (a spline of X-Ray's own form is read as pieces (the old rule)): 4/9 checks held
+       - it holds one spline with the same six control points and tolerance 0.25
+       - none of the curve is left as pieces: no line lies in the spline's place, and the line added in CAD is there (the design's own outlines come in as reference lines as before)
+       - the import says X-Ray's own splines were read with their control points
+       - the plan draws the spline
+       - the scenario ran to its end (locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.)
+  FAIL it holds one spline with the same six control points and tolerance 0.25
+  FAIL none of the curve is left as pieces: no line lies in the spline's place, and the line added in CAD is there (the design's own outlines come in as reference lines as before): {"pieces":77,"lines":324}
+  FAIL the import says X-Ray's own splines were read with their control points: "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Splines were read as straight segments withi"
+  FAIL the plan draws the spline
+  FAIL the scenario ran to its end (locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.)
+RED  tablet-834x1112/own (a spline of X-Ray's own form is read as pieces (the old rule)): 4/9 checks held
+       - it holds one spline with the same six control points and tolerance 0.25
+       - none of the curve is left as pieces: no line lies in the spline's place, and the line added in CAD is there (the design's own outlines come in as reference lines as before)
+       - the import says X-Ray's own splines were read with their control points
+       - the plan draws the spline
+       - the scenario ran to its end (locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.)
+  FAIL it holds one spline with the same six control points and tolerance 0.25: {"n":1,"points":[[12000,2500],[13000,1700],[14300,2900],[15700,1800],[17100,2800],[18500,2000]],"tolerance":1}
+  FAIL written again, ezdxf reads one SPLINE with the same control points, knots and tolerance as the first export: {"audit":0,"n":1}
+RED  desktop-1280x800/own (the tolerance is not read from the file): 8/10 checks held
+       - it holds one spline with the same six control points and tolerance 0.25
+       - written again, ezdxf reads one SPLINE with the same control points, knots and tolerance as the first export
+  FAIL it holds one spline with the same six control points and tolerance 0.25: {"n":1,"points":[[12000,2500],[13000,1700],[14300,2900],[15700,1800],[17100,2800],[18500,2000]],"tolerance":1}
+  FAIL written again, ezdxf reads one SPLINE with the same control points, knots and tolerance as the first export: {"audit":0,"n":1}
+RED  tablet-834x1112/own (the tolerance is not read from the file): 8/10 checks held
+       - it holds one spline with the same six control points and tolerance 0.25
+       - written again, ezdxf reads one SPLINE with the same control points, knots and tolerance as the first export
+  FAIL a spline of another form is not made a spline object: 1
+  FAIL it is read as straight pieces, end to end: 0
+  FAIL and the import says so: "Splines in X-Ray's own form (a cubic with clamped uniform knots) were read as splines with their control points. External CAD vectors are references, not inferred wall assemblies."
+RED  desktop-1280x800/foreign (uneven knots are accepted as X-Ray's form): 2/5 checks held
+       - a spline of another form is not made a spline object
+       - it is read as straight pieces, end to end
+       - and the import says so
+  FAIL a spline of another form is not made a spline object: 1
+  FAIL it is read as straight pieces, end to end: 0
+  FAIL and the import says so: "Splines in X-Ray's own form (a cubic with clamped uniform knots) were read as splines with their control points. External CAD vectors are references, not inferred wall assemblies."
+RED  tablet-834x1112/foreign (uneven knots are accepted as X-Ray's form): 2/5 checks held
+       - a spline of another form is not made a spline object
+       - it is read as straight pieces, end to end
+       - and the import says so
+every break was caught

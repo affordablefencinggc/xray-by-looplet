@@ -1,0 +1,398 @@
+{
+  "schema": "xray.d12-undo-move.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-10-31T01:36:30.311Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "e4e440d1d218ef6f8fe091b15b3eff860f57b581",
+    "subject": "fix(D-12): the one-time move of older cross-sheet references into the design is remembered for the project, so Undoing it does not bring them back at the next reload",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/undoMove",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "undoMove",
+          "checks": [
+            {
+              "name": "set up: the design has two sheets and no list of references of its own",
+              "ok": true,
+              "detail": 2
+            },
+            {
+              "name": "the reference saved in the browser before is copied into the design when the sheets are opened",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "legacy-1",
+                  "label": "Old detail",
+                  "fromSheetId": "legacy-sheet",
+                  "toSheetId": "dd9e79b5-4908-48d4-8608-f134c7716c1b",
+                  "toIssueId": null,
+                  "createdAt": "2026-10-01T00:00:00.000Z"
+                }
+              ]
+            },
+            {
+              "name": "the panel says it was moved",
+              "ok": true
+            },
+            {
+              "name": "Undo names the step as a change of cross-sheet references",
+              "ok": true,
+              "detail": "Undo: change cross-sheet references"
+            },
+            {
+              "name": "Undo takes the reference out of the design",
+              "ok": true
+            },
+            {
+              "name": "after a reload the reference is not copied in again: the design stays as Undo left it",
+              "ok": true
+            },
+            {
+              "name": "on the sheet the reference was from, A-101, the section lists none, says 'No references from this sheet yet' and says nothing was moved",
+              "ok": true,
+              "detail": "Cross-sheet references References from A-101 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) "
+            },
+            {
+              "name": "the old record is exactly as it was, and the move is remembered for this project only",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/undoMove",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "undoMove",
+          "checks": [
+            {
+              "name": "set up: the design has two sheets and no list of references of its own",
+              "ok": true,
+              "detail": 2
+            },
+            {
+              "name": "the reference saved in the browser before is copied into the design when the sheets are opened",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "legacy-1",
+                  "label": "Old detail",
+                  "fromSheetId": "legacy-sheet",
+                  "toSheetId": "dcc10ffa-1879-43bd-8aca-52092c03ad86",
+                  "toIssueId": null,
+                  "createdAt": "2026-10-01T00:00:00.000Z"
+                }
+              ]
+            },
+            {
+              "name": "the panel says it was moved",
+              "ok": true
+            },
+            {
+              "name": "Undo names the step as a change of cross-sheet references",
+              "ok": true,
+              "detail": "Undo: change cross-sheet references"
+            },
+            {
+              "name": "Undo takes the reference out of the design",
+              "ok": true
+            },
+            {
+              "name": "after a reload the reference is not copied in again: the design stays as Undo left it",
+              "ok": true
+            },
+            {
+              "name": "on the sheet the reference was from, A-101, the section lists none, says 'No references from this sheet yet' and says nothing was moved",
+              "ok": true,
+              "detail": "Cross-sheet references References from A-101 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) "
+            },
+            {
+              "name": "the old record is exactly as it was, and the move is remembered for this project only",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the Cross-sheet references section after the move was undone and the page reloaded: no reference is listed and no notice, although the old record is still in the browser",
+      "file": "runs/desktop-1280x800/01-after-undo-and-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 79988,
+      "sha256": "95be33f85f30d1a61f19cea904ce0287945c4109b9ce5104e5fea1657f3f379c"
+    },
+    {
+      "kind": "the Cross-sheet references section after the move was undone and the page reloaded: no reference is listed and no notice, although the old record is still in the browser",
+      "file": "runs/tablet-834x1112/01-after-undo-and-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 95056,
+      "sha256": "55e100c987d5314d7c51c0838a31795ce8237489e55a5c27904ccfb6a7706368"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/undoMove",
+      "name": "set up: the design has two sheets and no list of references of its own",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "run": "desktop-1280x800/undoMove",
+      "name": "the reference saved in the browser before is copied into the design when the sheets are opened",
+      "ok": true,
+      "detail": [
+        {
+          "id": "legacy-1",
+          "label": "Old detail",
+          "fromSheetId": "legacy-sheet",
+          "toSheetId": "dd9e79b5-4908-48d4-8608-f134c7716c1b",
+          "toIssueId": null,
+          "createdAt": "2026-10-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800/undoMove",
+      "name": "the panel says it was moved",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/undoMove",
+      "name": "Undo names the step as a change of cross-sheet references",
+      "ok": true,
+      "detail": "Undo: change cross-sheet references"
+    },
+    {
+      "run": "desktop-1280x800/undoMove",
+      "name": "Undo takes the reference out of the design",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/undoMove",
+      "name": "after a reload the reference is not copied in again: the design stays as Undo left it",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/undoMove",
+      "name": "on the sheet the reference was from, A-101, the section lists none, says 'No references from this sheet yet' and says nothing was moved",
+      "ok": true,
+      "detail": "Cross-sheet references References from A-101 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) "
+    },
+    {
+      "run": "desktop-1280x800/undoMove",
+      "name": "the old record is exactly as it was, and the move is remembered for this project only",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/undoMove",
+      "name": "set up: the design has two sheets and no list of references of its own",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "run": "tablet-834x1112/undoMove",
+      "name": "the reference saved in the browser before is copied into the design when the sheets are opened",
+      "ok": true,
+      "detail": [
+        {
+          "id": "legacy-1",
+          "label": "Old detail",
+          "fromSheetId": "legacy-sheet",
+          "toSheetId": "dcc10ffa-1879-43bd-8aca-52092c03ad86",
+          "toIssueId": null,
+          "createdAt": "2026-10-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112/undoMove",
+      "name": "the panel says it was moved",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/undoMove",
+      "name": "Undo names the step as a change of cross-sheet references",
+      "ok": true,
+      "detail": "Undo: change cross-sheet references"
+    },
+    {
+      "run": "tablet-834x1112/undoMove",
+      "name": "Undo takes the reference out of the design",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/undoMove",
+      "name": "after a reload the reference is not copied in again: the design stays as Undo left it",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/undoMove",
+      "name": "on the sheet the reference was from, A-101, the section lists none, says 'No references from this sheet yet' and says nothing was moved",
+      "ok": true,
+      "detail": "Cross-sheet references References from A-101 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) "
+    },
+    {
+      "run": "tablet-834x1112/undoMove",
+      "name": "the old record is exactly as it was, and the move is remembered for this project only",
+      "ok": true
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/undoMove",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "undoMove",
+      "checks": [
+        {
+          "name": "set up: the design has two sheets and no list of references of its own",
+          "ok": true,
+          "detail": 2
+        },
+        {
+          "name": "the reference saved in the browser before is copied into the design when the sheets are opened",
+          "ok": true,
+          "detail": [
+            {
+              "id": "legacy-1",
+              "label": "Old detail",
+              "fromSheetId": "legacy-sheet",
+              "toSheetId": "dd9e79b5-4908-48d4-8608-f134c7716c1b",
+              "toIssueId": null,
+              "createdAt": "2026-10-01T00:00:00.000Z"
+            }
+          ]
+        },
+        {
+          "name": "the panel says it was moved",
+          "ok": true
+        },
+        {
+          "name": "Undo names the step as a change of cross-sheet references",
+          "ok": true,
+          "detail": "Undo: change cross-sheet references"
+        },
+        {
+          "name": "Undo takes the reference out of the design",
+          "ok": true
+        },
+        {
+          "name": "after a reload the reference is not copied in again: the design stays as Undo left it",
+          "ok": true
+        },
+        {
+          "name": "on the sheet the reference was from, A-101, the section lists none, says 'No references from this sheet yet' and says nothing was moved",
+          "ok": true,
+          "detail": "Cross-sheet references References from A-101 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) "
+        },
+        {
+          "name": "the old record is exactly as it was, and the move is remembered for this project only",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/undoMove",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "undoMove",
+      "checks": [
+        {
+          "name": "set up: the design has two sheets and no list of references of its own",
+          "ok": true,
+          "detail": 2
+        },
+        {
+          "name": "the reference saved in the browser before is copied into the design when the sheets are opened",
+          "ok": true,
+          "detail": [
+            {
+              "id": "legacy-1",
+              "label": "Old detail",
+              "fromSheetId": "legacy-sheet",
+              "toSheetId": "dcc10ffa-1879-43bd-8aca-52092c03ad86",
+              "toIssueId": null,
+              "createdAt": "2026-10-01T00:00:00.000Z"
+            }
+          ]
+        },
+        {
+          "name": "the panel says it was moved",
+          "ok": true
+        },
+        {
+          "name": "Undo names the step as a change of cross-sheet references",
+          "ok": true,
+          "detail": "Undo: change cross-sheet references"
+        },
+        {
+          "name": "Undo takes the reference out of the design",
+          "ok": true
+        },
+        {
+          "name": "after a reload the reference is not copied in again: the design stays as Undo left it",
+          "ok": true
+        },
+        {
+          "name": "on the sheet the reference was from, A-101, the section lists none, says 'No references from this sheet yet' and says nothing was moved",
+          "ok": true,
+          "detail": "Cross-sheet references References from A-101 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) "
+        },
+        {
+          "name": "the old record is exactly as it was, and the move is remembered for this project only",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-10-31T01:37:41.172Z"
+}

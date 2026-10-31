@@ -4,7 +4,7 @@ import { primitives } from "./drawing.ts";
 import { DEFAULT_LAYER_ID, layerIndex } from "./drawingLayers.ts";
 import { dxfLayerNames, dxfLayerTable, importedLayers, readDxfLayerTable, withEveryLayerShown } from "./dxfLayers.ts";
 import { dxfShift, localOriginsFromUcs, readDxfUcsTable, rebaseFor, ucsTable } from "./dxfOrigins.ts";
-import { curveEntities, readSpline } from "./dxfCurves.ts";
+import { curveEntities, polylineAppIdTable, readPolylineObject, readSpline, readSplineObject, readSplineTolerances } from "./dxfCurves.ts";
 import { blocksSection, insertEntities, readDxfBlocks, readInsertAttributes } from "./dxfBlocks.ts";
 const hash = async (s: string) =>
   Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))))
@@ -183,6 +183,7 @@ export async function exportDxf(project: ArchitectProject) {
     ]),
     "0",
     "ENDTAB",
+    ...polylineAppIdTable(p),
     ...ucsTable(p, shift),
     "0",
     "ENDSEC",
@@ -251,9 +252,16 @@ export async function importDxf(text: string, jobId: string) {
       fromLayer.set(item, typeof layer === "string" ? layer : undefined);
     };
   const pt = (v: { x: number; y: number }): Point => [v.x * factor, -v.y * factor];
+  const splineTolerances = readSplineTolerances(normalized);
+  let splineNumber = 0;
   for (const entity of doc.entities) {
     const e = entity as any;
-    if (e.type === "LINE" || e.type === "LWPOLYLINE" || e.type === "POLYLINE") {
+    // C-01: an LWPOLYLINE that carries X-Ray's mark is read as a polyline object; any other (a wall's outline, a foreign polyline) is read as separate lines, as it always was.
+    const ownPolyline = e.type === "LWPOLYLINE" ? readPolylineObject(e, factor) : null;
+    if (ownPolyline) {
+      keep((p.polylines ??= []), { id: uuid(), revision: 1, levelId: level, points: ownPolyline.points, closed: ownPolyline.closed }, e.layer);
+      warnings.add("Polylines X-Ray marked as its own were read as polylines; any other polyline was read as separate lines.");
+    } else if (e.type === "LINE" || e.type === "LWPOLYLINE" || e.type === "POLYLINE") {
       if (e.vertices?.some((v: any) => v.bulge)) {
         warnings.add("Bulged polylines skipped; explode these curves in CAD before importing.");
         continue;
@@ -293,12 +301,19 @@ export async function importDxf(text: string, jobId: string) {
         e.layer,
       );
     else if (e.type === "SPLINE") {
-      // C-02: read as straight segments within a millimetre of the curve (see dxfCurves.ts); one that cannot be evaluated is named and left out.
-      const curve = readSpline(e, factor);
-      if (typeof curve === "string") warnings.add(curve);
-      else {
-        warnings.add("Splines were read as straight segments within 1 mm of the curve; X-Ray keeps spline control points only in a drawing it wrote and that has not changed.");
-        for (let i = 1; i < curve.length; i++) if (Math.hypot(curve[i]![0] - curve[i - 1]![0], curve[i]![1] - curve[i - 1]![1]) >= 1) keep(p.lines, { id: uuid(), revision: 1, levelId: level, a: curve[i - 1]!, b: curve[i]! }, e.layer);
+      // C-02: X-Ray's own form (a cubic with clamped uniform knots) is read as a spline object; any other is read as straight segments within a millimetre of the curve (see dxfCurves.ts), and one that cannot be
+      // evaluated is named and left out. The tolerances are read from the text, in the order of the SPLINEs.
+      const own = readSplineObject(e, factor, splineTolerances[splineNumber++]);
+      if (own) {
+        keep((p.splines ??= []), { id: uuid(), revision: 1, levelId: level, controlPoints: own.controlPoints, tolerance: own.tolerance }, e.layer);
+        warnings.add("Splines in X-Ray's own form (a cubic with clamped uniform knots) were read as splines with their control points.");
+      } else {
+        const curve = readSpline(e, factor);
+        if (typeof curve === "string") warnings.add(curve);
+        else {
+          warnings.add("Splines were read as straight segments within 1 mm of the curve; only a cubic with clamped uniform knots, as X-Ray writes it, is read as a spline with its control points.");
+          for (let i = 1; i < curve.length; i++) if (Math.hypot(curve[i]![0] - curve[i - 1]![0], curve[i]![1] - curve[i - 1]![1]) >= 1) keep(p.lines, { id: uuid(), revision: 1, levelId: level, a: curve[i - 1]!, b: curve[i]! }, e.layer);
+        }
       }
     } else if (e.type !== "INSERT") warnings.add(e.type + " entities are not editable reference geometry and were skipped.");
   }
@@ -313,10 +328,10 @@ export async function importDxf(text: string, jobId: string) {
     }
   }
   for (const w of blocks.warnings) warnings.add(w);
-  if (!p.lines.length && !p.circles.length && !p.arcs.length && !p.blockInstances?.length)
+  if (!p.lines.length && !p.circles.length && !p.arcs.length && !p.blockInstances?.length && !p.splines?.length && !p.polylines?.length)
     throw Error("No supported reference geometry found.");
   // C-05: a drawing farther from the origin than a design reaches (a survey DXF) is brought back to it, and the project origin records where it was; a UCS becomes a local origin.
-  const far = rebaseFor([...p.lines.flatMap((l) => [l.a, l.b]), ...p.circles.map((c) => c.center), ...p.arcs.map((a) => a.center), ...(p.blockInstances ?? []).map((i) => i.at)]),
+  const far = rebaseFor([...p.lines.flatMap((l) => [l.a, l.b]), ...p.circles.map((c) => c.center), ...p.arcs.map((a) => a.center), ...(p.blockInstances ?? []).map((i) => i.at), ...(p.splines ?? []).flatMap((s) => s.controlPoints), ...(p.polylines ?? []).flatMap((e) => e.points)]),
     move = far ?? { moveX: 0, moveY: 0 },
     moved = (q: Point): Point => [q[0] + move.moveX, q[1] + move.moveY];
   if (far) {
@@ -324,6 +339,8 @@ export async function importDxf(text: string, jobId: string) {
     for (const c of p.circles) c.center = moved(c.center);
     for (const a of p.arcs) a.center = moved(a.center);
     for (const i of p.blockInstances ?? []) i.at = moved(i.at);
+    for (const s of p.splines ?? []) s.controlPoints = s.controlPoints.map(moved);
+    for (const e of p.polylines ?? []) e.points = e.points.map(moved);
     p.coordinateSystems = { project: { easting: far.easting, northing: far.northing, height: 0 }, local: [] };
     warnings.add(`The drawing lies farther from the origin than a design reaches, so it was moved back to the origin and the project origin set to E ${far.easting} m, N ${far.northing} m. Exporting it puts it back where it is in the file.`);
   }

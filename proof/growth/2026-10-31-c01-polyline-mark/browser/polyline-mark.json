@@ -1,0 +1,1233 @@
+{
+  "schema": "xray.c01-polyline-mark.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-10-31T03:06:27.559Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "851011648d73c5cbccfd645a1253918720a965af",
+    "subject": "feat(C-01): X-Ray marks the LWPOLYLINEs it writes for its own polylines, and a changed or foreign drawing brings back as polylines only the marked ones; every other LWPOLYLINE is still read as lines",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/own",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "own",
+          "checks": [
+            {
+              "name": "set up with real clicks: one open polyline of three points and one closed polyline of four",
+              "ok": true,
+              "detail": [
+                [
+                  false,
+                  3
+                ],
+                [
+                  true,
+                  4
+                ]
+              ]
+            },
+            {
+              "name": "ezdxf reads the export without an audit error and finds the application XRAY registered",
+              "ok": true,
+              "detail": {
+                "audit": 0,
+                "appid": true
+              }
+            },
+            {
+              "name": "exactly two LWPOLYLINEs carry the mark (extended data XRAY: polyline), with the exact vertices (y north) and closed flags of the two polylines",
+              "ok": true,
+              "detail": [
+                [
+                  false,
+                  3,
+                  [
+                    "polyline"
+                  ]
+                ],
+                [
+                  true,
+                  4,
+                  [
+                    "polyline"
+                  ]
+                ]
+              ]
+            },
+            {
+              "name": "the design's own outlines (walls and the like) are LWPOLYLINEs too and carry no mark",
+              "ok": true,
+              "detail": {
+                "unmarked": 15
+              }
+            },
+            {
+              "name": "a line is added to the file's ENTITIES section",
+              "ok": true
+            },
+            {
+              "name": "the changed drawing is read as geometry, not as X-Ray's own: no walls are restored",
+              "ok": true,
+              "detail": {
+                "walls": 0,
+                "name": "Imported DXF reference geometry"
+              }
+            },
+            {
+              "name": "it holds two polylines, with the same points and closed flags",
+              "ok": true,
+              "detail": [
+                [
+                  false,
+                  [
+                    [
+                      500,
+                      -700
+                    ],
+                    [
+                      1666.19,
+                      -700
+                    ],
+                    [
+                      2868.49,
+                      -700
+                    ]
+                  ]
+                ],
+                [
+                  true,
+                  [
+                    [
+                      5000,
+                      -1100
+                    ],
+                    [
+                      8000,
+                      -1100
+                    ],
+                    [
+                      8000,
+                      -400
+                    ],
+                    [
+                      5000,
+                      -400
+                    ]
+                  ]
+                ]
+              ]
+            },
+            {
+              "name": "none of their segments is a line (no line has an end at any of their vertices); the line added in CAD and the design's outlines are lines as before",
+              "ok": true,
+              "detail": {
+                "lines": 247
+              }
+            },
+            {
+              "name": "the import says X-Ray's marked polylines were read as polylines",
+              "ok": true,
+              "detail": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Polylines X-Ray marked as its own were read "
+            },
+            {
+              "name": "the plan draws both polylines",
+              "ok": true,
+              "detail": [
+                2,
+                4
+              ]
+            },
+            {
+              "name": "selecting the closed one from the Design objects list heads the inspector Polyline",
+              "ok": true,
+              "detail": {
+                "heading": "Polyline",
+                "selection": "Selected: 1 polyline"
+              }
+            },
+            {
+              "name": "written again, ezdxf reads two marked polylines with the same vertices and closed flags as the first export",
+              "ok": true,
+              "detail": {
+                "audit": 0,
+                "marked": 2
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/foreign",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "foreign",
+          "checks": [
+            {
+              "name": "ezdxf reads the foreign file: two LWPOLYLINEs, one closed, with no extended data",
+              "ok": true,
+              "detail": {
+                "audit": 0,
+                "n": 2
+              }
+            },
+            {
+              "name": "no polyline object is made from an LWPOLYLINE without the mark",
+              "ok": true
+            },
+            {
+              "name": "each segment is a line, exact: the rectangle's four and the open polyline's two",
+              "ok": true,
+              "detail": {
+                "lines": 6
+              }
+            },
+            {
+              "name": "and the import does not say anything was read as a polyline",
+              "ok": true,
+              "detail": "External CAD vectors are references, not inferred wall assemblies."
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/own",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "own",
+          "checks": [
+            {
+              "name": "set up with real clicks: one open polyline of three points and one closed polyline of four",
+              "ok": true,
+              "detail": [
+                [
+                  false,
+                  3
+                ],
+                [
+                  true,
+                  4
+                ]
+              ]
+            },
+            {
+              "name": "ezdxf reads the export without an audit error and finds the application XRAY registered",
+              "ok": true,
+              "detail": {
+                "audit": 0,
+                "appid": true
+              }
+            },
+            {
+              "name": "exactly two LWPOLYLINEs carry the mark (extended data XRAY: polyline), with the exact vertices (y north) and closed flags of the two polylines",
+              "ok": true,
+              "detail": [
+                [
+                  false,
+                  3,
+                  [
+                    "polyline"
+                  ]
+                ],
+                [
+                  true,
+                  4,
+                  [
+                    "polyline"
+                  ]
+                ]
+              ]
+            },
+            {
+              "name": "the design's own outlines (walls and the like) are LWPOLYLINEs too and carry no mark",
+              "ok": true,
+              "detail": {
+                "unmarked": 15
+              }
+            },
+            {
+              "name": "a line is added to the file's ENTITIES section",
+              "ok": true
+            },
+            {
+              "name": "the changed drawing is read as geometry, not as X-Ray's own: no walls are restored",
+              "ok": true,
+              "detail": {
+                "walls": 0,
+                "name": "Imported DXF reference geometry"
+              }
+            },
+            {
+              "name": "it holds two polylines, with the same points and closed flags",
+              "ok": true,
+              "detail": [
+                [
+                  false,
+                  [
+                    [
+                      500,
+                      -700
+                    ],
+                    [
+                      1666.19,
+                      -700
+                    ],
+                    [
+                      2868.49,
+                      -700
+                    ]
+                  ]
+                ],
+                [
+                  true,
+                  [
+                    [
+                      5000,
+                      -1100
+                    ],
+                    [
+                      8000,
+                      -1100
+                    ],
+                    [
+                      8000,
+                      -700
+                    ],
+                    [
+                      5000,
+                      -700
+                    ]
+                  ]
+                ]
+              ]
+            },
+            {
+              "name": "none of their segments is a line (no line has an end at any of their vertices); the line added in CAD and the design's outlines are lines as before",
+              "ok": true,
+              "detail": {
+                "lines": 247
+              }
+            },
+            {
+              "name": "the import says X-Ray's marked polylines were read as polylines",
+              "ok": true,
+              "detail": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Polylines X-Ray marked as its own were read "
+            },
+            {
+              "name": "the plan draws both polylines",
+              "ok": true,
+              "detail": [
+                2,
+                4
+              ]
+            },
+            {
+              "name": "selecting the closed one from the Design objects list heads the inspector Polyline",
+              "ok": true,
+              "detail": {
+                "heading": "Polyline",
+                "selection": "Selected: 1 polyline"
+              }
+            },
+            {
+              "name": "written again, ezdxf reads two marked polylines with the same vertices and closed flags as the first export",
+              "ok": true,
+              "detail": {
+                "audit": 0,
+                "marked": 2
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/foreign",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "foreign",
+          "checks": [
+            {
+              "name": "ezdxf reads the foreign file: two LWPOLYLINEs, one closed, with no extended data",
+              "ok": true,
+              "detail": {
+                "audit": 0,
+                "n": 2
+              }
+            },
+            {
+              "name": "no polyline object is made from an LWPOLYLINE without the mark",
+              "ok": true
+            },
+            {
+              "name": "each segment is a line, exact: the rectangle's four and the open polyline's two",
+              "ok": true,
+              "detail": {
+                "lines": 6
+              }
+            },
+            {
+              "name": "and the import does not say anything was read as a polyline",
+              "ok": true,
+              "detail": "External CAD vectors are references, not inferred wall assemblies."
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "file": "runs/desktop-1280x800/architect-design-polylines.dxf",
+      "bytes": 31678,
+      "what": "the DXF of the demonstration design with one open and one closed polyline"
+    },
+    {
+      "file": "runs/desktop-1280x800/architect-design-polylines-rewritten.dxf",
+      "bytes": 78157,
+      "what": "the DXF written again from the imported drawing"
+    },
+    {
+      "file": "runs/tablet-834x1112/architect-design-polylines.dxf",
+      "bytes": 31678,
+      "what": "the DXF of the demonstration design with one open and one closed polyline"
+    },
+    {
+      "file": "runs/tablet-834x1112/architect-design-polylines-rewritten.dxf",
+      "bytes": 78157,
+      "what": "the DXF written again from the imported drawing"
+    },
+    {
+      "file": "runs/desktop-1280x800/foreign-unmarked-polylines.dxf",
+      "bytes": 345,
+      "what": "two LWPOLYLINEs with no mark, as the harness writes them: a closed rectangle like a wall's outline and an open polyline"
+    },
+    {
+      "file": "runs/tablet-834x1112/foreign-unmarked-polylines.dxf",
+      "bytes": 345,
+      "what": "two LWPOLYLINEs with no mark, as the harness writes them: a closed rectangle like a wall's outline and an open polyline"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the changed drawing imported: the closed polyline is one polyline object (inspector headed Polyline, its points under it), not four lines",
+      "file": "runs/desktop-1280x800/01-polylines-survive-change.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 107642,
+      "sha256": "a51d1bee8e609a432e0857cf05f146145eb5b0a0c2a0d415d2cd5a7744aad871"
+    },
+    {
+      "kind": "the changed drawing imported: the closed polyline is one polyline object (inspector headed Polyline, its points under it), not four lines",
+      "file": "runs/tablet-834x1112/01-polylines-survive-change.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 106393,
+      "sha256": "0a2de63720fd6cb773796776657af9acc565257f7b59cba2930070bcff5728f5"
+    },
+    {
+      "kind": "two unmarked LWPOLYLINEs imported as separate lines on the plan: a rectangle and an open polyline",
+      "file": "runs/desktop-1280x800/02-foreign-polylines-as-lines.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 85090,
+      "sha256": "884ef2d35ce9cb7565e7df6fa67e5f38f280748880e8709a50bbfa5367beab67"
+    },
+    {
+      "kind": "two unmarked LWPOLYLINEs imported as separate lines on the plan: a rectangle and an open polyline",
+      "file": "runs/tablet-834x1112/02-foreign-polylines-as-lines.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 104939,
+      "sha256": "5cfdb7fcfcf1a0ccb03ce649fe51ed4c65b48f1b88d855af8449310e204f911e"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/own",
+      "name": "set up with real clicks: one open polyline of three points and one closed polyline of four",
+      "ok": true,
+      "detail": [
+        [
+          false,
+          3
+        ],
+        [
+          true,
+          4
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/own",
+      "name": "ezdxf reads the export without an audit error and finds the application XRAY registered",
+      "ok": true,
+      "detail": {
+        "audit": 0,
+        "appid": true
+      }
+    },
+    {
+      "run": "desktop-1280x800/own",
+      "name": "exactly two LWPOLYLINEs carry the mark (extended data XRAY: polyline), with the exact vertices (y north) and closed flags of the two polylines",
+      "ok": true,
+      "detail": [
+        [
+          false,
+          3,
+          [
+            "polyline"
+          ]
+        ],
+        [
+          true,
+          4,
+          [
+            "polyline"
+          ]
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/own",
+      "name": "the design's own outlines (walls and the like) are LWPOLYLINEs too and carry no mark",
+      "ok": true,
+      "detail": {
+        "unmarked": 15
+      }
+    },
+    {
+      "run": "desktop-1280x800/own",
+      "name": "a line is added to the file's ENTITIES section",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/own",
+      "name": "the changed drawing is read as geometry, not as X-Ray's own: no walls are restored",
+      "ok": true,
+      "detail": {
+        "walls": 0,
+        "name": "Imported DXF reference geometry"
+      }
+    },
+    {
+      "run": "desktop-1280x800/own",
+      "name": "it holds two polylines, with the same points and closed flags",
+      "ok": true,
+      "detail": [
+        [
+          false,
+          [
+            [
+              500,
+              -700
+            ],
+            [
+              1666.19,
+              -700
+            ],
+            [
+              2868.49,
+              -700
+            ]
+          ]
+        ],
+        [
+          true,
+          [
+            [
+              5000,
+              -1100
+            ],
+            [
+              8000,
+              -1100
+            ],
+            [
+              8000,
+              -400
+            ],
+            [
+              5000,
+              -400
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/own",
+      "name": "none of their segments is a line (no line has an end at any of their vertices); the line added in CAD and the design's outlines are lines as before",
+      "ok": true,
+      "detail": {
+        "lines": 247
+      }
+    },
+    {
+      "run": "desktop-1280x800/own",
+      "name": "the import says X-Ray's marked polylines were read as polylines",
+      "ok": true,
+      "detail": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Polylines X-Ray marked as its own were read "
+    },
+    {
+      "run": "desktop-1280x800/own",
+      "name": "the plan draws both polylines",
+      "ok": true,
+      "detail": [
+        2,
+        4
+      ]
+    },
+    {
+      "run": "desktop-1280x800/own",
+      "name": "selecting the closed one from the Design objects list heads the inspector Polyline",
+      "ok": true,
+      "detail": {
+        "heading": "Polyline",
+        "selection": "Selected: 1 polyline"
+      }
+    },
+    {
+      "run": "desktop-1280x800/own",
+      "name": "written again, ezdxf reads two marked polylines with the same vertices and closed flags as the first export",
+      "ok": true,
+      "detail": {
+        "audit": 0,
+        "marked": 2
+      }
+    },
+    {
+      "run": "tablet-834x1112/own",
+      "name": "set up with real clicks: one open polyline of three points and one closed polyline of four",
+      "ok": true,
+      "detail": [
+        [
+          false,
+          3
+        ],
+        [
+          true,
+          4
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/own",
+      "name": "ezdxf reads the export without an audit error and finds the application XRAY registered",
+      "ok": true,
+      "detail": {
+        "audit": 0,
+        "appid": true
+      }
+    },
+    {
+      "run": "tablet-834x1112/own",
+      "name": "exactly two LWPOLYLINEs carry the mark (extended data XRAY: polyline), with the exact vertices (y north) and closed flags of the two polylines",
+      "ok": true,
+      "detail": [
+        [
+          false,
+          3,
+          [
+            "polyline"
+          ]
+        ],
+        [
+          true,
+          4,
+          [
+            "polyline"
+          ]
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/own",
+      "name": "the design's own outlines (walls and the like) are LWPOLYLINEs too and carry no mark",
+      "ok": true,
+      "detail": {
+        "unmarked": 15
+      }
+    },
+    {
+      "run": "tablet-834x1112/own",
+      "name": "a line is added to the file's ENTITIES section",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/own",
+      "name": "the changed drawing is read as geometry, not as X-Ray's own: no walls are restored",
+      "ok": true,
+      "detail": {
+        "walls": 0,
+        "name": "Imported DXF reference geometry"
+      }
+    },
+    {
+      "run": "tablet-834x1112/own",
+      "name": "it holds two polylines, with the same points and closed flags",
+      "ok": true,
+      "detail": [
+        [
+          false,
+          [
+            [
+              500,
+              -700
+            ],
+            [
+              1666.19,
+              -700
+            ],
+            [
+              2868.49,
+              -700
+            ]
+          ]
+        ],
+        [
+          true,
+          [
+            [
+              5000,
+              -1100
+            ],
+            [
+              8000,
+              -1100
+            ],
+            [
+              8000,
+              -700
+            ],
+            [
+              5000,
+              -700
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/own",
+      "name": "none of their segments is a line (no line has an end at any of their vertices); the line added in CAD and the design's outlines are lines as before",
+      "ok": true,
+      "detail": {
+        "lines": 247
+      }
+    },
+    {
+      "run": "tablet-834x1112/own",
+      "name": "the import says X-Ray's marked polylines were read as polylines",
+      "ok": true,
+      "detail": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Polylines X-Ray marked as its own were read "
+    },
+    {
+      "run": "tablet-834x1112/own",
+      "name": "the plan draws both polylines",
+      "ok": true,
+      "detail": [
+        2,
+        4
+      ]
+    },
+    {
+      "run": "tablet-834x1112/own",
+      "name": "selecting the closed one from the Design objects list heads the inspector Polyline",
+      "ok": true,
+      "detail": {
+        "heading": "Polyline",
+        "selection": "Selected: 1 polyline"
+      }
+    },
+    {
+      "run": "tablet-834x1112/own",
+      "name": "written again, ezdxf reads two marked polylines with the same vertices and closed flags as the first export",
+      "ok": true,
+      "detail": {
+        "audit": 0,
+        "marked": 2
+      }
+    },
+    {
+      "run": "desktop-1280x800/foreign",
+      "name": "ezdxf reads the foreign file: two LWPOLYLINEs, one closed, with no extended data",
+      "ok": true,
+      "detail": {
+        "audit": 0,
+        "n": 2
+      }
+    },
+    {
+      "run": "desktop-1280x800/foreign",
+      "name": "no polyline object is made from an LWPOLYLINE without the mark",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/foreign",
+      "name": "each segment is a line, exact: the rectangle's four and the open polyline's two",
+      "ok": true,
+      "detail": {
+        "lines": 6
+      }
+    },
+    {
+      "run": "desktop-1280x800/foreign",
+      "name": "and the import does not say anything was read as a polyline",
+      "ok": true,
+      "detail": "External CAD vectors are references, not inferred wall assemblies."
+    },
+    {
+      "run": "tablet-834x1112/foreign",
+      "name": "ezdxf reads the foreign file: two LWPOLYLINEs, one closed, with no extended data",
+      "ok": true,
+      "detail": {
+        "audit": 0,
+        "n": 2
+      }
+    },
+    {
+      "run": "tablet-834x1112/foreign",
+      "name": "no polyline object is made from an LWPOLYLINE without the mark",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/foreign",
+      "name": "each segment is a line, exact: the rectangle's four and the open polyline's two",
+      "ok": true,
+      "detail": {
+        "lines": 6
+      }
+    },
+    {
+      "run": "tablet-834x1112/foreign",
+      "name": "and the import does not say anything was read as a polyline",
+      "ok": true,
+      "detail": "External CAD vectors are references, not inferred wall assemblies."
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/own",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "own",
+      "checks": [
+        {
+          "name": "set up with real clicks: one open polyline of three points and one closed polyline of four",
+          "ok": true,
+          "detail": [
+            [
+              false,
+              3
+            ],
+            [
+              true,
+              4
+            ]
+          ]
+        },
+        {
+          "name": "ezdxf reads the export without an audit error and finds the application XRAY registered",
+          "ok": true,
+          "detail": {
+            "audit": 0,
+            "appid": true
+          }
+        },
+        {
+          "name": "exactly two LWPOLYLINEs carry the mark (extended data XRAY: polyline), with the exact vertices (y north) and closed flags of the two polylines",
+          "ok": true,
+          "detail": [
+            [
+              false,
+              3,
+              [
+                "polyline"
+              ]
+            ],
+            [
+              true,
+              4,
+              [
+                "polyline"
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "the design's own outlines (walls and the like) are LWPOLYLINEs too and carry no mark",
+          "ok": true,
+          "detail": {
+            "unmarked": 15
+          }
+        },
+        {
+          "name": "a line is added to the file's ENTITIES section",
+          "ok": true
+        },
+        {
+          "name": "the changed drawing is read as geometry, not as X-Ray's own: no walls are restored",
+          "ok": true,
+          "detail": {
+            "walls": 0,
+            "name": "Imported DXF reference geometry"
+          }
+        },
+        {
+          "name": "it holds two polylines, with the same points and closed flags",
+          "ok": true,
+          "detail": [
+            [
+              false,
+              [
+                [
+                  500,
+                  -700
+                ],
+                [
+                  1666.19,
+                  -700
+                ],
+                [
+                  2868.49,
+                  -700
+                ]
+              ]
+            ],
+            [
+              true,
+              [
+                [
+                  5000,
+                  -1100
+                ],
+                [
+                  8000,
+                  -1100
+                ],
+                [
+                  8000,
+                  -400
+                ],
+                [
+                  5000,
+                  -400
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "none of their segments is a line (no line has an end at any of their vertices); the line added in CAD and the design's outlines are lines as before",
+          "ok": true,
+          "detail": {
+            "lines": 247
+          }
+        },
+        {
+          "name": "the import says X-Ray's marked polylines were read as polylines",
+          "ok": true,
+          "detail": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Polylines X-Ray marked as its own were read "
+        },
+        {
+          "name": "the plan draws both polylines",
+          "ok": true,
+          "detail": [
+            2,
+            4
+          ]
+        },
+        {
+          "name": "selecting the closed one from the Design objects list heads the inspector Polyline",
+          "ok": true,
+          "detail": {
+            "heading": "Polyline",
+            "selection": "Selected: 1 polyline"
+          }
+        },
+        {
+          "name": "written again, ezdxf reads two marked polylines with the same vertices and closed flags as the first export",
+          "ok": true,
+          "detail": {
+            "audit": 0,
+            "marked": 2
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/own",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "own",
+      "checks": [
+        {
+          "name": "set up with real clicks: one open polyline of three points and one closed polyline of four",
+          "ok": true,
+          "detail": [
+            [
+              false,
+              3
+            ],
+            [
+              true,
+              4
+            ]
+          ]
+        },
+        {
+          "name": "ezdxf reads the export without an audit error and finds the application XRAY registered",
+          "ok": true,
+          "detail": {
+            "audit": 0,
+            "appid": true
+          }
+        },
+        {
+          "name": "exactly two LWPOLYLINEs carry the mark (extended data XRAY: polyline), with the exact vertices (y north) and closed flags of the two polylines",
+          "ok": true,
+          "detail": [
+            [
+              false,
+              3,
+              [
+                "polyline"
+              ]
+            ],
+            [
+              true,
+              4,
+              [
+                "polyline"
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "the design's own outlines (walls and the like) are LWPOLYLINEs too and carry no mark",
+          "ok": true,
+          "detail": {
+            "unmarked": 15
+          }
+        },
+        {
+          "name": "a line is added to the file's ENTITIES section",
+          "ok": true
+        },
+        {
+          "name": "the changed drawing is read as geometry, not as X-Ray's own: no walls are restored",
+          "ok": true,
+          "detail": {
+            "walls": 0,
+            "name": "Imported DXF reference geometry"
+          }
+        },
+        {
+          "name": "it holds two polylines, with the same points and closed flags",
+          "ok": true,
+          "detail": [
+            [
+              false,
+              [
+                [
+                  500,
+                  -700
+                ],
+                [
+                  1666.19,
+                  -700
+                ],
+                [
+                  2868.49,
+                  -700
+                ]
+              ]
+            ],
+            [
+              true,
+              [
+                [
+                  5000,
+                  -1100
+                ],
+                [
+                  8000,
+                  -1100
+                ],
+                [
+                  8000,
+                  -700
+                ],
+                [
+                  5000,
+                  -700
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "none of their segments is a line (no line has an end at any of their vertices); the line added in CAD and the design's outlines are lines as before",
+          "ok": true,
+          "detail": {
+            "lines": 247
+          }
+        },
+        {
+          "name": "the import says X-Ray's marked polylines were read as polylines",
+          "ok": true,
+          "detail": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Polylines X-Ray marked as its own were read "
+        },
+        {
+          "name": "the plan draws both polylines",
+          "ok": true,
+          "detail": [
+            2,
+            4
+          ]
+        },
+        {
+          "name": "selecting the closed one from the Design objects list heads the inspector Polyline",
+          "ok": true,
+          "detail": {
+            "heading": "Polyline",
+            "selection": "Selected: 1 polyline"
+          }
+        },
+        {
+          "name": "written again, ezdxf reads two marked polylines with the same vertices and closed flags as the first export",
+          "ok": true,
+          "detail": {
+            "audit": 0,
+            "marked": 2
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/foreign",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "foreign",
+      "checks": [
+        {
+          "name": "ezdxf reads the foreign file: two LWPOLYLINEs, one closed, with no extended data",
+          "ok": true,
+          "detail": {
+            "audit": 0,
+            "n": 2
+          }
+        },
+        {
+          "name": "no polyline object is made from an LWPOLYLINE without the mark",
+          "ok": true
+        },
+        {
+          "name": "each segment is a line, exact: the rectangle's four and the open polyline's two",
+          "ok": true,
+          "detail": {
+            "lines": 6
+          }
+        },
+        {
+          "name": "and the import does not say anything was read as a polyline",
+          "ok": true,
+          "detail": "External CAD vectors are references, not inferred wall assemblies."
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/foreign",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "foreign",
+      "checks": [
+        {
+          "name": "ezdxf reads the foreign file: two LWPOLYLINEs, one closed, with no extended data",
+          "ok": true,
+          "detail": {
+            "audit": 0,
+            "n": 2
+          }
+        },
+        {
+          "name": "no polyline object is made from an LWPOLYLINE without the mark",
+          "ok": true
+        },
+        {
+          "name": "each segment is a line, exact: the rectangle's four and the open polyline's two",
+          "ok": true,
+          "detail": {
+            "lines": 6
+          }
+        },
+        {
+          "name": "and the import does not say anything was read as a polyline",
+          "ok": true,
+          "detail": "External CAD vectors are references, not inferred wall assemblies."
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-10-31T03:07:51.988Z"
+}

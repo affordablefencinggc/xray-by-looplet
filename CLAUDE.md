@@ -7,21 +7,21 @@ Read this first in every session. Detail lives in `PROFESSIONAL-A-Z-CHECKLIST.md
 Refresh with `node scripts/build-countdown.mjs --write` after every row tick (it rewrites the block below from the register and git history). Without `--write` it only prints.
 
 <!-- countdown:start -->
-Measured 30 Oct 2026, 11:49 pm Brisbane at 80f4ef6f2.
+Measured 31 Oct 2026, 5:16 pm Brisbane at 3eafbddd2.
 
-**299 of 375 rows to go** (76 verified, 20.3% complete).
+**298 of 375 rows to go** (77 verified, 20.5% complete).
 
 | Pool | Rows | Countdown at the measured rate |
 |---|---|---|
-| Proof work (not-assessed + partial) | 132 | 44d 0h, about 2026-12-13 |
-| Build work (gap + planned + failed) | 148 | 49d 8h, about 2026-12-18 (lower bound: these need features, not proof) |
+| Proof work (not-assessed + partial) | 131 | 41d 16h, about 2026-12-11 |
+| Build work (gap + planned + failed) | 148 | 47d 2h, about 2026-12-17 (lower bound: these need features, not proof) |
 | In progress | 0 | counted in the total below |
 | Dependency-blocked | 19 | clock stopped until an account service or credential is chosen |
-| **Everything** | **299** | **99d 16h, about 2027-02-07** (lower bound) |
+| **Everything** | **298** | **94d 20h, about 2027-02-03** (lower bound) |
 
-Rate: 21 rows verified in the last 7 days = 3.00 rows/day, calendar time.
+Rate: 22 rows verified in the last 7 days = 3.14 rows/day, calendar time.
 
-Rows left per category: A 14/14, B 10/14, C 7/14, D 2/15, E 4/15, F 13/14, G 14/14, H 6/14, I 13/14, J 14/14, K 14/14, L 14/14, M 14/14, N 14/14, O 14/14, P 14/14, Q 11/14, R 6/14, S 14/14, T 4/15, U 13/14, V 14/14, W 14/14, X 7/14, Y 14/14, Z 13/14, SO 5/5, PH 3/3.
+Rows left per category: A 14/14, B 10/14, C 7/14, D 2/15, E 4/15, F 13/14, G 14/14, H 6/14, I 12/14, J 14/14, K 14/14, L 14/14, M 14/14, N 14/14, O 14/14, P 14/14, Q 11/14, R 6/14, S 14/14, T 4/15, U 13/14, V 14/14, W 14/14, X 7/14, Y 14/14, Z 13/14, SO 5/5, PH 3/3.
 <!-- countdown:end -->
 
 The rate is calendar time measured from verified-row ticks in git over the last 7 days. The proof pool's countdown is realistic because recent rows were proof-only work on existing features. The build pool's countdown is a lower bound: gap rows need real features, and 13 whole categories (G, H, J, K, L, M, N, O, S, W, Y, SO, PH) need engineering engines that do not exist yet.
@@ -51,6 +51,7 @@ The rate is calendar time measured from verified-row ticks in git over the last 
 - Stage explicit paths only; never `git add -A`, `git add .`, reset --hard, clean, rebase or force-push.
 - Synthetic fixtures only in public proof: no customer plans, addresses or imagery. Keep new proof text ASCII.
 - Browser evidence at desktop 1280x800 and tablet 834x1112 only, with real pointer events; inspect every capture before claiming it.
+- Screenshots (Daniel, 2026-10-31): every non-duplicate screenshot or proof capture is also filed in C:/Users/danie/Pictures/xray/xray, organised as <category letter>/<row>/<date>/<label>-<desktop|tablet>-<red|green>-<name>.png. File them with `node C:/repos/xray-coordination/shot-filer.mjs <folder-or-image> --row C-11 --label <name> --apply` (without --apply it only previews; any file already in the library by SHA-256 is skipped). proof/growth still holds the evidence that tests and the register name; the library is the browsable copy. Loose files already in that folder stay where they are.
 - Jev review is pending: never claim approval. No production, native or hardware claim without that evidence.
 - After a Vibe launch run `git restore -- .gitignore` (Vibe rewrites it; `.claude/` is tracked on purpose).
 

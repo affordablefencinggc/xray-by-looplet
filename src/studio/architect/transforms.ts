@@ -19,8 +19,9 @@ export type Transform =
   | { kind: "rotate"; about: Point; degrees: number }
   | { kind: "scale"; about: Point; factor: number };
 
-/** How many copies, and where: a row of copies at equal steps, a rectangular array (the original is one corner), or copies turned about a point. */
+/** How many copies, and where: a row of copies at equal steps, a rectangular array (the original is one corner), copies turned about a point, or one copy on another level (shifted by dx, dy: 0, 0 is straight above). */
 export type CopyPlan =
+  | { kind: "level"; toLevelId: string; dx: number; dy: number }
   | { kind: "line"; dx: number; dy: number; copies: number }
   | { kind: "grid"; dx: number; dy: number; columns: number; rows: number }
   | { kind: "around"; about: Point; copies: number; degrees: number };
@@ -76,7 +77,10 @@ export function checkTransform(t: Transform): string | null {
 
 export function checkCopyPlan(plan: CopyPlan): string | null {
   const whole = (value: number, low: number, high: number) => Number.isInteger(value) && value >= low && value <= high;
-  if (plan.kind === "line") {
+  if (plan.kind === "level") {
+    if (!Number.isFinite(plan.dx) || !Number.isFinite(plan.dy)) return "Give the shift on the new level as two numbers, in millimetres (0, 0 is straight above).";
+    if (Math.abs(plan.dx) > LIMIT || Math.abs(plan.dy) > LIMIT) return "A shift can be at most 1,000,000 mm in each direction.";
+  } else if (plan.kind === "line") {
     if (!Number.isFinite(plan.dx) || !Number.isFinite(plan.dy)) return "Give the step between copies as two numbers, in millimetres.";
     if (plan.dx === 0 && plan.dy === 0) return "A step of 0, 0 would put every copy on top of the original.";
     if (Math.abs(plan.dx) > LIMIT || Math.abs(plan.dy) > LIMIT) return "A step can be at most 1,000,000 mm in each direction.";
@@ -236,11 +240,12 @@ const nextGridLabel = (taken: Set<string>, label: string) => {
 };
 
 /** One set of copies, each placed by `at`. Returns the new objects that correspond to the selected ones. */
-function copyOnce(q: ArchitectProject, p: ArchitectProject, sorted: Sorted, at: (pt: Point) => Point, radians: number, notes: Set<string>): string[] {
+function copyOnce(q: ArchitectProject, p: ArchitectProject, sorted: Sorted, at: (pt: Point) => Point, radians: number, notes: Set<string>, toLevel?: string): string[] {
   const { moving } = sorted, made = new Map<string, string>(), created: string[] = [];
   const names = new Set([...q.walls.map((w) => w.name), ...q.slabs.map((s) => s.name), ...q.roofs.map((r) => r.name)]);
   const tags = new Set(q.openings.map((o) => sameCase(o.tag))), labels = new Set(q.grids.map((g) => g.label));
-  const fresh = <T extends { id: string; revision: number }>(item: T): T => { const copy = structuredClone(item); copy.id = uuid(); copy.revision = 1; made.set(item.id, copy.id); return copy; };
+  // A copy to another level: every copy that belongs to a level is put on it (the doors, windows and hosted dimensions of a copied wall have no level of their own: they stand in the copy of their wall).
+  const fresh = <T extends { id: string; revision: number }>(item: T): T => { const copy = structuredClone(item); copy.id = uuid(); copy.revision = 1; made.set(item.id, copy.id); if (toLevel && "levelId" in copy) (copy as { levelId: string }).levelId = toLevel; return copy; };
   const forget = (item: { lifecycle?: unknown; repairBasis?: unknown; demolitionDisposition?: unknown }) => {
     if (item.lifecycle || item.repairBasis || item.demolitionDisposition) notes.add("Copies start as new work: an existing, demolished or repaired status is not copied.");
     delete item.lifecycle;
@@ -296,6 +301,7 @@ function copyOnce(q: ArchitectProject, p: ArchitectProject, sorted: Sorted, at: 
   for (const r of p.roomTags) if (moving.has(r.id)) { const copy = fresh(r); copy.point = at(r.point); q.roomTags.push(copy); created.push(copy.id); }
   for (const g of p.grids) {
     if (!moving.has(g.id)) continue;
+    if (toLevel) { notes.add("Grid lines belong to the drawing, not to a level, so they were not copied to another level."); continue; }
     if (Math.abs(Math.sin(radians)) > 1e-9) { notes.add(`${entityLabel(p, g.id)} stays square to the sheet, so it was not copied by a turn. Grid lines turn only by a half turn.`); continue; }
     const copy = fresh(g), probe = at(g.axis === "x" ? [g.position, 0] : [0, g.position]);
     copy.position = r6(probe[g.axis === "x" ? 0 : 1]);
@@ -322,20 +328,63 @@ function copyOnce(q: ArchitectProject, p: ArchitectProject, sorted: Sorted, at: 
   return created;
 }
 
+/** The levels the selected objects that belong to a level are on (a door, window or hosted dimension has none of its own). */
+export function levelsOfSelection(p: ArchitectProject, moving: ReadonlySet<string>): string[] {
+  const levels = new Set<string>();
+  for (const list of [p.walls, p.slabs, p.roofs, p.lines, p.circles, p.arcs, p.roomTags, p.polylines ?? [], p.splines ?? [], p.blockInstances ?? [], p.freeDimensions ?? []] as { id: string; levelId: string }[][])
+    for (const e of list) if (moving.has(e.id)) levels.add(e.levelId);
+  return [...levels];
+}
+const samePoints = (a: readonly Point[], b: readonly Point[]) => a.length === b.length && a.every((pt, i) => pt[0] === b[i]![0] && pt[1] === b[i]![1]);
+const sameEnds = (a: Point, b: Point, c: Point, d: Point) => (samePoints([a, b], [c, d]) || samePoints([a, b], [d, c]));
+const countWords = (parts: [string, number][], plural: (kind: string) => string) => parts.map(([kind, n]) => (n === 1 ? `1 copied ${kind}` : `${n} copied ${plural(kind)}`));
+/** What to tell about a copy to another level: copies that lie exactly on objects the level already holds (they are separate objects, nothing is merged), and walls whose height is not the level's. */
+function levelNotes(p: ArchitectProject, q: ArchitectProject, created: readonly string[], level: { id: string; name: string; height: number }): string[] {
+  const notes: string[] = [], made = new Set(created), here = <T extends { levelId: string }>(list: T[]) => list.filter((e) => e.levelId === level.id);
+  const wallCopies = q.walls.filter((w) => made.has(w.id)), slabCopies = q.slabs.filter((s) => made.has(s.id)), roofCopies = q.roofs.filter((r) => made.has(r.id)), lineCopies = q.lines.filter((l) => made.has(l.id));
+  const wallsOn = here(p.walls), slabsOn = here(p.slabs), roofsOn = here(p.roofs), linesOn = here(p.lines);
+  const parts: [string, number][] = [
+    ["wall", wallCopies.filter((w) => wallsOn.some((o) => sameEnds(w.a, w.b, o.a, o.b))).length],
+    ["slab", slabCopies.filter((s) => slabsOn.some((o) => samePoints(s.points, o.points))).length],
+    ["roof", roofCopies.filter((r) => roofsOn.some((o) => samePoints(r.points, o.points))).length],
+    ["line", lineCopies.filter((l) => linesOn.some((o) => sameEnds(l.a, l.b, o.a, o.b))).length],
+  ];
+  const lying = parts.filter(([, n]) => n > 0);
+  if (lying.length) {
+    const join = (words: string[]) => (words.length < 2 ? words.join("") : words.slice(0, -1).join(", ") + " and " + words.at(-1));
+    const left = join(countWords(lying, (kind) => kind + "s")), right = join(lying.map(([kind, n]) => (n === 1 ? `a ${kind}` : `${n} ${kind}s`)));
+    notes.push(`${left} ${lying.length === 1 && lying[0]![1] === 1 ? "lies" : "lie"} exactly on ${right} already on ${level.name}. They are separate objects, not merged: remove the ones you do not want before or after copying.`);
+  }
+  const off = wallCopies.filter((w) => w.height !== level.height);
+  if (off.length) {
+    const heights = [...new Set(off.map((w) => w.height))];
+    notes.push(`${off.length === 1 ? "1 copied wall keeps its" : `${off.length} copied walls keep their`} height${heights.length === 1 ? ` of ${heights[0]} mm` : "s"}; ${level.name} is ${level.height} mm high. Change a wall's height in the inspector to match.`);
+  }
+  return notes;
+}
+
 /** A draft of the design with copies of the selected objects, placed by the plan. The originals are not touched; every copy has new ids. */
 export function copySelection(p: ArchitectProject, ids: readonly string[], plan: CopyPlan): TransformResult {
   const wrong = checkCopyPlan(plan);
   if (wrong) return empty(p, [], wrong);
   const sorted = sort(p, ids, true);
   if (!sorted.moving.size) return empty(p, sorted.notes, sorted.notes.length ? "Nothing selected can be copied on its own. Select the wall that carries it as well." : "Nothing is selected that can be copied. Select something first.");
+  const level = plan.kind === "level" ? p.levels.find((l) => l.id === plan.toLevelId) : undefined;
+  if (plan.kind === "level") {
+    if (!level) return empty(p, [], "Choose a level of the design to copy to.");
+    const on = levelsOfSelection(p, sorted.moving);
+    if (plan.dx === 0 && plan.dy === 0 && on.length > 0 && on.every((id) => id === level.id)) return empty(p, sorted.notes, "These objects are already on " + level.name + ": a copy with no shift would sit on top of the original. Choose another level or give a shift.");
+  }
   const q = structuredClone(p), extra = new Set<string>(), created: string[] = [];
   const places: Transform[] = [];
-  if (plan.kind === "line") for (let k = 1; k <= plan.copies; k++) places.push({ kind: "move", dx: plan.dx * k, dy: plan.dy * k });
+  if (plan.kind === "level") places.push({ kind: "move", dx: plan.dx, dy: plan.dy });
+  else if (plan.kind === "line") for (let k = 1; k <= plan.copies; k++) places.push({ kind: "move", dx: plan.dx * k, dy: plan.dy * k });
   else if (plan.kind === "grid") { for (let row = 0; row < plan.rows; row++) for (let column = 0; column < plan.columns; column++) if (row || column) places.push({ kind: "move", dx: plan.dx * column, dy: plan.dy * row }); }
   else for (let k = 1; k <= plan.copies; k++) places.push({ kind: "rotate", about: plan.about, degrees: plan.degrees * k });
-  for (const place of places) created.push(...copyOnce(q, p, sorted, mapper(place), place.kind === "rotate" ? (place.degrees * Math.PI) / 180 : 0, extra));
+  for (const place of places) created.push(...copyOnce(q, p, sorted, mapper(place), place.kind === "rotate" ? (place.degrees * Math.PI) / 180 : 0, extra, level?.id));
   if (!created.length) return empty(p, [...sorted.notes, ...extra], "Nothing selected could be copied: " + ([...extra].join(" ") || "no object of the selection can be copied."));
-  return { draft: q, notes: [...sorted.notes, ...extra, ...roomNotes(p, q, p.walls.filter((w) => sorted.moving.has(w.id)).map((w) => w.levelId))], refusal: null, created };
+  const onLevel = level ? levelNotes(p, q, created, level) : [];
+  return { draft: q, notes: [...sorted.notes, ...extra, ...onLevel, ...roomNotes(p, q, level ? [level.id] : p.walls.filter((w) => sorted.moving.has(w.id)).map((w) => w.levelId))], refusal: null, created };
 }
 
 /** The centre of the box that holds the selected objects, or null when none of them has a position (the default point to turn or scale about). */
@@ -363,7 +412,8 @@ export function describeTransform(what: string, t: Transform): string {
   if (t.kind === "rotate") return `Rotate ${what} by ${shownNumber(t.degrees)} degrees about ${shownNumber(t.about[0])}, ${shownNumber(t.about[1])}`;
   return `Scale ${what} by ${shownNumber(t.factor)} about ${shownNumber(t.about[0])}, ${shownNumber(t.about[1])}`;
 }
-export function describeCopy(what: string, plan: CopyPlan): string {
+export function describeCopy(what: string, plan: CopyPlan, levels: readonly { id: string; name: string }[] = []): string {
+  if (plan.kind === "level") return `Copy ${what} to ${levels.find((l) => l.id === plan.toLevelId)?.name ?? "another level"}${plan.dx || plan.dy ? `, shifted ${shownNumber(plan.dx)}, ${shownNumber(plan.dy)} mm` : ""}`;
   if (plan.kind === "line") return `Copy ${what} ${plan.copies} ${plan.copies === 1 ? "time" : "times"}, ${shownNumber(plan.dx)}, ${shownNumber(plan.dy)} mm apart`;
   if (plan.kind === "grid") return `Copy ${what} into ${plan.columns} columns by ${plan.rows} rows, ${shownNumber(plan.dx)} by ${shownNumber(plan.dy)} mm apart`;
   return `Copy ${what} ${plan.copies} ${plan.copies === 1 ? "time" : "times"} round ${shownNumber(plan.about[0])}, ${shownNumber(plan.about[1])}, ${shownNumber(plan.degrees)} degrees apart`;

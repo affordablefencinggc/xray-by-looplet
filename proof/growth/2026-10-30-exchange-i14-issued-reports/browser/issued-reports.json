@@ -1,0 +1,501 @@
+{
+  "schema": "xray.i14.issued-pdf-reports/v1",
+  "mode": "green",
+  "baseUrl": "http://127.0.0.1:8136/",
+  "startedAt": "2026-10-29T16:43:03.846Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "browser": {
+    "engine": "Chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "source": {
+    "commit": "e174f07cd9824bdcf75398a44395b83fda9f9bc4",
+    "sourcePaths": [
+      "src/studio/architect/ArchitectSheets.tsx",
+      "src/studio/architect/issuedConversionReport.ts",
+      "src/studio/architect/issuedConversionReport.test.ts",
+      "src/studio/architect/conversionReport.ts",
+      "src/studio/architect/issueSet.ts",
+      "src/studio/architect/issuedDrawing.ts",
+      "src/studio/architect/issuedDrawingPdf.ts",
+      "src/studio/architect/sheets.ts"
+    ]
+  },
+  "readers": {
+    "pdf": "pdfjs-dist (independent PDF text/content reader)"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "two-active-sheets-saved",
+          "pass": true,
+          "detail": "A-101, S-002"
+        },
+        {
+          "id": "issue-report-is-offered-before-export",
+          "pass": true,
+          "detail": "1"
+        },
+        {
+          "id": "issue-report-names-the-conversion",
+          "pass": true,
+          "detail": "Issue-set PDF"
+        },
+        {
+          "id": "issue-report-covers-register-and-selected-pages",
+          "pass": true,
+          "detail": "{\"register\":{\"count\":null,\"text\":\"One issue register: project Courtyard studio / demonstration, purpose Tender with \\u56fe, design revision A, issue date and printed sheet order\"},\"pages\":{\"count\":null,\"text\":\"2 vector drawing sheets: A-101, S-002\"},\"viewports\":{\"count\":null,\"text\":\"2 viewports: A-101: plan of Ground at 1:50; S-002: plan of Ground at 1:50\"},\"scope\":\"One issue-register page followed by 2 vector drawing sheets in reviewed print order: A-101, S-002. Each sheet uses its saved layout, viewports, title block, scale bar, north arrow and any placed callouts. This file cannot be imported as an editable design.\"}"
+        },
+        {
+          "id": "issue-report-counts-register-character-loss",
+          "pass": true,
+          "detail": "{\"count\":1,\"text\":\"1 text: A-101: \\\"Purpose: Tender with \\u56fe\\\" prints as \\\"Purpose: Tender with ?\\\"\"}"
+        },
+        {
+          "id": "issue-notice-names-reported-losses",
+          "pass": true,
+          "detail": "Issued 2 sheets with an issue register. Issue-set PDF export does not carry: the editable X-Ray design, 1 text."
+        },
+        {
+          "id": "issue-pdf-register-and-pages-match-report",
+          "pass": true,
+          "detail": "[\"DRAWING ISSUE REGISTER Courtyard studio / demonstration Purpose: Tender with ? Design revision A / model revision 3 / issued 2026-10-29T16:43:08.163Z 2 drawing sheets in this issue This issue requires design review. Prin\",\"Ground slab D01 W01 D02 STUDIO 34.31 m\\u00b2 | P 23.43 m CL 2.700 m WORKSHOP 16.79 m\\u00b2 | P 17.43 m CL 2.700 m 9000 6000 9000 6000 A B 1 2 A A PLAN / Ground / 1:50 Courtyard studio / demonstration Project address not specified \",\"Ground slab D01 W01 D02 STUDIO 34.31 m\\u00b2 | P 23.43 m CL 2.700 m WORKSHOP 16.79 m\\u00b2 | P 17.43 m CL 2.700 m 9000 6000 9000 6000 A B 1 2 A A PLAN / Ground / 1:50 Courtyard studio / demonstration Project address not specified \"]"
+        },
+        {
+          "id": "recreated-report-is-offered-before-export",
+          "pass": true,
+          "detail": "Recreated issued sheet PDF"
+        },
+        {
+          "id": "recreated-report-names-saved-record-and-editable-design-loss",
+          "pass": true,
+          "detail": "{\"historical\":{\"count\":null,\"text\":\"Saved issue identity and status: issue 1f7a4466-a35d-415b-8dfd-a5f8db800366, revision A, issued 2026-10-29T16:43:08.163Z; current status\"},\"editable\":{\"count\":null,\"text\":\"The editable X-Ray design: a PDF holds drawn lines and text only\"},\"scope\":\"Recreated from saved issue 1f7a4466-a35d-415b-8dfd-a5f8db800366, issued 2026-10-29T16:43:08.163Z, sheet S-002; it is not the original issued PDF. The file uses frozen geometry and this sheet's saved layout, then adds the current historical status label, replacement note when superseded, and the issue's declared typed sign-off. The saved issue snapshot does not retain original cross-sheet callout placements or PDF links, so this recreated sheet contains no callouts. Vector PDF of sheet S-002 (A3, 420 x 297 mm): its viewports drawn as lines, fills and text at their scale, the title block, scale bar, north arrow. A drawing for people to read and print; it cannot be imported back as a design.\"}"
+        },
+        {
+          "id": "recreated-notice-names-reported-loss",
+          "pass": true,
+          "detail": "Exported xray-S-002-rev-A-2026-10-29-issued.pdf. Recreated issued sheet PDF export does not carry: the editable X-Ray design."
+        },
+        {
+          "id": "recreated-pdf-matches-frozen-issue-report",
+          "pass": true,
+          "detail": "[\"Ground slab D01 W01 D02 STUDIO 34.31 m\\u00b2 | P 23.43 m CL 2.700 m WORKSHOP 16.79 m\\u00b2 | P 17.43 m CL 2.700 m 9000 6000 9000 6000 A B 1 2 A A PLAN / Ground / 1:50 Courtyard studio / demonstration Project address not specified DESIGN REVIEW / not for construction S-0\"]"
+        },
+        {
+          "id": "real-pointer-and-keyboard-events-used",
+          "pass": true,
+          "detail": "{\"pointerdown\":15,\"keydown\":15}"
+        },
+        {
+          "id": "no-uncaught-browser-errors",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-issue-set-report.png",
+          "label": "Before export: issue-set PDF scope, page counts and loss report",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 84789,
+          "sha256": "ed3af32fbbbfe80f76002bf6176ef803241f446167b62bbfcfb572b0bb0f0ea9"
+        },
+        {
+          "file": "runs/desktop-1280x800/mva/issue-preview-phone.png",
+          "label": "Desktop issue report with the phone frame showing the app's read-only session safeguard",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "device": "phone",
+          "bytes": 105658,
+          "sha256": "3ca0cc9702e6019d21159fc04753886eff8195d7519b23992ec6aa35423da2a9"
+        },
+        {
+          "file": "runs/desktop-1280x800/mva/issue-preview-tablet.png",
+          "label": "Desktop issue report with the tablet frame showing the app's read-only session safeguard",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "device": "tablet",
+          "bytes": 95662,
+          "sha256": "3dcb43f23c3f592b4b10c084672a9caa39334dec45f7ca954abf9bf03d4ce70c"
+        },
+        {
+          "file": "runs/desktop-1280x800/02-issued-set-notice.png",
+          "label": "After export: issue-set loss summary",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 74494,
+          "sha256": "95fce3d5d94c3ec2ab93d535df1715eb78a32dfbccee5598672b3b3be437cba5"
+        },
+        {
+          "file": "runs/desktop-1280x800/03-recreated-sheet-report.png",
+          "label": "Before recreated export: historical sheet scope and loss report",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 117783,
+          "sha256": "084b287dda276f5a031ab620e6718d6b3d0242d000352478154300223021cfec"
+        },
+        {
+          "file": "runs/desktop-1280x800/04-recreated-pdf-notice.png",
+          "label": "After recreated export: historical PDF loss summary",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 82417,
+          "sha256": "9e6f1cf42fb87199c6db2cf10647494754c0761b4278bd529c77e2db91583a89"
+        }
+      ],
+      "inputEvents": {
+        "pointerdown": 15,
+        "keydown": 15
+      },
+      "mva": [
+        {
+          "phase": "issue-preview",
+          "device": "phone",
+          "result": "Read-Only Mode observed; takeover control not used.",
+          "frame": {
+            "device": "phone",
+            "landscape": false,
+            "minimized": false,
+            "x": 913,
+            "y": 16,
+            "frameUrl": "http://127.0.0.1:8136/"
+          }
+        },
+        {
+          "phase": "issue-preview",
+          "device": "tablet",
+          "result": "Read-Only Mode observed; takeover control not used.",
+          "frame": {
+            "device": "tablet",
+            "landscape": false,
+            "minimized": false,
+            "x": 767,
+            "y": 16,
+            "frameUrl": "http://127.0.0.1:8136/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "two-active-sheets-saved",
+          "pass": true,
+          "detail": "A-101, S-002"
+        },
+        {
+          "id": "issue-report-is-offered-before-export",
+          "pass": true,
+          "detail": "1"
+        },
+        {
+          "id": "issue-report-names-the-conversion",
+          "pass": true,
+          "detail": "Issue-set PDF"
+        },
+        {
+          "id": "issue-report-covers-register-and-selected-pages",
+          "pass": true,
+          "detail": "{\"register\":{\"count\":null,\"text\":\"One issue register: project Courtyard studio / demonstration, purpose Tender with \\u56fe, design revision A, issue date and printed sheet order\"},\"pages\":{\"count\":null,\"text\":\"2 vector drawing sheets: A-101, S-002\"},\"viewports\":{\"count\":null,\"text\":\"2 viewports: A-101: plan of Ground at 1:50; S-002: plan of Ground at 1:50\"},\"scope\":\"One issue-register page followed by 2 vector drawing sheets in reviewed print order: A-101, S-002. Each sheet uses its saved layout, viewports, title block, scale bar, north arrow and any placed callouts. This file cannot be imported as an editable design.\"}"
+        },
+        {
+          "id": "issue-report-counts-register-character-loss",
+          "pass": true,
+          "detail": "{\"count\":1,\"text\":\"1 text: A-101: \\\"Purpose: Tender with \\u56fe\\\" prints as \\\"Purpose: Tender with ?\\\"\"}"
+        },
+        {
+          "id": "issue-notice-names-reported-losses",
+          "pass": true,
+          "detail": "Issued 2 sheets with an issue register. Issue-set PDF export does not carry: the editable X-Ray design, 1 text."
+        },
+        {
+          "id": "issue-pdf-register-and-pages-match-report",
+          "pass": true,
+          "detail": "[\"DRAWING ISSUE REGISTER Courtyard studio / demonstration Purpose: Tender with ? Design revision A / model revision 3 / issued 2026-10-29T16:43:11.714Z 2 drawing sheets in this issue This issue requires design review. Prin\",\"Ground slab D01 W01 D02 STUDIO 34.31 m\\u00b2 | P 23.43 m CL 2.700 m WORKSHOP 16.79 m\\u00b2 | P 17.43 m CL 2.700 m 9000 6000 9000 6000 A B 1 2 A A PLAN / Ground / 1:50 Courtyard studio / demonstration Project address not specified \",\"Ground slab D01 W01 D02 STUDIO 34.31 m\\u00b2 | P 23.43 m CL 2.700 m WORKSHOP 16.79 m\\u00b2 | P 17.43 m CL 2.700 m 9000 6000 9000 6000 A B 1 2 A A PLAN / Ground / 1:50 Courtyard studio / demonstration Project address not specified \"]"
+        },
+        {
+          "id": "recreated-report-is-offered-before-export",
+          "pass": true,
+          "detail": "Recreated issued sheet PDF"
+        },
+        {
+          "id": "recreated-report-names-saved-record-and-editable-design-loss",
+          "pass": true,
+          "detail": "{\"historical\":{\"count\":null,\"text\":\"Saved issue identity and status: issue 4aeb69e3-ea5a-4510-bce2-22e2dfb97768, revision A, issued 2026-10-29T16:43:11.714Z; current status\"},\"editable\":{\"count\":null,\"text\":\"The editable X-Ray design: a PDF holds drawn lines and text only\"},\"scope\":\"Recreated from saved issue 4aeb69e3-ea5a-4510-bce2-22e2dfb97768, issued 2026-10-29T16:43:11.714Z, sheet S-002; it is not the original issued PDF. The file uses frozen geometry and this sheet's saved layout, then adds the current historical status label, replacement note when superseded, and the issue's declared typed sign-off. The saved issue snapshot does not retain original cross-sheet callout placements or PDF links, so this recreated sheet contains no callouts. Vector PDF of sheet S-002 (A3, 420 x 297 mm): its viewports drawn as lines, fills and text at their scale, the title block, scale bar, north arrow. A drawing for people to read and print; it cannot be imported back as a design.\"}"
+        },
+        {
+          "id": "recreated-notice-names-reported-loss",
+          "pass": true,
+          "detail": "Exported xray-S-002-rev-A-2026-10-29-issued.pdf. Recreated issued sheet PDF export does not carry: the editable X-Ray design."
+        },
+        {
+          "id": "recreated-pdf-matches-frozen-issue-report",
+          "pass": true,
+          "detail": "[\"Ground slab D01 W01 D02 STUDIO 34.31 m\\u00b2 | P 23.43 m CL 2.700 m WORKSHOP 16.79 m\\u00b2 | P 17.43 m CL 2.700 m 9000 6000 9000 6000 A B 1 2 A A PLAN / Ground / 1:50 Courtyard studio / demonstration Project address not specified DESIGN REVIEW / not for construction S-0\"]"
+        },
+        {
+          "id": "real-pointer-and-keyboard-events-used",
+          "pass": true,
+          "detail": "{\"pointerdown\":15,\"keydown\":15}"
+        },
+        {
+          "id": "no-uncaught-browser-errors",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-issue-set-report.png",
+          "label": "Before export: issue-set PDF scope, page counts and loss report",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 106092,
+          "sha256": "2bdb24d84aa6a17f3a9ac0de67cfb20978956d94f47c9bf09d38d1735c79cd2a"
+        },
+        {
+          "file": "runs/tablet-834x1112/02-issued-set-notice.png",
+          "label": "After export: issue-set loss summary",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 89775,
+          "sha256": "51e0955d8f3b57b2ec60989580cc4db1c641c6039c63e07a9ee9f71c7514db44"
+        },
+        {
+          "file": "runs/tablet-834x1112/03-recreated-sheet-report.png",
+          "label": "Before recreated export: historical sheet scope and loss report",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 131958,
+          "sha256": "a0bc8d10d695d73b3c51d3ef2eb23eff89e6c81e109b5d7c2fac007613a7e98d"
+        },
+        {
+          "file": "runs/tablet-834x1112/04-recreated-pdf-notice.png",
+          "label": "After recreated export: historical PDF loss summary",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 95842,
+          "sha256": "9df9fc7ce6110659f5503262fec7b20fd1279a4bad4393a3e9680e2977060b27"
+        }
+      ],
+      "inputEvents": {
+        "pointerdown": 15,
+        "keydown": 15
+      },
+      "mva": []
+    },
+    {
+      "name": "phone-390x844",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "checks": [
+        {
+          "id": "two-active-sheets-saved",
+          "pass": true,
+          "detail": "A-101, S-002"
+        },
+        {
+          "id": "issue-report-is-offered-before-export",
+          "pass": true,
+          "detail": "1"
+        },
+        {
+          "id": "issue-report-names-the-conversion",
+          "pass": true,
+          "detail": "Issue-set PDF"
+        },
+        {
+          "id": "issue-report-covers-register-and-selected-pages",
+          "pass": true,
+          "detail": "{\"register\":{\"count\":null,\"text\":\"One issue register: project Courtyard studio / demonstration, purpose Tender with \\u56fe, design revision A, issue date and printed sheet order\"},\"pages\":{\"count\":null,\"text\":\"2 vector drawing sheets: A-101, S-002\"},\"viewports\":{\"count\":null,\"text\":\"2 viewports: A-101: plan of Ground at 1:50; S-002: plan of Ground at 1:50\"},\"scope\":\"One issue-register page followed by 2 vector drawing sheets in reviewed print order: A-101, S-002. Each sheet uses its saved layout, viewports, title block, scale bar, north arrow and any placed callouts. This file cannot be imported as an editable design.\"}"
+        },
+        {
+          "id": "issue-report-counts-register-character-loss",
+          "pass": true,
+          "detail": "{\"count\":1,\"text\":\"1 text: A-101: \\\"Purpose: Tender with \\u56fe\\\" prints as \\\"Purpose: Tender with ?\\\"\"}"
+        },
+        {
+          "id": "issue-notice-names-reported-losses",
+          "pass": true,
+          "detail": "Issued 2 sheets with an issue register. Issue-set PDF export does not carry: the editable X-Ray design, 1 text."
+        },
+        {
+          "id": "issue-pdf-register-and-pages-match-report",
+          "pass": true,
+          "detail": "[\"DRAWING ISSUE REGISTER Courtyard studio / demonstration Purpose: Tender with ? Design revision A / model revision 3 / issued 2026-10-29T16:43:14.963Z 2 drawing sheets in this issue This issue requires design review. Prin\",\"Ground slab D01 W01 D02 STUDIO 34.31 m\\u00b2 | P 23.43 m CL 2.700 m WORKSHOP 16.79 m\\u00b2 | P 17.43 m CL 2.700 m 9000 6000 9000 6000 A B 1 2 A A PLAN / Ground / 1:50 Courtyard studio / demonstration Project address not specified \",\"Ground slab D01 W01 D02 STUDIO 34.31 m\\u00b2 | P 23.43 m CL 2.700 m WORKSHOP 16.79 m\\u00b2 | P 17.43 m CL 2.700 m 9000 6000 9000 6000 A B 1 2 A A PLAN / Ground / 1:50 Courtyard studio / demonstration Project address not specified \"]"
+        },
+        {
+          "id": "recreated-report-is-offered-before-export",
+          "pass": true,
+          "detail": "Recreated issued sheet PDF"
+        },
+        {
+          "id": "recreated-report-names-saved-record-and-editable-design-loss",
+          "pass": true,
+          "detail": "{\"historical\":{\"count\":null,\"text\":\"Saved issue identity and status: issue 2e921811-b712-4e2d-90bd-8eb6357a76af, revision A, issued 2026-10-29T16:43:14.963Z; current status\"},\"editable\":{\"count\":null,\"text\":\"The editable X-Ray design: a PDF holds drawn lines and text only\"},\"scope\":\"Recreated from saved issue 2e921811-b712-4e2d-90bd-8eb6357a76af, issued 2026-10-29T16:43:14.963Z, sheet S-002; it is not the original issued PDF. The file uses frozen geometry and this sheet's saved layout, then adds the current historical status label, replacement note when superseded, and the issue's declared typed sign-off. The saved issue snapshot does not retain original cross-sheet callout placements or PDF links, so this recreated sheet contains no callouts. Vector PDF of sheet S-002 (A3, 420 x 297 mm): its viewports drawn as lines, fills and text at their scale, the title block, scale bar, north arrow. A drawing for people to read and print; it cannot be imported back as a design.\"}"
+        },
+        {
+          "id": "recreated-notice-names-reported-loss",
+          "pass": true,
+          "detail": "Exported xray-S-002-rev-A-2026-10-29-issued.pdf. Recreated issued sheet PDF export does not carry: the editable X-Ray design."
+        },
+        {
+          "id": "recreated-pdf-matches-frozen-issue-report",
+          "pass": true,
+          "detail": "[\"Ground slab D01 W01 D02 STUDIO 34.31 m\\u00b2 | P 23.43 m CL 2.700 m WORKSHOP 16.79 m\\u00b2 | P 17.43 m CL 2.700 m 9000 6000 9000 6000 A B 1 2 A A PLAN / Ground / 1:50 Courtyard studio / demonstration Project address not specified DESIGN REVIEW / not for construction S-0\"]"
+        },
+        {
+          "id": "real-pointer-and-keyboard-events-used",
+          "pass": true,
+          "detail": "{\"pointerdown\":15,\"keydown\":15}"
+        },
+        {
+          "id": "no-uncaught-browser-errors",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/phone-390x844/01-issue-set-report.png",
+          "label": "Before export: issue-set PDF scope, page counts and loss report",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "bytes": 69259,
+          "sha256": "2a89cca34435b80455bac842d5462463cc8a7bf826dc1ee472a35ebb67e9818e"
+        },
+        {
+          "file": "runs/phone-390x844/02-issued-set-notice.png",
+          "label": "After export: issue-set loss summary",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "bytes": 57267,
+          "sha256": "1ac29c7debc4232cb8b127ec090fe00c95a9883010379d7505ad65b86aedeba2"
+        },
+        {
+          "file": "runs/phone-390x844/03-recreated-sheet-report.png",
+          "label": "Before recreated export: historical sheet scope and loss report",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "bytes": 85331,
+          "sha256": "e44b41511b3bde2ec33fa450ca9ef276072aadd69158c776b6ecab43317697c8"
+        },
+        {
+          "file": "runs/phone-390x844/04-recreated-pdf-notice.png",
+          "label": "After recreated export: historical PDF loss summary",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "bytes": 52287,
+          "sha256": "9022bb69123e64929d43f966129f45f99351038bd32293dd7ea863849c882647"
+        }
+      ],
+      "inputEvents": {
+        "pointerdown": 15,
+        "keydown": 15
+      },
+      "mva": []
+    }
+  ],
+  "exports": [
+    {
+      "viewport": "desktop-1280x800",
+      "file": "runs/desktop-1280x800/files/Courtyard studio demonstration REV A 2026-10-29.pdf",
+      "suggested": "Courtyard studio demonstration REV A 2026-10-29.pdf",
+      "bytes": 61099,
+      "sha256": "a5081fceb59781e70e179e7b54d50d3e73e52e9257d80e3b3677205528c949e9",
+      "pages": 3,
+      "reader": "pdfjs-dist"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "file": "runs/desktop-1280x800/files/xray-S-002-rev-A-2026-10-29-issued.pdf",
+      "suggested": "xray-S-002-rev-A-2026-10-29-issued.pdf",
+      "bytes": 32253,
+      "sha256": "b9125c8aae23f3d95ae142cae6fc8201966cbb494a7c1ab2557ece734eeb90a1",
+      "pages": 1,
+      "reader": "pdfjs-dist"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "file": "runs/tablet-834x1112/files/Courtyard studio demonstration REV A 2026-10-29.pdf",
+      "suggested": "Courtyard studio demonstration REV A 2026-10-29.pdf",
+      "bytes": 60889,
+      "sha256": "e683d66cc764c663bfcfdea2b8b0148cf63ee794c7294a17de454118e0b8ade6",
+      "pages": 3,
+      "reader": "pdfjs-dist"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "file": "runs/tablet-834x1112/files/xray-S-002-rev-A-2026-10-29-issued.pdf",
+      "suggested": "xray-S-002-rev-A-2026-10-29-issued.pdf",
+      "bytes": 32264,
+      "sha256": "7941942c6974712c551b49da63e11bd8897036e5d5ee19e898e398eb49b1a5c2",
+      "pages": 1,
+      "reader": "pdfjs-dist"
+    },
+    {
+      "viewport": "phone-390x844",
+      "file": "runs/phone-390x844/files/Courtyard studio demonstration REV A 2026-10-29.pdf",
+      "suggested": "Courtyard studio demonstration REV A 2026-10-29.pdf",
+      "bytes": 60777,
+      "sha256": "f264ec87af2b13c9f0f7601abe1769226b83c7a3ed121a4585053c7e9dd8b21d",
+      "pages": 3,
+      "reader": "pdfjs-dist"
+    },
+    {
+      "viewport": "phone-390x844",
+      "file": "runs/phone-390x844/files/xray-S-002-rev-A-2026-10-29-issued.pdf",
+      "suggested": "xray-S-002-rev-A-2026-10-29-issued.pdf",
+      "bytes": 32262,
+      "sha256": "44427ae6fdee79f72d1621863fdd99e5030ae4e0b26b69daf2a1985cf27d6b6c",
+      "pages": 1,
+      "reader": "pdfjs-dist"
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-29T16:43:15.661Z"
+}

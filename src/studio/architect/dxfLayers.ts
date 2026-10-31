@@ -111,21 +111,31 @@ export type ImportedLayers = {
  * `LEVEL_` layers are the default layer. At most MAX_DRAWING_LAYERS layers are made (the default layer counts): objects of the layers that do not fit go on the default layer, and the warning says so.
  */
 export function importedLayers(table: readonly DxfLayerRecord[], usedNames: readonly (string | undefined)[], ours: boolean, makeId: () => string = () => globalThis.crypto.randomUUID()): ImportedLayers {
-  const state = new Map(table.map((r) => [keyOf(shortName(r.name)), r]));
+  // Layers are told apart by their whole names, without regard to case (as CAD does); only the name a layer is given here is shortened (review finding 15: two names that agree in their first 60 characters stay two layers).
+  const state = new Map(table.map((r) => [keyOf(r.name), r]));
   const isDefault = (name: string) => !name.trim() || keyOf(name) === "0" || keyOf(name) === keyOf(DEFAULT_LAYER_NAME) || (ours && /^LEVEL_/i.test(name.trim()));
   // The layers the objects use, in the order of the file's layer table (a layer the table does not list comes after them, in the order the objects use it).
-  const first = new Map<string, string>(), shortened = new Set<string>(), at = new Map(table.map((r, i) => [keyOf(shortName(r.name)), i]));
+  const first = new Map<string, string>(), at = new Map(table.map((r, i) => [keyOf(r.name), i]));
   for (const raw of usedNames) {
     if (raw === undefined || isDefault(raw)) continue;
-    const name = shortName(raw);
-    if (name !== raw.trim()) shortened.add(raw.trim());
-    if (!first.has(keyOf(name))) first.set(keyOf(name), name);
+    if (!first.has(keyOf(raw))) first.set(keyOf(raw), raw.trim());
   }
   const ordered = [...first.entries()].sort(([a], [b]) => (at.get(a) ?? Number.MAX_SAFE_INTEGER) - (at.get(b) ?? Number.MAX_SAFE_INTEGER));
   const room = MAX_DRAWING_LAYERS - 1, order = new Map(ordered.slice(0, room)), turnedAway = new Set(ordered.slice(room).map(([key]) => key));
+  // The names given: a name that fits is kept (those first, so a short name in the file is never taken by a shortened one); a long one is cut to fit, and when that is taken it ends _2, _3 and so on, like the exporter's repeats.
+  const given = new Map<string, string>(), taken = new Set([keyOf(DEFAULT_LAYER_NAME)]), shortened: string[] = [];
+  for (const [key, raw] of order) if (raw.length <= MAX_LAYER_NAME) { given.set(key, raw); taken.add(key); }
+  for (const [key, raw] of order) {
+    if (given.has(key)) continue;
+    let name = shortName(raw);
+    for (let n = 2; taken.has(keyOf(name)); n++) name = shortName(raw).slice(0, MAX_LAYER_NAME - `_${n}`.length).trimEnd() + `_${n}`;
+    given.set(key, name);
+    taken.add(keyOf(name));
+    shortened.push(`${raw} (now ${name})`);
+  }
   const base = state.get(keyOf(DEFAULT_LAYER_NAME)) ?? state.get("0"), general: DrawingLayer = { ...defaultLayer(), visible: !base?.hidden, locked: base?.locked ?? false };
-  const made: DrawingLayer[] = [...order.entries()].map(([key, name]) => ({ id: makeId(), name, visible: !state.get(key)?.hidden, locked: state.get(key)?.locked ?? false }));
-  const byKey = new Map(made.map((l) => [keyOf(l.name), l.id]));
+  const made: DrawingLayer[] = [...order.keys()].map((key) => ({ id: makeId(), name: given.get(key)!, visible: !state.get(key)?.hidden, locked: state.get(key)?.locked ?? false }));
+  const byKey = new Map([...order.keys()].map((key, i) => [key, made[i]!.id]));
   const untouched = !made.length && general.visible && !general.locked;
   const warnings: string[] = [];
   const hidden = made.filter((l) => !l.visible).map((l) => l.name), locked = made.filter((l) => l.locked).map((l) => l.name);
@@ -133,10 +143,10 @@ export function importedLayers(table: readonly DxfLayerRecord[], usedNames: read
   if (locked.length) warnings.push(`Layers locked in the file are locked here: ${list(locked)}. Unlock them in the Layers panel to edit them.`);
   if (!general.visible || general.locked) warnings.push(`The ${DEFAULT_LAYER_NAME} layer (layer 0 in the file) is ${general.visible ? "locked" : "hidden"} here, as in the file.`);
   if (turnedAway.size) warnings.push(`This file uses more layers than a design can hold (${MAX_DRAWING_LAYERS}): ${turnedAway.size} ${turnedAway.size === 1 ? "layer's objects were" : "layers' objects were"} put on the ${DEFAULT_LAYER_NAME} layer.`);
-  if (shortened.size) warnings.push(`Layer names are at most ${MAX_LAYER_NAME} characters, so these were shortened: ${list([...shortened])}.`);
+  if (shortened.length) warnings.push(`Layer names are at most ${MAX_LAYER_NAME} characters, so these were shortened: ${list(shortened)}.`);
   return {
     drawingLayers: untouched ? undefined : [general, ...made],
-    layerIdFor: (dxfName) => (dxfName === undefined || isDefault(dxfName) ? undefined : byKey.get(keyOf(shortName(dxfName)))),
+    layerIdFor: (dxfName) => (dxfName === undefined || isDefault(dxfName) ? undefined : byKey.get(keyOf(dxfName))),
     warnings,
   };
 }

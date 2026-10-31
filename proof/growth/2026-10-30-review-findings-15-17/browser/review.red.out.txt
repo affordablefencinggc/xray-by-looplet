@@ -1,0 +1,75 @@
+  FAIL the design holds General and three layers for the three long names, every name its own and at most 60 characters: [[7,"ral",true,false],[60,"XXX",true,false]]
+  FAIL each line is on a layer of its own: A's line, B's line and C's line on three different layers: [null,null,null]
+  FAIL A keeps its first 60 characters; B and C, whose first 60 are A's, are named with _2 and _3 to fit: [null,null,null]
+  FAIL B is hidden as it was frozen in the file, C is locked, A is shown and unlocked: [null,null,null]
+  FAIL the Layers panel lists the three, B marked hidden and C locked, A neither: {"a":{"hidden":"false","locked":"false"},"b":null,"c":null}
+  FAIL the plan draws A's line and C's line and not B's, which is on a hidden layer: [1,1,1]
+  FAIL the import says which long names were shortened and what B became: "Layer names are at most 60 characters, so these were shortened: XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXA (now XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX). External CAD vectors are references, not inferred wall assemblies."
+RED  desktop-1280x800/layers (layers are told apart by their shortened names (the finding)): 0/7 checks held
+       - the design holds General and three layers for the three long names, every name its own and at most 60 characters
+       - each line is on a layer of its own: A's line, B's line and C's line on three different layers
+       - A keeps its first 60 characters; B and C, whose first 60 are A's, are named with _2 and _3 to fit
+       - B is hidden as it was frozen in the file, C is locked, A is shown and unlocked
+       - the Layers panel lists the three, B marked hidden and C locked, A neither
+       - the plan draws A's line and C's line and not B's, which is on a hidden layer
+       - the import says which long names were shortened and what B became
+  FAIL the design holds General and three layers for the three long names, every name its own and at most 60 characters: [[7,"ral",true,false],[60,"XXX",true,false]]
+  FAIL each line is on a layer of its own: A's line, B's line and C's line on three different layers: [null,null,null]
+  FAIL A keeps its first 60 characters; B and C, whose first 60 are A's, are named with _2 and _3 to fit: [null,null,null]
+  FAIL B is hidden as it was frozen in the file, C is locked, A is shown and unlocked: [null,null,null]
+  FAIL the Layers panel lists the three, B marked hidden and C locked, A neither: {"a":{"hidden":"false","locked":"false"},"b":null,"c":null}
+  FAIL the plan draws A's line and C's line and not B's, which is on a hidden layer: [1,1,1]
+  FAIL the import says which long names were shortened and what B became: "Layer names are at most 60 characters, so these were shortened: XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXA (now XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX). External CAD vectors are references, not inferred wall assemblies."
+RED  tablet-834x1112/layers (layers are told apart by their shortened names (the finding)): 0/7 checks held
+       - the design holds General and three layers for the three long names, every name its own and at most 60 characters
+       - each line is on a layer of its own: A's line, B's line and C's line on three different layers
+       - A keeps its first 60 characters; B and C, whose first 60 are A's, are named with _2 and _3 to fit
+       - B is hidden as it was frozen in the file, C is locked, A is shown and unlocked
+       - the Layers panel lists the three, B marked hidden and C locked, A neither
+       - the plan draws A's line and C's line and not B's, which is on a hidden layer
+       - the import says which long names were shortened and what B became
+  FAIL B is hidden as it was frozen in the file, C is locked, A is shown and unlocked: [[true,false],[true,false],[true,false]]
+  FAIL the Layers panel lists the three, B marked hidden and C locked, A neither: {"a":{"hidden":"false","locked":"false"},"b":{"hidden":"false","locked":"false"},"c":{"hidden":"false","locked":"false"}}
+  FAIL the plan draws A's line and C's line and not B's, which is on a hidden layer: [1,1,1]
+RED  desktop-1280x800/layers (a layer's frozen and locked states are looked up by its shortened name): 4/7 checks held
+       - B is hidden as it was frozen in the file, C is locked, A is shown and unlocked
+       - the Layers panel lists the three, B marked hidden and C locked, A neither
+       - the plan draws A's line and C's line and not B's, which is on a hidden layer
+  FAIL B is hidden as it was frozen in the file, C is locked, A is shown and unlocked: [[true,false],[true,false],[true,false]]
+  FAIL the Layers panel lists the three, B marked hidden and C locked, A neither: {"a":{"hidden":"false","locked":"false"},"b":{"hidden":"false","locked":"false"},"c":{"hidden":"false","locked":"false"}}
+  FAIL the plan draws A's line and C's line and not B's, which is on a hidden layer: [1,1,1]
+RED  tablet-834x1112/layers (a layer's frozen and locked states are looked up by its shortened name): 4/7 checks held
+       - B is hidden as it was frozen in the file, C is locked, A is shown and unlocked
+       - the Layers panel lists the three, B marked hidden and C locked, A neither
+       - the plan draws A's line and C's line and not B's, which is on a hidden layer
+  FAIL the spline is read as straight lines, more than two: 2
+  FAIL everywhere along the true curve (20,001 points, computed here) the drawn lines are within the import tolerance of 1 mm: {"worstMm":1.016136,"atT":0.7887,"lines":2}
+RED  desktop-1280x800/spline (a piece is accepted on three sample points (the finding)): 2/4 checks held
+       - the spline is read as straight lines, more than two
+       - everywhere along the true curve (20,001 points, computed here) the drawn lines are within the import tolerance of 1 mm
+  FAIL the spline is read as straight lines, more than two: 2
+  FAIL everywhere along the true curve (20,001 points, computed here) the drawn lines are within the import tolerance of 1 mm: {"worstMm":1.016136,"atT":0.7887,"lines":2}
+RED  tablet-834x1112/spline (a piece is accepted on three sample points (the finding)): 2/4 checks held
+       - the spline is read as straight lines, more than two
+       - everywhere along the true curve (20,001 points, computed here) the drawn lines are within the import tolerance of 1 mm
+  FAIL the check does not say the sheets still show the model (the issued sheet left Wall 2 out; the model shows it): "Issued drawings and the model The latest issued drawing set still shows the model. Issue \"For tender\" (design revision A, issued 2026-10-30) was made at model revision 5; the model is now revision 7 but its geometry is unchanged, so the sheets still show the model."
+  FAIL it says it matches only for what could be measured, and that the drawing layers were not recorded: "Issued drawings and the model The latest issued drawing set still shows the model. Issue \"For tender\" (design revision A, issued 2026-10-30) was made at model revision 5; the model is now revision 7 but its geometry is unchanged, so the sheets still show the model."
+  FAIL a note says the layers were not measured and why: 0
+RED  desktop-1280x800/consistency (a missing layer table is not noticed (the finding)): 6/9 checks held
+       - the check does not say the sheets still show the model (the issued sheet left Wall 2 out; the model shows it)
+       - it says it matches only for what could be measured, and that the drawing layers were not recorded
+       - a note says the layers were not measured and why
+  FAIL the check does not say the sheets still show the model (the issued sheet left Wall 2 out; the model shows it): "Issued drawings and the model The latest issued drawing set still shows the model. Issue \"For tender\" (design revision A, issued 2026-10-30) was made at model revision 5; the model is now revision 7 but its geometry is unchanged, so the sheets still show the model."
+  FAIL it says it matches only for what could be measured, and that the drawing layers were not recorded: "Issued drawings and the model The latest issued drawing set still shows the model. Issue \"For tender\" (design revision A, issued 2026-10-30) was made at model revision 5; the model is now revision 7 but its geometry is unchanged, so the sheets still show the model."
+  FAIL a note says the layers were not measured and why: 0
+RED  tablet-834x1112/consistency (a missing layer table is not noticed (the finding)): 6/9 checks held
+       - the check does not say the sheets still show the model (the issued sheet left Wall 2 out; the model shows it)
+       - it says it matches only for what could be measured, and that the drawing layers were not recorded
+       - a note says the layers were not measured and why
+  FAIL a note says the layers were not measured and why: 0
+RED  desktop-1280x800/consistency (the note that the layers were not measured is not given): 8/9 checks held
+       - a note says the layers were not measured and why
+  FAIL a note says the layers were not measured and why: 0
+RED  tablet-834x1112/consistency (the note that the layers were not measured is not given): 8/9 checks held
+       - a note says the layers were not measured and why
+every break was caught

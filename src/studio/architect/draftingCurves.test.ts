@@ -105,6 +105,37 @@ test("C-02: the knots are clamped and uniform, the curve starts and ends at the 
   assert.ok(Math.abs(splineLength({ controlPoints: straight, tolerance: 0.01 }) - 4000) < 1e-6, "and measures its length");
 });
 
+/** The farthest a dense sampling of a B-spline of any degree and knots strays from a polyline. */
+function curveDeviation(points: Point[], knots: number[], degree: number, line: Point[], samples = 4000): number {
+  let worst = 0;
+  const from = knots[degree]!, to = knots[points.length]!;
+  for (let i = 0; i <= samples; i++) {
+    const q = evaluateBSpline(points, knots, degree, from + ((to - from) * i) / samples);
+    worst = Math.max(worst, Math.min(...line.slice(1).map((b, k) => toSegment(q, line[k]!, b))));
+  }
+  return worst;
+}
+
+test("C-02 (review finding 16): the drawn curve stays within its tolerance between the points a piece is checked at, for a cubic and for imported degrees and knots", () => {
+  // The finding's curve: x = 1,000,000 t, y = 2112 t (1 - t) (t - 1/2). It is farthest from its chord, 101.6 mm, at t = (3 - sqrt 3) / 6; at a quarter and three quarters it is 99 mm away and at the middle on the chord.
+  const s: Point[] = [[0, 0], [1000000 / 3, -352], [2000000 / 3, 352], [1000000, 0]];
+  const worst = curveDeviation(s, clampedKnots(4), 3, flattenBSpline(s, clampedKnots(4), 3, 100), 20000);
+  assert.ok(worst <= 100, `with a tolerance of 100 mm the curve strays ${worst} mm from its drawing`);
+  // Splines as a DXF brings them: degree 1 to 5, knots spaced unevenly; the same fixed series of numbers every run.
+  let seed = 7;
+  const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (const degree of [1, 2, 3, 5])
+    for (const tolerance of [0.5, 5, 50]) {
+      const count = degree + 4, points = Array.from({ length: count }, (_, i): Point => [i * 1500 + next() * 900, (next() - 0.5) * 8000]);
+      const inner = Array.from({ length: count - degree - 1 }, () => next() * 10).sort((a, b) => a - b);
+      const knots = [...Array<number>(degree + 1).fill(0), ...inner, ...Array<number>(degree + 1).fill(10)];
+      const line = flattenBSpline(points, knots, degree, tolerance);
+      const strays = curveDeviation(points, knots, degree, line);
+      assert.ok(strays <= tolerance, `degree ${degree}, tolerance ${tolerance} mm: the curve strays ${strays} mm`);
+      assert.deepEqual([line[0], line.at(-1)], [evaluateBSpline(points, knots, degree, 0), evaluateBSpline(points, knots, degree, 10)], "the ends are the curve's ends");
+    }
+});
+
 test("C-02: the curve is drawn within the spline's tolerance of the true curve, a smaller tolerance draws more pieces, and the ends are exact", () => {
   const knots = clampedKnots(WAVE.length);
   let previous = 0;
@@ -249,7 +280,7 @@ test("C-01 and C-02: the DXF holds a polyline as one LWPOLYLINE with its vertice
   assert.deepEqual(back.project, p, "an unchanged drawing restores both, bit for bit");
 });
 
-test("C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as straight pieces within a millimetre of the curve; what cannot be evaluated is named", async () => {
+test("C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as a spline with its control points and tolerance; what cannot be evaluated is named", async () => {
   const base = emptyProject("c-edit"), l = level(base);
   const withPoly = revise(base, addPolyline(base, l, [[1000, 1000], [4000, 1000], [4000, 3000]], false, () => "pl").draft);
   const p = revise(withPoly, addSpline(withPoly, l, WAVE, 0.25, () => "sp").draft);
@@ -257,18 +288,20 @@ test("C-01 and C-02: a changed drawing reads a polyline as its separate lines, e
   const back = await importDxf(edited, "j");
   assert.equal(back.parametric, false);
   const q = back.project;
-  assert.equal(q.polylines, undefined);
-  assert.equal(q.splines, undefined);
+  // C-01: the polyline is one X-Ray wrote (it carries the mark), so it comes back as a polyline with its exact vertices; one without the mark is read as lines (dxfPolylineMark.test.ts).
+  assert.equal(q.polylines?.length, 1);
+  assert.deepEqual(q.polylines![0]!.points, [[1000, 1000], [4000, 1000], [4000, 3000]]);
+  assert.equal(q.polylines![0]!.closed, false);
   const key = (a: Point, b: Point) => `${a[0] + 0},${a[1] + 0}>${b[0] + 0},${b[1] + 0}`;
   const lines = new Set(q.lines.map((x) => key(x.a, x.b)));
-  assert.ok(lines.has(key([1000, 1000], [4000, 1000])) && lines.has(key([4000, 1000], [4000, 3000])), "the polyline's segments, exact");
-  // Everything that is not the polyline's two segments, the section line A-A or the line added in CAD is a piece of the spline.
-  const known = new Set([key([1000, 1000], [4000, 1000]), key([4000, 1000], [4000, 3000]), key(p.section.a, p.section.b), key([100, -100], [200, -100])]);
-  const piecewise = q.lines.filter((x) => !known.has(key(x.a, x.b)));
-  assert.ok(piecewise.length > 20, `the curve came back as ${piecewise.length} pieces`);
-  const flat: Point[] = [piecewise[0]!.a, ...piecewise.map((x) => x.b)];
-  assert.ok(deviation(WAVE, clampedKnots(6), flat) <= 1.0001, "within a millimetre of the true curve");
-  assert.ok(back.warnings.some((w) => /Splines were read as straight segments within 1 mm/.test(w)));
+  assert.ok(!lines.has(key([1000, 1000], [4000, 1000])) && !lines.has(key([4000, 1000], [4000, 3000])), "and none of its segments is a line");
+  // C-02: the spline is X-Ray's own form, so it comes back as a spline: its control points and tolerance, and no pieces of it among the lines (only the section line A-A and the line added in CAD).
+  assert.equal(q.splines?.length, 1);
+  q.splines![0]!.controlPoints.forEach((c, i) => assert.ok(Math.abs(c[0] - WAVE[i]![0]) < 1e-6 && Math.abs(c[1] - WAVE[i]![1]) < 1e-6, `control point ${i}`));
+  assert.equal(q.splines![0]!.tolerance, 0.25);
+  const known = new Set([key(p.section.a, p.section.b), key([100, -100], [200, -100])]);
+  assert.deepEqual(q.lines.filter((x) => !known.has(key(x.a, x.b))), [], "nothing of the curve is left as pieces");
+  assert.ok(back.warnings.some((w) => /Splines in X-Ray's own form.*read as splines with their control points/.test(w)));
   // What cannot be evaluated is named and left out.
   assert.match(readSpline({ rational: true, controlPoints: [{ x: 0, y: 0 }] }, 1) as string, /Rational splines.*left out/);
   assert.match(readSpline({ fitPoints: [{}] }, 1) as string, /fit points only/);
