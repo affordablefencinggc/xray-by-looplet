@@ -1,0 +1,303 @@
+{
+  "baseline": {
+    "pass": 43,
+    "fail": 0,
+    "failed": []
+  },
+  "mutations": [
+    {
+      "mutation": "a rational spline is read as a spline object",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 41,
+      "fail": 2,
+      "failed": [
+        "each spline of a file has its own tolerance, in the order of the file, and one that gives none has 1 mm without moving the others'",
+        "every other SPLINE is read as straight pieces within a millimetre, with the warning, as before: other degrees, other knots, closed or periodic, too few or too many control points; weights and fit points only are named and left out"
+      ]
+    },
+    {
+      "mutation": "a closed spline is read as a spline object",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 42,
+      "fail": 1,
+      "failed": [
+        "every other SPLINE is read as straight pieces within a millimetre, with the warning, as before: other degrees, other knots, closed or periodic, too few or too many control points; weights and fit points only are named and left out"
+      ]
+    },
+    {
+      "mutation": "a periodic spline is read as a spline object",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 42,
+      "fail": 1,
+      "failed": [
+        "every other SPLINE is read as straight pieces within a millimetre, with the warning, as before: other degrees, other knots, closed or periodic, too few or too many control points; weights and fit points only are named and left out"
+      ]
+    },
+    {
+      "mutation": "the degree is not checked",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 42,
+      "fail": 1,
+      "failed": [
+        "every other SPLINE is read as straight pieces within a millimetre, with the warning, as before: other degrees, other knots, closed or periodic, too few or too many control points; weights and fit points only are named and left out"
+      ]
+    },
+    {
+      "mutation": "fewer than four control points are accepted",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 42,
+      "fail": 1,
+      "failed": [
+        "every other SPLINE is read as straight pieces within a millimetre, with the warning, as before: other degrees, other knots, closed or periodic, too few or too many control points; weights and fit points only are named and left out"
+      ]
+    },
+    {
+      "mutation": "more than 200 control points are accepted",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 42,
+      "fail": 1,
+      "failed": [
+        "every other SPLINE is read as straight pieces within a millimetre, with the warning, as before: other degrees, other knots, closed or periodic, too few or too many control points; weights and fit points only are named and left out"
+      ]
+    },
+    {
+      "mutation": "the number of knots is not checked",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 42,
+      "fail": 1,
+      "failed": [
+        "every other SPLINE is read as straight pieces within a millimetre, with the warning, as before: other degrees, other knots, closed or periodic, too few or too many control points; weights and fit points only are named and left out"
+      ]
+    },
+    {
+      "mutation": "a control point that is not a number is accepted",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 42,
+      "fail": 1,
+      "failed": [
+        "every other SPLINE is read as straight pieces within a millimetre, with the warning, as before: other degrees, other knots, closed or periodic, too few or too many control points; weights and fit points only are named and left out"
+      ]
+    },
+    {
+      "mutation": "knots must start at zero and end at the count (no rescaling)",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 42,
+      "fail": 1,
+      "failed": [
+        "knots scaled to another parameter range are the same curve, so they are read as a spline too"
+      ]
+    },
+    {
+      "mutation": "knots with an offset are not the same curve",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 42,
+      "fail": 1,
+      "failed": [
+        "knots scaled to another parameter range are the same curve, so they are read as a spline too"
+      ]
+    },
+    {
+      "mutation": "uneven knots are accepted",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 42,
+      "fail": 1,
+      "failed": [
+        "every other SPLINE is read as straight pieces within a millimetre, with the warning, as before: other degrees, other knots, closed or periodic, too few or too many control points; weights and fit points only are named and left out"
+      ]
+    },
+    {
+      "mutation": "the y of a control point is not turned",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 37,
+      "fail": 6,
+      "failed": [
+        "C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as a spline with its control points and tolerance; what cannot be evaluated is named",
+        "a cubic SPLINE with clamped uniform knots in a foreign file is read as a spline object: its control points (y turned), its tolerance, on layer 0 as the default layer",
+        "knots scaled to another parameter range are the same curve, so they are read as a spline too",
+        "the tolerance is the file's fit tolerance in the file's units, clamped to 0.01 to 100 mm, and 1 mm when the file gives none; the units set the control points too",
+        "a design's own SPLINE in a drawing changed elsewhere (a line added) comes back as a spline with the same control points and tolerance, and writing it again gives the same SPLINE",
+        "a spline far from the origin (a survey drawing) is brought back with the lines, so the two keep their places"
+      ]
+    },
+    {
+      "mutation": "the file's units are not applied to control points",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 41,
+      "fail": 2,
+      "failed": [
+        "the tolerance is the file's fit tolerance in the file's units, clamped to 0.01 to 100 mm, and 1 mm when the file gives none; the units set the control points too",
+        "a spline far from the origin (a survey drawing) is brought back with the lines, so the two keep their places"
+      ]
+    },
+    {
+      "mutation": "the tolerance is not read from the file",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 37,
+      "fail": 6,
+      "failed": [
+        "C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as a spline with its control points and tolerance; what cannot be evaluated is named",
+        "a cubic SPLINE with clamped uniform knots in a foreign file is read as a spline object: its control points (y turned), its tolerance, on layer 0 as the default layer",
+        "the tolerance is the file's fit tolerance in the file's units, clamped to 0.01 to 100 mm, and 1 mm when the file gives none; the units set the control points too",
+        "each spline of a file has its own tolerance, in the order of the file, and one that gives none has 1 mm without moving the others'",
+        "a tolerance is taken only from the SPLINE it is written in: a group 44 of another entity after it is not the spline's",
+        "a design's own SPLINE in a drawing changed elsewhere (a line added) comes back as a spline with the same control points and tolerance, and writing it again gives the same SPLINE"
+      ]
+    },
+    {
+      "mutation": "a tolerance is not clamped to the most",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 40,
+      "fail": 3,
+      "failed": [
+        "the tolerance is the file's fit tolerance in the file's units, clamped to 0.01 to 100 mm, and 1 mm when the file gives none; the units set the control points too",
+        "a spline alone, far from the origin, is brought back too: it is what shows how far the drawing lies",
+        "a spline far from the origin (a survey drawing) is brought back with the lines, so the two keep their places"
+      ]
+    },
+    {
+      "mutation": "a tolerance is not clamped to the least",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 42,
+      "fail": 1,
+      "failed": [
+        "the tolerance is the file's fit tolerance in the file's units, clamped to 0.01 to 100 mm, and 1 mm when the file gives none; the units set the control points too"
+      ]
+    },
+    {
+      "mutation": "a tolerance is not in the file's units",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 42,
+      "fail": 1,
+      "failed": [
+        "the tolerance is the file's fit tolerance in the file's units, clamped to 0.01 to 100 mm, and 1 mm when the file gives none; the units set the control points too"
+      ]
+    },
+    {
+      "mutation": "a zero or negative tolerance is taken",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 42,
+      "fail": 1,
+      "failed": [
+        "the tolerance is the file's fit tolerance in the file's units, clamped to 0.01 to 100 mm, and 1 mm when the file gives none; the units set the control points too"
+      ]
+    },
+    {
+      "mutation": "a file without a tolerance gets none sensible (0.01)",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 40,
+      "fail": 3,
+      "failed": [
+        "the tolerance is the file's fit tolerance in the file's units, clamped to 0.01 to 100 mm, and 1 mm when the file gives none; the units set the control points too",
+        "each spline of a file has its own tolerance, in the order of the file, and one that gives none has 1 mm without moving the others'",
+        "a tolerance is taken only from the SPLINE it is written in: a group 44 of another entity after it is not the spline's"
+      ]
+    },
+    {
+      "mutation": "the tolerance is read from the first SPLINE only",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 42,
+      "fail": 1,
+      "failed": [
+        "each spline of a file has its own tolerance, in the order of the file, and one that gives none has 1 mm without moving the others'"
+      ]
+    },
+    {
+      "mutation": "a tolerance is read from anywhere in the file, not only the SPLINE it is in",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 42,
+      "fail": 1,
+      "failed": [
+        "a tolerance is taken only from the SPLINE it is written in: a group 44 of another entity after it is not the spline's"
+      ]
+    },
+    {
+      "mutation": "the tolerances are not read from the ENTITIES section only",
+      "file": "src/studio/architect/dxfCurves.ts",
+      "pass": 37,
+      "fail": 6,
+      "failed": [
+        "C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as a spline with its control points and tolerance; what cannot be evaluated is named",
+        "a cubic SPLINE with clamped uniform knots in a foreign file is read as a spline object: its control points (y turned), its tolerance, on layer 0 as the default layer",
+        "the tolerance is the file's fit tolerance in the file's units, clamped to 0.01 to 100 mm, and 1 mm when the file gives none; the units set the control points too",
+        "each spline of a file has its own tolerance, in the order of the file, and one that gives none has 1 mm without moving the others'",
+        "a tolerance is taken only from the SPLINE it is written in: a group 44 of another entity after it is not the spline's",
+        "a design's own SPLINE in a drawing changed elsewhere (a line added) comes back as a spline with the same control points and tolerance, and writing it again gives the same SPLINE"
+      ]
+    },
+    {
+      "mutation": "the next SPLINE gets the tolerance of the one left out",
+      "file": "src/studio/architect/exchange.ts",
+      "pass": 42,
+      "fail": 1,
+      "failed": [
+        "each spline of a file has its own tolerance, in the order of the file, and one that gives none has 1 mm without moving the others'"
+      ]
+    },
+    {
+      "mutation": "a spline is not put on its layer",
+      "file": "src/studio/architect/exchange.ts",
+      "pass": 42,
+      "fail": 1,
+      "failed": [
+        "a spline on a layer of the file is on that layer here, with the layer's hidden state"
+      ]
+    },
+    {
+      "mutation": "a file with only splines is refused as having no geometry",
+      "file": "src/studio/architect/exchange.ts",
+      "pass": 37,
+      "fail": 6,
+      "failed": [
+        "a cubic SPLINE with clamped uniform knots in a foreign file is read as a spline object: its control points (y turned), its tolerance, on layer 0 as the default layer",
+        "knots scaled to another parameter range are the same curve, so they are read as a spline too",
+        "the tolerance is the file's fit tolerance in the file's units, clamped to 0.01 to 100 mm, and 1 mm when the file gives none; the units set the control points too",
+        "each spline of a file has its own tolerance, in the order of the file, and one that gives none has 1 mm without moving the others'",
+        "a spline alone, far from the origin, is brought back too: it is what shows how far the drawing lies",
+        "a spline on a layer of the file is on that layer here, with the layer's hidden state"
+      ]
+    },
+    {
+      "mutation": "a spline far from the origin is not moved with the drawing",
+      "file": "src/studio/architect/exchange.ts",
+      "pass": 41,
+      "fail": 2,
+      "failed": [
+        "a spline alone, far from the origin, is brought back too: it is what shows how far the drawing lies",
+        "a spline far from the origin (a survey drawing) is brought back with the lines, so the two keep their places"
+      ]
+    },
+    {
+      "mutation": "a spline's points are not counted in how far a drawing lies",
+      "file": "src/studio/architect/exchange.ts",
+      "pass": 42,
+      "fail": 1,
+      "failed": [
+        "a spline alone, far from the origin, is brought back too: it is what shows how far the drawing lies"
+      ]
+    },
+    {
+      "mutation": "a spline of another form is left out instead of read as pieces",
+      "file": "src/studio/architect/exchange.ts",
+      "pass": 42,
+      "fail": 1,
+      "failed": [
+        "every other SPLINE is read as straight pieces within a millimetre, with the warning, as before: other degrees, other knots, closed or periodic, too few or too many control points; weights and fit points only are named and left out"
+      ]
+    },
+    {
+      "mutation": "the warning for pieces is not said",
+      "file": "src/studio/architect/exchange.ts",
+      "pass": 42,
+      "fail": 1,
+      "failed": [
+        "every other SPLINE is read as straight pieces within a millimetre, with the warning, as before: other degrees, other knots, closed or periodic, too few or too many control points; weights and fit points only are named and left out"
+      ]
+    }
+  ],
+  "restored": {
+    "pass": 43,
+    "fail": 0,
+    "failed": []
+  },
+  "allRed": true
+}
