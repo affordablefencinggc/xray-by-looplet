@@ -4,6 +4,7 @@ import { issueHistory } from "./issueHistory";
 import type { ArchitectProject } from "./model";
 import { addReference, referenceStatus } from "./sheetReferenceRules";
 import { targetViewports } from "./sheetDetailTargets";
+import "./sheetSectionTarget.css";
 
 /** Drawing sheets > Cross-sheet references: explicit references from the active sheet to another sheet or to one of its issued revisions. They are part of the design, so Undo, Redo and a backup cover them. */
 export function SheetReferences({ project, onOpen, onChange, notice }: { project: ArchitectProject; onOpen: (toSheetId: string, toIssueId: string | null, toViewportId?: string | null) => void; onChange: (next: ArchitectProject) => boolean; notice?: string }) {
