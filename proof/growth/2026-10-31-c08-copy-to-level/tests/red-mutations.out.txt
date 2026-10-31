@@ -1,0 +1,64 @@
+baseline: pass 27, fail 0
+RED  a copy is not put on the level asked for: 6 tests failing
+      - a copy to another level puts a copy of each selected object on that level with new ids and the next free names and tags, the doors and windows come wi
+      - copying a whole floor's walls makes the rooms on the new level, and the preview says how many
+      - nothing is merged into what the level already holds: a copy that lands exactly on an object there is a separate object, and the preview says how many
+      - a selection with objects on the target level and objects on another is a copy: those that are already there land on top of themselves, and the preview
+      - a wall that lies on one already on the level is noticed whichever way round its ends are written
+      - a free dimension that follows a copied wall follows the copy; one that follows a wall that was not copied becomes fixed points and says so
+RED  the level is taken from the plan's first level, not the one chosen: 7 tests failing
+      - C-08: grid lines are copied across or by a half turn only and take the next free label, a section line is not copied, and a window or a hosted dimensi
+      - a copy to another level puts a copy of each selected object on that level with new ids and the next free names and tags, the doors and windows come wi
+      - copying a whole floor's walls makes the rooms on the new level, and the preview says how many
+      - nothing is merged into what the level already holds: a copy that lands exactly on an object there is a separate object, and the preview says how many
+      - a selection with objects on the target level and objects on another is a copy: those that are already there land on top of themselves, and the preview
+      - a wall that lies on one already on the level is noticed whichever way round its ends are written
+      - a free dimension that follows a copied wall follows the copy; one that follows a wall that was not copied becomes fixed points and says so
+RED  the shift on the new level is ignored: 1 tests failing
+      - the copy can be shifted on the new level, and a step of 0, 0 is straight above
+RED  the shift is applied twice: 1 tests failing
+      - the copy can be shifted on the new level, and a step of 0, 0 is straight above
+RED  grid lines are copied to another level too: 1 tests failing
+      - grid lines belong to no level, so a copy to another level leaves them out and says so; a selection of nothing but grid lines is refused
+RED  the note about grid lines is not said: 1 tests failing
+      - grid lines belong to no level, so a copy to another level leaves them out and says so; a selection of nothing but grid lines is refused
+RED  a level that is not the design's is accepted: 1 tests failing
+      - a copy to a level that is not the design's, or to the level the objects are on with no shift, is refused in words, and the plan's own numbers are chec
+RED  a copy with no shift onto the level the objects are on is accepted: 1 tests failing
+      - a copy to a level that is not the design's, or to the level the objects are on with no shift, is refused in words, and the plan's own numbers are chec
+RED  a copy is refused when only some objects are on the level: 1 tests failing
+      - a selection with objects on the target level and objects on another is a copy: those that are already there land on top of themselves, and the preview
+RED  a selection with no level (grid lines only) is refused as already on the level: 1 tests failing
+      - grid lines belong to no level, so a copy to another level leaves them out and says so; a selection of nothing but grid lines is refused
+RED  a step that is not a number is accepted: 1 tests failing
+      - a copy to a level that is not the design's, or to the level the objects are on with no shift, is refused in words, and the plan's own numbers are chec
+RED  a shift beyond the limit is accepted: 1 tests failing
+      - a copy to a level that is not the design's, or to the level the objects are on with no shift, is refused in words, and the plan's own numbers are chec
+RED  copies on top of existing walls are not noticed: 3 tests failing
+      - nothing is merged into what the level already holds: a copy that lands exactly on an object there is a separate object, and the preview says how many
+      - a selection with objects on the target level and objects on another is a copy: those that are already there land on top of themselves, and the preview
+      - a wall that lies on one already on the level is noticed whichever way round its ends are written
+RED  a wall that is the existing one reversed is not noticed: 1 tests failing
+      - a wall that lies on one already on the level is noticed whichever way round its ends are written
+RED  copies on top of existing slabs are not noticed: 1 tests failing
+      - nothing is merged into what the level already holds: a copy that lands exactly on an object there is a separate object, and the preview says how many
+RED  copies on top of existing roofs are not noticed: 1 tests failing
+      - nothing is merged into what the level already holds: a copy that lands exactly on an object there is a separate object, and the preview says how many
+RED  copies on top of existing lines are not noticed: 1 tests failing
+      - nothing is merged into what the level already holds: a copy that lands exactly on an object there is a separate object, and the preview says how many
+RED  objects on another level count as already there: 1 tests failing
+      - nothing is merged into what the level already holds: a copy that lands exactly on an object there is a separate object, and the preview says how many
+RED  the note does not say they are not merged: 1 tests failing
+      - nothing is merged into what the level already holds: a copy that lands exactly on an object there is a separate object, and the preview says how many
+RED  a wall of another height than the level is not noticed: 1 tests failing
+      - walls keep their height, and when the new level is a different height the preview says so
+RED  the heights note names the wrong level height: 1 tests failing
+      - walls keep their height, and when the new level is a different height the preview says so
+RED  the room note is for the level the walls came from: 1 tests failing
+      - copying a whole floor's walls makes the rooms on the new level, and the preview says how many
+RED  the description leaves out the level: 1 tests failing
+      - the preview text names the level and the shift, and the copy kinds that were there still copy on the same level
+RED  the description leaves out the shift: 1 tests failing
+      - the preview text names the level and the shift, and the copy kinds that were there still copy on the same level
+restored: pass 27, fail 0
+all 24 mutations were caught
