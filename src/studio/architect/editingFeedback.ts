@@ -20,6 +20,7 @@ const ENTITY_BUCKETS: EntityBucket[] = [
   { key: "roomTags", singular: "room tag", plural: "room tags" },
   { key: "dimensions", singular: "dimension", plural: "dimensions" },
   { key: "freeDimensions", singular: "free dimension", plural: "free dimensions" },
+  { key: "placedNotes", singular: "note", plural: "notes" },
 ];
 
 function entities(project: ArchitectProject, key: keyof ArchitectProject): EntityRecord[] {

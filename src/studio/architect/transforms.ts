@@ -203,6 +203,8 @@ export function transformSelection(p: ArchitectProject, ids: readonly string[], 
   }
   for (const r of q.roomTags) if (take(r.id)) r.point = at(r.point);
   for (const d of q.freeDimensions ?? []) if (take(d.id)) { d.a = at(d.a); d.b = at(d.b); }
+  // C-12: a note's point and the end of its leader move; its text stays level and keeps its height on paper, whatever the turn or the scale.
+  for (const e of q.placedNotes ?? []) if (take(e.id)) { e.point = at(e.point); if (e.leaderTo) e.leaderTo = at(e.leaderTo); }
   if (take(SECTION_ID)) q.section = { a: at(q.section.a), b: at(q.section.b) };
   const turned = t.kind === "rotate" ? ((t.degrees % 360) + 360) % 360 : 0;
   for (const g of q.grids) {
@@ -325,13 +327,21 @@ function copyOnce(q: ArchitectProject, p: ArchitectProject, sorted: Sorted, at: 
     q.freeDimensions = [...(q.freeDimensions ?? []), copy];
     created.push(copy.id);
   }
+  for (const e of p.placedNotes ?? []) {
+    if (!moving.has(e.id)) continue;
+    const copy = fresh(e);
+    copy.point = at(e.point);
+    if (e.leaderTo) copy.leaderTo = at(e.leaderTo);
+    (q.placedNotes ??= []).push(copy);
+    created.push(copy.id);
+  }
   return created;
 }
 
 /** The levels the selected objects that belong to a level are on (a door, window or hosted dimension has none of its own). */
 export function levelsOfSelection(p: ArchitectProject, moving: ReadonlySet<string>): string[] {
   const levels = new Set<string>();
-  for (const list of [p.walls, p.slabs, p.roofs, p.lines, p.circles, p.arcs, p.roomTags, p.polylines ?? [], p.splines ?? [], p.blockInstances ?? [], p.freeDimensions ?? []] as { id: string; levelId: string }[][])
+  for (const list of [p.walls, p.slabs, p.roofs, p.lines, p.circles, p.arcs, p.roomTags, p.polylines ?? [], p.splines ?? [], p.blockInstances ?? [], p.freeDimensions ?? [], p.placedNotes ?? []] as { id: string; levelId: string }[][])
     for (const e of list) if (moving.has(e.id)) levels.add(e.levelId);
   return [...levels];
 }
@@ -399,6 +409,7 @@ export function selectionCentre(p: ArchitectProject, ids: readonly string[]): Po
   for (const r of p.roomTags) if (chosen.has(r.id)) points.push(r.point);
   for (const i of p.blockInstances ?? []) if (chosen.has(i.id)) points.push(i.at);
   for (const d of p.freeDimensions ?? []) if (chosen.has(d.id)) points.push(d.a, d.b);
+  for (const e of p.placedNotes ?? []) if (chosen.has(e.id)) points.push(e.point, ...(e.leaderTo ? [e.leaderTo] : []));
   if (chosen.has(SECTION_ID)) points.push(p.section.a, p.section.b);
   if (!points.length) return null;
   const xs = points.map((pt) => pt[0]), ys = points.map((pt) => pt[1]);

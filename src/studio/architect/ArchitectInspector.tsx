@@ -31,6 +31,7 @@ import { describeAnchor, detachAnchors } from "./dimensionAnchors.ts";
 import { DraftingEditor } from "./DraftingEditor";
 import { BlocksSection } from "./BlocksSection";
 import { ParametersSection } from "./ParametersSection";
+import { NotesSection } from "./NotesSection";
 import { curveOf } from "./draftingCurves.ts";
 import { annotationHeading } from "./inspectorHeading.ts";
 import "./designProblems.css";
@@ -845,6 +846,7 @@ export function ArchitectInspector({
       )}
       <BlocksSection part="library" project={p} selection={picked} levelId={levelId} onChange={onChange} onSelection={onSelection} />
       <ParametersSection part="library" project={p} selection={picked} levelId={levelId} onChange={onChange} onSelection={onSelection} />
+      <NotesSection project={p} selection={picked} levelId={levelId} onChange={onChange} onSelection={onSelection} />
       <details className="arch-design-tree">
         <summary>
           Design objects ({objects.length})

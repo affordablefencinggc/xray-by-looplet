@@ -12,6 +12,7 @@ import { plotStylesSchema } from "./plotStyles.ts";
 import { followAnchors } from "./dimensionAnchors.ts";
 import { describeLockedViolations, drawingLayerSchema, lockedViolations, validateDrawingLayers } from "./drawingLayers.ts";
 import { coordinateSystemsSchema, validateCoordinateSystems } from "./coordinateSystems.ts";
+import { noteSchema } from "./noteSchema.ts";
 export type Point = [number, number];
 const n = z.number().finite().min(-1e6).max(1e6),
   positive = z.number().finite().positive().max(1e6),
@@ -209,6 +210,8 @@ const schema = z
     // C-12: a linear dimension between two picked points, not hosted by a wall. Optional so earlier records stay valid.
     // aRef and bRef (optional too): the wall or line end, circle or curve centre, or curve end that the point was picked on. The point is read from that element again whenever the design is validated (dimensionAnchors.ts).
     freeDimensions: z.array(z.object({ ...entity, levelId: id, a: point, b: point, offset: n, aRef: anchorRefSchema.optional(), bRef: anchorRefSchema.optional() }).strict()).max(3000).optional(),
+    // C-12: placed text with an optional leader (noteSchema.ts). Optional so earlier records stay valid.
+    placedNotes: z.array(noteSchema).max(3000).optional(),
     // C-06: the drawing layers (name, visible, locked); the default layer is always in it. Optional so earlier records stay valid: no table means the one default layer.
     drawingLayers: z.array(drawingLayerSchema).min(1).max(100).optional(),
     // C-05: where the design's (0, 0) is in the world, and named local origins (user coordinate systems). Optional so earlier records stay valid.
@@ -300,6 +303,7 @@ export function validateProject(value: unknown): ArchitectProject {
     p.roomTags,
     p.dimensions,
     p.freeDimensions ?? [],
+    p.placedNotes ?? [],
     p.polylines ?? [],
     p.splines ?? [],
     p.blockInstances ?? [],
@@ -556,7 +560,7 @@ export function revise(previous: ArchitectProject, draft: ArchitectProject, opti
           : old.revision + 1
         : 1;
     }
-  for (const key of ["polylines", "splines", "blockInstances", "blockDefinitions", "parameters", "constraints"] as const)
+  for (const key of ["polylines", "splines", "blockInstances", "blockDefinitions", "parameters", "constraints", "placedNotes"] as const)
     for (const e of (p[key] ?? []) as { id: string; revision: number }[]) {
       const old = (previous[key] as { id: string; revision: number }[] | undefined)?.find((o) => o.id === e.id);
       e.revision = old ? (JSON.stringify({ ...old, revision: 0 }) === JSON.stringify({ ...e, revision: 0 }) ? old.revision : old.revision + 1) : 1;
@@ -572,6 +576,7 @@ export function removeEntity(p: ArchitectProject, id: string) {
   for (const k of ["slabs", "roofs", "lines", "circles", "arcs", "grids", "roomTags"] as const)
     (q[k] as { id: string }[]) = (q[k] as { id: string }[]).filter((e) => e.id !== id);
   if (q.polylines) q.polylines = q.polylines.filter((e) => e.id !== id);
+  if (q.placedNotes) q.placedNotes = q.placedNotes.filter((e) => e.id !== id);
   if (q.splines) q.splines = q.splines.filter((e) => e.id !== id);
   if (q.blockInstances) q.blockInstances = q.blockInstances.filter((e) => e.id !== id);
   withoutConstraintsOn(q, new Set([id]));

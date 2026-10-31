@@ -69,6 +69,8 @@ export function deleteSelection(p: ArchitectProject, ids: readonly string[]): Ar
     (q[key] as { id: string }[]) = (q[key] as { id: string }[]).filter((e) => !gone.has(e.id));
   // C-01, C-02: a selection that holds a polyline or a spline deletes it too.
   if (q.polylines) q.polylines = q.polylines.filter((e) => !gone.has(e.id));
+  // C-12: a note goes with a selection that holds it (it follows no element, so nothing else goes with it).
+  if (q.placedNotes) q.placedNotes = q.placedNotes.filter((e) => !gone.has(e.id));
   if (q.splines) q.splines = q.splines.filter((e) => !gone.has(e.id));
   // C-10: a block instance goes with a selection that holds it (its definition stays).
   if (q.blockInstances) q.blockInstances = q.blockInstances.filter((e) => !gone.has(e.id));
