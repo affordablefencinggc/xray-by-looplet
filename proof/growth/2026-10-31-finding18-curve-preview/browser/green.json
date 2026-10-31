@@ -1,0 +1,682 @@
+{
+  "schema": "xray.finding18.v1",
+  "baseUrl": "http://127.0.0.1:8136/",
+  "mode": "green",
+  "startedAt": "2026-10-31T08:53:54.662Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "own": {
+      "path": "proof/growth/2026-10-31-finding18-curve-preview/fixtures/own-curves.dxf",
+      "sha256": "9c2fef0223143275a960c7346716c1c2c6439a7bb9df38c9e51b76f1fd33670e"
+    },
+    "edited": {
+      "path": "proof/growth/2026-10-31-finding18-curve-preview/fixtures/edited-curves.dxf",
+      "sha256": "bcff1ed35655395b5f84d6181c427ac4a836c470448bcc5ba22fef86eebdb465"
+    }
+  },
+  "source": {
+    "commit": "a5cfc24b16ef46c18b15273cf18c345da6a68b5f",
+    "subject": "fix(import): show supported curve objects in the CAD preview",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "steps": [
+        {
+          "name": "design-curve-counts",
+          "ok": true,
+          "detail": {
+            "kind": "design",
+            "counts": {
+              "levels": "1",
+              "walls": "5",
+              "doors and windows": "3",
+              "slabs": "1",
+              "roofs": "1",
+              "room tags": "2",
+              "dimensions": "4",
+              "polylines": "1",
+              "splines": "1"
+            },
+            "text": "Ground slab\nD01\nW01\nD02\nSTUDIO\n34.31 m² | P 23.43 m\nCL 2.700 m\nWORKSHOP\n16.79 m² | P 17.43 m\nCL 2.700 m\n9000\n6000\n9000\n6000\nA\nB\n1\n2\nA\nA\n\nThis DXF restores an X-Ray design. Extent 21,160 x 8,960 mm.\n\n1 level\n5 walls\n3 doors and windows\n1 slab\n1 roof\n2 room tags\n4 dimensions\n1 polyline\n1 spline\n\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.",
+            "marks": 324,
+            "viewBox": "-2218 -2218 23276 11076"
+          }
+        },
+        {
+          "name": "design-curve-words",
+          "ok": true,
+          "detail": "Ground slab\nD01\nW01\nD02\nSTUDIO\n34.31 m² | P 23.43 m\nCL 2.700 m\nWORKSHOP\n16.79 m² | P 17.43 m\nCL 2.700 m\n9000\n6000\n9000\n6000\nA\nB\n1\n2\nA\nA\n\nThis DXF restores an X-Ray design. Extent 21,160 x 8,960 mm.\n\n1 level\n5 walls\n3 doors and windows\n1 slab\n1 roof\n2 room tags\n4 dimensions\n1 polyline\n1 spline\n\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available."
+        },
+        {
+          "name": "design-extent-covers-curves",
+          "ok": true,
+          "detail": {
+            "kind": "design",
+            "counts": {
+              "levels": "1",
+              "walls": "5",
+              "doors and windows": "3",
+              "slabs": "1",
+              "roofs": "1",
+              "room tags": "2",
+              "dimensions": "4",
+              "polylines": "1",
+              "splines": "1"
+            },
+            "text": "Ground slab\nD01\nW01\nD02\nSTUDIO\n34.31 m² | P 23.43 m\nCL 2.700 m\nWORKSHOP\n16.79 m² | P 17.43 m\nCL 2.700 m\n9000\n6000\n9000\n6000\nA\nB\n1\n2\nA\nA\n\nThis DXF restores an X-Ray design. Extent 21,160 x 8,960 mm.\n\n1 level\n5 walls\n3 doors and windows\n1 slab\n1 roof\n2 room tags\n4 dimensions\n1 polyline\n1 spline\n\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.",
+            "marks": 324,
+            "viewBox": "-2218 -2218 23276 11076"
+          }
+        },
+        {
+          "name": "design-preview-does-not-save",
+          "ok": true,
+          "detail": "byte identical"
+        },
+        {
+          "name": "cancel-preserves-design",
+          "ok": true,
+          "detail": "byte identical"
+        },
+        {
+          "name": "reference-curve-counts",
+          "ok": true,
+          "detail": {
+            "kind": "reference",
+            "counts": {
+              "lines": "247",
+              "circles": "4",
+              "arcs": "2",
+              "polylines": "1",
+              "splines": "1"
+            },
+            "text": "This DXF becomes reference geometry, not walls or rooms. Extent 21,160 x 8,960 mm.\n\n247 lines\n4 circles\n2 arcs\n1 polyline\n1 spline\n\nNot imported\n\nDXF vectors changed: embedded design discarded. Imported actual geometry as references.\nTEXT entities are not editable reference geometry and were skipped.\nPolylines X-Ray marked as its own were read as polylines; any other polyline was read as separate lines.\nSplines in X-Ray's own form (a cubic with clamped uniform knots) were read as splines with their control points.\nExternal CAD vectors are references, not inferred wall assemblies.\n\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.",
+            "marks": 370,
+            "viewBox": "-2218 -2218 23276 11076"
+          }
+        },
+        {
+          "name": "reference-curve-words",
+          "ok": true,
+          "detail": "This DXF becomes reference geometry, not walls or rooms. Extent 21,160 x 8,960 mm.\n\n247 lines\n4 circles\n2 arcs\n1 polyline\n1 spline\n\nNot imported\n\nDXF vectors changed: embedded design discarded. Imported actual geometry as references.\nTEXT entities are not editable reference geometry and were skipped.\nPolylines X-Ray marked as its own were read as polylines; any other polyline was read as separate lines.\nSplines in X-Ray's own form (a cubic with clamped uniform knots) were read as splines with their control points.\nExternal CAD vectors are references, not inferred wall assemblies.\n\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available."
+        },
+        {
+          "name": "reference-extent-covers-curves",
+          "ok": true,
+          "detail": {
+            "kind": "reference",
+            "counts": {
+              "lines": "247",
+              "circles": "4",
+              "arcs": "2",
+              "polylines": "1",
+              "splines": "1"
+            },
+            "text": "This DXF becomes reference geometry, not walls or rooms. Extent 21,160 x 8,960 mm.\n\n247 lines\n4 circles\n2 arcs\n1 polyline\n1 spline\n\nNot imported\n\nDXF vectors changed: embedded design discarded. Imported actual geometry as references.\nTEXT entities are not editable reference geometry and were skipped.\nPolylines X-Ray marked as its own were read as polylines; any other polyline was read as separate lines.\nSplines in X-Ray's own form (a cubic with clamped uniform knots) were read as splines with their control points.\nExternal CAD vectors are references, not inferred wall assemblies.\n\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.",
+            "marks": 370,
+            "viewBox": "-2218 -2218 23276 11076"
+          }
+        },
+        {
+          "name": "reference-preview-does-not-save",
+          "ok": true,
+          "detail": "byte identical"
+        },
+        {
+          "name": "confirmed-curves-match-preview",
+          "ok": true,
+          "detail": {
+            "polylines": 1,
+            "splines": 1
+          }
+        },
+        {
+          "name": "reload-retains-curves",
+          "ok": true,
+          "detail": {
+            "polylines": 1,
+            "splines": 1
+          }
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": 1280
+        },
+        {
+          "name": "no-browser-errors",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "look-only-phone-frame",
+          "ok": true,
+          "detail": {
+            "state": {
+              "device": "phone",
+              "landscape": false,
+              "minimized": false,
+              "x": 913,
+              "y": 16,
+              "frameUrl": "http://127.0.0.1:8136/"
+            },
+            "text": "X-Ray workspace\n\nProject is currently open in another window (Read-Only Mode)\n\nEditing tools stay closed in this window.\n\nTake Over Session\nRetry"
+          }
+        },
+        {
+          "name": "look-only-tablet-frame",
+          "ok": true,
+          "detail": {
+            "state": {
+              "device": "tablet",
+              "landscape": false,
+              "minimized": false,
+              "x": 767,
+              "y": 16,
+              "frameUrl": "http://127.0.0.1:8136/"
+            },
+            "text": "X-Ray workspace\n\nProject is currently open in another window (Read-Only Mode)\n\nEditing tools stay closed in this window.\n\nTake Over Session\nRetry"
+          }
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "steps": [
+        {
+          "name": "design-curve-counts",
+          "ok": true,
+          "detail": {
+            "kind": "design",
+            "counts": {
+              "levels": "1",
+              "walls": "5",
+              "doors and windows": "3",
+              "slabs": "1",
+              "roofs": "1",
+              "room tags": "2",
+              "dimensions": "4",
+              "polylines": "1",
+              "splines": "1"
+            },
+            "text": "Ground slab\nD01\nW01\nD02\nSTUDIO\n34.31 m² | P 23.43 m\nCL 2.700 m\nWORKSHOP\n16.79 m² | P 17.43 m\nCL 2.700 m\n9000\n6000\n9000\n6000\nA\nB\n1\n2\nA\nA\n\nThis DXF restores an X-Ray design. Extent 21,160 x 8,960 mm.\n\n1 level\n5 walls\n3 doors and windows\n1 slab\n1 roof\n2 room tags\n4 dimensions\n1 polyline\n1 spline\n\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.",
+            "marks": 324,
+            "viewBox": "-2218 -2218 23276 11076"
+          }
+        },
+        {
+          "name": "design-curve-words",
+          "ok": true,
+          "detail": "Ground slab\nD01\nW01\nD02\nSTUDIO\n34.31 m² | P 23.43 m\nCL 2.700 m\nWORKSHOP\n16.79 m² | P 17.43 m\nCL 2.700 m\n9000\n6000\n9000\n6000\nA\nB\n1\n2\nA\nA\n\nThis DXF restores an X-Ray design. Extent 21,160 x 8,960 mm.\n\n1 level\n5 walls\n3 doors and windows\n1 slab\n1 roof\n2 room tags\n4 dimensions\n1 polyline\n1 spline\n\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available."
+        },
+        {
+          "name": "design-extent-covers-curves",
+          "ok": true,
+          "detail": {
+            "kind": "design",
+            "counts": {
+              "levels": "1",
+              "walls": "5",
+              "doors and windows": "3",
+              "slabs": "1",
+              "roofs": "1",
+              "room tags": "2",
+              "dimensions": "4",
+              "polylines": "1",
+              "splines": "1"
+            },
+            "text": "Ground slab\nD01\nW01\nD02\nSTUDIO\n34.31 m² | P 23.43 m\nCL 2.700 m\nWORKSHOP\n16.79 m² | P 17.43 m\nCL 2.700 m\n9000\n6000\n9000\n6000\nA\nB\n1\n2\nA\nA\n\nThis DXF restores an X-Ray design. Extent 21,160 x 8,960 mm.\n\n1 level\n5 walls\n3 doors and windows\n1 slab\n1 roof\n2 room tags\n4 dimensions\n1 polyline\n1 spline\n\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.",
+            "marks": 324,
+            "viewBox": "-2218 -2218 23276 11076"
+          }
+        },
+        {
+          "name": "design-preview-does-not-save",
+          "ok": true,
+          "detail": "byte identical"
+        },
+        {
+          "name": "cancel-preserves-design",
+          "ok": true,
+          "detail": "byte identical"
+        },
+        {
+          "name": "reference-curve-counts",
+          "ok": true,
+          "detail": {
+            "kind": "reference",
+            "counts": {
+              "lines": "247",
+              "circles": "4",
+              "arcs": "2",
+              "polylines": "1",
+              "splines": "1"
+            },
+            "text": "This DXF becomes reference geometry, not walls or rooms. Extent 21,160 x 8,960 mm.\n\n247 lines\n4 circles\n2 arcs\n1 polyline\n1 spline\n\nNot imported\n\nDXF vectors changed: embedded design discarded. Imported actual geometry as references.\nTEXT entities are not editable reference geometry and were skipped.\nPolylines X-Ray marked as its own were read as polylines; any other polyline was read as separate lines.\nSplines in X-Ray's own form (a cubic with clamped uniform knots) were read as splines with their control points.\nExternal CAD vectors are references, not inferred wall assemblies.\n\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.",
+            "marks": 370,
+            "viewBox": "-2218 -2218 23276 11076"
+          }
+        },
+        {
+          "name": "reference-curve-words",
+          "ok": true,
+          "detail": "This DXF becomes reference geometry, not walls or rooms. Extent 21,160 x 8,960 mm.\n\n247 lines\n4 circles\n2 arcs\n1 polyline\n1 spline\n\nNot imported\n\nDXF vectors changed: embedded design discarded. Imported actual geometry as references.\nTEXT entities are not editable reference geometry and were skipped.\nPolylines X-Ray marked as its own were read as polylines; any other polyline was read as separate lines.\nSplines in X-Ray's own form (a cubic with clamped uniform knots) were read as splines with their control points.\nExternal CAD vectors are references, not inferred wall assemblies.\n\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available."
+        },
+        {
+          "name": "reference-extent-covers-curves",
+          "ok": true,
+          "detail": {
+            "kind": "reference",
+            "counts": {
+              "lines": "247",
+              "circles": "4",
+              "arcs": "2",
+              "polylines": "1",
+              "splines": "1"
+            },
+            "text": "This DXF becomes reference geometry, not walls or rooms. Extent 21,160 x 8,960 mm.\n\n247 lines\n4 circles\n2 arcs\n1 polyline\n1 spline\n\nNot imported\n\nDXF vectors changed: embedded design discarded. Imported actual geometry as references.\nTEXT entities are not editable reference geometry and were skipped.\nPolylines X-Ray marked as its own were read as polylines; any other polyline was read as separate lines.\nSplines in X-Ray's own form (a cubic with clamped uniform knots) were read as splines with their control points.\nExternal CAD vectors are references, not inferred wall assemblies.\n\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.",
+            "marks": 370,
+            "viewBox": "-2218 -2218 23276 11076"
+          }
+        },
+        {
+          "name": "reference-preview-does-not-save",
+          "ok": true,
+          "detail": "byte identical"
+        },
+        {
+          "name": "confirmed-curves-match-preview",
+          "ok": true,
+          "detail": {
+            "polylines": 1,
+            "splines": 1
+          }
+        },
+        {
+          "name": "reload-retains-curves",
+          "ok": true,
+          "detail": {
+            "polylines": 1,
+            "splines": 1
+          }
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": 834
+        },
+        {
+          "name": "no-browser-errors",
+          "ok": true,
+          "detail": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "curve counts and drawing before import",
+      "file": "runs/desktop-1280x800/design-curve-preview.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 128970,
+      "sha256": "0c616c5f8847bf34a5f61a1f918c3b6c43366130ef6e73848a848b359db9fc0b"
+    },
+    {
+      "kind": "curve counts and drawing before import",
+      "file": "runs/desktop-1280x800/reference-curve-preview.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 139009,
+      "sha256": "0d9aad3c9734d5186d9279ddd5f6b35d3e123ac3b5045bc975a6c969b66a745e"
+    },
+    {
+      "kind": "look-only simultaneous phone audit; single-writer frame limit",
+      "file": "runs/desktop-1280x800/multiview-phone.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 122135,
+      "sha256": "5a6b9ed31744ecfdc08ab313ac4a95218b256f248e8b6a935cb9496cc0f87a1b"
+    },
+    {
+      "kind": "look-only simultaneous tablet audit; single-writer frame limit",
+      "file": "runs/desktop-1280x800/multiview-tablet.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 109525,
+      "sha256": "f5ac32513d6aed73259527ee96fa1c7534aa422fd427c7ec4e5762323b4b817d"
+    },
+    {
+      "kind": "curve counts and drawing before import",
+      "file": "runs/tablet-834x1112/design-curve-preview.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 105911,
+      "sha256": "96fe50fbc15ab70a0b3c7b25d1990d7efc320256bd235df01b4c5bb2016c6784"
+    },
+    {
+      "kind": "curve counts and drawing before import",
+      "file": "runs/tablet-834x1112/reference-curve-preview.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 116125,
+      "sha256": "7be5ed662a5a7246862592ffbda5728df44dc829181153d251cbc4dd003e0238"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "steps": [
+        {
+          "name": "design-curve-counts",
+          "ok": true,
+          "detail": {
+            "kind": "design",
+            "counts": {
+              "levels": "1",
+              "walls": "5",
+              "doors and windows": "3",
+              "slabs": "1",
+              "roofs": "1",
+              "room tags": "2",
+              "dimensions": "4",
+              "polylines": "1",
+              "splines": "1"
+            },
+            "text": "Ground slab\nD01\nW01\nD02\nSTUDIO\n34.31 m² | P 23.43 m\nCL 2.700 m\nWORKSHOP\n16.79 m² | P 17.43 m\nCL 2.700 m\n9000\n6000\n9000\n6000\nA\nB\n1\n2\nA\nA\n\nThis DXF restores an X-Ray design. Extent 21,160 x 8,960 mm.\n\n1 level\n5 walls\n3 doors and windows\n1 slab\n1 roof\n2 room tags\n4 dimensions\n1 polyline\n1 spline\n\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.",
+            "marks": 324,
+            "viewBox": "-2218 -2218 23276 11076"
+          }
+        },
+        {
+          "name": "design-curve-words",
+          "ok": true,
+          "detail": "Ground slab\nD01\nW01\nD02\nSTUDIO\n34.31 m² | P 23.43 m\nCL 2.700 m\nWORKSHOP\n16.79 m² | P 17.43 m\nCL 2.700 m\n9000\n6000\n9000\n6000\nA\nB\n1\n2\nA\nA\n\nThis DXF restores an X-Ray design. Extent 21,160 x 8,960 mm.\n\n1 level\n5 walls\n3 doors and windows\n1 slab\n1 roof\n2 room tags\n4 dimensions\n1 polyline\n1 spline\n\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available."
+        },
+        {
+          "name": "design-extent-covers-curves",
+          "ok": true,
+          "detail": {
+            "kind": "design",
+            "counts": {
+              "levels": "1",
+              "walls": "5",
+              "doors and windows": "3",
+              "slabs": "1",
+              "roofs": "1",
+              "room tags": "2",
+              "dimensions": "4",
+              "polylines": "1",
+              "splines": "1"
+            },
+            "text": "Ground slab\nD01\nW01\nD02\nSTUDIO\n34.31 m² | P 23.43 m\nCL 2.700 m\nWORKSHOP\n16.79 m² | P 17.43 m\nCL 2.700 m\n9000\n6000\n9000\n6000\nA\nB\n1\n2\nA\nA\n\nThis DXF restores an X-Ray design. Extent 21,160 x 8,960 mm.\n\n1 level\n5 walls\n3 doors and windows\n1 slab\n1 roof\n2 room tags\n4 dimensions\n1 polyline\n1 spline\n\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.",
+            "marks": 324,
+            "viewBox": "-2218 -2218 23276 11076"
+          }
+        },
+        {
+          "name": "design-preview-does-not-save",
+          "ok": true,
+          "detail": "byte identical"
+        },
+        {
+          "name": "cancel-preserves-design",
+          "ok": true,
+          "detail": "byte identical"
+        },
+        {
+          "name": "reference-curve-counts",
+          "ok": true,
+          "detail": {
+            "kind": "reference",
+            "counts": {
+              "lines": "247",
+              "circles": "4",
+              "arcs": "2",
+              "polylines": "1",
+              "splines": "1"
+            },
+            "text": "This DXF becomes reference geometry, not walls or rooms. Extent 21,160 x 8,960 mm.\n\n247 lines\n4 circles\n2 arcs\n1 polyline\n1 spline\n\nNot imported\n\nDXF vectors changed: embedded design discarded. Imported actual geometry as references.\nTEXT entities are not editable reference geometry and were skipped.\nPolylines X-Ray marked as its own were read as polylines; any other polyline was read as separate lines.\nSplines in X-Ray's own form (a cubic with clamped uniform knots) were read as splines with their control points.\nExternal CAD vectors are references, not inferred wall assemblies.\n\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.",
+            "marks": 370,
+            "viewBox": "-2218 -2218 23276 11076"
+          }
+        },
+        {
+          "name": "reference-curve-words",
+          "ok": true,
+          "detail": "This DXF becomes reference geometry, not walls or rooms. Extent 21,160 x 8,960 mm.\n\n247 lines\n4 circles\n2 arcs\n1 polyline\n1 spline\n\nNot imported\n\nDXF vectors changed: embedded design discarded. Imported actual geometry as references.\nTEXT entities are not editable reference geometry and were skipped.\nPolylines X-Ray marked as its own were read as polylines; any other polyline was read as separate lines.\nSplines in X-Ray's own form (a cubic with clamped uniform knots) were read as splines with their control points.\nExternal CAD vectors are references, not inferred wall assemblies.\n\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available."
+        },
+        {
+          "name": "reference-extent-covers-curves",
+          "ok": true,
+          "detail": {
+            "kind": "reference",
+            "counts": {
+              "lines": "247",
+              "circles": "4",
+              "arcs": "2",
+              "polylines": "1",
+              "splines": "1"
+            },
+            "text": "This DXF becomes reference geometry, not walls or rooms. Extent 21,160 x 8,960 mm.\n\n247 lines\n4 circles\n2 arcs\n1 polyline\n1 spline\n\nNot imported\n\nDXF vectors changed: embedded design discarded. Imported actual geometry as references.\nTEXT entities are not editable reference geometry and were skipped.\nPolylines X-Ray marked as its own were read as polylines; any other polyline was read as separate lines.\nSplines in X-Ray's own form (a cubic with clamped uniform knots) were read as splines with their control points.\nExternal CAD vectors are references, not inferred wall assemblies.\n\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.",
+            "marks": 370,
+            "viewBox": "-2218 -2218 23276 11076"
+          }
+        },
+        {
+          "name": "reference-preview-does-not-save",
+          "ok": true,
+          "detail": "byte identical"
+        },
+        {
+          "name": "confirmed-curves-match-preview",
+          "ok": true,
+          "detail": {
+            "polylines": 1,
+            "splines": 1
+          }
+        },
+        {
+          "name": "reload-retains-curves",
+          "ok": true,
+          "detail": {
+            "polylines": 1,
+            "splines": 1
+          }
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": 1280
+        },
+        {
+          "name": "no-browser-errors",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "look-only-phone-frame",
+          "ok": true,
+          "detail": {
+            "state": {
+              "device": "phone",
+              "landscape": false,
+              "minimized": false,
+              "x": 913,
+              "y": 16,
+              "frameUrl": "http://127.0.0.1:8136/"
+            },
+            "text": "X-Ray workspace\n\nProject is currently open in another window (Read-Only Mode)\n\nEditing tools stay closed in this window.\n\nTake Over Session\nRetry"
+          }
+        },
+        {
+          "name": "look-only-tablet-frame",
+          "ok": true,
+          "detail": {
+            "state": {
+              "device": "tablet",
+              "landscape": false,
+              "minimized": false,
+              "x": 767,
+              "y": 16,
+              "frameUrl": "http://127.0.0.1:8136/"
+            },
+            "text": "X-Ray workspace\n\nProject is currently open in another window (Read-Only Mode)\n\nEditing tools stay closed in this window.\n\nTake Over Session\nRetry"
+          }
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "steps": [
+        {
+          "name": "design-curve-counts",
+          "ok": true,
+          "detail": {
+            "kind": "design",
+            "counts": {
+              "levels": "1",
+              "walls": "5",
+              "doors and windows": "3",
+              "slabs": "1",
+              "roofs": "1",
+              "room tags": "2",
+              "dimensions": "4",
+              "polylines": "1",
+              "splines": "1"
+            },
+            "text": "Ground slab\nD01\nW01\nD02\nSTUDIO\n34.31 m² | P 23.43 m\nCL 2.700 m\nWORKSHOP\n16.79 m² | P 17.43 m\nCL 2.700 m\n9000\n6000\n9000\n6000\nA\nB\n1\n2\nA\nA\n\nThis DXF restores an X-Ray design. Extent 21,160 x 8,960 mm.\n\n1 level\n5 walls\n3 doors and windows\n1 slab\n1 roof\n2 room tags\n4 dimensions\n1 polyline\n1 spline\n\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.",
+            "marks": 324,
+            "viewBox": "-2218 -2218 23276 11076"
+          }
+        },
+        {
+          "name": "design-curve-words",
+          "ok": true,
+          "detail": "Ground slab\nD01\nW01\nD02\nSTUDIO\n34.31 m² | P 23.43 m\nCL 2.700 m\nWORKSHOP\n16.79 m² | P 17.43 m\nCL 2.700 m\n9000\n6000\n9000\n6000\nA\nB\n1\n2\nA\nA\n\nThis DXF restores an X-Ray design. Extent 21,160 x 8,960 mm.\n\n1 level\n5 walls\n3 doors and windows\n1 slab\n1 roof\n2 room tags\n4 dimensions\n1 polyline\n1 spline\n\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available."
+        },
+        {
+          "name": "design-extent-covers-curves",
+          "ok": true,
+          "detail": {
+            "kind": "design",
+            "counts": {
+              "levels": "1",
+              "walls": "5",
+              "doors and windows": "3",
+              "slabs": "1",
+              "roofs": "1",
+              "room tags": "2",
+              "dimensions": "4",
+              "polylines": "1",
+              "splines": "1"
+            },
+            "text": "Ground slab\nD01\nW01\nD02\nSTUDIO\n34.31 m² | P 23.43 m\nCL 2.700 m\nWORKSHOP\n16.79 m² | P 17.43 m\nCL 2.700 m\n9000\n6000\n9000\n6000\nA\nB\n1\n2\nA\nA\n\nThis DXF restores an X-Ray design. Extent 21,160 x 8,960 mm.\n\n1 level\n5 walls\n3 doors and windows\n1 slab\n1 roof\n2 room tags\n4 dimensions\n1 polyline\n1 spline\n\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.",
+            "marks": 324,
+            "viewBox": "-2218 -2218 23276 11076"
+          }
+        },
+        {
+          "name": "design-preview-does-not-save",
+          "ok": true,
+          "detail": "byte identical"
+        },
+        {
+          "name": "cancel-preserves-design",
+          "ok": true,
+          "detail": "byte identical"
+        },
+        {
+          "name": "reference-curve-counts",
+          "ok": true,
+          "detail": {
+            "kind": "reference",
+            "counts": {
+              "lines": "247",
+              "circles": "4",
+              "arcs": "2",
+              "polylines": "1",
+              "splines": "1"
+            },
+            "text": "This DXF becomes reference geometry, not walls or rooms. Extent 21,160 x 8,960 mm.\n\n247 lines\n4 circles\n2 arcs\n1 polyline\n1 spline\n\nNot imported\n\nDXF vectors changed: embedded design discarded. Imported actual geometry as references.\nTEXT entities are not editable reference geometry and were skipped.\nPolylines X-Ray marked as its own were read as polylines; any other polyline was read as separate lines.\nSplines in X-Ray's own form (a cubic with clamped uniform knots) were read as splines with their control points.\nExternal CAD vectors are references, not inferred wall assemblies.\n\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.",
+            "marks": 370,
+            "viewBox": "-2218 -2218 23276 11076"
+          }
+        },
+        {
+          "name": "reference-curve-words",
+          "ok": true,
+          "detail": "This DXF becomes reference geometry, not walls or rooms. Extent 21,160 x 8,960 mm.\n\n247 lines\n4 circles\n2 arcs\n1 polyline\n1 spline\n\nNot imported\n\nDXF vectors changed: embedded design discarded. Imported actual geometry as references.\nTEXT entities are not editable reference geometry and were skipped.\nPolylines X-Ray marked as its own were read as polylines; any other polyline was read as separate lines.\nSplines in X-Ray's own form (a cubic with clamped uniform knots) were read as splines with their control points.\nExternal CAD vectors are references, not inferred wall assemblies.\n\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available."
+        },
+        {
+          "name": "reference-extent-covers-curves",
+          "ok": true,
+          "detail": {
+            "kind": "reference",
+            "counts": {
+              "lines": "247",
+              "circles": "4",
+              "arcs": "2",
+              "polylines": "1",
+              "splines": "1"
+            },
+            "text": "This DXF becomes reference geometry, not walls or rooms. Extent 21,160 x 8,960 mm.\n\n247 lines\n4 circles\n2 arcs\n1 polyline\n1 spline\n\nNot imported\n\nDXF vectors changed: embedded design discarded. Imported actual geometry as references.\nTEXT entities are not editable reference geometry and were skipped.\nPolylines X-Ray marked as its own were read as polylines; any other polyline was read as separate lines.\nSplines in X-Ray's own form (a cubic with clamped uniform knots) were read as splines with their control points.\nExternal CAD vectors are references, not inferred wall assemblies.\n\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.",
+            "marks": 370,
+            "viewBox": "-2218 -2218 23276 11076"
+          }
+        },
+        {
+          "name": "reference-preview-does-not-save",
+          "ok": true,
+          "detail": "byte identical"
+        },
+        {
+          "name": "confirmed-curves-match-preview",
+          "ok": true,
+          "detail": {
+            "polylines": 1,
+            "splines": 1
+          }
+        },
+        {
+          "name": "reload-retains-curves",
+          "ok": true,
+          "detail": {
+            "polylines": 1,
+            "splines": 1
+          }
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": 834
+        },
+        {
+          "name": "no-browser-errors",
+          "ok": true,
+          "detail": []
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-31T08:54:26.420Z"
+}

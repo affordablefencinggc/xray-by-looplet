@@ -4,6 +4,32 @@ import test from "node:test";
 import { emptyProject } from "./model.ts";
 import { exportReferenceGeoJson, importReferenceGeoJson } from "./geoJsonExchange.ts";
 
+test("imported reference ids avoid existing polyline and spline ids without changing either curve", (t) => {
+  const target = emptyProject("curve-id-target"), levelId = target.levels[0]!.id;
+  const ids = [1, 2, 3, 4].map((n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}` as ReturnType<typeof crypto.randomUUID>);
+  target.polylines = [{ id: "geojson-" + ids[0], revision: 1, levelId, points: [[0, 0], [1000, 0]], closed: false }];
+  target.splines = [{ id: "geojson-" + ids[1], revision: 1, levelId, controlPoints: [[0, 1000], [1000, 2000], [2000, 2000], [3000, 1000]], tolerance: 0.25 }];
+  const before = structuredClone(target);
+  const text = exportReferenceGeoJson(sourceProject(), { longitude: 151.2, latitude: -33.86 });
+  let calls = 0;
+  t.mock.method(crypto, "randomUUID", () => { assert.ok(calls < ids.length, "id allocation terminates after skipping occupied curve ids"); return ids[calls++]!; });
+  const imported = importReferenceGeoJson(text, target);
+  assert.equal(imported.importedLines, 2);
+  assert.deepEqual(imported.project.lines.map((line) => line.id), ids.slice(2).map((id) => "geojson-" + id));
+  assert.deepEqual(imported.project.polylines, before.polylines);
+  assert.deepEqual(imported.project.splines, before.splines);
+  assert.deepEqual(target, before, "the target is not mutated by import");
+});
+
+test("the GeoJSON reference-line profile omits polylines and splines from its exported features", () => {
+  const p = sourceProject(), levelId = p.levels[0]!.id;
+  p.polylines = [{ id: "export-poly", revision: 1, levelId, points: [[0, 0], [1000, 0]], closed: false }];
+  p.splines = [{ id: "export-spline", revision: 1, levelId, controlPoints: [[0, 1000], [1000, 2000], [2000, 2000], [3000, 1000]], tolerance: 0.25 }];
+  const collection = JSON.parse(exportReferenceGeoJson(p, { longitude: 151.2, latitude: -33.86 }));
+  assert.equal(collection.features.length, p.lines.length);
+  assert.deepEqual(collection.features.map((feature: { id: string }) => feature.id), p.lines.map((line) => line.id));
+});
+
 function sourceProject() {
   const project = emptyProject("geojson-source");
   const levelId = project.levels[0].id;

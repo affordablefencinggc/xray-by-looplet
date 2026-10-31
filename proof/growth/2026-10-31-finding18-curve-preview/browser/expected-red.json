@@ -1,0 +1,154 @@
+{
+  "schema": "xray.finding18.v1",
+  "baseUrl": "http://127.0.0.1:8136/",
+  "mode": "expect-red",
+  "startedAt": "2026-10-31T08:52:57.229Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "own": {
+      "path": "proof/growth/2026-10-31-finding18-curve-preview/fixtures/own-curves.dxf",
+      "sha256": "9c2fef0223143275a960c7346716c1c2c6439a7bb9df38c9e51b76f1fd33670e"
+    },
+    "edited": {
+      "path": "proof/growth/2026-10-31-finding18-curve-preview/fixtures/edited-curves.dxf",
+      "sha256": "bcff1ed35655395b5f84d6181c427ac4a836c470448bcc5ba22fef86eebdb465"
+    }
+  },
+  "source": {
+    "commit": "a5cfc24b16ef46c18b15273cf18c345da6a68b5f",
+    "subject": "fix(import): show supported curve objects in the CAD preview",
+    "changes": "M src/studio/architect/importPreview.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "steps": [
+        {
+          "name": "design-curve-counts",
+          "ok": false,
+          "detail": {
+            "kind": "design",
+            "counts": {
+              "levels": "1",
+              "walls": "5",
+              "doors and windows": "3",
+              "slabs": "1",
+              "roofs": "1",
+              "room tags": "2",
+              "dimensions": "4"
+            },
+            "text": "Ground slab\nD01\nW01\nD02\nSTUDIO\n34.31 m² | P 23.43 m\nCL 2.700 m\nWORKSHOP\n16.79 m² | P 17.43 m\nCL 2.700 m\n9000\n6000\n9000\n6000\nA\nB\n1\n2\nA\nA\n\nThis DXF restores an X-Ray design. Extent 21,160 x 8,960 mm.\n\n1 level\n5 walls\n3 doors and windows\n1 slab\n1 roof\n2 room tags\n4 dimensions\n\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.",
+            "marks": 324,
+            "viewBox": "-2218 -2218 23276 11076"
+          }
+        }
+      ],
+      "failure": "design-curve-counts: {\"kind\":\"design\",\"counts\":{\"levels\":\"1\",\"walls\":\"5\",\"doors and windows\":\"3\",\"slabs\":\"1\",\"roofs\":\"1\",\"room tags\":\"2\",\"dimensions\":\"4\"},\"text\":\"Ground slab\\nD01\\nW01\\nD02\\nSTUDIO\\n34.31 m² | P 23.43 m\\nCL 2.700 m\\nWORKSHOP\\n16.79 m² | P 17.43 m\\nCL 2.700 m\\n9000\\n6000\\n9000\\n6000\\nA\\nB\\n1\\n2\\nA\\nA\\n\\nThis DXF restores an X-Ray design. Extent 21,160 x 8,960 mm.\\n\\n1 level\\n5 walls\\n3 doors and windows\\n1 slab\\n1 roof\\n2 room tags\\n4 dimensions\\n\\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.\",\"marks\":324,\"viewBox\":\"-2218 -2218 23276 11076\"}"
+    },
+    {
+      "name": "tablet-834x1112",
+      "steps": [
+        {
+          "name": "design-curve-counts",
+          "ok": false,
+          "detail": {
+            "kind": "design",
+            "counts": {
+              "levels": "1",
+              "walls": "5",
+              "doors and windows": "3",
+              "slabs": "1",
+              "roofs": "1",
+              "room tags": "2",
+              "dimensions": "4"
+            },
+            "text": "Ground slab\nD01\nW01\nD02\nSTUDIO\n34.31 m² | P 23.43 m\nCL 2.700 m\nWORKSHOP\n16.79 m² | P 17.43 m\nCL 2.700 m\n9000\n6000\n9000\n6000\nA\nB\n1\n2\nA\nA\n\nThis DXF restores an X-Ray design. Extent 21,160 x 8,960 mm.\n\n1 level\n5 walls\n3 doors and windows\n1 slab\n1 roof\n2 room tags\n4 dimensions\n\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.",
+            "marks": 324,
+            "viewBox": "-2218 -2218 23276 11076"
+          }
+        }
+      ],
+      "failure": "design-curve-counts: {\"kind\":\"design\",\"counts\":{\"levels\":\"1\",\"walls\":\"5\",\"doors and windows\":\"3\",\"slabs\":\"1\",\"roofs\":\"1\",\"room tags\":\"2\",\"dimensions\":\"4\"},\"text\":\"Ground slab\\nD01\\nW01\\nD02\\nSTUDIO\\n34.31 m² | P 23.43 m\\nCL 2.700 m\\nWORKSHOP\\n16.79 m² | P 17.43 m\\nCL 2.700 m\\n9000\\n6000\\n9000\\n6000\\nA\\nB\\n1\\n2\\nA\\nA\\n\\nThis DXF restores an X-Ray design. Extent 21,160 x 8,960 mm.\\n\\n1 level\\n5 walls\\n3 doors and windows\\n1 slab\\n1 roof\\n2 room tags\\n4 dimensions\\n\\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.\",\"marks\":324,\"viewBox\":\"-2218 -2218 23276 11076\"}"
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "design-curve-counts: {\"kind\":\"design\",\"counts\":{\"levels\":\"1\",\"walls\":\"5\",\"doors and windows\":\"3\",\"slabs\":\"1\",\"roofs\":\"1\",\"room tags\":\"2\",\"dimensions\":\"4\"},\"text\":\"Ground slab\\nD01\\nW01\\nD02\\nSTUDIO\\n34.31 m² | P 23.43 m\\nCL 2.700 m\\nWORKSHOP\\n16.79 m² | P 17.43 m\\nCL 2.700 m\\n9000\\n6000\\n9000\\n6000\\nA\\nB\\n1\\n2\\nA\\nA\\n\\nThis DXF restores an X-Ray design. Extent 21,160 x 8,960 mm.\\n\\n1 level\\n5 walls\\n3 doors and windows\\n1 slab\\n1 roof\\n2 room tags\\n4 dimensions\\n\\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.\",\"marks\":324,\"viewBox\":\"-2218 -2218 23276 11076\"}",
+      "file": "runs-red/desktop-1280x800/failed-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 128277,
+      "sha256": "29be72e5807608e58800bc82ca601236971d654c5257cbf7786b4442190608bf"
+    },
+    {
+      "kind": "design-curve-counts: {\"kind\":\"design\",\"counts\":{\"levels\":\"1\",\"walls\":\"5\",\"doors and windows\":\"3\",\"slabs\":\"1\",\"roofs\":\"1\",\"room tags\":\"2\",\"dimensions\":\"4\"},\"text\":\"Ground slab\\nD01\\nW01\\nD02\\nSTUDIO\\n34.31 m² | P 23.43 m\\nCL 2.700 m\\nWORKSHOP\\n16.79 m² | P 17.43 m\\nCL 2.700 m\\n9000\\n6000\\n9000\\n6000\\nA\\nB\\n1\\n2\\nA\\nA\\n\\nThis DXF restores an X-Ray design. Extent 21,160 x 8,960 mm.\\n\\n1 level\\n5 walls\\n3 doors and windows\\n1 slab\\n1 roof\\n2 room tags\\n4 dimensions\\n\\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.\",\"marks\":324,\"viewBox\":\"-2218 -2218 23276 11076\"}",
+      "file": "runs-red/tablet-834x1112/failed-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 105227,
+      "sha256": "a88c1feafc495db8647c859180712838a74f5f09313431ff981e710429929bb5"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "steps": [
+        {
+          "name": "design-curve-counts",
+          "ok": false,
+          "detail": {
+            "kind": "design",
+            "counts": {
+              "levels": "1",
+              "walls": "5",
+              "doors and windows": "3",
+              "slabs": "1",
+              "roofs": "1",
+              "room tags": "2",
+              "dimensions": "4"
+            },
+            "text": "Ground slab\nD01\nW01\nD02\nSTUDIO\n34.31 m² | P 23.43 m\nCL 2.700 m\nWORKSHOP\n16.79 m² | P 17.43 m\nCL 2.700 m\n9000\n6000\n9000\n6000\nA\nB\n1\n2\nA\nA\n\nThis DXF restores an X-Ray design. Extent 21,160 x 8,960 mm.\n\n1 level\n5 walls\n3 doors and windows\n1 slab\n1 roof\n2 room tags\n4 dimensions\n\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.",
+            "marks": 324,
+            "viewBox": "-2218 -2218 23276 11076"
+          }
+        }
+      ],
+      "failure": "design-curve-counts: {\"kind\":\"design\",\"counts\":{\"levels\":\"1\",\"walls\":\"5\",\"doors and windows\":\"3\",\"slabs\":\"1\",\"roofs\":\"1\",\"room tags\":\"2\",\"dimensions\":\"4\"},\"text\":\"Ground slab\\nD01\\nW01\\nD02\\nSTUDIO\\n34.31 m² | P 23.43 m\\nCL 2.700 m\\nWORKSHOP\\n16.79 m² | P 17.43 m\\nCL 2.700 m\\n9000\\n6000\\n9000\\n6000\\nA\\nB\\n1\\n2\\nA\\nA\\n\\nThis DXF restores an X-Ray design. Extent 21,160 x 8,960 mm.\\n\\n1 level\\n5 walls\\n3 doors and windows\\n1 slab\\n1 roof\\n2 room tags\\n4 dimensions\\n\\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.\",\"marks\":324,\"viewBox\":\"-2218 -2218 23276 11076\"}"
+    },
+    {
+      "name": "tablet-834x1112",
+      "steps": [
+        {
+          "name": "design-curve-counts",
+          "ok": false,
+          "detail": {
+            "kind": "design",
+            "counts": {
+              "levels": "1",
+              "walls": "5",
+              "doors and windows": "3",
+              "slabs": "1",
+              "roofs": "1",
+              "room tags": "2",
+              "dimensions": "4"
+            },
+            "text": "Ground slab\nD01\nW01\nD02\nSTUDIO\n34.31 m² | P 23.43 m\nCL 2.700 m\nWORKSHOP\n16.79 m² | P 17.43 m\nCL 2.700 m\n9000\n6000\n9000\n6000\nA\nB\n1\n2\nA\nA\n\nThis DXF restores an X-Ray design. Extent 21,160 x 8,960 mm.\n\n1 level\n5 walls\n3 doors and windows\n1 slab\n1 roof\n2 room tags\n4 dimensions\n\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.",
+            "marks": 324,
+            "viewBox": "-2218 -2218 23276 11076"
+          }
+        }
+      ],
+      "failure": "design-curve-counts: {\"kind\":\"design\",\"counts\":{\"levels\":\"1\",\"walls\":\"5\",\"doors and windows\":\"3\",\"slabs\":\"1\",\"roofs\":\"1\",\"room tags\":\"2\",\"dimensions\":\"4\"},\"text\":\"Ground slab\\nD01\\nW01\\nD02\\nSTUDIO\\n34.31 m² | P 23.43 m\\nCL 2.700 m\\nWORKSHOP\\n16.79 m² | P 17.43 m\\nCL 2.700 m\\n9000\\n6000\\n9000\\n6000\\nA\\nB\\n1\\n2\\nA\\nA\\n\\nThis DXF restores an X-Ray design. Extent 21,160 x 8,960 mm.\\n\\n1 level\\n5 walls\\n3 doors and windows\\n1 slab\\n1 roof\\n2 room tags\\n4 dimensions\\n\\nIt replaces the current design (5 walls, 3 openings, 1 slab, 1 roof). Undo remains available.\",\"marks\":324,\"viewBox\":\"-2218 -2218 23276 11076\"}"
+    }
+  ],
+  "finishedAt": "2026-10-31T08:53:35.336Z"
+}

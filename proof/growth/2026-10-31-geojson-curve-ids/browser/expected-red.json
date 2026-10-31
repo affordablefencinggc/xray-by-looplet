@@ -1,0 +1,302 @@
+{
+  "schema": "xray.geojson-curve-ids.v1",
+  "baseUrl": "http://127.0.0.1:8136/",
+  "mode": "expect-red",
+  "startedAt": "2026-10-31T09:35:14.487Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "target": {
+      "path": "proof/growth/2026-10-31-geojson-curve-ids/fixtures/curve-target.json",
+      "sha256": "cdb8e0d905e3278a12904ec30926a357977595798bf3dd0b3acc0d1730886124"
+    }
+  },
+  "source": {
+    "commit": "ef810fb21875aabe1fd1a8a94dc0a4bdef799a62",
+    "subject": "fix(GeoJSON): reserve curve ids and disclose export omissions",
+    "changes": "M src/studio/architect/geoJsonExchange.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "steps": [
+        {
+          "name": "fixture-restored-through-file-picker",
+          "ok": true,
+          "detail": {
+            "lines": 2,
+            "poly": 1,
+            "spline": 1
+          }
+        },
+        {
+          "name": "panel-discloses-curve-export-omissions",
+          "ok": true,
+          "detail": "GeoJSON reference lines\n\nX-Ray plans use local millimetres and have no location. This profile treats plan +X as east and +Y as north. Enter a known WGS84 longitude and latitude anchor for the local origin before export. Import accepts this anchored profile and adds its lines to the current design; it does not replace it.\n\nOnly straight reference lines are exported. Polylines and splines are not exported.\n\nAnchor longitude (degrees)\nAnchor latitude (degrees)\n\nOn import, the file anchor maps to this X/Y point in the current project. Geometry is not rotated:\n\nTarget origin X (mm)\nTarget origin Y (mm)\nExport GeoJSON\nImport X-Ray GeoJSON\n\nImports require the X-Ray profile, its explicit anchor, and use the target origin above. General GIS features, rotated plan axes, point clouds, LAS and E57 are not included in this exchange."
+        },
+        {
+          "name": "download-contains-only-two-reference-lines",
+          "ok": true,
+          "detail": {
+            "count": 2,
+            "ids": [
+              "fixture-line-a",
+              "fixture-line-b"
+            ]
+          }
+        },
+        {
+          "name": "download-retains-explicit-anchor",
+          "ok": true,
+          "detail": {
+            "longitude": 151.2,
+            "latitude": -33.86
+          }
+        },
+        {
+          "name": "broken-used-id-list-caught",
+          "ok": true,
+          "detail": "Error: Duplicate physical identity.\n×"
+        },
+        {
+          "name": "refused-import-preserves-design",
+          "ok": true,
+          "detail": "byte identical"
+        },
+        {
+          "name": "no-page-overflow",
+          "ok": true,
+          "detail": 1280
+        },
+        {
+          "name": "no-browser-errors",
+          "ok": true,
+          "detail": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "steps": [
+        {
+          "name": "fixture-restored-through-file-picker",
+          "ok": true,
+          "detail": {
+            "lines": 2,
+            "poly": 1,
+            "spline": 1
+          }
+        },
+        {
+          "name": "panel-discloses-curve-export-omissions",
+          "ok": true,
+          "detail": "GeoJSON reference lines\n\nX-Ray plans use local millimetres and have no location. This profile treats plan +X as east and +Y as north. Enter a known WGS84 longitude and latitude anchor for the local origin before export. Import accepts this anchored profile and adds its lines to the current design; it does not replace it.\n\nOnly straight reference lines are exported. Polylines and splines are not exported.\n\nAnchor longitude (degrees)\nAnchor latitude (degrees)\n\nOn import, the file anchor maps to this X/Y point in the current project. Geometry is not rotated:\n\nTarget origin X (mm)\nTarget origin Y (mm)\nExport GeoJSON\nImport X-Ray GeoJSON\n\nImports require the X-Ray profile, its explicit anchor, and use the target origin above. General GIS features, rotated plan axes, point clouds, LAS and E57 are not included in this exchange."
+        },
+        {
+          "name": "download-contains-only-two-reference-lines",
+          "ok": true,
+          "detail": {
+            "count": 2,
+            "ids": [
+              "fixture-line-a",
+              "fixture-line-b"
+            ]
+          }
+        },
+        {
+          "name": "download-retains-explicit-anchor",
+          "ok": true,
+          "detail": {
+            "longitude": 151.2,
+            "latitude": -33.86
+          }
+        },
+        {
+          "name": "broken-used-id-list-caught",
+          "ok": true,
+          "detail": "Error: Duplicate physical identity.\n×"
+        },
+        {
+          "name": "refused-import-preserves-design",
+          "ok": true,
+          "detail": "byte identical"
+        },
+        {
+          "name": "no-page-overflow",
+          "ok": true,
+          "detail": 834
+        },
+        {
+          "name": "no-browser-errors",
+          "ok": true,
+          "detail": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "scope note before GeoJSON export",
+      "file": "runs-red/desktop-1280x800/01-export-scope.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 102631,
+      "sha256": "efdd0a177cc3bec97202ca2f1745ef13652c4ff9ef69641dca3ed8b1eb292639"
+    },
+    {
+      "kind": "deliberate old used-id list fails before confirmation",
+      "file": "runs-red/desktop-1280x800/detected-id-collision.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 100934,
+      "sha256": "d1c01d8d4bdb493f028f02cc7d9cf1bd719a65f0261e43898761f1ea0e1491db"
+    },
+    {
+      "kind": "scope note before GeoJSON export",
+      "file": "runs-red/tablet-834x1112/01-export-scope.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 110659,
+      "sha256": "78902d67f62dca8ef2c635746551fd0b2acebec8160f05609f3c9b01e8eeea07"
+    },
+    {
+      "kind": "deliberate old used-id list fails before confirmation",
+      "file": "runs-red/tablet-834x1112/detected-id-collision.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 108484,
+      "sha256": "1e72a7ae47d41a5387ee0f439b1956ecf29415368ce8570a0dffd81e297c779d"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "steps": [
+        {
+          "name": "fixture-restored-through-file-picker",
+          "ok": true,
+          "detail": {
+            "lines": 2,
+            "poly": 1,
+            "spline": 1
+          }
+        },
+        {
+          "name": "panel-discloses-curve-export-omissions",
+          "ok": true,
+          "detail": "GeoJSON reference lines\n\nX-Ray plans use local millimetres and have no location. This profile treats plan +X as east and +Y as north. Enter a known WGS84 longitude and latitude anchor for the local origin before export. Import accepts this anchored profile and adds its lines to the current design; it does not replace it.\n\nOnly straight reference lines are exported. Polylines and splines are not exported.\n\nAnchor longitude (degrees)\nAnchor latitude (degrees)\n\nOn import, the file anchor maps to this X/Y point in the current project. Geometry is not rotated:\n\nTarget origin X (mm)\nTarget origin Y (mm)\nExport GeoJSON\nImport X-Ray GeoJSON\n\nImports require the X-Ray profile, its explicit anchor, and use the target origin above. General GIS features, rotated plan axes, point clouds, LAS and E57 are not included in this exchange."
+        },
+        {
+          "name": "download-contains-only-two-reference-lines",
+          "ok": true,
+          "detail": {
+            "count": 2,
+            "ids": [
+              "fixture-line-a",
+              "fixture-line-b"
+            ]
+          }
+        },
+        {
+          "name": "download-retains-explicit-anchor",
+          "ok": true,
+          "detail": {
+            "longitude": 151.2,
+            "latitude": -33.86
+          }
+        },
+        {
+          "name": "broken-used-id-list-caught",
+          "ok": true,
+          "detail": "Error: Duplicate physical identity.\n×"
+        },
+        {
+          "name": "refused-import-preserves-design",
+          "ok": true,
+          "detail": "byte identical"
+        },
+        {
+          "name": "no-page-overflow",
+          "ok": true,
+          "detail": 1280
+        },
+        {
+          "name": "no-browser-errors",
+          "ok": true,
+          "detail": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "steps": [
+        {
+          "name": "fixture-restored-through-file-picker",
+          "ok": true,
+          "detail": {
+            "lines": 2,
+            "poly": 1,
+            "spline": 1
+          }
+        },
+        {
+          "name": "panel-discloses-curve-export-omissions",
+          "ok": true,
+          "detail": "GeoJSON reference lines\n\nX-Ray plans use local millimetres and have no location. This profile treats plan +X as east and +Y as north. Enter a known WGS84 longitude and latitude anchor for the local origin before export. Import accepts this anchored profile and adds its lines to the current design; it does not replace it.\n\nOnly straight reference lines are exported. Polylines and splines are not exported.\n\nAnchor longitude (degrees)\nAnchor latitude (degrees)\n\nOn import, the file anchor maps to this X/Y point in the current project. Geometry is not rotated:\n\nTarget origin X (mm)\nTarget origin Y (mm)\nExport GeoJSON\nImport X-Ray GeoJSON\n\nImports require the X-Ray profile, its explicit anchor, and use the target origin above. General GIS features, rotated plan axes, point clouds, LAS and E57 are not included in this exchange."
+        },
+        {
+          "name": "download-contains-only-two-reference-lines",
+          "ok": true,
+          "detail": {
+            "count": 2,
+            "ids": [
+              "fixture-line-a",
+              "fixture-line-b"
+            ]
+          }
+        },
+        {
+          "name": "download-retains-explicit-anchor",
+          "ok": true,
+          "detail": {
+            "longitude": 151.2,
+            "latitude": -33.86
+          }
+        },
+        {
+          "name": "broken-used-id-list-caught",
+          "ok": true,
+          "detail": "Error: Duplicate physical identity.\n×"
+        },
+        {
+          "name": "refused-import-preserves-design",
+          "ok": true,
+          "detail": "byte identical"
+        },
+        {
+          "name": "no-page-overflow",
+          "ok": true,
+          "detail": 834
+        },
+        {
+          "name": "no-browser-errors",
+          "ok": true,
+          "detail": []
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-31T09:36:03.247Z"
+}

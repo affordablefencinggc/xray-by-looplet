@@ -6,6 +6,45 @@ import { demonstration } from "./model.ts";
 import { exportDxf, importDxf } from "./exchange.ts";
 import { importPreview } from "./importPreview.ts";
 
+function curveDesign(id: string) {
+  const p = demonstration(id), levelId = p.levels[0]!.id;
+  p.polylines = [{ id: "preview-poly", revision: 1, levelId, points: [[12000, 0], [14000, 0], [14000, 2000]], closed: true }];
+  p.splines = [{ id: "preview-spline", revision: 1, levelId, controlPoints: [[16000, 0], [17000, 2000], [18000, 2000], [19000, 0]], tolerance: 0.25 }];
+  return p;
+}
+
+test("CAD preview counts actual curve objects in an unchanged design and in edited DXF geometry", async () => {
+  const current = curveDesign("preview-current"), source = curveDesign("preview-source");
+  const dxf = await exportDxf(source);
+  for (const edited of [false, true]) {
+    const text = edited ? dxf.replace("2\nENTITIES\n", "2\nENTITIES\n0\nLINE\n8\n0\n10\n0\n20\n0\n11\n1\n21\n0\n") : dxf;
+    const candidate = await importDxf(text, current.id);
+    assert.equal(candidate.parametric, !edited);
+    assert.equal(candidate.project.polylines?.length, 1);
+    assert.equal(candidate.project.splines?.length, 1);
+    const before = JSON.stringify({ current, candidate });
+    const preview = importPreview(candidate, current, "DXF");
+    for (const [label, text] of [["polylines", "1 polyline"], ["splines", "1 spline"]]) {
+      assert.deepEqual(preview.holds.find((h) => h.label === label), { label, count: 1, text });
+    }
+    for (const object of [...candidate.project.polylines!, ...candidate.project.splines!]) {
+      assert.ok(preview.items.some((item) => item.id === object.id), `${object.id} is drawn before confirm`);
+    }
+    assert.ok(preview.extent && preview.extent.max[0] >= 19000, "extent includes the curve objects");
+    assert.match(preview.replaces, /2 drafted elements/);
+    assert.equal(JSON.stringify({ current, candidate }), before, "preview does not mutate either design");
+  }
+});
+
+test("curve preview counts objects rather than segments and uses plural words", async () => {
+  const p = curveDesign("preview-plural");
+  p.polylines!.push({ ...p.polylines![0]!, id: "preview-poly-2" });
+  p.splines!.push({ ...p.splines![0]!, id: "preview-spline-2" });
+  const preview = importPreview({ project: p, warnings: [], parametric: true }, p, "DXF");
+  assert.equal(preview.holds.find((h) => h.label === "polylines")?.text, "2 polylines");
+  assert.equal(preview.holds.find((h) => h.label === "splines")?.text, "2 splines");
+});
+
 /** A synthetic external DXF in millimetres: a 6000 x 4000 outline of four lines, one circle, one arc, and a TEXT and a POINT that are not reference geometry. */
 export const SYNTHETIC_DXF = [
   "0", "SECTION", "2", "HEADER", "9", "$INSUNITS", "70", "4", "0", "ENDSEC",

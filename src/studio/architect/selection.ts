@@ -1,15 +1,16 @@
 import { primitives, type Primitive } from "./drawing.ts";
 import type { ArchitectProject, Point } from "./model.ts";
 import { hiddenIds } from "./drawingLayers.ts";
+import { noteTitle } from "./notes.ts";
 
 /**
  * C-07: what a selection holds. A selection is a list of stable ids; this module knows what each id is, which level it is on, what the plan draws for it, and which ids a rectangle on the plan
  * takes. It reads the design and the drawing and changes nothing.
  */
-export type EntityKind = "wall" | "opening" | "slab" | "roof" | "line" | "circle" | "arc" | "polyline" | "spline" | "blockInstance" | "grid" | "roomTag" | "dimension" | "freeDimension" | "section";
+export type EntityKind = "wall" | "opening" | "slab" | "roof" | "line" | "circle" | "arc" | "polyline" | "spline" | "blockInstance" | "grid" | "roomTag" | "dimension" | "freeDimension" | "note" | "section";
 
 /** Every kind a selection can hold, in the order the screens list them. */
-export const ENTITY_KINDS: readonly EntityKind[] = ["wall", "opening", "slab", "roof", "line", "circle", "arc", "polyline", "spline", "blockInstance", "grid", "roomTag", "dimension", "freeDimension", "section"];
+export const ENTITY_KINDS: readonly EntityKind[] = ["wall", "opening", "slab", "roof", "line", "circle", "arc", "polyline", "spline", "blockInstance", "grid", "roomTag", "dimension", "freeDimension", "note", "section"];
 
 /** Singular and plural, as a person says them. */
 export const KIND_NAMES: Record<EntityKind, readonly [string, string]> = {
@@ -27,10 +28,11 @@ export const KIND_NAMES: Record<EntityKind, readonly [string, string]> = {
   roomTag: ["room tag", "room tags"],
   dimension: ["dimension", "dimensions"],
   freeDimension: ["free dimension", "free dimensions"],
+  note: ["note", "notes"],
   section: ["section line", "section lines"],
 };
 
-export type Collection = "walls" | "openings" | "slabs" | "roofs" | "lines" | "circles" | "arcs" | "polylines" | "splines" | "blockInstances" | "grids" | "roomTags" | "dimensions" | "freeDimensions";
+export type Collection = "walls" | "openings" | "slabs" | "roofs" | "lines" | "circles" | "arcs" | "polylines" | "splines" | "blockInstances" | "grids" | "roomTags" | "dimensions" | "freeDimensions" | "placedNotes";
 const COLLECTIONS: readonly { key: Collection; kind: EntityKind }[] = [
   { key: "walls", kind: "wall" },
   { key: "openings", kind: "opening" },
@@ -46,6 +48,7 @@ const COLLECTIONS: readonly { key: Collection; kind: EntityKind }[] = [
   { key: "roomTags", kind: "roomTag" },
   { key: "dimensions", kind: "dimension" },
   { key: "freeDimensions", kind: "freeDimension" },
+  { key: "placedNotes", kind: "note" },
 ];
 /** The list of the design that holds the objects of a kind; the section line has none. */
 export const collectionKey = (kind: EntityKind): Collection | null => COLLECTIONS.find((c) => c.kind === kind)?.key ?? null;
@@ -86,6 +89,8 @@ export function entityLabel(p: ArchitectProject, id: string): string {
   if (tag) return tag.name;
   if (p.dimensions.some((d) => d.id === id)) return "Dimension";
   if ((p.freeDimensions ?? []).some((d) => d.id === id)) return "Free dimension";
+  const placed = (p.placedNotes ?? []).find((e) => e.id === id);
+  if (placed) return "Note " + noteTitle(placed);
   return id.slice(0, 8);
 }
 

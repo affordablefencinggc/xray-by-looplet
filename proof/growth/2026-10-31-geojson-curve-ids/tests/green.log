@@ -1,0 +1,18 @@
+✔ imported reference ids avoid existing polyline and spline ids without changing either curve (10.0001ms)
+✔ the GeoJSON reference-line profile omits polylines and splines from its exported features (0.648ms)
+✔ exports RFC 7946 WGS84 LineString features and declares the millimetre anchor in foreign metadata (0.3634ms)
+✔ imports its anchored features as additive reference lines and reverses the WGS84 local transform (0.6663ms)
+✔ maps the file anchor to the chosen target project origin (0.6626ms)
+✔ rejects an unanchored or differently profiled GeoJSON collection instead of guessing its local transform (0.9246ms)
+✔ refuses invalid anchors, malformed coordinates, and local coordinates outside the model limit (0.6207ms)
+✔ rejects an over-limit GeoJSON text before parsing it (0.1229ms)
+✔ the browser exchange checks the GeoJSON file byte limit before reading file text (0.4212ms)
+✔ rejects export when no authored reference line exists and caps features at the project limit (7.8235ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 493.429

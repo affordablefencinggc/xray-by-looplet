@@ -7,12 +7,13 @@
  */
 import type { ArchitectProject, Point } from "./model.ts";
 import { primitives, type Primitive } from "./drawing.ts";
+import { flattenSpline, polylineSegments } from "./draftingCurves.ts";
 
 export type ImportSource = "DXF" | "DWG";
 export type ImportCandidate = { project: ArchitectProject; warnings: string[]; parametric: boolean };
 export type ImportPreview = {
   source: ImportSource;
-  /** "design": an unchanged X-Ray DXF restores its full parametric design; "reference": external vectors become reference lines, circles and arcs. */
+  /** "design": an unchanged X-Ray DXF restores its full parametric design; "reference": imported geometry, including supported curve objects. */
   kind: "design" | "reference";
   /** `label` is a stable key; `text` is the count in words ("1 circle", "4 lines"). */
   holds: { label: string; count: number; text: string }[];
@@ -31,6 +32,11 @@ function referenceItems(p: ArchitectProject): Primitive[] {
     ...p.lines.map((l): Primitive => ({ kind: "line", id: l.id, points: [l.a, l.b], stroke: "#2f5f8a", width: 12, role: "drawn" })),
     ...p.circles.map((c): Primitive => ({ kind: "circle", id: c.id, center: c.center, radius: c.radius, stroke: "#2f5f8a", width: 12, role: "drawn" })),
     ...p.arcs.map((a): Primitive => ({ kind: "arc", id: a.id, center: a.center, radius: a.radius, startAngle: a.startAngle, endAngle: a.endAngle, clockwise: a.clockwise, stroke: "#2f5f8a", width: 12, role: "drawn" })),
+    ...(p.polylines ?? []).flatMap((e) => polylineSegments(e).map(([a, b]): Primitive => ({ kind: "line", id: e.id, points: [a, b], stroke: "#2f5f8a", width: 12, role: "drawn" }))),
+    ...(p.splines ?? []).flatMap((e) => {
+      const points = flattenSpline(e);
+      return points.slice(1).map((b, i): Primitive => ({ kind: "line", id: e.id, points: [points[i]!, b], stroke: "#2f5f8a", width: 12, role: "drawn" }));
+    }),
   ];
 }
 
@@ -43,7 +49,7 @@ function extentOf(items: Primitive[]): ImportPreview["extent"] {
 }
 
 function describe(p: ArchitectProject) {
-  const drafted = p.lines.length + p.circles.length + p.arcs.length;
+  const drafted = p.lines.length + p.circles.length + p.arcs.length + (p.polylines?.length ?? 0) + (p.splines?.length ?? 0);
   const parts = [p.walls.length && plural(p.walls.length, "wall"), p.openings.length && plural(p.openings.length, "opening"), p.slabs.length && plural(p.slabs.length, "slab"),
     p.roofs.length && plural(p.roofs.length, "roof"), drafted && plural(drafted, "drafted element")].filter((x): x is string => !!x);
   return parts.length ? parts.join(", ") : "nothing drawn";
@@ -57,6 +63,9 @@ export function importPreview(candidate: ImportCandidate, current: ArchitectProj
     ? [held("levels", p.levels.length, "level"), held("walls", p.walls.length, "wall"), held("doors and windows", p.openings.length, "door or window", "doors and windows"), held("slabs", p.slabs.length, "slab"),
       held("roofs", p.roofs.length, "roof"), held("room tags", p.roomTags.length, "room tag"), held("dimensions", p.dimensions.length + (p.freeDimensions?.length ?? 0), "dimension"), ...((p.blockInstances?.length ?? 0) > 0 ? [held("blocks", p.blockInstances!.length, "block")] : [])]
     : [held("lines", p.lines.length, "line"), held("circles", p.circles.length, "circle"), held("arcs", p.arcs.length, "arc")];
+  for (const [label, count, one] of [["polylines", p.polylines?.length ?? 0, "polyline"], ["splines", p.splines?.length ?? 0, "spline"]] as const) {
+    if (count) holds.push(held(label, count, one));
+  }
   return {
     source,
     kind: candidate.parametric ? "design" : "reference",
