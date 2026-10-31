@@ -825,3 +825,100 @@ test("PDF font: the font file is found from a folder below the project root too:
     setPdfFontLoader(null);
   }
 });
+
+test("sheet PNG export declares the page size, preserves the inline sheet, and records printable density", async () => {
+  const { sheetImagePixelSize, sheetSvgDocument, pngWithPhysicalResolution } = await import("./sheetImageExport.ts");
+  const a3 = sheetImagePixelSize(297, 210);
+  assert.deepEqual([a3.width, a3.height], [1684, 1191]);
+  assert.ok(Math.abs(a3.dpi - 144) < 0.1);
+  assert.equal(a3.capped, false);
+
+  const a1 = sheetImagePixelSize(841, 594);
+  assert.equal(a1.capped, true);
+  assert.ok(a1.width * a1.height <= 16_000_000);
+  assert.ok(Math.abs(a1.width / a1.height - 841 / 594) < 0.01);
+
+  const svg = sheetSvgDocument('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500"><rect width="900" height="500" fill="#f2ede3"/></svg>', 297, 210);
+  assert.match(svg, /width="297mm"/);
+  assert.match(svg, /height="210mm"/);
+  assert.match(svg, /viewBox="0 0 900 500"/);
+  assert.match(svg, /fill="#f2ede3"/);
+  const svgRoot = /^<svg\b[^>]*>/.exec(svg)?.[0] ?? "";
+  assert.doesNotMatch(svgRoot, /width="900" height="500"/);
+  assert.match(svg, /<rect width="900" height="500" fill="#f2ede3"\/>/);
+
+  const crc32 = (bytes: Uint8Array) => {
+    let crc = 0xffffffff;
+    for (const byte of bytes) {
+      crc ^= byte;
+      for (let bit = 0; bit < 8; bit += 1) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+    }
+    return (crc ^ 0xffffffff) >>> 0;
+  };
+  const pngChunk = (type: string, data: Buffer) => {
+    const chunk = Buffer.alloc(data.length + 12);
+    chunk.writeUInt32BE(data.length, 0);
+    chunk.write(type, 4, 4, "ascii");
+    data.copy(chunk, 8);
+    chunk.writeUInt32BE(crc32(chunk.subarray(4, 8 + data.length)), 8 + data.length);
+    return chunk;
+  };
+  const { deflateSync } = await import("node:zlib");
+  const source = Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    pngChunk("IHDR", Buffer.from([0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0])),
+    pngChunk("IDAT", deflateSync(Buffer.from([0, 255, 255, 255, 0]))),
+    pngChunk("IEND", Buffer.alloc(0)),
+  ]);
+  const png = Buffer.from(pngWithPhysicalResolution(source, a3.dpi));
+  const chunks: { type: string; data: Buffer }[] = [];
+  for (let offset = 8; offset + 12 <= png.length;) {
+    const length = png.readUInt32BE(offset);
+    const type = png.toString("ascii", offset + 4, offset + 8);
+    chunks.push({ type, data: png.subarray(offset + 8, offset + 8 + length) });
+    offset += length + 12;
+    if (type === "IEND") break;
+  }
+  const physical = chunks.find(chunk => chunk.type === "pHYs");
+  assert.ok(physical, "a PNG physical-resolution chunk is present");
+  assert.equal(physical.data.readUInt32BE(0), Math.round(a3.dpi / 0.0254));
+  assert.equal(physical.data.readUInt32BE(4), Math.round(a3.dpi / 0.0254));
+  assert.equal(physical.data[8], 1, "density is pixels per metre");
+  assert.throws(() => pngWithPhysicalResolution(source.subarray(0, 12), 144), /PNG/);
+});
+
+test("superseded issue exports keep the same real 16 percent watermark in the sheet SVG and recreated PDF", async () => {
+  const { ISSUE_SUPERSEDED_WATERMARK_OPACITY, exportIssuedDrawingPdf } = await import("./issuedDrawingPdf.ts");
+  const { authoredSheets } = await import("./authoredSheetSet.ts");
+  const { recordDrawingIssue } = await import("./issueHistory.ts");
+  const { reviewIssueSet } = await import("./issueSet.ts");
+  assert.equal(ISSUE_SUPERSEDED_WATERMARK_OPACITY, 0.16);
+  const sheetSource = readFileSync(new URL("./ArchitectSheets.tsx", import.meta.url), "utf8");
+  assert.ok(sheetSource.includes("ISSUE_SUPERSEDED_WATERMARK_OPACITY"), "the sheet watermark uses the shared alpha constant");
+
+  let project = demonstration("superseded-watermark");
+  const sheetId = authoredSheets(project).activeId;
+  project.designRevision = "A";
+  project = recordDrawingIssue(project, reviewIssueSet(project, [sheetId], "First issue"), new Date("2026-10-01T00:00:00Z"), () => "issue-a");
+  const revisionB = structuredClone(project);
+  revisionB.designRevision = "B";
+  revisionB.revision += 1;
+  const reissued = recordDrawingIssue(revisionB, reviewIssueSet(revisionB, [sheetId], "Second issue"), new Date("2026-10-02T00:00:00Z"), () => "issue-b");
+  const historical = reissued.issues![0];
+  assert.equal(historical.status, "superseded");
+  assert.equal(historical.sheets[0].status, "superseded");
+
+  const { bytes } = await exportIssuedDrawingPdf(historical, sheetId);
+  const { PDFDict, PDFName, PDFNumber } = await import("pdf-lib");
+  const issuedDoc = await PDFDocument.load(bytes);
+  const resources = issuedDoc.getPage(0).node.Resources();
+  const states = resources?.lookupMaybe(PDFName.of("ExtGState"), PDFDict);
+  const alphaValues = states ? states.entries().flatMap(([key]) => {
+    const state = states.lookup(key, PDFDict);
+    return [PDFName.of("ca"), PDFName.of("CA")]
+      .map(name => state.lookupMaybe(name, PDFNumber)?.asNumber())
+      .filter((alpha): alpha is number => alpha !== undefined);
+  }) : [];
+  assert.ok(alphaValues.some(alpha => alpha > 0 && alpha < 1), "the PDF contains a non-default alpha resource, not an opaque stamp: " + alphaValues.join(","));
+  assert.ok((await pdfFontNames(bytes)).some(name => /\+LiberationSans/.test(name)), "the recreated sheet still embeds its Unicode font subset");
+});

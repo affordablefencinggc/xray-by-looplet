@@ -1,0 +1,32 @@
+✖ the issue-set report describes its register and every selected sheet against the PDF the exporter writes (346.4671ms)
+✔ a recreated issued-sheet report reads its saved issue, includes the added issue text, and matches the PDF (68.8437ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 730.3108
+
+✖ failing tests:
+
+test at src\studio\architect\issuedConversionReport.test.ts:30:1
+✖ the issue-set report describes its register and every selected sheet against the PDF the exporter writes (346.4671ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'PDF'
+  - 'Issue-set PDF'
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-1/src/studio/architect/issuedConversionReport.test.ts:39:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'PDF',
+    expected: 'Issue-set PDF',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

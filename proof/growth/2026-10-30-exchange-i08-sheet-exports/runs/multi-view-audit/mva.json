@@ -1,0 +1,71 @@
+{
+  "schema": "xray.i08.multi-view-audit/v1",
+  "baseUrl": "http://127.0.0.1:8136/",
+  "mode": "look-only",
+  "startedAt": "2026-10-30T10:58:53.701Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "6a3097ac078d8213eb9b0dca0d0570e94319fc1e",
+    "subject": "merge integration wave 36",
+    "changes": "M src/studio/architect/ArchitectSheets.tsx\n?? src/studio/architect/sheetImageExport.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-plus-phone",
+      "metrics": {
+        "innerWidth": 390,
+        "innerHeight": 844,
+        "scrollWidth": 390,
+        "sheetVisible": false,
+        "exportLabel": null,
+        "bodyText": "X-Ray workspace\n\nProject is currently open in another window (Read-Only Mode)\n\nEditing tools stay closed in this window while 03083713-d2ef-4da5-8c51-45fc840c236b holds the session.\n\nTake Over Session\nRetry"
+      },
+      "frameOk": true,
+      "sheetExportSurfaceVisible": false
+    },
+    {
+      "name": "desktop-plus-tablet",
+      "metrics": {
+        "innerWidth": 820,
+        "innerHeight": 1180,
+        "scrollWidth": 820,
+        "sheetVisible": false,
+        "exportLabel": null,
+        "bodyText": "X-Ray workspace\n\nProject is currently open in another window (Read-Only Mode)\n\nEditing tools stay closed in this window while 03083713-d2ef-4da5-8c51-45fc840c236b holds the session.\n\nTake Over Session\nRetry"
+      },
+      "frameOk": true,
+      "sheetExportSurfaceVisible": false
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "look-only desktop + phone device frame",
+      "file": "runs/multi-view-audit/desktop-1280x800-plus-phone.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 107224,
+      "sha256": "8d01573c98229587862c87ddb622ff691ec2d0c9751b42063c20e1989c184528"
+    },
+    {
+      "kind": "look-only desktop + tablet device frame",
+      "file": "runs/multi-view-audit/desktop-1280x800-plus-tablet.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 93872,
+      "sha256": "79429e83bff57908ad2d535adbe12044eb169ae01f6c1f3cddae0628e6f89fb5"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "LIMITED_BY_READ_ONLY_SESSION_LOCK",
+  "inject": "multi-view audit on: Phone 390×844 · 86%",
+  "finishedAt": "2026-10-30T10:59:11.181Z",
+  "surfaceLimit": "The desktop app already held this project session. The multi-view iframe rendered the app's Read-Only Mode lock prompt, so the sheet controls were unavailable there; the audit remained look-only and did not take over the session."
+}
