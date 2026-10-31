@@ -49,6 +49,8 @@ Read-only searchable report: public/industry-coverage/index.html. Portable CSV/J
 
 ## Current concrete findings
 
+Screenshot rule (Daniel, 2026-10-31): every non-duplicate screenshot or proof capture is also filed in C:/Users/danie/Pictures/xray/xray by row and date with `node C:/repos/xray-coordination/shot-filer.mjs` (see CLAUDE.md, Standing rules).
+
 ## Delivery sequence and dependencies
 
 1. Finish current roof/DWG fixes and their native, installed and web proof. An undo crash discovered in the new import scenario must pass regression before closure.
