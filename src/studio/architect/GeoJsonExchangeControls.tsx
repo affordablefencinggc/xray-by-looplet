@@ -43,6 +43,7 @@ export function GeoJsonExchangeControls({
         before export. Import accepts this anchored profile and adds its lines to the current
         design; it does not replace it.
       </p>
+      <p>Only straight reference lines are exported. Polylines and splines are not exported.</p>
       <div className="arch-geojson-anchor">
         <label>
           Anchor longitude (degrees)
