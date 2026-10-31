@@ -16,22 +16,31 @@ export const NOTE_ARROW_DEGREES = 25;
 
 /** The height of a note's letters on paper, in millimetres. */
 export const noteHeightMm = (note: Pick<Note, "heightMm">): number => note.heightMm ?? NOTE_DEFAULT_HEIGHT_MM;
-/** The size of a note's letters as the editor draws them, in design millimetres. */
-export const noteSize = (note: Pick<Note, "heightMm">): number => noteHeightMm(note) * NOTE_REFERENCE_SCALE;
+/**
+ * The size of a note's letters in design millimetres at a drawing scale (the 50 of 1:50): its paper height times the scale. With no scale it is the size the editor draws, at the reference scale;
+ * a sheet viewport asks for its own scale (C-12 b), so the letters are as tall on paper at 1:50, 1:100 and 1:200.
+ */
+export const noteSize = (note: Pick<Note, "heightMm">, scale: number = NOTE_REFERENCE_SCALE): number => noteHeightMm(note) * scale;
+
+/** The drawing scale a DXF is written for: the project's sheet scale (the 50 of 1:50), or the reference scale when that cannot be read. */
+export const dxfNoteScale = (p: Pick<ArchitectProject, "sheet">): number => {
+  const scale = Number(p.sheet?.scale);
+  return Number.isFinite(scale) && scale > 0 ? scale : NOTE_REFERENCE_SCALE;
+};
 
 /** The lines of a note and where each is drawn: the first at the note's point, the rest below it. */
-export function noteLines(note: Pick<Note, "text" | "point" | "heightMm">): { text: string; at: Point }[] {
-  const size = noteSize(note);
+export function noteLines(note: Pick<Note, "text" | "point" | "heightMm">, scale: number = NOTE_REFERENCE_SCALE): { text: string; at: Point }[] {
+  const size = noteSize(note, scale);
   return note.text.split("\n").map((text, i) => ({ text, at: [note.point[0], note.point[1] + i * size * NOTE_LINE_SPACING] as Point }));
 }
 
 /** A note's leader: from the note's point to the point it is about, and the two wings of the arrowhead at that point; null when the note has no leader. */
-export function leaderGeometry(note: Pick<Note, "point" | "leaderTo" | "heightMm">): { from: Point; to: Point; wings: [Point, Point] } | null {
+export function leaderGeometry(note: Pick<Note, "point" | "leaderTo" | "heightMm">, scale: number = NOTE_REFERENCE_SCALE): { from: Point; to: Point; wings: [Point, Point] } | null {
   if (!note.leaderTo) return null;
   const from = note.point, to = note.leaderTo;
   const length = Math.hypot(from[0] - to[0], from[1] - to[1]);
   if (length === 0) return null;
-  const back: Point = [(from[0] - to[0]) / length, (from[1] - to[1]) / length], head = noteSize(note) * NOTE_ARROW_LENGTH, turn = (NOTE_ARROW_DEGREES * Math.PI) / 180;
+  const back: Point = [(from[0] - to[0]) / length, (from[1] - to[1]) / length], head = noteSize(note, scale) * NOTE_ARROW_LENGTH, turn = (NOTE_ARROW_DEGREES * Math.PI) / 180;
   const wing = (angle: number): Point => [to[0] + head * (back[0] * Math.cos(angle) - back[1] * Math.sin(angle)), to[1] + head * (back[0] * Math.sin(angle) + back[1] * Math.cos(angle))];
   return { from, to, wings: [wing(turn), wing(-turn)] };
 }

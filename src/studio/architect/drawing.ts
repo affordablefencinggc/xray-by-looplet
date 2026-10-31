@@ -23,7 +23,7 @@ import type { PlotRole } from "./plotStyles.ts";
 import { hiddenIds } from "./drawingLayers.ts";
 import { flattenSpline, polylineSegments } from "./draftingCurves.ts";
 import { attributeValue, blockExtent, instanceMembers } from "./blockGeometry.ts";
-import { leaderGeometry, noteHeightMm, noteLines, noteSize } from "./notes.ts";
+import { NOTE_REFERENCE_SCALE, leaderGeometry, noteHeightMm, noteLines, noteSize } from "./notes.ts";
 export type View = "plan" | "north" | "south" | "east" | "west" | "section" | "schedule";
 export type Primitive = {
   kind: "path" | "line" | "circle" | "text" | "arc";
@@ -88,7 +88,7 @@ export function projectBounds(p: ArchitectProject) {
       }
     : { min: [0, 0] as Point, max: [9000, 6000] as Point };
 }
-function drawPrimitives(p: ArchitectProject, levelId: string, view: View): Primitive[] {
+function drawPrimitives(p: ArchitectProject, levelId: string, view: View, noteScale: number): Primitive[] {
   const out: Primitive[] = [],
     level = p.levels.find((l) => l.id === levelId)!,
     bounds = projectBounds(p),
@@ -204,8 +204,8 @@ function drawPrimitives(p: ArchitectProject, levelId: string, view: View): Primi
     }
     // C-12: a note is its lines of text with the letter size it was given on paper, and its leader (a line and the two wings of an arrowhead) in the role of a dimension line.
     for (const note of (p.placedNotes ?? []).filter((e) => e.levelId === levelId)) {
-      for (const l of noteLines(note)) out.push({ kind: "text", center: l.at, text: l.text, size: noteSize(note), paperMm: noteHeightMm(note), id: note.id, fill: "#26343d", role: "text" });
-      const leader = leaderGeometry(note);
+      for (const l of noteLines(note, noteScale)) out.push({ kind: "text", center: l.at, text: l.text, size: noteSize(note, noteScale), paperMm: noteHeightMm(note), id: note.id, fill: "#26343d", role: "text" });
+      const leader = leaderGeometry(note, noteScale);
       if (leader) {
         line("dimension", leader.from, leader.to, note.id, 7);
         for (const wing of leader.wings) line("dimension", leader.to, wing, note.id, 7);
@@ -467,9 +467,12 @@ function drawPrimitives(p: ArchitectProject, levelId: string, view: View): Primi
 /**
  * What a view of the design draws. C-06: the marks of an object on a hidden layer are left out of the plan, the section and the elevations, so the plan, the picks, the marquee and the sheets do not
  * show it; the schedule lists what the design holds whatever is hidden, and nothing that is computed from the design (rooms, quantities) reads this.
+ *
+ * C-12 (b): `noteScale` is the drawing scale a note's paper height is turned into design millimetres at (the 50 of 1:50). A sheet viewport passes its own; the editor and every other caller get the
+ * reference scale, so a note is drawn there as it always was.
  */
-export function primitives(p: ArchitectProject, levelId: string, view: View = "plan"): Primitive[] {
-  const out = drawPrimitives(p, levelId, view);
+export function primitives(p: ArchitectProject, levelId: string, view: View = "plan", noteScale: number = NOTE_REFERENCE_SCALE): Primitive[] {
+  const out = drawPrimitives(p, levelId, view, noteScale);
   if (view === "schedule") return out;
   const hidden = hiddenIds(p);
   return hidden.size ? out.filter((mark) => !mark.id || !hidden.has(mark.id)) : out;

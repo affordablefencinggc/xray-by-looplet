@@ -65,7 +65,8 @@ export function sheetViewports(p: ArchitectProject) {
 }
 export function viewportBox(p: ArchitectProject, v: ReturnType<typeof sheetViewports>[number]) {
   // C-13: the declared plot styles are applied here, once, so the paper preview and the PDF draw from the same marks.
-  const items = applyPlotStyles(primitives(p, v.levelId, v.view), p.plotStyles, Number(v.scale)),
+  // C-12 (b): a note is sized at this viewport's scale, so its letters are as tall on paper as it says.
+  const items = applyPlotStyles(primitives(p, v.levelId, v.view, Number(v.scale)), p.plotStyles, Number(v.scale)),
     b = drawingBounds(items),
     width = v.width * Number(v.scale),
     height = (v.height - 8) * Number(v.scale);
@@ -145,7 +146,8 @@ export async function exportDrawingPdf(project: ArchitectProject, options: Sheet
         // A declared paper weight is drawn exactly; otherwise the weight follows the sheet scale within a legible band.
         thickness = item.weightMm !== undefined ? item.weightMm * mm : Math.max(0.18, Math.min(0.9, (item.width ?? 10) * s));
       if (item.kind === "text") {
-        const size = Math.max(5.5, (item.size ?? 150) * s),
+        // A declared paper height (a note, C-12 b) is printed exactly, as a declared paper weight is; other text follows the sheet scale within a legible floor.
+        const size = item.paperMm !== undefined ? item.paperMm * mm : Math.max(5.5, (item.size ?? 150) * s),
           value = kit.printable(item.text ?? ""),
           width = kit.width(value, size);
         kit.draw(page, value, {

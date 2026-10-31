@@ -1,6 +1,7 @@
 ﻿import DxfParser from "dxf-parser";
 import { emptyProject, validateProject, uuid, type ArchitectProject, type Point } from "./model.ts";
 import { primitives } from "./drawing.ts";
+import { dxfNoteScale } from "./notes.ts";
 import { DEFAULT_LAYER_ID, layerIndex } from "./drawingLayers.ts";
 import { dxfLayerNames, dxfLayerTable, importedLayers, readDxfLayerTable, withEveryLayerShown } from "./dxfLayers.ts";
 import { dxfShift, localOriginsFromUcs, readDxfUcsTable, rebaseFor, ucsTable } from "./dxfOrigins.ts";
@@ -24,8 +25,10 @@ export async function exportDxf(project: ArchitectProject) {
     // C-01 and C-02: a polyline and a spline are written as their own entities below, not as the straight pieces the plan draws them with.
     // C-10: a block instance is written as an INSERT below, not as the shapes the plan draws it with.
     curves = new Set([...(p.polylines ?? []), ...(p.splines ?? []), ...(p.blockInstances ?? [])].map((e) => e.id));
+  // C-12 (b): a note's letters are written at their paper height times the sheet scale, so they plot at that height at that scale.
+  const noteScale = dxfNoteScale(p);
   for (const l of p.levels)
-    for (const item of primitives(drawn, l.id, "plan")) {
+    for (const item of primitives(drawn, l.id, "plan", noteScale)) {
       if (item.id && curves.has(item.id)) continue;
       const layer = layerFor(item.id, l),
         at = (pt: Point) => [10, shift.dx + pt[0], 20, shift.dy - pt[1], 30, shift.dz + l.elevation];
