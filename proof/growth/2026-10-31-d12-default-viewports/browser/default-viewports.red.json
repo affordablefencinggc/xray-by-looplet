@@ -1,0 +1,800 @@
+{
+  "schema": "xray.d12-default-viewports.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "expect-red",
+  "startedAt": "2026-10-31T03:40:33.816Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "3ccc88812971516307b63d1b597753c788e76bbf",
+    "subject": "fix(D-12): state the default plan's real edge: Add viewport keeps it as an explicit viewport under the same id, it is gone only when that viewport is removed",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/defaultPlan (a live sheet with no viewport offers no detail (the old rule))",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "defaultPlan",
+          "break": "a live sheet with no viewport offers no detail (the old rule)",
+          "checks": [
+            {
+              "name": "set up: A-101 has no viewport of its own and the added sheet S-002 has one",
+              "ok": true,
+              "detail": {
+                "first": 0,
+                "second": 1
+              }
+            },
+            {
+              "name": "the Detail select for A-101 offers the whole sheet and its plan, named as the paper names it: PLAN / Ground / 1:50",
+              "ok": false,
+              "detail": [
+                "Whole sheet"
+              ]
+            },
+            {
+              "name": "the scenario ran to its end (locator.selectOption: Timeout 60000ms exceeded.)",
+              "ok": false
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/defaultPlan (the default plan has another id than the paper's)",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "defaultPlan",
+          "break": "the default plan has another id than the paper's",
+          "checks": [
+            {
+              "name": "set up: A-101 has no viewport of its own and the added sheet S-002 has one",
+              "ok": true,
+              "detail": {
+                "first": 0,
+                "second": 1
+              }
+            },
+            {
+              "name": "the Detail select for A-101 offers the whole sheet and its plan, named as the paper names it: PLAN / Ground / 1:50",
+              "ok": true,
+              "detail": [
+                "Whole sheet",
+                "PLAN / Ground / 1:50"
+              ]
+            },
+            {
+              "name": "the reference is saved in the design, pointing at A-101's plan: the viewport id is the one the paper draws it under",
+              "ok": false,
+              "detail": [
+                {
+                  "id": "b094db97-182d-4652-a3e9-cb5b3093951b",
+                  "label": "Detail 3",
+                  "fromSheetId": "5457bdf7-3f18-4b6c-b418-e4604361dd60",
+                  "toSheetId": "legacy-sheet",
+                  "toIssueId": null,
+                  "toViewportId": "default",
+                  "createdAt": "2026-10-31T03:43:33.549Z"
+                }
+              ]
+            },
+            {
+              "name": "the list says Detail 3 points at A-101, PLAN / Ground / 1:50, and that it can be opened",
+              "ok": true,
+              "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In a"
+            },
+            {
+              "name": "Open shows A-101: it is the active sheet",
+              "ok": true,
+              "detail": "legacy-sheet"
+            },
+            {
+              "name": "the paper draws the blue detail outline on A-101's plan, around the viewport it draws",
+              "ok": false,
+              "detail": 0
+            },
+            {
+              "name": "a viewport is added to A-101 with the form's Add viewport button: the sheet now holds the default plan, saved as an explicit viewport under the same id, and the new one",
+              "ok": true,
+              "detail": [
+                "default-plan",
+                "6b6f18c2-eeca-436b-8a8b-606e75e88567"
+              ]
+            },
+            {
+              "name": "on S-002 the reference still points at A-101's plan and can be opened: Add viewport did not make its detail go",
+              "ok": false,
+              "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a callout to another sheet of that issue i"
+            },
+            {
+              "name": "the default plan's viewport is selected on the paper and removed with Remove viewport: A-101 holds only the new one",
+              "ok": true,
+              "detail": [
+                "6b6f18c2-eeca-436b-8a8b-606e75e88567"
+              ]
+            },
+            {
+              "name": "now the reference says the detail it points to is no longer on that sheet, and it cannot be opened",
+              "ok": true,
+              "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a callout to another sheet of that issue i"
+            },
+            {
+              "name": "the reference is still in the design after a reload (nothing was removed: it says its detail is gone)",
+              "ok": false
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/defaultPlan (a live sheet with no viewport offers no detail (the old rule))",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "defaultPlan",
+          "break": "a live sheet with no viewport offers no detail (the old rule)",
+          "checks": [
+            {
+              "name": "set up: A-101 has no viewport of its own and the added sheet S-002 has one",
+              "ok": true,
+              "detail": {
+                "first": 0,
+                "second": 1
+              }
+            },
+            {
+              "name": "the Detail select for A-101 offers the whole sheet and its plan, named as the paper names it: PLAN / Ground / 1:50",
+              "ok": false,
+              "detail": [
+                "Whole sheet"
+              ]
+            },
+            {
+              "name": "the scenario ran to its end (locator.selectOption: Timeout 60000ms exceeded.)",
+              "ok": false
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/defaultPlan (the default plan has another id than the paper's)",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "defaultPlan",
+          "break": "the default plan has another id than the paper's",
+          "checks": [
+            {
+              "name": "set up: A-101 has no viewport of its own and the added sheet S-002 has one",
+              "ok": true,
+              "detail": {
+                "first": 0,
+                "second": 1
+              }
+            },
+            {
+              "name": "the Detail select for A-101 offers the whole sheet and its plan, named as the paper names it: PLAN / Ground / 1:50",
+              "ok": true,
+              "detail": [
+                "Whole sheet",
+                "PLAN / Ground / 1:50"
+              ]
+            },
+            {
+              "name": "the reference is saved in the design, pointing at A-101's plan: the viewport id is the one the paper draws it under",
+              "ok": false,
+              "detail": [
+                {
+                  "id": "fc53814f-3104-486d-814f-b7be68d61a95",
+                  "label": "Detail 3",
+                  "fromSheetId": "7925dff6-4fd1-440d-a865-46b330676f8b",
+                  "toSheetId": "legacy-sheet",
+                  "toIssueId": null,
+                  "toViewportId": "default",
+                  "createdAt": "2026-10-31T03:44:08.129Z"
+                }
+              ]
+            },
+            {
+              "name": "the list says Detail 3 points at A-101, PLAN / Ground / 1:50, and that it can be opened",
+              "ok": true,
+              "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In a"
+            },
+            {
+              "name": "Open shows A-101: it is the active sheet",
+              "ok": true,
+              "detail": "legacy-sheet"
+            },
+            {
+              "name": "the paper draws the blue detail outline on A-101's plan, around the viewport it draws",
+              "ok": false,
+              "detail": 0
+            },
+            {
+              "name": "a viewport is added to A-101 with the form's Add viewport button: the sheet now holds the default plan, saved as an explicit viewport under the same id, and the new one",
+              "ok": true,
+              "detail": [
+                "default-plan",
+                "b9fd0b3b-6f3a-4472-93cb-ab753ce706d7"
+              ]
+            },
+            {
+              "name": "on S-002 the reference still points at A-101's plan and can be opened: Add viewport did not make its detail go",
+              "ok": false,
+              "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a callout to another sheet of that issue i"
+            },
+            {
+              "name": "the default plan's viewport is selected on the paper and removed with Remove viewport: A-101 holds only the new one",
+              "ok": true,
+              "detail": [
+                "b9fd0b3b-6f3a-4472-93cb-ab753ce706d7"
+              ]
+            },
+            {
+              "name": "now the reference says the detail it points to is no longer on that sheet, and it cannot be opened",
+              "ok": true,
+              "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a callout to another sheet of that issue i"
+            },
+            {
+              "name": "the reference is still in the design after a reload (nothing was removed: it says its detail is gone)",
+              "ok": false
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the Cross-sheet references section of S-002 after a reference to A-101's plan is made: Detail 3 to A-101, PLAN / Ground / 1:50, with Open and Remove",
+      "file": "runs-red/desktop-1280x800/01-reference-to-default-plan.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 77534,
+      "sha256": "55f71780353bd476825795600b3a5267a50bd5cfe25b2f5fd1bbfbc37fc5b762"
+    },
+    {
+      "kind": "A-101 opened from the reference: the paper outlines the plan it draws by default, the detail the reference points at",
+      "file": "runs-red/desktop-1280x800/02-outline-on-a101.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 64866,
+      "sha256": "606e2170c51b31aeb7cc39a5f361f8847061383ae4e8d4b745a080181f96ec78"
+    },
+    {
+      "kind": "after the default plan's viewport was removed from A-101 the reference says its detail is no longer on that sheet; Open is disabled",
+      "file": "runs-red/desktop-1280x800/03-detail-gone-after-removal.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 76377,
+      "sha256": "9fceb94beab9a5d5b684b2bd2eb96840da0899ef830f99d08e11419d8728aace"
+    },
+    {
+      "kind": "the Cross-sheet references section of S-002 after a reference to A-101's plan is made: Detail 3 to A-101, PLAN / Ground / 1:50, with Open and Remove",
+      "file": "runs-red/tablet-834x1112/01-reference-to-default-plan.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 97145,
+      "sha256": "b5d780c42e7be557d978689a5e7a9f41cf136db9c651a7d71bc36a47eb68cc81"
+    },
+    {
+      "kind": "A-101 opened from the reference: the paper outlines the plan it draws by default, the detail the reference points at",
+      "file": "runs-red/tablet-834x1112/02-outline-on-a101.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 95120,
+      "sha256": "7d0932b4ead50a04457338e22949a274310a9fe25312a7cadcd456abbeeceaeb"
+    },
+    {
+      "kind": "after the default plan's viewport was removed from A-101 the reference says its detail is no longer on that sheet; Open is disabled",
+      "file": "runs-red/tablet-834x1112/03-detail-gone-after-removal.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 95486,
+      "sha256": "761b0aa9a9a4e4c3a78be6a85a19270863e33dd4ee11717e7c9ac60939e8a12d"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/defaultPlan (a live sheet with no viewport offers no detail (the old rule))",
+      "name": "set up: A-101 has no viewport of its own and the added sheet S-002 has one",
+      "ok": true,
+      "detail": {
+        "first": 0,
+        "second": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/defaultPlan (a live sheet with no viewport offers no detail (the old rule))",
+      "name": "the Detail select for A-101 offers the whole sheet and its plan, named as the paper names it: PLAN / Ground / 1:50",
+      "ok": false,
+      "detail": [
+        "Whole sheet"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/defaultPlan (a live sheet with no viewport offers no detail (the old rule))",
+      "name": "the scenario ran to its end (locator.selectOption: Timeout 60000ms exceeded.)",
+      "ok": false
+    },
+    {
+      "run": "tablet-834x1112/defaultPlan (a live sheet with no viewport offers no detail (the old rule))",
+      "name": "set up: A-101 has no viewport of its own and the added sheet S-002 has one",
+      "ok": true,
+      "detail": {
+        "first": 0,
+        "second": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112/defaultPlan (a live sheet with no viewport offers no detail (the old rule))",
+      "name": "the Detail select for A-101 offers the whole sheet and its plan, named as the paper names it: PLAN / Ground / 1:50",
+      "ok": false,
+      "detail": [
+        "Whole sheet"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/defaultPlan (a live sheet with no viewport offers no detail (the old rule))",
+      "name": "the scenario ran to its end (locator.selectOption: Timeout 60000ms exceeded.)",
+      "ok": false
+    },
+    {
+      "run": "desktop-1280x800/defaultPlan (the default plan has another id than the paper's)",
+      "name": "set up: A-101 has no viewport of its own and the added sheet S-002 has one",
+      "ok": true,
+      "detail": {
+        "first": 0,
+        "second": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/defaultPlan (the default plan has another id than the paper's)",
+      "name": "the Detail select for A-101 offers the whole sheet and its plan, named as the paper names it: PLAN / Ground / 1:50",
+      "ok": true,
+      "detail": [
+        "Whole sheet",
+        "PLAN / Ground / 1:50"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/defaultPlan (the default plan has another id than the paper's)",
+      "name": "the reference is saved in the design, pointing at A-101's plan: the viewport id is the one the paper draws it under",
+      "ok": false,
+      "detail": [
+        {
+          "id": "b094db97-182d-4652-a3e9-cb5b3093951b",
+          "label": "Detail 3",
+          "fromSheetId": "5457bdf7-3f18-4b6c-b418-e4604361dd60",
+          "toSheetId": "legacy-sheet",
+          "toIssueId": null,
+          "toViewportId": "default",
+          "createdAt": "2026-10-31T03:43:33.549Z"
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800/defaultPlan (the default plan has another id than the paper's)",
+      "name": "the list says Detail 3 points at A-101, PLAN / Ground / 1:50, and that it can be opened",
+      "ok": true,
+      "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In a"
+    },
+    {
+      "run": "desktop-1280x800/defaultPlan (the default plan has another id than the paper's)",
+      "name": "Open shows A-101: it is the active sheet",
+      "ok": true,
+      "detail": "legacy-sheet"
+    },
+    {
+      "run": "desktop-1280x800/defaultPlan (the default plan has another id than the paper's)",
+      "name": "the paper draws the blue detail outline on A-101's plan, around the viewport it draws",
+      "ok": false,
+      "detail": 0
+    },
+    {
+      "run": "desktop-1280x800/defaultPlan (the default plan has another id than the paper's)",
+      "name": "a viewport is added to A-101 with the form's Add viewport button: the sheet now holds the default plan, saved as an explicit viewport under the same id, and the new one",
+      "ok": true,
+      "detail": [
+        "default-plan",
+        "6b6f18c2-eeca-436b-8a8b-606e75e88567"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/defaultPlan (the default plan has another id than the paper's)",
+      "name": "on S-002 the reference still points at A-101's plan and can be opened: Add viewport did not make its detail go",
+      "ok": false,
+      "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a callout to another sheet of that issue i"
+    },
+    {
+      "run": "desktop-1280x800/defaultPlan (the default plan has another id than the paper's)",
+      "name": "the default plan's viewport is selected on the paper and removed with Remove viewport: A-101 holds only the new one",
+      "ok": true,
+      "detail": [
+        "6b6f18c2-eeca-436b-8a8b-606e75e88567"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/defaultPlan (the default plan has another id than the paper's)",
+      "name": "now the reference says the detail it points to is no longer on that sheet, and it cannot be opened",
+      "ok": true,
+      "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a callout to another sheet of that issue i"
+    },
+    {
+      "run": "desktop-1280x800/defaultPlan (the default plan has another id than the paper's)",
+      "name": "the reference is still in the design after a reload (nothing was removed: it says its detail is gone)",
+      "ok": false
+    },
+    {
+      "run": "tablet-834x1112/defaultPlan (the default plan has another id than the paper's)",
+      "name": "set up: A-101 has no viewport of its own and the added sheet S-002 has one",
+      "ok": true,
+      "detail": {
+        "first": 0,
+        "second": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112/defaultPlan (the default plan has another id than the paper's)",
+      "name": "the Detail select for A-101 offers the whole sheet and its plan, named as the paper names it: PLAN / Ground / 1:50",
+      "ok": true,
+      "detail": [
+        "Whole sheet",
+        "PLAN / Ground / 1:50"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/defaultPlan (the default plan has another id than the paper's)",
+      "name": "the reference is saved in the design, pointing at A-101's plan: the viewport id is the one the paper draws it under",
+      "ok": false,
+      "detail": [
+        {
+          "id": "fc53814f-3104-486d-814f-b7be68d61a95",
+          "label": "Detail 3",
+          "fromSheetId": "7925dff6-4fd1-440d-a865-46b330676f8b",
+          "toSheetId": "legacy-sheet",
+          "toIssueId": null,
+          "toViewportId": "default",
+          "createdAt": "2026-10-31T03:44:08.129Z"
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112/defaultPlan (the default plan has another id than the paper's)",
+      "name": "the list says Detail 3 points at A-101, PLAN / Ground / 1:50, and that it can be opened",
+      "ok": true,
+      "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In a"
+    },
+    {
+      "run": "tablet-834x1112/defaultPlan (the default plan has another id than the paper's)",
+      "name": "Open shows A-101: it is the active sheet",
+      "ok": true,
+      "detail": "legacy-sheet"
+    },
+    {
+      "run": "tablet-834x1112/defaultPlan (the default plan has another id than the paper's)",
+      "name": "the paper draws the blue detail outline on A-101's plan, around the viewport it draws",
+      "ok": false,
+      "detail": 0
+    },
+    {
+      "run": "tablet-834x1112/defaultPlan (the default plan has another id than the paper's)",
+      "name": "a viewport is added to A-101 with the form's Add viewport button: the sheet now holds the default plan, saved as an explicit viewport under the same id, and the new one",
+      "ok": true,
+      "detail": [
+        "default-plan",
+        "b9fd0b3b-6f3a-4472-93cb-ab753ce706d7"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/defaultPlan (the default plan has another id than the paper's)",
+      "name": "on S-002 the reference still points at A-101's plan and can be opened: Add viewport did not make its detail go",
+      "ok": false,
+      "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a callout to another sheet of that issue i"
+    },
+    {
+      "run": "tablet-834x1112/defaultPlan (the default plan has another id than the paper's)",
+      "name": "the default plan's viewport is selected on the paper and removed with Remove viewport: A-101 holds only the new one",
+      "ok": true,
+      "detail": [
+        "b9fd0b3b-6f3a-4472-93cb-ab753ce706d7"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/defaultPlan (the default plan has another id than the paper's)",
+      "name": "now the reference says the detail it points to is no longer on that sheet, and it cannot be opened",
+      "ok": true,
+      "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a callout to another sheet of that issue i"
+    },
+    {
+      "run": "tablet-834x1112/defaultPlan (the default plan has another id than the paper's)",
+      "name": "the reference is still in the design after a reload (nothing was removed: it says its detail is gone)",
+      "ok": false
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/defaultPlan (a live sheet with no viewport offers no detail (the old rule))",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "defaultPlan",
+      "break": "a live sheet with no viewport offers no detail (the old rule)",
+      "checks": [
+        {
+          "name": "set up: A-101 has no viewport of its own and the added sheet S-002 has one",
+          "ok": true,
+          "detail": {
+            "first": 0,
+            "second": 1
+          }
+        },
+        {
+          "name": "the Detail select for A-101 offers the whole sheet and its plan, named as the paper names it: PLAN / Ground / 1:50",
+          "ok": false,
+          "detail": [
+            "Whole sheet"
+          ]
+        },
+        {
+          "name": "the scenario ran to its end (locator.selectOption: Timeout 60000ms exceeded.)",
+          "ok": false
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/defaultPlan (a live sheet with no viewport offers no detail (the old rule))",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "defaultPlan",
+      "break": "a live sheet with no viewport offers no detail (the old rule)",
+      "checks": [
+        {
+          "name": "set up: A-101 has no viewport of its own and the added sheet S-002 has one",
+          "ok": true,
+          "detail": {
+            "first": 0,
+            "second": 1
+          }
+        },
+        {
+          "name": "the Detail select for A-101 offers the whole sheet and its plan, named as the paper names it: PLAN / Ground / 1:50",
+          "ok": false,
+          "detail": [
+            "Whole sheet"
+          ]
+        },
+        {
+          "name": "the scenario ran to its end (locator.selectOption: Timeout 60000ms exceeded.)",
+          "ok": false
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/defaultPlan (the default plan has another id than the paper's)",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "defaultPlan",
+      "break": "the default plan has another id than the paper's",
+      "checks": [
+        {
+          "name": "set up: A-101 has no viewport of its own and the added sheet S-002 has one",
+          "ok": true,
+          "detail": {
+            "first": 0,
+            "second": 1
+          }
+        },
+        {
+          "name": "the Detail select for A-101 offers the whole sheet and its plan, named as the paper names it: PLAN / Ground / 1:50",
+          "ok": true,
+          "detail": [
+            "Whole sheet",
+            "PLAN / Ground / 1:50"
+          ]
+        },
+        {
+          "name": "the reference is saved in the design, pointing at A-101's plan: the viewport id is the one the paper draws it under",
+          "ok": false,
+          "detail": [
+            {
+              "id": "b094db97-182d-4652-a3e9-cb5b3093951b",
+              "label": "Detail 3",
+              "fromSheetId": "5457bdf7-3f18-4b6c-b418-e4604361dd60",
+              "toSheetId": "legacy-sheet",
+              "toIssueId": null,
+              "toViewportId": "default",
+              "createdAt": "2026-10-31T03:43:33.549Z"
+            }
+          ]
+        },
+        {
+          "name": "the list says Detail 3 points at A-101, PLAN / Ground / 1:50, and that it can be opened",
+          "ok": true,
+          "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In a"
+        },
+        {
+          "name": "Open shows A-101: it is the active sheet",
+          "ok": true,
+          "detail": "legacy-sheet"
+        },
+        {
+          "name": "the paper draws the blue detail outline on A-101's plan, around the viewport it draws",
+          "ok": false,
+          "detail": 0
+        },
+        {
+          "name": "a viewport is added to A-101 with the form's Add viewport button: the sheet now holds the default plan, saved as an explicit viewport under the same id, and the new one",
+          "ok": true,
+          "detail": [
+            "default-plan",
+            "6b6f18c2-eeca-436b-8a8b-606e75e88567"
+          ]
+        },
+        {
+          "name": "on S-002 the reference still points at A-101's plan and can be opened: Add viewport did not make its detail go",
+          "ok": false,
+          "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a callout to another sheet of that issue i"
+        },
+        {
+          "name": "the default plan's viewport is selected on the paper and removed with Remove viewport: A-101 holds only the new one",
+          "ok": true,
+          "detail": [
+            "6b6f18c2-eeca-436b-8a8b-606e75e88567"
+          ]
+        },
+        {
+          "name": "now the reference says the detail it points to is no longer on that sheet, and it cannot be opened",
+          "ok": true,
+          "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a callout to another sheet of that issue i"
+        },
+        {
+          "name": "the reference is still in the design after a reload (nothing was removed: it says its detail is gone)",
+          "ok": false
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/defaultPlan (the default plan has another id than the paper's)",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "defaultPlan",
+      "break": "the default plan has another id than the paper's",
+      "checks": [
+        {
+          "name": "set up: A-101 has no viewport of its own and the added sheet S-002 has one",
+          "ok": true,
+          "detail": {
+            "first": 0,
+            "second": 1
+          }
+        },
+        {
+          "name": "the Detail select for A-101 offers the whole sheet and its plan, named as the paper names it: PLAN / Ground / 1:50",
+          "ok": true,
+          "detail": [
+            "Whole sheet",
+            "PLAN / Ground / 1:50"
+          ]
+        },
+        {
+          "name": "the reference is saved in the design, pointing at A-101's plan: the viewport id is the one the paper draws it under",
+          "ok": false,
+          "detail": [
+            {
+              "id": "fc53814f-3104-486d-814f-b7be68d61a95",
+              "label": "Detail 3",
+              "fromSheetId": "7925dff6-4fd1-440d-a865-46b330676f8b",
+              "toSheetId": "legacy-sheet",
+              "toIssueId": null,
+              "toViewportId": "default",
+              "createdAt": "2026-10-31T03:44:08.129Z"
+            }
+          ]
+        },
+        {
+          "name": "the list says Detail 3 points at A-101, PLAN / Ground / 1:50, and that it can be opened",
+          "ok": true,
+          "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In a"
+        },
+        {
+          "name": "Open shows A-101: it is the active sheet",
+          "ok": true,
+          "detail": "legacy-sheet"
+        },
+        {
+          "name": "the paper draws the blue detail outline on A-101's plan, around the viewport it draws",
+          "ok": false,
+          "detail": 0
+        },
+        {
+          "name": "a viewport is added to A-101 with the form's Add viewport button: the sheet now holds the default plan, saved as an explicit viewport under the same id, and the new one",
+          "ok": true,
+          "detail": [
+            "default-plan",
+            "b9fd0b3b-6f3a-4472-93cb-ab753ce706d7"
+          ]
+        },
+        {
+          "name": "on S-002 the reference still points at A-101's plan and can be opened: Add viewport did not make its detail go",
+          "ok": false,
+          "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a callout to another sheet of that issue i"
+        },
+        {
+          "name": "the default plan's viewport is selected on the paper and removed with Remove viewport: A-101 holds only the new one",
+          "ok": true,
+          "detail": [
+            "b9fd0b3b-6f3a-4472-93cb-ab753ce706d7"
+          ]
+        },
+        {
+          "name": "now the reference says the detail it points to is no longer on that sheet, and it cannot be opened",
+          "ok": true,
+          "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a callout to another sheet of that issue i"
+        },
+        {
+          "name": "the reference is still in the design after a reload (nothing was removed: it says its detail is gone)",
+          "ok": false
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-10-31T03:44:29.581Z"
+}
