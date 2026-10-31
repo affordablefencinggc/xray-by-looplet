@@ -106,10 +106,13 @@ export function addReference(list: readonly SheetReference[], input: { label: st
 /**
  * The references moved into the design (sheetReferences). A design that has no list of its own yet takes the references saved in this browser, once: the saved record is left exactly as it was
  * (never rewritten, never deleted), and a design that already has a list, even an empty one, never reads it again. A record that cannot be read, or that a design would refuse, is not moved and is
- * reported; the design is returned unchanged in every case but a move.
+ * reported; the design is returned unchanged in every case but a move. A move is remembered for the project in this browser (movedReferencesKey, a key of its own): an Undo that takes the move back
+ * leaves a design with no list, and without the mark the next reload would copy the references in again.
  */
-export function migrateLegacyReferences(project: ArchitectProject, storage: Pick<Storage, "getItem"> | null): { project: ArchitectProject; moved: number; problem: string | null } {
+export const movedReferencesKey = (projectId: string) => `xray:sheet-references:moved:v1:${encodeURIComponent(projectId)}`;
+export function migrateLegacyReferences(project: ArchitectProject, storage: Pick<Storage, "getItem" | "setItem"> | null): { project: ArchitectProject; moved: number; problem: string | null } {
   if (project.sheetReferences !== undefined || !storage) return { project, moved: 0, problem: null };
+  try { if (storage.getItem(movedReferencesKey(project.id)) !== null) return { project, moved: 0, problem: null }; } catch { /* an unreadable mark is no mark: the old record is read as before */ }
   const saved = readSheetReferences(storage, project.id);
   if (saved.blocked) return { project, moved: 0, problem: "Saved sheet references from before could not be read. They are preserved in this browser and were not moved into the design." };
   if (saved.value.length === 0) return { project, moved: 0, problem: null };
@@ -118,5 +121,6 @@ export function migrateLegacyReferences(project: ArchitectProject, storage: Pick
   } catch (error) {
     return { project, moved: 0, problem: `Saved sheet references could not be moved into the design: ${error instanceof Error ? error.message : String(error)} They are preserved in this browser.` };
   }
+  try { storage.setItem(movedReferencesKey(project.id), "1"); } catch { /* the move still happens; without the mark an Undo of it is copied in again at the next reload, as before */ }
   return { project: { ...project, sheetReferences: saved.value.map((r) => ({ ...r })) }, moved: saved.value.length, problem: null };
 }
