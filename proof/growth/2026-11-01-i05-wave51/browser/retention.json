@@ -1,0 +1,625 @@
+{
+  "schema": "xray.i05.retention.v1",
+  "baseUrl": "http://127.0.0.1:8136/",
+  "mode": "green-supplement",
+  "startedAt": "2026-10-31T14:08:42.254Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "332bcb9f9e27f480fc182e684dea75ec47244142",
+    "subject": "wip(I-05): checkpoint wave51 proof in progress, captures not all read",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "steps": [
+        {
+          "name": "existing-demonstration-is-saved",
+          "ok": true,
+          "detail": {
+            "walls": 5,
+            "openings": 3
+          }
+        },
+        {
+          "name": "first-review-reports-counts-and-omitted-profile",
+          "ok": true,
+          "detail": "X-RAY WORKSPACE\nReview design change\nClose\n\nAdd 1 straight alignment(s) and 1 TIN surface(s) to this project? Existing LandXML civil data will be kept.\n\nCoordinates are converted from the declared linear unit to project millimetres. Imported coordinates keep their numeric values; a coordinate-system transformation is not applied.\n\nVertical profiles are not imported.\n\nCurves, vertical profiles, grid surfaces and non-civil project sections are outside this supported subset.\n\nCancel change\nConfirm design change"
+        },
+        {
+          "name": "cancel-preserves-existing-authored-design-bytes",
+          "ok": true,
+          "detail": "byte identical"
+        },
+        {
+          "name": "first-import-preserves-authored-model",
+          "ok": true,
+          "detail": {
+            "walls": 5,
+            "openings": 3
+          }
+        },
+        {
+          "name": "stored-alignment-has-exact-converted-points",
+          "ok": true,
+          "detail": {
+            "id": "50dae465-9547-4550-ab09-6c4fe8c2a757",
+            "name": "Centerline",
+            "stationStartMm": 100000,
+            "points": [
+              [
+                200000,
+                100000
+              ],
+              [
+                201500,
+                100000
+              ]
+            ]
+          }
+        },
+        {
+          "name": "stored-tin-has-exact-converted-points-and-faces",
+          "ok": true,
+          "detail": {
+            "id": "0724c00e-e152-487b-8149-a0036ca909bf",
+            "name": "Existing ground",
+            "points": [
+              [
+                200000,
+                100000,
+                3000
+              ],
+              [
+                210000,
+                100000,
+                4000
+              ],
+              [
+                200000,
+                110000,
+                5000
+              ]
+            ],
+            "faces": [
+              [
+                0,
+                1,
+                2
+              ],
+              [
+                0,
+                2,
+                1
+              ]
+            ]
+          }
+        },
+        {
+          "name": "cancel-preserves-existing-civil-and-authored-bytes",
+          "ok": true,
+          "detail": "byte identical"
+        },
+        {
+          "name": "second-import-adds-civil-records",
+          "ok": true,
+          "detail": {
+            "alignments": 2,
+            "surfaces": 2
+          }
+        },
+        {
+          "name": "first-civil-records-remain-byte-equivalent",
+          "ok": true,
+          "detail": "first alignment and surface unchanged"
+        },
+        {
+          "name": "authored-design-still-unchanged",
+          "ok": true,
+          "detail": "authored collections unchanged"
+        },
+        {
+          "name": "reload-retains-both-civil-imports-and-authored-design",
+          "ok": true,
+          "detail": {
+            "alignments": 2,
+            "surfaces": 2,
+            "walls": 5
+          }
+        },
+        {
+          "name": "no-browser-errors",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "look-only-tablet",
+          "ok": true,
+          "detail": "X-Ray workspace\n\nProject is currently open in another window (Read-Only Mode)\n\nEditing tools stay closed in this window.\n\nTake Over Session\nRetry"
+        }
+      ],
+      "exportPath": "runs/desktop-1280x800/two-civil-imports.landxml"
+    },
+    {
+      "name": "tablet-834x1112",
+      "steps": [
+        {
+          "name": "existing-demonstration-is-saved",
+          "ok": true,
+          "detail": {
+            "walls": 5,
+            "openings": 3
+          }
+        },
+        {
+          "name": "first-review-reports-counts-and-omitted-profile",
+          "ok": true,
+          "detail": "X-RAY WORKSPACE\nReview design change\nClose\n\nAdd 1 straight alignment(s) and 1 TIN surface(s) to this project? Existing LandXML civil data will be kept.\n\nCoordinates are converted from the declared linear unit to project millimetres. Imported coordinates keep their numeric values; a coordinate-system transformation is not applied.\n\nVertical profiles are not imported.\n\nCurves, vertical profiles, grid surfaces and non-civil project sections are outside this supported subset.\n\nCancel change\nConfirm design change"
+        },
+        {
+          "name": "cancel-preserves-existing-authored-design-bytes",
+          "ok": true,
+          "detail": "byte identical"
+        },
+        {
+          "name": "first-import-preserves-authored-model",
+          "ok": true,
+          "detail": {
+            "walls": 5,
+            "openings": 3
+          }
+        },
+        {
+          "name": "stored-alignment-has-exact-converted-points",
+          "ok": true,
+          "detail": {
+            "id": "3227c272-cb8c-4cd8-99e9-a180c8d20ecd",
+            "name": "Centerline",
+            "stationStartMm": 100000,
+            "points": [
+              [
+                200000,
+                100000
+              ],
+              [
+                201500,
+                100000
+              ]
+            ]
+          }
+        },
+        {
+          "name": "stored-tin-has-exact-converted-points-and-faces",
+          "ok": true,
+          "detail": {
+            "id": "6f3f4e47-05cd-41ed-b77e-52d30f872685",
+            "name": "Existing ground",
+            "points": [
+              [
+                200000,
+                100000,
+                3000
+              ],
+              [
+                210000,
+                100000,
+                4000
+              ],
+              [
+                200000,
+                110000,
+                5000
+              ]
+            ],
+            "faces": [
+              [
+                0,
+                1,
+                2
+              ],
+              [
+                0,
+                2,
+                1
+              ]
+            ]
+          }
+        },
+        {
+          "name": "cancel-preserves-existing-civil-and-authored-bytes",
+          "ok": true,
+          "detail": "byte identical"
+        },
+        {
+          "name": "second-import-adds-civil-records",
+          "ok": true,
+          "detail": {
+            "alignments": 2,
+            "surfaces": 2
+          }
+        },
+        {
+          "name": "first-civil-records-remain-byte-equivalent",
+          "ok": true,
+          "detail": "first alignment and surface unchanged"
+        },
+        {
+          "name": "authored-design-still-unchanged",
+          "ok": true,
+          "detail": "authored collections unchanged"
+        },
+        {
+          "name": "reload-retains-both-civil-imports-and-authored-design",
+          "ok": true,
+          "detail": {
+            "alignments": 2,
+            "surfaces": 2,
+            "walls": 5
+          }
+        },
+        {
+          "name": "no-browser-errors",
+          "ok": true,
+          "detail": []
+        }
+      ],
+      "exportPath": "runs/tablet-834x1112/two-civil-imports.landxml"
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Cancel leaves the demonstration and zero civil records unchanged",
+      "file": "runs/desktop-1280x800/01-first-cancel.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 95697,
+      "sha256": "4fcc0fdca2901f1a723ba1c419a31a8d2c54a6bca17937ce6f1873594c1c23d3"
+    },
+    {
+      "kind": "one alignment and one TIN stored with the existing demonstration design",
+      "file": "runs/desktop-1280x800/02-authored-and-civil-retained.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 95674,
+      "sha256": "6a3450bba653bc2f57c4998e9bab55e544efa1cf26e063d8a262fdf348f2f2b5"
+    },
+    {
+      "kind": "Cancel keeps the first civil records and authored design",
+      "file": "runs/desktop-1280x800/03-second-cancel.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 95674,
+      "sha256": "6a3450bba653bc2f57c4998e9bab55e544efa1cf26e063d8a262fdf348f2f2b5"
+    },
+    {
+      "kind": "two civil imports survive reload with original authored model",
+      "file": "runs/desktop-1280x800/04-after-second-import-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 95714,
+      "sha256": "04739fd4763676961c95bbc2604a566a40faa20a6a283d651a7cf6ecbb26594b"
+    },
+    {
+      "kind": "look-only audit; read-only session frame",
+      "file": "runs/desktop-1280x800/multiview-tablet.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 91375,
+      "sha256": "20f6a7372b1a6b352d822747bcc712a138e61f6e75a44b3952ba5852733ed3c1"
+    },
+    {
+      "kind": "Cancel leaves the demonstration and zero civil records unchanged",
+      "file": "runs/tablet-834x1112/01-first-cancel.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 148837,
+      "sha256": "3eb9bdd78db0b69d055364c73fbf1e171ab95592beb7c6591baab1bc95a9f68e"
+    },
+    {
+      "kind": "one alignment and one TIN stored with the existing demonstration design",
+      "file": "runs/tablet-834x1112/02-authored-and-civil-retained.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 148794,
+      "sha256": "6a99051f961846a32da9344f1428ef960ab021315873885d49d0254ed3888163"
+    },
+    {
+      "kind": "Cancel keeps the first civil records and authored design",
+      "file": "runs/tablet-834x1112/03-second-cancel.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 148794,
+      "sha256": "6a99051f961846a32da9344f1428ef960ab021315873885d49d0254ed3888163"
+    },
+    {
+      "kind": "two civil imports survive reload with original authored model",
+      "file": "runs/tablet-834x1112/04-after-second-import-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 148840,
+      "sha256": "e89ee570699b0569f6d87d8898d7e17f663a43e388901fb738692ed721cf098a"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "steps": [
+        {
+          "name": "existing-demonstration-is-saved",
+          "ok": true,
+          "detail": {
+            "walls": 5,
+            "openings": 3
+          }
+        },
+        {
+          "name": "first-review-reports-counts-and-omitted-profile",
+          "ok": true,
+          "detail": "X-RAY WORKSPACE\nReview design change\nClose\n\nAdd 1 straight alignment(s) and 1 TIN surface(s) to this project? Existing LandXML civil data will be kept.\n\nCoordinates are converted from the declared linear unit to project millimetres. Imported coordinates keep their numeric values; a coordinate-system transformation is not applied.\n\nVertical profiles are not imported.\n\nCurves, vertical profiles, grid surfaces and non-civil project sections are outside this supported subset.\n\nCancel change\nConfirm design change"
+        },
+        {
+          "name": "cancel-preserves-existing-authored-design-bytes",
+          "ok": true,
+          "detail": "byte identical"
+        },
+        {
+          "name": "first-import-preserves-authored-model",
+          "ok": true,
+          "detail": {
+            "walls": 5,
+            "openings": 3
+          }
+        },
+        {
+          "name": "stored-alignment-has-exact-converted-points",
+          "ok": true,
+          "detail": {
+            "id": "50dae465-9547-4550-ab09-6c4fe8c2a757",
+            "name": "Centerline",
+            "stationStartMm": 100000,
+            "points": [
+              [
+                200000,
+                100000
+              ],
+              [
+                201500,
+                100000
+              ]
+            ]
+          }
+        },
+        {
+          "name": "stored-tin-has-exact-converted-points-and-faces",
+          "ok": true,
+          "detail": {
+            "id": "0724c00e-e152-487b-8149-a0036ca909bf",
+            "name": "Existing ground",
+            "points": [
+              [
+                200000,
+                100000,
+                3000
+              ],
+              [
+                210000,
+                100000,
+                4000
+              ],
+              [
+                200000,
+                110000,
+                5000
+              ]
+            ],
+            "faces": [
+              [
+                0,
+                1,
+                2
+              ],
+              [
+                0,
+                2,
+                1
+              ]
+            ]
+          }
+        },
+        {
+          "name": "cancel-preserves-existing-civil-and-authored-bytes",
+          "ok": true,
+          "detail": "byte identical"
+        },
+        {
+          "name": "second-import-adds-civil-records",
+          "ok": true,
+          "detail": {
+            "alignments": 2,
+            "surfaces": 2
+          }
+        },
+        {
+          "name": "first-civil-records-remain-byte-equivalent",
+          "ok": true,
+          "detail": "first alignment and surface unchanged"
+        },
+        {
+          "name": "authored-design-still-unchanged",
+          "ok": true,
+          "detail": "authored collections unchanged"
+        },
+        {
+          "name": "reload-retains-both-civil-imports-and-authored-design",
+          "ok": true,
+          "detail": {
+            "alignments": 2,
+            "surfaces": 2,
+            "walls": 5
+          }
+        },
+        {
+          "name": "no-browser-errors",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "look-only-tablet",
+          "ok": true,
+          "detail": "X-Ray workspace\n\nProject is currently open in another window (Read-Only Mode)\n\nEditing tools stay closed in this window.\n\nTake Over Session\nRetry"
+        }
+      ],
+      "exportPath": "runs/desktop-1280x800/two-civil-imports.landxml"
+    },
+    {
+      "name": "tablet-834x1112",
+      "steps": [
+        {
+          "name": "existing-demonstration-is-saved",
+          "ok": true,
+          "detail": {
+            "walls": 5,
+            "openings": 3
+          }
+        },
+        {
+          "name": "first-review-reports-counts-and-omitted-profile",
+          "ok": true,
+          "detail": "X-RAY WORKSPACE\nReview design change\nClose\n\nAdd 1 straight alignment(s) and 1 TIN surface(s) to this project? Existing LandXML civil data will be kept.\n\nCoordinates are converted from the declared linear unit to project millimetres. Imported coordinates keep their numeric values; a coordinate-system transformation is not applied.\n\nVertical profiles are not imported.\n\nCurves, vertical profiles, grid surfaces and non-civil project sections are outside this supported subset.\n\nCancel change\nConfirm design change"
+        },
+        {
+          "name": "cancel-preserves-existing-authored-design-bytes",
+          "ok": true,
+          "detail": "byte identical"
+        },
+        {
+          "name": "first-import-preserves-authored-model",
+          "ok": true,
+          "detail": {
+            "walls": 5,
+            "openings": 3
+          }
+        },
+        {
+          "name": "stored-alignment-has-exact-converted-points",
+          "ok": true,
+          "detail": {
+            "id": "3227c272-cb8c-4cd8-99e9-a180c8d20ecd",
+            "name": "Centerline",
+            "stationStartMm": 100000,
+            "points": [
+              [
+                200000,
+                100000
+              ],
+              [
+                201500,
+                100000
+              ]
+            ]
+          }
+        },
+        {
+          "name": "stored-tin-has-exact-converted-points-and-faces",
+          "ok": true,
+          "detail": {
+            "id": "6f3f4e47-05cd-41ed-b77e-52d30f872685",
+            "name": "Existing ground",
+            "points": [
+              [
+                200000,
+                100000,
+                3000
+              ],
+              [
+                210000,
+                100000,
+                4000
+              ],
+              [
+                200000,
+                110000,
+                5000
+              ]
+            ],
+            "faces": [
+              [
+                0,
+                1,
+                2
+              ],
+              [
+                0,
+                2,
+                1
+              ]
+            ]
+          }
+        },
+        {
+          "name": "cancel-preserves-existing-civil-and-authored-bytes",
+          "ok": true,
+          "detail": "byte identical"
+        },
+        {
+          "name": "second-import-adds-civil-records",
+          "ok": true,
+          "detail": {
+            "alignments": 2,
+            "surfaces": 2
+          }
+        },
+        {
+          "name": "first-civil-records-remain-byte-equivalent",
+          "ok": true,
+          "detail": "first alignment and surface unchanged"
+        },
+        {
+          "name": "authored-design-still-unchanged",
+          "ok": true,
+          "detail": "authored collections unchanged"
+        },
+        {
+          "name": "reload-retains-both-civil-imports-and-authored-design",
+          "ok": true,
+          "detail": {
+            "alignments": 2,
+            "surfaces": 2,
+            "walls": 5
+          }
+        },
+        {
+          "name": "no-browser-errors",
+          "ok": true,
+          "detail": []
+        }
+      ],
+      "exportPath": "runs/tablet-834x1112/two-civil-imports.landxml"
+    }
+  ],
+  "finishedAt": "2026-10-31T14:09:21.435Z"
+}
