@@ -1,0 +1,88 @@
+baseline: pass 43, fail 0
+RED  a rational spline is read as a spline object: 2 tests failing
+      - each spline of a file has its own tolerance, in the order of the file, and one that gives none has 1 mm without moving the others'
+      - every other SPLINE is read as straight pieces within a millimetre, with the warning, as before: other degrees, other knots, closed or periodic, too fe
+RED  a closed spline is read as a spline object: 1 tests failing
+      - every other SPLINE is read as straight pieces within a millimetre, with the warning, as before: other degrees, other knots, closed or periodic, too fe
+RED  a periodic spline is read as a spline object: 1 tests failing
+      - every other SPLINE is read as straight pieces within a millimetre, with the warning, as before: other degrees, other knots, closed or periodic, too fe
+RED  the degree is not checked: 1 tests failing
+      - every other SPLINE is read as straight pieces within a millimetre, with the warning, as before: other degrees, other knots, closed or periodic, too fe
+RED  fewer than four control points are accepted: 1 tests failing
+      - every other SPLINE is read as straight pieces within a millimetre, with the warning, as before: other degrees, other knots, closed or periodic, too fe
+RED  more than 200 control points are accepted: 1 tests failing
+      - every other SPLINE is read as straight pieces within a millimetre, with the warning, as before: other degrees, other knots, closed or periodic, too fe
+RED  the number of knots is not checked: 1 tests failing
+      - every other SPLINE is read as straight pieces within a millimetre, with the warning, as before: other degrees, other knots, closed or periodic, too fe
+RED  a control point that is not a number is accepted: 1 tests failing
+      - every other SPLINE is read as straight pieces within a millimetre, with the warning, as before: other degrees, other knots, closed or periodic, too fe
+RED  knots must start at zero and end at the count (no rescaling): 1 tests failing
+      - knots scaled to another parameter range are the same curve, so they are read as a spline too
+RED  knots with an offset are not the same curve: 1 tests failing
+      - knots scaled to another parameter range are the same curve, so they are read as a spline too
+RED  uneven knots are accepted: 1 tests failing
+      - every other SPLINE is read as straight pieces within a millimetre, with the warning, as before: other degrees, other knots, closed or periodic, too fe
+RED  the y of a control point is not turned: 6 tests failing
+      - C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as a spline with its control points and tolerance; what c
+      - a cubic SPLINE with clamped uniform knots in a foreign file is read as a spline object: its control points (y turned), its tolerance, on layer 0 as th
+      - knots scaled to another parameter range are the same curve, so they are read as a spline too
+      - the tolerance is the file's fit tolerance in the file's units, clamped to 0.01 to 100 mm, and 1 mm when the file gives none; the units set the control
+      - a design's own SPLINE in a drawing changed elsewhere (a line added) comes back as a spline with the same control points and tolerance, and writing it 
+      - a spline far from the origin (a survey drawing) is brought back with the lines, so the two keep their places
+RED  the file's units are not applied to control points: 2 tests failing
+      - the tolerance is the file's fit tolerance in the file's units, clamped to 0.01 to 100 mm, and 1 mm when the file gives none; the units set the control
+      - a spline far from the origin (a survey drawing) is brought back with the lines, so the two keep their places
+RED  the tolerance is not read from the file: 6 tests failing
+      - C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as a spline with its control points and tolerance; what c
+      - a cubic SPLINE with clamped uniform knots in a foreign file is read as a spline object: its control points (y turned), its tolerance, on layer 0 as th
+      - the tolerance is the file's fit tolerance in the file's units, clamped to 0.01 to 100 mm, and 1 mm when the file gives none; the units set the control
+      - each spline of a file has its own tolerance, in the order of the file, and one that gives none has 1 mm without moving the others'
+      - a tolerance is taken only from the SPLINE it is written in: a group 44 of another entity after it is not the spline's
+      - a design's own SPLINE in a drawing changed elsewhere (a line added) comes back as a spline with the same control points and tolerance, and writing it 
+RED  a tolerance is not clamped to the most: 3 tests failing
+      - the tolerance is the file's fit tolerance in the file's units, clamped to 0.01 to 100 mm, and 1 mm when the file gives none; the units set the control
+      - a spline alone, far from the origin, is brought back too: it is what shows how far the drawing lies
+      - a spline far from the origin (a survey drawing) is brought back with the lines, so the two keep their places
+RED  a tolerance is not clamped to the least: 1 tests failing
+      - the tolerance is the file's fit tolerance in the file's units, clamped to 0.01 to 100 mm, and 1 mm when the file gives none; the units set the control
+RED  a tolerance is not in the file's units: 1 tests failing
+      - the tolerance is the file's fit tolerance in the file's units, clamped to 0.01 to 100 mm, and 1 mm when the file gives none; the units set the control
+RED  a zero or negative tolerance is taken: 1 tests failing
+      - the tolerance is the file's fit tolerance in the file's units, clamped to 0.01 to 100 mm, and 1 mm when the file gives none; the units set the control
+RED  a file without a tolerance gets none sensible (0.01): 3 tests failing
+      - the tolerance is the file's fit tolerance in the file's units, clamped to 0.01 to 100 mm, and 1 mm when the file gives none; the units set the control
+      - each spline of a file has its own tolerance, in the order of the file, and one that gives none has 1 mm without moving the others'
+      - a tolerance is taken only from the SPLINE it is written in: a group 44 of another entity after it is not the spline's
+RED  the tolerance is read from the first SPLINE only: 1 tests failing
+      - each spline of a file has its own tolerance, in the order of the file, and one that gives none has 1 mm without moving the others'
+RED  a tolerance is read from anywhere in the file, not only the SPLINE it is in: 1 tests failing
+      - a tolerance is taken only from the SPLINE it is written in: a group 44 of another entity after it is not the spline's
+RED  the tolerances are not read from the ENTITIES section only: 6 tests failing
+      - C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as a spline with its control points and tolerance; what c
+      - a cubic SPLINE with clamped uniform knots in a foreign file is read as a spline object: its control points (y turned), its tolerance, on layer 0 as th
+      - the tolerance is the file's fit tolerance in the file's units, clamped to 0.01 to 100 mm, and 1 mm when the file gives none; the units set the control
+      - each spline of a file has its own tolerance, in the order of the file, and one that gives none has 1 mm without moving the others'
+      - a tolerance is taken only from the SPLINE it is written in: a group 44 of another entity after it is not the spline's
+      - a design's own SPLINE in a drawing changed elsewhere (a line added) comes back as a spline with the same control points and tolerance, and writing it 
+RED  the next SPLINE gets the tolerance of the one left out: 1 tests failing
+      - each spline of a file has its own tolerance, in the order of the file, and one that gives none has 1 mm without moving the others'
+RED  a spline is not put on its layer: 1 tests failing
+      - a spline on a layer of the file is on that layer here, with the layer's hidden state
+RED  a file with only splines is refused as having no geometry: 6 tests failing
+      - a cubic SPLINE with clamped uniform knots in a foreign file is read as a spline object: its control points (y turned), its tolerance, on layer 0 as th
+      - knots scaled to another parameter range are the same curve, so they are read as a spline too
+      - the tolerance is the file's fit tolerance in the file's units, clamped to 0.01 to 100 mm, and 1 mm when the file gives none; the units set the control
+      - each spline of a file has its own tolerance, in the order of the file, and one that gives none has 1 mm without moving the others'
+      - a spline alone, far from the origin, is brought back too: it is what shows how far the drawing lies
+      - a spline on a layer of the file is on that layer here, with the layer's hidden state
+RED  a spline far from the origin is not moved with the drawing: 2 tests failing
+      - a spline alone, far from the origin, is brought back too: it is what shows how far the drawing lies
+      - a spline far from the origin (a survey drawing) is brought back with the lines, so the two keep their places
+RED  a spline's points are not counted in how far a drawing lies: 1 tests failing
+      - a spline alone, far from the origin, is brought back too: it is what shows how far the drawing lies
+RED  a spline of another form is left out instead of read as pieces: 1 tests failing
+      - every other SPLINE is read as straight pieces within a millimetre, with the warning, as before: other degrees, other knots, closed or periodic, too fe
+RED  the warning for pieces is not said: 1 tests failing
+      - every other SPLINE is read as straight pieces within a millimetre, with the warning, as before: other degrees, other knots, closed or periodic, too fe
+restored: pass 43, fail 0
+all 29 mutations were caught

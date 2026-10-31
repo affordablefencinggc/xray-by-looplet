@@ -1,0 +1,174 @@
+{
+  "schema": "xray.i14.issued-pdf-reports/v1",
+  "mode": "expected-red",
+  "baseUrl": "http://127.0.0.1:8136/",
+  "startedAt": "2026-10-29T16:22:22.858Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "browser": {
+    "engine": "Chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "source": {
+    "commit": "a7eabcc20e7d3b4b052429b1359f2d3acac2e1d7",
+    "sourcePaths": [
+      "src/studio/architect/ArchitectSheets.tsx",
+      "src/studio/architect/issuedConversionReport.ts",
+      "src/studio/architect/issuedConversionReport.test.ts",
+      "src/studio/architect/conversionReport.ts",
+      "src/studio/architect/issueSet.ts",
+      "src/studio/architect/issuedDrawing.ts",
+      "src/studio/architect/issuedDrawingPdf.ts",
+      "src/studio/architect/sheets.ts"
+    ]
+  },
+  "readers": {
+    "pdf": "pdfjs-dist (independent PDF text/content reader)"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "two-active-sheets-saved",
+          "pass": true,
+          "detail": "A-101, S-002"
+        },
+        {
+          "id": "issue-report-is-offered-before-export",
+          "pass": true,
+          "detail": "1"
+        },
+        {
+          "id": "issue-report-names-the-conversion",
+          "pass": false,
+          "detail": "PDF"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red-wrong-issue-report-name/desktop-1280x800/red-at-failed-check.png",
+          "label": "Expected-red run: the issue-set report contract failed",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 83134,
+          "sha256": "bcbfda270d70a1d5a1c0430737d7a9cf805a1977fc494ca7d5432e1c80d1e097"
+        }
+      ],
+      "inputEvents": {},
+      "mva": [],
+      "failedCheck": "issue-report-names-the-conversion",
+      "failure": "desktop-1280x800 issue-report-names-the-conversion: PDF"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "two-active-sheets-saved",
+          "pass": true,
+          "detail": "A-101, S-002"
+        },
+        {
+          "id": "issue-report-is-offered-before-export",
+          "pass": true,
+          "detail": "1"
+        },
+        {
+          "id": "issue-report-names-the-conversion",
+          "pass": false,
+          "detail": "PDF"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red-wrong-issue-report-name/tablet-834x1112/red-at-failed-check.png",
+          "label": "Expected-red run: the issue-set report contract failed",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 86533,
+          "sha256": "a585a693de702af0c46c4fddc793ebbbc0ab4c2b896911e4e0aaf2dbe504fcda"
+        }
+      ],
+      "inputEvents": {},
+      "mva": [],
+      "failedCheck": "issue-report-names-the-conversion",
+      "failure": "tablet-834x1112 issue-report-names-the-conversion: PDF"
+    },
+    {
+      "name": "phone-390x844",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "checks": [
+        {
+          "id": "two-active-sheets-saved",
+          "pass": true,
+          "detail": "A-101, S-002"
+        },
+        {
+          "id": "issue-report-is-offered-before-export",
+          "pass": true,
+          "detail": "1"
+        },
+        {
+          "id": "issue-report-names-the-conversion",
+          "pass": false,
+          "detail": "PDF"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red-wrong-issue-report-name/phone-390x844/red-at-failed-check.png",
+          "label": "Expected-red run: the issue-set report contract failed",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "bytes": 59738,
+          "sha256": "ee7972ceddd25770201e55dc9446c3454bde14dbd8b2525eeef6590a78ef0e75"
+        }
+      ],
+      "inputEvents": {},
+      "mva": [],
+      "failedCheck": "issue-report-names-the-conversion",
+      "failure": "phone-390x844 issue-report-names-the-conversion: PDF"
+    }
+  ],
+  "exports": [],
+  "browserErrors": [],
+  "expectedRed": {
+    "failures": [
+      {
+        "viewport": "desktop-1280x800",
+        "check": "issue-report-names-the-conversion",
+        "message": "desktop-1280x800 issue-report-names-the-conversion: PDF"
+      },
+      {
+        "viewport": "tablet-834x1112",
+        "check": "issue-report-names-the-conversion",
+        "message": "tablet-834x1112 issue-report-names-the-conversion: PDF"
+      },
+      {
+        "viewport": "phone-390x844",
+        "check": "issue-report-names-the-conversion",
+        "message": "phone-390x844 issue-report-names-the-conversion: PDF"
+      }
+    ],
+    "expected": true
+  },
+  "finishedAt": "2026-10-29T16:22:31.643Z"
+}

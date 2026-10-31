@@ -8,6 +8,25 @@
   type ArchitectProject,
 } from "./model.ts";
 import { wallOutline, rectangle, roofFaces, roofTrims, type Polygon } from "./geometry.ts";
+
+/** The stable 22-character GlobalId string already used for this X-Ray entity in IFC export. */
+export function ifcGlobalId(seed: string) {
+  let a = 0xcbf29ce484222325n,
+    b = 0x84222325cbf29ce4n;
+  for (const c of seed) {
+    a = BigInt.asUintN(64, (a ^ BigInt(c.charCodeAt(0))) * 0x100000001b3n);
+    b = BigInt.asUintN(64, (b ^ BigInt(c.charCodeAt(0))) * 0x100000001b3n);
+  }
+  let n = (a << 64n) | b,
+    s = "";
+  const chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$";
+  for (let i = 0; i < 22; i++) {
+    s = chars[Number(n & 63n)] + s;
+    n >>= 6n;
+  }
+  return s;
+}
+
 export function exportIfc(project: ArchitectProject) {
   const p = validateProject(project),
     lines: string[] = [],
@@ -25,22 +44,7 @@ export function exportIfc(project: ArchitectProject) {
         ) +
       "'",
     num = (n: number) => (Number.isInteger(n) ? n + "." : String(Number(n.toFixed(6)))),
-    guid = (seed: string) => {
-      let a = 0xcbf29ce484222325n,
-        b = 0x84222325cbf29ce4n;
-      for (const c of seed) {
-        a = BigInt.asUintN(64, (a ^ BigInt(c.charCodeAt(0))) * 0x100000001b3n);
-        b = BigInt.asUintN(64, (b ^ BigInt(c.charCodeAt(0))) * 0x100000001b3n);
-      }
-      let n = (a << 64n) | b,
-        s = "";
-      const chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$";
-      for (let i = 0; i < 22; i++) {
-        s = chars[Number(n & 63n)] + s;
-        n >>= 6n;
-      }
-      return str(s);
-    },
+    guid = (seed: string) => str(ifcGlobalId(seed)),
     point = (v: number[]) => put("IFCCARTESIANPOINT((" + v.map(num).join(",") + "))"),
     dir = (v: number[]) => put("IFCDIRECTION((" + v.map(num).join(",") + "))"),
     axis = (v: number[]) => put(`IFCAXIS2PLACEMENT3D(${point(v)},$,$)`),

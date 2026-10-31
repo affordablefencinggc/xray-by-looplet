@@ -6,6 +6,8 @@ import { fitTextMeasured } from "./titleBlock.ts";
 import { textKit } from "./pdfFonts.ts";
 import type { Callout } from "./sheetCallouts.ts";
 
+export const ISSUE_SUPERSEDED_WATERMARK_OPACITY = 0.16;
+
 /** Recreates a saved issue; never represents these bytes as the original issued file. */
 export async function exportIssuedDrawingPdf(issue: IssueRecord, sheetId: string, options: { callouts?: Callout[] } = {}) {
   const model = issuedDrawing(issue, sheetId);
@@ -21,7 +23,7 @@ export async function exportIssuedDrawingPdf(issue: IssueRecord, sheetId: string
   if (superseded) {
     const size = page.getWidth() / 13;
     const width = kit.font.widthOfTextAtSize("SUPERSEDED", size);
-    page.drawText("SUPERSEDED", { x: (page.getWidth() - width * Math.cos(Math.PI / 7.2)) / 2, y: page.getHeight() / 2 - width * Math.sin(Math.PI / 7.2) / 2, size, font: kit.font, rotate: degrees(25), color: rgb(.75, .12, .12), opacity: .16 });
+    page.drawText("SUPERSEDED", { x: (page.getWidth() - width * Math.cos(Math.PI / 7.2)) / 2, y: page.getHeight() / 2 - width * Math.sin(Math.PI / 7.2) / 2, size, font: kit.font, rotate: degrees(25), color: rgb(.75, .12, .12), opacity: ISSUE_SUPERSEDED_WATERMARK_OPACITY });
     kit.draw(page, fit(`Superseded by Rev ${sheet.supersededByRevision ?? "unknown"} on ${sheet.supersededAt?.slice(0, 10) ?? "date not recorded"}`, 7), { x: 12 * mm, y: 4 * mm, size: 7, color: rgb(.65, .12, .12) });
   }
   const signOff = issue.signOff

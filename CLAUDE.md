@@ -7,14 +7,14 @@ Read this first in every session. Detail lives in `PROFESSIONAL-A-Z-CHECKLIST.md
 Refresh with `node scripts/build-countdown.mjs --write` after every row tick (it rewrites the block below from the register and git history). Without `--write` it only prints.
 
 <!-- countdown:start -->
-Measured 30 Oct 2026, 11:49 pm Brisbane at 80f4ef6f2.
+Measured 31 Oct 2026, 1:35 pm Brisbane at 60d8bcf64.
 
 **299 of 375 rows to go** (76 verified, 20.3% complete).
 
 | Pool | Rows | Countdown at the measured rate |
 |---|---|---|
-| Proof work (not-assessed + partial) | 132 | 44d 0h, about 2026-12-13 |
-| Build work (gap + planned + failed) | 148 | 49d 8h, about 2026-12-18 (lower bound: these need features, not proof) |
+| Proof work (not-assessed + partial) | 132 | 44d 0h, about 2026-12-14 |
+| Build work (gap + planned + failed) | 148 | 49d 8h, about 2026-12-19 (lower bound: these need features, not proof) |
 | In progress | 0 | counted in the total below |
 | Dependency-blocked | 19 | clock stopped until an account service or credential is chosen |
 | **Everything** | **299** | **99d 16h, about 2027-02-07** (lower bound) |
@@ -51,6 +51,7 @@ The rate is calendar time measured from verified-row ticks in git over the last 
 - Stage explicit paths only; never `git add -A`, `git add .`, reset --hard, clean, rebase or force-push.
 - Synthetic fixtures only in public proof: no customer plans, addresses or imagery. Keep new proof text ASCII.
 - Browser evidence at desktop 1280x800 and tablet 834x1112 only, with real pointer events; inspect every capture before claiming it.
+- Screenshots (Daniel, 2026-10-31): every non-duplicate screenshot or proof capture is also filed in C:/Users/danie/Pictures/xray/xray, organised as <category letter>/<row>/<date>/<label>-<desktop|tablet>-<red|green>-<name>.png. File them with `node C:/repos/xray-coordination/shot-filer.mjs <folder-or-image> --row C-11 --label <name> --apply` (without --apply it only previews; any file already in the library by SHA-256 is skipped). proof/growth still holds the evidence that tests and the register name; the library is the browsable copy. Loose files already in that folder stay where they are.
 - Jev review is pending: never claim approval. No production, native or hardware claim without that evidence.
 - After a Vibe launch run `git restore -- .gitignore` (Vibe rewrites it; `.claude/` is tracked on purpose).
 

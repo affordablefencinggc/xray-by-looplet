@@ -1,0 +1,33 @@
+- [X-Ray has two codebases](xray-two-codebases.md) — xray-engine is the older slim studio; xray-recovery is the full current one; branch state, native build, Dans1 lessons
+- [Always round up](feedback-round-up-always.md) — materials and tolerances round up; spacings are maximums; 600 mm for 90 mm studs, 450 mm for 70 mm
+- [Takeoff from a tagged build](project-takeoff-from-tagged-build.md) — every generated part gets a running tag at its position; the takeoff is the count of what was built
+- [Construction encyclopedia](reference-construction-encyclopedia.md) — the Gemini chat (PDF has no text layer; Google Doc id), plus where the index and plan live
+- [AFGC pricing](reference-afgc-pricing.md) — where Affordable Fencing's prices live (196 CRM templates), Oxworks and Bunnings extracts, what is not reachable
+- [Boundaries next](project-boundaries-next.md) — Site layout editor lives in the Codex work copy (not C:\repos\xray-engine), branch claude/scene-render-3js-20261017 (mirror now at 5ae17507 after the 2026-10-18 push; commits 0a9ef216, 42df142a, 5ae17507 were this same line of work, not another session); what exists, same-day fixes, what is not done
+- [Engine fencing post count](reference-engine-fencing-post-count.md) — legacy engine pack undercounts posts (floor+1); executed proof; engine/python pinned so not fixed
+- [Trace framing stage](project-trace-framing-stage.md) — Frame the walls on the automatic trace (tagged parts in the full 3D viewer), engine picks sheet 6, commits and what is uncommitted, limits
+- [Private GitHub copy](reference-private-github-copy.md) — xray-by-looplet-claude-work (private, this branch only); work copy now complete and tracks remote `github`; Jev is the Grok reviewer on Daniel's login, nothing to invite
+- [Fewer layers, clear choices](feedback-fewer-layers-clear-choices.md) — Daniel feels lost in the app; reproduce before defending, default instead of adding modes, one concrete question
+- [Chat names its own checkpoints](feedback-chat-names-own-checkpoints.md) — commits no longer wait for Daniel; tag # checkpoint: <row>-h1/h2, push at H2
+- [No worktrees, feature branches, check the others](feedback-no-worktrees-feature-branches.md) — Daniel 2026-10-24: no git worktrees at all; feature branches; claim files on the coordination board; wait for a message on collision
+- [Codex work brief](project-codex-work-brief.md) — 3 whole topics for Codex merged 9beda22a; ref-push delivery, outbox/inbox files, chief merges
+- [Headless browser only](feedback-headless-browser-only.md) — X-Ray evidence runs headless Playwright, own clone and own server on 8121-8139; visible browsers confined Daniel's cursor
+- [Real plan regression check](reference-real-plan-regression-check.md) — run Daniel's Wardoo PDF locally after plan-trace changes; the 422 roof-note-sheet bug it caught
+- [Re-proving expired rows](reference-reproving-expired-rows.md) — a change to PriceBookPanel.tsx expires 14 rows; refresh-proof + pin-verify recipe, the shared E-01/E-02 package pin gotcha
+- [Backslashes vanish in generated edits](feedback-regex-backslashes-in-generated-edits.md) — node-heredoc patch scripts lose regex backslashes; use the Edit tool for any line with one
+- [Topic 4 plan to 3D](project-topic4-plan-to-3d.md) — all waves merged by the chief through d4be32af, incl. the mirror-image fix, the black-roof root cause and the dimension check; matrix tool; real-plan guard numbers; what is left
+- [Ask before installing](feedback-ask-before-installing.md) — owner rule 2026-10-26, npm ci in a clone included (exception struck at 17:47); the hook still lets npm ci pass, so ask Daniel per clone
+- [Chief and the two Codex chats](project-team-chief-codex.md) — files, merge procedure, gotchas that bit
+- [w-editor lane](project-w-editor-lane.md) - xray-engine-41 took over from xray-engine-36 on 2026-10-30; C-11 delivered 23:40 (feature/editor-parameters 3b2277d51, proposed partial); findings 15-17 next; rules, delivery shape and lessons
+- [Design sheets browser capture](reference-design-sheets-browser-capture.md) — fixed layout with an inner scroller: header checks need elementFromPoint, viewport shots not element shots, bottom bars at 834x1112, PDF-as-plotted trick
+- [PDF link read-back](reference-pdf-link-readback.md) — prove link annotations with pdfjs-dist in node, tamper-test the reader, never regex-scan stream/endstream (drops a stream ending in CR)
+- [takeoffItems.ts NUL byte (fixed)](reference-takeoffitems-nul-byte.md) — marker key separator now an escape (cf9f21e5); git diff never treated it as binary (NUL past byte 8000), grep/ripgrep did; I had it wrong first, measure before claiming
+- [Owner decisions 28 Oct](project-owner-decisions-2026-10-28.md) — free self-hosted sign-in (better-auth), no search credential, no OCR, re-pin the 41 not-current ticked rows, Jev receipt is not approval, no imperial, no doors in unbroken walls, roof unchanged
+- [Owner decisions 29 Oct](project-owner-decisions-2026-10-29.md) — metric AND imperial (metric default) replaces no-imperial; S-02/S-03/S-13 milestone 2; drop grok extensions.js; m3/s; fontkit approved for Unicode PDFs; keyboard point placement
+- [Avoid expiring rows](feedback-avoid-expiring-rows.md) — a file a ticked register row lists expires it: new modules, css and test suites instead; chief registers new suites; check with newly-expired.mjs
+- [Dev server start and stop](reference-dev-server-start-stop.md) — PATH gotcha ('vite' not recognized), restart after every branch switch, process chain, identity-checked stop (creation compared to the second)
+- [Re-proof recipe for architect rows](reference-architect-row-reprove-recipe.md) — C-03 C-04 C-09 C-14 T-07 T-12 D-07: copy the unchanged harness, run once, compare with the last wave, README with the pin line
+- [PDF links in real readers](reference-pdf-reader-link-proof.md) — standalone pdf.js viewer page (set globalThis.pdfjsLib first) and Chrome's own PDF viewer driven headless (extension frame, page selector, zoom field, ring detection); read at 100% on a tall window; tamper test
+- [Editor journey harness](reference-editor-journey-harness.md) — editor-lib.mjs lessons: clicking the plan clear of sticky bars, snap and ortho traps, accessible names, Undo clears the selection, red runs by one deliberate break, ezdxf as the independent reader
+- [Check the live owner before touching a clone](feedback-check-live-owner-before-touching-clone.md) — a worker name can be live in another chat; an uncommitted src line may be a running --expect-red break (w-services, 30 Oct)
+- [Screenshots library](feedback-screenshots-library.md) — Daniel 2026-10-31: non-duplicate captures also go to Pictures\xray\xray by row and date via shot-filer.mjs

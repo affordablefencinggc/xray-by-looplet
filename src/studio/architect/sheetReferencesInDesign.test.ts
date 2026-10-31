@@ -70,6 +70,35 @@ test("references saved in this browser before the move are copied into the desig
   assert.equal(migrateLegacyReferences({ ...p, id: "other-project" }, s).moved, 0);
 });
 
+test("the move happens once for a project in this browser: after an Undo takes it back the next reload does not copy the old references in again, and nothing else is remembered", () => {
+  const p = design();
+  const refs = [ref(p)];
+  const s = legacy(p, refs);
+  const before = s.getItem(legacyKey(p.id));
+  assert.equal(migrateLegacyReferences(p, s).moved, 1, "the first reading moves them");
+  // Undo restores the design to what it was, with no list; the page loads it again.
+  const again = migrateLegacyReferences(p, s);
+  assert.equal(again.moved, 0, "the references are not copied in a second time");
+  assert.equal(again.project, p, "the design is untouched");
+  assert.equal(again.problem, null);
+  assert.equal(s.getItem(legacyKey(p.id)), before, "the old record is still exactly as it was");
+  // Another project in the same browser is moved on its own.
+  const other = { ...p, id: "other-project" };
+  const both = store({ [legacyKey(p.id)]: before!, [legacyKey(other.id)]: JSON.stringify({ projectId: other.id, references: [ref(other)] }) });
+  assert.equal(migrateLegacyReferences(p, both).moved, 1);
+  assert.equal(migrateLegacyReferences(other, both).moved, 1, "its own mark, not the first project's");
+  // A reading that moved nothing leaves no mark: nothing saved, an unreadable record, or one a design would refuse.
+  const none = store();
+  assert.equal(migrateLegacyReferences(p, none).moved, 0);
+  assert.deepEqual(none.keys(), [], "no mark for a project with nothing to move");
+  const bad = store({ [legacyKey(p.id)]: '{"projectId":"x","references":"nope"}' });
+  migrateLegacyReferences(p, bad);
+  assert.deepEqual(bad.keys(), [legacyKey(p.id)], "an unreadable record is reported again each time and leaves no mark");
+  const dup = legacy(p, [ref(p), ref(p, { id: "r2", label: "DETAIL 3" })]);
+  migrateLegacyReferences(p, dup);
+  assert.deepEqual(dup.keys(), [legacyKey(p.id)], "a record a design would refuse leaves no mark");
+});
+
 test("an unreadable old record is not moved, is not touched, and is reported", () => {
   const p = design();
   const bytes = '{"projectId":"x","references":"nope"}';

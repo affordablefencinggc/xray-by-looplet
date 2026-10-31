@@ -171,6 +171,25 @@ test("C-06 DXF: at most 100 layers are made, a name is at most 60 characters and
   assert.equal(q.project.lines.filter((l) => l.layerId === q.project.drawingLayers![2]!.id).length, 2, "Walls and WALLS are one layer");
 });
 
+test("C-06 DXF (review finding 15): two long names that agree in their first 60 characters stay two layers, each with its own objects and its own frozen or locked state", async () => {
+  // The finding's file: A is 60 X then A, visible and unlocked; B is the same 60 X then B, frozen. One line on each.
+  const x60 = "X".repeat(60), a = x60 + "A", b = x60 + "B", c = x60 + "C";
+  const q = await importDxf(asDxf([{ name: a }, { name: b, flags: 1 }, { name: c, flags: 4 }, { name: "X".repeat(58) + "_2" }], [lineOn(a, 0), lineOn(b, 200), lineOn(c, 400), lineOn(x60.toLowerCase() + "a", 600), lineOn("X".repeat(58) + "_2", 800)]), "j");
+  const layers = q.project.drawingLayers!;
+  assert.equal(layers.length, 5, "General, the three long layers and the short one");
+  assert.equal(new Set(layers.map((l) => l.name.toLowerCase())).size, 5, "every name is its own, without regard to case");
+  assert.ok(layers.every((l) => l.name.length <= 60));
+  const on = (x: number) => layers.find((l) => l.id === layerIdOf(q.project, q.project.lines.find((line) => line.a[0] === x)!.id))!;
+  assert.equal(on(0).name, x60, "the first long name keeps its first 60 characters");
+  assert.notEqual(on(200).id, on(0).id, "B is not A");
+  assert.notEqual(on(400).id, on(0).id, "C is not A");
+  assert.notEqual(on(400).id, on(200).id, "C is not B");
+  assert.equal(on(600).id, on(0).id, "a name that differs from A only in case is A, as in CAD");
+  assert.equal(on(800).name, "X".repeat(58) + "_2", "a short name that is already in the file keeps its name");
+  assert.deepEqual([on(0).visible, on(0).locked, on(200).visible, on(200).locked, on(400).visible, on(400).locked], [true, false, false, false, true, true], "each keeps the state of its own table entry");
+  assert.ok(q.warnings.some((w) => /at most 60 characters, so these were shortened/.test(w) && w.includes(b) && w.includes(on(200).name)), q.warnings.join(" | "));
+});
+
 test("C-06 DXF: layer names are made safe for a CAD reader and kept apart, and the table lists each once", () => {
   const p = demonstration("names");
   let q = p;

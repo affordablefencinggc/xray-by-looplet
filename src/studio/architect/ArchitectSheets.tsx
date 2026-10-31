@@ -14,12 +14,12 @@ import {
 } from "./sheets";
 import { reviewIssueSet, issueFileName, type IssueSetReview } from "./issueSet";
 import { recordDrawingIssue, issueHistory, type IssueRecord } from "./issueHistory";
-import { uuid, type ArchitectProject } from "./model";
+import { uuid, validateProject, type ArchitectProject } from "./model";
 import { titleBlockFields, titleBlockField } from "./titleBlock";
 import { NumberField, TextField } from "./ArchitectInspector";
 import { compareDrawingRevisions, type RevisionDeltaReport } from "./revisionDelta";
 import { issuedDrawing } from "./issuedDrawing";
-import { exportIssuedDrawingPdf } from "./issuedDrawingPdf";
+import { exportIssuedDrawingPdf, ISSUE_SUPERSEDED_WATERMARK_OPACITY } from "./issuedDrawingPdf";
 import { logExport } from "../exportLogBrowser";
 import { SheetReferences } from "./SheetReferences";
 import { PlotStylesPanel } from "./PlotStylesPanel";
@@ -34,8 +34,10 @@ import { activatesCallout, calloutAriaLabel } from "./sheetCalloutAccess";
 import "./sheetCallouts.css";
 import { referenceStatus } from "./sheetReferenceRules";
 import { lossSummary, pdfReport } from "./conversionReport";
+import { issueSetPdfReport, issuedDrawingPdfReport } from "./issuedConversionReport";
 import { ConversionReportDetails } from "./ConversionReportDetails";
 import { assertArchitectExternalReferencesReady } from "./externalReferences.ts";
+import { renderSheetPng, sheetImagePixelSize } from "./sheetImageExport.ts";
 
 type ArchitectSheetsScope = { projectId: string; revision: number; generation: number };
 type ProjectScoped<T> = { projectId: string; value: T };
@@ -208,6 +210,15 @@ export function ArchitectSheets({
   latest.current = p;
   // D-12: the placed references of the project, kept current, and the callouts of the sheet on the paper (none on a frozen issued sheet).
   const calloutData = useSheetCallouts(p);
+  const issuePdfReport = useMemo(() => {
+    if (!issueReview) return null;
+    try {
+      const snapshot = validateProject(JSON.parse(issueReview.projectSnapshot) as ArchitectProject);
+      return { report: issueSetPdfReport(issueReview, new Date(0), savedCalloutData(snapshot)), error: null };
+    } catch (error) {
+      return { report: null, error: error instanceof Error ? error.message : String(error) };
+    }
+  }, [issueReview]);
   // D-12: references saved in this browser before they became part of the design are moved into it, once for each project in this page, and said so; an unreadable or refused record is left alone and said.
   const [referenceNotice, setReferenceNotice] = useState("");
   const [referenceTarget, setReferenceTarget] = useState<{ sheetId: string; issueId: string | null; viewportId: string } | null>(null);
@@ -355,7 +366,12 @@ export function ArchitectSheets({
           operationIsCurrent,
           async () => {
             await assertArchitectExternalReferencesReady(projectSnapshot);
-            if (issueSnapshot && sheetId) return exportIssuedDrawingPdf(issueSnapshot, sheetId, { callouts: issuedCallouts(issueSnapshot, sheetId, projectSnapshot) });
+            if (issueSnapshot && sheetId) {
+              const callouts = issuedCallouts(issueSnapshot, sheetId, projectSnapshot);
+              const report = issuedDrawingPdfReport(issueSnapshot, sheetId, callouts);
+              const result = await exportIssuedDrawingPdf(issueSnapshot, sheetId, { callouts });
+              return { ...result, summary: `Exported ${result.filename}. ${lossSummary(report)}` };
+            }
             // D-12: the callouts placed on this sheet print in the PDF. If the saved record cannot be read, the sheet is exported without them and the person is told.
             const saved = savedCalloutData(projectSnapshot);
             const callouts = activeSheetCallouts(projectSnapshot, saved);
@@ -372,7 +388,39 @@ export function ArchitectSheets({
         setBusy(false);
       }
   }
-  return (
+  async function exportSheetPng() {
+    const source = svg.current;
+    if (!source || !drawingModel) return;
+    const scope = createArchitectSheetsScope(p, ++operationGeneration.current);
+    if (!operationIsCurrent(scope)) return;
+    const sourceMarkup = source.outerHTML;
+    const size = sheetImagePixelSize(w, h);
+    const filenamePart = (value: string) => value.replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 64) || "sheet";
+    const issueSuffix = inspectingSheet
+      ? "-rev-" + filenamePart(inspectingIssue?.designRevision ?? "issue") + "-" + inspectingSheet.status
+      : "";
+    const filename = "xray-" + filenamePart(effectiveLayout.number) + issueSuffix + ".png";
+    setNotice("");
+    setFailure("");
+    setBusy(true);
+    try {
+      await exportArchitectSheetsInScope(
+        scope,
+        operationIsCurrent,
+        async () => ({ bytes: await renderSheetPng(sourceMarkup, w, h), filename }),
+        result => saveDownload(result.bytes, result.filename, "image/png"),
+        undefined,
+        () => setNotice("Exported " + filename + " as a " + w + " x " + h + " mm sheet PNG (" + size.width + " x " + size.height + " px at " + size.dpi.toFixed(1) + " dpi" + (size.capped ? ", 16 megapixel limit applied" : "") + ")."),
+        error => {
+          const message = "Sheet PNG export failed: " + (error instanceof Error ? error.message : String(error));
+          setFailure(message);
+          onError(message);
+        },
+      );
+    } finally {
+      setBusy(false);
+    }
+  }  return (
     <fieldset className="arch-sheet-layout" disabled={disabled}>
       <section className="arch-sheet-register" aria-label="Authored drawing sheets">
         <div><h2>Drawing sheets</h2><p>Save independent layouts in this design. Archived sheets remain recoverable after reopening.</p></div>
@@ -499,13 +547,18 @@ export function ArchitectSheets({
                   </li>
                 ))}
               </ol>
+              {issuePdfReport?.report ? (
+                <ConversionReportDetails title="What the issue PDF keeps and does not carry" reports={[issuePdfReport.report]} />
+              ) : (
+                <p role="alert">Issue PDF conversion report is unavailable. {issuePdfReport?.error}</p>
+              )}
               {issueReview.projectSnapshot !== JSON.stringify(p) && (
                 <p role="alert">The design changed after this review. Review the issue again before exporting.</p>
               )}
               <div className="arch-sheet-actions">
                 <button
                   type="button"
-                  disabled={busy || issueReview.projectSnapshot !== JSON.stringify(p)}
+                  disabled={busy || !issuePdfReport?.report || issueReview.projectSnapshot !== JSON.stringify(p)}
                   onClick={async () => {
                     const scope = createArchitectSheetsScope(p, ++operationGeneration.current);
                     if (!operationIsCurrent(scope)) return;
@@ -514,6 +567,7 @@ export function ArchitectSheets({
                     const issuedAt = new Date();
                     // D-12: callouts placed on the issued sheets print in this PDF, and the ones to another sheet of the issue are links. An unreadable saved record means none.
                     let calloutProblem: string | null = null;
+                    let issueExportSummary: string | null = null;
                     setBusy(true); setNotice(""); setFailure("");
                     try {
                       await exportArchitectSheetsInScope(
@@ -523,6 +577,8 @@ export function ArchitectSheets({
                           await assertArchitectExternalReferencesReady(projectSnapshot);
                           const saved = savedCalloutData(projectSnapshot);
                           calloutProblem = saved.problem;
+                          const report = issueSetPdfReport(reviewSnapshot, issuedAt, saved);
+                          issueExportSummary = `Issued ${reviewSnapshot.sheets.length} sheets with an issue register. ${lossSummary(report)}${calloutProblem ? ` ${calloutProblem} The issue was made without callouts.` : ""}`;
                           return exportIssueSetPdf(projectSnapshot, reviewSnapshot, issuedAt, { references: saved.references, placements: saved.placements });
                         },
                         (pdf) => saveDownload(pdf, issueFileName(reviewSnapshot, issuedAt), "application/pdf"),
@@ -533,7 +589,7 @@ export function ArchitectSheets({
                           onChange(updated);
                         },
                         () => {
-                          setNotice(`Issued ${reviewSnapshot.sheets.length} sheets with an issue register.${calloutProblem ? ` ${calloutProblem} The issue was made without callouts.` : ""}`);
+                          setNotice(issueExportSummary ?? `Issued ${reviewSnapshot.sheets.length} sheets with an issue register.`);
                           setIssueReview(null);
                         },
                         (error) => {
@@ -996,9 +1052,18 @@ export function ArchitectSheets({
           >
             {busy ? "Preparing vectors…" : inspectingSheet ? "Export issued PDF" : "Export vector PDF"}
           </button>
+          <button
+            type="button"
+            disabled={busy || Boolean(historical.error) || !drawingModel}
+            title="A sheet-sized PNG at up to 144 dpi, capped at 16 megapixels."
+            onClick={() => void exportSheetPng()}
+          >
+            {busy ? "Rendering sheet…" : inspectingSheet ? "Export issued sheet PNG" : "Export sheet PNG"}
+          </button>
         </div>
         {!inspectingSheet && <PlotStylesPanel key={p.id} project={p} onChange={onChange} disabled={disabled} />}
         {!inspectingSheet && <ConversionReportDetails title="What the PDF keeps and does not carry" reports={[pdfReport(p, { callouts: previewCallouts })]} />}
+        {inspectingSheet && inspectingIssue && !historical.error && <ConversionReportDetails title="What the recreated issued PDF keeps and does not carry" reports={[issuedDrawingPdfReport(inspectingIssue, inspectingSheet.sheetId, previewCallouts)]} />}
         {inspectingSheet && (
           <div
             className={`arch-superseded-banner ${inspectingSheet.status === "superseded" ? "is-superseded" : "is-current"}`}
@@ -1182,7 +1247,7 @@ export function ArchitectSheets({
               className="arch-superseded-watermark"
               x={w / 2}
               y={h / 2}
-              fill="rgba(196, 48, 48, 0.16)"
+              fill={`rgba(196, 48, 48, ${ISSUE_SUPERSEDED_WATERMARK_OPACITY})`}
               fontSize={Math.min(w, h) / 7}
               fontWeight="bold"
               letterSpacing="6"

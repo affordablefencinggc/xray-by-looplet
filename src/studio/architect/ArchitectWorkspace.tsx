@@ -6,6 +6,7 @@ import { prepareArchitectEdits, prepareArchitectElements, registerArchitectContr
 import { ArchitectAi } from "./ArchitectAi";
 import { AlterationStagePreview } from "./AlterationStagePreview";
 import { ArchitectSheets } from "./ArchitectSheets";
+import { BcfIssuesPanel } from "./BcfIssuesPanel";
 import { tableCsv, type Table } from "../tabular";
 import { designQuantitiesTable, openingScheduleTable } from "./designTables";
 import { ArchitectCadExchange } from "./ArchitectCadExchange";
@@ -186,7 +187,7 @@ export function ArchitectWorkspace() {
     [selection, setSelection] = useState<string[]>([]),
     [levelId, setLevelId] = useState(""),
     [view, setView] = useState<View>("plan"),
-    [panel, setPanel] = useState<"draw" | "schedule" | "materials" | "sheets" | "ai">("draw"),
+    [panel, setPanel] = useState<"draw" | "schedule" | "materials" | "sheets" | "bcf" | "ai">("draw"),
     [show3D, setShow3D] = useState(true),
     [showRoof, setShowRoof] = useState(true),
     [allLevels, setAllLevels] = useState(false),
@@ -1078,7 +1079,7 @@ export function ArchitectWorkspace() {
         </div>
       )}
       <nav className="arch-tabs" aria-label="Architectural views">
-        {(["draw", "schedule", "materials", "sheets", "ai"] as const).map((tab) => (
+        {(["draw", "schedule", "materials", "sheets", "bcf", "ai"] as const).map((tab) => (
           <button key={tab} aria-pressed={panel === tab} onClick={() => setPanel(tab)}>
             {tab === "draw"
               ? "Drawing studio"
@@ -1088,6 +1089,8 @@ export function ArchitectWorkspace() {
                   ? "Materials & cost"
                   : tab === "ai"
                     ? "AI layout"
+                    : tab === "bcf"
+                      ? "BCF issues"
                     : "Drawing sheets"}
           </button>
         ))}
@@ -1794,6 +1797,7 @@ export function ArchitectWorkspace() {
       )}
       {panel === "ai" && <ArchitectAi project={p} levelId={levelId} onChange={commit} />}
       {panel === "sheets" && <ArchitectSheets project={p} onChange={commit} onError={setError} disabled={!ready || session.blocked} />}
+      {panel === "bcf" && <BcfIssuesPanel project={p} selectedElementIds={selection} />}
       <ArchitectCadExchange
         project={p}
         confirm={confirmDesign}

@@ -1,0 +1,1075 @@
+{
+  "schema": "xray.c02-spline-import.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-10-31T02:26:17.705Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "819fa38f05412c763673ccceac342899c08be60d",
+    "subject": "feat(C-02): a SPLINE in a changed or foreign DXF that is X-Ray's own form is read as a spline object with its control points and tolerance, not as pieces",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/own",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "own",
+          "checks": [
+            {
+              "name": "set up with real clicks and typing: one spline of six control points, exactly the typed ones, tolerance 0.25",
+              "ok": true,
+              "detail": {
+                "points": 6,
+                "tolerance": 0.25
+              }
+            },
+            {
+              "name": "ezdxf reads the export without an audit error: one SPLINE, degree 3, the six control points (y north) and tolerance 0.25",
+              "ok": true,
+              "detail": {
+                "audit": 0,
+                "n": 1,
+                "tolerance": 0.25
+              }
+            },
+            {
+              "name": "a line is added to the file's ENTITIES section",
+              "ok": true
+            },
+            {
+              "name": "the changed drawing is read as geometry, not as X-Ray's own: nothing of the design's walls or rooms is restored",
+              "ok": true,
+              "detail": {
+                "walls": 0,
+                "name": "Imported DXF reference geometry"
+              }
+            },
+            {
+              "name": "it holds one spline with the same six control points and tolerance 0.25",
+              "ok": true,
+              "detail": {
+                "n": 1,
+                "points": [
+                  [
+                    12000,
+                    2500
+                  ],
+                  [
+                    13000,
+                    1700
+                  ],
+                  [
+                    14300,
+                    2900
+                  ],
+                  [
+                    15700,
+                    1800
+                  ],
+                  [
+                    17100,
+                    2800
+                  ],
+                  [
+                    18500,
+                    2000
+                  ]
+                ],
+                "tolerance": 0.25
+              }
+            },
+            {
+              "name": "none of the curve is left as pieces: no line lies in the spline's place, and the line added in CAD is there (the design's own outlines come in as reference lines as before)",
+              "ok": true,
+              "detail": {
+                "pieces": 0,
+                "lines": 247
+              }
+            },
+            {
+              "name": "the import says X-Ray's own splines were read with their control points",
+              "ok": true,
+              "detail": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Splines in X-Ray's own form (a cubic with cl"
+            },
+            {
+              "name": "the plan draws the spline",
+              "ok": true,
+              "detail": 154
+            },
+            {
+              "name": "selecting it from the Design objects list heads the inspector Spline, as a spline drawn by hand is",
+              "ok": true,
+              "detail": {
+                "heading": "Spline",
+                "selection": "Selected: 1 spline"
+              }
+            },
+            {
+              "name": "written again, ezdxf reads one SPLINE with the same control points, knots and tolerance as the first export",
+              "ok": true,
+              "detail": {
+                "audit": 0,
+                "n": 1
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/foreign",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "foreign",
+          "checks": [
+            {
+              "name": "ezdxf reads the foreign file: one cubic SPLINE with the uneven knots, and flattens it",
+              "ok": true,
+              "detail": {
+                "audit": 0,
+                "knots": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  4,
+                  9,
+                  9,
+                  9,
+                  9
+                ],
+                "flattened": 315
+              }
+            },
+            {
+              "name": "a spline of another form is not made a spline object",
+              "ok": true
+            },
+            {
+              "name": "it is read as straight pieces, end to end",
+              "ok": true,
+              "detail": 81
+            },
+            {
+              "name": "every end of every piece is within 1 mm of the curve as ezdxf flattens it (the flattening is itself within 0.05 mm)",
+              "ok": true,
+              "detail": {
+                "worstMm": 0,
+                "pieces": 81
+              }
+            },
+            {
+              "name": "and the import says so",
+              "ok": true,
+              "detail": "Splines were read as straight segments within 1 mm of the curve; only a cubic with clamped uniform knots, as X-Ray writes it, is read as a spline with its control points. External CAD vectors are refe"
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/own",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "own",
+          "checks": [
+            {
+              "name": "set up with real clicks and typing: one spline of six control points, exactly the typed ones, tolerance 0.25",
+              "ok": true,
+              "detail": {
+                "points": 6,
+                "tolerance": 0.25
+              }
+            },
+            {
+              "name": "ezdxf reads the export without an audit error: one SPLINE, degree 3, the six control points (y north) and tolerance 0.25",
+              "ok": true,
+              "detail": {
+                "audit": 0,
+                "n": 1,
+                "tolerance": 0.25
+              }
+            },
+            {
+              "name": "a line is added to the file's ENTITIES section",
+              "ok": true
+            },
+            {
+              "name": "the changed drawing is read as geometry, not as X-Ray's own: nothing of the design's walls or rooms is restored",
+              "ok": true,
+              "detail": {
+                "walls": 0,
+                "name": "Imported DXF reference geometry"
+              }
+            },
+            {
+              "name": "it holds one spline with the same six control points and tolerance 0.25",
+              "ok": true,
+              "detail": {
+                "n": 1,
+                "points": [
+                  [
+                    12000,
+                    2500
+                  ],
+                  [
+                    13000,
+                    1700
+                  ],
+                  [
+                    14300,
+                    2900
+                  ],
+                  [
+                    15700,
+                    1800
+                  ],
+                  [
+                    17100,
+                    2800
+                  ],
+                  [
+                    18500,
+                    2000
+                  ]
+                ],
+                "tolerance": 0.25
+              }
+            },
+            {
+              "name": "none of the curve is left as pieces: no line lies in the spline's place, and the line added in CAD is there (the design's own outlines come in as reference lines as before)",
+              "ok": true,
+              "detail": {
+                "pieces": 0,
+                "lines": 247
+              }
+            },
+            {
+              "name": "the import says X-Ray's own splines were read with their control points",
+              "ok": true,
+              "detail": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Splines in X-Ray's own form (a cubic with cl"
+            },
+            {
+              "name": "the plan draws the spline",
+              "ok": true,
+              "detail": 154
+            },
+            {
+              "name": "selecting it from the Design objects list heads the inspector Spline, as a spline drawn by hand is",
+              "ok": true,
+              "detail": {
+                "heading": "Spline",
+                "selection": "Selected: 1 spline"
+              }
+            },
+            {
+              "name": "written again, ezdxf reads one SPLINE with the same control points, knots and tolerance as the first export",
+              "ok": true,
+              "detail": {
+                "audit": 0,
+                "n": 1
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/foreign",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "foreign",
+          "checks": [
+            {
+              "name": "ezdxf reads the foreign file: one cubic SPLINE with the uneven knots, and flattens it",
+              "ok": true,
+              "detail": {
+                "audit": 0,
+                "knots": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  4,
+                  9,
+                  9,
+                  9,
+                  9
+                ],
+                "flattened": 315
+              }
+            },
+            {
+              "name": "a spline of another form is not made a spline object",
+              "ok": true
+            },
+            {
+              "name": "it is read as straight pieces, end to end",
+              "ok": true,
+              "detail": 81
+            },
+            {
+              "name": "every end of every piece is within 1 mm of the curve as ezdxf flattens it (the flattening is itself within 0.05 mm)",
+              "ok": true,
+              "detail": {
+                "worstMm": 0,
+                "pieces": 81
+              }
+            },
+            {
+              "name": "and the import says so",
+              "ok": true,
+              "detail": "Splines were read as straight segments within 1 mm of the curve; only a cubic with clamped uniform knots, as X-Ray writes it, is read as a spline with its control points. External CAD vectors are refe"
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "file": "runs/desktop-1280x800/architect-design-spline.dxf",
+      "bytes": 31362,
+      "what": "the DXF of the demonstration design with one spline"
+    },
+    {
+      "file": "runs/desktop-1280x800/architect-design-spline-rewritten.dxf",
+      "bytes": 77842,
+      "what": "the DXF written again from the imported drawing"
+    },
+    {
+      "file": "runs/tablet-834x1112/architect-design-spline.dxf",
+      "bytes": 31362,
+      "what": "the DXF of the demonstration design with one spline"
+    },
+    {
+      "file": "runs/tablet-834x1112/architect-design-spline-rewritten.dxf",
+      "bytes": 77842,
+      "what": "the DXF written again from the imported drawing"
+    },
+    {
+      "file": "runs/desktop-1280x800/foreign-uneven-knots.dxf",
+      "bytes": 372,
+      "what": "a SPLINE with uneven knots (not X-Ray's form) and one LINE, as the harness writes them"
+    },
+    {
+      "file": "runs/tablet-834x1112/foreign-uneven-knots.dxf",
+      "bytes": 372,
+      "what": "a SPLINE with uneven knots (not X-Ray's form) and one LINE, as the harness writes them"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the changed drawing imported: the spline is one spline object (inspector headed Spline, its control points under it), not pieces",
+      "file": "runs/desktop-1280x800/01-spline-survives-change.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 92618,
+      "sha256": "fc757812e34efd644eb6b1c316c3df41a1576072c1e861ee6eca8816c2d789c9"
+    },
+    {
+      "kind": "the changed drawing imported: the spline is one spline object (inspector headed Spline, its control points under it), not pieces",
+      "file": "runs/tablet-834x1112/01-spline-survives-change.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 107991,
+      "sha256": "a01a70efc0a8a4056442c49a2d11af832fcec37809ca3141c202abaa4f3990ad"
+    },
+    {
+      "kind": "a spline with uneven knots imported as straight pieces on the plan (the notice that says so is checked as text), no spline object",
+      "file": "runs/desktop-1280x800/02-foreign-spline-pieces.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 76448,
+      "sha256": "a32575b0d232ffa5e63927d07482b9a2b457521cb3a3920670c94082ecac39f0"
+    },
+    {
+      "kind": "a spline with uneven knots imported as straight pieces on the plan (the notice that says so is checked as text), no spline object",
+      "file": "runs/tablet-834x1112/02-foreign-spline-pieces.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 99020,
+      "sha256": "b1b221b0ee335b8ed6ebf6cfd3d7f8d3ab119949c01f062060e3b4acb1ee0fdb"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/own",
+      "name": "set up with real clicks and typing: one spline of six control points, exactly the typed ones, tolerance 0.25",
+      "ok": true,
+      "detail": {
+        "points": 6,
+        "tolerance": 0.25
+      }
+    },
+    {
+      "run": "desktop-1280x800/own",
+      "name": "ezdxf reads the export without an audit error: one SPLINE, degree 3, the six control points (y north) and tolerance 0.25",
+      "ok": true,
+      "detail": {
+        "audit": 0,
+        "n": 1,
+        "tolerance": 0.25
+      }
+    },
+    {
+      "run": "desktop-1280x800/own",
+      "name": "a line is added to the file's ENTITIES section",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/own",
+      "name": "the changed drawing is read as geometry, not as X-Ray's own: nothing of the design's walls or rooms is restored",
+      "ok": true,
+      "detail": {
+        "walls": 0,
+        "name": "Imported DXF reference geometry"
+      }
+    },
+    {
+      "run": "desktop-1280x800/own",
+      "name": "it holds one spline with the same six control points and tolerance 0.25",
+      "ok": true,
+      "detail": {
+        "n": 1,
+        "points": [
+          [
+            12000,
+            2500
+          ],
+          [
+            13000,
+            1700
+          ],
+          [
+            14300,
+            2900
+          ],
+          [
+            15700,
+            1800
+          ],
+          [
+            17100,
+            2800
+          ],
+          [
+            18500,
+            2000
+          ]
+        ],
+        "tolerance": 0.25
+      }
+    },
+    {
+      "run": "desktop-1280x800/own",
+      "name": "none of the curve is left as pieces: no line lies in the spline's place, and the line added in CAD is there (the design's own outlines come in as reference lines as before)",
+      "ok": true,
+      "detail": {
+        "pieces": 0,
+        "lines": 247
+      }
+    },
+    {
+      "run": "desktop-1280x800/own",
+      "name": "the import says X-Ray's own splines were read with their control points",
+      "ok": true,
+      "detail": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Splines in X-Ray's own form (a cubic with cl"
+    },
+    {
+      "run": "desktop-1280x800/own",
+      "name": "the plan draws the spline",
+      "ok": true,
+      "detail": 154
+    },
+    {
+      "run": "desktop-1280x800/own",
+      "name": "selecting it from the Design objects list heads the inspector Spline, as a spline drawn by hand is",
+      "ok": true,
+      "detail": {
+        "heading": "Spline",
+        "selection": "Selected: 1 spline"
+      }
+    },
+    {
+      "run": "desktop-1280x800/own",
+      "name": "written again, ezdxf reads one SPLINE with the same control points, knots and tolerance as the first export",
+      "ok": true,
+      "detail": {
+        "audit": 0,
+        "n": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112/own",
+      "name": "set up with real clicks and typing: one spline of six control points, exactly the typed ones, tolerance 0.25",
+      "ok": true,
+      "detail": {
+        "points": 6,
+        "tolerance": 0.25
+      }
+    },
+    {
+      "run": "tablet-834x1112/own",
+      "name": "ezdxf reads the export without an audit error: one SPLINE, degree 3, the six control points (y north) and tolerance 0.25",
+      "ok": true,
+      "detail": {
+        "audit": 0,
+        "n": 1,
+        "tolerance": 0.25
+      }
+    },
+    {
+      "run": "tablet-834x1112/own",
+      "name": "a line is added to the file's ENTITIES section",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/own",
+      "name": "the changed drawing is read as geometry, not as X-Ray's own: nothing of the design's walls or rooms is restored",
+      "ok": true,
+      "detail": {
+        "walls": 0,
+        "name": "Imported DXF reference geometry"
+      }
+    },
+    {
+      "run": "tablet-834x1112/own",
+      "name": "it holds one spline with the same six control points and tolerance 0.25",
+      "ok": true,
+      "detail": {
+        "n": 1,
+        "points": [
+          [
+            12000,
+            2500
+          ],
+          [
+            13000,
+            1700
+          ],
+          [
+            14300,
+            2900
+          ],
+          [
+            15700,
+            1800
+          ],
+          [
+            17100,
+            2800
+          ],
+          [
+            18500,
+            2000
+          ]
+        ],
+        "tolerance": 0.25
+      }
+    },
+    {
+      "run": "tablet-834x1112/own",
+      "name": "none of the curve is left as pieces: no line lies in the spline's place, and the line added in CAD is there (the design's own outlines come in as reference lines as before)",
+      "ok": true,
+      "detail": {
+        "pieces": 0,
+        "lines": 247
+      }
+    },
+    {
+      "run": "tablet-834x1112/own",
+      "name": "the import says X-Ray's own splines were read with their control points",
+      "ok": true,
+      "detail": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Splines in X-Ray's own form (a cubic with cl"
+    },
+    {
+      "run": "tablet-834x1112/own",
+      "name": "the plan draws the spline",
+      "ok": true,
+      "detail": 154
+    },
+    {
+      "run": "tablet-834x1112/own",
+      "name": "selecting it from the Design objects list heads the inspector Spline, as a spline drawn by hand is",
+      "ok": true,
+      "detail": {
+        "heading": "Spline",
+        "selection": "Selected: 1 spline"
+      }
+    },
+    {
+      "run": "tablet-834x1112/own",
+      "name": "written again, ezdxf reads one SPLINE with the same control points, knots and tolerance as the first export",
+      "ok": true,
+      "detail": {
+        "audit": 0,
+        "n": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/foreign",
+      "name": "ezdxf reads the foreign file: one cubic SPLINE with the uneven knots, and flattens it",
+      "ok": true,
+      "detail": {
+        "audit": 0,
+        "knots": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          4,
+          9,
+          9,
+          9,
+          9
+        ],
+        "flattened": 315
+      }
+    },
+    {
+      "run": "desktop-1280x800/foreign",
+      "name": "a spline of another form is not made a spline object",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/foreign",
+      "name": "it is read as straight pieces, end to end",
+      "ok": true,
+      "detail": 81
+    },
+    {
+      "run": "desktop-1280x800/foreign",
+      "name": "every end of every piece is within 1 mm of the curve as ezdxf flattens it (the flattening is itself within 0.05 mm)",
+      "ok": true,
+      "detail": {
+        "worstMm": 0,
+        "pieces": 81
+      }
+    },
+    {
+      "run": "desktop-1280x800/foreign",
+      "name": "and the import says so",
+      "ok": true,
+      "detail": "Splines were read as straight segments within 1 mm of the curve; only a cubic with clamped uniform knots, as X-Ray writes it, is read as a spline with its control points. External CAD vectors are refe"
+    },
+    {
+      "run": "tablet-834x1112/foreign",
+      "name": "ezdxf reads the foreign file: one cubic SPLINE with the uneven knots, and flattens it",
+      "ok": true,
+      "detail": {
+        "audit": 0,
+        "knots": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          4,
+          9,
+          9,
+          9,
+          9
+        ],
+        "flattened": 315
+      }
+    },
+    {
+      "run": "tablet-834x1112/foreign",
+      "name": "a spline of another form is not made a spline object",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/foreign",
+      "name": "it is read as straight pieces, end to end",
+      "ok": true,
+      "detail": 81
+    },
+    {
+      "run": "tablet-834x1112/foreign",
+      "name": "every end of every piece is within 1 mm of the curve as ezdxf flattens it (the flattening is itself within 0.05 mm)",
+      "ok": true,
+      "detail": {
+        "worstMm": 0,
+        "pieces": 81
+      }
+    },
+    {
+      "run": "tablet-834x1112/foreign",
+      "name": "and the import says so",
+      "ok": true,
+      "detail": "Splines were read as straight segments within 1 mm of the curve; only a cubic with clamped uniform knots, as X-Ray writes it, is read as a spline with its control points. External CAD vectors are refe"
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/own",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "own",
+      "checks": [
+        {
+          "name": "set up with real clicks and typing: one spline of six control points, exactly the typed ones, tolerance 0.25",
+          "ok": true,
+          "detail": {
+            "points": 6,
+            "tolerance": 0.25
+          }
+        },
+        {
+          "name": "ezdxf reads the export without an audit error: one SPLINE, degree 3, the six control points (y north) and tolerance 0.25",
+          "ok": true,
+          "detail": {
+            "audit": 0,
+            "n": 1,
+            "tolerance": 0.25
+          }
+        },
+        {
+          "name": "a line is added to the file's ENTITIES section",
+          "ok": true
+        },
+        {
+          "name": "the changed drawing is read as geometry, not as X-Ray's own: nothing of the design's walls or rooms is restored",
+          "ok": true,
+          "detail": {
+            "walls": 0,
+            "name": "Imported DXF reference geometry"
+          }
+        },
+        {
+          "name": "it holds one spline with the same six control points and tolerance 0.25",
+          "ok": true,
+          "detail": {
+            "n": 1,
+            "points": [
+              [
+                12000,
+                2500
+              ],
+              [
+                13000,
+                1700
+              ],
+              [
+                14300,
+                2900
+              ],
+              [
+                15700,
+                1800
+              ],
+              [
+                17100,
+                2800
+              ],
+              [
+                18500,
+                2000
+              ]
+            ],
+            "tolerance": 0.25
+          }
+        },
+        {
+          "name": "none of the curve is left as pieces: no line lies in the spline's place, and the line added in CAD is there (the design's own outlines come in as reference lines as before)",
+          "ok": true,
+          "detail": {
+            "pieces": 0,
+            "lines": 247
+          }
+        },
+        {
+          "name": "the import says X-Ray's own splines were read with their control points",
+          "ok": true,
+          "detail": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Splines in X-Ray's own form (a cubic with cl"
+        },
+        {
+          "name": "the plan draws the spline",
+          "ok": true,
+          "detail": 154
+        },
+        {
+          "name": "selecting it from the Design objects list heads the inspector Spline, as a spline drawn by hand is",
+          "ok": true,
+          "detail": {
+            "heading": "Spline",
+            "selection": "Selected: 1 spline"
+          }
+        },
+        {
+          "name": "written again, ezdxf reads one SPLINE with the same control points, knots and tolerance as the first export",
+          "ok": true,
+          "detail": {
+            "audit": 0,
+            "n": 1
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/own",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "own",
+      "checks": [
+        {
+          "name": "set up with real clicks and typing: one spline of six control points, exactly the typed ones, tolerance 0.25",
+          "ok": true,
+          "detail": {
+            "points": 6,
+            "tolerance": 0.25
+          }
+        },
+        {
+          "name": "ezdxf reads the export without an audit error: one SPLINE, degree 3, the six control points (y north) and tolerance 0.25",
+          "ok": true,
+          "detail": {
+            "audit": 0,
+            "n": 1,
+            "tolerance": 0.25
+          }
+        },
+        {
+          "name": "a line is added to the file's ENTITIES section",
+          "ok": true
+        },
+        {
+          "name": "the changed drawing is read as geometry, not as X-Ray's own: nothing of the design's walls or rooms is restored",
+          "ok": true,
+          "detail": {
+            "walls": 0,
+            "name": "Imported DXF reference geometry"
+          }
+        },
+        {
+          "name": "it holds one spline with the same six control points and tolerance 0.25",
+          "ok": true,
+          "detail": {
+            "n": 1,
+            "points": [
+              [
+                12000,
+                2500
+              ],
+              [
+                13000,
+                1700
+              ],
+              [
+                14300,
+                2900
+              ],
+              [
+                15700,
+                1800
+              ],
+              [
+                17100,
+                2800
+              ],
+              [
+                18500,
+                2000
+              ]
+            ],
+            "tolerance": 0.25
+          }
+        },
+        {
+          "name": "none of the curve is left as pieces: no line lies in the spline's place, and the line added in CAD is there (the design's own outlines come in as reference lines as before)",
+          "ok": true,
+          "detail": {
+            "pieces": 0,
+            "lines": 247
+          }
+        },
+        {
+          "name": "the import says X-Ray's own splines were read with their control points",
+          "ok": true,
+          "detail": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Splines in X-Ray's own form (a cubic with cl"
+        },
+        {
+          "name": "the plan draws the spline",
+          "ok": true,
+          "detail": 154
+        },
+        {
+          "name": "selecting it from the Design objects list heads the inspector Spline, as a spline drawn by hand is",
+          "ok": true,
+          "detail": {
+            "heading": "Spline",
+            "selection": "Selected: 1 spline"
+          }
+        },
+        {
+          "name": "written again, ezdxf reads one SPLINE with the same control points, knots and tolerance as the first export",
+          "ok": true,
+          "detail": {
+            "audit": 0,
+            "n": 1
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/foreign",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "foreign",
+      "checks": [
+        {
+          "name": "ezdxf reads the foreign file: one cubic SPLINE with the uneven knots, and flattens it",
+          "ok": true,
+          "detail": {
+            "audit": 0,
+            "knots": [
+              0,
+              0,
+              0,
+              0,
+              1,
+              4,
+              9,
+              9,
+              9,
+              9
+            ],
+            "flattened": 315
+          }
+        },
+        {
+          "name": "a spline of another form is not made a spline object",
+          "ok": true
+        },
+        {
+          "name": "it is read as straight pieces, end to end",
+          "ok": true,
+          "detail": 81
+        },
+        {
+          "name": "every end of every piece is within 1 mm of the curve as ezdxf flattens it (the flattening is itself within 0.05 mm)",
+          "ok": true,
+          "detail": {
+            "worstMm": 0,
+            "pieces": 81
+          }
+        },
+        {
+          "name": "and the import says so",
+          "ok": true,
+          "detail": "Splines were read as straight segments within 1 mm of the curve; only a cubic with clamped uniform knots, as X-Ray writes it, is read as a spline with its control points. External CAD vectors are refe"
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/foreign",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "foreign",
+      "checks": [
+        {
+          "name": "ezdxf reads the foreign file: one cubic SPLINE with the uneven knots, and flattens it",
+          "ok": true,
+          "detail": {
+            "audit": 0,
+            "knots": [
+              0,
+              0,
+              0,
+              0,
+              1,
+              4,
+              9,
+              9,
+              9,
+              9
+            ],
+            "flattened": 315
+          }
+        },
+        {
+          "name": "a spline of another form is not made a spline object",
+          "ok": true
+        },
+        {
+          "name": "it is read as straight pieces, end to end",
+          "ok": true,
+          "detail": 81
+        },
+        {
+          "name": "every end of every piece is within 1 mm of the curve as ezdxf flattens it (the flattening is itself within 0.05 mm)",
+          "ok": true,
+          "detail": {
+            "worstMm": 0,
+            "pieces": 81
+          }
+        },
+        {
+          "name": "and the import says so",
+          "ok": true,
+          "detail": "Splines were read as straight segments within 1 mm of the curve; only a cubic with clamped uniform knots, as X-Ray writes it, is read as a spline with its control points. External CAD vectors are refe"
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-10-31T02:27:57.842Z"
+}
