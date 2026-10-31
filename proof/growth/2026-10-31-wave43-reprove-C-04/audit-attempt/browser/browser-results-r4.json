@@ -1,0 +1,1023 @@
+{
+  "schema": "xray.c04.chrome-retest/v1",
+  "startedAt": "2026-10-31T05:25:33.697Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "browser": "headless Chrome channel with a fresh context per viewport",
+  "browserVersion": "155.0.8059.82",
+  "baseUrl": "http://127.0.0.1:8136/",
+  "networkPolicy": {
+    "loopback": "allowed",
+    "staticFontHosts": [
+      "fonts.googleapis.com",
+      "fonts.gstatic.com"
+    ],
+    "externalScripts": "fulfilled with an empty JavaScript body; not fetched or executed",
+    "allOtherExternalRequests": "blocked"
+  },
+  "sourceCommit": "c5367ea5d4456832a9cfbb50b964a6646bd7f1fc",
+  "sourceTreeClean": true,
+  "sourceFiles": [
+    "src/studio/architect/precision.ts",
+    "src/studio/architect/ArchitectWorkspace.tsx",
+    "src/studio/architect/typedEntry.test.ts"
+  ],
+  "runs": [
+    {
+      "name": "desktop-1280x800-r4",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "length-and-angle",
+          "pass": true,
+          "wall": {
+            "a": [
+              0,
+              0
+            ],
+            "b": [
+              3897.114,
+              2250
+            ]
+          },
+          "length": 4499.999725443991,
+          "angle": 30.000002018275623
+        },
+        {
+          "id": "relative-offset",
+          "pass": true,
+          "wall": {
+            "a": [
+              3897.114,
+              2250
+            ],
+            "b": [
+              3097.114,
+              2850
+            ]
+          },
+          "length": 1000
+        },
+        {
+          "id": "negative-angle-and-absolute",
+          "pass": true,
+          "walls": [
+            {
+              "a": [
+                3097.114,
+                2850
+              ],
+              "b": [
+                3097.114,
+                -150
+              ]
+            },
+            {
+              "a": [
+                3097.114,
+                -150
+              ],
+              "b": [
+                1200,
+                3400
+              ]
+            }
+          ]
+        },
+        {
+          "id": "refusals",
+          "pass": true,
+          "firstMessage": "Type a length (4500), a length and angle (4500<30), coordinates (1200,3400) or an offset from the last point (@4000,0).\n×",
+          "wallCount": 4
+        },
+        {
+          "id": "length-along-polar-aim",
+          "pass": true,
+          "wall": {
+            "a": [
+              1200,
+              3400
+            ],
+            "b": [
+              3365.064,
+              4650
+            ]
+          },
+          "length": 2500.000424819164,
+          "angle": 29.99999437883919,
+          "aimAngle": 39.99999999999999,
+          "snappedTo": 30
+        },
+        {
+          "id": "reload",
+          "pass": true,
+          "wallCount": 5,
+          "walls": [
+            {
+              "a": [
+                0,
+                0
+              ],
+              "b": [
+                3897.114,
+                2250
+              ]
+            },
+            {
+              "a": [
+                3897.114,
+                2250
+              ],
+              "b": [
+                3097.114,
+                2850
+              ]
+            },
+            {
+              "a": [
+                3097.114,
+                2850
+              ],
+              "b": [
+                3097.114,
+                -150
+              ]
+            },
+            {
+              "a": [
+                3097.114,
+                -150
+              ],
+              "b": [
+                1200,
+                3400
+              ]
+            },
+            {
+              "a": [
+                1200,
+                3400
+              ],
+              "b": [
+                3365.064,
+                4650
+              ]
+            }
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800-r4/01-length-and-angle.png",
+          "label": "A wall typed from 0,0 then 4500<30 measures 4500 mm at 30 degrees",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 139484,
+          "sha256": "7500353a250b8f6fcca3ebb200866cbc40b32988b74e85634b1da33f1f2a5887",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800-r4/02-relative-offset.png",
+          "label": "A wall typed as @-800,600 keeps the negative X offset and joins the previous endpoint",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 143941,
+          "sha256": "79fcf46ee5a8566e12da94617ee6b4e1b8b107787e0950607a4e8003068307be",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800-r4/03-refused-entry.png",
+          "label": "The visible drafting alert explains the invalid entry and no wall is added",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 119480,
+          "sha256": "be18ec63a1b5d6ce0026f0d329bb7ad830b533c245783a5ec2f49de2f5739616",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800-r4/04-aimed-length.png",
+          "label": "A 2500 mm entry follows the real pointer aim and snaps to the 30 degree polar step",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 146549,
+          "sha256": "1da0c4354bccb06b93886e4b6dcf79a6c3b3f25b1db089f21e423c411155c1b3",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800-r4/05-after-reload.png",
+          "label": "All five typed walls are unchanged after a page reload",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 140901,
+          "sha256": "1bcd4116d8a2c18d4b889d0f31f0f3c8aa0ca9c928125303cd93615f6d8c6a53",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "consoleErrors": [
+        "loopback request failed: GET /src/studio/industries/quantity-surveying/qsMeasuredGeometry.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/WorkspaceDialog.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/DrawingPrimitives.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/glossary.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/SyncDesignMaterials.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/activePlanScope.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/projectBackupStorage.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/sourceAreaMeasurement.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/draftStorage.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/SpecificationPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/TraceEditorPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/projectIdentity.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/workspaceRestoreStorage.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/persistence/recoveryJournal.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/saveChip.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/sourceSheetTitles.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/workspacePanels.css (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/paletteCommands.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/canvasKeyboard.css (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/importPreview.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/history.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/PlanModelSplit.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/persistence/interruptedSave.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/persistence/workspaceLock.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/bomCompiler.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/LayerPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/SourceModelViewer.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/projectMaterialsPersistence.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/AlterationStagePreview.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/quoteReadiness.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/persistence/InterruptedSaveNotice.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/workspaceRestore.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/CalibrationPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/model.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/lib/storageFailure.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/BomPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/construction/altitudeTakeoff.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/linework.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/useDesignConfirmation.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/ArchitectCadExchange.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/SheetsResize.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/assemblyBreakdown.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/ProjectDetails.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/SourceBuildingViewer.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/DraftingInspector.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/useCadView.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/draftingCurves.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/pricing/bomPricing.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/RenderStudio.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/SheetManager.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/shapes.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/selection.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/lineworkSource.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/SourceAreaEditor.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/persistence/workspaceSessionManager.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/shortcuts.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/BcfIssuesPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/workspaceStartup.css (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/modelPaneMode.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/pageKeyScroll.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/architect.css (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/ArchitectInspector.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/AdjustableTopRow.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/calibrationRevision.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/electrical/electricalForm.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/editingFeedback.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/drawingLayers.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/useSheetLifecycle.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/DocumentPreview.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/persistence.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/WorkspaceDiagnostics.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/persistence.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/bomTransport.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/TakeoffItemsPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/rolePreset.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/SupportingDocumentRegister.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/SourceSheetBookmarks.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/CommandPalette.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/printedScale.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/projectSwitch.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/electrical/electricalSummary.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/projectActivity.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/SourceComponents.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/professionalCoverageSummary.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/pdfLinework.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/SourceDrawingRegister.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/IndustryDraftWorkbench.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/architectBridge.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/ExportLogPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/GettingStarted.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/quantity-surveying/QsMeasuredGeometryPreview.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/designMode.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/quantityProvenance.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/persistence/ProjectNoteCard.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/WorkflowNavigation.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/engine.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/fencingRecipePersistence.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/CoordinatesPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/bomTauriAdapter.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/ProjectBackups.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/ModelCheckPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/CapabilitiesChecklist.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/ProjectRecoveryNotice.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/takeoffItems.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/SourceTakeoffPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/evidenceHighlight.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/dimensionAnchors.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/exportLogBrowser.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/LineworkStatus.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/fencingRecipes.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/drawing.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/CursorReadout.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/printedScaleText.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/takeoffAreaBasis.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/precision.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/WorkspaceRails.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/bomCurrentIssues.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/persistence/projectNote.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/LoopletMark.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/tabular.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/lastPane.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/PhotoEvidencePanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/ArchitectSheets.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/workspaceRecoveryScreen.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/industryChoice.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/IsoCanvas.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/ProjectPlanSwitcher.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/authoredExport.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/units.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/busyIndicator.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/quantity-surveying/qsEntityHighlight.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/store.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/surfaceContrast.css (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/liveAssistantState.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/historyKeys.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/ConnectionTrialPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/orbitKeyboard.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/designTables.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/designProblems.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/SettingsRail.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/Architect3D.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/geometry.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/pricing/PriceBookPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/construction/connectionTrial.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/saveChip.css (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/SourceModelPartsContext.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/CadEngineQuantities.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/importProgress.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/construction/runQuantity.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/canvasKeyboard.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/NextStepsCard.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/entityNames.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/scaleRecovery.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/ProjectLibrary.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/quantity-surveying/QsMeasuredGeometryScope.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/railLayout.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/pricing/takeoffQuantities.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/modelViewSnapshot.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/MarkupQuantity.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/ProjectMaterialsPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/ArchitectAi.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/persistence/moduleSaveStatus.ts (net::ERR_ABORTED)"
+      ],
+      "pageErrors": [],
+      "allowedStaticRequests": [
+        {
+          "origin": "https://fonts.googleapis.com",
+          "path": "/css2",
+          "resourceType": "stylesheet"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2",
+          "resourceType": "font"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexmono/v20/-F6qfjptAgt5VM-kVkqdyU8n3twJwlBFgg.woff2",
+          "resourceType": "font"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2",
+          "resourceType": "font"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexmono/v20/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
+          "resourceType": "font"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2",
+          "resourceType": "font"
+        },
+        {
+          "origin": "https://fonts.googleapis.com",
+          "path": "/css2",
+          "resourceType": "stylesheet"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2",
+          "resourceType": "font"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexmono/v20/-F6qfjptAgt5VM-kVkqdyU8n3twJwlBFgg.woff2",
+          "resourceType": "font"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2",
+          "resourceType": "font"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexmono/v20/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
+          "resourceType": "font"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2",
+          "resourceType": "font"
+        }
+      ],
+      "stubbedExternalScripts": [],
+      "blockedExternalRequests": []
+    },
+    {
+      "name": "tablet-834x1112-r4",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "length-and-angle",
+          "pass": true,
+          "wall": {
+            "a": [
+              0,
+              0
+            ],
+            "b": [
+              3897.114,
+              2250
+            ]
+          },
+          "length": 4499.999725443991,
+          "angle": 30.000002018275623
+        },
+        {
+          "id": "relative-offset",
+          "pass": true,
+          "wall": {
+            "a": [
+              3897.114,
+              2250
+            ],
+            "b": [
+              3097.114,
+              2850
+            ]
+          },
+          "length": 1000
+        },
+        {
+          "id": "negative-angle-and-absolute",
+          "pass": true,
+          "walls": [
+            {
+              "a": [
+                3097.114,
+                2850
+              ],
+              "b": [
+                3097.114,
+                -150
+              ]
+            },
+            {
+              "a": [
+                3097.114,
+                -150
+              ],
+              "b": [
+                1200,
+                3400
+              ]
+            }
+          ]
+        },
+        {
+          "id": "refusals",
+          "pass": true,
+          "firstMessage": "Type a length (4500), a length and angle (4500<30), coordinates (1200,3400) or an offset from the last point (@4000,0).\n×",
+          "wallCount": 4
+        },
+        {
+          "id": "length-along-polar-aim",
+          "pass": true,
+          "wall": {
+            "a": [
+              1200,
+              3400
+            ],
+            "b": [
+              3365.064,
+              4650
+            ]
+          },
+          "length": 2500.000424819164,
+          "angle": 29.99999437883919,
+          "aimAngle": 40.00000000000002,
+          "snappedTo": 30
+        },
+        {
+          "id": "reload",
+          "pass": true,
+          "wallCount": 5,
+          "walls": [
+            {
+              "a": [
+                0,
+                0
+              ],
+              "b": [
+                3897.114,
+                2250
+              ]
+            },
+            {
+              "a": [
+                3897.114,
+                2250
+              ],
+              "b": [
+                3097.114,
+                2850
+              ]
+            },
+            {
+              "a": [
+                3097.114,
+                2850
+              ],
+              "b": [
+                3097.114,
+                -150
+              ]
+            },
+            {
+              "a": [
+                3097.114,
+                -150
+              ],
+              "b": [
+                1200,
+                3400
+              ]
+            },
+            {
+              "a": [
+                1200,
+                3400
+              ],
+              "b": [
+                3365.064,
+                4650
+              ]
+            }
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112-r4/01-length-and-angle.png",
+          "label": "A wall typed from 0,0 then 4500<30 measures 4500 mm at 30 degrees",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 133670,
+          "sha256": "fcd0c1b12a46dd9da5c2ab76f8e0d7b5eb1cc2943bb6b6983fb7a1c644d944ac",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112-r4/02-relative-offset.png",
+          "label": "A wall typed as @-800,600 keeps the negative X offset and joins the previous endpoint",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 138274,
+          "sha256": "601b4076e6c1859687ed57f987febe06861abcfecd8a52bf3740e2d4fc0ed339",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112-r4/03-refused-entry.png",
+          "label": "The visible drafting alert explains the invalid entry and no wall is added",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 129244,
+          "sha256": "4ef681a7aa7a5ff6ff3dcb0b0c2d348298c9aed5cbe774b29b2dc11351c4cc81",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112-r4/04-aimed-length.png",
+          "label": "A 2500 mm entry follows the real pointer aim and snaps to the 30 degree polar step",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 129133,
+          "sha256": "4e6466e9954d75311083b06c58db965118f187e3dc023d6fc9ca1abe50e31083",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112-r4/05-after-reload.png",
+          "label": "All five typed walls are unchanged after a page reload",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 133234,
+          "sha256": "228e29bb2c81c4da5813984b662f0210739a2390689de6813710bb796e63c978",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "consoleErrors": [
+        "loopback request failed: GET /src/studio/assistant/nccResultReferences.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/issuedDrawingPdf.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/WalkDoorPrompt.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/alterationIssues.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/useSheetCallouts.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/coordinatesPanel.css (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/ifc.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/bomContract.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/FencingStockPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/BuildingEnvironment.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/construction/materialRegister.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/lib/storageErrors.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/ConversionReportDetails.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/designMeasurement.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /scripts/sign-out-plan.mjs (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/canvasContextMenu.css (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/sheetDetailTargets.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/plumbing/plumbingForm.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/canvasReference.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/nccReferences.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/quantity-surveying/qsPricingContext.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/sheetLifecycle.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/cadViewMap.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/materialLibrarySource.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/supportTickets.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/industryDrafts.css (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/PlotStylesPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/lib/auth/providers.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/alterationDrafts.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/informationRequirements.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/supportReport.css (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/attachmentFiles.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/sheetsLayout.css (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/exchange.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/modelMeasurement.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/issueSet.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/ChatHistoryPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/chatHistory.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/AssistantProjects.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/quantity-surveying/QuantityDraftPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/issuedDrawing.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/coordinateSystems.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/designProblems.css (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/electrical/protectionCheck.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/showDesignInViewer.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/construction/thorntonLibrary.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/issuedConversionReport.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/electrical/containmentPlanSource.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/RevisionOverlay.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/WorkPacketPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/MonkeyPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/backupRestorePreflight.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/modelSection.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/layoutDiff.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/takeoffAreaOverlap.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/roofing/RoofingDraftPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/quantity-surveying/quantityForm.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/quantity-surveying/qsMeasuredGeometryContext.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/sheetReferenceSchema.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/rejectChange.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/pricing/priceBookSaveState.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/takeoffOverlapReview.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/SectionJump.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/TakeoffTransferPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/planTraceHighlight.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/informationRequirements.css (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/electrical/circuitRegistry.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/ShowDesignButton.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/alterationStagePreview.css (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistantPanel.css (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/panelCorners.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/framingDefaultsStore.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/traceRecord.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/diagramPreferences.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/sourceAreaEditor.css (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/MaterialRegisterPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/DesignMeasureControls.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/materialDiscovery.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/geoJsonExchange.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/persistence/interruptedSaveNotice.css (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/fire/FireDraftPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/electrical/cableSizing.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/displayNumbers.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/bcfExchange.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/monkeyRecorder.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/exportSignOff.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/actionOutcome.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/surfaceAppearance.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/referencedFiles.css (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/pricing/PreliminariesSection.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/DraftsmanControlDock.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/calibrationAxes.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/sourceIdentityLabel.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/fencingStockContract.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/sheetSuggestionsPdf.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/layoutAi.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/pricing/priceBooks.css (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/EvidenceGallery.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/modelExportFooter.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/MaterialSourceLibrary.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/restoreImpactWords.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/revisionDelta.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/inspectorHeading.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/pricing/ConversionSection.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/projectData.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/sourceDrawingRevisionStatus.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/electrical/boardSchedule.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/ArchitectWalkStart.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/electrical/controlsIoSchedule.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/liveWireframe.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/skills.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/designedScene.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/ModelReviewControls.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/pricing/priceWorkbookTable.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/ExecutionSettings.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/pricing/typedRate.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/supportReport.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/BlocksSection.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/alterationDraftSchema.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/projectRecords.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/ModelFederationControls.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/pricing/ScenariosSection.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/renderTool.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/sheets.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/alterationIssueSchema.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/pricing/TypedRateForm.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/MagicPencilDraftsman.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/blockGeometry.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/alterationSchedules.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/layerPanel.css (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/ModelVisibilityControls.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/parameterSchema.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/AssistantFiles.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/designedBuildingScope.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/electrical/earthingCheck.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/projectTakeoff.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/sheetsLayout.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/workbenchStructure.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/materialTransparency.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/walkLevels.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/persistence/migrationAudit.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/sheetBookmarks.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/pricing/typedRateUnits.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/AlterationIssueHistory.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/framingPalette.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/workPacket.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/NccLibraryPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/construction/aiMaterialReview.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/persistence/projectArchive.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/hvac/HvacDraftPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/sheetImageExport.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/componentsRecord.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/referenceImages.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/pricing/quoteHandover.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/capabilityContract.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/pricing/ApplyRevisionSection.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/construction/constructionForm.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/sourceWalkDoors.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/construction/thorntonMaterials.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/issueHistory.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/sheetCallouts.css (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/slashCommands.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/executionBudget.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/modelFederation.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/conversionReport.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/pricing/procurement.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/electrical/ElectricalDraftPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/richReply.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/electrical/containmentPlanContext.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/plotStyles.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/sourceModel.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/ParametersSection.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/bcfIssuesPanel.css (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/canvasContextMenuModel.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/materialBridge.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/alterationCoordination.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/framingDefaults.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/layoutDiff.css (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/sheetBookmarks.css (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/ModelSectionControls.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/mcp.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/useAssistantPanel.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/walkCollision.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/structural/structuralForm.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/ScrollableTable.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/modelVisibility.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/titleBlock.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/BuildingVisualSettings.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/blockSchema.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/materialAiTransport.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/fire/fireForm.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/construction/takeoffTransfer.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/sourceBuilding.css (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/electrical/energySystemCheck.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/McpChatDialog.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/quantity-surveying/qsMeasuredGeometryPreview.css (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/AiMaterialReviewPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/blobUrlRelease.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/FirstPersonNavigation.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/electrical/lightingCheck.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/AiEvidenceRegion.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/designMeasureLayer.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/pickAssist.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/AlterationPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/canvasBlank.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/consistency.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/DraftingEditor.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/cadTransport.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/sourceBinding.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/authoredSheetSet.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/pricing/AdjustmentsSection.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/PermissionControls.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/construction/projectMaterials.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/materialOcr.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/pricing/EscalationSection.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/developerPreferences.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/sheetManager.css (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/issuedCallouts.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/fencingStock.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/sheetCalloutAccess.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/designImage.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/pricing/quoteSeal.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/buildingAppearance.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/AlterationIssueModal.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/electrical/voltageDrop.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/SheetCalloutPlacer.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/FirstPersonArm.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/pricing/estimateComposition.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/draftsmanBridge.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/transport.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/ConversationView.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/roofing/roofForm.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/SheetReferences.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/electrical/loadSchedule.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/quantity-surveying/qsAreaPreviewGeometry.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/ModelScope.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/TransformPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/sheetCalloutPlacements.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/pricing/SupplierComparisonSection.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/BuildingLocationPreview.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/electrical/testHandover.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/ModelIntegrityControls.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/pricing/CostControlSection.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/LiveAssistantVoice.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/pricing/quotePdf.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/renderViewTarget.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/useAssistantChat.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/pricing/quoteRecord.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/lifecycleAppearance.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/recordedViewPng.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/layoutTransport.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/plumbing/PlumbingDraftPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/planTraceVisibility.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/ImportPreviewFigure.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/pricing/unitNormalization.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/WalkStartDialog.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/SiteImport.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/viewerSectionBounds.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/workspaceRestorePlan.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/residential-building/ResidentialBuildingDraftPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/residential-building/residentialBuildingForm.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/IndustryDraftHost.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/backupRestoreReview.css (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/sheetCallouts.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/sheetReferenceRules.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/GeoJsonExchangeControls.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/structural/StructuralDraftPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/MultiSelectionPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/alterationExport.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/pricing/PricingResearchPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/planTraceGate.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/electrical/singleLineDiagram.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/construction/ConstructionDraftPanel.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/pricing/ProcurementSection.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/alterationQuantities.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/hvac/ductForm.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/electrical/containmentRoute.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/architect/alterationStage.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/electrical/circuitBoardJoin.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/cadSheetGuard.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/modelIssues.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/permissions.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/pricing/priceWorkbookClient.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/electrical/telecomSchedule.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/monkeyWorkflow.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/electrical/instrumentationLoopSchedule.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/formProblems.css (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/WalkDoors.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/industries/electrical/securityCoverage.ts (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/LiveWireframeViewer.tsx (net::ERR_ABORTED)",
+        "loopback request failed: GET /src/studio/assistant/provider.ts (net::ERR_ABORTED)"
+      ],
+      "pageErrors": [],
+      "allowedStaticRequests": [
+        {
+          "origin": "https://fonts.googleapis.com",
+          "path": "/css2",
+          "resourceType": "stylesheet"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2",
+          "resourceType": "font"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2",
+          "resourceType": "font"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexmono/v20/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
+          "resourceType": "font"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2",
+          "resourceType": "font"
+        },
+        {
+          "origin": "https://fonts.googleapis.com",
+          "path": "/css2",
+          "resourceType": "stylesheet"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2",
+          "resourceType": "font"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2",
+          "resourceType": "font"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexmono/v20/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
+          "resourceType": "font"
+        },
+        {
+          "origin": "https://fonts.gstatic.com",
+          "path": "/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2",
+          "resourceType": "font"
+        }
+      ],
+      "stubbedExternalScripts": [],
+      "blockedExternalRequests": []
+    }
+  ],
+  "finishedAt": "2026-10-31T05:26:01.893Z"
+}
