@@ -1,0 +1,686 @@
+{
+  "schema": "xray.geojson-curve-ids.v1",
+  "baseUrl": "http://127.0.0.1:8136/",
+  "mode": "green",
+  "startedAt": "2026-10-31T09:37:01.725Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "target": {
+      "path": "proof/growth/2026-10-31-geojson-curve-ids/fixtures/curve-target.json",
+      "sha256": "cdb8e0d905e3278a12904ec30926a357977595798bf3dd0b3acc0d1730886124"
+    }
+  },
+  "source": {
+    "commit": "ef810fb21875aabe1fd1a8a94dc0a4bdef799a62",
+    "subject": "fix(GeoJSON): reserve curve ids and disclose export omissions",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "steps": [
+        {
+          "name": "fixture-restored-through-file-picker",
+          "ok": true,
+          "detail": {
+            "lines": 2,
+            "poly": 1,
+            "spline": 1
+          }
+        },
+        {
+          "name": "panel-discloses-curve-export-omissions",
+          "ok": true,
+          "detail": "GeoJSON reference lines\n\nX-Ray plans use local millimetres and have no location. This profile treats plan +X as east and +Y as north. Enter a known WGS84 longitude and latitude anchor for the local origin before export. Import accepts this anchored profile and adds its lines to the current design; it does not replace it.\n\nOnly straight reference lines are exported. Polylines and splines are not exported.\n\nAnchor longitude (degrees)\nAnchor latitude (degrees)\n\nOn import, the file anchor maps to this X/Y point in the current project. Geometry is not rotated:\n\nTarget origin X (mm)\nTarget origin Y (mm)\nExport GeoJSON\nImport X-Ray GeoJSON\n\nImports require the X-Ray profile, its explicit anchor, and use the target origin above. General GIS features, rotated plan axes, point clouds, LAS and E57 are not included in this exchange."
+        },
+        {
+          "name": "download-contains-only-two-reference-lines",
+          "ok": true,
+          "detail": {
+            "count": 2,
+            "ids": [
+              "fixture-line-a",
+              "fixture-line-b"
+            ]
+          }
+        },
+        {
+          "name": "download-retains-explicit-anchor",
+          "ok": true,
+          "detail": {
+            "longitude": 151.2,
+            "latitude": -33.86
+          }
+        },
+        {
+          "name": "collision-safe-import-is-previewed",
+          "ok": true,
+          "detail": "X-RAY WORKSPACE\nReview design change\nClose\n\nAdd 2 GeoJSON reference lines to the current design? Existing project content will be kept.\n\nCancel change\nConfirm design change"
+        },
+        {
+          "name": "preview-does-not-save",
+          "ok": true,
+          "detail": "byte identical"
+        },
+        {
+          "name": "skips-both-occupied-curve-ids",
+          "ok": true,
+          "detail": [
+            "geojson-00000000-0000-4000-8000-000000000003",
+            "geojson-00000000-0000-4000-8000-000000000004"
+          ]
+        },
+        {
+          "name": "existing-curves-unchanged",
+          "ok": true,
+          "detail": {
+            "poly": [
+              {
+                "id": "geojson-00000000-0000-4000-8000-000000000001",
+                "revision": 1,
+                "levelId": "1a0c06a9-fd42-4b84-8180-d0b58489b201",
+                "points": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    1000,
+                    0
+                  ]
+                ],
+                "closed": false
+              }
+            ],
+            "spline": [
+              {
+                "id": "geojson-00000000-0000-4000-8000-000000000002",
+                "revision": 1,
+                "levelId": "1a0c06a9-fd42-4b84-8180-d0b58489b201",
+                "controlPoints": [
+                  [
+                    0,
+                    1000
+                  ],
+                  [
+                    1000,
+                    2000
+                  ],
+                  [
+                    2000,
+                    2000
+                  ],
+                  [
+                    3000,
+                    1000
+                  ]
+                ],
+                "tolerance": 0.25
+              }
+            ]
+          }
+        },
+        {
+          "name": "two-plus-two-lines-and-unique-ids",
+          "ok": true,
+          "detail": {
+            "lines": 4,
+            "allocationCalls": [
+              "00000000-0000-4000-8000-000000000001",
+              "00000000-0000-4000-8000-000000000002",
+              "00000000-0000-4000-8000-000000000003",
+              "00000000-0000-4000-8000-000000000004"
+            ]
+          }
+        },
+        {
+          "name": "reload-retains-import-and-curves",
+          "ok": true,
+          "detail": [
+            "fixture-line-a",
+            "fixture-line-b",
+            "geojson-00000000-0000-4000-8000-000000000003",
+            "geojson-00000000-0000-4000-8000-000000000004"
+          ]
+        },
+        {
+          "name": "no-page-overflow",
+          "ok": true,
+          "detail": 1280
+        },
+        {
+          "name": "no-browser-errors",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "look-only-phone",
+          "ok": true,
+          "detail": "X-Ray workspace\n\nProject is currently open in another window (Read-Only Mode)\n\nEditing tools stay closed in this window.\n\nTake Over Session\nRetry"
+        },
+        {
+          "name": "look-only-tablet",
+          "ok": true,
+          "detail": "X-Ray workspace\n\nProject is currently open in another window (Read-Only Mode)\n\nEditing tools stay closed in this window.\n\nTake Over Session\nRetry"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "steps": [
+        {
+          "name": "fixture-restored-through-file-picker",
+          "ok": true,
+          "detail": {
+            "lines": 2,
+            "poly": 1,
+            "spline": 1
+          }
+        },
+        {
+          "name": "panel-discloses-curve-export-omissions",
+          "ok": true,
+          "detail": "GeoJSON reference lines\n\nX-Ray plans use local millimetres and have no location. This profile treats plan +X as east and +Y as north. Enter a known WGS84 longitude and latitude anchor for the local origin before export. Import accepts this anchored profile and adds its lines to the current design; it does not replace it.\n\nOnly straight reference lines are exported. Polylines and splines are not exported.\n\nAnchor longitude (degrees)\nAnchor latitude (degrees)\n\nOn import, the file anchor maps to this X/Y point in the current project. Geometry is not rotated:\n\nTarget origin X (mm)\nTarget origin Y (mm)\nExport GeoJSON\nImport X-Ray GeoJSON\n\nImports require the X-Ray profile, its explicit anchor, and use the target origin above. General GIS features, rotated plan axes, point clouds, LAS and E57 are not included in this exchange."
+        },
+        {
+          "name": "download-contains-only-two-reference-lines",
+          "ok": true,
+          "detail": {
+            "count": 2,
+            "ids": [
+              "fixture-line-a",
+              "fixture-line-b"
+            ]
+          }
+        },
+        {
+          "name": "download-retains-explicit-anchor",
+          "ok": true,
+          "detail": {
+            "longitude": 151.2,
+            "latitude": -33.86
+          }
+        },
+        {
+          "name": "collision-safe-import-is-previewed",
+          "ok": true,
+          "detail": "X-RAY WORKSPACE\nReview design change\nClose\n\nAdd 2 GeoJSON reference lines to the current design? Existing project content will be kept.\n\nCancel change\nConfirm design change"
+        },
+        {
+          "name": "preview-does-not-save",
+          "ok": true,
+          "detail": "byte identical"
+        },
+        {
+          "name": "skips-both-occupied-curve-ids",
+          "ok": true,
+          "detail": [
+            "geojson-00000000-0000-4000-8000-000000000003",
+            "geojson-00000000-0000-4000-8000-000000000004"
+          ]
+        },
+        {
+          "name": "existing-curves-unchanged",
+          "ok": true,
+          "detail": {
+            "poly": [
+              {
+                "id": "geojson-00000000-0000-4000-8000-000000000001",
+                "revision": 1,
+                "levelId": "1a0c06a9-fd42-4b84-8180-d0b58489b201",
+                "points": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    1000,
+                    0
+                  ]
+                ],
+                "closed": false
+              }
+            ],
+            "spline": [
+              {
+                "id": "geojson-00000000-0000-4000-8000-000000000002",
+                "revision": 1,
+                "levelId": "1a0c06a9-fd42-4b84-8180-d0b58489b201",
+                "controlPoints": [
+                  [
+                    0,
+                    1000
+                  ],
+                  [
+                    1000,
+                    2000
+                  ],
+                  [
+                    2000,
+                    2000
+                  ],
+                  [
+                    3000,
+                    1000
+                  ]
+                ],
+                "tolerance": 0.25
+              }
+            ]
+          }
+        },
+        {
+          "name": "two-plus-two-lines-and-unique-ids",
+          "ok": true,
+          "detail": {
+            "lines": 4,
+            "allocationCalls": [
+              "00000000-0000-4000-8000-000000000001",
+              "00000000-0000-4000-8000-000000000002",
+              "00000000-0000-4000-8000-000000000003",
+              "00000000-0000-4000-8000-000000000004"
+            ]
+          }
+        },
+        {
+          "name": "reload-retains-import-and-curves",
+          "ok": true,
+          "detail": [
+            "fixture-line-a",
+            "fixture-line-b",
+            "geojson-00000000-0000-4000-8000-000000000003",
+            "geojson-00000000-0000-4000-8000-000000000004"
+          ]
+        },
+        {
+          "name": "no-page-overflow",
+          "ok": true,
+          "detail": 834
+        },
+        {
+          "name": "no-browser-errors",
+          "ok": true,
+          "detail": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "scope note before GeoJSON export",
+      "file": "runs/desktop-1280x800/01-export-scope.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 102631,
+      "sha256": "efdd0a177cc3bec97202ca2f1745ef13652c4ff9ef69641dca3ed8b1eb292639"
+    },
+    {
+      "kind": "two new lines reviewed after skipping occupied curve ids",
+      "file": "runs/desktop-1280x800/02-collision-safe-review.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 110044,
+      "sha256": "52214e6b10456174c51d30b99e897e69b88899cb9e2627823df121291d804318"
+    },
+    {
+      "kind": "import and both curve objects retained",
+      "file": "runs/desktop-1280x800/03-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 117691,
+      "sha256": "8f229c031a4de3f3e125a348778d5f4d9f9e627d1fa54bb14a7ab7b2bbd726b6"
+    },
+    {
+      "kind": "look-only phone frame; read-only session limit",
+      "file": "runs/desktop-1280x800/multiview-phone.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 118374,
+      "sha256": "42d0d9c5fff83919d0a267e4da538d556b6eeb149a4751eb314d034f45cd8b27"
+    },
+    {
+      "kind": "look-only tablet frame; read-only session limit",
+      "file": "runs/desktop-1280x800/multiview-tablet.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 105755,
+      "sha256": "42bf6b87e9a93ef141579d3d81fef958c0421f3bbd775e7e28ca56d2ddeecdde"
+    },
+    {
+      "kind": "scope note before GeoJSON export",
+      "file": "runs/tablet-834x1112/01-export-scope.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 110659,
+      "sha256": "78902d67f62dca8ef2c635746551fd0b2acebec8160f05609f3c9b01e8eeea07"
+    },
+    {
+      "kind": "two new lines reviewed after skipping occupied curve ids",
+      "file": "runs/tablet-834x1112/02-collision-safe-review.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 113385,
+      "sha256": "9ebf1980c37d231712bfdbbfcff2c39e3b999c42c7ec1fd066d0f32ec1654f1a"
+    },
+    {
+      "kind": "import and both curve objects retained",
+      "file": "runs/tablet-834x1112/03-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 115489,
+      "sha256": "b92a3764f06c54f6664fdb2913ee2df41eb3c9f4568dc3fa11894ddc06e59b79"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "steps": [
+        {
+          "name": "fixture-restored-through-file-picker",
+          "ok": true,
+          "detail": {
+            "lines": 2,
+            "poly": 1,
+            "spline": 1
+          }
+        },
+        {
+          "name": "panel-discloses-curve-export-omissions",
+          "ok": true,
+          "detail": "GeoJSON reference lines\n\nX-Ray plans use local millimetres and have no location. This profile treats plan +X as east and +Y as north. Enter a known WGS84 longitude and latitude anchor for the local origin before export. Import accepts this anchored profile and adds its lines to the current design; it does not replace it.\n\nOnly straight reference lines are exported. Polylines and splines are not exported.\n\nAnchor longitude (degrees)\nAnchor latitude (degrees)\n\nOn import, the file anchor maps to this X/Y point in the current project. Geometry is not rotated:\n\nTarget origin X (mm)\nTarget origin Y (mm)\nExport GeoJSON\nImport X-Ray GeoJSON\n\nImports require the X-Ray profile, its explicit anchor, and use the target origin above. General GIS features, rotated plan axes, point clouds, LAS and E57 are not included in this exchange."
+        },
+        {
+          "name": "download-contains-only-two-reference-lines",
+          "ok": true,
+          "detail": {
+            "count": 2,
+            "ids": [
+              "fixture-line-a",
+              "fixture-line-b"
+            ]
+          }
+        },
+        {
+          "name": "download-retains-explicit-anchor",
+          "ok": true,
+          "detail": {
+            "longitude": 151.2,
+            "latitude": -33.86
+          }
+        },
+        {
+          "name": "collision-safe-import-is-previewed",
+          "ok": true,
+          "detail": "X-RAY WORKSPACE\nReview design change\nClose\n\nAdd 2 GeoJSON reference lines to the current design? Existing project content will be kept.\n\nCancel change\nConfirm design change"
+        },
+        {
+          "name": "preview-does-not-save",
+          "ok": true,
+          "detail": "byte identical"
+        },
+        {
+          "name": "skips-both-occupied-curve-ids",
+          "ok": true,
+          "detail": [
+            "geojson-00000000-0000-4000-8000-000000000003",
+            "geojson-00000000-0000-4000-8000-000000000004"
+          ]
+        },
+        {
+          "name": "existing-curves-unchanged",
+          "ok": true,
+          "detail": {
+            "poly": [
+              {
+                "id": "geojson-00000000-0000-4000-8000-000000000001",
+                "revision": 1,
+                "levelId": "1a0c06a9-fd42-4b84-8180-d0b58489b201",
+                "points": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    1000,
+                    0
+                  ]
+                ],
+                "closed": false
+              }
+            ],
+            "spline": [
+              {
+                "id": "geojson-00000000-0000-4000-8000-000000000002",
+                "revision": 1,
+                "levelId": "1a0c06a9-fd42-4b84-8180-d0b58489b201",
+                "controlPoints": [
+                  [
+                    0,
+                    1000
+                  ],
+                  [
+                    1000,
+                    2000
+                  ],
+                  [
+                    2000,
+                    2000
+                  ],
+                  [
+                    3000,
+                    1000
+                  ]
+                ],
+                "tolerance": 0.25
+              }
+            ]
+          }
+        },
+        {
+          "name": "two-plus-two-lines-and-unique-ids",
+          "ok": true,
+          "detail": {
+            "lines": 4,
+            "allocationCalls": [
+              "00000000-0000-4000-8000-000000000001",
+              "00000000-0000-4000-8000-000000000002",
+              "00000000-0000-4000-8000-000000000003",
+              "00000000-0000-4000-8000-000000000004"
+            ]
+          }
+        },
+        {
+          "name": "reload-retains-import-and-curves",
+          "ok": true,
+          "detail": [
+            "fixture-line-a",
+            "fixture-line-b",
+            "geojson-00000000-0000-4000-8000-000000000003",
+            "geojson-00000000-0000-4000-8000-000000000004"
+          ]
+        },
+        {
+          "name": "no-page-overflow",
+          "ok": true,
+          "detail": 1280
+        },
+        {
+          "name": "no-browser-errors",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "look-only-phone",
+          "ok": true,
+          "detail": "X-Ray workspace\n\nProject is currently open in another window (Read-Only Mode)\n\nEditing tools stay closed in this window.\n\nTake Over Session\nRetry"
+        },
+        {
+          "name": "look-only-tablet",
+          "ok": true,
+          "detail": "X-Ray workspace\n\nProject is currently open in another window (Read-Only Mode)\n\nEditing tools stay closed in this window.\n\nTake Over Session\nRetry"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "steps": [
+        {
+          "name": "fixture-restored-through-file-picker",
+          "ok": true,
+          "detail": {
+            "lines": 2,
+            "poly": 1,
+            "spline": 1
+          }
+        },
+        {
+          "name": "panel-discloses-curve-export-omissions",
+          "ok": true,
+          "detail": "GeoJSON reference lines\n\nX-Ray plans use local millimetres and have no location. This profile treats plan +X as east and +Y as north. Enter a known WGS84 longitude and latitude anchor for the local origin before export. Import accepts this anchored profile and adds its lines to the current design; it does not replace it.\n\nOnly straight reference lines are exported. Polylines and splines are not exported.\n\nAnchor longitude (degrees)\nAnchor latitude (degrees)\n\nOn import, the file anchor maps to this X/Y point in the current project. Geometry is not rotated:\n\nTarget origin X (mm)\nTarget origin Y (mm)\nExport GeoJSON\nImport X-Ray GeoJSON\n\nImports require the X-Ray profile, its explicit anchor, and use the target origin above. General GIS features, rotated plan axes, point clouds, LAS and E57 are not included in this exchange."
+        },
+        {
+          "name": "download-contains-only-two-reference-lines",
+          "ok": true,
+          "detail": {
+            "count": 2,
+            "ids": [
+              "fixture-line-a",
+              "fixture-line-b"
+            ]
+          }
+        },
+        {
+          "name": "download-retains-explicit-anchor",
+          "ok": true,
+          "detail": {
+            "longitude": 151.2,
+            "latitude": -33.86
+          }
+        },
+        {
+          "name": "collision-safe-import-is-previewed",
+          "ok": true,
+          "detail": "X-RAY WORKSPACE\nReview design change\nClose\n\nAdd 2 GeoJSON reference lines to the current design? Existing project content will be kept.\n\nCancel change\nConfirm design change"
+        },
+        {
+          "name": "preview-does-not-save",
+          "ok": true,
+          "detail": "byte identical"
+        },
+        {
+          "name": "skips-both-occupied-curve-ids",
+          "ok": true,
+          "detail": [
+            "geojson-00000000-0000-4000-8000-000000000003",
+            "geojson-00000000-0000-4000-8000-000000000004"
+          ]
+        },
+        {
+          "name": "existing-curves-unchanged",
+          "ok": true,
+          "detail": {
+            "poly": [
+              {
+                "id": "geojson-00000000-0000-4000-8000-000000000001",
+                "revision": 1,
+                "levelId": "1a0c06a9-fd42-4b84-8180-d0b58489b201",
+                "points": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    1000,
+                    0
+                  ]
+                ],
+                "closed": false
+              }
+            ],
+            "spline": [
+              {
+                "id": "geojson-00000000-0000-4000-8000-000000000002",
+                "revision": 1,
+                "levelId": "1a0c06a9-fd42-4b84-8180-d0b58489b201",
+                "controlPoints": [
+                  [
+                    0,
+                    1000
+                  ],
+                  [
+                    1000,
+                    2000
+                  ],
+                  [
+                    2000,
+                    2000
+                  ],
+                  [
+                    3000,
+                    1000
+                  ]
+                ],
+                "tolerance": 0.25
+              }
+            ]
+          }
+        },
+        {
+          "name": "two-plus-two-lines-and-unique-ids",
+          "ok": true,
+          "detail": {
+            "lines": 4,
+            "allocationCalls": [
+              "00000000-0000-4000-8000-000000000001",
+              "00000000-0000-4000-8000-000000000002",
+              "00000000-0000-4000-8000-000000000003",
+              "00000000-0000-4000-8000-000000000004"
+            ]
+          }
+        },
+        {
+          "name": "reload-retains-import-and-curves",
+          "ok": true,
+          "detail": [
+            "fixture-line-a",
+            "fixture-line-b",
+            "geojson-00000000-0000-4000-8000-000000000003",
+            "geojson-00000000-0000-4000-8000-000000000004"
+          ]
+        },
+        {
+          "name": "no-page-overflow",
+          "ok": true,
+          "detail": 834
+        },
+        {
+          "name": "no-browser-errors",
+          "ok": true,
+          "detail": []
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-31T09:37:42.519Z"
+}
