@@ -94,3 +94,14 @@ test("the label is kept as typed apart from the blank space at its ends", () => 
   const { p, a, b } = twoSheets();
   assert.equal(referenceToView(p, { fromSheetId: b.id, label: "  See detail 3  " }, a.id, "default-plan", nid, AT).reference.label, "See detail 3");
 });
+
+test("the design returned is a copy of the one given, and the reference returned is the one just made when others already exist", () => {
+  const { p, a, b } = twoSheets();
+  const first = referenceToView(p, { fromSheetId: b.id, label: "Detail 1" }, a.id, "default-plan", nid, AT);
+  first.project.levels[0]!.name = "Changed in the copy";
+  assert.notEqual(p.levels[0]!.name, "Changed in the copy", "changing what was returned does not change the design given");
+  const second = referenceToView(first.project, { fromSheetId: b.id, label: "Detail 2" }, a.id, "default-plan", nid, AT);
+  assert.equal(second.reference.label, "Detail 2", "the reference returned is the new one, not the first");
+  assert.deepEqual(refs(second.project).map((r) => r.label), ["Detail 1", "Detail 2"]);
+  assert.equal(refs(second.project)[1]!.id, second.reference.id);
+});

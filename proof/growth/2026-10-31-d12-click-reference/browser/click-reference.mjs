@@ -32,6 +32,7 @@ const BREAKS = [
   { file: A + "ArchitectSheets.tsx", from: "onPlacing={(id) => { setPlacing(id); if (id) setPicking(null); }}", to: "onPlacing={setPlacing}", what: "arming a callout placement leaves picking armed" },
   { file: A + "ArchitectSheets.tsx", from: "setPicking(pick); if (pick) setPlacing(null);", to: "setPicking(pick);", what: "arming picking leaves a callout placement armed" },
   { file: A + "SheetViewPicker.tsx", from: "<button type=\"button\" onClick={() => onOpenSheet(madeFrom.id)}>", to: "<button type=\"button\" onClick={() => undefined}>", what: "the button that opens the sheet the reference is made from does nothing" },
+  { file: A + "sheetViewPicker.css", from: "stroke: #1f5fbf;\n  stroke-width: 0.6;", to: "stroke: none;\n  stroke-width: 0.6;", what: "the view is not outlined when the pointer is over it while picking" },
   { file: A + "sheetViewReference.ts", from: "while (used.has(`detail ${n}`)) n++;", to: "", what: "the label offered is always Detail 1" },
 ];
 
@@ -79,8 +80,14 @@ async function clickReference({ page, vp, check }) {
   // 2. Arm, look, cancel, arm again.
   await pickButton().click(); await page.waitForTimeout(400);
   check("Pick a view on the paper arms it: the button reads Cancel picking, a line says what to click, and the view on the paper is a button", /Cancel picking/.test(await pickButton().innerText()) && new RegExp(`Click a view on the paper to make Detail 1 from ${second.name} to it`).test(flat(await panel.innerText())) && (await pickable()) && (await view().getAttribute("role")) === "button", flat(await panel.innerText()).slice(0, 200));
+  await panel.scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
+  await shot(page, vp.name, "01-armed-panel.png", "the Reference a view panel armed: the button reads Cancel picking and a line says to click a view on the paper to make Detail 1 from the second sheet");
   await showView();
-  await shot(page, vp.name, "01-armed.png", "the sheets page with Pick a view on the paper armed: the panel says to click a view to make Detail 1 from the second sheet, and the plan view on the paper is outlined as a target when the pointer is over it");
+  const vb = await view().boundingBox();
+  await page.mouse.move(vb.x + vb.width / 2, vb.y + vb.height / 2); await page.waitForTimeout(400);
+  const outlined = await view().evaluate((g) => [...g.querySelectorAll(":scope > rect")].some((r) => getComputedStyle(r).stroke === "rgb(31, 95, 191)"));
+  check("while armed, the view is outlined in blue when the pointer is over it", outlined);
+  await shot(page, vp.name, "02-armed-view-outlined.png", "A-101's paper with picking armed and the pointer over the plan view: the view is outlined in blue, dashed, as the target a click will make a reference to");
   await pickButton().click(); await page.waitForTimeout(300);
   check("Cancel picking disarms it: the view is no longer a button", !(await pickable()) && /Pick a view on the paper/.test(await pickButton().innerText()));
   const noneYet = await stored();
@@ -93,7 +100,7 @@ async function clickReference({ page, vp, check }) {
   check("picking is over: the view is no longer a button, and the panel says what was made and that it is not placed", !(await pickable()) && new RegExp(`Detail 1 now points from ${second.name} to PLAN / Ground / 1:50 on ${first.name}\\. It is not placed on any paper yet`).test(flat(await panel.innerText())), flat(await panel.innerText()).slice(0, 260));
   check("the panel offers a button that opens the sheet it is made from", (await panel.getByRole("button", { name: `Open ${second.name} to place it`, exact: true }).count()) === 1);
   await panel.scrollIntoViewIfNeeded();
-  await shot(page, vp.name, "02-reference-made.png", "the panel after the click: Detail 1 now points from the second sheet to PLAN / Ground / 1:50 on A-101, not placed yet, with the button that opens the second sheet");
+  await shot(page, vp.name, "03-reference-made.png", "the panel after the click: Detail 1 now points from the second sheet to PLAN / Ground / 1:50 on A-101, not placed yet, with the button that opens the second sheet");
   const undone = await undoOnce();
   check("Undo names the change (a change of cross-sheet references) and one Undo takes the reference back, and the message goes with it", /^Undo: change cross-sheet references/.test(undone) && (await refs()).length === 0 && !(await panel.innerText()).includes("now points from"), { undone, refs: (await refs()).length });
 
@@ -113,7 +120,7 @@ async function clickReference({ page, vp, check }) {
   await page.locator("g[data-callout]").first().click(); await page.waitForTimeout(1200);
   check("clicking the bubble opens A-101 with the view outlined", (await stored()).sheetSet.activeId === first.id && (await page.locator("rect[data-reference-target]").count()) === 1);
   await showView();
-  await shot(page, vp.name, "03-opened-from-bubble.png", "A-101 opened from the bubble of the reference that was made by clicking its view: the plan view outlined in blue");
+  await shot(page, vp.name, "04-opened-from-bubble.png", "A-101 opened from the bubble of the reference that was made by clicking its view: the plan view outlined in blue");
 
   // 5. Keyboard, a typed label.
   await panel.scrollIntoViewIfNeeded();

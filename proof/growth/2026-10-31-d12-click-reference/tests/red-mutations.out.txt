@@ -1,0 +1,28 @@
+baseline: pass 8, fail 0
+RED  an archived sheet is offered as the sheet a reference is made from: 3 tests failing
+      - a reference can be made from any live sheet; an archived sheet is not offered
+      - the sheet a reference is made from by default is the first other live sheet, or the sheet itself when it is the only one
+      - a reference that cannot be made is refused in words: no sheet, an archived sheet, a view that is not on the sheet, no label, a label used on that shee
+RED  the label offered counts the references of every sheet: 1 tests failing
+      - the label of the next reference is Detail 1, Detail 2 and so on, the first not used on the sheet it is made from, whatever the case
+RED  the label offered is always Detail 1: 1 tests failing
+      - the label of the next reference is Detail 1, Detail 2 and so on, the first not used on the sheet it is made from, whatever the case
+RED  a label used in another case is not counted as used: 1 tests failing
+      - the label of the next reference is Detail 1, Detail 2 and so on, the first not used on the sheet it is made from, whatever the case
+RED  the sheet offered by default may be the sheet shown: 1 tests failing
+      - the sheet a reference is made from by default is the first other live sheet, or the sheet itself when it is the only one
+RED  the only sheet is not offered as the default: 1 tests failing
+      - the sheet a reference is made from by default is the first other live sheet, or the sheet itself when it is the only one
+RED  a reference can be made from a sheet that is not live or not there: 1 tests failing
+      - a reference that cannot be made is refused in words: no sheet, an archived sheet, a view that is not on the sheet, no label, a label used on that shee
+RED  a reference can be made to a view that is not on the sheet: 1 tests failing
+      - a reference that cannot be made is refused in words: no sheet, an archived sheet, a view that is not on the sheet, no label, a label used on that shee
+RED  the reference points at the whole sheet, not the view: 2 tests failing
+      - referenceToView makes a live reference from the chosen sheet to the view clicked, and the design given is not changed
+      - the view can be one that was added to the sheet, and a reference may be made from the sheet to a view on itself
+RED  the design returned shares its parts with the design given: 1 tests failing
+      - the design returned is a copy of the one given, and the reference returned is the one just made when others already exist
+RED  the reference returned is the first of the list, not the new one: 1 tests failing
+      - the design returned is a copy of the one given, and the reference returned is the one just made when others already exist
+restored: pass 8, fail 0
+all 11 mutations were caught
