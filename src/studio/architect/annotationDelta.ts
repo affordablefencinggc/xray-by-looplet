@@ -63,6 +63,11 @@ function fieldChange(field: string, a: Loose | undefined, b: Loose | undefined, 
       ? `${field}: ${x.length} → ${y.length} ${noun}`
       : `${field}: ${x.filter((point, index) => canonical(point) !== canonical(y[index])).length} of ${x.length} ${noun} moved`;
   }
+  // The text of a note: its lines are read as lines (a line break is told as " / "), not as an escape sequence.
+  if (field === 'text' && typeof x === 'string' && typeof y === 'string') {
+    const said = (value: string) => JSON.stringify(value.split('\n').join(' / '));
+    return x === y ? null : `text: ${said(x)} → ${said(y)}`;
+  }
   return canonical(x) === canonical(y) ? null : `${field}: ${a ? canonical(x) : 'absent'} → ${b ? canonical(y) : 'absent'}`;
 }
 

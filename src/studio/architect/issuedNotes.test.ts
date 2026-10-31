@@ -116,7 +116,7 @@ test("a revision delta reports the notes added, removed and changed between two 
   assert.deepEqual(itemsOf(report, "Note", "removed").map((i) => [i.id, i.changes]), [[`placedNotes:${NOTE_B}`, ['"Bin store", at 1000, 7000, 2.5 mm letters, with a leader']]]);
   const [changed] = itemsOf(report, "Note", "changed");
   assert.equal(changed.id, `placedNotes:${NOTE_A}`);
-  assert.deepEqual(changed.changes, ['text: "Fire-rated wall\\n60 min" → "Fire-rated wall\\n90 min"']);
+  assert.deepEqual(changed.changes, ['text: "Fire-rated wall / 60 min" → "Fire-rated wall / 90 min"'], "the lines of a note are read as lines, not as an escape sequence");
   assert.equal(report.summary.hasChanges, true);
   assert.deepEqual(report.annotations.unavailable, []);
 });
