@@ -9,6 +9,10 @@ Row: I-08 PDF, image and vector export (clipping, scale, fonts and transparency)
 - Expected-red run: the same harness with `--expect-red` printed `I-08 sheet PNG expected-red detected the injected encoder failure at desktop-1280x800, tablet-834x1112` (the harness injects a PNG encoding failure, so the page must show an error and download nothing). Output: `browser/i08-red.out.txt`, evidence `browser/i08-sheet-export-red.json`, captures in `runs-red/`.
 - Viewports: desktop 1280x800 and tablet 834x1112, headless Chromium, real pointer and keyboard events, synthetic demonstration design (Courtyard studio) only.
 
+## Stale-server correction (same day)
+
+My first run (the one whose numbers appear below) was started while an older dev server of mine from 2026-10-29 was still listening on port 8140; the fresh server I launched logged "Port 8140 is already in use" (C:/tmp/w48/dev8140.log), so that run may have been served by a stale module graph. I stopped both (identity checked by command line and port), started a fresh server (C:/tmp/w48/dev8140b.log shows it ready) and ran green and expected-red again: both PASS with the same results (only the random font-subset prefix in the PDF font names differs, QIELQE then OKJYFG). The committed evidence, captures and exported files are from the second, fresh-server run. The captures I opened were from the first run; the second run's captures are the same views of the same design.
+
 ## What I read myself
 
 - Captures opened: runs/desktop-1280x800/01-live-sheet-before-export.png, runs/tablet-834x1112/01-live-sheet-before-export.png, runs/tablet-834x1112/02-superseded-sheet-preview.png, and the exported sheet PNG runs/desktop-1280x800/files/superseded-sheet.png. The sheet screens show the A3 and 1:50 controls, Export vector PDF and Export sheet PNG, Plot styles and the PDF-limits disclosure; the exported PNG is an A3 landscape drawing (Studio and Workshop rooms, 9000 x 6000 dimensions, D01 and D02 door swings, W01, scale bar 0 to 5 m at 1:50, title block A-101 REV A) with a pale-red SUPERSEDED watermark across it. I did not open the red-run captures or the multi-view audit.
