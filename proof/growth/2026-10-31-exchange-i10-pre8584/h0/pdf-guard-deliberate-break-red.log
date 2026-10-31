@@ -1,0 +1,66 @@
+✔ Project B synchronously hides Project A review, issue, history, and busy values (1.682ms)
+✔ a deferred Project A issue PDF cannot download, record, notice, or error after Project B opens (0.3933ms)
+✔ a Project A revision change blocks a deferred vector export even while Project A remains active (0.279ms)
+✔ the matching project and revision can complete its own sheet export (0.3285ms)
+✔ ArchitectSheets scopes local state and rechecks each async issue and sheet export boundary (0.8042ms)
+✔ the prefilled Issue purpose is selected on focus, so typing replaces it instead of being added to it (0.2871ms)
+✖ an unready external reference refuses an issued sheet before any PDF or loss report is produced (16.3306ms)
+✖ a ready external reference still exports the issued PDF with its I-14 loss summary (8.3077ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 6
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1264.5568
+
+✖ failing tests:
+
+test at src\studio\architect\ArchitectSheets.scope.test.ts:211:1
+✖ an unready external reference refuses an issued sheet before any PDF or loss report is produced (16.3306ms)
+  AssertionError [ERR_ASSERTION]: readiness must finish before any PDF work
+  + actual - expected
+  
+    [
+  +   'callouts',
+  +   'loss report',
+  +   'PDF',
+  +   'loss summary'
+  -   'reference check'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-1/src/studio/architect/ArchitectSheets.scope.test.ts:225:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'callouts', 'loss report', 'PDF', 'loss summary' ],
+    expected: [ 'reference check' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\ArchitectSheets.scope.test.ts:231:1
+✖ a ready external reference still exports the issued PDF with its I-14 loss summary (8.3077ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  -   'reference check',
+      'callouts',
+      'loss report',
+      'PDF',
+      'loss summary'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-1/src/studio/architect/ArchitectSheets.scope.test.ts:247:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'callouts', 'loss report', 'PDF', 'loss summary' ],
+    expected: [ 'reference check', 'callouts', 'loss report', 'PDF', 'loss summary' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

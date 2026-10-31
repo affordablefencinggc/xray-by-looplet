@@ -188,3 +188,61 @@ test("ArchitectSheets scopes local state and rechecks each async issue and sheet
 test("the prefilled Issue purpose is selected on focus, so typing replaces it instead of being added to it", () => {
   assert.match(source, /className="arch-issue-purpose-input"[^>]*value=\{issuePurpose\}[^>]*onFocus=\{event => event\.currentTarget\.select\(\)\}/s);
 });
+
+// Execute the actual sheet-export producer with controlled I/O, so the combined
+// I-10 readiness guard and I-14 issued-report behavior are exercised together.
+function issuedPdfProducer(bindings: Record<string, unknown>): () => Promise<{ bytes: Uint8Array; filename: string; summary?: string }> {
+  let producer: ts.ArrowFunction | undefined;
+  function visit(node: ts.Node) {
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === "exportArchitectSheetsInScope") {
+      const candidate = node.arguments[2];
+      if (candidate && ts.isArrowFunction(candidate) && candidate.getText(sourceFile).includes("exportIssuedDrawingPdf")) producer = candidate;
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(sourceFile);
+  assert.ok(producer, "the sheets export has an issued PDF producer");
+  const compiled = ts.transpileModule(`(${producer.getText(sourceFile)})`, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
+  }).outputText;
+  return new Function(...Object.keys(bindings), `return ${compiled}`)(...Object.values(bindings));
+}
+
+test("an unready external reference refuses an issued sheet before any PDF or loss report is produced", async () => {
+  const events: string[] = [];
+  let rejectReadiness!: (reason: Error) => void;
+  const readiness = new Promise<void>((_resolve, reject) => { rejectReadiness = reject; });
+  const produce = issuedPdfProducer({
+    projectSnapshot: projectA, issueSnapshot: { id: "synthetic-issued-revision" }, sheetId: "synthetic-sheet",
+    assertArchitectExternalReferencesReady: async () => { events.push("reference check"); await readiness; },
+    issuedCallouts: () => { events.push("callouts"); return []; },
+    issuedDrawingPdfReport: () => { events.push("loss report"); return {}; },
+    exportIssuedDrawingPdf: async () => { events.push("PDF"); return { bytes: new Uint8Array([37, 80, 68, 70]), filename: "issued.pdf" }; },
+    lossSummary: () => { events.push("loss summary"); return "synthetic scope"; },
+  });
+  const pending = produce();
+  await nextTurn();
+  assert.deepEqual(events, ["reference check"], "readiness must finish before any PDF work");
+  rejectReadiness(new Error("Referenced file is missing; relink it before exporting."));
+  await assert.rejects(pending, /Referenced file is missing/);
+  assert.deepEqual(events, ["reference check"]);
+});
+
+test("a ready external reference still exports the issued PDF with its I-14 loss summary", async () => {
+  const events: string[] = [];
+  const report = { kind: "issued-pdf", synthetic: true };
+  const bytes = new Uint8Array([37, 80, 68, 70]);
+  const produce = issuedPdfProducer({
+    projectSnapshot: projectA, issueSnapshot: { id: "synthetic-issued-revision" }, sheetId: "synthetic-sheet",
+    assertArchitectExternalReferencesReady: async (project: Project) => { assert.equal(project, projectA); events.push("reference check"); },
+    issuedCallouts: () => { events.push("callouts"); return []; },
+    issuedDrawingPdfReport: () => { events.push("loss report"); return report; },
+    exportIssuedDrawingPdf: async () => { events.push("PDF"); return { bytes, filename: "issued.pdf" }; },
+    lossSummary: (actual: unknown) => { assert.equal(actual, report); events.push("loss summary"); return "Some supplied objects are not carried by this PDF."; },
+  });
+  const result = await produce();
+  assert.equal(result.bytes, bytes);
+  assert.equal(result.filename, "issued.pdf");
+  assert.equal(result.summary, "Exported issued.pdf. Some supplied objects are not carried by this PDF.");
+  assert.deepEqual(events, ["reference check", "callouts", "loss report", "PDF", "loss summary"]);
+});

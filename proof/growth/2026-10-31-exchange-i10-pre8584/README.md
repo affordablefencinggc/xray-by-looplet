@@ -1,0 +1,5 @@
+# Superseded I-10 proof before integration 8584a22a5
+
+Code tested: 54c6df062feee0729039848cb7d356c185845435. This is a WIP historical checkpoint, not the Order 2 delivery. The chief requested integration 8584a22a5 at 17:08 after this run had started. All gates passed (source 5834 pass, 1 skip, 0 fail; tsc 0; build 0 under hard CPU cap 20%; planning 34/34). I-10 passed 36 checks; expected-red failed the intended stale check at all three sizes and restored bytes. C-03, C-04, C-05, both C-06 harnesses and C-09 completed. C-10 was interrupted for the integration update; later row harnesses had not started. No incomplete row is claimed passed. All 75 captures were individually opened and filed in the library. Historical paths inside the logs retain their original identities. Red-first producer tests and byte-restoration evidence are preserved in h0/.
+
+Only the verified task-owned runner PID 136588 and its descendants were stopped; the dev server remains for the final run. No source changes were left by this stop. Final proof will be in ../2026-10-31-exchange-i10-combined/ and ../2026-10-31-i10-reprove-<ROW>/.

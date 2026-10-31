@@ -38,6 +38,7 @@ import { referenceStatus } from "./sheetReferenceRules";
 import { lossSummary, pdfReport } from "./conversionReport";
 import { issueSetPdfReport, issuedDrawingPdfReport } from "./issuedConversionReport";
 import { ConversionReportDetails } from "./ConversionReportDetails";
+import { assertArchitectExternalReferencesReady } from "./externalReferences.ts";
 import { renderSheetPng, sheetImagePixelSize } from "./sheetImageExport.ts";
 
 type ArchitectSheetsScope = { projectId: string; revision: number; generation: number };
@@ -378,6 +379,7 @@ export function ArchitectSheets({
           scope,
           operationIsCurrent,
           async () => {
+            await assertArchitectExternalReferencesReady(projectSnapshot);
             if (issueSnapshot && sheetId) {
               const callouts = issuedCallouts(issueSnapshot, sheetId, projectSnapshot);
               const report = issuedDrawingPdfReport(issueSnapshot, sheetId, callouts);
@@ -586,7 +588,8 @@ export function ArchitectSheets({
                       await exportArchitectSheetsInScope(
                         scope,
                         operationIsCurrent,
-                        () => {
+                        async () => {
+                          await assertArchitectExternalReferencesReady(projectSnapshot);
                           const saved = savedCalloutData(projectSnapshot);
                           calloutProblem = saved.problem;
                           const report = issueSetPdfReport(reviewSnapshot, issuedAt, saved);
