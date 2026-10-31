@@ -1,0 +1,31 @@
+✖ imported reference ids avoid existing polyline and spline ids without changing either curve (12.6244ms)
+✔ the GeoJSON reference-line profile omits polylines and splines from its exported features (0.9248ms)
+✔ exports RFC 7946 WGS84 LineString features and declares the millimetre anchor in foreign metadata (0.3596ms)
+✔ imports its anchored features as additive reference lines and reverses the WGS84 local transform (0.6725ms)
+✔ maps the file anchor to the chosen target project origin (0.6234ms)
+✔ rejects an unanchored or differently profiled GeoJSON collection instead of guessing its local transform (1.2337ms)
+✔ refuses invalid anchors, malformed coordinates, and local coordinates outside the model limit (0.8185ms)
+✔ rejects an over-limit GeoJSON text before parsing it (0.1313ms)
+✔ the browser exchange checks the GeoJSON file byte limit before reading file text (0.4277ms)
+✔ rejects export when no authored reference line exists and caps features at the project limit (11.5478ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 999.0331
+
+✖ failing tests:
+
+test at src\studio\architect\geoJsonExchange.test.ts:7:1
+✖ imported reference ids avoid existing polyline and spline ids without changing either curve (12.6244ms)
+  Error: Duplicate physical identity.
+      at validateProject (file:///C:/repos/xray-engine-codex-1/src/studio/architect/model.ts:308:32)
+      at importReferenceGeoJson (file:///C:/repos/xray-engine-codex-1/src/studio/architect/geoJsonExchange.ts:172:21)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-1/src/studio/architect/geoJsonExchange.test.ts:16:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)

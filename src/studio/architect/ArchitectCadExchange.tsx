@@ -12,6 +12,8 @@ import { ImportPreviewFigure } from "./ImportPreviewFigure";
 import { exportReferenceGeoJson, importReferenceGeoJson, type GeoJsonAnchor } from "./geoJsonExchange";
 import { GeoJsonExchangeControls } from "./GeoJsonExchangeControls";
 import { exportLandXml, importLandXml } from "./landXmlExchange.ts";
+import { ArchitectExternalReferences } from "./ArchitectExternalReferences.tsx";
+import { assertArchitectExternalReferencesReady } from "./externalReferences.ts";
 
 /** I-14: after an export, the notice names every loss the report detected and points at the full list. */
 const afterExport = (file: string, summary: string) => `Exported ${file}. ${summary} The full list is under What each export keeps and does not carry.`;
@@ -92,11 +94,13 @@ export function ArchitectCadExchange({
   project,
   confirm,
   onImport,
+  onProjectChange,
   onError,
 }: {
   project: ArchitectProject;
   confirm: (message: string, detail?: ReactNode) => Promise<boolean>;
   onImport: (result: ImportResult) => void;
+  onProjectChange: (project: ArchitectProject) => boolean;
   onError: (message: string) => void;
 }) {
   const [status, setStatus] = useState<CadStatus>({ available: false });
@@ -227,6 +231,8 @@ export function ArchitectCadExchange({
     const snapshot = project;
     void run(snapshot, async (signal, scope) => {
       assertOperationCurrent(scope, signal);
+      await assertArchitectExternalReferencesReady(snapshot);
+      assertOperationCurrent(scope, signal);
       const geoJson = exportReferenceGeoJson(snapshot, anchor);
       assertOperationCurrent(scope, signal);
       download(geoJson, "architect-reference-lines.geojson", "application/geo+json");
@@ -312,7 +318,11 @@ export function ArchitectCadExchange({
             const delivered = await exportArchitectCadInScope(
               scope,
               (candidate) => !signal.aborted && operationIsCurrent(candidate),
-              () => exportDxf(project),
+              async () => {
+                await assertArchitectExternalReferencesReady(project);
+                assertOperationCurrent(scope, signal);
+                return exportDxf(project);
+              },
               (dxf) => {
                 download(dxf, "architect-design.dxf", "application/dxf");
                 logExport("architect-dxf", project.id, "architect-design.dxf", project.revision, dxf);
@@ -337,6 +347,8 @@ export function ArchitectCadExchange({
               scope,
               (candidate) => !signal.aborted && operationIsCurrent(candidate),
               async () => {
+                await assertArchitectExternalReferencesReady(project);
+                assertOperationCurrent(scope, signal);
                 const dxf = await exportDxf(project);
                 assertOperationCurrent(scope, signal);
                 const result = await convertCad("to-dwg", new TextEncoder().encode(dxf), signal);
@@ -437,20 +449,18 @@ export function ArchitectCadExchange({
       </label>
       <button
         disabled={busy}
-        onClick={() => {
-          const scope = createArchitectCadExchangeScope(project, operationGeneration.current);
-          if (!operationIsCurrent(scope)) return;
-          try {
+        onClick={() =>
+          void run(project, async (signal, scope) => {
+            assertOperationCurrent(scope, signal);
+            await assertArchitectExternalReferencesReady(project);
+            assertOperationCurrent(scope, signal);
             const ifc = exportIfc(project);
-            if (operationIsCurrent(scope)) {
-              download(ifc, "architect-design.ifc", "application/x-step");
-              logExport("architect-ifc", project.id, "architect-design.ifc", project.revision, ifc);
-              writeNotice(scope, afterExport("architect-design.ifc", lossSummary(ifcReport(project))));
-            }
-          } catch (error) {
-            reportError(scope, error);
-          }
-        }}
+            if (!operationIsCurrent(scope)) return;
+            download(ifc, "architect-design.ifc", "application/x-step");
+            logExport("architect-ifc", project.id, "architect-design.ifc", project.revision, ifc);
+            writeNotice(scope, afterExport("architect-design.ifc", lossSummary(ifcReport(project))));
+          }, "Preparing IFC…")
+        }
       >
         Export IFC
       </button>
@@ -483,6 +493,12 @@ export function ArchitectCadExchange({
           </label>
         </div>
       </details>
+      <ArchitectExternalReferences
+        project={project}
+        onProjectChange={onProjectChange}
+        confirm={(message) => confirm(message)}
+        onError={onError}
+      />
       {busy && (
         <>
           <span role="status">{busyLabel}</span>

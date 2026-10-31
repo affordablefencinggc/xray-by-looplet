@@ -1,0 +1,581 @@
+{
+  "schema": "xray.d13.issue-sets/v1",
+  "baseUrl": "http://127.0.0.1:8136/",
+  "startedAt": "2026-10-31T07:36:11.555Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "d2e463d607242f4c9e797b65862ba396ebc6703a",
+    "srcChanges": ""
+  },
+  "purpose": "For tender",
+  "input": "Playwright locator clicks and typing (CDP input, pointerType mouse); the issued PDF is read with pdfjs-dist",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "managed-order",
+          "pass": true,
+          "rows": [
+            "A-101 · A-101A3 · 1:50 · 1 viewports",
+            "S-003 · Drawing sheet 3A3 · 1:50 · 1 viewports",
+            "S-002 · Drawing sheet 2A3 · 1:50 · 1 viewports"
+          ]
+        },
+        {
+          "id": "review-in-managed-order",
+          "pass": true,
+          "reviewed": [
+            "A-101 · A-101",
+            "S-002 · Drawing sheet 2"
+          ],
+          "clickOrder": [
+            "S-002",
+            "A-101"
+          ],
+          "text": "Issue 2 sheets? Purpose: For tender. Design revision A, model revision 5. Sheets print in this order: No professional sign-off will be recorded: no checker or limitations were declared. A-101 · A-101 A3 · 1:50 · 1 viewports S-002 · Drawing sheet 2 A3 · 1:50 · 1 viewports What the issue PDF keeps and"
+        },
+        {
+          "id": "stale-review-refused",
+          "pass": true,
+          "alert": "The design changed after this review. Review the issue again before exporting."
+        },
+        {
+          "id": "issued-pdf",
+          "pass": true,
+          "file": "Courtyard studio demonstration REV A 2026-10-31.pdf",
+          "pdfSha256": "151009fdf42c1b97c2252e072fc5fe4c73b9f5cd3b2fa1b1d5f763b01be9b393",
+          "pages": [
+            {
+              "size": [
+                595,
+                842
+              ],
+              "text": "DRAWING ISSUE REGISTER Courtyard studio / demonstration Purpose: For tender Design revision A / model revision 7 / issued 2026-10-31T07:36:19.456Z 2 drawing sheets in this issue This issue requires design review. Print a"
+            },
+            {
+              "size": [
+                1191,
+                842
+              ],
+              "text": "Ground slab D01 W01 D02 STUDIO 34.31 m² | P 23.43 m CL 2.700 m WORKSHOP 16.79 m² | P 17.43 m CL 2.700 m 9000 6000 9000 6000 A B 1 2 A A PLAN / Ground / 1:50 Courtyard studio / demonstration Project address not specified "
+            },
+            {
+              "size": [
+                1191,
+                842
+              ],
+              "text": "Ground slab D01 W01 D02 STUDIO 34.31 m² | P 23.43 m CL 2.700 m WORKSHOP 16.79 m² | P 17.43 m CL 2.700 m 9000 6000 9000 6000 A B 1 2 A A PLAN / Ground / 1:50 Courtyard studio / demonstration Project address not specified "
+            }
+          ],
+          "purpose": "For tender"
+        },
+        {
+          "id": "issue-recorded-and-persisted",
+          "pass": true,
+          "recorded": [
+            {
+              "purpose": "For tender",
+              "rev": "A",
+              "sheets": [
+                "A-101|A-101",
+                "S-002|Drawing sheet 2"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "earlier-issue-reexported",
+          "pass": true,
+          "secondIssue": {
+            "purpose": "For construction",
+            "revision": "B",
+            "sheets": [
+              "A-101"
+            ],
+            "checker": "QA synthetic checker",
+            "limitations": "Synthetic geometry check only; not structural, services, fire or code compliance. Synthetic geometry check only; not structural, services, fire or code compliance. Synthetic geometry check only; not structural, services, fire or code compliance. Synthetic geometry check only; not structural, services, fire or code compliance. Synthetic geometry check only; not structural, services, fire or code compliance. Synthetic geometry check only; not structural, services, fire or code",
+            "file": "Courtyard studio demonstration REV B 2026-10-31.pdf",
+            "pdfSha256": "199ba306d8c406c26e5208ace4dc69e1c4bd488cb6fb70fbefd765b5ff3d087e",
+            "pages": [
+              {
+                "size": [
+                  595,
+                  842
+                ],
+                "text": "DRAWING ISSUE REGISTER Courtyard studio / demonstration Purpose: For construction Design revision B / model revision 9 / issued 2026-10-31T07:36:37.607Z 1 drawing sheet in this issue This issue requires design review. Print at 100%, without fit-to-page. No. Sh"
+              },
+              {
+                "size": [
+                  1191,
+                  842
+                ],
+                "text": "Ground slab D01 W01 D02 STUDIO 34.31 m² | P 23.43 m CL 2.700 m WORKSHOP 16.79 m² | P 17.43 m CL 2.700 m 9000 6000 9000 6000 A B 1 2 A A PLAN / Ground / 1:50 Courtyard studio / demonstration Project address not specified DESIGN REVIEW / not for construction A-1"
+              }
+            ]
+          },
+          "revA": {
+            "banner": "SUPERSEDED REVISION Rev A (\"For tender\") was superseded by Rev B on 2026-10-31. Return to live design",
+            "file": "xray-A-101-rev-A-2026-10-31-superseded.pdf",
+            "pdfSha256": "aa7d696efc3c22707b0acbdc51391e34dc49cbeed588a0a2081f818b866df76f",
+            "pageMm": [
+              420,
+              297
+            ],
+            "frameMm": {
+              "left": 8,
+              "bottom": 8,
+              "right": 412,
+              "top": 289
+            },
+            "stamp": "SUPERSEDED | Rev A | issued 2026-10-31 | Recreated from saved issue",
+            "signOff": {
+              "text": "No professional sign-off recorded for this issue",
+              "xMm": 12,
+              "baselineMm": 10,
+              "endMm": 63.73,
+              "clearAboveFrameMm": 2
+            },
+            "scaleLabel": {
+              "text": "0 5 m / 1:50",
+              "xMm": 306,
+              "baselineMm": 10
+            },
+            "replacement": {
+              "text": "Superseded by Rev B on 2026-10-31",
+              "baselineMm": 4
+            },
+            "fonts": [
+              "RBCTNU+LiberationSans-Bold",
+              "SSUNZD+LiberationSans"
+            ],
+            "render": {
+              "file": "runs/desktop-1280x800/07-rev-a-pdf-bottom.png",
+              "label": "Bottom 50 mm of the re-exported Rev A sheet: the sign-off line above the frame, the replacement line below it",
+              "bytes": 75763,
+              "sha256": "c54bc104adccc8b259f1e204216820a1fc2541860efdd7bbe990c93c1e2f6f24",
+              "width": 3572,
+              "height": 426
+            }
+          },
+          "revB": {
+            "banner": "HISTORICAL ISSUE Viewing issued drawing for Rev B (\"For construction\") issued on 2026-10-31. Return to live design",
+            "file": "xray-A-101-rev-B-2026-10-31-issued.pdf",
+            "pdfSha256": "f1b725cc843a39abfe90d1ddafb0fbf98bc9dddd9956446e9dc519a324a93f8c",
+            "pageMm": [
+              420,
+              297
+            ],
+            "frameMm": {
+              "left": 8,
+              "bottom": 8,
+              "right": 412,
+              "top": 289
+            },
+            "stamp": "HISTORICAL ISSUE | Rev B | issued 2026-10-31 | Recreated from saved issue",
+            "signOff": {
+              "text": "Checked by QA synthetic checker (typed, not verified) | Limits: Synthetic geometry check only; not structural, services, fire or code compliance. Synthetic geometry check only; not structural, services, fire or code compliance. Synthetic geometry check only; n...",
+              "xMm": 12,
+              "baselineMm": 10,
+              "endMm": 296.81,
+              "clearAboveFrameMm": 2
+            },
+            "scaleLabel": {
+              "text": "0 5 m / 1:50",
+              "xMm": 306,
+              "baselineMm": 10
+            },
+            "replacement": null,
+            "fonts": [
+              "JMPREK+LiberationSans",
+              "OOCWDD+LiberationSans-Bold"
+            ],
+            "render": {
+              "file": "runs/desktop-1280x800/09-rev-b-pdf-bottom.png",
+              "label": "Bottom 50 mm of the re-exported Rev B sheet: the typed sign-off, shortened, above the frame and before the scale bar",
+              "bytes": 101523,
+              "sha256": "693921c23a3c495a056eb6062f7234af51779076be1e59ea239c3c34cd1d0695",
+              "width": 3572,
+              "height": 426
+            }
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-managed-order.png",
+          "label": "Issue panel lists the three sheets in managed order A-101, S-003, S-002",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 65949,
+          "sha256": "b9c6881d0cae510109e748ae74f37b0d7bacec4e0f91bb6b8307102185b1fcf8",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-review.png",
+          "label": "The review lists the two ticked sheets in managed order (A-101 then S-002), not the click order, with the purpose",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 64636,
+          "sha256": "beb3fb5b7b9edce3945c9d64afc4dd69f7537922f21d22b45345a360138a24d9",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-stale-review.png",
+          "label": "After a design edit the review says it is stale and the issue button is disabled",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 63696,
+          "sha256": "2c3d534e342672a6efe3461725b3623354b94a99a2b90084d0f688415ae9ffdb",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-issued.png",
+          "label": "Issued: status line says 2 sheets with an issue register",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 66007,
+          "sha256": "d677d420f5dbac344a1f912d566420a601c04274333b865592aa0f14bc7417b9",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/05-after-reload.png",
+          "label": "After reload the issue is still in the revision history",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 73217,
+          "sha256": "a573e9161c80b05ad488e2d35057ab32dc2d3526947c5bdda9ee0261286f44d5",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/06-earlier-issue-open.png",
+          "label": "Rev A's A-101 opened from the revision history: superseded by Rev B, Export issued PDF",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 82419,
+          "sha256": "e0d4716e0f9f3614c1d8ca6cf31b0797f84583b9bbda147bca6f5090149e58a3",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/08-rev-b-open.png",
+          "label": "Rev B's A-101 opened from the revision history: historical issue, Export issued PDF",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 66253,
+          "sha256": "4dd6e993d811b7d40a92c4f7a54277108ed3040ab6b31ac7f28e17ae0eedf786",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "managed-order",
+          "pass": true,
+          "rows": [
+            "A-101 · A-101A3 · 1:50 · 1 viewports",
+            "S-003 · Drawing sheet 3A3 · 1:50 · 1 viewports",
+            "S-002 · Drawing sheet 2A3 · 1:50 · 1 viewports"
+          ]
+        },
+        {
+          "id": "review-in-managed-order",
+          "pass": true,
+          "reviewed": [
+            "A-101 · A-101",
+            "S-002 · Drawing sheet 2"
+          ],
+          "clickOrder": [
+            "S-002",
+            "A-101"
+          ],
+          "text": "Issue 2 sheets? Purpose: For tender. Design revision A, model revision 5. Sheets print in this order: No professional sign-off will be recorded: no checker or limitations were declared. A-101 · A-101 A3 · 1:50 · 1 viewports S-002 · Drawing sheet 2 A3 · 1:50 · 1 viewports What the issue PDF keeps and"
+        },
+        {
+          "id": "stale-review-refused",
+          "pass": true,
+          "alert": "The design changed after this review. Review the issue again before exporting."
+        },
+        {
+          "id": "issued-pdf",
+          "pass": true,
+          "file": "Courtyard studio demonstration REV A 2026-10-31.pdf",
+          "pdfSha256": "45cce593d1acc9d43cb00494dea238a1d3cf09722e169c0b3fed20a342d91379",
+          "pages": [
+            {
+              "size": [
+                595,
+                842
+              ],
+              "text": "DRAWING ISSUE REGISTER Courtyard studio / demonstration Purpose: For tender Design revision A / model revision 7 / issued 2026-10-31T07:36:49.972Z 2 drawing sheets in this issue This issue requires design review. Print a"
+            },
+            {
+              "size": [
+                1191,
+                842
+              ],
+              "text": "Ground slab D01 W01 D02 STUDIO 34.31 m² | P 23.43 m CL 2.700 m WORKSHOP 16.79 m² | P 17.43 m CL 2.700 m 9000 6000 9000 6000 A B 1 2 A A PLAN / Ground / 1:50 Courtyard studio / demonstration Project address not specified "
+            },
+            {
+              "size": [
+                1191,
+                842
+              ],
+              "text": "Ground slab D01 W01 D02 STUDIO 34.31 m² | P 23.43 m CL 2.700 m WORKSHOP 16.79 m² | P 17.43 m CL 2.700 m 9000 6000 9000 6000 A B 1 2 A A PLAN / Ground / 1:50 Courtyard studio / demonstration Project address not specified "
+            }
+          ],
+          "purpose": "For tender"
+        },
+        {
+          "id": "issue-recorded-and-persisted",
+          "pass": true,
+          "recorded": [
+            {
+              "purpose": "For tender",
+              "rev": "A",
+              "sheets": [
+                "A-101|A-101",
+                "S-002|Drawing sheet 2"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "earlier-issue-reexported",
+          "pass": true,
+          "secondIssue": {
+            "purpose": "For construction",
+            "revision": "B",
+            "sheets": [
+              "A-101"
+            ],
+            "checker": "QA synthetic checker",
+            "limitations": "Synthetic geometry check only; not structural, services, fire or code compliance. Synthetic geometry check only; not structural, services, fire or code compliance. Synthetic geometry check only; not structural, services, fire or code compliance. Synthetic geometry check only; not structural, services, fire or code compliance. Synthetic geometry check only; not structural, services, fire or code compliance. Synthetic geometry check only; not structural, services, fire or code",
+            "file": "Courtyard studio demonstration REV B 2026-10-31.pdf",
+            "pdfSha256": "28ff34d4aa9e27d40c981468062986b68f21c3889f5d29f88e1573d5f3cb1eff",
+            "pages": [
+              {
+                "size": [
+                  595,
+                  842
+                ],
+                "text": "DRAWING ISSUE REGISTER Courtyard studio / demonstration Purpose: For construction Design revision B / model revision 9 / issued 2026-10-31T07:37:14.880Z 1 drawing sheet in this issue This issue requires design review. Print at 100%, without fit-to-page. No. Sh"
+              },
+              {
+                "size": [
+                  1191,
+                  842
+                ],
+                "text": "Ground slab D01 W01 D02 STUDIO 34.31 m² | P 23.43 m CL 2.700 m WORKSHOP 16.79 m² | P 17.43 m CL 2.700 m 9000 6000 9000 6000 A B 1 2 A A PLAN / Ground / 1:50 Courtyard studio / demonstration Project address not specified DESIGN REVIEW / not for construction A-1"
+              }
+            ]
+          },
+          "revA": {
+            "banner": "SUPERSEDED REVISION Rev A (\"For tender\") was superseded by Rev B on 2026-10-31. Return to live design",
+            "file": "xray-A-101-rev-A-2026-10-31-superseded.pdf",
+            "pdfSha256": "448fdccf1f5ba2f308800b0af8feec12449e3da434381e29b9eb2139a9da838d",
+            "pageMm": [
+              420,
+              297
+            ],
+            "frameMm": {
+              "left": 8,
+              "bottom": 8,
+              "right": 412,
+              "top": 289
+            },
+            "stamp": "SUPERSEDED | Rev A | issued 2026-10-31 | Recreated from saved issue",
+            "signOff": {
+              "text": "No professional sign-off recorded for this issue",
+              "xMm": 12,
+              "baselineMm": 10,
+              "endMm": 63.73,
+              "clearAboveFrameMm": 2
+            },
+            "scaleLabel": {
+              "text": "0 5 m / 1:50",
+              "xMm": 306,
+              "baselineMm": 10
+            },
+            "replacement": {
+              "text": "Superseded by Rev B on 2026-10-31",
+              "baselineMm": 4
+            },
+            "fonts": [
+              "EJLMON+LiberationSans",
+              "WJATBA+LiberationSans-Bold"
+            ],
+            "render": {
+              "file": "runs/tablet-834x1112/07-rev-a-pdf-bottom.png",
+              "label": "Bottom 50 mm of the re-exported Rev A sheet: the sign-off line above the frame, the replacement line below it",
+              "bytes": 75763,
+              "sha256": "c54bc104adccc8b259f1e204216820a1fc2541860efdd7bbe990c93c1e2f6f24",
+              "width": 3572,
+              "height": 426
+            }
+          },
+          "revB": {
+            "banner": "HISTORICAL ISSUE Viewing issued drawing for Rev B (\"For construction\") issued on 2026-10-31. Return to live design",
+            "file": "xray-A-101-rev-B-2026-10-31-issued.pdf",
+            "pdfSha256": "284d23c8defa1aa7899987fc29bf5b5dbca0b4994201a47c0153f3e8736fa678",
+            "pageMm": [
+              420,
+              297
+            ],
+            "frameMm": {
+              "left": 8,
+              "bottom": 8,
+              "right": 412,
+              "top": 289
+            },
+            "stamp": "HISTORICAL ISSUE | Rev B | issued 2026-10-31 | Recreated from saved issue",
+            "signOff": {
+              "text": "Checked by QA synthetic checker (typed, not verified) | Limits: Synthetic geometry check only; not structural, services, fire or code compliance. Synthetic geometry check only; not structural, services, fire or code compliance. Synthetic geometry check only; n...",
+              "xMm": 12,
+              "baselineMm": 10,
+              "endMm": 296.81,
+              "clearAboveFrameMm": 2
+            },
+            "scaleLabel": {
+              "text": "0 5 m / 1:50",
+              "xMm": 306,
+              "baselineMm": 10
+            },
+            "replacement": null,
+            "fonts": [
+              "QXBLWV+LiberationSans-Bold",
+              "TYWODM+LiberationSans"
+            ],
+            "render": {
+              "file": "runs/tablet-834x1112/09-rev-b-pdf-bottom.png",
+              "label": "Bottom 50 mm of the re-exported Rev B sheet: the typed sign-off, shortened, above the frame and before the scale bar",
+              "bytes": 101523,
+              "sha256": "693921c23a3c495a056eb6062f7234af51779076be1e59ea239c3c34cd1d0695",
+              "width": 3572,
+              "height": 426
+            }
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-managed-order.png",
+          "label": "Issue panel lists the three sheets in managed order A-101, S-003, S-002",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 86102,
+          "sha256": "316551ac4e8895551854ba35eb8b81915d025f23956b7475bc6c7bdb6c539ca5",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-review.png",
+          "label": "The review lists the two ticked sheets in managed order (A-101 then S-002), not the click order, with the purpose",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 84798,
+          "sha256": "1215d5d676d957c908fe88c30899fd14ddc382d42c680b48babe7d6876cbdf05",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-stale-review.png",
+          "label": "After a design edit the review says it is stale and the issue button is disabled",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 87566,
+          "sha256": "ecb6107297e4e1d53997f5064b1d6568dd853277d08694891cf067d04b94ebbd",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-issued.png",
+          "label": "Issued: status line says 2 sheets with an issue register",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 83776,
+          "sha256": "803eb99a8ec6ffb779a0b6419909478667c9923fdc6aa6672711ad5928faedc9",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/05-after-reload.png",
+          "label": "After reload the issue is still in the revision history",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 92843,
+          "sha256": "a21da3ed27d896df7774d5b89171e551d5a2a39e131ee6a6fc98c43b165b1fb5",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/06-earlier-issue-open.png",
+          "label": "Rev A's A-101 opened from the revision history: superseded by Rev B, Export issued PDF",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 101857,
+          "sha256": "c936ece08f2a93e9996bbfbb049a6746e197c19961e8b5b63a26891bdbbf0ce0",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/08-rev-b-open.png",
+          "label": "Rev B's A-101 opened from the revision history: historical issue, Export issued PDF",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 92481,
+          "sha256": "2be34a6cd47f98fd011b1bb2862212cc6c05b5c7c64c48dd73064244861c7c20",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-31T07:37:19.540Z"
+}

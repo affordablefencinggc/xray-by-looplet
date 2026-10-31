@@ -1,0 +1,417 @@
+{
+  "baseline": {
+    "pass": 18,
+    "fail": 0,
+    "failed": []
+  },
+  "mutations": [
+    {
+      "mutation": "a note with blank text is accepted",
+      "file": "src/studio/architect/noteSchema.ts",
+      "pass": 16,
+      "fail": 2,
+      "failed": [
+        "a note with no text, control characters, too many lines or characters, a height outside 1.5 to 25 mm, a leader under 1 mm, an unknown field, a missing level or a repeated id is refused in words",
+        "adding a note puts it on the level with a new id, a first revision and its text without the blank space at its ends; changing a note keeps its id and removes a leader or a height with null"
+      ]
+    },
+    {
+      "mutation": "control characters are accepted in a note",
+      "file": "src/studio/architect/noteSchema.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "a note with no text, control characters, too many lines or characters, a height outside 1.5 to 25 mm, a leader under 1 mm, an unknown field, a missing level or a repeated id is refused in words"
+      ]
+    },
+    {
+      "mutation": "a note can have any number of lines",
+      "file": "src/studio/architect/noteSchema.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "a note with no text, control characters, too many lines or characters, a height outside 1.5 to 25 mm, a leader under 1 mm, an unknown field, a missing level or a repeated id is refused in words"
+      ]
+    },
+    {
+      "mutation": "a note can hold any number of characters",
+      "file": "src/studio/architect/noteSchema.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "a note with no text, control characters, too many lines or characters, a height outside 1.5 to 25 mm, a leader under 1 mm, an unknown field, a missing level or a repeated id is refused in words"
+      ]
+    },
+    {
+      "mutation": "a letter height below the minimum is accepted",
+      "file": "src/studio/architect/noteSchema.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "a note with no text, control characters, too many lines or characters, a height outside 1.5 to 25 mm, a leader under 1 mm, an unknown field, a missing level or a repeated id is refused in words"
+      ]
+    },
+    {
+      "mutation": "a letter height above the maximum is accepted",
+      "file": "src/studio/architect/noteSchema.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "a note with no text, control characters, too many lines or characters, a height outside 1.5 to 25 mm, a leader under 1 mm, an unknown field, a missing level or a repeated id is refused in words"
+      ]
+    },
+    {
+      "mutation": "a leader of any length is accepted",
+      "file": "src/studio/architect/noteSchema.ts",
+      "pass": 16,
+      "fail": 2,
+      "failed": [
+        "a note with no text, control characters, too many lines or characters, a height outside 1.5 to 25 mm, a leader under 1 mm, an unknown field, a missing level or a repeated id is refused in words",
+        "adding a note puts it on the level with a new id, a first revision and its text without the blank space at its ends; changing a note keeps its id and removes a leader or a height with null"
+      ]
+    },
+    {
+      "mutation": "a note accepts fields it does not know",
+      "file": "src/studio/architect/noteSchema.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "a note with no text, control characters, too many lines or characters, a height outside 1.5 to 25 mm, a leader under 1 mm, an unknown field, a missing level or a repeated id is refused in words"
+      ]
+    },
+    {
+      "mutation": "the letter size ignores the height given",
+      "file": "src/studio/architect/notes.ts",
+      "pass": 16,
+      "fail": 2,
+      "failed": [
+        "the size of a note's letters is its height on paper at the editor's 1:50 reference scale, and its lines stack downward from its point",
+        "the plan draws a note as its lines of text at the size it was given and a leader as three lines in the role of a dimension, every mark carrying the note's id, only on its own level and only in the plan"
+      ]
+    },
+    {
+      "mutation": "the lines of a note stack upward",
+      "file": "src/studio/architect/notes.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "the size of a note's letters is its height on paper at the editor's 1:50 reference scale, and its lines stack downward from its point"
+      ]
+    },
+    {
+      "mutation": "both arrowhead wings lie on the same side",
+      "file": "src/studio/architect/notes.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "a leader runs from the note's point to the point it is about, with two arrowhead wings at that point turned 25 degrees either side of the leader"
+      ]
+    },
+    {
+      "mutation": "the arrowhead is a tenth of the length",
+      "file": "src/studio/architect/notes.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "a leader runs from the note's point to the point it is about, with two arrowhead wings at that point turned 25 degrees either side of the leader"
+      ]
+    },
+    {
+      "mutation": "a typed point may have any number of parts",
+      "file": "src/studio/architect/notes.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "a typed point reads as two numbers in millimetres, and what cannot be read is refused in words"
+      ]
+    },
+    {
+      "mutation": "a typed point beyond a million millimetres is accepted",
+      "file": "src/studio/architect/notes.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "a typed point reads as two numbers in millimetres, and what cannot be read is refused in words"
+      ]
+    },
+    {
+      "mutation": "a typed height outside the range is accepted",
+      "file": "src/studio/architect/notes.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "a typed point reads as two numbers in millimetres, and what cannot be read is refused in words"
+      ]
+    },
+    {
+      "mutation": "the text of an added note keeps the blank space at its ends",
+      "file": "src/studio/architect/notes.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "adding a note puts it on the level with a new id, a first revision and its text without the blank space at its ends; changing a note keeps its id and removes a leader or a height with null"
+      ]
+    },
+    {
+      "mutation": "an added note forgets its height",
+      "file": "src/studio/architect/notes.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "adding a note puts it on the level with a new id, a first revision and its text without the blank space at its ends; changing a note keeps its id and removes a leader or a height with null"
+      ]
+    },
+    {
+      "mutation": "changing a note with null keeps its leader",
+      "file": "src/studio/architect/notes.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "adding a note puts it on the level with a new id, a first revision and its text without the blank space at its ends; changing a note keeps its id and removes a leader or a height with null"
+      ]
+    },
+    {
+      "mutation": "changing a note that is not in the design is not refused",
+      "file": "src/studio/architect/notes.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "adding a note puts it on the level with a new id, a first revision and its text without the blank space at its ends; changing a note keeps its id and removes a leader or a height with null"
+      ]
+    },
+    {
+      "mutation": "a note's title is not cut",
+      "file": "src/studio/architect/notes.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "a note is titled by its first line, cut to a length a list can show"
+      ]
+    },
+    {
+      "mutation": "the arrowhead is not drawn",
+      "file": "src/studio/architect/drawing.ts",
+      "pass": 16,
+      "fail": 2,
+      "failed": [
+        "the plan draws a note as its lines of text at the size it was given and a leader as three lines in the role of a dimension, every mark carrying the note's id, only on its own level and only in the plan",
+        "adding a note through the module gives a design that every reader accepts and that the plan draws"
+      ]
+    },
+    {
+      "mutation": "a note is drawn on every level",
+      "file": "src/studio/architect/drawing.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "the plan draws a note as its lines of text at the size it was given and a leader as three lines in the role of a dimension, every mark carrying the note's id, only on its own level and only in the plan"
+      ]
+    },
+    {
+      "mutation": "the paper height is not carried on the mark",
+      "file": "src/studio/architect/drawing.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "the plan draws a note as its lines of text at the size it was given and a leader as three lines in the role of a dimension, every mark carrying the note's id, only on its own level and only in the plan"
+      ]
+    },
+    {
+      "mutation": "a note's text is drawn in the role of a drawn line",
+      "file": "src/studio/architect/drawing.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "the plan draws a note as its lines of text at the size it was given and a leader as three lines in the role of a dimension, every mark carrying the note's id, only on its own level and only in the plan"
+      ]
+    },
+    {
+      "mutation": "the view ignores notes",
+      "file": "src/studio/architect/drawing.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "the view takes in a note and its leader, so one placed outside the building is not cut off"
+      ]
+    },
+    {
+      "mutation": "a note is named only Note",
+      "file": "src/studio/architect/selection.ts",
+      "pass": 16,
+      "fail": 2,
+      "failed": [
+        "a note is an object the selection knows: its kind, its words, its place in the Design objects list and on its level",
+        "deleting a note removes it alone, the preview lists it as removed by its name, and the change is described in words"
+      ]
+    },
+    {
+      "mutation": "the selection does not know the notes list",
+      "file": "src/studio/architect/selection.ts",
+      "pass": 10,
+      "fail": 8,
+      "failed": [
+        "a note is an object the selection knows: its kind, its words, its place in the Design objects list and on its level",
+        "a window over a note with no leader takes it by its text, and a window or a crossing takes a note with a leader by its leader",
+        "a move carries a note's point and its leader's end; a quarter turn turns them about the point and the text stays level; a scale moves the points and keeps the letter height on paper",
+        "a copy puts new notes at the steps with new ids, the same text and height and the leader carried along; the originals stay",
+        "a copy to another level puts the note on that level at the same place, and the preview counts it",
+        "a note can be put on a drawing layer; a hidden layer hides it from the plan and from selection; a locked layer refuses to change it",
+        "deleting a note removes it alone, the preview lists it as removed by its name, and the change is described in words",
+        "adding a note through the module gives a design that every reader accepts and that the plan draws"
+      ]
+    },
+    {
+      "mutation": "a note is called an annotation",
+      "file": "src/studio/architect/selection.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "a note is an object the selection knows: its kind, its words, its place in the Design objects list and on its level"
+      ]
+    },
+    {
+      "mutation": "a move leaves a leader's end behind",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "a move carries a note's point and its leader's end; a quarter turn turns them about the point and the text stays level; a scale moves the points and keeps the letter height on paper"
+      ]
+    },
+    {
+      "mutation": "a move does not take the notes",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "a move carries a note's point and its leader's end; a quarter turn turns them about the point and the text stays level; a scale moves the points and keeps the letter height on paper"
+      ]
+    },
+    {
+      "mutation": "a copy does not copy the notes",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 16,
+      "fail": 2,
+      "failed": [
+        "a copy puts new notes at the steps with new ids, the same text and height and the leader carried along; the originals stay",
+        "a copy to another level puts the note on that level at the same place, and the preview counts it"
+      ]
+    },
+    {
+      "mutation": "a copy leaves the leader's end where it was",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "a copy puts new notes at the steps with new ids, the same text and height and the leader carried along; the originals stay"
+      ]
+    },
+    {
+      "mutation": "a note's level is not counted when copying to a level",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "a copy to another level puts the note on that level at the same place, and the preview counts it"
+      ]
+    },
+    {
+      "mutation": "the centre of a selection ignores notes",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "a move carries a note's point and its leader's end; a quarter turn turns them about the point and the text stays level; a scale moves the points and keeps the letter height on paper"
+      ]
+    },
+    {
+      "mutation": "a note cannot be put on a layer",
+      "file": "src/studio/architect/drawingLayers.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "a note can be put on a drawing layer; a hidden layer hides it from the plan and from selection; a locked layer refuses to change it"
+      ]
+    },
+    {
+      "mutation": "a note on a hidden layer is still picked",
+      "file": "src/studio/architect/drawingLayers.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "a note can be put on a drawing layer; a hidden layer hides it from the plan and from selection; a locked layer refuses to change it"
+      ]
+    },
+    {
+      "mutation": "a locked-layer refusal calls a note an annotation",
+      "file": "src/studio/architect/drawingLayers.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "a note can be put on a drawing layer; a hidden layer hides it from the plan and from selection; a locked layer refuses to change it"
+      ]
+    },
+    {
+      "mutation": "deleting a selection leaves its notes",
+      "file": "src/studio/architect/batchEdit.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "deleting a note removes it alone, the preview lists it as removed by its name, and the change is described in words"
+      ]
+    },
+    {
+      "mutation": "two objects may share a note's id",
+      "file": "src/studio/architect/model.ts",
+      "pass": 16,
+      "fail": 2,
+      "failed": [
+        "a note with no text, control characters, too many lines or characters, a height outside 1.5 to 25 mm, a leader under 1 mm, an unknown field, a missing level or a repeated id is refused in words",
+        "adding a note puts it on the level with a new id, a first revision and its text without the blank space at its ends; changing a note keeps its id and removes a leader or a height with null"
+      ]
+    },
+    {
+      "mutation": "removing an entity leaves a note of that id",
+      "file": "src/studio/architect/model.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "removing a note takes it and nothing else; a change to its text is a new revision and an unchanged note keeps its revision"
+      ]
+    },
+    {
+      "mutation": "a changed note keeps its revision number",
+      "file": "src/studio/architect/model.ts",
+      "pass": 16,
+      "fail": 2,
+      "failed": [
+        "removing a note takes it and nothing else; a change to its text is a new revision and an unchanged note keeps its revision",
+        "adding a note puts it on the level with a new id, a first revision and its text without the blank space at its ends; changing a note keeps its id and removes a leader or a height with null"
+      ]
+    },
+    {
+      "mutation": "the change wording does not count notes",
+      "file": "src/studio/architect/editingFeedback.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "deleting a note removes it alone, the preview lists it as removed by its name, and the change is described in words"
+      ]
+    },
+    {
+      "mutation": "the inspector heading of a note is not Note",
+      "file": "src/studio/architect/inspectorHeading.ts",
+      "pass": 17,
+      "fail": 1,
+      "failed": [
+        "a note is an object the selection knows: its kind, its words, its place in the Design objects list and on its level"
+      ]
+    }
+  ],
+  "restored": {
+    "pass": 18,
+    "fail": 0,
+    "failed": []
+  },
+  "allRed": true
+}

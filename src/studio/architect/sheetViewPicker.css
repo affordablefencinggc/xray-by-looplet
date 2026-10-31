@@ -1,0 +1,24 @@
+/* Drawing sheets > Reference a view (D-12): the panel sits with the other sheet panels (their section, field and button styles come from the sheet panel's own css); this lays out its status lines and the
+   cue on the paper while a view is being picked. */
+.arch-sheet-view-picker .arch-view-picking {
+  color: #1f5fbf;
+  font-weight: 600;
+}
+.arch-sheet-view-picker .arch-view-made {
+  margin: 6px 0;
+}
+.arch-paper [data-view-pickable="yes"] {
+  cursor: crosshair;
+}
+.arch-paper [data-view-pickable="yes"]:hover > rect {
+  stroke: #1f5fbf;
+  stroke-width: 0.6;
+  stroke-dasharray: 3 1.5;
+}
+.arch-paper [data-view-pickable="yes"]:focus-visible {
+  outline: none;
+}
+.arch-paper [data-view-pickable="yes"]:focus-visible > rect {
+  stroke: #1f5fbf;
+  stroke-width: 0.8;
+}

@@ -1,0 +1,67 @@
+✖ CAD preview counts actual curve objects in an unchanged design and in edited DXF geometry (28.7627ms)
+✖ curve preview counts objects rather than segments and uses plural words (3.6873ms)
+✔ an external DXF is previewed as reference geometry: what it holds, its extent, what was skipped and what it replaces (4.4456ms)
+✔ an unchanged X-Ray DXF is previewed as the design it restores (5.4551ms)
+✔ previewing changes nothing: the current design and the candidate are left as they were (1.0245ms)
+✔ the import confirmation carries the drawn preview, and the dialog shows it above the two choices (2.0167ms)
+✔ after an import is confirmed the CAD footer is usable again: its busy state is cleared by identity, not only while the revision is unchanged (0.6774ms)
+✔ the preview counts read as words: one circle, two lines (6.4534ms)
+✔ the confirmation sentence does not repeat the counts or the skipped list; the preview lists what the file could not bring, not what the DWG conversion reported (1.1272ms)
+✔ the extent covers a circle's full diameter, not only its centre (0.6733ms)
+✔ a design backup restore previews the incoming model and the current design before confirmation (1.6614ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 9
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 654.0257
+
+✖ failing tests:
+
+test at src\studio\architect\importPreview.test.ts:16:1
+✖ CAD preview counts actual curve objects in an unchanged design and in edited DXF geometry (28.7627ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - {
+  -   count: 1,
+  -   label: 'polylines',
+  -   text: '1 polyline'
+  - }
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-1/src/studio/architect/importPreview.test.ts:28:14)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { label: 'polylines', count: 1, text: '1 polyline' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\importPreview.test.ts:39:1
+✖ curve preview counts objects rather than segments and uses plural words (3.6873ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - '2 polylines'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-1/src/studio/architect/importPreview.test.ts:44:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: '2 polylines',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

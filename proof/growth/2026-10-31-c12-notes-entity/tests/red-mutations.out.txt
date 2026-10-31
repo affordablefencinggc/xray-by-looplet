@@ -1,0 +1,104 @@
+baseline: pass 18, fail 0
+RED  a note with blank text is accepted: 2 tests failing
+      - a note with no text, control characters, too many lines or characters, a height outside 1.5 to 25 mm, a leader under 1 mm, an unknown field, a missing
+      - adding a note puts it on the level with a new id, a first revision and its text without the blank space at its ends; changing a note keeps its id and 
+RED  control characters are accepted in a note: 1 tests failing
+      - a note with no text, control characters, too many lines or characters, a height outside 1.5 to 25 mm, a leader under 1 mm, an unknown field, a missing
+RED  a note can have any number of lines: 1 tests failing
+      - a note with no text, control characters, too many lines or characters, a height outside 1.5 to 25 mm, a leader under 1 mm, an unknown field, a missing
+RED  a note can hold any number of characters: 1 tests failing
+      - a note with no text, control characters, too many lines or characters, a height outside 1.5 to 25 mm, a leader under 1 mm, an unknown field, a missing
+RED  a letter height below the minimum is accepted: 1 tests failing
+      - a note with no text, control characters, too many lines or characters, a height outside 1.5 to 25 mm, a leader under 1 mm, an unknown field, a missing
+RED  a letter height above the maximum is accepted: 1 tests failing
+      - a note with no text, control characters, too many lines or characters, a height outside 1.5 to 25 mm, a leader under 1 mm, an unknown field, a missing
+RED  a leader of any length is accepted: 2 tests failing
+      - a note with no text, control characters, too many lines or characters, a height outside 1.5 to 25 mm, a leader under 1 mm, an unknown field, a missing
+      - adding a note puts it on the level with a new id, a first revision and its text without the blank space at its ends; changing a note keeps its id and 
+RED  a note accepts fields it does not know: 1 tests failing
+      - a note with no text, control characters, too many lines or characters, a height outside 1.5 to 25 mm, a leader under 1 mm, an unknown field, a missing
+RED  the letter size ignores the height given: 2 tests failing
+      - the size of a note's letters is its height on paper at the editor's 1:50 reference scale, and its lines stack downward from its point
+      - the plan draws a note as its lines of text at the size it was given and a leader as three lines in the role of a dimension, every mark carrying the no
+RED  the lines of a note stack upward: 1 tests failing
+      - the size of a note's letters is its height on paper at the editor's 1:50 reference scale, and its lines stack downward from its point
+RED  both arrowhead wings lie on the same side: 1 tests failing
+      - a leader runs from the note's point to the point it is about, with two arrowhead wings at that point turned 25 degrees either side of the leader
+RED  the arrowhead is a tenth of the length: 1 tests failing
+      - a leader runs from the note's point to the point it is about, with two arrowhead wings at that point turned 25 degrees either side of the leader
+RED  a typed point may have any number of parts: 1 tests failing
+      - a typed point reads as two numbers in millimetres, and what cannot be read is refused in words
+RED  a typed point beyond a million millimetres is accepted: 1 tests failing
+      - a typed point reads as two numbers in millimetres, and what cannot be read is refused in words
+RED  a typed height outside the range is accepted: 1 tests failing
+      - a typed point reads as two numbers in millimetres, and what cannot be read is refused in words
+RED  the text of an added note keeps the blank space at its ends: 1 tests failing
+      - adding a note puts it on the level with a new id, a first revision and its text without the blank space at its ends; changing a note keeps its id and 
+RED  an added note forgets its height: 1 tests failing
+      - adding a note puts it on the level with a new id, a first revision and its text without the blank space at its ends; changing a note keeps its id and 
+RED  changing a note with null keeps its leader: 1 tests failing
+      - adding a note puts it on the level with a new id, a first revision and its text without the blank space at its ends; changing a note keeps its id and 
+RED  changing a note that is not in the design is not refused: 1 tests failing
+      - adding a note puts it on the level with a new id, a first revision and its text without the blank space at its ends; changing a note keeps its id and 
+RED  a note's title is not cut: 1 tests failing
+      - a note is titled by its first line, cut to a length a list can show
+RED  the arrowhead is not drawn: 2 tests failing
+      - the plan draws a note as its lines of text at the size it was given and a leader as three lines in the role of a dimension, every mark carrying the no
+      - adding a note through the module gives a design that every reader accepts and that the plan draws
+RED  a note is drawn on every level: 1 tests failing
+      - the plan draws a note as its lines of text at the size it was given and a leader as three lines in the role of a dimension, every mark carrying the no
+RED  the paper height is not carried on the mark: 1 tests failing
+      - the plan draws a note as its lines of text at the size it was given and a leader as three lines in the role of a dimension, every mark carrying the no
+RED  a note's text is drawn in the role of a drawn line: 1 tests failing
+      - the plan draws a note as its lines of text at the size it was given and a leader as three lines in the role of a dimension, every mark carrying the no
+RED  the view ignores notes: 1 tests failing
+      - the view takes in a note and its leader, so one placed outside the building is not cut off
+RED  a note is named only Note: 2 tests failing
+      - a note is an object the selection knows: its kind, its words, its place in the Design objects list and on its level
+      - deleting a note removes it alone, the preview lists it as removed by its name, and the change is described in words
+RED  the selection does not know the notes list: 8 tests failing
+      - a note is an object the selection knows: its kind, its words, its place in the Design objects list and on its level
+      - a window over a note with no leader takes it by its text, and a window or a crossing takes a note with a leader by its leader
+      - a move carries a note's point and its leader's end; a quarter turn turns them about the point and the text stays level; a scale moves the points and k
+      - a copy puts new notes at the steps with new ids, the same text and height and the leader carried along; the originals stay
+      - a copy to another level puts the note on that level at the same place, and the preview counts it
+      - a note can be put on a drawing layer; a hidden layer hides it from the plan and from selection; a locked layer refuses to change it
+      - deleting a note removes it alone, the preview lists it as removed by its name, and the change is described in words
+      - adding a note through the module gives a design that every reader accepts and that the plan draws
+RED  a note is called an annotation: 1 tests failing
+      - a note is an object the selection knows: its kind, its words, its place in the Design objects list and on its level
+RED  a move leaves a leader's end behind: 1 tests failing
+      - a move carries a note's point and its leader's end; a quarter turn turns them about the point and the text stays level; a scale moves the points and k
+RED  a move does not take the notes: 1 tests failing
+      - a move carries a note's point and its leader's end; a quarter turn turns them about the point and the text stays level; a scale moves the points and k
+RED  a copy does not copy the notes: 2 tests failing
+      - a copy puts new notes at the steps with new ids, the same text and height and the leader carried along; the originals stay
+      - a copy to another level puts the note on that level at the same place, and the preview counts it
+RED  a copy leaves the leader's end where it was: 1 tests failing
+      - a copy puts new notes at the steps with new ids, the same text and height and the leader carried along; the originals stay
+RED  a note's level is not counted when copying to a level: 1 tests failing
+      - a copy to another level puts the note on that level at the same place, and the preview counts it
+RED  the centre of a selection ignores notes: 1 tests failing
+      - a move carries a note's point and its leader's end; a quarter turn turns them about the point and the text stays level; a scale moves the points and k
+RED  a note cannot be put on a layer: 1 tests failing
+      - a note can be put on a drawing layer; a hidden layer hides it from the plan and from selection; a locked layer refuses to change it
+RED  a note on a hidden layer is still picked: 1 tests failing
+      - a note can be put on a drawing layer; a hidden layer hides it from the plan and from selection; a locked layer refuses to change it
+RED  a locked-layer refusal calls a note an annotation: 1 tests failing
+      - a note can be put on a drawing layer; a hidden layer hides it from the plan and from selection; a locked layer refuses to change it
+RED  deleting a selection leaves its notes: 1 tests failing
+      - deleting a note removes it alone, the preview lists it as removed by its name, and the change is described in words
+RED  two objects may share a note's id: 2 tests failing
+      - a note with no text, control characters, too many lines or characters, a height outside 1.5 to 25 mm, a leader under 1 mm, an unknown field, a missing
+      - adding a note puts it on the level with a new id, a first revision and its text without the blank space at its ends; changing a note keeps its id and 
+RED  removing an entity leaves a note of that id: 1 tests failing
+      - removing a note takes it and nothing else; a change to its text is a new revision and an unchanged note keeps its revision
+RED  a changed note keeps its revision number: 2 tests failing
+      - removing a note takes it and nothing else; a change to its text is a new revision and an unchanged note keeps its revision
+      - adding a note puts it on the level with a new id, a first revision and its text without the blank space at its ends; changing a note keeps its id and 
+RED  the change wording does not count notes: 1 tests failing
+      - deleting a note removes it alone, the preview lists it as removed by its name, and the change is described in words
+RED  the inspector heading of a note is not Note: 1 tests failing
+      - a note is an object the selection knows: its kind, its words, its place in the Design objects list and on its level
+restored: pass 18, fail 0
+all 43 mutations were caught

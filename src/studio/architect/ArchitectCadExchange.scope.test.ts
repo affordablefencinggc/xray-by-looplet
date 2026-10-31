@@ -5,6 +5,16 @@ import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import { inspectPlanBytes } from "../documents.ts";
+import { MAX_PLAN_BYTES, type PlanContentStore, type ProjectStoredPlanContent } from "../documentContract.ts";
+import { emptyProject, validateProject, type ArchitectExternalReference } from "./model.ts";
+import {
+  assertArchitectExternalReferencesReady,
+  checkArchitectExternalReferences,
+  createArchitectExternalReferenceVerifier,
+  linkArchitectExternalReference,
+  relinkArchitectExternalReference,
+} from "./externalReferences.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const componentPath = join(here, "ArchitectCadExchange.tsx");
@@ -312,4 +322,212 @@ test("ArchitectCadExchange uses the scoped boundary for delayed exports and loca
     /if \(!isCurrent\(scope\)\) return false;\s*downloadExport\(value\);\s*if \(!isCurrent\(scope\)\) return false;\s*writeNotice\?\.\(\);/,
   );
   assert.match(source, /assertOperationCurrent\(scope, signal\);/);
+});
+
+test("I-10 external reference revisions persist in the architectural project", () => {
+  const model = readFileSync(join(here, "model.ts"), "utf8");
+  assert.match(model, /externalReferences:/);
+  assert.match(model, /externalReferences:\s*\[\]/);
+});
+
+test("I-10 exposes link, relink and reload actions in CAD exchange", () => {
+  assert.match(source, /<ArchitectExternalReferences\b/);
+  const panel = readFileSync(join(here, "ArchitectExternalReferences.tsx"), "utf8");
+  assert.match(panel, /linkArchitectExternalReference/);
+  assert.match(panel, /relinkArchitectExternalReference/);
+  assert.match(panel, /Remove reference/);
+});
+
+test("I-10 checks referenced source bytes before drawing and issue PDF exports", () => {
+  const sheets = readFileSync(join(here, "ArchitectSheets.tsx"), "utf8");
+  assert.match(sheets, /assertArchitectExternalReferencesReady/);
+  assert.match(sheets, /await assertArchitectExternalReferencesReady\(projectSnapshot\)/);
+});
+
+function externalReference(id: string, overrides: Partial<ArchitectExternalReference> = {}): ArchitectExternalReference {
+  return {
+    id,
+    revision: {
+      id: `document-${id}`,
+      name: `${id}.dxf`,
+      kind: "dxf",
+      importedAt: "2026-10-31T00:00:00.000Z",
+      pageCount: 1,
+      sha256: "a".repeat(64),
+      source: "web",
+    },
+    sizeBytes: 12,
+    linkedAt: "2026-10-31T00:00:00.000Z",
+    ...overrides,
+  };
+}
+
+test("I-10 architectural records retain exact external revision identity and accept legacy designs", () => {
+  const legacy = emptyProject("external-ref-legacy");
+  delete (legacy as Partial<typeof legacy>).externalReferences;
+  assert.equal(validateProject(legacy).externalReferences, undefined);
+
+  const project = emptyProject("external-ref-model");
+  project.externalReferences = [externalReference("ref-1")];
+  assert.equal(validateProject(project).externalReferences?.[0].revision.sha256, "a".repeat(64));
+  assert.throws(() => validateProject({ ...project, externalReferences: [externalReference("bad", { revision: { ...externalReference("bad").revision, sha256: "short" } })] }));
+  assert.throws(() => validateProject({ ...project, externalReferences: [externalReference("dup"), externalReference("dup")] }), /Duplicate external reference identity/);
+});
+
+test("I-10 preflight blocks missing, stale and unreadable sources but allows a current source", async () => {
+  const project = emptyProject("external-ref-preflight");
+  project.externalReferences = ["present", "missing", "stale", "unreadable"].map((id) => externalReference(id));
+  const report = await checkArchitectExternalReferences(project, async (_projectId, reference) =>
+    reference.id as "present" | "missing" | "stale" | "unreadable");
+  assert.deepEqual(report.unavailable.map((item) => [item.name, item.status]), [
+    ["missing.dxf", "missing"], ["stale.dxf", "stale"], ["unreadable.dxf", "unreadable"],
+  ]);
+  await assert.rejects(assertArchitectExternalReferencesReady(project, async (_projectId, reference) =>
+    reference.id as "present" | "missing" | "stale" | "unreadable"), /Cannot export or issue/);
+  const currentOnly = { ...project, externalReferences: [externalReference("present")] };
+  assert.equal((await assertArchitectExternalReferencesReady(currentOnly, async () => "present")).unavailable.length, 0);
+});
+
+test("I-10 verifies the stored bytes, not only their saved hash field", async () => {
+  const bytes = new TextEncoder().encode("0\nSECTION\n0\nENDSEC\n0\nEOF\n");
+  const imported = await inspectPlanBytes({ name: "site.dxf", bytes, source: "web" }, "2026-10-31T00:00:00.000Z");
+  const content: ProjectStoredPlanContent = {
+    projectId: "external-ref-bytes",
+    documentId: imported.binary.documentId,
+    name: imported.binary.name,
+    kind: imported.binary.kind,
+    mimeType: imported.binary.mimeType,
+    sizeBytes: imported.binary.sizeBytes,
+    sha256: imported.binary.sha256,
+    bytes: imported.binary.bytes.buffer.slice(0) as ArrayBuffer,
+  };
+  let row: ProjectStoredPlanContent | null = content;
+  let unreadable = false;
+  const store = {
+    async getReadOnly() {
+      if (unreadable) throw Error("test storage failure");
+      return row ? { ...row, bytes: row.bytes.slice(0) } : null;
+    },
+  } as unknown as PlanContentStore;
+  const reference: ArchitectExternalReference = {
+    id: "site-reference",
+    revision: {
+      id: imported.revision.id,
+      name: imported.revision.name,
+      kind: "dxf",
+      importedAt: imported.revision.importedAt,
+      pageCount: imported.revision.pageCount!,
+      sha256: imported.revision.sha256!,
+      source: "web",
+    },
+    sizeBytes: imported.binary.sizeBytes,
+    linkedAt: "2026-10-31T00:00:00.000Z",
+  };
+  const verify = createArchitectExternalReferenceVerifier(store);
+  assert.equal(await verify("external-ref-bytes", reference), "present");
+  row = null;
+  assert.equal(await verify("external-ref-bytes", reference), "missing");
+  row = { ...content, bytes: content.bytes.slice(0) };
+  new Uint8Array(row.bytes)[0] = 1;
+  assert.equal(await verify("external-ref-bytes", reference), "stale");
+  unreadable = true;
+  assert.equal(await verify("external-ref-bytes", reference), "unreadable");
+});
+
+test("I-10 links original bytes, verifies an exact re-link and reloads changed content as a new revision", async () => {
+  const rows = new Map<string, ProjectStoredPlanContent>();
+  const key = (projectId: string, documentId: string) => `${projectId}:${documentId}`;
+  const memoryStore = {
+    async get(projectId: string, revision: { id: string; name: string; kind: string; sha256: string | null }) {
+      const row = rows.get(key(projectId, revision.id));
+      return row && row.name === revision.name && row.kind === revision.kind && row.sha256 === revision.sha256
+        ? { ...row, bytes: row.bytes.slice(0) }
+        : null;
+    },
+    async getReadOnly(projectId: string, revision: { id: string; name: string; kind: string; sha256: string | null }) {
+      const row = rows.get(key(projectId, revision.id));
+      return row && row.name === revision.name && row.kind === revision.kind && row.sha256 === revision.sha256
+        ? { ...row, bytes: row.bytes.slice(0) }
+        : null;
+    },
+    async put(projectId: string, content: Omit<ProjectStoredPlanContent, "projectId">, beforeWrite?: () => void) {
+      beforeWrite?.();
+      const id = key(projectId, content.documentId);
+      const previous = rows.get(id);
+      if (previous) {
+        const same = previous.name === content.name && previous.kind === content.kind && previous.sha256 === content.sha256 &&
+          Buffer.compare(Buffer.from(previous.bytes), Buffer.from(content.bytes)) === 0;
+        if (same) return;
+        throw Error("A different plan source already uses this document ID in this project. The saved source was preserved.");
+      }
+      rows.set(id, { ...content, projectId, bytes: content.bytes.slice(0) });
+    },
+    async remove(projectId: string, documentId: string) { rows.delete(key(projectId, documentId)); },
+  } as unknown as PlanContentStore;
+  const file = (name: string, text: string) => {
+    const bytes = new TextEncoder().encode(text);
+    return { name, size: bytes.byteLength, async arrayBuffer() { return bytes.buffer.slice(0) as ArrayBuffer; } };
+  };
+  const original = "0\nSECTION\n0\nENDSEC\n0\nEOF\n";
+  const projectId = "external-ref-ops";
+  const linked = await linkArchitectExternalReference(projectId, file("site.dxf", original), memoryStore, undefined, "2026-10-31T00:00:00.000Z");
+  assert.equal(linked.revision.name, "site.dxf");
+  assert.equal(await createArchitectExternalReferenceVerifier(memoryStore)(projectId, linked), "present");
+
+  const corruptedRow = rows.get(key(projectId, linked.revision.id))!;
+  new Uint8Array(corruptedRow.bytes)[0] ^= 1;
+  const verify = createArchitectExternalReferenceVerifier(memoryStore);
+  assert.equal(await verify(projectId, linked), "stale");
+  const repaired = await relinkArchitectExternalReference(projectId, linked, file("site.dxf", original), memoryStore, undefined, async () => true, "2026-10-31T00:01:00.000Z");
+  assert.equal(repaired.outcome, "repaired");
+  assert.notEqual(repaired.reference.revision.id, linked.revision.id);
+  assert.equal(repaired.reference.revision.sha256, linked.revision.sha256);
+  assert.equal(rows.size, 2, "the conflicting source record is preserved beside the verified repair");
+  assert.equal(await verify(projectId, linked), "stale", "the conflicting source bytes remain unchanged");
+  assert.equal(await verify(projectId, repaired.reference), "present");
+
+  const verified = await relinkArchitectExternalReference(projectId, repaired.reference, file("site.dxf", original), memoryStore, undefined, async () => true, "2026-10-31T00:01:30.000Z");
+  assert.equal(verified.outcome, "verified");
+  assert.equal(verified.reference.revision.id, repaired.reference.revision.id);
+
+  const changed = "0\nSECTION\n999\nnew source revision\n0\nENDSEC\n0\nEOF\n";
+  const rejected = await relinkArchitectExternalReference(projectId, repaired.reference, file("site.dxf", changed), memoryStore, undefined, async () => false, "2026-10-31T00:02:00.000Z");
+  assert.equal(rejected.outcome, "cancelled");
+  assert.equal(rejected.reference.revision.sha256, repaired.reference.revision.sha256);
+  assert.equal(rows.size, 2, "declining reload leaves existing source records as-is");
+
+  const reloaded = await relinkArchitectExternalReference(projectId, repaired.reference, file("site.dxf", changed), memoryStore, undefined, async () => true, "2026-10-31T00:03:00.000Z");
+  assert.equal(reloaded.outcome, "reloaded");
+  assert.notEqual(reloaded.reference.revision.id, repaired.reference.revision.id);
+  assert.notEqual(reloaded.reference.revision.sha256, repaired.reference.revision.sha256);
+  assert.equal(rows.size, 3, "earlier revisions remain stored after reload");
+  assert.equal(await createArchitectExternalReferenceVerifier(memoryStore)(projectId, reloaded.reference), "present");
+});
+
+test("I-10 refuses a hostile linked file before it can create a stored original", async () => {
+  let writes = 0;
+  const store = {
+    async put() { writes += 1; },
+  } as unknown as PlanContentStore;
+  const bytes = new TextEncoder().encode("not a DXF source");
+  await assert.rejects(
+    linkArchitectExternalReference("external-ref-hostile", {
+      name: "not-really-a-dxf.dxf",
+      size: bytes.byteLength,
+      async arrayBuffer() { return bytes.buffer.slice(0) as ArrayBuffer; },
+    }, store),
+    /contains|unrecognised|not supported/i,
+  );
+  assert.equal(writes, 0);
+  let readOversized = false;
+  await assert.rejects(
+    linkArchitectExternalReference("external-ref-hostile", {
+      name: "oversized.dxf",
+      size: MAX_PLAN_BYTES + 1,
+      async arrayBuffer() { readOversized = true; return new ArrayBuffer(1); },
+    }, store),
+    /no larger than 100 MB/i,
+  );
+  assert.equal(readOversized, false, "oversized external sources are refused before reading bytes");
+  assert.equal(writes, 0);
 });

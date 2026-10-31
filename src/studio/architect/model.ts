@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { documentRevisionSchema } from "../domain.ts";
 import { sheetReferenceSchema, validateSheetReferences } from "./sheetReferenceSchema.ts";
 import { blockDefinitionSchema, blockInstanceSchema, validateBlocks } from "./blockSchema.ts";
 import { PARAMETER_LIMIT, CONSTRAINT_LIMIT, constraintSchema, parameterSchema, settleConstraints, validateParameters, withoutConstraintsOn } from "./parameterSchema.ts";
@@ -12,6 +13,7 @@ import { plotStylesSchema } from "./plotStyles.ts";
 import { followAnchors } from "./dimensionAnchors.ts";
 import { describeLockedViolations, drawingLayerSchema, lockedViolations, validateDrawingLayers } from "./drawingLayers.ts";
 import { coordinateSystemsSchema, validateCoordinateSystems } from "./coordinateSystems.ts";
+import { noteSchema } from "./noteSchema.ts";
 export type Point = [number, number];
 const n = z.number().finite().min(-1e6).max(1e6),
   positive = z.number().finite().positive().max(1e6),
@@ -69,6 +71,21 @@ const lifecycle = z.object({
   status: z.enum(["existing", "new", "demolished", "repaired"]),
   reference: z.string().trim().min(1).max(500),
 }).strict().optional();
+const externalReferenceRevisionSchema = documentRevisionSchema
+  .pick({ id: true, name: true, kind: true, importedAt: true, pageCount: true, sha256: true, source: true })
+  .extend({
+    kind: z.enum(["pdf", "dxf", "svg", "dwg"]),
+    pageCount: z.number().int().positive(),
+    sha256: z.string().regex(/^[a-f0-9]{64}$/),
+    source: z.enum(["web", "desktop"]),
+  })
+  .strict();
+const externalReferenceSchema = z.object({
+  id,
+  revision: externalReferenceRevisionSchema,
+  sizeBytes: z.number().int().positive().max(100 * 1024 * 1024),
+  linkedAt: z.string().datetime({ offset: true }),
+}).strict();
 export const layerSchema = z
   .object({
     id,
@@ -254,6 +271,8 @@ const schema = z
     // C-12: a linear dimension between two picked points, not hosted by a wall. Optional so earlier records stay valid.
     // aRef and bRef (optional too): the wall or line end, circle or curve centre, or curve end that the point was picked on. The point is read from that element again whenever the design is validated (dimensionAnchors.ts).
     freeDimensions: z.array(z.object({ ...entity, levelId: id, a: point, b: point, offset: n, aRef: anchorRefSchema.optional(), bRef: anchorRefSchema.optional() }).strict()).max(3000).optional(),
+    // C-12: placed text with an optional leader (noteSchema.ts). Optional so earlier records stay valid.
+    placedNotes: z.array(noteSchema).max(3000).optional(),
     // C-06: the drawing layers (name, visible, locked); the default layer is always in it. Optional so earlier records stay valid: no table means the one default layer.
     drawingLayers: z.array(drawingLayerSchema).min(1).max(100).optional(),
     // C-05: where the design's (0, 0) is in the world, and named local origins (user coordinate systems). Optional so earlier records stay valid.
@@ -263,6 +282,8 @@ const schema = z
     section: z.object({ a: point, b: point }).strict(),
     // I-05: separately retained LandXML civil alignments (horizontal, mm) and TIN surfaces (3D, mm). Optional for older projects.
     landXml: landXmlSchema.optional(),
+    // I-10: exact linked source revision records; source bytes live in the existing project document store.
+    externalReferences: z.array(externalReferenceSchema).max(100).optional(),
     sheet: sheetLayoutSchema,
     sheetSet: authoredSheetSetSchema.optional(),
     // D-12: where each cross-sheet reference is printed as a detail callout on its own sheet, in paper millimetres from the sheet's top-left corner.
@@ -277,6 +298,7 @@ const schema = z
   })
   .strict();
 export type ArchitectProject = z.infer<typeof schema>;
+export type ArchitectExternalReference = z.infer<typeof externalReferenceSchema>;
 export type { IssueRecord, IssuedSheetRecord };
 export type Wall = ArchitectProject["walls"][number];
 export type Opening = ArchitectProject["openings"][number];
@@ -347,6 +369,7 @@ export function validateProject(value: unknown): ArchitectProject {
     p.roomTags,
     p.dimensions,
     p.freeDimensions ?? [],
+    p.placedNotes ?? [],
     p.polylines ?? [],
     p.splines ?? [],
     p.landXml?.alignments ?? [],
@@ -359,6 +382,14 @@ export function validateProject(value: unknown): ArchitectProject {
       if ("levelId" in e && !levels.has(e.levelId))
         throw Error("Entity refers to a missing level.");
     }
+  const referenceIds = new Set<string>();
+  const referenceDocuments = new Set<string>();
+  for (const reference of p.externalReferences ?? []) {
+    if (referenceIds.has(reference.id)) throw Error("Duplicate external reference identity.");
+    if (referenceDocuments.has(reference.revision.id)) throw Error("An external source revision cannot be linked twice.");
+    referenceIds.add(reference.id);
+    referenceDocuments.add(reference.revision.id);
+  }
   validateDrawingLayers(p);
   validateCoordinateSystems(p);
   for (const w of p.walls) {
@@ -542,6 +573,7 @@ export function emptyProject(projectId: string): ArchitectProject {
     dimensions: [],
     section: { a: [0, 1800], b: [9000, 1800] },
     landXml: { alignments: [], surfaces: [] },
+    externalReferences: [],
     sheet: { size: "A3", scale: "50", number: "A-101", northAngle: 0, viewports: [] },
     notes:
       "Authored design. Dimensions and assemblies require design review; no compliance certification.",
@@ -606,7 +638,7 @@ export function revise(previous: ArchitectProject, draft: ArchitectProject, opti
           : old.revision + 1
         : 1;
     }
-  for (const key of ["polylines", "splines", "blockInstances", "blockDefinitions", "parameters", "constraints"] as const)
+  for (const key of ["polylines", "splines", "blockInstances", "blockDefinitions", "parameters", "constraints", "placedNotes"] as const)
     for (const e of (p[key] ?? []) as { id: string; revision: number }[]) {
       const old = (previous[key] as { id: string; revision: number }[] | undefined)?.find((o) => o.id === e.id);
       e.revision = old ? (JSON.stringify({ ...old, revision: 0 }) === JSON.stringify({ ...e, revision: 0 }) ? old.revision : old.revision + 1) : 1;
@@ -622,6 +654,7 @@ export function removeEntity(p: ArchitectProject, id: string) {
   for (const k of ["slabs", "roofs", "lines", "circles", "arcs", "grids", "roomTags"] as const)
     (q[k] as { id: string }[]) = (q[k] as { id: string }[]).filter((e) => e.id !== id);
   if (q.polylines) q.polylines = q.polylines.filter((e) => e.id !== id);
+  if (q.placedNotes) q.placedNotes = q.placedNotes.filter((e) => e.id !== id);
   if (q.splines) q.splines = q.splines.filter((e) => e.id !== id);
   if (q.blockInstances) q.blockInstances = q.blockInstances.filter((e) => e.id !== id);
   withoutConstraintsOn(q, new Set([id]));

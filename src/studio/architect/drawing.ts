@@ -23,6 +23,7 @@ import type { PlotRole } from "./plotStyles.ts";
 import { hiddenIds } from "./drawingLayers.ts";
 import { flattenSpline, polylineSegments } from "./draftingCurves.ts";
 import { attributeValue, blockExtent, instanceMembers } from "./blockGeometry.ts";
+import { leaderGeometry, noteHeightMm, noteLines, noteSize } from "./notes.ts";
 export type View = "plan" | "north" | "south" | "east" | "west" | "section" | "schedule";
 export type Primitive = {
   kind: "path" | "line" | "circle" | "text" | "arc";
@@ -45,6 +46,8 @@ export type Primitive = {
   role?: PlotRole;
   /** A line weight in millimetres on paper, set by a plot style; absent means the weight follows the sheet scale. */
   weightMm?: number;
+  /** C-12: the height of the letters on paper, in millimetres, for text that must print the same size at any sheet scale (a note); absent means the size follows the sheet scale. */
+  paperMm?: number;
 };
 export const hatchColors: Record<string, string> = {
   brick: "#d8c7b0",
@@ -68,6 +71,7 @@ export function projectBounds(p: ArchitectProject) {
     ...p.lines.flatMap((l) => [l.a, l.b]),
     ...(p.polylines ?? []).flatMap((e) => e.points),
     ...(p.splines ?? []).flatMap((e) => e.controlPoints),
+    ...(p.placedNotes ?? []).flatMap((e) => (e.leaderTo ? [e.point, e.leaderTo] : [e.point])),
     ...blockExtent(p),
     ...p.circles.flatMap(
       (c) =>
@@ -197,6 +201,15 @@ function drawPrimitives(p: ArchitectProject, levelId: string, view: View): Primi
       line("dimension", a, b, d.id, 7);
       for (const at of [a, b]) line("dimension", add(at, [-60, 60]), add(at, [60, -60]), d.id, 14);
       text(add(mul(add(a, b), 0.5), mul(n, 150)), distance(d.a, d.b).toFixed(0), 130, d.id);
+    }
+    // C-12: a note is its lines of text with the letter size it was given on paper, and its leader (a line and the two wings of an arrowhead) in the role of a dimension line.
+    for (const note of (p.placedNotes ?? []).filter((e) => e.levelId === levelId)) {
+      for (const l of noteLines(note)) out.push({ kind: "text", center: l.at, text: l.text, size: noteSize(note), paperMm: noteHeightMm(note), id: note.id, fill: "#26343d", role: "text" });
+      const leader = leaderGeometry(note);
+      if (leader) {
+        line("dimension", leader.from, leader.to, note.id, 7);
+        for (const wing of leader.wings) line("dimension", leader.to, wing, note.id, 7);
+      }
     }
     for (const l of p.lines.filter((l) => l.levelId === levelId)) line("drawn", l.a, l.b, l.id, 12);
     // C-01 and C-02: a polyline is drawn as its segments and a spline as its curve cut into straight pieces within its tolerance, every mark carrying the object's id.

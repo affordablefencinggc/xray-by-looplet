@@ -126,7 +126,7 @@ export function importReferenceGeoJson(
   const warnings = new Set<string>();
   const lines: ArchitectProject["lines"] = [];
   const usedIds = new Set<string>();
-  for (const collection of [target.levels, target.walls, target.openings, target.slabs, target.roofs, target.lines, target.circles, target.arcs, target.grids, target.roomTags, target.dimensions, target.freeDimensions ?? []])
+  for (const collection of [target.levels, target.walls, target.openings, target.slabs, target.roofs, target.lines, target.circles, target.arcs, target.polylines ?? [], target.splines ?? [], target.grids, target.roomTags, target.dimensions, target.freeDimensions ?? []])
     for (const item of collection) usedIds.add(item.id);
   for (const featureValue of input.features) {
     if (!isRecord(featureValue) || featureValue.type !== "Feature" || !isRecord(featureValue.properties)) {

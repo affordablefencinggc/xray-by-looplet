@@ -27,7 +27,9 @@ import { SheetCalloutPlacer } from "./SheetCalloutPlacer";
 import { activeSheetCallouts, savedCalloutData, useSheetCallouts } from "./useSheetCallouts";
 import { migrateLegacyReferences } from "./sheetReferenceRules";
 import { issuedCallouts } from "./issuedCallouts";
-import { targetViewports } from "./sheetDetailTargets";
+import { targetViewports, viewportLabel } from "./sheetDetailTargets";
+import { SheetViewPicker, type ViewPick } from "./SheetViewPicker";
+import { referenceToView } from "./sheetViewReference";
 import { clampCalloutPlacements, placeCallout, placementRefusal } from "./sheetCalloutPlacements";
 import { calloutGlyph } from "./sheetCallouts";
 import { activatesCallout, calloutAriaLabel } from "./sheetCalloutAccess";
@@ -36,6 +38,7 @@ import { referenceStatus } from "./sheetReferenceRules";
 import { lossSummary, pdfReport } from "./conversionReport";
 import { issueSetPdfReport, issuedDrawingPdfReport } from "./issuedConversionReport";
 import { ConversionReportDetails } from "./ConversionReportDetails";
+import { assertArchitectExternalReferencesReady } from "./externalReferences.ts";
 import { renderSheetPng, sheetImagePixelSize } from "./sheetImageExport.ts";
 
 type ArchitectSheetsScope = { projectId: string; revision: number; generation: number };
@@ -172,6 +175,9 @@ export function ArchitectSheets({
     [failure, setFailure] = useProjectScopedState(p.id, () => ""),
     // D-12: the reference whose callout is waiting for a click on the paper.
     [placing, setPlacing] = useProjectScopedState<string | null>(p.id, () => null),
+    // D-12 (3): a reference being made by clicking a view on the paper, and the reference just made (for the panel's message).
+    [picking, setPicking] = useProjectScopedState<ViewPick | null>(p.id, () => null),
+    [viewMadeId, setViewMadeId] = useProjectScopedState<string | null>(p.id, () => null),
     drag = useRef<{ id: string; x: number; y: number; oldX: number; oldY: number } | null>(null),
     svg = useRef<SVGSVGElement>(null),
     latest = useRef(p),
@@ -288,7 +294,7 @@ export function ArchitectSheets({
     drag.current = null;
   }, [p.id, p.revision]);
   // D-12: a callout armed for one sheet must not wait for a click on another sheet, or on an issued revision.
-  useEffect(() => { setSelected(null); drag.current = null; setPlacing(null); }, [set.activeId, inspectingIssueId]);
+  useEffect(() => { setSelected(null); drag.current = null; setPlacing(null); setPicking(null); setViewMadeId(null); }, [set.activeId, inspectingIssueId]);
   function change(action: AuthoredSheetAction, message: string) {
     if (disabled) return;
     setNotice("");
@@ -328,6 +334,15 @@ export function ArchitectSheets({
       svg.current!.getScreenCTM()!.inverse(),
     );
   }
+  /** D-12 (3): a click (or Enter or Space) on a view of the paper while a reference is being picked makes the reference to that view, or says why it cannot be made. */
+  function pickView(viewportId: string) {
+    if (!picking || disabled || inspectingSheet) return;
+    try {
+      const { project, reference } = referenceToView(p, picking, set.activeId, viewportId);
+      if (onChange(project)) { setPicking(null); setViewMadeId(reference.id); setNotice(""); setFailure(""); }
+      else { setNotice(""); setFailure("The reference was not made. Resolve the design storage error, then retry."); }
+    } catch (error) { setNotice(""); setFailure(error instanceof Error ? error.message : String(error)); }
+  }
   /** D-12: open the target of a callout on the paper (by click or by Enter or Space), or say why it cannot be opened. */
   function openCallout(c: { referenceId: string; label: string; state: string; toSheetId: string; toIssueId: string | null; toViewportId?: string | null }) {
     if (c.state === "unavailable") {
@@ -364,6 +379,7 @@ export function ArchitectSheets({
           scope,
           operationIsCurrent,
           async () => {
+            await assertArchitectExternalReferencesReady(projectSnapshot);
             if (issueSnapshot && sheetId) {
               const callouts = issuedCallouts(issueSnapshot, sheetId, projectSnapshot);
               const report = issuedDrawingPdfReport(issueSnapshot, sheetId, callouts);
@@ -435,7 +451,8 @@ export function ArchitectSheets({
           <span>{live.length} active · {archived.length} archived · {set.sheets.length}/200 sheets</span>
         </div>
         <SheetReferences project={p} onOpen={openReference} onChange={onChange} notice={referenceNotice} />
-        {!inspectingSheet && <SheetCalloutPlacer project={p} sheetId={set.activeId} data={calloutData} placing={placing} onPlacing={setPlacing} onChange={onChange} disabled={disabled} />}
+        {!inspectingSheet && <SheetCalloutPlacer project={p} sheetId={set.activeId} data={calloutData} placing={placing} onPlacing={(id) => { setPlacing(id); if (id) setPicking(null); }} onChange={onChange} disabled={disabled} />}
+        {!inspectingSheet && <SheetViewPicker project={p} shownSheetId={set.activeId} picking={picking} onPicking={(pick) => { setPicking(pick); if (pick) setPlacing(null); }} madeId={viewMadeId} onOpenSheet={(id) => change({ type: "select", sheetId: id }, "Opened the sheet the reference is made from. Place it with Callouts on this sheet.")} disabled={disabled} />}
         {notice && <p role="status">{notice}</p>}
         {failure && <p className="arch-sheet-review" role="alert">{failure}</p>}
         {review && <div className="arch-sheet-review" role="region" aria-label="Review drawing sheet archive">
@@ -571,7 +588,8 @@ export function ArchitectSheets({
                       await exportArchitectSheetsInScope(
                         scope,
                         operationIsCurrent,
-                        () => {
+                        async () => {
+                          await assertArchitectExternalReferencesReady(projectSnapshot);
                           const saved = savedCalloutData(projectSnapshot);
                           calloutProblem = saved.problem;
                           const report = issueSetPdfReport(reviewSnapshot, issuedAt, saved);
@@ -1140,8 +1158,9 @@ export function ArchitectSheets({
                 key={v.id}
                 data-viewport={v.id}
                 transform={`translate(${v.x} ${v.y})`}
+                {...(picking && !disabled && !inspectingSheet ? { "data-view-pickable": "yes", role: "button", tabIndex: 0, "aria-label": `Make ${picking.label} a reference to ${viewportLabel(v, p.levels)}`, onClick: () => pickView(v.id), onKeyDown: (e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickView(v.id); } } } : {})}
                 onPointerDown={(e) => {
-                  if (disabled || inspectingSheet || placing) return;
+                  if (disabled || inspectingSheet || placing || picking) return;
                   e.stopPropagation();
                   setSelected(v.id);
                   const pt = at(e);
