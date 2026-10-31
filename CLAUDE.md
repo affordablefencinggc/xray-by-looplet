@@ -7,7 +7,7 @@ Read this first in every session. Detail lives in `PROFESSIONAL-A-Z-CHECKLIST.md
 Refresh with `node scripts/build-countdown.mjs --write` after every row tick (it rewrites the block below from the register and git history). Without `--write` it only prints.
 
 <!-- countdown:start -->
-Measured 31 Oct 2026, 1:11 pm Brisbane at dea08c58c.
+Measured 31 Oct 2026, 1:35 pm Brisbane at 60d8bcf64.
 
 **299 of 375 rows to go** (76 verified, 20.3% complete).
 
