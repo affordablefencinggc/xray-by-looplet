@@ -109,5 +109,6 @@ test("the sheets panel shows the frozen callouts on an opened earlier issue and 
   const sheets = readFileSync(join(here, "ArchitectSheets.tsx"), "utf8");
   assert.match(sheets, /import \{ issuedCallouts \} from "\.\/issuedCallouts";/);
   assert.match(sheets, /inspectingSheet \? issuedCallouts\(inspectingIssue!, inspectingSheet\.sheetId, p\) : activeSheetCallouts\(p, calloutData\)/);
-  assert.match(sheets, /exportIssuedDrawingPdf\(issueSnapshot, sheetId, \{ callouts: issuedCallouts\(issueSnapshot, sheetId, projectSnapshot\) \}\)/);
+  assert.match(sheets, /const callouts = issuedCallouts\(issueSnapshot, sheetId, projectSnapshot\);\s+const report = issuedDrawingPdfReport\(issueSnapshot, sheetId, callouts\);\s+const result = await exportIssuedDrawingPdf\(issueSnapshot, sheetId, \{ callouts \}\);/);
+  assert.match(sheets, /issuedDrawingPdfReport\(inspectingIssue, inspectingSheet\.sheetId, previewCallouts\)/);
 });
