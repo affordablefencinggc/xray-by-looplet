@@ -5,10 +5,10 @@ import type { ArchitectProject, Point } from "./model.ts";
 import { previewDraft } from "./batchEdit.ts";
 import { parseTypedEntry } from "./precision.ts";
 import { describeSelection } from "./selection.ts";
-import { MAX_COPIES, copySelection, describeCopy, describeTransform, selectionCentre, transformSelection, type CopyPlan, type Transform } from "./transforms.ts";
+import { MAX_COPIES, copySelection, describeCopy, describeTransform, levelsOfSelection, selectionCentre, transformSelection, type CopyPlan, type Transform } from "./transforms.ts";
 
 type Pending = { type: "transform"; transform: Transform } | { type: "copy"; plan: CopyPlan };
-type CopyMode = "row" | "grid" | "round";
+type CopyMode = "row" | "grid" | "round" | "level";
 
 /** "500,0", "@500,0" or "1200<45" as a step in millimetres; a bare number is not a direction. */
 function parseStep(text: string): [number, number] {
@@ -50,9 +50,13 @@ export function TransformPanel({
 }) {
   const [moveBy, setMoveBy] = useState(""), [about, setAbout] = useState(""), [degrees, setDegrees] = useState(""), [factor, setFactor] = useState("");
   const [mode, setMode] = useState<CopyMode>("row"), [copies, setCopies] = useState("1"), [step, setStep] = useState(""), [columns, setColumns] = useState("2"), [rows, setRows] = useState("2"), [spacing, setSpacing] = useState(""), [angle, setAngle] = useState("");
+  const [toLevel, setToLevel] = useState(""), [levelShift, setLevelShift] = useState("");
   const [pending, setPending] = useState<Pending | null>(null), [problem, setProblem] = useState<string | null>(null);
   const centre = useMemo(() => selectionCentre(project, ids), [project, ids]);
   const what = useMemo(() => describeSelection(project, ids), [project, ids]);
+  // The level a copy to another level goes to: the one chosen, or by default the first level the selection is not on.
+  const onLevels = useMemo(() => levelsOfSelection(project, new Set(ids)), [project, ids]);
+  const targetLevel = project.levels.some((l) => l.id === toLevel) ? toLevel : (project.levels.find((l) => !onLevels.includes(l.id)) ?? project.levels[0]!).id;
   // A preview describes one design and one selection: when either changes it is stale, so it goes.
   useEffect(() => { setPending(null); setProblem(null); }, [project, ids]);
   const ask = (build: () => Pending) => {
@@ -75,7 +79,7 @@ export function TransformPanel({
     }
   };
   if (!ids.length) return null;
-  const title = !pending ? "" : pending.type === "transform" ? describeTransform(what, pending.transform) : describeCopy(what, pending.plan);
+  const title = !pending ? "" : pending.type === "transform" ? describeTransform(what, pending.transform) : describeCopy(what, pending.plan, project.levels);
   const applyLabel = !pending ? "Apply" : pending.type === "copy" ? "Copy" : pending.transform.kind === "move" ? "Move" : pending.transform.kind === "rotate" ? "Rotate" : "Scale";
   const aboutPlaceholder = centre ? `centre of the selection (${centre[0]},${centre[1]})` : "x,y in mm";
   return (
@@ -118,8 +122,24 @@ export function TransformPanel({
             <option value="row">A row of copies</option>
             <option value="grid">A rectangular array</option>
             <option value="round">Copies round the point above</option>
+            <option value="level">One copy on another level</option>
           </select>
         </label>
+        {mode === "level" && (
+          <>
+            <label className="arch-field">
+              Put the copy on level
+              <select aria-label="Put the copy on level" value={targetLevel} onChange={(e) => setToLevel(e.target.value)}>
+                {project.levels.map((l) => <option key={l.id} value={l.id}>{l.name}{onLevels.includes(l.id) ? " (where the selection is)" : ""}</option>)}
+              </select>
+            </label>
+            <label className="arch-field">
+              Shift on the new level (x,y in mm; empty is straight above)
+              <input type="text" aria-label="Shift on the new level" placeholder="0,0" value={levelShift} onChange={(e) => setLevelShift(e.target.value)} />
+            </label>
+            {project.levels.length < 2 ? <p className="arch-note">This design has one level. Add a level (the + Level button above the plan) to copy to it.</p> : null}
+          </>
+        )}
         {mode === "row" && (
           <>
             <label className="arch-field">
@@ -164,6 +184,7 @@ export function TransformPanel({
           type="button"
           onClick={() =>
             ask(() => {
+              if (mode === "level") { const [dx, dy] = levelShift.trim() ? parseStep(levelShift) : [0, 0]; return { type: "copy", plan: { kind: "level", toLevelId: targetLevel, dx, dy } }; }
               if (mode === "row") { const [dx, dy] = parseStep(step); return { type: "copy", plan: { kind: "line", dx, dy, copies: parseNumber(copies, "the number of copies") } }; }
               if (mode === "grid") { const [dx, dy] = parseStep(spacing); return { type: "copy", plan: { kind: "grid", dx, dy, columns: parseNumber(columns, "the number of columns"), rows: parseNumber(rows, "the number of rows") } }; }
               return { type: "copy", plan: { kind: "around", about: parseAbout(about, centre), copies: parseNumber(copies, "the number of copies"), degrees: parseNumber(angle, "the angle between copies") } };

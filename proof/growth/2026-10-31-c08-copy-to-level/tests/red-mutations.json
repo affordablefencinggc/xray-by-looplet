@@ -1,0 +1,244 @@
+{
+  "baseline": {
+    "pass": 27,
+    "fail": 0,
+    "failed": []
+  },
+  "mutations": [
+    {
+      "mutation": "a copy is not put on the level asked for",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 21,
+      "fail": 6,
+      "failed": [
+        "a copy to another level puts a copy of each selected object on that level with new ids and the next free names and tags, the doors and windows come with their wall, and the originals stay on their level",
+        "copying a whole floor's walls makes the rooms on the new level, and the preview says how many",
+        "nothing is merged into what the level already holds: a copy that lands exactly on an object there is a separate object, and the preview says how many",
+        "a selection with objects on the target level and objects on another is a copy: those that are already there land on top of themselves, and the preview says so",
+        "a wall that lies on one already on the level is noticed whichever way round its ends are written",
+        "a free dimension that follows a copied wall follows the copy; one that follows a wall that was not copied becomes fixed points and says so"
+      ]
+    },
+    {
+      "mutation": "the level is taken from the plan's first level, not the one chosen",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 20,
+      "fail": 7,
+      "failed": [
+        "C-08: grid lines are copied across or by a half turn only and take the next free label, a section line is not copied, and a window or a hosted dimension selected without its wall is not copied",
+        "a copy to another level puts a copy of each selected object on that level with new ids and the next free names and tags, the doors and windows come with their wall, and the originals stay on their level",
+        "copying a whole floor's walls makes the rooms on the new level, and the preview says how many",
+        "nothing is merged into what the level already holds: a copy that lands exactly on an object there is a separate object, and the preview says how many",
+        "a selection with objects on the target level and objects on another is a copy: those that are already there land on top of themselves, and the preview says so",
+        "a wall that lies on one already on the level is noticed whichever way round its ends are written",
+        "a free dimension that follows a copied wall follows the copy; one that follows a wall that was not copied becomes fixed points and says so"
+      ]
+    },
+    {
+      "mutation": "the shift on the new level is ignored",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 26,
+      "fail": 1,
+      "failed": [
+        "the copy can be shifted on the new level, and a step of 0, 0 is straight above"
+      ]
+    },
+    {
+      "mutation": "the shift is applied twice",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 26,
+      "fail": 1,
+      "failed": [
+        "the copy can be shifted on the new level, and a step of 0, 0 is straight above"
+      ]
+    },
+    {
+      "mutation": "grid lines are copied to another level too",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 26,
+      "fail": 1,
+      "failed": [
+        "grid lines belong to no level, so a copy to another level leaves them out and says so; a selection of nothing but grid lines is refused"
+      ]
+    },
+    {
+      "mutation": "the note about grid lines is not said",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 26,
+      "fail": 1,
+      "failed": [
+        "grid lines belong to no level, so a copy to another level leaves them out and says so; a selection of nothing but grid lines is refused"
+      ]
+    },
+    {
+      "mutation": "a level that is not the design's is accepted",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 26,
+      "fail": 1,
+      "failed": [
+        "a copy to a level that is not the design's, or to the level the objects are on with no shift, is refused in words, and the plan's own numbers are checked"
+      ]
+    },
+    {
+      "mutation": "a copy with no shift onto the level the objects are on is accepted",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 26,
+      "fail": 1,
+      "failed": [
+        "a copy to a level that is not the design's, or to the level the objects are on with no shift, is refused in words, and the plan's own numbers are checked"
+      ]
+    },
+    {
+      "mutation": "a copy is refused when only some objects are on the level",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 26,
+      "fail": 1,
+      "failed": [
+        "a selection with objects on the target level and objects on another is a copy: those that are already there land on top of themselves, and the preview says so"
+      ]
+    },
+    {
+      "mutation": "a selection with no level (grid lines only) is refused as already on the level",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 26,
+      "fail": 1,
+      "failed": [
+        "grid lines belong to no level, so a copy to another level leaves them out and says so; a selection of nothing but grid lines is refused"
+      ]
+    },
+    {
+      "mutation": "a step that is not a number is accepted",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 26,
+      "fail": 1,
+      "failed": [
+        "a copy to a level that is not the design's, or to the level the objects are on with no shift, is refused in words, and the plan's own numbers are checked"
+      ]
+    },
+    {
+      "mutation": "a shift beyond the limit is accepted",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 26,
+      "fail": 1,
+      "failed": [
+        "a copy to a level that is not the design's, or to the level the objects are on with no shift, is refused in words, and the plan's own numbers are checked"
+      ]
+    },
+    {
+      "mutation": "copies on top of existing walls are not noticed",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 24,
+      "fail": 3,
+      "failed": [
+        "nothing is merged into what the level already holds: a copy that lands exactly on an object there is a separate object, and the preview says how many",
+        "a selection with objects on the target level and objects on another is a copy: those that are already there land on top of themselves, and the preview says so",
+        "a wall that lies on one already on the level is noticed whichever way round its ends are written"
+      ]
+    },
+    {
+      "mutation": "a wall that is the existing one reversed is not noticed",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 26,
+      "fail": 1,
+      "failed": [
+        "a wall that lies on one already on the level is noticed whichever way round its ends are written"
+      ]
+    },
+    {
+      "mutation": "copies on top of existing slabs are not noticed",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 26,
+      "fail": 1,
+      "failed": [
+        "nothing is merged into what the level already holds: a copy that lands exactly on an object there is a separate object, and the preview says how many"
+      ]
+    },
+    {
+      "mutation": "copies on top of existing roofs are not noticed",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 26,
+      "fail": 1,
+      "failed": [
+        "nothing is merged into what the level already holds: a copy that lands exactly on an object there is a separate object, and the preview says how many"
+      ]
+    },
+    {
+      "mutation": "copies on top of existing lines are not noticed",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 26,
+      "fail": 1,
+      "failed": [
+        "nothing is merged into what the level already holds: a copy that lands exactly on an object there is a separate object, and the preview says how many"
+      ]
+    },
+    {
+      "mutation": "objects on another level count as already there",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 26,
+      "fail": 1,
+      "failed": [
+        "nothing is merged into what the level already holds: a copy that lands exactly on an object there is a separate object, and the preview says how many"
+      ]
+    },
+    {
+      "mutation": "the note does not say they are not merged",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 26,
+      "fail": 1,
+      "failed": [
+        "nothing is merged into what the level already holds: a copy that lands exactly on an object there is a separate object, and the preview says how many"
+      ]
+    },
+    {
+      "mutation": "a wall of another height than the level is not noticed",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 26,
+      "fail": 1,
+      "failed": [
+        "walls keep their height, and when the new level is a different height the preview says so"
+      ]
+    },
+    {
+      "mutation": "the heights note names the wrong level height",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 26,
+      "fail": 1,
+      "failed": [
+        "walls keep their height, and when the new level is a different height the preview says so"
+      ]
+    },
+    {
+      "mutation": "the room note is for the level the walls came from",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 26,
+      "fail": 1,
+      "failed": [
+        "copying a whole floor's walls makes the rooms on the new level, and the preview says how many"
+      ]
+    },
+    {
+      "mutation": "the description leaves out the level",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 26,
+      "fail": 1,
+      "failed": [
+        "the preview text names the level and the shift, and the copy kinds that were there still copy on the same level"
+      ]
+    },
+    {
+      "mutation": "the description leaves out the shift",
+      "file": "src/studio/architect/transforms.ts",
+      "pass": 26,
+      "fail": 1,
+      "failed": [
+        "the preview text names the level and the shift, and the copy kinds that were there still copy on the same level"
+      ]
+    }
+  ],
+  "restored": {
+    "pass": 27,
+    "fail": 0,
+    "failed": []
+  },
+  "allRed": true
+}
