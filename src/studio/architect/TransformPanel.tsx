@@ -130,8 +130,9 @@ export function TransformPanel({
             <label className="arch-field">
               Put the copy on level
               <select aria-label="Put the copy on level" value={targetLevel} onChange={(e) => setToLevel(e.target.value)}>
-                {project.levels.map((l) => <option key={l.id} value={l.id}>{l.name}{onLevels.includes(l.id) ? " (where the selection is)" : ""}</option>)}
+                {project.levels.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
               </select>
+              {onLevels.length ? <span className="arch-transform-on-level" data-testid="selection-level-note">The selection is on {project.levels.filter((l) => onLevels.includes(l.id)).map((l) => l.name).join(", ")}.</span> : null}
             </label>
             <label className="arch-field">
               Shift on the new level (x,y in mm; empty is straight above)
