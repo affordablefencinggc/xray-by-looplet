@@ -137,7 +137,7 @@ test("a sheet with viewports of its own offers those and no default plan", () =>
   assert.deepEqual(targetViewports(p, "no-such-sheet", null), [], "a sheet that is not there offers nothing, as before");
 });
 
-test("a reference to the default plan is ok, its callout says which detail it is, and it is the detail 'gone' once the sheet gets a viewport of its own", () => {
+test("a reference to the default plan is ok, its callout says which detail it is, and it is the detail 'gone' when the sheet's viewports no longer include the default plan", () => {
   const { p, first, second } = firstSheetWithoutViewports();
   const ref = referenceTo(p, second, first, "default-plan");
   const label = targetViewports(p, first.id, null)[0]!.label;
@@ -147,7 +147,7 @@ test("a reference to the default plan is ok, its callout says which detail it is
   const [callout] = calloutsForSheet(p, second.id, ref, [{ referenceId: "ref-1", x: 100, y: 80 }]);
   assert.equal(callout!.state, "ok");
   assert.equal(callout!.detail, label);
-  // The edge: the first viewport added to that sheet replaces the plan the paper drew by default, so the default plan is no longer there.
+  // The edge: the sheet's viewports no longer include the default plan (in the page this is Remove viewport on it; Add viewport keeps it, saved as an explicit viewport under the same id).
   const edited = structuredClone(p);
   const layout = edited.sheetSet!.sheets.find((s) => s.id === first.id)!.layout;
   layout.viewports = [{ id: "explicit-1", view: "plan", levelId: p.levels[0].id, x: 12, y: 12, width: 100, height: 100, scale: layout.scale }];
@@ -163,7 +163,7 @@ test("a reference pinned to an issued revision of the first sheet finds the defa
   const issued = recordDrawingIssue(p, reviewIssueSet(p, [first.id], "Tender"), new Date("2026-10-31T00:00:00Z"), () => "issue-1");
   assert.deepEqual(targetViewports(issued, first.id, "issue-1").map((o) => o.id), ["default-plan"]);
   assert.equal(referenceStatus(issued, referenceTo(issued, second, first, "default-plan", "issue-1")[0]!).state, "ok");
-  // The live sheet later gets a viewport of its own: the pinned reference still finds the default plan in the issue; a live one does not.
+  // The live sheet's viewports later no longer include the default plan: the pinned reference still finds it in the issue; a live one does not.
   const live = structuredClone(issued);
   const layout = live.sheetSet!.sheets.find((s) => s.id === first.id)!.layout;
   layout.viewports = [{ id: "explicit-1", view: "plan", levelId: p.levels[0].id, x: 12, y: 12, width: 100, height: 100, scale: layout.scale }];

@@ -5,8 +5,8 @@ import type { ArchitectProject } from "./model.ts";
 /**
  * D-12: a reference can point at a detail on the target sheet, which is one of its viewports. The detail is named the way the paper names its viewport (the line printed under it): view, level and scale.
  * For a reference pinned to an issued revision the details are the ones in that revision's frozen layout, not the live sheet's. A sheet with no viewport of its own (the first demonstration sheet) is drawn with a default plan;
- * that plan is its one detail, under the id the paper gives it, so the form offers it and the paper outlines it. It is there only while the sheet has no viewport of its own: the first one added replaces it, and a reference to it
- * then says its detail is gone (as for any detail that is removed). A reference pinned to an issue finds it in the frozen layout.
+ * that plan is its one detail, under the id the paper gives it, so the form offers it and the paper outlines it. The first edit of the sheet's viewports (Add viewport) saves that plan as an explicit viewport under the same
+ * id, so a reference to it stays valid; it is gone only if that viewport is removed (Remove viewport), as for any detail. A reference pinned to an issue finds it in the frozen layout.
  */
 export type DetailOption = { id: string; label: string };
 type ViewportLike = { view: string; levelId: string; scale: string };
