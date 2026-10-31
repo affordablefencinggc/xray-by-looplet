@@ -1,0 +1,1030 @@
+{
+  "schema": "xray.d12-click-reference.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-10-31T10:43:15.209Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "4eb3c623bf8095fb1d2da80e0b2090abdb393d23",
+    "subject": "Merge integration tip fb93b3c27 (wave 50, C-12 placed notes) into the D-12 click-to-reference branch",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/clickReference",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "clickReference",
+          "checks": [
+            {
+              "name": "two sheets exist and the first, A-101, is the one shown",
+              "ok": true,
+              "detail": [
+                "A-101",
+                "Drawing sheet 2"
+              ]
+            },
+            {
+              "name": "the Reference a view panel is on the sheets page and starts unarmed",
+              "ok": true
+            },
+            {
+              "name": "it offers both live sheets as the sheet the reference is made from, the shown one marked",
+              "ok": true,
+              "detail": [
+                "A-101 (this sheet)",
+                "Drawing sheet 2"
+              ]
+            },
+            {
+              "name": "the sheet offered by default is the other one, and the label offered is Detail 1",
+              "ok": true
+            },
+            {
+              "name": "Pick a view on the paper arms it: the button reads Cancel picking, a line says what to click, and the view on the paper is a button",
+              "ok": true,
+              "detail": "Reference a view Click a view on this paper to make a reference to it. Choose the sheet the reference is made from, where its callout will go, and a label. The reference is made now; place its callout"
+            },
+            {
+              "name": "while armed, the view is outlined in blue when the pointer is over it",
+              "ok": true
+            },
+            {
+              "name": "Cancel picking disarms it: the view is no longer a button",
+              "ok": true
+            },
+            {
+              "name": "a click on the view makes a live reference from the second sheet to that view of A-101, labelled Detail 1, with no section marker",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "2c7d769e-54bf-40a7-a1ea-fecc51ff79ca",
+                  "label": "Detail 1",
+                  "fromSheetId": "13cdc5db-c2c3-46cf-b017-e2499f76e59b",
+                  "toSheetId": "legacy-sheet",
+                  "toIssueId": null,
+                  "toViewportId": "default-plan",
+                  "createdAt": "2026-10-31T10:43:33.728Z"
+                }
+              ]
+            },
+            {
+              "name": "picking is over: the view is no longer a button, and the panel says what was made and that it is not placed",
+              "ok": true,
+              "detail": "Reference a view Click a view on this paper to make a reference to it. Choose the sheet the reference is made from, where its callout will go, and a label. The reference is made now; place its callout on the paper of that sheet. Reference made from A-101 (this"
+            },
+            {
+              "name": "the panel offers a button that opens the sheet it is made from",
+              "ok": true
+            },
+            {
+              "name": "Undo names the change (a change of cross-sheet references) and one Undo takes the reference back, and the message goes with it",
+              "ok": true,
+              "detail": {
+                "undone": "Undo: change cross-sheet references",
+                "refs": 0
+              }
+            },
+            {
+              "name": "making it again works",
+              "ok": true
+            },
+            {
+              "name": "the button opens the second sheet",
+              "ok": true
+            },
+            {
+              "name": "its Cross-sheet references list holds Detail 1 pointing at A-101's plan",
+              "ok": true,
+              "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In a"
+            },
+            {
+              "name": "a click on the paper places the callout (the existing step), and a bubble is drawn",
+              "ok": true,
+              "detail": [
+                {
+                  "referenceId": "7f9c6d82-b05a-480a-893a-dc8561ae3ec1",
+                  "x": 209.8,
+                  "y": 35.2
+                }
+              ]
+            },
+            {
+              "name": "clicking the bubble opens A-101 with the view outlined",
+              "ok": true
+            },
+            {
+              "name": "the label offered is now Detail 2, because Detail 1 is used on that sheet",
+              "ok": true,
+              "detail": "Detail 2"
+            },
+            {
+              "name": "Enter on the focused view makes the reference too, with the label typed",
+              "ok": true,
+              "detail": [
+                "Detail 1",
+                "Section view"
+              ]
+            },
+            {
+              "name": "a label already used on that sheet is refused in words, nothing is saved and picking stays armed",
+              "ok": true,
+              "detail": "This sheet already has a reference labelled Detail 1."
+            },
+            {
+              "name": "choosing another sheet cancels picking",
+              "ok": true
+            },
+            {
+              "name": "and coming back finds it unarmed",
+              "ok": true
+            },
+            {
+              "name": "a callout placement is armed (Move Detail 1)",
+              "ok": true
+            },
+            {
+              "name": "arming picking cancels the placement",
+              "ok": true
+            },
+            {
+              "name": "arming a placement cancels picking",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/clickReference",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "clickReference",
+          "checks": [
+            {
+              "name": "two sheets exist and the first, A-101, is the one shown",
+              "ok": true,
+              "detail": [
+                "A-101",
+                "Drawing sheet 2"
+              ]
+            },
+            {
+              "name": "the Reference a view panel is on the sheets page and starts unarmed",
+              "ok": true
+            },
+            {
+              "name": "it offers both live sheets as the sheet the reference is made from, the shown one marked",
+              "ok": true,
+              "detail": [
+                "A-101 (this sheet)",
+                "Drawing sheet 2"
+              ]
+            },
+            {
+              "name": "the sheet offered by default is the other one, and the label offered is Detail 1",
+              "ok": true
+            },
+            {
+              "name": "Pick a view on the paper arms it: the button reads Cancel picking, a line says what to click, and the view on the paper is a button",
+              "ok": true,
+              "detail": "Reference a view Click a view on this paper to make a reference to it. Choose the sheet the reference is made from, where its callout will go, and a label. The reference is made now; place its callout"
+            },
+            {
+              "name": "while armed, the view is outlined in blue when the pointer is over it",
+              "ok": true
+            },
+            {
+              "name": "Cancel picking disarms it: the view is no longer a button",
+              "ok": true
+            },
+            {
+              "name": "a click on the view makes a live reference from the second sheet to that view of A-101, labelled Detail 1, with no section marker",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "2ad76ebb-12fc-4a45-ad91-438a08633807",
+                  "label": "Detail 1",
+                  "fromSheetId": "b44f0429-6fb8-44d5-8060-3b85c4abd80a",
+                  "toSheetId": "legacy-sheet",
+                  "toIssueId": null,
+                  "toViewportId": "default-plan",
+                  "createdAt": "2026-10-31T10:44:15.692Z"
+                }
+              ]
+            },
+            {
+              "name": "picking is over: the view is no longer a button, and the panel says what was made and that it is not placed",
+              "ok": true,
+              "detail": "Reference a view Click a view on this paper to make a reference to it. Choose the sheet the reference is made from, where its callout will go, and a label. The reference is made now; place its callout on the paper of that sheet. Reference made from A-101 (this"
+            },
+            {
+              "name": "the panel offers a button that opens the sheet it is made from",
+              "ok": true
+            },
+            {
+              "name": "Undo names the change (a change of cross-sheet references) and one Undo takes the reference back, and the message goes with it",
+              "ok": true,
+              "detail": {
+                "undone": "Undo: change cross-sheet references",
+                "refs": 0
+              }
+            },
+            {
+              "name": "making it again works",
+              "ok": true
+            },
+            {
+              "name": "the button opens the second sheet",
+              "ok": true
+            },
+            {
+              "name": "its Cross-sheet references list holds Detail 1 pointing at A-101's plan",
+              "ok": true,
+              "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In a"
+            },
+            {
+              "name": "a click on the paper places the callout (the existing step), and a bubble is drawn",
+              "ok": true,
+              "detail": [
+                {
+                  "referenceId": "990f71c4-7d35-40ab-8337-8a00b52c91bb",
+                  "x": 209.6,
+                  "y": 35.3
+                }
+              ]
+            },
+            {
+              "name": "clicking the bubble opens A-101 with the view outlined",
+              "ok": true
+            },
+            {
+              "name": "the label offered is now Detail 2, because Detail 1 is used on that sheet",
+              "ok": true,
+              "detail": "Detail 2"
+            },
+            {
+              "name": "Enter on the focused view makes the reference too, with the label typed",
+              "ok": true,
+              "detail": [
+                "Detail 1",
+                "Section view"
+              ]
+            },
+            {
+              "name": "a label already used on that sheet is refused in words, nothing is saved and picking stays armed",
+              "ok": true,
+              "detail": "This sheet already has a reference labelled Detail 1."
+            },
+            {
+              "name": "choosing another sheet cancels picking",
+              "ok": true
+            },
+            {
+              "name": "and coming back finds it unarmed",
+              "ok": true
+            },
+            {
+              "name": "a callout placement is armed (Move Detail 1)",
+              "ok": true
+            },
+            {
+              "name": "arming picking cancels the placement",
+              "ok": true
+            },
+            {
+              "name": "arming a placement cancels picking",
+              "ok": true
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the Reference a view panel armed: the button reads Cancel picking and a line says to click a view on the paper to make Detail 1 from the second sheet",
+      "file": "runs/desktop-1280x800/01-armed-panel.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 69472,
+      "sha256": "3bdb251c315da9e9b0036fb7fe3adbf0dee70bca3590e8e5d749689a5c676474"
+    },
+    {
+      "kind": "A-101's paper with picking armed and the pointer over the plan view: the view is outlined in blue, dashed, as the target a click will make a reference to",
+      "file": "runs/desktop-1280x800/02-armed-view-outlined.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 67780,
+      "sha256": "ba948484cfcdb82401766bd8c595ff724bfbf74cba726e5b22deff9103a53223"
+    },
+    {
+      "kind": "the panel after the click: Detail 1 now points from the second sheet to PLAN / Ground / 1:50 on A-101, not placed yet, with the button that opens the second sheet",
+      "file": "runs/desktop-1280x800/03-reference-made.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 77046,
+      "sha256": "91b4f60bd1dbbec6d3834e71d4a6ed3c9ba18f8594b457a68b96b9aafae54940"
+    },
+    {
+      "kind": "A-101 opened from the bubble of the reference that was made by clicking its view: the plan view outlined in blue",
+      "file": "runs/desktop-1280x800/04-opened-from-bubble.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 69794,
+      "sha256": "ee4cd4b7c160323bda690a7e2bce8c67e61b55093df5d219d33297b133c99b14"
+    },
+    {
+      "kind": "the Reference a view panel armed: the button reads Cancel picking and a line says to click a view on the paper to make Detail 1 from the second sheet",
+      "file": "runs/tablet-834x1112/01-armed-panel.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 94366,
+      "sha256": "76fffb2bf770ea2df63a9eb22a23a0d9bb470c5468ae0e4a281cb8f70b389e82"
+    },
+    {
+      "kind": "A-101's paper with picking armed and the pointer over the plan view: the view is outlined in blue, dashed, as the target a click will make a reference to",
+      "file": "runs/tablet-834x1112/02-armed-view-outlined.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 109873,
+      "sha256": "67cfc08f77724db37126f735359d19fa91ad596569195753a4691e611e24a39d"
+    },
+    {
+      "kind": "the panel after the click: Detail 1 now points from the second sheet to PLAN / Ground / 1:50 on A-101, not placed yet, with the button that opens the second sheet",
+      "file": "runs/tablet-834x1112/03-reference-made.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 98624,
+      "sha256": "e4935a51697aaa672ecb9060d944f16aedb203493bd2542d1999b92a3d997a29"
+    },
+    {
+      "kind": "A-101 opened from the bubble of the reference that was made by clicking its view: the plan view outlined in blue",
+      "file": "runs/tablet-834x1112/04-opened-from-bubble.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 110581,
+      "sha256": "e51543146cd21dd298d0506dce590a3d311600c79cdf9815a9582636106b5289"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/clickReference",
+      "name": "two sheets exist and the first, A-101, is the one shown",
+      "ok": true,
+      "detail": [
+        "A-101",
+        "Drawing sheet 2"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/clickReference",
+      "name": "the Reference a view panel is on the sheets page and starts unarmed",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/clickReference",
+      "name": "it offers both live sheets as the sheet the reference is made from, the shown one marked",
+      "ok": true,
+      "detail": [
+        "A-101 (this sheet)",
+        "Drawing sheet 2"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/clickReference",
+      "name": "the sheet offered by default is the other one, and the label offered is Detail 1",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/clickReference",
+      "name": "Pick a view on the paper arms it: the button reads Cancel picking, a line says what to click, and the view on the paper is a button",
+      "ok": true,
+      "detail": "Reference a view Click a view on this paper to make a reference to it. Choose the sheet the reference is made from, where its callout will go, and a label. The reference is made now; place its callout"
+    },
+    {
+      "run": "desktop-1280x800/clickReference",
+      "name": "while armed, the view is outlined in blue when the pointer is over it",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/clickReference",
+      "name": "Cancel picking disarms it: the view is no longer a button",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/clickReference",
+      "name": "a click on the view makes a live reference from the second sheet to that view of A-101, labelled Detail 1, with no section marker",
+      "ok": true,
+      "detail": [
+        {
+          "id": "2c7d769e-54bf-40a7-a1ea-fecc51ff79ca",
+          "label": "Detail 1",
+          "fromSheetId": "13cdc5db-c2c3-46cf-b017-e2499f76e59b",
+          "toSheetId": "legacy-sheet",
+          "toIssueId": null,
+          "toViewportId": "default-plan",
+          "createdAt": "2026-10-31T10:43:33.728Z"
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800/clickReference",
+      "name": "picking is over: the view is no longer a button, and the panel says what was made and that it is not placed",
+      "ok": true,
+      "detail": "Reference a view Click a view on this paper to make a reference to it. Choose the sheet the reference is made from, where its callout will go, and a label. The reference is made now; place its callout on the paper of that sheet. Reference made from A-101 (this"
+    },
+    {
+      "run": "desktop-1280x800/clickReference",
+      "name": "the panel offers a button that opens the sheet it is made from",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/clickReference",
+      "name": "Undo names the change (a change of cross-sheet references) and one Undo takes the reference back, and the message goes with it",
+      "ok": true,
+      "detail": {
+        "undone": "Undo: change cross-sheet references",
+        "refs": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800/clickReference",
+      "name": "making it again works",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/clickReference",
+      "name": "the button opens the second sheet",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/clickReference",
+      "name": "its Cross-sheet references list holds Detail 1 pointing at A-101's plan",
+      "ok": true,
+      "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In a"
+    },
+    {
+      "run": "desktop-1280x800/clickReference",
+      "name": "a click on the paper places the callout (the existing step), and a bubble is drawn",
+      "ok": true,
+      "detail": [
+        {
+          "referenceId": "7f9c6d82-b05a-480a-893a-dc8561ae3ec1",
+          "x": 209.8,
+          "y": 35.2
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800/clickReference",
+      "name": "clicking the bubble opens A-101 with the view outlined",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/clickReference",
+      "name": "the label offered is now Detail 2, because Detail 1 is used on that sheet",
+      "ok": true,
+      "detail": "Detail 2"
+    },
+    {
+      "run": "desktop-1280x800/clickReference",
+      "name": "Enter on the focused view makes the reference too, with the label typed",
+      "ok": true,
+      "detail": [
+        "Detail 1",
+        "Section view"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/clickReference",
+      "name": "a label already used on that sheet is refused in words, nothing is saved and picking stays armed",
+      "ok": true,
+      "detail": "This sheet already has a reference labelled Detail 1."
+    },
+    {
+      "run": "desktop-1280x800/clickReference",
+      "name": "choosing another sheet cancels picking",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/clickReference",
+      "name": "and coming back finds it unarmed",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/clickReference",
+      "name": "a callout placement is armed (Move Detail 1)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/clickReference",
+      "name": "arming picking cancels the placement",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/clickReference",
+      "name": "arming a placement cancels picking",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/clickReference",
+      "name": "two sheets exist and the first, A-101, is the one shown",
+      "ok": true,
+      "detail": [
+        "A-101",
+        "Drawing sheet 2"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/clickReference",
+      "name": "the Reference a view panel is on the sheets page and starts unarmed",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/clickReference",
+      "name": "it offers both live sheets as the sheet the reference is made from, the shown one marked",
+      "ok": true,
+      "detail": [
+        "A-101 (this sheet)",
+        "Drawing sheet 2"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/clickReference",
+      "name": "the sheet offered by default is the other one, and the label offered is Detail 1",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/clickReference",
+      "name": "Pick a view on the paper arms it: the button reads Cancel picking, a line says what to click, and the view on the paper is a button",
+      "ok": true,
+      "detail": "Reference a view Click a view on this paper to make a reference to it. Choose the sheet the reference is made from, where its callout will go, and a label. The reference is made now; place its callout"
+    },
+    {
+      "run": "tablet-834x1112/clickReference",
+      "name": "while armed, the view is outlined in blue when the pointer is over it",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/clickReference",
+      "name": "Cancel picking disarms it: the view is no longer a button",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/clickReference",
+      "name": "a click on the view makes a live reference from the second sheet to that view of A-101, labelled Detail 1, with no section marker",
+      "ok": true,
+      "detail": [
+        {
+          "id": "2ad76ebb-12fc-4a45-ad91-438a08633807",
+          "label": "Detail 1",
+          "fromSheetId": "b44f0429-6fb8-44d5-8060-3b85c4abd80a",
+          "toSheetId": "legacy-sheet",
+          "toIssueId": null,
+          "toViewportId": "default-plan",
+          "createdAt": "2026-10-31T10:44:15.692Z"
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112/clickReference",
+      "name": "picking is over: the view is no longer a button, and the panel says what was made and that it is not placed",
+      "ok": true,
+      "detail": "Reference a view Click a view on this paper to make a reference to it. Choose the sheet the reference is made from, where its callout will go, and a label. The reference is made now; place its callout on the paper of that sheet. Reference made from A-101 (this"
+    },
+    {
+      "run": "tablet-834x1112/clickReference",
+      "name": "the panel offers a button that opens the sheet it is made from",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/clickReference",
+      "name": "Undo names the change (a change of cross-sheet references) and one Undo takes the reference back, and the message goes with it",
+      "ok": true,
+      "detail": {
+        "undone": "Undo: change cross-sheet references",
+        "refs": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112/clickReference",
+      "name": "making it again works",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/clickReference",
+      "name": "the button opens the second sheet",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/clickReference",
+      "name": "its Cross-sheet references list holds Detail 1 pointing at A-101's plan",
+      "ok": true,
+      "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In a"
+    },
+    {
+      "run": "tablet-834x1112/clickReference",
+      "name": "a click on the paper places the callout (the existing step), and a bubble is drawn",
+      "ok": true,
+      "detail": [
+        {
+          "referenceId": "990f71c4-7d35-40ab-8337-8a00b52c91bb",
+          "x": 209.6,
+          "y": 35.3
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112/clickReference",
+      "name": "clicking the bubble opens A-101 with the view outlined",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/clickReference",
+      "name": "the label offered is now Detail 2, because Detail 1 is used on that sheet",
+      "ok": true,
+      "detail": "Detail 2"
+    },
+    {
+      "run": "tablet-834x1112/clickReference",
+      "name": "Enter on the focused view makes the reference too, with the label typed",
+      "ok": true,
+      "detail": [
+        "Detail 1",
+        "Section view"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/clickReference",
+      "name": "a label already used on that sheet is refused in words, nothing is saved and picking stays armed",
+      "ok": true,
+      "detail": "This sheet already has a reference labelled Detail 1."
+    },
+    {
+      "run": "tablet-834x1112/clickReference",
+      "name": "choosing another sheet cancels picking",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/clickReference",
+      "name": "and coming back finds it unarmed",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/clickReference",
+      "name": "a callout placement is armed (Move Detail 1)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/clickReference",
+      "name": "arming picking cancels the placement",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/clickReference",
+      "name": "arming a placement cancels picking",
+      "ok": true
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/clickReference",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "clickReference",
+      "checks": [
+        {
+          "name": "two sheets exist and the first, A-101, is the one shown",
+          "ok": true,
+          "detail": [
+            "A-101",
+            "Drawing sheet 2"
+          ]
+        },
+        {
+          "name": "the Reference a view panel is on the sheets page and starts unarmed",
+          "ok": true
+        },
+        {
+          "name": "it offers both live sheets as the sheet the reference is made from, the shown one marked",
+          "ok": true,
+          "detail": [
+            "A-101 (this sheet)",
+            "Drawing sheet 2"
+          ]
+        },
+        {
+          "name": "the sheet offered by default is the other one, and the label offered is Detail 1",
+          "ok": true
+        },
+        {
+          "name": "Pick a view on the paper arms it: the button reads Cancel picking, a line says what to click, and the view on the paper is a button",
+          "ok": true,
+          "detail": "Reference a view Click a view on this paper to make a reference to it. Choose the sheet the reference is made from, where its callout will go, and a label. The reference is made now; place its callout"
+        },
+        {
+          "name": "while armed, the view is outlined in blue when the pointer is over it",
+          "ok": true
+        },
+        {
+          "name": "Cancel picking disarms it: the view is no longer a button",
+          "ok": true
+        },
+        {
+          "name": "a click on the view makes a live reference from the second sheet to that view of A-101, labelled Detail 1, with no section marker",
+          "ok": true,
+          "detail": [
+            {
+              "id": "2c7d769e-54bf-40a7-a1ea-fecc51ff79ca",
+              "label": "Detail 1",
+              "fromSheetId": "13cdc5db-c2c3-46cf-b017-e2499f76e59b",
+              "toSheetId": "legacy-sheet",
+              "toIssueId": null,
+              "toViewportId": "default-plan",
+              "createdAt": "2026-10-31T10:43:33.728Z"
+            }
+          ]
+        },
+        {
+          "name": "picking is over: the view is no longer a button, and the panel says what was made and that it is not placed",
+          "ok": true,
+          "detail": "Reference a view Click a view on this paper to make a reference to it. Choose the sheet the reference is made from, where its callout will go, and a label. The reference is made now; place its callout on the paper of that sheet. Reference made from A-101 (this"
+        },
+        {
+          "name": "the panel offers a button that opens the sheet it is made from",
+          "ok": true
+        },
+        {
+          "name": "Undo names the change (a change of cross-sheet references) and one Undo takes the reference back, and the message goes with it",
+          "ok": true,
+          "detail": {
+            "undone": "Undo: change cross-sheet references",
+            "refs": 0
+          }
+        },
+        {
+          "name": "making it again works",
+          "ok": true
+        },
+        {
+          "name": "the button opens the second sheet",
+          "ok": true
+        },
+        {
+          "name": "its Cross-sheet references list holds Detail 1 pointing at A-101's plan",
+          "ok": true,
+          "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In a"
+        },
+        {
+          "name": "a click on the paper places the callout (the existing step), and a bubble is drawn",
+          "ok": true,
+          "detail": [
+            {
+              "referenceId": "7f9c6d82-b05a-480a-893a-dc8561ae3ec1",
+              "x": 209.8,
+              "y": 35.2
+            }
+          ]
+        },
+        {
+          "name": "clicking the bubble opens A-101 with the view outlined",
+          "ok": true
+        },
+        {
+          "name": "the label offered is now Detail 2, because Detail 1 is used on that sheet",
+          "ok": true,
+          "detail": "Detail 2"
+        },
+        {
+          "name": "Enter on the focused view makes the reference too, with the label typed",
+          "ok": true,
+          "detail": [
+            "Detail 1",
+            "Section view"
+          ]
+        },
+        {
+          "name": "a label already used on that sheet is refused in words, nothing is saved and picking stays armed",
+          "ok": true,
+          "detail": "This sheet already has a reference labelled Detail 1."
+        },
+        {
+          "name": "choosing another sheet cancels picking",
+          "ok": true
+        },
+        {
+          "name": "and coming back finds it unarmed",
+          "ok": true
+        },
+        {
+          "name": "a callout placement is armed (Move Detail 1)",
+          "ok": true
+        },
+        {
+          "name": "arming picking cancels the placement",
+          "ok": true
+        },
+        {
+          "name": "arming a placement cancels picking",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/clickReference",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "clickReference",
+      "checks": [
+        {
+          "name": "two sheets exist and the first, A-101, is the one shown",
+          "ok": true,
+          "detail": [
+            "A-101",
+            "Drawing sheet 2"
+          ]
+        },
+        {
+          "name": "the Reference a view panel is on the sheets page and starts unarmed",
+          "ok": true
+        },
+        {
+          "name": "it offers both live sheets as the sheet the reference is made from, the shown one marked",
+          "ok": true,
+          "detail": [
+            "A-101 (this sheet)",
+            "Drawing sheet 2"
+          ]
+        },
+        {
+          "name": "the sheet offered by default is the other one, and the label offered is Detail 1",
+          "ok": true
+        },
+        {
+          "name": "Pick a view on the paper arms it: the button reads Cancel picking, a line says what to click, and the view on the paper is a button",
+          "ok": true,
+          "detail": "Reference a view Click a view on this paper to make a reference to it. Choose the sheet the reference is made from, where its callout will go, and a label. The reference is made now; place its callout"
+        },
+        {
+          "name": "while armed, the view is outlined in blue when the pointer is over it",
+          "ok": true
+        },
+        {
+          "name": "Cancel picking disarms it: the view is no longer a button",
+          "ok": true
+        },
+        {
+          "name": "a click on the view makes a live reference from the second sheet to that view of A-101, labelled Detail 1, with no section marker",
+          "ok": true,
+          "detail": [
+            {
+              "id": "2ad76ebb-12fc-4a45-ad91-438a08633807",
+              "label": "Detail 1",
+              "fromSheetId": "b44f0429-6fb8-44d5-8060-3b85c4abd80a",
+              "toSheetId": "legacy-sheet",
+              "toIssueId": null,
+              "toViewportId": "default-plan",
+              "createdAt": "2026-10-31T10:44:15.692Z"
+            }
+          ]
+        },
+        {
+          "name": "picking is over: the view is no longer a button, and the panel says what was made and that it is not placed",
+          "ok": true,
+          "detail": "Reference a view Click a view on this paper to make a reference to it. Choose the sheet the reference is made from, where its callout will go, and a label. The reference is made now; place its callout on the paper of that sheet. Reference made from A-101 (this"
+        },
+        {
+          "name": "the panel offers a button that opens the sheet it is made from",
+          "ok": true
+        },
+        {
+          "name": "Undo names the change (a change of cross-sheet references) and one Undo takes the reference back, and the message goes with it",
+          "ok": true,
+          "detail": {
+            "undone": "Undo: change cross-sheet references",
+            "refs": 0
+          }
+        },
+        {
+          "name": "making it again works",
+          "ok": true
+        },
+        {
+          "name": "the button opens the second sheet",
+          "ok": true
+        },
+        {
+          "name": "its Cross-sheet references list holds Detail 1 pointing at A-101's plan",
+          "ok": true,
+          "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In a"
+        },
+        {
+          "name": "a click on the paper places the callout (the existing step), and a bubble is drawn",
+          "ok": true,
+          "detail": [
+            {
+              "referenceId": "990f71c4-7d35-40ab-8337-8a00b52c91bb",
+              "x": 209.6,
+              "y": 35.3
+            }
+          ]
+        },
+        {
+          "name": "clicking the bubble opens A-101 with the view outlined",
+          "ok": true
+        },
+        {
+          "name": "the label offered is now Detail 2, because Detail 1 is used on that sheet",
+          "ok": true,
+          "detail": "Detail 2"
+        },
+        {
+          "name": "Enter on the focused view makes the reference too, with the label typed",
+          "ok": true,
+          "detail": [
+            "Detail 1",
+            "Section view"
+          ]
+        },
+        {
+          "name": "a label already used on that sheet is refused in words, nothing is saved and picking stays armed",
+          "ok": true,
+          "detail": "This sheet already has a reference labelled Detail 1."
+        },
+        {
+          "name": "choosing another sheet cancels picking",
+          "ok": true
+        },
+        {
+          "name": "and coming back finds it unarmed",
+          "ok": true
+        },
+        {
+          "name": "a callout placement is armed (Move Detail 1)",
+          "ok": true
+        },
+        {
+          "name": "arming picking cancels the placement",
+          "ok": true
+        },
+        {
+          "name": "arming a placement cancels picking",
+          "ok": true
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-10-31T10:44:39.756Z"
+}

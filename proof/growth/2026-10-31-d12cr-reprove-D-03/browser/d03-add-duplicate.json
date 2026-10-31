@@ -1,0 +1,278 @@
+{
+  "schema": "xray.d03.add-duplicate/v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "startedAt": "2026-10-31T11:55:32.309Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "0f89a618ae31a8657c9a8fb5dc794af40a06afc6",
+    "srcChanges": ""
+  },
+  "input": "Playwright locator clicks, typing and keyboard (CDP input, pointerType mouse); no touch tap",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "add",
+          "pass": true,
+          "sheets": [
+            {
+              "id": "legacy-sheet",
+              "name": "A-101",
+              "number": "A-101",
+              "viewports": []
+            },
+            {
+              "id": "7bdbdcfd-d32f-4201-9279-3bd3255588c2",
+              "name": "Drawing sheet 2",
+              "number": "S-002",
+              "viewports": [
+                "f63118ae-47d2-4fe2-99e9-d27f60ebafef"
+              ]
+            }
+          ],
+          "status": "Drawing sheet added and saved."
+        },
+        {
+          "id": "duplicate",
+          "pass": true,
+          "copy": {
+            "id": "a7c0efb8-92b9-47a5-ac91-746520cc79f0",
+            "name": "Drawing sheet 2 copy",
+            "number": "S-003"
+          },
+          "source": {
+            "id": "7bdbdcfd-d32f-4201-9279-3bd3255588c2",
+            "name": "Drawing sheet 2",
+            "number": "S-002"
+          },
+          "status": "Independent copy saved with new sheet and viewport identities."
+        },
+        {
+          "id": "independent-edit",
+          "pass": true,
+          "copy": {
+            "name": "Copy edited",
+            "size": "A1",
+            "scale": "100"
+          },
+          "source": {
+            "name": "Drawing sheet 2",
+            "size": "A3",
+            "scale": "50"
+          }
+        },
+        {
+          "id": "reload",
+          "pass": true,
+          "options": [
+            "A-101 · A-101",
+            "S-002 · Drawing sheet 2",
+            "S-003 · Copy edited"
+          ],
+          "setSha256": "3fb18a44294b311c659e8da75bdbd82ff69771eee8f11b2a2629cd48ddee1f7b"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-before.png",
+          "label": "Demonstration design, one implicit sheet A-101",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 79049,
+          "sha256": "921591969a35cf0cc41fc39a33aa660af34f98597f7a41003f0c6d008723abda",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-added.png",
+          "label": "After Add drawing sheet",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 81166,
+          "sha256": "515b57ee6d1d1c8b8e4cba74c19b42f22fb836ee5723cb99e9a6fbd4c389277b",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-duplicated.png",
+          "label": "After Duplicate sheet; the copy is active",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 81806,
+          "sha256": "9634c130e1d27561f83e86b24470e5c4e1d41beda8d54b950e3d4b537f3058d5",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-copy-edited.png",
+          "label": "The copy renamed and re-scaled; the source unchanged",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 80688,
+          "sha256": "0c2cddbe800d5231e20f4dca02b895ccc4a6abab9af71b61773f1d11f8a20681",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/05-after-reload.png",
+          "label": "After reload: three sheets, the copy keeps its edit",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 80688,
+          "sha256": "0c2cddbe800d5231e20f4dca02b895ccc4a6abab9af71b61773f1d11f8a20681",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "add",
+          "pass": true,
+          "sheets": [
+            {
+              "id": "legacy-sheet",
+              "name": "A-101",
+              "number": "A-101",
+              "viewports": []
+            },
+            {
+              "id": "d4f2c8c0-151c-4e78-9de6-35ac284976db",
+              "name": "Drawing sheet 2",
+              "number": "S-002",
+              "viewports": [
+                "3e5d3887-3b7e-418a-b54f-491fedf01c38"
+              ]
+            }
+          ],
+          "status": "Drawing sheet added and saved."
+        },
+        {
+          "id": "duplicate",
+          "pass": true,
+          "copy": {
+            "id": "e8ee76a0-c49d-4de5-b05e-1296122eaf91",
+            "name": "Drawing sheet 2 copy",
+            "number": "S-003"
+          },
+          "source": {
+            "id": "d4f2c8c0-151c-4e78-9de6-35ac284976db",
+            "name": "Drawing sheet 2",
+            "number": "S-002"
+          },
+          "status": "Independent copy saved with new sheet and viewport identities."
+        },
+        {
+          "id": "independent-edit",
+          "pass": true,
+          "copy": {
+            "name": "Copy edited",
+            "size": "A1",
+            "scale": "100"
+          },
+          "source": {
+            "name": "Drawing sheet 2",
+            "size": "A3",
+            "scale": "50"
+          }
+        },
+        {
+          "id": "reload",
+          "pass": true,
+          "options": [
+            "A-101 · A-101",
+            "S-002 · Drawing sheet 2",
+            "S-003 · Copy edited"
+          ],
+          "setSha256": "45d2d1cfc344caf6b1d8f628eeb8cf9c9cf7ac7809c8dc3179e51384dfc0e68f"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-before.png",
+          "label": "Demonstration design, one implicit sheet A-101",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 100992,
+          "sha256": "2006889894757b934e747988422f24289483138d48d5e3fa89ac0d5781fd0930",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-added.png",
+          "label": "After Add drawing sheet",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 102503,
+          "sha256": "445ba36ea1abdcf2483fd8b50a136cfc580686679441b1dfcaf5403c74143686",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-duplicated.png",
+          "label": "After Duplicate sheet; the copy is active",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 104234,
+          "sha256": "746105c3db931c533cd2e8d64409554477a4472ef537ceb5c37a16da1d1021a8",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-copy-edited.png",
+          "label": "The copy renamed and re-scaled; the source unchanged",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 102103,
+          "sha256": "291abbaf89f720649cc30d66cc7af3b9a8431d9c1403ce5261227eff77e4e01c",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/05-after-reload.png",
+          "label": "After reload: three sheets, the copy keeps its edit",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 102103,
+          "sha256": "291abbaf89f720649cc30d66cc7af3b9a8431d9c1403ce5261227eff77e4e01c",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-31T11:56:01.820Z"
+}

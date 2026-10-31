@@ -1,0 +1,117 @@
+{
+  "baseline": {
+    "pass": 8,
+    "fail": 0,
+    "failed": []
+  },
+  "mutations": [
+    {
+      "mutation": "an archived sheet is offered as the sheet a reference is made from",
+      "file": "src/studio/architect/sheetViewReference.ts",
+      "pass": 5,
+      "fail": 3,
+      "failed": [
+        "a reference can be made from any live sheet; an archived sheet is not offered",
+        "the sheet a reference is made from by default is the first other live sheet, or the sheet itself when it is the only one",
+        "a reference that cannot be made is refused in words: no sheet, an archived sheet, a view that is not on the sheet, no label, a label used on that sheet, a label too long, too many references"
+      ]
+    },
+    {
+      "mutation": "the label offered counts the references of every sheet",
+      "file": "src/studio/architect/sheetViewReference.ts",
+      "pass": 7,
+      "fail": 1,
+      "failed": [
+        "the label of the next reference is Detail 1, Detail 2 and so on, the first not used on the sheet it is made from, whatever the case"
+      ]
+    },
+    {
+      "mutation": "the label offered is always Detail 1",
+      "file": "src/studio/architect/sheetViewReference.ts",
+      "pass": 7,
+      "fail": 1,
+      "failed": [
+        "the label of the next reference is Detail 1, Detail 2 and so on, the first not used on the sheet it is made from, whatever the case"
+      ]
+    },
+    {
+      "mutation": "a label used in another case is not counted as used",
+      "file": "src/studio/architect/sheetViewReference.ts",
+      "pass": 7,
+      "fail": 1,
+      "failed": [
+        "the label of the next reference is Detail 1, Detail 2 and so on, the first not used on the sheet it is made from, whatever the case"
+      ]
+    },
+    {
+      "mutation": "the sheet offered by default may be the sheet shown",
+      "file": "src/studio/architect/sheetViewReference.ts",
+      "pass": 7,
+      "fail": 1,
+      "failed": [
+        "the sheet a reference is made from by default is the first other live sheet, or the sheet itself when it is the only one"
+      ]
+    },
+    {
+      "mutation": "the only sheet is not offered as the default",
+      "file": "src/studio/architect/sheetViewReference.ts",
+      "pass": 7,
+      "fail": 1,
+      "failed": [
+        "the sheet a reference is made from by default is the first other live sheet, or the sheet itself when it is the only one"
+      ]
+    },
+    {
+      "mutation": "a reference can be made from a sheet that is not live or not there",
+      "file": "src/studio/architect/sheetViewReference.ts",
+      "pass": 7,
+      "fail": 1,
+      "failed": [
+        "a reference that cannot be made is refused in words: no sheet, an archived sheet, a view that is not on the sheet, no label, a label used on that sheet, a label too long, too many references"
+      ]
+    },
+    {
+      "mutation": "a reference can be made to a view that is not on the sheet",
+      "file": "src/studio/architect/sheetViewReference.ts",
+      "pass": 7,
+      "fail": 1,
+      "failed": [
+        "a reference that cannot be made is refused in words: no sheet, an archived sheet, a view that is not on the sheet, no label, a label used on that sheet, a label too long, too many references"
+      ]
+    },
+    {
+      "mutation": "the reference points at the whole sheet, not the view",
+      "file": "src/studio/architect/sheetViewReference.ts",
+      "pass": 6,
+      "fail": 2,
+      "failed": [
+        "referenceToView makes a live reference from the chosen sheet to the view clicked, and the design given is not changed",
+        "the view can be one that was added to the sheet, and a reference may be made from the sheet to a view on itself"
+      ]
+    },
+    {
+      "mutation": "the design returned shares its parts with the design given",
+      "file": "src/studio/architect/sheetViewReference.ts",
+      "pass": 7,
+      "fail": 1,
+      "failed": [
+        "the design returned is a copy of the one given, and the reference returned is the one just made when others already exist"
+      ]
+    },
+    {
+      "mutation": "the reference returned is the first of the list, not the new one",
+      "file": "src/studio/architect/sheetViewReference.ts",
+      "pass": 7,
+      "fail": 1,
+      "failed": [
+        "the design returned is a copy of the one given, and the reference returned is the one just made when others already exist"
+      ]
+    }
+  ],
+  "restored": {
+    "pass": 8,
+    "fail": 0,
+    "failed": []
+  },
+  "allRed": true
+}
