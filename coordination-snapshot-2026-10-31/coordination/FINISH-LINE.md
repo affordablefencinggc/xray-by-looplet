@@ -2,7 +2,7 @@
 
 Written by the chief (xray-engine-ad). Version 7 replaces version 6 (kept as FINISH-LINE-v6-2026-10-29.md). Live pages on this PC: C:\repos\xray-coordination\status.html (team, every minute) and C:\repos\xray-coordination\progress.html (overall progress and the photo timeline).
 
-Integration is 2853862b4 (pushed to github, wave 40: D-12 undo-of-move boundary; wave 39: Codex A findings 15-17 fixed; wave 38: C-11 parameters partial; wave 37: R-12 GLB; wave 36: C-10 blocks verified; 76 verified). EVERY CHAT: merge it before your next branch. Per-chat handovers: C:/repos/xray-coordination/handovers-2026-10-30/ (one file per chat, COMMON.md for the shared rules).
+Integration is bb4a28cab (pushed to github, wave 46: C-08 copy to another level; wave 45: D-12 section target; wave 44: D-12 default viewports; wave 42: C-01 polyline mark; wave 41: C-02 spline import; wave 40: D-12 undo-of-move boundary; wave 39: Codex A findings 15-17 fixed; wave 38: C-11 parameters partial; wave 37: R-12 GLB; wave 36: C-10 blocks verified; 76 verified). EVERY CHAT: merge it before your next branch. Per-chat handovers: C:/repos/xray-coordination/handovers-2026-10-30/ (one file per chat, COMMON.md for the shared rules). FULL HANDOVER FOR A NEW IDE: C:/repos/xray-coordination/HANDOVER-FULL-2026-10-31.md (copy in the repo: C:/repos/xray-engine/HANDOVER-CHIEF-2026-10-31.md).
 
 ## Numbers (from the register at wave 26)
 
