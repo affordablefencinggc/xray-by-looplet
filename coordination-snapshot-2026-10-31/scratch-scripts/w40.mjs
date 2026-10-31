@@ -1,0 +1,11 @@
+import { readFileSync, writeFileSync } from "node:fs";
+const p = "PROFESSIONAL-A-Z-CHECKLIST.md";
+const L = readFileSync(p, "utf8").split("\n");
+const i = L.findIndex((l) => /^- \[[ x]\] \*\*D-12 /.test(l)); if (i < 0) throw new Error("D-12");
+const s = "Update 2026-10-31 (w-editor, wave 40; stays partial): the one-time move of references saved in the browser into the design is remembered for the project, so an Undo of it is not copied in again at the next reload (test written first, 5 deliberate breaks caught, browser journey at 1280x800 and 834x1112 green 16 checks and red caught). Remaining now: a reference is made in the form and then placed, not by clicking drawing content; the Section tool stores no target; a one-page single-sheet PDF has no link (nothing to link to); a sheet with no explicit viewports offers no details; links followed in pdf.js and Chrome's built-in viewer only; no paper print; one synthetic design in headless Chromium at two sizes. Code commit `e4e440d1d`. Code: `src/studio/architect/sheetReferenceRules.ts`. Proof: `proof/growth/2026-10-31-d12-remaining/README.md`.";
+if (/[^\x20-\x7e]/.test(s)) throw new Error("ascii");
+const cr = L[i].endsWith("\r") ? "\r" : "";
+L[i] = L[i].replace(/\r$/, "") + " " + s + cr;
+const ri = L.findIndex((l) => l.startsWith("Current reconciliation, 2026-10-29:"));
+L[ri] = L[ri].replace(/\r?$/, (m) => " Wave 40: D-12 undo-of-move boundary closed (stays partial)." + m);
+writeFileSync(p, L.join("\n")); console.log("ok");
