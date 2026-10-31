@@ -14,6 +14,7 @@ import { calloutGlyph, type Callout } from "./sheetCallouts.ts";
 import type { Primitive } from "./drawing.ts";
 import { hiddenIds } from "./drawingLayers.ts";
 import { localOriginsOf, projectOriginOf } from "./coordinateSystems.ts";
+import { dxfNoteScale } from "./notes.ts";
 
 export type ConversionFormat = "dxf" | "dwg" | "ifc" | "pdf";
 /** One line of a report: `short` is the counted phrase used in the summary sentence, `detail` says why or how. */
@@ -90,6 +91,7 @@ export function dxfReport(p: ArchitectProject): ConversionReport {
       entry("polylines", p.polylines?.length ?? 0, plural(p.polylines?.length ?? 0, "polyline"), "each written as one LWPOLYLINE with its vertices exact, open or closed"),
       entry("splines", p.splines?.length ?? 0, plural(p.splines?.length ?? 0, "spline"), "each written as one SPLINE of degree 3 with its control points, knots and tolerance (as the fit tolerance); a changed drawing is read back as straight segments within 1 mm"),
       entry("blocks", blockCount(p), plural(blockCount(p), "block instance"), `each block written as a BLOCK (its shapes on layer 0, an ATTDEF for each attribute) and each instance as an INSERT with its place, turn, one scale and an ATTRIB for each attribute value; a changed drawing is read back with its blocks, except nested, mirrored or unevenly scaled ones`),
+      entry("notes", p.placedNotes?.length ?? 0, plural(p.placedNotes?.length ?? 0, "note"), `each line of text written as a TEXT entity, its letters at the paper height of the note times the sheet scale (1:${dxfNoteScale(p)}), so they plot at that height at 1:${dxfNoteScale(p)}; a leader is written as lines; text edited in CAD is not read back as a note`),
       layers !== undefined && entry("layers", layers.length, plural(layers.length, "drawing layer"), "each written as a DXF layer of the same name: a hidden layer frozen and a locked layer locked, with everything on a hidden layer still in the file"),
       entry("embedded-design", null, "the full X-Ray design", "embedded and bound to the drawing by a SHA-256 hash: X-Ray restores it exactly while the drawn entities are unchanged; other CAD applications ignore it"),
     ]),

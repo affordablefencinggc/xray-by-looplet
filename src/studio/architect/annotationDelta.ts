@@ -1,17 +1,20 @@
 import type { ArchitectProject } from './model.ts';
 import type { IssueRecord } from './issueHistory.ts';
+import { NOTE_DEFAULT_HEIGHT_MM } from './noteSchema.ts';
 import { DEFAULT_LAYER_ID, DEFAULT_LAYER_NAME, layersOf } from './drawingLayers.ts';
 
 const categories = {
   lines: 'Line', circles: 'Circle', arcs: 'Arc', grids: 'Grid',
   roomTags: 'Room tag', dimensions: 'Dimension',
-  polylines: 'Polyline', splines: 'Spline', freeDimensions: 'Free dimension', blockInstances: 'Block', blockDefinitions: 'Block definition',
+  polylines: 'Polyline', splines: 'Spline', freeDimensions: 'Free dimension', blockInstances: 'Block', blockDefinitions: 'Block definition', placedNotes: 'Note',
 } as const;
 /**
  * Polylines and splines came after the first issues, so a revision that holds no list of them saved none: for these two an absent list is an empty one. For every other kind it is never assumed.
  * Free dimensions are the third case (the rule of 2026-10-30): every issue made since stores the list, an empty one when there are none, so a missing list in an issue means it was made before the rule
  * and is not read as empty; the live design has no such history, and its absent list is a design with none.
  */
+/** The kinds an issue stores as a list, an empty one when there are none, since the rule that introduced them (free dimensions, then notes): in an issue a missing list is not read as empty. In the live design it is. */
+const RECORDED_FROM_RULE: ReadonlySet<string> = new Set(['freeDimensions', 'placedNotes']);
 const ABSENT_IS_EMPTY: ReadonlySet<string> = new Set(['polylines', 'splines', 'blockInstances', 'blockDefinitions']);
 
 export type AnnotationChange = {
@@ -60,6 +63,11 @@ function fieldChange(field: string, a: Loose | undefined, b: Loose | undefined, 
       ? `${field}: ${x.length} → ${y.length} ${noun}`
       : `${field}: ${x.filter((point, index) => canonical(point) !== canonical(y[index])).length} of ${x.length} ${noun} moved`;
   }
+  // The text of a note: its lines are read as lines (a line break is told as " / "), not as an escape sequence.
+  if (field === 'text' && typeof x === 'string' && typeof y === 'string') {
+    const said = (value: string) => JSON.stringify(value.split('\n').join(' / '));
+    return x === y ? null : `text: ${said(x)} → ${said(y)}`;
+  }
   return canonical(x) === canonical(y) ? null : `${field}: ${a ? canonical(x) : 'absent'} → ${b ? canonical(y) : 'absent'}`;
 }
 
@@ -70,6 +78,7 @@ function told(key: string, item: Loose, data: Drafting): string[] | null {
   if (key === 'splines') return [`${item.controlPoints.length} control points, tolerance ${item.tolerance} mm${layer}`];
   if (key === 'blockInstances') { const name = ((data?.blockDefinitions as Loose[] | undefined) ?? []).find((d) => d.id === item.definitionId)?.name ?? 'a block'; return [`${name}, at ${Math.round(item.at[0])}, ${Math.round(item.at[1])}, turned ${item.rotation} degrees, scale ${item.scale}${layer}`]; }
   if (key === 'blockDefinitions') return [`${item.members.length} shape${item.members.length === 1 ? '' : 's'}, ${item.attributes.length} attribute${item.attributes.length === 1 ? '' : 's'}`];
+  if (key === 'placedNotes') { const said = String(item.text).split('\n').join(' / '); return [`"${said.length > 60 ? said.slice(0, 59) + '…' : said}", at ${Math.round(item.point[0])}, ${Math.round(item.point[1])}, ${item.heightMm ?? NOTE_DEFAULT_HEIGHT_MM} mm letters${item.leaderTo ? ', with a leader' : ''}${layer}`]; }
   if (key === 'freeDimensions') return [`${Math.round(Math.hypot(item.b[0] - item.a[0], item.b[1] - item.a[1]))} mm between its two points, offset ${item.offset} mm${layer}`];
   return null;
 }
@@ -78,13 +87,13 @@ function told(key: string, item: Loose, data: Drafting): string[] | null {
 export function compareAnnotations(baseline: ArchitectProject | IssueRecord, target: ArchitectProject | IssueRecord): AnnotationDelta {
   const data = (source: ArchitectProject | IssueRecord) => 'schema' in source ? source : source.snapshot;
   const before = data(baseline), after = data(target);
-  const listOf = (source: Drafting, key: keyof typeof categories): Loose[] | undefined => (source?.[key] as Loose[] | undefined) ?? (source && (ABSENT_IS_EMPTY.has(key) || (key === 'freeDimensions' && 'schema' in source)) ? [] : undefined);
-  const items: AnnotationChange[] = [], unavailable: string[] = [], notRecorded: string[] = [];
+  const listOf = (source: Drafting, key: keyof typeof categories): Loose[] | undefined => (source?.[key] as Loose[] | undefined) ?? (source && (ABSENT_IS_EMPTY.has(key) || (RECORDED_FROM_RULE.has(key) && 'schema' in source)) ? [] : undefined);
+  const items: AnnotationChange[] = [], unavailable: string[] = [], notRecorded: Record<string, string[]> = {};
   for (const [key, label] of Object.entries(categories) as [keyof typeof categories, string][]) {
     const left = listOf(before, key), right = listOf(after, key);
-    if (key === 'freeDimensions' && (!Array.isArray(left) || !Array.isArray(right))) {
-      // One line for the whole comparison, naming each issue that did not record the list: nothing is said about free dimensions in a revision that never recorded them.
-      for (const [source, list] of [[baseline, left], [target, right]] as const) if (!Array.isArray(list) && !('schema' in source)) notRecorded.push(`Rev ${source.designRevision}`);
+    if (RECORDED_FROM_RULE.has(key) && (!Array.isArray(left) || !Array.isArray(right))) {
+      // One line for the whole comparison, naming each issue that did not record the list: nothing is said about free dimensions or notes in a revision that never recorded them.
+      for (const [source, list] of [[baseline, left], [target, right]] as const) if (!Array.isArray(list) && !('schema' in source)) (notRecorded[key] ??= []).push(`Rev ${source.designRevision}`);
       continue;
     }
     if (!Array.isArray(left) || !Array.isArray(right)) { unavailable.push(`${label} comparison unavailable: a revision has no saved ${key}.`); continue; }
@@ -97,7 +106,7 @@ export function compareAnnotations(baseline: ArchitectProject | IssueRecord, tar
       if (!a || !b || changes.length) items.push({ id: `${key}:${id}`, category: label, status: !a ? 'added' : !b ? 'removed' : 'changed', changes });
     }
   }
-  if (notRecorded.length) unavailable.push(`Free dimensions were not recorded in ${[...new Set(notRecorded)].join(' and ')}`);
+  for (const [key, revisions] of Object.entries(notRecorded)) unavailable.push(`${key === 'placedNotes' ? 'Notes' : 'Free dimensions'} were not recorded in ${[...new Set(revisions)].join(' and ')}`);
   // C-06: the drawing layers. What a sheet prints depends on which layers are shown, so a layer shown, hidden, locked, renamed, added or removed between two revisions is a change of the drawing.
   // No table means the one default layer, so a revision that has none is compared as that.
   if (before && after) {
