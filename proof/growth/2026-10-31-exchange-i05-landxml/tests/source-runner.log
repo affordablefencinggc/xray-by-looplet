@@ -1,0 +1,13 @@
+file:///C:/repos/xray-engine-codex-1/scripts/run-src-tests.mjs:20
+  throw new Error(`Source test manifest is out of date.${unlisted.length ? `\nNot listed in scripts/src-test-files.json:\n  ${unlisted.join('\n  ')}` : ''}${missing.length ? `\nListed but not on disk:\n  ${missing.join('\n  ')}` : ''}`);
+        ^
+
+Error: Source test manifest is out of date.
+Not listed in scripts/src-test-files.json:
+  src/studio/architect/landXmlExchange.test.ts
+    at file:///C:/repos/xray-engine-codex-1/scripts/run-src-tests.mjs:20:9
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.19.0

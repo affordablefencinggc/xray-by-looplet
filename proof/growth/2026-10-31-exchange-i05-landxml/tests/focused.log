@@ -1,0 +1,39 @@
+✔ exports straight alignments and TIN surfaces in metres with LandXML northing/easting order (37.1973ms)
+✔ imports metre alignments and TINs as millimetres, mapping northing/easting to project y/x and keeping existing civil data (7.0278ms)
+✔ rejects a TIN face that references a missing point instead of silently dropping it (1.1843ms)
+✔ refuses unsupported alignment curves rather than flattening or omitting them (0.4069ms)
+✔ rejects DTD and entity declarations before invoking the XML parser (0.3932ms)
+✔ a recorded export carries the revision and the SHA-256 of the exact bytes, newest first (20.6398ms)
+✔ status: current while the revision is unchanged, out of date once it moves on, unknown when it cannot be read or went backwards (0.7895ms)
+✔ every export kind has a basis, and the log is capped (553.348ms)
+✔ XLSX downloads record their exact bytes under the worksheet or project revision (124.2268ms)
+✔ DXF, DWG, IFC, GeoJSON and LandXML exports are logged against the design revision and go out of date when the design moves on (95.1923ms)
+✔ electrical summary formats and its handover manifest entry are revision-bound to saved electrical drafts (34.8326ms)
+✔ hostile or foreign log bytes read as empty without writing, and are kept aside before a new entry replaces them; a failing store never throws (26.6855ms)
+✔ the export sites log through the shared helper, and Evidence & exports lists them (777.0558ms)
+✔ a design that was never synced says so and claims nothing; a design that is synced agrees to the cent (41.3828ms)
+✔ after the design changes the register line is behind, with both numbers and the revision it was synced from (9.5422ms)
+✔ a quantity typed over by hand at the current revision is found, though the app's own sync calls the register matching (6.2982ms)
+✔ a design line missing from the register, a register line the design no longer has, and a changed unit are each named (6.2929ms)
+✔ a revision that moves with no change to any quantity is a note, not a disagreement; a classified design is not compared at all (3.5001ms)
+✔ a drawing set issued from the model is current until the model changes, and then says what changed in numbers (143.6326ms)
+✔ a revision that changes no geometry, and an issue with no frozen geometry, are notes (20.1811ms)
+✔ an issued quote is current until a newer revision of a price book it used appears, then it says which and when (48.2073ms)
+✔ Evidence & exports shows the check beside the export list (18.8519ms)
+✔ the export sign-off follows the same rules as the drawing issue sign-off: both or neither, tidied, limited in length (0.8859ms)
+✔ a saved sign-off is read back per project; blank clears it; one half is refused and nothing changes; hostile bytes read as none (13.5013ms)
+✔ an export freezes the sign-off in force when it was made; changing the sign-off later does not rewrite earlier entries (8.3417ms)
+✔ an entry with a malformed sign-off is not trusted: the log keeps the raw bytes aside before it replaces them (1.8565ms)
+✔ the sign-off status says signed, signed but the source moved on, signed with no revision recorded, or not signed (0.5078ms)
+✔ Evidence & exports lists the sign-off with each export and has the form to set it (41.1062ms)
+✔ a sign-off record is trusted only when every field is sound (0.7596ms)
+✔ the sign-off lives in the export log record: saving it keeps the entries, recording an export keeps it, and no key of its own is written (54.7926ms)
+✔ only revisions that could be read are stored with a sign-off; an unreadable one is left out, never guessed (0.8535ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4552.701

@@ -42,7 +42,7 @@ test("status: current while the revision is unchanged, out of date once it moves
 });
 
 test("every export kind has a basis, and the log is capped", async () => {
-  assert.deepEqual(Object.values(EXPORT_BASIS).sort(), ["design", "design", "design", "design", "design", "electrical-drafts", "electrical-drafts", "electrical-drafts", "electrical-drafts", "price-books", "price-books", "project", "project", "project", "project", "project"]);
+  assert.deepEqual(Object.values(EXPORT_BASIS).sort(), ["design", "design", "design", "design", "design", "design", "electrical-drafts", "electrical-drafts", "electrical-drafts", "electrical-drafts", "price-books", "price-books", "project", "project", "project", "project", "project"]);
   const s = store();
   for (let i = 0; i < EXPORT_LOG_LIMIT + 5; i++) await recordExport(s, "job-1", { kind: "evidence-manifest", filename: "e.json", revision: i, data: "x" + i });
   const log = readExportLog(s, "job-1");
@@ -64,19 +64,20 @@ test("XLSX downloads record their exact bytes under the worksheet or project rev
   assert.ok(log.every(item => item.sha256 === digest.sha256 && item.bytes === workbookBytes.length));
 });
 
-test("DXF, DWG, IFC and GeoJSON exports are logged against the design revision and go out of date when the design moves on", async () => {
+test("DXF, DWG, IFC, GeoJSON and LandXML exports are logged against the design revision and go out of date when the design moves on", async () => {
   const s = store();
-  const dxf = "0\nSECTION\n2\nENTITIES\n0\nENDSEC\n0\nEOF\n", dwg = new Uint8Array([0x41, 0x43, 0x31, 0x30, 0x33, 0x32]), ifc = "ISO-10303-21;\nENDSEC;\n", geojson = '{"type":"FeatureCollection","features":[]}';
+  const dxf = "0\nSECTION\n2\nENTITIES\n0\nENDSEC\n0\nEOF\n", dwg = new Uint8Array([0x41, 0x43, 0x31, 0x30, 0x33, 0x32]), ifc = "ISO-10303-21;\nENDSEC;\n", geojson = '{"type":"FeatureCollection","features":[]}', landxml = '<LandXML version="1.2" />';
   assert.equal(await recordExport(s, "job-1", { kind: "architect-dxf", filename: "architect-design.dxf", revision: 4, data: dxf }), true);
   assert.equal(await recordExport(s, "job-1", { kind: "architect-dwg", filename: "architect-design.dwg", revision: 4, data: dwg }), true);
   assert.equal(await recordExport(s, "job-1", { kind: "architect-ifc", filename: "architect-design.ifc", revision: 4, data: ifc }), true);
   assert.equal(await recordExport(s, "job-1", { kind: "architect-geojson", filename: "architect-reference-lines.geojson", revision: 4, data: geojson }), true);
+  assert.equal(await recordExport(s, "job-1", { kind: "architect-landxml", filename: "architect-civil.landxml", revision: 4, data: landxml }), true);
   const log = readExportLog(s, "job-1");
-  assert.deepEqual(log.map(e => [e.kind, e.basis, e.revision]), [["architect-geojson", "design", 4], ["architect-ifc", "design", 4], ["architect-dwg", "design", 4], ["architect-dxf", "design", 4]], "all four survive the log reader");
-  assert.equal(log[0].sha256, (await sha256OfBytes(geojson)).sha256, "the GeoJSON hash is of the exact download text");
-  assert.equal(log[0].bytes, new TextEncoder().encode(geojson).byteLength);
-  assert.equal(log[2].sha256, (await sha256OfBytes(dwg)).sha256, "the DWG hash is of the exact bytes");
-  assert.equal(log[2].bytes, 6);
+  assert.deepEqual(log.map(e => [e.kind, e.basis, e.revision]), [["architect-landxml", "design", 4], ["architect-geojson", "design", 4], ["architect-ifc", "design", 4], ["architect-dwg", "design", 4], ["architect-dxf", "design", 4]], "all five survive the log reader");
+  assert.equal(log[0].sha256, (await sha256OfBytes(landxml)).sha256, "the LandXML hash is of the exact download text");
+  assert.equal(log[0].bytes, new TextEncoder().encode(landxml).byteLength);
+  assert.equal(log[3].sha256, (await sha256OfBytes(dwg)).sha256, "the DWG hash is of the exact bytes");
+  assert.equal(log[3].bytes, 6);
   for (const e of log) {
     assert.equal(exportStatus(e, { design: 4, project: 99 }).state, "current", e.kind + " is current while the design is at the revision it was made from");
     assert.equal(exportStatus(e, { design: 5 }).state, "out-of-date", e.kind + " is out of date after one more design edit");
@@ -124,7 +125,7 @@ test("the export sites log through the shared helper, and Evidence & exports lis
   assert.match(read("./Studio.tsx"), /<ExportLogPanel \/>/);
   assert.match(read("./Studio.tsx"), /handover: \{ electrical: electricalHandover \}/);
   assert.match(read("./architect/ArchitectSheets.tsx"), /logExport\("sheet-pdf"/);
-  for (const kind of ["architect-dxf", "architect-dwg", "architect-ifc", "architect-geojson"]) assert.match(read("./architect/ArchitectCadExchange.tsx"), new RegExp(`logExport\\("${kind}"`));
+  for (const kind of ["architect-dxf", "architect-dwg", "architect-ifc", "architect-geojson", "architect-landxml"]) assert.match(read("./architect/ArchitectCadExchange.tsx"), new RegExp(`logExport\\("${kind}"`));
   assert.match(read("./pricing/PriceBookPanel.tsx"), /logExport\("priced-worksheet-csv"/);
   assert.match(read("./pricing/PriceBookPanel.tsx"), /logExport\("priced-worksheet-xlsx"/);
   for (const kind of ["electrical-summary-html", "electrical-summary-csv", "electrical-summary-json"]) assert.match(read("./industries/electrical/ElectricalSummaryExport.tsx"), new RegExp(`download\\("${kind}"`));

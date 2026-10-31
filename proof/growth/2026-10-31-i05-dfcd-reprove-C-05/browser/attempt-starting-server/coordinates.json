@@ -1,0 +1,52 @@
+{
+  "schema": "xray.c05-coordinate-systems.v1",
+  "baseUrl": "http://127.0.0.1:8136/",
+  "mode": "green",
+  "startedAt": "2026-10-31T09:09:18.803Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "4b234c12c3f5c65dc1f29544157405c3636a0a23",
+    "subject": "merge: bring dfcd89015 integration into LandXML delivery",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/readout",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "readout"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800/readout",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "readout"
+    }
+  ],
+  "failure": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:8136/\nCall log:\n?[2m  - navigating to \"http://127.0.0.1:8136/\", waiting until \"domcontentloaded\"?[22m\n",
+  "finishedAt": "2026-10-31T09:09:21.450Z"
+}

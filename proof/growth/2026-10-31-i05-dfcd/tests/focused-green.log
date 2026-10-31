@@ -1,0 +1,48 @@
+✔ exports straight alignments and TIN surfaces in metres with LandXML northing/easting order (7.7794ms)
+✔ imports metre alignments and TINs as millimetres, mapping northing/easting to project y/x and keeping existing civil data (1.57ms)
+✔ rejects a TIN face that references a missing point instead of silently dropping it (0.4139ms)
+✔ refuses unsupported alignment curves rather than flattening or omitting them (0.1738ms)
+✔ keeps the supported horizontal alignment when a vertical profile is present and reports the omission (0.6006ms)
+✔ imports every Faces collection in a TIN definition, including opposite face order (0.3847ms)
+✔ accepts a non-degenerate vertical 3D TIN face and does not require one winding direction (0.2534ms)
+✔ rejects an alignment with a 0.5 mm gap instead of silently snapping the next line (0.2137ms)
+✔ preserves positive sub-millimetre alignment segments (0.3681ms)
+✔ rejects a reported line length that differs from its endpoints by 9 mm (0.2218ms)
+✔ uses the precision of a reported direction instead of a blanket half-degree allowance (0.2271ms)
+✔ refuses a direction token whose exponent makes its stated precision non-finite (0.1316ms)
+✔ converts a US survey foot to 1200/3937 metres without a 0.3048 approximation (0.2977ms)
+✔ rejects DTD and entity declarations before invoking the XML parser (0.1971ms)
+✔ a recorded export carries the revision and the SHA-256 of the exact bytes, newest first (6.3652ms)
+✔ status: current while the revision is unchanged, out of date once it moves on, unknown when it cannot be read or went backwards (0.3256ms)
+✔ every export kind has a basis, and the log is capped (6.7589ms)
+✔ XLSX downloads record their exact bytes under the worksheet or project revision (0.734ms)
+✔ DXF, DWG, IFC, GeoJSON and LandXML exports are logged against the design revision and go out of date when the design moves on (0.707ms)
+✔ electrical summary formats and its handover manifest entry are revision-bound to saved electrical drafts (0.4621ms)
+✔ hostile or foreign log bytes read as empty without writing, and are kept aside before a new entry replaces them; a failing store never throws (0.757ms)
+✔ the export sites log through the shared helper, and Evidence & exports lists them (10.1881ms)
+✔ a design that was never synced says so and claims nothing; a design that is synced agrees to the cent (14.0856ms)
+✔ after the design changes the register line is behind, with both numbers and the revision it was synced from (2.7359ms)
+✔ a quantity typed over by hand at the current revision is found, though the app's own sync calls the register matching (1.7934ms)
+✔ a design line missing from the register, a register line the design no longer has, and a changed unit are each named (2.4455ms)
+✔ a revision that moves with no change to any quantity is a note, not a disagreement; a classified design is not compared at all (1.2861ms)
+✔ a drawing set issued from the model is current until the model changes, and then says what changed in numbers (39.7708ms)
+✔ a revision that changes no geometry, and an issue with no frozen geometry, are notes (8.3408ms)
+✔ an issued quote is current until a newer revision of a price book it used appears, then it says which and when (7.6641ms)
+✔ Evidence & exports shows the check beside the export list (1.2151ms)
+✔ the export sign-off follows the same rules as the drawing issue sign-off: both or neither, tidied, limited in length (0.4119ms)
+✔ a saved sign-off is read back per project; blank clears it; one half is refused and nothing changes; hostile bytes read as none (0.376ms)
+✔ an export freezes the sign-off in force when it was made; changing the sign-off later does not rewrite earlier entries (1.9359ms)
+✔ an entry with a malformed sign-off is not trusted: the log keeps the raw bytes aside before it replaces them (0.2945ms)
+✔ the sign-off status says signed, signed but the source moved on, signed with no revision recorded, or not signed (0.1939ms)
+✔ Evidence & exports lists the sign-off with each export and has the form to set it (0.8239ms)
+✔ a sign-off record is trusted only when every field is sound (0.1427ms)
+✔ the sign-off lives in the export log record: saving it keeps the entries, recording an export keeps it, and no key of its own is written (0.6629ms)
+✔ only revisions that could be read are stored with a sign-off; an unreadable one is left out, never guessed (0.1643ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 862.7448
