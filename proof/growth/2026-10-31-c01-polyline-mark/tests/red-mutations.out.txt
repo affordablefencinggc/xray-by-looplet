@@ -1,0 +1,90 @@
+baseline: pass 54, fail 0
+RED  the mark is not written: 5 tests failing
+      - C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as a spline with its control points and tolerance; what c
+      - X-Ray's own polylines are written as LWPOLYLINEs carrying the mark after their vertices, with the application in the file's APPID table; its walls' ou
+      - a changed drawing brings X-Ray's marked polylines back as polylines: exact vertices (y turned), the closed flag, no lines for them, and the design's o
+      - a vertex moved in CAD keeps the mark: the polyline comes back with the moved vertex; repeated points are dropped as when drawing
+      - written again from the imported drawing the polylines are marked LWPOLYLINEs with the same vertices
+RED  the mark is written before the vertices: 1 tests failing
+      - X-Ray's own polylines are written as LWPOLYLINEs carrying the mark after their vertices, with the application in the file's APPID table; its walls' ou
+RED  the application is written under another name: 5 tests failing
+      - X-Ray's own polylines are written as LWPOLYLINEs carrying the mark after their vertices, with the application in the file's APPID table; its walls' ou
+      - a vertex moved in CAD keeps the mark: the polyline comes back with the moved vertex; repeated points are dropped as when drawing
+      - a marked polyline is on its layer here, with the layer's hidden state, and in the file's units
+      - a polyline far from the origin (a survey drawing) is brought back with the lines, alone or with them
+      - written again from the imported drawing the polylines are marked LWPOLYLINEs with the same vertices
+RED  the string is written as another: 5 tests failing
+      - X-Ray's own polylines are written as LWPOLYLINEs carrying the mark after their vertices, with the application in the file's APPID table; its walls' ou
+      - a vertex moved in CAD keeps the mark: the polyline comes back with the moved vertex; repeated points are dropped as when drawing
+      - a marked polyline is on its layer here, with the layer's hidden state, and in the file's units
+      - a polyline far from the origin (a survey drawing) is brought back with the lines, alone or with them
+      - written again from the imported drawing the polylines are marked LWPOLYLINEs with the same vertices
+RED  the APPID table is written for every design: 2 tests failing
+      - C-06 DXF: a design with no layer table is written exactly as it was before layers (the recorded hashes are of the earlier exporter's output)
+      - a design with no polyline is written exactly as before: no mark, no APPID table
+RED  the APPID table is never written: 1 tests failing
+      - X-Ray's own polylines are written as LWPOLYLINEs carrying the mark after their vertices, with the application in the file's APPID table; its walls' ou
+RED  the APPID table does not register the application: 1 tests failing
+      - X-Ray's own polylines are written as LWPOLYLINEs carrying the mark after their vertices, with the application in the file's APPID table; its walls' ou
+RED  the application is not checked: 1 tests failing
+      - the mark has to be exactly ours: another application's, another string, the string without the application, or the application without the string is r
+RED  the string is not checked: 1 tests failing
+      - the mark has to be exactly ours: another application's, another string, the string without the application, or the application without the string is r
+RED  the application is compared without regard to case: 1 tests failing
+      - the mark has to be exactly ours: another application's, another string, the string without the application, or the application without the string is r
+RED  an unmarked LWPOLYLINE is read as a polyline: 5 tests failing
+      - C-06 DXF: a file from another CAD application: layer 0 and General are the default layer, other names become layers, frozen and off are hidden, locked
+      - a changed drawing brings X-Ray's marked polylines back as polylines: exact vertices (y turned), the closed flag, no lines for them, and the design's o
+      - an LWPOLYLINE without the mark is read as separate lines, exact, whatever it is: open, closed, three vertices, a rectangle like a wall's outline
+      - the mark has to be exactly ours: another application's, another string, the string without the application, or the application without the string is r
+      - written again from the imported drawing the polylines are marked LWPOLYLINEs with the same vertices
+RED  a bulge is accepted: 1 tests failing
+      - a marked LWPOLYLINE that cannot be one of ours is read as it always was: bulges are skipped and named, too few distinct points or too many become line
+RED  a vertex that is not a number is accepted: 1 tests failing
+      - a marked LWPOLYLINE that cannot be one of ours is read as it always was: bulges are skipped and named, too few distinct points or too many become line
+RED  repeated points are kept: 2 tests failing
+      - a marked LWPOLYLINE that cannot be one of ours is read as it always was: bulges are skipped and named, too few distinct points or too many become line
+      - a vertex moved in CAD keeps the mark: the polyline comes back with the moved vertex; repeated points are dropped as when drawing
+RED  a closed polyline of two points is accepted: 1 tests failing
+      - a marked LWPOLYLINE that cannot be one of ours is read as it always was: bulges are skipped and named, too few distinct points or too many become line
+RED  a polyline of one point is accepted: 1 tests failing
+      - a marked LWPOLYLINE that cannot be one of ours is read as it always was: bulges are skipped and named, too few distinct points or too many become line
+RED  more points than a polyline holds are accepted: 1 tests failing
+      - a marked LWPOLYLINE that cannot be one of ours is read as it always was: bulges are skipped and named, too few distinct points or too many become line
+RED  the closed flag is ignored: 3 tests failing
+      - a changed drawing brings X-Ray's marked polylines back as polylines: exact vertices (y turned), the closed flag, no lines for them, and the design's o
+      - a marked LWPOLYLINE that cannot be one of ours is read as it always was: bulges are skipped and named, too few distinct points or too many become line
+      - written again from the imported drawing the polylines are marked LWPOLYLINEs with the same vertices
+RED  the y of a vertex is not turned: 6 tests failing
+      - C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as a spline with its control points and tolerance; what c
+      - a changed drawing brings X-Ray's marked polylines back as polylines: exact vertices (y turned), the closed flag, no lines for them, and the design's o
+      - a vertex moved in CAD keeps the mark: the polyline comes back with the moved vertex; repeated points are dropped as when drawing
+      - a marked polyline is on its layer here, with the layer's hidden state, and in the file's units
+      - a polyline far from the origin (a survey drawing) is brought back with the lines, alone or with them
+      - written again from the imported drawing the polylines are marked LWPOLYLINEs with the same vertices
+RED  the file's units are not applied to vertices: 2 tests failing
+      - a marked polyline is on its layer here, with the layer's hidden state, and in the file's units
+      - a polyline far from the origin (a survey drawing) is brought back with the lines, alone or with them
+RED  a marked polyline is not read as one: 6 tests failing
+      - C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as a spline with its control points and tolerance; what c
+      - a changed drawing brings X-Ray's marked polylines back as polylines: exact vertices (y turned), the closed flag, no lines for them, and the design's o
+      - a vertex moved in CAD keeps the mark: the polyline comes back with the moved vertex; repeated points are dropped as when drawing
+      - a marked polyline is on its layer here, with the layer's hidden state, and in the file's units
+      - a polyline far from the origin (a survey drawing) is brought back with the lines, alone or with them
+      - written again from the imported drawing the polylines are marked LWPOLYLINEs with the same vertices
+RED  any entity with the mark is read as a polyline, not only an LWPOLYLINE: 1 tests failing
+      - the mark is for an LWPOLYLINE only: a heavy POLYLINE that carries it is read as lines
+RED  a polyline is not put on its layer: 1 tests failing
+      - a marked polyline is on its layer here, with the layer's hidden state, and in the file's units
+RED  a file with only polylines is refused as having no geometry: 3 tests failing
+      - a vertex moved in CAD keeps the mark: the polyline comes back with the moved vertex; repeated points are dropped as when drawing
+      - a marked polyline is on its layer here, with the layer's hidden state, and in the file's units
+      - a polyline far from the origin (a survey drawing) is brought back with the lines, alone or with them
+RED  a polyline far from the origin is not moved with the drawing: 1 tests failing
+      - a polyline far from the origin (a survey drawing) is brought back with the lines, alone or with them
+RED  a polyline's points are not counted in how far a drawing lies: 1 tests failing
+      - a polyline far from the origin (a survey drawing) is brought back with the lines, alone or with them
+RED  the notice that polylines were read is not said: 1 tests failing
+      - a changed drawing brings X-Ray's marked polylines back as polylines: exact vertices (y turned), the closed flag, no lines for them, and the design's o
+restored: pass 54, fail 0
+all 27 mutations were caught
