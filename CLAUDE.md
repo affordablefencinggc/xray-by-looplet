@@ -51,6 +51,7 @@ The rate is calendar time measured from verified-row ticks in git over the last 
 - Stage explicit paths only; never `git add -A`, `git add .`, reset --hard, clean, rebase or force-push.
 - Synthetic fixtures only in public proof: no customer plans, addresses or imagery. Keep new proof text ASCII.
 - Browser evidence at desktop 1280x800 and tablet 834x1112 only, with real pointer events; inspect every capture before claiming it.
+- Screenshots (Daniel, 2026-10-31): every non-duplicate screenshot or proof capture is also filed in C:/Users/danie/Pictures/xray/xray, organised as <category letter>/<row>/<date>/<label>-<desktop|tablet>-<red|green>-<name>.png. File them with `node C:/repos/xray-coordination/shot-filer.mjs <folder-or-image> --row C-11 --label <name> --apply` (without --apply it only previews; any file already in the library by SHA-256 is skipped). proof/growth still holds the evidence that tests and the register name; the library is the browsable copy. Loose files already in that folder stay where they are.
 - Jev review is pending: never claim approval. No production, native or hardware claim without that evidence.
 - After a Vibe launch run `git restore -- .gitignore` (Vibe rewrites it; `.claude/` is tracked on purpose).
 
