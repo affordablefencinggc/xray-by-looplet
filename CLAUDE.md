@@ -7,14 +7,14 @@ Read this first in every session. Detail lives in `PROFESSIONAL-A-Z-CHECKLIST.md
 Refresh with `node scripts/build-countdown.mjs --write` after every row tick (it rewrites the block below from the register and git history). Without `--write` it only prints.
 
 <!-- countdown:start -->
-Measured 31 Oct 2026, 10:17 pm Brisbane at e4d97ddc6.
+Measured 1 Nov 2026, 2:56 am Brisbane at aaaffb214.
 
 **298 of 375 rows to go** (77 verified, 20.5% complete).
 
 | Pool | Rows | Countdown at the measured rate |
 |---|---|---|
-| Proof work (not-assessed + partial) | 131 | 41d 16h, about 2026-12-12 |
-| Build work (gap + planned + failed) | 148 | 47d 2h, about 2026-12-17 (lower bound: these need features, not proof) |
+| Proof work (not-assessed + partial) | 132 | 42d 0h, about 2026-12-12 |
+| Build work (gap + planned + failed) | 147 | 46d 19h, about 2026-12-17 (lower bound: these need features, not proof) |
 | In progress | 0 | counted in the total below |
 | Dependency-blocked | 19 | clock stopped until an account service or credential is chosen |
 | **Everything** | **298** | **94d 20h, about 2027-02-03** (lower bound) |
