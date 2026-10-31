@@ -1,0 +1,2939 @@
+{
+  "schema": "xray.d12-section-target.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "expect-red",
+  "startedAt": "2026-10-31T04:09:40.706Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "0020edcc0cf30e12ba1d8152d6c3858bfbc08be4",
+    "subject": "fix(D-12): the section target checkbox is a normal inline checkbox on its own row, not a 44 px square pushing the form",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/sectionTarget (the form does not pass the section marker)",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "sectionTarget",
+          "break": "the form does not pass the section marker",
+          "checks": [
+            {
+              "name": "the references form offers the checkbox 'Target of the section line A-A', unchecked and enabled",
+              "ok": true
+            },
+            {
+              "name": "ticking it prefills the label Section A-A",
+              "ok": true,
+              "detail": "Section A-A"
+            },
+            {
+              "name": "the reference is saved in the design with the marker, pointing at A-101's plan",
+              "ok": false,
+              "detail": [
+                {
+                  "id": "080b2274-36e8-428d-b88d-03fd510af8e4",
+                  "label": "Section A-A",
+                  "fromSheetId": "c32297b4-5394-4cb1-9cb4-3e291422e266",
+                  "toSheetId": "legacy-sheet",
+                  "toIssueId": null,
+                  "toViewportId": "default-plan",
+                  "createdAt": "2026-10-31T04:09:59.378Z"
+                }
+              ]
+            },
+            {
+              "name": "the list says Section A-A is the target of the section line A-A and where it points",
+              "ok": false,
+              "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a "
+            },
+            {
+              "name": "the checkbox is now disabled and says why: the design has one section line",
+              "ok": false,
+              "detail": null
+            },
+            {
+              "name": "an ordinary reference can still be made beside it: it is saved without the marker, and the section target keeps its",
+              "ok": false,
+              "detail": [
+                [
+                  "Section A-A",
+                  null
+                ],
+                [
+                  "Detail 3",
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "Undo takes the ordinary reference back (named a change of cross-sheet references) and the section target stays",
+              "ok": false,
+              "detail": {
+                "label": "Undo: change cross-sheet references",
+                "refs": [
+                  "Section A-A"
+                ]
+              }
+            },
+            {
+              "name": "the next Undo takes the section target back, and the checkbox is offered again",
+              "ok": true,
+              "detail": {
+                "label": "Undo: change cross-sheet references",
+                "refs": 0
+              }
+            },
+            {
+              "name": "Redo twice brings both back, the marker with the first, and the checkbox is disabled again",
+              "ok": false,
+              "detail": {
+                "r1": "Redo: change cross-sheet references",
+                "r2": "Redo: change cross-sheet references",
+                "refs": [
+                  [
+                    "Section A-A",
+                    null
+                  ],
+                  [
+                    "Detail 3",
+                    null
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "Open shows A-101 with the blue outline round the plan the section target points at",
+              "ok": true
+            },
+            {
+              "name": "the design's backup holds the marker on exactly one reference, Section A-A",
+              "ok": false,
+              "detail": [
+                [
+                  "Section A-A",
+                  null
+                ],
+                [
+                  "Detail 3",
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "restoring the backup keeps the marker: still two references, the first the section target",
+              "ok": false,
+              "detail": [
+                [
+                  "Section A-A",
+                  null
+                ],
+                [
+                  "Detail 3",
+                  null
+                ]
+              ]
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/sectionTarget (the checkbox stays offered when a section target exists)",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "sectionTarget",
+          "break": "the checkbox stays offered when a section target exists",
+          "checks": [
+            {
+              "name": "the references form offers the checkbox 'Target of the section line A-A', unchecked and enabled",
+              "ok": true
+            },
+            {
+              "name": "ticking it prefills the label Section A-A",
+              "ok": true,
+              "detail": "Section A-A"
+            },
+            {
+              "name": "the reference is saved in the design with the marker, pointing at A-101's plan",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "ee04eec2-a5e0-4442-a541-65fee3b09573",
+                  "label": "Section A-A",
+                  "fromSheetId": "b7c8b2e6-6d25-448b-b045-04508436fee9",
+                  "toSheetId": "legacy-sheet",
+                  "toIssueId": null,
+                  "toViewportId": "default-plan",
+                  "section": true,
+                  "createdAt": "2026-10-31T04:11:34.443Z"
+                }
+              ]
+            },
+            {
+              "name": "the list says Section A-A is the target of the section line A-A and where it points",
+              "ok": true,
+              "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a "
+            },
+            {
+              "name": "the checkbox is now disabled and says why: the design has one section line",
+              "ok": false,
+              "detail": "The design has one section line and its target is already set."
+            },
+            {
+              "name": "an ordinary reference can still be made beside it: it is saved without the marker, and the section target keeps its",
+              "ok": true,
+              "detail": [
+                [
+                  "Section A-A",
+                  true
+                ],
+                [
+                  "Detail 3",
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "Undo takes the ordinary reference back (named a change of cross-sheet references) and the section target stays",
+              "ok": true,
+              "detail": {
+                "label": "Undo: change cross-sheet references",
+                "refs": [
+                  "Section A-A"
+                ]
+              }
+            },
+            {
+              "name": "the next Undo takes the section target back, and the checkbox is offered again",
+              "ok": true,
+              "detail": {
+                "label": "Undo: change cross-sheet references",
+                "refs": 0
+              }
+            },
+            {
+              "name": "Redo twice brings both back, the marker with the first, and the checkbox is disabled again",
+              "ok": false,
+              "detail": {
+                "r1": "Redo: change cross-sheet references",
+                "r2": "Redo: change cross-sheet references",
+                "refs": [
+                  [
+                    "Section A-A",
+                    true
+                  ],
+                  [
+                    "Detail 3",
+                    null
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "Open shows A-101 with the blue outline round the plan the section target points at",
+              "ok": true
+            },
+            {
+              "name": "the design's backup holds the marker on exactly one reference, Section A-A",
+              "ok": true,
+              "detail": [
+                [
+                  "Section A-A",
+                  true
+                ],
+                [
+                  "Detail 3",
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "restoring the backup keeps the marker: still two references, the first the section target",
+              "ok": true,
+              "detail": [
+                [
+                  "Section A-A",
+                  true
+                ],
+                [
+                  "Detail 3",
+                  null
+                ]
+              ]
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/sectionTarget (the list does not say which reference is the section line's target)",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "sectionTarget",
+          "break": "the list does not say which reference is the section line's target",
+          "checks": [
+            {
+              "name": "the references form offers the checkbox 'Target of the section line A-A', unchecked and enabled",
+              "ok": true
+            },
+            {
+              "name": "ticking it prefills the label Section A-A",
+              "ok": true,
+              "detail": "Section A-A"
+            },
+            {
+              "name": "the reference is saved in the design with the marker, pointing at A-101's plan",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "88ac3636-f308-4f14-a10b-f9e1c324b669",
+                  "label": "Section A-A",
+                  "fromSheetId": "87a3f1ea-8e84-4e4a-9223-c676f7e8a49b",
+                  "toSheetId": "legacy-sheet",
+                  "toIssueId": null,
+                  "toViewportId": "default-plan",
+                  "section": true,
+                  "createdAt": "2026-10-31T04:13:09.053Z"
+                }
+              ]
+            },
+            {
+              "name": "the list says Section A-A is the target of the section line A-A and where it points",
+              "ok": false,
+              "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a "
+            },
+            {
+              "name": "the checkbox is now disabled and says why: the design has one section line",
+              "ok": true,
+              "detail": "The design has one section line and its target is already set."
+            },
+            {
+              "name": "an ordinary reference can still be made beside it: it is saved without the marker, and the section target keeps its",
+              "ok": true,
+              "detail": [
+                [
+                  "Section A-A",
+                  true
+                ],
+                [
+                  "Detail 3",
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "Undo takes the ordinary reference back (named a change of cross-sheet references) and the section target stays",
+              "ok": true,
+              "detail": {
+                "label": "Undo: change cross-sheet references",
+                "refs": [
+                  "Section A-A"
+                ]
+              }
+            },
+            {
+              "name": "the next Undo takes the section target back, and the checkbox is offered again",
+              "ok": true,
+              "detail": {
+                "label": "Undo: change cross-sheet references",
+                "refs": 0
+              }
+            },
+            {
+              "name": "Redo twice brings both back, the marker with the first, and the checkbox is disabled again",
+              "ok": true,
+              "detail": {
+                "r1": "Redo: change cross-sheet references",
+                "r2": "Redo: change cross-sheet references",
+                "refs": [
+                  [
+                    "Section A-A",
+                    true
+                  ],
+                  [
+                    "Detail 3",
+                    null
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "Open shows A-101 with the blue outline round the plan the section target points at",
+              "ok": true
+            },
+            {
+              "name": "the design's backup holds the marker on exactly one reference, Section A-A",
+              "ok": true,
+              "detail": [
+                [
+                  "Section A-A",
+                  true
+                ],
+                [
+                  "Detail 3",
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "restoring the backup keeps the marker: still two references, the first the section target",
+              "ok": true,
+              "detail": [
+                [
+                  "Section A-A",
+                  true
+                ],
+                [
+                  "Detail 3",
+                  null
+                ]
+              ]
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/sectionTarget (a design does not accept the marker)",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "sectionTarget",
+          "break": "a design does not accept the marker",
+          "checks": [
+            {
+              "name": "the references form offers the checkbox 'Target of the section line A-A', unchecked and enabled",
+              "ok": true
+            },
+            {
+              "name": "ticking it prefills the label Section A-A",
+              "ok": true,
+              "detail": "Section A-A"
+            },
+            {
+              "name": "the reference is saved in the design with the marker, pointing at A-101's plan",
+              "ok": false
+            },
+            {
+              "name": "the list says Section A-A is the target of the section line A-A and where it points",
+              "ok": false,
+              "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a "
+            },
+            {
+              "name": "the checkbox is now disabled and says why: the design has one section line",
+              "ok": false,
+              "detail": null
+            },
+            {
+              "name": "an ordinary reference can still be made beside it: it is saved without the marker, and the section target keeps its",
+              "ok": false
+            },
+            {
+              "name": "Undo takes the ordinary reference back (named a change of cross-sheet references) and the section target stays",
+              "ok": false,
+              "detail": {
+                "label": "Undo: change design settings"
+              }
+            },
+            {
+              "name": "the next Undo takes the section target back, and the checkbox is offered again",
+              "ok": false,
+              "detail": {
+                "label": "Undo: replace design",
+                "refs": 0
+              }
+            },
+            {
+              "name": "Redo twice brings both back, the marker with the first, and the checkbox is disabled again",
+              "ok": false,
+              "detail": {
+                "r1": "Redo: replace design",
+                "r2": "Redo: change design settings"
+              }
+            },
+            {
+              "name": "the scenario ran to its end (locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.)",
+              "ok": false
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/sectionTarget (the form does not pass the section marker)",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "sectionTarget",
+          "break": "the form does not pass the section marker",
+          "checks": [
+            {
+              "name": "the references form offers the checkbox 'Target of the section line A-A', unchecked and enabled",
+              "ok": true
+            },
+            {
+              "name": "ticking it prefills the label Section A-A",
+              "ok": true,
+              "detail": "Section A-A"
+            },
+            {
+              "name": "the reference is saved in the design with the marker, pointing at A-101's plan",
+              "ok": false,
+              "detail": [
+                {
+                  "id": "d9615f2e-6252-41f8-b889-914a64393d31",
+                  "label": "Section A-A",
+                  "fromSheetId": "55916c0a-2fd4-4108-8105-936c469f9e39",
+                  "toSheetId": "legacy-sheet",
+                  "toIssueId": null,
+                  "toViewportId": "default-plan",
+                  "createdAt": "2026-10-31T04:10:42.994Z"
+                }
+              ]
+            },
+            {
+              "name": "the list says Section A-A is the target of the section line A-A and where it points",
+              "ok": false,
+              "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a "
+            },
+            {
+              "name": "the checkbox is now disabled and says why: the design has one section line",
+              "ok": false,
+              "detail": null
+            },
+            {
+              "name": "an ordinary reference can still be made beside it: it is saved without the marker, and the section target keeps its",
+              "ok": false,
+              "detail": [
+                [
+                  "Section A-A",
+                  null
+                ],
+                [
+                  "Detail 3",
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "Undo takes the ordinary reference back (named a change of cross-sheet references) and the section target stays",
+              "ok": false,
+              "detail": {
+                "label": "Undo: change cross-sheet references",
+                "refs": [
+                  "Section A-A"
+                ]
+              }
+            },
+            {
+              "name": "the next Undo takes the section target back, and the checkbox is offered again",
+              "ok": true,
+              "detail": {
+                "label": "Undo: change cross-sheet references",
+                "refs": 0
+              }
+            },
+            {
+              "name": "Redo twice brings both back, the marker with the first, and the checkbox is disabled again",
+              "ok": false,
+              "detail": {
+                "r1": "Redo: change cross-sheet references",
+                "r2": "Redo: change cross-sheet references",
+                "refs": [
+                  [
+                    "Section A-A",
+                    null
+                  ],
+                  [
+                    "Detail 3",
+                    null
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "Open shows A-101 with the blue outline round the plan the section target points at",
+              "ok": true
+            },
+            {
+              "name": "the design's backup holds the marker on exactly one reference, Section A-A",
+              "ok": false,
+              "detail": [
+                [
+                  "Section A-A",
+                  null
+                ],
+                [
+                  "Detail 3",
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "restoring the backup keeps the marker: still two references, the first the section target",
+              "ok": false,
+              "detail": [
+                [
+                  "Section A-A",
+                  null
+                ],
+                [
+                  "Detail 3",
+                  null
+                ]
+              ]
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/sectionTarget (the checkbox stays offered when a section target exists)",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "sectionTarget",
+          "break": "the checkbox stays offered when a section target exists",
+          "checks": [
+            {
+              "name": "the references form offers the checkbox 'Target of the section line A-A', unchecked and enabled",
+              "ok": true
+            },
+            {
+              "name": "ticking it prefills the label Section A-A",
+              "ok": true,
+              "detail": "Section A-A"
+            },
+            {
+              "name": "the reference is saved in the design with the marker, pointing at A-101's plan",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "2e76ab48-f0c1-43ad-92ab-008e90670d68",
+                  "label": "Section A-A",
+                  "fromSheetId": "1b8a97f1-008c-42e1-9b9e-4e0bd1255a94",
+                  "toSheetId": "legacy-sheet",
+                  "toIssueId": null,
+                  "toViewportId": "default-plan",
+                  "section": true,
+                  "createdAt": "2026-10-31T04:12:18.241Z"
+                }
+              ]
+            },
+            {
+              "name": "the list says Section A-A is the target of the section line A-A and where it points",
+              "ok": true,
+              "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a "
+            },
+            {
+              "name": "the checkbox is now disabled and says why: the design has one section line",
+              "ok": false,
+              "detail": "The design has one section line and its target is already set."
+            },
+            {
+              "name": "an ordinary reference can still be made beside it: it is saved without the marker, and the section target keeps its",
+              "ok": true,
+              "detail": [
+                [
+                  "Section A-A",
+                  true
+                ],
+                [
+                  "Detail 3",
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "Undo takes the ordinary reference back (named a change of cross-sheet references) and the section target stays",
+              "ok": true,
+              "detail": {
+                "label": "Undo: change cross-sheet references",
+                "refs": [
+                  "Section A-A"
+                ]
+              }
+            },
+            {
+              "name": "the next Undo takes the section target back, and the checkbox is offered again",
+              "ok": true,
+              "detail": {
+                "label": "Undo: change cross-sheet references",
+                "refs": 0
+              }
+            },
+            {
+              "name": "Redo twice brings both back, the marker with the first, and the checkbox is disabled again",
+              "ok": false,
+              "detail": {
+                "r1": "Redo: change cross-sheet references",
+                "r2": "Redo: change cross-sheet references",
+                "refs": [
+                  [
+                    "Section A-A",
+                    true
+                  ],
+                  [
+                    "Detail 3",
+                    null
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "Open shows A-101 with the blue outline round the plan the section target points at",
+              "ok": true
+            },
+            {
+              "name": "the design's backup holds the marker on exactly one reference, Section A-A",
+              "ok": true,
+              "detail": [
+                [
+                  "Section A-A",
+                  true
+                ],
+                [
+                  "Detail 3",
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "restoring the backup keeps the marker: still two references, the first the section target",
+              "ok": true,
+              "detail": [
+                [
+                  "Section A-A",
+                  true
+                ],
+                [
+                  "Detail 3",
+                  null
+                ]
+              ]
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/sectionTarget (the list does not say which reference is the section line's target)",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "sectionTarget",
+          "break": "the list does not say which reference is the section line's target",
+          "checks": [
+            {
+              "name": "the references form offers the checkbox 'Target of the section line A-A', unchecked and enabled",
+              "ok": true
+            },
+            {
+              "name": "ticking it prefills the label Section A-A",
+              "ok": true,
+              "detail": "Section A-A"
+            },
+            {
+              "name": "the reference is saved in the design with the marker, pointing at A-101's plan",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "76166d43-dd66-4b59-9de4-6b4a9cdcadba",
+                  "label": "Section A-A",
+                  "fromSheetId": "afd569dc-1bbb-49f5-945a-9805d160abf4",
+                  "toSheetId": "legacy-sheet",
+                  "toIssueId": null,
+                  "toViewportId": "default-plan",
+                  "section": true,
+                  "createdAt": "2026-10-31T04:13:52.435Z"
+                }
+              ]
+            },
+            {
+              "name": "the list says Section A-A is the target of the section line A-A and where it points",
+              "ok": false,
+              "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a "
+            },
+            {
+              "name": "the checkbox is now disabled and says why: the design has one section line",
+              "ok": true,
+              "detail": "The design has one section line and its target is already set."
+            },
+            {
+              "name": "an ordinary reference can still be made beside it: it is saved without the marker, and the section target keeps its",
+              "ok": true,
+              "detail": [
+                [
+                  "Section A-A",
+                  true
+                ],
+                [
+                  "Detail 3",
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "Undo takes the ordinary reference back (named a change of cross-sheet references) and the section target stays",
+              "ok": true,
+              "detail": {
+                "label": "Undo: change cross-sheet references",
+                "refs": [
+                  "Section A-A"
+                ]
+              }
+            },
+            {
+              "name": "the next Undo takes the section target back, and the checkbox is offered again",
+              "ok": true,
+              "detail": {
+                "label": "Undo: change cross-sheet references",
+                "refs": 0
+              }
+            },
+            {
+              "name": "Redo twice brings both back, the marker with the first, and the checkbox is disabled again",
+              "ok": true,
+              "detail": {
+                "r1": "Redo: change cross-sheet references",
+                "r2": "Redo: change cross-sheet references",
+                "refs": [
+                  [
+                    "Section A-A",
+                    true
+                  ],
+                  [
+                    "Detail 3",
+                    null
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "Open shows A-101 with the blue outline round the plan the section target points at",
+              "ok": true
+            },
+            {
+              "name": "the design's backup holds the marker on exactly one reference, Section A-A",
+              "ok": true,
+              "detail": [
+                [
+                  "Section A-A",
+                  true
+                ],
+                [
+                  "Detail 3",
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "restoring the backup keeps the marker: still two references, the first the section target",
+              "ok": true,
+              "detail": [
+                [
+                  "Section A-A",
+                  true
+                ],
+                [
+                  "Detail 3",
+                  null
+                ]
+              ]
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/sectionTarget (a design does not accept the marker)",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "sectionTarget",
+          "break": "a design does not accept the marker",
+          "checks": [
+            {
+              "name": "the references form offers the checkbox 'Target of the section line A-A', unchecked and enabled",
+              "ok": true
+            },
+            {
+              "name": "ticking it prefills the label Section A-A",
+              "ok": true,
+              "detail": "Section A-A"
+            },
+            {
+              "name": "the reference is saved in the design with the marker, pointing at A-101's plan",
+              "ok": false
+            },
+            {
+              "name": "the list says Section A-A is the target of the section line A-A and where it points",
+              "ok": false,
+              "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a "
+            },
+            {
+              "name": "the checkbox is now disabled and says why: the design has one section line",
+              "ok": false,
+              "detail": null
+            },
+            {
+              "name": "an ordinary reference can still be made beside it: it is saved without the marker, and the section target keeps its",
+              "ok": false
+            },
+            {
+              "name": "Undo takes the ordinary reference back (named a change of cross-sheet references) and the section target stays",
+              "ok": false,
+              "detail": {
+                "label": "Undo: change design settings"
+              }
+            },
+            {
+              "name": "the next Undo takes the section target back, and the checkbox is offered again",
+              "ok": false,
+              "detail": {
+                "label": "Undo: replace design",
+                "refs": 0
+              }
+            },
+            {
+              "name": "Redo twice brings both back, the marker with the first, and the checkbox is disabled again",
+              "ok": false,
+              "detail": {
+                "r1": "Redo: replace design",
+                "r2": "Redo: change design settings"
+              }
+            },
+            {
+              "name": "the scenario ran to its end (locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.)",
+              "ok": false
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "file": "runs-red/desktop-1280x800/architect-design-backup.json",
+      "bytes": 11014,
+      "what": "the design backup with the section target"
+    },
+    {
+      "file": "runs-red/tablet-834x1112/architect-design-backup.json",
+      "bytes": 11014,
+      "what": "the design backup with the section target"
+    },
+    {
+      "file": "runs-red/desktop-1280x800/architect-design-backup.json",
+      "bytes": 11037,
+      "what": "the design backup with the section target"
+    },
+    {
+      "file": "runs-red/tablet-834x1112/architect-design-backup.json",
+      "bytes": 11037,
+      "what": "the design backup with the section target"
+    },
+    {
+      "file": "runs-red/desktop-1280x800/architect-design-backup.json",
+      "bytes": 11037,
+      "what": "the design backup with the section target"
+    },
+    {
+      "file": "runs-red/tablet-834x1112/architect-design-backup.json",
+      "bytes": 11037,
+      "what": "the design backup with the section target"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the Cross-sheet references section of S-002 after the section line's target is made: Section A-A (target of the section line A-A) to A-101, PLAN / Ground / 1:50; the checkbox is disabled",
+      "file": "runs-red/desktop-1280x800/01-section-target-made.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 81480,
+      "sha256": "66c96a93d4f893a6c886328902db7d274082fc120506c02ca75a42d39e7ca5d8"
+    },
+    {
+      "kind": "A-101 opened from the section target: its plan outlined in blue",
+      "file": "runs-red/desktop-1280x800/02-section-target-opened.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 69841,
+      "sha256": "d3900bc60b11e66fa3473ae53318a179e2a31ad4eefe13e7265d221cb308fde6"
+    },
+    {
+      "kind": "the Cross-sheet references section of S-002 after the section line's target is made: Section A-A (target of the section line A-A) to A-101, PLAN / Ground / 1:50; the checkbox is disabled",
+      "file": "runs-red/tablet-834x1112/01-section-target-made.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 98904,
+      "sha256": "68de2df48fa6bd82ff02610bd8bacd4cbd3be18a2df74632ce62a18e2768106f"
+    },
+    {
+      "kind": "A-101 opened from the section target: its plan outlined in blue",
+      "file": "runs-red/tablet-834x1112/02-section-target-opened.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102023,
+      "sha256": "59811e6cca84a7683b097d5d9c731c286b63bc1cb8f06bd90262db80b234f6fd"
+    },
+    {
+      "kind": "the Cross-sheet references section of S-002 after the section line's target is made: Section A-A (target of the section line A-A) to A-101, PLAN / Ground / 1:50; the checkbox is disabled",
+      "file": "runs-red/desktop-1280x800/01-section-target-made.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 82960,
+      "sha256": "d41dd38f39712b4823a6b0007adcb2f58174eb42a402965550fa22b497e09a4e"
+    },
+    {
+      "kind": "A-101 opened from the section target: its plan outlined in blue",
+      "file": "runs-red/desktop-1280x800/02-section-target-opened.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 69841,
+      "sha256": "d3900bc60b11e66fa3473ae53318a179e2a31ad4eefe13e7265d221cb308fde6"
+    },
+    {
+      "kind": "the Cross-sheet references section of S-002 after the section line's target is made: Section A-A (target of the section line A-A) to A-101, PLAN / Ground / 1:50; the checkbox is disabled",
+      "file": "runs-red/tablet-834x1112/01-section-target-made.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 100289,
+      "sha256": "9fccb4effcc449768f142750cabb2e54fd7ded2337fd6bf94bcc35f091f6989c"
+    },
+    {
+      "kind": "A-101 opened from the section target: its plan outlined in blue",
+      "file": "runs-red/tablet-834x1112/02-section-target-opened.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102023,
+      "sha256": "59811e6cca84a7683b097d5d9c731c286b63bc1cb8f06bd90262db80b234f6fd"
+    },
+    {
+      "kind": "the Cross-sheet references section of S-002 after the section line's target is made: Section A-A (target of the section line A-A) to A-101, PLAN / Ground / 1:50; the checkbox is disabled",
+      "file": "runs-red/desktop-1280x800/01-section-target-made.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 81498,
+      "sha256": "3f2eb91e1dc2abc254c18e6ff6e5af180e36707d75e05bc44ad0dab87b9a6bca"
+    },
+    {
+      "kind": "A-101 opened from the section target: its plan outlined in blue",
+      "file": "runs-red/desktop-1280x800/02-section-target-opened.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 69841,
+      "sha256": "d3900bc60b11e66fa3473ae53318a179e2a31ad4eefe13e7265d221cb308fde6"
+    },
+    {
+      "kind": "the Cross-sheet references section of S-002 after the section line's target is made: Section A-A (target of the section line A-A) to A-101, PLAN / Ground / 1:50; the checkbox is disabled",
+      "file": "runs-red/tablet-834x1112/01-section-target-made.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 98917,
+      "sha256": "bb3202305b4ecd73fb647bd6acddc32154496ce2e9e8721d91b5bc567d73e946"
+    },
+    {
+      "kind": "A-101 opened from the section target: its plan outlined in blue",
+      "file": "runs-red/tablet-834x1112/02-section-target-opened.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102023,
+      "sha256": "59811e6cca84a7683b097d5d9c731c286b63bc1cb8f06bd90262db80b234f6fd"
+    },
+    {
+      "kind": "the Cross-sheet references section of S-002 after the section line's target is made: Section A-A (target of the section line A-A) to A-101, PLAN / Ground / 1:50; the checkbox is disabled",
+      "file": "runs-red/desktop-1280x800/01-section-target-made.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 72548,
+      "sha256": "3c83a183d13af4c8320392e97028c62cd38c365de0cfdb2d2142df0015b67c39"
+    },
+    {
+      "kind": "the Cross-sheet references section of S-002 after the section line's target is made: Section A-A (target of the section line A-A) to A-101, PLAN / Ground / 1:50; the checkbox is disabled",
+      "file": "runs-red/tablet-834x1112/01-section-target-made.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 96024,
+      "sha256": "5a3e2651a23788c474917b264ac47c3997d839b44177be2a4f61e676b4066959"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/sectionTarget (the form does not pass the section marker)",
+      "name": "the references form offers the checkbox 'Target of the section line A-A', unchecked and enabled",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the form does not pass the section marker)",
+      "name": "ticking it prefills the label Section A-A",
+      "ok": true,
+      "detail": "Section A-A"
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the form does not pass the section marker)",
+      "name": "the reference is saved in the design with the marker, pointing at A-101's plan",
+      "ok": false,
+      "detail": [
+        {
+          "id": "080b2274-36e8-428d-b88d-03fd510af8e4",
+          "label": "Section A-A",
+          "fromSheetId": "c32297b4-5394-4cb1-9cb4-3e291422e266",
+          "toSheetId": "legacy-sheet",
+          "toIssueId": null,
+          "toViewportId": "default-plan",
+          "createdAt": "2026-10-31T04:09:59.378Z"
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the form does not pass the section marker)",
+      "name": "the list says Section A-A is the target of the section line A-A and where it points",
+      "ok": false,
+      "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a "
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the form does not pass the section marker)",
+      "name": "the checkbox is now disabled and says why: the design has one section line",
+      "ok": false,
+      "detail": null
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the form does not pass the section marker)",
+      "name": "an ordinary reference can still be made beside it: it is saved without the marker, and the section target keeps its",
+      "ok": false,
+      "detail": [
+        [
+          "Section A-A",
+          null
+        ],
+        [
+          "Detail 3",
+          null
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the form does not pass the section marker)",
+      "name": "Undo takes the ordinary reference back (named a change of cross-sheet references) and the section target stays",
+      "ok": false,
+      "detail": {
+        "label": "Undo: change cross-sheet references",
+        "refs": [
+          "Section A-A"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the form does not pass the section marker)",
+      "name": "the next Undo takes the section target back, and the checkbox is offered again",
+      "ok": true,
+      "detail": {
+        "label": "Undo: change cross-sheet references",
+        "refs": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the form does not pass the section marker)",
+      "name": "Redo twice brings both back, the marker with the first, and the checkbox is disabled again",
+      "ok": false,
+      "detail": {
+        "r1": "Redo: change cross-sheet references",
+        "r2": "Redo: change cross-sheet references",
+        "refs": [
+          [
+            "Section A-A",
+            null
+          ],
+          [
+            "Detail 3",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the form does not pass the section marker)",
+      "name": "Open shows A-101 with the blue outline round the plan the section target points at",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the form does not pass the section marker)",
+      "name": "the design's backup holds the marker on exactly one reference, Section A-A",
+      "ok": false,
+      "detail": [
+        [
+          "Section A-A",
+          null
+        ],
+        [
+          "Detail 3",
+          null
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the form does not pass the section marker)",
+      "name": "restoring the backup keeps the marker: still two references, the first the section target",
+      "ok": false,
+      "detail": [
+        [
+          "Section A-A",
+          null
+        ],
+        [
+          "Detail 3",
+          null
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the form does not pass the section marker)",
+      "name": "the references form offers the checkbox 'Target of the section line A-A', unchecked and enabled",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the form does not pass the section marker)",
+      "name": "ticking it prefills the label Section A-A",
+      "ok": true,
+      "detail": "Section A-A"
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the form does not pass the section marker)",
+      "name": "the reference is saved in the design with the marker, pointing at A-101's plan",
+      "ok": false,
+      "detail": [
+        {
+          "id": "d9615f2e-6252-41f8-b889-914a64393d31",
+          "label": "Section A-A",
+          "fromSheetId": "55916c0a-2fd4-4108-8105-936c469f9e39",
+          "toSheetId": "legacy-sheet",
+          "toIssueId": null,
+          "toViewportId": "default-plan",
+          "createdAt": "2026-10-31T04:10:42.994Z"
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the form does not pass the section marker)",
+      "name": "the list says Section A-A is the target of the section line A-A and where it points",
+      "ok": false,
+      "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a "
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the form does not pass the section marker)",
+      "name": "the checkbox is now disabled and says why: the design has one section line",
+      "ok": false,
+      "detail": null
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the form does not pass the section marker)",
+      "name": "an ordinary reference can still be made beside it: it is saved without the marker, and the section target keeps its",
+      "ok": false,
+      "detail": [
+        [
+          "Section A-A",
+          null
+        ],
+        [
+          "Detail 3",
+          null
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the form does not pass the section marker)",
+      "name": "Undo takes the ordinary reference back (named a change of cross-sheet references) and the section target stays",
+      "ok": false,
+      "detail": {
+        "label": "Undo: change cross-sheet references",
+        "refs": [
+          "Section A-A"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the form does not pass the section marker)",
+      "name": "the next Undo takes the section target back, and the checkbox is offered again",
+      "ok": true,
+      "detail": {
+        "label": "Undo: change cross-sheet references",
+        "refs": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the form does not pass the section marker)",
+      "name": "Redo twice brings both back, the marker with the first, and the checkbox is disabled again",
+      "ok": false,
+      "detail": {
+        "r1": "Redo: change cross-sheet references",
+        "r2": "Redo: change cross-sheet references",
+        "refs": [
+          [
+            "Section A-A",
+            null
+          ],
+          [
+            "Detail 3",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the form does not pass the section marker)",
+      "name": "Open shows A-101 with the blue outline round the plan the section target points at",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the form does not pass the section marker)",
+      "name": "the design's backup holds the marker on exactly one reference, Section A-A",
+      "ok": false,
+      "detail": [
+        [
+          "Section A-A",
+          null
+        ],
+        [
+          "Detail 3",
+          null
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the form does not pass the section marker)",
+      "name": "restoring the backup keeps the marker: still two references, the first the section target",
+      "ok": false,
+      "detail": [
+        [
+          "Section A-A",
+          null
+        ],
+        [
+          "Detail 3",
+          null
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the checkbox stays offered when a section target exists)",
+      "name": "the references form offers the checkbox 'Target of the section line A-A', unchecked and enabled",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the checkbox stays offered when a section target exists)",
+      "name": "ticking it prefills the label Section A-A",
+      "ok": true,
+      "detail": "Section A-A"
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the checkbox stays offered when a section target exists)",
+      "name": "the reference is saved in the design with the marker, pointing at A-101's plan",
+      "ok": true,
+      "detail": [
+        {
+          "id": "ee04eec2-a5e0-4442-a541-65fee3b09573",
+          "label": "Section A-A",
+          "fromSheetId": "b7c8b2e6-6d25-448b-b045-04508436fee9",
+          "toSheetId": "legacy-sheet",
+          "toIssueId": null,
+          "toViewportId": "default-plan",
+          "section": true,
+          "createdAt": "2026-10-31T04:11:34.443Z"
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the checkbox stays offered when a section target exists)",
+      "name": "the list says Section A-A is the target of the section line A-A and where it points",
+      "ok": true,
+      "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a "
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the checkbox stays offered when a section target exists)",
+      "name": "the checkbox is now disabled and says why: the design has one section line",
+      "ok": false,
+      "detail": "The design has one section line and its target is already set."
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the checkbox stays offered when a section target exists)",
+      "name": "an ordinary reference can still be made beside it: it is saved without the marker, and the section target keeps its",
+      "ok": true,
+      "detail": [
+        [
+          "Section A-A",
+          true
+        ],
+        [
+          "Detail 3",
+          null
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the checkbox stays offered when a section target exists)",
+      "name": "Undo takes the ordinary reference back (named a change of cross-sheet references) and the section target stays",
+      "ok": true,
+      "detail": {
+        "label": "Undo: change cross-sheet references",
+        "refs": [
+          "Section A-A"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the checkbox stays offered when a section target exists)",
+      "name": "the next Undo takes the section target back, and the checkbox is offered again",
+      "ok": true,
+      "detail": {
+        "label": "Undo: change cross-sheet references",
+        "refs": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the checkbox stays offered when a section target exists)",
+      "name": "Redo twice brings both back, the marker with the first, and the checkbox is disabled again",
+      "ok": false,
+      "detail": {
+        "r1": "Redo: change cross-sheet references",
+        "r2": "Redo: change cross-sheet references",
+        "refs": [
+          [
+            "Section A-A",
+            true
+          ],
+          [
+            "Detail 3",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the checkbox stays offered when a section target exists)",
+      "name": "Open shows A-101 with the blue outline round the plan the section target points at",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the checkbox stays offered when a section target exists)",
+      "name": "the design's backup holds the marker on exactly one reference, Section A-A",
+      "ok": true,
+      "detail": [
+        [
+          "Section A-A",
+          true
+        ],
+        [
+          "Detail 3",
+          null
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the checkbox stays offered when a section target exists)",
+      "name": "restoring the backup keeps the marker: still two references, the first the section target",
+      "ok": true,
+      "detail": [
+        [
+          "Section A-A",
+          true
+        ],
+        [
+          "Detail 3",
+          null
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the checkbox stays offered when a section target exists)",
+      "name": "the references form offers the checkbox 'Target of the section line A-A', unchecked and enabled",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the checkbox stays offered when a section target exists)",
+      "name": "ticking it prefills the label Section A-A",
+      "ok": true,
+      "detail": "Section A-A"
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the checkbox stays offered when a section target exists)",
+      "name": "the reference is saved in the design with the marker, pointing at A-101's plan",
+      "ok": true,
+      "detail": [
+        {
+          "id": "2e76ab48-f0c1-43ad-92ab-008e90670d68",
+          "label": "Section A-A",
+          "fromSheetId": "1b8a97f1-008c-42e1-9b9e-4e0bd1255a94",
+          "toSheetId": "legacy-sheet",
+          "toIssueId": null,
+          "toViewportId": "default-plan",
+          "section": true,
+          "createdAt": "2026-10-31T04:12:18.241Z"
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the checkbox stays offered when a section target exists)",
+      "name": "the list says Section A-A is the target of the section line A-A and where it points",
+      "ok": true,
+      "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a "
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the checkbox stays offered when a section target exists)",
+      "name": "the checkbox is now disabled and says why: the design has one section line",
+      "ok": false,
+      "detail": "The design has one section line and its target is already set."
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the checkbox stays offered when a section target exists)",
+      "name": "an ordinary reference can still be made beside it: it is saved without the marker, and the section target keeps its",
+      "ok": true,
+      "detail": [
+        [
+          "Section A-A",
+          true
+        ],
+        [
+          "Detail 3",
+          null
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the checkbox stays offered when a section target exists)",
+      "name": "Undo takes the ordinary reference back (named a change of cross-sheet references) and the section target stays",
+      "ok": true,
+      "detail": {
+        "label": "Undo: change cross-sheet references",
+        "refs": [
+          "Section A-A"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the checkbox stays offered when a section target exists)",
+      "name": "the next Undo takes the section target back, and the checkbox is offered again",
+      "ok": true,
+      "detail": {
+        "label": "Undo: change cross-sheet references",
+        "refs": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the checkbox stays offered when a section target exists)",
+      "name": "Redo twice brings both back, the marker with the first, and the checkbox is disabled again",
+      "ok": false,
+      "detail": {
+        "r1": "Redo: change cross-sheet references",
+        "r2": "Redo: change cross-sheet references",
+        "refs": [
+          [
+            "Section A-A",
+            true
+          ],
+          [
+            "Detail 3",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the checkbox stays offered when a section target exists)",
+      "name": "Open shows A-101 with the blue outline round the plan the section target points at",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the checkbox stays offered when a section target exists)",
+      "name": "the design's backup holds the marker on exactly one reference, Section A-A",
+      "ok": true,
+      "detail": [
+        [
+          "Section A-A",
+          true
+        ],
+        [
+          "Detail 3",
+          null
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the checkbox stays offered when a section target exists)",
+      "name": "restoring the backup keeps the marker: still two references, the first the section target",
+      "ok": true,
+      "detail": [
+        [
+          "Section A-A",
+          true
+        ],
+        [
+          "Detail 3",
+          null
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the list does not say which reference is the section line's target)",
+      "name": "the references form offers the checkbox 'Target of the section line A-A', unchecked and enabled",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the list does not say which reference is the section line's target)",
+      "name": "ticking it prefills the label Section A-A",
+      "ok": true,
+      "detail": "Section A-A"
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the list does not say which reference is the section line's target)",
+      "name": "the reference is saved in the design with the marker, pointing at A-101's plan",
+      "ok": true,
+      "detail": [
+        {
+          "id": "88ac3636-f308-4f14-a10b-f9e1c324b669",
+          "label": "Section A-A",
+          "fromSheetId": "87a3f1ea-8e84-4e4a-9223-c676f7e8a49b",
+          "toSheetId": "legacy-sheet",
+          "toIssueId": null,
+          "toViewportId": "default-plan",
+          "section": true,
+          "createdAt": "2026-10-31T04:13:09.053Z"
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the list does not say which reference is the section line's target)",
+      "name": "the list says Section A-A is the target of the section line A-A and where it points",
+      "ok": false,
+      "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a "
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the list does not say which reference is the section line's target)",
+      "name": "the checkbox is now disabled and says why: the design has one section line",
+      "ok": true,
+      "detail": "The design has one section line and its target is already set."
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the list does not say which reference is the section line's target)",
+      "name": "an ordinary reference can still be made beside it: it is saved without the marker, and the section target keeps its",
+      "ok": true,
+      "detail": [
+        [
+          "Section A-A",
+          true
+        ],
+        [
+          "Detail 3",
+          null
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the list does not say which reference is the section line's target)",
+      "name": "Undo takes the ordinary reference back (named a change of cross-sheet references) and the section target stays",
+      "ok": true,
+      "detail": {
+        "label": "Undo: change cross-sheet references",
+        "refs": [
+          "Section A-A"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the list does not say which reference is the section line's target)",
+      "name": "the next Undo takes the section target back, and the checkbox is offered again",
+      "ok": true,
+      "detail": {
+        "label": "Undo: change cross-sheet references",
+        "refs": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the list does not say which reference is the section line's target)",
+      "name": "Redo twice brings both back, the marker with the first, and the checkbox is disabled again",
+      "ok": true,
+      "detail": {
+        "r1": "Redo: change cross-sheet references",
+        "r2": "Redo: change cross-sheet references",
+        "refs": [
+          [
+            "Section A-A",
+            true
+          ],
+          [
+            "Detail 3",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the list does not say which reference is the section line's target)",
+      "name": "Open shows A-101 with the blue outline round the plan the section target points at",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the list does not say which reference is the section line's target)",
+      "name": "the design's backup holds the marker on exactly one reference, Section A-A",
+      "ok": true,
+      "detail": [
+        [
+          "Section A-A",
+          true
+        ],
+        [
+          "Detail 3",
+          null
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (the list does not say which reference is the section line's target)",
+      "name": "restoring the backup keeps the marker: still two references, the first the section target",
+      "ok": true,
+      "detail": [
+        [
+          "Section A-A",
+          true
+        ],
+        [
+          "Detail 3",
+          null
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the list does not say which reference is the section line's target)",
+      "name": "the references form offers the checkbox 'Target of the section line A-A', unchecked and enabled",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the list does not say which reference is the section line's target)",
+      "name": "ticking it prefills the label Section A-A",
+      "ok": true,
+      "detail": "Section A-A"
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the list does not say which reference is the section line's target)",
+      "name": "the reference is saved in the design with the marker, pointing at A-101's plan",
+      "ok": true,
+      "detail": [
+        {
+          "id": "76166d43-dd66-4b59-9de4-6b4a9cdcadba",
+          "label": "Section A-A",
+          "fromSheetId": "afd569dc-1bbb-49f5-945a-9805d160abf4",
+          "toSheetId": "legacy-sheet",
+          "toIssueId": null,
+          "toViewportId": "default-plan",
+          "section": true,
+          "createdAt": "2026-10-31T04:13:52.435Z"
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the list does not say which reference is the section line's target)",
+      "name": "the list says Section A-A is the target of the section line A-A and where it points",
+      "ok": false,
+      "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a "
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the list does not say which reference is the section line's target)",
+      "name": "the checkbox is now disabled and says why: the design has one section line",
+      "ok": true,
+      "detail": "The design has one section line and its target is already set."
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the list does not say which reference is the section line's target)",
+      "name": "an ordinary reference can still be made beside it: it is saved without the marker, and the section target keeps its",
+      "ok": true,
+      "detail": [
+        [
+          "Section A-A",
+          true
+        ],
+        [
+          "Detail 3",
+          null
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the list does not say which reference is the section line's target)",
+      "name": "Undo takes the ordinary reference back (named a change of cross-sheet references) and the section target stays",
+      "ok": true,
+      "detail": {
+        "label": "Undo: change cross-sheet references",
+        "refs": [
+          "Section A-A"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the list does not say which reference is the section line's target)",
+      "name": "the next Undo takes the section target back, and the checkbox is offered again",
+      "ok": true,
+      "detail": {
+        "label": "Undo: change cross-sheet references",
+        "refs": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the list does not say which reference is the section line's target)",
+      "name": "Redo twice brings both back, the marker with the first, and the checkbox is disabled again",
+      "ok": true,
+      "detail": {
+        "r1": "Redo: change cross-sheet references",
+        "r2": "Redo: change cross-sheet references",
+        "refs": [
+          [
+            "Section A-A",
+            true
+          ],
+          [
+            "Detail 3",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the list does not say which reference is the section line's target)",
+      "name": "Open shows A-101 with the blue outline round the plan the section target points at",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the list does not say which reference is the section line's target)",
+      "name": "the design's backup holds the marker on exactly one reference, Section A-A",
+      "ok": true,
+      "detail": [
+        [
+          "Section A-A",
+          true
+        ],
+        [
+          "Detail 3",
+          null
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (the list does not say which reference is the section line's target)",
+      "name": "restoring the backup keeps the marker: still two references, the first the section target",
+      "ok": true,
+      "detail": [
+        [
+          "Section A-A",
+          true
+        ],
+        [
+          "Detail 3",
+          null
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (a design does not accept the marker)",
+      "name": "the references form offers the checkbox 'Target of the section line A-A', unchecked and enabled",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (a design does not accept the marker)",
+      "name": "ticking it prefills the label Section A-A",
+      "ok": true,
+      "detail": "Section A-A"
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (a design does not accept the marker)",
+      "name": "the reference is saved in the design with the marker, pointing at A-101's plan",
+      "ok": false
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (a design does not accept the marker)",
+      "name": "the list says Section A-A is the target of the section line A-A and where it points",
+      "ok": false,
+      "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a "
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (a design does not accept the marker)",
+      "name": "the checkbox is now disabled and says why: the design has one section line",
+      "ok": false,
+      "detail": null
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (a design does not accept the marker)",
+      "name": "an ordinary reference can still be made beside it: it is saved without the marker, and the section target keeps its",
+      "ok": false
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (a design does not accept the marker)",
+      "name": "Undo takes the ordinary reference back (named a change of cross-sheet references) and the section target stays",
+      "ok": false,
+      "detail": {
+        "label": "Undo: change design settings"
+      }
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (a design does not accept the marker)",
+      "name": "the next Undo takes the section target back, and the checkbox is offered again",
+      "ok": false,
+      "detail": {
+        "label": "Undo: replace design",
+        "refs": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (a design does not accept the marker)",
+      "name": "Redo twice brings both back, the marker with the first, and the checkbox is disabled again",
+      "ok": false,
+      "detail": {
+        "r1": "Redo: replace design",
+        "r2": "Redo: change design settings"
+      }
+    },
+    {
+      "run": "desktop-1280x800/sectionTarget (a design does not accept the marker)",
+      "name": "the scenario ran to its end (locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.)",
+      "ok": false
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (a design does not accept the marker)",
+      "name": "the references form offers the checkbox 'Target of the section line A-A', unchecked and enabled",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (a design does not accept the marker)",
+      "name": "ticking it prefills the label Section A-A",
+      "ok": true,
+      "detail": "Section A-A"
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (a design does not accept the marker)",
+      "name": "the reference is saved in the design with the marker, pointing at A-101's plan",
+      "ok": false
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (a design does not accept the marker)",
+      "name": "the list says Section A-A is the target of the section line A-A and where it points",
+      "ok": false,
+      "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a "
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (a design does not accept the marker)",
+      "name": "the checkbox is now disabled and says why: the design has one section line",
+      "ok": false,
+      "detail": null
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (a design does not accept the marker)",
+      "name": "an ordinary reference can still be made beside it: it is saved without the marker, and the section target keeps its",
+      "ok": false
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (a design does not accept the marker)",
+      "name": "Undo takes the ordinary reference back (named a change of cross-sheet references) and the section target stays",
+      "ok": false,
+      "detail": {
+        "label": "Undo: change design settings"
+      }
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (a design does not accept the marker)",
+      "name": "the next Undo takes the section target back, and the checkbox is offered again",
+      "ok": false,
+      "detail": {
+        "label": "Undo: replace design",
+        "refs": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (a design does not accept the marker)",
+      "name": "Redo twice brings both back, the marker with the first, and the checkbox is disabled again",
+      "ok": false,
+      "detail": {
+        "r1": "Redo: replace design",
+        "r2": "Redo: change design settings"
+      }
+    },
+    {
+      "run": "tablet-834x1112/sectionTarget (a design does not accept the marker)",
+      "name": "the scenario ran to its end (locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.)",
+      "ok": false
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/sectionTarget (the form does not pass the section marker)",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "sectionTarget",
+      "break": "the form does not pass the section marker",
+      "checks": [
+        {
+          "name": "the references form offers the checkbox 'Target of the section line A-A', unchecked and enabled",
+          "ok": true
+        },
+        {
+          "name": "ticking it prefills the label Section A-A",
+          "ok": true,
+          "detail": "Section A-A"
+        },
+        {
+          "name": "the reference is saved in the design with the marker, pointing at A-101's plan",
+          "ok": false,
+          "detail": [
+            {
+              "id": "080b2274-36e8-428d-b88d-03fd510af8e4",
+              "label": "Section A-A",
+              "fromSheetId": "c32297b4-5394-4cb1-9cb4-3e291422e266",
+              "toSheetId": "legacy-sheet",
+              "toIssueId": null,
+              "toViewportId": "default-plan",
+              "createdAt": "2026-10-31T04:09:59.378Z"
+            }
+          ]
+        },
+        {
+          "name": "the list says Section A-A is the target of the section line A-A and where it points",
+          "ok": false,
+          "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a "
+        },
+        {
+          "name": "the checkbox is now disabled and says why: the design has one section line",
+          "ok": false,
+          "detail": null
+        },
+        {
+          "name": "an ordinary reference can still be made beside it: it is saved without the marker, and the section target keeps its",
+          "ok": false,
+          "detail": [
+            [
+              "Section A-A",
+              null
+            ],
+            [
+              "Detail 3",
+              null
+            ]
+          ]
+        },
+        {
+          "name": "Undo takes the ordinary reference back (named a change of cross-sheet references) and the section target stays",
+          "ok": false,
+          "detail": {
+            "label": "Undo: change cross-sheet references",
+            "refs": [
+              "Section A-A"
+            ]
+          }
+        },
+        {
+          "name": "the next Undo takes the section target back, and the checkbox is offered again",
+          "ok": true,
+          "detail": {
+            "label": "Undo: change cross-sheet references",
+            "refs": 0
+          }
+        },
+        {
+          "name": "Redo twice brings both back, the marker with the first, and the checkbox is disabled again",
+          "ok": false,
+          "detail": {
+            "r1": "Redo: change cross-sheet references",
+            "r2": "Redo: change cross-sheet references",
+            "refs": [
+              [
+                "Section A-A",
+                null
+              ],
+              [
+                "Detail 3",
+                null
+              ]
+            ]
+          }
+        },
+        {
+          "name": "Open shows A-101 with the blue outline round the plan the section target points at",
+          "ok": true
+        },
+        {
+          "name": "the design's backup holds the marker on exactly one reference, Section A-A",
+          "ok": false,
+          "detail": [
+            [
+              "Section A-A",
+              null
+            ],
+            [
+              "Detail 3",
+              null
+            ]
+          ]
+        },
+        {
+          "name": "restoring the backup keeps the marker: still two references, the first the section target",
+          "ok": false,
+          "detail": [
+            [
+              "Section A-A",
+              null
+            ],
+            [
+              "Detail 3",
+              null
+            ]
+          ]
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/sectionTarget (the form does not pass the section marker)",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "sectionTarget",
+      "break": "the form does not pass the section marker",
+      "checks": [
+        {
+          "name": "the references form offers the checkbox 'Target of the section line A-A', unchecked and enabled",
+          "ok": true
+        },
+        {
+          "name": "ticking it prefills the label Section A-A",
+          "ok": true,
+          "detail": "Section A-A"
+        },
+        {
+          "name": "the reference is saved in the design with the marker, pointing at A-101's plan",
+          "ok": false,
+          "detail": [
+            {
+              "id": "d9615f2e-6252-41f8-b889-914a64393d31",
+              "label": "Section A-A",
+              "fromSheetId": "55916c0a-2fd4-4108-8105-936c469f9e39",
+              "toSheetId": "legacy-sheet",
+              "toIssueId": null,
+              "toViewportId": "default-plan",
+              "createdAt": "2026-10-31T04:10:42.994Z"
+            }
+          ]
+        },
+        {
+          "name": "the list says Section A-A is the target of the section line A-A and where it points",
+          "ok": false,
+          "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a "
+        },
+        {
+          "name": "the checkbox is now disabled and says why: the design has one section line",
+          "ok": false,
+          "detail": null
+        },
+        {
+          "name": "an ordinary reference can still be made beside it: it is saved without the marker, and the section target keeps its",
+          "ok": false,
+          "detail": [
+            [
+              "Section A-A",
+              null
+            ],
+            [
+              "Detail 3",
+              null
+            ]
+          ]
+        },
+        {
+          "name": "Undo takes the ordinary reference back (named a change of cross-sheet references) and the section target stays",
+          "ok": false,
+          "detail": {
+            "label": "Undo: change cross-sheet references",
+            "refs": [
+              "Section A-A"
+            ]
+          }
+        },
+        {
+          "name": "the next Undo takes the section target back, and the checkbox is offered again",
+          "ok": true,
+          "detail": {
+            "label": "Undo: change cross-sheet references",
+            "refs": 0
+          }
+        },
+        {
+          "name": "Redo twice brings both back, the marker with the first, and the checkbox is disabled again",
+          "ok": false,
+          "detail": {
+            "r1": "Redo: change cross-sheet references",
+            "r2": "Redo: change cross-sheet references",
+            "refs": [
+              [
+                "Section A-A",
+                null
+              ],
+              [
+                "Detail 3",
+                null
+              ]
+            ]
+          }
+        },
+        {
+          "name": "Open shows A-101 with the blue outline round the plan the section target points at",
+          "ok": true
+        },
+        {
+          "name": "the design's backup holds the marker on exactly one reference, Section A-A",
+          "ok": false,
+          "detail": [
+            [
+              "Section A-A",
+              null
+            ],
+            [
+              "Detail 3",
+              null
+            ]
+          ]
+        },
+        {
+          "name": "restoring the backup keeps the marker: still two references, the first the section target",
+          "ok": false,
+          "detail": [
+            [
+              "Section A-A",
+              null
+            ],
+            [
+              "Detail 3",
+              null
+            ]
+          ]
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/sectionTarget (the checkbox stays offered when a section target exists)",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "sectionTarget",
+      "break": "the checkbox stays offered when a section target exists",
+      "checks": [
+        {
+          "name": "the references form offers the checkbox 'Target of the section line A-A', unchecked and enabled",
+          "ok": true
+        },
+        {
+          "name": "ticking it prefills the label Section A-A",
+          "ok": true,
+          "detail": "Section A-A"
+        },
+        {
+          "name": "the reference is saved in the design with the marker, pointing at A-101's plan",
+          "ok": true,
+          "detail": [
+            {
+              "id": "ee04eec2-a5e0-4442-a541-65fee3b09573",
+              "label": "Section A-A",
+              "fromSheetId": "b7c8b2e6-6d25-448b-b045-04508436fee9",
+              "toSheetId": "legacy-sheet",
+              "toIssueId": null,
+              "toViewportId": "default-plan",
+              "section": true,
+              "createdAt": "2026-10-31T04:11:34.443Z"
+            }
+          ]
+        },
+        {
+          "name": "the list says Section A-A is the target of the section line A-A and where it points",
+          "ok": true,
+          "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a "
+        },
+        {
+          "name": "the checkbox is now disabled and says why: the design has one section line",
+          "ok": false,
+          "detail": "The design has one section line and its target is already set."
+        },
+        {
+          "name": "an ordinary reference can still be made beside it: it is saved without the marker, and the section target keeps its",
+          "ok": true,
+          "detail": [
+            [
+              "Section A-A",
+              true
+            ],
+            [
+              "Detail 3",
+              null
+            ]
+          ]
+        },
+        {
+          "name": "Undo takes the ordinary reference back (named a change of cross-sheet references) and the section target stays",
+          "ok": true,
+          "detail": {
+            "label": "Undo: change cross-sheet references",
+            "refs": [
+              "Section A-A"
+            ]
+          }
+        },
+        {
+          "name": "the next Undo takes the section target back, and the checkbox is offered again",
+          "ok": true,
+          "detail": {
+            "label": "Undo: change cross-sheet references",
+            "refs": 0
+          }
+        },
+        {
+          "name": "Redo twice brings both back, the marker with the first, and the checkbox is disabled again",
+          "ok": false,
+          "detail": {
+            "r1": "Redo: change cross-sheet references",
+            "r2": "Redo: change cross-sheet references",
+            "refs": [
+              [
+                "Section A-A",
+                true
+              ],
+              [
+                "Detail 3",
+                null
+              ]
+            ]
+          }
+        },
+        {
+          "name": "Open shows A-101 with the blue outline round the plan the section target points at",
+          "ok": true
+        },
+        {
+          "name": "the design's backup holds the marker on exactly one reference, Section A-A",
+          "ok": true,
+          "detail": [
+            [
+              "Section A-A",
+              true
+            ],
+            [
+              "Detail 3",
+              null
+            ]
+          ]
+        },
+        {
+          "name": "restoring the backup keeps the marker: still two references, the first the section target",
+          "ok": true,
+          "detail": [
+            [
+              "Section A-A",
+              true
+            ],
+            [
+              "Detail 3",
+              null
+            ]
+          ]
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/sectionTarget (the checkbox stays offered when a section target exists)",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "sectionTarget",
+      "break": "the checkbox stays offered when a section target exists",
+      "checks": [
+        {
+          "name": "the references form offers the checkbox 'Target of the section line A-A', unchecked and enabled",
+          "ok": true
+        },
+        {
+          "name": "ticking it prefills the label Section A-A",
+          "ok": true,
+          "detail": "Section A-A"
+        },
+        {
+          "name": "the reference is saved in the design with the marker, pointing at A-101's plan",
+          "ok": true,
+          "detail": [
+            {
+              "id": "2e76ab48-f0c1-43ad-92ab-008e90670d68",
+              "label": "Section A-A",
+              "fromSheetId": "1b8a97f1-008c-42e1-9b9e-4e0bd1255a94",
+              "toSheetId": "legacy-sheet",
+              "toIssueId": null,
+              "toViewportId": "default-plan",
+              "section": true,
+              "createdAt": "2026-10-31T04:12:18.241Z"
+            }
+          ]
+        },
+        {
+          "name": "the list says Section A-A is the target of the section line A-A and where it points",
+          "ok": true,
+          "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a "
+        },
+        {
+          "name": "the checkbox is now disabled and says why: the design has one section line",
+          "ok": false,
+          "detail": "The design has one section line and its target is already set."
+        },
+        {
+          "name": "an ordinary reference can still be made beside it: it is saved without the marker, and the section target keeps its",
+          "ok": true,
+          "detail": [
+            [
+              "Section A-A",
+              true
+            ],
+            [
+              "Detail 3",
+              null
+            ]
+          ]
+        },
+        {
+          "name": "Undo takes the ordinary reference back (named a change of cross-sheet references) and the section target stays",
+          "ok": true,
+          "detail": {
+            "label": "Undo: change cross-sheet references",
+            "refs": [
+              "Section A-A"
+            ]
+          }
+        },
+        {
+          "name": "the next Undo takes the section target back, and the checkbox is offered again",
+          "ok": true,
+          "detail": {
+            "label": "Undo: change cross-sheet references",
+            "refs": 0
+          }
+        },
+        {
+          "name": "Redo twice brings both back, the marker with the first, and the checkbox is disabled again",
+          "ok": false,
+          "detail": {
+            "r1": "Redo: change cross-sheet references",
+            "r2": "Redo: change cross-sheet references",
+            "refs": [
+              [
+                "Section A-A",
+                true
+              ],
+              [
+                "Detail 3",
+                null
+              ]
+            ]
+          }
+        },
+        {
+          "name": "Open shows A-101 with the blue outline round the plan the section target points at",
+          "ok": true
+        },
+        {
+          "name": "the design's backup holds the marker on exactly one reference, Section A-A",
+          "ok": true,
+          "detail": [
+            [
+              "Section A-A",
+              true
+            ],
+            [
+              "Detail 3",
+              null
+            ]
+          ]
+        },
+        {
+          "name": "restoring the backup keeps the marker: still two references, the first the section target",
+          "ok": true,
+          "detail": [
+            [
+              "Section A-A",
+              true
+            ],
+            [
+              "Detail 3",
+              null
+            ]
+          ]
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/sectionTarget (the list does not say which reference is the section line's target)",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "sectionTarget",
+      "break": "the list does not say which reference is the section line's target",
+      "checks": [
+        {
+          "name": "the references form offers the checkbox 'Target of the section line A-A', unchecked and enabled",
+          "ok": true
+        },
+        {
+          "name": "ticking it prefills the label Section A-A",
+          "ok": true,
+          "detail": "Section A-A"
+        },
+        {
+          "name": "the reference is saved in the design with the marker, pointing at A-101's plan",
+          "ok": true,
+          "detail": [
+            {
+              "id": "88ac3636-f308-4f14-a10b-f9e1c324b669",
+              "label": "Section A-A",
+              "fromSheetId": "87a3f1ea-8e84-4e4a-9223-c676f7e8a49b",
+              "toSheetId": "legacy-sheet",
+              "toIssueId": null,
+              "toViewportId": "default-plan",
+              "section": true,
+              "createdAt": "2026-10-31T04:13:09.053Z"
+            }
+          ]
+        },
+        {
+          "name": "the list says Section A-A is the target of the section line A-A and where it points",
+          "ok": false,
+          "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a "
+        },
+        {
+          "name": "the checkbox is now disabled and says why: the design has one section line",
+          "ok": true,
+          "detail": "The design has one section line and its target is already set."
+        },
+        {
+          "name": "an ordinary reference can still be made beside it: it is saved without the marker, and the section target keeps its",
+          "ok": true,
+          "detail": [
+            [
+              "Section A-A",
+              true
+            ],
+            [
+              "Detail 3",
+              null
+            ]
+          ]
+        },
+        {
+          "name": "Undo takes the ordinary reference back (named a change of cross-sheet references) and the section target stays",
+          "ok": true,
+          "detail": {
+            "label": "Undo: change cross-sheet references",
+            "refs": [
+              "Section A-A"
+            ]
+          }
+        },
+        {
+          "name": "the next Undo takes the section target back, and the checkbox is offered again",
+          "ok": true,
+          "detail": {
+            "label": "Undo: change cross-sheet references",
+            "refs": 0
+          }
+        },
+        {
+          "name": "Redo twice brings both back, the marker with the first, and the checkbox is disabled again",
+          "ok": true,
+          "detail": {
+            "r1": "Redo: change cross-sheet references",
+            "r2": "Redo: change cross-sheet references",
+            "refs": [
+              [
+                "Section A-A",
+                true
+              ],
+              [
+                "Detail 3",
+                null
+              ]
+            ]
+          }
+        },
+        {
+          "name": "Open shows A-101 with the blue outline round the plan the section target points at",
+          "ok": true
+        },
+        {
+          "name": "the design's backup holds the marker on exactly one reference, Section A-A",
+          "ok": true,
+          "detail": [
+            [
+              "Section A-A",
+              true
+            ],
+            [
+              "Detail 3",
+              null
+            ]
+          ]
+        },
+        {
+          "name": "restoring the backup keeps the marker: still two references, the first the section target",
+          "ok": true,
+          "detail": [
+            [
+              "Section A-A",
+              true
+            ],
+            [
+              "Detail 3",
+              null
+            ]
+          ]
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/sectionTarget (the list does not say which reference is the section line's target)",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "sectionTarget",
+      "break": "the list does not say which reference is the section line's target",
+      "checks": [
+        {
+          "name": "the references form offers the checkbox 'Target of the section line A-A', unchecked and enabled",
+          "ok": true
+        },
+        {
+          "name": "ticking it prefills the label Section A-A",
+          "ok": true,
+          "detail": "Section A-A"
+        },
+        {
+          "name": "the reference is saved in the design with the marker, pointing at A-101's plan",
+          "ok": true,
+          "detail": [
+            {
+              "id": "76166d43-dd66-4b59-9de4-6b4a9cdcadba",
+              "label": "Section A-A",
+              "fromSheetId": "afd569dc-1bbb-49f5-945a-9805d160abf4",
+              "toSheetId": "legacy-sheet",
+              "toIssueId": null,
+              "toViewportId": "default-plan",
+              "section": true,
+              "createdAt": "2026-10-31T04:13:52.435Z"
+            }
+          ]
+        },
+        {
+          "name": "the list says Section A-A is the target of the section line A-A and where it points",
+          "ok": false,
+          "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a "
+        },
+        {
+          "name": "the checkbox is now disabled and says why: the design has one section line",
+          "ok": true,
+          "detail": "The design has one section line and its target is already set."
+        },
+        {
+          "name": "an ordinary reference can still be made beside it: it is saved without the marker, and the section target keeps its",
+          "ok": true,
+          "detail": [
+            [
+              "Section A-A",
+              true
+            ],
+            [
+              "Detail 3",
+              null
+            ]
+          ]
+        },
+        {
+          "name": "Undo takes the ordinary reference back (named a change of cross-sheet references) and the section target stays",
+          "ok": true,
+          "detail": {
+            "label": "Undo: change cross-sheet references",
+            "refs": [
+              "Section A-A"
+            ]
+          }
+        },
+        {
+          "name": "the next Undo takes the section target back, and the checkbox is offered again",
+          "ok": true,
+          "detail": {
+            "label": "Undo: change cross-sheet references",
+            "refs": 0
+          }
+        },
+        {
+          "name": "Redo twice brings both back, the marker with the first, and the checkbox is disabled again",
+          "ok": true,
+          "detail": {
+            "r1": "Redo: change cross-sheet references",
+            "r2": "Redo: change cross-sheet references",
+            "refs": [
+              [
+                "Section A-A",
+                true
+              ],
+              [
+                "Detail 3",
+                null
+              ]
+            ]
+          }
+        },
+        {
+          "name": "Open shows A-101 with the blue outline round the plan the section target points at",
+          "ok": true
+        },
+        {
+          "name": "the design's backup holds the marker on exactly one reference, Section A-A",
+          "ok": true,
+          "detail": [
+            [
+              "Section A-A",
+              true
+            ],
+            [
+              "Detail 3",
+              null
+            ]
+          ]
+        },
+        {
+          "name": "restoring the backup keeps the marker: still two references, the first the section target",
+          "ok": true,
+          "detail": [
+            [
+              "Section A-A",
+              true
+            ],
+            [
+              "Detail 3",
+              null
+            ]
+          ]
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/sectionTarget (a design does not accept the marker)",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "sectionTarget",
+      "break": "a design does not accept the marker",
+      "checks": [
+        {
+          "name": "the references form offers the checkbox 'Target of the section line A-A', unchecked and enabled",
+          "ok": true
+        },
+        {
+          "name": "ticking it prefills the label Section A-A",
+          "ok": true,
+          "detail": "Section A-A"
+        },
+        {
+          "name": "the reference is saved in the design with the marker, pointing at A-101's plan",
+          "ok": false
+        },
+        {
+          "name": "the list says Section A-A is the target of the section line A-A and where it points",
+          "ok": false,
+          "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a "
+        },
+        {
+          "name": "the checkbox is now disabled and says why: the design has one section line",
+          "ok": false,
+          "detail": null
+        },
+        {
+          "name": "an ordinary reference can still be made beside it: it is saved without the marker, and the section target keeps its",
+          "ok": false
+        },
+        {
+          "name": "Undo takes the ordinary reference back (named a change of cross-sheet references) and the section target stays",
+          "ok": false,
+          "detail": {
+            "label": "Undo: change design settings"
+          }
+        },
+        {
+          "name": "the next Undo takes the section target back, and the checkbox is offered again",
+          "ok": false,
+          "detail": {
+            "label": "Undo: replace design",
+            "refs": 0
+          }
+        },
+        {
+          "name": "Redo twice brings both back, the marker with the first, and the checkbox is disabled again",
+          "ok": false,
+          "detail": {
+            "r1": "Redo: replace design",
+            "r2": "Redo: change design settings"
+          }
+        },
+        {
+          "name": "the scenario ran to its end (locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.)",
+          "ok": false
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/sectionTarget (a design does not accept the marker)",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "sectionTarget",
+      "break": "a design does not accept the marker",
+      "checks": [
+        {
+          "name": "the references form offers the checkbox 'Target of the section line A-A', unchecked and enabled",
+          "ok": true
+        },
+        {
+          "name": "ticking it prefills the label Section A-A",
+          "ok": true,
+          "detail": "Section A-A"
+        },
+        {
+          "name": "the reference is saved in the design with the marker, pointing at A-101's plan",
+          "ok": false
+        },
+        {
+          "name": "the list says Section A-A is the target of the section line A-A and where it points",
+          "ok": false,
+          "detail": "Cross-sheet references References from Drawing sheet 2 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. Place a reference on the sheet (Callouts on this sheet) to print it as a callout. In an issued PDF set, a "
+        },
+        {
+          "name": "the checkbox is now disabled and says why: the design has one section line",
+          "ok": false,
+          "detail": null
+        },
+        {
+          "name": "an ordinary reference can still be made beside it: it is saved without the marker, and the section target keeps its",
+          "ok": false
+        },
+        {
+          "name": "Undo takes the ordinary reference back (named a change of cross-sheet references) and the section target stays",
+          "ok": false,
+          "detail": {
+            "label": "Undo: change design settings"
+          }
+        },
+        {
+          "name": "the next Undo takes the section target back, and the checkbox is offered again",
+          "ok": false,
+          "detail": {
+            "label": "Undo: replace design",
+            "refs": 0
+          }
+        },
+        {
+          "name": "Redo twice brings both back, the marker with the first, and the checkbox is disabled again",
+          "ok": false,
+          "detail": {
+            "r1": "Redo: replace design",
+            "r2": "Redo: change design settings"
+          }
+        },
+        {
+          "name": "the scenario ran to its end (locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.)",
+          "ok": false
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-10-31T04:17:46.864Z"
+}

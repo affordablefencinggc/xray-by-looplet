@@ -1,0 +1,28 @@
+baseline: pass 25, fail 0
+RED  the marker is not in the schema: 3 tests failing
+      - a reference may be marked as the section line's target: the marker is optional, true or absent, and an earlier reference without it is exactly what it
+      - the design has one section line, so at most one reference is its target: a second is refused when it is made and when a design is read, and removing t
+      - the marker is saved with the design (read back as written), frozen into an issue, and the browser-only record of earlier references still reads
+RED  the marker may be false: 1 tests failing
+      - a reference may be marked as the section line's target: the marker is optional, true or absent, and an earlier reference without it is exactly what it
+RED  two section targets are accepted when a design is read: 1 tests failing
+      - the design has one section line, so at most one reference is its target: a second is refused when it is made and when a design is read, and removing t
+RED  the one-per-design rule is not checked when a design is read: 1 tests failing
+      - the design has one section line, so at most one reference is its target: a second is refused when it is made and when a design is read, and removing t
+RED  making a reference ignores the section marker: 3 tests failing
+      - a reference may be marked as the section line's target: the marker is optional, true or absent, and an earlier reference without it is exactly what it
+      - the design has one section line, so at most one reference is its target: a second is refused when it is made and when a design is read, and removing t
+      - the marker is saved with the design (read back as written), frozen into an issue, and the browser-only record of earlier references still reads
+RED  an ordinary reference is written with a section: false: 2 tests failing
+      - a reference may name a detail; it is optional, validated with the design, and a detail on the sheet it is made on is allowed
+      - a reference may be marked as the section line's target: the marker is optional, true or absent, and an earlier reference without it is exactly what it
+RED  a second section target can be made: 1 tests failing
+      - the design has one section line, so at most one reference is its target: a second is refused when it is made and when a design is read, and removing t
+RED  any earlier reference blocks making the section target: 1 tests failing
+      - the design has one section line, so at most one reference is its target: a second is refused when it is made and when a design is read, and removing t
+RED  the browser-only record refuses a marker: 1 tests failing
+      - the marker is saved with the design (read back as written), frozen into an issue, and the browser-only record of earlier references still reads
+RED  the browser-only record accepts any marker: 1 tests failing
+      - the marker is saved with the design (read back as written), frozen into an issue, and the browser-only record of earlier references still reads
+restored: pass 25, fail 0
+all 10 mutations were caught
