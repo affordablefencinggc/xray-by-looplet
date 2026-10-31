@@ -1,0 +1,588 @@
+{
+  "schema": "xray.i10.external-references/v1",
+  "baseUrl": "http://127.0.0.1:8136/",
+  "mode": "green",
+  "startedAt": "2026-10-31T07:13:54.292Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "d2e463d607242f4c9e797b65862ba396ebc6703a",
+    "subject": "merge(I-10): include integration 8584 with both PDF behaviors",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "name": "link-stores-the-exact-file-revision-in-the-design",
+              "ok": true,
+              "detail": "{\"projectId\":\"job-74280aa2-2486-49c5-b415-562e6705eece\",\"reference\":{\"id\":\"946eb859-32db-48da-a80d-49201d377324\",\"revision\":{\"id\":\"document-a9b7979e-2712-4d24-9c0d-e680a1c99f1f\",\"name\":\"Synthetic-External-CAD-Reference.dxf\",\"kind\":\"dxf\",\"importedAt\":\"2026-10-31T07:14:08.653Z\",\"pageCount\":1,\"sha256\":\"d50cb68021a81be30365d7f043e462d52703d5e81ee984a12fd877fa0b06ef6d\",\"source\":\"web\"},\"sizeBytes\":54,\"linkedAt\":\"2026-10-31T07:14:08.653Z\"},\"savedDesign\":true}"
+            },
+            {
+              "name": "stored-original-is-verified",
+              "ok": true,
+              "detail": "External CAD references\n\nLink PDF, DXF, DWG or SVG source files to this design. X-Ray stores their bytes and SHA-256 revisions in this browser's project storage; it does not retain a computer folder path. Select a file again to verify, re-link or reload it.\n\nLink external source\nCheck again\n\nThe linked external source is stored in this browser and matches its saved revision.\n\nSynthetic-External-CAD-Reference.dxf\nDXF | 54 bytes | SHA-256 d50cb68021a81be3...\nImported 31/10/2026, 17:14:08 | source record document-a9b7979e-2712-4d24-9c0d-e680a1c99f1f\nPresent\nVerify / relink / reload\nRemove reference\n\nLinked Synthetic-External-CAD-Reference.dxf at SHA-256 d50cb68021a8.... Its source bytes are stored in this browser."
+            },
+            {
+              "name": "reload-retains-the-linked-source-record-and-verified-bytes",
+              "ok": true,
+              "detail": "[{\"id\":\"946eb859-32db-48da-a80d-49201d377324\",\"sourceId\":\"document-a9b7979e-2712-4d24-9c0d-e680a1c99f1f\",\"sha256\":\"d50cb68021a81be30365d7f043e462d52703d5e81ee984a12fd877fa0b06ef6d\"}]"
+            },
+            {
+              "name": "multi-view-audit-overlay-injected",
+              "ok": true,
+              "detail": "multi-view audit on: Phone 390x844 | 86%"
+            },
+            {
+              "name": "mva-phone-frame-rendered-and-inspected",
+              "ok": true,
+              "detail": "{\"width\":390,\"scrollWidth\":390} | X-Ray workspace\n\nProject is currently open in another window (Read-Only Mode)\n\nEditing tools stay closed in this window while 85ed5ba4-1a1d-48be-8a2b-c09f826d4e19 holds the session.\n\nTake Over Session\nRetry"
+            },
+            {
+              "name": "mva-tablet-frame-rendered-and-inspected",
+              "ok": true,
+              "detail": "{\"width\":820,\"scrollWidth\":820} | X-Ray workspace\n\nProject is currently open in another window (Read-Only Mode)\n\nEditing tools stay closed in this window while 85ed5ba4-1a1d-48be-8a2b-c09f826d4e19 holds the session.\n\nTake Over Session\nRetry"
+            },
+            {
+              "name": "current-reference-allows-sheet-pdf-export",
+              "ok": true,
+              "detail": "A-101.pdf %PDF- 22125 bytes"
+            },
+            {
+              "name": "current-reference-allows-issue-pdf-and-records-issue",
+              "ok": true,
+              "detail": "Courtyard studio demonstration REV A 2026-10-31.pdf %PDF- | issues=1"
+            },
+            {
+              "name": "changed-bytes-are-reported-stale",
+              "ok": true,
+              "detail": "{\"jobId\":\"job-74280aa2-2486-49c5-b415-562e6705eece\",\"documentId\":\"document-a9b7979e-2712-4d24-9c0d-e680a1c99f1f\"} | External CAD references\n\nLink PDF, DXF, DWG or SVG source files to this design. X-Ray stores their bytes and SHA-256 revisions in this browser's project storage; it does not retain a computer folder path. Select a file again to verify, re-link or reload it.\n\nLink external source\nCheck again\n\n1 of 1 linked external source file cannot be verified: Synthetic-External-CAD-Reference.dxf (stale).\n\nSheet PDF exports and issue creation are blocked until every linked source is current. Re-link the matching source or reload the intended revision.\n\nSynthetic-External-CAD-Reference.dxf\nDXF | 54 bytes | SHA-256 d50cb68021a81be3...\nImported 31/10/2026, 17:14:08 | source record document-a9b7979e-2712-4d24-9c0d-e680a1c99f1f\nStale\nVerify / relink / reload\nRemove reference"
+            },
+            {
+              "name": "stale-source-blocks-pdf-without-a-download",
+              "ok": true,
+              "detail": "Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale. Re-link the exact source or reload the intended revision.\nx | download=false"
+            },
+            {
+              "name": "stale-source-blocks-issue-pdf-without-recording-an-issue",
+              "ok": true,
+              "detail": "Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale. Re-link the exact source or reload the intended revision. | download=false | issues=1->1"
+            },
+            {
+              "name": "exact-relink-repairs-stale-bytes-and-retains-the-saved-hash",
+              "ok": true,
+              "detail": "{\"reference\":{\"id\":\"946eb859-32db-48da-a80d-49201d377324\",\"revision\":{\"id\":\"06f6ba9d-b32a-4169-91cf-da4946101129\",\"name\":\"Synthetic-External-CAD-Reference.dxf\",\"kind\":\"dxf\",\"importedAt\":\"2026-10-31T07:14:08.653Z\",\"pageCount\":1,\"sha256\":\"d50cb68021a81be30365d7f043e462d52703d5e81ee984a12fd877fa0b06ef6d\",\"source\":\"web\"},\"sizeBytes\":54,\"linkedAt\":\"2026-10-31T07:14:33.479Z\"},\"notice\":\"Repaired the stored Synthetic-External-CAD-Reference.dxf source from the exact selected bytes at SHA-256 d50cb68021a8.... The conflicting source record was retained.\",\"status\":\"External CAD references\\n\\nLink PDF, DXF, DWG or SVG source files to this design. X-Ray stores their bytes and SHA-256 revisions in this browser's project storage; it does not retain a computer folder path. Select a file again to verify, re-link or reload it.\\n\\nLink external source\\nCheck again\\n\\nThe linked external source is stored in "
+            },
+            {
+              "name": "viewport-has-no-horizontal-overflow",
+              "ok": true,
+              "detail": "{\"width\":1280,\"scrollWidth\":1280}"
+            },
+            {
+              "name": "no-unexpected-browser-errors",
+              "ok": true,
+              "detail": "none"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "name": "link-stores-the-exact-file-revision-in-the-design",
+              "ok": true,
+              "detail": "{\"projectId\":\"job-b3fad204-f72e-42f0-b77f-7ecd41df9226\",\"reference\":{\"id\":\"ff367b64-f711-485d-ad06-499a98b9a111\",\"revision\":{\"id\":\"document-a7f27b85-ca41-4797-8953-425b905b4c50\",\"name\":\"Synthetic-External-CAD-Reference.dxf\",\"kind\":\"dxf\",\"importedAt\":\"2026-10-31T07:14:46.252Z\",\"pageCount\":1,\"sha256\":\"d50cb68021a81be30365d7f043e462d52703d5e81ee984a12fd877fa0b06ef6d\",\"source\":\"web\"},\"sizeBytes\":54,\"linkedAt\":\"2026-10-31T07:14:46.252Z\"},\"savedDesign\":true}"
+            },
+            {
+              "name": "stored-original-is-verified",
+              "ok": true,
+              "detail": "External CAD references\n\nLink PDF, DXF, DWG or SVG source files to this design. X-Ray stores their bytes and SHA-256 revisions in this browser's project storage; it does not retain a computer folder path. Select a file again to verify, re-link or reload it.\n\nLink external source\nCheck again\n\nThe linked external source is stored in this browser and matches its saved revision.\n\nSynthetic-External-CAD-Reference.dxf\nDXF | 54 bytes | SHA-256 d50cb68021a81be3...\nImported 31/10/2026, 17:14:46 | source record document-a7f27b85-ca41-4797-8953-425b905b4c50\nPresent\nVerify / relink / reload\nRemove reference\n\nLinked Synthetic-External-CAD-Reference.dxf at SHA-256 d50cb68021a8.... Its source bytes are stored in this browser."
+            },
+            {
+              "name": "reload-retains-the-linked-source-record-and-verified-bytes",
+              "ok": true,
+              "detail": "[{\"id\":\"ff367b64-f711-485d-ad06-499a98b9a111\",\"sourceId\":\"document-a7f27b85-ca41-4797-8953-425b905b4c50\",\"sha256\":\"d50cb68021a81be30365d7f043e462d52703d5e81ee984a12fd877fa0b06ef6d\"}]"
+            },
+            {
+              "name": "current-reference-allows-sheet-pdf-export",
+              "ok": true,
+              "detail": "A-101.pdf %PDF- 22126 bytes"
+            },
+            {
+              "name": "current-reference-allows-issue-pdf-and-records-issue",
+              "ok": true,
+              "detail": "Courtyard studio demonstration REV A 2026-10-31.pdf %PDF- | issues=1"
+            },
+            {
+              "name": "changed-bytes-are-reported-stale",
+              "ok": true,
+              "detail": "{\"jobId\":\"job-b3fad204-f72e-42f0-b77f-7ecd41df9226\",\"documentId\":\"document-a7f27b85-ca41-4797-8953-425b905b4c50\"} | External CAD references\n\nLink PDF, DXF, DWG or SVG source files to this design. X-Ray stores their bytes and SHA-256 revisions in this browser's project storage; it does not retain a computer folder path. Select a file again to verify, re-link or reload it.\n\nLink external source\nCheck again\n\n1 of 1 linked external source file cannot be verified: Synthetic-External-CAD-Reference.dxf (stale).\n\nSheet PDF exports and issue creation are blocked until every linked source is current. Re-link the matching source or reload the intended revision.\n\nSynthetic-External-CAD-Reference.dxf\nDXF | 54 bytes | SHA-256 d50cb68021a81be3...\nImported 31/10/2026, 17:14:46 | source record document-a7f27b85-ca41-4797-8953-425b905b4c50\nStale\nVerify / relink / reload\nRemove reference"
+            },
+            {
+              "name": "stale-source-blocks-pdf-without-a-download",
+              "ok": true,
+              "detail": "Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale. Re-link the exact source or reload the intended revision.\nx | download=false"
+            },
+            {
+              "name": "stale-source-blocks-issue-pdf-without-recording-an-issue",
+              "ok": true,
+              "detail": "Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale. Re-link the exact source or reload the intended revision. | download=false | issues=1->1"
+            },
+            {
+              "name": "exact-relink-repairs-stale-bytes-and-retains-the-saved-hash",
+              "ok": true,
+              "detail": "{\"reference\":{\"id\":\"ff367b64-f711-485d-ad06-499a98b9a111\",\"revision\":{\"id\":\"849289e9-c86c-4039-b671-2d4080590fd8\",\"name\":\"Synthetic-External-CAD-Reference.dxf\",\"kind\":\"dxf\",\"importedAt\":\"2026-10-31T07:14:46.252Z\",\"pageCount\":1,\"sha256\":\"d50cb68021a81be30365d7f043e462d52703d5e81ee984a12fd877fa0b06ef6d\",\"source\":\"web\"},\"sizeBytes\":54,\"linkedAt\":\"2026-10-31T07:15:02.030Z\"},\"notice\":\"Repaired the stored Synthetic-External-CAD-Reference.dxf source from the exact selected bytes at SHA-256 d50cb68021a8.... The conflicting source record was retained.\",\"status\":\"External CAD references\\n\\nLink PDF, DXF, DWG or SVG source files to this design. X-Ray stores their bytes and SHA-256 revisions in this browser's project storage; it does not retain a computer folder path. Select a file again to verify, re-link or reload it.\\n\\nLink external source\\nCheck again\\n\\nThe linked external source is stored in "
+            },
+            {
+              "name": "viewport-has-no-horizontal-overflow",
+              "ok": true,
+              "detail": "{\"width\":834,\"scrollWidth\":834}"
+            },
+            {
+              "name": "no-unexpected-browser-errors",
+              "ok": true,
+              "detail": "none"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "phone-390x844",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "walks": [
+        {
+          "name": "phone-390x844",
+          "viewport": {
+            "name": "phone-390x844",
+            "width": 390,
+            "height": 844
+          },
+          "steps": [
+            {
+              "name": "link-stores-the-exact-file-revision-in-the-design",
+              "ok": true,
+              "detail": "{\"projectId\":\"job-2e48fe69-ecd6-4974-9025-7b6f911ba5b6\",\"reference\":{\"id\":\"ad5e7997-5ace-45ab-a093-a01cb4849358\",\"revision\":{\"id\":\"document-62fe148c-9b42-40b7-8441-9fe961378d41\",\"name\":\"Synthetic-External-CAD-Reference.dxf\",\"kind\":\"dxf\",\"importedAt\":\"2026-10-31T07:15:14.359Z\",\"pageCount\":1,\"sha256\":\"d50cb68021a81be30365d7f043e462d52703d5e81ee984a12fd877fa0b06ef6d\",\"source\":\"web\"},\"sizeBytes\":54,\"linkedAt\":\"2026-10-31T07:15:14.359Z\"},\"savedDesign\":true}"
+            },
+            {
+              "name": "stored-original-is-verified",
+              "ok": true,
+              "detail": "External CAD references\n\nLink PDF, DXF, DWG or SVG source files to this design. X-Ray stores their bytes and SHA-256 revisions in this browser's project storage; it does not retain a computer folder path. Select a file again to verify, re-link or reload it.\n\nLink external source\nCheck again\n\nThe linked external source is stored in this browser and matches its saved revision.\n\nSynthetic-External-CAD-Reference.dxf\nDXF | 54 bytes | SHA-256 d50cb68021a81be3...\nImported 31/10/2026, 17:15:14 | source record document-62fe148c-9b42-40b7-8441-9fe961378d41\nPresent\nVerify / relink / reload\nRemove reference\n\nLinked Synthetic-External-CAD-Reference.dxf at SHA-256 d50cb68021a8.... Its source bytes are stored in this browser."
+            },
+            {
+              "name": "reload-retains-the-linked-source-record-and-verified-bytes",
+              "ok": true,
+              "detail": "[{\"id\":\"ad5e7997-5ace-45ab-a093-a01cb4849358\",\"sourceId\":\"document-62fe148c-9b42-40b7-8441-9fe961378d41\",\"sha256\":\"d50cb68021a81be30365d7f043e462d52703d5e81ee984a12fd877fa0b06ef6d\"}]"
+            },
+            {
+              "name": "current-reference-allows-sheet-pdf-export",
+              "ok": true,
+              "detail": "A-101.pdf %PDF- 22125 bytes"
+            },
+            {
+              "name": "current-reference-allows-issue-pdf-and-records-issue",
+              "ok": true,
+              "detail": "Courtyard studio demonstration REV A 2026-10-31.pdf %PDF- | issues=1"
+            },
+            {
+              "name": "changed-bytes-are-reported-stale",
+              "ok": true,
+              "detail": "{\"jobId\":\"job-2e48fe69-ecd6-4974-9025-7b6f911ba5b6\",\"documentId\":\"document-62fe148c-9b42-40b7-8441-9fe961378d41\"} | External CAD references\n\nLink PDF, DXF, DWG or SVG source files to this design. X-Ray stores their bytes and SHA-256 revisions in this browser's project storage; it does not retain a computer folder path. Select a file again to verify, re-link or reload it.\n\nLink external source\nCheck again\n\n1 of 1 linked external source file cannot be verified: Synthetic-External-CAD-Reference.dxf (stale).\n\nSheet PDF exports and issue creation are blocked until every linked source is current. Re-link the matching source or reload the intended revision.\n\nSynthetic-External-CAD-Reference.dxf\nDXF | 54 bytes | SHA-256 d50cb68021a81be3...\nImported 31/10/2026, 17:15:14 | source record document-62fe148c-9b42-40b7-8441-9fe961378d41\nStale\nVerify / relink / reload\nRemove reference"
+            },
+            {
+              "name": "stale-source-blocks-pdf-without-a-download",
+              "ok": true,
+              "detail": "Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale. Re-link the exact source or reload the intended revision.\nx | download=false"
+            },
+            {
+              "name": "stale-source-blocks-issue-pdf-without-recording-an-issue",
+              "ok": true,
+              "detail": "Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale. Re-link the exact source or reload the intended revision. | download=false | issues=1->1"
+            },
+            {
+              "name": "exact-relink-repairs-stale-bytes-and-retains-the-saved-hash",
+              "ok": true,
+              "detail": "{\"reference\":{\"id\":\"ad5e7997-5ace-45ab-a093-a01cb4849358\",\"revision\":{\"id\":\"71ed6af0-121b-4dda-aa0c-881f9702eab3\",\"name\":\"Synthetic-External-CAD-Reference.dxf\",\"kind\":\"dxf\",\"importedAt\":\"2026-10-31T07:15:14.359Z\",\"pageCount\":1,\"sha256\":\"d50cb68021a81be30365d7f043e462d52703d5e81ee984a12fd877fa0b06ef6d\",\"source\":\"web\"},\"sizeBytes\":54,\"linkedAt\":\"2026-10-31T07:15:29.526Z\"},\"notice\":\"Repaired the stored Synthetic-External-CAD-Reference.dxf source from the exact selected bytes at SHA-256 d50cb68021a8.... The conflicting source record was retained.\",\"status\":\"External CAD references\\n\\nLink PDF, DXF, DWG or SVG source files to this design. X-Ray stores their bytes and SHA-256 revisions in this browser's project storage; it does not retain a computer folder path. Select a file again to verify, re-link or reload it.\\n\\nLink external source\\nCheck again\\n\\nThe linked external source is stored in "
+            },
+            {
+              "name": "viewport-has-no-horizontal-overflow",
+              "ok": true,
+              "detail": "{\"width\":390,\"scrollWidth\":390}"
+            },
+            {
+              "name": "no-unexpected-browser-errors",
+              "ok": true,
+              "detail": "none"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "linked original and saved SHA-256 revision are current",
+      "file": "runs/desktop-1280x800/01-source-linked-and-current.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 34715,
+      "sha256": "752ddda407a70cdf20301da805ed51bba2a8ebd690a31c36bdc75331359a60ba"
+    },
+    {
+      "kind": "1280x800 desktop with the same design in the 390x844 phone frame",
+      "file": "runs/multi-view/desktop-with-phone-frame.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 109614,
+      "sha256": "a5ea9a23fc36cb7727661bcbaacdc930b0491ae8aace4c2560d6b89bc582ab29"
+    },
+    {
+      "kind": "1280x800 desktop with the same design in the 820x1180 tablet frame",
+      "file": "runs/multi-view/desktop-with-tablet-frame.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 95670,
+      "sha256": "36fd60f1b95674b78260030890eab13a595780bb1c8e9b9c78673f3a23e38673"
+    },
+    {
+      "kind": "after reload the byte-tampered source remains visibly stale, with exports and issue creation blocked",
+      "file": "runs/desktop-1280x800/02-stale-source-blocks-export.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 34603,
+      "sha256": "987df25e6f794b81639c90ed2637311123505c9e4e67bf202c65b4f93ac9f543"
+    },
+    {
+      "kind": "selecting the exact original stores a verified source revision and restores the current status",
+      "file": "runs/desktop-1280x800/03-exact-relink-repairs-source.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 35350,
+      "sha256": "9256170ffa566007d34a9831457b308d6d37f24dfe13f52fb8e4168bcfe3b1fa"
+    },
+    {
+      "kind": "linked original and saved SHA-256 revision are current",
+      "file": "runs/tablet-834x1112/01-source-linked-and-current.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 35363,
+      "sha256": "b8c58f69602547ab786e8d49301f6fbb72bba528e7e847f81b005d341dd62035"
+    },
+    {
+      "kind": "after reload the byte-tampered source remains visibly stale, with exports and issue creation blocked",
+      "file": "runs/tablet-834x1112/02-stale-source-blocks-export.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 35334,
+      "sha256": "e273d29a282134b3cab0cf5b85ab038d5b1eb7b991dae3962060a3ce9de02390"
+    },
+    {
+      "kind": "selecting the exact original stores a verified source revision and restores the current status",
+      "file": "runs/tablet-834x1112/03-exact-relink-repairs-source.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 36467,
+      "sha256": "60dde58db6db71e155d2f0088148f39322f7963e8c6c3f7be99afb0064a8e454"
+    },
+    {
+      "kind": "linked original and saved SHA-256 revision are current",
+      "file": "runs/phone-390x844/01-source-linked-and-current.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 35397,
+      "sha256": "d8c25f881de69ed019f6ffdb58e3a0399ed2a6e5501bb9d178671f7d4b0c3c8b"
+    },
+    {
+      "kind": "after reload the byte-tampered source remains visibly stale, with exports and issue creation blocked",
+      "file": "runs/phone-390x844/02-stale-source-blocks-export.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 36227,
+      "sha256": "4be08407e29da27ef48e519edd3998e7d00c6bbd14ba1437d6dbac122ca0a528"
+    },
+    {
+      "kind": "selecting the exact original stores a verified source revision and restores the current status",
+      "file": "runs/phone-390x844/03-exact-relink-repairs-source.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 36063,
+      "sha256": "a989b73ccf69813e0997f174b8da98fcc92c5d82ed8ddfe1f3a54cf771e6eb46"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "multiViewSessionGuard": "same-origin phone frame is read-only because it shares the live project's single-writer lock; direct phone viewport is checked separately",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "name": "link-stores-the-exact-file-revision-in-the-design",
+          "ok": true,
+          "detail": "{\"projectId\":\"job-74280aa2-2486-49c5-b415-562e6705eece\",\"reference\":{\"id\":\"946eb859-32db-48da-a80d-49201d377324\",\"revision\":{\"id\":\"document-a9b7979e-2712-4d24-9c0d-e680a1c99f1f\",\"name\":\"Synthetic-External-CAD-Reference.dxf\",\"kind\":\"dxf\",\"importedAt\":\"2026-10-31T07:14:08.653Z\",\"pageCount\":1,\"sha256\":\"d50cb68021a81be30365d7f043e462d52703d5e81ee984a12fd877fa0b06ef6d\",\"source\":\"web\"},\"sizeBytes\":54,\"linkedAt\":\"2026-10-31T07:14:08.653Z\"},\"savedDesign\":true}"
+        },
+        {
+          "name": "stored-original-is-verified",
+          "ok": true,
+          "detail": "External CAD references\n\nLink PDF, DXF, DWG or SVG source files to this design. X-Ray stores their bytes and SHA-256 revisions in this browser's project storage; it does not retain a computer folder path. Select a file again to verify, re-link or reload it.\n\nLink external source\nCheck again\n\nThe linked external source is stored in this browser and matches its saved revision.\n\nSynthetic-External-CAD-Reference.dxf\nDXF | 54 bytes | SHA-256 d50cb68021a81be3...\nImported 31/10/2026, 17:14:08 | source record document-a9b7979e-2712-4d24-9c0d-e680a1c99f1f\nPresent\nVerify / relink / reload\nRemove reference\n\nLinked Synthetic-External-CAD-Reference.dxf at SHA-256 d50cb68021a8.... Its source bytes are stored in this browser."
+        },
+        {
+          "name": "reload-retains-the-linked-source-record-and-verified-bytes",
+          "ok": true,
+          "detail": "[{\"id\":\"946eb859-32db-48da-a80d-49201d377324\",\"sourceId\":\"document-a9b7979e-2712-4d24-9c0d-e680a1c99f1f\",\"sha256\":\"d50cb68021a81be30365d7f043e462d52703d5e81ee984a12fd877fa0b06ef6d\"}]"
+        },
+        {
+          "name": "multi-view-audit-overlay-injected",
+          "ok": true,
+          "detail": "multi-view audit on: Phone 390x844 | 86%"
+        },
+        {
+          "name": "mva-phone-frame-rendered-and-inspected",
+          "ok": true,
+          "detail": "{\"width\":390,\"scrollWidth\":390} | X-Ray workspace\n\nProject is currently open in another window (Read-Only Mode)\n\nEditing tools stay closed in this window while 85ed5ba4-1a1d-48be-8a2b-c09f826d4e19 holds the session.\n\nTake Over Session\nRetry"
+        },
+        {
+          "name": "mva-tablet-frame-rendered-and-inspected",
+          "ok": true,
+          "detail": "{\"width\":820,\"scrollWidth\":820} | X-Ray workspace\n\nProject is currently open in another window (Read-Only Mode)\n\nEditing tools stay closed in this window while 85ed5ba4-1a1d-48be-8a2b-c09f826d4e19 holds the session.\n\nTake Over Session\nRetry"
+        },
+        {
+          "name": "current-reference-allows-sheet-pdf-export",
+          "ok": true,
+          "detail": "A-101.pdf %PDF- 22125 bytes"
+        },
+        {
+          "name": "current-reference-allows-issue-pdf-and-records-issue",
+          "ok": true,
+          "detail": "Courtyard studio demonstration REV A 2026-10-31.pdf %PDF- | issues=1"
+        },
+        {
+          "name": "changed-bytes-are-reported-stale",
+          "ok": true,
+          "detail": "{\"jobId\":\"job-74280aa2-2486-49c5-b415-562e6705eece\",\"documentId\":\"document-a9b7979e-2712-4d24-9c0d-e680a1c99f1f\"} | External CAD references\n\nLink PDF, DXF, DWG or SVG source files to this design. X-Ray stores their bytes and SHA-256 revisions in this browser's project storage; it does not retain a computer folder path. Select a file again to verify, re-link or reload it.\n\nLink external source\nCheck again\n\n1 of 1 linked external source file cannot be verified: Synthetic-External-CAD-Reference.dxf (stale).\n\nSheet PDF exports and issue creation are blocked until every linked source is current. Re-link the matching source or reload the intended revision.\n\nSynthetic-External-CAD-Reference.dxf\nDXF | 54 bytes | SHA-256 d50cb68021a81be3...\nImported 31/10/2026, 17:14:08 | source record document-a9b7979e-2712-4d24-9c0d-e680a1c99f1f\nStale\nVerify / relink / reload\nRemove reference"
+        },
+        {
+          "name": "stale-source-blocks-pdf-without-a-download",
+          "ok": true,
+          "detail": "Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale. Re-link the exact source or reload the intended revision.\nx | download=false"
+        },
+        {
+          "name": "stale-source-blocks-issue-pdf-without-recording-an-issue",
+          "ok": true,
+          "detail": "Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale. Re-link the exact source or reload the intended revision. | download=false | issues=1->1"
+        },
+        {
+          "name": "exact-relink-repairs-stale-bytes-and-retains-the-saved-hash",
+          "ok": true,
+          "detail": "{\"reference\":{\"id\":\"946eb859-32db-48da-a80d-49201d377324\",\"revision\":{\"id\":\"06f6ba9d-b32a-4169-91cf-da4946101129\",\"name\":\"Synthetic-External-CAD-Reference.dxf\",\"kind\":\"dxf\",\"importedAt\":\"2026-10-31T07:14:08.653Z\",\"pageCount\":1,\"sha256\":\"d50cb68021a81be30365d7f043e462d52703d5e81ee984a12fd877fa0b06ef6d\",\"source\":\"web\"},\"sizeBytes\":54,\"linkedAt\":\"2026-10-31T07:14:33.479Z\"},\"notice\":\"Repaired the stored Synthetic-External-CAD-Reference.dxf source from the exact selected bytes at SHA-256 d50cb68021a8.... The conflicting source record was retained.\",\"status\":\"External CAD references\\n\\nLink PDF, DXF, DWG or SVG source files to this design. X-Ray stores their bytes and SHA-256 revisions in this browser's project storage; it does not retain a computer folder path. Select a file again to verify, re-link or reload it.\\n\\nLink external source\\nCheck again\\n\\nThe linked external source is stored in "
+        },
+        {
+          "name": "viewport-has-no-horizontal-overflow",
+          "ok": true,
+          "detail": "{\"width\":1280,\"scrollWidth\":1280}"
+        },
+        {
+          "name": "no-unexpected-browser-errors",
+          "ok": true,
+          "detail": "none"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "name": "link-stores-the-exact-file-revision-in-the-design",
+          "ok": true,
+          "detail": "{\"projectId\":\"job-b3fad204-f72e-42f0-b77f-7ecd41df9226\",\"reference\":{\"id\":\"ff367b64-f711-485d-ad06-499a98b9a111\",\"revision\":{\"id\":\"document-a7f27b85-ca41-4797-8953-425b905b4c50\",\"name\":\"Synthetic-External-CAD-Reference.dxf\",\"kind\":\"dxf\",\"importedAt\":\"2026-10-31T07:14:46.252Z\",\"pageCount\":1,\"sha256\":\"d50cb68021a81be30365d7f043e462d52703d5e81ee984a12fd877fa0b06ef6d\",\"source\":\"web\"},\"sizeBytes\":54,\"linkedAt\":\"2026-10-31T07:14:46.252Z\"},\"savedDesign\":true}"
+        },
+        {
+          "name": "stored-original-is-verified",
+          "ok": true,
+          "detail": "External CAD references\n\nLink PDF, DXF, DWG or SVG source files to this design. X-Ray stores their bytes and SHA-256 revisions in this browser's project storage; it does not retain a computer folder path. Select a file again to verify, re-link or reload it.\n\nLink external source\nCheck again\n\nThe linked external source is stored in this browser and matches its saved revision.\n\nSynthetic-External-CAD-Reference.dxf\nDXF | 54 bytes | SHA-256 d50cb68021a81be3...\nImported 31/10/2026, 17:14:46 | source record document-a7f27b85-ca41-4797-8953-425b905b4c50\nPresent\nVerify / relink / reload\nRemove reference\n\nLinked Synthetic-External-CAD-Reference.dxf at SHA-256 d50cb68021a8.... Its source bytes are stored in this browser."
+        },
+        {
+          "name": "reload-retains-the-linked-source-record-and-verified-bytes",
+          "ok": true,
+          "detail": "[{\"id\":\"ff367b64-f711-485d-ad06-499a98b9a111\",\"sourceId\":\"document-a7f27b85-ca41-4797-8953-425b905b4c50\",\"sha256\":\"d50cb68021a81be30365d7f043e462d52703d5e81ee984a12fd877fa0b06ef6d\"}]"
+        },
+        {
+          "name": "current-reference-allows-sheet-pdf-export",
+          "ok": true,
+          "detail": "A-101.pdf %PDF- 22126 bytes"
+        },
+        {
+          "name": "current-reference-allows-issue-pdf-and-records-issue",
+          "ok": true,
+          "detail": "Courtyard studio demonstration REV A 2026-10-31.pdf %PDF- | issues=1"
+        },
+        {
+          "name": "changed-bytes-are-reported-stale",
+          "ok": true,
+          "detail": "{\"jobId\":\"job-b3fad204-f72e-42f0-b77f-7ecd41df9226\",\"documentId\":\"document-a7f27b85-ca41-4797-8953-425b905b4c50\"} | External CAD references\n\nLink PDF, DXF, DWG or SVG source files to this design. X-Ray stores their bytes and SHA-256 revisions in this browser's project storage; it does not retain a computer folder path. Select a file again to verify, re-link or reload it.\n\nLink external source\nCheck again\n\n1 of 1 linked external source file cannot be verified: Synthetic-External-CAD-Reference.dxf (stale).\n\nSheet PDF exports and issue creation are blocked until every linked source is current. Re-link the matching source or reload the intended revision.\n\nSynthetic-External-CAD-Reference.dxf\nDXF | 54 bytes | SHA-256 d50cb68021a81be3...\nImported 31/10/2026, 17:14:46 | source record document-a7f27b85-ca41-4797-8953-425b905b4c50\nStale\nVerify / relink / reload\nRemove reference"
+        },
+        {
+          "name": "stale-source-blocks-pdf-without-a-download",
+          "ok": true,
+          "detail": "Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale. Re-link the exact source or reload the intended revision.\nx | download=false"
+        },
+        {
+          "name": "stale-source-blocks-issue-pdf-without-recording-an-issue",
+          "ok": true,
+          "detail": "Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale. Re-link the exact source or reload the intended revision. | download=false | issues=1->1"
+        },
+        {
+          "name": "exact-relink-repairs-stale-bytes-and-retains-the-saved-hash",
+          "ok": true,
+          "detail": "{\"reference\":{\"id\":\"ff367b64-f711-485d-ad06-499a98b9a111\",\"revision\":{\"id\":\"849289e9-c86c-4039-b671-2d4080590fd8\",\"name\":\"Synthetic-External-CAD-Reference.dxf\",\"kind\":\"dxf\",\"importedAt\":\"2026-10-31T07:14:46.252Z\",\"pageCount\":1,\"sha256\":\"d50cb68021a81be30365d7f043e462d52703d5e81ee984a12fd877fa0b06ef6d\",\"source\":\"web\"},\"sizeBytes\":54,\"linkedAt\":\"2026-10-31T07:15:02.030Z\"},\"notice\":\"Repaired the stored Synthetic-External-CAD-Reference.dxf source from the exact selected bytes at SHA-256 d50cb68021a8.... The conflicting source record was retained.\",\"status\":\"External CAD references\\n\\nLink PDF, DXF, DWG or SVG source files to this design. X-Ray stores their bytes and SHA-256 revisions in this browser's project storage; it does not retain a computer folder path. Select a file again to verify, re-link or reload it.\\n\\nLink external source\\nCheck again\\n\\nThe linked external source is stored in "
+        },
+        {
+          "name": "viewport-has-no-horizontal-overflow",
+          "ok": true,
+          "detail": "{\"width\":834,\"scrollWidth\":834}"
+        },
+        {
+          "name": "no-unexpected-browser-errors",
+          "ok": true,
+          "detail": "none"
+        }
+      ]
+    },
+    {
+      "name": "phone-390x844",
+      "viewport": {
+        "name": "phone-390x844",
+        "width": 390,
+        "height": 844
+      },
+      "steps": [
+        {
+          "name": "link-stores-the-exact-file-revision-in-the-design",
+          "ok": true,
+          "detail": "{\"projectId\":\"job-2e48fe69-ecd6-4974-9025-7b6f911ba5b6\",\"reference\":{\"id\":\"ad5e7997-5ace-45ab-a093-a01cb4849358\",\"revision\":{\"id\":\"document-62fe148c-9b42-40b7-8441-9fe961378d41\",\"name\":\"Synthetic-External-CAD-Reference.dxf\",\"kind\":\"dxf\",\"importedAt\":\"2026-10-31T07:15:14.359Z\",\"pageCount\":1,\"sha256\":\"d50cb68021a81be30365d7f043e462d52703d5e81ee984a12fd877fa0b06ef6d\",\"source\":\"web\"},\"sizeBytes\":54,\"linkedAt\":\"2026-10-31T07:15:14.359Z\"},\"savedDesign\":true}"
+        },
+        {
+          "name": "stored-original-is-verified",
+          "ok": true,
+          "detail": "External CAD references\n\nLink PDF, DXF, DWG or SVG source files to this design. X-Ray stores their bytes and SHA-256 revisions in this browser's project storage; it does not retain a computer folder path. Select a file again to verify, re-link or reload it.\n\nLink external source\nCheck again\n\nThe linked external source is stored in this browser and matches its saved revision.\n\nSynthetic-External-CAD-Reference.dxf\nDXF | 54 bytes | SHA-256 d50cb68021a81be3...\nImported 31/10/2026, 17:15:14 | source record document-62fe148c-9b42-40b7-8441-9fe961378d41\nPresent\nVerify / relink / reload\nRemove reference\n\nLinked Synthetic-External-CAD-Reference.dxf at SHA-256 d50cb68021a8.... Its source bytes are stored in this browser."
+        },
+        {
+          "name": "reload-retains-the-linked-source-record-and-verified-bytes",
+          "ok": true,
+          "detail": "[{\"id\":\"ad5e7997-5ace-45ab-a093-a01cb4849358\",\"sourceId\":\"document-62fe148c-9b42-40b7-8441-9fe961378d41\",\"sha256\":\"d50cb68021a81be30365d7f043e462d52703d5e81ee984a12fd877fa0b06ef6d\"}]"
+        },
+        {
+          "name": "current-reference-allows-sheet-pdf-export",
+          "ok": true,
+          "detail": "A-101.pdf %PDF- 22125 bytes"
+        },
+        {
+          "name": "current-reference-allows-issue-pdf-and-records-issue",
+          "ok": true,
+          "detail": "Courtyard studio demonstration REV A 2026-10-31.pdf %PDF- | issues=1"
+        },
+        {
+          "name": "changed-bytes-are-reported-stale",
+          "ok": true,
+          "detail": "{\"jobId\":\"job-2e48fe69-ecd6-4974-9025-7b6f911ba5b6\",\"documentId\":\"document-62fe148c-9b42-40b7-8441-9fe961378d41\"} | External CAD references\n\nLink PDF, DXF, DWG or SVG source files to this design. X-Ray stores their bytes and SHA-256 revisions in this browser's project storage; it does not retain a computer folder path. Select a file again to verify, re-link or reload it.\n\nLink external source\nCheck again\n\n1 of 1 linked external source file cannot be verified: Synthetic-External-CAD-Reference.dxf (stale).\n\nSheet PDF exports and issue creation are blocked until every linked source is current. Re-link the matching source or reload the intended revision.\n\nSynthetic-External-CAD-Reference.dxf\nDXF | 54 bytes | SHA-256 d50cb68021a81be3...\nImported 31/10/2026, 17:15:14 | source record document-62fe148c-9b42-40b7-8441-9fe961378d41\nStale\nVerify / relink / reload\nRemove reference"
+        },
+        {
+          "name": "stale-source-blocks-pdf-without-a-download",
+          "ok": true,
+          "detail": "Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale. Re-link the exact source or reload the intended revision.\nx | download=false"
+        },
+        {
+          "name": "stale-source-blocks-issue-pdf-without-recording-an-issue",
+          "ok": true,
+          "detail": "Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale. Re-link the exact source or reload the intended revision. | download=false | issues=1->1"
+        },
+        {
+          "name": "exact-relink-repairs-stale-bytes-and-retains-the-saved-hash",
+          "ok": true,
+          "detail": "{\"reference\":{\"id\":\"ad5e7997-5ace-45ab-a093-a01cb4849358\",\"revision\":{\"id\":\"71ed6af0-121b-4dda-aa0c-881f9702eab3\",\"name\":\"Synthetic-External-CAD-Reference.dxf\",\"kind\":\"dxf\",\"importedAt\":\"2026-10-31T07:15:14.359Z\",\"pageCount\":1,\"sha256\":\"d50cb68021a81be30365d7f043e462d52703d5e81ee984a12fd877fa0b06ef6d\",\"source\":\"web\"},\"sizeBytes\":54,\"linkedAt\":\"2026-10-31T07:15:29.526Z\"},\"notice\":\"Repaired the stored Synthetic-External-CAD-Reference.dxf source from the exact selected bytes at SHA-256 d50cb68021a8.... The conflicting source record was retained.\",\"status\":\"External CAD references\\n\\nLink PDF, DXF, DWG or SVG source files to this design. X-Ray stores their bytes and SHA-256 revisions in this browser's project storage; it does not retain a computer folder path. Select a file again to verify, re-link or reload it.\\n\\nLink external source\\nCheck again\\n\\nThe linked external source is stored in "
+        },
+        {
+          "name": "viewport-has-no-horizontal-overflow",
+          "ok": true,
+          "detail": "{\"width\":390,\"scrollWidth\":390}"
+        },
+        {
+          "name": "no-unexpected-browser-errors",
+          "ok": true,
+          "detail": "none"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-31T07:15:30.569Z"
+}

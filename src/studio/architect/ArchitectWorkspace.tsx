@@ -1801,6 +1801,7 @@ export function ArchitectWorkspace() {
       <ArchitectCadExchange
         project={p}
         confirm={confirmDesign}
+        onProjectChange={(next) => commit(next)}
         onError={setError}
         onImport={(result) => {
           if (commit(result.project, true, false, true)) {
