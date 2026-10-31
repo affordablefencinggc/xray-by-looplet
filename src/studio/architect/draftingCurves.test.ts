@@ -105,6 +105,37 @@ test("C-02: the knots are clamped and uniform, the curve starts and ends at the 
   assert.ok(Math.abs(splineLength({ controlPoints: straight, tolerance: 0.01 }) - 4000) < 1e-6, "and measures its length");
 });
 
+/** The farthest a dense sampling of a B-spline of any degree and knots strays from a polyline. */
+function curveDeviation(points: Point[], knots: number[], degree: number, line: Point[], samples = 4000): number {
+  let worst = 0;
+  const from = knots[degree]!, to = knots[points.length]!;
+  for (let i = 0; i <= samples; i++) {
+    const q = evaluateBSpline(points, knots, degree, from + ((to - from) * i) / samples);
+    worst = Math.max(worst, Math.min(...line.slice(1).map((b, k) => toSegment(q, line[k]!, b))));
+  }
+  return worst;
+}
+
+test("C-02 (review finding 16): the drawn curve stays within its tolerance between the points a piece is checked at, for a cubic and for imported degrees and knots", () => {
+  // The finding's curve: x = 1,000,000 t, y = 2112 t (1 - t) (t - 1/2). It is farthest from its chord, 101.6 mm, at t = (3 - sqrt 3) / 6; at a quarter and three quarters it is 99 mm away and at the middle on the chord.
+  const s: Point[] = [[0, 0], [1000000 / 3, -352], [2000000 / 3, 352], [1000000, 0]];
+  const worst = curveDeviation(s, clampedKnots(4), 3, flattenBSpline(s, clampedKnots(4), 3, 100), 20000);
+  assert.ok(worst <= 100, `with a tolerance of 100 mm the curve strays ${worst} mm from its drawing`);
+  // Splines as a DXF brings them: degree 1 to 5, knots spaced unevenly; the same fixed series of numbers every run.
+  let seed = 7;
+  const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (const degree of [1, 2, 3, 5])
+    for (const tolerance of [0.5, 5, 50]) {
+      const count = degree + 4, points = Array.from({ length: count }, (_, i): Point => [i * 1500 + next() * 900, (next() - 0.5) * 8000]);
+      const inner = Array.from({ length: count - degree - 1 }, () => next() * 10).sort((a, b) => a - b);
+      const knots = [...Array<number>(degree + 1).fill(0), ...inner, ...Array<number>(degree + 1).fill(10)];
+      const line = flattenBSpline(points, knots, degree, tolerance);
+      const strays = curveDeviation(points, knots, degree, line);
+      assert.ok(strays <= tolerance, `degree ${degree}, tolerance ${tolerance} mm: the curve strays ${strays} mm`);
+      assert.deepEqual([line[0], line.at(-1)], [evaluateBSpline(points, knots, degree, 0), evaluateBSpline(points, knots, degree, 10)], "the ends are the curve's ends");
+    }
+});
+
 test("C-02: the curve is drawn within the spline's tolerance of the true curve, a smaller tolerance draws more pieces, and the ends are exact", () => {
   const knots = clampedKnots(WAVE.length);
   let previous = 0;

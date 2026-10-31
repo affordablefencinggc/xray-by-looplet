@@ -1,0 +1,212 @@
+{
+  "baseline": {
+    "pass": 44,
+    "fail": 0,
+    "failed": []
+  },
+  "mutations": [
+    {
+      "mutation": "15: the layers the objects use are told apart by their shortened names",
+      "file": "src/studio/architect/dxfLayers.ts",
+      "pass": 42,
+      "fail": 2,
+      "failed": [
+        "C-06 DXF: at most 100 layers are made, a name is at most 60 characters and names that differ only in case are one layer, and the warnings say what happened",
+        "C-06 DXF (review finding 15): two long names that agree in their first 60 characters stay two layers, each with its own objects and its own frozen or locked state"
+      ]
+    },
+    {
+      "mutation": "15: a layer's frozen and locked states are looked up by its shortened name",
+      "file": "src/studio/architect/dxfLayers.ts",
+      "pass": 43,
+      "fail": 1,
+      "failed": [
+        "C-06 DXF (review finding 15): two long names that agree in their first 60 characters stay two layers, each with its own objects and its own frozen or locked state"
+      ]
+    },
+    {
+      "mutation": "15: an object's layer is looked up by its layer's shortened name",
+      "file": "src/studio/architect/dxfLayers.ts",
+      "pass": 43,
+      "fail": 1,
+      "failed": [
+        "C-06 DXF (review finding 15): two long names that agree in their first 60 characters stay two layers, each with its own objects and its own frozen or locked state"
+      ]
+    },
+    {
+      "mutation": "15: a short name in the file is not kept before the long ones are named",
+      "file": "src/studio/architect/dxfLayers.ts",
+      "pass": 43,
+      "fail": 1,
+      "failed": [
+        "C-06 DXF (review finding 15): two long names that agree in their first 60 characters stay two layers, each with its own objects and its own frozen or locked state"
+      ]
+    },
+    {
+      "mutation": "15: a shortened name that is taken is not numbered",
+      "file": "src/studio/architect/dxfLayers.ts",
+      "pass": 43,
+      "fail": 1,
+      "failed": [
+        "C-06 DXF (review finding 15): two long names that agree in their first 60 characters stay two layers, each with its own objects and its own frozen or locked state"
+      ]
+    },
+    {
+      "mutation": "15: a shortened name is not marked as taken",
+      "file": "src/studio/architect/dxfLayers.ts",
+      "pass": 43,
+      "fail": 1,
+      "failed": [
+        "C-06 DXF (review finding 15): two long names that agree in their first 60 characters stay two layers, each with its own objects and its own frozen or locked state"
+      ]
+    },
+    {
+      "mutation": "15: a numbered name is not cut to fit 60 characters",
+      "file": "src/studio/architect/dxfLayers.ts",
+      "pass": 43,
+      "fail": 1,
+      "failed": [
+        "C-06 DXF (review finding 15): two long names that agree in their first 60 characters stay two layers, each with its own objects and its own frozen or locked state"
+      ]
+    },
+    {
+      "mutation": "15: the warning does not say what a long name became",
+      "file": "src/studio/architect/dxfLayers.ts",
+      "pass": 43,
+      "fail": 1,
+      "failed": [
+        "C-06 DXF (review finding 15): two long names that agree in their first 60 characters stay two layers, each with its own objects and its own frozen or locked state"
+      ]
+    },
+    {
+      "mutation": "16: a piece is accepted on three sample points again",
+      "file": "src/studio/architect/draftingCurves.ts",
+      "pass": 43,
+      "fail": 1,
+      "failed": [
+        "C-02 (review finding 16): the drawn curve stays within its tolerance between the points a piece is checked at, for a cubic and for imported degrees and knots"
+      ]
+    },
+    {
+      "mutation": "16: a piece is accepted on its end control points only",
+      "file": "src/studio/architect/draftingCurves.ts",
+      "pass": 40,
+      "fail": 4,
+      "failed": [
+        "C-02 (review finding 16): the drawn curve stays within its tolerance between the points a piece is checked at, for a cubic and for imported degrees and knots",
+        "C-02: the curve is drawn within the spline's tolerance of the true curve, a smaller tolerance draws more pieces, and the ends are exact",
+        "C-01 and C-02: both are drawn on the plan as marks that carry their own id, picked and boxed as one object, labelled, deleted and worded for undo",
+        "C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as straight pieces within a millimetre of the curve; what cannot be evaluated is named"
+      ]
+    },
+    {
+      "mutation": "16: the blossom takes u0 and u1 at the wrong levels",
+      "file": "src/studio/architect/draftingCurves.ts",
+      "pass": 41,
+      "fail": 3,
+      "failed": [
+        "C-02 (review finding 16): the drawn curve stays within its tolerance between the points a piece is checked at, for a cubic and for imported degrees and knots",
+        "C-02: the curve is drawn within the spline's tolerance of the true curve, a smaller tolerance draws more pieces, and the ends are exact",
+        "C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as straight pieces within a millimetre of the curve; what cannot be evaluated is named"
+      ]
+    },
+    {
+      "mutation": "16: a span's control points are those of the next span",
+      "file": "src/studio/architect/draftingCurves.ts",
+      "pass": 41,
+      "fail": 3,
+      "failed": [
+        "C-02 (review finding 16): the drawn curve stays within its tolerance between the points a piece is checked at, for a cubic and for imported degrees and knots",
+        "C-02: the curve is drawn within the spline's tolerance of the true curve, a smaller tolerance draws more pieces, and the ends are exact",
+        "C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as straight pieces within a millimetre of the curve; what cannot be evaluated is named"
+      ]
+    },
+    {
+      "mutation": "16: the halves of a piece get each other's control points",
+      "file": "src/studio/architect/draftingCurves.ts",
+      "pass": 41,
+      "fail": 3,
+      "failed": [
+        "C-02 (review finding 16): the drawn curve stays within its tolerance between the points a piece is checked at, for a cubic and for imported degrees and knots",
+        "C-02: the curve is drawn within the spline's tolerance of the true curve, a smaller tolerance draws more pieces, and the ends are exact",
+        "C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as straight pieces within a millimetre of the curve; what cannot be evaluated is named"
+      ]
+    },
+    {
+      "mutation": "16: de Casteljau halving takes thirds",
+      "file": "src/studio/architect/draftingCurves.ts",
+      "pass": 41,
+      "fail": 3,
+      "failed": [
+        "C-02 (review finding 16): the drawn curve stays within its tolerance between the points a piece is checked at, for a cubic and for imported degrees and knots",
+        "C-02: the curve is drawn within the spline's tolerance of the true curve, a smaller tolerance draws more pieces, and the ends are exact",
+        "C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as straight pieces within a millimetre of the curve; what cannot be evaluated is named"
+      ]
+    },
+    {
+      "mutation": "17: a missing layer table is never noticed",
+      "file": "src/studio/consistency.ts",
+      "pass": 42,
+      "fail": 2,
+      "failed": [
+        "review finding 17: an issue that froze objects on layers without its layer table is not said to match: the layers were not measured",
+        "review finding 17: when both the layer table and the free-dimension list are missing the summary names both, and a real difference is still reported with the note"
+      ]
+    },
+    {
+      "mutation": "17: any issue without a table is called unmeasured, even one whose objects carry no layer",
+      "file": "src/studio/consistency.ts",
+      "pass": 42,
+      "fail": 2,
+      "failed": [
+        "the issued-versus-model check says free dimensions were not measured when the issue did not record the list, and never calls a free dimension drawn since added",
+        "review finding 17: an issue with no layer table whose objects carry no layer is a design without layers and is measured as before"
+      ]
+    },
+    {
+      "mutation": "17: walls are not among the kinds that carry a layer",
+      "file": "src/studio/consistency.ts",
+      "pass": 42,
+      "fail": 2,
+      "failed": [
+        "review finding 17: an issue that froze objects on layers without its layer table is not said to match: the layers were not measured",
+        "review finding 17: when both the layer table and the free-dimension list are missing the summary names both, and a real difference is still reported with the note"
+      ]
+    },
+    {
+      "mutation": "17: the layer comparison is not skipped against the made-up table",
+      "file": "src/studio/consistency.ts",
+      "pass": 43,
+      "fail": 1,
+      "failed": [
+        "review finding 17: when both the layer table and the free-dimension list are missing the summary names both, and a real difference is still reported with the note"
+      ]
+    },
+    {
+      "mutation": "17: the note is not given",
+      "file": "src/studio/consistency.ts",
+      "pass": 42,
+      "fail": 2,
+      "failed": [
+        "review finding 17: an issue that froze objects on layers without its layer table is not said to match: the layers were not measured",
+        "review finding 17: when both the layer table and the free-dimension list are missing the summary names both, and a real difference is still reported with the note"
+      ]
+    },
+    {
+      "mutation": "17: the summary does not name the layers",
+      "file": "src/studio/consistency.ts",
+      "pass": 42,
+      "fail": 2,
+      "failed": [
+        "review finding 17: an issue that froze objects on layers without its layer table is not said to match: the layers were not measured",
+        "review finding 17: when both the layer table and the free-dimension list are missing the summary names both, and a real difference is still reported with the note"
+      ]
+    }
+  ],
+  "restored": {
+    "pass": 44,
+    "fail": 0,
+    "failed": []
+  },
+  "allRed": true
+}

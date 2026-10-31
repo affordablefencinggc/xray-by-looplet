@@ -1,0 +1,46 @@
+previous code (3 files put back as 229803f96): 40 pass, 4 fail
+  RED   C-02 (review finding 16): the drawn curve stays within its tolerance between the points a piece is checked at, for a cubic and for imported degrees and knots
+  RED   C-06 DXF (review finding 15): two long names that agree in their first 60 characters stay two layers, each with its own objects and its own frozen or locked state
+  RED   review finding 17: an issue that froze objects on layers without its layer table is not said to match: the layers were not measured
+  RED   review finding 17: when both the layer table and the free-dimension list are missing the summary names both, and a real difference is still reported with the note
+  green C-01: a polyline is one object of exact points, a repeated point is taken out, and what cannot be a polyline is refused in words
+  green C-01: a polyline's points are moved, added and taken out one at a time, with the least a polyline can have kept
+  green C-02: the knots are clamped and uniform, the curve starts and ends at the first and last control point, and a straight row of control points is a straight line
+  green C-02: the curve is drawn within the spline's tolerance of the true curve, a smaller tolerance draws more pieces, and the ends are exact
+  green C-02: a spline needs four control points and a tolerance between 0.01 and 100 mm, its points move, are added and taken out, and the least is kept
+  green C-01 and C-02: both are drawn on the plan as marks that carry their own id, picked and boxed as one object, labelled, deleted and worded for undo
+  green C-01 and C-02: they are on layers like any object (hidden marks are gone, a locked layer refuses a change), and a copy, a move, a turn and a scale reach them exactly
+  green C-01 and C-02: the snaps see a polyline's points, middles and crossings, and a spline's two ends, and never a number that is not one
+  green C-01 and C-02: the DXF holds a polyline as one LWPOLYLINE with its vertices exact and a spline as one SPLINE with its control points, degree, knots and tolerance, and an 
+  green C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as straight pieces within a millimetre of the curve; what cannot be evaluated
+  green C-01 and C-02: the reports say what each exchange carries: a DXF keeps both, IFC carries neither, and the DWG translator's handling of a SPLINE is not checked
+  green C-01, C-02, C-05, C-06: the restore preview counts polylines, splines, drawing layers and local origins among what the design being replaced and the backup hold
+  green C-06 DXF: a design with no layer table is written exactly as it was before layers (the recorded hashes are of the earlier exporter's output)
+  green C-06 DXF: a design with layers is written one DXF layer per layer, each object on the layer it is on, a hidden layer frozen and a locked layer locked
+  green C-06 DXF: an unchanged drawing restores the whole design, layers, their states and what is on each, and the hidden and locked states are the design's own
+  green C-06 DXF: a changed drawing brings each object back on the layer of its DXF layer's name, with the hidden and locked states, and the geometry as it was
+  green C-06 DXF: a file from another CAD application: layer 0 and General are the default layer, other names become layers, frozen and off are hidden, locked is locked
+  green C-06 DXF: a file with no layer other than 0 imports as it did before layers: no layer table
+  green C-06 DXF: X-Ray's own LEVEL_ layers are the default layer when the file carries an X-Ray design, so a changed drawing of a design without layers imports as it did before
+  green C-06 DXF: at most 100 layers are made, a name is at most 60 characters and names that differ only in case are one layer, and the warnings say what happened
+  green C-06 DXF: layer names are made safe for a CAD reader and kept apart, and the table lists each once
+  green C-06 DXF: the layer table is read from the text: names, frozen, off and locked, in any line ending, and not from anywhere else in the file
+  green C-06 DXF: the report words the layer rule for a design with layers and leaves a design without them as it was; the PDF report counts what a hidden layer leaves off the sh
+  green an issue records the design's polylines, splines and layer table with the rest of its geometry, and the saved record reads back as it was recorded
+  green an issue made on a design with no polylines, splines or layer table stores none of the three keys, so a plain issue is exactly what it was
+  green a re-created earlier issue shows exactly what was issued: its polyline and spline, and the objects of its hidden layer still hidden, whatever the live design has done sin
+  green an issue recorded after objects could be put on layers but before the layer table was kept with an issue is refused with a sentence, not shown as if every layer were visi
+  green a revision delta reports the polylines and splines added, removed and changed between two issues, and a layer shown or hidden
+  green a layer renamed, locked or removed between two issues is a change of the layer and not of the objects on it
+  green the delta says what changed in a polyline in a sentence, however many points it has
+  green two issues of the same polylines, splines and layers report nothing about them, and plain designs report no comparison as unavailable for them
+  green an object moved to another layer between two issues is reported with the layer names, in a wall as in a reference line
+  green the issued-versus-model check differs when a polyline, a spline or a free dimension was added after the issue, or a layer was shown or hidden: it misses nothing a sheet p
+  green every issue stores the free-dimension list, an empty one when the design has none, so a missing list means only that the issue was made before this rule
+  green the delta lists free dimensions added, removed and changed when both issues recorded the list
+  green when an issue was made before the rule the delta says so in one line under the drafting annotations and never assumes its list was empty
+  green the live design always has its free-dimension list, an absent one meaning none: an issue compared with it is not called unrecorded for the design's sake
+  green the issued-versus-model check says free dimensions were not measured when the issue did not record the list, and never calls a free dimension drawn since added
+  green review finding 17: the same history with the layer table kept is measured: the layer shown since is a difference
+  green review finding 17: an issue with no layer table whose objects carry no layer is a design without layers and is measured as before
+restored: 44 pass, 0 fail

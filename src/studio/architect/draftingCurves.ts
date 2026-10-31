@@ -57,24 +57,65 @@ export function evaluateBSpline(points: readonly Point[], knots: readonly number
 }
 
 /**
- * The B-spline as a polyline that stays within `tolerance` of it: each knot span is halved until the curve at a quarter, a half and three quarters of the piece is within the tolerance of the
- * piece's chord. The first point is the curve's start and the last its end.
+ * The control points of the Bezier curve that is the B-spline between `u0` and `u1`, both within the knot span `k` (where the spline is one polynomial): each is de Boor's algorithm run with u0 at some
+ * levels and u1 at the others (the spline's blossom), so they are exact, not fitted.
+ */
+function bezierPiece(points: readonly Point[], knots: readonly number[], degree: number, k: number, u0: number, u1: number): Point[] {
+  const out: Point[] = [];
+  for (let i = 0; i <= degree; i++) {
+    const d: Point[] = [];
+    for (let j = 0; j <= degree; j++) d.push([points[k - degree + j]![0], points[k - degree + j]![1]]);
+    for (let r = 1; r <= degree; r++) {
+      const u = r <= degree - i ? u0 : u1;
+      for (let j = degree; j >= r; j--) {
+        const at = k - degree + j, span = knots[at + degree - r + 1]! - knots[at]!, alpha = span === 0 ? 0 : (u - knots[at]!) / span;
+        d[j] = [(1 - alpha) * d[j - 1]![0] + alpha * d[j]![0], (1 - alpha) * d[j - 1]![1] + alpha * d[j]![1]];
+      }
+    }
+    out.push(d[degree]!);
+  }
+  return out;
+}
+
+/** A Bezier curve's control points split at its middle (de Casteljau): the control points of its first half and of its second. */
+function halve(c: readonly Point[]): [Point[], Point[]] {
+  const first: Point[] = [c[0]!], second: Point[] = [c[c.length - 1]!];
+  let row: readonly Point[] = c;
+  while (row.length > 1) {
+    const prev = row;
+    row = prev.slice(1).map((p, i): Point => [(prev[i]![0] + p[0]) / 2, (prev[i]![1] + p[1]) / 2]);
+    first.push(row[0]!);
+    second.unshift(row[row.length - 1]!);
+  }
+  return [first, second];
+}
+
+/**
+ * The B-spline as a polyline that stays within `tolerance` of it: each knot span is halved until every control point of the piece's Bezier curve is within the tolerance of the piece's chord. A curve
+ * lies within the convex hull of its control points, and the points within the tolerance of a segment are a convex region, so the whole piece is then within the tolerance, not only the points
+ * looked at (review finding 16: three sample points let a cubic stray 101.6 mm with a tolerance of 100). A span's control points are worked out once and halved with the span. The safety bounds
+ * (MAX_DEPTH halvings of a span, MAX_CURVE_POINTS points) stop the halving before that only for a tolerance far below a curve's size. The first point is the curve's start and the last its end.
  */
 export function flattenBSpline(points: readonly Point[], knots: readonly number[], degree: number, tolerance: number): Point[] {
   const n = points.length, start = knots[degree]!, end = knots[n]!;
   const at = (u: number) => evaluateBSpline(points, knots, degree, u);
   const breaks = [...new Set(knots.slice(degree, n + 1))].filter((u) => u >= start && u <= end).sort((a, b) => a - b);
   const out: Point[] = [at(start)];
-  const piece = (u0: number, u1: number, a: Point, b: Point, depth: number) => {
-    const um = (u0 + u1) / 2, m = at(um);
-    const flat = depth >= MAX_DEPTH || out.length >= MAX_CURVE_POINTS || [at(u0 + (u1 - u0) / 4), m, at(u1 - (u1 - u0) / 4)].every((q) => toSegment(q, a, b) <= tolerance);
+  const piece = (u0: number, u1: number, a: Point, b: Point, depth: number, control: readonly Point[]) => {
+    const flat = depth >= MAX_DEPTH || out.length >= MAX_CURVE_POINTS || control.every((q) => toSegment(q, a, b) <= tolerance);
     if (flat && depth >= 1) out.push(b);
     else {
-      piece(u0, um, a, m, depth + 1);
-      piece(um, u1, m, b, depth + 1);
+      const um = (u0 + u1) / 2, m = at(um), [first, second] = halve(control);
+      piece(u0, um, a, m, depth + 1, first);
+      piece(um, u1, m, b, depth + 1, second);
     }
   };
-  for (let i = 0; i + 1 < breaks.length; i++) piece(breaks[i]!, breaks[i + 1]!, at(breaks[i]!), at(breaks[i + 1]!), 0);
+  // The knot span each piece lies in (the one that starts at its first break), found as evaluateBSpline finds it.
+  const spanAt = (u: number) => { let k = degree; while (k < n - 1 && !(u >= knots[k]! && u < knots[k + 1]!)) k++; return k; };
+  for (let i = 0; i + 1 < breaks.length; i++) {
+    const u0 = breaks[i]!, u1 = breaks[i + 1]!;
+    piece(u0, u1, at(u0), at(u1), 0, bezierPiece(points, knots, degree, spanAt(u0), u0, u1));
+  }
   return out;
 }
 
