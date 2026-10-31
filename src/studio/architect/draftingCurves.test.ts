@@ -280,7 +280,7 @@ test("C-01 and C-02: the DXF holds a polyline as one LWPOLYLINE with its vertice
   assert.deepEqual(back.project, p, "an unchanged drawing restores both, bit for bit");
 });
 
-test("C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as straight pieces within a millimetre of the curve; what cannot be evaluated is named", async () => {
+test("C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as a spline with its control points and tolerance; what cannot be evaluated is named", async () => {
   const base = emptyProject("c-edit"), l = level(base);
   const withPoly = revise(base, addPolyline(base, l, [[1000, 1000], [4000, 1000], [4000, 3000]], false, () => "pl").draft);
   const p = revise(withPoly, addSpline(withPoly, l, WAVE, 0.25, () => "sp").draft);
@@ -288,18 +288,17 @@ test("C-01 and C-02: a changed drawing reads a polyline as its separate lines, e
   const back = await importDxf(edited, "j");
   assert.equal(back.parametric, false);
   const q = back.project;
-  assert.equal(q.polylines, undefined);
-  assert.equal(q.splines, undefined);
+  assert.equal(q.polylines, undefined, "a polyline is still read as its lines");
   const key = (a: Point, b: Point) => `${a[0] + 0},${a[1] + 0}>${b[0] + 0},${b[1] + 0}`;
   const lines = new Set(q.lines.map((x) => key(x.a, x.b)));
   assert.ok(lines.has(key([1000, 1000], [4000, 1000])) && lines.has(key([4000, 1000], [4000, 3000])), "the polyline's segments, exact");
-  // Everything that is not the polyline's two segments, the section line A-A or the line added in CAD is a piece of the spline.
+  // C-02: the spline is X-Ray's own form, so it comes back as a spline: its control points and tolerance, and no pieces of it among the lines (only the polyline's two segments, the section line A-A and the line added in CAD).
+  assert.equal(q.splines?.length, 1);
+  q.splines![0]!.controlPoints.forEach((c, i) => assert.ok(Math.abs(c[0] - WAVE[i]![0]) < 1e-6 && Math.abs(c[1] - WAVE[i]![1]) < 1e-6, `control point ${i}`));
+  assert.equal(q.splines![0]!.tolerance, 0.25);
   const known = new Set([key([1000, 1000], [4000, 1000]), key([4000, 1000], [4000, 3000]), key(p.section.a, p.section.b), key([100, -100], [200, -100])]);
-  const piecewise = q.lines.filter((x) => !known.has(key(x.a, x.b)));
-  assert.ok(piecewise.length > 20, `the curve came back as ${piecewise.length} pieces`);
-  const flat: Point[] = [piecewise[0]!.a, ...piecewise.map((x) => x.b)];
-  assert.ok(deviation(WAVE, clampedKnots(6), flat) <= 1.0001, "within a millimetre of the true curve");
-  assert.ok(back.warnings.some((w) => /Splines were read as straight segments within 1 mm/.test(w)));
+  assert.deepEqual(q.lines.filter((x) => !known.has(key(x.a, x.b))), [], "nothing of the curve is left as pieces");
+  assert.ok(back.warnings.some((w) => /Splines in X-Ray's own form.*read as splines with their control points/.test(w)));
   // What cannot be evaluated is named and left out.
   assert.match(readSpline({ rational: true, controlPoints: [{ x: 0, y: 0 }] }, 1) as string, /Rational splines.*left out/);
   assert.match(readSpline({ fitPoints: [{}] }, 1) as string, /fit points only/);

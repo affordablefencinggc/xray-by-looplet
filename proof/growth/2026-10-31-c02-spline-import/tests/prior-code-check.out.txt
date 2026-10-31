@@ -1,0 +1,13 @@
+previous dxfCurves.ts and exchange.ts (HEAD~1) with the new suite and the updated draftingCurves test:
+not ok 11 - C-01 and C-02: a changed drawing reads a polyline as its separate lines, exact, and a spline as a spline with its control points and tolerance; what cannot be evaluated is named
+not ok 14 - a cubic SPLINE with clamped uniform knots in a foreign file is read as a spline object: its control points (y turned), its tolerance, on layer 0 as the default layer
+not ok 15 - knots scaled to another parameter range are the same curve, so they are read as a spline too
+not ok 16 - the tolerance is the file's fit tolerance in the file's units, clamped to 0.01 to 100 mm, and 1 mm when the file gives none; the units set the control points too
+not ok 17 - each spline of a file has its own tolerance, in the order of the file, and one that gives none has 1 mm without moving the others'
+not ok 18 - a tolerance is taken only from the SPLINE it is written in: a group 44 of another entity after it is not the spline's
+not ok 19 - a spline alone, far from the origin, is brought back too: it is what shows how far the drawing lies
+not ok 20 - a spline on a layer of the file is on that layer here, with the layer's hidden state
+not ok 22 - a design's own SPLINE in a drawing changed elsewhere (a line added) comes back as a spline with the same control points and tolerance, and writing it again gives the same SPLINE
+not ok 23 - a spline far from the origin (a survey drawing) is brought back with the lines, so the two keep their places
+# pass 13
+# fail 10
