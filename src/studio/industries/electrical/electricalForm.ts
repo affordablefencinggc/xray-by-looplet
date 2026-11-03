@@ -126,15 +126,26 @@ const protectionFaultAssumptionUseForm = z.object({
 const earthingCircuitForm = z.object({
   circuitId: text,
   conductorId: z.string().trim().max(200).default(""),
+  criteriaDocumentId: z.string().trim().max(200).optional(),
   /** Optional: blank means no protective conductor recorded, which is reported, never taken as adequate. */
   protectiveConductorMm2: operandForm.optional(),
   requiredMinimumMm2: operandForm,
 }).strict();
-const electrodeForm = z.object({ electrodeId: text, resistanceOhm: operandForm, limitOhm: operandForm }).strict();
+const earthingCriteriaDocumentForm = z.object({
+  documentId: z.string().trim().max(200).default(""),
+  title: z.string().trim().max(300).default(""),
+  revision: z.string().trim().max(100).default(""),
+  sourceReference: z.string().trim().max(500).default(""),
+  reviewStatus: z.enum(["reviewed", "not-reviewed"]).default("not-reviewed"),
+  reviewerReference: z.string().trim().max(200).default(""),
+  reviewedOn: z.string().trim().max(10).default(""),
+}).strict();
+const electrodeForm = z.object({ electrodeId: text, criteriaDocumentId: z.string().trim().max(200).optional(), resistanceOhm: operandForm, limitOhm: operandForm }).strict();
 const earthingTestPointForm = z.object({
   testPointId: text,
   location: text,
   conductorId: text,
+  criteriaDocumentId: z.string().trim().max(200).optional(),
   expectedValue: operandForm,
   unit: text,
 }).strict();
@@ -241,6 +252,7 @@ export const electricalFormSchema = z.object({
   protectionCurveLastUsed: protectionCurveUseForm.nullable().default(null),
   protectionFaultAssumptionSet: protectionFaultAssumptionSetForm.nullable().default(null),
   protectionFaultAssumptionLastUsed: protectionFaultAssumptionUseForm.nullable().default(null),
+  earthingCriteriaDocuments: z.array(earthingCriteriaDocumentForm).max(500).default([]),
   earthingCircuits: z.array(earthingCircuitForm).max(500).default([]),
   electrodes: z.array(electrodeForm).max(100).default([]),
   earthingTestPoints: z.array(earthingTestPointForm).max(1000).default([]),
@@ -358,9 +370,10 @@ export function protectionFaultAssumptionSetIsStale(
 ): boolean {
   return used !== null && (set === null || protectionFaultFingerprint(set, circuits) !== used.fingerprint);
 }
-export const createEmptyElectricalEarthingCircuit = (): ElectricalEarthingCircuitForm => ({ circuitId: "", conductorId: "", protectiveConductorMm2: emptyOperand(), requiredMinimumMm2: emptyOperand() });
-export const createEmptyElectricalElectrode = (): ElectricalElectrodeForm => ({ electrodeId: "", resistanceOhm: emptyOperand(), limitOhm: emptyOperand() });
-export const createEmptyElectricalEarthingTestPoint = (): ElectricalForm["earthingTestPoints"][number] => ({ testPointId: "", location: "", conductorId: "", expectedValue: emptyOperand(), unit: "" });
+export const createEmptyElectricalEarthingCriteriaDocument = (): ElectricalForm["earthingCriteriaDocuments"][number] => ({ documentId: "", title: "", revision: "", sourceReference: "", reviewStatus: "not-reviewed", reviewerReference: "", reviewedOn: "" });
+export const createEmptyElectricalEarthingCircuit = (): ElectricalEarthingCircuitForm => ({ circuitId: "", conductorId: "", criteriaDocumentId: "", protectiveConductorMm2: emptyOperand(), requiredMinimumMm2: emptyOperand() });
+export const createEmptyElectricalElectrode = (): ElectricalElectrodeForm => ({ electrodeId: "", criteriaDocumentId: "", resistanceOhm: emptyOperand(), limitOhm: emptyOperand() });
+export const createEmptyElectricalEarthingTestPoint = (): ElectricalForm["earthingTestPoints"][number] => ({ testPointId: "", location: "", conductorId: "", criteriaDocumentId: "", expectedValue: emptyOperand(), unit: "" });
 export const createEmptyElectricalBond = (): ElectricalBondForm => ({ name: "" });
 export const createEmptyElectricalTestRequirement = (): ElectricalTestRequirementForm => ({ circuitId: "", testType: "", direction: "at-least", limit: emptyOperand(), unit: "" });
 export const createEmptyElectricalTestResult = (): ElectricalTestResultForm => ({ resultId: "", circuitId: "", testType: "", measured: "", unit: "", testedOn: "", testedBy: "", instrumentId: "" });
@@ -400,6 +413,7 @@ export const createEmptyElectricalForm = (): ElectricalForm => ({
   protectionCurveLastUsed: null,
   protectionFaultAssumptionSet: null,
   protectionFaultAssumptionLastUsed: null,
+  earthingCriteriaDocuments: [],
   earthingCircuits: [],
   electrodes: [],
   earthingTestPoints: [],
@@ -802,6 +816,7 @@ export function calculateElectricalForm(form: unknown, planRoutes?: ContainmentP
   const rooms = parsed.rooms.filter((room) => !rowIsBlank([room.roomId, room.areaM2, room.targetLux, room.fixtureTypeId, room.fixtureCount, room.utilisationFactor, room.maintenanceFactor, room.measuredAverageLux, room.referenceToleranceLux]));
   const protectionCircuits = parsed.protectionCircuits.filter((entry) => !rowIsBlank([entry.circuitId, entry.designCurrentA, entry.cableCapacityA, entry.prospectiveFaultKa]));
   const protectionDevices = parsed.protectionDevices.filter((entry) => !rowIsBlank([entry.deviceId, entry.circuitId, entry.upstreamDeviceId, entry.ratingA, entry.breakingCapacityKa]));
+  const earthingCriteriaDocuments = parsed.earthingCriteriaDocuments.filter((entry) => !rowIsBlank([entry.documentId, entry.title, entry.revision, entry.sourceReference, entry.reviewerReference, entry.reviewedOn]));
   const testRequirements = parsed.testRequirements.filter((entry) => !rowIsBlank([entry.circuitId, entry.testType, entry.limit, entry.unit]));
   const testResults = parsed.testResults.filter((entry) => !rowIsBlank([entry.resultId, entry.circuitId, entry.testType, entry.measured, entry.unit, entry.testedOn, entry.testedBy, entry.instrumentId]));
   const testInstruments = parsed.testInstruments.filter((entry) => !rowIsBlank([entry.instrumentId, entry.calibrationDueOn]));
@@ -998,13 +1013,23 @@ export function calculateElectricalForm(form: unknown, planRoutes?: ContainmentP
   const requiredBonds = parsed.requiredBonds.filter((entry) => !rowIsBlank([entry.name]));
   const recordedBonds = parsed.recordedBonds.filter((entry) => !rowIsBlank([entry.name]));
   const earthing = (): ReturnType<typeof checkEarthingDraft> | null => {
-    if (earthingCircuits.length === 0 && electrodes.length === 0 && earthingTestPoints.length === 0 && requiredBonds.length === 0 && recordedBonds.length === 0) return null;
+    if (earthingCriteriaDocuments.length === 0 && earthingCircuits.length === 0 && electrodes.length === 0 && earthingTestPoints.length === 0 && requiredBonds.length === 0 && recordedBonds.length === 0) return null;
     return checkEarthingDraft({
+      criteriaDocuments: earthingCriteriaDocuments.map((entry, index) => ({
+        documentId: requiredText(entry.documentId, `Earthing criteria document ${index + 1} id`),
+        title: requiredText(entry.title, `Earthing criteria document ${index + 1} title`),
+        revision: requiredText(entry.revision, `Earthing criteria document ${index + 1} revision`),
+        sourceReference: requiredText(entry.sourceReference, `Earthing criteria document ${index + 1} source reference`),
+        reviewStatus: entry.reviewStatus,
+        ...(entry.reviewerReference.trim() ? { reviewerReference: requiredText(entry.reviewerReference, `Earthing criteria document ${index + 1} reviewer reference`) } : {}),
+        ...(entry.reviewedOn.trim() ? { reviewedOn: requiredText(entry.reviewedOn, `Earthing criteria document ${index + 1} review date`) } : {}),
+      })),
       circuits: earthingCircuits.map((entry, index) => {
         const conductor = optionalOperandFrom(entry.protectiveConductorMm2, `Earthing circuit ${index + 1} protective conductor`);
         return {
           circuitId: requiredText(entry.circuitId, `Earthing circuit ${index + 1} id`),
           ...(entry.conductorId.trim() ? { conductorId: requiredText(entry.conductorId, `Earthing circuit ${index + 1} conductor id`) } : {}),
+          ...(entry.criteriaDocumentId?.trim() ? { criteriaDocumentId: requiredText(entry.criteriaDocumentId, `Earthing circuit ${index + 1} criteria document`) } : {}),
           requiredMinimumMm2: operandFrom(entry.requiredMinimumMm2, `Earthing circuit ${index + 1} required minimum`),
           ...(conductor === undefined ? {} : { protectiveConductorMm2: conductor }),
         };
@@ -1013,11 +1038,13 @@ export function calculateElectricalForm(form: unknown, planRoutes?: ContainmentP
         testPointId: requiredText(entry.testPointId, `Test point ${index + 1} id`),
         location: requiredText(entry.location, `Test point ${index + 1} location`),
         conductorId: requiredText(entry.conductorId, `Test point ${index + 1} linked conductor`),
+        ...(entry.criteriaDocumentId?.trim() ? { criteriaDocumentId: requiredText(entry.criteriaDocumentId, `Test point ${index + 1} criteria document`) } : {}),
         expectedValue: nonnegativeOperandFrom(entry.expectedValue, `Test point ${index + 1} expected value`),
         unit: requiredText(entry.unit, `Test point ${index + 1} unit`),
       })),
       electrodes: electrodes.map((entry, index) => ({
         electrodeId: requiredText(entry.electrodeId, `Electrode ${index + 1} id`),
+        ...(entry.criteriaDocumentId?.trim() ? { criteriaDocumentId: requiredText(entry.criteriaDocumentId, `Electrode ${index + 1} criteria document`) } : {}),
         resistanceOhm: operandFrom(entry.resistanceOhm, `Electrode ${index + 1} resistance`),
         limitOhm: operandFrom(entry.limitOhm, `Electrode ${index + 1} limit`),
       })),

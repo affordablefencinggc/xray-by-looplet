@@ -51,6 +51,7 @@ import {
   createEmptyElectricalFixtureType,
   createEmptyElectricalLightingFixtureTable,
   createEmptyElectricalBond,
+  createEmptyElectricalEarthingCriteriaDocument,
   createEmptyElectricalEarthingCircuit,
   createEmptyElectricalEarthingTestPoint,
   createEmptyElectricalElectrode,
@@ -762,20 +763,41 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
 
     <fieldset disabled={disabled}>
       <legend>Earthing and bonding</legend>
-      <p className="industry-note">Compares each protective conductor with the minimum you require, each electrode resistance with the limit you set, and the items you say must be bonded with the items recorded as bonded. A blank conductor size means none recorded, which is reported and never taken as adequate. It selects no conductor and designs no earthing.</p>
+      <p className="industry-note">Compares supplied conductor sizes, electrode resistance and bond lists. Link each criterion to a document id, revision and source reference. Review status, reviewer reference and date are user-entered; X-Ray does not read the document or verify a qualified review. It selects no conductor and designs no earthing.</p>
+      {value.earthingCriteriaDocuments.map((entry, index) => <fieldset key={`${entry.documentId}-${index}`}>
+        <legend>Design criteria document {index + 1}</legend>
+        <div className="industry-fields">
+          {textField(`ecd-${index}-id`, "Document id", entry.documentId, next => change({ ...value, earthingCriteriaDocuments: value.earthingCriteriaDocuments.map((row, i) => i === index ? { ...row, documentId: next } : row) }))}
+          {textField(`ecd-${index}-title`, "Document title", entry.title, next => change({ ...value, earthingCriteriaDocuments: value.earthingCriteriaDocuments.map((row, i) => i === index ? { ...row, title: next } : row) }))}
+          {textField(`ecd-${index}-revision`, "Revision", entry.revision, next => change({ ...value, earthingCriteriaDocuments: value.earthingCriteriaDocuments.map((row, i) => i === index ? { ...row, revision: next } : row) }))}
+          {textField(`ecd-${index}-source`, "Page, section or source reference", entry.sourceReference, next => change({ ...value, earthingCriteriaDocuments: value.earthingCriteriaDocuments.map((row, i) => i === index ? { ...row, sourceReference: next } : row) }))}
+          <label htmlFor={`${prefix}-ecd-${index}-review-status`}>Reported review status<select id={`${prefix}-ecd-${index}-review-status`} aria-label="Reported review status" value={entry.reviewStatus} onChange={event => change({ ...value, earthingCriteriaDocuments: value.earthingCriteriaDocuments.map((row, i) => i === index ? { ...row, reviewStatus: event.target.value as typeof row.reviewStatus } : row) })}>
+            <option value="not-reviewed">Not reviewed</option>
+            <option value="reviewed">User reports reviewed</option>
+          </select></label>
+          {textField(`ecd-${index}-reviewer`, "Reviewer reference", entry.reviewerReference, next => change({ ...value, earthingCriteriaDocuments: value.earthingCriteriaDocuments.map((row, i) => i === index ? { ...row, reviewerReference: next } : row) }))}
+          {textField(`ecd-${index}-review-date`, "Review date (YYYY-MM-DD)", entry.reviewedOn, next => change({ ...value, earthingCriteriaDocuments: value.earthingCriteriaDocuments.map((row, i) => i === index ? { ...row, reviewedOn: next } : row) }))}
+        </div>
+        <button type="button" onClick={() => change({ ...value, earthingCriteriaDocuments: value.earthingCriteriaDocuments.filter((_, i) => i !== index) })}>Remove criteria document {index + 1}</button>
+      </fieldset>)}
+      <div className="industry-actions"><button type="button" disabled={value.earthingCriteriaDocuments.length >= 500} onClick={() => change({ ...value, earthingCriteriaDocuments: [...value.earthingCriteriaDocuments, createEmptyElectricalEarthingCriteriaDocument()] })}>Add design criteria document</button></div>
       {value.earthingCircuits.map((entry, index) => {
         const conductor = entry.protectiveConductorMm2 ?? { value: "", sourceReference: "" };
         return <fieldset key={index}>
           <legend>Earthed circuit {index + 1}</legend>
           {textField(`ec-${index}-id`, "Circuit", entry.circuitId, next => change({ ...value, earthingCircuits: value.earthingCircuits.map((row, i) => i === index ? { ...row, circuitId: next } : row) }))}
           {textField(`ec-${index}-conductor`, "Conductor id", entry.conductorId, next => change({ ...value, earthingCircuits: value.earthingCircuits.map((row, i) => i === index ? { ...row, conductorId: next } : row) }))}
+          <label htmlFor={`${prefix}-ec-${index}-criteria`}>Criteria document for conductor minimum<select id={`${prefix}-ec-${index}-criteria`} aria-label="Criteria document for conductor minimum" value={entry.criteriaDocumentId ?? ""} onChange={event => change({ ...value, earthingCircuits: value.earthingCircuits.map((row, i) => i === index ? { ...row, criteriaDocumentId: event.target.value } : row) })}>
+            <option value="">Choose a criteria document</option>
+            {value.earthingCriteriaDocuments.filter(document => document.documentId.trim()).map((document, documentIndex) => <option key={`${document.documentId}-${documentIndex}`} value={document.documentId}>{document.documentId} rev {document.revision.trim() || "not stated"} - {document.title.trim() || "untitled"}</option>)}
+          </select></label>
           {operandFields(`ec-${index}-min`, "Required minimum (mm2)", entry.requiredMinimumMm2, next => change({ ...value, earthingCircuits: value.earthingCircuits.map((row, i) => i === index ? { ...row, requiredMinimumMm2: next } : row) }))}
           {operandFields(`ec-${index}-size`, "Protective conductor installed (mm2, optional)", conductor, next => change({ ...value, earthingCircuits: value.earthingCircuits.map((row, i) => i === index ? { ...row, protectiveConductorMm2: next } : row) }))}
           <button type="button" onClick={() => change({ ...value, earthingCircuits: value.earthingCircuits.filter((_, i) => i !== index) })}>Remove earthed circuit {index + 1}</button>
         </fieldset>;
       })}
       <div className="industry-actions"><button type="button" disabled={value.earthingCircuits.length >= 500} onClick={() => change({ ...value, earthingCircuits: [...value.earthingCircuits, createEmptyElectricalEarthingCircuit()] })}>Add earthed circuit</button></div>
-      <p className="industry-note">Conductor ids let you link supplied test-point criteria to a conductor record. A test point stores an id, location, expected value, unit and source reference; it records no measurement and does not judge a result.</p>
+      <p className="industry-note">Link each test-point expected criterion to a design criteria document as well as a named conductor. A test point stores supplied criteria only; it records no measurement and does not judge a result.</p>
       {value.earthingTestPoints.map((entry, index) => <fieldset key={index}>
         <legend>Test point {index + 1}</legend>
         <div className="industry-fields">
@@ -784,6 +806,10 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
           <label htmlFor={`${prefix}-ep-${index}-conductor`}>Linked conductor<select id={`${prefix}-ep-${index}-conductor`} aria-label="Linked conductor" value={entry.conductorId} onChange={event => change({ ...value, earthingTestPoints: value.earthingTestPoints.map((row, i) => i === index ? { ...row, conductorId: event.target.value } : row) })}>
             <option value="">Choose a conductor</option>
             {[...new Set(value.earthingCircuits.map(row => row.conductorId.trim()).filter(Boolean))].map(id => <option key={id} value={id}>{id}</option>)}
+          </select></label>
+          <label htmlFor={`${prefix}-ep-${index}-criteria`}>Criteria document for expected value<select id={`${prefix}-ep-${index}-criteria`} aria-label="Criteria document for expected value" value={entry.criteriaDocumentId ?? ""} onChange={event => change({ ...value, earthingTestPoints: value.earthingTestPoints.map((row, i) => i === index ? { ...row, criteriaDocumentId: event.target.value } : row) })}>
+            <option value="">Choose a criteria document</option>
+            {value.earthingCriteriaDocuments.filter(document => document.documentId.trim()).map((document, documentIndex) => <option key={`${document.documentId}-${documentIndex}`} value={document.documentId}>{document.documentId} rev {document.revision.trim() || "not stated"} - {document.title.trim() || "untitled"}</option>)}
           </select></label>
           {textField(`ep-${index}-unit`, "Expected value unit", entry.unit, next => change({ ...value, earthingTestPoints: value.earthingTestPoints.map((row, i) => i === index ? { ...row, unit: next } : row) }))}
         </div>
@@ -794,6 +820,10 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
       {value.electrodes.map((entry, index) => <fieldset key={index}>
         <legend>Electrode {index + 1}</legend>
         {textField(`el-${index}-id`, "Electrode", entry.electrodeId, next => change({ ...value, electrodes: value.electrodes.map((row, i) => i === index ? { ...row, electrodeId: next } : row) }))}
+        <label htmlFor={`${prefix}-el-${index}-criteria`}>Criteria document for limit<select id={`${prefix}-el-${index}-criteria`} aria-label="Criteria document for limit" value={entry.criteriaDocumentId ?? ""} onChange={event => change({ ...value, electrodes: value.electrodes.map((row, i) => i === index ? { ...row, criteriaDocumentId: event.target.value } : row) })}>
+          <option value="">Choose a criteria document</option>
+          {value.earthingCriteriaDocuments.filter(document => document.documentId.trim()).map((document, documentIndex) => <option key={`${document.documentId}-${documentIndex}`} value={document.documentId}>{document.documentId} rev {document.revision.trim() || "not stated"} - {document.title.trim() || "untitled"}</option>)}
+        </select></label>
         {operandFields(`el-${index}-res`, "Resistance (ohm)", entry.resistanceOhm, next => change({ ...value, electrodes: value.electrodes.map((row, i) => i === index ? { ...row, resistanceOhm: next } : row) }))}
         {operandFields(`el-${index}-lim`, "Limit (ohm)", entry.limitOhm, next => change({ ...value, electrodes: value.electrodes.map((row, i) => i === index ? { ...row, limitOhm: next } : row) }))}
         <button type="button" onClick={() => change({ ...value, electrodes: value.electrodes.filter((_, i) => i !== index) })}>Remove electrode {index + 1}</button>

@@ -1,0 +1,81 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "review_purpose": "Fresh content review of the N-06 wave-37 current-integration reproof handoff. This is not owner approval, qualified electrical review, a standards decision or a register update.",
+    "branch": "feature/electrical-n06-current-reproof",
+    "code_commit": "c74e349fc798c04ad8b9be0b3e303b9dbaa3b04f",
+    "proof_commit": "da799a99e",
+    "integration_base": "fc71102a1374439e231b718ada88f31e5c488af6",
+    "proposed_delivery": "# Delivery: N-06 current-integration reproof at wave 37\n\n**Branch:** `feature/electrical-n06-current-reproof`\n\n**Row:** N-06, partial to partial, unchecked. No register tick is requested.\n\n## What this follow-up does\n\nMerged the current integration tip `fc71102a1374439e231b718ada88f31e5c488af6` into the existing N-06 criteria-link branch at `a80f0cce41457f1822f4e7315bc7d1985fcb11c1`. The integration tip contains wave 29 `7683fbe5d2223dae570a744277ac999d5ba56e5d`. The eight N-06 source and test paths are byte-identical to their earlier code pin `c74e349fc798c04ad8b9be0b3e303b9dbaa3b04f`; this branch update is a proof refresh, with no new electrical behavior.\n\n## Evidence and checks\n\n- H3 expected-red: 10 passing absence checks and 8 captures; green: 13 passing checks and 17 captures. Direct browser journeys ran at 1280x800, 390x844 and 834x1112 with real events. All 25 final PNGs were opened and reviewed.\n- Browser results: 0 browser errors, 0 failed responses and 0 unexpected request failures. MVA phone 390x844 and tablet 820x1180 frames were visible beside desktop but showed Read-Only Mode because the app's single-window lease keeps embedded same-origin frames view-only; these frames are a visual-only interaction-proof limitation. No takeover was attempted. Direct phone and tablet journeys exercised the feature and found no horizontal overflow.\n- Focused tests 102/102; source suite 5,781 total, 5,780 passed, 1 skipped, 0 failed; planning 34/34; `npx tsc --noEmit` exit 0; local foreground `npm run build` exit 0 (migration skipped because `DATABASE_URL` was unset).\n- Expiry: 20 verified rows current, 0 expired, 0 unpinned; 56/56 ticked register rows current, 0 expired. No ticked row expired. The row remains partial.\n- `verify-wave37.mjs` checks the integration merge, N-06 source hashes, byte-for-byte red-run restore, test and expiry logs, and all capture hashes and dimensions. Proof package: `proof/growth/2026-10-30-electrical-n06-current-reproof/h3/`.\n\n## Limits\n\nThe fixture is synthetic. The 0.4 ohm value is a user-entered expected criterion, not a measurement or standard value. X-Ray stores the supplied document identity, source and user-reported review metadata; it does not read the linked document, verify reviewer identity or qualified review, judge measured test results, select conductors or design lightning protection. No engineering, safety, standards, compliance, production, native or hardware claim is made.\n\nNo package was installed. This N-06 update does not edit the register, generated coverage or source-test manifest. The register remains `Jev review pending` until Daniel says a model review receipt counts. The H3 content-review receipt is stored with the proof package.\n",
+    "proof_readme": "# N-06 current integration follow-up: wave 37\n\n**Result:** partial remains partial and unchecked. This follow-up re-merges the latest integration into the existing N-06 branch and refreshes its proof. It does not add another electrical capability.\n\n## Pins and source scope\n\n- Branch: `feature/electrical-n06-current-reproof`\n- Latest integration: `fc71102a1374439e231b718ada88f31e5c488af6` (wave 37); it contains the requested wave-29 commit `7683fbe5d2223dae570a744277ac999d5ba56e5d`.\n- Merge commit: `a80f0cce41457f1822f4e7315bc7d1985fcb11c1`, with the N-06 reproof branch as first parent and wave 37 as second parent.\n- N-06 implementation/code pin: `c74e349fc798c04ad8b9be0b3e303b9dbaa3b04f`.\n- All eight N-06 source and test paths are byte-identical to the code pin. Wave 37 changed the three shared CSV importer error renderers; the N-06 code and tests did not change. The prior N-06 H2 verifier remains recorded at `h2/verification.log`; H3 adds a fresh integration and browser check.\n\nThe current integration branch still lacks the N-06 criteria-document links. The H3 expected-red run switched the five N-06 runtime files to the latest integration versions, then restored the branch source byte-for-byte. The green run exercised the N-06 implementation on the merged tip. Source-switch backup and restore records are in this folder; temporary source backups remained inside the clone.\n\n## Browser proof\n\n- Expected-red: 10 passing absence assertions and 8 captures at desktop 1280x800, phone 390x844 and tablet 834x1112.\n- Green: 13 passing behavior assertions and 17 captures at the same three direct viewports. The journey saved and reloaded the synthetic criteria document and both links.\n- All 25 final captures were opened and read; see `capture-review.md`. The expected-red and green results JSON files carry capture hashes and dimensions. `verify-wave37.mjs` checks each retained PNG against those values.\n- Both runs recorded 0 browser errors, 0 failed responses and 0 unexpected request failures. Expected best-effort pricing-research GET cancellations were 3 in expected-red and 6 in green.\n- The desktop captures also include draggable MVA phone and tablet frames. The app's single-window lease keeps those embedded same-origin frames in Read-Only Mode, so they provide visual checks only; this is a frame limitation for interaction proof. No takeover was attempted. Direct phone and tablet runs exercised the feature. The harness found no horizontal overflow in the direct viewports or MVA frames.\n- One initial setup attempt did not source-switch the baseline and stopped before browser interaction. The next cold SSR navigation timed out and the source restore still completed byte-for-byte. After the route warmed, the final expected-red and green runs passed. Both earlier attempts and their logs are retained separately.\n\nThe data is synthetic. `0.4 ohm` is a user-entered expected criterion, not a measurement or standards value. The app stores user-reported review status, reviewer reference and date. It does not read the document, verify the reviewer or the qualified review, judge a measured test result, select conductors, design lightning protection or establish safety or compliance.\n\n## Gates on the merged branch\n\n- Focused electrical tests: 102/102 passed.\n- `node scripts/run-src-tests.mjs`: 15 batches, 5,781 tests; 5,780 passed, 1 skipped, 0 failed.\n- Planning tests: 34/34 passed.\n- `npx tsc --noEmit`: exit 0.\n- Local foreground `npm run build`: exit 0. `DATABASE_URL` was unset, so migration skipped. This is not a DANS1 build-worker result.\n- `node scripts/proof-expiry.mjs`: 20 verified rows current, 0 expired, 0 unpinned; 38 partial rows with pins, 2 fresh and 36 stale.\n- `node scripts/proof-expiry.mjs --register`: 56/56 ticked rows current, 0 expired. No ticked row expired.\n- No package was installed. This N-06 follow-up did not edit the register, generated coverage or source-test manifest.\n- The task-owned Vite listener on loopback port 8145 was stopped after the browser runs; `vite-owner.json` records the process identity and cleanup.\n\nLogs, browser results and the verifier are in this `h3/` folder. Run `node proof/growth/2026-10-30-electrical-n06-current-reproof/h3/verify-wave37.mjs` to check the integration pin, source restoration, test summaries, expiry summaries, capture hashes and dimensions.\n\nN-06 stays partial and unchecked. A criteria document, reviewer identity, measured test result and lightning-protection design were not independently validated. No engineering, safety, standards, compliance, production, native or hardware claim is made. The register remains `Jev review pending` until Daniel says a model review receipt counts; the H3 content review is tracked with this proof package.\n",
+    "evidence_summary": {
+      "integration_merge": "a80f0cce41457f1822f4e7315bc7d1985fcb11c1",
+      "proof_commit": "da799a99e",
+      "code_pin": "c74e349fc798c04ad8b9be0b3e303b9dbaa3b04f",
+      "changed_electrical_source": "none; all eight N-06 source and test paths match the code pin",
+      "verifier": "h3/verification.json and verification-run.log: PASS",
+      "focused_tests": "102/102",
+      "source_tests": "5781 total; 5780 passed; 1 skipped; 0 failed",
+      "planning_tests": "34/34",
+      "typecheck": "npx tsc --noEmit; exit 0; h3/tsc-noEmit.log",
+      "build": "local foreground npm run build; exit 0; database migration skipped because DATABASE_URL was unset",
+      "browser_expected_red": "10/10 absence checks; 8 screenshots; desktop 1280x800, phone 390x844, tablet 834x1112",
+      "browser_green": "13/13 checks; 17 screenshots; desktop 1280x800, phone 390x844, tablet 834x1112",
+      "browser_failures": "zero browser errors, failed responses or unexpected request failures; expected best-effort pricing-research cancellations are recorded separately",
+      "capture_review": "25 final PNG captures opened and read; capture-review.md lists them; hashes and dimensions checked by verifier",
+      "multi_view": "MVA phone 390x844 and tablet 820x1180 frames show Read-Only Mode because the app single-window lease keeps embedded same-origin frames view-only; visual checks only; direct phone/tablet journeys exercised behavior; no takeover attempted",
+      "expiry": "proof-expiry: 20 verified current, 0 expired, 0 unpinned; 56/56 ticked register rows current, 0 expired; no ticked row expired",
+      "package_changes": "no packages installed",
+      "register_changes": "none; register remains Jev review pending",
+      "other_limits": "synthetic data only; no qualified electrical, standards, safety, compliance, production, native or hardware claim"
+    },
+    "proposed_outbox_intent": "After review and normal push, the DELIVERED line will identify N-06 as a proof-only partial-to-partial unchecked refresh; name the reviewed proof commit da799a99e, current integration merge and evidence path; state test and browser totals, all 25 captures read and zero ticked-row expiries; record the Jev model review receipt as a content receipt and keep Jev review pending in the chief-owned register. Chief re-gates and merges."
+  },
+  "questions": {
+    "accuracy": {
+      "type": "choice",
+      "instructions": "Do the branch, code pin, integration merge, test totals, browser results, capture review, expiry counts and limitations in the supplied N-06 wave-37 handoff match the supplied evidence?",
+      "criteria": {
+        "approve": "All material behavior, evidence and limit claims are supported.",
+        "revise": "A material behavior, number or limitation conflicts with the evidence.",
+        "insufficient_evidence": "The supplied content does not establish one or more material claims."
+      }
+    },
+    "requirement_coverage": {
+      "type": "choice",
+      "instructions": "Does the handoff accurately describe this as a proof-only refresh of the N-06 criteria-link row, retaining partial and unchecked status?",
+      "criteria": {
+        "approve": "The proof-only scope and row status are accurately stated.",
+        "revise": "The delivery implies new behavior or overstates the row.",
+        "insufficient_evidence": "The supplied content does not establish the scope or status."
+      }
+    },
+    "actionability": {
+      "type": "choice",
+      "instructions": "Can the chief re-gate this handoff from its branch, integration merge, proof commit, package path and gate logs?",
+      "criteria": {
+        "approve": "The branch, commit, evidence paths and follow-up are clear.",
+        "revise": "A branch, commit, path or gate is materially unclear or wrong.",
+        "insufficient_evidence": "The handoff omits information needed to act."
+      }
+    },
+    "evidence_match": {
+      "type": "choice",
+      "instructions": "Does the handoff stay within synthetic supplied data and avoid claims that documents, reviewers, measurements, standards, safety, compliance or qualified electrical review were verified?",
+      "criteria": {
+        "approve": "All claims stay within the stated synthetic evidence and limitations.",
+        "revise": "A claim exceeds the evidence or omits a material limit.",
+        "insufficient_evidence": "The supplied evidence does not establish the stated boundary."
+      }
+    },
+    "owner_rule": {
+      "type": "choice",
+      "instructions": "Does the delivery leave the chief-owned register unchanged and keep Jev review pending until Daniel says a model review receipt counts?",
+      "criteria": {
+        "approve": "The register remains unchanged and Jev review pending; the model receipt is not owner approval or electrical sign-off.",
+        "revise": "The wording changes register status or treats the model receipt as owner approval or sign-off.",
+        "insufficient_evidence": "Status handling is unclear."
+      }
+    }
+  }
+}

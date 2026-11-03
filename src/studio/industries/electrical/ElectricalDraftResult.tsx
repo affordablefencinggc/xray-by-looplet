@@ -184,15 +184,27 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
 
     {result.earthing && <div data-electrical-section="earthing">
       <h3>Earthing and bonding</h3>
-      <p className="industry-note">{result.earthing.consistent ? "Every conductor size, electrode resistance and bond you listed agrees with the limits and lists you entered." : "These figures do not agree with the limits and lists you entered:"}</p>
+      <p className="industry-note">{result.earthing.consistent ? "Every supplied conductor size, electrode resistance and bond list agrees with the limits entered; each criteria link points to a document you report as reviewed." : "Review these supplied figures or criteria links:"}</p>
       {issueList(result.earthing.issues)}
+      {result.earthing.criteriaDocuments.length > 0 && <div data-electrical-earthing-criteria-documents>
+        <h4>Design criteria documents ({result.earthing.criteriaDocuments.length})</h4>
+        <ul>{result.earthing.criteriaDocuments.map((document, index) => <li key={`${document.documentId}-${index}`}>
+          {document.documentId}, revision {document.revision}: {document.title} (source: {document.sourceReference}); review status {document.reviewStatus === "reviewed" ? "reported reviewed" : "not reviewed"}{document.reviewerReference ? `; reviewer reference ${document.reviewerReference}` : ""}{document.reviewedOn ? `; date ${document.reviewedOn}` : ""}.
+        </li>)}</ul>
+      </div>}
+      {result.earthing.criteriaLinks.length > 0 && <div data-electrical-earthing-criteria-links>
+        <h4>Criteria links ({result.earthing.criteriaLinks.length})</h4>
+        <ul>{result.earthing.criteriaLinks.map((link, index) => <li key={`${link.targetKind}-${link.targetId}-${index}`}>
+          {link.targetKind === "conductor" ? `Conductor minimum for circuit ${link.targetId}${link.relatedId ? ` (${link.relatedId})` : ""}` : link.targetKind === "electrode" ? `Limit for electrode ${link.targetId}` : `Test point ${link.targetId}${link.relatedId ? ` on conductor ${link.relatedId}` : ""}`}: {link.documentId ? `${link.documentId}, revision ${link.revision || "not stated"}${link.title ? `, ${link.title}` : ""}${link.sourceReference ? ` (source: ${link.sourceReference})` : ""}; review status ${link.reviewStatus === "reviewed" ? "reported reviewed" : "not reviewed"}` : "no criteria document linked"}.
+        </li>)}</ul>
+      </div>}
       {result.earthing.testPoints.length > 0 && <div data-electrical-earthing-test-points>
         <h4>Recorded test-point criteria ({result.earthing.testPointCount})</h4>
         <ul>{result.earthing.testPoints.map((point, index) => <li key={`${point.testPointId}-${index}`}>
           {point.testPointId} at {point.location}: linked conductor {point.conductorId}; expected {point.expectedValue.value} {point.unit} (source: {point.expectedValue.sourceReference}).
         </li>)}</ul>
       </div>}
-      <p className="industry-note">This compares your figures with the limits you entered. Test-point entries are supplied criteria only; no measured result is recorded or judged. It selects no conductor and designs no earthing or lightning protection. Not included: {result.earthing.exclusions.join(", ")}.</p>
+      <p className="industry-note">Review status and source references are user-entered. X-Ray does not read the linked documents or verify reviewer identity, document contents or the review. Test-point entries are supplied criteria only; no measured result is recorded or judged. It selects no conductor and designs no earthing or lightning protection. Not included: {result.earthing.exclusions.join(", ")}.</p>
     </div>}
 
     {result.testHandover && <div data-electrical-section="test-handover">

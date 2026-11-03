@@ -2,6 +2,15 @@ type Issue = { kind: string } & Record<string, unknown>;
 
 const num = (value: unknown) => String(value);
 
+function criteriaTargetLabel(targetKind: unknown, targetId: unknown): string {
+  switch (targetKind) {
+    case "conductor": return `conductor minimum for circuit ${num(targetId)}`;
+    case "electrode": return `limit for electrode ${num(targetId)}`;
+    case "test point": return `test point ${num(targetId)}`;
+    default: return `earthing item ${num(targetId)}`;
+  }
+}
+
 /**
  * One plain sentence for each issue an electrical check can raise. The engines report an issue by its
  * kind and the fields it carries; this puts that in words a person can act on. An issue kind this does
@@ -120,6 +129,16 @@ export function electricalIssueSentence(issue: Issue): string {
       return `Test point ${num(issue.testPointId)} is listed more than once. Only the first entry is linked.`;
     case "test-point-conductor-not-found":
       return `Test point ${num(issue.testPointId)} links conductor ${num(issue.conductorId)}, which is not in the conductor list.`;
+    case "duplicate-criteria-document-id":
+      return `Criteria document ${num(issue.documentId)} is listed more than once. Only the first entry is used.`;
+    case "criteria-document-not-linked":
+      return `The ${criteriaTargetLabel(issue.targetKind, issue.targetId)} has no linked design criteria document. Add a document id and revision with its source reference.`;
+    case "criteria-document-not-found":
+      return `The ${criteriaTargetLabel(issue.targetKind, issue.targetId)} links design criteria document ${num(issue.documentId)}, which is not listed. Add that document record or choose a listed id.`;
+    case "criteria-document-not-user-reported-reviewed":
+      return `Design criteria document ${num(issue.documentId)} linked to ${criteriaTargetLabel(issue.targetKind, issue.targetId)} is not marked as reviewed by you. Update its review status or choose another document.`;
+    case "criteria-document-review-details-incomplete":
+      return `Design criteria document ${num(issue.documentId)} linked to the ${criteriaTargetLabel(issue.targetKind, issue.targetId)} is marked reviewed but needs a reviewer reference and review date.`;
     case "no-protective-conductor-recorded":
       return `Circuit ${num(issue.circuitId)} has no protective conductor recorded. It is not taken as adequate.`;
     case "protective-conductor-below-minimum":
