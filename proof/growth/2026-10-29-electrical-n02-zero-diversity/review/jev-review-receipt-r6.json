@@ -1,0 +1,187 @@
+{
+  "utc": "2026-10-29T13:39:11.627836+00:00",
+  "request_sha256": "efc4bb7cebcdeb518d8749a6ab6c40fd583cad2f3b271599cfd275cc472d1c9d",
+  "request": {
+    "model": "jev-latest",
+    "state": {
+      "reviewed_tip": "c846282d81b31cf6bce567233c114cc52b48735e",
+      "integration_tip": "51e2de37ea6f673bd87337d223a98fd49bdef172",
+      "proposed_delivery_content": "# Delivery: N-02 sourced zero diversity factor\n\nBranch: `feature/electrical-n02-zero-diversity-factor`.\n\nThe N-02 work began after the N-03/N-09 small-fixes tip `7b6a107202ebedd2f3a2a0c2e6a23cbc6a66a99a`. The latest shared integration `51e2de37ea6f673bd87337d223a98fd49bdef172` is merged into the branch at `c846282d81b31cf6bce567233c114cc52b48735e`. That merged tree is the reviewed and tested source pin. The final delivery commit adds only this note, proof and review receipt; the final branch tip is recorded in the DELIVERED line.\n\n## Row and change\n\nN-02 remains partial and unticked. Circuit and child-board feed diversity factors now accept a sourced value from 0 through 1, including zero. Missing factors remain Unknown; negative and greater-than-one inputs remain invalid. No default factor or diversity standard was added.\n\nThe code change is commit `8adbbf907176fd3043b9d3c5a2b8d96afa32f10a`. The register, coverage output, package files and test manifest were not changed by this branch after integration tip `51e2de37`.\n\nN-02 remains partial because the schedule still does not read from an independently checked calculation or diagram, no sourced diversity rule or wiring standard is applied, and no qualified electrical review has been completed.\n\n## Test-first and browser evidence\n\n- H0 direct engine tests: 17 total, 15 pass and 2 expected failures for the sourced-zero cases. H0 form tests: 85 total, 81 pass and 4 expected failures. These are recorded in `proof/growth/2026-10-29-electrical-n02-zero-diversity/h0/`.\n- H0 expected-red browser run: 2/2 checks across 1280x800 and 834x1112; the baseline rejects the displayed zero-to-one range. Evidence: `h0/browser-expected-red-pinned/results.json`.\n- Current merged-tree focused tests: 85/85 pass. Log: `proof/growth/2026-10-29-electrical-n02-zero-diversity/delivery/merged-tip/n02-focused-tests.log`.\n- Current merged-tree green browser run at source commit `c846282d`: 6/6 behavior checks across 1280x800 and 834x1112. A sourced zero yields 2 kW connected and 0 kW demand; removing the factor and source returns Demand Unknown; the sourced value survives reload. Document widths match both viewports and the schedule region has no horizontal overflow. Result: `delivery/merged-tip/browser-green-clean/results.json`.\n- All seven current green captures were opened and inspected: four desktop captures and three direct tablet captures. The desktop capture includes the multi-view tablet frame; the frame showed the Read-Only Mode guard. No takeover was attempted.\n- A separate look-only phone-frame check at 390x844 is in `delivery/merged-tip/phone-audit/results.json`. Its frame also showed Read-Only Mode, so this delivery makes no N-02 phone-interaction claim. The desktop-plus-phone capture was opened. Console, page and HTTP error lists are empty.\n- Hand check: `2 kW x 0 = 0 kW demand`. With no factor, demand is Unknown.\n\n## Merged-tree gates\n\n- Full source tests: 5,390 passed, 1 skipped, 0 failed, 5,391 total. Log: `delivery/merged-tip/run-src-tests.log`.\n- Real `npx tsc --noEmit`: exit 0. Log: `delivery/merged-tip/tsc-noEmit.log`.\n- Planning test files: 34/34 passed. Log: `delivery/merged-tip/planning-tests.log`.\n- `node scripts/proof-expiry.mjs --register`: exit 0; 45/45 ticked rows current, 0 expired; 19/19 verified rows current. No ticked row expired. The separate partial-proof report lists 36 stale pinned partial rows; their register states remain partial. Log: `delivery/merged-tip/proof-expiry-register.log`.\n- Executable assertions and capture hash checks: `delivery/merged-tip/verify.mjs`; result: `delivery/merged-tip/verification.log`.\n\nNo package was installed. `@pdf-lib/fontkit` and Vite were already present in this clone. The full build was not run because the configured build worker is restricted to DANS1 and this host is Daniels. No production, native or hardware claim is made.\n\nThe browser harness records `trackedTreeClean: true` for the merged-tree green run and also records pre-existing untracked exploratory proof artifacts in this clone. Those unrelated artifacts were left unstaged. The verifier confirms the register, coverage and manifest paths are unchanged relative to the integration base.\n\nJev's receipt is a content review only. The chief-owned register remains `Jev review pending` until Daniel says a model review receipt counts.\r\n",
+      "proposed_outbox_line": "DELIVERED codex-b feature/electrical-n02-zero-diversity-factor [final branch tip] row N-02 (partial->partial): sourced zero factors accepted 0..1; missing factor remains Unknown; H0 expected-red 2/2 and merged-tree browser 6/6 at 1280x800 and 834x1112, all seven captures opened; focused 85/85; source tests 5,390 passed/1 skipped/0 failed; npx tsc --noEmit exit 0; planning 34/34; proof-expiry 45/45 ticked current, 0 expired; no ticked row expired; phone frame showed Read-Only Mode so no N-02 phone interaction claim; no register edit. Jev review pending in register.",
+      "evidence": [
+        {
+          "detail": "Exact delivery handover proposed for the N-02 partial-to-partial change.",
+          "path": "codex-work/deliveries/feature-electrical-n02-zero-diversity-factor.md"
+        },
+        {
+          "detail": "Executable merged-tree verifier; checks branch/integration pins, hashes for all seven current green captures and the phone frame, red/green counts, gate totals and unchanged protected files.",
+          "path": "proof/growth/2026-10-29-electrical-n02-zero-diversity/delivery/merged-tip/verification.log"
+        },
+        {
+          "detail": "Re-runnable assertions for the exact review pin c846282d and integration 51e2de37.",
+          "path": "proof/growth/2026-10-29-electrical-n02-zero-diversity/delivery/merged-tip/verify.mjs"
+        },
+        {
+          "detail": "Full source suite on merged tip: 5,390 pass, one skipped, zero failed.",
+          "path": "proof/growth/2026-10-29-electrical-n02-zero-diversity/delivery/merged-tip/run-src-tests.log"
+        },
+        {
+          "detail": "Focused load schedule and form tests, 85/85 pass.",
+          "path": "proof/growth/2026-10-29-electrical-n02-zero-diversity/delivery/merged-tip/n02-focused-tests.log"
+        },
+        {
+          "detail": "Actual npx tsc --noEmit run and exit code.",
+          "path": "proof/growth/2026-10-29-electrical-n02-zero-diversity/delivery/merged-tip/tsc-noEmit.log"
+        },
+        {
+          "detail": "Planning suite, 34/34 pass.",
+          "path": "proof/growth/2026-10-29-electrical-n02-zero-diversity/delivery/merged-tip/planning-tests.log"
+        },
+        {
+          "detail": "Latest register expiry report: 45/45 ticked rows current, zero expired; 19/19 verified rows current.",
+          "path": "proof/growth/2026-10-29-electrical-n02-zero-diversity/delivery/merged-tip/proof-expiry-register.log"
+        },
+        {
+          "detail": "H0 baseline expected-red, 2/2 checks at desktop and tablet.",
+          "path": "proof/growth/2026-10-29-electrical-n02-zero-diversity/h0/browser-expected-red-pinned/results.json"
+        },
+        {
+          "detail": "Merged-tree green browser run, 6/6 checks at 1280x800 and 834x1112 with exact capture hashes.",
+          "path": "proof/growth/2026-10-29-electrical-n02-zero-diversity/delivery/merged-tip/browser-green-clean/results.json"
+        },
+        {
+          "detail": "Look-only 390x844 phone frame was inspected and showed the Read-Only Mode guard; no takeover or phone-interaction claim.",
+          "path": "proof/growth/2026-10-29-electrical-n02-zero-diversity/delivery/merged-tip/phone-audit/results.json"
+        },
+        {
+          "detail": "Exact code patch for sourced zero handling.",
+          "path": "proof/growth/2026-10-29-electrical-n02-zero-diversity/h1/implementation.patch"
+        },
+        {
+          "detail": "Circuit and child-board factor validation and demand calculation.",
+          "path": "src/studio/industries/electrical/loadSchedule.ts"
+        },
+        {
+          "detail": "Source-required zero entry validation in the electrical form.",
+          "path": "src/studio/industries/electrical/electricalForm.ts"
+        },
+        {
+          "detail": "Focused tests for circuit and child-board behavior.",
+          "path": "src/studio/industries/electrical/loadSchedule.test.ts"
+        },
+        {
+          "detail": "Focused form tests for sourced zero, missing, negative and over-range factors.",
+          "path": "src/studio/industries/electrical/electricalForm.test.ts"
+        }
+      ]
+    },
+    "questions": {
+      "accuracy": {
+        "type": "choice",
+        "instructions": "Do the N-02 behavior, browser outputs, arithmetic, gate counts and caveats match the supplied evidence?",
+        "criteria": {
+          "approve": "All material claims match their evidence.",
+          "revise": "A behavior, number, gate or limitation conflicts with the supplied evidence.",
+          "insufficient_evidence": "The materials do not establish one or more material claims."
+        }
+      },
+      "requirement_coverage": {
+        "type": "choice",
+        "instructions": "Does this delivery cover the sourced 0-to-1 boundary for circuit and child-board feed factors while preserving the Unknown behavior for missing factors and N-02 partial status?",
+        "criteria": {
+          "approve": "The change and remaining partial-state boundaries are clear.",
+          "revise": "A requested behavior is absent or either row status is overstated.",
+          "insufficient_evidence": "The supplied content does not establish coverage."
+        }
+      },
+      "actionability": {
+        "type": "choice",
+        "instructions": "Can the chief re-gate and merge the exact branch from the branch pin, evidence paths and gates in this handover?",
+        "criteria": {
+          "approve": "Branch, pins, evidence and follow-up are clear.",
+          "revise": "A branch, pin, path, gate or next step is materially unclear or wrong.",
+          "insufficient_evidence": "The handover omits information needed to act."
+        }
+      },
+      "evidence_match": {
+        "type": "choice",
+        "instructions": "Does the delivery stay within synthetic input evidence and avoid electrical-engineering, standards, qualified-review, compliance or hardware claims?",
+        "criteria": {
+          "approve": "Claims stay within the stated synthetic behavior and limitations.",
+          "revise": "A claim exceeds evidence or omits a material limitation.",
+          "insufficient_evidence": "The evidence does not establish a reliable boundary."
+        }
+      },
+      "owner_rule": {
+        "type": "choice",
+        "instructions": "Does the delivery leave the chief-owned register unchanged and keep Jev review pending until Daniel says a model receipt counts?",
+        "criteria": {
+          "approve": "The register remains unchanged and Jev review pending; this review is not owner/model approval.",
+          "revise": "The wording changes register status or treats this review receipt as owner/model approval.",
+          "insufficient_evidence": "The status handling is unclear."
+        }
+      }
+    }
+  },
+  "status": "response_received",
+  "approved": true,
+  "response": {
+    "model": "jev-1.14.0",
+    "answers": {
+      "accuracy": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.4,
+        "probabilities": {
+          "approve": 0.6,
+          "revise": 0.3,
+          "insufficient_evidence": 0.1
+        }
+      },
+      "requirement_coverage": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.98,
+        "probabilities": {
+          "approve": 0.99,
+          "revise": 0.01,
+          "insufficient_evidence": 0.0
+        }
+      },
+      "actionability": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.35,
+        "probabilities": {
+          "approve": 0.57,
+          "revise": 0.27,
+          "insufficient_evidence": 0.16
+        }
+      },
+      "evidence_match": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.94,
+        "probabilities": {
+          "approve": 0.96,
+          "revise": 0.04,
+          "insufficient_evidence": 0.0
+        }
+      },
+      "owner_rule": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 1.0,
+        "probabilities": {
+          "approve": 1.0,
+          "revise": 0.0,
+          "insufficient_evidence": 0.0
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 3434,
+      "output_tokens": 225
+    }
+  }
+}

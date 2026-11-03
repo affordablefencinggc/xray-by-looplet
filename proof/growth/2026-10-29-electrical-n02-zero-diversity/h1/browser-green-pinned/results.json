@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "row": "N-02",
+  "runMode": "green",
+  "verdict": "PASS",
+  "baseUrl": "http://127.0.0.1:8113/",
+  "host": "Daniels",
+  "startedAt": "2026-10-29T12:12:51.860Z",
+  "sourceBranch": "feature/electrical-n02-zero-diversity-factor",
+  "sourceCommit": "865d52610b3db9aea304d705336351254dfdd94e",
+  "productCodeCommit": "8adbbf907176fd3043b9d3c5a2b8d96afa32f10a",
+  "implementationPatchSha256": "cdf8b8a91571021fec17c89e7c7de5a33eb79a9b08abe025780452d18b89dbd8",
+  "harnessSha256": "b0599a6013f74eff04e5a8c8fad6aad9aaaeeef5e595f5c233bc3c05ebf34056",
+  "trackedTreeClean": true,
+  "untrackedArtifactCount": 82,
+  "mvaInjectionSha256": "1f71253a71afe5f00bb7d664ecbefafc774698d5cad853b259b522eecc05cc89",
+  "syntheticOnly": true,
+  "inputs": {
+    "circuitId": "C1",
+    "boardId": "DB-SYN",
+    "connectedKw": 2,
+    "diversityFactor": 0,
+    "factorSource": "SYNTHETIC DEMAND BASIS N-02, revision A",
+    "handCheck": "2 kW x 0 (explicit sourced factor) = 0 kW demand; with no factor supplied, demand is Unknown."
+  },
+  "viewports": [
+    {
+      "name": "desktop-1280x800",
+      "width": 1280,
+      "height": 800,
+      "checks": [
+        {
+          "id": "sourced-zero-produces-zero-demand-without-overflow",
+          "pass": true,
+          "displayed": "Load schedule Connected load rolls child boards into their listed parent. The all-boards total counts each scheduled circuit once. Demand uses the circuit factors you entered and, at a parent board, each fed board's separately typed feed factor and source. Missing factors leave the affected demand Unknown, not zero. Phase totals roll up the same tree; a 3-phase circuit is split evenly across L1, L2 and L3 for this estimate. No standard factor is supplied and these figures do not prove actual phase loading or compliance. No issues reported by this check. Board DB-SYN Feed No supply stated Circuits on this board C1 Circuits including fed boards C1 Direct connected load 2 kW Connected load including fed boards 2 kW Demand 0 kW Fed-board diversity factor Not supplied Incoming submain drop Not supplied L1 connected Unknown L2 connected Unknown L3 connected Unknown Largest imbalance Unknown Your threshold Not supplied Threshold source Not supplied Within threshold Not judged All boards total Connected load 2 kW Demand 0 kW L1 connected Unknown kW L2 connected Unknown kW L3 connected Unknown kW",
+          "layout": {
+            "clientWidth": 496,
+            "scrollWidth": 496,
+            "documentWidth": 1280,
+            "viewportWidth": 1280
+          }
+        },
+        {
+          "id": "missing-factor-remains-unknown",
+          "pass": true,
+          "displayed": "Load schedule Connected load rolls child boards into their listed parent. The all-boards total counts each scheduled circuit once. Demand uses the circuit factors you entered and, at a parent board, each fed board's separately typed feed factor and source. Missing factors leave the affected demand Unknown, not zero. Phase totals roll up the same tree; a 3-phase circuit is split evenly across L1, L2 and L3 for this estimate. No standard factor is supplied and these figures do not prove actual phase loading or compliance. No issues reported by this check. Board DB-SYN Feed No supply stated Circuits on this board C1 Circuits including fed boards C1 Direct connected load 2 kW Connected load including fed boards 2 kW Demand Unknown Fed-board diversity factor Not supplied Incoming submain drop Not supplied L1 connected Unknown L2 connected Unknown L3 connected Unknown Largest imbalance Unknown Your threshold Not supplied Threshold source Not supplied Within threshold Not judged All boards total Connected load 2 kW Demand Unknown L1 connected Unknown kW L2 connected Unknown kW L3 connected Unknown kW"
+        },
+        {
+          "id": "sourced-zero-survives-reload",
+          "pass": true,
+          "displayed": "Load schedule Connected load rolls child boards into their listed parent. The all-boards total counts each scheduled circuit once. Demand uses the circuit factors you entered and, at a parent board, each fed board's separately typed feed factor and source. Missing factors leave the affected demand Unknown, not zero. Phase totals roll up the same tree; a 3-phase circuit is split evenly across L1, L2 and L3 for this estimate. No standard factor is supplied and these figures do not prove actual phase loading or compliance. No issues reported by this check. Board DB-SYN Feed No supply stated Circuits on this board C1 Circuits including fed boards C1 Direct connected load 2 kW Connected load including fed boards 2 kW Demand 0 kW Fed-board diversity factor Not supplied Incoming submain drop Not supplied L1 connected Unknown L2 connected Unknown L3 connected Unknown Largest imbalance Unknown Your threshold Not supplied Threshold source Not supplied Within threshold Not judged All boards total Connected load 2 kW Demand 0 kW L1 connected Unknown kW L2 connected Unknown kW L3 connected Unknown kW"
+        }
+      ],
+      "screenshots": [
+        {
+          "path": "desktop-1280x800/01-desktop-with-tablet-frame.png",
+          "bytes": 121517,
+          "sha256": "7391c4fd4fa27241c4ac1b75d4ae57e3e18a07d2ebdee8469eb5796e902848e9",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "path": "desktop-1280x800/02-sourced-zero-demand.png",
+          "bytes": 130009,
+          "sha256": "43fe9d59accb8e1847375aee9ecafe0278642a08b8965040dec92ddf811c20f2",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "path": "desktop-1280x800/03-missing-factor-unknown.png",
+          "bytes": 130330,
+          "sha256": "4b8065333700699cabd20c6ff6fc0650da7465501b242ac51ab19fde72f64a6e",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "path": "desktop-1280x800/04-zero-demand-after-reload.png",
+          "bytes": 130009,
+          "sha256": "53cfbde463e4119f2bc22b48926d28154e4f67917f132af0f051fc98e69ee1a4",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "multiViewAudit": {
+        "loaded": true,
+        "readOnlyGuardVisible": true,
+        "frameText": "X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window. Take Over Session Retry"
+      },
+      "manualCheck": "2 kW x 0 (explicit sourced factor) = 0 kW demand; with no factor supplied, demand is Unknown.",
+      "finalViewport": {
+        "documentWidth": 1280,
+        "viewportWidth": 1280,
+        "documentHeight": 800,
+        "viewportHeight": 800
+      }
+    },
+    {
+      "name": "tablet-834x1112",
+      "width": 834,
+      "height": 1112,
+      "checks": [
+        {
+          "id": "sourced-zero-produces-zero-demand-without-overflow",
+          "pass": true,
+          "displayed": "Load schedule Connected load rolls child boards into their listed parent. The all-boards total counts each scheduled circuit once. Demand uses the circuit factors you entered and, at a parent board, each fed board's separately typed feed factor and source. Missing factors leave the affected demand Unknown, not zero. Phase totals roll up the same tree; a 3-phase circuit is split evenly across L1, L2 and L3 for this estimate. No standard factor is supplied and these figures do not prove actual phase loading or compliance. No issues reported by this check. Board DB-SYN Feed No supply stated Circuits on this board C1 Circuits including fed boards C1 Direct connected load 2 kW Connected load including fed boards 2 kW Demand 0 kW Fed-board diversity factor Not supplied Incoming submain drop Not supplied L1 connected Unknown L2 connected Unknown L3 connected Unknown Largest imbalance Unknown Your threshold Not supplied Threshold source Not supplied Within threshold Not judged All boards total Connected load 2 kW Demand 0 kW L1 connected Unknown kW L2 connected Unknown kW L3 connected Unknown kW",
+          "layout": {
+            "clientWidth": 726,
+            "scrollWidth": 726,
+            "documentWidth": 834,
+            "viewportWidth": 834
+          }
+        },
+        {
+          "id": "missing-factor-remains-unknown",
+          "pass": true,
+          "displayed": "Load schedule Connected load rolls child boards into their listed parent. The all-boards total counts each scheduled circuit once. Demand uses the circuit factors you entered and, at a parent board, each fed board's separately typed feed factor and source. Missing factors leave the affected demand Unknown, not zero. Phase totals roll up the same tree; a 3-phase circuit is split evenly across L1, L2 and L3 for this estimate. No standard factor is supplied and these figures do not prove actual phase loading or compliance. No issues reported by this check. Board DB-SYN Feed No supply stated Circuits on this board C1 Circuits including fed boards C1 Direct connected load 2 kW Connected load including fed boards 2 kW Demand Unknown Fed-board diversity factor Not supplied Incoming submain drop Not supplied L1 connected Unknown L2 connected Unknown L3 connected Unknown Largest imbalance Unknown Your threshold Not supplied Threshold source Not supplied Within threshold Not judged All boards total Connected load 2 kW Demand Unknown L1 connected Unknown kW L2 connected Unknown kW L3 connected Unknown kW"
+        },
+        {
+          "id": "sourced-zero-survives-reload",
+          "pass": true,
+          "displayed": "Load schedule Connected load rolls child boards into their listed parent. The all-boards total counts each scheduled circuit once. Demand uses the circuit factors you entered and, at a parent board, each fed board's separately typed feed factor and source. Missing factors leave the affected demand Unknown, not zero. Phase totals roll up the same tree; a 3-phase circuit is split evenly across L1, L2 and L3 for this estimate. No standard factor is supplied and these figures do not prove actual phase loading or compliance. No issues reported by this check. Board DB-SYN Feed No supply stated Circuits on this board C1 Circuits including fed boards C1 Direct connected load 2 kW Connected load including fed boards 2 kW Demand 0 kW Fed-board diversity factor Not supplied Incoming submain drop Not supplied L1 connected Unknown L2 connected Unknown L3 connected Unknown Largest imbalance Unknown Your threshold Not supplied Threshold source Not supplied Within threshold Not judged All boards total Connected load 2 kW Demand 0 kW L1 connected Unknown kW L2 connected Unknown kW L3 connected Unknown kW"
+        }
+      ],
+      "screenshots": [
+        {
+          "path": "tablet-834x1112/02-sourced-zero-demand.png",
+          "bytes": 105300,
+          "sha256": "26810603879e4061811ad75d3edbb1516e395374a0f3737488216ffc897f80a0",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "path": "tablet-834x1112/03-missing-factor-unknown.png",
+          "bytes": 105827,
+          "sha256": "4d3bf713d4c95c4c28d8e60ac9163d80297fb14b0d750c17b44c8f9763a93e27",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "path": "tablet-834x1112/04-zero-demand-after-reload.png",
+          "bytes": 105300,
+          "sha256": "26810603879e4061811ad75d3edbb1516e395374a0f3737488216ffc897f80a0",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "manualCheck": "2 kW x 0 (explicit sourced factor) = 0 kW demand; with no factor supplied, demand is Unknown.",
+      "finalViewport": {
+        "documentWidth": 834,
+        "viewportWidth": 834,
+        "documentHeight": 1112,
+        "viewportHeight": 1112
+      }
+    }
+  ],
+  "browserErrors": [],
+  "httpErrors": [],
+  "finishedAt": "2026-10-29T12:13:09.824Z"
+}

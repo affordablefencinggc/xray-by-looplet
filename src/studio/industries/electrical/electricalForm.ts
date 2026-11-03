@@ -459,6 +459,14 @@ function optionalOperandFrom(form: OperandForm | undefined, label: string): { va
   return operandFrom(form, label);
 }
 
+/** A sourced diversity factor may be zero, but is never defaulted and cannot exceed one. */
+function optionalDiversityFactorFrom(form: OperandForm | undefined, label: string): { value: number; sourceReference: string } | undefined {
+  const supplied = optionalNonnegativeOperandFrom(form, label);
+  if (supplied === undefined) return undefined;
+  if (supplied.value > 1) throw Error(`${label}: enter a factor from 0 to 1.`);
+  return supplied;
+}
+
 /** An optional supplied nonnegative drop; zero remains a sourced value, not a blank. */
 function optionalNonnegativeOperandFrom(form: OperandForm | undefined, label: string): { value: number; sourceReference: string } | undefined {
   if (form === undefined) return undefined;
@@ -647,7 +655,7 @@ function parseBoardFeedRows(boards: ElectricalForm["boards"]): ElectricalBoardFe
     const feedIsBlank = board.feedType === "not stated"
       && rowIsBlank([board.boardId, board.feedFromBoardId, board.feedDiversityFactor, board.incomingSubmainDropV]);
     if (feedIsBlank) return [];
-    const diversityFactor = optionalOperandFrom(board.feedDiversityFactor, `Board ${index + 1} feed diversity factor`);
+    const diversityFactor = optionalDiversityFactorFrom(board.feedDiversityFactor, `Board ${index + 1} feed diversity factor`);
     const submainDropV = optionalNonnegativeOperandFrom(board.incomingSubmainDropV, `Board ${index + 1} incoming submain drop`);
     return [{
       boardId: requiredText(board.boardId, `Board ${index + 1} id`),
@@ -1092,7 +1100,7 @@ export function calculateElectricalForm(form: unknown, planRoutes?: ContainmentP
     }),
     loadSchedule: loads.length === 0 ? null : calculateLoadScheduleDraft({
       loads: loads.map((load, index) => {
-        const diversity = optionalOperandFrom(load.diversityFactor, "Load " + (index + 1) + " diversity factor");
+        const diversity = optionalDiversityFactorFrom(load.diversityFactor, "Load " + (index + 1) + " diversity factor");
         return {
           circuitId: requiredText(load.circuitId, "Load " + (index + 1) + " circuit"),
           boardId: requiredText(load.boardId, "Load " + (index + 1) + " board"),

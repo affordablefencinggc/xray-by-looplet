@@ -1,0 +1,25 @@
+✔ connected load sums per board and across boards (2.8662ms)
+✔ demand applies each supplied diversity factor (0.3833ms)
+✔ a missing factor leaves demand unknown, never zero (0.1636ms)
+✔ a missing factor stays unknown even when later loads have factors (0.1565ms)
+✔ an unknown factor on one board does not hide another board's demand (0.159ms)
+✔ declared board totals reconcile or are reported (0.9154ms)
+✔ a duplicated circuit is counted once and reported (0.1664ms)
+✔ zero, negative, over-1 factors and extra keys are rejected (0.862ms)
+✔ N-02 reports connected load by stated phase and the largest imbalance against the sourced threshold (0.8039ms)
+✔ N-02 accepts a zero threshold, and an unstated phase makes per-phase totals and balance unknown (0.252ms)
+✔ N-02 divides a three-phase connected kW total evenly for the displayed balance estimate (0.1112ms)
+✔ a board feed rolls child connected and phase totals up without double-counting the all-board total (0.7745ms)
+✔ a missing child diversity factor leaves its parent demand unknown while connected roll-up remains known (0.1441ms)
+✔ board feed references must form a tree over listed boards (0.3171ms)
+✔ schedule current uses the typed phase, voltage and power factor without applying a standard value (0.5445ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 167.9247
+
+node --test loadSchedule.test.ts exit=0
