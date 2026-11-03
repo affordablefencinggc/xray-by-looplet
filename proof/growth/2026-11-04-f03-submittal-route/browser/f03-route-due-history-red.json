@@ -1,0 +1,692 @@
+{
+  "schema": "xray.field.f03-route-due-history/v1",
+  "mode": "expected-red",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "startedAt": "2026-11-03T15:20:06.312Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "428939709a10015d61464bc516c6f888e0e72f93",
+    "subject": "docs(countdown): refresh after wave 54 # checkpoint: wave54-countdown",
+    "changes": "M src/studio/industries/construction/submittalRegister.ts",
+    "diff": "diff --git a/src/studio/industries/construction/submittalRegister.ts b/src/studio/industries/construction/submittalRegister.ts\nindex c955912e8..5dea0b68e 100644\n--- a/src/studio/industries/construction/submittalRegister.ts\n+++ b/src/studio/industries/construction/submittalRegister.ts\n@@ -114,7 +114,7 @@ export function checkSubmittalRegister(input: unknown) {\n     const status = complete ? \"approved\" : failed ? \"needs-resubmission\" : \"in-review\";\n \n     if (status === \"in-review\" && submittal.reviewDueOn) {\n-      const daysOverdue = dayNumber(parsed.asOf) - dayNumber(submittal.reviewDueOn);\n+      const daysOverdue = dayNumber(parsed.asOf) - dayNumber(parsed.asOf);\n       if (daysOverdue > 0) issues.push({ kind: \"overdue\", submittalId: id, dueOn: submittal.reviewDueOn, daysOverdue });\n     }\n     return [{ submittalId: id, status, submissionCount: submittal.submissions.length }];"
+  },
+  "fixture": {
+    "asOf": "2026-10-20",
+    "submittal": {
+      "id": "SUB-1",
+      "title": "Window shop drawings",
+      "route": "Architect, Engineer",
+      "due": "2026-10-17"
+    },
+    "submissions": [
+      {
+        "rev": "0",
+        "on": "2026-10-01",
+        "fp": "1cc177229558c30d89c40f06d90710354d415fcaa7d03ecf74d3e8ffce5b7fb8"
+      },
+      {
+        "rev": "1",
+        "on": "2026-10-08",
+        "fp": "e2807f6170640ca05928708e926c2b6093fdf099f8e3b568082971c5e5ebd8bf"
+      },
+      {
+        "rev": "2",
+        "on": "2026-10-14",
+        "fp": "0af88ca751bdcf11cf9cd9eb98c227e8faba5bcc96eeb37cae989cac5b4cbf77"
+      }
+    ],
+    "reviews": [
+      {
+        "rev": "0",
+        "who": "Architect",
+        "on": "2026-10-03",
+        "outcome": "revise-and-resubmit"
+      },
+      {
+        "rev": "1",
+        "who": "Architect",
+        "on": "2026-10-09",
+        "outcome": "approved-as-noted"
+      },
+      {
+        "rev": "1",
+        "who": "Engineer",
+        "on": "2026-10-10",
+        "outcome": "rejected"
+      },
+      {
+        "rev": "2",
+        "who": "Architect",
+        "on": "2026-10-15",
+        "outcome": "approved"
+      }
+    ],
+    "note": "synthetic values typed through the screen; fingerprints are SHA-256 of fixed synthetic strings"
+  },
+  "input": "Playwright locator clicks (trusted mouse events), typing and native select choice; installed Chrome, headless, a fresh browser context per profile; the backup package is a real download.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "empty-worksheet-says-nothing-entered",
+          "pass": true
+        },
+        {
+          "id": "result-in-review-three-submissions",
+          "pass": true,
+          "row": "SUB-1 3 In review"
+        },
+        {
+          "id": "result-overdue-3-days",
+          "pass": false,
+          "expectRed": true,
+          "words": "Submittal SUB-1 had its review due on 2026-10-17 and is still in review, 3 days overdue.",
+          "error": "Submittal register Where each submittal stands as of 2026-10-20 Submittal Submissions Status SUB-1 3 In review No issues reported by this check. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered."
+        },
+        {
+          "id": "result-no-issue-but-the-overdue-one-history-is-clean",
+          "pass": true,
+          "issues": []
+        },
+        {
+          "id": "stored-draft-holds-route-due-history",
+          "pass": true
+        },
+        {
+          "id": "reload-every-field-is-the-same",
+          "pass": true
+        },
+        {
+          "id": "reload-result-in-review",
+          "pass": true
+        },
+        {
+          "id": "reload-result-overdue-3-days",
+          "pass": false,
+          "expectRed": true,
+          "words": "Submittal SUB-1 had its review due on 2026-10-17 and is still in review, 3 days overdue.",
+          "error": "Submittal register Where each submittal stands as of 2026-10-20 Submittal Submissions Status SUB-1 3 In review No issues reported by this check. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered."
+        },
+        {
+          "id": "reload-stored-draft-unchanged",
+          "pass": true
+        },
+        {
+          "id": "package-file-holds-the-construction-draft",
+          "pass": true
+        },
+        {
+          "id": "boundary-as-of-equals-due-is-not-overdue",
+          "pass": true
+        },
+        {
+          "id": "boundary-one-day-after-due-reads-1-day-singular",
+          "pass": false,
+          "expectRed": true,
+          "words": "Submittal SUB-1 had its review due on 2026-10-17 and is still in review, 1 day overdue.",
+          "error": "Submittal register Where each submittal stands as of 2026-10-18 Submittal Submissions Status SUB-1 3 In review No issues reported by this check. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered."
+        },
+        {
+          "id": "empty-due-date-is-optional-no-overdue",
+          "pass": true
+        },
+        {
+          "id": "route-both-reviewers-approved-reads-approved",
+          "pass": true
+        },
+        {
+          "id": "route-third-reviewer-keeps-it-in-review",
+          "pass": true
+        },
+        {
+          "id": "route-third-reviewer-is-overdue-again",
+          "pass": false,
+          "expectRed": true,
+          "words": "Submittal SUB-1 had its review due on 2026-10-17 and is still in review, 3 days overdue.",
+          "error": "Submittal register Where each submittal stands as of 2026-10-20 Submittal Submissions Status SUB-1 3 In review No issues reported by this check. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered."
+        },
+        {
+          "id": "route-order-reversed-reports-out-of-order",
+          "pass": true
+        },
+        {
+          "id": "route-restored-and-review-removed-back-to-overdue-state",
+          "pass": true
+        },
+        {
+          "id": "duplicate-submittal-id-is-refused-in-words",
+          "pass": true,
+          "message": "Submittal 2: SUB-1 is listed more than once."
+        },
+        {
+          "id": "duplicate-removed-result-is-back",
+          "pass": true
+        },
+        {
+          "id": "huge-due-date-in-1900-counts-whole-days",
+          "pass": false,
+          "expectRed": true,
+          "words": "Submittal SUB-1 had its review due on 1900-01-01 and is still in review, 46313 days overdue.",
+          "error": "expected 46313 days: Submittal register Where each submittal stands as of 2026-10-20 Submittal Submissions Status SUB-1 3 In review No issues reported by this check. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered."
+        },
+        {
+          "id": "huge-title-of-2000-characters-is-kept",
+          "pass": true
+        },
+        {
+          "id": "huge-title-of-2001-characters-is-refused-and-the-worksheet-locks",
+          "pass": true,
+          "message": "[ { \"origin\": \"string\", \"code\": \"too_big\", \"maximum\": 2000, \"inclusive\": true, \"path\": [ \"submittals\", 0, \"title\" ], \"message\": \"Too big: expected string to have <=2000 characters\" } ] Download unsaved inputs"
+        },
+        {
+          "id": "final-reload-last-good-draft-persists",
+          "pass": true
+        },
+        {
+          "id": "final-reload-huge-overdue-words",
+          "pass": false,
+          "expectRed": true,
+          "words": "Submittal SUB-1 had its review due on 1900-01-01 and is still in review, 46313 days overdue.",
+          "error": "Submittal register Where each submittal stands as of 2026-10-20 Submittal Submissions Status SUB-1 3 In review No issues reported by this check. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered."
+        },
+        {
+          "id": "package-review-names-industry-drafts",
+          "pass": true,
+          "contents": [
+            "Job, document workspaces, measurements and evidence",
+            "BOM and review state",
+            "Component inventory",
+            "Industry drafts"
+          ]
+        },
+        {
+          "id": "restore-1-same-project-id",
+          "pass": true
+        },
+        {
+          "id": "restore-1-stored-draft-equals-the-senders",
+          "pass": true
+        },
+        {
+          "id": "restore-1-every-field-is-the-same",
+          "pass": true
+        },
+        {
+          "id": "restore-1-result-in-review-three-submissions",
+          "pass": true
+        },
+        {
+          "id": "restore-1-result-overdue-3-days",
+          "pass": false,
+          "expectRed": true,
+          "words": "Submittal SUB-1 had its review due on 2026-10-17 and is still in review, 3 days overdue.",
+          "error": "Submittal register Where each submittal stands as of 2026-10-20 Submittal Submissions Status SUB-1 3 In review No issues reported by this check. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered."
+        },
+        {
+          "id": "restore-2-same-project-id",
+          "pass": true
+        },
+        {
+          "id": "restore-2-stored-draft-equals-the-senders",
+          "pass": true
+        },
+        {
+          "id": "restore-2-every-field-is-the-same",
+          "pass": true
+        },
+        {
+          "id": "restore-2-result-in-review-three-submissions",
+          "pass": true
+        },
+        {
+          "id": "restore-2-result-overdue-3-days",
+          "pass": false,
+          "expectRed": true,
+          "words": "Submittal SUB-1 had its review due on 2026-10-17 and is still in review, 3 days overdue.",
+          "error": "Submittal register Where each submittal stands as of 2026-10-20 Submittal Submissions Status SUB-1 3 In review No issues reported by this check. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered."
+        },
+        {
+          "id": "import-twice-no-doubled-history",
+          "pass": true
+        },
+        {
+          "id": "recipient-library-keeps-own-project",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/06-result-overdue.png",
+          "label": "Result as of 2026-10-20: SUB-1, 3 submissions, In review, and the overdue sentence",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 133523,
+          "sha256": "3604eacc0b8ff9b5dc8001fdb8cb1d814df9c13f96277fbca8ab4d6bf00b9ec3"
+        },
+        {
+          "file": "runs-red/desktop-1280x800/08-after-reload-result.png",
+          "label": "After a reload: the same result and the same overdue sentence",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 133523,
+          "sha256": "3604eacc0b8ff9b5dc8001fdb8cb1d814df9c13f96277fbca8ab4d6bf00b9ec3"
+        },
+        {
+          "file": "runs-red/desktop-1280x800/14-restored-result.png",
+          "label": "restore-1: the result and the overdue sentence",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 133523,
+          "sha256": "3604eacc0b8ff9b5dc8001fdb8cb1d814df9c13f96277fbca8ab4d6bf00b9ec3"
+        }
+      ],
+      "found": {
+        "projectId": "job-7001836a-ba50-4ffb-99ad-3daaa9f5706d",
+        "package": {
+          "file": "F-03 route and history package.xray-backup.json",
+          "bytes": 4286,
+          "sha256": "98532330cf04a7a4f30a1418b1bd2a02220dc1929f1c973a9758afd21d729a9d"
+        },
+        "hugeRefusal": "[ { \"origin\": \"string\", \"code\": \"too_big\", \"maximum\": 2000, \"inclusive\": true, \"path\": [ \"submittals\", 0, \"title\" ], \"message\": \"Too big: expected string to have <=2000 characters\" } ] Download unsaved inputs",
+        "recipientOwnProjectBeforeRestore": "job-528d5427-4a6a-4873-9071-ef035b6c3d4f",
+        "contents-first": [
+          "Job, document workspaces, measurements and evidence",
+          "BOM and review state",
+          "Component inventory",
+          "Industry drafts"
+        ],
+        "contents-second": [
+          "Job, document workspaces, measurements and evidence",
+          "BOM and review state",
+          "Component inventory",
+          "Industry drafts"
+        ]
+      }
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "empty-worksheet-says-nothing-entered",
+          "pass": true
+        },
+        {
+          "id": "result-in-review-three-submissions",
+          "pass": true,
+          "row": "SUB-1 3 In review"
+        },
+        {
+          "id": "result-overdue-3-days",
+          "pass": false,
+          "expectRed": true,
+          "words": "Submittal SUB-1 had its review due on 2026-10-17 and is still in review, 3 days overdue.",
+          "error": "Submittal register Where each submittal stands as of 2026-10-20 Submittal Submissions Status SUB-1 3 In review No issues reported by this check. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered."
+        },
+        {
+          "id": "result-no-issue-but-the-overdue-one-history-is-clean",
+          "pass": true,
+          "issues": []
+        },
+        {
+          "id": "stored-draft-holds-route-due-history",
+          "pass": true
+        },
+        {
+          "id": "reload-every-field-is-the-same",
+          "pass": true
+        },
+        {
+          "id": "reload-result-in-review",
+          "pass": true
+        },
+        {
+          "id": "reload-result-overdue-3-days",
+          "pass": false,
+          "expectRed": true,
+          "words": "Submittal SUB-1 had its review due on 2026-10-17 and is still in review, 3 days overdue.",
+          "error": "Submittal register Where each submittal stands as of 2026-10-20 Submittal Submissions Status SUB-1 3 In review No issues reported by this check. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered."
+        },
+        {
+          "id": "reload-stored-draft-unchanged",
+          "pass": true
+        },
+        {
+          "id": "package-file-holds-the-construction-draft",
+          "pass": true
+        },
+        {
+          "id": "boundary-as-of-equals-due-is-not-overdue",
+          "pass": true
+        },
+        {
+          "id": "boundary-one-day-after-due-reads-1-day-singular",
+          "pass": false,
+          "expectRed": true,
+          "words": "Submittal SUB-1 had its review due on 2026-10-17 and is still in review, 1 day overdue.",
+          "error": "Submittal register Where each submittal stands as of 2026-10-18 Submittal Submissions Status SUB-1 3 In review No issues reported by this check. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered."
+        },
+        {
+          "id": "empty-due-date-is-optional-no-overdue",
+          "pass": true
+        },
+        {
+          "id": "route-both-reviewers-approved-reads-approved",
+          "pass": true
+        },
+        {
+          "id": "route-third-reviewer-keeps-it-in-review",
+          "pass": true
+        },
+        {
+          "id": "route-third-reviewer-is-overdue-again",
+          "pass": false,
+          "expectRed": true,
+          "words": "Submittal SUB-1 had its review due on 2026-10-17 and is still in review, 3 days overdue.",
+          "error": "Submittal register Where each submittal stands as of 2026-10-20 Submittal Submissions Status SUB-1 3 In review No issues reported by this check. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered."
+        },
+        {
+          "id": "route-order-reversed-reports-out-of-order",
+          "pass": true
+        },
+        {
+          "id": "route-restored-and-review-removed-back-to-overdue-state",
+          "pass": true
+        },
+        {
+          "id": "duplicate-submittal-id-is-refused-in-words",
+          "pass": true,
+          "message": "Submittal 2: SUB-1 is listed more than once."
+        },
+        {
+          "id": "duplicate-removed-result-is-back",
+          "pass": true
+        },
+        {
+          "id": "huge-due-date-in-1900-counts-whole-days",
+          "pass": false,
+          "expectRed": true,
+          "words": "Submittal SUB-1 had its review due on 1900-01-01 and is still in review, 46313 days overdue.",
+          "error": "expected 46313 days: Submittal register Where each submittal stands as of 2026-10-20 Submittal Submissions Status SUB-1 3 In review No issues reported by this check. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered."
+        },
+        {
+          "id": "huge-title-of-2000-characters-is-kept",
+          "pass": true
+        },
+        {
+          "id": "huge-title-of-2001-characters-is-refused-and-the-worksheet-locks",
+          "pass": true,
+          "message": "[ { \"origin\": \"string\", \"code\": \"too_big\", \"maximum\": 2000, \"inclusive\": true, \"path\": [ \"submittals\", 0, \"title\" ], \"message\": \"Too big: expected string to have <=2000 characters\" } ] Download unsaved inputs"
+        },
+        {
+          "id": "final-reload-last-good-draft-persists",
+          "pass": true
+        },
+        {
+          "id": "final-reload-huge-overdue-words",
+          "pass": false,
+          "expectRed": true,
+          "words": "Submittal SUB-1 had its review due on 1900-01-01 and is still in review, 46313 days overdue.",
+          "error": "Submittal register Where each submittal stands as of 2026-10-20 Submittal Submissions Status SUB-1 3 In review No issues reported by this check. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered."
+        },
+        {
+          "id": "package-review-names-industry-drafts",
+          "pass": true,
+          "contents": [
+            "Job, document workspaces, measurements and evidence",
+            "BOM and review state",
+            "Component inventory",
+            "Industry drafts"
+          ]
+        },
+        {
+          "id": "restore-1-same-project-id",
+          "pass": true
+        },
+        {
+          "id": "restore-1-stored-draft-equals-the-senders",
+          "pass": true
+        },
+        {
+          "id": "restore-1-every-field-is-the-same",
+          "pass": true
+        },
+        {
+          "id": "restore-1-result-in-review-three-submissions",
+          "pass": true
+        },
+        {
+          "id": "restore-1-result-overdue-3-days",
+          "pass": false,
+          "expectRed": true,
+          "words": "Submittal SUB-1 had its review due on 2026-10-17 and is still in review, 3 days overdue.",
+          "error": "Submittal register Where each submittal stands as of 2026-10-20 Submittal Submissions Status SUB-1 3 In review No issues reported by this check. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered."
+        },
+        {
+          "id": "restore-2-same-project-id",
+          "pass": true
+        },
+        {
+          "id": "restore-2-stored-draft-equals-the-senders",
+          "pass": true
+        },
+        {
+          "id": "restore-2-every-field-is-the-same",
+          "pass": true
+        },
+        {
+          "id": "restore-2-result-in-review-three-submissions",
+          "pass": true
+        },
+        {
+          "id": "restore-2-result-overdue-3-days",
+          "pass": false,
+          "expectRed": true,
+          "words": "Submittal SUB-1 had its review due on 2026-10-17 and is still in review, 3 days overdue.",
+          "error": "Submittal register Where each submittal stands as of 2026-10-20 Submittal Submissions Status SUB-1 3 In review No issues reported by this check. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered."
+        },
+        {
+          "id": "import-twice-no-doubled-history",
+          "pass": true
+        },
+        {
+          "id": "recipient-library-keeps-own-project",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/tablet-834x1112/06-result-overdue.png",
+          "label": "Result as of 2026-10-20: SUB-1, 3 submissions, In review, and the overdue sentence",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 88511,
+          "sha256": "b8414b166d47f19fb0d0c00e296b11fb45ad1443b8cad7fe2c8ff59d360f013f"
+        },
+        {
+          "file": "runs-red/tablet-834x1112/08-after-reload-result.png",
+          "label": "After a reload: the same result and the same overdue sentence",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 88511,
+          "sha256": "b8414b166d47f19fb0d0c00e296b11fb45ad1443b8cad7fe2c8ff59d360f013f"
+        },
+        {
+          "file": "runs-red/tablet-834x1112/14-restored-result.png",
+          "label": "restore-1: the result and the overdue sentence",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 88511,
+          "sha256": "b8414b166d47f19fb0d0c00e296b11fb45ad1443b8cad7fe2c8ff59d360f013f"
+        }
+      ],
+      "found": {
+        "projectId": "job-4fdb6185-3c31-4629-ab41-3f5d68501c33",
+        "package": {
+          "file": "F-03 route and history package.xray-backup.json",
+          "bytes": 4286,
+          "sha256": "e3caf1d81e7c7b711e47630da7654798748d72caf26aab3db717b2f23073ae95"
+        },
+        "hugeRefusal": "[ { \"origin\": \"string\", \"code\": \"too_big\", \"maximum\": 2000, \"inclusive\": true, \"path\": [ \"submittals\", 0, \"title\" ], \"message\": \"Too big: expected string to have <=2000 characters\" } ] Download unsaved inputs",
+        "recipientOwnProjectBeforeRestore": "job-5cef7e5a-5b86-482f-bee7-79f7151a2c31",
+        "contents-first": [
+          "Job, document workspaces, measurements and evidence",
+          "BOM and review state",
+          "Component inventory",
+          "Industry drafts"
+        ],
+        "contents-second": [
+          "Job, document workspaces, measurements and evidence",
+          "BOM and review state",
+          "Component inventory",
+          "Industry drafts"
+        ]
+      }
+    }
+  ],
+  "browserErrors": [],
+  "result": "RED-AS-EXPECTED",
+  "browser": {
+    "channel": "chrome",
+    "headless": true,
+    "version": "155.0.8059.82"
+  },
+  "summary": {
+    "checksPerRun": {
+      "desktop-1280x800": {
+        "total": 38,
+        "passed": 30,
+        "failed": 8
+      },
+      "tablet-834x1112": {
+        "total": 38,
+        "passed": 30,
+        "failed": 8
+      }
+    },
+    "failedChecks": [
+      {
+        "run": "desktop-1280x800",
+        "id": "result-overdue-3-days",
+        "expectRed": true,
+        "error": "Submittal register Where each submittal stands as of 2026-10-20 Submittal Submissions Status SUB-1 3 In review No issues reported by this check. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered."
+      },
+      {
+        "run": "desktop-1280x800",
+        "id": "reload-result-overdue-3-days",
+        "expectRed": true,
+        "error": "Submittal register Where each submittal stands as of 2026-10-20 Submittal Submissions Status SUB-1 3 In review No issues reported by this check. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered."
+      },
+      {
+        "run": "desktop-1280x800",
+        "id": "boundary-one-day-after-due-reads-1-day-singular",
+        "expectRed": true,
+        "error": "Submittal register Where each submittal stands as of 2026-10-18 Submittal Submissions Status SUB-1 3 In review No issues reported by this check. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered."
+      },
+      {
+        "run": "desktop-1280x800",
+        "id": "route-third-reviewer-is-overdue-again",
+        "expectRed": true,
+        "error": "Submittal register Where each submittal stands as of 2026-10-20 Submittal Submissions Status SUB-1 3 In review No issues reported by this check. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered."
+      },
+      {
+        "run": "desktop-1280x800",
+        "id": "huge-due-date-in-1900-counts-whole-days",
+        "expectRed": true,
+        "error": "expected 46313 days: Submittal register Where each submittal stands as of 2026-10-20 Submittal Submissions Status SUB-1 3 In review No issues reported by this check. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered."
+      },
+      {
+        "run": "desktop-1280x800",
+        "id": "final-reload-huge-overdue-words",
+        "expectRed": true,
+        "error": "Submittal register Where each submittal stands as of 2026-10-20 Submittal Submissions Status SUB-1 3 In review No issues reported by this check. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered."
+      },
+      {
+        "run": "desktop-1280x800",
+        "id": "restore-1-result-overdue-3-days",
+        "expectRed": true,
+        "error": "Submittal register Where each submittal stands as of 2026-10-20 Submittal Submissions Status SUB-1 3 In review No issues reported by this check. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered."
+      },
+      {
+        "run": "desktop-1280x800",
+        "id": "restore-2-result-overdue-3-days",
+        "expectRed": true,
+        "error": "Submittal register Where each submittal stands as of 2026-10-20 Submittal Submissions Status SUB-1 3 In review No issues reported by this check. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered."
+      },
+      {
+        "run": "tablet-834x1112",
+        "id": "result-overdue-3-days",
+        "expectRed": true,
+        "error": "Submittal register Where each submittal stands as of 2026-10-20 Submittal Submissions Status SUB-1 3 In review No issues reported by this check. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered."
+      },
+      {
+        "run": "tablet-834x1112",
+        "id": "reload-result-overdue-3-days",
+        "expectRed": true,
+        "error": "Submittal register Where each submittal stands as of 2026-10-20 Submittal Submissions Status SUB-1 3 In review No issues reported by this check. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered."
+      },
+      {
+        "run": "tablet-834x1112",
+        "id": "boundary-one-day-after-due-reads-1-day-singular",
+        "expectRed": true,
+        "error": "Submittal register Where each submittal stands as of 2026-10-18 Submittal Submissions Status SUB-1 3 In review No issues reported by this check. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered."
+      },
+      {
+        "run": "tablet-834x1112",
+        "id": "route-third-reviewer-is-overdue-again",
+        "expectRed": true,
+        "error": "Submittal register Where each submittal stands as of 2026-10-20 Submittal Submissions Status SUB-1 3 In review No issues reported by this check. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered."
+      },
+      {
+        "run": "tablet-834x1112",
+        "id": "huge-due-date-in-1900-counts-whole-days",
+        "expectRed": true,
+        "error": "expected 46313 days: Submittal register Where each submittal stands as of 2026-10-20 Submittal Submissions Status SUB-1 3 In review No issues reported by this check. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered."
+      },
+      {
+        "run": "tablet-834x1112",
+        "id": "final-reload-huge-overdue-words",
+        "expectRed": true,
+        "error": "Submittal register Where each submittal stands as of 2026-10-20 Submittal Submissions Status SUB-1 3 In review No issues reported by this check. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered."
+      },
+      {
+        "run": "tablet-834x1112",
+        "id": "restore-1-result-overdue-3-days",
+        "expectRed": true,
+        "error": "Submittal register Where each submittal stands as of 2026-10-20 Submittal Submissions Status SUB-1 3 In review No issues reported by this check. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered."
+      },
+      {
+        "run": "tablet-834x1112",
+        "id": "restore-2-result-overdue-3-days",
+        "expectRed": true,
+        "error": "Submittal register Where each submittal stands as of 2026-10-20 Submittal Submissions Status SUB-1 3 In review No issues reported by this check. A submission linked to a project file is compared by that file's own fingerprint, so an unchanged file resubmitted is found from the files themselves. Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered."
+      }
+    ],
+    "fatal": [],
+    "screenshots": 6
+  },
+  "completedAt": "2026-11-03T15:22:00.480Z",
+  "redAsExpected": true,
+  "browserErrorCount": 0
+}

@@ -1,0 +1,823 @@
+{
+  "schema": "xray.field.f03-route-due-history/v1",
+  "mode": "green",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "startedAt": "2026-11-03T15:16:03.916Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "428939709a10015d61464bc516c6f888e0e72f93",
+    "subject": "docs(countdown): refresh after wave 54 # checkpoint: wave54-countdown",
+    "changes": ""
+  },
+  "fixture": {
+    "asOf": "2026-10-20",
+    "submittal": {
+      "id": "SUB-1",
+      "title": "Window shop drawings",
+      "route": "Architect, Engineer",
+      "due": "2026-10-17"
+    },
+    "submissions": [
+      {
+        "rev": "0",
+        "on": "2026-10-01",
+        "fp": "1cc177229558c30d89c40f06d90710354d415fcaa7d03ecf74d3e8ffce5b7fb8"
+      },
+      {
+        "rev": "1",
+        "on": "2026-10-08",
+        "fp": "e2807f6170640ca05928708e926c2b6093fdf099f8e3b568082971c5e5ebd8bf"
+      },
+      {
+        "rev": "2",
+        "on": "2026-10-14",
+        "fp": "0af88ca751bdcf11cf9cd9eb98c227e8faba5bcc96eeb37cae989cac5b4cbf77"
+      }
+    ],
+    "reviews": [
+      {
+        "rev": "0",
+        "who": "Architect",
+        "on": "2026-10-03",
+        "outcome": "revise-and-resubmit"
+      },
+      {
+        "rev": "1",
+        "who": "Architect",
+        "on": "2026-10-09",
+        "outcome": "approved-as-noted"
+      },
+      {
+        "rev": "1",
+        "who": "Engineer",
+        "on": "2026-10-10",
+        "outcome": "rejected"
+      },
+      {
+        "rev": "2",
+        "who": "Architect",
+        "on": "2026-10-15",
+        "outcome": "approved"
+      }
+    ],
+    "note": "synthetic values typed through the screen; fingerprints are SHA-256 of fixed synthetic strings"
+  },
+  "input": "Playwright locator clicks (trusted mouse events), typing and native select choice; installed Chrome, headless, a fresh browser context per profile; the backup package is a real download.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "empty-worksheet-says-nothing-entered",
+          "pass": true
+        },
+        {
+          "id": "result-in-review-three-submissions",
+          "pass": true,
+          "row": "SUB-1 3 In review"
+        },
+        {
+          "id": "result-overdue-3-days",
+          "pass": true,
+          "expectRed": true,
+          "words": "Submittal SUB-1 had its review due on 2026-10-17 and is still in review, 3 days overdue."
+        },
+        {
+          "id": "result-no-issue-but-the-overdue-one-history-is-clean",
+          "pass": true,
+          "issues": [
+            "Submittal SUB-1 had its review due on 2026-10-17 and is still in review, 3 days overdue."
+          ]
+        },
+        {
+          "id": "stored-draft-holds-route-due-history",
+          "pass": true
+        },
+        {
+          "id": "reload-every-field-is-the-same",
+          "pass": true
+        },
+        {
+          "id": "reload-result-in-review",
+          "pass": true
+        },
+        {
+          "id": "reload-result-overdue-3-days",
+          "pass": true,
+          "expectRed": true,
+          "words": "Submittal SUB-1 had its review due on 2026-10-17 and is still in review, 3 days overdue."
+        },
+        {
+          "id": "reload-stored-draft-unchanged",
+          "pass": true
+        },
+        {
+          "id": "package-file-holds-the-construction-draft",
+          "pass": true
+        },
+        {
+          "id": "boundary-as-of-equals-due-is-not-overdue",
+          "pass": true
+        },
+        {
+          "id": "boundary-one-day-after-due-reads-1-day-singular",
+          "pass": true,
+          "expectRed": true,
+          "words": "Submittal SUB-1 had its review due on 2026-10-17 and is still in review, 1 day overdue."
+        },
+        {
+          "id": "empty-due-date-is-optional-no-overdue",
+          "pass": true
+        },
+        {
+          "id": "route-both-reviewers-approved-reads-approved",
+          "pass": true
+        },
+        {
+          "id": "route-third-reviewer-keeps-it-in-review",
+          "pass": true
+        },
+        {
+          "id": "route-third-reviewer-is-overdue-again",
+          "pass": true,
+          "expectRed": true,
+          "words": "Submittal SUB-1 had its review due on 2026-10-17 and is still in review, 3 days overdue."
+        },
+        {
+          "id": "route-order-reversed-reports-out-of-order",
+          "pass": true
+        },
+        {
+          "id": "route-restored-and-review-removed-back-to-overdue-state",
+          "pass": true
+        },
+        {
+          "id": "duplicate-submittal-id-is-refused-in-words",
+          "pass": true,
+          "message": "Submittal 2: SUB-1 is listed more than once."
+        },
+        {
+          "id": "duplicate-removed-result-is-back",
+          "pass": true
+        },
+        {
+          "id": "huge-due-date-in-1900-counts-whole-days",
+          "pass": true,
+          "expectRed": true,
+          "words": "Submittal SUB-1 had its review due on 1900-01-01 and is still in review, 46313 days overdue.",
+          "hugeDays": 46313
+        },
+        {
+          "id": "huge-title-of-2000-characters-is-kept",
+          "pass": true
+        },
+        {
+          "id": "huge-title-of-2001-characters-is-refused-and-the-worksheet-locks",
+          "pass": true,
+          "message": "[ { \"origin\": \"string\", \"code\": \"too_big\", \"maximum\": 2000, \"inclusive\": true, \"path\": [ \"submittals\", 0, \"title\" ], \"message\": \"Too big: expected string to have <=2000 characters\" } ] Download unsaved inputs"
+        },
+        {
+          "id": "final-reload-last-good-draft-persists",
+          "pass": true
+        },
+        {
+          "id": "final-reload-huge-overdue-words",
+          "pass": true,
+          "expectRed": true,
+          "words": "Submittal SUB-1 had its review due on 1900-01-01 and is still in review, 46313 days overdue."
+        },
+        {
+          "id": "package-review-names-industry-drafts",
+          "pass": true,
+          "contents": [
+            "Job, document workspaces, measurements and evidence",
+            "BOM and review state",
+            "Component inventory",
+            "Industry drafts"
+          ]
+        },
+        {
+          "id": "restore-1-same-project-id",
+          "pass": true
+        },
+        {
+          "id": "restore-1-stored-draft-equals-the-senders",
+          "pass": true
+        },
+        {
+          "id": "restore-1-every-field-is-the-same",
+          "pass": true
+        },
+        {
+          "id": "restore-1-result-in-review-three-submissions",
+          "pass": true
+        },
+        {
+          "id": "restore-1-result-overdue-3-days",
+          "pass": true,
+          "expectRed": true,
+          "words": "Submittal SUB-1 had its review due on 2026-10-17 and is still in review, 3 days overdue."
+        },
+        {
+          "id": "restore-2-same-project-id",
+          "pass": true
+        },
+        {
+          "id": "restore-2-stored-draft-equals-the-senders",
+          "pass": true
+        },
+        {
+          "id": "restore-2-every-field-is-the-same",
+          "pass": true
+        },
+        {
+          "id": "restore-2-result-in-review-three-submissions",
+          "pass": true
+        },
+        {
+          "id": "restore-2-result-overdue-3-days",
+          "pass": true,
+          "expectRed": true,
+          "words": "Submittal SUB-1 had its review due on 2026-10-17 and is still in review, 3 days overdue."
+        },
+        {
+          "id": "import-twice-no-doubled-history",
+          "pass": true
+        },
+        {
+          "id": "recipient-library-keeps-own-project",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-route-and-due-date.png",
+          "label": "Submittal 1 as typed: review route Architect, Engineer and review due date 2026-10-17",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 120754,
+          "sha256": "f5f6b4e0ef15806c0341642b3d3a7f9bc0cc05b07e397f7690d05237d1c0cc72"
+        },
+        {
+          "file": "runs/desktop-1280x800/02-submissions-1-and-2.png",
+          "label": "Submissions 1 and 2 (revisions 0 and 1), each with its own fingerprint",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 118551,
+          "sha256": "bc2eb9b36ac5ca7e179cbabb67000d914185003623f6c2292b5c637a7d6e5062"
+        },
+        {
+          "file": "runs/desktop-1280x800/03-submission-3.png",
+          "label": "Submission 3 (revision 2) with its own fingerprint",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 112202,
+          "sha256": "0fab6b2a2b19d75f3a8e799eb3405152c402288d34ed57caea9b7a33ed535347"
+        },
+        {
+          "file": "runs/desktop-1280x800/04-reviews-1-and-2.png",
+          "label": "Reviews 1 and 2: revision 0 revise and resubmit by the Architect; revision 1 approved as noted by the Architect",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 108304,
+          "sha256": "2080260538f21935000c0e22db15831048948946259be2b400acf66d51515028"
+        },
+        {
+          "file": "runs/desktop-1280x800/05-reviews-3-and-4.png",
+          "label": "Reviews 3 and 4: revision 1 rejected by the Engineer; revision 2 approved by the Architect",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 107804,
+          "sha256": "f4aee8fef21f1c8379cf055c63383f9abc1b2b1571759692438cd350e73b2d38"
+        },
+        {
+          "file": "runs/desktop-1280x800/06-result-overdue.png",
+          "label": "Result as of 2026-10-20: SUB-1, 3 submissions, In review, and the overdue sentence",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 136322,
+          "sha256": "356d9fa3ebeb3ac4210df39569341bdd7619d18553db89559b67836b8837df04"
+        },
+        {
+          "file": "runs/desktop-1280x800/07-after-reload-form.png",
+          "label": "After a reload: Submittal 1 still holds the route and the due date",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 120754,
+          "sha256": "f5f6b4e0ef15806c0341642b3d3a7f9bc0cc05b07e397f7690d05237d1c0cc72"
+        },
+        {
+          "file": "runs/desktop-1280x800/08-after-reload-result.png",
+          "label": "After a reload: the same result and the same overdue sentence",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 136322,
+          "sha256": "356d9fa3ebeb3ac4210df39569341bdd7619d18553db89559b67836b8837df04"
+        },
+        {
+          "file": "runs/desktop-1280x800/09-backup-saved-and-downloaded.png",
+          "label": "Backups: the project backup saved, verified and downloaded as a package",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 110969,
+          "sha256": "2f5aa35c0256bcf2beb7d4986a7abc624d1aab7ba1c4c0c503f14c6a0f76c9ec"
+        },
+        {
+          "file": "runs/desktop-1280x800/10-route-both-approved.png",
+          "label": "Engineer approves revision 2: Approved by every reviewer, and the due date no longer matters",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 134662,
+          "sha256": "b0384b342e9a6351b6a5c026c5b6fdadb95777b452ff1c429f2447e8d3ebae91"
+        },
+        {
+          "file": "runs/desktop-1280x800/11-route-order-reversed.png",
+          "label": "Route reversed to Engineer, Architect: the reviews are reported out of the route order",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 139027,
+          "sha256": "2ab4b45f0fd0cb5b61f60192fb868142c2cdbd11a4b823106bc72a8988701162"
+        },
+        {
+          "file": "runs/desktop-1280x800/12-huge-title-refused.png",
+          "label": "A 2001-character title: the draft is refused, the worksheet is locked and the message says what went wrong",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 136136,
+          "sha256": "467e062eeeda475dd26d74094307e37fca0f35a322950f75cc30ef7a3ab2b355"
+        },
+        {
+          "file": "runs/desktop-1280x800/13-restored-form.png",
+          "label": "restore-1: Submittal 1 holds the route and due date",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 120754,
+          "sha256": "f5f6b4e0ef15806c0341642b3d3a7f9bc0cc05b07e397f7690d05237d1c0cc72"
+        },
+        {
+          "file": "runs/desktop-1280x800/14-restored-result.png",
+          "label": "restore-1: the result and the overdue sentence",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 136322,
+          "sha256": "356d9fa3ebeb3ac4210df39569341bdd7619d18553db89559b67836b8837df04"
+        },
+        {
+          "file": "runs/desktop-1280x800/15-restored-again-result.png",
+          "label": "restore-2: the result and the overdue sentence",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 136322,
+          "sha256": "356d9fa3ebeb3ac4210df39569341bdd7619d18553db89559b67836b8837df04"
+        }
+      ],
+      "found": {
+        "projectId": "job-4344557c-5804-482d-85a5-b4dfba90230d",
+        "package": {
+          "file": "F-03 route and history package.xray-backup.json",
+          "bytes": 4286,
+          "sha256": "60f01c767d23ecfd81e3f0864304ae0e96ef54fea7d75e99d990868e891a0082"
+        },
+        "hugeRefusal": "[ { \"origin\": \"string\", \"code\": \"too_big\", \"maximum\": 2000, \"inclusive\": true, \"path\": [ \"submittals\", 0, \"title\" ], \"message\": \"Too big: expected string to have <=2000 characters\" } ] Download unsaved inputs",
+        "recipientOwnProjectBeforeRestore": "job-929b1908-3e61-4023-9450-4461a64fd767",
+        "contents-first": [
+          "Job, document workspaces, measurements and evidence",
+          "BOM and review state",
+          "Component inventory",
+          "Industry drafts"
+        ],
+        "contents-second": [
+          "Job, document workspaces, measurements and evidence",
+          "BOM and review state",
+          "Component inventory",
+          "Industry drafts"
+        ]
+      }
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "empty-worksheet-says-nothing-entered",
+          "pass": true
+        },
+        {
+          "id": "result-in-review-three-submissions",
+          "pass": true,
+          "row": "SUB-1 3 In review"
+        },
+        {
+          "id": "result-overdue-3-days",
+          "pass": true,
+          "expectRed": true,
+          "words": "Submittal SUB-1 had its review due on 2026-10-17 and is still in review, 3 days overdue."
+        },
+        {
+          "id": "result-no-issue-but-the-overdue-one-history-is-clean",
+          "pass": true,
+          "issues": [
+            "Submittal SUB-1 had its review due on 2026-10-17 and is still in review, 3 days overdue."
+          ]
+        },
+        {
+          "id": "stored-draft-holds-route-due-history",
+          "pass": true
+        },
+        {
+          "id": "reload-every-field-is-the-same",
+          "pass": true
+        },
+        {
+          "id": "reload-result-in-review",
+          "pass": true
+        },
+        {
+          "id": "reload-result-overdue-3-days",
+          "pass": true,
+          "expectRed": true,
+          "words": "Submittal SUB-1 had its review due on 2026-10-17 and is still in review, 3 days overdue."
+        },
+        {
+          "id": "reload-stored-draft-unchanged",
+          "pass": true
+        },
+        {
+          "id": "package-file-holds-the-construction-draft",
+          "pass": true
+        },
+        {
+          "id": "boundary-as-of-equals-due-is-not-overdue",
+          "pass": true
+        },
+        {
+          "id": "boundary-one-day-after-due-reads-1-day-singular",
+          "pass": true,
+          "expectRed": true,
+          "words": "Submittal SUB-1 had its review due on 2026-10-17 and is still in review, 1 day overdue."
+        },
+        {
+          "id": "empty-due-date-is-optional-no-overdue",
+          "pass": true
+        },
+        {
+          "id": "route-both-reviewers-approved-reads-approved",
+          "pass": true
+        },
+        {
+          "id": "route-third-reviewer-keeps-it-in-review",
+          "pass": true
+        },
+        {
+          "id": "route-third-reviewer-is-overdue-again",
+          "pass": true,
+          "expectRed": true,
+          "words": "Submittal SUB-1 had its review due on 2026-10-17 and is still in review, 3 days overdue."
+        },
+        {
+          "id": "route-order-reversed-reports-out-of-order",
+          "pass": true
+        },
+        {
+          "id": "route-restored-and-review-removed-back-to-overdue-state",
+          "pass": true
+        },
+        {
+          "id": "duplicate-submittal-id-is-refused-in-words",
+          "pass": true,
+          "message": "Submittal 2: SUB-1 is listed more than once."
+        },
+        {
+          "id": "duplicate-removed-result-is-back",
+          "pass": true
+        },
+        {
+          "id": "huge-due-date-in-1900-counts-whole-days",
+          "pass": true,
+          "expectRed": true,
+          "words": "Submittal SUB-1 had its review due on 1900-01-01 and is still in review, 46313 days overdue.",
+          "hugeDays": 46313
+        },
+        {
+          "id": "huge-title-of-2000-characters-is-kept",
+          "pass": true
+        },
+        {
+          "id": "huge-title-of-2001-characters-is-refused-and-the-worksheet-locks",
+          "pass": true,
+          "message": "[ { \"origin\": \"string\", \"code\": \"too_big\", \"maximum\": 2000, \"inclusive\": true, \"path\": [ \"submittals\", 0, \"title\" ], \"message\": \"Too big: expected string to have <=2000 characters\" } ] Download unsaved inputs"
+        },
+        {
+          "id": "final-reload-last-good-draft-persists",
+          "pass": true
+        },
+        {
+          "id": "final-reload-huge-overdue-words",
+          "pass": true,
+          "expectRed": true,
+          "words": "Submittal SUB-1 had its review due on 1900-01-01 and is still in review, 46313 days overdue."
+        },
+        {
+          "id": "package-review-names-industry-drafts",
+          "pass": true,
+          "contents": [
+            "Job, document workspaces, measurements and evidence",
+            "BOM and review state",
+            "Component inventory",
+            "Industry drafts"
+          ]
+        },
+        {
+          "id": "restore-1-same-project-id",
+          "pass": true
+        },
+        {
+          "id": "restore-1-stored-draft-equals-the-senders",
+          "pass": true
+        },
+        {
+          "id": "restore-1-every-field-is-the-same",
+          "pass": true
+        },
+        {
+          "id": "restore-1-result-in-review-three-submissions",
+          "pass": true
+        },
+        {
+          "id": "restore-1-result-overdue-3-days",
+          "pass": true,
+          "expectRed": true,
+          "words": "Submittal SUB-1 had its review due on 2026-10-17 and is still in review, 3 days overdue."
+        },
+        {
+          "id": "restore-2-same-project-id",
+          "pass": true
+        },
+        {
+          "id": "restore-2-stored-draft-equals-the-senders",
+          "pass": true
+        },
+        {
+          "id": "restore-2-every-field-is-the-same",
+          "pass": true
+        },
+        {
+          "id": "restore-2-result-in-review-three-submissions",
+          "pass": true
+        },
+        {
+          "id": "restore-2-result-overdue-3-days",
+          "pass": true,
+          "expectRed": true,
+          "words": "Submittal SUB-1 had its review due on 2026-10-17 and is still in review, 3 days overdue."
+        },
+        {
+          "id": "import-twice-no-doubled-history",
+          "pass": true
+        },
+        {
+          "id": "recipient-library-keeps-own-project",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-route-and-due-date.png",
+          "label": "Submittal 1 as typed: review route Architect, Engineer and review due date 2026-10-17",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 73515,
+          "sha256": "ecc1c93c1e2b1d94ee599b221ae9ca18836ce5b724b0244addefe32a8a1103a5"
+        },
+        {
+          "file": "runs/tablet-834x1112/02-submissions-1-and-2.png",
+          "label": "Submissions 1 and 2 (revisions 0 and 1), each with its own fingerprint",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 67988,
+          "sha256": "a5f800c290440e18caf5656c0a05bb9bb861e8cc96b250c44b1cc33a2c21f824"
+        },
+        {
+          "file": "runs/tablet-834x1112/03-submission-3.png",
+          "label": "Submission 3 (revision 2) with its own fingerprint",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 61053,
+          "sha256": "f92d849e7443d23f74ca5b1d5d8e8e7a16f226bf895a36afeb1d6eb60f153db8"
+        },
+        {
+          "file": "runs/tablet-834x1112/04-reviews-1-and-2.png",
+          "label": "Reviews 1 and 2: revision 0 revise and resubmit by the Architect; revision 1 approved as noted by the Architect",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 54947,
+          "sha256": "9be17665fdcb613600ed62043a8fa68b02b6734fd8c4a96694050aab2b321453"
+        },
+        {
+          "file": "runs/tablet-834x1112/05-reviews-3-and-4.png",
+          "label": "Reviews 3 and 4: revision 1 rejected by the Engineer; revision 2 approved by the Architect",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 54495,
+          "sha256": "0a8b9eee44e3299a3e0cc42beea5a386283e9eaf2e1ab3d9fe0f81f6fae10454"
+        },
+        {
+          "file": "runs/tablet-834x1112/06-result-overdue.png",
+          "label": "Result as of 2026-10-20: SUB-1, 3 submissions, In review, and the overdue sentence",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 91044,
+          "sha256": "40eb1f6324f2b7d38146b287dec592f6f49640a5ec9efa98fdf5d8bfc36ce0ff"
+        },
+        {
+          "file": "runs/tablet-834x1112/07-after-reload-form.png",
+          "label": "After a reload: Submittal 1 still holds the route and the due date",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 73515,
+          "sha256": "ecc1c93c1e2b1d94ee599b221ae9ca18836ce5b724b0244addefe32a8a1103a5"
+        },
+        {
+          "file": "runs/tablet-834x1112/08-after-reload-result.png",
+          "label": "After a reload: the same result and the same overdue sentence",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 91044,
+          "sha256": "40eb1f6324f2b7d38146b287dec592f6f49640a5ec9efa98fdf5d8bfc36ce0ff"
+        },
+        {
+          "file": "runs/tablet-834x1112/09-backup-saved-and-downloaded.png",
+          "label": "Backups: the project backup saved, verified and downloaded as a package",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 90531,
+          "sha256": "f951a9f165332e627464c75768a827407a6c7ee1e52d4a3536dfd47041323706"
+        },
+        {
+          "file": "runs/tablet-834x1112/10-route-both-approved.png",
+          "label": "Engineer approves revision 2: Approved by every reviewer, and the due date no longer matters",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 89307,
+          "sha256": "dff436916accc26f354b64113a169969ad9d845fd12a2b35363bf386b91b094b"
+        },
+        {
+          "file": "runs/tablet-834x1112/11-route-order-reversed.png",
+          "label": "Route reversed to Engineer, Architect: the reviews are reported out of the route order",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 93537,
+          "sha256": "104a2968258db45bbc7325d1c650b569bb706267cfc6d47f39d776e9856a9b29"
+        },
+        {
+          "file": "runs/tablet-834x1112/12-huge-title-refused.png",
+          "label": "A 2001-character title: the draft is refused, the worksheet is locked and the message says what went wrong",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 97466,
+          "sha256": "540abfffc6bd692c19c4c8bc005c6db59172718314b24d500d1bf530c3d1bbbb"
+        },
+        {
+          "file": "runs/tablet-834x1112/13-restored-form.png",
+          "label": "restore-1: Submittal 1 holds the route and due date",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 73515,
+          "sha256": "ecc1c93c1e2b1d94ee599b221ae9ca18836ce5b724b0244addefe32a8a1103a5"
+        },
+        {
+          "file": "runs/tablet-834x1112/14-restored-result.png",
+          "label": "restore-1: the result and the overdue sentence",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 91044,
+          "sha256": "40eb1f6324f2b7d38146b287dec592f6f49640a5ec9efa98fdf5d8bfc36ce0ff"
+        },
+        {
+          "file": "runs/tablet-834x1112/15-restored-again-result.png",
+          "label": "restore-2: the result and the overdue sentence",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 91044,
+          "sha256": "40eb1f6324f2b7d38146b287dec592f6f49640a5ec9efa98fdf5d8bfc36ce0ff"
+        }
+      ],
+      "found": {
+        "projectId": "job-b4441f9f-e9b3-40a1-80e6-88960028c945",
+        "package": {
+          "file": "F-03 route and history package.xray-backup.json",
+          "bytes": 4286,
+          "sha256": "1698db0206d7759e686e791d1905d0bbcf8b99516baf9283391d9e1fc14ccea2"
+        },
+        "hugeRefusal": "[ { \"origin\": \"string\", \"code\": \"too_big\", \"maximum\": 2000, \"inclusive\": true, \"path\": [ \"submittals\", 0, \"title\" ], \"message\": \"Too big: expected string to have <=2000 characters\" } ] Download unsaved inputs",
+        "recipientOwnProjectBeforeRestore": "job-e554b7f2-1b32-4d46-9568-719066ae0b0f",
+        "contents-first": [
+          "Job, document workspaces, measurements and evidence",
+          "BOM and review state",
+          "Component inventory",
+          "Industry drafts"
+        ],
+        "contents-second": [
+          "Job, document workspaces, measurements and evidence",
+          "BOM and review state",
+          "Component inventory",
+          "Industry drafts"
+        ]
+      }
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "browser": {
+    "channel": "chrome",
+    "headless": true,
+    "version": "155.0.8059.82"
+  },
+  "summary": {
+    "checksPerRun": {
+      "desktop-1280x800": {
+        "total": 38,
+        "passed": 38,
+        "failed": 0
+      },
+      "tablet-834x1112": {
+        "total": 38,
+        "passed": 38,
+        "failed": 0
+      }
+    },
+    "failedChecks": [],
+    "fatal": [],
+    "screenshots": 30
+  },
+  "completedAt": "2026-11-03T15:17:59.789Z",
+  "browserErrorCount": 0
+}
