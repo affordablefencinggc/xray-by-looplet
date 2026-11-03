@@ -43,6 +43,38 @@ test("battery usable energy is nominal times the supplied usable fraction", () =
   assert.throws(() => checkEnergySystemDraft(input({ batteries: [{ batteryId: "B1", nominalCapacityKwh: op(10), usableFraction: op(1.2) }] })));
 });
 
+test("a sourced zero usable fraction and zero simultaneity produce zero, not a validation error", () => {
+  const result = checkEnergySystemDraft(input({
+    batteries: [{ batteryId: "B1", nominalCapacityKwh: op(10), usableFraction: op(0) }],
+    chargers: [{ chargerId: "EV1", ratedKw: op(7.4) }],
+    chargerSupplyKw: op(10),
+    chargerSimultaneity: op(0),
+  }));
+  assert.equal(result.batteries[0].usableKwh, 0);
+  assert.equal(result.chargerLoadKw, 0);
+  assert.deepEqual(result.issues, []);
+});
+
+test("positive energy inputs that underflow to zero are refused", () => {
+  assert.throws(
+    () => checkEnergySystemDraft(input({
+      inverters: [],
+      strings: [],
+      batteries: [{ batteryId: "B1", nominalCapacityKwh: op(1e-200), usableFraction: op(1e-200) }],
+    })),
+    /Energy system: Battery B1 usable energy exceeds the supported calculation range\./,
+  );
+  assert.throws(
+    () => checkEnergySystemDraft(input({
+      inverters: [],
+      strings: [],
+      chargers: [{ chargerId: "EV1", ratedKw: op(1e-200) }],
+      chargerSimultaneity: op(1e-200),
+    })),
+    /Energy system: charger load exceeds the supported calculation range\./,
+  );
+});
+
 test("charger load is rating times the supplied simultaneity; no simultaneity leaves it unknown, never full rating or zero", () => {
   const chargers = [{ chargerId: "EV1", ratedKw: op(7.4) }, { chargerId: "EV2", ratedKw: op(7.4) }];
   const unknown = checkEnergySystemDraft(input({ chargers, chargerSupplyKw: op(10) }));
