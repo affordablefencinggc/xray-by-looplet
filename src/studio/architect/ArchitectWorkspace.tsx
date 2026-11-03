@@ -67,6 +67,7 @@ import { combineSelection, describeSelection, entityLabel, rectOf, selectInRect 
 import { anchorAt, dimensionsFollowing } from "./dimensionAnchors.ts";
 import { describeDesignError } from "./designProblems.ts";
 import { DEFAULT_LAYER_ID, currentLayerOf, hiddenIds, placeOnCurrentLayer } from "./drawingLayers.ts";
+import { checkNoteDraft, noteToolHint, placeNoteFromClicks, type NoteDraft } from "./noteTool.ts";
 import { addPolyline, addSpline, snapSource } from "./draftingCurves.ts";
 import { LayerPanel } from "./LayerPanel";
 import { CoordinatesPanel } from "./CoordinatesPanel";
@@ -113,6 +114,7 @@ type Tool =
   | "spline"
   | "dimension"
   | "freedim"
+  | "note"
   | "room"
   | "section"
   | "grid";
@@ -129,6 +131,7 @@ const toolNames: Record<Tool, string> = {
   spline: "Spline",
   dimension: "Dimension",
   freedim: "Free dimension",
+  note: "Note",
   room: "Room tag",
   section: "Section",
   grid: "Grid",
@@ -185,6 +188,8 @@ export function ArchitectWorkspace() {
     [ready, setReady] = useState(false),
     [tool, setTool] = useState<Tool>("select"),
     [selection, setSelection] = useState<string[]>([]),
+    // C-12 (c): the words and letter height typed in the Notes panel, which the Note tool places with a click.
+    [noteDraft, setNoteDraft] = useState<NoteDraft>({ text: "", height: "" }),
     [levelId, setLevelId] = useState(""),
     [view, setView] = useState<View>("plan"),
     [panel, setPanel] = useState<"draw" | "schedule" | "materials" | "sheets" | "bcf" | "ai">("draw"),
@@ -509,6 +514,22 @@ export function ArchitectWorkspace() {
       setTool("select");
     }
   }
+  /** C-12 (c): the note being placed is finished at the first click, with a leader to `second` when that is a different spot (none for null: Enter). */
+  function finishNote(second: Point | null) {
+    if (tool !== "note" || !anchor) return;
+    let made: { draft: ArchitectProject; id: string };
+    try {
+      made = placeNoteFromClicks(p, levelId, noteDraft, anchor, second, currentLayerId);
+    } catch (failure) {
+      setError(describeDesignError(failure, p));
+      return;
+    }
+    if (commit(made.draft)) {
+      setSelected(made.id);
+      resetDrawing();
+      setTool("select");
+    }
+  }
   function place(raw: Point, target: string | null, exact = false) {
     if (session.blocked || view !== "plan") return;
     const result = exact
@@ -545,6 +566,15 @@ export function ArchitectWorkspace() {
           setSelected(id);
       }
       setTool("select");
+      return;
+    }
+    if (tool === "note") {
+      // C-12 (c): the first click puts the text (the words typed in the Notes panel), the second the end of its leader; a second click on the same spot places it with no leader.
+      if (!anchor) {
+        try { checkNoteDraft(noteDraft); } catch (failure) { setError(describeDesignError(failure, p)); return; }
+        setError(null);
+        setAnchor(pt);
+      } else finishNote(pt);
       return;
     }
     if (tool === "door" || tool === "window" || tool === "dimension") {
@@ -951,7 +981,8 @@ export function ArchitectWorkspace() {
         } else if (e.key === "Delete" && selection.length > 1) {
           e.preventDefault();
           setDeleteRequest((n) => n + 1);
-        } else if (e.key === "Enter" && (tool === "slab" || tool === "roof")) completeBoundary();
+        } else if (e.key === "Enter" && tool === "note" && anchor) finishNote(null);
+        else if (e.key === "Enter" && (tool === "slab" || tool === "roof")) completeBoundary();
         else if (e.key === "Enter" && (tool === "polyline" || tool === "spline")) completeCurve(false);
         else if (e.key.toLowerCase() === "w") {
           setView("plan");
@@ -1142,6 +1173,8 @@ export function ArchitectWorkspace() {
                   setTool(t);
                   setView("plan");
                   resetDrawing();
+                  // The Note tool places what is typed in the Notes panel, so no note is selected while it is chosen (the panel would show that note's own words).
+                  if (t === "note") setSelection([]);
                 }}
                 disabled={session.blocked}
               >
@@ -1274,7 +1307,9 @@ export function ArchitectWorkspace() {
               </button>
             )}
             <span>
-              {tool === "polyline" || tool === "spline"
+              {tool === "note"
+                ? noteToolHint(anchor ? "second" : noteDraft.text.trim() ? "first" : "text")
+                : tool === "polyline" || tool === "spline"
                 ? anchor
                   ? "Pick the next point · Enter, a second click on the last point or the Finish button ends it · Esc cancels"
                   : "Pick the first point"
@@ -1529,6 +1564,7 @@ export function ArchitectWorkspace() {
               selection={selection}
               onSelection={setSelection}
               deleteRequest={deleteRequest}
+              noteTool={{ armed: tool === "note", onDraft: setNoteDraft }}
             />
           </div>
         </>

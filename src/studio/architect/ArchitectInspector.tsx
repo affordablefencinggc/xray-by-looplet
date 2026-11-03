@@ -219,6 +219,7 @@ export function ArchitectInspector({
   selection,
   onSelection,
   deleteRequest = 0,
+  noteTool,
 }: {
   project: ArchitectProject;
   selected: string | null;
@@ -233,6 +234,8 @@ export function ArchitectInspector({
   onSelection?: (ids: string[]) => void;
   /** Counts up each time Delete is pressed on the plan with several objects selected. */
   deleteRequest?: number;
+  /** C-12 (c): the Note tool in the workspace: whether it is chosen, and where the Notes panel reports the words typed in it. */
+  noteTool?: { armed: boolean; onDraft: (draft: { text: string; height: string }) => void };
 }) {
   const [problemOwner, setProblemOwner] = useState<string | null>(null);
   const picked = selection ?? (selected ? [selected] : []), many = picked.length > 1;
@@ -846,7 +849,7 @@ export function ArchitectInspector({
       )}
       <BlocksSection part="library" project={p} selection={picked} levelId={levelId} onChange={onChange} onSelection={onSelection} />
       <ParametersSection part="library" project={p} selection={picked} levelId={levelId} onChange={onChange} onSelection={onSelection} />
-      <NotesSection project={p} selection={picked} levelId={levelId} onChange={onChange} onSelection={onSelection} />
+      <NotesSection project={p} selection={picked} levelId={levelId} onChange={onChange} onSelection={onSelection} noteTool={noteTool} />
       <details className="arch-design-tree">
         <summary>
           Design objects ({objects.length})
