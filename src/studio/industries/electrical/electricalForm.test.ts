@@ -523,6 +523,39 @@ test("the lighting result names the supplied fixture table and keeps the synthet
   assert.equal(result.lighting!.rooms[0].averageLux, 384);
 });
 
+test("the lighting form carries a sourced measured-average reference and compares it with the supplied tolerance", () => {
+  const result = calculateElectricalForm(form({
+    fixtureTypes: [fixtureType()],
+    fixtureTable: { ...createEmptyElectricalLightingFixtureTable(), tableId: "SYNTHETIC-LIGHTING", revision: "A", sourceReference: "Synthetic reference fixture table" },
+    rooms: [room({ measuredAverageLux: op("390", "Synthetic reference measurement"), referenceToleranceLux: op("5", "Synthetic comparison tolerance") })],
+  }));
+  assert.deepEqual(result.lighting!.rooms[0].referenceComparison, {
+    measuredAverageLux: 390,
+    measuredSourceReference: "Synthetic reference measurement",
+    toleranceLux: 5,
+    toleranceSourceReference: "Synthetic comparison tolerance",
+    differenceLux: -6,
+    withinTolerance: false,
+  });
+  assert.equal(result.lighting!.issues[0].kind, "reference-average-lux-outside-tolerance");
+});
+
+test("the lighting form accepts a sourced zero tolerance but requires both whole-lux references", () => {
+  const exact = calculateElectricalForm(form({
+    fixtureTypes: [fixtureType()],
+    rooms: [room({ measuredAverageLux: op("384", "Synthetic measured average"), referenceToleranceLux: op("0", "Synthetic tolerance") })],
+  }));
+  assert.equal(exact.lighting!.rooms[0].referenceComparison?.withinTolerance, true);
+  assert.throws(() => calculateElectricalForm(form({
+    fixtureTypes: [fixtureType()],
+    rooms: [room({ measuredAverageLux: op("384", "Synthetic measured average") })],
+  })), /Room 1: enter both the measured average and its reference tolerance, or leave both blank/);
+  assert.throws(() => calculateElectricalForm(form({
+    fixtureTypes: [fixtureType()],
+    rooms: [room({ measuredAverageLux: op("384.5", "Synthetic measured average"), referenceToleranceLux: op("1", "Synthetic tolerance") })],
+  })), /Room 1 measured average \(lux\): enter a whole number of lux/);
+});
+
 test("a supplied fixture table requires its identity, revision and source", () => {
   const fixtureTable = createEmptyElectricalLightingFixtureTable();
   assert.throws(() => calculateElectricalForm(form({ fixtureTypes: [fixtureType()], fixtureTable, rooms: [room()] })), /Lighting fixture table id: enter the identifier\./);
@@ -572,6 +605,15 @@ test("a draft saved before the lighting sections existed still opens, with those
   assert.equal(parsed.fixtureTable, null);
   assert.deepEqual(parsed.rooms, []);
   assert.deepEqual(calculateElectricalForm(old), { voltageDrop: null, loadSchedule: null, boardSchedule: null, controlsIo: null, telecom: null, instrumentationLoop: null, security: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null, containment: null, circuitBoardJoin: null, circuitIdentity: null, singleLineDiagram: null });
+});
+
+test("an older saved lighting room opens with the optional reference comparison blank", () => {
+  const oldRoom = room() as unknown as Record<string, unknown>;
+  delete oldRoom.measuredAverageLux;
+  delete oldRoom.referenceToleranceLux;
+  const result = calculateElectricalForm(form({ fixtureTypes: [fixtureType()], rooms: [oldRoom as unknown as ElectricalForm["rooms"][number]] }));
+  assert.equal(result.lighting!.rooms[0].averageLux, 384);
+  assert.equal(result.lighting!.rooms[0].referenceComparison, null);
 });
 
 const protCircuit = (over = {}) => ({

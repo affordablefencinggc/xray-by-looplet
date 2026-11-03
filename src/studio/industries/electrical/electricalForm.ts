@@ -75,6 +75,8 @@ const roomForm = z.object({
   /** Optional: an empty value means "not supplied", which leaves the average unknown, never assumed to be 1. */
   utilisationFactor: operandForm.optional(),
   maintenanceFactor: operandForm.optional(),
+  measuredAverageLux: operandForm.default(() => ({ value: "", sourceReference: "" })),
+  referenceToleranceLux: operandForm.default(() => ({ value: "", sourceReference: "" })),
 }).strict();
 
 const protectionCircuitForm = z.object({
@@ -324,7 +326,7 @@ export const createEmptyElectricalFixtureType = (): ElectricalFixtureTypeForm =>
 export const createEmptyElectricalLightingFixtureTable = (): ElectricalLightingFixtureTableForm => ({ tableId: "", revision: "", sourceReference: "" });
 export const createEmptyElectricalRoom = (): ElectricalRoomForm => ({
   roomId: "", areaM2: emptyOperand(), targetLux: emptyOperand(), fixtureTypeId: "", fixtureCount: "",
-  utilisationFactor: emptyOperand(), maintenanceFactor: emptyOperand(),
+  utilisationFactor: emptyOperand(), maintenanceFactor: emptyOperand(), measuredAverageLux: emptyOperand(), referenceToleranceLux: emptyOperand(),
 });
 export const createEmptyElectricalProtectionCircuit = (): ElectricalProtectionCircuitForm => ({ circuitId: "", designCurrentA: emptyOperand(), cableCapacityA: emptyOperand(), prospectiveFaultKa: emptyOperand() });
 export const createEmptyElectricalProtectionDevice = (): ElectricalProtectionDeviceForm => ({ deviceId: "", circuitId: "", upstreamDeviceId: "", ratingA: emptyOperand(), breakingCapacityKa: emptyOperand() });
@@ -481,6 +483,14 @@ function optionalNonnegativeOperandFrom(form: OperandForm | undefined, label: st
   const sourceReference = form.sourceReference.trim();
   if (sourceReference === "") throw Error(`${label}: enter the source reference for this value.`);
   return { value, sourceReference };
+}
+
+/** An optional, sourced whole number of lux; zero remains a real supplied value. */
+function optionalNonnegativeWholeOperandFrom(form: OperandForm | undefined, label: string): { value: number; sourceReference: string } | undefined {
+  const operand = optionalNonnegativeOperandFrom(form, label);
+  if (operand === undefined) return undefined;
+  if (!Number.isSafeInteger(operand.value)) throw Error(`${label}: enter a whole number of lux.`);
+  return operand;
 }
 
 function nonnegativeOperandFrom(form: OperandForm, label: string): { value: number; sourceReference: string } {
@@ -789,7 +799,7 @@ export function calculateElectricalForm(form: unknown, planRoutes?: ContainmentP
     || !rowIsBlank([parsed.telecomLossDbPerKm.value, parsed.telecomLossDbPerKm.sourceReference])
     || !rowIsBlank([parsed.telecomLossDbPerSplice.value, parsed.telecomLossDbPerSplice.sourceReference]);
   const fixtureTypes = parsed.fixtureTypes.filter((type) => !rowIsBlank([type.fixtureTypeId, type.luminousFluxLm]));
-  const rooms = parsed.rooms.filter((room) => !rowIsBlank([room.roomId, room.areaM2, room.targetLux, room.fixtureTypeId, room.fixtureCount, room.utilisationFactor, room.maintenanceFactor]));
+  const rooms = parsed.rooms.filter((room) => !rowIsBlank([room.roomId, room.areaM2, room.targetLux, room.fixtureTypeId, room.fixtureCount, room.utilisationFactor, room.maintenanceFactor, room.measuredAverageLux, room.referenceToleranceLux]));
   const protectionCircuits = parsed.protectionCircuits.filter((entry) => !rowIsBlank([entry.circuitId, entry.designCurrentA, entry.cableCapacityA, entry.prospectiveFaultKa]));
   const protectionDevices = parsed.protectionDevices.filter((entry) => !rowIsBlank([entry.deviceId, entry.circuitId, entry.upstreamDeviceId, entry.ratingA, entry.breakingCapacityKa]));
   const testRequirements = parsed.testRequirements.filter((entry) => !rowIsBlank([entry.circuitId, entry.testType, entry.limit, entry.unit]));
@@ -1074,6 +1084,11 @@ export function calculateElectricalForm(form: unknown, planRoutes?: ContainmentP
       rooms: rooms.map((room, index) => {
         const uf = optionalLimitedOperandFrom(room.utilisationFactor, `Room ${index + 1} utilisation factor`, 3);
         const mf = optionalLimitedOperandFrom(room.maintenanceFactor, `Room ${index + 1} maintenance factor`, 3);
+        const measuredAverageLux = optionalNonnegativeWholeOperandFrom(room.measuredAverageLux, `Room ${index + 1} measured average (lux)`);
+        const referenceToleranceLux = optionalNonnegativeWholeOperandFrom(room.referenceToleranceLux, `Room ${index + 1} reference tolerance (lux)`);
+        if ((measuredAverageLux === undefined) !== (referenceToleranceLux === undefined)) {
+          throw Error(`Room ${index + 1}: enter both the measured average and its reference tolerance, or leave both blank.`);
+        }
         return {
           roomId: requiredText(room.roomId, `Room ${index + 1} id`),
           areaM2: limitedOperandFrom(room.areaM2, `Room ${index + 1} area (m2)`, 2),
@@ -1082,6 +1097,8 @@ export function calculateElectricalForm(form: unknown, planRoutes?: ContainmentP
           fixtureCount: countFrom(room.fixtureCount, `Room ${index + 1} number of fixtures`),
           ...(uf === undefined ? {} : { utilisationFactor: uf }),
           ...(mf === undefined ? {} : { maintenanceFactor: mf }),
+          ...(measuredAverageLux === undefined ? {} : { measuredAverageLux }),
+          ...(referenceToleranceLux === undefined ? {} : { referenceToleranceLux }),
         };
       }),
     });

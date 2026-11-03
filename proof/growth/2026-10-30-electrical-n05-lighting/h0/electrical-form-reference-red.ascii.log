@@ -1,0 +1,60 @@
+FAIL the lighting form carries a sourced measured-average reference and compares it with the supplied tolerance (6.9407ms)
+FAIL the lighting form accepts a sourced zero tolerance but requires both whole-lux references (0.3731ms)
+INFO tests 2
+INFO suites 0
+INFO pass 0
+INFO fail 2
+INFO cancelled 0
+INFO skipped 0
+INFO todo 0
+INFO duration_ms 190.4551
+
+FAIL failing tests:
+
+test at src\studio\industries\electrical\electricalForm.test.ts:525:1
+FAIL the lighting form carries a sourced measured-average reference and compares it with the supplied tolerance (6.9407ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "measuredAverageLux",
+        "referenceToleranceLux"
+      ],
+      "path": [
+        "rooms",
+        0
+      ],
+      "message": "Unrecognized keys: \"measuredAverageLux\", \"referenceToleranceLux\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-n13/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-n13/src/studio/industries/electrical/electricalForm.test.ts:526:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:542:1
+FAIL the lighting form accepts a sourced zero tolerance but requires both whole-lux references (0.3731ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "measuredAverageLux",
+        "referenceToleranceLux"
+      ],
+      "path": [
+        "rooms",
+        0
+      ],
+      "message": "Unrecognized keys: \"measuredAverageLux\", \"referenceToleranceLux\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-n13/src/studio/industries/electrical/electricalForm.ts:755:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-n13/src/studio/industries/electrical/electricalForm.test.ts:543:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)

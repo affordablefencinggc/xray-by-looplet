@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { ZodError } from "zod";
 import { checkLightingDraft } from "./lightingCheck.ts";
+import { parseLightingFixtureCsv } from "./lightingFixtureImport.ts";
 
 const w = (value: number) => ({ value, sourceReference: "Synthetic fixture data sheet, revision A" });
 const type = (fixtureTypeId = "LED-A", lm = 4000) => ({ fixtureTypeId, luminousFluxLm: w(lm) });
@@ -30,6 +31,7 @@ test("a supplied fixture table identity is carried with the room calculation", (
   assert.deepEqual(result.fixtureTable, { ...fixtureTable, fixtureTypeCount: 1 });
   assert.equal(result.rooms[0].averageLux, 384);
   assert.equal(result.rooms[0].meetsTarget, true);
+  assert.deepEqual(result.fixtureTypes, [{ fixtureTypeId: "LED-A", luminousFluxLm: 4000, sourceReference: "Synthetic fixture data sheet, revision A" }]);
 });
 
 test("a fixture table must identify its source and revision", () => {
@@ -82,6 +84,99 @@ test("zero fixtures is a real answer: 0 lux and below target, not unknown", () =
   const result = checkLightingDraft(input([room({ fixtureCount: 0 })]));
   assert.equal(result.rooms[0].averageLux, 0);
   assert.equal(result.rooms[0].meetsTarget, false);
+});
+
+test("a sourced measured-average reference compares against the lumen-method average within its supplied tolerance", () => {
+  const result = checkLightingDraft(input([room({ measuredAverageLux: w(390), referenceToleranceLux: w(6) })]));
+  assert.deepEqual(result.rooms[0].referenceComparison, {
+    measuredAverageLux: 390,
+    measuredSourceReference: "Synthetic fixture data sheet, revision A",
+    toleranceLux: 6,
+    toleranceSourceReference: "Synthetic fixture data sheet, revision A",
+    differenceLux: -6,
+    withinTolerance: true,
+  });
+  assert.deepEqual(result.issues, []);
+});
+
+test("a measured-average reference outside its supplied tolerance is named as a finding", () => {
+  const result = checkLightingDraft(input([room({ measuredAverageLux: w(390), referenceToleranceLux: w(5) })]));
+  assert.equal(result.rooms[0].referenceComparison?.withinTolerance, false);
+  assert.deepEqual(result.issues, [{
+    kind: "reference-average-lux-outside-tolerance", roomId: "R1", averageLux: 384,
+    measuredAverageLux: 390, toleranceLux: 5,
+  }]);
+});
+
+test("a zero tolerance matches an exact average and an unavailable average leaves the comparison unknown", () => {
+  const exact = checkLightingDraft(input([room({ measuredAverageLux: w(384), referenceToleranceLux: w(0) })]));
+  assert.equal(exact.rooms[0].referenceComparison?.withinTolerance, true);
+  assert.equal(exact.rooms[0].referenceComparison?.differenceLux, 0);
+
+  const unknown = checkLightingDraft(input([room({
+    utilisationFactor: undefined,
+    measuredAverageLux: w(390),
+    referenceToleranceLux: w(6),
+  })]));
+  assert.deepEqual(unknown.rooms[0].referenceComparison, {
+    measuredAverageLux: 390,
+    measuredSourceReference: "Synthetic fixture data sheet, revision A",
+    toleranceLux: 6,
+    toleranceSourceReference: "Synthetic fixture data sheet, revision A",
+    differenceLux: null,
+    withinTolerance: null,
+  });
+  assert.deepEqual(unknown.issues, [
+    { kind: "factors-missing-result-unknown", roomId: "R1" },
+    { kind: "reference-average-lux-result-unknown", roomId: "R1" },
+  ]);
+});
+
+test("a measured lux and tolerance must be supplied together", () => {
+  assert.throws(() => checkLightingDraft(input([room({ measuredAverageLux: w(390) })])), (error) => error instanceof ZodError);
+  assert.throws(() => checkLightingDraft(input([room({ referenceToleranceLux: w(5) })])), (error) => error instanceof ZodError);
+});
+
+test("a fixture CSV is read as an all-or-nothing sourced user table", () => {
+  const result = parseLightingFixtureCsv([
+    "fixture type id,luminous flux lm",
+    "LED-A,4000",
+    "LED-B,3000",
+  ].join("\n"), {
+    fileName: "fixtures.csv", tableId: "SYNTHETIC-LIGHTING", revision: "A",
+    sourceReference: "Synthetic fixture table - not approved photometry",
+  });
+  assert.deepEqual(result, {
+    ok: true,
+    fixtureTypes: [
+      { fixtureTypeId: "LED-A", luminousFluxLm: { value: "4000", sourceReference: "Synthetic fixture table - not approved photometry; Imported from fixtures.csv, line 2" } },
+      { fixtureTypeId: "LED-B", luminousFluxLm: { value: "3000", sourceReference: "Synthetic fixture table - not approved photometry; Imported from fixtures.csv, line 3" } },
+    ],
+    fixtureTable: { tableId: "SYNTHETIC-LIGHTING", revision: "A", sourceReference: "Synthetic fixture table - not approved photometry" },
+    sentence: "Imported 2 fixture types from fixtures.csv. Each lumen value keeps its file and line; the supplied table id, revision and source stay attached.",
+  });
+});
+
+test("a bad fixture CSV row refuses the whole table and names its line", () => {
+  const result = parseLightingFixtureCsv("fixture type id,luminous flux lm\nLED-A,4000\nLED-B,Unknown", {
+    fileName: "fixtures.csv", tableId: "SYNTHETIC-LIGHTING", revision: "A", sourceReference: "Synthetic fixture table",
+  });
+  assert.equal(result.ok, false);
+  if (!result.ok) {
+    assert.match(result.problems[0], /^Line 3: the luminous flux "Unknown" is not a positive whole number of lumens/);
+    assert.match(result.problems.at(-1)!, /Nothing was imported/);
+  }
+});
+
+test("duplicate fixture ids in a supplied CSV refuse the whole replacement table", () => {
+  const result = parseLightingFixtureCsv("fixture type id,luminous flux lm\nLED-A,4000\nLED-A,3000", {
+    fileName: "fixtures.csv", tableId: "SYNTHETIC-LIGHTING", revision: "A", sourceReference: "Synthetic fixture table",
+  });
+  assert.equal(result.ok, false);
+  if (!result.ok) {
+    assert.match(result.problems[0], /^Line 3: fixture type id "LED-A" appears more than once/);
+    assert.match(result.problems.at(-1)!, /Nothing was imported/);
+  }
 });
 
 test("an unknown fixture type gives no result, and duplicate fixture types and rooms are reported once", () => {

@@ -60,6 +60,8 @@ test("the lighting issues read as plain sentences too", () => {
   assert.equal(electricalIssueSentence({ kind: "room-uses-unknown-fixture-type", roomId: "R1", fixtureTypeId: "LED-Z" }), "Room R1 uses fixture type LED-Z, which is not in the list of fixture types.");
   assert.equal(electricalIssueSentence({ kind: "average-lux-below-target", roomId: "R1", averageLux: 234.56789, targetLux: 300 }), "Room R1: the average is 234.6 lux, below your target of 300 lux.");
   assert.equal(electricalIssueSentence({ kind: "factors-missing-result-unknown", roomId: "R1" }), "Room R1: no result, because the utilisation or maintenance factor was not entered. It is not assumed to be 1.");
+  assert.equal(electricalIssueSentence({ kind: "reference-average-lux-outside-tolerance", roomId: "R1", averageLux: 384, measuredAverageLux: 390, toleranceLux: 5 }), "Room R1: the calculated average is 384 lux, which differs from the supplied measured average of 390 lux by more than the supplied tolerance of 5 lux.");
+  assert.equal(electricalIssueSentence({ kind: "reference-average-lux-result-unknown", roomId: "R1" }), "Room R1: the supplied measured average cannot be compared because the lumen-method average is unknown. Enter the missing fixture and calculation inputs first.");
 });
 
 test("the protection issues read as plain sentences too", () => {
