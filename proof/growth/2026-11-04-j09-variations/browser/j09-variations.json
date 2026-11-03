@@ -1,0 +1,947 @@
+{
+  "schema": "xray.j09.variations/v1",
+  "baseUrl": "http://127.0.0.1:8124/",
+  "mode": "green",
+  "startedAt": "2026-11-03T15:10:34.681Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "428939709a10015d61464bc516c6f888e0e72f93",
+    "subject": "docs(countdown): refresh after wave 54 # checkpoint: wave54-countdown",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "setup-sealed-quote-is-the-original-budget",
+              "pass": true,
+              "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"0.00\",\"Approved total\":\"1143.99\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"1143.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"No forecast yet\",\"Forecast variance\":\"-\"}"
+            },
+            {
+              "id": "proposing-a-variation-leaves-the-approved-total-unchanged",
+              "pass": true,
+              "text": "approved total 1143.99, approved variations 0.00, proposed 200.00, rejected 0.00, cost to complete 1143.99"
+            },
+            {
+              "id": "three-proposals-are-shown-and-none-is-counted",
+              "pass": true,
+              "text": "approved total 1143.99, approved variations 0.00, proposed 625.00, rejected 0.00, cost to complete 1143.99 | proposed: Extra gate: 200.00 (proposed) ; proposed: Retaining wall change: 350.00 (proposed) ; proposed: Extra post: 75.00 (proposed)"
+            },
+            {
+              "id": "a-decision-needs-a-typed-name-and-a-typed-source",
+              "pass": true,
+              "text": "empty: approve and reject off=true; name only: off=true"
+            },
+            {
+              "id": "a-blank-name-is-refused-and-nothing-is-counted",
+              "pass": true,
+              "text": "Not added. What you typed is still here.\n\nToo small: expected string to have >=1 characters | approved total 1143.99, approved variations 0.00, proposed 625.00, rejected 0.00, cost to complete 1143.99 | Extra post is proposed"
+            },
+            {
+              "id": "approving-with-name-and-source-moves-the-approved-total-by-exactly-that-amount",
+              "pass": true,
+              "text": "buttons on with both typed=true; approved total 1343.99, approved variations 200.00, proposed 425.00, rejected 0.00, cost to complete 1343.99 | Extra gate: 200.00 (approved) | Client added a second gate | source: Synthetic request R-9 | decided by QA approver (Synthetic variation order VO-9)"
+            },
+            {
+              "id": "a-double-click-on-approve-counted-it-once",
+              "pass": true,
+              "text": "approved variations 200.00 (one 200.00, not 400.00)"
+            },
+            {
+              "id": "a-rejected-variation-is-kept-with-its-reason-and-never-counted",
+              "pass": true,
+              "text": "approved total 1343.99, approved variations 200.00, proposed 75.00, rejected 350.00, cost to complete 1343.99 | Retaining wall change: 350.00 (rejected) | Client asked for a taller retaining wall | source: Synthetic request R-10 | decided by QA approver (Synthetic: client declined the extra cost, letter L-3)"
+            },
+            {
+              "id": "after-a-reload-the-three-records-and-the-totals-are-the-same",
+              "pass": true,
+              "text": "approved total 1343.99, approved variations 200.00, proposed 75.00, rejected 350.00, cost to complete 1343.99 | approved: Extra gate: 200.00 (approved) ; rejected: Retaining wall change: 350.00 (rejected) ; proposed: Extra post: 75.00 (proposed)"
+            },
+            {
+              "id": "one-price-book-record-is-stored-for-this-project",
+              "pass": true,
+              "text": "xray:price-books:v1:job-4430c57b-8bd2-43ea-99b9-e936e8846ad2"
+            },
+            {
+              "id": "the-stored-record-holds-three-proposals-and-two-decisions-in-order",
+              "pass": true,
+              "text": "variation-proposed:Extra gate | variation-proposed:Retaining wall change | variation-proposed:Extra post | variation-decided:approved | variation-decided:rejected"
+            },
+            {
+              "id": "a-decision-with-no-proposal-is-refused-when-read-in-plain-words-and-nothing-is-approved",
+              "pass": true,
+              "text": "Saved price books could not be read. They are preserved; saving is blocked. Reload after recovery. | cost-control sections shown: 0; \"Approved total\" shown: 0; stored bytes kept: true"
+            },
+            {
+              "id": "a-decision-with-no-proposal-the-app-reader-names-the-rule-that-refused-it",
+              "pass": true,
+              "text": "reader says: A variation decision must follow its proposal on the same quote."
+            },
+            {
+              "id": "a-decision-with-no-proposal-putting-the-original-back-restores-the-same-figures",
+              "pass": true,
+              "text": "approved total 1343.99, approved variations 200.00, proposed 75.00, rejected 350.00, cost to complete 1343.99"
+            },
+            {
+              "id": "a-decision-stored-before-its-proposal-is-refused-when-read-in-plain-words-and-nothing-is-approved",
+              "pass": true,
+              "text": "Saved price books could not be read. They are preserved; saving is blocked. Reload after recovery. | cost-control sections shown: 0; \"Approved total\" shown: 0; stored bytes kept: true"
+            },
+            {
+              "id": "a-decision-stored-before-its-proposal-the-app-reader-names-the-rule-that-refused-it",
+              "pass": true,
+              "text": "reader says: A variation decision must follow its proposal on the same quote."
+            },
+            {
+              "id": "a-decision-stored-before-its-proposal-putting-the-original-back-restores-the-same-figures",
+              "pass": true,
+              "text": "approved total 1343.99, approved variations 200.00, proposed 75.00, rejected 350.00, cost to complete 1343.99"
+            },
+            {
+              "id": "a-second-decision-on-the-same-variation-is-refused-when-read-in-plain-words-and-nothing-is-approved",
+              "pass": true,
+              "text": "Saved price books could not be read. They are preserved; saving is blocked. Reload after recovery. | cost-control sections shown: 0; \"Approved total\" shown: 0; stored bytes kept: true"
+            },
+            {
+              "id": "a-second-decision-on-the-same-variation-the-app-reader-names-the-rule-that-refused-it",
+              "pass": true,
+              "text": "reader says: A variation is decided once."
+            },
+            {
+              "id": "a-second-decision-on-the-same-variation-putting-the-original-back-restores-the-same-figures",
+              "pass": true,
+              "text": "approved total 1343.99, approved variations 200.00, proposed 75.00, rejected 350.00, cost to complete 1343.99"
+            },
+            {
+              "id": "a-decision-citing-another-quotes-hash-is-refused-when-read-in-plain-words-and-nothing-is-approved",
+              "pass": true,
+              "text": "Saved price books could not be read. They are preserved; saving is blocked. Reload after recovery. | cost-control sections shown: 0; \"Approved total\" shown: 0; stored bytes kept: true"
+            },
+            {
+              "id": "a-decision-citing-another-quotes-hash-the-app-reader-names-the-rule-that-refused-it",
+              "pass": true,
+              "text": "reader says: A cost-control event must cite a sealed issued quote and its exact hash."
+            },
+            {
+              "id": "a-decision-citing-another-quotes-hash-putting-the-original-back-restores-the-same-figures",
+              "pass": true,
+              "text": "approved total 1343.99, approved variations 200.00, proposed 75.00, rejected 350.00, cost to complete 1343.99"
+            },
+            {
+              "id": "empty-zero-and-thirteen-digit-amounts-are-refused-in-plain-words-and-add-nothing",
+              "pass": true,
+              "text": "amount empty: button off=true; zero: Not added. What you typed is still here.\n\nVariation amount \"0.00\" is zero. A variation changes the price, so type an amount above or below zero (negative for a credit). | 13 digits: Not added. What you typed is still here.\n\nVariation amount \"1000000000000.00\" has more than 12 digits before the point. Check the number. | approved total 1343.99, approved variations 200.00, proposed 75.00, rejected 350.00, cost to complete 1343.99"
+            },
+            {
+              "id": "a-twelve-digit-proposal-is-shown-and-not-counted",
+              "pass": true,
+              "text": "approved total 1343.99, approved variations 200.00, proposed 1000000000074.99, rejected 350.00, cost to complete 1343.99 | approved: Extra gate: 200.00 (approved) ; rejected: Retaining wall change: 350.00 (rejected) ; proposed: Extra post: 75.00 (proposed) ; proposed: Huge allowance: 999999999999.99 (proposed)"
+            },
+            {
+              "id": "after-a-final-reload-the-four-records-and-the-same-totals",
+              "pass": true,
+              "text": "approved total 1343.99, approved variations 200.00, proposed 1000000000074.99, rejected 350.00, cost to complete 1343.99"
+            }
+          ],
+          "observations": [
+            {
+              "id": "a-decision-dated-before-its-proposal-but-stored-after-it",
+              "text": "proposal at 2026-11-03T15:10:48.111Z; decision at 2000-01-01T00:00:00.000Z; reader says: reads it without complaint; app shows: approved total 1343.99, approved variations 200.00, proposed 75.00, rejected 350.00, cost to complete 1343.99"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "setup-sealed-quote-is-the-original-budget",
+              "pass": true,
+              "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"0.00\",\"Approved total\":\"1143.99\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"1143.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"No forecast yet\",\"Forecast variance\":\"-\"}"
+            },
+            {
+              "id": "proposing-a-variation-leaves-the-approved-total-unchanged",
+              "pass": true,
+              "text": "approved total 1143.99, approved variations 0.00, proposed 200.00, rejected 0.00, cost to complete 1143.99"
+            },
+            {
+              "id": "three-proposals-are-shown-and-none-is-counted",
+              "pass": true,
+              "text": "approved total 1143.99, approved variations 0.00, proposed 625.00, rejected 0.00, cost to complete 1143.99 | proposed: Extra gate: 200.00 (proposed) ; proposed: Retaining wall change: 350.00 (proposed) ; proposed: Extra post: 75.00 (proposed)"
+            },
+            {
+              "id": "a-decision-needs-a-typed-name-and-a-typed-source",
+              "pass": true,
+              "text": "empty: approve and reject off=true; name only: off=true"
+            },
+            {
+              "id": "a-blank-name-is-refused-and-nothing-is-counted",
+              "pass": true,
+              "text": "Not added. What you typed is still here.\n\nToo small: expected string to have >=1 characters | approved total 1143.99, approved variations 0.00, proposed 625.00, rejected 0.00, cost to complete 1143.99 | Extra post is proposed"
+            },
+            {
+              "id": "approving-with-name-and-source-moves-the-approved-total-by-exactly-that-amount",
+              "pass": true,
+              "text": "buttons on with both typed=true; approved total 1343.99, approved variations 200.00, proposed 425.00, rejected 0.00, cost to complete 1343.99 | Extra gate: 200.00 (approved) | Client added a second gate | source: Synthetic request R-9 | decided by QA approver (Synthetic variation order VO-9)"
+            },
+            {
+              "id": "a-double-click-on-approve-counted-it-once",
+              "pass": true,
+              "text": "approved variations 200.00 (one 200.00, not 400.00)"
+            },
+            {
+              "id": "a-rejected-variation-is-kept-with-its-reason-and-never-counted",
+              "pass": true,
+              "text": "approved total 1343.99, approved variations 200.00, proposed 75.00, rejected 350.00, cost to complete 1343.99 | Retaining wall change: 350.00 (rejected) | Client asked for a taller retaining wall | source: Synthetic request R-10 | decided by QA approver (Synthetic: client declined the extra cost, letter L-3)"
+            },
+            {
+              "id": "after-a-reload-the-three-records-and-the-totals-are-the-same",
+              "pass": true,
+              "text": "approved total 1343.99, approved variations 200.00, proposed 75.00, rejected 350.00, cost to complete 1343.99 | approved: Extra gate: 200.00 (approved) ; rejected: Retaining wall change: 350.00 (rejected) ; proposed: Extra post: 75.00 (proposed)"
+            },
+            {
+              "id": "one-price-book-record-is-stored-for-this-project",
+              "pass": true,
+              "text": "xray:price-books:v1:job-b9754305-6045-4a54-9745-04f6922a55fa"
+            },
+            {
+              "id": "the-stored-record-holds-three-proposals-and-two-decisions-in-order",
+              "pass": true,
+              "text": "variation-proposed:Extra gate | variation-proposed:Retaining wall change | variation-proposed:Extra post | variation-decided:approved | variation-decided:rejected"
+            },
+            {
+              "id": "a-decision-with-no-proposal-is-refused-when-read-in-plain-words-and-nothing-is-approved",
+              "pass": true,
+              "text": "Saved price books could not be read. They are preserved; saving is blocked. Reload after recovery. | cost-control sections shown: 0; \"Approved total\" shown: 0; stored bytes kept: true"
+            },
+            {
+              "id": "a-decision-with-no-proposal-the-app-reader-names-the-rule-that-refused-it",
+              "pass": true,
+              "text": "reader says: A variation decision must follow its proposal on the same quote."
+            },
+            {
+              "id": "a-decision-with-no-proposal-putting-the-original-back-restores-the-same-figures",
+              "pass": true,
+              "text": "approved total 1343.99, approved variations 200.00, proposed 75.00, rejected 350.00, cost to complete 1343.99"
+            },
+            {
+              "id": "a-decision-stored-before-its-proposal-is-refused-when-read-in-plain-words-and-nothing-is-approved",
+              "pass": true,
+              "text": "Saved price books could not be read. They are preserved; saving is blocked. Reload after recovery. | cost-control sections shown: 0; \"Approved total\" shown: 0; stored bytes kept: true"
+            },
+            {
+              "id": "a-decision-stored-before-its-proposal-the-app-reader-names-the-rule-that-refused-it",
+              "pass": true,
+              "text": "reader says: A variation decision must follow its proposal on the same quote."
+            },
+            {
+              "id": "a-decision-stored-before-its-proposal-putting-the-original-back-restores-the-same-figures",
+              "pass": true,
+              "text": "approved total 1343.99, approved variations 200.00, proposed 75.00, rejected 350.00, cost to complete 1343.99"
+            },
+            {
+              "id": "a-second-decision-on-the-same-variation-is-refused-when-read-in-plain-words-and-nothing-is-approved",
+              "pass": true,
+              "text": "Saved price books could not be read. They are preserved; saving is blocked. Reload after recovery. | cost-control sections shown: 0; \"Approved total\" shown: 0; stored bytes kept: true"
+            },
+            {
+              "id": "a-second-decision-on-the-same-variation-the-app-reader-names-the-rule-that-refused-it",
+              "pass": true,
+              "text": "reader says: A variation is decided once."
+            },
+            {
+              "id": "a-second-decision-on-the-same-variation-putting-the-original-back-restores-the-same-figures",
+              "pass": true,
+              "text": "approved total 1343.99, approved variations 200.00, proposed 75.00, rejected 350.00, cost to complete 1343.99"
+            },
+            {
+              "id": "a-decision-citing-another-quotes-hash-is-refused-when-read-in-plain-words-and-nothing-is-approved",
+              "pass": true,
+              "text": "Saved price books could not be read. They are preserved; saving is blocked. Reload after recovery. | cost-control sections shown: 0; \"Approved total\" shown: 0; stored bytes kept: true"
+            },
+            {
+              "id": "a-decision-citing-another-quotes-hash-the-app-reader-names-the-rule-that-refused-it",
+              "pass": true,
+              "text": "reader says: A cost-control event must cite a sealed issued quote and its exact hash."
+            },
+            {
+              "id": "a-decision-citing-another-quotes-hash-putting-the-original-back-restores-the-same-figures",
+              "pass": true,
+              "text": "approved total 1343.99, approved variations 200.00, proposed 75.00, rejected 350.00, cost to complete 1343.99"
+            },
+            {
+              "id": "empty-zero-and-thirteen-digit-amounts-are-refused-in-plain-words-and-add-nothing",
+              "pass": true,
+              "text": "amount empty: button off=true; zero: Not added. What you typed is still here.\n\nVariation amount \"0.00\" is zero. A variation changes the price, so type an amount above or below zero (negative for a credit). | 13 digits: Not added. What you typed is still here.\n\nVariation amount \"1000000000000.00\" has more than 12 digits before the point. Check the number. | approved total 1343.99, approved variations 200.00, proposed 75.00, rejected 350.00, cost to complete 1343.99"
+            },
+            {
+              "id": "a-twelve-digit-proposal-is-shown-and-not-counted",
+              "pass": true,
+              "text": "approved total 1343.99, approved variations 200.00, proposed 1000000000074.99, rejected 350.00, cost to complete 1343.99 | approved: Extra gate: 200.00 (approved) ; rejected: Retaining wall change: 350.00 (rejected) ; proposed: Extra post: 75.00 (proposed) ; proposed: Huge allowance: 999999999999.99 (proposed)"
+            },
+            {
+              "id": "after-a-final-reload-the-four-records-and-the-same-totals",
+              "pass": true,
+              "text": "approved total 1343.99, approved variations 200.00, proposed 1000000000074.99, rejected 350.00, cost to complete 1343.99"
+            }
+          ],
+          "observations": [
+            {
+              "id": "a-decision-dated-before-its-proposal-but-stored-after-it",
+              "text": "proposal at 2026-11-03T15:12:29.192Z; decision at 2000-01-01T00:00:00.000Z; reader says: reads it without complaint; app shows: approved total 1343.99, approved variations 200.00, proposed 75.00, rejected 350.00, cost to complete 1343.99"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "three proposed variations: approved total still 1143.99, proposed 625.00 not counted",
+      "file": "runs/desktop-1280x800/01-three-proposed-none-counted.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 128130,
+      "sha256": "0ab2cc3d5d8ed87e51ef269b85b49124408fdd4c0ef696ce6f89154921a7b21f"
+    },
+    {
+      "kind": "the three variation cards, all (proposed), each waiting for a decided-by name and a decision source",
+      "file": "runs/desktop-1280x800/01b-three-proposed-cards.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 120154,
+      "sha256": "c18701b8b15d2a222057927f1b3c2e7e9a18aa1f712413b27043f4e25594e5bd"
+    },
+    {
+      "kind": "a decision with a name made of spaces is refused under its button: Extra post still proposed",
+      "file": "runs/desktop-1280x800/02-blank-name-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 114123,
+      "sha256": "6e7c39f0017238123665a93d5435d4fcae89c47d015065c5eaabd53e47c5eeaf"
+    },
+    {
+      "kind": "Extra gate approved by QA approver with its source: approved total 1343.99 (+200.00 exactly); the other two still proposed, not counted",
+      "file": "runs/desktop-1280x800/03-approved-counted-exactly-once.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 131547,
+      "sha256": "cbe7472b88325ff20df81f2f0504faa7054dc9f88b863ba066ee954b6faaf379"
+    },
+    {
+      "kind": "Retaining wall change rejected with its reason: approved total unchanged at 1343.99, rejected 350.00 not counted, Extra post still proposed",
+      "file": "runs/desktop-1280x800/04-rejected-never-counted.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 135658,
+      "sha256": "ec86554341894f6985a5c924d7107aca8ce15e4888a17db0f65296512e1daf0c"
+    },
+    {
+      "kind": "the three cards: Extra gate (approved, decided by QA approver with its source), Retaining wall change (rejected, with its reason), Extra post (proposed)",
+      "file": "runs/desktop-1280x800/04b-three-states-cards.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 124100,
+      "sha256": "53e5d9bdf45686505aa973448e3152bccb42e0e9655110cd0d49488e1276f0f4"
+    },
+    {
+      "kind": "after a reload: the same three records (approved, rejected, proposed) and the same totals",
+      "file": "runs/desktop-1280x800/05-after-reload-same-records.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 134577,
+      "sha256": "ecc914b8bfea6bb0cb39c1e3b896f6f2eed17eb367632cfa5659158c3bcff6ff"
+    },
+    {
+      "kind": "after a reload: the three cards in the same states",
+      "file": "runs/desktop-1280x800/05b-after-reload-cards.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 123243,
+      "sha256": "d425b4251e4d6628d0fa57f5cc73257e0f059ed532e083194edafa42aeba13bb"
+    },
+    {
+      "kind": "a-decision-stored-before-its-proposal: the stored record is refused on read; no approved total is shown; saving is blocked",
+      "file": "runs/desktop-1280x800/06-refused-decision-before-its-proposal.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 123943,
+      "sha256": "df7f58586bcffb987512d87305ec76acbc22e06fcc7cf2d2a4fd3e95e8d3071e"
+    },
+    {
+      "kind": "a-second-decision-on-the-same-variation: the stored record is refused on read; no approved total is shown; saving is blocked",
+      "file": "runs/desktop-1280x800/07-refused-second-decision.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 123943,
+      "sha256": "df7f58586bcffb987512d87305ec76acbc22e06fcc7cf2d2a4fd3e95e8d3071e"
+    },
+    {
+      "kind": "a-decision-citing-another-quotes-hash: the stored record is refused on read; no approved total is shown; saving is blocked",
+      "file": "runs/desktop-1280x800/08-refused-wrong-hash.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 123943,
+      "sha256": "df7f58586bcffb987512d87305ec76acbc22e06fcc7cf2d2a4fd3e95e8d3071e"
+    },
+    {
+      "kind": "the original record put back: the same three records and totals as before the planted ones",
+      "file": "runs/desktop-1280x800/09-original-record-restored.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 134577,
+      "sha256": "ecc914b8bfea6bb0cb39c1e3b896f6f2eed17eb367632cfa5659158c3bcff6ff"
+    },
+    {
+      "kind": "OBSERVATION only: a decision dated 2000-01-01 (before its proposal) but stored after it is read without complaint; no date is shown on screen",
+      "file": "runs/desktop-1280x800/10-observation-decision-dated-before-proposal.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 134577,
+      "sha256": "ecc914b8bfea6bb0cb39c1e3b896f6f2eed17eb367632cfa5659158c3bcff6ff"
+    },
+    {
+      "kind": "a 13-digit variation amount is refused in plain words under the button; no record added",
+      "file": "runs/desktop-1280x800/11-thirteen-digit-amount-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 120094,
+      "sha256": "0cdc332a157e9b0f5c0256a852a12b40d65a7f813a98e6d66d90d5bf78988cb3"
+    },
+    {
+      "kind": "a 999999999999.99 proposal is shown as proposed: approved total still 1343.99, proposed 1000000000074.99",
+      "file": "runs/desktop-1280x800/12-huge-proposal-not-counted.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 134908,
+      "sha256": "1f296b85312de7a8e8ebabaefaa23039638e7741554f9102b79059817480dcdf"
+    },
+    {
+      "kind": "the Huge allowance card: 999999999999.99 (proposed), waiting for a decision",
+      "file": "runs/desktop-1280x800/12b-huge-proposal-card.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 112842,
+      "sha256": "26460f57b845b9741c9f460e0f23081a7fcae9f723a982caf5aa612d2b0248c4"
+    },
+    {
+      "kind": "three proposed variations: approved total still 1143.99, proposed 625.00 not counted",
+      "file": "runs/tablet-834x1112/01-three-proposed-none-counted.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93741,
+      "sha256": "af0b09f5861e64172ce430b6c301cf9c2610e3f070b718553e38ea5d15d12d0c"
+    },
+    {
+      "kind": "the three variation cards, all (proposed), each waiting for a decided-by name and a decision source",
+      "file": "runs/tablet-834x1112/01b-three-proposed-cards.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 89006,
+      "sha256": "969a1e65452d74ae4dacf8c25c192ea422852e6a37d427964ddd00e47a7c357a"
+    },
+    {
+      "kind": "a decision with a name made of spaces is refused under its button: Extra post still proposed",
+      "file": "runs/tablet-834x1112/02-blank-name-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 89777,
+      "sha256": "8b85c6c113c143aa3db21099f29fc8e036a745f74f3dc52ee3834bf871d950a8"
+    },
+    {
+      "kind": "Extra gate approved by QA approver with its source: approved total 1343.99 (+200.00 exactly); the other two still proposed, not counted",
+      "file": "runs/tablet-834x1112/03-approved-counted-exactly-once.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 97205,
+      "sha256": "b8366823f9ad646b31e6c0e06aa47dd4b58b9473345a06bb77723768e256cc72"
+    },
+    {
+      "kind": "Retaining wall change rejected with its reason: approved total unchanged at 1343.99, rejected 350.00 not counted, Extra post still proposed",
+      "file": "runs/tablet-834x1112/04-rejected-never-counted.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 104923,
+      "sha256": "4bd1a87ced875ff76a66bd052202fae30ee77c198e81493352e96b8147c61b92"
+    },
+    {
+      "kind": "the three cards: Extra gate (approved, decided by QA approver with its source), Retaining wall change (rejected, with its reason), Extra post (proposed)",
+      "file": "runs/tablet-834x1112/04b-three-states-cards.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 91245,
+      "sha256": "431954188af2a18cbb84e8e3684cae492a66df63f5ce25aed60e05c4d723fa6e"
+    },
+    {
+      "kind": "after a reload: the same three records (approved, rejected, proposed) and the same totals",
+      "file": "runs/tablet-834x1112/05-after-reload-same-records.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 104106,
+      "sha256": "d327c80d34b0014baa97680221e410c20da1056c0f66431b23bb1995a7b72e70"
+    },
+    {
+      "kind": "after a reload: the three cards in the same states",
+      "file": "runs/tablet-834x1112/05b-after-reload-cards.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 90283,
+      "sha256": "0bf1cb50a0197f27582fba934189268b20969affbe5ab6bbd7012c1ee8a73ad0"
+    },
+    {
+      "kind": "a-decision-stored-before-its-proposal: the stored record is refused on read; no approved total is shown; saving is blocked",
+      "file": "runs/tablet-834x1112/06-refused-decision-before-its-proposal.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 84340,
+      "sha256": "98dcb3fd72563e554f0389dbeffd1a5a20a871413460000623ab7057a7fb3fa6"
+    },
+    {
+      "kind": "a-second-decision-on-the-same-variation: the stored record is refused on read; no approved total is shown; saving is blocked",
+      "file": "runs/tablet-834x1112/07-refused-second-decision.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 84342,
+      "sha256": "b39ced56879b73dd60fff5b37f2ebd5402913a855c3332307c91d145719fac9a"
+    },
+    {
+      "kind": "a-decision-citing-another-quotes-hash: the stored record is refused on read; no approved total is shown; saving is blocked",
+      "file": "runs/tablet-834x1112/08-refused-wrong-hash.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 84342,
+      "sha256": "b39ced56879b73dd60fff5b37f2ebd5402913a855c3332307c91d145719fac9a"
+    },
+    {
+      "kind": "the original record put back: the same three records and totals as before the planted ones",
+      "file": "runs/tablet-834x1112/09-original-record-restored.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 104106,
+      "sha256": "d327c80d34b0014baa97680221e410c20da1056c0f66431b23bb1995a7b72e70"
+    },
+    {
+      "kind": "OBSERVATION only: a decision dated 2000-01-01 (before its proposal) but stored after it is read without complaint; no date is shown on screen",
+      "file": "runs/tablet-834x1112/10-observation-decision-dated-before-proposal.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 104106,
+      "sha256": "d327c80d34b0014baa97680221e410c20da1056c0f66431b23bb1995a7b72e70"
+    },
+    {
+      "kind": "a 13-digit variation amount is refused in plain words under the button; no record added",
+      "file": "runs/tablet-834x1112/11-thirteen-digit-amount-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 97773,
+      "sha256": "ecacf7f42ae67f222edd72b8e11a0d69fc77f0e9029a70c4eb784aadab04e440"
+    },
+    {
+      "kind": "a 999999999999.99 proposal is shown as proposed: approved total still 1343.99, proposed 1000000000074.99",
+      "file": "runs/tablet-834x1112/12-huge-proposal-not-counted.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 97027,
+      "sha256": "544f0963d43d686612b805a9c07124aa88ba0a932d9e761a315dc6f4cfff3437"
+    },
+    {
+      "kind": "the Huge allowance card: 999999999999.99 (proposed), waiting for a decision",
+      "file": "runs/tablet-834x1112/12b-huge-proposal-card.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 94577,
+      "sha256": "fce24749c92a92245284153aae69f81fb176b2eebae506ed3d67890821bff159"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "setup-sealed-quote-is-the-original-budget",
+          "pass": true,
+          "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"0.00\",\"Approved total\":\"1143.99\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"1143.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"No forecast yet\",\"Forecast variance\":\"-\"}"
+        },
+        {
+          "id": "proposing-a-variation-leaves-the-approved-total-unchanged",
+          "pass": true,
+          "text": "approved total 1143.99, approved variations 0.00, proposed 200.00, rejected 0.00, cost to complete 1143.99"
+        },
+        {
+          "id": "three-proposals-are-shown-and-none-is-counted",
+          "pass": true,
+          "text": "approved total 1143.99, approved variations 0.00, proposed 625.00, rejected 0.00, cost to complete 1143.99 | proposed: Extra gate: 200.00 (proposed) ; proposed: Retaining wall change: 350.00 (proposed) ; proposed: Extra post: 75.00 (proposed)"
+        },
+        {
+          "id": "a-decision-needs-a-typed-name-and-a-typed-source",
+          "pass": true,
+          "text": "empty: approve and reject off=true; name only: off=true"
+        },
+        {
+          "id": "a-blank-name-is-refused-and-nothing-is-counted",
+          "pass": true,
+          "text": "Not added. What you typed is still here.\n\nToo small: expected string to have >=1 characters | approved total 1143.99, approved variations 0.00, proposed 625.00, rejected 0.00, cost to complete 1143.99 | Extra post is proposed"
+        },
+        {
+          "id": "approving-with-name-and-source-moves-the-approved-total-by-exactly-that-amount",
+          "pass": true,
+          "text": "buttons on with both typed=true; approved total 1343.99, approved variations 200.00, proposed 425.00, rejected 0.00, cost to complete 1343.99 | Extra gate: 200.00 (approved) | Client added a second gate | source: Synthetic request R-9 | decided by QA approver (Synthetic variation order VO-9)"
+        },
+        {
+          "id": "a-double-click-on-approve-counted-it-once",
+          "pass": true,
+          "text": "approved variations 200.00 (one 200.00, not 400.00)"
+        },
+        {
+          "id": "a-rejected-variation-is-kept-with-its-reason-and-never-counted",
+          "pass": true,
+          "text": "approved total 1343.99, approved variations 200.00, proposed 75.00, rejected 350.00, cost to complete 1343.99 | Retaining wall change: 350.00 (rejected) | Client asked for a taller retaining wall | source: Synthetic request R-10 | decided by QA approver (Synthetic: client declined the extra cost, letter L-3)"
+        },
+        {
+          "id": "after-a-reload-the-three-records-and-the-totals-are-the-same",
+          "pass": true,
+          "text": "approved total 1343.99, approved variations 200.00, proposed 75.00, rejected 350.00, cost to complete 1343.99 | approved: Extra gate: 200.00 (approved) ; rejected: Retaining wall change: 350.00 (rejected) ; proposed: Extra post: 75.00 (proposed)"
+        },
+        {
+          "id": "one-price-book-record-is-stored-for-this-project",
+          "pass": true,
+          "text": "xray:price-books:v1:job-4430c57b-8bd2-43ea-99b9-e936e8846ad2"
+        },
+        {
+          "id": "the-stored-record-holds-three-proposals-and-two-decisions-in-order",
+          "pass": true,
+          "text": "variation-proposed:Extra gate | variation-proposed:Retaining wall change | variation-proposed:Extra post | variation-decided:approved | variation-decided:rejected"
+        },
+        {
+          "id": "a-decision-with-no-proposal-is-refused-when-read-in-plain-words-and-nothing-is-approved",
+          "pass": true,
+          "text": "Saved price books could not be read. They are preserved; saving is blocked. Reload after recovery. | cost-control sections shown: 0; \"Approved total\" shown: 0; stored bytes kept: true"
+        },
+        {
+          "id": "a-decision-with-no-proposal-the-app-reader-names-the-rule-that-refused-it",
+          "pass": true,
+          "text": "reader says: A variation decision must follow its proposal on the same quote."
+        },
+        {
+          "id": "a-decision-with-no-proposal-putting-the-original-back-restores-the-same-figures",
+          "pass": true,
+          "text": "approved total 1343.99, approved variations 200.00, proposed 75.00, rejected 350.00, cost to complete 1343.99"
+        },
+        {
+          "id": "a-decision-stored-before-its-proposal-is-refused-when-read-in-plain-words-and-nothing-is-approved",
+          "pass": true,
+          "text": "Saved price books could not be read. They are preserved; saving is blocked. Reload after recovery. | cost-control sections shown: 0; \"Approved total\" shown: 0; stored bytes kept: true"
+        },
+        {
+          "id": "a-decision-stored-before-its-proposal-the-app-reader-names-the-rule-that-refused-it",
+          "pass": true,
+          "text": "reader says: A variation decision must follow its proposal on the same quote."
+        },
+        {
+          "id": "a-decision-stored-before-its-proposal-putting-the-original-back-restores-the-same-figures",
+          "pass": true,
+          "text": "approved total 1343.99, approved variations 200.00, proposed 75.00, rejected 350.00, cost to complete 1343.99"
+        },
+        {
+          "id": "a-second-decision-on-the-same-variation-is-refused-when-read-in-plain-words-and-nothing-is-approved",
+          "pass": true,
+          "text": "Saved price books could not be read. They are preserved; saving is blocked. Reload after recovery. | cost-control sections shown: 0; \"Approved total\" shown: 0; stored bytes kept: true"
+        },
+        {
+          "id": "a-second-decision-on-the-same-variation-the-app-reader-names-the-rule-that-refused-it",
+          "pass": true,
+          "text": "reader says: A variation is decided once."
+        },
+        {
+          "id": "a-second-decision-on-the-same-variation-putting-the-original-back-restores-the-same-figures",
+          "pass": true,
+          "text": "approved total 1343.99, approved variations 200.00, proposed 75.00, rejected 350.00, cost to complete 1343.99"
+        },
+        {
+          "id": "a-decision-citing-another-quotes-hash-is-refused-when-read-in-plain-words-and-nothing-is-approved",
+          "pass": true,
+          "text": "Saved price books could not be read. They are preserved; saving is blocked. Reload after recovery. | cost-control sections shown: 0; \"Approved total\" shown: 0; stored bytes kept: true"
+        },
+        {
+          "id": "a-decision-citing-another-quotes-hash-the-app-reader-names-the-rule-that-refused-it",
+          "pass": true,
+          "text": "reader says: A cost-control event must cite a sealed issued quote and its exact hash."
+        },
+        {
+          "id": "a-decision-citing-another-quotes-hash-putting-the-original-back-restores-the-same-figures",
+          "pass": true,
+          "text": "approved total 1343.99, approved variations 200.00, proposed 75.00, rejected 350.00, cost to complete 1343.99"
+        },
+        {
+          "id": "empty-zero-and-thirteen-digit-amounts-are-refused-in-plain-words-and-add-nothing",
+          "pass": true,
+          "text": "amount empty: button off=true; zero: Not added. What you typed is still here.\n\nVariation amount \"0.00\" is zero. A variation changes the price, so type an amount above or below zero (negative for a credit). | 13 digits: Not added. What you typed is still here.\n\nVariation amount \"1000000000000.00\" has more than 12 digits before the point. Check the number. | approved total 1343.99, approved variations 200.00, proposed 75.00, rejected 350.00, cost to complete 1343.99"
+        },
+        {
+          "id": "a-twelve-digit-proposal-is-shown-and-not-counted",
+          "pass": true,
+          "text": "approved total 1343.99, approved variations 200.00, proposed 1000000000074.99, rejected 350.00, cost to complete 1343.99 | approved: Extra gate: 200.00 (approved) ; rejected: Retaining wall change: 350.00 (rejected) ; proposed: Extra post: 75.00 (proposed) ; proposed: Huge allowance: 999999999999.99 (proposed)"
+        },
+        {
+          "id": "after-a-final-reload-the-four-records-and-the-same-totals",
+          "pass": true,
+          "text": "approved total 1343.99, approved variations 200.00, proposed 1000000000074.99, rejected 350.00, cost to complete 1343.99"
+        }
+      ],
+      "observations": [
+        {
+          "id": "a-decision-dated-before-its-proposal-but-stored-after-it",
+          "text": "proposal at 2026-11-03T15:10:48.111Z; decision at 2000-01-01T00:00:00.000Z; reader says: reads it without complaint; app shows: approved total 1343.99, approved variations 200.00, proposed 75.00, rejected 350.00, cost to complete 1343.99"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "setup-sealed-quote-is-the-original-budget",
+          "pass": true,
+          "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"0.00\",\"Approved total\":\"1143.99\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"1143.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"No forecast yet\",\"Forecast variance\":\"-\"}"
+        },
+        {
+          "id": "proposing-a-variation-leaves-the-approved-total-unchanged",
+          "pass": true,
+          "text": "approved total 1143.99, approved variations 0.00, proposed 200.00, rejected 0.00, cost to complete 1143.99"
+        },
+        {
+          "id": "three-proposals-are-shown-and-none-is-counted",
+          "pass": true,
+          "text": "approved total 1143.99, approved variations 0.00, proposed 625.00, rejected 0.00, cost to complete 1143.99 | proposed: Extra gate: 200.00 (proposed) ; proposed: Retaining wall change: 350.00 (proposed) ; proposed: Extra post: 75.00 (proposed)"
+        },
+        {
+          "id": "a-decision-needs-a-typed-name-and-a-typed-source",
+          "pass": true,
+          "text": "empty: approve and reject off=true; name only: off=true"
+        },
+        {
+          "id": "a-blank-name-is-refused-and-nothing-is-counted",
+          "pass": true,
+          "text": "Not added. What you typed is still here.\n\nToo small: expected string to have >=1 characters | approved total 1143.99, approved variations 0.00, proposed 625.00, rejected 0.00, cost to complete 1143.99 | Extra post is proposed"
+        },
+        {
+          "id": "approving-with-name-and-source-moves-the-approved-total-by-exactly-that-amount",
+          "pass": true,
+          "text": "buttons on with both typed=true; approved total 1343.99, approved variations 200.00, proposed 425.00, rejected 0.00, cost to complete 1343.99 | Extra gate: 200.00 (approved) | Client added a second gate | source: Synthetic request R-9 | decided by QA approver (Synthetic variation order VO-9)"
+        },
+        {
+          "id": "a-double-click-on-approve-counted-it-once",
+          "pass": true,
+          "text": "approved variations 200.00 (one 200.00, not 400.00)"
+        },
+        {
+          "id": "a-rejected-variation-is-kept-with-its-reason-and-never-counted",
+          "pass": true,
+          "text": "approved total 1343.99, approved variations 200.00, proposed 75.00, rejected 350.00, cost to complete 1343.99 | Retaining wall change: 350.00 (rejected) | Client asked for a taller retaining wall | source: Synthetic request R-10 | decided by QA approver (Synthetic: client declined the extra cost, letter L-3)"
+        },
+        {
+          "id": "after-a-reload-the-three-records-and-the-totals-are-the-same",
+          "pass": true,
+          "text": "approved total 1343.99, approved variations 200.00, proposed 75.00, rejected 350.00, cost to complete 1343.99 | approved: Extra gate: 200.00 (approved) ; rejected: Retaining wall change: 350.00 (rejected) ; proposed: Extra post: 75.00 (proposed)"
+        },
+        {
+          "id": "one-price-book-record-is-stored-for-this-project",
+          "pass": true,
+          "text": "xray:price-books:v1:job-b9754305-6045-4a54-9745-04f6922a55fa"
+        },
+        {
+          "id": "the-stored-record-holds-three-proposals-and-two-decisions-in-order",
+          "pass": true,
+          "text": "variation-proposed:Extra gate | variation-proposed:Retaining wall change | variation-proposed:Extra post | variation-decided:approved | variation-decided:rejected"
+        },
+        {
+          "id": "a-decision-with-no-proposal-is-refused-when-read-in-plain-words-and-nothing-is-approved",
+          "pass": true,
+          "text": "Saved price books could not be read. They are preserved; saving is blocked. Reload after recovery. | cost-control sections shown: 0; \"Approved total\" shown: 0; stored bytes kept: true"
+        },
+        {
+          "id": "a-decision-with-no-proposal-the-app-reader-names-the-rule-that-refused-it",
+          "pass": true,
+          "text": "reader says: A variation decision must follow its proposal on the same quote."
+        },
+        {
+          "id": "a-decision-with-no-proposal-putting-the-original-back-restores-the-same-figures",
+          "pass": true,
+          "text": "approved total 1343.99, approved variations 200.00, proposed 75.00, rejected 350.00, cost to complete 1343.99"
+        },
+        {
+          "id": "a-decision-stored-before-its-proposal-is-refused-when-read-in-plain-words-and-nothing-is-approved",
+          "pass": true,
+          "text": "Saved price books could not be read. They are preserved; saving is blocked. Reload after recovery. | cost-control sections shown: 0; \"Approved total\" shown: 0; stored bytes kept: true"
+        },
+        {
+          "id": "a-decision-stored-before-its-proposal-the-app-reader-names-the-rule-that-refused-it",
+          "pass": true,
+          "text": "reader says: A variation decision must follow its proposal on the same quote."
+        },
+        {
+          "id": "a-decision-stored-before-its-proposal-putting-the-original-back-restores-the-same-figures",
+          "pass": true,
+          "text": "approved total 1343.99, approved variations 200.00, proposed 75.00, rejected 350.00, cost to complete 1343.99"
+        },
+        {
+          "id": "a-second-decision-on-the-same-variation-is-refused-when-read-in-plain-words-and-nothing-is-approved",
+          "pass": true,
+          "text": "Saved price books could not be read. They are preserved; saving is blocked. Reload after recovery. | cost-control sections shown: 0; \"Approved total\" shown: 0; stored bytes kept: true"
+        },
+        {
+          "id": "a-second-decision-on-the-same-variation-the-app-reader-names-the-rule-that-refused-it",
+          "pass": true,
+          "text": "reader says: A variation is decided once."
+        },
+        {
+          "id": "a-second-decision-on-the-same-variation-putting-the-original-back-restores-the-same-figures",
+          "pass": true,
+          "text": "approved total 1343.99, approved variations 200.00, proposed 75.00, rejected 350.00, cost to complete 1343.99"
+        },
+        {
+          "id": "a-decision-citing-another-quotes-hash-is-refused-when-read-in-plain-words-and-nothing-is-approved",
+          "pass": true,
+          "text": "Saved price books could not be read. They are preserved; saving is blocked. Reload after recovery. | cost-control sections shown: 0; \"Approved total\" shown: 0; stored bytes kept: true"
+        },
+        {
+          "id": "a-decision-citing-another-quotes-hash-the-app-reader-names-the-rule-that-refused-it",
+          "pass": true,
+          "text": "reader says: A cost-control event must cite a sealed issued quote and its exact hash."
+        },
+        {
+          "id": "a-decision-citing-another-quotes-hash-putting-the-original-back-restores-the-same-figures",
+          "pass": true,
+          "text": "approved total 1343.99, approved variations 200.00, proposed 75.00, rejected 350.00, cost to complete 1343.99"
+        },
+        {
+          "id": "empty-zero-and-thirteen-digit-amounts-are-refused-in-plain-words-and-add-nothing",
+          "pass": true,
+          "text": "amount empty: button off=true; zero: Not added. What you typed is still here.\n\nVariation amount \"0.00\" is zero. A variation changes the price, so type an amount above or below zero (negative for a credit). | 13 digits: Not added. What you typed is still here.\n\nVariation amount \"1000000000000.00\" has more than 12 digits before the point. Check the number. | approved total 1343.99, approved variations 200.00, proposed 75.00, rejected 350.00, cost to complete 1343.99"
+        },
+        {
+          "id": "a-twelve-digit-proposal-is-shown-and-not-counted",
+          "pass": true,
+          "text": "approved total 1343.99, approved variations 200.00, proposed 1000000000074.99, rejected 350.00, cost to complete 1343.99 | approved: Extra gate: 200.00 (approved) ; rejected: Retaining wall change: 350.00 (rejected) ; proposed: Extra post: 75.00 (proposed) ; proposed: Huge allowance: 999999999999.99 (proposed)"
+        },
+        {
+          "id": "after-a-final-reload-the-four-records-and-the-same-totals",
+          "pass": true,
+          "text": "approved total 1343.99, approved variations 200.00, proposed 1000000000074.99, rejected 350.00, cost to complete 1343.99"
+        }
+      ],
+      "observations": [
+        {
+          "id": "a-decision-dated-before-its-proposal-but-stored-after-it",
+          "text": "proposal at 2026-11-03T15:12:29.192Z; decision at 2000-01-01T00:00:00.000Z; reader says: reads it without complaint; app shows: approved total 1343.99, approved variations 200.00, proposed 75.00, rejected 350.00, cost to complete 1343.99"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-11-03T15:13:54.330Z"
+}
