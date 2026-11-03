@@ -1,0 +1,101 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "review_purpose": "Review the proposed N-01 handoff and its evidence before the DELIVERED line is posted. This is a content review, not owner approval or a register update.",
+    "branch": "feature/electrical-n01-alias-model",
+    "reviewed_checkpoint": "f851f679e",
+    "tested_code_tip": "28ec9f495024c6afe785a342fc13a22c3091ad32",
+    "integration_base": "f39f5da13",
+    "proposed_delivery": "DELIVERED codex-b feature/electrical-n01-alias-model f851f679e row N-01 partial->partial (unchecked); user-entered document-scoped aliases resolve drawing/schedule ids to listed circuits, preserve original mentions, and report duplicate, unknown, dangling and colliding aliases; canonical renames update targets and alias-id reuse is refused. Synthetic-record hand check only. Tests-first red; full source 5,510 pass/1 skipped/0 fail across 14 batches; npx tsc --noEmit exit 0; build exit 0 (DB migration skipped, DATABASE_URL unset); planning/governance 78/78. Headless real-event browser green 9/9 and expected-red 9/9 at 1280x800 and 834x1112; 16 captures opened; MVA phone and tablet frames show alias columns fitting. Expiry: 18 verified current/0 expired; register 50/50 ticked current/0 expired; no ticked row expired. Jev content review pending; register remains Jev review pending. Proof: proof/growth/2026-10-30-electrical-n01-alias-model/h1/README.md. No register, coverage or manifest edits; no package installed; no drawing read, electrical standard/compliance, production, native or hardware claim; chief re-gates and merges.",
+    "evidence": [
+      {
+        "path": "codex-work/deliveries/feature-electrical-n01-alias-model.md",
+        "detail": "N-01 handoff note with exact behavior, row limits, gates and proof paths."
+      },
+      {
+        "path": "proof/growth/2026-10-30-electrical-n01-alias-model/h1/browser/green/results.json",
+        "detail": "Green real-event browser run, 9/9 checks at 1280x800 and 834x1112, MVA phone/tablet evidence and capture hashes."
+      },
+      {
+        "path": "proof/growth/2026-10-30-electrical-n01-alias-model/h1/browser/expected-red/results.json",
+        "detail": "Expected-red resolver break, 9/9 assertions, named expected findings and capture hashes."
+      },
+      {
+        "path": "proof/growth/2026-10-30-electrical-n01-alias-model/h1/gates/source-tests.log",
+        "detail": "Full source suite: 5,510 passed, 1 skipped, 0 failed across 14 batches."
+      },
+      {
+        "path": "proof/growth/2026-10-30-electrical-n01-alias-model/h1/gates/tsc-noEmit.log",
+        "detail": "Exact npx tsc --noEmit command and exit code 0."
+      },
+      {
+        "path": "proof/growth/2026-10-30-electrical-n01-alias-model/h1/gates/build.log",
+        "detail": "Build exit 0; migration skipped because DATABASE_URL is unset."
+      },
+      {
+        "path": "proof/growth/2026-10-30-electrical-n01-alias-model/h1/gates/planning-and-governance-tests.log",
+        "detail": "Planning and governance tests passed 78/78."
+      },
+      {
+        "path": "proof/growth/2026-10-30-electrical-n01-alias-model/h1/gates/proof-expiry.log",
+        "detail": "18 verified current, 0 expired or unpinned; 40 partial proofs include 38 stale rows, which remain partial."
+      },
+      {
+        "path": "proof/growth/2026-10-30-electrical-n01-alias-model/h1/gates/proof-expiry-register.log",
+        "detail": "50 ticked rows current, 0 expired; no ticked row expired."
+      },
+      {
+        "path": "proof/growth/2026-10-30-electrical-n01-alias-model/h1/steps/N-01.md",
+        "detail": "Self-walk, hand calculation, limitations and inspected capture record."
+      }
+    ],
+    "limits": "The fixture uses synthetic worksheet records. No drawing or CAD file is read. N-01 remains partial and unchecked. The chief owns register state; Jev review remains pending until Daniel says a model receipt counts."
+  },
+  "questions": {
+    "accuracy": {
+      "type": "choice",
+      "instructions": "Does the proposed delivery line match the supplied N-01 evidence and limits?",
+      "criteria": {
+        "approve": "All material behavior, test, viewport, capture, expiry and limitation claims match the evidence.",
+        "revise": "A material claim conflicts with the evidence.",
+        "insufficient_evidence": "The evidence does not establish a material claim."
+      }
+    },
+    "requirement_coverage": {
+      "type": "choice",
+      "instructions": "Does the line accurately describe document-scoped user aliases, source notes, preserved mentions, issue findings and canonical rename behavior while keeping N-01 partial and unchecked?",
+      "criteria": {
+        "approve": "The behavior and partial unchecked state are accurately stated.",
+        "revise": "A requested behavior is missing or the row state is overstated.",
+        "insufficient_evidence": "The supplied evidence does not establish coverage."
+      }
+    },
+    "actionability": {
+      "type": "choice",
+      "instructions": "Can the chief locate and re-gate this handoff from its branch checkpoint, tested code pin, proof path and gate summary?",
+      "criteria": {
+        "approve": "Branch, checkpoint, tested pin, proof path and gates are clear.",
+        "revise": "A branch, commit, path or gate is materially wrong or unclear.",
+        "insufficient_evidence": "The handoff omits information needed to act."
+      }
+    },
+    "evidence_match": {
+      "type": "choice",
+      "instructions": "Does the delivery stay within the synthetic worksheet evidence and avoid drawing, electrical design, standards, safety, compliance, production, native or hardware claims?",
+      "criteria": {
+        "approve": "Claims stay within the stated synthetic comparison and limitations.",
+        "revise": "A claim exceeds evidence or omits a material limitation.",
+        "insufficient_evidence": "The evidence does not establish the stated boundary."
+      }
+    },
+    "owner_rule": {
+      "type": "choice",
+      "instructions": "Does the handoff preserve the chief-owned register as Jev review pending and avoid treating this receipt as owner approval?",
+      "criteria": {
+        "approve": "The register remains unchanged and Jev review pending; no owner approval is implied.",
+        "revise": "The wording changes register status or implies owner approval.",
+        "insufficient_evidence": "The status treatment is unclear."
+      }
+    }
+  }
+}

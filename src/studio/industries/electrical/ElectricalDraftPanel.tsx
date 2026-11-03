@@ -36,6 +36,7 @@ import {
   createEmptyElectricalContainmentCable,
   createEmptyElectricalIdentityCircuit,
   createEmptyElectricalIdentityDocument,
+  createEmptyElectricalIdentityAlias,
   createEmptyElectricalIdentityReference,
   createEmptyElectricalControlsIoEntry,
   createEmptyElectricalTelecomPort,
@@ -867,9 +868,9 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
       {operandFields("chg-simul", "Share of charger rating running at once (0 to 1, optional)", value.chargerSimultaneity, next => change({ ...value, chargerSimultaneity: next }))}
     </fieldset>
 
-    <fieldset disabled={disabled}>
+    <fieldset disabled={disabled} data-electrical-circuit-identity>
       <legend>Circuit identity</legend>
-      <p className="industry-note">List your circuits once, with the board each belongs to. Then list each drawing and schedule with its revision, and the circuits it mentions with the board it shows them on. The check reports any disagreement. Renaming a listed circuit updates locally stored schedules and typed mentions. CSV-imported mentions keep their original file and line so an old id is reported for review.</p>
+      <p className="industry-note">List your circuits once, with the board each belongs to. Then list each drawing and schedule with its revision, and the circuit ids it mentions with the board it shows them on. Add an alias only for the specific listed document that uses a different id for a listed circuit. Alias matches are entered by you, need a source reference and never change the original mention. Renaming a listed circuit updates stored alias targets and typed mentions; CSV-imported mentions keep their original file and line.</p>
       {value.identityCircuits.map((entry, index) => {
         const setCircuit = (patch: Partial<typeof entry>) => change({ ...value, identityCircuits: value.identityCircuits.map((row, i) => i === index ? { ...row, ...patch } : row) });
         return <fieldset key={index}>
@@ -900,6 +901,21 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
         </fieldset>;
       })}
       <div className="industry-actions"><button type="button" disabled={value.identityDocuments.length >= 500} onClick={() => change({ ...value, identityDocuments: [...value.identityDocuments, createEmptyElectricalIdentityDocument()] })}>Add drawing or schedule</button></div>
+      <p className="industry-note">A circuit alias maps one id in one listed drawing or schedule to one listed circuit. Duplicate aliases for that document, unknown documents or circuits and aliases that reuse another circuit id are reported instead of guessed. The worksheet does not read drawing files or independently confirm an alias.</p>
+      {value.identityAliases.map((entry, index) => {
+        const setAlias = (patch: Partial<typeof entry>) => change({ ...value, identityAliases: value.identityAliases.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index} data-electrical-identity-alias-row>
+          <legend>Circuit alias {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`ia-${index}-doc`, "Alias document id", entry.documentId, next => setAlias({ documentId: next }))}
+            {textField(`ia-${index}-id`, "Alias circuit id", entry.aliasId, next => setAlias({ aliasId: next }))}
+            {textField(`ia-${index}-circuit`, "Listed circuit id", entry.circuitId, next => setAlias({ circuitId: next }))}
+            {textField(`ia-${index}-source`, "Alias source reference", entry.sourceReference, next => setAlias({ sourceReference: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, identityAliases: value.identityAliases.filter((_, i) => i !== index) })}>Remove circuit alias {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.identityAliases.length >= 2000} onClick={() => change({ ...value, identityAliases: [...value.identityAliases, createEmptyElectricalIdentityAlias()] })}>Add circuit alias</button></div>
       {value.identityReferences.map((entry, index) => {
         const setReference = (patch: Partial<typeof entry>) => change({ ...value, identityReferences: value.identityReferences.map((row, i) => i === index ? { ...row, ...patch } : row) });
         return <fieldset key={index}>

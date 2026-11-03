@@ -1,0 +1,1863 @@
+{
+  "schema": "xray.electrical.n01-document-scoped-alias-browser/v1",
+  "mode": "expected-red",
+  "result": "EXPECTED RED: the deliberately broken resolver does not match the supplied document alias",
+  "startedAt": "2026-10-30T14:24:14.813Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "browser": "Playwright Chromium headless",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "source": {
+    "branch": "feature/electrical-n01-alias-model",
+    "h0": "dd2aac77d6136c7315c9a7183ed4e6e6f19b7951",
+    "codeTip": "00bb53ac65667738f2f238d311d05e4722540506",
+    "proofTip": "5e5be58b449645ceb9cb6488c67109bf4679e9b6",
+    "path": "src/studio/industries/electrical/circuitRegistry.ts",
+    "sha256": "c944e185ccb2e33dbf1fb2d663a74e08d1248d2fa40b6f6d8244b0fee97e07fe",
+    "expectedAliasResolverPresent": false
+  },
+  "fixture": "Synthetic only: two circuits on DB-1, one drawing E-101, one schedule S-01, and E-101 alias OLD-C1 -> C1 with a synthetic source note.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "hasTouch": false,
+      "checks": [
+        {
+          "id": "broken-resolver-is-visible",
+          "pass": true,
+          "observed": "E-101 alias is reported unknown; canonical C1 is missing from drawing"
+        },
+        {
+          "id": "all-alias-columns-fit-the-result-pane",
+          "pass": true,
+          "scrollWidth": 496,
+          "clientWidth": 496,
+          "horizontalOverflow": 0
+        },
+        {
+          "id": "source-id-and-supplied-alias-provenance-remain-visible",
+          "pass": true,
+          "aliasRows": [
+            [
+              "E-101",
+              "OLD-C1",
+              "C1",
+              "Synthetic drawing key note 4"
+            ]
+          ],
+          "sourceMentionId": "OLD-C1"
+        },
+        {
+          "id": "direct-viewport-fits",
+          "pass": true,
+          "layout": {
+            "viewportWidth": 1280,
+            "viewportHeight": 800,
+            "documentWidth": 1280,
+            "bodyWidth": 1280,
+            "horizontalOverflow": 0
+          }
+        },
+        {
+          "id": "keyboard-can-reach-alias-source-column",
+          "pass": true,
+          "initial": {
+            "scrollWidth": 496,
+            "clientWidth": 496,
+            "scrollLeft": 0
+          },
+          "final": {
+            "scrollWidth": 496,
+            "clientWidth": 496,
+            "scrollLeft": 0,
+            "aliasSourceVisible": true
+          }
+        },
+        {
+          "id": "alias-and-source-mention-survive-reload",
+          "pass": true,
+          "aliasDocument": "E-101",
+          "aliasId": "OLD-C1",
+          "listedCircuit": "C1",
+          "sourceMentionId": "OLD-C1"
+        },
+        {
+          "id": "mva-phone-alias-columns-fit",
+          "pass": true,
+          "aliasTableFit": {
+            "scrollWidth": 290,
+            "clientWidth": 290,
+            "horizontalOverflow": 0
+          },
+          "aliasSource": {
+            "initial": {
+              "scrollWidth": 290,
+              "clientWidth": 290,
+              "scrollLeft": 0
+            },
+            "final": {
+              "scrollWidth": 290,
+              "clientWidth": 290,
+              "scrollLeft": 0,
+              "aliasSourceVisible": true
+            }
+          }
+        },
+        {
+          "id": "mva-tablet-alias-columns-fit",
+          "pass": true,
+          "aliasTableFit": {
+            "scrollWidth": 712,
+            "clientWidth": 712,
+            "horizontalOverflow": 0
+          },
+          "aliasSource": {
+            "initial": {
+              "scrollWidth": 712,
+              "clientWidth": 712,
+              "scrollLeft": 0
+            },
+            "final": {
+              "scrollWidth": 712,
+              "clientWidth": 712,
+              "scrollLeft": 0,
+              "aliasSourceVisible": true
+            }
+          }
+        },
+        {
+          "id": "mva-phone-tablet-look-only-and-layout-observed",
+          "pass": true,
+          "localStorageUnchanged": true,
+          "phoneOverflow": 10,
+          "tabletOverflow": 0,
+          "phoneOverflowElements": [
+            {
+              "tag": "DIV",
+              "className": "studio-header-actions ml-auto flex items-center gap-2",
+              "id": "",
+              "right": 400,
+              "width": 390,
+              "scrollWidth": 390,
+              "clientWidth": 390
+            },
+            {
+              "tag": "BUTTON",
+              "className": "account-button",
+              "id": "",
+              "right": 400,
+              "width": 94,
+              "scrollWidth": 94,
+              "clientWidth": 94
+            },
+            {
+              "tag": "DIV",
+              "className": "workflow-main-tabs",
+              "id": "",
+              "right": 628,
+              "width": 540,
+              "scrollWidth": 540,
+              "clientWidth": 540
+            },
+            {
+              "tag": "BUTTON",
+              "className": "",
+              "id": "",
+              "right": 399,
+              "width": 90,
+              "scrollWidth": 90,
+              "clientWidth": 90
+            },
+            {
+              "tag": "BUTTON",
+              "className": "",
+              "id": "",
+              "right": 514,
+              "width": 107,
+              "scrollWidth": 107,
+              "clientWidth": 107
+            },
+            {
+              "tag": "BUTTON",
+              "className": "",
+              "id": "",
+              "right": 628,
+              "width": 106,
+              "scrollWidth": 106,
+              "clientWidth": 106
+            },
+            {
+              "tag": "BUTTON",
+              "className": "workflow-checks",
+              "id": "",
+              "right": 708,
+              "width": 69,
+              "scrollWidth": 68,
+              "clientWidth": 68
+            },
+            {
+              "tag": "TABLE",
+              "className": "electrical-circuit-entry-table",
+              "id": "",
+              "right": 1170,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "CAPTION",
+              "className": "",
+              "id": "",
+              "right": 1170,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "THEAD",
+              "className": "",
+              "id": "",
+              "right": 1170,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "TR",
+              "className": "",
+              "id": "",
+              "right": 1170,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "TH",
+              "className": "",
+              "id": "",
+              "right": 680,
+              "width": 290,
+              "scrollWidth": 290,
+              "clientWidth": 290
+            },
+            {
+              "tag": "TH",
+              "className": "",
+              "id": "",
+              "right": 800,
+              "width": 120,
+              "scrollWidth": 120,
+              "clientWidth": 120
+            },
+            {
+              "tag": "TH",
+              "className": "",
+              "id": "",
+              "right": 950,
+              "width": 150,
+              "scrollWidth": 150,
+              "clientWidth": 150
+            },
+            {
+              "tag": "TH",
+              "className": "",
+              "id": "",
+              "right": 1170,
+              "width": 220,
+              "scrollWidth": 220,
+              "clientWidth": 220
+            },
+            {
+              "tag": "TBODY",
+              "className": "",
+              "id": "",
+              "right": 1170,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "TR",
+              "className": "",
+              "id": "",
+              "right": 1170,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "TD",
+              "className": "",
+              "id": "",
+              "right": 680,
+              "width": 290,
+              "scrollWidth": 290,
+              "clientWidth": 290
+            },
+            {
+              "tag": "DIV",
+              "className": "electrical-circuit-entry-load-fields",
+              "id": "",
+              "right": 672,
+              "width": 274,
+              "scrollWidth": 274,
+              "clientWidth": 274
+            },
+            {
+              "tag": "LABEL",
+              "className": "",
+              "id": "",
+              "right": 672,
+              "width": 274,
+              "scrollWidth": 274,
+              "clientWidth": 274
+            }
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "h1/browser/expected-red/desktop-1280x800/direct-result.png",
+          "label": "expected-red result and supplied alias at desktop-1280x800",
+          "width": 1280,
+          "height": 800,
+          "bytes": 143914,
+          "sha256": "c06fe369851843402fbafc363c6a760f78b286483f60ca68d14dc403bdcdfe3a"
+        },
+        {
+          "file": "h1/browser/expected-red/desktop-1280x800/alias-source-column.png",
+          "label": "expected-red alias source column reached by keyboard at desktop-1280x800",
+          "width": 1280,
+          "height": 800,
+          "bytes": 146391,
+          "sha256": "96e9aa3575d38e7abb2e414a7dba3c2ccabaae34abaf9991042f9e221c09dca0"
+        },
+        {
+          "file": "h1/browser/expected-red/desktop-1280x800/mva-phone.png",
+          "label": "expected-red desktop with same page in MVA phone frame",
+          "width": 1280,
+          "height": 800,
+          "bytes": 179875,
+          "sha256": "2ddb5e83d4ec4e34dcd9864b204367c6e07d3dc7063b13b818382d2a3268f5a8"
+        },
+        {
+          "file": "h1/browser/expected-red/desktop-1280x800/mva-tablet.png",
+          "label": "expected-red desktop with same page in MVA tablet frame",
+          "width": 1280,
+          "height": 800,
+          "bytes": 190405,
+          "sha256": "92d02d9047aecd5ffefd4321da551ccaf41896c44f736b718b1a8098ac9c6be2"
+        }
+      ],
+      "mva": {
+        "phone": {
+          "viewportWidth": 390,
+          "viewportHeight": 844,
+          "documentWidth": 390,
+          "bodyWidth": 400,
+          "horizontalOverflow": 10,
+          "overflowingElements": [
+            {
+              "tag": "DIV",
+              "className": "studio-header-actions ml-auto flex items-center gap-2",
+              "id": "",
+              "right": 400,
+              "width": 390,
+              "scrollWidth": 390,
+              "clientWidth": 390
+            },
+            {
+              "tag": "BUTTON",
+              "className": "account-button",
+              "id": "",
+              "right": 400,
+              "width": 94,
+              "scrollWidth": 94,
+              "clientWidth": 94
+            },
+            {
+              "tag": "DIV",
+              "className": "workflow-main-tabs",
+              "id": "",
+              "right": 628,
+              "width": 540,
+              "scrollWidth": 540,
+              "clientWidth": 540
+            },
+            {
+              "tag": "BUTTON",
+              "className": "",
+              "id": "",
+              "right": 399,
+              "width": 90,
+              "scrollWidth": 90,
+              "clientWidth": 90
+            },
+            {
+              "tag": "BUTTON",
+              "className": "",
+              "id": "",
+              "right": 514,
+              "width": 107,
+              "scrollWidth": 107,
+              "clientWidth": 107
+            },
+            {
+              "tag": "BUTTON",
+              "className": "",
+              "id": "",
+              "right": 628,
+              "width": 106,
+              "scrollWidth": 106,
+              "clientWidth": 106
+            },
+            {
+              "tag": "BUTTON",
+              "className": "workflow-checks",
+              "id": "",
+              "right": 708,
+              "width": 69,
+              "scrollWidth": 68,
+              "clientWidth": 68
+            },
+            {
+              "tag": "TABLE",
+              "className": "electrical-circuit-entry-table",
+              "id": "",
+              "right": 1170,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "CAPTION",
+              "className": "",
+              "id": "",
+              "right": 1170,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "THEAD",
+              "className": "",
+              "id": "",
+              "right": 1170,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "TR",
+              "className": "",
+              "id": "",
+              "right": 1170,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "TH",
+              "className": "",
+              "id": "",
+              "right": 680,
+              "width": 290,
+              "scrollWidth": 290,
+              "clientWidth": 290
+            },
+            {
+              "tag": "TH",
+              "className": "",
+              "id": "",
+              "right": 800,
+              "width": 120,
+              "scrollWidth": 120,
+              "clientWidth": 120
+            },
+            {
+              "tag": "TH",
+              "className": "",
+              "id": "",
+              "right": 950,
+              "width": 150,
+              "scrollWidth": 150,
+              "clientWidth": 150
+            },
+            {
+              "tag": "TH",
+              "className": "",
+              "id": "",
+              "right": 1170,
+              "width": 220,
+              "scrollWidth": 220,
+              "clientWidth": 220
+            },
+            {
+              "tag": "TBODY",
+              "className": "",
+              "id": "",
+              "right": 1170,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "TR",
+              "className": "",
+              "id": "",
+              "right": 1170,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "TD",
+              "className": "",
+              "id": "",
+              "right": 680,
+              "width": 290,
+              "scrollWidth": 290,
+              "clientWidth": 290
+            },
+            {
+              "tag": "DIV",
+              "className": "electrical-circuit-entry-load-fields",
+              "id": "",
+              "right": 672,
+              "width": 274,
+              "scrollWidth": 274,
+              "clientWidth": 274
+            },
+            {
+              "tag": "LABEL",
+              "className": "",
+              "id": "",
+              "right": 672,
+              "width": 274,
+              "scrollWidth": 274,
+              "clientWidth": 274
+            }
+          ],
+          "expected": "phone",
+          "aliasText": "If a column is cut off, focus this table and press the left or right arrow key, or scroll sideways, to read every mapping and its source.\n\nSupplied circuit id aliases\nDocument\tAlias id\tListed circuit id\tAlias source\nE-101\tOLD-C1\tC1\tSynthetic drawing key note 4\n\nThese document-specific mappings are user supplied. The drawing and schedule mentions stay as entered.",
+          "circuitText": "Circuit identity across drawings and schedules\n\n2 circuits in the list. The supplied drawing, schedule and circuit-list records do not all agree.\n\nIf a column is cut off, focus this table and press the left or right arrow key, or scroll sideways, to read every mapping and its source.\n\nSupplied circuit id aliases\nDocument\tAlias id\tListed circuit id\tAlias source\nE-101\tOLD-C1\tC1\tSynthetic drawing key note 4\n\nThese document-specific mappings are user supplied. The drawing and schedule mentions stay as entered.\n\nE-101 mentions circuit OLD-C1, which is not in the circuit list. Source: Synthetic E-101 mention 1.\nCircuit C1 does not appear on any drawing.\n\nListed circuit ids and aliases are matched exactly as typed; C1 and c1 are different ids unless you enter a document-specific alias. This compares supplied records only and cannot say a circuit is correct.",
+          "guard": {
+            "blockedLocalStorageWrites": [
+              {
+                "op": "assign",
+                "key": "loglevel"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-7bdad172-8109-46e5-807f-e3d525667c99:header"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-7bdad172-8109-46e5-807f-e3d525667c99:navigation"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-7bdad172-8109-46e5-807f-e3d525667c99:mode"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:assistant-panel:v2"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:assistant-rail:v3"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:bom-state:v1:job-fa284753-82bf-42fd-b940-ee52d14a0976"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:component-inventory:v1:job-fa284753-82bf-42fd-b940-ee52d14a0976"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:last-pane:v1:job-fa284753-82bf-42fd-b940-ee52d14a0976"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-fa284753-82bf-42fd-b940-ee52d14a0976:header"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-fa284753-82bf-42fd-b940-ee52d14a0976:navigation"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-fa284753-82bf-42fd-b940-ee52d14a0976:mode"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:assistant-panel:v2"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:assistant-rail:v3"
+              },
+              {
+                "op": "setItem",
+                "key": "xray.rail-layout.v1"
+              }
+            ],
+            "namespacedWorkspaceLock": true
+          },
+          "aliasTableFit": {
+            "scrollWidth": 290,
+            "clientWidth": 290,
+            "horizontalOverflow": 0
+          },
+          "aliasSource": {
+            "initial": {
+              "scrollWidth": 290,
+              "clientWidth": 290,
+              "scrollLeft": 0
+            },
+            "final": {
+              "scrollWidth": 290,
+              "clientWidth": 290,
+              "scrollLeft": 0,
+              "aliasSourceVisible": true
+            }
+          }
+        },
+        "tablet": {
+          "viewportWidth": 820,
+          "viewportHeight": 1180,
+          "documentWidth": 820,
+          "bodyWidth": 820,
+          "horizontalOverflow": 0,
+          "overflowingElements": [
+            {
+              "tag": "TABLE",
+              "className": "electrical-circuit-entry-table",
+              "id": "",
+              "right": 1174,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "CAPTION",
+              "className": "",
+              "id": "",
+              "right": 1174,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "THEAD",
+              "className": "",
+              "id": "",
+              "right": 1174,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "TR",
+              "className": "",
+              "id": "",
+              "right": 1174,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "TH",
+              "className": "",
+              "id": "",
+              "right": 954,
+              "width": 150,
+              "scrollWidth": 150,
+              "clientWidth": 150
+            },
+            {
+              "tag": "TH",
+              "className": "",
+              "id": "",
+              "right": 1174,
+              "width": 220,
+              "scrollWidth": 220,
+              "clientWidth": 220
+            },
+            {
+              "tag": "TBODY",
+              "className": "",
+              "id": "",
+              "right": 1174,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "TR",
+              "className": "",
+              "id": "",
+              "right": 1174,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "TD",
+              "className": "",
+              "id": "",
+              "right": 954,
+              "width": 150,
+              "scrollWidth": 150,
+              "clientWidth": 150
+            },
+            {
+              "tag": "LABEL",
+              "className": "",
+              "id": "",
+              "right": 946,
+              "width": 134,
+              "scrollWidth": 134,
+              "clientWidth": 134
+            },
+            {
+              "tag": "SELECT",
+              "className": "",
+              "id": "",
+              "right": 946,
+              "width": 134,
+              "scrollWidth": 132,
+              "clientWidth": 132
+            },
+            {
+              "tag": "TD",
+              "className": "",
+              "id": "",
+              "right": 1174,
+              "width": 220,
+              "scrollWidth": 220,
+              "clientWidth": 220
+            },
+            {
+              "tag": "BUTTON",
+              "className": "",
+              "id": "",
+              "right": 1103,
+              "width": 141,
+              "scrollWidth": 139,
+              "clientWidth": 139
+            },
+            {
+              "tag": "TR",
+              "className": "",
+              "id": "",
+              "right": 1174,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "TD",
+              "className": "",
+              "id": "",
+              "right": 954,
+              "width": 150,
+              "scrollWidth": 150,
+              "clientWidth": 150
+            },
+            {
+              "tag": "LABEL",
+              "className": "",
+              "id": "",
+              "right": 946,
+              "width": 134,
+              "scrollWidth": 134,
+              "clientWidth": 134
+            },
+            {
+              "tag": "SELECT",
+              "className": "",
+              "id": "",
+              "right": 946,
+              "width": 134,
+              "scrollWidth": 132,
+              "clientWidth": 132
+            },
+            {
+              "tag": "TD",
+              "className": "",
+              "id": "",
+              "right": 1174,
+              "width": 220,
+              "scrollWidth": 220,
+              "clientWidth": 220
+            },
+            {
+              "tag": "BUTTON",
+              "className": "",
+              "id": "",
+              "right": 1103,
+              "width": 141,
+              "scrollWidth": 139,
+              "clientWidth": 139
+            }
+          ],
+          "expected": "tablet",
+          "aliasText": "If a column is cut off, focus this table and press the left or right arrow key, or scroll sideways, to read every mapping and its source.\n\nSupplied circuit id aliases\nDocument\tAlias id\tListed circuit id\tAlias source\nE-101\tOLD-C1\tC1\tSynthetic drawing key note 4\n\nThese document-specific mappings are user supplied. The drawing and schedule mentions stay as entered.",
+          "circuitText": "Circuit identity across drawings and schedules\n\n2 circuits in the list. The supplied drawing, schedule and circuit-list records do not all agree.\n\nIf a column is cut off, focus this table and press the left or right arrow key, or scroll sideways, to read every mapping and its source.\n\nSupplied circuit id aliases\nDocument\tAlias id\tListed circuit id\tAlias source\nE-101\tOLD-C1\tC1\tSynthetic drawing key note 4\n\nThese document-specific mappings are user supplied. The drawing and schedule mentions stay as entered.\n\nE-101 mentions circuit OLD-C1, which is not in the circuit list. Source: Synthetic E-101 mention 1.\nCircuit C1 does not appear on any drawing.\n\nListed circuit ids and aliases are matched exactly as typed; C1 and c1 are different ids unless you enter a document-specific alias. This compares supplied records only and cannot say a circuit is correct.",
+          "guard": {
+            "blockedLocalStorageWrites": [
+              {
+                "op": "assign",
+                "key": "loglevel"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-7bdad172-8109-46e5-807f-e3d525667c99:header"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-7bdad172-8109-46e5-807f-e3d525667c99:navigation"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-7bdad172-8109-46e5-807f-e3d525667c99:mode"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:assistant-panel:v2"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:assistant-rail:v3"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:bom-state:v1:job-fa284753-82bf-42fd-b940-ee52d14a0976"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:component-inventory:v1:job-fa284753-82bf-42fd-b940-ee52d14a0976"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:last-pane:v1:job-fa284753-82bf-42fd-b940-ee52d14a0976"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-fa284753-82bf-42fd-b940-ee52d14a0976:header"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-fa284753-82bf-42fd-b940-ee52d14a0976:navigation"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-fa284753-82bf-42fd-b940-ee52d14a0976:mode"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:assistant-panel:v2"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:assistant-rail:v3"
+              },
+              {
+                "op": "setItem",
+                "key": "xray.rail-layout.v1"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:assistant-panel:v2"
+              }
+            ],
+            "namespacedWorkspaceLock": true
+          },
+          "aliasTableFit": {
+            "scrollWidth": 712,
+            "clientWidth": 712,
+            "horizontalOverflow": 0
+          },
+          "aliasSource": {
+            "initial": {
+              "scrollWidth": 712,
+              "clientWidth": 712,
+              "scrollLeft": 0
+            },
+            "final": {
+              "scrollWidth": 712,
+              "clientWidth": 712,
+              "scrollLeft": 0,
+              "aliasSourceVisible": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "hasTouch": true,
+      "checks": [
+        {
+          "id": "broken-resolver-is-visible",
+          "pass": true,
+          "observed": "E-101 alias is reported unknown; canonical C1 is missing from drawing"
+        },
+        {
+          "id": "all-alias-columns-fit-the-result-pane",
+          "pass": true,
+          "scrollWidth": 726,
+          "clientWidth": 726,
+          "horizontalOverflow": 0
+        },
+        {
+          "id": "source-id-and-supplied-alias-provenance-remain-visible",
+          "pass": true,
+          "aliasRows": [
+            [
+              "E-101",
+              "OLD-C1",
+              "C1",
+              "Synthetic drawing key note 4"
+            ]
+          ],
+          "sourceMentionId": "OLD-C1"
+        },
+        {
+          "id": "direct-viewport-fits",
+          "pass": true,
+          "layout": {
+            "viewportWidth": 834,
+            "viewportHeight": 1112,
+            "documentWidth": 834,
+            "bodyWidth": 834,
+            "horizontalOverflow": 0
+          }
+        },
+        {
+          "id": "keyboard-can-reach-alias-source-column",
+          "pass": true,
+          "initial": {
+            "scrollWidth": 726,
+            "clientWidth": 726,
+            "scrollLeft": 0
+          },
+          "final": {
+            "scrollWidth": 726,
+            "clientWidth": 726,
+            "scrollLeft": 0,
+            "aliasSourceVisible": true
+          }
+        },
+        {
+          "id": "alias-and-source-mention-survive-reload",
+          "pass": true,
+          "aliasDocument": "E-101",
+          "aliasId": "OLD-C1",
+          "listedCircuit": "C1",
+          "sourceMentionId": "OLD-C1"
+        },
+        {
+          "id": "mva-phone-alias-columns-fit",
+          "pass": true,
+          "aliasTableFit": {
+            "scrollWidth": 290,
+            "clientWidth": 290,
+            "horizontalOverflow": 0
+          },
+          "aliasSource": {
+            "initial": {
+              "scrollWidth": 290,
+              "clientWidth": 290,
+              "scrollLeft": 0
+            },
+            "final": {
+              "scrollWidth": 290,
+              "clientWidth": 290,
+              "scrollLeft": 0,
+              "aliasSourceVisible": true
+            }
+          }
+        },
+        {
+          "id": "mva-tablet-alias-columns-fit",
+          "pass": true,
+          "aliasTableFit": {
+            "scrollWidth": 712,
+            "clientWidth": 712,
+            "horizontalOverflow": 0
+          },
+          "aliasSource": {
+            "initial": {
+              "scrollWidth": 712,
+              "clientWidth": 712,
+              "scrollLeft": 0
+            },
+            "final": {
+              "scrollWidth": 712,
+              "clientWidth": 712,
+              "scrollLeft": 0,
+              "aliasSourceVisible": true
+            }
+          }
+        },
+        {
+          "id": "mva-phone-tablet-look-only-and-layout-observed",
+          "pass": true,
+          "localStorageUnchanged": true,
+          "phoneOverflow": 10,
+          "tabletOverflow": 0,
+          "phoneOverflowElements": [
+            {
+              "tag": "DIV",
+              "className": "studio-header-actions ml-auto flex items-center gap-2",
+              "id": "",
+              "right": 400,
+              "width": 390,
+              "scrollWidth": 390,
+              "clientWidth": 390
+            },
+            {
+              "tag": "BUTTON",
+              "className": "account-button",
+              "id": "",
+              "right": 400,
+              "width": 94,
+              "scrollWidth": 94,
+              "clientWidth": 94
+            },
+            {
+              "tag": "DIV",
+              "className": "workflow-main-tabs",
+              "id": "",
+              "right": 628,
+              "width": 540,
+              "scrollWidth": 540,
+              "clientWidth": 540
+            },
+            {
+              "tag": "BUTTON",
+              "className": "",
+              "id": "",
+              "right": 399,
+              "width": 90,
+              "scrollWidth": 90,
+              "clientWidth": 90
+            },
+            {
+              "tag": "BUTTON",
+              "className": "",
+              "id": "",
+              "right": 514,
+              "width": 107,
+              "scrollWidth": 107,
+              "clientWidth": 107
+            },
+            {
+              "tag": "BUTTON",
+              "className": "",
+              "id": "",
+              "right": 628,
+              "width": 106,
+              "scrollWidth": 106,
+              "clientWidth": 106
+            },
+            {
+              "tag": "BUTTON",
+              "className": "workflow-checks",
+              "id": "",
+              "right": 708,
+              "width": 69,
+              "scrollWidth": 68,
+              "clientWidth": 68
+            },
+            {
+              "tag": "TABLE",
+              "className": "electrical-circuit-entry-table",
+              "id": "",
+              "right": 1170,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "CAPTION",
+              "className": "",
+              "id": "",
+              "right": 1170,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "THEAD",
+              "className": "",
+              "id": "",
+              "right": 1170,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "TR",
+              "className": "",
+              "id": "",
+              "right": 1170,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "TH",
+              "className": "",
+              "id": "",
+              "right": 680,
+              "width": 290,
+              "scrollWidth": 290,
+              "clientWidth": 290
+            },
+            {
+              "tag": "TH",
+              "className": "",
+              "id": "",
+              "right": 800,
+              "width": 120,
+              "scrollWidth": 120,
+              "clientWidth": 120
+            },
+            {
+              "tag": "TH",
+              "className": "",
+              "id": "",
+              "right": 950,
+              "width": 150,
+              "scrollWidth": 150,
+              "clientWidth": 150
+            },
+            {
+              "tag": "TH",
+              "className": "",
+              "id": "",
+              "right": 1170,
+              "width": 220,
+              "scrollWidth": 220,
+              "clientWidth": 220
+            },
+            {
+              "tag": "TBODY",
+              "className": "",
+              "id": "",
+              "right": 1170,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "TR",
+              "className": "",
+              "id": "",
+              "right": 1170,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "TD",
+              "className": "",
+              "id": "",
+              "right": 680,
+              "width": 290,
+              "scrollWidth": 290,
+              "clientWidth": 290
+            },
+            {
+              "tag": "DIV",
+              "className": "electrical-circuit-entry-load-fields",
+              "id": "",
+              "right": 672,
+              "width": 274,
+              "scrollWidth": 274,
+              "clientWidth": 274
+            },
+            {
+              "tag": "LABEL",
+              "className": "",
+              "id": "",
+              "right": 672,
+              "width": 274,
+              "scrollWidth": 274,
+              "clientWidth": 274
+            }
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "h1/browser/expected-red/tablet-834x1112/direct-result.png",
+          "label": "expected-red result and supplied alias at tablet-834x1112",
+          "width": 834,
+          "height": 1112,
+          "bytes": 128366,
+          "sha256": "25a2dd6647674d4565efe51843cbf5cbb29ca168456db8efea8f95148af1b6da"
+        },
+        {
+          "file": "h1/browser/expected-red/tablet-834x1112/alias-source-column.png",
+          "label": "expected-red alias source column reached by keyboard at tablet-834x1112",
+          "width": 834,
+          "height": 1112,
+          "bytes": 128366,
+          "sha256": "25a2dd6647674d4565efe51843cbf5cbb29ca168456db8efea8f95148af1b6da"
+        },
+        {
+          "file": "h1/browser/expected-red/tablet-834x1112/mva-phone.png",
+          "label": "expected-red desktop with same page in MVA phone frame",
+          "width": 834,
+          "height": 1112,
+          "bytes": 186675,
+          "sha256": "932f6b4a056b0d56cc0b664f56309483322bbd4ca8606a042c67c468ad529c9c"
+        },
+        {
+          "file": "h1/browser/expected-red/tablet-834x1112/mva-tablet.png",
+          "label": "expected-red desktop with same page in MVA tablet frame",
+          "width": 834,
+          "height": 1112,
+          "bytes": 174896,
+          "sha256": "9e09645f50e774b8a81fc8e21635b06216bea315b49eb46b967f5276096dc28e"
+        }
+      ],
+      "mva": {
+        "phone": {
+          "viewportWidth": 390,
+          "viewportHeight": 844,
+          "documentWidth": 390,
+          "bodyWidth": 400,
+          "horizontalOverflow": 10,
+          "overflowingElements": [
+            {
+              "tag": "DIV",
+              "className": "studio-header-actions ml-auto flex items-center gap-2",
+              "id": "",
+              "right": 400,
+              "width": 390,
+              "scrollWidth": 390,
+              "clientWidth": 390
+            },
+            {
+              "tag": "BUTTON",
+              "className": "account-button",
+              "id": "",
+              "right": 400,
+              "width": 94,
+              "scrollWidth": 94,
+              "clientWidth": 94
+            },
+            {
+              "tag": "DIV",
+              "className": "workflow-main-tabs",
+              "id": "",
+              "right": 628,
+              "width": 540,
+              "scrollWidth": 540,
+              "clientWidth": 540
+            },
+            {
+              "tag": "BUTTON",
+              "className": "",
+              "id": "",
+              "right": 399,
+              "width": 90,
+              "scrollWidth": 90,
+              "clientWidth": 90
+            },
+            {
+              "tag": "BUTTON",
+              "className": "",
+              "id": "",
+              "right": 514,
+              "width": 107,
+              "scrollWidth": 107,
+              "clientWidth": 107
+            },
+            {
+              "tag": "BUTTON",
+              "className": "",
+              "id": "",
+              "right": 628,
+              "width": 106,
+              "scrollWidth": 106,
+              "clientWidth": 106
+            },
+            {
+              "tag": "BUTTON",
+              "className": "workflow-checks",
+              "id": "",
+              "right": 708,
+              "width": 69,
+              "scrollWidth": 68,
+              "clientWidth": 68
+            },
+            {
+              "tag": "TABLE",
+              "className": "electrical-circuit-entry-table",
+              "id": "",
+              "right": 1170,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "CAPTION",
+              "className": "",
+              "id": "",
+              "right": 1170,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "THEAD",
+              "className": "",
+              "id": "",
+              "right": 1170,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "TR",
+              "className": "",
+              "id": "",
+              "right": 1170,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "TH",
+              "className": "",
+              "id": "",
+              "right": 680,
+              "width": 290,
+              "scrollWidth": 290,
+              "clientWidth": 290
+            },
+            {
+              "tag": "TH",
+              "className": "",
+              "id": "",
+              "right": 800,
+              "width": 120,
+              "scrollWidth": 120,
+              "clientWidth": 120
+            },
+            {
+              "tag": "TH",
+              "className": "",
+              "id": "",
+              "right": 950,
+              "width": 150,
+              "scrollWidth": 150,
+              "clientWidth": 150
+            },
+            {
+              "tag": "TH",
+              "className": "",
+              "id": "",
+              "right": 1170,
+              "width": 220,
+              "scrollWidth": 220,
+              "clientWidth": 220
+            },
+            {
+              "tag": "TBODY",
+              "className": "",
+              "id": "",
+              "right": 1170,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "TR",
+              "className": "",
+              "id": "",
+              "right": 1170,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "TD",
+              "className": "",
+              "id": "",
+              "right": 680,
+              "width": 290,
+              "scrollWidth": 290,
+              "clientWidth": 290
+            },
+            {
+              "tag": "DIV",
+              "className": "electrical-circuit-entry-load-fields",
+              "id": "",
+              "right": 672,
+              "width": 274,
+              "scrollWidth": 274,
+              "clientWidth": 274
+            },
+            {
+              "tag": "LABEL",
+              "className": "",
+              "id": "",
+              "right": 672,
+              "width": 274,
+              "scrollWidth": 274,
+              "clientWidth": 274
+            }
+          ],
+          "expected": "phone",
+          "aliasText": "If a column is cut off, focus this table and press the left or right arrow key, or scroll sideways, to read every mapping and its source.\n\nSupplied circuit id aliases\nDocument\tAlias id\tListed circuit id\tAlias source\nE-101\tOLD-C1\tC1\tSynthetic drawing key note 4\n\nThese document-specific mappings are user supplied. The drawing and schedule mentions stay as entered.",
+          "circuitText": "Circuit identity across drawings and schedules\n\n2 circuits in the list. The supplied drawing, schedule and circuit-list records do not all agree.\n\nIf a column is cut off, focus this table and press the left or right arrow key, or scroll sideways, to read every mapping and its source.\n\nSupplied circuit id aliases\nDocument\tAlias id\tListed circuit id\tAlias source\nE-101\tOLD-C1\tC1\tSynthetic drawing key note 4\n\nThese document-specific mappings are user supplied. The drawing and schedule mentions stay as entered.\n\nE-101 mentions circuit OLD-C1, which is not in the circuit list. Source: Synthetic E-101 mention 1.\nCircuit C1 does not appear on any drawing.\n\nListed circuit ids and aliases are matched exactly as typed; C1 and c1 are different ids unless you enter a document-specific alias. This compares supplied records only and cannot say a circuit is correct.",
+          "guard": {
+            "blockedLocalStorageWrites": [
+              {
+                "op": "assign",
+                "key": "loglevel"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-957e65b3-2b26-4eaa-be93-7cf1ac2c7952:header"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-957e65b3-2b26-4eaa-be93-7cf1ac2c7952:navigation"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-957e65b3-2b26-4eaa-be93-7cf1ac2c7952:mode"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:assistant-panel:v2"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:assistant-rail:v3"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:bom-state:v1:job-84527161-9a41-49da-b500-e88f8ffb77d1"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:component-inventory:v1:job-84527161-9a41-49da-b500-e88f8ffb77d1"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:last-pane:v1:job-84527161-9a41-49da-b500-e88f8ffb77d1"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-84527161-9a41-49da-b500-e88f8ffb77d1:header"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-84527161-9a41-49da-b500-e88f8ffb77d1:navigation"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-84527161-9a41-49da-b500-e88f8ffb77d1:mode"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:assistant-panel:v2"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:assistant-rail:v3"
+              },
+              {
+                "op": "setItem",
+                "key": "xray.rail-layout.v1"
+              }
+            ],
+            "namespacedWorkspaceLock": true
+          },
+          "aliasTableFit": {
+            "scrollWidth": 290,
+            "clientWidth": 290,
+            "horizontalOverflow": 0
+          },
+          "aliasSource": {
+            "initial": {
+              "scrollWidth": 290,
+              "clientWidth": 290,
+              "scrollLeft": 0
+            },
+            "final": {
+              "scrollWidth": 290,
+              "clientWidth": 290,
+              "scrollLeft": 0,
+              "aliasSourceVisible": true
+            }
+          }
+        },
+        "tablet": {
+          "viewportWidth": 820,
+          "viewportHeight": 1180,
+          "documentWidth": 820,
+          "bodyWidth": 820,
+          "horizontalOverflow": 0,
+          "overflowingElements": [
+            {
+              "tag": "TABLE",
+              "className": "electrical-circuit-entry-table",
+              "id": "",
+              "right": 1174,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "CAPTION",
+              "className": "",
+              "id": "",
+              "right": 1174,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "THEAD",
+              "className": "",
+              "id": "",
+              "right": 1174,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "TR",
+              "className": "",
+              "id": "",
+              "right": 1174,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "TH",
+              "className": "",
+              "id": "",
+              "right": 954,
+              "width": 150,
+              "scrollWidth": 150,
+              "clientWidth": 150
+            },
+            {
+              "tag": "TH",
+              "className": "",
+              "id": "",
+              "right": 1174,
+              "width": 220,
+              "scrollWidth": 220,
+              "clientWidth": 220
+            },
+            {
+              "tag": "TBODY",
+              "className": "",
+              "id": "",
+              "right": 1174,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "TR",
+              "className": "",
+              "id": "",
+              "right": 1174,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "TD",
+              "className": "",
+              "id": "",
+              "right": 954,
+              "width": 150,
+              "scrollWidth": 150,
+              "clientWidth": 150
+            },
+            {
+              "tag": "LABEL",
+              "className": "",
+              "id": "",
+              "right": 946,
+              "width": 134,
+              "scrollWidth": 134,
+              "clientWidth": 134
+            },
+            {
+              "tag": "SELECT",
+              "className": "",
+              "id": "",
+              "right": 946,
+              "width": 134,
+              "scrollWidth": 132,
+              "clientWidth": 132
+            },
+            {
+              "tag": "TD",
+              "className": "",
+              "id": "",
+              "right": 1174,
+              "width": 220,
+              "scrollWidth": 220,
+              "clientWidth": 220
+            },
+            {
+              "tag": "BUTTON",
+              "className": "",
+              "id": "",
+              "right": 1103,
+              "width": 141,
+              "scrollWidth": 139,
+              "clientWidth": 139
+            },
+            {
+              "tag": "TR",
+              "className": "",
+              "id": "",
+              "right": 1174,
+              "width": 1120,
+              "scrollWidth": 1120,
+              "clientWidth": 1120
+            },
+            {
+              "tag": "TD",
+              "className": "",
+              "id": "",
+              "right": 954,
+              "width": 150,
+              "scrollWidth": 150,
+              "clientWidth": 150
+            },
+            {
+              "tag": "LABEL",
+              "className": "",
+              "id": "",
+              "right": 946,
+              "width": 134,
+              "scrollWidth": 134,
+              "clientWidth": 134
+            },
+            {
+              "tag": "SELECT",
+              "className": "",
+              "id": "",
+              "right": 946,
+              "width": 134,
+              "scrollWidth": 132,
+              "clientWidth": 132
+            },
+            {
+              "tag": "TD",
+              "className": "",
+              "id": "",
+              "right": 1174,
+              "width": 220,
+              "scrollWidth": 220,
+              "clientWidth": 220
+            },
+            {
+              "tag": "BUTTON",
+              "className": "",
+              "id": "",
+              "right": 1103,
+              "width": 141,
+              "scrollWidth": 139,
+              "clientWidth": 139
+            }
+          ],
+          "expected": "tablet",
+          "aliasText": "If a column is cut off, focus this table and press the left or right arrow key, or scroll sideways, to read every mapping and its source.\n\nSupplied circuit id aliases\nDocument\tAlias id\tListed circuit id\tAlias source\nE-101\tOLD-C1\tC1\tSynthetic drawing key note 4\n\nThese document-specific mappings are user supplied. The drawing and schedule mentions stay as entered.",
+          "circuitText": "Circuit identity across drawings and schedules\n\n2 circuits in the list. The supplied drawing, schedule and circuit-list records do not all agree.\n\nIf a column is cut off, focus this table and press the left or right arrow key, or scroll sideways, to read every mapping and its source.\n\nSupplied circuit id aliases\nDocument\tAlias id\tListed circuit id\tAlias source\nE-101\tOLD-C1\tC1\tSynthetic drawing key note 4\n\nThese document-specific mappings are user supplied. The drawing and schedule mentions stay as entered.\n\nE-101 mentions circuit OLD-C1, which is not in the circuit list. Source: Synthetic E-101 mention 1.\nCircuit C1 does not appear on any drawing.\n\nListed circuit ids and aliases are matched exactly as typed; C1 and c1 are different ids unless you enter a document-specific alias. This compares supplied records only and cannot say a circuit is correct.",
+          "guard": {
+            "blockedLocalStorageWrites": [
+              {
+                "op": "assign",
+                "key": "loglevel"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-957e65b3-2b26-4eaa-be93-7cf1ac2c7952:header"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-957e65b3-2b26-4eaa-be93-7cf1ac2c7952:navigation"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-957e65b3-2b26-4eaa-be93-7cf1ac2c7952:mode"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:assistant-panel:v2"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:assistant-rail:v3"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:bom-state:v1:job-84527161-9a41-49da-b500-e88f8ffb77d1"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:component-inventory:v1:job-84527161-9a41-49da-b500-e88f8ffb77d1"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:last-pane:v1:job-84527161-9a41-49da-b500-e88f8ffb77d1"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-84527161-9a41-49da-b500-e88f8ffb77d1:header"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-84527161-9a41-49da-b500-e88f8ffb77d1:navigation"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:top-row:v2:job-84527161-9a41-49da-b500-e88f8ffb77d1:mode"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:assistant-panel:v2"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:assistant-rail:v3"
+              },
+              {
+                "op": "setItem",
+                "key": "xray.rail-layout.v1"
+              },
+              {
+                "op": "setItem",
+                "key": "xray:assistant-panel:v2"
+              }
+            ],
+            "namespacedWorkspaceLock": true
+          },
+          "aliasTableFit": {
+            "scrollWidth": 712,
+            "clientWidth": 712,
+            "horizontalOverflow": 0
+          },
+          "aliasSource": {
+            "initial": {
+              "scrollWidth": 712,
+              "clientWidth": 712,
+              "scrollLeft": 0
+            },
+            "final": {
+              "scrollWidth": 712,
+              "clientWidth": 712,
+              "scrollLeft": 0,
+              "aliasSourceVisible": true
+            }
+          }
+        }
+      }
+    }
+  ],
+  "browserErrors": [],
+  "httpFailures": [],
+  "limits": [
+    "The alias and source reference are user entered; no drawing file is read or interpreted.",
+    "The check compares supplied worksheet records only. It does not confirm installed wiring, standards, safety, compliance or qualified electrical review."
+  ],
+  "finishedAt": "2026-10-30T14:25:19.010Z",
+  "screenshots": [
+    {
+      "file": "h1/browser/expected-red/desktop-1280x800/direct-result.png",
+      "label": "expected-red result and supplied alias at desktop-1280x800",
+      "width": 1280,
+      "height": 800,
+      "bytes": 143914,
+      "sha256": "c06fe369851843402fbafc363c6a760f78b286483f60ca68d14dc403bdcdfe3a"
+    },
+    {
+      "file": "h1/browser/expected-red/desktop-1280x800/alias-source-column.png",
+      "label": "expected-red alias source column reached by keyboard at desktop-1280x800",
+      "width": 1280,
+      "height": 800,
+      "bytes": 146391,
+      "sha256": "96e9aa3575d38e7abb2e414a7dba3c2ccabaae34abaf9991042f9e221c09dca0"
+    },
+    {
+      "file": "h1/browser/expected-red/desktop-1280x800/mva-phone.png",
+      "label": "expected-red desktop with same page in MVA phone frame",
+      "width": 1280,
+      "height": 800,
+      "bytes": 179875,
+      "sha256": "2ddb5e83d4ec4e34dcd9864b204367c6e07d3dc7063b13b818382d2a3268f5a8"
+    },
+    {
+      "file": "h1/browser/expected-red/desktop-1280x800/mva-tablet.png",
+      "label": "expected-red desktop with same page in MVA tablet frame",
+      "width": 1280,
+      "height": 800,
+      "bytes": 190405,
+      "sha256": "92d02d9047aecd5ffefd4321da551ccaf41896c44f736b718b1a8098ac9c6be2"
+    },
+    {
+      "file": "h1/browser/expected-red/tablet-834x1112/direct-result.png",
+      "label": "expected-red result and supplied alias at tablet-834x1112",
+      "width": 834,
+      "height": 1112,
+      "bytes": 128366,
+      "sha256": "25a2dd6647674d4565efe51843cbf5cbb29ca168456db8efea8f95148af1b6da"
+    },
+    {
+      "file": "h1/browser/expected-red/tablet-834x1112/alias-source-column.png",
+      "label": "expected-red alias source column reached by keyboard at tablet-834x1112",
+      "width": 834,
+      "height": 1112,
+      "bytes": 128366,
+      "sha256": "25a2dd6647674d4565efe51843cbf5cbb29ca168456db8efea8f95148af1b6da"
+    },
+    {
+      "file": "h1/browser/expected-red/tablet-834x1112/mva-phone.png",
+      "label": "expected-red desktop with same page in MVA phone frame",
+      "width": 834,
+      "height": 1112,
+      "bytes": 186675,
+      "sha256": "932f6b4a056b0d56cc0b664f56309483322bbd4ca8606a042c67c468ad529c9c"
+    },
+    {
+      "file": "h1/browser/expected-red/tablet-834x1112/mva-tablet.png",
+      "label": "expected-red desktop with same page in MVA tablet frame",
+      "width": 834,
+      "height": 1112,
+      "bytes": 174896,
+      "sha256": "9e09645f50e774b8a81fc8e21635b06216bea315b49eb46b967f5276096dc28e"
+    }
+  ],
+  "checkCount": 18,
+  "passCount": 18
+}

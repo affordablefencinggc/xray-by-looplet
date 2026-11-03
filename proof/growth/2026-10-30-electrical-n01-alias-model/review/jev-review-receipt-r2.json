@@ -1,0 +1,168 @@
+{
+  "utc": "2026-10-29T17:44:16.265970+00:00",
+  "request_sha256": "721ca1fde9d3777ae3337bebc1b88011c014249e04f22a8b52d35c33fdac8f40",
+  "request": {
+    "model": "jev-latest",
+    "state": {
+      "review_purpose": "Fresh content review of N-01 after wave 22 integration and refreshed browser/gate evidence. This is not owner approval or a register update.",
+      "branch": "feature/electrical-n01-alias-model",
+      "delivery_checkpoint": "94fa5c0862cd74e664715ca83ee7526ba7dd62e4",
+      "tested_code_tip": "9bd24dc80bac49862f9f5d6ca1adb990c3437b15",
+      "integration_wave22": "d39b1ab417829f0332b68ac2ad2c8b7823e1dca2",
+      "prior_review": "Receipt r1 reviewed an earlier proof pin 28ec9f495024c6afe785a342fc13a22c3091ad32. It is retained as history and is not cited for this delivery.",
+      "proposed_delivery": "N-01 remains partial and unchecked. User-entered document-scoped aliases map a drawing or schedule circuit id to a listed circuit, preserve original mentions and source notes, report duplicate, unknown, dangling and colliding aliases, update targets on canonical rename and refuse alias-id reuse. Synthetic records only. On merged proof tip 9bd24dc80, green and expected-red headless runs each pass 9/9 checks at 1280x800 and 834x1112; all 16 captures were inspected. Source suite 5,510 pass/1 skip/0 fail; npx tsc --noEmit exit 0; build exit 0 with migration skipped because DATABASE_URL is unset; planning/governance 78/78. Expiry 18 verified current/0 expired; register 50/50 ticked current/0 expired; no ticked row expired. N-01 made no direct register, coverage or manifest edits; wave 22 integration updates are inherited. Jev review remains pending in the register. No drawing, standards, safety, compliance, production, native or hardware claim. Proof: proof/growth/2026-10-30-electrical-n01-alias-model/h1/README.md.",
+      "delivery_note_path": "codex-work/deliveries/feature-electrical-n01-alias-model.md",
+      "evidence": [
+        {
+          "path": "proof/growth/2026-10-30-electrical-n01-alias-model/h1/browser/green/results.json",
+          "detail": "Final merged-tip 9bd24dc80 green run: PASS, 9/9 checks on desktop 1280x800 and tablet 834x1112; 8 captures; 0 browser errors and 0 HTTP failures. MVA phone alias table 290/290 px and tablet 712/712 px, no table overflow. Phone surrounding body is 400 px on a 390 px document. The parent storage snapshot did not change; MVA writes were blocked and the workspace lock was namespaced. All 8 green captures were opened and visually inspected."
+        },
+        {
+          "path": "proof/growth/2026-10-30-electrical-n01-alias-model/h1/browser/expected-red/results.json",
+          "detail": "Final merged-tip 9bd24dc80 expected-red run: deliberate resolver break; expected findings say E-101 OLD-C1 is absent from the circuit list and C1 does not appear on a drawing. Intended assertions pass 9/9 at both sizes; 8 captures; 0 browser errors and 0 HTTP failures. All 8 expected-red captures were opened and visually inspected."
+        },
+        {
+          "path": "proof/growth/2026-10-30-electrical-n01-alias-model/h1/gates/source-tests.log",
+          "detail": "Complete source suite on merged proof tip 9bd24dc80: 14 batches, 5,510 passed, 1 skipped, 0 failed."
+        },
+        {
+          "path": "proof/growth/2026-10-30-electrical-n01-alias-model/h1/gates/tsc-noEmit.log",
+          "detail": "Exact npx tsc --noEmit on 9bd24dc80, exit code 0."
+        },
+        {
+          "path": "proof/growth/2026-10-30-electrical-n01-alias-model/h1/gates/build.log",
+          "detail": "npm run build exit 0; database migration skipped because DATABASE_URL is unset."
+        },
+        {
+          "path": "proof/growth/2026-10-30-electrical-n01-alias-model/h1/gates/planning-and-governance-tests.log",
+          "detail": "Planning and governance tests passed 78/78 on 9bd24dc80."
+        },
+        {
+          "path": "proof/growth/2026-10-30-electrical-n01-alias-model/h1/gates/proof-expiry.log",
+          "detail": "Default expiry: 18 verified current, 0 expired/unpinned; among 40 pinned partial rows, 2 fresh and 38 stale."
+        },
+        {
+          "path": "proof/growth/2026-10-30-electrical-n01-alias-model/h1/gates/proof-expiry-register.log",
+          "detail": "Register-wide expiry: 50 ticked current, 0 expired; 0 missing code commits, 0 missing file lists and 0 unknown commits. No ticked row expired."
+        },
+        {
+          "path": "proof/growth/2026-10-30-electrical-n01-alias-model/h1/steps/N-01.md",
+          "detail": "Synthetic self-walk, hand calculation, limits, viewport summary and screenshot inspection record."
+        },
+        {
+          "path": "proof/growth/2026-10-30-electrical-n01-alias-model/h1/browser/server-process.json",
+          "detail": "Task-owned Vite processes were stopped after identity recheck; port 8121 is free."
+        }
+      ],
+      "limits": "No source drawing or CAD was read. N-01 remains partial and unchecked. N-01 made no direct edit to the register, coverage output or source-test manifest; wave 22 register and coverage updates came from integration. The chief owns register state. A Jev receipt is not owner approval unless Daniel says it counts."
+    },
+    "questions": {
+      "accuracy": {
+        "type": "choice",
+        "instructions": "Does the proposed N-01 content match the refreshed evidence and its limits?",
+        "criteria": {
+          "approve": "All material behavior, test, browser, gate, expiry and limitation claims match the evidence.",
+          "revise": "A material statement conflicts with the evidence.",
+          "insufficient_evidence": "The evidence does not establish one or more material statements."
+        }
+      },
+      "requirement_coverage": {
+        "type": "choice",
+        "instructions": "Does the content describe document-scoped user aliases, source notes, preserved mentions, findings and canonical rename behavior while keeping N-01 partial and unchecked?",
+        "criteria": {
+          "approve": "Behavior and partial unchecked state are accurately stated.",
+          "revise": "A requested behavior is missing or the row state is overstated.",
+          "insufficient_evidence": "Coverage is not established by the evidence."
+        }
+      },
+      "actionability": {
+        "type": "choice",
+        "instructions": "Can the chief re-gate this change from its feature branch, tested code pin, proof paths and gate results?",
+        "criteria": {
+          "approve": "Branch, tested pin, proof paths and gates are clear.",
+          "revise": "A branch, commit, path or gate is wrong or materially unclear.",
+          "insufficient_evidence": "Information needed to act is missing."
+        }
+      },
+      "evidence_match": {
+        "type": "choice",
+        "instructions": "Does the content stay within synthetic worksheet evidence and avoid claims of source drawing interpretation, electrical design, standards, safety, compliance, production, native or hardware behavior?",
+        "criteria": {
+          "approve": "Claims stay within the supplied synthetic evidence and stated limitations.",
+          "revise": "A claim exceeds evidence or a material limit is missing.",
+          "insufficient_evidence": "The stated boundary is not established."
+        }
+      },
+      "owner_rule": {
+        "type": "choice",
+        "instructions": "Does the handoff keep the chief-owned register Jev review pending and avoid treating the receipt as owner approval?",
+        "criteria": {
+          "approve": "The register stays Jev review pending and no owner approval is implied.",
+          "revise": "Register status changes or owner approval is implied.",
+          "insufficient_evidence": "Status handling is unclear."
+        }
+      }
+    }
+  },
+  "status": "response_received",
+  "approved": true,
+  "response": {
+    "model": "jev-1.14.0",
+    "answers": {
+      "accuracy": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.19,
+        "probabilities": {
+          "approve": 0.46,
+          "revise": 0.12,
+          "insufficient_evidence": 0.42
+        }
+      },
+      "requirement_coverage": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.83,
+        "probabilities": {
+          "approve": 0.89,
+          "revise": 0.04,
+          "insufficient_evidence": 0.07
+        }
+      },
+      "actionability": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.27,
+        "probabilities": {
+          "approve": 0.51,
+          "revise": 0.26,
+          "insufficient_evidence": 0.23
+        }
+      },
+      "evidence_match": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.94,
+        "probabilities": {
+          "approve": 0.96,
+          "revise": 0.04,
+          "insufficient_evidence": 0.0
+        }
+      },
+      "owner_rule": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 1.0,
+        "probabilities": {
+          "approve": 1.0,
+          "revise": 0.0,
+          "insufficient_evidence": 0.0
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 2401,
+      "output_tokens": 225
+    }
+  }
+}

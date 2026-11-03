@@ -147,6 +147,10 @@ test("each circuit identity issue reads as one plain sentence", () => {
   assert.equal(electricalIssueSentence({ kind: "unknown-circuit", documentId: "E-01", circuitId: "C9" }), "E-01 mentions circuit C9, which is not in the circuit list.");
   assert.equal(electricalIssueSentence({ kind: "unknown-circuit", documentId: "E-01", circuitId: "C9", sourceReference: "Imported from stale.csv, line 8" }), "E-01 mentions circuit C9, which is not in the circuit list. Source: Imported from stale.csv, line 8.");
   assert.equal(electricalIssueSentence({ kind: "board-mismatch", documentId: "S-01", circuitId: "C1", registryBoardId: "DB-1", documentBoardId: "DB-2" }), "S-01 puts circuit C1 on board DB-2, but the circuit list puts it on board DB-1.");
+  assert.equal(electricalIssueSentence({ kind: "duplicate-alias", documentId: "E-01", aliasId: "LEGACY" }), "Document E-01 lists circuit alias LEGACY more than once, so references using it cannot be matched. Keep one mapping for that document.");
+  assert.equal(electricalIssueSentence({ kind: "unknown-alias-document", documentId: "UNKNOWN", aliasId: "OLD-C1" }), "Circuit alias OLD-C1 names document UNKNOWN, which is not listed as a drawing or schedule. Add the document or remove the alias.");
+  assert.equal(electricalIssueSentence({ kind: "unknown-alias-circuit", documentId: "E-01", aliasId: "ORPHAN", circuitId: "MISSING" }), "Document E-01 maps circuit alias ORPHAN to MISSING, which is not in the circuit list.");
+  assert.equal(electricalIssueSentence({ kind: "alias-collides-with-circuit", documentId: "E-01", aliasId: "C2", circuitId: "C1", registeredCircuitId: "C2" }), "Document E-01 alias C2 reuses listed circuit id C2, so it cannot map to C1. Remove or rename the alias.");
   assert.equal(electricalIssueSentence({ kind: "not-on-any-drawing", circuitId: "C2" }), "Circuit C2 does not appear on any drawing.");
   assert.equal(electricalIssueSentence({ kind: "not-on-any-schedule", circuitId: "C2" }), "Circuit C2 does not appear on any schedule.");
 });

@@ -1,0 +1,104 @@
+✔ no drawings or schedules means circuit identity cannot be compared (1.9942ms)
+✔ matching registry, drawing and schedule is consistent but stays draft (0.6541ms)
+✖ an explicit sourced alias matches drawing and schedule mentions without changing their source ids (0.5053ms)
+✖ duplicate, dangling and circuit-colliding aliases are reported instead of guessed (0.1808ms)
+✔ a circuit missing from the schedule is reported (0.2235ms)
+✔ a circuit missing from every drawing is reported (0.1408ms)
+✔ case differences are different circuits, not merged (0.1297ms)
+✔ a drawing that places a circuit on another board is a mismatch (0.1079ms)
+✔ duplicate registry ids and duplicate references are reported once each (0.1582ms)
+✔ malformed input is rejected and the input is not mutated (0.4027ms)
+✔ each known electrical issue reads as one plain sentence naming what to look at (2.1086ms)
+✔ phase imbalance issue names the board, phases, user threshold, source and exact way (0.1272ms)
+✔ controls I/O findings name the supplied identifiers and sources (0.0996ms)
+✔ telecom findings name the unresolved identifiers and supplied sources (0.1381ms)
+✔ security schedule findings name supplied device identifiers and sources (0.0716ms)
+✔ the lighting issues read as plain sentences too (0.0653ms)
+✔ the protection issues read as plain sentences too (0.1187ms)
+✔ the earthing issues read as plain sentences too (0.0905ms)
+✔ the test record issues read as plain sentences too (0.1093ms)
+✔ the solar, battery and charging issues read as plain sentences too (0.1625ms)
+✔ a way used twice still reads sensibly when the circuit list is missing (0.0592ms)
+✔ an issue this does not know is still shown by its kind and fields, never hidden or blank (0.0871ms)
+✔ no known sentence contains raw JSON or the issue kind (0.114ms)
+✔ each circuit-to-board join issue reads as one plain sentence (0.048ms)
+✖ each circuit identity issue reads as one plain sentence (0.6709ms)
+✔ phase reconciliation issues name the circuit, board, way and phase in one sentence (0.0911ms)
+✔ instrumentation schedule findings read as actionable sentences (0.1318ms)
+✔ a reused controls terminal identifies its device, terminal, mappings, sources and next step (0.0445ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 25
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 138.8564
+
+✖ failing tests:
+
+test at src\studio\industries\electrical\circuitRegistry.test.ts:34:1
+✖ an explicit sourced alias matches drawing and schedule mentions without changing their source ids (0.5053ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "aliases"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"aliases\""
+    }
+  ]
+      at checkCircuitIdentity (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/circuitRegistry.ts:48:45)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/circuitRegistry.test.ts:43:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\circuitRegistry.test.ts:51:1
+✖ duplicate, dangling and circuit-colliding aliases are reported instead of guessed (0.1808ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "aliases"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"aliases\""
+    }
+  ]
+      at checkCircuitIdentity (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/circuitRegistry.ts:48:45)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/circuitRegistry.test.ts:63:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalIssueText.test.ts:145:1
+✖ each circuit identity issue reads as one plain sentence (0.6709ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'duplicate-alias (aliasId: LEGACY)'
+  - 'Circuit alias LEGACY is listed more than once, so references using it cannot be matched. Keep one mapping or choose distinct alias ids.'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalIssueText.test.ts:150:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'duplicate-alias (aliasId: LEGACY)',
+    expected: 'Circuit alias LEGACY is listed more than once, so references using it cannot be matched. Keep one mapping or choose distinct alias ids.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+\nExpected failing test-first run exit: 1
