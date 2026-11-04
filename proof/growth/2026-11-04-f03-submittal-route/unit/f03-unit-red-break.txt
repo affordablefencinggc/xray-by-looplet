@@ -1,0 +1,90 @@
+[pass] a submittal reviewed and approved by everyone on its route reads as approved (17.6777ms)
+[fail] one reviewer short reads as in review and goes overdue by the typed date (3.423ms)
+[pass] a resubmission follows a failed review, and the same file, an out-of-order reviewer and an early review are reported (1.2252ms)
+[pass] a resubmission after an approval is reported, and revision 0 is accepted (1.0224ms)
+[pass] bad submittal values are refused in plain words naming the row and field (4.6904ms)
+[pass] blank submittal rows are skipped and an older saved draft without them still opens (5.529ms)
+[pass] each submittal issue reads as one plain sentence (1.5673ms)
+[pass] F-03: submissions linked to the project's files are compared by the files' own fingerprints (2.0822ms)
+[pass] F-03: a file no longer in the project or no longer matching its registered fingerprint is said (1.2571ms)
+[pass] F-03: an older draft opens with submissions typed (0.712ms)
+[pass] status is read from the latest submission: in review, needs resubmission, approved (7.9121ms)
+[pass] a half-reviewed route is not approved, even when the reviews so far are approvals (0.5492ms)
+[pass] approval needs each reviewer on the route to have approved, not just as many approvals as the route has reviewers (2.5594ms)
+[pass] a proper resubmission history after a failed review has no issues (0.5375ms)
+[pass] resubmitting after a final approval, or without any failed review, or the same file, is reported (0.5844ms)
+[pass] revision numbers must be consecutive from zero (0.2856ms)
+[pass] a reviewer off the route, a review out of route order and a review before submission are reported (0.3847ms)
+[pass] reviewer names match as exact text (0.1865ms)
+[fail] overdue applies only to submittals still in review; due today is not overdue (1.9699ms)
+[pass] duplicate ids, impossible dates, bad hashes, empty routes and extra keys are rejected or reported, input unchanged (2.5289ms)
+[info] tests 20
+[info] suites 0
+[info] pass 18
+[info] fail 2
+[info] cancelled 0
+[info] skipped 0
+[info] todo 0
+[info] duration_ms 704.5395
+
+[fail] failing tests:
+
+test at src\studio\industries\construction\constructionSubmittalForm.test.ts:32:1
+[fail] one reviewer short reads as in review and goes overdue by the typed date (3.423ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   {
+  -     daysOverdue: 10,
+  -     dueOn: '2026-10-10',
+  -     kind: 'overdue',
+  -     submittalId: 'SUB-1'
+  -   }
+  - ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/industries/construction/constructionSubmittalForm.test.ts:35:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ { kind: 'overdue', submittalId: 'SUB-1', dueOn: '2026-10-10', daysOverdue: 10 } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\construction\submittalRegister.test.ts:87:1
+[fail] overdue applies only to submittals still in review; due today is not overdue (1.9699ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   {
+  -     daysOverdue: 2,
+  -     dueOn: '2026-10-20',
+  -     kind: 'overdue',
+  -     submittalId: 'SUB-1'
+  -   }
+  - ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/industries/construction/submittalRegister.test.ts:93:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ { kind: 'overdue', submittalId: 'SUB-1', dueOn: '2026-10-20', daysOverdue: 2 } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
