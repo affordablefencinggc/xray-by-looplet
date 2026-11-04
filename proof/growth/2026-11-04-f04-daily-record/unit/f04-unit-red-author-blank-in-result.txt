@@ -1,0 +1,50 @@
+[pass] labour hours are workers times hours each, plant hours add, and the weather is Unknown unless the author stated it (16.7797ms)
+[pass] hours add in exact hundredths with no floating-point drift (0.6923ms)
+[pass] two reports for one site and date, an attachment outside the date, a repeated attachment and an empty report are reported (1.1401ms)
+[pass] bad values are refused in plain words naming the row and field (5.006ms)
+[pass] blank rows are skipped and an older saved draft without report fields still opens (0.9138ms)
+[pass] each daily site report issue reads as one plain sentence (0.687ms)
+[pass] F-04: an attachment linked to a stored photo takes its file name and fingerprint from the project; a typed capture time (with its zone) is kept (0.8016ms)
+[pass] F-04: with no capture time typed, the stored photo's recorded time is used as recorded, and the report's date rule applies to it (0.8812ms)
+[pass] F-04: a photo no longer in the project is said and is not counted as an attachment (1.0739ms)
+[pass] F-04 point 1: an attachment's stored photo counts only when this device holds its verified bytes (2.4296ms)
+[pass] F-04: the project records list stored photos with their fingerprint and capture time (0.6462ms)
+[fail] labour hours are workers times hours each, plant hours add, author and attachments are kept (5.7039ms)
+[pass] hours lost to weather stay null when the author did not state them (0.8643ms)
+[pass] an attachment without an author or with a bad hash is rejected (1.0177ms)
+[pass] an attachment captured on another written date is flagged, not dropped (1.374ms)
+[pass] duplicate report ids, duplicate site and date, and duplicate attachments are reported (0.8494ms)
+[pass] a report with no labour, plant or work records is flagged (0.3607ms)
+[pass] impossible dates, zero or oversized hours and extra keys are rejected, input unchanged (1.719ms)
+[pass] labour and plant hours add in exact hundredths, with no floating-point drift (0.904ms)
+[info] tests 19
+[info] suites 0
+[info] pass 18
+[info] fail 1
+[info] cancelled 0
+[info] skipped 0
+[info] todo 0
+[info] duration_ms 399.8171
+
+[fail] failing tests:
+
+test at src\studio\industries\construction\dailySiteReport.test.ts:22:1
+[fail] labour hours are workers times hours each, plant hours add, author and attachments are kept (5.7039ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + ''
+  - 'Synthetic Foreman'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/industries/construction/dailySiteReport.test.ts:26:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: 'Synthetic Foreman',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

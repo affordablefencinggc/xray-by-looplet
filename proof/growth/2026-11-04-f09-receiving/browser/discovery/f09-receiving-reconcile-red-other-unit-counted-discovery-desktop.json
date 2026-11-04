@@ -1,0 +1,177 @@
+{
+  "schema": "xray.field.f09-receiving-reconcile/v1",
+  "mode": "expected-red:other-unit-counted",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "startedAt": "2026-11-04T06:41:27.209Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "0454f5cbb0bd5d0a86f7d23c6125e6aee5b7ebd5",
+    "subject": "docs(countdown): refresh after wave 56 (81 verified) # checkpoint: wave56-countdown",
+    "changes": "",
+    "changesAfterRestore": ""
+  },
+  "fixture": {
+    "order": {
+      "id": "PO-9",
+      "date": "2026-10-10"
+    },
+    "orderLines": [
+      {
+        "item": "TIMBER-90",
+        "unit": "lm",
+        "qty": "100.5"
+      },
+      {
+        "item": "NAIL-60",
+        "unit": "box",
+        "qty": "10"
+      },
+      {
+        "item": "GLASS-6",
+        "unit": "sheet",
+        "qty": "4"
+      }
+    ],
+    "dockets": {
+      "D1": {
+        "no": "D1",
+        "order": "PO-9",
+        "date": "2026-10-12",
+        "by": "Storeman",
+        "lines": [
+          {
+            "item": "TIMBER-90",
+            "unit": "lm",
+            "del": "40.007",
+            "rej": "2.007",
+            "why": "Water damaged ends"
+          },
+          {
+            "item": "NAIL-60",
+            "unit": "box",
+            "del": "10",
+            "rej": "0",
+            "why": ""
+          },
+          {
+            "item": "GLASS-6",
+            "unit": "sheet",
+            "del": "4",
+            "rej": "4",
+            "why": "Cracked in transit"
+          }
+        ]
+      },
+      "D2": {
+        "no": "D2",
+        "order": "PO-9",
+        "date": "2026-10-14",
+        "by": "Foreman",
+        "lines": [
+          {
+            "item": "TIMBER-90",
+            "unit": "lm",
+            "del": "62.5",
+            "rej": "0",
+            "why": ""
+          },
+          {
+            "item": "GLASS-6",
+            "unit": "sheet",
+            "del": "4",
+            "rej": "0",
+            "why": ""
+          }
+        ]
+      },
+      "D3": {
+        "no": "D3",
+        "order": "PO-9",
+        "date": "2026-10-16",
+        "by": "Storeman",
+        "lines": [
+          {
+            "item": "TIMBER-90",
+            "unit": "lm",
+            "del": "3.015",
+            "rej": "0.015",
+            "why": "Chipped corners"
+          }
+        ]
+      },
+      "D4": {
+        "no": "D4",
+        "order": "PO-9",
+        "date": "2026-10-17",
+        "by": "Foreman",
+        "lines": [
+          {
+            "item": "TIMBER-90",
+            "unit": "m",
+            "del": "500",
+            "rej": "5",
+            "why": "Wrong unit supplied"
+          },
+          {
+            "item": "NAIL-60",
+            "unit": "box",
+            "del": "2",
+            "rej": "0",
+            "why": ""
+          }
+        ]
+      }
+    },
+    "big": {
+      "order": {
+        "id": "PO-BIG",
+        "date": "2026-10-10"
+      },
+      "line": {
+        "order": "PO-BIG",
+        "item": "BIGITEM",
+        "unit": "lm",
+        "qty": "999999999.999"
+      },
+      "docket": {
+        "no": "D5",
+        "order": "PO-BIG",
+        "date": "2026-10-18",
+        "by": "Foreman"
+      },
+      "docketLine": {
+        "docket": "D5",
+        "item": "BIGITEM",
+        "unit": "lm",
+        "del": "999999999.999",
+        "rej": "0.001",
+        "why": "Chipped"
+      }
+    },
+    "note": "synthetic values typed through the screen; every expected figure is computed in the harness from these strings in integer thousandths"
+  },
+  "input": "Playwright locator clicks (trusted mouse events), typing and native select choice; installed Chrome, headless, a fresh browser context per size.",
+  "runs": [],
+  "browserErrors": [],
+  "result": "RED-NOT-AS-EXPECTED",
+  "restore": [
+    {
+      "file": "src/studio/industries/construction/deliveryReceiving.ts",
+      "workBlob": "53fe15a0b961bd9b79191e65b7dbb1aacfb7b521",
+      "headBlob": "53fe15a0b961bd9b79191e65b7dbb1aacfb7b521",
+      "identical": true
+    }
+  ],
+  "summary": {
+    "checksPerRun": {},
+    "failedChecks": [],
+    "fatal": [],
+    "screenshots": 0
+  },
+  "completedAt": "2026-11-04T06:42:13.007Z",
+  "mismatches": [],
+  "redAsExpected": false,
+  "failure": "Error: dev server never served break other-unit-counted (src/studio/industries/construction/deliveryReceiving.ts) within 45000 ms |     at waitForServed (file:///C:/repos/xray-engine-w-quality/proof/growth/2026-11-04-f09-receiving/browser/breaks.mjs:111:9) |     at async file:///C:/repos/xray-engine-w-quality/proof/growth/2026-11-04-f09-receiving/browser/f09-receiving-reconcile.mjs:560:20",
+  "browserErrorCount": 0
+}

@@ -1,0 +1,194 @@
+[fail] labour hours are workers times hours each, plant hours add, and the weather is Unknown unless the author stated it (15.0238ms)
+[pass] hours add in exact hundredths with no floating-point drift (1.8207ms)
+[fail] two reports for one site and date, an attachment outside the date, a repeated attachment and an empty report are reported (1.6146ms)
+[fail] bad values are refused in plain words naming the row and field (9.6484ms)
+[pass] blank rows are skipped and an older saved draft without report fields still opens (1.4335ms)
+[pass] each daily site report issue reads as one plain sentence (0.9771ms)
+[fail] F-04: an attachment linked to a stored photo takes its file name and fingerprint from the project; a typed capture time (with its zone) is kept (1.3312ms)
+[fail] F-04: with no capture time typed, the stored photo's recorded time is used as recorded, and the report's date rule applies to it (0.8441ms)
+[fail] F-04: a photo no longer in the project is said and is not counted as an attachment (0.7468ms)
+[fail] F-04 point 1: an attachment's stored photo counts only when this device holds its verified bytes (0.7533ms)
+[pass] F-04: the project records list stored photos with their fingerprint and capture time (0.5576ms)
+[pass] labour hours are workers times hours each, plant hours add, author and attachments are kept (6.4952ms)
+[pass] hours lost to weather stay null when the author did not state them (1.27ms)
+[pass] an attachment without an author or with a bad hash is rejected (1.5683ms)
+[pass] an attachment captured on another written date is flagged, not dropped (1.0357ms)
+[pass] duplicate report ids, duplicate site and date, and duplicate attachments are reported (0.6666ms)
+[pass] a report with no labour, plant or work records is flagged (0.261ms)
+[pass] impossible dates, zero or oversized hours and extra keys are rejected, input unchanged (1.331ms)
+[pass] labour and plant hours add in exact hundredths, with no floating-point drift (0.6634ms)
+[info] tests 19
+[info] suites 0
+[info] pass 12
+[info] fail 7
+[info] cancelled 0
+[info] skipped 0
+[info] todo 0
+[info] duration_ms 376.7537
+
+[fail] failing tests:
+
+test at src\studio\industries\construction\constructionDsrForm.test.ts:29:1
+[fail] labour hours are workers times hours each, plant hours add, and the weather is Unknown unless the author stated it (15.0238ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/industries/construction/constructionDsrForm.test.ts:34:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\construction\constructionDsrForm.test.ts:49:1
+[fail] two reports for one site and date, an attachment outside the date, a repeated attachment and an empty report are reported (1.6146ms)
+  AssertionError [ERR_ASSERTION]: attachment-captured-outside-report-date
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/industries/construction/constructionDsrForm.test.ts:55:150)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\construction\constructionDsrForm.test.ts:58:1
+[fail] bad values are refused in plain words naming the row and field (9.6484ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/industries/construction/constructionDsrForm.test.ts:78:47)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /Attachment 1 fingerprint: enter the 64-character lowercase hex SHA-256/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\construction\constructionDsrForm.test.ts:104:1
+[fail] F-04: an attachment linked to a stored photo takes its file name and fingerprint from the project; a typed capture time (with its zone) is kept (1.3312ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   {
+  -     capturedAt: '2026-10-20T09:30:00+10:00',
+  -     name: 'Synthetic-frame-L1.png',
+  -     photoId: 'ph-9',
+  -     reportId: 'DSR-1',
+  -     sha256: 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'
+  -   }
+  - ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/industries/construction/constructionDsrForm.test.ts:106:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ { reportId: 'DSR-1', photoId: 'ph-9', name: 'Synthetic-frame-L1.png', sha256: 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc', capturedAt: '2026-10-20T09:30:00+10:00' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\construction\constructionDsrForm.test.ts:110:1
+[fail] F-04: with no capture time typed, the stored photo's recorded time is used as recorded, and the report's date rule applies to it (0.8441ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   {
+  -     attachmentId: 'Synthetic-frame-L1.png',
+  -     capturedAt: '2026-10-18T02:00:00.000Z',
+  -     kind: 'attachment-captured-outside-report-date',
+  -     reportId: 'DSR-1'
+  -   }
+  - ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/industries/construction/constructionDsrForm.test.ts:112:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ { kind: 'attachment-captured-outside-report-date', reportId: 'DSR-1', attachmentId: 'Synthetic-frame-L1.png', capturedAt: '2026-10-18T02:00:00.000Z' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\construction\constructionDsrForm.test.ts:116:1
+[fail] F-04: a photo no longer in the project is said and is not counted as an attachment (0.7468ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - {
+  -   kind: 'attachment-photo-missing',
+  -   name: 'Synthetic-frame-L1.png',
+  -   photoId: 'ph-9',
+  -   reportId: 'DSR-1'
+  - }
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/industries/construction/constructionDsrForm.test.ts:122:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { kind: 'attachment-photo-missing', reportId: 'DSR-1', photoId: 'ph-9', name: 'Synthetic-frame-L1.png' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\construction\constructionDsrForm.test.ts:128:1
+[fail] F-04 point 1: an attachment's stored photo counts only when this device holds its verified bytes (0.7533ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/industries/construction/constructionDsrForm.test.ts:132:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

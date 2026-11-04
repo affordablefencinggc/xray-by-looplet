@@ -1,0 +1,61 @@
+[pass] accepted is delivered minus rejected over several dockets, and the position follows what was ordered (19.9628ms)
+[fail] short and over are shown and a quantity of 0.29 and 1.005 is exact (3.181ms)
+[pass] an item in another unit, an item not on the order, a repeated line and an early docket are reported (1.1523ms)
+[pass] a docket for an order that is not listed is reported and not counted (1.9015ms)
+[pass] an item ordered twice in different units is reported, not summed (1.2523ms)
+[pass] bad values are refused in plain words naming the row and field (4.5934ms)
+[pass] blank rows are skipped and an older saved draft without delivery fields still opens (0.7789ms)
+[pass] each delivery issue reads as one plain sentence (2.1221ms)
+[pass] P-14: returns, invoices and credit notes are read from the form and reconcile with what was kept (7.513ms)
+[pass] F-09: a rejected quantity needs a reason; without one it is reported in a sentence (0.9685ms)
+[pass] P-14: bad return and invoice rows are refused in plain words naming the row and field (1.8716ms)
+[pass] P-14: an older draft without returns, invoices or rejection reasons still opens (0.3535ms)
+[pass] P-14: each return, invoice and rejection issue reads as one plain sentence (0.2605ms)
+[pass] accepted is delivered minus rejected, summed over several dockets, and position follows ordered (7.8596ms)
+[pass] short and over are reported as positions with the outstanding quantity (1.7099ms)
+[pass] quantities add exactly in thousandths, not as floats (1.0478ms)
+[pass] a quantity that is inexact in floating point (1.005) is still read as exactly 1005 thousandths (0.4139ms)
+[pass] a unit different from the order is reported and not counted or converted (0.7588ms)
+[pass] unknown order, item not on the order and an item listed twice are reported (2.2469ms)
+[pass] delivery before the order date, duplicate dockets and duplicate orders are reported (0.7721ms)
+[pass] rejecting more than delivered, four decimals, negatives, zero order quantity and extra keys are refused, input unchanged (2.5995ms)
+[pass] an item ordered twice in different units is reported and the second line is not added to the first (0.4871ms)
+[pass] P-14: kept is accepted minus returned; invoiced is invoices minus credit notes; each reconciles with what was kept (6.2814ms)
+[pass] P-14: invoicing more than was kept is reported; invoicing less is shown as not yet invoiced (0.5525ms)
+[pass] P-14: returning more than was accepted, a return dated before any delivery and a credit beyond what was invoiced are reported (0.4097ms)
+[pass] P-14: duplicate numbers, unknown orders, items not on the order and other units are reported and not counted (0.5575ms)
+[pass] F-09: a rejection with no reason recorded is reported, and the rejected quantity still counts (0.3151ms)
+[info] tests 27
+[info] suites 0
+[info] pass 26
+[info] fail 1
+[info] cancelled 0
+[info] skipped 0
+[info] todo 0
+[info] duration_ms 1532.8383
+
+[fail] failing tests:
+
+test at src\studio\industries\construction\constructionDeliveryForm.test.ts:40:1
+[fail] short and over are shown and a quantity of 0.29 and 1.005 is exact (3.181ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 0.7149999999999999
+  - 0.715
+        ^
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/industries/construction/constructionDeliveryForm.test.ts:46:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0.7149999999999999,
+    expected: 0.715,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
