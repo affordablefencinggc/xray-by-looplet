@@ -1,0 +1,329 @@
+{
+  "schema": "xray.q05.information-requirements/v1",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "mode": "red",
+  "startedAt": "2026-11-04T21:30:16.564Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "7e1d0872b5608dec983aefa808e81f39d9bfe990",
+    "subject": "docs(countdown): refresh after wave 61 (89 verified) # checkpoint: wave61-countdown",
+    "changes": "M src/studio/InformationRequirementsPanel.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "the-demonstration-design-is-saved",
+              "pass": true,
+              "text": "5 walls; address \"\"; revision \"A\"; slab materials [\"Concrete\"]"
+            },
+            {
+              "id": "no-rule-set-is-chosen-at-first",
+              "pass": true,
+              "text": "{\"chosen\":\"None selected\",\"result\":null,\"status\":\"\",\"findings\":[]}"
+            },
+            {
+              "id": "design-handover-fails-with-the-one-missing-property",
+              "pass": true,
+              "text": "{\"chosen\":\"Design handover v1\",\"result\":\"fail\",\"status\":\"Fails Design handover v1: 1 required property is missing in 1 element.\",\"findings\":[{\"requirement\":\"IR-DH-01\",\"text\":\"Project: project address is missing (IR-DH-01, Design handover v1).\"}]}"
+            },
+            {
+              "id": "the-choice-and-the-finding-survive-a-reload",
+              "pass": true,
+              "text": "{\"chosen\":\"Design handover v1\",\"result\":\"fail\",\"status\":\"Fails Design handover v1: 1 required property is missing in 1 element.\",\"findings\":[{\"requirement\":\"IR-DH-01\",\"text\":\"Project: project address is missing (IR-DH-01, Design handover v1).\"}]}"
+            },
+            {
+              "id": "the-address-is-saved",
+              "pass": true,
+              "text": "1 Synthetic Street, Exampletown"
+            },
+            {
+              "id": "design-handover-passes-once-the-address-is-there",
+              "pass": true,
+              "text": "{\"chosen\":\"Design handover v1\",\"result\":\"pass\",\"status\":\"Passes Design handover v1: all 3 required properties are present in 2 elements.\",\"findings\":[]}"
+            },
+            {
+              "id": "the-pass-survives-a-reload",
+              "pass": true,
+              "text": "{\"chosen\":\"Design handover v1\",\"result\":\"pass\",\"status\":\"Passes Design handover v1: all 3 required properties are present in 2 elements.\",\"findings\":[]}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "the-demonstration-design-is-saved",
+              "pass": true,
+              "text": "5 walls; address \"\"; revision \"A\"; slab materials [\"Concrete\"]"
+            },
+            {
+              "id": "no-rule-set-is-chosen-at-first",
+              "pass": true,
+              "text": "{\"chosen\":\"None selected\",\"result\":null,\"status\":\"\",\"findings\":[]}"
+            },
+            {
+              "id": "design-handover-fails-with-the-one-missing-property",
+              "pass": true,
+              "text": "{\"chosen\":\"Design handover v1\",\"result\":\"fail\",\"status\":\"Fails Design handover v1: 1 required property is missing in 1 element.\",\"findings\":[{\"requirement\":\"IR-DH-01\",\"text\":\"Project: project address is missing (IR-DH-01, Design handover v1).\"}]}"
+            },
+            {
+              "id": "the-choice-and-the-finding-survive-a-reload",
+              "pass": true,
+              "text": "{\"chosen\":\"Design handover v1\",\"result\":\"fail\",\"status\":\"Fails Design handover v1: 1 required property is missing in 1 element.\",\"findings\":[{\"requirement\":\"IR-DH-01\",\"text\":\"Project: project address is missing (IR-DH-01, Design handover v1).\"}]}"
+            },
+            {
+              "id": "the-address-is-saved",
+              "pass": true,
+              "text": "1 Synthetic Street, Exampletown"
+            },
+            {
+              "id": "design-handover-passes-once-the-address-is-there",
+              "pass": true,
+              "text": "{\"chosen\":\"Design handover v1\",\"result\":\"pass\",\"status\":\"Passes Design handover v1: all 3 required properties are present in 2 elements.\",\"findings\":[]}"
+            },
+            {
+              "id": "the-pass-survives-a-reload",
+              "pass": true,
+              "text": "{\"chosen\":\"Design handover v1\",\"result\":\"pass\",\"status\":\"Passes Design handover v1: all 3 required properties are present in 2 elements.\",\"findings\":[]}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Design handover v1 chosen: one finding, the project address",
+      "file": "runs-red-wrapped-choose-first/desktop-1280x800/01-design-handover-fails.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 129877,
+      "sha256": "1fce86d90b6e116e17024900206394f36771e0a2530b187cecac24b25583d1d5"
+    },
+    {
+      "kind": "after a reload: still Design handover v1, still the one finding",
+      "file": "runs-red-wrapped-choose-first/desktop-1280x800/02-after-reload-still-fails.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 129628,
+      "sha256": "67a5bc4422405e274582f7d02fb2c630a988d122702fad49ea458a10e505a4bd"
+    },
+    {
+      "kind": "after the address is typed: Design handover v1 passes",
+      "file": "runs-red-wrapped-choose-first/desktop-1280x800/03-design-handover-passes.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 128473,
+      "sha256": "7955d025667129632219ce8fc400d5b22cd25c1fe9776e879471994d600863fd"
+    },
+    {
+      "kind": "after a reload: still chosen, still passes",
+      "file": "runs-red-wrapped-choose-first/desktop-1280x800/04-after-reload-still-passes.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 128473,
+      "sha256": "7955d025667129632219ce8fc400d5b22cd25c1fe9776e879471994d600863fd"
+    },
+    {
+      "kind": "what the page showed when the check failed: the keyboard choice did not take: Design handover v1",
+      "file": "runs-red-wrapped-choose-first/desktop-1280x800/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 128727,
+      "sha256": "251e631cc565e9a1d6ca104cbe45dcac27a3829695370e30fbf6fb592eb31e28"
+    },
+    {
+      "kind": "Design handover v1 chosen: one finding, the project address",
+      "file": "runs-red-wrapped-choose-first/tablet-834x1112/01-design-handover-fails.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 88884,
+      "sha256": "de6d4e524322d2b51f8342f27fc61dab1ebf9cfa83435284b045d2883a2c304a"
+    },
+    {
+      "kind": "after a reload: still Design handover v1, still the one finding",
+      "file": "runs-red-wrapped-choose-first/tablet-834x1112/02-after-reload-still-fails.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 88724,
+      "sha256": "3586002bb508543a190f2c485052d6f1aedc3fcf5c9c6bd7913cb58dce9ea7a6"
+    },
+    {
+      "kind": "after the address is typed: Design handover v1 passes",
+      "file": "runs-red-wrapped-choose-first/tablet-834x1112/03-design-handover-passes.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 85369,
+      "sha256": "1dbe325ba249eb5e6000e350b05e4c80f252a431131a88e641f1c369fd151091"
+    },
+    {
+      "kind": "after a reload: still chosen, still passes",
+      "file": "runs-red-wrapped-choose-first/tablet-834x1112/04-after-reload-still-passes.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 85369,
+      "sha256": "1dbe325ba249eb5e6000e350b05e4c80f252a431131a88e641f1c369fd151091"
+    },
+    {
+      "kind": "what the page showed when the check failed: the keyboard choice did not take: Design handover v1",
+      "file": "runs-red-wrapped-choose-first/tablet-834x1112/red-at-the-failed-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 85509,
+      "sha256": "fa14a46ad21448c3844faf8b2c36b1b0943a73db38cff1bc68bb5e1601dd771d"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "the-demonstration-design-is-saved",
+          "pass": true,
+          "text": "5 walls; address \"\"; revision \"A\"; slab materials [\"Concrete\"]"
+        },
+        {
+          "id": "no-rule-set-is-chosen-at-first",
+          "pass": true,
+          "text": "{\"chosen\":\"None selected\",\"result\":null,\"status\":\"\",\"findings\":[]}"
+        },
+        {
+          "id": "design-handover-fails-with-the-one-missing-property",
+          "pass": true,
+          "text": "{\"chosen\":\"Design handover v1\",\"result\":\"fail\",\"status\":\"Fails Design handover v1: 1 required property is missing in 1 element.\",\"findings\":[{\"requirement\":\"IR-DH-01\",\"text\":\"Project: project address is missing (IR-DH-01, Design handover v1).\"}]}"
+        },
+        {
+          "id": "the-choice-and-the-finding-survive-a-reload",
+          "pass": true,
+          "text": "{\"chosen\":\"Design handover v1\",\"result\":\"fail\",\"status\":\"Fails Design handover v1: 1 required property is missing in 1 element.\",\"findings\":[{\"requirement\":\"IR-DH-01\",\"text\":\"Project: project address is missing (IR-DH-01, Design handover v1).\"}]}"
+        },
+        {
+          "id": "the-address-is-saved",
+          "pass": true,
+          "text": "1 Synthetic Street, Exampletown"
+        },
+        {
+          "id": "design-handover-passes-once-the-address-is-there",
+          "pass": true,
+          "text": "{\"chosen\":\"Design handover v1\",\"result\":\"pass\",\"status\":\"Passes Design handover v1: all 3 required properties are present in 2 elements.\",\"findings\":[]}"
+        },
+        {
+          "id": "the-pass-survives-a-reload",
+          "pass": true,
+          "text": "{\"chosen\":\"Design handover v1\",\"result\":\"pass\",\"status\":\"Passes Design handover v1: all 3 required properties are present in 2 elements.\",\"findings\":[]}"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "the-demonstration-design-is-saved",
+          "pass": true,
+          "text": "5 walls; address \"\"; revision \"A\"; slab materials [\"Concrete\"]"
+        },
+        {
+          "id": "no-rule-set-is-chosen-at-first",
+          "pass": true,
+          "text": "{\"chosen\":\"None selected\",\"result\":null,\"status\":\"\",\"findings\":[]}"
+        },
+        {
+          "id": "design-handover-fails-with-the-one-missing-property",
+          "pass": true,
+          "text": "{\"chosen\":\"Design handover v1\",\"result\":\"fail\",\"status\":\"Fails Design handover v1: 1 required property is missing in 1 element.\",\"findings\":[{\"requirement\":\"IR-DH-01\",\"text\":\"Project: project address is missing (IR-DH-01, Design handover v1).\"}]}"
+        },
+        {
+          "id": "the-choice-and-the-finding-survive-a-reload",
+          "pass": true,
+          "text": "{\"chosen\":\"Design handover v1\",\"result\":\"fail\",\"status\":\"Fails Design handover v1: 1 required property is missing in 1 element.\",\"findings\":[{\"requirement\":\"IR-DH-01\",\"text\":\"Project: project address is missing (IR-DH-01, Design handover v1).\"}]}"
+        },
+        {
+          "id": "the-address-is-saved",
+          "pass": true,
+          "text": "1 Synthetic Street, Exampletown"
+        },
+        {
+          "id": "design-handover-passes-once-the-address-is-there",
+          "pass": true,
+          "text": "{\"chosen\":\"Design handover v1\",\"result\":\"pass\",\"status\":\"Passes Design handover v1: all 3 required properties are present in 2 elements.\",\"findings\":[]}"
+        },
+        {
+          "id": "the-pass-survives-a-reload",
+          "pass": true,
+          "text": "{\"chosen\":\"Design handover v1\",\"result\":\"pass\",\"status\":\"Passes Design handover v1: all 3 required properties are present in 2 elements.\",\"findings\":[]}"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: the keyboard choice did not take: Design handover v1 || tablet-834x1112: the keyboard choice did not take: Design handover v1",
+  "finishedAt": "2026-11-04T21:31:48.203Z"
+}
