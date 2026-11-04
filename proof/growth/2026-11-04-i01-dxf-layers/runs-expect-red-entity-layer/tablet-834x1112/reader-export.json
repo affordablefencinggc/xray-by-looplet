@@ -1,0 +1,210 @@
+{
+  "ezdxf": "1.4.4",
+  "file": "architect-design-i01.dxf",
+  "perLayer": {
+    "LEVEL_Ground": {
+      "LWPOLYLINE": 16,
+      "TEXT": 22,
+      "LINE": 188,
+      "ARC": 3,
+      "CIRCLE": 5,
+      "SPLINE": 1,
+      "INSERT": 2
+    }
+  },
+  "checks": [
+    {
+      "id": "audit",
+      "name": "ezdxf opens the file and its audit finds no error",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "id": "version",
+      "name": "the file is DXF AC1027",
+      "ok": true,
+      "detail": "AC1027"
+    },
+    {
+      "id": "units",
+      "name": "units are declared as millimetres ($INSUNITS 4, ezdxf reads MM)",
+      "ok": true,
+      "detail": [
+        4,
+        4
+      ]
+    },
+    {
+      "id": "layer-table",
+      "name": "the layer table names exactly the design's layers (General, Drafting, Existing, Proposed) and no LEVEL_ layer",
+      "ok": true,
+      "detail": [
+        "Drafting",
+        "Existing",
+        "General",
+        "Proposed"
+      ]
+    },
+    {
+      "id": "state-General",
+      "name": "layer General is neither frozen nor locked",
+      "ok": true,
+      "detail": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "state-Drafting",
+      "name": "layer Drafting is neither frozen nor locked",
+      "ok": true,
+      "detail": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "state-Existing",
+      "name": "layer Existing is frozen (hidden in the design) and not locked",
+      "ok": true,
+      "detail": [
+        true,
+        false
+      ]
+    },
+    {
+      "id": "state-Proposed",
+      "name": "layer Proposed is locked and not frozen",
+      "ok": true,
+      "detail": [
+        true,
+        false
+      ]
+    },
+    {
+      "id": "switched-on",
+      "name": "every layer is switched on (the design's hidden layer is frozen, not switched off)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "id": "entity-layers",
+      "name": "every entity is on a layer of the table (ezdxf resolves each entity's layer through it)",
+      "ok": false,
+      "detail": [
+        "LEVEL_Ground"
+      ]
+    },
+    {
+      "id": "count-Drafting",
+      "name": "layer Drafting holds exactly 1 ARC, 1 CIRCLE, 2 LINE, 1 SPLINE (the design's own objects on it)",
+      "ok": false
+    },
+    {
+      "id": "count-Existing",
+      "name": "layer Existing holds exactly 1 LWPOLYLINE, 1 TEXT (the design's own objects on it)",
+      "ok": false
+    },
+    {
+      "id": "count-Proposed",
+      "name": "layer Proposed holds exactly 2 INSERT, 1 TEXT (the design's own objects on it)",
+      "ok": false
+    },
+    {
+      "id": "count-General",
+      "name": "layer General holds what the untouched demonstration holds, by type (the objects moved off it are on their own layers)",
+      "ok": false
+    },
+    {
+      "id": "count-total",
+      "name": "the whole file holds General's entities plus the author layers' entities and nothing else",
+      "ok": true,
+      "detail": {
+        "LEVEL_Ground": 237
+      }
+    },
+    {
+      "id": "polyline-one",
+      "name": "the polyline is one LWPOLYLINE on Existing, the hidden layer (hiding is a view: it is still in the file)",
+      "ok": false,
+      "detail": 0
+    },
+    {
+      "id": "spline-one",
+      "name": "the spline is one SPLINE on Drafting",
+      "ok": false,
+      "detail": 0
+    },
+    {
+      "id": "circle-one",
+      "name": "the circle is one CIRCLE on Drafting",
+      "ok": false,
+      "detail": 0
+    },
+    {
+      "id": "lines",
+      "name": "the 2 lines are the design's, both ends of each, in millimetres",
+      "ok": false,
+      "detail": []
+    },
+    {
+      "id": "arc-one",
+      "name": "the arc is one ARC on Drafting",
+      "ok": false,
+      "detail": 0
+    },
+    {
+      "id": "text-one-0",
+      "name": "the text \"EXISTING WALL\" is one TEXT on Existing",
+      "ok": false,
+      "detail": []
+    },
+    {
+      "id": "text-one-1",
+      "name": "the text \"NEW STORE\" is one TEXT on Proposed",
+      "ok": false,
+      "detail": []
+    },
+    {
+      "id": "block-defined",
+      "name": "the BLOCKS section holds the block Tick",
+      "ok": true,
+      "detail": [
+        "*Model_Space",
+        "*Paper_Space",
+        "Tick"
+      ]
+    },
+    {
+      "id": "block-shapes",
+      "name": "the block is 2 lines, 1 circle and the attribute definition [{\"tag\": \"NO\", \"default\": \"1\"}]",
+      "ok": true,
+      "detail": [
+        {
+          "LINE": 2,
+          "CIRCLE": 1,
+          "ATTDEF": 1
+        },
+        [
+          [
+            "NO",
+            "1"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "insert-one-0",
+      "name": "the INSERT of Tick number 1 (scale 1) is one INSERT on Proposed at the design's point",
+      "ok": false,
+      "detail": 0
+    },
+    {
+      "id": "insert-one-1",
+      "name": "the INSERT of Tick number 2 (scale 2) is one INSERT on Proposed at the design's point",
+      "ok": false,
+      "detail": 0
+    }
+  ],
+  "result": "FAIL"
+}

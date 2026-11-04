@@ -1,0 +1,284 @@
+{
+  "dxfversion": "AC1027",
+  "layers": [
+    {
+      "name": "General",
+      "hidden": false,
+      "locked": false
+    },
+    {
+      "name": "Drafting",
+      "hidden": false,
+      "locked": false
+    },
+    {
+      "name": "Existing",
+      "hidden": true,
+      "locked": false
+    },
+    {
+      "name": "Proposed",
+      "hidden": false,
+      "locked": true
+    }
+  ],
+  "generalCounts": {
+    "LWPOLYLINE": 15,
+    "TEXT": 20,
+    "LINE": 186,
+    "ARC": 2,
+    "CIRCLE": 4
+  },
+  "perLayer": {
+    "Drafting": {
+      "LINE": 2,
+      "CIRCLE": 1,
+      "ARC": 1,
+      "SPLINE": 1
+    },
+    "Existing": {
+      "LWPOLYLINE": 1,
+      "TEXT": 1
+    },
+    "Proposed": {
+      "INSERT": 2,
+      "TEXT": 1
+    }
+  },
+  "polyline": {
+    "layer": "Existing",
+    "points": [
+      [
+        500.5,
+        1100.25
+      ],
+      [
+        3500,
+        1100.25
+      ],
+      [
+        3500,
+        400.5
+      ],
+      [
+        500.5,
+        400.5
+      ]
+    ],
+    "closed": true
+  },
+  "spline": {
+    "layer": "Drafting",
+    "degree": 3,
+    "controlPoints": [
+      [
+        12000,
+        -2500
+      ],
+      [
+        13000,
+        -1700
+      ],
+      [
+        14300,
+        -2900
+      ],
+      [
+        15700,
+        -1800
+      ],
+      [
+        17100,
+        -2800
+      ],
+      [
+        18500,
+        -2000
+      ]
+    ],
+    "knots": [
+      0,
+      0,
+      0,
+      0,
+      1,
+      2,
+      3,
+      3,
+      3,
+      3
+    ],
+    "tolerance": 0.25
+  },
+  "circle": {
+    "layer": "Drafting",
+    "centre": [
+      6000,
+      900
+    ],
+    "radius": 500
+  },
+  "lines": [
+    {
+      "layer": "Drafting",
+      "a": [
+        3900,
+        1500
+      ],
+      "b": [
+        4900,
+        1500
+      ]
+    },
+    {
+      "layer": "Drafting",
+      "a": [
+        5200,
+        1200
+      ],
+      "b": [
+        5200,
+        900
+      ]
+    }
+  ],
+  "arc": {
+    "layer": "Drafting",
+    "centre": [
+      4900,
+      1200
+    ],
+    "radius": 300,
+    "endA": [
+      4900,
+      1500
+    ],
+    "endB": [
+      5200,
+      1200
+    ],
+    "mid": [
+      5112.132034355965,
+      1412.1320343559642
+    ]
+  },
+  "texts": [
+    {
+      "layer": "Existing",
+      "text": "EXISTING WALL",
+      "at": [
+        1500,
+        1800
+      ],
+      "height": 200
+    },
+    {
+      "layer": "Proposed",
+      "text": "NEW STORE",
+      "at": [
+        7600,
+        1800
+      ],
+      "height": 200
+    }
+  ],
+  "blockDefinition": {
+    "name": "Tick",
+    "lines": 2,
+    "circles": 1,
+    "attributes": [
+      {
+        "tag": "NO",
+        "default": "1"
+      }
+    ]
+  },
+  "inserts": [
+    {
+      "layer": "Proposed",
+      "name": "Tick",
+      "at": [
+        7600,
+        1200
+      ],
+      "scale": 1,
+      "attrib": {
+        "NO": "A-7"
+      },
+      "placed": {
+        "lines": [
+          [
+            [
+              7600,
+              1100.25
+            ],
+            [
+              8600,
+              1100.25
+            ]
+          ],
+          [
+            [
+              7600,
+              1100.25
+            ],
+            [
+              7600,
+              400.5
+            ]
+          ]
+        ],
+        "circle": {
+          "centre": [
+            8100,
+            800
+          ],
+          "radius": 200
+        }
+      }
+    },
+    {
+      "layer": "Proposed",
+      "name": "Tick",
+      "at": [
+        12000,
+        3000
+      ],
+      "scale": 2,
+      "attrib": {
+        "NO": "B-2"
+      },
+      "placed": {
+        "lines": [
+          [
+            [
+              11800.5,
+              3000
+            ],
+            [
+              11800.5,
+              1000
+            ]
+          ],
+          [
+            [
+              11800.5,
+              3000
+            ],
+            [
+              10401,
+              3000
+            ]
+          ]
+        ],
+        "circle": {
+          "centre": [
+            11200,
+            2000
+          ],
+          "radius": 400
+        }
+      }
+    }
+  ]
+}

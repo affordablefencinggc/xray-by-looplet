@@ -1,0 +1,5084 @@
+{
+  "schema": "xray.i01-dxf-layers.v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "green",
+  "startedAt": "2026-11-04T19:43:53.945Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "52c69cbf49e894d2a8a38c18a24195e66b7f2e67",
+    "subject": "docs(countdown): refresh after wave 60 (88 verified) # checkpoint: wave60-countdown",
+    "changes": "",
+    "changesAfterRun": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "phases": [
+            "export",
+            "tamper",
+            "foreign",
+            "edge"
+          ],
+          "checks": [
+            {
+              "id": "b-demo-read",
+              "name": "the untouched demonstration's export is read by ezdxf with 0 audit errors",
+              "ok": true,
+              "detail": {
+                "reader": "ezdxf 1.4.4",
+                "counts": {
+                  "LWPOLYLINE": 15,
+                  "TEXT": 20,
+                  "LINE": 186,
+                  "ARC": 2,
+                  "CIRCLE": 4
+                },
+                "total": 227,
+                "auditErrors": 0,
+                "insunits": 4,
+                "layers": [
+                  "0",
+                  "Defpoints",
+                  "LEVEL_Ground"
+                ]
+              }
+            },
+            {
+              "id": "b-layers-made",
+              "name": "the layer table is General, Drafting, Existing, Proposed",
+              "ok": true,
+              "detail": [
+                "General",
+                "Drafting",
+                "Existing",
+                "Proposed"
+              ]
+            },
+            {
+              "id": "b-line-selected",
+              "name": "a click on the first line selects it",
+              "ok": true,
+              "detail": "Selected: 1 reference line"
+            },
+            {
+              "id": "b-shapes-selected",
+              "name": "a window drag takes the two lines and the circle of the block's shapes and nothing else",
+              "ok": true,
+              "detail": "Selected: 2 reference lines, 1 reference circle"
+            },
+            {
+              "id": "b-membership",
+              "name": "each object is on the layer meant for it in the saved design: polyline and note 1 on Existing; spline, circle, arc and two lines on Drafting; both block instances and note 2 on Proposed",
+              "ok": true,
+              "detail": [
+                [
+                  "Existing"
+                ],
+                [
+                  "Drafting"
+                ],
+                [
+                  "Drafting"
+                ],
+                [
+                  "Drafting"
+                ],
+                [
+                  "Drafting",
+                  "Drafting"
+                ],
+                [
+                  "Proposed",
+                  "Proposed"
+                ],
+                [
+                  "Existing",
+                  "Proposed"
+                ]
+              ]
+            },
+            {
+              "id": "b-demo-objects-stay",
+              "name": "none of the demonstration's own walls, slabs, roofs, grids, room tags or free dimensions was moved off General",
+              "ok": true
+            },
+            {
+              "id": "b-states",
+              "name": "Existing is hidden and Proposed locked in the design; Drafting and General are neither",
+              "ok": true,
+              "detail": [
+                [
+                  "General",
+                  true,
+                  false
+                ],
+                [
+                  "Drafting",
+                  true,
+                  false
+                ],
+                [
+                  "Existing",
+                  false,
+                  false
+                ],
+                [
+                  "Proposed",
+                  true,
+                  true
+                ]
+              ]
+            },
+            {
+              "id": "b-values",
+              "name": "the values the reader will be held to are as typed: the polyline's four points, the spline's six control points and tolerance 0.25, the block attributes A-7 and B-2, the block instance turned 90 and scaled 2",
+              "ok": true,
+              "detail": {
+                "rotation": [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    90,
+                    2
+                  ]
+                ]
+              }
+            },
+            {
+              "id": "b-hidden-not-drawn",
+              "name": "the plan draws the spline, circle, arc and block but nothing of the polyline or its note on the hidden layer Existing (the file still holds them)",
+              "ok": true,
+              "detail": {
+                "polyline": false,
+                "note": false
+              }
+            },
+            {
+              "id": "b-export-download",
+              "name": "Export DXF, clicked, downloads a file named architect-design.dxf",
+              "ok": true,
+              "detail": {
+                "name": "architect-design.dxf",
+                "bytes": 36620
+              }
+            },
+            {
+              "id": "r-ran",
+              "name": "the independent reader ran to the end",
+              "ok": true
+            },
+            {
+              "id": "r-audit",
+              "name": "ezdxf: ezdxf opens the file and its audit finds no error",
+              "ok": true
+            },
+            {
+              "id": "r-version",
+              "name": "ezdxf: the file is DXF AC1027",
+              "ok": true
+            },
+            {
+              "id": "r-units",
+              "name": "ezdxf: units are declared as millimetres ($INSUNITS 4, ezdxf reads MM)",
+              "ok": true
+            },
+            {
+              "id": "r-layer-table",
+              "name": "ezdxf: the layer table names exactly the design's layers (General, Drafting, Existing, Proposed) and no LEVEL_ layer",
+              "ok": true
+            },
+            {
+              "id": "r-state-General",
+              "name": "ezdxf: layer General is neither frozen nor locked",
+              "ok": true
+            },
+            {
+              "id": "r-state-Drafting",
+              "name": "ezdxf: layer Drafting is neither frozen nor locked",
+              "ok": true
+            },
+            {
+              "id": "r-state-Existing",
+              "name": "ezdxf: layer Existing is frozen (hidden in the design) and not locked",
+              "ok": true
+            },
+            {
+              "id": "r-state-Proposed",
+              "name": "ezdxf: layer Proposed is locked and not frozen",
+              "ok": true
+            },
+            {
+              "id": "r-switched-on",
+              "name": "ezdxf: every layer is switched on (the design's hidden layer is frozen, not switched off)",
+              "ok": true
+            },
+            {
+              "id": "r-entity-layers",
+              "name": "ezdxf: every entity is on a layer of the table (ezdxf resolves each entity's layer through it)",
+              "ok": true
+            },
+            {
+              "id": "r-count-Drafting",
+              "name": "ezdxf: layer Drafting holds exactly 1 ARC, 1 CIRCLE, 2 LINE, 1 SPLINE (the design's own objects on it)",
+              "ok": true
+            },
+            {
+              "id": "r-count-Existing",
+              "name": "ezdxf: layer Existing holds exactly 1 LWPOLYLINE, 1 TEXT (the design's own objects on it)",
+              "ok": true
+            },
+            {
+              "id": "r-count-Proposed",
+              "name": "ezdxf: layer Proposed holds exactly 2 INSERT, 1 TEXT (the design's own objects on it)",
+              "ok": true
+            },
+            {
+              "id": "r-count-General",
+              "name": "ezdxf: layer General holds what the untouched demonstration holds, by type (the objects moved off it are on their own layers)",
+              "ok": true
+            },
+            {
+              "id": "r-count-total",
+              "name": "ezdxf: the whole file holds General's entities plus the author layers' entities and nothing else",
+              "ok": true
+            },
+            {
+              "id": "r-polyline-one",
+              "name": "ezdxf: the polyline is one LWPOLYLINE on Existing, the hidden layer (hiding is a view: it is still in the file)",
+              "ok": true
+            },
+            {
+              "id": "r-polyline-vertices",
+              "name": "ezdxf: its 4 vertices are the design's, to the digit, in millimetres: [[500.5, 1100.25], [3500, 1100.25], [3500, 400.5], [500.5, 400.5]]",
+              "ok": true
+            },
+            {
+              "id": "r-polyline-closed",
+              "name": "ezdxf: ezdxf reads it as closed",
+              "ok": true
+            },
+            {
+              "id": "r-spline-one",
+              "name": "ezdxf: the spline is one SPLINE on Drafting",
+              "ok": true
+            },
+            {
+              "id": "r-spline-points",
+              "name": "ezdxf: degree 3 and 6 control points exactly as the design has them",
+              "ok": true
+            },
+            {
+              "id": "r-spline-knots",
+              "name": "ezdxf: the clamped uniform knots 0 0 0 0 1 2 3 3 3 3",
+              "ok": true
+            },
+            {
+              "id": "r-spline-tolerance",
+              "name": "ezdxf: the tolerance 0.25 mm is the fit tolerance",
+              "ok": true
+            },
+            {
+              "id": "r-circle-one",
+              "name": "ezdxf: the circle is one CIRCLE on Drafting",
+              "ok": true
+            },
+            {
+              "id": "r-circle-geometry",
+              "name": "ezdxf: its centre and radius are the design's (mm)",
+              "ok": true
+            },
+            {
+              "id": "r-lines",
+              "name": "ezdxf: the 2 lines are the design's, both ends of each, in millimetres",
+              "ok": true
+            },
+            {
+              "id": "r-arc-one",
+              "name": "ezdxf: the arc is one ARC on Drafting",
+              "ok": true
+            },
+            {
+              "id": "r-arc-centre-radius",
+              "name": "ezdxf: the arc's centre and radius are the design's",
+              "ok": true
+            },
+            {
+              "id": "r-arc-ends",
+              "name": "ezdxf: the arc's two ends, as ezdxf computes them from its angles, are the design's two ends",
+              "ok": true
+            },
+            {
+              "id": "r-arc-bulge",
+              "name": "ezdxf: the arc bulges the way the design's does (its middle, counter-clockwise from the DXF start angle, is the design's middle)",
+              "ok": true
+            },
+            {
+              "id": "r-arc-meets-lines",
+              "name": "ezdxf: each end of the arc is the end of one of the two lines (the fillet is closed: nothing is open at a corner)",
+              "ok": true
+            },
+            {
+              "id": "r-text-one-0",
+              "name": "ezdxf: the text \"EXISTING WALL\" is one TEXT on Existing",
+              "ok": true
+            },
+            {
+              "id": "r-text-place-0",
+              "name": "ezdxf: \"EXISTING WALL\" is at the design's point and as high as paper height times the sheet scale makes it",
+              "ok": true
+            },
+            {
+              "id": "r-text-one-1",
+              "name": "ezdxf: the text \"NEW STORE\" is one TEXT on Proposed",
+              "ok": true
+            },
+            {
+              "id": "r-text-place-1",
+              "name": "ezdxf: \"NEW STORE\" is at the design's point and as high as paper height times the sheet scale makes it",
+              "ok": true
+            },
+            {
+              "id": "r-block-defined",
+              "name": "ezdxf: the BLOCKS section holds the block Tick",
+              "ok": true
+            },
+            {
+              "id": "r-block-shapes",
+              "name": "ezdxf: the block is 2 lines, 1 circle and the attribute definition [{\"tag\": \"NO\", \"default\": \"1\"}]",
+              "ok": true
+            },
+            {
+              "id": "r-insert-one-0",
+              "name": "ezdxf: the INSERT of Tick number 1 (scale 1) is one INSERT on Proposed at the design's point",
+              "ok": true
+            },
+            {
+              "id": "r-insert-attrib-0",
+              "name": "ezdxf: the INSERT of Tick number 1 (scale 1) carries the attribute values {\"NO\": \"A-7\"} and its scale is 1 in x, y and z",
+              "ok": true
+            },
+            {
+              "id": "r-insert-placed-0",
+              "name": "ezdxf: the INSERT of Tick number 1 (scale 1) puts the block's shapes where the design puts them (ezdxf places them: turn and scale applied)",
+              "ok": true
+            },
+            {
+              "id": "r-insert-one-1",
+              "name": "ezdxf: the INSERT of Tick number 2 (scale 2) is one INSERT on Proposed at the design's point",
+              "ok": true
+            },
+            {
+              "id": "r-insert-attrib-1",
+              "name": "ezdxf: the INSERT of Tick number 2 (scale 2) carries the attribute values {\"NO\": \"B-2\"} and its scale is 2 in x, y and z",
+              "ok": true
+            },
+            {
+              "id": "r-insert-placed-1",
+              "name": "ezdxf: the INSERT of Tick number 2 (scale 2) puts the block's shapes where the design puts them (ezdxf places them: turn and scale applied)",
+              "ok": true
+            },
+            {
+              "id": "r-all",
+              "name": "the reader's exit status is 0 (every check held)",
+              "ok": true,
+              "detail": 0
+            },
+            {
+              "id": "t-one-place",
+              "name": "the polyline's first vertex is found exactly once in the exported file",
+              "ok": true,
+              "detail": 1
+            },
+            {
+              "id": "t-app-notices",
+              "name": "importing the edited file says the design inside it no longer matches: \"DXF vectors changed: embedded design discarded\"",
+              "ok": true,
+              "detail": {
+                "saved": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Polylines X-Ray marked as its own were read "
+              }
+            },
+            {
+              "id": "t-app-reads-edit",
+              "name": "and it reads the drawing as it is now: the polyline's first vertex is 500.6, not 500.5",
+              "ok": true,
+              "detail": [
+                [
+                  500.6,
+                  -1100.25
+                ]
+              ]
+            },
+            {
+              "id": "f-authored-by-ezdxf",
+              "name": "the foreign file was written by ezdxf in inches ($INSUNITS 1), and the two ways of computing the expectation agree (by hand in inches times 25.4, and from the file read back with ezdxf's own unit factor)",
+              "ok": true,
+              "detail": {
+                "wall lines": true,
+                "dimension line": true,
+                "beam lines": true,
+                "layer 0 line": true,
+                "circle": true,
+                "arc": true,
+                "insert": true
+              }
+            },
+            {
+              "id": "f-imported",
+              "name": "the file is imported as reference geometry (the design is named Imported DXF reference geometry; no walls)",
+              "ok": true,
+              "detail": {
+                "name": "Imported DXF reference geometry",
+                "walls": 0
+              }
+            },
+            {
+              "id": "f-line-count",
+              "name": "8 lines: the closed rectangle's 4 sides, the frozen layer's line, the open polyline's 2 sides and the layer 0 line",
+              "ok": true,
+              "detail": 8
+            },
+            {
+              "id": "f-lines-mm",
+              "name": "every line is where inches times 25.4 puts it, both ends, in millimetres with y turned (the plan's y points down)",
+              "ok": true,
+              "detail": [
+                [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    508,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    508,
+                    0
+                  ],
+                  [
+                    508,
+                    -254
+                  ]
+                ],
+                [
+                  [
+                    508,
+                    -254
+                  ],
+                  [
+                    0,
+                    -254
+                  ]
+                ]
+              ]
+            },
+            {
+              "id": "f-circle-mm",
+              "name": "the circle: centre (304.8, -127) mm and radius 76.2 mm",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "63fde504-1e3d-4e70-a7e2-ca5359816fed",
+                  "revision": 1,
+                  "layerId": "d333d0c3-d320-49b5-9a5c-cf313fa405c3",
+                  "center": [
+                    304.79999999999995,
+                    -127
+                  ],
+                  "radius": 76.19999999999999,
+                  "levelId": "4fab2e48-f326-4582-a413-a3c557021ba7"
+                }
+              ]
+            },
+            {
+              "id": "f-arc-mm",
+              "name": "the arc: centre (127, -127) mm, radius 50.8 mm, its two ends and its middle where a CAD puts the 30-to-120 degree arc (ends (171.0, -152.4) and (101.6, -171.0))",
+              "ok": true,
+              "detail": {
+                "arc": {
+                  "id": "9e6ff6fe-e637-4f8d-aa5c-b88d7cb2e015",
+                  "revision": 1,
+                  "layerId": "c9c19384-4b7b-41c8-8bcb-9511f48c0449",
+                  "levelId": "4fab2e48-f326-4582-a413-a3c557021ba7",
+                  "center": [
+                    127,
+                    -127
+                  ],
+                  "radius": 50.8,
+                  "startAngle": -2.0943951023931953,
+                  "endAngle": -0.5235987755982988,
+                  "clockwise": false
+                },
+                "ends": [
+                  [
+                    101.60000000000001,
+                    -170.9940905122495
+                  ],
+                  [
+                    170.9940905122495,
+                    -152.4
+                  ]
+                ],
+                "mid": [
+                  140.14800749120806,
+                  -176.06903197548468
+                ]
+              }
+            },
+            {
+              "id": "f-block-def-mm",
+              "name": "the block BOLT: one line (0, 0) to (25.4, 0) mm and one circle at (12.7, -12.7) mm radius 6.35 mm, measured from the block's base point",
+              "ok": true,
+              "detail": {
+                "id": "9c845df4-4295-463e-b2ba-84ea5dc8b03e",
+                "revision": 1,
+                "name": "BOLT",
+                "members": [
+                  {
+                    "kind": "line",
+                    "a": [
+                      0,
+                      0
+                    ],
+                    "b": [
+                      25.4,
+                      0
+                    ]
+                  },
+                  {
+                    "kind": "circle",
+                    "center": [
+                      12.7,
+                      -12.7
+                    ],
+                    "radius": 6.35
+                  }
+                ],
+                "attributes": []
+              }
+            },
+            {
+              "id": "f-block-placed-mm",
+              "name": "the INSERT (at (381, -304.8) mm, scale 2, turned 90 degrees): its shapes are where a CAD places them, to 1e-6 mm (the line ends at (381, -355.6) mm, the circle at (355.6, -330.2) mm radius 12.7 mm)",
+              "ok": true,
+              "detail": {
+                "at": [
+                  381,
+                  -304.79999999999995
+                ],
+                "rotation": 270,
+                "scale": 2,
+                "placed": {
+                  "lines": [
+                    [
+                      [
+                        381,
+                        -304.79999999999995
+                      ],
+                      [
+                        381,
+                        -355.59999999999997
+                      ]
+                    ]
+                  ],
+                  "circles": [
+                    {
+                      "centre": [
+                        355.6,
+                        -330.19999999999993
+                      ],
+                      "radius": 12.7
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "f-layer-list",
+              "name": "the layers made are General, then A-WALL, A-DIM, S-BEAM, A-OFF, A-FURN in the file's table order, and none for A-TEXT (it holds nothing that is imported)",
+              "ok": true,
+              "detail": [
+                "General",
+                "A-WALL",
+                "A-DIM",
+                "S-BEAM",
+                "A-OFF",
+                "A-FURN"
+              ]
+            },
+            {
+              "id": "f-hidden-layers",
+              "name": "the frozen layer A-DIM and the switched-off layer A-OFF are hidden; the others are shown",
+              "ok": true,
+              "detail": [
+                [
+                  "General",
+                  true
+                ],
+                [
+                  "A-WALL",
+                  true
+                ],
+                [
+                  "A-DIM",
+                  false
+                ],
+                [
+                  "S-BEAM",
+                  true
+                ],
+                [
+                  "A-OFF",
+                  false
+                ],
+                [
+                  "A-FURN",
+                  true
+                ]
+              ]
+            },
+            {
+              "id": "f-locked-layers",
+              "name": "the locked layer S-BEAM is locked; the others are not",
+              "ok": true,
+              "detail": [
+                [
+                  "General",
+                  false
+                ],
+                [
+                  "A-WALL",
+                  false
+                ],
+                [
+                  "A-DIM",
+                  false
+                ],
+                [
+                  "S-BEAM",
+                  true
+                ],
+                [
+                  "A-OFF",
+                  false
+                ],
+                [
+                  "A-FURN",
+                  false
+                ]
+              ]
+            },
+            {
+              "id": "f-membership",
+              "name": "each object is on the layer of its DXF layer's name: A-WALL 4 lines, A-DIM 1, S-BEAM 2, layer 0 (General) 1; the circle on A-OFF; the arc and the INSERT on A-FURN",
+              "ok": true,
+              "detail": {
+                "A-WALL": 4,
+                "A-DIM": 1,
+                "S-BEAM": 2,
+                "General": 1,
+                "circle": "A-OFF",
+                "arc": "A-FURN",
+                "insert": "A-FURN"
+              }
+            },
+            {
+              "id": "f-text-skipped",
+              "name": "the TEXT is not imported and the import says so: no note, no room tag, no layer A-TEXT; \"TEXT entities are not editable reference geometry and were skipped.\"",
+              "ok": true,
+              "detail": {
+                "saved": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF. Show them in the Layers panel. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+              }
+            },
+            {
+              "id": "f-warning-hidden",
+              "name": "the import names the hidden layers: \"Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF.\"",
+              "ok": true,
+              "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF. Show them in the Layers panel. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+            },
+            {
+              "id": "f-warning-locked",
+              "name": "the import names the locked layer: \"Layers locked in the file are locked here: S-BEAM.\"",
+              "ok": true,
+              "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF. Show them in the Layers panel. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+            },
+            {
+              "id": "f-references-sentence",
+              "name": "and says the vectors are references: \"External CAD vectors are references, not inferred wall assemblies.\"",
+              "ok": true,
+              "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF. Show them in the Layers panel. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+            },
+            {
+              "id": "f-reload-keeps",
+              "name": "after a reload the saved design still has the same layers, states and lines, and the panel shows A-DIM and A-OFF hidden and S-BEAM locked",
+              "ok": true,
+              "detail": [
+                {
+                  "hidden": "true",
+                  "locked": "false",
+                  "text": "A-DIM 1 object Hidden Hide Lock Isolate Rename Delete"
+                },
+                {
+                  "hidden": "false",
+                  "locked": "true",
+                  "text": "S-BEAM 2 objects Locked Hide Lock Isolate Rename Delete"
+                }
+              ]
+            },
+            {
+              "id": "e-no-units-refused",
+              "name": "a DXF whose $INSUNITS is 0 (unitless) is refused with a sentence and the design is untouched",
+              "ok": true,
+              "detail": "Error: DXF must declare millimetres, centimetres, metres, inches or feet ($INSUNITS). \u00d7"
+            },
+            {
+              "id": "e-text-only-refused",
+              "name": "a DXF holding only a TEXT is refused: \"No supported reference geometry found.\" and the design is untouched",
+              "ok": true,
+              "detail": "Error: No supported reference geometry found. \u00d7"
+            },
+            {
+              "id": "e-long-name-shortened",
+              "name": "a 69-character layer name is kept to 60 characters and the import says so",
+              "ok": true,
+              "detail": {
+                "names": [
+                  7,
+                  60,
+                  5
+                ],
+                "saved": "Layer names are at most 60 characters, so these were shortened: A-LONG-LAYER-NAME-LONG-LAYER-NAME-LONG-LAYER-NAME-LONG-LAYER-NAME-END (now A-LONG-LAYER-NAME-LON"
+              }
+            },
+            {
+              "id": "e-case-one-layer",
+              "name": "objects on \"Walls\" and \"WALLS\" share one layer: General, the long layer, Walls (no WALLS), and Walls holds 2 lines",
+              "ok": true,
+              "detail": {
+                "layers": [
+                  "General",
+                  "A-LONG-LAYER-NAME-LO",
+                  "Walls"
+                ],
+                "walls": 2
+              }
+            }
+          ],
+          "browserErrors": [],
+          "failedIds": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "phases": [
+            "export",
+            "tamper",
+            "foreign",
+            "edge"
+          ],
+          "checks": [
+            {
+              "id": "b-demo-read",
+              "name": "the untouched demonstration's export is read by ezdxf with 0 audit errors",
+              "ok": true,
+              "detail": {
+                "reader": "ezdxf 1.4.4",
+                "counts": {
+                  "LWPOLYLINE": 15,
+                  "TEXT": 20,
+                  "LINE": 186,
+                  "ARC": 2,
+                  "CIRCLE": 4
+                },
+                "total": 227,
+                "auditErrors": 0,
+                "insunits": 4,
+                "layers": [
+                  "0",
+                  "Defpoints",
+                  "LEVEL_Ground"
+                ]
+              }
+            },
+            {
+              "id": "b-layers-made",
+              "name": "the layer table is General, Drafting, Existing, Proposed",
+              "ok": true,
+              "detail": [
+                "General",
+                "Drafting",
+                "Existing",
+                "Proposed"
+              ]
+            },
+            {
+              "id": "b-line-selected",
+              "name": "a click on the first line selects it",
+              "ok": true,
+              "detail": "Selected: 1 reference line"
+            },
+            {
+              "id": "b-shapes-selected",
+              "name": "a window drag takes the two lines and the circle of the block's shapes and nothing else",
+              "ok": true,
+              "detail": "Selected: 2 reference lines, 1 reference circle"
+            },
+            {
+              "id": "b-membership",
+              "name": "each object is on the layer meant for it in the saved design: polyline and note 1 on Existing; spline, circle, arc and two lines on Drafting; both block instances and note 2 on Proposed",
+              "ok": true,
+              "detail": [
+                [
+                  "Existing"
+                ],
+                [
+                  "Drafting"
+                ],
+                [
+                  "Drafting"
+                ],
+                [
+                  "Drafting"
+                ],
+                [
+                  "Drafting",
+                  "Drafting"
+                ],
+                [
+                  "Proposed",
+                  "Proposed"
+                ],
+                [
+                  "Existing",
+                  "Proposed"
+                ]
+              ]
+            },
+            {
+              "id": "b-demo-objects-stay",
+              "name": "none of the demonstration's own walls, slabs, roofs, grids, room tags or free dimensions was moved off General",
+              "ok": true
+            },
+            {
+              "id": "b-states",
+              "name": "Existing is hidden and Proposed locked in the design; Drafting and General are neither",
+              "ok": true,
+              "detail": [
+                [
+                  "General",
+                  true,
+                  false
+                ],
+                [
+                  "Drafting",
+                  true,
+                  false
+                ],
+                [
+                  "Existing",
+                  false,
+                  false
+                ],
+                [
+                  "Proposed",
+                  true,
+                  true
+                ]
+              ]
+            },
+            {
+              "id": "b-values",
+              "name": "the values the reader will be held to are as typed: the polyline's four points, the spline's six control points and tolerance 0.25, the block attributes A-7 and B-2, the block instance turned 90 and scaled 2",
+              "ok": true,
+              "detail": {
+                "rotation": [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    90,
+                    2
+                  ]
+                ]
+              }
+            },
+            {
+              "id": "b-hidden-not-drawn",
+              "name": "the plan draws the spline, circle, arc and block but nothing of the polyline or its note on the hidden layer Existing (the file still holds them)",
+              "ok": true,
+              "detail": {
+                "polyline": false,
+                "note": false
+              }
+            },
+            {
+              "id": "b-export-download",
+              "name": "Export DXF, clicked, downloads a file named architect-design.dxf",
+              "ok": true,
+              "detail": {
+                "name": "architect-design.dxf",
+                "bytes": 36620
+              }
+            },
+            {
+              "id": "r-ran",
+              "name": "the independent reader ran to the end",
+              "ok": true
+            },
+            {
+              "id": "r-audit",
+              "name": "ezdxf: ezdxf opens the file and its audit finds no error",
+              "ok": true
+            },
+            {
+              "id": "r-version",
+              "name": "ezdxf: the file is DXF AC1027",
+              "ok": true
+            },
+            {
+              "id": "r-units",
+              "name": "ezdxf: units are declared as millimetres ($INSUNITS 4, ezdxf reads MM)",
+              "ok": true
+            },
+            {
+              "id": "r-layer-table",
+              "name": "ezdxf: the layer table names exactly the design's layers (General, Drafting, Existing, Proposed) and no LEVEL_ layer",
+              "ok": true
+            },
+            {
+              "id": "r-state-General",
+              "name": "ezdxf: layer General is neither frozen nor locked",
+              "ok": true
+            },
+            {
+              "id": "r-state-Drafting",
+              "name": "ezdxf: layer Drafting is neither frozen nor locked",
+              "ok": true
+            },
+            {
+              "id": "r-state-Existing",
+              "name": "ezdxf: layer Existing is frozen (hidden in the design) and not locked",
+              "ok": true
+            },
+            {
+              "id": "r-state-Proposed",
+              "name": "ezdxf: layer Proposed is locked and not frozen",
+              "ok": true
+            },
+            {
+              "id": "r-switched-on",
+              "name": "ezdxf: every layer is switched on (the design's hidden layer is frozen, not switched off)",
+              "ok": true
+            },
+            {
+              "id": "r-entity-layers",
+              "name": "ezdxf: every entity is on a layer of the table (ezdxf resolves each entity's layer through it)",
+              "ok": true
+            },
+            {
+              "id": "r-count-Drafting",
+              "name": "ezdxf: layer Drafting holds exactly 1 ARC, 1 CIRCLE, 2 LINE, 1 SPLINE (the design's own objects on it)",
+              "ok": true
+            },
+            {
+              "id": "r-count-Existing",
+              "name": "ezdxf: layer Existing holds exactly 1 LWPOLYLINE, 1 TEXT (the design's own objects on it)",
+              "ok": true
+            },
+            {
+              "id": "r-count-Proposed",
+              "name": "ezdxf: layer Proposed holds exactly 2 INSERT, 1 TEXT (the design's own objects on it)",
+              "ok": true
+            },
+            {
+              "id": "r-count-General",
+              "name": "ezdxf: layer General holds what the untouched demonstration holds, by type (the objects moved off it are on their own layers)",
+              "ok": true
+            },
+            {
+              "id": "r-count-total",
+              "name": "ezdxf: the whole file holds General's entities plus the author layers' entities and nothing else",
+              "ok": true
+            },
+            {
+              "id": "r-polyline-one",
+              "name": "ezdxf: the polyline is one LWPOLYLINE on Existing, the hidden layer (hiding is a view: it is still in the file)",
+              "ok": true
+            },
+            {
+              "id": "r-polyline-vertices",
+              "name": "ezdxf: its 4 vertices are the design's, to the digit, in millimetres: [[500.5, 1100.25], [3500, 1100.25], [3500, 400.5], [500.5, 400.5]]",
+              "ok": true
+            },
+            {
+              "id": "r-polyline-closed",
+              "name": "ezdxf: ezdxf reads it as closed",
+              "ok": true
+            },
+            {
+              "id": "r-spline-one",
+              "name": "ezdxf: the spline is one SPLINE on Drafting",
+              "ok": true
+            },
+            {
+              "id": "r-spline-points",
+              "name": "ezdxf: degree 3 and 6 control points exactly as the design has them",
+              "ok": true
+            },
+            {
+              "id": "r-spline-knots",
+              "name": "ezdxf: the clamped uniform knots 0 0 0 0 1 2 3 3 3 3",
+              "ok": true
+            },
+            {
+              "id": "r-spline-tolerance",
+              "name": "ezdxf: the tolerance 0.25 mm is the fit tolerance",
+              "ok": true
+            },
+            {
+              "id": "r-circle-one",
+              "name": "ezdxf: the circle is one CIRCLE on Drafting",
+              "ok": true
+            },
+            {
+              "id": "r-circle-geometry",
+              "name": "ezdxf: its centre and radius are the design's (mm)",
+              "ok": true
+            },
+            {
+              "id": "r-lines",
+              "name": "ezdxf: the 2 lines are the design's, both ends of each, in millimetres",
+              "ok": true
+            },
+            {
+              "id": "r-arc-one",
+              "name": "ezdxf: the arc is one ARC on Drafting",
+              "ok": true
+            },
+            {
+              "id": "r-arc-centre-radius",
+              "name": "ezdxf: the arc's centre and radius are the design's",
+              "ok": true
+            },
+            {
+              "id": "r-arc-ends",
+              "name": "ezdxf: the arc's two ends, as ezdxf computes them from its angles, are the design's two ends",
+              "ok": true
+            },
+            {
+              "id": "r-arc-bulge",
+              "name": "ezdxf: the arc bulges the way the design's does (its middle, counter-clockwise from the DXF start angle, is the design's middle)",
+              "ok": true
+            },
+            {
+              "id": "r-arc-meets-lines",
+              "name": "ezdxf: each end of the arc is the end of one of the two lines (the fillet is closed: nothing is open at a corner)",
+              "ok": true
+            },
+            {
+              "id": "r-text-one-0",
+              "name": "ezdxf: the text \"EXISTING WALL\" is one TEXT on Existing",
+              "ok": true
+            },
+            {
+              "id": "r-text-place-0",
+              "name": "ezdxf: \"EXISTING WALL\" is at the design's point and as high as paper height times the sheet scale makes it",
+              "ok": true
+            },
+            {
+              "id": "r-text-one-1",
+              "name": "ezdxf: the text \"NEW STORE\" is one TEXT on Proposed",
+              "ok": true
+            },
+            {
+              "id": "r-text-place-1",
+              "name": "ezdxf: \"NEW STORE\" is at the design's point and as high as paper height times the sheet scale makes it",
+              "ok": true
+            },
+            {
+              "id": "r-block-defined",
+              "name": "ezdxf: the BLOCKS section holds the block Tick",
+              "ok": true
+            },
+            {
+              "id": "r-block-shapes",
+              "name": "ezdxf: the block is 2 lines, 1 circle and the attribute definition [{\"tag\": \"NO\", \"default\": \"1\"}]",
+              "ok": true
+            },
+            {
+              "id": "r-insert-one-0",
+              "name": "ezdxf: the INSERT of Tick number 1 (scale 1) is one INSERT on Proposed at the design's point",
+              "ok": true
+            },
+            {
+              "id": "r-insert-attrib-0",
+              "name": "ezdxf: the INSERT of Tick number 1 (scale 1) carries the attribute values {\"NO\": \"A-7\"} and its scale is 1 in x, y and z",
+              "ok": true
+            },
+            {
+              "id": "r-insert-placed-0",
+              "name": "ezdxf: the INSERT of Tick number 1 (scale 1) puts the block's shapes where the design puts them (ezdxf places them: turn and scale applied)",
+              "ok": true
+            },
+            {
+              "id": "r-insert-one-1",
+              "name": "ezdxf: the INSERT of Tick number 2 (scale 2) is one INSERT on Proposed at the design's point",
+              "ok": true
+            },
+            {
+              "id": "r-insert-attrib-1",
+              "name": "ezdxf: the INSERT of Tick number 2 (scale 2) carries the attribute values {\"NO\": \"B-2\"} and its scale is 2 in x, y and z",
+              "ok": true
+            },
+            {
+              "id": "r-insert-placed-1",
+              "name": "ezdxf: the INSERT of Tick number 2 (scale 2) puts the block's shapes where the design puts them (ezdxf places them: turn and scale applied)",
+              "ok": true
+            },
+            {
+              "id": "r-all",
+              "name": "the reader's exit status is 0 (every check held)",
+              "ok": true,
+              "detail": 0
+            },
+            {
+              "id": "t-one-place",
+              "name": "the polyline's first vertex is found exactly once in the exported file",
+              "ok": true,
+              "detail": 1
+            },
+            {
+              "id": "t-app-notices",
+              "name": "importing the edited file says the design inside it no longer matches: \"DXF vectors changed: embedded design discarded\"",
+              "ok": true,
+              "detail": {
+                "saved": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Polylines X-Ray marked as its own were read "
+              }
+            },
+            {
+              "id": "t-app-reads-edit",
+              "name": "and it reads the drawing as it is now: the polyline's first vertex is 500.6, not 500.5",
+              "ok": true,
+              "detail": [
+                [
+                  500.6,
+                  -1100.25
+                ]
+              ]
+            },
+            {
+              "id": "f-authored-by-ezdxf",
+              "name": "the foreign file was written by ezdxf in inches ($INSUNITS 1), and the two ways of computing the expectation agree (by hand in inches times 25.4, and from the file read back with ezdxf's own unit factor)",
+              "ok": true,
+              "detail": {
+                "wall lines": true,
+                "dimension line": true,
+                "beam lines": true,
+                "layer 0 line": true,
+                "circle": true,
+                "arc": true,
+                "insert": true
+              }
+            },
+            {
+              "id": "f-imported",
+              "name": "the file is imported as reference geometry (the design is named Imported DXF reference geometry; no walls)",
+              "ok": true,
+              "detail": {
+                "name": "Imported DXF reference geometry",
+                "walls": 0
+              }
+            },
+            {
+              "id": "f-line-count",
+              "name": "8 lines: the closed rectangle's 4 sides, the frozen layer's line, the open polyline's 2 sides and the layer 0 line",
+              "ok": true,
+              "detail": 8
+            },
+            {
+              "id": "f-lines-mm",
+              "name": "every line is where inches times 25.4 puts it, both ends, in millimetres with y turned (the plan's y points down)",
+              "ok": true,
+              "detail": [
+                [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    508,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    508,
+                    0
+                  ],
+                  [
+                    508,
+                    -254
+                  ]
+                ],
+                [
+                  [
+                    508,
+                    -254
+                  ],
+                  [
+                    0,
+                    -254
+                  ]
+                ]
+              ]
+            },
+            {
+              "id": "f-circle-mm",
+              "name": "the circle: centre (304.8, -127) mm and radius 76.2 mm",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "7411a1ec-f699-4416-b49e-5966d7b5d1e3",
+                  "revision": 1,
+                  "layerId": "6c928384-af78-42b6-a75d-3c3d5f233183",
+                  "center": [
+                    304.79999999999995,
+                    -127
+                  ],
+                  "radius": 76.19999999999999,
+                  "levelId": "8a476329-897d-4ea1-b917-26b6221ea3d6"
+                }
+              ]
+            },
+            {
+              "id": "f-arc-mm",
+              "name": "the arc: centre (127, -127) mm, radius 50.8 mm, its two ends and its middle where a CAD puts the 30-to-120 degree arc (ends (171.0, -152.4) and (101.6, -171.0))",
+              "ok": true,
+              "detail": {
+                "arc": {
+                  "id": "1dbfa803-2f67-4198-b03a-1c2c75025386",
+                  "revision": 1,
+                  "layerId": "7614f4c5-6e77-4be7-b768-3f380b3d9523",
+                  "levelId": "8a476329-897d-4ea1-b917-26b6221ea3d6",
+                  "center": [
+                    127,
+                    -127
+                  ],
+                  "radius": 50.8,
+                  "startAngle": -2.0943951023931953,
+                  "endAngle": -0.5235987755982988,
+                  "clockwise": false
+                },
+                "ends": [
+                  [
+                    101.60000000000001,
+                    -170.9940905122495
+                  ],
+                  [
+                    170.9940905122495,
+                    -152.4
+                  ]
+                ],
+                "mid": [
+                  140.14800749120806,
+                  -176.06903197548468
+                ]
+              }
+            },
+            {
+              "id": "f-block-def-mm",
+              "name": "the block BOLT: one line (0, 0) to (25.4, 0) mm and one circle at (12.7, -12.7) mm radius 6.35 mm, measured from the block's base point",
+              "ok": true,
+              "detail": {
+                "id": "18987c73-0ab4-43d9-8999-5486498fa12c",
+                "revision": 1,
+                "name": "BOLT",
+                "members": [
+                  {
+                    "kind": "line",
+                    "a": [
+                      0,
+                      0
+                    ],
+                    "b": [
+                      25.4,
+                      0
+                    ]
+                  },
+                  {
+                    "kind": "circle",
+                    "center": [
+                      12.7,
+                      -12.7
+                    ],
+                    "radius": 6.35
+                  }
+                ],
+                "attributes": []
+              }
+            },
+            {
+              "id": "f-block-placed-mm",
+              "name": "the INSERT (at (381, -304.8) mm, scale 2, turned 90 degrees): its shapes are where a CAD places them, to 1e-6 mm (the line ends at (381, -355.6) mm, the circle at (355.6, -330.2) mm radius 12.7 mm)",
+              "ok": true,
+              "detail": {
+                "at": [
+                  381,
+                  -304.79999999999995
+                ],
+                "rotation": 270,
+                "scale": 2,
+                "placed": {
+                  "lines": [
+                    [
+                      [
+                        381,
+                        -304.79999999999995
+                      ],
+                      [
+                        381,
+                        -355.59999999999997
+                      ]
+                    ]
+                  ],
+                  "circles": [
+                    {
+                      "centre": [
+                        355.6,
+                        -330.19999999999993
+                      ],
+                      "radius": 12.7
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "f-layer-list",
+              "name": "the layers made are General, then A-WALL, A-DIM, S-BEAM, A-OFF, A-FURN in the file's table order, and none for A-TEXT (it holds nothing that is imported)",
+              "ok": true,
+              "detail": [
+                "General",
+                "A-WALL",
+                "A-DIM",
+                "S-BEAM",
+                "A-OFF",
+                "A-FURN"
+              ]
+            },
+            {
+              "id": "f-hidden-layers",
+              "name": "the frozen layer A-DIM and the switched-off layer A-OFF are hidden; the others are shown",
+              "ok": true,
+              "detail": [
+                [
+                  "General",
+                  true
+                ],
+                [
+                  "A-WALL",
+                  true
+                ],
+                [
+                  "A-DIM",
+                  false
+                ],
+                [
+                  "S-BEAM",
+                  true
+                ],
+                [
+                  "A-OFF",
+                  false
+                ],
+                [
+                  "A-FURN",
+                  true
+                ]
+              ]
+            },
+            {
+              "id": "f-locked-layers",
+              "name": "the locked layer S-BEAM is locked; the others are not",
+              "ok": true,
+              "detail": [
+                [
+                  "General",
+                  false
+                ],
+                [
+                  "A-WALL",
+                  false
+                ],
+                [
+                  "A-DIM",
+                  false
+                ],
+                [
+                  "S-BEAM",
+                  true
+                ],
+                [
+                  "A-OFF",
+                  false
+                ],
+                [
+                  "A-FURN",
+                  false
+                ]
+              ]
+            },
+            {
+              "id": "f-membership",
+              "name": "each object is on the layer of its DXF layer's name: A-WALL 4 lines, A-DIM 1, S-BEAM 2, layer 0 (General) 1; the circle on A-OFF; the arc and the INSERT on A-FURN",
+              "ok": true,
+              "detail": {
+                "A-WALL": 4,
+                "A-DIM": 1,
+                "S-BEAM": 2,
+                "General": 1,
+                "circle": "A-OFF",
+                "arc": "A-FURN",
+                "insert": "A-FURN"
+              }
+            },
+            {
+              "id": "f-text-skipped",
+              "name": "the TEXT is not imported and the import says so: no note, no room tag, no layer A-TEXT; \"TEXT entities are not editable reference geometry and were skipped.\"",
+              "ok": true,
+              "detail": {
+                "saved": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF. Show them in the Layers panel. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+              }
+            },
+            {
+              "id": "f-warning-hidden",
+              "name": "the import names the hidden layers: \"Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF.\"",
+              "ok": true,
+              "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF. Show them in the Layers panel. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+            },
+            {
+              "id": "f-warning-locked",
+              "name": "the import names the locked layer: \"Layers locked in the file are locked here: S-BEAM.\"",
+              "ok": true,
+              "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF. Show them in the Layers panel. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+            },
+            {
+              "id": "f-references-sentence",
+              "name": "and says the vectors are references: \"External CAD vectors are references, not inferred wall assemblies.\"",
+              "ok": true,
+              "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF. Show them in the Layers panel. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+            },
+            {
+              "id": "f-reload-keeps",
+              "name": "after a reload the saved design still has the same layers, states and lines, and the panel shows A-DIM and A-OFF hidden and S-BEAM locked",
+              "ok": true,
+              "detail": [
+                {
+                  "hidden": "true",
+                  "locked": "false",
+                  "text": "A-DIM 1 object Hidden Hide Lock Isolate Rename Delete"
+                },
+                {
+                  "hidden": "false",
+                  "locked": "true",
+                  "text": "S-BEAM 2 objects Locked Hide Lock Isolate Rename Delete"
+                }
+              ]
+            },
+            {
+              "id": "e-no-units-refused",
+              "name": "a DXF whose $INSUNITS is 0 (unitless) is refused with a sentence and the design is untouched",
+              "ok": true,
+              "detail": "Error: DXF must declare millimetres, centimetres, metres, inches or feet ($INSUNITS). \u00d7"
+            },
+            {
+              "id": "e-text-only-refused",
+              "name": "a DXF holding only a TEXT is refused: \"No supported reference geometry found.\" and the design is untouched",
+              "ok": true,
+              "detail": "Error: No supported reference geometry found. \u00d7"
+            },
+            {
+              "id": "e-long-name-shortened",
+              "name": "a 69-character layer name is kept to 60 characters and the import says so",
+              "ok": true,
+              "detail": {
+                "names": [
+                  7,
+                  60,
+                  5
+                ],
+                "saved": "Layer names are at most 60 characters, so these were shortened: A-LONG-LAYER-NAME-LONG-LAYER-NAME-LONG-LAYER-NAME-LONG-LAYER-NAME-END (now A-LONG-LAYER-NAME-LON"
+              }
+            },
+            {
+              "id": "e-case-one-layer",
+              "name": "objects on \"Walls\" and \"WALLS\" share one layer: General, the long layer, Walls (no WALLS), and Walls holds 2 lines",
+              "ok": true,
+              "detail": {
+                "layers": [
+                  "General",
+                  "A-LONG-LAYER-NAME-LO",
+                  "Walls"
+                ],
+                "walls": 2
+              }
+            }
+          ],
+          "browserErrors": [],
+          "failedIds": []
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "file": "runs-green/desktop-1280x800/architect-design-demonstration.dxf",
+      "bytes": 30770,
+      "sha256": "217888a8de058be2b7d96feb55a6404fc83ffe748efc4ffb95075f375b8922ea",
+      "what": "the DXF of the demonstration design before anything was added (one LEVEL_Ground layer)"
+    },
+    {
+      "file": "runs-green/desktop-1280x800/architect-design-i01.dxf",
+      "bytes": 36622,
+      "sha256": "6825f8e91d6125a3f25ecee6cd934c655919f22e3036a9fcc973a2a68517f660",
+      "what": "the DXF of the layered design"
+    },
+    {
+      "file": "runs-green/desktop-1280x800/expected-export.json",
+      "bytes": 4017,
+      "sha256": "fcebea43b9e6dbb92efa08ccfbf5b201cf7d2837662ec9f331fd066448ae1deb",
+      "what": "what the exported file must hold, computed from the saved design"
+    },
+    {
+      "file": "runs-green/desktop-1280x800/reader-export.json",
+      "what": "the reader's own record of every check",
+      "exit": 0
+    },
+    {
+      "file": "runs-green/desktop-1280x800/architect-design-i01-tampered.dxf",
+      "bytes": 36622,
+      "sha256": "9f1dae3c4ba2619427c56e3b2996bfdceffed393e9528779b1eba01409a51113",
+      "what": "the exported DXF with the polyline's first vertex 0.1 mm east"
+    },
+    {
+      "file": "runs-green/desktop-1280x800/foreign-main.dxf",
+      "bytes": 21083,
+      "sha256": "40250ff0729fecd02b1c85704762baef5b9fb90cce5ff4d22185a5e9914d7320",
+      "what": "the foreign DXF (main) written by ezdxf"
+    },
+    {
+      "file": "runs-green/desktop-1280x800/foreign-main-expected.json",
+      "what": "what X-Ray must make of it, computed by hand and by ezdxf"
+    },
+    {
+      "file": "runs-green/desktop-1280x800/foreign-edge-no-units.dxf",
+      "bytes": 18472,
+      "sha256": "3c87f53e55ad2ca885ef25ced2319959bd8a6eba7a586b30f48614dd52d4347a",
+      "what": "the edge DXF (edge-no-units) written by ezdxf"
+    },
+    {
+      "file": "runs-green/desktop-1280x800/foreign-edge-text-only.dxf",
+      "bytes": 18647,
+      "sha256": "b362b230dab9fd7d263be10d0083a28d58f31753d96f6364524ecbfb9ef4a767",
+      "what": "the edge DXF (edge-text-only) written by ezdxf"
+    },
+    {
+      "file": "runs-green/desktop-1280x800/foreign-edge-names.dxf",
+      "bytes": 19187,
+      "sha256": "c2287a6851e036b84ebed8e8c2852a7288ddf0f713c143f28d0603fc803cbcd9",
+      "what": "the edge DXF (edge-names) written by ezdxf"
+    },
+    {
+      "file": "runs-green/tablet-834x1112/architect-design-demonstration.dxf",
+      "bytes": 30770,
+      "sha256": "43e48b21116716a628160d8a74e747b7b3e9be5df93165748dbbd0cba5a2e29d",
+      "what": "the DXF of the demonstration design before anything was added (one LEVEL_Ground layer)"
+    },
+    {
+      "file": "runs-green/tablet-834x1112/architect-design-i01.dxf",
+      "bytes": 36622,
+      "sha256": "1da1c7c45f2522cdc59100f7052989bdfce74a46bac0e29ca2d581f214d5f52c",
+      "what": "the DXF of the layered design"
+    },
+    {
+      "file": "runs-green/tablet-834x1112/expected-export.json",
+      "bytes": 4017,
+      "sha256": "fcebea43b9e6dbb92efa08ccfbf5b201cf7d2837662ec9f331fd066448ae1deb",
+      "what": "what the exported file must hold, computed from the saved design"
+    },
+    {
+      "file": "runs-green/tablet-834x1112/reader-export.json",
+      "what": "the reader's own record of every check",
+      "exit": 0
+    },
+    {
+      "file": "runs-green/tablet-834x1112/architect-design-i01-tampered.dxf",
+      "bytes": 36622,
+      "sha256": "9e305474e9c2c02a48be48228879ffbe279d6d2f22ead1e33227f0097ed594c3",
+      "what": "the exported DXF with the polyline's first vertex 0.1 mm east"
+    },
+    {
+      "file": "runs-green/tablet-834x1112/foreign-main.dxf",
+      "bytes": 21085,
+      "sha256": "1b254dcd243584de9402633ad01f959413c6b1565bdf490676b5cdb8493e9e5f",
+      "what": "the foreign DXF (main) written by ezdxf"
+    },
+    {
+      "file": "runs-green/tablet-834x1112/foreign-main-expected.json",
+      "what": "what X-Ray must make of it, computed by hand and by ezdxf"
+    },
+    {
+      "file": "runs-green/tablet-834x1112/foreign-edge-no-units.dxf",
+      "bytes": 18474,
+      "sha256": "a1d39d696409186303532444ff7097dfddc063729c2a10b93f46a9065c8836c0",
+      "what": "the edge DXF (edge-no-units) written by ezdxf"
+    },
+    {
+      "file": "runs-green/tablet-834x1112/foreign-edge-text-only.dxf",
+      "bytes": 18645,
+      "sha256": "08384108c7b5dce837ec6674ce51e7b9294667ff39af6dfed2fdb11beba0baa3",
+      "what": "the edge DXF (edge-text-only) written by ezdxf"
+    },
+    {
+      "file": "runs-green/tablet-834x1112/foreign-edge-names.dxf",
+      "bytes": 19185,
+      "sha256": "030d64258b091e0fd8709b4cad0073fd2dc11b547c9ac2d5c335e6fc9863b9ec",
+      "what": "the edge DXF (edge-names) written by ezdxf"
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs-green/desktop-1280x800/01-layers-panel.png",
+      "what": "the Layers panel: General, Drafting, Existing (hidden) and Proposed (locked) with what each holds",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 94542,
+      "sha256": "59a96d7a31e3eca5522069db52300d99d8da7cbae7bcf1b65e11f740cf08cd65"
+    },
+    {
+      "file": "runs-green/desktop-1280x800/02-plan-hidden-not-drawn.png",
+      "what": "the plan: the polyline and the note on the hidden layer are not drawn",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 145434,
+      "sha256": "89c88672974a6368a9a7227af11cfdba0ec709430f8e6b26cbd107d28ec3e84c"
+    },
+    {
+      "file": "runs-green/desktop-1280x800/03-export-done.png",
+      "what": "the CAD exchange footer after Export DXF",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 80882,
+      "sha256": "1738b0671b4cea7f62c70b91cdc1aaf6766bbaa31a606b83bd737357dfc6eb1e"
+    },
+    {
+      "file": "runs-green/desktop-1280x800/04-tampered-preview.png",
+      "what": "the import preview before it is confirmed",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 137041,
+      "sha256": "31d3b23a34232b011d5a88eb1d18c83ace157691445d0056710daa97aedf196c"
+    },
+    {
+      "file": "runs-green/desktop-1280x800/04-foreign-preview.png",
+      "what": "the import preview before it is confirmed",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 123365,
+      "sha256": "9f4fc5020f8752ba87211ef9ed4452822d03b8d8aed3b3d026a414ed4dc99fe4"
+    },
+    {
+      "file": "runs-green/desktop-1280x800/05-foreign-imported-layers.png",
+      "what": "the Layers panel after the foreign DXF is imported: the layers of the file with A-DIM and A-OFF hidden and S-BEAM locked",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 93538,
+      "sha256": "6f65ef9d00078c0374950b07d8a1be828d83719414d5f59770730cd963bb0659"
+    },
+    {
+      "file": "runs-green/desktop-1280x800/06-foreign-notice.png",
+      "what": "the workspace heading after the foreign import: the notice under the title carries the import's sentences (text skipped, block read, hidden and locked layers named, references not walls); the 508 mm drawing is a speck on the plan sized for a house (the preview in 04-foreign-preview.png shows it large)",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 119998,
+      "sha256": "29be0103711f9d61a2e33ad4223c157bbecabe46a56d91e1a8b72908c191b71d"
+    },
+    {
+      "file": "runs-green/desktop-1280x800/07-after-reload.png",
+      "what": "the Layers panel after a reload: the imported layers and their states are kept",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 94040,
+      "sha256": "8bc943636e48c58e6275b20535ded6e84c7c304bb880725bdd7f28617d31f90c"
+    },
+    {
+      "file": "runs-green/desktop-1280x800/08-no-units-refused.png",
+      "what": "the refusal of a DXF that declares no units",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 113956,
+      "sha256": "9327acd92bb6e84c71e6aef4c41c34516973b4bae2a37064c8d1c0b4240278ab"
+    },
+    {
+      "file": "runs-green/desktop-1280x800/09-edge-names-layers.png",
+      "what": "the Layers panel after the file with a 69-character layer name and Walls/WALLS is imported",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 94290,
+      "sha256": "381c58810bec6a9b74e9a0fa9dead9ae3e7444ce6cc2b8fcb2716ff6739f182f"
+    },
+    {
+      "file": "runs-green/tablet-834x1112/01-layers-panel.png",
+      "what": "the Layers panel: General, Drafting, Existing (hidden) and Proposed (locked) with what each holds",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 116188,
+      "sha256": "0a27d4ba07edb25dace9a6a37b702ef1d02e28c580bea94fcf1a7b3e72013599"
+    },
+    {
+      "file": "runs-green/tablet-834x1112/02-plan-hidden-not-drawn.png",
+      "what": "the plan: the polyline and the note on the hidden layer are not drawn",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 157595,
+      "sha256": "29f11fad73e4a655e49231828d52e908b3e06ea532c757d0a354d20bd0674855"
+    },
+    {
+      "file": "runs-green/tablet-834x1112/03-export-done.png",
+      "what": "the CAD exchange footer after Export DXF",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 105511,
+      "sha256": "787abd6602d844bd7a6dcb7803ab715d9c7553b1bbaed8580e11bf97619785f9"
+    },
+    {
+      "file": "runs-green/tablet-834x1112/04-tampered-preview.png",
+      "what": "the import preview before it is confirmed",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 122971,
+      "sha256": "c1f08e826991952efe8f00d4fc76621d01dee70c7ccf237dff0ad41298f4b110"
+    },
+    {
+      "file": "runs-green/tablet-834x1112/04-foreign-preview.png",
+      "what": "the import preview before it is confirmed",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 110461,
+      "sha256": "48a7b5ff0ecc879afa0fce47f9c45365728f819afa0f554deaf4dfa84cedad0d"
+    },
+    {
+      "file": "runs-green/tablet-834x1112/05-foreign-imported-layers.png",
+      "what": "the Layers panel after the foreign DXF is imported: the layers of the file with A-DIM and A-OFF hidden and S-BEAM locked",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 109059,
+      "sha256": "e0faafda284b35a6c2479813b17ef6dbfce70784ff83cf9695a6150e2a39e3cf"
+    },
+    {
+      "file": "runs-green/tablet-834x1112/06-foreign-notice.png",
+      "what": "the workspace heading after the foreign import: the notice under the title carries the import's sentences (text skipped, block read, hidden and locked layers named, references not walls); the 508 mm drawing is a speck on the plan sized for a house (the preview in 04-foreign-preview.png shows it large)",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 123455,
+      "sha256": "ee6ae06139396088be25b6d72f92fdbae56228ad808d4e1b43ab6058230e4a6d"
+    },
+    {
+      "file": "runs-green/tablet-834x1112/07-after-reload.png",
+      "what": "the Layers panel after a reload: the imported layers and their states are kept",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 114646,
+      "sha256": "3dc56e7a522b62d9e67face4aac2b8d703f52e5125d07e06cc21c73be9dbc1ca"
+    },
+    {
+      "file": "runs-green/tablet-834x1112/08-no-units-refused.png",
+      "what": "the refusal of a DXF that declares no units",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 113514,
+      "sha256": "1454f7abcf32b20b4a419e9c45d1954e87e35167836e96e1f927f4a027ead86c"
+    },
+    {
+      "file": "runs-green/tablet-834x1112/09-edge-names-layers.png",
+      "what": "the Layers panel after the file with a 69-character layer name and Walls/WALLS is imported",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 103197,
+      "sha256": "cdc24c20a0a11ef49e4da205dd76dd254993430508994512c042ca2531364118"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800",
+      "id": "b-demo-read",
+      "name": "the untouched demonstration's export is read by ezdxf with 0 audit errors",
+      "ok": true,
+      "detail": {
+        "reader": "ezdxf 1.4.4",
+        "counts": {
+          "LWPOLYLINE": 15,
+          "TEXT": 20,
+          "LINE": 186,
+          "ARC": 2,
+          "CIRCLE": 4
+        },
+        "total": 227,
+        "auditErrors": 0,
+        "insunits": 4,
+        "layers": [
+          "0",
+          "Defpoints",
+          "LEVEL_Ground"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "b-layers-made",
+      "name": "the layer table is General, Drafting, Existing, Proposed",
+      "ok": true,
+      "detail": [
+        "General",
+        "Drafting",
+        "Existing",
+        "Proposed"
+      ]
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "b-line-selected",
+      "name": "a click on the first line selects it",
+      "ok": true,
+      "detail": "Selected: 1 reference line"
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "b-shapes-selected",
+      "name": "a window drag takes the two lines and the circle of the block's shapes and nothing else",
+      "ok": true,
+      "detail": "Selected: 2 reference lines, 1 reference circle"
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "b-membership",
+      "name": "each object is on the layer meant for it in the saved design: polyline and note 1 on Existing; spline, circle, arc and two lines on Drafting; both block instances and note 2 on Proposed",
+      "ok": true,
+      "detail": [
+        [
+          "Existing"
+        ],
+        [
+          "Drafting"
+        ],
+        [
+          "Drafting"
+        ],
+        [
+          "Drafting"
+        ],
+        [
+          "Drafting",
+          "Drafting"
+        ],
+        [
+          "Proposed",
+          "Proposed"
+        ],
+        [
+          "Existing",
+          "Proposed"
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "b-demo-objects-stay",
+      "name": "none of the demonstration's own walls, slabs, roofs, grids, room tags or free dimensions was moved off General",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "b-states",
+      "name": "Existing is hidden and Proposed locked in the design; Drafting and General are neither",
+      "ok": true,
+      "detail": [
+        [
+          "General",
+          true,
+          false
+        ],
+        [
+          "Drafting",
+          true,
+          false
+        ],
+        [
+          "Existing",
+          false,
+          false
+        ],
+        [
+          "Proposed",
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "b-values",
+      "name": "the values the reader will be held to are as typed: the polyline's four points, the spline's six control points and tolerance 0.25, the block attributes A-7 and B-2, the block instance turned 90 and scaled 2",
+      "ok": true,
+      "detail": {
+        "rotation": [
+          [
+            0,
+            1
+          ],
+          [
+            90,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "b-hidden-not-drawn",
+      "name": "the plan draws the spline, circle, arc and block but nothing of the polyline or its note on the hidden layer Existing (the file still holds them)",
+      "ok": true,
+      "detail": {
+        "polyline": false,
+        "note": false
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "b-export-download",
+      "name": "Export DXF, clicked, downloads a file named architect-design.dxf",
+      "ok": true,
+      "detail": {
+        "name": "architect-design.dxf",
+        "bytes": 36620
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-ran",
+      "name": "the independent reader ran to the end",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-audit",
+      "name": "ezdxf: ezdxf opens the file and its audit finds no error",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-version",
+      "name": "ezdxf: the file is DXF AC1027",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-units",
+      "name": "ezdxf: units are declared as millimetres ($INSUNITS 4, ezdxf reads MM)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-layer-table",
+      "name": "ezdxf: the layer table names exactly the design's layers (General, Drafting, Existing, Proposed) and no LEVEL_ layer",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-state-General",
+      "name": "ezdxf: layer General is neither frozen nor locked",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-state-Drafting",
+      "name": "ezdxf: layer Drafting is neither frozen nor locked",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-state-Existing",
+      "name": "ezdxf: layer Existing is frozen (hidden in the design) and not locked",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-state-Proposed",
+      "name": "ezdxf: layer Proposed is locked and not frozen",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-switched-on",
+      "name": "ezdxf: every layer is switched on (the design's hidden layer is frozen, not switched off)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-entity-layers",
+      "name": "ezdxf: every entity is on a layer of the table (ezdxf resolves each entity's layer through it)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-count-Drafting",
+      "name": "ezdxf: layer Drafting holds exactly 1 ARC, 1 CIRCLE, 2 LINE, 1 SPLINE (the design's own objects on it)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-count-Existing",
+      "name": "ezdxf: layer Existing holds exactly 1 LWPOLYLINE, 1 TEXT (the design's own objects on it)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-count-Proposed",
+      "name": "ezdxf: layer Proposed holds exactly 2 INSERT, 1 TEXT (the design's own objects on it)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-count-General",
+      "name": "ezdxf: layer General holds what the untouched demonstration holds, by type (the objects moved off it are on their own layers)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-count-total",
+      "name": "ezdxf: the whole file holds General's entities plus the author layers' entities and nothing else",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-polyline-one",
+      "name": "ezdxf: the polyline is one LWPOLYLINE on Existing, the hidden layer (hiding is a view: it is still in the file)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-polyline-vertices",
+      "name": "ezdxf: its 4 vertices are the design's, to the digit, in millimetres: [[500.5, 1100.25], [3500, 1100.25], [3500, 400.5], [500.5, 400.5]]",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-polyline-closed",
+      "name": "ezdxf: ezdxf reads it as closed",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-spline-one",
+      "name": "ezdxf: the spline is one SPLINE on Drafting",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-spline-points",
+      "name": "ezdxf: degree 3 and 6 control points exactly as the design has them",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-spline-knots",
+      "name": "ezdxf: the clamped uniform knots 0 0 0 0 1 2 3 3 3 3",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-spline-tolerance",
+      "name": "ezdxf: the tolerance 0.25 mm is the fit tolerance",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-circle-one",
+      "name": "ezdxf: the circle is one CIRCLE on Drafting",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-circle-geometry",
+      "name": "ezdxf: its centre and radius are the design's (mm)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-lines",
+      "name": "ezdxf: the 2 lines are the design's, both ends of each, in millimetres",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-arc-one",
+      "name": "ezdxf: the arc is one ARC on Drafting",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-arc-centre-radius",
+      "name": "ezdxf: the arc's centre and radius are the design's",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-arc-ends",
+      "name": "ezdxf: the arc's two ends, as ezdxf computes them from its angles, are the design's two ends",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-arc-bulge",
+      "name": "ezdxf: the arc bulges the way the design's does (its middle, counter-clockwise from the DXF start angle, is the design's middle)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-arc-meets-lines",
+      "name": "ezdxf: each end of the arc is the end of one of the two lines (the fillet is closed: nothing is open at a corner)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-text-one-0",
+      "name": "ezdxf: the text \"EXISTING WALL\" is one TEXT on Existing",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-text-place-0",
+      "name": "ezdxf: \"EXISTING WALL\" is at the design's point and as high as paper height times the sheet scale makes it",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-text-one-1",
+      "name": "ezdxf: the text \"NEW STORE\" is one TEXT on Proposed",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-text-place-1",
+      "name": "ezdxf: \"NEW STORE\" is at the design's point and as high as paper height times the sheet scale makes it",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-block-defined",
+      "name": "ezdxf: the BLOCKS section holds the block Tick",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-block-shapes",
+      "name": "ezdxf: the block is 2 lines, 1 circle and the attribute definition [{\"tag\": \"NO\", \"default\": \"1\"}]",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-insert-one-0",
+      "name": "ezdxf: the INSERT of Tick number 1 (scale 1) is one INSERT on Proposed at the design's point",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-insert-attrib-0",
+      "name": "ezdxf: the INSERT of Tick number 1 (scale 1) carries the attribute values {\"NO\": \"A-7\"} and its scale is 1 in x, y and z",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-insert-placed-0",
+      "name": "ezdxf: the INSERT of Tick number 1 (scale 1) puts the block's shapes where the design puts them (ezdxf places them: turn and scale applied)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-insert-one-1",
+      "name": "ezdxf: the INSERT of Tick number 2 (scale 2) is one INSERT on Proposed at the design's point",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-insert-attrib-1",
+      "name": "ezdxf: the INSERT of Tick number 2 (scale 2) carries the attribute values {\"NO\": \"B-2\"} and its scale is 2 in x, y and z",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-insert-placed-1",
+      "name": "ezdxf: the INSERT of Tick number 2 (scale 2) puts the block's shapes where the design puts them (ezdxf places them: turn and scale applied)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-all",
+      "name": "the reader's exit status is 0 (every check held)",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "t-one-place",
+      "name": "the polyline's first vertex is found exactly once in the exported file",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "t-app-notices",
+      "name": "importing the edited file says the design inside it no longer matches: \"DXF vectors changed: embedded design discarded\"",
+      "ok": true,
+      "detail": {
+        "saved": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Polylines X-Ray marked as its own were read "
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "t-app-reads-edit",
+      "name": "and it reads the drawing as it is now: the polyline's first vertex is 500.6, not 500.5",
+      "ok": true,
+      "detail": [
+        [
+          500.6,
+          -1100.25
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-authored-by-ezdxf",
+      "name": "the foreign file was written by ezdxf in inches ($INSUNITS 1), and the two ways of computing the expectation agree (by hand in inches times 25.4, and from the file read back with ezdxf's own unit factor)",
+      "ok": true,
+      "detail": {
+        "wall lines": true,
+        "dimension line": true,
+        "beam lines": true,
+        "layer 0 line": true,
+        "circle": true,
+        "arc": true,
+        "insert": true
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-imported",
+      "name": "the file is imported as reference geometry (the design is named Imported DXF reference geometry; no walls)",
+      "ok": true,
+      "detail": {
+        "name": "Imported DXF reference geometry",
+        "walls": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-line-count",
+      "name": "8 lines: the closed rectangle's 4 sides, the frozen layer's line, the open polyline's 2 sides and the layer 0 line",
+      "ok": true,
+      "detail": 8
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-lines-mm",
+      "name": "every line is where inches times 25.4 puts it, both ends, in millimetres with y turned (the plan's y points down)",
+      "ok": true,
+      "detail": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            508,
+            0
+          ]
+        ],
+        [
+          [
+            508,
+            0
+          ],
+          [
+            508,
+            -254
+          ]
+        ],
+        [
+          [
+            508,
+            -254
+          ],
+          [
+            0,
+            -254
+          ]
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-circle-mm",
+      "name": "the circle: centre (304.8, -127) mm and radius 76.2 mm",
+      "ok": true,
+      "detail": [
+        {
+          "id": "63fde504-1e3d-4e70-a7e2-ca5359816fed",
+          "revision": 1,
+          "layerId": "d333d0c3-d320-49b5-9a5c-cf313fa405c3",
+          "center": [
+            304.79999999999995,
+            -127
+          ],
+          "radius": 76.19999999999999,
+          "levelId": "4fab2e48-f326-4582-a413-a3c557021ba7"
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-arc-mm",
+      "name": "the arc: centre (127, -127) mm, radius 50.8 mm, its two ends and its middle where a CAD puts the 30-to-120 degree arc (ends (171.0, -152.4) and (101.6, -171.0))",
+      "ok": true,
+      "detail": {
+        "arc": {
+          "id": "9e6ff6fe-e637-4f8d-aa5c-b88d7cb2e015",
+          "revision": 1,
+          "layerId": "c9c19384-4b7b-41c8-8bcb-9511f48c0449",
+          "levelId": "4fab2e48-f326-4582-a413-a3c557021ba7",
+          "center": [
+            127,
+            -127
+          ],
+          "radius": 50.8,
+          "startAngle": -2.0943951023931953,
+          "endAngle": -0.5235987755982988,
+          "clockwise": false
+        },
+        "ends": [
+          [
+            101.60000000000001,
+            -170.9940905122495
+          ],
+          [
+            170.9940905122495,
+            -152.4
+          ]
+        ],
+        "mid": [
+          140.14800749120806,
+          -176.06903197548468
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-block-def-mm",
+      "name": "the block BOLT: one line (0, 0) to (25.4, 0) mm and one circle at (12.7, -12.7) mm radius 6.35 mm, measured from the block's base point",
+      "ok": true,
+      "detail": {
+        "id": "9c845df4-4295-463e-b2ba-84ea5dc8b03e",
+        "revision": 1,
+        "name": "BOLT",
+        "members": [
+          {
+            "kind": "line",
+            "a": [
+              0,
+              0
+            ],
+            "b": [
+              25.4,
+              0
+            ]
+          },
+          {
+            "kind": "circle",
+            "center": [
+              12.7,
+              -12.7
+            ],
+            "radius": 6.35
+          }
+        ],
+        "attributes": []
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-block-placed-mm",
+      "name": "the INSERT (at (381, -304.8) mm, scale 2, turned 90 degrees): its shapes are where a CAD places them, to 1e-6 mm (the line ends at (381, -355.6) mm, the circle at (355.6, -330.2) mm radius 12.7 mm)",
+      "ok": true,
+      "detail": {
+        "at": [
+          381,
+          -304.79999999999995
+        ],
+        "rotation": 270,
+        "scale": 2,
+        "placed": {
+          "lines": [
+            [
+              [
+                381,
+                -304.79999999999995
+              ],
+              [
+                381,
+                -355.59999999999997
+              ]
+            ]
+          ],
+          "circles": [
+            {
+              "centre": [
+                355.6,
+                -330.19999999999993
+              ],
+              "radius": 12.7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-layer-list",
+      "name": "the layers made are General, then A-WALL, A-DIM, S-BEAM, A-OFF, A-FURN in the file's table order, and none for A-TEXT (it holds nothing that is imported)",
+      "ok": true,
+      "detail": [
+        "General",
+        "A-WALL",
+        "A-DIM",
+        "S-BEAM",
+        "A-OFF",
+        "A-FURN"
+      ]
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-hidden-layers",
+      "name": "the frozen layer A-DIM and the switched-off layer A-OFF are hidden; the others are shown",
+      "ok": true,
+      "detail": [
+        [
+          "General",
+          true
+        ],
+        [
+          "A-WALL",
+          true
+        ],
+        [
+          "A-DIM",
+          false
+        ],
+        [
+          "S-BEAM",
+          true
+        ],
+        [
+          "A-OFF",
+          false
+        ],
+        [
+          "A-FURN",
+          true
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-locked-layers",
+      "name": "the locked layer S-BEAM is locked; the others are not",
+      "ok": true,
+      "detail": [
+        [
+          "General",
+          false
+        ],
+        [
+          "A-WALL",
+          false
+        ],
+        [
+          "A-DIM",
+          false
+        ],
+        [
+          "S-BEAM",
+          true
+        ],
+        [
+          "A-OFF",
+          false
+        ],
+        [
+          "A-FURN",
+          false
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-membership",
+      "name": "each object is on the layer of its DXF layer's name: A-WALL 4 lines, A-DIM 1, S-BEAM 2, layer 0 (General) 1; the circle on A-OFF; the arc and the INSERT on A-FURN",
+      "ok": true,
+      "detail": {
+        "A-WALL": 4,
+        "A-DIM": 1,
+        "S-BEAM": 2,
+        "General": 1,
+        "circle": "A-OFF",
+        "arc": "A-FURN",
+        "insert": "A-FURN"
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-text-skipped",
+      "name": "the TEXT is not imported and the import says so: no note, no room tag, no layer A-TEXT; \"TEXT entities are not editable reference geometry and were skipped.\"",
+      "ok": true,
+      "detail": {
+        "saved": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF. Show them in the Layers panel. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-warning-hidden",
+      "name": "the import names the hidden layers: \"Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF.\"",
+      "ok": true,
+      "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF. Show them in the Layers panel. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-warning-locked",
+      "name": "the import names the locked layer: \"Layers locked in the file are locked here: S-BEAM.\"",
+      "ok": true,
+      "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF. Show them in the Layers panel. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-references-sentence",
+      "name": "and says the vectors are references: \"External CAD vectors are references, not inferred wall assemblies.\"",
+      "ok": true,
+      "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF. Show them in the Layers panel. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-reload-keeps",
+      "name": "after a reload the saved design still has the same layers, states and lines, and the panel shows A-DIM and A-OFF hidden and S-BEAM locked",
+      "ok": true,
+      "detail": [
+        {
+          "hidden": "true",
+          "locked": "false",
+          "text": "A-DIM 1 object Hidden Hide Lock Isolate Rename Delete"
+        },
+        {
+          "hidden": "false",
+          "locked": "true",
+          "text": "S-BEAM 2 objects Locked Hide Lock Isolate Rename Delete"
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "e-no-units-refused",
+      "name": "a DXF whose $INSUNITS is 0 (unitless) is refused with a sentence and the design is untouched",
+      "ok": true,
+      "detail": "Error: DXF must declare millimetres, centimetres, metres, inches or feet ($INSUNITS). \u00d7"
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "e-text-only-refused",
+      "name": "a DXF holding only a TEXT is refused: \"No supported reference geometry found.\" and the design is untouched",
+      "ok": true,
+      "detail": "Error: No supported reference geometry found. \u00d7"
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "e-long-name-shortened",
+      "name": "a 69-character layer name is kept to 60 characters and the import says so",
+      "ok": true,
+      "detail": {
+        "names": [
+          7,
+          60,
+          5
+        ],
+        "saved": "Layer names are at most 60 characters, so these were shortened: A-LONG-LAYER-NAME-LONG-LAYER-NAME-LONG-LAYER-NAME-LONG-LAYER-NAME-END (now A-LONG-LAYER-NAME-LON"
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "e-case-one-layer",
+      "name": "objects on \"Walls\" and \"WALLS\" share one layer: General, the long layer, Walls (no WALLS), and Walls holds 2 lines",
+      "ok": true,
+      "detail": {
+        "layers": [
+          "General",
+          "A-LONG-LAYER-NAME-LO",
+          "Walls"
+        ],
+        "walls": 2
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "b-demo-read",
+      "name": "the untouched demonstration's export is read by ezdxf with 0 audit errors",
+      "ok": true,
+      "detail": {
+        "reader": "ezdxf 1.4.4",
+        "counts": {
+          "LWPOLYLINE": 15,
+          "TEXT": 20,
+          "LINE": 186,
+          "ARC": 2,
+          "CIRCLE": 4
+        },
+        "total": 227,
+        "auditErrors": 0,
+        "insunits": 4,
+        "layers": [
+          "0",
+          "Defpoints",
+          "LEVEL_Ground"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "b-layers-made",
+      "name": "the layer table is General, Drafting, Existing, Proposed",
+      "ok": true,
+      "detail": [
+        "General",
+        "Drafting",
+        "Existing",
+        "Proposed"
+      ]
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "b-line-selected",
+      "name": "a click on the first line selects it",
+      "ok": true,
+      "detail": "Selected: 1 reference line"
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "b-shapes-selected",
+      "name": "a window drag takes the two lines and the circle of the block's shapes and nothing else",
+      "ok": true,
+      "detail": "Selected: 2 reference lines, 1 reference circle"
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "b-membership",
+      "name": "each object is on the layer meant for it in the saved design: polyline and note 1 on Existing; spline, circle, arc and two lines on Drafting; both block instances and note 2 on Proposed",
+      "ok": true,
+      "detail": [
+        [
+          "Existing"
+        ],
+        [
+          "Drafting"
+        ],
+        [
+          "Drafting"
+        ],
+        [
+          "Drafting"
+        ],
+        [
+          "Drafting",
+          "Drafting"
+        ],
+        [
+          "Proposed",
+          "Proposed"
+        ],
+        [
+          "Existing",
+          "Proposed"
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "b-demo-objects-stay",
+      "name": "none of the demonstration's own walls, slabs, roofs, grids, room tags or free dimensions was moved off General",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "b-states",
+      "name": "Existing is hidden and Proposed locked in the design; Drafting and General are neither",
+      "ok": true,
+      "detail": [
+        [
+          "General",
+          true,
+          false
+        ],
+        [
+          "Drafting",
+          true,
+          false
+        ],
+        [
+          "Existing",
+          false,
+          false
+        ],
+        [
+          "Proposed",
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "b-values",
+      "name": "the values the reader will be held to are as typed: the polyline's four points, the spline's six control points and tolerance 0.25, the block attributes A-7 and B-2, the block instance turned 90 and scaled 2",
+      "ok": true,
+      "detail": {
+        "rotation": [
+          [
+            0,
+            1
+          ],
+          [
+            90,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "b-hidden-not-drawn",
+      "name": "the plan draws the spline, circle, arc and block but nothing of the polyline or its note on the hidden layer Existing (the file still holds them)",
+      "ok": true,
+      "detail": {
+        "polyline": false,
+        "note": false
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "b-export-download",
+      "name": "Export DXF, clicked, downloads a file named architect-design.dxf",
+      "ok": true,
+      "detail": {
+        "name": "architect-design.dxf",
+        "bytes": 36620
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-ran",
+      "name": "the independent reader ran to the end",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-audit",
+      "name": "ezdxf: ezdxf opens the file and its audit finds no error",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-version",
+      "name": "ezdxf: the file is DXF AC1027",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-units",
+      "name": "ezdxf: units are declared as millimetres ($INSUNITS 4, ezdxf reads MM)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-layer-table",
+      "name": "ezdxf: the layer table names exactly the design's layers (General, Drafting, Existing, Proposed) and no LEVEL_ layer",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-state-General",
+      "name": "ezdxf: layer General is neither frozen nor locked",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-state-Drafting",
+      "name": "ezdxf: layer Drafting is neither frozen nor locked",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-state-Existing",
+      "name": "ezdxf: layer Existing is frozen (hidden in the design) and not locked",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-state-Proposed",
+      "name": "ezdxf: layer Proposed is locked and not frozen",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-switched-on",
+      "name": "ezdxf: every layer is switched on (the design's hidden layer is frozen, not switched off)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-entity-layers",
+      "name": "ezdxf: every entity is on a layer of the table (ezdxf resolves each entity's layer through it)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-count-Drafting",
+      "name": "ezdxf: layer Drafting holds exactly 1 ARC, 1 CIRCLE, 2 LINE, 1 SPLINE (the design's own objects on it)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-count-Existing",
+      "name": "ezdxf: layer Existing holds exactly 1 LWPOLYLINE, 1 TEXT (the design's own objects on it)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-count-Proposed",
+      "name": "ezdxf: layer Proposed holds exactly 2 INSERT, 1 TEXT (the design's own objects on it)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-count-General",
+      "name": "ezdxf: layer General holds what the untouched demonstration holds, by type (the objects moved off it are on their own layers)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-count-total",
+      "name": "ezdxf: the whole file holds General's entities plus the author layers' entities and nothing else",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-polyline-one",
+      "name": "ezdxf: the polyline is one LWPOLYLINE on Existing, the hidden layer (hiding is a view: it is still in the file)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-polyline-vertices",
+      "name": "ezdxf: its 4 vertices are the design's, to the digit, in millimetres: [[500.5, 1100.25], [3500, 1100.25], [3500, 400.5], [500.5, 400.5]]",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-polyline-closed",
+      "name": "ezdxf: ezdxf reads it as closed",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-spline-one",
+      "name": "ezdxf: the spline is one SPLINE on Drafting",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-spline-points",
+      "name": "ezdxf: degree 3 and 6 control points exactly as the design has them",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-spline-knots",
+      "name": "ezdxf: the clamped uniform knots 0 0 0 0 1 2 3 3 3 3",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-spline-tolerance",
+      "name": "ezdxf: the tolerance 0.25 mm is the fit tolerance",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-circle-one",
+      "name": "ezdxf: the circle is one CIRCLE on Drafting",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-circle-geometry",
+      "name": "ezdxf: its centre and radius are the design's (mm)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-lines",
+      "name": "ezdxf: the 2 lines are the design's, both ends of each, in millimetres",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-arc-one",
+      "name": "ezdxf: the arc is one ARC on Drafting",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-arc-centre-radius",
+      "name": "ezdxf: the arc's centre and radius are the design's",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-arc-ends",
+      "name": "ezdxf: the arc's two ends, as ezdxf computes them from its angles, are the design's two ends",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-arc-bulge",
+      "name": "ezdxf: the arc bulges the way the design's does (its middle, counter-clockwise from the DXF start angle, is the design's middle)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-arc-meets-lines",
+      "name": "ezdxf: each end of the arc is the end of one of the two lines (the fillet is closed: nothing is open at a corner)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-text-one-0",
+      "name": "ezdxf: the text \"EXISTING WALL\" is one TEXT on Existing",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-text-place-0",
+      "name": "ezdxf: \"EXISTING WALL\" is at the design's point and as high as paper height times the sheet scale makes it",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-text-one-1",
+      "name": "ezdxf: the text \"NEW STORE\" is one TEXT on Proposed",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-text-place-1",
+      "name": "ezdxf: \"NEW STORE\" is at the design's point and as high as paper height times the sheet scale makes it",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-block-defined",
+      "name": "ezdxf: the BLOCKS section holds the block Tick",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-block-shapes",
+      "name": "ezdxf: the block is 2 lines, 1 circle and the attribute definition [{\"tag\": \"NO\", \"default\": \"1\"}]",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-insert-one-0",
+      "name": "ezdxf: the INSERT of Tick number 1 (scale 1) is one INSERT on Proposed at the design's point",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-insert-attrib-0",
+      "name": "ezdxf: the INSERT of Tick number 1 (scale 1) carries the attribute values {\"NO\": \"A-7\"} and its scale is 1 in x, y and z",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-insert-placed-0",
+      "name": "ezdxf: the INSERT of Tick number 1 (scale 1) puts the block's shapes where the design puts them (ezdxf places them: turn and scale applied)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-insert-one-1",
+      "name": "ezdxf: the INSERT of Tick number 2 (scale 2) is one INSERT on Proposed at the design's point",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-insert-attrib-1",
+      "name": "ezdxf: the INSERT of Tick number 2 (scale 2) carries the attribute values {\"NO\": \"B-2\"} and its scale is 2 in x, y and z",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-insert-placed-1",
+      "name": "ezdxf: the INSERT of Tick number 2 (scale 2) puts the block's shapes where the design puts them (ezdxf places them: turn and scale applied)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-all",
+      "name": "the reader's exit status is 0 (every check held)",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "t-one-place",
+      "name": "the polyline's first vertex is found exactly once in the exported file",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "t-app-notices",
+      "name": "importing the edited file says the design inside it no longer matches: \"DXF vectors changed: embedded design discarded\"",
+      "ok": true,
+      "detail": {
+        "saved": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Polylines X-Ray marked as its own were read "
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "t-app-reads-edit",
+      "name": "and it reads the drawing as it is now: the polyline's first vertex is 500.6, not 500.5",
+      "ok": true,
+      "detail": [
+        [
+          500.6,
+          -1100.25
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-authored-by-ezdxf",
+      "name": "the foreign file was written by ezdxf in inches ($INSUNITS 1), and the two ways of computing the expectation agree (by hand in inches times 25.4, and from the file read back with ezdxf's own unit factor)",
+      "ok": true,
+      "detail": {
+        "wall lines": true,
+        "dimension line": true,
+        "beam lines": true,
+        "layer 0 line": true,
+        "circle": true,
+        "arc": true,
+        "insert": true
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-imported",
+      "name": "the file is imported as reference geometry (the design is named Imported DXF reference geometry; no walls)",
+      "ok": true,
+      "detail": {
+        "name": "Imported DXF reference geometry",
+        "walls": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-line-count",
+      "name": "8 lines: the closed rectangle's 4 sides, the frozen layer's line, the open polyline's 2 sides and the layer 0 line",
+      "ok": true,
+      "detail": 8
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-lines-mm",
+      "name": "every line is where inches times 25.4 puts it, both ends, in millimetres with y turned (the plan's y points down)",
+      "ok": true,
+      "detail": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            508,
+            0
+          ]
+        ],
+        [
+          [
+            508,
+            0
+          ],
+          [
+            508,
+            -254
+          ]
+        ],
+        [
+          [
+            508,
+            -254
+          ],
+          [
+            0,
+            -254
+          ]
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-circle-mm",
+      "name": "the circle: centre (304.8, -127) mm and radius 76.2 mm",
+      "ok": true,
+      "detail": [
+        {
+          "id": "7411a1ec-f699-4416-b49e-5966d7b5d1e3",
+          "revision": 1,
+          "layerId": "6c928384-af78-42b6-a75d-3c3d5f233183",
+          "center": [
+            304.79999999999995,
+            -127
+          ],
+          "radius": 76.19999999999999,
+          "levelId": "8a476329-897d-4ea1-b917-26b6221ea3d6"
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-arc-mm",
+      "name": "the arc: centre (127, -127) mm, radius 50.8 mm, its two ends and its middle where a CAD puts the 30-to-120 degree arc (ends (171.0, -152.4) and (101.6, -171.0))",
+      "ok": true,
+      "detail": {
+        "arc": {
+          "id": "1dbfa803-2f67-4198-b03a-1c2c75025386",
+          "revision": 1,
+          "layerId": "7614f4c5-6e77-4be7-b768-3f380b3d9523",
+          "levelId": "8a476329-897d-4ea1-b917-26b6221ea3d6",
+          "center": [
+            127,
+            -127
+          ],
+          "radius": 50.8,
+          "startAngle": -2.0943951023931953,
+          "endAngle": -0.5235987755982988,
+          "clockwise": false
+        },
+        "ends": [
+          [
+            101.60000000000001,
+            -170.9940905122495
+          ],
+          [
+            170.9940905122495,
+            -152.4
+          ]
+        ],
+        "mid": [
+          140.14800749120806,
+          -176.06903197548468
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-block-def-mm",
+      "name": "the block BOLT: one line (0, 0) to (25.4, 0) mm and one circle at (12.7, -12.7) mm radius 6.35 mm, measured from the block's base point",
+      "ok": true,
+      "detail": {
+        "id": "18987c73-0ab4-43d9-8999-5486498fa12c",
+        "revision": 1,
+        "name": "BOLT",
+        "members": [
+          {
+            "kind": "line",
+            "a": [
+              0,
+              0
+            ],
+            "b": [
+              25.4,
+              0
+            ]
+          },
+          {
+            "kind": "circle",
+            "center": [
+              12.7,
+              -12.7
+            ],
+            "radius": 6.35
+          }
+        ],
+        "attributes": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-block-placed-mm",
+      "name": "the INSERT (at (381, -304.8) mm, scale 2, turned 90 degrees): its shapes are where a CAD places them, to 1e-6 mm (the line ends at (381, -355.6) mm, the circle at (355.6, -330.2) mm radius 12.7 mm)",
+      "ok": true,
+      "detail": {
+        "at": [
+          381,
+          -304.79999999999995
+        ],
+        "rotation": 270,
+        "scale": 2,
+        "placed": {
+          "lines": [
+            [
+              [
+                381,
+                -304.79999999999995
+              ],
+              [
+                381,
+                -355.59999999999997
+              ]
+            ]
+          ],
+          "circles": [
+            {
+              "centre": [
+                355.6,
+                -330.19999999999993
+              ],
+              "radius": 12.7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-layer-list",
+      "name": "the layers made are General, then A-WALL, A-DIM, S-BEAM, A-OFF, A-FURN in the file's table order, and none for A-TEXT (it holds nothing that is imported)",
+      "ok": true,
+      "detail": [
+        "General",
+        "A-WALL",
+        "A-DIM",
+        "S-BEAM",
+        "A-OFF",
+        "A-FURN"
+      ]
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-hidden-layers",
+      "name": "the frozen layer A-DIM and the switched-off layer A-OFF are hidden; the others are shown",
+      "ok": true,
+      "detail": [
+        [
+          "General",
+          true
+        ],
+        [
+          "A-WALL",
+          true
+        ],
+        [
+          "A-DIM",
+          false
+        ],
+        [
+          "S-BEAM",
+          true
+        ],
+        [
+          "A-OFF",
+          false
+        ],
+        [
+          "A-FURN",
+          true
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-locked-layers",
+      "name": "the locked layer S-BEAM is locked; the others are not",
+      "ok": true,
+      "detail": [
+        [
+          "General",
+          false
+        ],
+        [
+          "A-WALL",
+          false
+        ],
+        [
+          "A-DIM",
+          false
+        ],
+        [
+          "S-BEAM",
+          true
+        ],
+        [
+          "A-OFF",
+          false
+        ],
+        [
+          "A-FURN",
+          false
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-membership",
+      "name": "each object is on the layer of its DXF layer's name: A-WALL 4 lines, A-DIM 1, S-BEAM 2, layer 0 (General) 1; the circle on A-OFF; the arc and the INSERT on A-FURN",
+      "ok": true,
+      "detail": {
+        "A-WALL": 4,
+        "A-DIM": 1,
+        "S-BEAM": 2,
+        "General": 1,
+        "circle": "A-OFF",
+        "arc": "A-FURN",
+        "insert": "A-FURN"
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-text-skipped",
+      "name": "the TEXT is not imported and the import says so: no note, no room tag, no layer A-TEXT; \"TEXT entities are not editable reference geometry and were skipped.\"",
+      "ok": true,
+      "detail": {
+        "saved": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF. Show them in the Layers panel. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-warning-hidden",
+      "name": "the import names the hidden layers: \"Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF.\"",
+      "ok": true,
+      "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF. Show them in the Layers panel. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-warning-locked",
+      "name": "the import names the locked layer: \"Layers locked in the file are locked here: S-BEAM.\"",
+      "ok": true,
+      "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF. Show them in the Layers panel. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-references-sentence",
+      "name": "and says the vectors are references: \"External CAD vectors are references, not inferred wall assemblies.\"",
+      "ok": true,
+      "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF. Show them in the Layers panel. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-reload-keeps",
+      "name": "after a reload the saved design still has the same layers, states and lines, and the panel shows A-DIM and A-OFF hidden and S-BEAM locked",
+      "ok": true,
+      "detail": [
+        {
+          "hidden": "true",
+          "locked": "false",
+          "text": "A-DIM 1 object Hidden Hide Lock Isolate Rename Delete"
+        },
+        {
+          "hidden": "false",
+          "locked": "true",
+          "text": "S-BEAM 2 objects Locked Hide Lock Isolate Rename Delete"
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "e-no-units-refused",
+      "name": "a DXF whose $INSUNITS is 0 (unitless) is refused with a sentence and the design is untouched",
+      "ok": true,
+      "detail": "Error: DXF must declare millimetres, centimetres, metres, inches or feet ($INSUNITS). \u00d7"
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "e-text-only-refused",
+      "name": "a DXF holding only a TEXT is refused: \"No supported reference geometry found.\" and the design is untouched",
+      "ok": true,
+      "detail": "Error: No supported reference geometry found. \u00d7"
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "e-long-name-shortened",
+      "name": "a 69-character layer name is kept to 60 characters and the import says so",
+      "ok": true,
+      "detail": {
+        "names": [
+          7,
+          60,
+          5
+        ],
+        "saved": "Layer names are at most 60 characters, so these were shortened: A-LONG-LAYER-NAME-LONG-LAYER-NAME-LONG-LAYER-NAME-LONG-LAYER-NAME-END (now A-LONG-LAYER-NAME-LON"
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "e-case-one-layer",
+      "name": "objects on \"Walls\" and \"WALLS\" share one layer: General, the long layer, Walls (no WALLS), and Walls holds 2 lines",
+      "ok": true,
+      "detail": {
+        "layers": [
+          "General",
+          "A-LONG-LAYER-NAME-LO",
+          "Walls"
+        ],
+        "walls": 2
+      }
+    }
+  ],
+  "result": "PASS",
+  "phases": [
+    "export",
+    "tamper",
+    "foreign",
+    "edge"
+  ],
+  "harness": {
+    "file": "browser/i01-layers.mjs",
+    "sha256": "2d63613389bac9f7e15249f2696886bd0e73b05a0aceafb06f3041e20c334d42"
+  },
+  "python": {
+    "read_i01_export.py": "2cd28ed707700544802d26e0ef3a7d504018a42d92e4778f288da0d90c5e7c01",
+    "make_foreign_dxf.py": "d4ec07e09e914355535bb7ff3170f6aea32a40968dc962a6ce13364c02f5015d"
+  },
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "phases": [
+        "export",
+        "tamper",
+        "foreign",
+        "edge"
+      ],
+      "checks": [
+        {
+          "id": "b-demo-read",
+          "name": "the untouched demonstration's export is read by ezdxf with 0 audit errors",
+          "ok": true,
+          "detail": {
+            "reader": "ezdxf 1.4.4",
+            "counts": {
+              "LWPOLYLINE": 15,
+              "TEXT": 20,
+              "LINE": 186,
+              "ARC": 2,
+              "CIRCLE": 4
+            },
+            "total": 227,
+            "auditErrors": 0,
+            "insunits": 4,
+            "layers": [
+              "0",
+              "Defpoints",
+              "LEVEL_Ground"
+            ]
+          }
+        },
+        {
+          "id": "b-layers-made",
+          "name": "the layer table is General, Drafting, Existing, Proposed",
+          "ok": true,
+          "detail": [
+            "General",
+            "Drafting",
+            "Existing",
+            "Proposed"
+          ]
+        },
+        {
+          "id": "b-line-selected",
+          "name": "a click on the first line selects it",
+          "ok": true,
+          "detail": "Selected: 1 reference line"
+        },
+        {
+          "id": "b-shapes-selected",
+          "name": "a window drag takes the two lines and the circle of the block's shapes and nothing else",
+          "ok": true,
+          "detail": "Selected: 2 reference lines, 1 reference circle"
+        },
+        {
+          "id": "b-membership",
+          "name": "each object is on the layer meant for it in the saved design: polyline and note 1 on Existing; spline, circle, arc and two lines on Drafting; both block instances and note 2 on Proposed",
+          "ok": true,
+          "detail": [
+            [
+              "Existing"
+            ],
+            [
+              "Drafting"
+            ],
+            [
+              "Drafting"
+            ],
+            [
+              "Drafting"
+            ],
+            [
+              "Drafting",
+              "Drafting"
+            ],
+            [
+              "Proposed",
+              "Proposed"
+            ],
+            [
+              "Existing",
+              "Proposed"
+            ]
+          ]
+        },
+        {
+          "id": "b-demo-objects-stay",
+          "name": "none of the demonstration's own walls, slabs, roofs, grids, room tags or free dimensions was moved off General",
+          "ok": true
+        },
+        {
+          "id": "b-states",
+          "name": "Existing is hidden and Proposed locked in the design; Drafting and General are neither",
+          "ok": true,
+          "detail": [
+            [
+              "General",
+              true,
+              false
+            ],
+            [
+              "Drafting",
+              true,
+              false
+            ],
+            [
+              "Existing",
+              false,
+              false
+            ],
+            [
+              "Proposed",
+              true,
+              true
+            ]
+          ]
+        },
+        {
+          "id": "b-values",
+          "name": "the values the reader will be held to are as typed: the polyline's four points, the spline's six control points and tolerance 0.25, the block attributes A-7 and B-2, the block instance turned 90 and scaled 2",
+          "ok": true,
+          "detail": {
+            "rotation": [
+              [
+                0,
+                1
+              ],
+              [
+                90,
+                2
+              ]
+            ]
+          }
+        },
+        {
+          "id": "b-hidden-not-drawn",
+          "name": "the plan draws the spline, circle, arc and block but nothing of the polyline or its note on the hidden layer Existing (the file still holds them)",
+          "ok": true,
+          "detail": {
+            "polyline": false,
+            "note": false
+          }
+        },
+        {
+          "id": "b-export-download",
+          "name": "Export DXF, clicked, downloads a file named architect-design.dxf",
+          "ok": true,
+          "detail": {
+            "name": "architect-design.dxf",
+            "bytes": 36620
+          }
+        },
+        {
+          "id": "r-ran",
+          "name": "the independent reader ran to the end",
+          "ok": true
+        },
+        {
+          "id": "r-audit",
+          "name": "ezdxf: ezdxf opens the file and its audit finds no error",
+          "ok": true
+        },
+        {
+          "id": "r-version",
+          "name": "ezdxf: the file is DXF AC1027",
+          "ok": true
+        },
+        {
+          "id": "r-units",
+          "name": "ezdxf: units are declared as millimetres ($INSUNITS 4, ezdxf reads MM)",
+          "ok": true
+        },
+        {
+          "id": "r-layer-table",
+          "name": "ezdxf: the layer table names exactly the design's layers (General, Drafting, Existing, Proposed) and no LEVEL_ layer",
+          "ok": true
+        },
+        {
+          "id": "r-state-General",
+          "name": "ezdxf: layer General is neither frozen nor locked",
+          "ok": true
+        },
+        {
+          "id": "r-state-Drafting",
+          "name": "ezdxf: layer Drafting is neither frozen nor locked",
+          "ok": true
+        },
+        {
+          "id": "r-state-Existing",
+          "name": "ezdxf: layer Existing is frozen (hidden in the design) and not locked",
+          "ok": true
+        },
+        {
+          "id": "r-state-Proposed",
+          "name": "ezdxf: layer Proposed is locked and not frozen",
+          "ok": true
+        },
+        {
+          "id": "r-switched-on",
+          "name": "ezdxf: every layer is switched on (the design's hidden layer is frozen, not switched off)",
+          "ok": true
+        },
+        {
+          "id": "r-entity-layers",
+          "name": "ezdxf: every entity is on a layer of the table (ezdxf resolves each entity's layer through it)",
+          "ok": true
+        },
+        {
+          "id": "r-count-Drafting",
+          "name": "ezdxf: layer Drafting holds exactly 1 ARC, 1 CIRCLE, 2 LINE, 1 SPLINE (the design's own objects on it)",
+          "ok": true
+        },
+        {
+          "id": "r-count-Existing",
+          "name": "ezdxf: layer Existing holds exactly 1 LWPOLYLINE, 1 TEXT (the design's own objects on it)",
+          "ok": true
+        },
+        {
+          "id": "r-count-Proposed",
+          "name": "ezdxf: layer Proposed holds exactly 2 INSERT, 1 TEXT (the design's own objects on it)",
+          "ok": true
+        },
+        {
+          "id": "r-count-General",
+          "name": "ezdxf: layer General holds what the untouched demonstration holds, by type (the objects moved off it are on their own layers)",
+          "ok": true
+        },
+        {
+          "id": "r-count-total",
+          "name": "ezdxf: the whole file holds General's entities plus the author layers' entities and nothing else",
+          "ok": true
+        },
+        {
+          "id": "r-polyline-one",
+          "name": "ezdxf: the polyline is one LWPOLYLINE on Existing, the hidden layer (hiding is a view: it is still in the file)",
+          "ok": true
+        },
+        {
+          "id": "r-polyline-vertices",
+          "name": "ezdxf: its 4 vertices are the design's, to the digit, in millimetres: [[500.5, 1100.25], [3500, 1100.25], [3500, 400.5], [500.5, 400.5]]",
+          "ok": true
+        },
+        {
+          "id": "r-polyline-closed",
+          "name": "ezdxf: ezdxf reads it as closed",
+          "ok": true
+        },
+        {
+          "id": "r-spline-one",
+          "name": "ezdxf: the spline is one SPLINE on Drafting",
+          "ok": true
+        },
+        {
+          "id": "r-spline-points",
+          "name": "ezdxf: degree 3 and 6 control points exactly as the design has them",
+          "ok": true
+        },
+        {
+          "id": "r-spline-knots",
+          "name": "ezdxf: the clamped uniform knots 0 0 0 0 1 2 3 3 3 3",
+          "ok": true
+        },
+        {
+          "id": "r-spline-tolerance",
+          "name": "ezdxf: the tolerance 0.25 mm is the fit tolerance",
+          "ok": true
+        },
+        {
+          "id": "r-circle-one",
+          "name": "ezdxf: the circle is one CIRCLE on Drafting",
+          "ok": true
+        },
+        {
+          "id": "r-circle-geometry",
+          "name": "ezdxf: its centre and radius are the design's (mm)",
+          "ok": true
+        },
+        {
+          "id": "r-lines",
+          "name": "ezdxf: the 2 lines are the design's, both ends of each, in millimetres",
+          "ok": true
+        },
+        {
+          "id": "r-arc-one",
+          "name": "ezdxf: the arc is one ARC on Drafting",
+          "ok": true
+        },
+        {
+          "id": "r-arc-centre-radius",
+          "name": "ezdxf: the arc's centre and radius are the design's",
+          "ok": true
+        },
+        {
+          "id": "r-arc-ends",
+          "name": "ezdxf: the arc's two ends, as ezdxf computes them from its angles, are the design's two ends",
+          "ok": true
+        },
+        {
+          "id": "r-arc-bulge",
+          "name": "ezdxf: the arc bulges the way the design's does (its middle, counter-clockwise from the DXF start angle, is the design's middle)",
+          "ok": true
+        },
+        {
+          "id": "r-arc-meets-lines",
+          "name": "ezdxf: each end of the arc is the end of one of the two lines (the fillet is closed: nothing is open at a corner)",
+          "ok": true
+        },
+        {
+          "id": "r-text-one-0",
+          "name": "ezdxf: the text \"EXISTING WALL\" is one TEXT on Existing",
+          "ok": true
+        },
+        {
+          "id": "r-text-place-0",
+          "name": "ezdxf: \"EXISTING WALL\" is at the design's point and as high as paper height times the sheet scale makes it",
+          "ok": true
+        },
+        {
+          "id": "r-text-one-1",
+          "name": "ezdxf: the text \"NEW STORE\" is one TEXT on Proposed",
+          "ok": true
+        },
+        {
+          "id": "r-text-place-1",
+          "name": "ezdxf: \"NEW STORE\" is at the design's point and as high as paper height times the sheet scale makes it",
+          "ok": true
+        },
+        {
+          "id": "r-block-defined",
+          "name": "ezdxf: the BLOCKS section holds the block Tick",
+          "ok": true
+        },
+        {
+          "id": "r-block-shapes",
+          "name": "ezdxf: the block is 2 lines, 1 circle and the attribute definition [{\"tag\": \"NO\", \"default\": \"1\"}]",
+          "ok": true
+        },
+        {
+          "id": "r-insert-one-0",
+          "name": "ezdxf: the INSERT of Tick number 1 (scale 1) is one INSERT on Proposed at the design's point",
+          "ok": true
+        },
+        {
+          "id": "r-insert-attrib-0",
+          "name": "ezdxf: the INSERT of Tick number 1 (scale 1) carries the attribute values {\"NO\": \"A-7\"} and its scale is 1 in x, y and z",
+          "ok": true
+        },
+        {
+          "id": "r-insert-placed-0",
+          "name": "ezdxf: the INSERT of Tick number 1 (scale 1) puts the block's shapes where the design puts them (ezdxf places them: turn and scale applied)",
+          "ok": true
+        },
+        {
+          "id": "r-insert-one-1",
+          "name": "ezdxf: the INSERT of Tick number 2 (scale 2) is one INSERT on Proposed at the design's point",
+          "ok": true
+        },
+        {
+          "id": "r-insert-attrib-1",
+          "name": "ezdxf: the INSERT of Tick number 2 (scale 2) carries the attribute values {\"NO\": \"B-2\"} and its scale is 2 in x, y and z",
+          "ok": true
+        },
+        {
+          "id": "r-insert-placed-1",
+          "name": "ezdxf: the INSERT of Tick number 2 (scale 2) puts the block's shapes where the design puts them (ezdxf places them: turn and scale applied)",
+          "ok": true
+        },
+        {
+          "id": "r-all",
+          "name": "the reader's exit status is 0 (every check held)",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "id": "t-one-place",
+          "name": "the polyline's first vertex is found exactly once in the exported file",
+          "ok": true,
+          "detail": 1
+        },
+        {
+          "id": "t-app-notices",
+          "name": "importing the edited file says the design inside it no longer matches: \"DXF vectors changed: embedded design discarded\"",
+          "ok": true,
+          "detail": {
+            "saved": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Polylines X-Ray marked as its own were read "
+          }
+        },
+        {
+          "id": "t-app-reads-edit",
+          "name": "and it reads the drawing as it is now: the polyline's first vertex is 500.6, not 500.5",
+          "ok": true,
+          "detail": [
+            [
+              500.6,
+              -1100.25
+            ]
+          ]
+        },
+        {
+          "id": "f-authored-by-ezdxf",
+          "name": "the foreign file was written by ezdxf in inches ($INSUNITS 1), and the two ways of computing the expectation agree (by hand in inches times 25.4, and from the file read back with ezdxf's own unit factor)",
+          "ok": true,
+          "detail": {
+            "wall lines": true,
+            "dimension line": true,
+            "beam lines": true,
+            "layer 0 line": true,
+            "circle": true,
+            "arc": true,
+            "insert": true
+          }
+        },
+        {
+          "id": "f-imported",
+          "name": "the file is imported as reference geometry (the design is named Imported DXF reference geometry; no walls)",
+          "ok": true,
+          "detail": {
+            "name": "Imported DXF reference geometry",
+            "walls": 0
+          }
+        },
+        {
+          "id": "f-line-count",
+          "name": "8 lines: the closed rectangle's 4 sides, the frozen layer's line, the open polyline's 2 sides and the layer 0 line",
+          "ok": true,
+          "detail": 8
+        },
+        {
+          "id": "f-lines-mm",
+          "name": "every line is where inches times 25.4 puts it, both ends, in millimetres with y turned (the plan's y points down)",
+          "ok": true,
+          "detail": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                508,
+                0
+              ]
+            ],
+            [
+              [
+                508,
+                0
+              ],
+              [
+                508,
+                -254
+              ]
+            ],
+            [
+              [
+                508,
+                -254
+              ],
+              [
+                0,
+                -254
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "f-circle-mm",
+          "name": "the circle: centre (304.8, -127) mm and radius 76.2 mm",
+          "ok": true,
+          "detail": [
+            {
+              "id": "63fde504-1e3d-4e70-a7e2-ca5359816fed",
+              "revision": 1,
+              "layerId": "d333d0c3-d320-49b5-9a5c-cf313fa405c3",
+              "center": [
+                304.79999999999995,
+                -127
+              ],
+              "radius": 76.19999999999999,
+              "levelId": "4fab2e48-f326-4582-a413-a3c557021ba7"
+            }
+          ]
+        },
+        {
+          "id": "f-arc-mm",
+          "name": "the arc: centre (127, -127) mm, radius 50.8 mm, its two ends and its middle where a CAD puts the 30-to-120 degree arc (ends (171.0, -152.4) and (101.6, -171.0))",
+          "ok": true,
+          "detail": {
+            "arc": {
+              "id": "9e6ff6fe-e637-4f8d-aa5c-b88d7cb2e015",
+              "revision": 1,
+              "layerId": "c9c19384-4b7b-41c8-8bcb-9511f48c0449",
+              "levelId": "4fab2e48-f326-4582-a413-a3c557021ba7",
+              "center": [
+                127,
+                -127
+              ],
+              "radius": 50.8,
+              "startAngle": -2.0943951023931953,
+              "endAngle": -0.5235987755982988,
+              "clockwise": false
+            },
+            "ends": [
+              [
+                101.60000000000001,
+                -170.9940905122495
+              ],
+              [
+                170.9940905122495,
+                -152.4
+              ]
+            ],
+            "mid": [
+              140.14800749120806,
+              -176.06903197548468
+            ]
+          }
+        },
+        {
+          "id": "f-block-def-mm",
+          "name": "the block BOLT: one line (0, 0) to (25.4, 0) mm and one circle at (12.7, -12.7) mm radius 6.35 mm, measured from the block's base point",
+          "ok": true,
+          "detail": {
+            "id": "9c845df4-4295-463e-b2ba-84ea5dc8b03e",
+            "revision": 1,
+            "name": "BOLT",
+            "members": [
+              {
+                "kind": "line",
+                "a": [
+                  0,
+                  0
+                ],
+                "b": [
+                  25.4,
+                  0
+                ]
+              },
+              {
+                "kind": "circle",
+                "center": [
+                  12.7,
+                  -12.7
+                ],
+                "radius": 6.35
+              }
+            ],
+            "attributes": []
+          }
+        },
+        {
+          "id": "f-block-placed-mm",
+          "name": "the INSERT (at (381, -304.8) mm, scale 2, turned 90 degrees): its shapes are where a CAD places them, to 1e-6 mm (the line ends at (381, -355.6) mm, the circle at (355.6, -330.2) mm radius 12.7 mm)",
+          "ok": true,
+          "detail": {
+            "at": [
+              381,
+              -304.79999999999995
+            ],
+            "rotation": 270,
+            "scale": 2,
+            "placed": {
+              "lines": [
+                [
+                  [
+                    381,
+                    -304.79999999999995
+                  ],
+                  [
+                    381,
+                    -355.59999999999997
+                  ]
+                ]
+              ],
+              "circles": [
+                {
+                  "centre": [
+                    355.6,
+                    -330.19999999999993
+                  ],
+                  "radius": 12.7
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "f-layer-list",
+          "name": "the layers made are General, then A-WALL, A-DIM, S-BEAM, A-OFF, A-FURN in the file's table order, and none for A-TEXT (it holds nothing that is imported)",
+          "ok": true,
+          "detail": [
+            "General",
+            "A-WALL",
+            "A-DIM",
+            "S-BEAM",
+            "A-OFF",
+            "A-FURN"
+          ]
+        },
+        {
+          "id": "f-hidden-layers",
+          "name": "the frozen layer A-DIM and the switched-off layer A-OFF are hidden; the others are shown",
+          "ok": true,
+          "detail": [
+            [
+              "General",
+              true
+            ],
+            [
+              "A-WALL",
+              true
+            ],
+            [
+              "A-DIM",
+              false
+            ],
+            [
+              "S-BEAM",
+              true
+            ],
+            [
+              "A-OFF",
+              false
+            ],
+            [
+              "A-FURN",
+              true
+            ]
+          ]
+        },
+        {
+          "id": "f-locked-layers",
+          "name": "the locked layer S-BEAM is locked; the others are not",
+          "ok": true,
+          "detail": [
+            [
+              "General",
+              false
+            ],
+            [
+              "A-WALL",
+              false
+            ],
+            [
+              "A-DIM",
+              false
+            ],
+            [
+              "S-BEAM",
+              true
+            ],
+            [
+              "A-OFF",
+              false
+            ],
+            [
+              "A-FURN",
+              false
+            ]
+          ]
+        },
+        {
+          "id": "f-membership",
+          "name": "each object is on the layer of its DXF layer's name: A-WALL 4 lines, A-DIM 1, S-BEAM 2, layer 0 (General) 1; the circle on A-OFF; the arc and the INSERT on A-FURN",
+          "ok": true,
+          "detail": {
+            "A-WALL": 4,
+            "A-DIM": 1,
+            "S-BEAM": 2,
+            "General": 1,
+            "circle": "A-OFF",
+            "arc": "A-FURN",
+            "insert": "A-FURN"
+          }
+        },
+        {
+          "id": "f-text-skipped",
+          "name": "the TEXT is not imported and the import says so: no note, no room tag, no layer A-TEXT; \"TEXT entities are not editable reference geometry and were skipped.\"",
+          "ok": true,
+          "detail": {
+            "saved": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF. Show them in the Layers panel. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+          }
+        },
+        {
+          "id": "f-warning-hidden",
+          "name": "the import names the hidden layers: \"Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF.\"",
+          "ok": true,
+          "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF. Show them in the Layers panel. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+        },
+        {
+          "id": "f-warning-locked",
+          "name": "the import names the locked layer: \"Layers locked in the file are locked here: S-BEAM.\"",
+          "ok": true,
+          "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF. Show them in the Layers panel. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+        },
+        {
+          "id": "f-references-sentence",
+          "name": "and says the vectors are references: \"External CAD vectors are references, not inferred wall assemblies.\"",
+          "ok": true,
+          "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF. Show them in the Layers panel. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+        },
+        {
+          "id": "f-reload-keeps",
+          "name": "after a reload the saved design still has the same layers, states and lines, and the panel shows A-DIM and A-OFF hidden and S-BEAM locked",
+          "ok": true,
+          "detail": [
+            {
+              "hidden": "true",
+              "locked": "false",
+              "text": "A-DIM 1 object Hidden Hide Lock Isolate Rename Delete"
+            },
+            {
+              "hidden": "false",
+              "locked": "true",
+              "text": "S-BEAM 2 objects Locked Hide Lock Isolate Rename Delete"
+            }
+          ]
+        },
+        {
+          "id": "e-no-units-refused",
+          "name": "a DXF whose $INSUNITS is 0 (unitless) is refused with a sentence and the design is untouched",
+          "ok": true,
+          "detail": "Error: DXF must declare millimetres, centimetres, metres, inches or feet ($INSUNITS). \u00d7"
+        },
+        {
+          "id": "e-text-only-refused",
+          "name": "a DXF holding only a TEXT is refused: \"No supported reference geometry found.\" and the design is untouched",
+          "ok": true,
+          "detail": "Error: No supported reference geometry found. \u00d7"
+        },
+        {
+          "id": "e-long-name-shortened",
+          "name": "a 69-character layer name is kept to 60 characters and the import says so",
+          "ok": true,
+          "detail": {
+            "names": [
+              7,
+              60,
+              5
+            ],
+            "saved": "Layer names are at most 60 characters, so these were shortened: A-LONG-LAYER-NAME-LONG-LAYER-NAME-LONG-LAYER-NAME-LONG-LAYER-NAME-END (now A-LONG-LAYER-NAME-LON"
+          }
+        },
+        {
+          "id": "e-case-one-layer",
+          "name": "objects on \"Walls\" and \"WALLS\" share one layer: General, the long layer, Walls (no WALLS), and Walls holds 2 lines",
+          "ok": true,
+          "detail": {
+            "layers": [
+              "General",
+              "A-LONG-LAYER-NAME-LO",
+              "Walls"
+            ],
+            "walls": 2
+          }
+        }
+      ],
+      "browserErrors": [],
+      "failedIds": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "phases": [
+        "export",
+        "tamper",
+        "foreign",
+        "edge"
+      ],
+      "checks": [
+        {
+          "id": "b-demo-read",
+          "name": "the untouched demonstration's export is read by ezdxf with 0 audit errors",
+          "ok": true,
+          "detail": {
+            "reader": "ezdxf 1.4.4",
+            "counts": {
+              "LWPOLYLINE": 15,
+              "TEXT": 20,
+              "LINE": 186,
+              "ARC": 2,
+              "CIRCLE": 4
+            },
+            "total": 227,
+            "auditErrors": 0,
+            "insunits": 4,
+            "layers": [
+              "0",
+              "Defpoints",
+              "LEVEL_Ground"
+            ]
+          }
+        },
+        {
+          "id": "b-layers-made",
+          "name": "the layer table is General, Drafting, Existing, Proposed",
+          "ok": true,
+          "detail": [
+            "General",
+            "Drafting",
+            "Existing",
+            "Proposed"
+          ]
+        },
+        {
+          "id": "b-line-selected",
+          "name": "a click on the first line selects it",
+          "ok": true,
+          "detail": "Selected: 1 reference line"
+        },
+        {
+          "id": "b-shapes-selected",
+          "name": "a window drag takes the two lines and the circle of the block's shapes and nothing else",
+          "ok": true,
+          "detail": "Selected: 2 reference lines, 1 reference circle"
+        },
+        {
+          "id": "b-membership",
+          "name": "each object is on the layer meant for it in the saved design: polyline and note 1 on Existing; spline, circle, arc and two lines on Drafting; both block instances and note 2 on Proposed",
+          "ok": true,
+          "detail": [
+            [
+              "Existing"
+            ],
+            [
+              "Drafting"
+            ],
+            [
+              "Drafting"
+            ],
+            [
+              "Drafting"
+            ],
+            [
+              "Drafting",
+              "Drafting"
+            ],
+            [
+              "Proposed",
+              "Proposed"
+            ],
+            [
+              "Existing",
+              "Proposed"
+            ]
+          ]
+        },
+        {
+          "id": "b-demo-objects-stay",
+          "name": "none of the demonstration's own walls, slabs, roofs, grids, room tags or free dimensions was moved off General",
+          "ok": true
+        },
+        {
+          "id": "b-states",
+          "name": "Existing is hidden and Proposed locked in the design; Drafting and General are neither",
+          "ok": true,
+          "detail": [
+            [
+              "General",
+              true,
+              false
+            ],
+            [
+              "Drafting",
+              true,
+              false
+            ],
+            [
+              "Existing",
+              false,
+              false
+            ],
+            [
+              "Proposed",
+              true,
+              true
+            ]
+          ]
+        },
+        {
+          "id": "b-values",
+          "name": "the values the reader will be held to are as typed: the polyline's four points, the spline's six control points and tolerance 0.25, the block attributes A-7 and B-2, the block instance turned 90 and scaled 2",
+          "ok": true,
+          "detail": {
+            "rotation": [
+              [
+                0,
+                1
+              ],
+              [
+                90,
+                2
+              ]
+            ]
+          }
+        },
+        {
+          "id": "b-hidden-not-drawn",
+          "name": "the plan draws the spline, circle, arc and block but nothing of the polyline or its note on the hidden layer Existing (the file still holds them)",
+          "ok": true,
+          "detail": {
+            "polyline": false,
+            "note": false
+          }
+        },
+        {
+          "id": "b-export-download",
+          "name": "Export DXF, clicked, downloads a file named architect-design.dxf",
+          "ok": true,
+          "detail": {
+            "name": "architect-design.dxf",
+            "bytes": 36620
+          }
+        },
+        {
+          "id": "r-ran",
+          "name": "the independent reader ran to the end",
+          "ok": true
+        },
+        {
+          "id": "r-audit",
+          "name": "ezdxf: ezdxf opens the file and its audit finds no error",
+          "ok": true
+        },
+        {
+          "id": "r-version",
+          "name": "ezdxf: the file is DXF AC1027",
+          "ok": true
+        },
+        {
+          "id": "r-units",
+          "name": "ezdxf: units are declared as millimetres ($INSUNITS 4, ezdxf reads MM)",
+          "ok": true
+        },
+        {
+          "id": "r-layer-table",
+          "name": "ezdxf: the layer table names exactly the design's layers (General, Drafting, Existing, Proposed) and no LEVEL_ layer",
+          "ok": true
+        },
+        {
+          "id": "r-state-General",
+          "name": "ezdxf: layer General is neither frozen nor locked",
+          "ok": true
+        },
+        {
+          "id": "r-state-Drafting",
+          "name": "ezdxf: layer Drafting is neither frozen nor locked",
+          "ok": true
+        },
+        {
+          "id": "r-state-Existing",
+          "name": "ezdxf: layer Existing is frozen (hidden in the design) and not locked",
+          "ok": true
+        },
+        {
+          "id": "r-state-Proposed",
+          "name": "ezdxf: layer Proposed is locked and not frozen",
+          "ok": true
+        },
+        {
+          "id": "r-switched-on",
+          "name": "ezdxf: every layer is switched on (the design's hidden layer is frozen, not switched off)",
+          "ok": true
+        },
+        {
+          "id": "r-entity-layers",
+          "name": "ezdxf: every entity is on a layer of the table (ezdxf resolves each entity's layer through it)",
+          "ok": true
+        },
+        {
+          "id": "r-count-Drafting",
+          "name": "ezdxf: layer Drafting holds exactly 1 ARC, 1 CIRCLE, 2 LINE, 1 SPLINE (the design's own objects on it)",
+          "ok": true
+        },
+        {
+          "id": "r-count-Existing",
+          "name": "ezdxf: layer Existing holds exactly 1 LWPOLYLINE, 1 TEXT (the design's own objects on it)",
+          "ok": true
+        },
+        {
+          "id": "r-count-Proposed",
+          "name": "ezdxf: layer Proposed holds exactly 2 INSERT, 1 TEXT (the design's own objects on it)",
+          "ok": true
+        },
+        {
+          "id": "r-count-General",
+          "name": "ezdxf: layer General holds what the untouched demonstration holds, by type (the objects moved off it are on their own layers)",
+          "ok": true
+        },
+        {
+          "id": "r-count-total",
+          "name": "ezdxf: the whole file holds General's entities plus the author layers' entities and nothing else",
+          "ok": true
+        },
+        {
+          "id": "r-polyline-one",
+          "name": "ezdxf: the polyline is one LWPOLYLINE on Existing, the hidden layer (hiding is a view: it is still in the file)",
+          "ok": true
+        },
+        {
+          "id": "r-polyline-vertices",
+          "name": "ezdxf: its 4 vertices are the design's, to the digit, in millimetres: [[500.5, 1100.25], [3500, 1100.25], [3500, 400.5], [500.5, 400.5]]",
+          "ok": true
+        },
+        {
+          "id": "r-polyline-closed",
+          "name": "ezdxf: ezdxf reads it as closed",
+          "ok": true
+        },
+        {
+          "id": "r-spline-one",
+          "name": "ezdxf: the spline is one SPLINE on Drafting",
+          "ok": true
+        },
+        {
+          "id": "r-spline-points",
+          "name": "ezdxf: degree 3 and 6 control points exactly as the design has them",
+          "ok": true
+        },
+        {
+          "id": "r-spline-knots",
+          "name": "ezdxf: the clamped uniform knots 0 0 0 0 1 2 3 3 3 3",
+          "ok": true
+        },
+        {
+          "id": "r-spline-tolerance",
+          "name": "ezdxf: the tolerance 0.25 mm is the fit tolerance",
+          "ok": true
+        },
+        {
+          "id": "r-circle-one",
+          "name": "ezdxf: the circle is one CIRCLE on Drafting",
+          "ok": true
+        },
+        {
+          "id": "r-circle-geometry",
+          "name": "ezdxf: its centre and radius are the design's (mm)",
+          "ok": true
+        },
+        {
+          "id": "r-lines",
+          "name": "ezdxf: the 2 lines are the design's, both ends of each, in millimetres",
+          "ok": true
+        },
+        {
+          "id": "r-arc-one",
+          "name": "ezdxf: the arc is one ARC on Drafting",
+          "ok": true
+        },
+        {
+          "id": "r-arc-centre-radius",
+          "name": "ezdxf: the arc's centre and radius are the design's",
+          "ok": true
+        },
+        {
+          "id": "r-arc-ends",
+          "name": "ezdxf: the arc's two ends, as ezdxf computes them from its angles, are the design's two ends",
+          "ok": true
+        },
+        {
+          "id": "r-arc-bulge",
+          "name": "ezdxf: the arc bulges the way the design's does (its middle, counter-clockwise from the DXF start angle, is the design's middle)",
+          "ok": true
+        },
+        {
+          "id": "r-arc-meets-lines",
+          "name": "ezdxf: each end of the arc is the end of one of the two lines (the fillet is closed: nothing is open at a corner)",
+          "ok": true
+        },
+        {
+          "id": "r-text-one-0",
+          "name": "ezdxf: the text \"EXISTING WALL\" is one TEXT on Existing",
+          "ok": true
+        },
+        {
+          "id": "r-text-place-0",
+          "name": "ezdxf: \"EXISTING WALL\" is at the design's point and as high as paper height times the sheet scale makes it",
+          "ok": true
+        },
+        {
+          "id": "r-text-one-1",
+          "name": "ezdxf: the text \"NEW STORE\" is one TEXT on Proposed",
+          "ok": true
+        },
+        {
+          "id": "r-text-place-1",
+          "name": "ezdxf: \"NEW STORE\" is at the design's point and as high as paper height times the sheet scale makes it",
+          "ok": true
+        },
+        {
+          "id": "r-block-defined",
+          "name": "ezdxf: the BLOCKS section holds the block Tick",
+          "ok": true
+        },
+        {
+          "id": "r-block-shapes",
+          "name": "ezdxf: the block is 2 lines, 1 circle and the attribute definition [{\"tag\": \"NO\", \"default\": \"1\"}]",
+          "ok": true
+        },
+        {
+          "id": "r-insert-one-0",
+          "name": "ezdxf: the INSERT of Tick number 1 (scale 1) is one INSERT on Proposed at the design's point",
+          "ok": true
+        },
+        {
+          "id": "r-insert-attrib-0",
+          "name": "ezdxf: the INSERT of Tick number 1 (scale 1) carries the attribute values {\"NO\": \"A-7\"} and its scale is 1 in x, y and z",
+          "ok": true
+        },
+        {
+          "id": "r-insert-placed-0",
+          "name": "ezdxf: the INSERT of Tick number 1 (scale 1) puts the block's shapes where the design puts them (ezdxf places them: turn and scale applied)",
+          "ok": true
+        },
+        {
+          "id": "r-insert-one-1",
+          "name": "ezdxf: the INSERT of Tick number 2 (scale 2) is one INSERT on Proposed at the design's point",
+          "ok": true
+        },
+        {
+          "id": "r-insert-attrib-1",
+          "name": "ezdxf: the INSERT of Tick number 2 (scale 2) carries the attribute values {\"NO\": \"B-2\"} and its scale is 2 in x, y and z",
+          "ok": true
+        },
+        {
+          "id": "r-insert-placed-1",
+          "name": "ezdxf: the INSERT of Tick number 2 (scale 2) puts the block's shapes where the design puts them (ezdxf places them: turn and scale applied)",
+          "ok": true
+        },
+        {
+          "id": "r-all",
+          "name": "the reader's exit status is 0 (every check held)",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "id": "t-one-place",
+          "name": "the polyline's first vertex is found exactly once in the exported file",
+          "ok": true,
+          "detail": 1
+        },
+        {
+          "id": "t-app-notices",
+          "name": "importing the edited file says the design inside it no longer matches: \"DXF vectors changed: embedded design discarded\"",
+          "ok": true,
+          "detail": {
+            "saved": "DXF vectors changed: embedded design discarded. Imported actual geometry as references. TEXT entities are not editable reference geometry and were skipped. Polylines X-Ray marked as its own were read "
+          }
+        },
+        {
+          "id": "t-app-reads-edit",
+          "name": "and it reads the drawing as it is now: the polyline's first vertex is 500.6, not 500.5",
+          "ok": true,
+          "detail": [
+            [
+              500.6,
+              -1100.25
+            ]
+          ]
+        },
+        {
+          "id": "f-authored-by-ezdxf",
+          "name": "the foreign file was written by ezdxf in inches ($INSUNITS 1), and the two ways of computing the expectation agree (by hand in inches times 25.4, and from the file read back with ezdxf's own unit factor)",
+          "ok": true,
+          "detail": {
+            "wall lines": true,
+            "dimension line": true,
+            "beam lines": true,
+            "layer 0 line": true,
+            "circle": true,
+            "arc": true,
+            "insert": true
+          }
+        },
+        {
+          "id": "f-imported",
+          "name": "the file is imported as reference geometry (the design is named Imported DXF reference geometry; no walls)",
+          "ok": true,
+          "detail": {
+            "name": "Imported DXF reference geometry",
+            "walls": 0
+          }
+        },
+        {
+          "id": "f-line-count",
+          "name": "8 lines: the closed rectangle's 4 sides, the frozen layer's line, the open polyline's 2 sides and the layer 0 line",
+          "ok": true,
+          "detail": 8
+        },
+        {
+          "id": "f-lines-mm",
+          "name": "every line is where inches times 25.4 puts it, both ends, in millimetres with y turned (the plan's y points down)",
+          "ok": true,
+          "detail": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                508,
+                0
+              ]
+            ],
+            [
+              [
+                508,
+                0
+              ],
+              [
+                508,
+                -254
+              ]
+            ],
+            [
+              [
+                508,
+                -254
+              ],
+              [
+                0,
+                -254
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "f-circle-mm",
+          "name": "the circle: centre (304.8, -127) mm and radius 76.2 mm",
+          "ok": true,
+          "detail": [
+            {
+              "id": "7411a1ec-f699-4416-b49e-5966d7b5d1e3",
+              "revision": 1,
+              "layerId": "6c928384-af78-42b6-a75d-3c3d5f233183",
+              "center": [
+                304.79999999999995,
+                -127
+              ],
+              "radius": 76.19999999999999,
+              "levelId": "8a476329-897d-4ea1-b917-26b6221ea3d6"
+            }
+          ]
+        },
+        {
+          "id": "f-arc-mm",
+          "name": "the arc: centre (127, -127) mm, radius 50.8 mm, its two ends and its middle where a CAD puts the 30-to-120 degree arc (ends (171.0, -152.4) and (101.6, -171.0))",
+          "ok": true,
+          "detail": {
+            "arc": {
+              "id": "1dbfa803-2f67-4198-b03a-1c2c75025386",
+              "revision": 1,
+              "layerId": "7614f4c5-6e77-4be7-b768-3f380b3d9523",
+              "levelId": "8a476329-897d-4ea1-b917-26b6221ea3d6",
+              "center": [
+                127,
+                -127
+              ],
+              "radius": 50.8,
+              "startAngle": -2.0943951023931953,
+              "endAngle": -0.5235987755982988,
+              "clockwise": false
+            },
+            "ends": [
+              [
+                101.60000000000001,
+                -170.9940905122495
+              ],
+              [
+                170.9940905122495,
+                -152.4
+              ]
+            ],
+            "mid": [
+              140.14800749120806,
+              -176.06903197548468
+            ]
+          }
+        },
+        {
+          "id": "f-block-def-mm",
+          "name": "the block BOLT: one line (0, 0) to (25.4, 0) mm and one circle at (12.7, -12.7) mm radius 6.35 mm, measured from the block's base point",
+          "ok": true,
+          "detail": {
+            "id": "18987c73-0ab4-43d9-8999-5486498fa12c",
+            "revision": 1,
+            "name": "BOLT",
+            "members": [
+              {
+                "kind": "line",
+                "a": [
+                  0,
+                  0
+                ],
+                "b": [
+                  25.4,
+                  0
+                ]
+              },
+              {
+                "kind": "circle",
+                "center": [
+                  12.7,
+                  -12.7
+                ],
+                "radius": 6.35
+              }
+            ],
+            "attributes": []
+          }
+        },
+        {
+          "id": "f-block-placed-mm",
+          "name": "the INSERT (at (381, -304.8) mm, scale 2, turned 90 degrees): its shapes are where a CAD places them, to 1e-6 mm (the line ends at (381, -355.6) mm, the circle at (355.6, -330.2) mm radius 12.7 mm)",
+          "ok": true,
+          "detail": {
+            "at": [
+              381,
+              -304.79999999999995
+            ],
+            "rotation": 270,
+            "scale": 2,
+            "placed": {
+              "lines": [
+                [
+                  [
+                    381,
+                    -304.79999999999995
+                  ],
+                  [
+                    381,
+                    -355.59999999999997
+                  ]
+                ]
+              ],
+              "circles": [
+                {
+                  "centre": [
+                    355.6,
+                    -330.19999999999993
+                  ],
+                  "radius": 12.7
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "f-layer-list",
+          "name": "the layers made are General, then A-WALL, A-DIM, S-BEAM, A-OFF, A-FURN in the file's table order, and none for A-TEXT (it holds nothing that is imported)",
+          "ok": true,
+          "detail": [
+            "General",
+            "A-WALL",
+            "A-DIM",
+            "S-BEAM",
+            "A-OFF",
+            "A-FURN"
+          ]
+        },
+        {
+          "id": "f-hidden-layers",
+          "name": "the frozen layer A-DIM and the switched-off layer A-OFF are hidden; the others are shown",
+          "ok": true,
+          "detail": [
+            [
+              "General",
+              true
+            ],
+            [
+              "A-WALL",
+              true
+            ],
+            [
+              "A-DIM",
+              false
+            ],
+            [
+              "S-BEAM",
+              true
+            ],
+            [
+              "A-OFF",
+              false
+            ],
+            [
+              "A-FURN",
+              true
+            ]
+          ]
+        },
+        {
+          "id": "f-locked-layers",
+          "name": "the locked layer S-BEAM is locked; the others are not",
+          "ok": true,
+          "detail": [
+            [
+              "General",
+              false
+            ],
+            [
+              "A-WALL",
+              false
+            ],
+            [
+              "A-DIM",
+              false
+            ],
+            [
+              "S-BEAM",
+              true
+            ],
+            [
+              "A-OFF",
+              false
+            ],
+            [
+              "A-FURN",
+              false
+            ]
+          ]
+        },
+        {
+          "id": "f-membership",
+          "name": "each object is on the layer of its DXF layer's name: A-WALL 4 lines, A-DIM 1, S-BEAM 2, layer 0 (General) 1; the circle on A-OFF; the arc and the INSERT on A-FURN",
+          "ok": true,
+          "detail": {
+            "A-WALL": 4,
+            "A-DIM": 1,
+            "S-BEAM": 2,
+            "General": 1,
+            "circle": "A-OFF",
+            "arc": "A-FURN",
+            "insert": "A-FURN"
+          }
+        },
+        {
+          "id": "f-text-skipped",
+          "name": "the TEXT is not imported and the import says so: no note, no room tag, no layer A-TEXT; \"TEXT entities are not editable reference geometry and were skipped.\"",
+          "ok": true,
+          "detail": {
+            "saved": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF. Show them in the Layers panel. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+          }
+        },
+        {
+          "id": "f-warning-hidden",
+          "name": "the import names the hidden layers: \"Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF.\"",
+          "ok": true,
+          "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF. Show them in the Layers panel. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+        },
+        {
+          "id": "f-warning-locked",
+          "name": "the import names the locked layer: \"Layers locked in the file are locked here: S-BEAM.\"",
+          "ok": true,
+          "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF. Show them in the Layers panel. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+        },
+        {
+          "id": "f-references-sentence",
+          "name": "and says the vectors are references: \"External CAD vectors are references, not inferred wall assemblies.\"",
+          "ok": true,
+          "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF. Show them in the Layers panel. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+        },
+        {
+          "id": "f-reload-keeps",
+          "name": "after a reload the saved design still has the same layers, states and lines, and the panel shows A-DIM and A-OFF hidden and S-BEAM locked",
+          "ok": true,
+          "detail": [
+            {
+              "hidden": "true",
+              "locked": "false",
+              "text": "A-DIM 1 object Hidden Hide Lock Isolate Rename Delete"
+            },
+            {
+              "hidden": "false",
+              "locked": "true",
+              "text": "S-BEAM 2 objects Locked Hide Lock Isolate Rename Delete"
+            }
+          ]
+        },
+        {
+          "id": "e-no-units-refused",
+          "name": "a DXF whose $INSUNITS is 0 (unitless) is refused with a sentence and the design is untouched",
+          "ok": true,
+          "detail": "Error: DXF must declare millimetres, centimetres, metres, inches or feet ($INSUNITS). \u00d7"
+        },
+        {
+          "id": "e-text-only-refused",
+          "name": "a DXF holding only a TEXT is refused: \"No supported reference geometry found.\" and the design is untouched",
+          "ok": true,
+          "detail": "Error: No supported reference geometry found. \u00d7"
+        },
+        {
+          "id": "e-long-name-shortened",
+          "name": "a 69-character layer name is kept to 60 characters and the import says so",
+          "ok": true,
+          "detail": {
+            "names": [
+              7,
+              60,
+              5
+            ],
+            "saved": "Layer names are at most 60 characters, so these were shortened: A-LONG-LAYER-NAME-LONG-LAYER-NAME-LONG-LAYER-NAME-LONG-LAYER-NAME-END (now A-LONG-LAYER-NAME-LON"
+          }
+        },
+        {
+          "id": "e-case-one-layer",
+          "name": "objects on \"Walls\" and \"WALLS\" share one layer: General, the long layer, Walls (no WALLS), and Walls holds 2 lines",
+          "ok": true,
+          "detail": {
+            "layers": [
+              "General",
+              "A-LONG-LAYER-NAME-LO",
+              "Walls"
+            ],
+            "walls": 2
+          }
+        }
+      ],
+      "browserErrors": [],
+      "failedIds": []
+    }
+  ],
+  "finishedAt": "2026-11-04T19:48:35.970Z"
+}
