@@ -1,0 +1,652 @@
+{
+  "schema": "xray.field.photo-bytes/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "startedAt": "2026-11-04T06:31:59.322Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "0454f5cbb0bd5d0a86f7d23c6125e6aee5b7ebd5",
+    "srcChanges": ""
+  },
+  "fixture": {
+    "drawing": "Synthetic-site-plan.svg",
+    "photo": {
+      "name": "Synthetic-door-fixed.png",
+      "bytes": 70,
+      "sha256": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+      "note": "a 1 x 1 synthetic PNG added through the app's photo file picker"
+    }
+  },
+  "input": "Playwright locator clicks (trusted mouse events), typing, native select choices, the photo file chooser and the photo's Remove button; the fault is injected by writing to IndexedDB from the page",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "photo-stored-with-its-fingerprint",
+          "pass": true,
+          "stored": {
+            "id": "photo-2a3a99f5-ee6d-4da9-9522-96f11ec3334e",
+            "name": "Synthetic-door-fixed.png",
+            "sha256": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0"
+          }
+        },
+        {
+          "id": "intact: T9 closed",
+          "pass": true,
+          "wanted": "As of 2026-10-22: 0 open, 0 in progress, 1 closed."
+        },
+        {
+          "id": "intact: T9 closed with the photo",
+          "pass": true,
+          "wanted": "Task T9 was closed with stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00."
+        },
+        {
+          "id": "intact: punch list reports nothing",
+          "pass": true,
+          "wanted": "No issues reported by this check."
+        },
+        {
+          "id": "intact: DSR-1 counts 1 attachment",
+          "pass": true,
+          "wanted": "DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 1"
+        },
+        {
+          "id": "intact: DSR-1 attaches the photo",
+          "pass": true,
+          "wanted": "Report DSR-1: stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00."
+        },
+        {
+          "id": "intact: reports report nothing",
+          "pass": true,
+          "wanted": "No issues reported by this check."
+        },
+        {
+          "id": "intact: O1 closed",
+          "pass": true,
+          "wanted": "0 open and 1 closed observations."
+        },
+        {
+          "id": "intact: O1 closed with the photo",
+          "pass": true,
+          "wanted": "Observation O1 was closed with stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...)."
+        },
+        {
+          "id": "note: punch list",
+          "pass": true,
+          "wanted": "A photo counts only while it is still in the project and this device holds its bytes, checked against its fingerprint; a task marked closed with no evidence that counts is counted as open."
+        },
+        {
+          "id": "note: daily site reports",
+          "pass": true,
+          "wanted": "and counts only while that photo is still in the project and this device holds its bytes, checked against its fingerprint."
+        },
+        {
+          "id": "note: site safety",
+          "pass": true,
+          "wanted": "a photo chosen from this project counts only while it is still in the project and this device holds its bytes, checked against its fingerprint."
+        },
+        {
+          "id": "changed: the app's own photo check reports corrupt",
+          "pass": true,
+          "photoState": "corrupt"
+        },
+        {
+          "id": "changed: T9 counted open",
+          "pass": true,
+          "wanted": "As of 2026-10-22: 1 open, 0 in progress, 0 closed."
+        },
+        {
+          "id": "changed: T9's photo not counted, said",
+          "pass": true,
+          "wanted": "Task T9's evidence photo Synthetic-door-fixed.png no longer matches the fingerprint recorded with it, so it is not counted as evidence."
+        },
+        {
+          "id": "changed: T9 not closed, said",
+          "pass": true,
+          "wanted": "Task T9 is marked closed, but none of its evidence counts, so it is counted as open."
+        },
+        {
+          "id": "changed: no closing photo line for T9",
+          "pass": true,
+          "unwanted": "Task T9 was closed with stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00."
+        },
+        {
+          "id": "changed: DSR-1 counts 0 attachments",
+          "pass": true,
+          "wanted": "DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 0"
+        },
+        {
+          "id": "changed: DSR-1's photo not counted, said",
+          "pass": true,
+          "wanted": "Report DSR-1's attachment Synthetic-door-fixed.png no longer matches the fingerprint recorded with it, so it is not counted as an attachment."
+        },
+        {
+          "id": "changed: no stored photo line for DSR-1",
+          "pass": true,
+          "unwanted": "Report DSR-1: stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00."
+        },
+        {
+          "id": "changed: O1 not closed, said",
+          "pass": true,
+          "wanted": "Observation O1's closing photo no longer matches the fingerprint recorded with it, so the observation is not closed."
+        },
+        {
+          "id": "changed: O1 open",
+          "pass": true,
+          "wanted": "1 open and 0 closed observations."
+        },
+        {
+          "id": "removed: T9 counted open",
+          "pass": true,
+          "wanted": "As of 2026-10-22: 1 open, 0 in progress, 0 closed."
+        },
+        {
+          "id": "removed: T9's removed photo not counted, said",
+          "pass": true,
+          "wanted": "Task T9's evidence photo Synthetic-door-fixed.png is no longer in the project, so it is not counted as evidence."
+        },
+        {
+          "id": "removed: T9 not closed, said",
+          "pass": true,
+          "wanted": "Task T9 is marked closed, but none of its evidence counts, so it is counted as open."
+        },
+        {
+          "id": "removed: DSR-1 counts 0 attachments",
+          "pass": true,
+          "wanted": "DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 0"
+        },
+        {
+          "id": "removed: DSR-1's removed photo not counted, said",
+          "pass": true,
+          "wanted": "Report DSR-1's attachment Synthetic-door-fixed.png is no longer in the project, so it is not counted as an attachment."
+        },
+        {
+          "id": "removed: O1's removed photo closes nothing, said",
+          "pass": true,
+          "wanted": "Observation O1's closing photo is no longer in the project, so the observation is not closed."
+        },
+        {
+          "id": "removed: O1 open",
+          "pass": true,
+          "wanted": "1 open and 0 closed observations."
+        },
+        {
+          "id": "removed: O1 flagged high severity and open",
+          "pass": true,
+          "wanted": "Observation O1 is high severity and still open."
+        },
+        {
+          "id": "after reload: T9 counted open",
+          "pass": true,
+          "wanted": "As of 2026-10-22: 1 open, 0 in progress, 0 closed."
+        },
+        {
+          "id": "after reload: T9's removed photo not counted, said",
+          "pass": true,
+          "wanted": "Task T9's evidence photo Synthetic-door-fixed.png is no longer in the project, so it is not counted as evidence."
+        },
+        {
+          "id": "after reload: T9 not closed, said",
+          "pass": true,
+          "wanted": "Task T9 is marked closed, but none of its evidence counts, so it is counted as open."
+        },
+        {
+          "id": "after reload: DSR-1 counts 0 attachments",
+          "pass": true,
+          "wanted": "DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 0"
+        },
+        {
+          "id": "after reload: DSR-1's removed photo not counted, said",
+          "pass": true,
+          "wanted": "Report DSR-1's attachment Synthetic-door-fixed.png is no longer in the project, so it is not counted as an attachment."
+        },
+        {
+          "id": "after reload: O1's removed photo closes nothing, said",
+          "pass": true,
+          "wanted": "Observation O1's closing photo is no longer in the project, so the observation is not closed."
+        },
+        {
+          "id": "after reload: O1 open",
+          "pass": true,
+          "wanted": "1 open and 0 closed observations."
+        },
+        {
+          "id": "after reload: O1 flagged high severity and open",
+          "pass": true,
+          "wanted": "Observation O1 is high severity and still open."
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-photo-bytes-baseline/desktop-1280x800/01-intact-punch.png",
+          "label": "With the photo intact on this device: T9 is closed with the stored photo and nothing is reported",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 147840,
+          "sha256": "3897a6cf63cabb162ec21c0c92edb2b629231001cb60db2719abb6294c67b1a8",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-photo-bytes-baseline/desktop-1280x800/02-intact-dsr.png",
+          "label": "With the photo intact: DSR-1 counts 1 attachment, the stored photo",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 164322,
+          "sha256": "a5c46e6d6f2e8565f0b3cbea96d54bc5c50e2e8c1bd17c1ae05e9e97d98c5a7f",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-photo-bytes-baseline/desktop-1280x800/03-changed-punch.png",
+          "label": "After the photo's bytes changed on this device: T9 is counted open, and both reasons are said",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 148046,
+          "sha256": "0d48b1e6ae276e9e267440d1a49a6d92d889eebe8bf4afca8b733ac3e5138d1c",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-photo-bytes-baseline/desktop-1280x800/04-changed-dsr.png",
+          "label": "After the bytes changed: DSR-1 counts 0 attachments, and the reason is said",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 165660,
+          "sha256": "181f4ed29b5deed3e28e8ce938fd52ac3447b795bff4c64d0085380d2f86ffdc",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-photo-bytes-baseline/desktop-1280x800/05-changed-safety.png",
+          "label": "After the bytes changed: O1 is not closed (review finding 6, as before)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 164234,
+          "sha256": "ef004226c834740b0bf89fc0aea474f42d7174e9faeff92786fddb1bcc18f2d5",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-photo-bytes-baseline/desktop-1280x800/06-removed-punch.png",
+          "label": "After the photo is removed from the project: T9 is counted open, and the photo is said to be gone",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 146522,
+          "sha256": "bbb16a41c8adcb56dd95ffafc5c3efd4ea9fdac15b5597f25c180752089d8d13",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-photo-bytes-baseline/desktop-1280x800/07-removed-dsr.png",
+          "label": "After the photo is removed: DSR-1 counts 0 attachments, and the photo is said to be gone",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 163401,
+          "sha256": "aed9a23633636ea3c0fc390c83eb17db943a28f0b7391733edda0384d4535e26",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-photo-bytes-baseline/desktop-1280x800/08-removed-safety.png",
+          "label": "After the photo is removed: O1 is not closed, said in words, and flagged as high severity and open",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 162079,
+          "sha256": "8ab845ade5438a9435836d691d8e55331f65aa8cd791e7036b6df3d0393bcc96",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-photo-bytes-baseline/desktop-1280x800/09-after-reload-safety.png",
+          "label": "After a reload: O1 is still not closed and the sentence is the same",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 162051,
+          "sha256": "1f19f36b136ac3919959d2c577778de2729bf2e7df475f0bedeb916ae2c64536",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "photo-stored-with-its-fingerprint",
+          "pass": true,
+          "stored": {
+            "id": "photo-ac6af57d-8a16-42f0-b930-99a3314c0c63",
+            "name": "Synthetic-door-fixed.png",
+            "sha256": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0"
+          }
+        },
+        {
+          "id": "intact: T9 closed",
+          "pass": true,
+          "wanted": "As of 2026-10-22: 0 open, 0 in progress, 1 closed."
+        },
+        {
+          "id": "intact: T9 closed with the photo",
+          "pass": true,
+          "wanted": "Task T9 was closed with stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00."
+        },
+        {
+          "id": "intact: punch list reports nothing",
+          "pass": true,
+          "wanted": "No issues reported by this check."
+        },
+        {
+          "id": "intact: DSR-1 counts 1 attachment",
+          "pass": true,
+          "wanted": "DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 1"
+        },
+        {
+          "id": "intact: DSR-1 attaches the photo",
+          "pass": true,
+          "wanted": "Report DSR-1: stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00."
+        },
+        {
+          "id": "intact: reports report nothing",
+          "pass": true,
+          "wanted": "No issues reported by this check."
+        },
+        {
+          "id": "intact: O1 closed",
+          "pass": true,
+          "wanted": "0 open and 1 closed observations."
+        },
+        {
+          "id": "intact: O1 closed with the photo",
+          "pass": true,
+          "wanted": "Observation O1 was closed with stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...)."
+        },
+        {
+          "id": "note: punch list",
+          "pass": true,
+          "wanted": "A photo counts only while it is still in the project and this device holds its bytes, checked against its fingerprint; a task marked closed with no evidence that counts is counted as open."
+        },
+        {
+          "id": "note: daily site reports",
+          "pass": true,
+          "wanted": "and counts only while that photo is still in the project and this device holds its bytes, checked against its fingerprint."
+        },
+        {
+          "id": "note: site safety",
+          "pass": true,
+          "wanted": "a photo chosen from this project counts only while it is still in the project and this device holds its bytes, checked against its fingerprint."
+        },
+        {
+          "id": "changed: the app's own photo check reports corrupt",
+          "pass": true,
+          "photoState": "corrupt"
+        },
+        {
+          "id": "changed: T9 counted open",
+          "pass": true,
+          "wanted": "As of 2026-10-22: 1 open, 0 in progress, 0 closed."
+        },
+        {
+          "id": "changed: T9's photo not counted, said",
+          "pass": true,
+          "wanted": "Task T9's evidence photo Synthetic-door-fixed.png no longer matches the fingerprint recorded with it, so it is not counted as evidence."
+        },
+        {
+          "id": "changed: T9 not closed, said",
+          "pass": true,
+          "wanted": "Task T9 is marked closed, but none of its evidence counts, so it is counted as open."
+        },
+        {
+          "id": "changed: no closing photo line for T9",
+          "pass": true,
+          "unwanted": "Task T9 was closed with stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00."
+        },
+        {
+          "id": "changed: DSR-1 counts 0 attachments",
+          "pass": true,
+          "wanted": "DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 0"
+        },
+        {
+          "id": "changed: DSR-1's photo not counted, said",
+          "pass": true,
+          "wanted": "Report DSR-1's attachment Synthetic-door-fixed.png no longer matches the fingerprint recorded with it, so it is not counted as an attachment."
+        },
+        {
+          "id": "changed: no stored photo line for DSR-1",
+          "pass": true,
+          "unwanted": "Report DSR-1: stored photo Synthetic-door-fixed.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00."
+        },
+        {
+          "id": "changed: O1 not closed, said",
+          "pass": true,
+          "wanted": "Observation O1's closing photo no longer matches the fingerprint recorded with it, so the observation is not closed."
+        },
+        {
+          "id": "changed: O1 open",
+          "pass": true,
+          "wanted": "1 open and 0 closed observations."
+        },
+        {
+          "id": "removed: T9 counted open",
+          "pass": true,
+          "wanted": "As of 2026-10-22: 1 open, 0 in progress, 0 closed."
+        },
+        {
+          "id": "removed: T9's removed photo not counted, said",
+          "pass": true,
+          "wanted": "Task T9's evidence photo Synthetic-door-fixed.png is no longer in the project, so it is not counted as evidence."
+        },
+        {
+          "id": "removed: T9 not closed, said",
+          "pass": true,
+          "wanted": "Task T9 is marked closed, but none of its evidence counts, so it is counted as open."
+        },
+        {
+          "id": "removed: DSR-1 counts 0 attachments",
+          "pass": true,
+          "wanted": "DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 0"
+        },
+        {
+          "id": "removed: DSR-1's removed photo not counted, said",
+          "pass": true,
+          "wanted": "Report DSR-1's attachment Synthetic-door-fixed.png is no longer in the project, so it is not counted as an attachment."
+        },
+        {
+          "id": "removed: O1's removed photo closes nothing, said",
+          "pass": true,
+          "wanted": "Observation O1's closing photo is no longer in the project, so the observation is not closed."
+        },
+        {
+          "id": "removed: O1 open",
+          "pass": true,
+          "wanted": "1 open and 0 closed observations."
+        },
+        {
+          "id": "removed: O1 flagged high severity and open",
+          "pass": true,
+          "wanted": "Observation O1 is high severity and still open."
+        },
+        {
+          "id": "after reload: T9 counted open",
+          "pass": true,
+          "wanted": "As of 2026-10-22: 1 open, 0 in progress, 0 closed."
+        },
+        {
+          "id": "after reload: T9's removed photo not counted, said",
+          "pass": true,
+          "wanted": "Task T9's evidence photo Synthetic-door-fixed.png is no longer in the project, so it is not counted as evidence."
+        },
+        {
+          "id": "after reload: T9 not closed, said",
+          "pass": true,
+          "wanted": "Task T9 is marked closed, but none of its evidence counts, so it is counted as open."
+        },
+        {
+          "id": "after reload: DSR-1 counts 0 attachments",
+          "pass": true,
+          "wanted": "DSR-1 SITE-A 2026-10-20 Foreman 0 0 Unknown 0"
+        },
+        {
+          "id": "after reload: DSR-1's removed photo not counted, said",
+          "pass": true,
+          "wanted": "Report DSR-1's attachment Synthetic-door-fixed.png is no longer in the project, so it is not counted as an attachment."
+        },
+        {
+          "id": "after reload: O1's removed photo closes nothing, said",
+          "pass": true,
+          "wanted": "Observation O1's closing photo is no longer in the project, so the observation is not closed."
+        },
+        {
+          "id": "after reload: O1 open",
+          "pass": true,
+          "wanted": "1 open and 0 closed observations."
+        },
+        {
+          "id": "after reload: O1 flagged high severity and open",
+          "pass": true,
+          "wanted": "Observation O1 is high severity and still open."
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-photo-bytes-baseline/tablet-834x1112/01-intact-punch.png",
+          "label": "With the photo intact on this device: T9 is closed with the stored photo and nothing is reported",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 100584,
+          "sha256": "65c2186ea536b27aa1d3faf88e7db7829f2a34893c64c00942b8d6cfb335f03a",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-photo-bytes-baseline/tablet-834x1112/02-intact-dsr.png",
+          "label": "With the photo intact: DSR-1 counts 1 attachment, the stored photo",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 127450,
+          "sha256": "b99f3653062b26c4531bab77741c952cb44cae66cf34d4508b2cdf46a2c80f3d",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-photo-bytes-baseline/tablet-834x1112/03-changed-punch.png",
+          "label": "After the photo's bytes changed on this device: T9 is counted open, and both reasons are said",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 100966,
+          "sha256": "6cde0913b64be1d4ac64c68bc5ad49b7b4921d0ef2bdae6460a12914f5d2d708",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-photo-bytes-baseline/tablet-834x1112/04-changed-dsr.png",
+          "label": "After the bytes changed: DSR-1 counts 0 attachments, and the reason is said",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 125840,
+          "sha256": "b7ef9c9080b4471b1916ef03bc46feff93bf9cbe5df49b7fe516a5116552f4b9",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-photo-bytes-baseline/tablet-834x1112/05-changed-safety.png",
+          "label": "After the bytes changed: O1 is not closed (review finding 6, as before)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 144811,
+          "sha256": "965b7113b6f289ffb93a53653eb4df8ebddcef3338d3412e95a39cfe6660c7c5",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-photo-bytes-baseline/tablet-834x1112/06-removed-punch.png",
+          "label": "After the photo is removed from the project: T9 is counted open, and the photo is said to be gone",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 104716,
+          "sha256": "2abbb4e55230c9103ef06e5c257832d82f362105c77ad0b0ef02ef42c637559c",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-photo-bytes-baseline/tablet-834x1112/07-removed-dsr.png",
+          "label": "After the photo is removed: DSR-1 counts 0 attachments, and the photo is said to be gone",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 124805,
+          "sha256": "1f2ce63c52d714b9eb8cedcac031af2814ca7b7638b457823dd2ed2e7969ddf9",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-photo-bytes-baseline/tablet-834x1112/08-removed-safety.png",
+          "label": "After the photo is removed: O1 is not closed, said in words, and flagged as high severity and open",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 146401,
+          "sha256": "3835dfd432734bf9b8c962f4d2f7ab90ebd06a6978de3bbd139d94a6c10f512b",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-photo-bytes-baseline/tablet-834x1112/09-after-reload-safety.png",
+          "label": "After a reload: O1 is still not closed and the sentence is the same",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 146383,
+          "sha256": "e0d8ea263f769895756c05f3f8d5f72b92d6387d6b1a99917dbd0b51125a8bcd",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-11-04T06:32:57.774Z",
+  "result": "PASS"
+}
