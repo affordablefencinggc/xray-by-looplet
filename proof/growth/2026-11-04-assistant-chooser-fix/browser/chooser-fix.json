@@ -1,0 +1,3090 @@
+{
+  "schema": "xray.assistant-chooser-fix/v1",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "mode": "green",
+  "startedAt": "2026-11-04T10:45:21.556Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "dfd4b05472be5c647d6b6dcc7b12823178461652",
+    "subject": "fix(assistant): the file chooser copies the chosen files before it resets the input, so a chosen file is stored or refused in words instead of lost behind \"Files saved.\" (Z-09 defect). Test first: red on the live FileList, green with the copy # checkpoint: chooser-fix-h0",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "found": {
+        "a-small-file": {
+          "label": "a-small-file",
+          "ms": 60811,
+          "storedBefore": 0,
+          "storedAfter": 1,
+          "added": [
+            {
+              "name": "Chooser-note-a.txt",
+              "size": 58,
+              "sha256": "20093352b85283ed75945a7277ca0ed83c55e78862874815a7dc7b89c452d067"
+            }
+          ],
+          "messageBefore": "",
+          "messageHistory": [
+            "Saving Chooser-note-a.txt...",
+            "Saving Chooser-note-a.txt - 100%",
+            "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files."
+          ],
+          "finalMessage": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+          "ui": {
+            "chips": [
+              "Remove attached file Chooser-note-a.txt"
+            ],
+            "hint": "1/20 files",
+            "projectFiles": "Project files | 1",
+            "projectFilesList": [
+              ""
+            ],
+            "referenceCards": [],
+            "input": {
+              "value": "",
+              "files": 0,
+              "disabled": false
+            }
+          },
+          "probe": [
+            {
+              "lengthAtChange": 1,
+              "names": [
+                "Chooser-note-a.txt"
+              ],
+              "lengthAfterAppHandler": 0,
+              "valueAfterAppHandler": ""
+            }
+          ],
+          "stateUnchanged": true
+        },
+        "b-two-files": {
+          "label": "b-two-files",
+          "ms": 909,
+          "storedBefore": 1,
+          "storedAfter": 3,
+          "added": [
+            {
+              "name": "Chooser-two-a.md",
+              "size": 56,
+              "sha256": "2a546ae79179b4f2a8783fab658347b6c5b8ecba6a715294721de9152aa8f9fc"
+            },
+            {
+              "name": "Chooser-two-b.csv",
+              "size": 43,
+              "sha256": "26c38467de8921ab65e6f38157be74ace19a50547324e5d9cd9cac4bb529c441"
+            }
+          ],
+          "messageBefore": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+          "messageHistory": [
+            "Saving Chooser-two-a.md...",
+            "Saving Chooser-two-a.md - 100%",
+            "Saving Chooser-two-b.csv...",
+            "Saving Chooser-two-b.csv - 100%",
+            "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files."
+          ],
+          "finalMessage": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+          "ui": {
+            "chips": [
+              "Remove attached file Chooser-note-a.txt",
+              "Remove attached file Chooser-two-a.md",
+              "Remove attached file Chooser-two-b.csv"
+            ],
+            "hint": "3/20 files",
+            "projectFiles": "Project files | 3",
+            "projectFilesList": [
+              "",
+              "",
+              ""
+            ],
+            "referenceCards": [],
+            "input": {
+              "value": "",
+              "files": 0,
+              "disabled": false
+            }
+          },
+          "probe": [
+            {
+              "lengthAtChange": 2,
+              "names": [
+                "Chooser-two-a.md",
+                "Chooser-two-b.csv"
+              ],
+              "lengthAfterAppHandler": 0,
+              "valueAfterAppHandler": ""
+            }
+          ],
+          "stateUnchanged": true
+        },
+        "c-oversized-in-page": {
+          "label": "c-oversized-in-page",
+          "ms": 690,
+          "storedBefore": 3,
+          "storedAfter": 3,
+          "added": [],
+          "messageBefore": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+          "messageHistory": [
+            "Each file must be non-empty and no larger than 500 MB."
+          ],
+          "finalMessage": "Each file must be non-empty and no larger than 500 MB.",
+          "ui": {
+            "chips": [
+              "Remove attached file Chooser-note-a.txt",
+              "Remove attached file Chooser-two-a.md",
+              "Remove attached file Chooser-two-b.csv"
+            ],
+            "hint": "3/20 files",
+            "projectFiles": "Project files | 3",
+            "projectFilesList": [
+              "",
+              "",
+              ""
+            ],
+            "referenceCards": [],
+            "input": {
+              "value": "",
+              "files": 0,
+              "disabled": false
+            }
+          },
+          "probe": [
+            {
+              "lengthAtChange": 1,
+              "names": [
+                "Chooser-oversized-in-page.txt"
+              ],
+              "lengthAfterAppHandler": 0,
+              "valueAfterAppHandler": ""
+            }
+          ],
+          "stateUnchanged": true,
+          "made": {
+            "size": 524288001,
+            "inputFilesBeforeChange": 1,
+            "inputFilesAfterChange": 0
+          }
+        },
+        "after-refusal": {
+          "label": "after-refusal",
+          "ms": 839,
+          "storedBefore": 3,
+          "storedAfter": 4,
+          "added": [
+            {
+              "name": "Chooser-after-refusal.txt",
+              "size": 39,
+              "sha256": "2041df120f1a688f1313055ddb70e133be63bcbbbec5a0811028214bdd1f7766"
+            }
+          ],
+          "messageBefore": "Each file must be non-empty and no larger than 500 MB.",
+          "messageHistory": [
+            "Saving Chooser-after-refusal.txt...",
+            "Saving Chooser-after-refusal.txt - 100%",
+            "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files."
+          ],
+          "finalMessage": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+          "ui": {
+            "chips": [
+              "Remove attached file Chooser-note-a.txt",
+              "Remove attached file Chooser-two-a.md",
+              "Remove attached file Chooser-two-b.csv",
+              "Remove attached file Chooser-after-refusal.txt"
+            ],
+            "hint": "4/20 files",
+            "projectFiles": "Project files | 4",
+            "projectFilesList": [
+              "",
+              "",
+              "",
+              ""
+            ],
+            "referenceCards": [],
+            "input": {
+              "value": "",
+              "files": 0,
+              "disabled": false
+            }
+          },
+          "probe": [
+            {
+              "lengthAtChange": 1,
+              "names": [
+                "Chooser-after-refusal.txt"
+              ],
+              "lengthAfterAppHandler": 0,
+              "valueAfterAppHandler": ""
+            }
+          ],
+          "stateUnchanged": true
+        },
+        "c2-oversized-sparse-chooser": {
+          "label": "c2-oversized-sparse-chooser",
+          "ms": 709,
+          "storedBefore": 4,
+          "storedAfter": 4,
+          "added": [],
+          "messageBefore": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+          "messageHistory": [
+            "Each file must be non-empty and no larger than 500 MB."
+          ],
+          "finalMessage": "Each file must be non-empty and no larger than 500 MB.",
+          "ui": {
+            "chips": [
+              "Remove attached file Chooser-note-a.txt",
+              "Remove attached file Chooser-two-a.md",
+              "Remove attached file Chooser-two-b.csv",
+              "Remove attached file Chooser-after-refusal.txt"
+            ],
+            "hint": "4/20 files",
+            "projectFiles": "Project files | 4",
+            "projectFilesList": [
+              "",
+              "",
+              "",
+              ""
+            ],
+            "referenceCards": [],
+            "input": {
+              "value": "",
+              "files": 0,
+              "disabled": false
+            }
+          },
+          "probe": [
+            {
+              "lengthAtChange": 1,
+              "names": [
+                "Chooser-sparse-500MiB-plus-1.txt"
+              ],
+              "lengthAfterAppHandler": 0,
+              "valueAfterAppHandler": ""
+            }
+          ],
+          "stateUnchanged": true
+        },
+        "d-disallowed-type": {
+          "label": "d-disallowed-type",
+          "ms": 697,
+          "storedBefore": 4,
+          "storedAfter": 4,
+          "added": [],
+          "messageBefore": "Each file must be non-empty and no larger than 500 MB.",
+          "messageHistory": [
+            "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files."
+          ],
+          "finalMessage": "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files.",
+          "ui": {
+            "chips": [
+              "Remove attached file Chooser-note-a.txt",
+              "Remove attached file Chooser-two-a.md",
+              "Remove attached file Chooser-two-b.csv",
+              "Remove attached file Chooser-after-refusal.txt"
+            ],
+            "hint": "4/20 files",
+            "projectFiles": "Project files | 4",
+            "projectFilesList": [
+              "",
+              "",
+              "",
+              ""
+            ],
+            "referenceCards": [],
+            "input": {
+              "value": "",
+              "files": 0,
+              "disabled": false
+            }
+          },
+          "probe": [
+            {
+              "lengthAtChange": 1,
+              "names": [
+                "Chooser-program.exe"
+              ],
+              "lengthAfterAppHandler": 0,
+              "valueAfterAppHandler": ""
+            }
+          ],
+          "stateUnchanged": true
+        },
+        "dup-same-file-twice": {
+          "label": "dup-same-file-twice",
+          "ms": 846,
+          "storedBefore": 4,
+          "storedAfter": 5,
+          "added": [
+            {
+              "name": "Chooser-note-a.txt",
+              "size": 58,
+              "sha256": "20093352b85283ed75945a7277ca0ed83c55e78862874815a7dc7b89c452d067"
+            }
+          ],
+          "messageBefore": "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files.",
+          "messageHistory": [
+            "Saving Chooser-note-a.txt...",
+            "Saving Chooser-note-a.txt - 100%",
+            "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files."
+          ],
+          "finalMessage": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+          "ui": {
+            "chips": [
+              "Remove attached file Chooser-note-a.txt",
+              "Remove attached file Chooser-two-a.md",
+              "Remove attached file Chooser-two-b.csv",
+              "Remove attached file Chooser-after-refusal.txt",
+              "Remove attached file Chooser-note-a.txt"
+            ],
+            "hint": "5/20 files",
+            "projectFiles": "Project files | 5",
+            "projectFilesList": [
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            "referenceCards": [],
+            "input": {
+              "value": "",
+              "files": 0,
+              "disabled": false
+            }
+          },
+          "probe": [
+            {
+              "lengthAtChange": 1,
+              "names": [
+                "Chooser-note-a.txt"
+              ],
+              "lengthAfterAppHandler": 0,
+              "valueAfterAppHandler": ""
+            }
+          ],
+          "stateUnchanged": true
+        },
+        "self-empty-selection": {
+          "label": "self-empty-selection",
+          "ms": 1904,
+          "storedBefore": 5,
+          "storedAfter": 5,
+          "added": [],
+          "messageBefore": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+          "messageHistory": [],
+          "finalMessage": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+          "ui": {
+            "chips": [
+              "Remove attached file Chooser-note-a.txt",
+              "Remove attached file Chooser-two-a.md",
+              "Remove attached file Chooser-two-b.csv",
+              "Remove attached file Chooser-after-refusal.txt",
+              "Remove attached file Chooser-note-a.txt"
+            ],
+            "hint": "5/20 files",
+            "projectFiles": "Project files | 5",
+            "projectFilesList": [
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            "referenceCards": [],
+            "input": {
+              "value": "",
+              "files": 0,
+              "disabled": false
+            }
+          },
+          "probe": [
+            {
+              "lengthAtChange": 0,
+              "names": [],
+              "lengthAfterAppHandler": 0,
+              "valueAfterAppHandler": ""
+            }
+          ],
+          "stateUnchanged": true
+        },
+        "self-cancel-chooser": {
+          "label": "self-cancel-chooser",
+          "ms": 1845,
+          "storedBefore": 5,
+          "storedAfter": 5,
+          "added": [],
+          "messageBefore": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+          "messageHistory": [],
+          "finalMessage": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+          "ui": {
+            "chips": [
+              "Remove attached file Chooser-note-a.txt",
+              "Remove attached file Chooser-two-a.md",
+              "Remove attached file Chooser-two-b.csv",
+              "Remove attached file Chooser-after-refusal.txt",
+              "Remove attached file Chooser-note-a.txt"
+            ],
+            "hint": "5/20 files",
+            "projectFiles": "Project files | 5",
+            "projectFilesList": [
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            "referenceCards": [],
+            "input": {
+              "value": "",
+              "files": 0,
+              "disabled": false
+            }
+          },
+          "probe": [],
+          "stateUnchanged": true
+        },
+        "self-after-cancel": {
+          "label": "self-after-cancel",
+          "ms": 792,
+          "storedBefore": 5,
+          "storedAfter": 6,
+          "added": [
+            {
+              "name": "Chooser-after-cancel.txt",
+              "size": 49,
+              "sha256": "9d10b660daf2de908643ab47e975f1b199f30c81aa7970e698fdbb1d93251c2f"
+            }
+          ],
+          "messageBefore": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+          "messageHistory": [
+            "Saving Chooser-after-cancel.txt...",
+            "Saving Chooser-after-cancel.txt - 100%",
+            "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files."
+          ],
+          "finalMessage": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+          "ui": {
+            "chips": [
+              "Remove attached file Chooser-note-a.txt",
+              "Remove attached file Chooser-two-a.md",
+              "Remove attached file Chooser-two-b.csv",
+              "Remove attached file Chooser-after-refusal.txt",
+              "Remove attached file Chooser-note-a.txt",
+              "Remove attached file Chooser-after-cancel.txt"
+            ],
+            "hint": "6/20 files",
+            "projectFiles": "Project files | 6",
+            "projectFilesList": [
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            "referenceCards": [],
+            "input": {
+              "value": "",
+              "files": 0,
+              "disabled": false
+            }
+          },
+          "probe": [
+            {
+              "lengthAtChange": 1,
+              "names": [
+                "Chooser-after-cancel.txt"
+              ],
+              "lengthAfterAppHandler": 0,
+              "valueAfterAppHandler": ""
+            }
+          ],
+          "stateUnchanged": true
+        },
+        "self-21-files": {
+          "label": "self-21-files",
+          "ms": 703,
+          "storedBefore": 6,
+          "storedAfter": 6,
+          "added": [],
+          "messageBefore": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+          "messageHistory": [
+            "Choose up to 20 files per selection or message."
+          ],
+          "finalMessage": "Choose up to 20 files per selection or message.",
+          "ui": {
+            "chips": [
+              "Remove attached file Chooser-note-a.txt",
+              "Remove attached file Chooser-two-a.md",
+              "Remove attached file Chooser-two-b.csv",
+              "Remove attached file Chooser-after-refusal.txt",
+              "Remove attached file Chooser-note-a.txt",
+              "Remove attached file Chooser-after-cancel.txt"
+            ],
+            "hint": "6/20 files",
+            "projectFiles": "Project files | 6",
+            "projectFilesList": [
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            "referenceCards": [],
+            "input": {
+              "value": "",
+              "files": 0,
+              "disabled": false
+            }
+          },
+          "probe": [
+            {
+              "lengthAtChange": 21,
+              "names": [
+                "Chooser-many-01.txt",
+                "Chooser-many-02.txt",
+                "Chooser-many-03.txt",
+                "Chooser-many-04.txt",
+                "Chooser-many-05.txt",
+                "Chooser-many-06.txt",
+                "Chooser-many-07.txt",
+                "Chooser-many-08.txt",
+                "Chooser-many-09.txt",
+                "Chooser-many-10.txt",
+                "Chooser-many-11.txt",
+                "Chooser-many-12.txt",
+                "Chooser-many-13.txt",
+                "Chooser-many-14.txt",
+                "Chooser-many-15.txt",
+                "Chooser-many-16.txt",
+                "Chooser-many-17.txt",
+                "Chooser-many-18.txt",
+                "Chooser-many-19.txt",
+                "Chooser-many-20.txt",
+                "Chooser-many-21.txt"
+              ],
+              "lengthAfterAppHandler": 0,
+              "valueAfterAppHandler": ""
+            }
+          ],
+          "stateUnchanged": true
+        },
+        "self-mixed-selection": {
+          "label": "self-mixed-selection",
+          "ms": 818,
+          "storedBefore": 6,
+          "storedAfter": 7,
+          "added": [
+            {
+              "name": "Chooser-mixed-ok.txt",
+              "size": 48,
+              "sha256": "94777bbfd3b9378766b9f735dd6534dd12dd29536df9841e6104cb0ab2659bda"
+            }
+          ],
+          "messageBefore": "Choose up to 20 files per selection or message.",
+          "messageHistory": [
+            "Saving Chooser-mixed-ok.txt...",
+            "Saving Chooser-mixed-ok.txt - 100%",
+            "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files."
+          ],
+          "finalMessage": "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files.",
+          "ui": {
+            "chips": [
+              "Remove attached file Chooser-note-a.txt",
+              "Remove attached file Chooser-two-a.md",
+              "Remove attached file Chooser-two-b.csv",
+              "Remove attached file Chooser-after-refusal.txt",
+              "Remove attached file Chooser-note-a.txt",
+              "Remove attached file Chooser-after-cancel.txt"
+            ],
+            "hint": "6/20 files",
+            "projectFiles": "Project files | 7",
+            "projectFilesList": [
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            "referenceCards": [],
+            "input": {
+              "value": "",
+              "files": 0,
+              "disabled": false
+            }
+          },
+          "probe": [
+            {
+              "lengthAtChange": 2,
+              "names": [
+                "Chooser-mixed-ok.txt",
+                "Chooser-program.exe"
+              ],
+              "lengthAfterAppHandler": 0,
+              "valueAfterAppHandler": ""
+            }
+          ],
+          "stateUnchanged": true
+        },
+        "f-reference-image": {
+          "label": "f-reference-image",
+          "ms": 860,
+          "storedBefore": 7,
+          "storedAfter": 8,
+          "added": [
+            {
+              "name": "Chooser-reference.png",
+              "size": 70,
+              "sha256": "497790947d4666760ce38f3c00e852c71fdb66cae849bae8e9ede352719e1581"
+            }
+          ],
+          "messageBefore": "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files.",
+          "messageHistory": [
+            "Saving Chooser-reference.png...",
+            "Saving Chooser-reference.png - 100%",
+            "Added to References. Choose Use in message when ready."
+          ],
+          "finalMessage": "Added to References. Choose Use in message when ready.",
+          "ui": {
+            "chips": [
+              "Remove attached file Chooser-note-a.txt",
+              "Remove attached file Chooser-two-a.md",
+              "Remove attached file Chooser-two-b.csv",
+              "Remove attached file Chooser-after-refusal.txt",
+              "Remove attached file Chooser-note-a.txt",
+              "Remove attached file Chooser-after-cancel.txt"
+            ],
+            "hint": "6/20 files",
+            "projectFiles": "Project files | 8",
+            "projectFilesList": [
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            "referenceCards": [
+              "Chooser-reference.png"
+            ],
+            "input": {
+              "value": "",
+              "files": 0,
+              "disabled": false
+            }
+          },
+          "probe": [
+            {
+              "lengthAtChange": 1,
+              "names": [
+                "Chooser-reference.png"
+              ],
+              "lengthAfterAppHandler": 0,
+              "valueAfterAppHandler": ""
+            }
+          ],
+          "stateUnchanged": true
+        },
+        "reload": {
+          "storedBefore": [
+            {
+              "id": "0a019de5-43fd-4607-94fe-956a0d67a522",
+              "name": "Chooser-after-cancel.txt",
+              "size": 49,
+              "sha256": "9d10b660daf2de908643ab47e975f1b199f30c81aa7970e698fdbb1d93251c2f"
+            },
+            {
+              "id": "b2f20ad8-e27d-4f76-9ad6-35eafb09cfaa",
+              "name": "Chooser-after-refusal.txt",
+              "size": 39,
+              "sha256": "2041df120f1a688f1313055ddb70e133be63bcbbbec5a0811028214bdd1f7766"
+            },
+            {
+              "id": "c1321466-e190-48d7-b0fe-933b38c3dbfb",
+              "name": "Chooser-mixed-ok.txt",
+              "size": 48,
+              "sha256": "94777bbfd3b9378766b9f735dd6534dd12dd29536df9841e6104cb0ab2659bda"
+            },
+            {
+              "id": "7e70999c-f205-4ce3-b216-9f4c0fcf8315",
+              "name": "Chooser-note-a.txt",
+              "size": 58,
+              "sha256": "20093352b85283ed75945a7277ca0ed83c55e78862874815a7dc7b89c452d067"
+            },
+            {
+              "id": "89656089-24cd-4447-a3b6-1d455f659e6d",
+              "name": "Chooser-note-a.txt",
+              "size": 58,
+              "sha256": "20093352b85283ed75945a7277ca0ed83c55e78862874815a7dc7b89c452d067"
+            },
+            {
+              "id": "5069a842-5d17-4478-a6f1-3a6fd5e15b2a",
+              "name": "Chooser-reference.png",
+              "size": 70,
+              "sha256": "497790947d4666760ce38f3c00e852c71fdb66cae849bae8e9ede352719e1581"
+            },
+            {
+              "id": "cb5590a0-0c65-4d21-81bb-1db5a379a903",
+              "name": "Chooser-two-a.md",
+              "size": 56,
+              "sha256": "2a546ae79179b4f2a8783fab658347b6c5b8ecba6a715294721de9152aa8f9fc"
+            },
+            {
+              "id": "dda5d716-c5f1-4675-ab31-5a5ad6178d79",
+              "name": "Chooser-two-b.csv",
+              "size": 43,
+              "sha256": "26c38467de8921ab65e6f38157be74ace19a50547324e5d9cd9cac4bb529c441"
+            }
+          ],
+          "storedAfter": [
+            {
+              "id": "0a019de5-43fd-4607-94fe-956a0d67a522",
+              "name": "Chooser-after-cancel.txt",
+              "size": 49,
+              "sha256": "9d10b660daf2de908643ab47e975f1b199f30c81aa7970e698fdbb1d93251c2f"
+            },
+            {
+              "id": "b2f20ad8-e27d-4f76-9ad6-35eafb09cfaa",
+              "name": "Chooser-after-refusal.txt",
+              "size": 39,
+              "sha256": "2041df120f1a688f1313055ddb70e133be63bcbbbec5a0811028214bdd1f7766"
+            },
+            {
+              "id": "c1321466-e190-48d7-b0fe-933b38c3dbfb",
+              "name": "Chooser-mixed-ok.txt",
+              "size": 48,
+              "sha256": "94777bbfd3b9378766b9f735dd6534dd12dd29536df9841e6104cb0ab2659bda"
+            },
+            {
+              "id": "7e70999c-f205-4ce3-b216-9f4c0fcf8315",
+              "name": "Chooser-note-a.txt",
+              "size": 58,
+              "sha256": "20093352b85283ed75945a7277ca0ed83c55e78862874815a7dc7b89c452d067"
+            },
+            {
+              "id": "89656089-24cd-4447-a3b6-1d455f659e6d",
+              "name": "Chooser-note-a.txt",
+              "size": 58,
+              "sha256": "20093352b85283ed75945a7277ca0ed83c55e78862874815a7dc7b89c452d067"
+            },
+            {
+              "id": "5069a842-5d17-4478-a6f1-3a6fd5e15b2a",
+              "name": "Chooser-reference.png",
+              "size": 70,
+              "sha256": "497790947d4666760ce38f3c00e852c71fdb66cae849bae8e9ede352719e1581"
+            },
+            {
+              "id": "cb5590a0-0c65-4d21-81bb-1db5a379a903",
+              "name": "Chooser-two-a.md",
+              "size": 56,
+              "sha256": "2a546ae79179b4f2a8783fab658347b6c5b8ecba6a715294721de9152aa8f9fc"
+            },
+            {
+              "id": "dda5d716-c5f1-4675-ab31-5a5ad6178d79",
+              "name": "Chooser-two-b.csv",
+              "size": 43,
+              "sha256": "26c38467de8921ab65e6f38157be74ace19a50547324e5d9cd9cac4bb529c441"
+            }
+          ],
+          "projectFilesList": [
+            "Chooser-reference.png 0.0 MB | original saved Attach ?",
+            "Chooser-mixed-ok.txt 0.0 MB | original saved Attach ?",
+            "Chooser-after-cancel.txt 0.0 MB | original saved Attach ?",
+            "Chooser-note-a.txt 0.0 MB | original saved Attach ?",
+            "Chooser-after-refusal.txt 0.0 MB | original saved Attach ?",
+            "Chooser-two-b.csv 0.0 MB | original saved Attach ?",
+            "Chooser-two-a.md 0.0 MB | original saved Attach ?",
+            "Chooser-note-a.txt 0.0 MB | original saved Attach ?"
+          ],
+          "projectFiles": "Project files | 8"
+        }
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "found": {
+        "a-small-file": {
+          "label": "a-small-file",
+          "ms": 60771,
+          "storedBefore": 0,
+          "storedAfter": 1,
+          "added": [
+            {
+              "name": "Chooser-note-a.txt",
+              "size": 58,
+              "sha256": "20093352b85283ed75945a7277ca0ed83c55e78862874815a7dc7b89c452d067"
+            }
+          ],
+          "messageBefore": "",
+          "messageHistory": [
+            "Saving Chooser-note-a.txt...",
+            "Saving Chooser-note-a.txt - 100%",
+            "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files."
+          ],
+          "finalMessage": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+          "ui": {
+            "chips": [
+              "Remove attached file Chooser-note-a.txt"
+            ],
+            "hint": "1/20 files",
+            "projectFiles": "Project files | 1",
+            "projectFilesList": [
+              ""
+            ],
+            "referenceCards": [],
+            "input": {
+              "value": "",
+              "files": 0,
+              "disabled": false
+            }
+          },
+          "probe": [
+            {
+              "lengthAtChange": 1,
+              "names": [
+                "Chooser-note-a.txt"
+              ],
+              "lengthAfterAppHandler": 0,
+              "valueAfterAppHandler": ""
+            }
+          ],
+          "stateUnchanged": true
+        },
+        "b-two-files": {
+          "label": "b-two-files",
+          "ms": 746,
+          "storedBefore": 1,
+          "storedAfter": 3,
+          "added": [
+            {
+              "name": "Chooser-two-a.md",
+              "size": 56,
+              "sha256": "2a546ae79179b4f2a8783fab658347b6c5b8ecba6a715294721de9152aa8f9fc"
+            },
+            {
+              "name": "Chooser-two-b.csv",
+              "size": 43,
+              "sha256": "26c38467de8921ab65e6f38157be74ace19a50547324e5d9cd9cac4bb529c441"
+            }
+          ],
+          "messageBefore": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+          "messageHistory": [
+            "Saving Chooser-two-a.md...",
+            "Saving Chooser-two-a.md - 100%",
+            "Saving Chooser-two-b.csv...",
+            "Saving Chooser-two-b.csv - 100%",
+            "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files."
+          ],
+          "finalMessage": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+          "ui": {
+            "chips": [
+              "Remove attached file Chooser-note-a.txt",
+              "Remove attached file Chooser-two-a.md",
+              "Remove attached file Chooser-two-b.csv"
+            ],
+            "hint": "3/20 files",
+            "projectFiles": "Project files | 3",
+            "projectFilesList": [
+              "",
+              "",
+              ""
+            ],
+            "referenceCards": [],
+            "input": {
+              "value": "",
+              "files": 0,
+              "disabled": false
+            }
+          },
+          "probe": [
+            {
+              "lengthAtChange": 2,
+              "names": [
+                "Chooser-two-a.md",
+                "Chooser-two-b.csv"
+              ],
+              "lengthAfterAppHandler": 0,
+              "valueAfterAppHandler": ""
+            }
+          ],
+          "stateUnchanged": true
+        },
+        "c-oversized-in-page": {
+          "label": "c-oversized-in-page",
+          "ms": 596,
+          "storedBefore": 3,
+          "storedAfter": 3,
+          "added": [],
+          "messageBefore": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+          "messageHistory": [
+            "Each file must be non-empty and no larger than 500 MB."
+          ],
+          "finalMessage": "Each file must be non-empty and no larger than 500 MB.",
+          "ui": {
+            "chips": [
+              "Remove attached file Chooser-note-a.txt",
+              "Remove attached file Chooser-two-a.md",
+              "Remove attached file Chooser-two-b.csv"
+            ],
+            "hint": "3/20 files",
+            "projectFiles": "Project files | 3",
+            "projectFilesList": [
+              "",
+              "",
+              ""
+            ],
+            "referenceCards": [],
+            "input": {
+              "value": "",
+              "files": 0,
+              "disabled": false
+            }
+          },
+          "probe": [
+            {
+              "lengthAtChange": 1,
+              "names": [
+                "Chooser-oversized-in-page.txt"
+              ],
+              "lengthAfterAppHandler": 0,
+              "valueAfterAppHandler": ""
+            }
+          ],
+          "stateUnchanged": true,
+          "made": {
+            "size": 524288001,
+            "inputFilesBeforeChange": 1,
+            "inputFilesAfterChange": 0
+          }
+        },
+        "after-refusal": {
+          "label": "after-refusal",
+          "ms": 757,
+          "storedBefore": 3,
+          "storedAfter": 4,
+          "added": [
+            {
+              "name": "Chooser-after-refusal.txt",
+              "size": 39,
+              "sha256": "2041df120f1a688f1313055ddb70e133be63bcbbbec5a0811028214bdd1f7766"
+            }
+          ],
+          "messageBefore": "Each file must be non-empty and no larger than 500 MB.",
+          "messageHistory": [
+            "Saving Chooser-after-refusal.txt...",
+            "Saving Chooser-after-refusal.txt - 100%",
+            "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files."
+          ],
+          "finalMessage": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+          "ui": {
+            "chips": [
+              "Remove attached file Chooser-note-a.txt",
+              "Remove attached file Chooser-two-a.md",
+              "Remove attached file Chooser-two-b.csv",
+              "Remove attached file Chooser-after-refusal.txt"
+            ],
+            "hint": "4/20 files",
+            "projectFiles": "Project files | 4",
+            "projectFilesList": [
+              "",
+              "",
+              "",
+              ""
+            ],
+            "referenceCards": [],
+            "input": {
+              "value": "",
+              "files": 0,
+              "disabled": false
+            }
+          },
+          "probe": [
+            {
+              "lengthAtChange": 1,
+              "names": [
+                "Chooser-after-refusal.txt"
+              ],
+              "lengthAfterAppHandler": 0,
+              "valueAfterAppHandler": ""
+            }
+          ],
+          "stateUnchanged": true
+        },
+        "c2-oversized-sparse-chooser": {
+          "label": "c2-oversized-sparse-chooser",
+          "ms": 649,
+          "storedBefore": 4,
+          "storedAfter": 4,
+          "added": [],
+          "messageBefore": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+          "messageHistory": [
+            "Each file must be non-empty and no larger than 500 MB."
+          ],
+          "finalMessage": "Each file must be non-empty and no larger than 500 MB.",
+          "ui": {
+            "chips": [
+              "Remove attached file Chooser-note-a.txt",
+              "Remove attached file Chooser-two-a.md",
+              "Remove attached file Chooser-two-b.csv",
+              "Remove attached file Chooser-after-refusal.txt"
+            ],
+            "hint": "4/20 files",
+            "projectFiles": "Project files | 4",
+            "projectFilesList": [
+              "",
+              "",
+              "",
+              ""
+            ],
+            "referenceCards": [],
+            "input": {
+              "value": "",
+              "files": 0,
+              "disabled": false
+            }
+          },
+          "probe": [
+            {
+              "lengthAtChange": 1,
+              "names": [
+                "Chooser-sparse-500MiB-plus-1.txt"
+              ],
+              "lengthAfterAppHandler": 0,
+              "valueAfterAppHandler": ""
+            }
+          ],
+          "stateUnchanged": true
+        },
+        "d-disallowed-type": {
+          "label": "d-disallowed-type",
+          "ms": 651,
+          "storedBefore": 4,
+          "storedAfter": 4,
+          "added": [],
+          "messageBefore": "Each file must be non-empty and no larger than 500 MB.",
+          "messageHistory": [
+            "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files."
+          ],
+          "finalMessage": "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files.",
+          "ui": {
+            "chips": [
+              "Remove attached file Chooser-note-a.txt",
+              "Remove attached file Chooser-two-a.md",
+              "Remove attached file Chooser-two-b.csv",
+              "Remove attached file Chooser-after-refusal.txt"
+            ],
+            "hint": "4/20 files",
+            "projectFiles": "Project files | 4",
+            "projectFilesList": [
+              "",
+              "",
+              "",
+              ""
+            ],
+            "referenceCards": [],
+            "input": {
+              "value": "",
+              "files": 0,
+              "disabled": false
+            }
+          },
+          "probe": [
+            {
+              "lengthAtChange": 1,
+              "names": [
+                "Chooser-program.exe"
+              ],
+              "lengthAfterAppHandler": 0,
+              "valueAfterAppHandler": ""
+            }
+          ],
+          "stateUnchanged": true
+        },
+        "dup-same-file-twice": {
+          "label": "dup-same-file-twice",
+          "ms": 749,
+          "storedBefore": 4,
+          "storedAfter": 5,
+          "added": [
+            {
+              "name": "Chooser-note-a.txt",
+              "size": 58,
+              "sha256": "20093352b85283ed75945a7277ca0ed83c55e78862874815a7dc7b89c452d067"
+            }
+          ],
+          "messageBefore": "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files.",
+          "messageHistory": [
+            "Saving Chooser-note-a.txt...",
+            "Saving Chooser-note-a.txt - 100%",
+            "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files."
+          ],
+          "finalMessage": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+          "ui": {
+            "chips": [
+              "Remove attached file Chooser-note-a.txt",
+              "Remove attached file Chooser-two-a.md",
+              "Remove attached file Chooser-two-b.csv",
+              "Remove attached file Chooser-after-refusal.txt",
+              "Remove attached file Chooser-note-a.txt"
+            ],
+            "hint": "5/20 files",
+            "projectFiles": "Project files | 5",
+            "projectFilesList": [
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            "referenceCards": [],
+            "input": {
+              "value": "",
+              "files": 0,
+              "disabled": false
+            }
+          },
+          "probe": [
+            {
+              "lengthAtChange": 1,
+              "names": [
+                "Chooser-note-a.txt"
+              ],
+              "lengthAfterAppHandler": 0,
+              "valueAfterAppHandler": ""
+            }
+          ],
+          "stateUnchanged": true
+        },
+        "self-empty-selection": {
+          "label": "self-empty-selection",
+          "ms": 1882,
+          "storedBefore": 5,
+          "storedAfter": 5,
+          "added": [],
+          "messageBefore": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+          "messageHistory": [],
+          "finalMessage": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+          "ui": {
+            "chips": [
+              "Remove attached file Chooser-note-a.txt",
+              "Remove attached file Chooser-two-a.md",
+              "Remove attached file Chooser-two-b.csv",
+              "Remove attached file Chooser-after-refusal.txt",
+              "Remove attached file Chooser-note-a.txt"
+            ],
+            "hint": "5/20 files",
+            "projectFiles": "Project files | 5",
+            "projectFilesList": [
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            "referenceCards": [],
+            "input": {
+              "value": "",
+              "files": 0,
+              "disabled": false
+            }
+          },
+          "probe": [
+            {
+              "lengthAtChange": 0,
+              "names": [],
+              "lengthAfterAppHandler": 0,
+              "valueAfterAppHandler": ""
+            }
+          ],
+          "stateUnchanged": true
+        },
+        "self-cancel-chooser": {
+          "label": "self-cancel-chooser",
+          "ms": 1872,
+          "storedBefore": 5,
+          "storedAfter": 5,
+          "added": [],
+          "messageBefore": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+          "messageHistory": [],
+          "finalMessage": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+          "ui": {
+            "chips": [
+              "Remove attached file Chooser-note-a.txt",
+              "Remove attached file Chooser-two-a.md",
+              "Remove attached file Chooser-two-b.csv",
+              "Remove attached file Chooser-after-refusal.txt",
+              "Remove attached file Chooser-note-a.txt"
+            ],
+            "hint": "5/20 files",
+            "projectFiles": "Project files | 5",
+            "projectFilesList": [
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            "referenceCards": [],
+            "input": {
+              "value": "",
+              "files": 0,
+              "disabled": false
+            }
+          },
+          "probe": [],
+          "stateUnchanged": true
+        },
+        "self-after-cancel": {
+          "label": "self-after-cancel",
+          "ms": 782,
+          "storedBefore": 5,
+          "storedAfter": 6,
+          "added": [
+            {
+              "name": "Chooser-after-cancel.txt",
+              "size": 49,
+              "sha256": "9d10b660daf2de908643ab47e975f1b199f30c81aa7970e698fdbb1d93251c2f"
+            }
+          ],
+          "messageBefore": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+          "messageHistory": [
+            "Saving Chooser-after-cancel.txt...",
+            "Saving Chooser-after-cancel.txt - 100%",
+            "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files."
+          ],
+          "finalMessage": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+          "ui": {
+            "chips": [
+              "Remove attached file Chooser-note-a.txt",
+              "Remove attached file Chooser-two-a.md",
+              "Remove attached file Chooser-two-b.csv",
+              "Remove attached file Chooser-after-refusal.txt",
+              "Remove attached file Chooser-note-a.txt",
+              "Remove attached file Chooser-after-cancel.txt"
+            ],
+            "hint": "6/20 files",
+            "projectFiles": "Project files | 6",
+            "projectFilesList": [
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            "referenceCards": [],
+            "input": {
+              "value": "",
+              "files": 0,
+              "disabled": false
+            }
+          },
+          "probe": [
+            {
+              "lengthAtChange": 1,
+              "names": [
+                "Chooser-after-cancel.txt"
+              ],
+              "lengthAfterAppHandler": 0,
+              "valueAfterAppHandler": ""
+            }
+          ],
+          "stateUnchanged": true
+        },
+        "self-21-files": {
+          "label": "self-21-files",
+          "ms": 659,
+          "storedBefore": 6,
+          "storedAfter": 6,
+          "added": [],
+          "messageBefore": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+          "messageHistory": [
+            "Choose up to 20 files per selection or message."
+          ],
+          "finalMessage": "Choose up to 20 files per selection or message.",
+          "ui": {
+            "chips": [
+              "Remove attached file Chooser-note-a.txt",
+              "Remove attached file Chooser-two-a.md",
+              "Remove attached file Chooser-two-b.csv",
+              "Remove attached file Chooser-after-refusal.txt",
+              "Remove attached file Chooser-note-a.txt",
+              "Remove attached file Chooser-after-cancel.txt"
+            ],
+            "hint": "6/20 files",
+            "projectFiles": "Project files | 6",
+            "projectFilesList": [
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            "referenceCards": [],
+            "input": {
+              "value": "",
+              "files": 0,
+              "disabled": false
+            }
+          },
+          "probe": [
+            {
+              "lengthAtChange": 21,
+              "names": [
+                "Chooser-many-01.txt",
+                "Chooser-many-02.txt",
+                "Chooser-many-03.txt",
+                "Chooser-many-04.txt",
+                "Chooser-many-05.txt",
+                "Chooser-many-06.txt",
+                "Chooser-many-07.txt",
+                "Chooser-many-08.txt",
+                "Chooser-many-09.txt",
+                "Chooser-many-10.txt",
+                "Chooser-many-11.txt",
+                "Chooser-many-12.txt",
+                "Chooser-many-13.txt",
+                "Chooser-many-14.txt",
+                "Chooser-many-15.txt",
+                "Chooser-many-16.txt",
+                "Chooser-many-17.txt",
+                "Chooser-many-18.txt",
+                "Chooser-many-19.txt",
+                "Chooser-many-20.txt",
+                "Chooser-many-21.txt"
+              ],
+              "lengthAfterAppHandler": 0,
+              "valueAfterAppHandler": ""
+            }
+          ],
+          "stateUnchanged": true
+        },
+        "self-mixed-selection": {
+          "label": "self-mixed-selection",
+          "ms": 788,
+          "storedBefore": 6,
+          "storedAfter": 7,
+          "added": [
+            {
+              "name": "Chooser-mixed-ok.txt",
+              "size": 48,
+              "sha256": "94777bbfd3b9378766b9f735dd6534dd12dd29536df9841e6104cb0ab2659bda"
+            }
+          ],
+          "messageBefore": "Choose up to 20 files per selection or message.",
+          "messageHistory": [
+            "Saving Chooser-mixed-ok.txt...",
+            "Saving Chooser-mixed-ok.txt - 100%",
+            "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files."
+          ],
+          "finalMessage": "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files.",
+          "ui": {
+            "chips": [
+              "Remove attached file Chooser-note-a.txt",
+              "Remove attached file Chooser-two-a.md",
+              "Remove attached file Chooser-two-b.csv",
+              "Remove attached file Chooser-after-refusal.txt",
+              "Remove attached file Chooser-note-a.txt",
+              "Remove attached file Chooser-after-cancel.txt"
+            ],
+            "hint": "6/20 files",
+            "projectFiles": "Project files | 7",
+            "projectFilesList": [
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            "referenceCards": [],
+            "input": {
+              "value": "",
+              "files": 0,
+              "disabled": false
+            }
+          },
+          "probe": [
+            {
+              "lengthAtChange": 2,
+              "names": [
+                "Chooser-mixed-ok.txt",
+                "Chooser-program.exe"
+              ],
+              "lengthAfterAppHandler": 0,
+              "valueAfterAppHandler": ""
+            }
+          ],
+          "stateUnchanged": true
+        },
+        "f-reference-image": {
+          "label": "f-reference-image",
+          "ms": 783,
+          "storedBefore": 7,
+          "storedAfter": 8,
+          "added": [
+            {
+              "name": "Chooser-reference.png",
+              "size": 70,
+              "sha256": "497790947d4666760ce38f3c00e852c71fdb66cae849bae8e9ede352719e1581"
+            }
+          ],
+          "messageBefore": "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files.",
+          "messageHistory": [
+            "Saving Chooser-reference.png...",
+            "Saving Chooser-reference.png - 100%",
+            "Added to References. Choose Use in message when ready."
+          ],
+          "finalMessage": "Added to References. Choose Use in message when ready.",
+          "ui": {
+            "chips": [
+              "Remove attached file Chooser-note-a.txt",
+              "Remove attached file Chooser-two-a.md",
+              "Remove attached file Chooser-two-b.csv",
+              "Remove attached file Chooser-after-refusal.txt",
+              "Remove attached file Chooser-note-a.txt",
+              "Remove attached file Chooser-after-cancel.txt"
+            ],
+            "hint": "6/20 files",
+            "projectFiles": "Project files | 8",
+            "projectFilesList": [
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            "referenceCards": [
+              "Chooser-reference.png"
+            ],
+            "input": {
+              "value": "",
+              "files": 0,
+              "disabled": false
+            }
+          },
+          "probe": [
+            {
+              "lengthAtChange": 1,
+              "names": [
+                "Chooser-reference.png"
+              ],
+              "lengthAfterAppHandler": 0,
+              "valueAfterAppHandler": ""
+            }
+          ],
+          "stateUnchanged": true
+        },
+        "reload": {
+          "storedBefore": [
+            {
+              "id": "dff0429c-bb87-4205-bbb2-7b9fd7818283",
+              "name": "Chooser-after-cancel.txt",
+              "size": 49,
+              "sha256": "9d10b660daf2de908643ab47e975f1b199f30c81aa7970e698fdbb1d93251c2f"
+            },
+            {
+              "id": "d97880fd-0ce5-4cf5-9567-6413a80c9b3e",
+              "name": "Chooser-after-refusal.txt",
+              "size": 39,
+              "sha256": "2041df120f1a688f1313055ddb70e133be63bcbbbec5a0811028214bdd1f7766"
+            },
+            {
+              "id": "a7914ca5-e264-4bdd-9262-f2eea6ac6013",
+              "name": "Chooser-mixed-ok.txt",
+              "size": 48,
+              "sha256": "94777bbfd3b9378766b9f735dd6534dd12dd29536df9841e6104cb0ab2659bda"
+            },
+            {
+              "id": "25863a29-b96b-4fe5-8322-0d7dda4afe75",
+              "name": "Chooser-note-a.txt",
+              "size": 58,
+              "sha256": "20093352b85283ed75945a7277ca0ed83c55e78862874815a7dc7b89c452d067"
+            },
+            {
+              "id": "db0abc65-d652-42dd-9f08-2a039a1c84df",
+              "name": "Chooser-note-a.txt",
+              "size": 58,
+              "sha256": "20093352b85283ed75945a7277ca0ed83c55e78862874815a7dc7b89c452d067"
+            },
+            {
+              "id": "afb9ecc2-2d0a-4947-9b49-81030aad5d57",
+              "name": "Chooser-reference.png",
+              "size": 70,
+              "sha256": "497790947d4666760ce38f3c00e852c71fdb66cae849bae8e9ede352719e1581"
+            },
+            {
+              "id": "52275522-2039-406c-9b22-ae0075b3c3df",
+              "name": "Chooser-two-a.md",
+              "size": 56,
+              "sha256": "2a546ae79179b4f2a8783fab658347b6c5b8ecba6a715294721de9152aa8f9fc"
+            },
+            {
+              "id": "d0a78dad-d4e7-483b-bcec-993a2388b34b",
+              "name": "Chooser-two-b.csv",
+              "size": 43,
+              "sha256": "26c38467de8921ab65e6f38157be74ace19a50547324e5d9cd9cac4bb529c441"
+            }
+          ],
+          "storedAfter": [
+            {
+              "id": "dff0429c-bb87-4205-bbb2-7b9fd7818283",
+              "name": "Chooser-after-cancel.txt",
+              "size": 49,
+              "sha256": "9d10b660daf2de908643ab47e975f1b199f30c81aa7970e698fdbb1d93251c2f"
+            },
+            {
+              "id": "d97880fd-0ce5-4cf5-9567-6413a80c9b3e",
+              "name": "Chooser-after-refusal.txt",
+              "size": 39,
+              "sha256": "2041df120f1a688f1313055ddb70e133be63bcbbbec5a0811028214bdd1f7766"
+            },
+            {
+              "id": "a7914ca5-e264-4bdd-9262-f2eea6ac6013",
+              "name": "Chooser-mixed-ok.txt",
+              "size": 48,
+              "sha256": "94777bbfd3b9378766b9f735dd6534dd12dd29536df9841e6104cb0ab2659bda"
+            },
+            {
+              "id": "25863a29-b96b-4fe5-8322-0d7dda4afe75",
+              "name": "Chooser-note-a.txt",
+              "size": 58,
+              "sha256": "20093352b85283ed75945a7277ca0ed83c55e78862874815a7dc7b89c452d067"
+            },
+            {
+              "id": "db0abc65-d652-42dd-9f08-2a039a1c84df",
+              "name": "Chooser-note-a.txt",
+              "size": 58,
+              "sha256": "20093352b85283ed75945a7277ca0ed83c55e78862874815a7dc7b89c452d067"
+            },
+            {
+              "id": "afb9ecc2-2d0a-4947-9b49-81030aad5d57",
+              "name": "Chooser-reference.png",
+              "size": 70,
+              "sha256": "497790947d4666760ce38f3c00e852c71fdb66cae849bae8e9ede352719e1581"
+            },
+            {
+              "id": "52275522-2039-406c-9b22-ae0075b3c3df",
+              "name": "Chooser-two-a.md",
+              "size": 56,
+              "sha256": "2a546ae79179b4f2a8783fab658347b6c5b8ecba6a715294721de9152aa8f9fc"
+            },
+            {
+              "id": "d0a78dad-d4e7-483b-bcec-993a2388b34b",
+              "name": "Chooser-two-b.csv",
+              "size": 43,
+              "sha256": "26c38467de8921ab65e6f38157be74ace19a50547324e5d9cd9cac4bb529c441"
+            }
+          ],
+          "projectFilesList": [
+            "Chooser-reference.png 0.0 MB | original saved Attach ?",
+            "Chooser-mixed-ok.txt 0.0 MB | original saved Attach ?",
+            "Chooser-after-cancel.txt 0.0 MB | original saved Attach ?",
+            "Chooser-note-a.txt 0.0 MB | original saved Attach ?",
+            "Chooser-after-refusal.txt 0.0 MB | original saved Attach ?",
+            "Chooser-two-b.csv 0.0 MB | original saved Attach ?",
+            "Chooser-two-a.md 0.0 MB | original saved Attach ?",
+            "Chooser-note-a.txt 0.0 MB | original saved Attach ?"
+          ],
+          "projectFiles": "Project files | 8"
+        }
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "a small valid .txt chosen with the real file chooser: the status line, the attached chip and Project files",
+      "file": "runs/desktop-1280x800/01-a-small-file-chosen-and-stored.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 188857,
+      "sha256": "1e369ab6c9c603c3a6337da1b81ae2e9e0c429ae1337649c976afad755e0f7ca"
+    },
+    {
+      "kind": "two files chosen at once with the real file chooser: both attached and both in Project files",
+      "file": "runs/desktop-1280x800/02-b-two-files-chosen-and-stored.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 186616,
+      "sha256": "7720fc39b1ac936bb655330c0e380b814b22a89fc767bc542c0003be19e36ae1"
+    },
+    {
+      "kind": "a 500 MiB + 1 byte file put into the assistant's file input: what the person is told",
+      "file": "runs/desktop-1280x800/03-c-oversized-in-page-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 185957,
+      "sha256": "6193d423f1719331f4c8de6c0c510af7883544990ff766ea2dc6871d72b38be0"
+    },
+    {
+      "kind": "a 500 MiB + 1 byte file (sparse, on disk) chosen with the real file chooser: what the person is told",
+      "file": "runs/desktop-1280x800/04-c2-oversized-sparse-chooser-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 185875,
+      "sha256": "801e73389b5e3d39cbe906e68c69d4ff0cf5299c603fe423dd70e2b6361b4abc"
+    },
+    {
+      "kind": "an .exe chosen with the real file chooser: what the person is told",
+      "file": "runs/desktop-1280x800/05-d-disallowed-type-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 186453,
+      "sha256": "58d1fcfc48a27f929833a4526a5506692c5e963b51008c7a87df65ff69d125af"
+    },
+    {
+      "kind": "21 files chosen at once with the real file chooser: what the person is told",
+      "file": "runs/desktop-1280x800/06-self-21-files-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 185509,
+      "sha256": "cbdd5ffe8f4bed340444a5ce4582302044445ea9a333db641fb9a91c4bc6e0ac"
+    },
+    {
+      "kind": "a reference image chosen through References & inspiration: the card and the status line",
+      "file": "runs/desktop-1280x800/07-f-reference-image-chosen-and-stored.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 176626,
+      "sha256": "55d98a6b22c7b083f35c58ba2d3d51f9eb5e27adf5e9288d73453133969362f0"
+    },
+    {
+      "kind": "after a reload: Project files lists what the chooser stored",
+      "file": "runs/desktop-1280x800/08-e-after-reload-project-files.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 184814,
+      "sha256": "c25b5e81f0901731748ecfc10c3db77f84eb41feba5ecbd77305b89a2cdc4f8a"
+    },
+    {
+      "kind": "a small valid .txt chosen with the real file chooser: the status line, the attached chip and Project files",
+      "file": "runs/tablet-834x1112/01-a-small-file-chosen-and-stored.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 171034,
+      "sha256": "9ca95cc763f29e979eb883e88cee434d719eb6e8cc81d356bf567175d1650b45"
+    },
+    {
+      "kind": "two files chosen at once with the real file chooser: both attached and both in Project files",
+      "file": "runs/tablet-834x1112/02-b-two-files-chosen-and-stored.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 170836,
+      "sha256": "f1983e0b3eea1c8858f5e5aa0453c5790e08fc7e895132d1af28d95ed1f74c00"
+    },
+    {
+      "kind": "a 500 MiB + 1 byte file put into the assistant's file input: what the person is told",
+      "file": "runs/tablet-834x1112/03-c-oversized-in-page-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 169129,
+      "sha256": "737dc79ac443212ffa9c0abe14e4a7fb39c8c47ac403872055f11d2bf412ff12"
+    },
+    {
+      "kind": "a 500 MiB + 1 byte file (sparse, on disk) chosen with the real file chooser: what the person is told",
+      "file": "runs/tablet-834x1112/04-c2-oversized-sparse-chooser-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 169054,
+      "sha256": "da24c62773452c2d0bc8cbe797bfced0868ba070a1711edaf46558e41402b1b5"
+    },
+    {
+      "kind": "an .exe chosen with the real file chooser: what the person is told",
+      "file": "runs/tablet-834x1112/05-d-disallowed-type-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 171070,
+      "sha256": "b28ae9231b0f56a9de5eafdebf8f2401932d6de8c61f234765c9ea7c33861242"
+    },
+    {
+      "kind": "21 files chosen at once with the real file chooser: what the person is told",
+      "file": "runs/tablet-834x1112/06-self-21-files-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 168687,
+      "sha256": "e2a235504baa241bc2e42007e2789161eb47127f1734dbdeed3e34a87ac69661"
+    },
+    {
+      "kind": "a reference image chosen through References & inspiration: the card and the status line",
+      "file": "runs/tablet-834x1112/07-f-reference-image-chosen-and-stored.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 167570,
+      "sha256": "2ffa75c9bfb9e832b0ab568a4efbc91aca0b0f5215da63cbe7746a0647bfff71"
+    },
+    {
+      "kind": "after a reload: Project files lists what the chooser stored",
+      "file": "runs/tablet-834x1112/08-e-after-reload-project-files.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 168692,
+      "sha256": "6fca00ddf11e27a83af2a0965049db585437f88f6019ea009483e1469fb689ae"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800",
+      "id": "start-nothing-stored",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "a-small-file-stored",
+      "pass": true,
+      "detail": {
+        "storedBefore": 0,
+        "storedAfter": 1,
+        "added": [
+          {
+            "name": "Chooser-note-a.txt",
+            "size": 58,
+            "sha256": "20093352b85283ed75945a7277ca0ed83c55e78862874815a7dc7b89c452d067"
+          }
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "a-small-file-count-up-by-one",
+      "pass": true,
+      "detail": {
+        "storedBefore": 0,
+        "storedAfter": 1,
+        "finalMessage": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files."
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "a-small-file-bytes-match",
+      "pass": true,
+      "detail": {
+        "stored": "20093352b85283ed75945a7277ca0ed83c55e78862874815a7dc7b89c452d067",
+        "expected": "20093352b85283ed75945a7277ca0ed83c55e78862874815a7dc7b89c452d067"
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "a-small-file-saved-message",
+      "pass": true,
+      "detail": {
+        "finalMessage": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files."
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "a-small-file-named-while-saving",
+      "pass": true,
+      "detail": {
+        "history": [
+          "Saving Chooser-note-a.txt...",
+          "Saving Chooser-note-a.txt - 100%",
+          "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files."
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "a-small-file-attached-chip",
+      "pass": true,
+      "detail": {
+        "chips": [
+          "Remove attached file Chooser-note-a.txt"
+        ],
+        "hint": "1/20 files"
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "a-small-file-in-project-files",
+      "pass": true,
+      "detail": {
+        "summary": "Project files | 1",
+        "list": [
+          "Chooser-note-a.txt 0.0 MB | original saved Attach ?"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "browser-handed-the-file-to-the-app",
+      "pass": true,
+      "detail": [
+        {
+          "lengthAtChange": 1,
+          "names": [
+            "Chooser-note-a.txt"
+          ],
+          "lengthAfterAppHandler": 0,
+          "valueAfterAppHandler": ""
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "input-reset-after-choice",
+      "pass": true,
+      "detail": {
+        "probe": {
+          "lengthAtChange": 1,
+          "names": [
+            "Chooser-note-a.txt"
+          ],
+          "lengthAfterAppHandler": 0,
+          "valueAfterAppHandler": ""
+        },
+        "input": {
+          "value": "",
+          "files": 0,
+          "disabled": false
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "b-two-files-both-stored",
+      "pass": true,
+      "detail": {
+        "storedBefore": 1,
+        "storedAfter": 3,
+        "added": [
+          {
+            "name": "Chooser-two-a.md",
+            "size": 56,
+            "sha256": "2a546ae79179b4f2a8783fab658347b6c5b8ecba6a715294721de9152aa8f9fc"
+          },
+          {
+            "name": "Chooser-two-b.csv",
+            "size": 43,
+            "sha256": "26c38467de8921ab65e6f38157be74ace19a50547324e5d9cd9cac4bb529c441"
+          }
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "b-two-files-both-attached",
+      "pass": true,
+      "detail": {
+        "chips": [
+          "Remove attached file Chooser-note-a.txt",
+          "Remove attached file Chooser-two-a.md",
+          "Remove attached file Chooser-two-b.csv"
+        ],
+        "hint": "3/20 files"
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "b-two-files-saved-message",
+      "pass": true,
+      "detail": {
+        "finalMessage": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files."
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "b-two-files-in-project-files",
+      "pass": true,
+      "detail": {
+        "summary": "Project files | 3",
+        "list": [
+          "Chooser-two-b.csv 0.0 MB | original saved Attach ?",
+          "Chooser-two-a.md 0.0 MB | original saved Attach ?",
+          "Chooser-note-a.txt 0.0 MB | original saved Attach ?"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "browser-handed-both-files-to-the-app",
+      "pass": true,
+      "detail": [
+        {
+          "lengthAtChange": 2,
+          "names": [
+            "Chooser-two-a.md",
+            "Chooser-two-b.csv"
+          ],
+          "lengthAfterAppHandler": 0,
+          "valueAfterAppHandler": ""
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "c-oversized-in-page-built",
+      "pass": true,
+      "detail": {
+        "size": 524288001,
+        "inputFilesBeforeChange": 1,
+        "inputFilesAfterChange": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "c-oversized-in-page-refused-in-words",
+      "pass": true,
+      "detail": {
+        "before": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+        "says": "Each file must be non-empty and no larger than 500 MB.",
+        "history": [
+          "Each file must be non-empty and no larger than 500 MB."
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "c-oversized-in-page-nothing-stored",
+      "pass": true,
+      "detail": {
+        "storedBefore": 3,
+        "storedAfter": 3,
+        "projectUnchanged": true
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "c-oversized-in-page-never-says-saved",
+      "pass": true,
+      "detail": {
+        "history": [
+          "Each file must be non-empty and no larger than 500 MB."
+        ],
+        "says": "Each file must be non-empty and no larger than 500 MB."
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "after-refusal-valid-file-stored",
+      "pass": true,
+      "detail": {
+        "storedBefore": 3,
+        "storedAfter": 4,
+        "added": [
+          {
+            "name": "Chooser-after-refusal.txt",
+            "size": 39,
+            "sha256": "2041df120f1a688f1313055ddb70e133be63bcbbbec5a0811028214bdd1f7766"
+          }
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "c2-oversized-sparse-chooser-refused-in-words",
+      "pass": true,
+      "detail": {
+        "before": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+        "says": "Each file must be non-empty and no larger than 500 MB.",
+        "history": [
+          "Each file must be non-empty and no larger than 500 MB."
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "c2-oversized-sparse-chooser-nothing-stored",
+      "pass": true,
+      "detail": {
+        "storedBefore": 4,
+        "storedAfter": 4
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "c2-oversized-sparse-chooser-never-says-saved",
+      "pass": true,
+      "detail": {
+        "history": [
+          "Each file must be non-empty and no larger than 500 MB."
+        ],
+        "says": "Each file must be non-empty and no larger than 500 MB."
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "browser-handed-the-sparse-file-to-the-app",
+      "pass": true,
+      "detail": [
+        {
+          "lengthAtChange": 1,
+          "names": [
+            "Chooser-sparse-500MiB-plus-1.txt"
+          ],
+          "lengthAfterAppHandler": 0,
+          "valueAfterAppHandler": ""
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "d-disallowed-type-refused-in-words",
+      "pass": true,
+      "detail": {
+        "before": "Each file must be non-empty and no larger than 500 MB.",
+        "says": "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files.",
+        "history": [
+          "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files."
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "d-disallowed-type-nothing-stored",
+      "pass": true,
+      "detail": {
+        "storedBefore": 4,
+        "storedAfter": 4
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "d-disallowed-type-never-says-saved",
+      "pass": true,
+      "detail": {
+        "history": [
+          "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files."
+        ],
+        "says": "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files."
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "dup-same-file-twice-stored-twice",
+      "pass": true,
+      "detail": {
+        "sameName": [
+          {
+            "id": "7e70999c-f205-4ce3-b216-9f4c0fcf8315",
+            "name": "Chooser-note-a.txt",
+            "size": 58,
+            "sha256": "20093352b85283ed75945a7277ca0ed83c55e78862874815a7dc7b89c452d067"
+          },
+          {
+            "id": "89656089-24cd-4447-a3b6-1d455f659e6d",
+            "name": "Chooser-note-a.txt",
+            "size": 58,
+            "sha256": "20093352b85283ed75945a7277ca0ed83c55e78862874815a7dc7b89c452d067"
+          }
+        ],
+        "storedBefore": 4,
+        "storedAfter": 5
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "self-empty-selection-changes-nothing",
+      "pass": true,
+      "detail": {
+        "storedBefore": 5,
+        "storedAfter": 5,
+        "history": [],
+        "input": {
+          "value": "",
+          "files": 0,
+          "disabled": false
+        },
+        "probe": [
+          {
+            "lengthAtChange": 0,
+            "names": [],
+            "lengthAfterAppHandler": 0,
+            "valueAfterAppHandler": ""
+          }
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "self-cancel-chooser-changes-nothing",
+      "pass": true,
+      "detail": {
+        "storedBefore": 5,
+        "storedAfter": 5,
+        "history": [],
+        "probe": [],
+        "input": {
+          "value": "",
+          "files": 0,
+          "disabled": false
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "self-cancel-then-valid-file-stored",
+      "pass": true,
+      "detail": {
+        "storedBefore": 5,
+        "storedAfter": 6,
+        "added": [
+          {
+            "name": "Chooser-after-cancel.txt",
+            "size": 49,
+            "sha256": "9d10b660daf2de908643ab47e975f1b199f30c81aa7970e698fdbb1d93251c2f"
+          }
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "self-21-files-refused-in-words",
+      "pass": true,
+      "detail": {
+        "before": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+        "says": "Choose up to 20 files per selection or message.",
+        "history": [
+          "Choose up to 20 files per selection or message."
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "self-21-files-nothing-stored",
+      "pass": true,
+      "detail": {
+        "storedBefore": 6,
+        "storedAfter": 6
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "browser-handed-21-files-to-the-app",
+      "pass": true,
+      "detail": [
+        {
+          "lengthAtChange": 21
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "self-mixed-selection-recorded",
+      "pass": true,
+      "detail": {
+        "added": [
+          {
+            "name": "Chooser-mixed-ok.txt",
+            "size": 48,
+            "sha256": "94777bbfd3b9378766b9f735dd6534dd12dd29536df9841e6104cb0ab2659bda"
+          }
+        ],
+        "says": "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files."
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-reference-image-stored",
+      "pass": true,
+      "detail": {
+        "storedBefore": 7,
+        "storedAfter": 8,
+        "added": [
+          {
+            "name": "Chooser-reference.png",
+            "size": 70,
+            "sha256": "497790947d4666760ce38f3c00e852c71fdb66cae849bae8e9ede352719e1581"
+          }
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-reference-image-card-shown",
+      "pass": true,
+      "detail": {
+        "cards": [
+          "Chooser-reference.png"
+        ],
+        "finalMessage": "Added to References. Choose Use in message when ready."
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-reference-saved-message",
+      "pass": true,
+      "detail": {
+        "says": "Added to References. Choose Use in message when ready."
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "hostile-provider-never-called",
+      "pass": true,
+      "detail": {
+        "providerRequests": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "e-reload-keeps-what-was-stored",
+      "pass": true,
+      "detail": {
+        "stored": [
+          "Chooser-after-cancel.txt",
+          "Chooser-after-refusal.txt",
+          "Chooser-mixed-ok.txt",
+          "Chooser-note-a.txt",
+          "Chooser-note-a.txt",
+          "Chooser-reference.png",
+          "Chooser-two-a.md",
+          "Chooser-two-b.csv"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "e-reload-stored-list-identical",
+      "pass": true,
+      "detail": {
+        "before": 8,
+        "after": 8
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "e-reload-project-files-lists-them",
+      "pass": true,
+      "detail": {
+        "summary": "Project files | 8",
+        "list": 8
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "e-reload-nothing-refused-was-stored",
+      "pass": true,
+      "detail": {
+        "names": [
+          "Chooser-after-cancel.txt",
+          "Chooser-after-refusal.txt",
+          "Chooser-mixed-ok.txt",
+          "Chooser-note-a.txt",
+          "Chooser-note-a.txt",
+          "Chooser-reference.png",
+          "Chooser-two-a.md",
+          "Chooser-two-b.csv"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "start-nothing-stored",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "a-small-file-stored",
+      "pass": true,
+      "detail": {
+        "storedBefore": 0,
+        "storedAfter": 1,
+        "added": [
+          {
+            "name": "Chooser-note-a.txt",
+            "size": 58,
+            "sha256": "20093352b85283ed75945a7277ca0ed83c55e78862874815a7dc7b89c452d067"
+          }
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "a-small-file-count-up-by-one",
+      "pass": true,
+      "detail": {
+        "storedBefore": 0,
+        "storedAfter": 1,
+        "finalMessage": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "a-small-file-bytes-match",
+      "pass": true,
+      "detail": {
+        "stored": "20093352b85283ed75945a7277ca0ed83c55e78862874815a7dc7b89c452d067",
+        "expected": "20093352b85283ed75945a7277ca0ed83c55e78862874815a7dc7b89c452d067"
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "a-small-file-saved-message",
+      "pass": true,
+      "detail": {
+        "finalMessage": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "a-small-file-named-while-saving",
+      "pass": true,
+      "detail": {
+        "history": [
+          "Saving Chooser-note-a.txt...",
+          "Saving Chooser-note-a.txt - 100%",
+          "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files."
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "a-small-file-attached-chip",
+      "pass": true,
+      "detail": {
+        "chips": [
+          "Remove attached file Chooser-note-a.txt"
+        ],
+        "hint": "1/20 files"
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "a-small-file-in-project-files",
+      "pass": true,
+      "detail": {
+        "summary": "Project files | 1",
+        "list": [
+          "Chooser-note-a.txt 0.0 MB | original saved Attach ?"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "browser-handed-the-file-to-the-app",
+      "pass": true,
+      "detail": [
+        {
+          "lengthAtChange": 1,
+          "names": [
+            "Chooser-note-a.txt"
+          ],
+          "lengthAfterAppHandler": 0,
+          "valueAfterAppHandler": ""
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "input-reset-after-choice",
+      "pass": true,
+      "detail": {
+        "probe": {
+          "lengthAtChange": 1,
+          "names": [
+            "Chooser-note-a.txt"
+          ],
+          "lengthAfterAppHandler": 0,
+          "valueAfterAppHandler": ""
+        },
+        "input": {
+          "value": "",
+          "files": 0,
+          "disabled": false
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "b-two-files-both-stored",
+      "pass": true,
+      "detail": {
+        "storedBefore": 1,
+        "storedAfter": 3,
+        "added": [
+          {
+            "name": "Chooser-two-a.md",
+            "size": 56,
+            "sha256": "2a546ae79179b4f2a8783fab658347b6c5b8ecba6a715294721de9152aa8f9fc"
+          },
+          {
+            "name": "Chooser-two-b.csv",
+            "size": 43,
+            "sha256": "26c38467de8921ab65e6f38157be74ace19a50547324e5d9cd9cac4bb529c441"
+          }
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "b-two-files-both-attached",
+      "pass": true,
+      "detail": {
+        "chips": [
+          "Remove attached file Chooser-note-a.txt",
+          "Remove attached file Chooser-two-a.md",
+          "Remove attached file Chooser-two-b.csv"
+        ],
+        "hint": "3/20 files"
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "b-two-files-saved-message",
+      "pass": true,
+      "detail": {
+        "finalMessage": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "b-two-files-in-project-files",
+      "pass": true,
+      "detail": {
+        "summary": "Project files | 3",
+        "list": [
+          "Chooser-two-b.csv 0.0 MB | original saved Attach ?",
+          "Chooser-two-a.md 0.0 MB | original saved Attach ?",
+          "Chooser-note-a.txt 0.0 MB | original saved Attach ?"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "browser-handed-both-files-to-the-app",
+      "pass": true,
+      "detail": [
+        {
+          "lengthAtChange": 2,
+          "names": [
+            "Chooser-two-a.md",
+            "Chooser-two-b.csv"
+          ],
+          "lengthAfterAppHandler": 0,
+          "valueAfterAppHandler": ""
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "c-oversized-in-page-built",
+      "pass": true,
+      "detail": {
+        "size": 524288001,
+        "inputFilesBeforeChange": 1,
+        "inputFilesAfterChange": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "c-oversized-in-page-refused-in-words",
+      "pass": true,
+      "detail": {
+        "before": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+        "says": "Each file must be non-empty and no larger than 500 MB.",
+        "history": [
+          "Each file must be non-empty and no larger than 500 MB."
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "c-oversized-in-page-nothing-stored",
+      "pass": true,
+      "detail": {
+        "storedBefore": 3,
+        "storedAfter": 3,
+        "projectUnchanged": true
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "c-oversized-in-page-never-says-saved",
+      "pass": true,
+      "detail": {
+        "history": [
+          "Each file must be non-empty and no larger than 500 MB."
+        ],
+        "says": "Each file must be non-empty and no larger than 500 MB."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "after-refusal-valid-file-stored",
+      "pass": true,
+      "detail": {
+        "storedBefore": 3,
+        "storedAfter": 4,
+        "added": [
+          {
+            "name": "Chooser-after-refusal.txt",
+            "size": 39,
+            "sha256": "2041df120f1a688f1313055ddb70e133be63bcbbbec5a0811028214bdd1f7766"
+          }
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "c2-oversized-sparse-chooser-refused-in-words",
+      "pass": true,
+      "detail": {
+        "before": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+        "says": "Each file must be non-empty and no larger than 500 MB.",
+        "history": [
+          "Each file must be non-empty and no larger than 500 MB."
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "c2-oversized-sparse-chooser-nothing-stored",
+      "pass": true,
+      "detail": {
+        "storedBefore": 4,
+        "storedAfter": 4
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "c2-oversized-sparse-chooser-never-says-saved",
+      "pass": true,
+      "detail": {
+        "history": [
+          "Each file must be non-empty and no larger than 500 MB."
+        ],
+        "says": "Each file must be non-empty and no larger than 500 MB."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "browser-handed-the-sparse-file-to-the-app",
+      "pass": true,
+      "detail": [
+        {
+          "lengthAtChange": 1,
+          "names": [
+            "Chooser-sparse-500MiB-plus-1.txt"
+          ],
+          "lengthAfterAppHandler": 0,
+          "valueAfterAppHandler": ""
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "d-disallowed-type-refused-in-words",
+      "pass": true,
+      "detail": {
+        "before": "Each file must be non-empty and no larger than 500 MB.",
+        "says": "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files.",
+        "history": [
+          "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files."
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "d-disallowed-type-nothing-stored",
+      "pass": true,
+      "detail": {
+        "storedBefore": 4,
+        "storedAfter": 4
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "d-disallowed-type-never-says-saved",
+      "pass": true,
+      "detail": {
+        "history": [
+          "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files."
+        ],
+        "says": "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "dup-same-file-twice-stored-twice",
+      "pass": true,
+      "detail": {
+        "sameName": [
+          {
+            "id": "25863a29-b96b-4fe5-8322-0d7dda4afe75",
+            "name": "Chooser-note-a.txt",
+            "size": 58,
+            "sha256": "20093352b85283ed75945a7277ca0ed83c55e78862874815a7dc7b89c452d067"
+          },
+          {
+            "id": "db0abc65-d652-42dd-9f08-2a039a1c84df",
+            "name": "Chooser-note-a.txt",
+            "size": 58,
+            "sha256": "20093352b85283ed75945a7277ca0ed83c55e78862874815a7dc7b89c452d067"
+          }
+        ],
+        "storedBefore": 4,
+        "storedAfter": 5
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "self-empty-selection-changes-nothing",
+      "pass": true,
+      "detail": {
+        "storedBefore": 5,
+        "storedAfter": 5,
+        "history": [],
+        "input": {
+          "value": "",
+          "files": 0,
+          "disabled": false
+        },
+        "probe": [
+          {
+            "lengthAtChange": 0,
+            "names": [],
+            "lengthAfterAppHandler": 0,
+            "valueAfterAppHandler": ""
+          }
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "self-cancel-chooser-changes-nothing",
+      "pass": true,
+      "detail": {
+        "storedBefore": 5,
+        "storedAfter": 5,
+        "history": [],
+        "probe": [],
+        "input": {
+          "value": "",
+          "files": 0,
+          "disabled": false
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "self-cancel-then-valid-file-stored",
+      "pass": true,
+      "detail": {
+        "storedBefore": 5,
+        "storedAfter": 6,
+        "added": [
+          {
+            "name": "Chooser-after-cancel.txt",
+            "size": 49,
+            "sha256": "9d10b660daf2de908643ab47e975f1b199f30c81aa7970e698fdbb1d93251c2f"
+          }
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "self-21-files-refused-in-words",
+      "pass": true,
+      "detail": {
+        "before": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+        "says": "Choose up to 20 files per selection or message.",
+        "history": [
+          "Choose up to 20 files per selection or message."
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "self-21-files-nothing-stored",
+      "pass": true,
+      "detail": {
+        "storedBefore": 6,
+        "storedAfter": 6
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "browser-handed-21-files-to-the-app",
+      "pass": true,
+      "detail": [
+        {
+          "lengthAtChange": 21
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "self-mixed-selection-recorded",
+      "pass": true,
+      "detail": {
+        "added": [
+          {
+            "name": "Chooser-mixed-ok.txt",
+            "size": 48,
+            "sha256": "94777bbfd3b9378766b9f735dd6534dd12dd29536df9841e6104cb0ab2659bda"
+          }
+        ],
+        "says": "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-reference-image-stored",
+      "pass": true,
+      "detail": {
+        "storedBefore": 7,
+        "storedAfter": 8,
+        "added": [
+          {
+            "name": "Chooser-reference.png",
+            "size": 70,
+            "sha256": "497790947d4666760ce38f3c00e852c71fdb66cae849bae8e9ede352719e1581"
+          }
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-reference-image-card-shown",
+      "pass": true,
+      "detail": {
+        "cards": [
+          "Chooser-reference.png"
+        ],
+        "finalMessage": "Added to References. Choose Use in message when ready."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-reference-saved-message",
+      "pass": true,
+      "detail": {
+        "says": "Added to References. Choose Use in message when ready."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "hostile-provider-never-called",
+      "pass": true,
+      "detail": {
+        "providerRequests": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "e-reload-keeps-what-was-stored",
+      "pass": true,
+      "detail": {
+        "stored": [
+          "Chooser-after-cancel.txt",
+          "Chooser-after-refusal.txt",
+          "Chooser-mixed-ok.txt",
+          "Chooser-note-a.txt",
+          "Chooser-note-a.txt",
+          "Chooser-reference.png",
+          "Chooser-two-a.md",
+          "Chooser-two-b.csv"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "e-reload-stored-list-identical",
+      "pass": true,
+      "detail": {
+        "before": 8,
+        "after": 8
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "e-reload-project-files-lists-them",
+      "pass": true,
+      "detail": {
+        "summary": "Project files | 8",
+        "list": 8
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "e-reload-nothing-refused-was-stored",
+      "pass": true,
+      "detail": {
+        "names": [
+          "Chooser-after-cancel.txt",
+          "Chooser-after-refusal.txt",
+          "Chooser-mixed-ok.txt",
+          "Chooser-note-a.txt",
+          "Chooser-note-a.txt",
+          "Chooser-reference.png",
+          "Chooser-two-a.md",
+          "Chooser-two-b.csv"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "run": "all",
+      "id": "src-differs-from-tip-only-by-the-fix",
+      "pass": true,
+      "detail": {
+        "changed": [
+          "src/studio/LiveAssistant.assets.scope.test.ts",
+          "src/studio/LiveAssistant.tsx"
+        ],
+        "allowed": [
+          "src/studio/LiveAssistant.assets.scope.test.ts",
+          "src/studio/LiveAssistant.tsx"
+        ]
+      }
+    },
+    {
+      "run": "all",
+      "id": "evidence-text-is-ascii",
+      "pass": true,
+      "detail": null
+    }
+  ],
+  "result": "PASS",
+  "fix": {
+    "files": [
+      "src/studio/LiveAssistant.tsx",
+      "src/studio/LiveAssistant.assets.scope.test.ts"
+    ],
+    "tip": "52c69cbf4",
+    "srcFilesChangedSinceTip": [
+      "src/studio/LiveAssistant.assets.scope.test.ts",
+      "src/studio/LiveAssistant.tsx"
+    ],
+    "note": "The fix is one line of src/studio/LiveAssistant.tsx (the onChange of the Attach files to assistant input) and a test case in src/studio/LiveAssistant.assets.scope.test.ts. The harness treats exactly these two files as the fix."
+  },
+  "files": {
+    "small": {
+      "name": "Chooser-note-a.txt",
+      "bytes": 58,
+      "sha256": "20093352b85283ed75945a7277ca0ed83c55e78862874815a7dc7b89c452d067"
+    },
+    "twoA": {
+      "name": "Chooser-two-a.md",
+      "bytes": 56,
+      "sha256": "2a546ae79179b4f2a8783fab658347b6c5b8ecba6a715294721de9152aa8f9fc"
+    },
+    "twoB": {
+      "name": "Chooser-two-b.csv",
+      "bytes": 43,
+      "sha256": "26c38467de8921ab65e6f38157be74ace19a50547324e5d9cd9cac4bb529c441"
+    },
+    "bad": {
+      "name": "Chooser-program.exe",
+      "bytes": 34,
+      "sha256": "67116c6869f48ee8854a22405bd51d4911e5a8e2524e64d137ef3e6af3b7859c"
+    },
+    "afterRefusal": {
+      "name": "Chooser-after-refusal.txt",
+      "bytes": 39,
+      "sha256": "2041df120f1a688f1313055ddb70e133be63bcbbbec5a0811028214bdd1f7766"
+    },
+    "afterCancel": {
+      "name": "Chooser-after-cancel.txt",
+      "bytes": 49,
+      "sha256": "9d10b660daf2de908643ab47e975f1b199f30c81aa7970e698fdbb1d93251c2f"
+    },
+    "mixedOk": {
+      "name": "Chooser-mixed-ok.txt",
+      "bytes": 48,
+      "sha256": "94777bbfd3b9378766b9f735dd6534dd12dd29536df9841e6104cb0ab2659bda"
+    },
+    "png": {
+      "name": "Chooser-reference.png",
+      "bytes": 70,
+      "sha256": "497790947d4666760ce38f3c00e852c71fdb66cae849bae8e9ede352719e1581"
+    },
+    "many0": {
+      "name": "Chooser-many-01.txt",
+      "bytes": 24,
+      "sha256": "2aa32c7871978d2b2ed0ea079f95a2b59844be8aa81799bd070aae24d11e9432"
+    },
+    "many1": {
+      "name": "Chooser-many-02.txt",
+      "bytes": 24,
+      "sha256": "684412a1c7bfb702a5bd922bdb20340f2c29d9c05b7cb00187aa26104643c560"
+    },
+    "many2": {
+      "name": "Chooser-many-03.txt",
+      "bytes": 24,
+      "sha256": "e7f33e5971b66e5c01788857aee7606e18b8ec83546b78c2a64a41837ab26e15"
+    },
+    "many3": {
+      "name": "Chooser-many-04.txt",
+      "bytes": 24,
+      "sha256": "5bc01055cd17d3eb3b01794c9767fe0b5627e7ce7d628ef88b7571938c33e9a4"
+    },
+    "many4": {
+      "name": "Chooser-many-05.txt",
+      "bytes": 24,
+      "sha256": "0901741b49f24cbe6f670c9946dae17bcf4692a459c125b8bf3590852a1adc06"
+    },
+    "many5": {
+      "name": "Chooser-many-06.txt",
+      "bytes": 24,
+      "sha256": "84d3c290909e96985b070d62288d73e614f77a04f39a9af987ebca214129da75"
+    },
+    "many6": {
+      "name": "Chooser-many-07.txt",
+      "bytes": 24,
+      "sha256": "46be4dbaf60b9669e4c581d86a95e90c8fbbf38f9cc59cd053f3cbfcf41db4ce"
+    },
+    "many7": {
+      "name": "Chooser-many-08.txt",
+      "bytes": 24,
+      "sha256": "46d474b098744548f86c4d2b72eb60181df390369c659d7037061fc806d68d57"
+    },
+    "many8": {
+      "name": "Chooser-many-09.txt",
+      "bytes": 24,
+      "sha256": "12928a634d7eeb2104b1d83f08e844f449a804373fa3e01853a5674b17823028"
+    },
+    "many9": {
+      "name": "Chooser-many-10.txt",
+      "bytes": 25,
+      "sha256": "3d1aa26e49c83abb230ef829e691ace99434f0cfc3042e1ffaadd29beb4c7fc2"
+    },
+    "many10": {
+      "name": "Chooser-many-11.txt",
+      "bytes": 25,
+      "sha256": "c291775f8a72d674ef71665689164f79820a858109650ec6f51f506bae512e06"
+    },
+    "many11": {
+      "name": "Chooser-many-12.txt",
+      "bytes": 25,
+      "sha256": "2c440c072b7b06125ed99b0483c78759792f09b85a0dc86db5bbcb9b60f1d626"
+    },
+    "many12": {
+      "name": "Chooser-many-13.txt",
+      "bytes": 25,
+      "sha256": "13bcfc4d041907ee201dc19493cc9dc657a2a0a881eba549afdf31adf4bf9095"
+    },
+    "many13": {
+      "name": "Chooser-many-14.txt",
+      "bytes": 25,
+      "sha256": "6798acfea6826d38ccc5ba0eaf5aa5dd5815c48229b96aae1ab543b792aab367"
+    },
+    "many14": {
+      "name": "Chooser-many-15.txt",
+      "bytes": 25,
+      "sha256": "b5bb6bba1d8724ec195c6ac9c3b4e25b54945f0030db64fdc273ac4fc2399b9f"
+    },
+    "many15": {
+      "name": "Chooser-many-16.txt",
+      "bytes": 25,
+      "sha256": "efcc0ce0ceb823f137542864636b5f4cbc6c273026e94cbac03e41df56703860"
+    },
+    "many16": {
+      "name": "Chooser-many-17.txt",
+      "bytes": 25,
+      "sha256": "edcb0b50ae79d3015cb15dd516f95f1247c0bc2911c0c14389fda4abe94b9664"
+    },
+    "many17": {
+      "name": "Chooser-many-18.txt",
+      "bytes": 25,
+      "sha256": "c83301baaf0bdf7e039abda1d0c0798fd725e7dc3042bc9020dbeea1dc0a846b"
+    },
+    "many18": {
+      "name": "Chooser-many-19.txt",
+      "bytes": 25,
+      "sha256": "cfa4a6f821e7a45593613600c4fde630307a05691d796409a3755f8b49731c5d"
+    },
+    "many19": {
+      "name": "Chooser-many-20.txt",
+      "bytes": 25,
+      "sha256": "f34d36874ae6cdff16fd0be2f4bcf586b6b5eacd636c1b30e74254d2f9bd1d20"
+    },
+    "many20": {
+      "name": "Chooser-many-21.txt",
+      "bytes": 25,
+      "sha256": "44a912e09e527e7cbb2ff08e4a2bf08ed4a0555d57d145d4827e7ad4980298a0"
+    },
+    "sparse": {
+      "name": "Chooser-sparse-500MiB-plus-1.txt",
+      "bytes": 524288001,
+      "sparse": true
+    }
+  },
+  "observations": [
+    "desktop-1280x800 mixed selection [good .txt, bad .exe]: stored Chooser-mixed-ok.txt; says \"Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files.\"",
+    "tablet-834x1112 mixed selection [good .txt, bad .exe]: stored Chooser-mixed-ok.txt; says \"Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files.\""
+  ],
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "summary": {
+    "checks": 90,
+    "passed": 90,
+    "failed": [],
+    "failedPerRun": {
+      "desktop-1280x800": [],
+      "tablet-834x1112": []
+    }
+  },
+  "finishedAt": "2026-11-04T10:48:19.428Z"
+}

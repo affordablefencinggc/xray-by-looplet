@@ -1,0 +1,58 @@
+ok Project B synchronously hides every Project A pending file, attachment, and reference (0.896ms)
+ok the panel uses the scoped assets for first render, send payloads, and delayed upload callbacks (0.6252ms)
+not ok the file chooser hands attachImages the chosen files even though it empties the input before attachImages reads them (25.932ms)
+not ok the file chooser passes attachImages a copy, not the input's live list (0.9382ms)
+ok an empty selection or a cancelled chooser reaches attachImages as an empty list without throwing (1.725ms)
+info tests 5
+info suites 0
+info pass 3
+info fail 2
+info cancelled 0
+info skipped 0
+info todo 0
+info duration_ms 626.0221
+
+not ok failing tests:
+
+test at src\studio\LiveAssistant.assets.scope.test.ts:189:1
+not ok the file chooser hands attachImages the chosen files even though it empties the input before attachImages reads them (25.932ms)
+  AssertionError [ERR_ASSERTION]: the chooser must copy the chosen files before it resets the input: the reset empties the live FileList and attachImages reads it only after awaiting the project lock, so every file was lost while the panel said Files saved.
+  + actual - expected
+  
+    [
+      {
+        kind: 'Inspiration',
+        libraryOnly: true,
+  +     names: []
+  -     names: [
+  -       'plan-notes.txt',
+  -       'rates.csv'
+  -     ]
+      }
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/LiveAssistant.assets.scope.test.ts:201:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ { names: [], kind: 'Inspiration', libraryOnly: true } ],
+    expected: [ { names: [Array], kind: 'Inspiration', libraryOnly: true } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\LiveAssistant.assets.scope.test.ts:210:1
+not ok the file chooser passes attachImages a copy, not the input's live list (0.9382ms)
+  AssertionError [ERR_ASSERTION]: a live FileList handed over is emptied by the input reset
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/LiveAssistant.assets.scope.test.ts:214:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { items: [] },
+    expected: { items: [] },
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
