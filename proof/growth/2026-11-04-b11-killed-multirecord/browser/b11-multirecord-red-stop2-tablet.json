@@ -1,0 +1,365 @@
+{
+  "schema": "xray.b11.killed-multirecord/v1",
+  "baseUrl": "http://127.0.0.1:8123/",
+  "mode": "red",
+  "startedAt": "2026-11-03T15:35:55.688Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "rates": {
+      "path": "proof/growth/2026-10-22-b03-duplicate-price-books/fixtures/b03-rates.csv",
+      "sha256": "ec7e6a50031093d7a69efed645ad8007f375b28732fd11eb4b0adb578631d807"
+    },
+    "laterRates": {
+      "path": "proof/growth/2026-11-04-b11-killed-multirecord/fixtures/b11-later-rates.csv",
+      "sha256": "3715b334a990fc254afafc94dc1ece4d4522f401ca960b5484a0d280e9eb4d08"
+    },
+    "plan": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "428939709a10015d61464bc516c6f888e0e72f93",
+    "subject": "docs(countdown): refresh after wave 54 # checkpoint: wave54-countdown",
+    "changes": "M src/studio/workspaceRestore.ts"
+  },
+  "runs": [
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "found": {
+        "recordsAtBackupAndAtRestore": {
+          "design": {
+            "key": "xray:architect:v1:<id>",
+            "backedUpSha256": "462c9f0d1fa7b10df14035066b69f050a9c07ed1ad7f9e2ad6f334c9b2368066",
+            "beforeRestoreSha256": "d583d97a5866aed8539d33ad4fc31ce2afdea8e120b173a8298e2e7bcc9e2b6e"
+          },
+          "priceBooks": {
+            "key": "xray:price-books:v1:<id>",
+            "backedUpSha256": "ad9779da0337ff50d21d93d7402c8b0c27328b3f0884f039c37decd465b6a8df",
+            "beforeRestoreSha256": "f3901fc93ce611fcecb2390e6652b21ea87a97ec50699a0e705534272056a057"
+          },
+          "sheetOrganisation": {
+            "key": "xray.sheet-lifecycle.v1:[<id>,...]",
+            "backedUpSha256": "46acf0f71f1b50bfe61b6441df4db3803678007c3de8ff2b8979af625e6c2d87",
+            "beforeRestoreSha256": "b812baddfda30c58863e12f5a20299ee1c51ad6dff2c9cbc31aafc8099049856"
+          },
+          "project": {
+            "key": "xray:fencing-job:v2",
+            "backedUpSha256": "2175026444e864560296230d5b09fa75b7bc808931ec35be358fe468bd4266fd",
+            "beforeRestoreSha256": "87c1e8e87a6a79e9bddc666fdf00afcd3354b8bda7ec7716e5d389ccdee5ece4"
+          }
+        },
+        "beforeRestore": {
+          "localStorageKeys": 25,
+          "indexedDbRecords": {
+            "xray-chat-history-v1": {
+              "projects": 0
+            },
+            "xray-governed-work-v1": {
+              "events": 0,
+              "packets": 0
+            },
+            "xray-plan-content-v1": {
+              "documents": 0,
+              "projectDocuments": 1
+            },
+            "xray-project-materials-v1": {
+              "inventories": 0
+            },
+            "xray-workspace-backups-v1": {
+              "packages": 1,
+              "summaries": 1
+            },
+            "xray-workspace-restore-v1": {
+              "journal": 0
+            }
+          },
+          "projectName": "Later state BJJ5X",
+          "revision": 4
+        },
+        "reviewText": "Review restoration Check what this snapshot would replace and whether original files conflict with this device. This review does not change the editing workspace. Restore this project's reference rates from this snapshot Recheck current workspace Start a fresh review Integrity review complete. Workspace unchanged. Current: Later state BJJ5X | revision 4 Snapshot: Backed up state 7T4Z3 | revision 3 This project: Backed up state 7T4Z3 (open now, and what this backup restores) Architectural design replace Different saved target data exists; a recovery before-image and explicit replacement review would be required. BOM and review unchanged Saved value matches the package exactly. Component inventory unchanged Saved value matches the package exactly. Saved recipes nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Source-bound takeoff nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Source-bound connection review nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Supplier price books and worksheet replace Different saved target data exists; a recovery before-image and explicit replacement review would be required. Industry drafts nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Model review issues nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Saved model alignment nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Project materials nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Sheet organisation: Garden-plan.pdf replace Different saved target data exists; a recovery before-image and explicit replacement review would be required. Recorded model view: Garden-plan.pdf nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Project reference rates nothing saved Nothing is saved here, and a restore writes nothing here. Original plan: Garden-plan.pdf unchanged Stored original metadata and actual byte digest match the verified package. This browser's workspace Active editing project replace Different saved target data exists; a recovery before-image and explicit replacement review would be required. Legacy saved project nothing saved Nothing is saved here, and a restore writes nothing here. Scope and compatibility notes (4) Restoring replaces the listed saved records, preserves a recovery copy and reloads the workspace. Close o",
+        "recordsTheReviewReplaces": [
+          "Architectural design",
+          "Supplier price books and worksheet",
+          "Sheet organisation",
+          "Active editing project"
+        ],
+        "restoreWritesUntilTheStop": [
+          {
+            "n": 1,
+            "op": "set",
+            "family": "xray:architect:v1:<id>",
+            "changed": true
+          },
+          {
+            "n": 2,
+            "op": "set",
+            "family": "xray:bom-state:v1:<id>",
+            "changed": false
+          },
+          {
+            "n": 3,
+            "op": "set",
+            "family": "xray:component-inventory:v1:<id>",
+            "changed": false
+          },
+          {
+            "n": 4,
+            "op": "remove",
+            "family": "xray:fencing-recipe-state:v1:<id>",
+            "changed": false
+          },
+          {
+            "n": 5,
+            "op": "remove",
+            "family": "xray:source-takeoff:v1:<id>:...",
+            "changed": false
+          },
+          {
+            "n": 6,
+            "op": "remove",
+            "family": "xray:connection-trial:<id>:...",
+            "changed": false
+          },
+          {
+            "n": 7,
+            "op": "set",
+            "family": "xray:price-books:v1:<id>",
+            "changed": true
+          }
+        ],
+        "stoppedAfterChangedRecordWrite": {
+          "count": 2,
+          "family": "xray:price-books:v1:<id>"
+        },
+        "inPageAtTheStop": {
+          "xray:architect:v1:<id>": {
+            "sha256": "462c9f0d1fa7b10df14035066b69f050a9c07ed1ad7f9e2ad6f334c9b2368066",
+            "sameAsBeforeRestore": false,
+            "sameAsBackedUp": true
+          },
+          "xray:price-books:v1:<id>": {
+            "sha256": "ad9779da0337ff50d21d93d7402c8b0c27328b3f0884f039c37decd465b6a8df",
+            "sameAsBeforeRestore": false,
+            "sameAsBackedUp": true
+          },
+          "xray.sheet-lifecycle.v1:[<id>,...]": {
+            "sha256": "b812baddfda30c58863e12f5a20299ee1c51ad6dff2c9cbc31aafc8099049856",
+            "sameAsBeforeRestore": true,
+            "sameAsBackedUp": false
+          },
+          "xray:fencing-job:v2": {
+            "sha256": "87c1e8e87a6a79e9bddc666fdf00afcd3354b8bda7ec7716e5d389ccdee5ece4",
+            "sameAsBeforeRestore": true,
+            "sameAsBackedUp": false
+          },
+          "xray:projects:v1": {
+            "sha256": null,
+            "sameAsBeforeRestore": false,
+            "sameAsBackedUp": false
+          }
+        },
+        "flushMs": 22585,
+        "killed": "process 9236 tree killed with taskkill /F while the page was stopped inside the restore",
+        "diskAfterKill": {
+          "keysOnDisk": 25,
+          "keysBeforeRestore": 25,
+          "differFromBeforeRestore": [
+            "xray:architect:v1:<id>",
+            "xray:price-books:v1:<id>"
+          ],
+          "notInBeforeRestore": [],
+          "missingFromDisk": [],
+          "projectRecordStillBeforeRestore": true,
+          "projectRegistryOnDisk": false
+        },
+        "halfRestoredOnDisk": {
+          "restoredRecords": [
+            "xray:architect:v1:<id>",
+            "xray:price-books:v1:<id>"
+          ],
+          "stillOldAtTheKill": [
+            "Active editing project (xray:fencing-job:v2)",
+            "the rest of the restore's records"
+          ]
+        },
+        "screenAfterRestart": "X-Ray workspace Restore project Restoring saved project records. Retry Download requested backup Download recovery copy",
+        "localStorageAfterRestart": {
+          "keys": 25,
+          "keysBefore": 25,
+          "missing": [],
+          "added": [],
+          "changed": [
+            "xray:architect:v1:<id>",
+            "xray:price-books:v1:<id>"
+          ]
+        },
+        "indexedDbAfterRestart": {
+          "countsBefore": {
+            "xray-chat-history-v1": {
+              "projects": 0
+            },
+            "xray-governed-work-v1": {
+              "events": 0,
+              "packets": 0
+            },
+            "xray-plan-content-v1": {
+              "documents": 0,
+              "projectDocuments": 1
+            },
+            "xray-project-materials-v1": {
+              "inventories": 0
+            },
+            "xray-workspace-backups-v1": {
+              "packages": 1,
+              "summaries": 1
+            },
+            "xray-workspace-restore-v1": {
+              "journal": 0
+            }
+          },
+          "countsAfter": {
+            "xray-chat-history-v1": {
+              "projects": 0
+            },
+            "xray-governed-work-v1": {
+              "events": 0,
+              "packets": 0
+            },
+            "xray-plan-content-v1": {
+              "documents": 0,
+              "projectDocuments": 1
+            },
+            "xray-project-materials-v1": {
+              "inventories": 0
+            },
+            "xray-workspace-backups-v1": {
+              "packages": 2,
+              "summaries": 2
+            },
+            "xray-workspace-restore-v1": {
+              "journal": 2
+            }
+          },
+          "addedToTheBackupLibrary": [
+            "xray-workspace-backups-v1/packages",
+            "xray-workspace-backups-v1/summaries"
+          ],
+          "journalRecordsAdded": 2,
+          "journalRecordsChanged": 0,
+          "otherDifferences": {
+            "missing": [],
+            "changed": [],
+            "added": []
+          }
+        }
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the restore impact review: Architectural design replace",
+      "file": "runs-multi/red-stop2/tablet-834x1112/01a-review-design-replace.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 106045,
+      "sha256": "7b724bd6f3529754bcbc6261005bd40fe26a70be822062795ed8124da718dd68"
+    },
+    {
+      "kind": "the restore impact review: Supplier price books and worksheet replace",
+      "file": "runs-multi/red-stop2/tablet-834x1112/01b-review-price-books-replace.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 107143,
+      "sha256": "e1c79730acbf83fc58474c5e831d7a4b94790af2c32c8be2c9cf4bdf25e36a1c"
+    },
+    {
+      "kind": "the restore impact review: Sheet organisation replace",
+      "file": "runs-multi/red-stop2/tablet-834x1112/01c-review-sheet-organisation-replace.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 106064,
+      "sha256": "e1cf50720d437cfd89537bd09efeb851fa716511c5e1b6babf8bf54150529a96"
+    },
+    {
+      "kind": "the restore impact review: Active editing project replace",
+      "file": "runs-multi/red-stop2/tablet-834x1112/01d-review-project-replace.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 100983,
+      "sha256": "db6685ee125a3e03e47e315b5e2d046078df6a60a4f1a0c4d066404313d8153e"
+    },
+    {
+      "kind": "after the restart, before the workspace opens: the start screen's recovery notice",
+      "file": "runs-multi/red-stop2/tablet-834x1112/02-after-restart-restore-rolled-back.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 18817,
+      "sha256": "7d03f22b81033a934b59ea9b59b5e2699f246fd83c06f691a25330c9f52154fe"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "name": "every localStorage key (25) is byte-identical to before the restore (SHA-256 per key; none missing, none added, none changed)",
+      "ok": false,
+      "detail": "{\"keys\":25,\"keysBefore\":25,\"missing\":[],\"added\":[],\"changed\":[\"xray:architect:v1:<id>\",\"xray:price-books:v1:<id>\"]}"
+    },
+    {
+      "name": "the design record is byte for byte the one from before the restore",
+      "ok": false,
+      "detail": "{\"before\":\"d583d97a5866aed8539d33ad4fc31ce2afdea8e120b173a8298e2e7bcc9e2b6e\",\"after\":\"462c9f0d1fa7b10df14035066b69f050a9c07ed1ad7f9e2ad6f334c9b2368066\"}"
+    },
+    {
+      "name": "the price books record is byte for byte the one from before the restore",
+      "ok": false,
+      "detail": "{\"before\":\"f3901fc93ce611fcecb2390e6652b21ea87a97ec50699a0e705534272056a057\",\"after\":\"ad9779da0337ff50d21d93d7402c8b0c27328b3f0884f039c37decd465b6a8df\"}"
+    },
+    {
+      "name": "the sheet organisation record is byte for byte the one from before the restore",
+      "ok": true,
+      "detail": "{\"before\":\"b812baddfda30c58863e12f5a20299ee1c51ad6dff2c9cbc31aafc8099049856\",\"after\":\"b812baddfda30c58863e12f5a20299ee1c51ad6dff2c9cbc31aafc8099049856\"}"
+    },
+    {
+      "name": "the project record is byte for byte the one from before the restore",
+      "ok": true,
+      "detail": "{\"before\":\"87c1e8e87a6a79e9bddc666fdf00afcd3354b8bda7ec7716e5d389ccdee5ece4\",\"after\":\"87c1e8e87a6a79e9bddc666fdf00afcd3354b8bda7ec7716e5d389ccdee5ece4\"}"
+    },
+    {
+      "name": "every IndexedDB record outside the restore journal is byte-identical to before the restore, apart from the one recovery copy (package and summary) the restore saves to the backup library before it writes anything",
+      "ok": true,
+      "detail": "{\"countsBefore\":{\"xray-chat-history-v1\":{\"projects\":0},\"xray-governed-work-v1\":{\"events\":0,\"packets\":0},\"xray-plan-content-v1\":{\"documents\":0,\"projectDocuments\":1},\"xray-project-materials-v1\":{\"inventories\":0},\"xray-workspace-backups-v1\":{\"packages\":1,\"summaries\":1},\"xray-workspace-restore-v1\":{\"journal\":0}},\"countsAfter\":{\"xray-chat-history-v1\":{\"projects\":0},\"xray-governed-work-v1\":{\"events\":0,\"packets\":0},\"xray-plan-content-v1\":{\"documents\":0,\"projectDocuments\":1},\"xray-project-materials-v1\":{\"inventories\":0},\"xray-workspace-backups-v1\":{\"packages\":2,\"summaries\":2},\"xray-workspace-restore-v"
+    },
+    {
+      "name": "the screen says the earlier restore was interrupted",
+      "ok": false,
+      "detail": "X-Ray workspace Restore project Restoring saved project records. Retry Download requested backup Download recovery copy"
+    },
+    {
+      "name": "the screen says the previous workspace was recovered",
+      "ok": false,
+      "detail": "X-Ray workspace Restore project Restoring saved project records. Retry Download requested backup Download recovery copy"
+    }
+  ],
+  "result": "FAIL",
+  "stopAfterChangedRecordWrites": 2,
+  "browserVersion": "151.0.7922.34",
+  "failure": "5 of 8 checks failed: every localStorage key (25) is byte-identical to before the restore (SHA-256 per key; none missing, none added, none changed) | the design record is byte for byte the one from before the restore | the price books record is byte for byte the one from before the restore | the screen says the earlier restore was interrupted | the screen says the previous workspace was recovered @ b11-multirecord.mjs:461:30",
+  "finishedAt": "2026-11-03T15:37:04.696Z"
+}
