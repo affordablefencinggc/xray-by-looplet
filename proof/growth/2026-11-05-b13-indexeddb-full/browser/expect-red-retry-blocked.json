@@ -1,0 +1,1214 @@
+{
+  "schema": "xray.b13.idb-full-and-modules/v1",
+  "mode": "expect-red",
+  "variant": "retry-blocked",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "startedAt": "2026-11-04T21:39:47.651Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "harness": {
+    "file": "browser/b13-idb-full.mjs",
+    "sha256": "069a09f2449d70b48a043d2aba1eef9c4c5c1c38cebf138a1c6a1f19751de5bb"
+  },
+  "source": {
+    "commit": "7e1d0872b5608dec983aefa808e81f39d9bfe990",
+    "subject": "docs(countdown): refresh after wave 61 (89 verified) # checkpoint: wave61-countdown",
+    "changes": "",
+    "changesAfterRun": ""
+  },
+  "quotaMethod": {
+    "kind": "Chrome DevTools Protocol Storage.overrideQuotaForOrigin (browser-enforced origin quota, no filler data)",
+    "origin": "http://127.0.0.1:8126",
+    "quotaBytes": 1,
+    "perProfile": {
+      "tablet-834x1112/plan": [
+        {
+          "secondsUntilEnforced": 30,
+          "probeWrite40000Bytes": {
+            "outcome": "abort",
+            "name": "QuotaExceededError",
+            "message": ""
+          }
+        }
+      ],
+      "desktop-1280x800/plan": [
+        {
+          "secondsUntilEnforced": 30,
+          "probeWrite40000Bytes": {
+            "outcome": "abort",
+            "name": "QuotaExceededError",
+            "message": ""
+          }
+        }
+      ],
+      "tablet-834x1112/photo": [
+        {
+          "secondsUntilEnforced": 30,
+          "probeWrite40000Bytes": {
+            "outcome": "abort",
+            "name": "QuotaExceededError",
+            "message": ""
+          }
+        }
+      ],
+      "desktop-1280x800/photo": [
+        {
+          "secondsUntilEnforced": 30,
+          "probeWrite40000Bytes": {
+            "outcome": "abort",
+            "name": "QuotaExceededError",
+            "message": ""
+          }
+        }
+      ],
+      "tablet-834x1112/materials": [
+        {
+          "secondsUntilEnforced": 30,
+          "probeWrite40000Bytes": {
+            "outcome": "abort",
+            "name": "QuotaExceededError",
+            "message": ""
+          }
+        }
+      ],
+      "desktop-1280x800/materials": [
+        {
+          "secondsUntilEnforced": 30,
+          "probeWrite40000Bytes": {
+            "outcome": "abort",
+            "name": "QuotaExceededError",
+            "message": ""
+          }
+        }
+      ]
+    },
+    "clearedAfterwards": true
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "plan-before-snapshot",
+          "text": "1 IndexedDB records hashed; project lists 2 drawings (one is the sample)"
+        },
+        {
+          "id": "plan-storage-full",
+          "text": "IndexedDB quota 1 byte, enforced after 30 s; a 40000-byte probe write ends: {\"outcome\":\"abort\",\"name\":\"QuotaExceededError\",\"message\":\"\"}"
+        },
+        {
+          "id": "plan-buttons",
+          "text": "buttons in the drawing notice: []"
+        },
+        {
+          "id": "plan-readiness-after-reload",
+          "text": "{\"document\":{\"state\":\"ready\",\"message\":null}}"
+        },
+        {
+          "id": "photo-before-snapshot",
+          "text": "2 IndexedDB records hashed; project lists 1 photo"
+        },
+        {
+          "id": "photo-storage-full",
+          "text": "IndexedDB quota 1 byte, enforced after 30 s; a 40000-byte probe write ends: {\"outcome\":\"abort\",\"name\":\"QuotaExceededError\",\"message\":\"\"}"
+        },
+        {
+          "id": "photo-buttons",
+          "text": "buttons in the photo alert: []"
+        },
+        {
+          "id": "photo-readiness-after-reload",
+          "text": "{\"photos\":{\"photo-24168fb3-0762-45d0-bd94-eee4f49ded37\":{\"state\":\"ready\",\"message\":null},\"photo-0a5f5a5c-c152-4109-b6d5-c3699feb013b\":{\"state\":\"ready\",\"message\":null}}}"
+        },
+        {
+          "id": "materials-before-snapshot",
+          "text": "2 IndexedDB records hashed"
+        },
+        {
+          "id": "materials-storage-full",
+          "text": "IndexedDB quota 1 byte, enforced after 30 s; a 40000-byte probe write ends: {\"outcome\":\"abort\",\"name\":\"QuotaExceededError\",\"message\":\"\"}"
+        },
+        {
+          "id": "materials-buttons",
+          "text": "buttons in the material panel alert: [\"Retry restore\"]; Save physical material present: true"
+        },
+        {
+          "id": "inventory-mounted",
+          "text": "status: \"Prepared source counts. Save inventory to keep this takeoff in the project.\"; stored source takeoff records: 0"
+        },
+        {
+          "id": "inventory-local-full",
+          "text": "localStorage filled: 15 chunks, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "inventory-buttons",
+          "text": "buttons in the alert: [\"Retry restore\"]; Save inventory enabled: false"
+        },
+        {
+          "id": "group-previous",
+          "text": "a first save was made with room: 1 stored source takeoff record, status \"Saved to this project. Available after reload.\""
+        },
+        {
+          "id": "material-previous",
+          "text": "a first save was made with room: 1 stored source takeoff record"
+        }
+      ],
+      "checks": [
+        {
+          "id": "plan-previous-data-stored",
+          "pass": true,
+          "text": "drawing A imported; 1 stored drawing record(s); half-stored before: []"
+        },
+        {
+          "id": "plan-quota-error-is-real",
+          "pass": true,
+          "text": "a probe write to IndexedDB aborts with the browser's own error: {\"outcome\":\"abort\",\"name\":\"QuotaExceededError\",\"message\":\"\"}"
+        },
+        {
+          "id": "plan-refused",
+          "pass": true,
+          "text": "choosing drawing B ends: notice"
+        },
+        {
+          "id": "plan-says-so-in-words",
+          "pass": true,
+          "text": "the drawing screen says: \"Plan source needs attention The drawing was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "plan-no-raw-exception",
+          "pass": true,
+          "text": "no exception text, empty reason or bare colon in: \"Plan source needs attention The drawing was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "plan-screen-does-not-claim-saved",
+          "pass": true,
+          "text": "drawing list after the refusal: [\"No source plan\",\"b13-plan-A-1280.svg\"]"
+        },
+        {
+          "id": "plan-previous-records-unchanged",
+          "pass": true,
+          "text": "IndexedDB after the refused drawing: every record byte for byte as before"
+        },
+        {
+          "id": "plan-nothing-half-stored",
+          "pass": true,
+          "text": "every drawing the project lists has its bytes in storage: yes"
+        },
+        {
+          "id": "plan-retry-stores-it",
+          "pass": true,
+          "text": "choosing drawing B again ends: imported; new drawing records in storage: 1; bytes SHA-256 equals the file's: true"
+        },
+        {
+          "id": "plan-previous-records-intact-after-retry",
+          "pass": true,
+          "text": "1 record(s) stored before the full period: each still present with the same SHA-256"
+        },
+        {
+          "id": "plan-nothing-half-stored-after-retry",
+          "pass": true,
+          "text": "every listed drawing has its bytes in storage: yes"
+        },
+        {
+          "id": "plan-survives-reload",
+          "pass": true,
+          "text": "after a reload the project lists No source plan, b13-plan-A-1280.svg, b13-plan-B-1280.svg; both drawings' bytes are in storage with the project's SHA-256: yes"
+        },
+        {
+          "id": "plan-reload-changed-no-record",
+          "pass": true,
+          "text": "IndexedDB across the reload: every record byte for byte as before"
+        },
+        {
+          "id": "photo-previous-data-stored",
+          "pass": true,
+          "text": "drawing A imported, photo one added; 1 stored photo record(s); half-stored before: []"
+        },
+        {
+          "id": "photo-quota-error-is-real",
+          "pass": true,
+          "text": "a probe write to IndexedDB aborts with the browser's own error: {\"outcome\":\"abort\",\"name\":\"QuotaExceededError\",\"message\":\"\"}"
+        },
+        {
+          "id": "photo-refused",
+          "pass": true,
+          "text": "adding photo two ends: alert; photo cards on screen: 1"
+        },
+        {
+          "id": "photo-says-so-in-words",
+          "pass": true,
+          "text": "the photo panel says: \"Photo evidence needs attention The photo was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "photo-no-raw-exception",
+          "pass": true,
+          "text": "no exception text, empty reason or bare colon in: \"Photo evidence needs attention The photo was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "photo-screen-does-not-claim-saved",
+          "pass": true,
+          "text": "photos the project lists: [\"b13-photo-one-1280.png\"]"
+        },
+        {
+          "id": "photo-previous-records-unchanged",
+          "pass": true,
+          "text": "IndexedDB after the refused photo: every record byte for byte as before"
+        },
+        {
+          "id": "photo-nothing-half-stored",
+          "pass": true,
+          "text": "every photo the project lists has its bytes in storage: yes"
+        },
+        {
+          "id": "photo-retry-stores-it",
+          "pass": true,
+          "text": "choosing photo two again ends: added; new photo records in storage: 1; photo bytes SHA-256 equals the file's: true"
+        },
+        {
+          "id": "photo-previous-records-intact-after-retry",
+          "pass": true,
+          "text": "1 record(s) stored before the full period: each still present with the same SHA-256"
+        },
+        {
+          "id": "photo-nothing-half-stored-after-retry",
+          "pass": true,
+          "text": "every listed photo has its bytes in storage: yes"
+        },
+        {
+          "id": "photo-survives-reload",
+          "pass": true,
+          "text": "after a reload the project lists b13-photo-one-1280.png, b13-photo-two-1280.png; their bytes are in storage with the project's SHA-256: yes"
+        },
+        {
+          "id": "photo-reload-changed-no-record",
+          "pass": true,
+          "text": "IndexedDB across the reload: every record byte for byte as before"
+        },
+        {
+          "id": "photo-cards-after-reload",
+          "pass": true,
+          "text": "photo cards on screen after the reload: 2 (the open drawing lists 2)"
+        },
+        {
+          "id": "materials-previous-data-stored",
+          "pass": true,
+          "text": "the material register was created (Register active drawing): 1 stored record(s)"
+        },
+        {
+          "id": "materials-quota-error-is-real",
+          "pass": true,
+          "text": "a probe write to IndexedDB aborts with the browser's own error: {\"outcome\":\"abort\",\"name\":\"QuotaExceededError\",\"message\":\"\"}"
+        },
+        {
+          "id": "materials-refused",
+          "pass": true,
+          "text": "saving the physical material ends: alert"
+        },
+        {
+          "id": "materials-says-so-in-words",
+          "pass": true,
+          "text": "the material panel says: \"The material inventory was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.Retry restore\""
+        },
+        {
+          "id": "materials-no-raw-exception",
+          "pass": true,
+          "text": "no exception text, empty reason or bare colon in: \"The material inventory was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.Retry restore\""
+        },
+        {
+          "id": "materials-screen-does-not-claim-saved",
+          "pass": true,
+          "text": "the panel after the refusal does not say the inventory is saved"
+        },
+        {
+          "id": "materials-previous-records-unchanged",
+          "pass": true,
+          "text": "IndexedDB after the refused material: every record byte for byte as before"
+        },
+        {
+          "id": "materials-typed-work-kept",
+          "pass": true,
+          "text": "the description typed before the refusal is still in the form: true"
+        },
+        {
+          "id": "materials-retry-stores-it",
+          "pass": false,
+          "text": "after space is freed, Save physical material pressed again (clickable: false) stores the material: false"
+        },
+        {
+          "id": "materials-previous-records-intact-after-retry",
+          "pass": true,
+          "text": "1 register record(s) stored before the full period: still present (the register itself is rewritten by the retried save)"
+        },
+        {
+          "id": "materials-survives-reload",
+          "pass": false,
+          "text": "after a reload the material register holds b13-material-1280: false"
+        },
+        {
+          "id": "materials-reload-changed-no-record",
+          "pass": true,
+          "text": "IndexedDB across the reload: every record byte for byte as before"
+        },
+        {
+          "id": "local-storage-is-full",
+          "pass": true,
+          "text": "a write that grows a record cannot fit: true"
+        },
+        {
+          "id": "inventory-says-so-in-words",
+          "pass": true,
+          "text": "beside the button: \"This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\"; in the alert: \"This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged. Retry restore\""
+        },
+        {
+          "id": "inventory-no-raw-exception",
+          "pass": true,
+          "text": "no exception text, storage key, empty reason or bare colon in: \"This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged. | This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged. Retry restore\""
+        },
+        {
+          "id": "inventory-screen-does-not-claim-saved",
+          "pass": true,
+          "text": "status after the refusal: \"This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "inventory-previous-records-unchanged",
+          "pass": true,
+          "text": "every localStorage record: every record byte for byte as before; source takeoff records stored: 0"
+        },
+        {
+          "id": "inventory-retry-stores-it",
+          "pass": false,
+          "text": "Save inventory pressed again (clickable: false); stored source takeoff records: 0; status: \"This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "inventory-survives-reload",
+          "pass": false,
+          "text": "after a reload the stored source takeoff exists (0 record) and is the last saved copy: true"
+        },
+        {
+          "id": "group-says-so-in-words",
+          "pass": true,
+          "text": "beside the button: \"This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\"; status: \"This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "group-no-raw-exception",
+          "pass": true,
+          "text": "no exception text, storage key, empty reason or bare colon in: \"This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged. | This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "group-screen-does-not-claim-saved",
+          "pass": true,
+          "text": "status after the refusal: \"This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "group-previous-records-unchanged",
+          "pass": true,
+          "text": "every localStorage record: every record byte for byte as before; the stored takeoff is the one saved before (SHA-256 c17944ed6feb vs c17944ed6feb)"
+        },
+        {
+          "id": "group-typed-work-kept",
+          "pass": true,
+          "text": "the note typed before the refusal is still in the box: b13-group-note-1280"
+        },
+        {
+          "id": "group-retry-stores-it",
+          "pass": false,
+          "text": "Save group pressed again (clickable: false); the stored takeoff holds the note: false; status: \"This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "group-survives-reload",
+          "pass": false,
+          "text": "after a reload the stored takeoff holds the note (false) and the screen shows it: \"\""
+        },
+        {
+          "id": "material-says-so-in-words",
+          "pass": true,
+          "text": "in the material form: \"This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "material-no-raw-exception",
+          "pass": true,
+          "text": "no exception text, storage key, empty reason or bare colon in: \"This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "material-screen-does-not-claim-saved",
+          "pass": true,
+          "text": "the register after the refusal does not say the material was saved; lines listed: 0"
+        },
+        {
+          "id": "material-previous-records-unchanged",
+          "pass": true,
+          "text": "every localStorage record: every record byte for byte as before; the stored takeoff is the one saved before (SHA-256 db3784a86ab0 vs db3784a86ab0)"
+        },
+        {
+          "id": "material-typed-work-kept",
+          "pass": true,
+          "text": "the description typed before the refusal is still in the form: b13-line-1280"
+        },
+        {
+          "id": "material-retry-stores-it",
+          "pass": false,
+          "text": "Save material pressed again (clickable: false); the stored takeoff holds the line: false"
+        },
+        {
+          "id": "material-survives-reload",
+          "pass": false,
+          "text": "after a reload the stored takeoff holds the line (false) and the screen lists \"\""
+        }
+      ],
+      "shots": [
+        "runs-expect-red-retry-blocked/desktop-1280x800/01-idb-plan-refused.png",
+        "runs-expect-red-retry-blocked/desktop-1280x800/05-idb-plan-retried.png",
+        "runs-expect-red-retry-blocked/desktop-1280x800/02-idb-photo-refused.png",
+        "runs-expect-red-retry-blocked/desktop-1280x800/06-idb-photo-retried.png",
+        "runs-expect-red-retry-blocked/desktop-1280x800/08-idb-photo-after-reload.png",
+        "runs-expect-red-retry-blocked/desktop-1280x800/03-idb-materials-refused.png",
+        "runs-expect-red-retry-blocked/desktop-1280x800/03b-idb-materials-typed-work-kept.png",
+        "runs-expect-red-retry-blocked/desktop-1280x800/04-idb-materials-retried.png",
+        "runs-expect-red-retry-blocked/desktop-1280x800/09-local-inventory-refused.png",
+        "runs-expect-red-retry-blocked/desktop-1280x800/10-local-group-refused.png",
+        "runs-expect-red-retry-blocked/desktop-1280x800/11-local-group-after-reload.png",
+        "runs-expect-red-retry-blocked/desktop-1280x800/12-local-material-refused.png",
+        "runs-expect-red-retry-blocked/desktop-1280x800/13-local-material-after-reload.png"
+      ],
+      "browserErrors": [],
+      "result": "FAIL"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "plan-before-snapshot",
+          "text": "1 IndexedDB records hashed; project lists 2 drawings (one is the sample)"
+        },
+        {
+          "id": "plan-storage-full",
+          "text": "IndexedDB quota 1 byte, enforced after 30 s; a 40000-byte probe write ends: {\"outcome\":\"abort\",\"name\":\"QuotaExceededError\",\"message\":\"\"}"
+        },
+        {
+          "id": "plan-buttons",
+          "text": "buttons in the drawing notice: []"
+        },
+        {
+          "id": "plan-readiness-after-reload",
+          "text": "{\"document\":{\"state\":\"ready\",\"message\":null}}"
+        },
+        {
+          "id": "photo-before-snapshot",
+          "text": "2 IndexedDB records hashed; project lists 1 photo"
+        },
+        {
+          "id": "photo-storage-full",
+          "text": "IndexedDB quota 1 byte, enforced after 30 s; a 40000-byte probe write ends: {\"outcome\":\"abort\",\"name\":\"QuotaExceededError\",\"message\":\"\"}"
+        },
+        {
+          "id": "photo-buttons",
+          "text": "buttons in the photo alert: []"
+        },
+        {
+          "id": "photo-readiness-after-reload",
+          "text": "{\"photos\":{\"photo-a06e3a86-f2f4-454f-8e59-c67960b46bf9\":{\"state\":\"ready\",\"message\":null},\"photo-74812b60-e7d1-4b7b-9e8b-82a06a4f8920\":{\"state\":\"ready\",\"message\":null}}}"
+        },
+        {
+          "id": "materials-before-snapshot",
+          "text": "2 IndexedDB records hashed"
+        },
+        {
+          "id": "materials-storage-full",
+          "text": "IndexedDB quota 1 byte, enforced after 30 s; a 40000-byte probe write ends: {\"outcome\":\"abort\",\"name\":\"QuotaExceededError\",\"message\":\"\"}"
+        },
+        {
+          "id": "materials-buttons",
+          "text": "buttons in the material panel alert: [\"Retry restore\"]; Save physical material present: true"
+        },
+        {
+          "id": "inventory-mounted",
+          "text": "status: \"Prepared source counts. Save inventory to keep this takeoff in the project.\"; stored source takeoff records: 0"
+        },
+        {
+          "id": "inventory-local-full",
+          "text": "localStorage filled: 15 chunks, writes that grow a record can still fit: false"
+        },
+        {
+          "id": "inventory-buttons",
+          "text": "buttons in the alert: [\"Retry restore\"]; Save inventory enabled: false"
+        },
+        {
+          "id": "group-previous",
+          "text": "a first save was made with room: 1 stored source takeoff record, status \"Saved to this project. Available after reload.\""
+        },
+        {
+          "id": "material-previous",
+          "text": "a first save was made with room: 1 stored source takeoff record"
+        }
+      ],
+      "checks": [
+        {
+          "id": "plan-previous-data-stored",
+          "pass": true,
+          "text": "drawing A imported; 1 stored drawing record(s); half-stored before: []"
+        },
+        {
+          "id": "plan-quota-error-is-real",
+          "pass": true,
+          "text": "a probe write to IndexedDB aborts with the browser's own error: {\"outcome\":\"abort\",\"name\":\"QuotaExceededError\",\"message\":\"\"}"
+        },
+        {
+          "id": "plan-refused",
+          "pass": true,
+          "text": "choosing drawing B ends: notice"
+        },
+        {
+          "id": "plan-says-so-in-words",
+          "pass": true,
+          "text": "the drawing screen says: \"Plan source needs attention The drawing was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "plan-no-raw-exception",
+          "pass": true,
+          "text": "no exception text, empty reason or bare colon in: \"Plan source needs attention The drawing was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "plan-screen-does-not-claim-saved",
+          "pass": true,
+          "text": "drawing list after the refusal: [\"No source plan\",\"b13-plan-A-834.svg\"]"
+        },
+        {
+          "id": "plan-previous-records-unchanged",
+          "pass": true,
+          "text": "IndexedDB after the refused drawing: every record byte for byte as before"
+        },
+        {
+          "id": "plan-nothing-half-stored",
+          "pass": true,
+          "text": "every drawing the project lists has its bytes in storage: yes"
+        },
+        {
+          "id": "plan-retry-stores-it",
+          "pass": true,
+          "text": "choosing drawing B again ends: imported; new drawing records in storage: 1; bytes SHA-256 equals the file's: true"
+        },
+        {
+          "id": "plan-previous-records-intact-after-retry",
+          "pass": true,
+          "text": "1 record(s) stored before the full period: each still present with the same SHA-256"
+        },
+        {
+          "id": "plan-nothing-half-stored-after-retry",
+          "pass": true,
+          "text": "every listed drawing has its bytes in storage: yes"
+        },
+        {
+          "id": "plan-survives-reload",
+          "pass": true,
+          "text": "after a reload the project lists No source plan, b13-plan-A-834.svg, b13-plan-B-834.svg; both drawings' bytes are in storage with the project's SHA-256: yes"
+        },
+        {
+          "id": "plan-reload-changed-no-record",
+          "pass": true,
+          "text": "IndexedDB across the reload: every record byte for byte as before"
+        },
+        {
+          "id": "photo-previous-data-stored",
+          "pass": true,
+          "text": "drawing A imported, photo one added; 1 stored photo record(s); half-stored before: []"
+        },
+        {
+          "id": "photo-quota-error-is-real",
+          "pass": true,
+          "text": "a probe write to IndexedDB aborts with the browser's own error: {\"outcome\":\"abort\",\"name\":\"QuotaExceededError\",\"message\":\"\"}"
+        },
+        {
+          "id": "photo-refused",
+          "pass": true,
+          "text": "adding photo two ends: alert; photo cards on screen: 1"
+        },
+        {
+          "id": "photo-says-so-in-words",
+          "pass": true,
+          "text": "the photo panel says: \"Photo evidence needs attention The photo was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "photo-no-raw-exception",
+          "pass": true,
+          "text": "no exception text, empty reason or bare colon in: \"Photo evidence needs attention The photo was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "photo-screen-does-not-claim-saved",
+          "pass": true,
+          "text": "photos the project lists: [\"b13-photo-one-834.png\"]"
+        },
+        {
+          "id": "photo-previous-records-unchanged",
+          "pass": true,
+          "text": "IndexedDB after the refused photo: every record byte for byte as before"
+        },
+        {
+          "id": "photo-nothing-half-stored",
+          "pass": true,
+          "text": "every photo the project lists has its bytes in storage: yes"
+        },
+        {
+          "id": "photo-retry-stores-it",
+          "pass": true,
+          "text": "choosing photo two again ends: added; new photo records in storage: 1; photo bytes SHA-256 equals the file's: true"
+        },
+        {
+          "id": "photo-previous-records-intact-after-retry",
+          "pass": true,
+          "text": "1 record(s) stored before the full period: each still present with the same SHA-256"
+        },
+        {
+          "id": "photo-nothing-half-stored-after-retry",
+          "pass": true,
+          "text": "every listed photo has its bytes in storage: yes"
+        },
+        {
+          "id": "photo-survives-reload",
+          "pass": true,
+          "text": "after a reload the project lists b13-photo-one-834.png, b13-photo-two-834.png; their bytes are in storage with the project's SHA-256: yes"
+        },
+        {
+          "id": "photo-reload-changed-no-record",
+          "pass": true,
+          "text": "IndexedDB across the reload: every record byte for byte as before"
+        },
+        {
+          "id": "photo-cards-after-reload",
+          "pass": true,
+          "text": "photo cards on screen after the reload: 2 (the open drawing lists 2)"
+        },
+        {
+          "id": "materials-previous-data-stored",
+          "pass": true,
+          "text": "the material register was created (Register active drawing): 1 stored record(s)"
+        },
+        {
+          "id": "materials-quota-error-is-real",
+          "pass": true,
+          "text": "a probe write to IndexedDB aborts with the browser's own error: {\"outcome\":\"abort\",\"name\":\"QuotaExceededError\",\"message\":\"\"}"
+        },
+        {
+          "id": "materials-refused",
+          "pass": true,
+          "text": "saving the physical material ends: alert"
+        },
+        {
+          "id": "materials-says-so-in-words",
+          "pass": true,
+          "text": "the material panel says: \"The material inventory was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.Retry restore\""
+        },
+        {
+          "id": "materials-no-raw-exception",
+          "pass": true,
+          "text": "no exception text, empty reason or bare colon in: \"The material inventory was not saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.Retry restore\""
+        },
+        {
+          "id": "materials-screen-does-not-claim-saved",
+          "pass": true,
+          "text": "the panel after the refusal does not say the inventory is saved"
+        },
+        {
+          "id": "materials-previous-records-unchanged",
+          "pass": true,
+          "text": "IndexedDB after the refused material: every record byte for byte as before"
+        },
+        {
+          "id": "materials-typed-work-kept",
+          "pass": true,
+          "text": "the description typed before the refusal is still in the form: true"
+        },
+        {
+          "id": "materials-retry-stores-it",
+          "pass": false,
+          "text": "after space is freed, Save physical material pressed again (clickable: false) stores the material: false"
+        },
+        {
+          "id": "materials-previous-records-intact-after-retry",
+          "pass": true,
+          "text": "1 register record(s) stored before the full period: still present (the register itself is rewritten by the retried save)"
+        },
+        {
+          "id": "materials-survives-reload",
+          "pass": false,
+          "text": "after a reload the material register holds b13-material-834: false"
+        },
+        {
+          "id": "materials-reload-changed-no-record",
+          "pass": true,
+          "text": "IndexedDB across the reload: every record byte for byte as before"
+        },
+        {
+          "id": "local-storage-is-full",
+          "pass": true,
+          "text": "a write that grows a record cannot fit: true"
+        },
+        {
+          "id": "inventory-says-so-in-words",
+          "pass": true,
+          "text": "beside the button: \"This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\"; in the alert: \"This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged. Retry restore\""
+        },
+        {
+          "id": "inventory-no-raw-exception",
+          "pass": true,
+          "text": "no exception text, storage key, empty reason or bare colon in: \"This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged. | This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged. Retry restore\""
+        },
+        {
+          "id": "inventory-screen-does-not-claim-saved",
+          "pass": true,
+          "text": "status after the refusal: \"This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "inventory-previous-records-unchanged",
+          "pass": true,
+          "text": "every localStorage record: every record byte for byte as before; source takeoff records stored: 0"
+        },
+        {
+          "id": "inventory-retry-stores-it",
+          "pass": false,
+          "text": "Save inventory pressed again (clickable: false); stored source takeoff records: 0; status: \"This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "inventory-survives-reload",
+          "pass": false,
+          "text": "after a reload the stored source takeoff exists (0 record) and is the last saved copy: true"
+        },
+        {
+          "id": "group-says-so-in-words",
+          "pass": true,
+          "text": "beside the button: \"This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\"; status: \"This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "group-no-raw-exception",
+          "pass": true,
+          "text": "no exception text, storage key, empty reason or bare colon in: \"This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged. | This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "group-screen-does-not-claim-saved",
+          "pass": true,
+          "text": "status after the refusal: \"This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "group-previous-records-unchanged",
+          "pass": true,
+          "text": "every localStorage record: every record byte for byte as before; the stored takeoff is the one saved before (SHA-256 c9204d0cf67c vs c9204d0cf67c)"
+        },
+        {
+          "id": "group-typed-work-kept",
+          "pass": true,
+          "text": "the note typed before the refusal is still in the box: b13-group-note-834"
+        },
+        {
+          "id": "group-retry-stores-it",
+          "pass": false,
+          "text": "Save group pressed again (clickable: false); the stored takeoff holds the note: false; status: \"This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "group-survives-reload",
+          "pass": false,
+          "text": "after a reload the stored takeoff holds the note (false) and the screen shows it: \"\""
+        },
+        {
+          "id": "material-says-so-in-words",
+          "pass": true,
+          "text": "in the material form: \"This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "material-no-raw-exception",
+          "pass": true,
+          "text": "no exception text, storage key, empty reason or bare colon in: \"This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged.\""
+        },
+        {
+          "id": "material-screen-does-not-claim-saved",
+          "pass": true,
+          "text": "the register after the refusal does not say the material was saved; lines listed: 0"
+        },
+        {
+          "id": "material-previous-records-unchanged",
+          "pass": true,
+          "text": "every localStorage record: every record byte for byte as before; the stored takeoff is the one saved before (SHA-256 ae44487e8e3b vs ae44487e8e3b)"
+        },
+        {
+          "id": "material-typed-work-kept",
+          "pass": true,
+          "text": "the description typed before the refusal is still in the form: b13-line-834"
+        },
+        {
+          "id": "material-retry-stores-it",
+          "pass": false,
+          "text": "Save material pressed again (clickable: false); the stored takeoff holds the line: false"
+        },
+        {
+          "id": "material-survives-reload",
+          "pass": false,
+          "text": "after a reload the stored takeoff holds the line (false) and the screen lists \"\""
+        }
+      ],
+      "shots": [
+        "runs-expect-red-retry-blocked/tablet-834x1112/01-idb-plan-refused.png",
+        "runs-expect-red-retry-blocked/tablet-834x1112/05-idb-plan-retried.png",
+        "runs-expect-red-retry-blocked/tablet-834x1112/02-idb-photo-refused.png",
+        "runs-expect-red-retry-blocked/tablet-834x1112/06-idb-photo-retried.png",
+        "runs-expect-red-retry-blocked/tablet-834x1112/08-idb-photo-after-reload.png",
+        "runs-expect-red-retry-blocked/tablet-834x1112/03-idb-materials-refused.png",
+        "runs-expect-red-retry-blocked/tablet-834x1112/03b-idb-materials-typed-work-kept.png",
+        "runs-expect-red-retry-blocked/tablet-834x1112/04-idb-materials-retried.png",
+        "runs-expect-red-retry-blocked/tablet-834x1112/09-local-inventory-refused.png",
+        "runs-expect-red-retry-blocked/tablet-834x1112/10-local-group-refused.png",
+        "runs-expect-red-retry-blocked/tablet-834x1112/11-local-group-after-reload.png",
+        "runs-expect-red-retry-blocked/tablet-834x1112/12-local-material-refused.png",
+        "runs-expect-red-retry-blocked/tablet-834x1112/13-local-material-after-reload.png"
+      ],
+      "browserErrors": [],
+      "result": "FAIL"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "IndexedDB full: the second drawing is refused in words, the first is untouched",
+      "file": "runs-expect-red-retry-blocked/tablet-834x1112/01-idb-plan-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 74640,
+      "sha256": "985105fc9e7538853c9accadd363d74f1cdacbff70bbe0cf8f117dad77f92942"
+    },
+    {
+      "kind": "IndexedDB full: the second drawing is refused in words, the first is untouched",
+      "file": "runs-expect-red-retry-blocked/desktop-1280x800/01-idb-plan-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 75384,
+      "sha256": "e4d530426f91e88eae69d45157650502e7f48a560b885463d202600c6095aa3f"
+    },
+    {
+      "kind": "space freed: drawing B chosen again is imported (SHA-256 shown is the file's)",
+      "file": "runs-expect-red-retry-blocked/tablet-834x1112/05-idb-plan-retried.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 70314,
+      "sha256": "c32b9106e01d8ba6ffe5bd26c2b1121345a86b4ecd8b8c6b545e04d92bddf6db"
+    },
+    {
+      "kind": "space freed: drawing B chosen again is imported (SHA-256 shown is the file's)",
+      "file": "runs-expect-red-retry-blocked/desktop-1280x800/05-idb-plan-retried.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 64724,
+      "sha256": "34d5448827480435438c992362e5ebf06b042cd1017fbbb625baa2a9be162480"
+    },
+    {
+      "kind": "IndexedDB full: the second photo is refused in words, photo one is untouched",
+      "file": "runs-expect-red-retry-blocked/tablet-834x1112/02-idb-photo-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 177096,
+      "sha256": "55dff6752ed85ce02fce42836d6cb2e017c27dc46e1b2993b79df88c76b27665"
+    },
+    {
+      "kind": "IndexedDB full: the second photo is refused in words, photo one is untouched",
+      "file": "runs-expect-red-retry-blocked/desktop-1280x800/02-idb-photo-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 208811,
+      "sha256": "057ee51f6f85694bdad2349c0472c6c554837ff93934f54fe5d415d8e7e40007"
+    },
+    {
+      "kind": "space freed: photo two chosen again is stored next to photo one",
+      "file": "runs-expect-red-retry-blocked/tablet-834x1112/06-idb-photo-retried.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 310436,
+      "sha256": "1eb3971c323e1d4184d3659e6fbc9d434174eaec1e912762ca4fdaf46fc477b5"
+    },
+    {
+      "kind": "space freed: photo two chosen again is stored next to photo one",
+      "file": "runs-expect-red-retry-blocked/desktop-1280x800/06-idb-photo-retried.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 265869,
+      "sha256": "4c5d696ae58af9bd7bfd9a59e8bb528b1086ab6c718d20e00b97480280d74909"
+    },
+    {
+      "kind": "after a reload the photos are listed and stored",
+      "file": "runs-expect-red-retry-blocked/tablet-834x1112/08-idb-photo-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 310401,
+      "sha256": "46b5ca9144996aaac48192415a50d6c2470814d8a0272695502756eb9d813312"
+    },
+    {
+      "kind": "after a reload the photos are listed and stored",
+      "file": "runs-expect-red-retry-blocked/desktop-1280x800/08-idb-photo-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 265870,
+      "sha256": "76a23febdde2b912549af5b98552f008cfee8ec59b680a1737a6600412af4fca"
+    },
+    {
+      "kind": "IndexedDB full: the material register save is refused in words",
+      "file": "runs-expect-red-retry-blocked/tablet-834x1112/03-idb-materials-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 94443,
+      "sha256": "23eb5d49e11db25a70efc44cbd03dd1a6a627441beb36a0b17f85e637e9549bc"
+    },
+    {
+      "kind": "IndexedDB full: the material typed before the refusal is still in the form, ready to be saved again",
+      "file": "runs-expect-red-retry-blocked/tablet-834x1112/03b-idb-materials-typed-work-kept.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 79436,
+      "sha256": "380d0fe9b24c482c44a4f5d6f780c59024b2d1968cd61f08a4fe7580d23dadf5"
+    },
+    {
+      "kind": "IndexedDB full: the material register save is refused in words",
+      "file": "runs-expect-red-retry-blocked/desktop-1280x800/03-idb-materials-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 105147,
+      "sha256": "adf2972041b44671b773b5b91d5712d460ac2e3836a4772de59d7fedb7d4dc4c"
+    },
+    {
+      "kind": "IndexedDB full: the material typed before the refusal is still in the form, ready to be saved again",
+      "file": "runs-expect-red-retry-blocked/desktop-1280x800/03b-idb-materials-typed-work-kept.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 89321,
+      "sha256": "f7c41a0f3afaf279ef15315c226886af82efd6ca12f67f3bde401880a5253576"
+    },
+    {
+      "kind": "space freed: the same material saved with the same button",
+      "file": "runs-expect-red-retry-blocked/tablet-834x1112/04-idb-materials-retried.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 79436,
+      "sha256": "380d0fe9b24c482c44a4f5d6f780c59024b2d1968cd61f08a4fe7580d23dadf5"
+    },
+    {
+      "kind": "space freed: the same material saved with the same button",
+      "file": "runs-expect-red-retry-blocked/desktop-1280x800/04-idb-materials-retried.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 89321,
+      "sha256": "f7c41a0f3afaf279ef15315c226886af82efd6ca12f67f3bde401880a5253576"
+    },
+    {
+      "kind": "localStorage full: Save inventory is refused in words, nothing is stored",
+      "file": "runs-expect-red-retry-blocked/tablet-834x1112/09-local-inventory-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 109552,
+      "sha256": "ad1bdb6e82c69559c5ee53e27d54b4538695cd86bc27f5ef1c6fc6c0149656f1"
+    },
+    {
+      "kind": "localStorage full: Save inventory is refused in words, nothing is stored",
+      "file": "runs-expect-red-retry-blocked/desktop-1280x800/09-local-inventory-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 101427,
+      "sha256": "99594f31ee310b401b5dd872de0a4af6a0a81c831ab317f0c7298b4c83e357ec"
+    },
+    {
+      "kind": "localStorage full: Save group is refused in words, the stored takeoff is untouched, the typed note is kept",
+      "file": "runs-expect-red-retry-blocked/tablet-834x1112/10-local-group-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 86616,
+      "sha256": "f36eec2d7bb6ccebdc214ab5202687f46c2f118f971c93d48a5cbbc9b3b17fdb"
+    },
+    {
+      "kind": "localStorage full: Save group is refused in words, the stored takeoff is untouched, the typed note is kept",
+      "file": "runs-expect-red-retry-blocked/desktop-1280x800/10-local-group-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 85292,
+      "sha256": "31023d987e1978f8802286ad51332a5f552c6f36e09ebffde1b35f91b8872833"
+    },
+    {
+      "kind": "after a reload the saved group note is back in the box",
+      "file": "runs-expect-red-retry-blocked/tablet-834x1112/11-local-group-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 90695,
+      "sha256": "05d4c9e2c38034fb2386cb2c81200226c61d70d5d7a1a8fb2d8f0a1a6bfb5433"
+    },
+    {
+      "kind": "after a reload the saved group note is back in the box",
+      "file": "runs-expect-red-retry-blocked/desktop-1280x800/11-local-group-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 114644,
+      "sha256": "37ede3f1bfe56a16635f48a6367500aa436db928809f803b5ef16bf515a6bc1d"
+    },
+    {
+      "kind": "localStorage full: Save material is refused in words, the stored takeoff is untouched, the typed line is kept",
+      "file": "runs-expect-red-retry-blocked/tablet-834x1112/12-local-material-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 97923,
+      "sha256": "4793797b68bf82c1edc0531aeac25869d3211f61b96c7e2c1e9350c38ef7ee36"
+    },
+    {
+      "kind": "localStorage full: Save material is refused in words, the stored takeoff is untouched, the typed line is kept",
+      "file": "runs-expect-red-retry-blocked/desktop-1280x800/12-local-material-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 84850,
+      "sha256": "eba9c1dd8c42b676854953070580dd874e6b390b000c1503678bab6dd8a8bf2d"
+    },
+    {
+      "kind": "after a reload the saved material line is listed",
+      "file": "runs-expect-red-retry-blocked/tablet-834x1112/13-local-material-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 110590,
+      "sha256": "92ddd55360bf5ea6ed84fec6023751e90e2d3f266360ff61ef1720c3594dc078"
+    },
+    {
+      "kind": "after a reload the saved material line is listed",
+      "file": "runs-expect-red-retry-blocked/desktop-1280x800/13-local-material-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 98149,
+      "sha256": "a6abc2b1d54d63d88f3350793c6d92e523c78499e7e33ffdfade4902a4076f3a"
+    }
+  ],
+  "browserErrors": [],
+  "result": "EXPECTED-RED-CONFIRMED",
+  "break": {
+    "variant": "retry-blocked",
+    "what": "src/studio/construction/altitudeTakeoff.ts and projectMaterialsPersistence.ts: a refused save leaves the module blocked",
+    "edits": [
+      {
+        "file": "src/studio/construction/altitudeTakeoff.ts",
+        "replaced": "    return { ...session, error: `Takeoff was not saved: ${e instanceof Error ? e.message : String(e)}` };",
+        "with": "    return { ...session, blocked: (globalThis.B13_BREAK = true), error: `Takeoff was not saved: ${e instanceof Error ? e.message : String(e)}` };"
+      },
+      {
+        "file": "src/studio/projectMaterialsPersistence.ts",
+        "replaced": "      blocked: session.blocked || conflict,",
+        "with": "      blocked: (globalThis.B13_BREAK = true),"
+      }
+    ],
+    "diffWhileBroken": "src/studio/construction/altitudeTakeoff.ts | 2 +-\n src/studio/projectMaterialsPersistence.ts  | 2 +-\n 2 files changed, 2 insertions(+), 2 deletions(-)",
+    "servedBroken": true,
+    "restore": [
+      {
+        "file": "src/studio/construction/altitudeTakeoff.ts",
+        "sha256Before": "b11873e321736a193c34d26565f2b39e799c7d0464945ce0ead82bdd07f004e3",
+        "sha256After": "b11873e321736a193c34d26565f2b39e799c7d0464945ce0ead82bdd07f004e3",
+        "restored": true
+      },
+      {
+        "file": "src/studio/projectMaterialsPersistence.ts",
+        "sha256Before": "9d3a4e96908af9f15a5cd29788e7ee55d861f4b30af7a0c57cb909109451a0ae",
+        "sha256After": "9d3a4e96908af9f15a5cd29788e7ee55d861f4b30af7a0c57cb909109451a0ae",
+        "restored": true
+      }
+    ],
+    "servedRestored": true,
+    "diffAfterRestore": ""
+  },
+  "finishedAt": "2026-11-04T21:43:12.564Z",
+  "expectedRed": [
+    "group-retry-stores-it",
+    "group-survives-reload",
+    "inventory-retry-stores-it",
+    "inventory-survives-reload",
+    "material-retry-stores-it",
+    "material-survives-reload",
+    "materials-retry-stores-it",
+    "materials-survives-reload"
+  ],
+  "verdicts": [
+    {
+      "run": "desktop-1280x800",
+      "failed": [
+        "group-retry-stores-it",
+        "group-survives-reload",
+        "inventory-retry-stores-it",
+        "inventory-survives-reload",
+        "material-retry-stores-it",
+        "material-survives-reload",
+        "materials-retry-stores-it",
+        "materials-survives-reload"
+      ],
+      "missed": [],
+      "unexpected": []
+    },
+    {
+      "run": "tablet-834x1112",
+      "failed": [
+        "group-retry-stores-it",
+        "group-survives-reload",
+        "inventory-retry-stores-it",
+        "inventory-survives-reload",
+        "material-retry-stores-it",
+        "material-survives-reload",
+        "materials-retry-stores-it",
+        "materials-survives-reload"
+      ],
+      "missed": [],
+      "unexpected": []
+    }
+  ]
+}
