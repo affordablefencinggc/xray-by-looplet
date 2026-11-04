@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import type { ArchitectProject } from "./model";
-import { addOffsetWall, addParameter, addRectangleRoom, constraintOn, deleteParameter, describeConstraint, parameterNamed, parameterUse, removeConstraint, setParameter } from "./parameters.ts";
+import { addOffsetWall, addParameter, addRectangleRoom, addWallLength, constraintOn, constraintParams, deleteParameter, describeConstraint, parameterNamed, parameterUse, removeConstraint, setParameter } from "./parameters.ts";
 import "./parametersSection.css";
 
 const typed = (text: string) => (text.trim() === "" ? Number.NaN : Number(text));
@@ -35,6 +35,10 @@ export function ParametersSection({ project, selection, levelId, onChange, onSel
   const [name, setName] = useState(""), [value, setValue] = useState("");
   const [cornerX, setCornerX] = useState("0"), [cornerY, setCornerY] = useState("0"), [widthName, setWidthName] = useState("Width"), [widthValue, setWidthValue] = useState("4000"), [depthName, setDepthName] = useState("Depth"), [depthValue, setDepthValue] = useState("3000");
   const [gapName, setGapName] = useState("Gap"), [gapValue, setGapValue] = useState("1000"), [side, setSide] = useState<"left" | "right">("left");
+  // C-11: the length of the selected wall as it is now, offered as the value of a new length parameter.
+  const [lengthName, setLengthName] = useState("Length"), [lengthValue, setLengthValue] = useState("");
+  const wallLengthNow = wall ? Math.hypot(wall.b[0] - wall.a[0], wall.b[1] - wall.a[1]) : 0;
+  useEffect(() => setLengthValue(wall ? shown(wallLengthNow) : ""), [wall?.id, wallLengthNow]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => setMessage(null), [selection.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
   if (part === "object" && !driver) return null;
 
@@ -47,13 +51,15 @@ export function ParametersSection({ project, selection, levelId, onChange, onSel
   const shownMessage = message && message.revision === project.revision ? message : null;
   const alert = shownMessage && <p role="alert" id={alertId} className="arch-parameters-message">{shownMessage.text}{shownMessage.field ? " What you typed is still in the box." : ""}</p>;
   const valueRow = (name: string, value: number) => <ValueRow key={name} label={name} value={value} revision={project.revision} refusalId={shownMessage?.field === name ? alertId : undefined} onTake={(v) => run(() => setParameter(project, name, v), undefined, name)} />;
-  const usedBy = driver ? [...(driver.kind === "rectangle" ? [driver.widthParam, driver.depthParam] : [driver.distanceParam])] : [];
+  const usedBy = driver ? constraintParams(driver) : [];
 
   if (part === "object")
     return (
       <section className="arch-parameters arch-parameters-driven" aria-label="Driven wall" data-testid="driven-wall">
         {alert}
-        <p>This wall is driven by {describeConstraint(driver!)}. Its ends follow the parameters: change them here, or remove the constraint to edit the wall freely.</p>
+        {driver!.kind === "wallLength"
+          ? <p>This wall's length is driven by {describeConstraint(driver!)}. You can still move or turn the wall; change the parameter here to lengthen or shorten it, or remove the constraint to edit the wall freely.</p>
+          : <p>This wall is driven by {describeConstraint(driver!)}. Its ends follow the parameters: change them here, or remove the constraint to edit the wall freely.</p>}
         {usedBy.map((n) => { const param = parameterNamed(project, n); return param ? valueRow(n, param.value) : null; })}
         <button type="button" disabled={disabled} onClick={() => run(() => removeConstraint(project, driver!.id))}>Remove constraint</button>
       </section>
@@ -63,7 +69,7 @@ export function ParametersSection({ project, selection, levelId, onChange, onSel
     <details className="arch-parameters" data-testid="parameters-panel" open={open} onToggle={(event) => setOpen((event.currentTarget as HTMLDetailsElement).open)}>
       <summary>Parameters · {parameters.length} {parameters.length === 1 ? "parameter" : "parameters"} · {constraints.length} {constraints.length === 1 ? "constraint" : "constraints"}</summary>
       {alert}
-      <p>A parameter is a named dimension in millimetres. A rectangle room and an offset wall can be driven by parameters: change one and the walls follow. Slabs, roofs, room tags, drawn shapes and dimensions are not driven.</p>
+      <p>A parameter is a named dimension in millimetres. A rectangle room, an offset wall and the length of a wall can be driven by parameters: change one and the walls follow. Slabs, roofs, room tags, drawn shapes and dimensions are not driven.</p>
       {parameters.map((p) => (
         <div key={p.id} className="arch-parameters-row" data-testid="parameter-row">
           {valueRow(p.name, p.value)}
@@ -94,6 +100,14 @@ export function ParametersSection({ project, selection, levelId, onChange, onSel
           <label className="arch-field">Distance mm (new parameter)<input value={gapValue} inputMode="decimal" aria-label="Offset distance mm" disabled={disabled} onChange={(event) => setGapValue(event.target.value)} /></label>
           <label className="arch-field">Side, looking from the wall's start to its end<select value={side} aria-label="Offset side" disabled={disabled} onChange={(event) => setSide(event.target.value as "left" | "right")}><option value="left">Left</option><option value="right">Right</option></select></label>
           <button type="submit" disabled={disabled}>Make offset wall</button>
+        </form>
+      )}
+      {wall && !driver && (
+        <form className="arch-parameters-length" onSubmit={(event) => { event.preventDefault(); run(() => addWallLength(project, { wallId: wall.id, lengthName, length: typed(lengthValue) }).project); }}>
+          <h3>Drive the length of {wall.name}</h3>
+          <label className="arch-field">Length parameter<input value={lengthName} aria-label="Wall length parameter" disabled={disabled} onChange={(event) => setLengthName(event.target.value)} /></label>
+          <label className="arch-field">Length mm (new parameter)<input value={lengthValue} inputMode="decimal" aria-label="Wall length mm" disabled={disabled} onChange={(event) => setLengthValue(event.target.value)} /></label>
+          <button type="submit" disabled={disabled}>Drive this wall's length</button>
         </form>
       )}
       {constraints.length > 0 && (
