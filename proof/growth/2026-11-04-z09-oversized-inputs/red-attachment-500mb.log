@@ -1,0 +1,21 @@
+[9s] desktop-1280x800 xlsx-bomb-limit accepted (choose-sheet: ) 176 ms
+[10s] desktop-1280x800 xlsx-bomb-limit-plus-one refused (idle: Workbook expands beyond the 20 MB reading limit. Export only the suppl) 146 ms
+[12s] desktop-1280x800 xlsx-bomb-64mib refused (idle: Workbook expands beyond the 20 MB reading limit. Export only the suppl) 127 ms
+[13s] desktop-1280x800 xlsx-bomb-lying-directory refused (idle: Workbook expands beyond the 20 MB reading limit. Export only the suppl) 132 ms
+[15s] desktop-1280x800 xlsx-size-limit accepted (choose-sheet: ) 145 ms
+[16s] desktop-1280x800 xlsx-size-limit-plus-one refused (idle: Choose a non-empty CSV or XLSX file up to 2 MB.) 131 ms
+[27s] desktop-1280x800 design backup (over: alert "Design backup exceeds 8 MB.", at-limit review true)
+  CHECK FAILED [desktop-1280x800] assistant-boundary-limit-plus-one-throws: {"limit":4294967296,"atLimit":"accepted","plusOne":"accepted","empty":"Each file must be non-empty and no larger than 500 MB.","wrongKind":"Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files."}
+  CHECK FAILED [desktop-1280x800] assistant-over-limit-words: {"says":"Saving Z09-oversized-attachment.txt - 48%"}
+  CHECK FAILED [desktop-1280x800] assistant-over-limit-nothing-stored: {"before":1,"after":2,"settledMessage":"Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files."}
+[66s] tablet-834x1112 xlsx-bomb-limit accepted (choose-sheet: ) 184 ms
+[67s] tablet-834x1112 xlsx-bomb-limit-plus-one refused (idle: Workbook expands beyond the 20 MB reading limit. Export only the suppl) 205 ms
+[69s] tablet-834x1112 xlsx-bomb-64mib refused (idle: Workbook expands beyond the 20 MB reading limit. Export only the suppl) 188 ms
+[70s] tablet-834x1112 xlsx-bomb-lying-directory refused (idle: Workbook expands beyond the 20 MB reading limit. Export only the suppl) 220 ms
+[71s] tablet-834x1112 xlsx-size-limit accepted (choose-sheet: ) 215 ms
+[72s] tablet-834x1112 xlsx-size-limit-plus-one refused (idle: Choose a non-empty CSV or XLSX file up to 2 MB.) 182 ms
+[83s] tablet-834x1112 design backup (over: alert "Design backup exceeds 8 MB.", at-limit review true)
+  CHECK FAILED [tablet-834x1112] assistant-boundary-limit-plus-one-throws: {"limit":4294967296,"atLimit":"accepted","plusOne":"accepted","empty":"Each file must be non-empty and no larger than 500 MB.","wrongKind":"Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files."}
+  CHECK FAILED [tablet-834x1112] assistant-over-limit-words: {"says":"Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files."}
+  CHECK FAILED [tablet-834x1112] assistant-over-limit-nothing-stored: {"before":1,"after":2,"settledMessage":"Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files."}
+Z-09 red (attachment-500mb) AS EXPECTED: failed ["assistant-boundary-limit-plus-one-throws","assistant-over-limit-nothing-stored","assistant-over-limit-words"]; expected ["assistant-boundary-limit-plus-one-throws","assistant-over-limit-nothing-stored","assistant-over-limit-words"]; source restored byte for byte: true

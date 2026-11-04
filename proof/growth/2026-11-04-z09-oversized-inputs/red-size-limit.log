@@ -1,0 +1,19 @@
+[10s] desktop-1280x800 xlsx-bomb-limit accepted (choose-sheet: ) 124 ms
+[11s] desktop-1280x800 xlsx-bomb-limit-plus-one refused (idle: Workbook expands beyond the 20 MB reading limit. Export only the suppl) 127 ms
+[12s] desktop-1280x800 xlsx-bomb-64mib refused (idle: Workbook expands beyond the 20 MB reading limit. Export only the suppl) 128 ms
+[13s] desktop-1280x800 xlsx-bomb-lying-directory refused (idle: Workbook expands beyond the 20 MB reading limit. Export only the suppl) 126 ms
+[15s] desktop-1280x800 xlsx-size-limit accepted (choose-sheet: ) 156 ms
+  CHECK FAILED [desktop-1280x800] xlsx-size-limit-plus-one-refused: {"state":"choose-sheet","notice":"","fileShown":true}
+  CHECK FAILED [desktop-1280x800] xlsx-size-limit-plus-one-words: {"says":"","expected":"Choose a non-empty CSV or XLSX file up to 2 MB."}
+[16s] desktop-1280x800 xlsx-size-limit-plus-one refused (choose-sheet: ) 109 ms
+[27s] desktop-1280x800 design backup (over: alert "Design backup exceeds 8 MB.", at-limit review true)
+[45s] tablet-834x1112 xlsx-bomb-limit accepted (choose-sheet: ) 125 ms
+[46s] tablet-834x1112 xlsx-bomb-limit-plus-one refused (idle: Workbook expands beyond the 20 MB reading limit. Export only the suppl) 158 ms
+[47s] tablet-834x1112 xlsx-bomb-64mib refused (idle: Workbook expands beyond the 20 MB reading limit. Export only the suppl) 135 ms
+[48s] tablet-834x1112 xlsx-bomb-lying-directory refused (idle: Workbook expands beyond the 20 MB reading limit. Export only the suppl) 200 ms
+[49s] tablet-834x1112 xlsx-size-limit accepted (choose-sheet: ) 136 ms
+  CHECK FAILED [tablet-834x1112] xlsx-size-limit-plus-one-refused: {"state":"choose-sheet","notice":"","fileShown":true}
+  CHECK FAILED [tablet-834x1112] xlsx-size-limit-plus-one-words: {"says":"","expected":"Choose a non-empty CSV or XLSX file up to 2 MB."}
+[51s] tablet-834x1112 xlsx-size-limit-plus-one refused (choose-sheet: ) 171 ms
+[62s] tablet-834x1112 design backup (over: alert "Design backup exceeds 8 MB.", at-limit review true)
+Z-09 red (size-limit) AS EXPECTED: failed ["xlsx-size-limit-plus-one-refused","xlsx-size-limit-plus-one-words"]; expected ["xlsx-size-limit-plus-one-refused","xlsx-size-limit-plus-one-words"]; source restored byte for byte: true
