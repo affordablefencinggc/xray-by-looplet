@@ -1,0 +1,211 @@
+{
+  "viewport": "desktop-1280x800",
+  "file": "runs-green/desktop-1280x800/architect-design-i01.dxf",
+  "bytes": 36620,
+  "untouched": {
+    "status": 0,
+    "passed": 42,
+    "failed": []
+  },
+  "tampered": [
+    {
+      "tamper": "the hidden layer is written not frozen",
+      "expectedFailing": [
+        "state-Existing"
+      ],
+      "readerStatus": 1,
+      "failed": [
+        "state-Existing"
+      ],
+      "caught": true
+    },
+    {
+      "tamper": "the locked layer is written not locked",
+      "expectedFailing": [
+        "state-Proposed"
+      ],
+      "readerStatus": 1,
+      "failed": [
+        "state-Proposed"
+      ],
+      "caught": true
+    },
+    {
+      "tamper": "the file declares inches instead of millimetres",
+      "expectedFailing": [
+        "units"
+      ],
+      "readerStatus": 1,
+      "failed": [
+        "units",
+        "polyline-vertices",
+        "spline-points",
+        "spline-tolerance",
+        "circle-geometry",
+        "lines",
+        "arc-centre-radius",
+        "arc-ends",
+        "arc-bulge",
+        "text-place-0",
+        "text-place-1",
+        "insert-one-0",
+        "insert-one-1"
+      ],
+      "caught": true
+    },
+    {
+      "tamper": "the hidden layer's entities are moved onto General",
+      "expectedFailing": [
+        "count-Existing",
+        "polyline-one",
+        "count-General"
+      ],
+      "readerStatus": 1,
+      "failed": [
+        "count-Existing",
+        "count-General",
+        "polyline-one",
+        "text-one-0"
+      ],
+      "caught": true
+    },
+    {
+      "tamper": "the polyline's first vertex is 0.1 mm east",
+      "expectedFailing": [
+        "polyline-vertices"
+      ],
+      "readerStatus": 1,
+      "failed": [
+        "polyline-vertices"
+      ],
+      "caught": true
+    },
+    {
+      "tamper": "the polyline is written open",
+      "expectedFailing": [
+        "polyline-closed"
+      ],
+      "readerStatus": 1,
+      "failed": [
+        "polyline-closed"
+      ],
+      "caught": true
+    },
+    {
+      "tamper": "the spline's first control point is a millimetre east",
+      "expectedFailing": [
+        "spline-points"
+      ],
+      "readerStatus": 1,
+      "failed": [
+        "spline-points"
+      ],
+      "caught": true
+    },
+    {
+      "tamper": "the spline's tolerance is written as 0.5",
+      "expectedFailing": [
+        "spline-tolerance"
+      ],
+      "readerStatus": 1,
+      "failed": [
+        "spline-tolerance"
+      ],
+      "caught": true
+    },
+    {
+      "tamper": "the circle's radius is a millimetre more",
+      "expectedFailing": [
+        "circle-geometry"
+      ],
+      "readerStatus": 1,
+      "failed": [
+        "circle-geometry"
+      ],
+      "caught": true
+    },
+    {
+      "tamper": "the arc's end angle is a degree more",
+      "expectedFailing": [
+        "arc-ends"
+      ],
+      "readerStatus": 1,
+      "failed": [
+        "arc-ends",
+        "arc-bulge",
+        "arc-meets-lines"
+      ],
+      "caught": true
+    },
+    {
+      "tamper": "the first line's far end is 0.1 mm out",
+      "expectedFailing": [
+        "lines"
+      ],
+      "readerStatus": 1,
+      "failed": [
+        "lines",
+        "arc-meets-lines"
+      ],
+      "caught": true
+    },
+    {
+      "tamper": "the note on the hidden layer reads EXISTING WALM",
+      "expectedFailing": [
+        "text-one-0"
+      ],
+      "readerStatus": 1,
+      "failed": [
+        "text-one-0"
+      ],
+      "caught": true
+    },
+    {
+      "tamper": "the note on the locked layer is a millimetre east",
+      "expectedFailing": [
+        "text-place-1"
+      ],
+      "readerStatus": 1,
+      "failed": [
+        "text-place-1"
+      ],
+      "caught": true
+    },
+    {
+      "tamper": "an attribute value A-7 is written A-8",
+      "expectedFailing": [
+        "insert-attrib-0"
+      ],
+      "readerStatus": 1,
+      "failed": [
+        "insert-attrib-0"
+      ],
+      "caught": true
+    },
+    {
+      "tamper": "the turned INSERT is scaled 3 instead of 2",
+      "expectedFailing": [
+        "insert-attrib-1",
+        "insert-placed-1"
+      ],
+      "readerStatus": 1,
+      "failed": [
+        "insert-attrib-1",
+        "insert-placed-1"
+      ],
+      "caught": true
+    },
+    {
+      "tamper": "the turned INSERT's turn is a degree more",
+      "expectedFailing": [
+        "insert-placed-1"
+      ],
+      "readerStatus": 1,
+      "failed": [
+        "insert-placed-1"
+      ],
+      "caught": true
+    }
+  ],
+  "result": "PASS"
+}

@@ -1,0 +1,2508 @@
+{
+  "schema": "xray.i01-dxf-layers.v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "expect-red-locked-flag",
+  "startedAt": "2026-11-04T20:01:34.933Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "52c69cbf49e894d2a8a38c18a24195e66b7f2e67",
+    "subject": "docs(countdown): refresh after wave 60 (88 verified) # checkpoint: wave60-countdown",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "phases": [
+            "export"
+          ],
+          "checks": [
+            {
+              "id": "b-demo-read",
+              "name": "the untouched demonstration's export is read by ezdxf with 0 audit errors",
+              "ok": true,
+              "detail": {
+                "reader": "ezdxf 1.4.4",
+                "counts": {
+                  "LWPOLYLINE": 15,
+                  "TEXT": 20,
+                  "LINE": 186,
+                  "ARC": 2,
+                  "CIRCLE": 4
+                },
+                "total": 227,
+                "auditErrors": 0,
+                "insunits": 4,
+                "layers": [
+                  "0",
+                  "Defpoints",
+                  "LEVEL_Ground"
+                ]
+              }
+            },
+            {
+              "id": "b-layers-made",
+              "name": "the layer table is General, Drafting, Existing, Proposed",
+              "ok": true,
+              "detail": [
+                "General",
+                "Drafting",
+                "Existing",
+                "Proposed"
+              ]
+            },
+            {
+              "id": "b-line-selected",
+              "name": "a click on the first line selects it",
+              "ok": true,
+              "detail": "Selected: 1 reference line"
+            },
+            {
+              "id": "b-shapes-selected",
+              "name": "a window drag takes the two lines and the circle of the block's shapes and nothing else",
+              "ok": true,
+              "detail": "Selected: 2 reference lines, 1 reference circle"
+            },
+            {
+              "id": "b-membership",
+              "name": "each object is on the layer meant for it in the saved design: polyline and note 1 on Existing; spline, circle, arc and two lines on Drafting; both block instances and note 2 on Proposed",
+              "ok": true,
+              "detail": [
+                [
+                  "Existing"
+                ],
+                [
+                  "Drafting"
+                ],
+                [
+                  "Drafting"
+                ],
+                [
+                  "Drafting"
+                ],
+                [
+                  "Drafting",
+                  "Drafting"
+                ],
+                [
+                  "Proposed",
+                  "Proposed"
+                ],
+                [
+                  "Existing",
+                  "Proposed"
+                ]
+              ]
+            },
+            {
+              "id": "b-demo-objects-stay",
+              "name": "none of the demonstration's own walls, slabs, roofs, grids, room tags or free dimensions was moved off General",
+              "ok": true
+            },
+            {
+              "id": "b-states",
+              "name": "Existing is hidden and Proposed locked in the design; Drafting and General are neither",
+              "ok": true,
+              "detail": [
+                [
+                  "General",
+                  true,
+                  false
+                ],
+                [
+                  "Drafting",
+                  true,
+                  false
+                ],
+                [
+                  "Existing",
+                  false,
+                  false
+                ],
+                [
+                  "Proposed",
+                  true,
+                  true
+                ]
+              ]
+            },
+            {
+              "id": "b-values",
+              "name": "the values the reader will be held to are as typed: the polyline's four points, the spline's six control points and tolerance 0.25, the block attributes A-7 and B-2, the block instance turned 90 and scaled 2",
+              "ok": true,
+              "detail": {
+                "rotation": [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    90,
+                    2
+                  ]
+                ]
+              }
+            },
+            {
+              "id": "b-hidden-not-drawn",
+              "name": "the plan draws the spline, circle, arc and block but nothing of the polyline or its note on the hidden layer Existing (the file still holds them)",
+              "ok": true,
+              "detail": {
+                "polyline": false,
+                "note": false
+              }
+            },
+            {
+              "id": "b-export-download",
+              "name": "Export DXF, clicked, downloads a file named architect-design.dxf",
+              "ok": true,
+              "detail": {
+                "name": "architect-design.dxf",
+                "bytes": 36620
+              }
+            },
+            {
+              "id": "r-ran",
+              "name": "the independent reader ran to the end",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "id": "r-audit",
+              "name": "ezdxf: ezdxf opens the file and its audit finds no error",
+              "ok": true
+            },
+            {
+              "id": "r-version",
+              "name": "ezdxf: the file is DXF AC1027",
+              "ok": true
+            },
+            {
+              "id": "r-units",
+              "name": "ezdxf: units are declared as millimetres ($INSUNITS 4, ezdxf reads MM)",
+              "ok": true
+            },
+            {
+              "id": "r-layer-table",
+              "name": "ezdxf: the layer table names exactly the design's layers (General, Drafting, Existing, Proposed) and no LEVEL_ layer",
+              "ok": true
+            },
+            {
+              "id": "r-state-General",
+              "name": "ezdxf: layer General is neither frozen nor locked",
+              "ok": true
+            },
+            {
+              "id": "r-state-Drafting",
+              "name": "ezdxf: layer Drafting is neither frozen nor locked",
+              "ok": true
+            },
+            {
+              "id": "r-state-Existing",
+              "name": "ezdxf: layer Existing is frozen (hidden in the design) and not locked",
+              "ok": true
+            },
+            {
+              "id": "r-state-Proposed",
+              "name": "ezdxf: layer Proposed is locked and not frozen",
+              "ok": false,
+              "detail": [
+                false,
+                false
+              ]
+            },
+            {
+              "id": "r-switched-on",
+              "name": "ezdxf: every layer is switched on (the design's hidden layer is frozen, not switched off)",
+              "ok": true
+            },
+            {
+              "id": "r-entity-layers",
+              "name": "ezdxf: every entity is on a layer of the table (ezdxf resolves each entity's layer through it)",
+              "ok": true
+            },
+            {
+              "id": "r-count-Drafting",
+              "name": "ezdxf: layer Drafting holds exactly 1 ARC, 1 CIRCLE, 2 LINE, 1 SPLINE (the design's own objects on it)",
+              "ok": true
+            },
+            {
+              "id": "r-count-Existing",
+              "name": "ezdxf: layer Existing holds exactly 1 LWPOLYLINE, 1 TEXT (the design's own objects on it)",
+              "ok": true
+            },
+            {
+              "id": "r-count-Proposed",
+              "name": "ezdxf: layer Proposed holds exactly 2 INSERT, 1 TEXT (the design's own objects on it)",
+              "ok": true
+            },
+            {
+              "id": "r-count-General",
+              "name": "ezdxf: layer General holds what the untouched demonstration holds, by type (the objects moved off it are on their own layers)",
+              "ok": true
+            },
+            {
+              "id": "r-count-total",
+              "name": "ezdxf: the whole file holds General's entities plus the author layers' entities and nothing else",
+              "ok": true
+            },
+            {
+              "id": "r-polyline-one",
+              "name": "ezdxf: the polyline is one LWPOLYLINE on Existing, the hidden layer (hiding is a view: it is still in the file)",
+              "ok": true
+            },
+            {
+              "id": "r-polyline-vertices",
+              "name": "ezdxf: its 4 vertices are the design's, to the digit, in millimetres: [[500.5, 1100.25], [3500, 1100.25], [3500, 400.5], [500.5, 400.5]]",
+              "ok": true
+            },
+            {
+              "id": "r-polyline-closed",
+              "name": "ezdxf: ezdxf reads it as closed",
+              "ok": true
+            },
+            {
+              "id": "r-spline-one",
+              "name": "ezdxf: the spline is one SPLINE on Drafting",
+              "ok": true
+            },
+            {
+              "id": "r-spline-points",
+              "name": "ezdxf: degree 3 and 6 control points exactly as the design has them",
+              "ok": true
+            },
+            {
+              "id": "r-spline-knots",
+              "name": "ezdxf: the clamped uniform knots 0 0 0 0 1 2 3 3 3 3",
+              "ok": true
+            },
+            {
+              "id": "r-spline-tolerance",
+              "name": "ezdxf: the tolerance 0.25 mm is the fit tolerance",
+              "ok": true
+            },
+            {
+              "id": "r-circle-one",
+              "name": "ezdxf: the circle is one CIRCLE on Drafting",
+              "ok": true
+            },
+            {
+              "id": "r-circle-geometry",
+              "name": "ezdxf: its centre and radius are the design's (mm)",
+              "ok": true
+            },
+            {
+              "id": "r-lines",
+              "name": "ezdxf: the 2 lines are the design's, both ends of each, in millimetres",
+              "ok": true
+            },
+            {
+              "id": "r-arc-one",
+              "name": "ezdxf: the arc is one ARC on Drafting",
+              "ok": true
+            },
+            {
+              "id": "r-arc-centre-radius",
+              "name": "ezdxf: the arc's centre and radius are the design's",
+              "ok": true
+            },
+            {
+              "id": "r-arc-ends",
+              "name": "ezdxf: the arc's two ends, as ezdxf computes them from its angles, are the design's two ends",
+              "ok": true
+            },
+            {
+              "id": "r-arc-bulge",
+              "name": "ezdxf: the arc bulges the way the design's does (its middle, counter-clockwise from the DXF start angle, is the design's middle)",
+              "ok": true
+            },
+            {
+              "id": "r-arc-meets-lines",
+              "name": "ezdxf: each end of the arc is the end of one of the two lines (the fillet is closed: nothing is open at a corner)",
+              "ok": true
+            },
+            {
+              "id": "r-text-one-0",
+              "name": "ezdxf: the text \"EXISTING WALL\" is one TEXT on Existing",
+              "ok": true
+            },
+            {
+              "id": "r-text-place-0",
+              "name": "ezdxf: \"EXISTING WALL\" is at the design's point and as high as paper height times the sheet scale makes it",
+              "ok": true
+            },
+            {
+              "id": "r-text-one-1",
+              "name": "ezdxf: the text \"NEW STORE\" is one TEXT on Proposed",
+              "ok": true
+            },
+            {
+              "id": "r-text-place-1",
+              "name": "ezdxf: \"NEW STORE\" is at the design's point and as high as paper height times the sheet scale makes it",
+              "ok": true
+            },
+            {
+              "id": "r-block-defined",
+              "name": "ezdxf: the BLOCKS section holds the block Tick",
+              "ok": true
+            },
+            {
+              "id": "r-block-shapes",
+              "name": "ezdxf: the block is 2 lines, 1 circle and the attribute definition [{\"tag\": \"NO\", \"default\": \"1\"}]",
+              "ok": true
+            },
+            {
+              "id": "r-insert-one-0",
+              "name": "ezdxf: the INSERT of Tick number 1 (scale 1) is one INSERT on Proposed at the design's point",
+              "ok": true
+            },
+            {
+              "id": "r-insert-attrib-0",
+              "name": "ezdxf: the INSERT of Tick number 1 (scale 1) carries the attribute values {\"NO\": \"A-7\"} and its scale is 1 in x, y and z",
+              "ok": true
+            },
+            {
+              "id": "r-insert-placed-0",
+              "name": "ezdxf: the INSERT of Tick number 1 (scale 1) puts the block's shapes where the design puts them (ezdxf places them: turn and scale applied)",
+              "ok": true
+            },
+            {
+              "id": "r-insert-one-1",
+              "name": "ezdxf: the INSERT of Tick number 2 (scale 2) is one INSERT on Proposed at the design's point",
+              "ok": true
+            },
+            {
+              "id": "r-insert-attrib-1",
+              "name": "ezdxf: the INSERT of Tick number 2 (scale 2) carries the attribute values {\"NO\": \"B-2\"} and its scale is 2 in x, y and z",
+              "ok": true
+            },
+            {
+              "id": "r-insert-placed-1",
+              "name": "ezdxf: the INSERT of Tick number 2 (scale 2) puts the block's shapes where the design puts them (ezdxf places them: turn and scale applied)",
+              "ok": true
+            }
+          ],
+          "browserErrors": [],
+          "failedIds": [
+            "r-state-Proposed"
+          ],
+          "redMatches": true
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "phases": [
+            "export"
+          ],
+          "checks": [
+            {
+              "id": "b-demo-read",
+              "name": "the untouched demonstration's export is read by ezdxf with 0 audit errors",
+              "ok": true,
+              "detail": {
+                "reader": "ezdxf 1.4.4",
+                "counts": {
+                  "LWPOLYLINE": 15,
+                  "TEXT": 20,
+                  "LINE": 186,
+                  "ARC": 2,
+                  "CIRCLE": 4
+                },
+                "total": 227,
+                "auditErrors": 0,
+                "insunits": 4,
+                "layers": [
+                  "0",
+                  "Defpoints",
+                  "LEVEL_Ground"
+                ]
+              }
+            },
+            {
+              "id": "b-layers-made",
+              "name": "the layer table is General, Drafting, Existing, Proposed",
+              "ok": true,
+              "detail": [
+                "General",
+                "Drafting",
+                "Existing",
+                "Proposed"
+              ]
+            },
+            {
+              "id": "b-line-selected",
+              "name": "a click on the first line selects it",
+              "ok": true,
+              "detail": "Selected: 1 reference line"
+            },
+            {
+              "id": "b-shapes-selected",
+              "name": "a window drag takes the two lines and the circle of the block's shapes and nothing else",
+              "ok": true,
+              "detail": "Selected: 2 reference lines, 1 reference circle"
+            },
+            {
+              "id": "b-membership",
+              "name": "each object is on the layer meant for it in the saved design: polyline and note 1 on Existing; spline, circle, arc and two lines on Drafting; both block instances and note 2 on Proposed",
+              "ok": true,
+              "detail": [
+                [
+                  "Existing"
+                ],
+                [
+                  "Drafting"
+                ],
+                [
+                  "Drafting"
+                ],
+                [
+                  "Drafting"
+                ],
+                [
+                  "Drafting",
+                  "Drafting"
+                ],
+                [
+                  "Proposed",
+                  "Proposed"
+                ],
+                [
+                  "Existing",
+                  "Proposed"
+                ]
+              ]
+            },
+            {
+              "id": "b-demo-objects-stay",
+              "name": "none of the demonstration's own walls, slabs, roofs, grids, room tags or free dimensions was moved off General",
+              "ok": true
+            },
+            {
+              "id": "b-states",
+              "name": "Existing is hidden and Proposed locked in the design; Drafting and General are neither",
+              "ok": true,
+              "detail": [
+                [
+                  "General",
+                  true,
+                  false
+                ],
+                [
+                  "Drafting",
+                  true,
+                  false
+                ],
+                [
+                  "Existing",
+                  false,
+                  false
+                ],
+                [
+                  "Proposed",
+                  true,
+                  true
+                ]
+              ]
+            },
+            {
+              "id": "b-values",
+              "name": "the values the reader will be held to are as typed: the polyline's four points, the spline's six control points and tolerance 0.25, the block attributes A-7 and B-2, the block instance turned 90 and scaled 2",
+              "ok": true,
+              "detail": {
+                "rotation": [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    90,
+                    2
+                  ]
+                ]
+              }
+            },
+            {
+              "id": "b-hidden-not-drawn",
+              "name": "the plan draws the spline, circle, arc and block but nothing of the polyline or its note on the hidden layer Existing (the file still holds them)",
+              "ok": true,
+              "detail": {
+                "polyline": false,
+                "note": false
+              }
+            },
+            {
+              "id": "b-export-download",
+              "name": "Export DXF, clicked, downloads a file named architect-design.dxf",
+              "ok": true,
+              "detail": {
+                "name": "architect-design.dxf",
+                "bytes": 36620
+              }
+            },
+            {
+              "id": "r-ran",
+              "name": "the independent reader ran to the end",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "id": "r-audit",
+              "name": "ezdxf: ezdxf opens the file and its audit finds no error",
+              "ok": true
+            },
+            {
+              "id": "r-version",
+              "name": "ezdxf: the file is DXF AC1027",
+              "ok": true
+            },
+            {
+              "id": "r-units",
+              "name": "ezdxf: units are declared as millimetres ($INSUNITS 4, ezdxf reads MM)",
+              "ok": true
+            },
+            {
+              "id": "r-layer-table",
+              "name": "ezdxf: the layer table names exactly the design's layers (General, Drafting, Existing, Proposed) and no LEVEL_ layer",
+              "ok": true
+            },
+            {
+              "id": "r-state-General",
+              "name": "ezdxf: layer General is neither frozen nor locked",
+              "ok": true
+            },
+            {
+              "id": "r-state-Drafting",
+              "name": "ezdxf: layer Drafting is neither frozen nor locked",
+              "ok": true
+            },
+            {
+              "id": "r-state-Existing",
+              "name": "ezdxf: layer Existing is frozen (hidden in the design) and not locked",
+              "ok": true
+            },
+            {
+              "id": "r-state-Proposed",
+              "name": "ezdxf: layer Proposed is locked and not frozen",
+              "ok": false,
+              "detail": [
+                false,
+                false
+              ]
+            },
+            {
+              "id": "r-switched-on",
+              "name": "ezdxf: every layer is switched on (the design's hidden layer is frozen, not switched off)",
+              "ok": true
+            },
+            {
+              "id": "r-entity-layers",
+              "name": "ezdxf: every entity is on a layer of the table (ezdxf resolves each entity's layer through it)",
+              "ok": true
+            },
+            {
+              "id": "r-count-Drafting",
+              "name": "ezdxf: layer Drafting holds exactly 1 ARC, 1 CIRCLE, 2 LINE, 1 SPLINE (the design's own objects on it)",
+              "ok": true
+            },
+            {
+              "id": "r-count-Existing",
+              "name": "ezdxf: layer Existing holds exactly 1 LWPOLYLINE, 1 TEXT (the design's own objects on it)",
+              "ok": true
+            },
+            {
+              "id": "r-count-Proposed",
+              "name": "ezdxf: layer Proposed holds exactly 2 INSERT, 1 TEXT (the design's own objects on it)",
+              "ok": true
+            },
+            {
+              "id": "r-count-General",
+              "name": "ezdxf: layer General holds what the untouched demonstration holds, by type (the objects moved off it are on their own layers)",
+              "ok": true
+            },
+            {
+              "id": "r-count-total",
+              "name": "ezdxf: the whole file holds General's entities plus the author layers' entities and nothing else",
+              "ok": true
+            },
+            {
+              "id": "r-polyline-one",
+              "name": "ezdxf: the polyline is one LWPOLYLINE on Existing, the hidden layer (hiding is a view: it is still in the file)",
+              "ok": true
+            },
+            {
+              "id": "r-polyline-vertices",
+              "name": "ezdxf: its 4 vertices are the design's, to the digit, in millimetres: [[500.5, 1100.25], [3500, 1100.25], [3500, 400.5], [500.5, 400.5]]",
+              "ok": true
+            },
+            {
+              "id": "r-polyline-closed",
+              "name": "ezdxf: ezdxf reads it as closed",
+              "ok": true
+            },
+            {
+              "id": "r-spline-one",
+              "name": "ezdxf: the spline is one SPLINE on Drafting",
+              "ok": true
+            },
+            {
+              "id": "r-spline-points",
+              "name": "ezdxf: degree 3 and 6 control points exactly as the design has them",
+              "ok": true
+            },
+            {
+              "id": "r-spline-knots",
+              "name": "ezdxf: the clamped uniform knots 0 0 0 0 1 2 3 3 3 3",
+              "ok": true
+            },
+            {
+              "id": "r-spline-tolerance",
+              "name": "ezdxf: the tolerance 0.25 mm is the fit tolerance",
+              "ok": true
+            },
+            {
+              "id": "r-circle-one",
+              "name": "ezdxf: the circle is one CIRCLE on Drafting",
+              "ok": true
+            },
+            {
+              "id": "r-circle-geometry",
+              "name": "ezdxf: its centre and radius are the design's (mm)",
+              "ok": true
+            },
+            {
+              "id": "r-lines",
+              "name": "ezdxf: the 2 lines are the design's, both ends of each, in millimetres",
+              "ok": true
+            },
+            {
+              "id": "r-arc-one",
+              "name": "ezdxf: the arc is one ARC on Drafting",
+              "ok": true
+            },
+            {
+              "id": "r-arc-centre-radius",
+              "name": "ezdxf: the arc's centre and radius are the design's",
+              "ok": true
+            },
+            {
+              "id": "r-arc-ends",
+              "name": "ezdxf: the arc's two ends, as ezdxf computes them from its angles, are the design's two ends",
+              "ok": true
+            },
+            {
+              "id": "r-arc-bulge",
+              "name": "ezdxf: the arc bulges the way the design's does (its middle, counter-clockwise from the DXF start angle, is the design's middle)",
+              "ok": true
+            },
+            {
+              "id": "r-arc-meets-lines",
+              "name": "ezdxf: each end of the arc is the end of one of the two lines (the fillet is closed: nothing is open at a corner)",
+              "ok": true
+            },
+            {
+              "id": "r-text-one-0",
+              "name": "ezdxf: the text \"EXISTING WALL\" is one TEXT on Existing",
+              "ok": true
+            },
+            {
+              "id": "r-text-place-0",
+              "name": "ezdxf: \"EXISTING WALL\" is at the design's point and as high as paper height times the sheet scale makes it",
+              "ok": true
+            },
+            {
+              "id": "r-text-one-1",
+              "name": "ezdxf: the text \"NEW STORE\" is one TEXT on Proposed",
+              "ok": true
+            },
+            {
+              "id": "r-text-place-1",
+              "name": "ezdxf: \"NEW STORE\" is at the design's point and as high as paper height times the sheet scale makes it",
+              "ok": true
+            },
+            {
+              "id": "r-block-defined",
+              "name": "ezdxf: the BLOCKS section holds the block Tick",
+              "ok": true
+            },
+            {
+              "id": "r-block-shapes",
+              "name": "ezdxf: the block is 2 lines, 1 circle and the attribute definition [{\"tag\": \"NO\", \"default\": \"1\"}]",
+              "ok": true
+            },
+            {
+              "id": "r-insert-one-0",
+              "name": "ezdxf: the INSERT of Tick number 1 (scale 1) is one INSERT on Proposed at the design's point",
+              "ok": true
+            },
+            {
+              "id": "r-insert-attrib-0",
+              "name": "ezdxf: the INSERT of Tick number 1 (scale 1) carries the attribute values {\"NO\": \"A-7\"} and its scale is 1 in x, y and z",
+              "ok": true
+            },
+            {
+              "id": "r-insert-placed-0",
+              "name": "ezdxf: the INSERT of Tick number 1 (scale 1) puts the block's shapes where the design puts them (ezdxf places them: turn and scale applied)",
+              "ok": true
+            },
+            {
+              "id": "r-insert-one-1",
+              "name": "ezdxf: the INSERT of Tick number 2 (scale 2) is one INSERT on Proposed at the design's point",
+              "ok": true
+            },
+            {
+              "id": "r-insert-attrib-1",
+              "name": "ezdxf: the INSERT of Tick number 2 (scale 2) carries the attribute values {\"NO\": \"B-2\"} and its scale is 2 in x, y and z",
+              "ok": true
+            },
+            {
+              "id": "r-insert-placed-1",
+              "name": "ezdxf: the INSERT of Tick number 2 (scale 2) puts the block's shapes where the design puts them (ezdxf places them: turn and scale applied)",
+              "ok": true
+            }
+          ],
+          "browserErrors": [],
+          "failedIds": [
+            "r-state-Proposed"
+          ],
+          "redMatches": true
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "file": "runs-expect-red-locked-flag/desktop-1280x800/architect-design-demonstration.dxf",
+      "bytes": 30770,
+      "sha256": "9ea39409f3b5f8b91c08f98dfedf15a0b7b1da417a555a510cbb63f12c611a75",
+      "what": "the DXF of the demonstration design before anything was added (one LEVEL_Ground layer)"
+    },
+    {
+      "file": "runs-expect-red-locked-flag/desktop-1280x800/architect-design-i01.dxf",
+      "bytes": 36622,
+      "sha256": "e2ff5979fe20777c4a4e12f0f7985ed3a4de3eb23d6ece7b60946c2254f0ecad",
+      "what": "the DXF of the layered design"
+    },
+    {
+      "file": "runs-expect-red-locked-flag/desktop-1280x800/expected-export.json",
+      "bytes": 4017,
+      "sha256": "fcebea43b9e6dbb92efa08ccfbf5b201cf7d2837662ec9f331fd066448ae1deb",
+      "what": "what the exported file must hold, computed from the saved design"
+    },
+    {
+      "file": "runs-expect-red-locked-flag/desktop-1280x800/reader-export.json",
+      "what": "the reader's own record of every check",
+      "exit": 1
+    },
+    {
+      "file": "runs-expect-red-locked-flag/tablet-834x1112/architect-design-demonstration.dxf",
+      "bytes": 30770,
+      "sha256": "0e02a22e9451c4ae10766bfceeb7b21eb3349a21e118889b71d73589649bc4aa",
+      "what": "the DXF of the demonstration design before anything was added (one LEVEL_Ground layer)"
+    },
+    {
+      "file": "runs-expect-red-locked-flag/tablet-834x1112/architect-design-i01.dxf",
+      "bytes": 36622,
+      "sha256": "8d900a40a75fa8bccbcc1042adf99a5ac3d506413d69e9ff11ec494a4296f88a",
+      "what": "the DXF of the layered design"
+    },
+    {
+      "file": "runs-expect-red-locked-flag/tablet-834x1112/expected-export.json",
+      "bytes": 4017,
+      "sha256": "fcebea43b9e6dbb92efa08ccfbf5b201cf7d2837662ec9f331fd066448ae1deb",
+      "what": "what the exported file must hold, computed from the saved design"
+    },
+    {
+      "file": "runs-expect-red-locked-flag/tablet-834x1112/reader-export.json",
+      "what": "the reader's own record of every check",
+      "exit": 1
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs-expect-red-locked-flag/desktop-1280x800/03-export-done.png",
+      "what": "the CAD exchange footer after Export DXF",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 80875,
+      "sha256": "d68c7edd48e4011cd3445b6372dbb7ccb9947d073313a339bb0731559125589d"
+    },
+    {
+      "file": "runs-expect-red-locked-flag/tablet-834x1112/03-export-done.png",
+      "what": "the CAD exchange footer after Export DXF",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 105511,
+      "sha256": "787abd6602d844bd7a6dcb7803ab715d9c7553b1bbaed8580e11bf97619785f9"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800",
+      "id": "b-demo-read",
+      "name": "the untouched demonstration's export is read by ezdxf with 0 audit errors",
+      "ok": true,
+      "detail": {
+        "reader": "ezdxf 1.4.4",
+        "counts": {
+          "LWPOLYLINE": 15,
+          "TEXT": 20,
+          "LINE": 186,
+          "ARC": 2,
+          "CIRCLE": 4
+        },
+        "total": 227,
+        "auditErrors": 0,
+        "insunits": 4,
+        "layers": [
+          "0",
+          "Defpoints",
+          "LEVEL_Ground"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "b-layers-made",
+      "name": "the layer table is General, Drafting, Existing, Proposed",
+      "ok": true,
+      "detail": [
+        "General",
+        "Drafting",
+        "Existing",
+        "Proposed"
+      ]
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "b-line-selected",
+      "name": "a click on the first line selects it",
+      "ok": true,
+      "detail": "Selected: 1 reference line"
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "b-shapes-selected",
+      "name": "a window drag takes the two lines and the circle of the block's shapes and nothing else",
+      "ok": true,
+      "detail": "Selected: 2 reference lines, 1 reference circle"
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "b-membership",
+      "name": "each object is on the layer meant for it in the saved design: polyline and note 1 on Existing; spline, circle, arc and two lines on Drafting; both block instances and note 2 on Proposed",
+      "ok": true,
+      "detail": [
+        [
+          "Existing"
+        ],
+        [
+          "Drafting"
+        ],
+        [
+          "Drafting"
+        ],
+        [
+          "Drafting"
+        ],
+        [
+          "Drafting",
+          "Drafting"
+        ],
+        [
+          "Proposed",
+          "Proposed"
+        ],
+        [
+          "Existing",
+          "Proposed"
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "b-demo-objects-stay",
+      "name": "none of the demonstration's own walls, slabs, roofs, grids, room tags or free dimensions was moved off General",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "b-states",
+      "name": "Existing is hidden and Proposed locked in the design; Drafting and General are neither",
+      "ok": true,
+      "detail": [
+        [
+          "General",
+          true,
+          false
+        ],
+        [
+          "Drafting",
+          true,
+          false
+        ],
+        [
+          "Existing",
+          false,
+          false
+        ],
+        [
+          "Proposed",
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "b-values",
+      "name": "the values the reader will be held to are as typed: the polyline's four points, the spline's six control points and tolerance 0.25, the block attributes A-7 and B-2, the block instance turned 90 and scaled 2",
+      "ok": true,
+      "detail": {
+        "rotation": [
+          [
+            0,
+            1
+          ],
+          [
+            90,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "b-hidden-not-drawn",
+      "name": "the plan draws the spline, circle, arc and block but nothing of the polyline or its note on the hidden layer Existing (the file still holds them)",
+      "ok": true,
+      "detail": {
+        "polyline": false,
+        "note": false
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "b-export-download",
+      "name": "Export DXF, clicked, downloads a file named architect-design.dxf",
+      "ok": true,
+      "detail": {
+        "name": "architect-design.dxf",
+        "bytes": 36620
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-ran",
+      "name": "the independent reader ran to the end",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-audit",
+      "name": "ezdxf: ezdxf opens the file and its audit finds no error",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-version",
+      "name": "ezdxf: the file is DXF AC1027",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-units",
+      "name": "ezdxf: units are declared as millimetres ($INSUNITS 4, ezdxf reads MM)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-layer-table",
+      "name": "ezdxf: the layer table names exactly the design's layers (General, Drafting, Existing, Proposed) and no LEVEL_ layer",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-state-General",
+      "name": "ezdxf: layer General is neither frozen nor locked",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-state-Drafting",
+      "name": "ezdxf: layer Drafting is neither frozen nor locked",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-state-Existing",
+      "name": "ezdxf: layer Existing is frozen (hidden in the design) and not locked",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-state-Proposed",
+      "name": "ezdxf: layer Proposed is locked and not frozen",
+      "ok": false,
+      "detail": [
+        false,
+        false
+      ]
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-switched-on",
+      "name": "ezdxf: every layer is switched on (the design's hidden layer is frozen, not switched off)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-entity-layers",
+      "name": "ezdxf: every entity is on a layer of the table (ezdxf resolves each entity's layer through it)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-count-Drafting",
+      "name": "ezdxf: layer Drafting holds exactly 1 ARC, 1 CIRCLE, 2 LINE, 1 SPLINE (the design's own objects on it)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-count-Existing",
+      "name": "ezdxf: layer Existing holds exactly 1 LWPOLYLINE, 1 TEXT (the design's own objects on it)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-count-Proposed",
+      "name": "ezdxf: layer Proposed holds exactly 2 INSERT, 1 TEXT (the design's own objects on it)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-count-General",
+      "name": "ezdxf: layer General holds what the untouched demonstration holds, by type (the objects moved off it are on their own layers)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-count-total",
+      "name": "ezdxf: the whole file holds General's entities plus the author layers' entities and nothing else",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-polyline-one",
+      "name": "ezdxf: the polyline is one LWPOLYLINE on Existing, the hidden layer (hiding is a view: it is still in the file)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-polyline-vertices",
+      "name": "ezdxf: its 4 vertices are the design's, to the digit, in millimetres: [[500.5, 1100.25], [3500, 1100.25], [3500, 400.5], [500.5, 400.5]]",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-polyline-closed",
+      "name": "ezdxf: ezdxf reads it as closed",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-spline-one",
+      "name": "ezdxf: the spline is one SPLINE on Drafting",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-spline-points",
+      "name": "ezdxf: degree 3 and 6 control points exactly as the design has them",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-spline-knots",
+      "name": "ezdxf: the clamped uniform knots 0 0 0 0 1 2 3 3 3 3",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-spline-tolerance",
+      "name": "ezdxf: the tolerance 0.25 mm is the fit tolerance",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-circle-one",
+      "name": "ezdxf: the circle is one CIRCLE on Drafting",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-circle-geometry",
+      "name": "ezdxf: its centre and radius are the design's (mm)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-lines",
+      "name": "ezdxf: the 2 lines are the design's, both ends of each, in millimetres",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-arc-one",
+      "name": "ezdxf: the arc is one ARC on Drafting",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-arc-centre-radius",
+      "name": "ezdxf: the arc's centre and radius are the design's",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-arc-ends",
+      "name": "ezdxf: the arc's two ends, as ezdxf computes them from its angles, are the design's two ends",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-arc-bulge",
+      "name": "ezdxf: the arc bulges the way the design's does (its middle, counter-clockwise from the DXF start angle, is the design's middle)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-arc-meets-lines",
+      "name": "ezdxf: each end of the arc is the end of one of the two lines (the fillet is closed: nothing is open at a corner)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-text-one-0",
+      "name": "ezdxf: the text \"EXISTING WALL\" is one TEXT on Existing",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-text-place-0",
+      "name": "ezdxf: \"EXISTING WALL\" is at the design's point and as high as paper height times the sheet scale makes it",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-text-one-1",
+      "name": "ezdxf: the text \"NEW STORE\" is one TEXT on Proposed",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-text-place-1",
+      "name": "ezdxf: \"NEW STORE\" is at the design's point and as high as paper height times the sheet scale makes it",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-block-defined",
+      "name": "ezdxf: the BLOCKS section holds the block Tick",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-block-shapes",
+      "name": "ezdxf: the block is 2 lines, 1 circle and the attribute definition [{\"tag\": \"NO\", \"default\": \"1\"}]",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-insert-one-0",
+      "name": "ezdxf: the INSERT of Tick number 1 (scale 1) is one INSERT on Proposed at the design's point",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-insert-attrib-0",
+      "name": "ezdxf: the INSERT of Tick number 1 (scale 1) carries the attribute values {\"NO\": \"A-7\"} and its scale is 1 in x, y and z",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-insert-placed-0",
+      "name": "ezdxf: the INSERT of Tick number 1 (scale 1) puts the block's shapes where the design puts them (ezdxf places them: turn and scale applied)",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-insert-one-1",
+      "name": "ezdxf: the INSERT of Tick number 2 (scale 2) is one INSERT on Proposed at the design's point",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-insert-attrib-1",
+      "name": "ezdxf: the INSERT of Tick number 2 (scale 2) carries the attribute values {\"NO\": \"B-2\"} and its scale is 2 in x, y and z",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "r-insert-placed-1",
+      "name": "ezdxf: the INSERT of Tick number 2 (scale 2) puts the block's shapes where the design puts them (ezdxf places them: turn and scale applied)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "b-demo-read",
+      "name": "the untouched demonstration's export is read by ezdxf with 0 audit errors",
+      "ok": true,
+      "detail": {
+        "reader": "ezdxf 1.4.4",
+        "counts": {
+          "LWPOLYLINE": 15,
+          "TEXT": 20,
+          "LINE": 186,
+          "ARC": 2,
+          "CIRCLE": 4
+        },
+        "total": 227,
+        "auditErrors": 0,
+        "insunits": 4,
+        "layers": [
+          "0",
+          "Defpoints",
+          "LEVEL_Ground"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "b-layers-made",
+      "name": "the layer table is General, Drafting, Existing, Proposed",
+      "ok": true,
+      "detail": [
+        "General",
+        "Drafting",
+        "Existing",
+        "Proposed"
+      ]
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "b-line-selected",
+      "name": "a click on the first line selects it",
+      "ok": true,
+      "detail": "Selected: 1 reference line"
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "b-shapes-selected",
+      "name": "a window drag takes the two lines and the circle of the block's shapes and nothing else",
+      "ok": true,
+      "detail": "Selected: 2 reference lines, 1 reference circle"
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "b-membership",
+      "name": "each object is on the layer meant for it in the saved design: polyline and note 1 on Existing; spline, circle, arc and two lines on Drafting; both block instances and note 2 on Proposed",
+      "ok": true,
+      "detail": [
+        [
+          "Existing"
+        ],
+        [
+          "Drafting"
+        ],
+        [
+          "Drafting"
+        ],
+        [
+          "Drafting"
+        ],
+        [
+          "Drafting",
+          "Drafting"
+        ],
+        [
+          "Proposed",
+          "Proposed"
+        ],
+        [
+          "Existing",
+          "Proposed"
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "b-demo-objects-stay",
+      "name": "none of the demonstration's own walls, slabs, roofs, grids, room tags or free dimensions was moved off General",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "b-states",
+      "name": "Existing is hidden and Proposed locked in the design; Drafting and General are neither",
+      "ok": true,
+      "detail": [
+        [
+          "General",
+          true,
+          false
+        ],
+        [
+          "Drafting",
+          true,
+          false
+        ],
+        [
+          "Existing",
+          false,
+          false
+        ],
+        [
+          "Proposed",
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "b-values",
+      "name": "the values the reader will be held to are as typed: the polyline's four points, the spline's six control points and tolerance 0.25, the block attributes A-7 and B-2, the block instance turned 90 and scaled 2",
+      "ok": true,
+      "detail": {
+        "rotation": [
+          [
+            0,
+            1
+          ],
+          [
+            90,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "b-hidden-not-drawn",
+      "name": "the plan draws the spline, circle, arc and block but nothing of the polyline or its note on the hidden layer Existing (the file still holds them)",
+      "ok": true,
+      "detail": {
+        "polyline": false,
+        "note": false
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "b-export-download",
+      "name": "Export DXF, clicked, downloads a file named architect-design.dxf",
+      "ok": true,
+      "detail": {
+        "name": "architect-design.dxf",
+        "bytes": 36620
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-ran",
+      "name": "the independent reader ran to the end",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-audit",
+      "name": "ezdxf: ezdxf opens the file and its audit finds no error",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-version",
+      "name": "ezdxf: the file is DXF AC1027",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-units",
+      "name": "ezdxf: units are declared as millimetres ($INSUNITS 4, ezdxf reads MM)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-layer-table",
+      "name": "ezdxf: the layer table names exactly the design's layers (General, Drafting, Existing, Proposed) and no LEVEL_ layer",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-state-General",
+      "name": "ezdxf: layer General is neither frozen nor locked",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-state-Drafting",
+      "name": "ezdxf: layer Drafting is neither frozen nor locked",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-state-Existing",
+      "name": "ezdxf: layer Existing is frozen (hidden in the design) and not locked",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-state-Proposed",
+      "name": "ezdxf: layer Proposed is locked and not frozen",
+      "ok": false,
+      "detail": [
+        false,
+        false
+      ]
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-switched-on",
+      "name": "ezdxf: every layer is switched on (the design's hidden layer is frozen, not switched off)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-entity-layers",
+      "name": "ezdxf: every entity is on a layer of the table (ezdxf resolves each entity's layer through it)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-count-Drafting",
+      "name": "ezdxf: layer Drafting holds exactly 1 ARC, 1 CIRCLE, 2 LINE, 1 SPLINE (the design's own objects on it)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-count-Existing",
+      "name": "ezdxf: layer Existing holds exactly 1 LWPOLYLINE, 1 TEXT (the design's own objects on it)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-count-Proposed",
+      "name": "ezdxf: layer Proposed holds exactly 2 INSERT, 1 TEXT (the design's own objects on it)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-count-General",
+      "name": "ezdxf: layer General holds what the untouched demonstration holds, by type (the objects moved off it are on their own layers)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-count-total",
+      "name": "ezdxf: the whole file holds General's entities plus the author layers' entities and nothing else",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-polyline-one",
+      "name": "ezdxf: the polyline is one LWPOLYLINE on Existing, the hidden layer (hiding is a view: it is still in the file)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-polyline-vertices",
+      "name": "ezdxf: its 4 vertices are the design's, to the digit, in millimetres: [[500.5, 1100.25], [3500, 1100.25], [3500, 400.5], [500.5, 400.5]]",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-polyline-closed",
+      "name": "ezdxf: ezdxf reads it as closed",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-spline-one",
+      "name": "ezdxf: the spline is one SPLINE on Drafting",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-spline-points",
+      "name": "ezdxf: degree 3 and 6 control points exactly as the design has them",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-spline-knots",
+      "name": "ezdxf: the clamped uniform knots 0 0 0 0 1 2 3 3 3 3",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-spline-tolerance",
+      "name": "ezdxf: the tolerance 0.25 mm is the fit tolerance",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-circle-one",
+      "name": "ezdxf: the circle is one CIRCLE on Drafting",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-circle-geometry",
+      "name": "ezdxf: its centre and radius are the design's (mm)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-lines",
+      "name": "ezdxf: the 2 lines are the design's, both ends of each, in millimetres",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-arc-one",
+      "name": "ezdxf: the arc is one ARC on Drafting",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-arc-centre-radius",
+      "name": "ezdxf: the arc's centre and radius are the design's",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-arc-ends",
+      "name": "ezdxf: the arc's two ends, as ezdxf computes them from its angles, are the design's two ends",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-arc-bulge",
+      "name": "ezdxf: the arc bulges the way the design's does (its middle, counter-clockwise from the DXF start angle, is the design's middle)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-arc-meets-lines",
+      "name": "ezdxf: each end of the arc is the end of one of the two lines (the fillet is closed: nothing is open at a corner)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-text-one-0",
+      "name": "ezdxf: the text \"EXISTING WALL\" is one TEXT on Existing",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-text-place-0",
+      "name": "ezdxf: \"EXISTING WALL\" is at the design's point and as high as paper height times the sheet scale makes it",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-text-one-1",
+      "name": "ezdxf: the text \"NEW STORE\" is one TEXT on Proposed",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-text-place-1",
+      "name": "ezdxf: \"NEW STORE\" is at the design's point and as high as paper height times the sheet scale makes it",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-block-defined",
+      "name": "ezdxf: the BLOCKS section holds the block Tick",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-block-shapes",
+      "name": "ezdxf: the block is 2 lines, 1 circle and the attribute definition [{\"tag\": \"NO\", \"default\": \"1\"}]",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-insert-one-0",
+      "name": "ezdxf: the INSERT of Tick number 1 (scale 1) is one INSERT on Proposed at the design's point",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-insert-attrib-0",
+      "name": "ezdxf: the INSERT of Tick number 1 (scale 1) carries the attribute values {\"NO\": \"A-7\"} and its scale is 1 in x, y and z",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-insert-placed-0",
+      "name": "ezdxf: the INSERT of Tick number 1 (scale 1) puts the block's shapes where the design puts them (ezdxf places them: turn and scale applied)",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-insert-one-1",
+      "name": "ezdxf: the INSERT of Tick number 2 (scale 2) is one INSERT on Proposed at the design's point",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-insert-attrib-1",
+      "name": "ezdxf: the INSERT of Tick number 2 (scale 2) carries the attribute values {\"NO\": \"B-2\"} and its scale is 2 in x, y and z",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "r-insert-placed-1",
+      "name": "ezdxf: the INSERT of Tick number 2 (scale 2) puts the block's shapes where the design puts them (ezdxf places them: turn and scale applied)",
+      "ok": true
+    }
+  ],
+  "result": "PASS",
+  "phases": [
+    "export"
+  ],
+  "harness": {
+    "file": "browser/i01-layers.mjs",
+    "sha256": "2d63613389bac9f7e15249f2696886bd0e73b05a0aceafb06f3041e20c334d42"
+  },
+  "python": {
+    "read_i01_export.py": "2cd28ed707700544802d26e0ef3a7d504018a42d92e4778f288da0d90c5e7c01",
+    "make_foreign_dxf.py": "d4ec07e09e914355535bb7ff3170f6aea32a40968dc962a6ce13364c02f5015d"
+  },
+  "break": {
+    "variant": "locked-flag",
+    "what": "a locked layer is written without the locked flag",
+    "edits": [
+      {
+        "file": "src/studio/architect/dxfLayers.ts",
+        "from": "flags: (l.visible ? 0 : FROZEN) | (l.locked ? LOCKED : 0)",
+        "to": "flags: (l.visible ? 0 : FROZEN)"
+      }
+    ],
+    "mustFail": [
+      "r-state-Proposed"
+    ],
+    "sha256Before": {
+      "src/studio/architect/dxfLayers.ts": "4d1fd0f031190162bf7963510c511943e656a731a6988ae439e43487ec8a7271"
+    },
+    "diffWhileBroken": "src/studio/architect/dxfLayers.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+    "sha256After": {
+      "src/studio/architect/dxfLayers.ts": "4d1fd0f031190162bf7963510c511943e656a731a6988ae439e43487ec8a7271"
+    },
+    "restoredByteForByte": true,
+    "diffAfterRestore": ""
+  },
+  "redResult": "EXPECTED-RED-CONFIRMED",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "phases": [
+        "export"
+      ],
+      "checks": [
+        {
+          "id": "b-demo-read",
+          "name": "the untouched demonstration's export is read by ezdxf with 0 audit errors",
+          "ok": true,
+          "detail": {
+            "reader": "ezdxf 1.4.4",
+            "counts": {
+              "LWPOLYLINE": 15,
+              "TEXT": 20,
+              "LINE": 186,
+              "ARC": 2,
+              "CIRCLE": 4
+            },
+            "total": 227,
+            "auditErrors": 0,
+            "insunits": 4,
+            "layers": [
+              "0",
+              "Defpoints",
+              "LEVEL_Ground"
+            ]
+          }
+        },
+        {
+          "id": "b-layers-made",
+          "name": "the layer table is General, Drafting, Existing, Proposed",
+          "ok": true,
+          "detail": [
+            "General",
+            "Drafting",
+            "Existing",
+            "Proposed"
+          ]
+        },
+        {
+          "id": "b-line-selected",
+          "name": "a click on the first line selects it",
+          "ok": true,
+          "detail": "Selected: 1 reference line"
+        },
+        {
+          "id": "b-shapes-selected",
+          "name": "a window drag takes the two lines and the circle of the block's shapes and nothing else",
+          "ok": true,
+          "detail": "Selected: 2 reference lines, 1 reference circle"
+        },
+        {
+          "id": "b-membership",
+          "name": "each object is on the layer meant for it in the saved design: polyline and note 1 on Existing; spline, circle, arc and two lines on Drafting; both block instances and note 2 on Proposed",
+          "ok": true,
+          "detail": [
+            [
+              "Existing"
+            ],
+            [
+              "Drafting"
+            ],
+            [
+              "Drafting"
+            ],
+            [
+              "Drafting"
+            ],
+            [
+              "Drafting",
+              "Drafting"
+            ],
+            [
+              "Proposed",
+              "Proposed"
+            ],
+            [
+              "Existing",
+              "Proposed"
+            ]
+          ]
+        },
+        {
+          "id": "b-demo-objects-stay",
+          "name": "none of the demonstration's own walls, slabs, roofs, grids, room tags or free dimensions was moved off General",
+          "ok": true
+        },
+        {
+          "id": "b-states",
+          "name": "Existing is hidden and Proposed locked in the design; Drafting and General are neither",
+          "ok": true,
+          "detail": [
+            [
+              "General",
+              true,
+              false
+            ],
+            [
+              "Drafting",
+              true,
+              false
+            ],
+            [
+              "Existing",
+              false,
+              false
+            ],
+            [
+              "Proposed",
+              true,
+              true
+            ]
+          ]
+        },
+        {
+          "id": "b-values",
+          "name": "the values the reader will be held to are as typed: the polyline's four points, the spline's six control points and tolerance 0.25, the block attributes A-7 and B-2, the block instance turned 90 and scaled 2",
+          "ok": true,
+          "detail": {
+            "rotation": [
+              [
+                0,
+                1
+              ],
+              [
+                90,
+                2
+              ]
+            ]
+          }
+        },
+        {
+          "id": "b-hidden-not-drawn",
+          "name": "the plan draws the spline, circle, arc and block but nothing of the polyline or its note on the hidden layer Existing (the file still holds them)",
+          "ok": true,
+          "detail": {
+            "polyline": false,
+            "note": false
+          }
+        },
+        {
+          "id": "b-export-download",
+          "name": "Export DXF, clicked, downloads a file named architect-design.dxf",
+          "ok": true,
+          "detail": {
+            "name": "architect-design.dxf",
+            "bytes": 36620
+          }
+        },
+        {
+          "id": "r-ran",
+          "name": "the independent reader ran to the end",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "id": "r-audit",
+          "name": "ezdxf: ezdxf opens the file and its audit finds no error",
+          "ok": true
+        },
+        {
+          "id": "r-version",
+          "name": "ezdxf: the file is DXF AC1027",
+          "ok": true
+        },
+        {
+          "id": "r-units",
+          "name": "ezdxf: units are declared as millimetres ($INSUNITS 4, ezdxf reads MM)",
+          "ok": true
+        },
+        {
+          "id": "r-layer-table",
+          "name": "ezdxf: the layer table names exactly the design's layers (General, Drafting, Existing, Proposed) and no LEVEL_ layer",
+          "ok": true
+        },
+        {
+          "id": "r-state-General",
+          "name": "ezdxf: layer General is neither frozen nor locked",
+          "ok": true
+        },
+        {
+          "id": "r-state-Drafting",
+          "name": "ezdxf: layer Drafting is neither frozen nor locked",
+          "ok": true
+        },
+        {
+          "id": "r-state-Existing",
+          "name": "ezdxf: layer Existing is frozen (hidden in the design) and not locked",
+          "ok": true
+        },
+        {
+          "id": "r-state-Proposed",
+          "name": "ezdxf: layer Proposed is locked and not frozen",
+          "ok": false,
+          "detail": [
+            false,
+            false
+          ]
+        },
+        {
+          "id": "r-switched-on",
+          "name": "ezdxf: every layer is switched on (the design's hidden layer is frozen, not switched off)",
+          "ok": true
+        },
+        {
+          "id": "r-entity-layers",
+          "name": "ezdxf: every entity is on a layer of the table (ezdxf resolves each entity's layer through it)",
+          "ok": true
+        },
+        {
+          "id": "r-count-Drafting",
+          "name": "ezdxf: layer Drafting holds exactly 1 ARC, 1 CIRCLE, 2 LINE, 1 SPLINE (the design's own objects on it)",
+          "ok": true
+        },
+        {
+          "id": "r-count-Existing",
+          "name": "ezdxf: layer Existing holds exactly 1 LWPOLYLINE, 1 TEXT (the design's own objects on it)",
+          "ok": true
+        },
+        {
+          "id": "r-count-Proposed",
+          "name": "ezdxf: layer Proposed holds exactly 2 INSERT, 1 TEXT (the design's own objects on it)",
+          "ok": true
+        },
+        {
+          "id": "r-count-General",
+          "name": "ezdxf: layer General holds what the untouched demonstration holds, by type (the objects moved off it are on their own layers)",
+          "ok": true
+        },
+        {
+          "id": "r-count-total",
+          "name": "ezdxf: the whole file holds General's entities plus the author layers' entities and nothing else",
+          "ok": true
+        },
+        {
+          "id": "r-polyline-one",
+          "name": "ezdxf: the polyline is one LWPOLYLINE on Existing, the hidden layer (hiding is a view: it is still in the file)",
+          "ok": true
+        },
+        {
+          "id": "r-polyline-vertices",
+          "name": "ezdxf: its 4 vertices are the design's, to the digit, in millimetres: [[500.5, 1100.25], [3500, 1100.25], [3500, 400.5], [500.5, 400.5]]",
+          "ok": true
+        },
+        {
+          "id": "r-polyline-closed",
+          "name": "ezdxf: ezdxf reads it as closed",
+          "ok": true
+        },
+        {
+          "id": "r-spline-one",
+          "name": "ezdxf: the spline is one SPLINE on Drafting",
+          "ok": true
+        },
+        {
+          "id": "r-spline-points",
+          "name": "ezdxf: degree 3 and 6 control points exactly as the design has them",
+          "ok": true
+        },
+        {
+          "id": "r-spline-knots",
+          "name": "ezdxf: the clamped uniform knots 0 0 0 0 1 2 3 3 3 3",
+          "ok": true
+        },
+        {
+          "id": "r-spline-tolerance",
+          "name": "ezdxf: the tolerance 0.25 mm is the fit tolerance",
+          "ok": true
+        },
+        {
+          "id": "r-circle-one",
+          "name": "ezdxf: the circle is one CIRCLE on Drafting",
+          "ok": true
+        },
+        {
+          "id": "r-circle-geometry",
+          "name": "ezdxf: its centre and radius are the design's (mm)",
+          "ok": true
+        },
+        {
+          "id": "r-lines",
+          "name": "ezdxf: the 2 lines are the design's, both ends of each, in millimetres",
+          "ok": true
+        },
+        {
+          "id": "r-arc-one",
+          "name": "ezdxf: the arc is one ARC on Drafting",
+          "ok": true
+        },
+        {
+          "id": "r-arc-centre-radius",
+          "name": "ezdxf: the arc's centre and radius are the design's",
+          "ok": true
+        },
+        {
+          "id": "r-arc-ends",
+          "name": "ezdxf: the arc's two ends, as ezdxf computes them from its angles, are the design's two ends",
+          "ok": true
+        },
+        {
+          "id": "r-arc-bulge",
+          "name": "ezdxf: the arc bulges the way the design's does (its middle, counter-clockwise from the DXF start angle, is the design's middle)",
+          "ok": true
+        },
+        {
+          "id": "r-arc-meets-lines",
+          "name": "ezdxf: each end of the arc is the end of one of the two lines (the fillet is closed: nothing is open at a corner)",
+          "ok": true
+        },
+        {
+          "id": "r-text-one-0",
+          "name": "ezdxf: the text \"EXISTING WALL\" is one TEXT on Existing",
+          "ok": true
+        },
+        {
+          "id": "r-text-place-0",
+          "name": "ezdxf: \"EXISTING WALL\" is at the design's point and as high as paper height times the sheet scale makes it",
+          "ok": true
+        },
+        {
+          "id": "r-text-one-1",
+          "name": "ezdxf: the text \"NEW STORE\" is one TEXT on Proposed",
+          "ok": true
+        },
+        {
+          "id": "r-text-place-1",
+          "name": "ezdxf: \"NEW STORE\" is at the design's point and as high as paper height times the sheet scale makes it",
+          "ok": true
+        },
+        {
+          "id": "r-block-defined",
+          "name": "ezdxf: the BLOCKS section holds the block Tick",
+          "ok": true
+        },
+        {
+          "id": "r-block-shapes",
+          "name": "ezdxf: the block is 2 lines, 1 circle and the attribute definition [{\"tag\": \"NO\", \"default\": \"1\"}]",
+          "ok": true
+        },
+        {
+          "id": "r-insert-one-0",
+          "name": "ezdxf: the INSERT of Tick number 1 (scale 1) is one INSERT on Proposed at the design's point",
+          "ok": true
+        },
+        {
+          "id": "r-insert-attrib-0",
+          "name": "ezdxf: the INSERT of Tick number 1 (scale 1) carries the attribute values {\"NO\": \"A-7\"} and its scale is 1 in x, y and z",
+          "ok": true
+        },
+        {
+          "id": "r-insert-placed-0",
+          "name": "ezdxf: the INSERT of Tick number 1 (scale 1) puts the block's shapes where the design puts them (ezdxf places them: turn and scale applied)",
+          "ok": true
+        },
+        {
+          "id": "r-insert-one-1",
+          "name": "ezdxf: the INSERT of Tick number 2 (scale 2) is one INSERT on Proposed at the design's point",
+          "ok": true
+        },
+        {
+          "id": "r-insert-attrib-1",
+          "name": "ezdxf: the INSERT of Tick number 2 (scale 2) carries the attribute values {\"NO\": \"B-2\"} and its scale is 2 in x, y and z",
+          "ok": true
+        },
+        {
+          "id": "r-insert-placed-1",
+          "name": "ezdxf: the INSERT of Tick number 2 (scale 2) puts the block's shapes where the design puts them (ezdxf places them: turn and scale applied)",
+          "ok": true
+        }
+      ],
+      "browserErrors": [],
+      "failedIds": [
+        "r-state-Proposed"
+      ],
+      "redMatches": true
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "phases": [
+        "export"
+      ],
+      "checks": [
+        {
+          "id": "b-demo-read",
+          "name": "the untouched demonstration's export is read by ezdxf with 0 audit errors",
+          "ok": true,
+          "detail": {
+            "reader": "ezdxf 1.4.4",
+            "counts": {
+              "LWPOLYLINE": 15,
+              "TEXT": 20,
+              "LINE": 186,
+              "ARC": 2,
+              "CIRCLE": 4
+            },
+            "total": 227,
+            "auditErrors": 0,
+            "insunits": 4,
+            "layers": [
+              "0",
+              "Defpoints",
+              "LEVEL_Ground"
+            ]
+          }
+        },
+        {
+          "id": "b-layers-made",
+          "name": "the layer table is General, Drafting, Existing, Proposed",
+          "ok": true,
+          "detail": [
+            "General",
+            "Drafting",
+            "Existing",
+            "Proposed"
+          ]
+        },
+        {
+          "id": "b-line-selected",
+          "name": "a click on the first line selects it",
+          "ok": true,
+          "detail": "Selected: 1 reference line"
+        },
+        {
+          "id": "b-shapes-selected",
+          "name": "a window drag takes the two lines and the circle of the block's shapes and nothing else",
+          "ok": true,
+          "detail": "Selected: 2 reference lines, 1 reference circle"
+        },
+        {
+          "id": "b-membership",
+          "name": "each object is on the layer meant for it in the saved design: polyline and note 1 on Existing; spline, circle, arc and two lines on Drafting; both block instances and note 2 on Proposed",
+          "ok": true,
+          "detail": [
+            [
+              "Existing"
+            ],
+            [
+              "Drafting"
+            ],
+            [
+              "Drafting"
+            ],
+            [
+              "Drafting"
+            ],
+            [
+              "Drafting",
+              "Drafting"
+            ],
+            [
+              "Proposed",
+              "Proposed"
+            ],
+            [
+              "Existing",
+              "Proposed"
+            ]
+          ]
+        },
+        {
+          "id": "b-demo-objects-stay",
+          "name": "none of the demonstration's own walls, slabs, roofs, grids, room tags or free dimensions was moved off General",
+          "ok": true
+        },
+        {
+          "id": "b-states",
+          "name": "Existing is hidden and Proposed locked in the design; Drafting and General are neither",
+          "ok": true,
+          "detail": [
+            [
+              "General",
+              true,
+              false
+            ],
+            [
+              "Drafting",
+              true,
+              false
+            ],
+            [
+              "Existing",
+              false,
+              false
+            ],
+            [
+              "Proposed",
+              true,
+              true
+            ]
+          ]
+        },
+        {
+          "id": "b-values",
+          "name": "the values the reader will be held to are as typed: the polyline's four points, the spline's six control points and tolerance 0.25, the block attributes A-7 and B-2, the block instance turned 90 and scaled 2",
+          "ok": true,
+          "detail": {
+            "rotation": [
+              [
+                0,
+                1
+              ],
+              [
+                90,
+                2
+              ]
+            ]
+          }
+        },
+        {
+          "id": "b-hidden-not-drawn",
+          "name": "the plan draws the spline, circle, arc and block but nothing of the polyline or its note on the hidden layer Existing (the file still holds them)",
+          "ok": true,
+          "detail": {
+            "polyline": false,
+            "note": false
+          }
+        },
+        {
+          "id": "b-export-download",
+          "name": "Export DXF, clicked, downloads a file named architect-design.dxf",
+          "ok": true,
+          "detail": {
+            "name": "architect-design.dxf",
+            "bytes": 36620
+          }
+        },
+        {
+          "id": "r-ran",
+          "name": "the independent reader ran to the end",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "id": "r-audit",
+          "name": "ezdxf: ezdxf opens the file and its audit finds no error",
+          "ok": true
+        },
+        {
+          "id": "r-version",
+          "name": "ezdxf: the file is DXF AC1027",
+          "ok": true
+        },
+        {
+          "id": "r-units",
+          "name": "ezdxf: units are declared as millimetres ($INSUNITS 4, ezdxf reads MM)",
+          "ok": true
+        },
+        {
+          "id": "r-layer-table",
+          "name": "ezdxf: the layer table names exactly the design's layers (General, Drafting, Existing, Proposed) and no LEVEL_ layer",
+          "ok": true
+        },
+        {
+          "id": "r-state-General",
+          "name": "ezdxf: layer General is neither frozen nor locked",
+          "ok": true
+        },
+        {
+          "id": "r-state-Drafting",
+          "name": "ezdxf: layer Drafting is neither frozen nor locked",
+          "ok": true
+        },
+        {
+          "id": "r-state-Existing",
+          "name": "ezdxf: layer Existing is frozen (hidden in the design) and not locked",
+          "ok": true
+        },
+        {
+          "id": "r-state-Proposed",
+          "name": "ezdxf: layer Proposed is locked and not frozen",
+          "ok": false,
+          "detail": [
+            false,
+            false
+          ]
+        },
+        {
+          "id": "r-switched-on",
+          "name": "ezdxf: every layer is switched on (the design's hidden layer is frozen, not switched off)",
+          "ok": true
+        },
+        {
+          "id": "r-entity-layers",
+          "name": "ezdxf: every entity is on a layer of the table (ezdxf resolves each entity's layer through it)",
+          "ok": true
+        },
+        {
+          "id": "r-count-Drafting",
+          "name": "ezdxf: layer Drafting holds exactly 1 ARC, 1 CIRCLE, 2 LINE, 1 SPLINE (the design's own objects on it)",
+          "ok": true
+        },
+        {
+          "id": "r-count-Existing",
+          "name": "ezdxf: layer Existing holds exactly 1 LWPOLYLINE, 1 TEXT (the design's own objects on it)",
+          "ok": true
+        },
+        {
+          "id": "r-count-Proposed",
+          "name": "ezdxf: layer Proposed holds exactly 2 INSERT, 1 TEXT (the design's own objects on it)",
+          "ok": true
+        },
+        {
+          "id": "r-count-General",
+          "name": "ezdxf: layer General holds what the untouched demonstration holds, by type (the objects moved off it are on their own layers)",
+          "ok": true
+        },
+        {
+          "id": "r-count-total",
+          "name": "ezdxf: the whole file holds General's entities plus the author layers' entities and nothing else",
+          "ok": true
+        },
+        {
+          "id": "r-polyline-one",
+          "name": "ezdxf: the polyline is one LWPOLYLINE on Existing, the hidden layer (hiding is a view: it is still in the file)",
+          "ok": true
+        },
+        {
+          "id": "r-polyline-vertices",
+          "name": "ezdxf: its 4 vertices are the design's, to the digit, in millimetres: [[500.5, 1100.25], [3500, 1100.25], [3500, 400.5], [500.5, 400.5]]",
+          "ok": true
+        },
+        {
+          "id": "r-polyline-closed",
+          "name": "ezdxf: ezdxf reads it as closed",
+          "ok": true
+        },
+        {
+          "id": "r-spline-one",
+          "name": "ezdxf: the spline is one SPLINE on Drafting",
+          "ok": true
+        },
+        {
+          "id": "r-spline-points",
+          "name": "ezdxf: degree 3 and 6 control points exactly as the design has them",
+          "ok": true
+        },
+        {
+          "id": "r-spline-knots",
+          "name": "ezdxf: the clamped uniform knots 0 0 0 0 1 2 3 3 3 3",
+          "ok": true
+        },
+        {
+          "id": "r-spline-tolerance",
+          "name": "ezdxf: the tolerance 0.25 mm is the fit tolerance",
+          "ok": true
+        },
+        {
+          "id": "r-circle-one",
+          "name": "ezdxf: the circle is one CIRCLE on Drafting",
+          "ok": true
+        },
+        {
+          "id": "r-circle-geometry",
+          "name": "ezdxf: its centre and radius are the design's (mm)",
+          "ok": true
+        },
+        {
+          "id": "r-lines",
+          "name": "ezdxf: the 2 lines are the design's, both ends of each, in millimetres",
+          "ok": true
+        },
+        {
+          "id": "r-arc-one",
+          "name": "ezdxf: the arc is one ARC on Drafting",
+          "ok": true
+        },
+        {
+          "id": "r-arc-centre-radius",
+          "name": "ezdxf: the arc's centre and radius are the design's",
+          "ok": true
+        },
+        {
+          "id": "r-arc-ends",
+          "name": "ezdxf: the arc's two ends, as ezdxf computes them from its angles, are the design's two ends",
+          "ok": true
+        },
+        {
+          "id": "r-arc-bulge",
+          "name": "ezdxf: the arc bulges the way the design's does (its middle, counter-clockwise from the DXF start angle, is the design's middle)",
+          "ok": true
+        },
+        {
+          "id": "r-arc-meets-lines",
+          "name": "ezdxf: each end of the arc is the end of one of the two lines (the fillet is closed: nothing is open at a corner)",
+          "ok": true
+        },
+        {
+          "id": "r-text-one-0",
+          "name": "ezdxf: the text \"EXISTING WALL\" is one TEXT on Existing",
+          "ok": true
+        },
+        {
+          "id": "r-text-place-0",
+          "name": "ezdxf: \"EXISTING WALL\" is at the design's point and as high as paper height times the sheet scale makes it",
+          "ok": true
+        },
+        {
+          "id": "r-text-one-1",
+          "name": "ezdxf: the text \"NEW STORE\" is one TEXT on Proposed",
+          "ok": true
+        },
+        {
+          "id": "r-text-place-1",
+          "name": "ezdxf: \"NEW STORE\" is at the design's point and as high as paper height times the sheet scale makes it",
+          "ok": true
+        },
+        {
+          "id": "r-block-defined",
+          "name": "ezdxf: the BLOCKS section holds the block Tick",
+          "ok": true
+        },
+        {
+          "id": "r-block-shapes",
+          "name": "ezdxf: the block is 2 lines, 1 circle and the attribute definition [{\"tag\": \"NO\", \"default\": \"1\"}]",
+          "ok": true
+        },
+        {
+          "id": "r-insert-one-0",
+          "name": "ezdxf: the INSERT of Tick number 1 (scale 1) is one INSERT on Proposed at the design's point",
+          "ok": true
+        },
+        {
+          "id": "r-insert-attrib-0",
+          "name": "ezdxf: the INSERT of Tick number 1 (scale 1) carries the attribute values {\"NO\": \"A-7\"} and its scale is 1 in x, y and z",
+          "ok": true
+        },
+        {
+          "id": "r-insert-placed-0",
+          "name": "ezdxf: the INSERT of Tick number 1 (scale 1) puts the block's shapes where the design puts them (ezdxf places them: turn and scale applied)",
+          "ok": true
+        },
+        {
+          "id": "r-insert-one-1",
+          "name": "ezdxf: the INSERT of Tick number 2 (scale 2) is one INSERT on Proposed at the design's point",
+          "ok": true
+        },
+        {
+          "id": "r-insert-attrib-1",
+          "name": "ezdxf: the INSERT of Tick number 2 (scale 2) carries the attribute values {\"NO\": \"B-2\"} and its scale is 2 in x, y and z",
+          "ok": true
+        },
+        {
+          "id": "r-insert-placed-1",
+          "name": "ezdxf: the INSERT of Tick number 2 (scale 2) puts the block's shapes where the design puts them (ezdxf places them: turn and scale applied)",
+          "ok": true
+        }
+      ],
+      "browserErrors": [],
+      "failedIds": [
+        "r-state-Proposed"
+      ],
+      "redMatches": true
+    }
+  ],
+  "finishedAt": "2026-11-04T20:05:02.953Z"
+}

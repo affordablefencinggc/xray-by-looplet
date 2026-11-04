@@ -1,0 +1,2041 @@
+{
+  "schema": "xray.i01-dxf-layers.v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "mode": "expect-red-import-hidden",
+  "startedAt": "2026-11-04T20:09:15.883Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "52c69cbf49e894d2a8a38c18a24195e66b7f2e67",
+    "subject": "docs(countdown): refresh after wave 60 (88 verified) # checkpoint: wave60-countdown",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "phases": [
+            "foreign"
+          ],
+          "checks": [
+            {
+              "id": "f-authored-by-ezdxf",
+              "name": "the foreign file was written by ezdxf in inches ($INSUNITS 1), and the two ways of computing the expectation agree (by hand in inches times 25.4, and from the file read back with ezdxf's own unit factor)",
+              "ok": true,
+              "detail": {
+                "wall lines": true,
+                "dimension line": true,
+                "beam lines": true,
+                "layer 0 line": true,
+                "circle": true,
+                "arc": true,
+                "insert": true
+              }
+            },
+            {
+              "id": "f-imported",
+              "name": "the file is imported as reference geometry (the design is named Imported DXF reference geometry; no walls)",
+              "ok": true,
+              "detail": {
+                "name": "Imported DXF reference geometry",
+                "walls": 0
+              }
+            },
+            {
+              "id": "f-line-count",
+              "name": "8 lines: the closed rectangle's 4 sides, the frozen layer's line, the open polyline's 2 sides and the layer 0 line",
+              "ok": true,
+              "detail": 8
+            },
+            {
+              "id": "f-lines-mm",
+              "name": "every line is where inches times 25.4 puts it, both ends, in millimetres with y turned (the plan's y points down)",
+              "ok": true,
+              "detail": [
+                [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    508,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    508,
+                    0
+                  ],
+                  [
+                    508,
+                    -254
+                  ]
+                ],
+                [
+                  [
+                    508,
+                    -254
+                  ],
+                  [
+                    0,
+                    -254
+                  ]
+                ]
+              ]
+            },
+            {
+              "id": "f-circle-mm",
+              "name": "the circle: centre (304.8, -127) mm and radius 76.2 mm",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "f4366647-6383-4c21-b4d9-588d3b96d6d3",
+                  "revision": 1,
+                  "layerId": "c2ba7aa7-8f38-4224-8ecd-3bd1fe9fa3ce",
+                  "center": [
+                    304.79999999999995,
+                    -127
+                  ],
+                  "radius": 76.19999999999999,
+                  "levelId": "dc055cc8-145c-41fd-9b94-d12d9ccdfa3b"
+                }
+              ]
+            },
+            {
+              "id": "f-arc-mm",
+              "name": "the arc: centre (127, -127) mm, radius 50.8 mm, its two ends and its middle where a CAD puts the 30-to-120 degree arc (ends (171.0, -152.4) and (101.6, -171.0))",
+              "ok": true,
+              "detail": {
+                "arc": {
+                  "id": "b17d7d76-ab25-4b4e-9273-06b7b1ed9737",
+                  "revision": 1,
+                  "layerId": "d7c1b1f1-5b1d-4341-9131-e7fca5cd7424",
+                  "levelId": "dc055cc8-145c-41fd-9b94-d12d9ccdfa3b",
+                  "center": [
+                    127,
+                    -127
+                  ],
+                  "radius": 50.8,
+                  "startAngle": -2.0943951023931953,
+                  "endAngle": -0.5235987755982988,
+                  "clockwise": false
+                },
+                "ends": [
+                  [
+                    101.60000000000001,
+                    -170.9940905122495
+                  ],
+                  [
+                    170.9940905122495,
+                    -152.4
+                  ]
+                ],
+                "mid": [
+                  140.14800749120806,
+                  -176.06903197548468
+                ]
+              }
+            },
+            {
+              "id": "f-block-def-mm",
+              "name": "the block BOLT: one line (0, 0) to (25.4, 0) mm and one circle at (12.7, -12.7) mm radius 6.35 mm, measured from the block's base point",
+              "ok": true,
+              "detail": {
+                "id": "7b18cf8e-c53f-4a4b-85f2-cc9b7dc24358",
+                "revision": 1,
+                "name": "BOLT",
+                "members": [
+                  {
+                    "kind": "line",
+                    "a": [
+                      0,
+                      0
+                    ],
+                    "b": [
+                      25.4,
+                      0
+                    ]
+                  },
+                  {
+                    "kind": "circle",
+                    "center": [
+                      12.7,
+                      -12.7
+                    ],
+                    "radius": 6.35
+                  }
+                ],
+                "attributes": []
+              }
+            },
+            {
+              "id": "f-block-placed-mm",
+              "name": "the INSERT (at (381, -304.8) mm, scale 2, turned 90 degrees): its shapes are where a CAD places them, to 1e-6 mm (the line ends at (381, -355.6) mm, the circle at (355.6, -330.2) mm radius 12.7 mm)",
+              "ok": true,
+              "detail": {
+                "at": [
+                  381,
+                  -304.79999999999995
+                ],
+                "rotation": 270,
+                "scale": 2,
+                "placed": {
+                  "lines": [
+                    [
+                      [
+                        381,
+                        -304.79999999999995
+                      ],
+                      [
+                        381,
+                        -355.59999999999997
+                      ]
+                    ]
+                  ],
+                  "circles": [
+                    {
+                      "centre": [
+                        355.6,
+                        -330.19999999999993
+                      ],
+                      "radius": 12.7
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "f-layer-list",
+              "name": "the layers made are General, then A-WALL, A-DIM, S-BEAM, A-OFF, A-FURN in the file's table order, and none for A-TEXT (it holds nothing that is imported)",
+              "ok": true,
+              "detail": [
+                "General",
+                "A-WALL",
+                "A-DIM",
+                "S-BEAM",
+                "A-OFF",
+                "A-FURN"
+              ]
+            },
+            {
+              "id": "f-hidden-layers",
+              "name": "the frozen layer A-DIM and the switched-off layer A-OFF are hidden; the others are shown",
+              "ok": false,
+              "detail": [
+                [
+                  "General",
+                  true
+                ],
+                [
+                  "A-WALL",
+                  true
+                ],
+                [
+                  "A-DIM",
+                  true
+                ],
+                [
+                  "S-BEAM",
+                  true
+                ],
+                [
+                  "A-OFF",
+                  true
+                ],
+                [
+                  "A-FURN",
+                  true
+                ]
+              ]
+            },
+            {
+              "id": "f-locked-layers",
+              "name": "the locked layer S-BEAM is locked; the others are not",
+              "ok": true,
+              "detail": [
+                [
+                  "General",
+                  false
+                ],
+                [
+                  "A-WALL",
+                  false
+                ],
+                [
+                  "A-DIM",
+                  false
+                ],
+                [
+                  "S-BEAM",
+                  true
+                ],
+                [
+                  "A-OFF",
+                  false
+                ],
+                [
+                  "A-FURN",
+                  false
+                ]
+              ]
+            },
+            {
+              "id": "f-membership",
+              "name": "each object is on the layer of its DXF layer's name: A-WALL 4 lines, A-DIM 1, S-BEAM 2, layer 0 (General) 1; the circle on A-OFF; the arc and the INSERT on A-FURN",
+              "ok": true,
+              "detail": {
+                "A-WALL": 4,
+                "A-DIM": 1,
+                "S-BEAM": 2,
+                "General": 1,
+                "circle": "A-OFF",
+                "arc": "A-FURN",
+                "insert": "A-FURN"
+              }
+            },
+            {
+              "id": "f-text-skipped",
+              "name": "the TEXT is not imported and the import says so: no note, no room tag, no layer A-TEXT; \"TEXT entities are not editable reference geometry and were skipped.\"",
+              "ok": true,
+              "detail": {
+                "saved": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+              }
+            },
+            {
+              "id": "f-warning-hidden",
+              "name": "the import names the hidden layers: \"Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF.\"",
+              "ok": false,
+              "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+            },
+            {
+              "id": "f-warning-locked",
+              "name": "the import names the locked layer: \"Layers locked in the file are locked here: S-BEAM.\"",
+              "ok": true,
+              "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+            },
+            {
+              "id": "f-references-sentence",
+              "name": "and says the vectors are references: \"External CAD vectors are references, not inferred wall assemblies.\"",
+              "ok": true,
+              "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+            }
+          ],
+          "browserErrors": [],
+          "failedIds": [
+            "f-hidden-layers",
+            "f-warning-hidden"
+          ],
+          "redMatches": true
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "phases": [
+            "foreign"
+          ],
+          "checks": [
+            {
+              "id": "f-authored-by-ezdxf",
+              "name": "the foreign file was written by ezdxf in inches ($INSUNITS 1), and the two ways of computing the expectation agree (by hand in inches times 25.4, and from the file read back with ezdxf's own unit factor)",
+              "ok": true,
+              "detail": {
+                "wall lines": true,
+                "dimension line": true,
+                "beam lines": true,
+                "layer 0 line": true,
+                "circle": true,
+                "arc": true,
+                "insert": true
+              }
+            },
+            {
+              "id": "f-imported",
+              "name": "the file is imported as reference geometry (the design is named Imported DXF reference geometry; no walls)",
+              "ok": true,
+              "detail": {
+                "name": "Imported DXF reference geometry",
+                "walls": 0
+              }
+            },
+            {
+              "id": "f-line-count",
+              "name": "8 lines: the closed rectangle's 4 sides, the frozen layer's line, the open polyline's 2 sides and the layer 0 line",
+              "ok": true,
+              "detail": 8
+            },
+            {
+              "id": "f-lines-mm",
+              "name": "every line is where inches times 25.4 puts it, both ends, in millimetres with y turned (the plan's y points down)",
+              "ok": true,
+              "detail": [
+                [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    508,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    508,
+                    0
+                  ],
+                  [
+                    508,
+                    -254
+                  ]
+                ],
+                [
+                  [
+                    508,
+                    -254
+                  ],
+                  [
+                    0,
+                    -254
+                  ]
+                ]
+              ]
+            },
+            {
+              "id": "f-circle-mm",
+              "name": "the circle: centre (304.8, -127) mm and radius 76.2 mm",
+              "ok": true,
+              "detail": [
+                {
+                  "id": "b8a9ccda-e22d-4251-9d23-d80f490ba5d6",
+                  "revision": 1,
+                  "layerId": "57d5cdae-7bbc-471b-ae9f-97c7f763e8d2",
+                  "center": [
+                    304.79999999999995,
+                    -127
+                  ],
+                  "radius": 76.19999999999999,
+                  "levelId": "d80ca4a9-fdf1-41cc-89fb-b6c3022fea76"
+                }
+              ]
+            },
+            {
+              "id": "f-arc-mm",
+              "name": "the arc: centre (127, -127) mm, radius 50.8 mm, its two ends and its middle where a CAD puts the 30-to-120 degree arc (ends (171.0, -152.4) and (101.6, -171.0))",
+              "ok": true,
+              "detail": {
+                "arc": {
+                  "id": "5ad99359-6649-4768-adba-ac70d62f782f",
+                  "revision": 1,
+                  "layerId": "685fe3b5-8d9f-4665-bd95-b919c9d2c77d",
+                  "levelId": "d80ca4a9-fdf1-41cc-89fb-b6c3022fea76",
+                  "center": [
+                    127,
+                    -127
+                  ],
+                  "radius": 50.8,
+                  "startAngle": -2.0943951023931953,
+                  "endAngle": -0.5235987755982988,
+                  "clockwise": false
+                },
+                "ends": [
+                  [
+                    101.60000000000001,
+                    -170.9940905122495
+                  ],
+                  [
+                    170.9940905122495,
+                    -152.4
+                  ]
+                ],
+                "mid": [
+                  140.14800749120806,
+                  -176.06903197548468
+                ]
+              }
+            },
+            {
+              "id": "f-block-def-mm",
+              "name": "the block BOLT: one line (0, 0) to (25.4, 0) mm and one circle at (12.7, -12.7) mm radius 6.35 mm, measured from the block's base point",
+              "ok": true,
+              "detail": {
+                "id": "eaf86ef9-c8d4-4dea-ae6c-5b3fdf884afc",
+                "revision": 1,
+                "name": "BOLT",
+                "members": [
+                  {
+                    "kind": "line",
+                    "a": [
+                      0,
+                      0
+                    ],
+                    "b": [
+                      25.4,
+                      0
+                    ]
+                  },
+                  {
+                    "kind": "circle",
+                    "center": [
+                      12.7,
+                      -12.7
+                    ],
+                    "radius": 6.35
+                  }
+                ],
+                "attributes": []
+              }
+            },
+            {
+              "id": "f-block-placed-mm",
+              "name": "the INSERT (at (381, -304.8) mm, scale 2, turned 90 degrees): its shapes are where a CAD places them, to 1e-6 mm (the line ends at (381, -355.6) mm, the circle at (355.6, -330.2) mm radius 12.7 mm)",
+              "ok": true,
+              "detail": {
+                "at": [
+                  381,
+                  -304.79999999999995
+                ],
+                "rotation": 270,
+                "scale": 2,
+                "placed": {
+                  "lines": [
+                    [
+                      [
+                        381,
+                        -304.79999999999995
+                      ],
+                      [
+                        381,
+                        -355.59999999999997
+                      ]
+                    ]
+                  ],
+                  "circles": [
+                    {
+                      "centre": [
+                        355.6,
+                        -330.19999999999993
+                      ],
+                      "radius": 12.7
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "f-layer-list",
+              "name": "the layers made are General, then A-WALL, A-DIM, S-BEAM, A-OFF, A-FURN in the file's table order, and none for A-TEXT (it holds nothing that is imported)",
+              "ok": true,
+              "detail": [
+                "General",
+                "A-WALL",
+                "A-DIM",
+                "S-BEAM",
+                "A-OFF",
+                "A-FURN"
+              ]
+            },
+            {
+              "id": "f-hidden-layers",
+              "name": "the frozen layer A-DIM and the switched-off layer A-OFF are hidden; the others are shown",
+              "ok": false,
+              "detail": [
+                [
+                  "General",
+                  true
+                ],
+                [
+                  "A-WALL",
+                  true
+                ],
+                [
+                  "A-DIM",
+                  true
+                ],
+                [
+                  "S-BEAM",
+                  true
+                ],
+                [
+                  "A-OFF",
+                  true
+                ],
+                [
+                  "A-FURN",
+                  true
+                ]
+              ]
+            },
+            {
+              "id": "f-locked-layers",
+              "name": "the locked layer S-BEAM is locked; the others are not",
+              "ok": true,
+              "detail": [
+                [
+                  "General",
+                  false
+                ],
+                [
+                  "A-WALL",
+                  false
+                ],
+                [
+                  "A-DIM",
+                  false
+                ],
+                [
+                  "S-BEAM",
+                  true
+                ],
+                [
+                  "A-OFF",
+                  false
+                ],
+                [
+                  "A-FURN",
+                  false
+                ]
+              ]
+            },
+            {
+              "id": "f-membership",
+              "name": "each object is on the layer of its DXF layer's name: A-WALL 4 lines, A-DIM 1, S-BEAM 2, layer 0 (General) 1; the circle on A-OFF; the arc and the INSERT on A-FURN",
+              "ok": true,
+              "detail": {
+                "A-WALL": 4,
+                "A-DIM": 1,
+                "S-BEAM": 2,
+                "General": 1,
+                "circle": "A-OFF",
+                "arc": "A-FURN",
+                "insert": "A-FURN"
+              }
+            },
+            {
+              "id": "f-text-skipped",
+              "name": "the TEXT is not imported and the import says so: no note, no room tag, no layer A-TEXT; \"TEXT entities are not editable reference geometry and were skipped.\"",
+              "ok": true,
+              "detail": {
+                "saved": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+              }
+            },
+            {
+              "id": "f-warning-hidden",
+              "name": "the import names the hidden layers: \"Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF.\"",
+              "ok": false,
+              "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+            },
+            {
+              "id": "f-warning-locked",
+              "name": "the import names the locked layer: \"Layers locked in the file are locked here: S-BEAM.\"",
+              "ok": true,
+              "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+            },
+            {
+              "id": "f-references-sentence",
+              "name": "and says the vectors are references: \"External CAD vectors are references, not inferred wall assemblies.\"",
+              "ok": true,
+              "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+            }
+          ],
+          "browserErrors": [],
+          "failedIds": [
+            "f-hidden-layers",
+            "f-warning-hidden"
+          ],
+          "redMatches": true
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "file": "runs-expect-red-import-hidden/desktop-1280x800/foreign-main.dxf",
+      "bytes": 21085,
+      "sha256": "5153a2f9583b56ed1b5f6510976e0111ac59a4b94f7f9d3dadcef9ee54720b14",
+      "what": "the foreign DXF (main) written by ezdxf"
+    },
+    {
+      "file": "runs-expect-red-import-hidden/desktop-1280x800/foreign-main-expected.json",
+      "what": "what X-Ray must make of it, computed by hand and by ezdxf"
+    },
+    {
+      "file": "runs-expect-red-import-hidden/tablet-834x1112/foreign-main.dxf",
+      "bytes": 21083,
+      "sha256": "5e07bafb84069cdb43ee9c6942d633a992a6f9a6fd1348aaa1b41ced3d05e171",
+      "what": "the foreign DXF (main) written by ezdxf"
+    },
+    {
+      "file": "runs-expect-red-import-hidden/tablet-834x1112/foreign-main-expected.json",
+      "what": "what X-Ray must make of it, computed by hand and by ezdxf"
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs-expect-red-import-hidden/desktop-1280x800/05-foreign-imported-layers.png",
+      "what": "the Layers panel after the foreign DXF is imported: the layers of the file with A-DIM and A-OFF hidden and S-BEAM locked",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 92092,
+      "sha256": "ec712fafaa9384ccf4ef1b566914a25df9c2f639347708bc0a4036d7538d6236"
+    },
+    {
+      "file": "runs-expect-red-import-hidden/tablet-834x1112/05-foreign-imported-layers.png",
+      "what": "the Layers panel after the foreign DXF is imported: the layers of the file with A-DIM and A-OFF hidden and S-BEAM locked",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 112738,
+      "sha256": "fbcc135e36841e2ffda6d4eb9d3257c41c379df6cb2df3566856c7b0a4e90a95"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800",
+      "id": "f-authored-by-ezdxf",
+      "name": "the foreign file was written by ezdxf in inches ($INSUNITS 1), and the two ways of computing the expectation agree (by hand in inches times 25.4, and from the file read back with ezdxf's own unit factor)",
+      "ok": true,
+      "detail": {
+        "wall lines": true,
+        "dimension line": true,
+        "beam lines": true,
+        "layer 0 line": true,
+        "circle": true,
+        "arc": true,
+        "insert": true
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-imported",
+      "name": "the file is imported as reference geometry (the design is named Imported DXF reference geometry; no walls)",
+      "ok": true,
+      "detail": {
+        "name": "Imported DXF reference geometry",
+        "walls": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-line-count",
+      "name": "8 lines: the closed rectangle's 4 sides, the frozen layer's line, the open polyline's 2 sides and the layer 0 line",
+      "ok": true,
+      "detail": 8
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-lines-mm",
+      "name": "every line is where inches times 25.4 puts it, both ends, in millimetres with y turned (the plan's y points down)",
+      "ok": true,
+      "detail": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            508,
+            0
+          ]
+        ],
+        [
+          [
+            508,
+            0
+          ],
+          [
+            508,
+            -254
+          ]
+        ],
+        [
+          [
+            508,
+            -254
+          ],
+          [
+            0,
+            -254
+          ]
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-circle-mm",
+      "name": "the circle: centre (304.8, -127) mm and radius 76.2 mm",
+      "ok": true,
+      "detail": [
+        {
+          "id": "f4366647-6383-4c21-b4d9-588d3b96d6d3",
+          "revision": 1,
+          "layerId": "c2ba7aa7-8f38-4224-8ecd-3bd1fe9fa3ce",
+          "center": [
+            304.79999999999995,
+            -127
+          ],
+          "radius": 76.19999999999999,
+          "levelId": "dc055cc8-145c-41fd-9b94-d12d9ccdfa3b"
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-arc-mm",
+      "name": "the arc: centre (127, -127) mm, radius 50.8 mm, its two ends and its middle where a CAD puts the 30-to-120 degree arc (ends (171.0, -152.4) and (101.6, -171.0))",
+      "ok": true,
+      "detail": {
+        "arc": {
+          "id": "b17d7d76-ab25-4b4e-9273-06b7b1ed9737",
+          "revision": 1,
+          "layerId": "d7c1b1f1-5b1d-4341-9131-e7fca5cd7424",
+          "levelId": "dc055cc8-145c-41fd-9b94-d12d9ccdfa3b",
+          "center": [
+            127,
+            -127
+          ],
+          "radius": 50.8,
+          "startAngle": -2.0943951023931953,
+          "endAngle": -0.5235987755982988,
+          "clockwise": false
+        },
+        "ends": [
+          [
+            101.60000000000001,
+            -170.9940905122495
+          ],
+          [
+            170.9940905122495,
+            -152.4
+          ]
+        ],
+        "mid": [
+          140.14800749120806,
+          -176.06903197548468
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-block-def-mm",
+      "name": "the block BOLT: one line (0, 0) to (25.4, 0) mm and one circle at (12.7, -12.7) mm radius 6.35 mm, measured from the block's base point",
+      "ok": true,
+      "detail": {
+        "id": "7b18cf8e-c53f-4a4b-85f2-cc9b7dc24358",
+        "revision": 1,
+        "name": "BOLT",
+        "members": [
+          {
+            "kind": "line",
+            "a": [
+              0,
+              0
+            ],
+            "b": [
+              25.4,
+              0
+            ]
+          },
+          {
+            "kind": "circle",
+            "center": [
+              12.7,
+              -12.7
+            ],
+            "radius": 6.35
+          }
+        ],
+        "attributes": []
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-block-placed-mm",
+      "name": "the INSERT (at (381, -304.8) mm, scale 2, turned 90 degrees): its shapes are where a CAD places them, to 1e-6 mm (the line ends at (381, -355.6) mm, the circle at (355.6, -330.2) mm radius 12.7 mm)",
+      "ok": true,
+      "detail": {
+        "at": [
+          381,
+          -304.79999999999995
+        ],
+        "rotation": 270,
+        "scale": 2,
+        "placed": {
+          "lines": [
+            [
+              [
+                381,
+                -304.79999999999995
+              ],
+              [
+                381,
+                -355.59999999999997
+              ]
+            ]
+          ],
+          "circles": [
+            {
+              "centre": [
+                355.6,
+                -330.19999999999993
+              ],
+              "radius": 12.7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-layer-list",
+      "name": "the layers made are General, then A-WALL, A-DIM, S-BEAM, A-OFF, A-FURN in the file's table order, and none for A-TEXT (it holds nothing that is imported)",
+      "ok": true,
+      "detail": [
+        "General",
+        "A-WALL",
+        "A-DIM",
+        "S-BEAM",
+        "A-OFF",
+        "A-FURN"
+      ]
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-hidden-layers",
+      "name": "the frozen layer A-DIM and the switched-off layer A-OFF are hidden; the others are shown",
+      "ok": false,
+      "detail": [
+        [
+          "General",
+          true
+        ],
+        [
+          "A-WALL",
+          true
+        ],
+        [
+          "A-DIM",
+          true
+        ],
+        [
+          "S-BEAM",
+          true
+        ],
+        [
+          "A-OFF",
+          true
+        ],
+        [
+          "A-FURN",
+          true
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-locked-layers",
+      "name": "the locked layer S-BEAM is locked; the others are not",
+      "ok": true,
+      "detail": [
+        [
+          "General",
+          false
+        ],
+        [
+          "A-WALL",
+          false
+        ],
+        [
+          "A-DIM",
+          false
+        ],
+        [
+          "S-BEAM",
+          true
+        ],
+        [
+          "A-OFF",
+          false
+        ],
+        [
+          "A-FURN",
+          false
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-membership",
+      "name": "each object is on the layer of its DXF layer's name: A-WALL 4 lines, A-DIM 1, S-BEAM 2, layer 0 (General) 1; the circle on A-OFF; the arc and the INSERT on A-FURN",
+      "ok": true,
+      "detail": {
+        "A-WALL": 4,
+        "A-DIM": 1,
+        "S-BEAM": 2,
+        "General": 1,
+        "circle": "A-OFF",
+        "arc": "A-FURN",
+        "insert": "A-FURN"
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-text-skipped",
+      "name": "the TEXT is not imported and the import says so: no note, no room tag, no layer A-TEXT; \"TEXT entities are not editable reference geometry and were skipped.\"",
+      "ok": true,
+      "detail": {
+        "saved": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-warning-hidden",
+      "name": "the import names the hidden layers: \"Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF.\"",
+      "ok": false,
+      "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-warning-locked",
+      "name": "the import names the locked layer: \"Layers locked in the file are locked here: S-BEAM.\"",
+      "ok": true,
+      "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "f-references-sentence",
+      "name": "and says the vectors are references: \"External CAD vectors are references, not inferred wall assemblies.\"",
+      "ok": true,
+      "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-authored-by-ezdxf",
+      "name": "the foreign file was written by ezdxf in inches ($INSUNITS 1), and the two ways of computing the expectation agree (by hand in inches times 25.4, and from the file read back with ezdxf's own unit factor)",
+      "ok": true,
+      "detail": {
+        "wall lines": true,
+        "dimension line": true,
+        "beam lines": true,
+        "layer 0 line": true,
+        "circle": true,
+        "arc": true,
+        "insert": true
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-imported",
+      "name": "the file is imported as reference geometry (the design is named Imported DXF reference geometry; no walls)",
+      "ok": true,
+      "detail": {
+        "name": "Imported DXF reference geometry",
+        "walls": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-line-count",
+      "name": "8 lines: the closed rectangle's 4 sides, the frozen layer's line, the open polyline's 2 sides and the layer 0 line",
+      "ok": true,
+      "detail": 8
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-lines-mm",
+      "name": "every line is where inches times 25.4 puts it, both ends, in millimetres with y turned (the plan's y points down)",
+      "ok": true,
+      "detail": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            508,
+            0
+          ]
+        ],
+        [
+          [
+            508,
+            0
+          ],
+          [
+            508,
+            -254
+          ]
+        ],
+        [
+          [
+            508,
+            -254
+          ],
+          [
+            0,
+            -254
+          ]
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-circle-mm",
+      "name": "the circle: centre (304.8, -127) mm and radius 76.2 mm",
+      "ok": true,
+      "detail": [
+        {
+          "id": "b8a9ccda-e22d-4251-9d23-d80f490ba5d6",
+          "revision": 1,
+          "layerId": "57d5cdae-7bbc-471b-ae9f-97c7f763e8d2",
+          "center": [
+            304.79999999999995,
+            -127
+          ],
+          "radius": 76.19999999999999,
+          "levelId": "d80ca4a9-fdf1-41cc-89fb-b6c3022fea76"
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-arc-mm",
+      "name": "the arc: centre (127, -127) mm, radius 50.8 mm, its two ends and its middle where a CAD puts the 30-to-120 degree arc (ends (171.0, -152.4) and (101.6, -171.0))",
+      "ok": true,
+      "detail": {
+        "arc": {
+          "id": "5ad99359-6649-4768-adba-ac70d62f782f",
+          "revision": 1,
+          "layerId": "685fe3b5-8d9f-4665-bd95-b919c9d2c77d",
+          "levelId": "d80ca4a9-fdf1-41cc-89fb-b6c3022fea76",
+          "center": [
+            127,
+            -127
+          ],
+          "radius": 50.8,
+          "startAngle": -2.0943951023931953,
+          "endAngle": -0.5235987755982988,
+          "clockwise": false
+        },
+        "ends": [
+          [
+            101.60000000000001,
+            -170.9940905122495
+          ],
+          [
+            170.9940905122495,
+            -152.4
+          ]
+        ],
+        "mid": [
+          140.14800749120806,
+          -176.06903197548468
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-block-def-mm",
+      "name": "the block BOLT: one line (0, 0) to (25.4, 0) mm and one circle at (12.7, -12.7) mm radius 6.35 mm, measured from the block's base point",
+      "ok": true,
+      "detail": {
+        "id": "eaf86ef9-c8d4-4dea-ae6c-5b3fdf884afc",
+        "revision": 1,
+        "name": "BOLT",
+        "members": [
+          {
+            "kind": "line",
+            "a": [
+              0,
+              0
+            ],
+            "b": [
+              25.4,
+              0
+            ]
+          },
+          {
+            "kind": "circle",
+            "center": [
+              12.7,
+              -12.7
+            ],
+            "radius": 6.35
+          }
+        ],
+        "attributes": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-block-placed-mm",
+      "name": "the INSERT (at (381, -304.8) mm, scale 2, turned 90 degrees): its shapes are where a CAD places them, to 1e-6 mm (the line ends at (381, -355.6) mm, the circle at (355.6, -330.2) mm radius 12.7 mm)",
+      "ok": true,
+      "detail": {
+        "at": [
+          381,
+          -304.79999999999995
+        ],
+        "rotation": 270,
+        "scale": 2,
+        "placed": {
+          "lines": [
+            [
+              [
+                381,
+                -304.79999999999995
+              ],
+              [
+                381,
+                -355.59999999999997
+              ]
+            ]
+          ],
+          "circles": [
+            {
+              "centre": [
+                355.6,
+                -330.19999999999993
+              ],
+              "radius": 12.7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-layer-list",
+      "name": "the layers made are General, then A-WALL, A-DIM, S-BEAM, A-OFF, A-FURN in the file's table order, and none for A-TEXT (it holds nothing that is imported)",
+      "ok": true,
+      "detail": [
+        "General",
+        "A-WALL",
+        "A-DIM",
+        "S-BEAM",
+        "A-OFF",
+        "A-FURN"
+      ]
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-hidden-layers",
+      "name": "the frozen layer A-DIM and the switched-off layer A-OFF are hidden; the others are shown",
+      "ok": false,
+      "detail": [
+        [
+          "General",
+          true
+        ],
+        [
+          "A-WALL",
+          true
+        ],
+        [
+          "A-DIM",
+          true
+        ],
+        [
+          "S-BEAM",
+          true
+        ],
+        [
+          "A-OFF",
+          true
+        ],
+        [
+          "A-FURN",
+          true
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-locked-layers",
+      "name": "the locked layer S-BEAM is locked; the others are not",
+      "ok": true,
+      "detail": [
+        [
+          "General",
+          false
+        ],
+        [
+          "A-WALL",
+          false
+        ],
+        [
+          "A-DIM",
+          false
+        ],
+        [
+          "S-BEAM",
+          true
+        ],
+        [
+          "A-OFF",
+          false
+        ],
+        [
+          "A-FURN",
+          false
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-membership",
+      "name": "each object is on the layer of its DXF layer's name: A-WALL 4 lines, A-DIM 1, S-BEAM 2, layer 0 (General) 1; the circle on A-OFF; the arc and the INSERT on A-FURN",
+      "ok": true,
+      "detail": {
+        "A-WALL": 4,
+        "A-DIM": 1,
+        "S-BEAM": 2,
+        "General": 1,
+        "circle": "A-OFF",
+        "arc": "A-FURN",
+        "insert": "A-FURN"
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-text-skipped",
+      "name": "the TEXT is not imported and the import says so: no note, no room tag, no layer A-TEXT; \"TEXT entities are not editable reference geometry and were skipped.\"",
+      "ok": true,
+      "detail": {
+        "saved": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-warning-hidden",
+      "name": "the import names the hidden layers: \"Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF.\"",
+      "ok": false,
+      "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-warning-locked",
+      "name": "the import names the locked layer: \"Layers locked in the file are locked here: S-BEAM.\"",
+      "ok": true,
+      "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "f-references-sentence",
+      "name": "and says the vectors are references: \"External CAD vectors are references, not inferred wall assemblies.\"",
+      "ok": true,
+      "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+    }
+  ],
+  "result": "PASS",
+  "phases": [
+    "foreign"
+  ],
+  "harness": {
+    "file": "browser/i01-layers.mjs",
+    "sha256": "2d63613389bac9f7e15249f2696886bd0e73b05a0aceafb06f3041e20c334d42"
+  },
+  "python": {
+    "read_i01_export.py": "2cd28ed707700544802d26e0ef3a7d504018a42d92e4778f288da0d90c5e7c01",
+    "make_foreign_dxf.py": "d4ec07e09e914355535bb7ff3170f6aea32a40968dc962a6ce13364c02f5015d"
+  },
+  "break": {
+    "variant": "import-hidden",
+    "what": "the importer reads a frozen or switched-off layer as shown",
+    "edits": [
+      {
+        "file": "src/studio/architect/dxfLayers.ts",
+        "from": "hidden: (current.flags & 3) !== 0 || current.colour < 0",
+        "to": "hidden: false"
+      }
+    ],
+    "mustFail": [
+      "f-hidden-layers",
+      "f-warning-hidden"
+    ],
+    "sha256Before": {
+      "src/studio/architect/dxfLayers.ts": "4d1fd0f031190162bf7963510c511943e656a731a6988ae439e43487ec8a7271"
+    },
+    "diffWhileBroken": "src/studio/architect/dxfLayers.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+    "sha256After": {
+      "src/studio/architect/dxfLayers.ts": "4d1fd0f031190162bf7963510c511943e656a731a6988ae439e43487ec8a7271"
+    },
+    "restoredByteForByte": true,
+    "diffAfterRestore": ""
+  },
+  "redResult": "EXPECTED-RED-CONFIRMED",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "phases": [
+        "foreign"
+      ],
+      "checks": [
+        {
+          "id": "f-authored-by-ezdxf",
+          "name": "the foreign file was written by ezdxf in inches ($INSUNITS 1), and the two ways of computing the expectation agree (by hand in inches times 25.4, and from the file read back with ezdxf's own unit factor)",
+          "ok": true,
+          "detail": {
+            "wall lines": true,
+            "dimension line": true,
+            "beam lines": true,
+            "layer 0 line": true,
+            "circle": true,
+            "arc": true,
+            "insert": true
+          }
+        },
+        {
+          "id": "f-imported",
+          "name": "the file is imported as reference geometry (the design is named Imported DXF reference geometry; no walls)",
+          "ok": true,
+          "detail": {
+            "name": "Imported DXF reference geometry",
+            "walls": 0
+          }
+        },
+        {
+          "id": "f-line-count",
+          "name": "8 lines: the closed rectangle's 4 sides, the frozen layer's line, the open polyline's 2 sides and the layer 0 line",
+          "ok": true,
+          "detail": 8
+        },
+        {
+          "id": "f-lines-mm",
+          "name": "every line is where inches times 25.4 puts it, both ends, in millimetres with y turned (the plan's y points down)",
+          "ok": true,
+          "detail": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                508,
+                0
+              ]
+            ],
+            [
+              [
+                508,
+                0
+              ],
+              [
+                508,
+                -254
+              ]
+            ],
+            [
+              [
+                508,
+                -254
+              ],
+              [
+                0,
+                -254
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "f-circle-mm",
+          "name": "the circle: centre (304.8, -127) mm and radius 76.2 mm",
+          "ok": true,
+          "detail": [
+            {
+              "id": "f4366647-6383-4c21-b4d9-588d3b96d6d3",
+              "revision": 1,
+              "layerId": "c2ba7aa7-8f38-4224-8ecd-3bd1fe9fa3ce",
+              "center": [
+                304.79999999999995,
+                -127
+              ],
+              "radius": 76.19999999999999,
+              "levelId": "dc055cc8-145c-41fd-9b94-d12d9ccdfa3b"
+            }
+          ]
+        },
+        {
+          "id": "f-arc-mm",
+          "name": "the arc: centre (127, -127) mm, radius 50.8 mm, its two ends and its middle where a CAD puts the 30-to-120 degree arc (ends (171.0, -152.4) and (101.6, -171.0))",
+          "ok": true,
+          "detail": {
+            "arc": {
+              "id": "b17d7d76-ab25-4b4e-9273-06b7b1ed9737",
+              "revision": 1,
+              "layerId": "d7c1b1f1-5b1d-4341-9131-e7fca5cd7424",
+              "levelId": "dc055cc8-145c-41fd-9b94-d12d9ccdfa3b",
+              "center": [
+                127,
+                -127
+              ],
+              "radius": 50.8,
+              "startAngle": -2.0943951023931953,
+              "endAngle": -0.5235987755982988,
+              "clockwise": false
+            },
+            "ends": [
+              [
+                101.60000000000001,
+                -170.9940905122495
+              ],
+              [
+                170.9940905122495,
+                -152.4
+              ]
+            ],
+            "mid": [
+              140.14800749120806,
+              -176.06903197548468
+            ]
+          }
+        },
+        {
+          "id": "f-block-def-mm",
+          "name": "the block BOLT: one line (0, 0) to (25.4, 0) mm and one circle at (12.7, -12.7) mm radius 6.35 mm, measured from the block's base point",
+          "ok": true,
+          "detail": {
+            "id": "7b18cf8e-c53f-4a4b-85f2-cc9b7dc24358",
+            "revision": 1,
+            "name": "BOLT",
+            "members": [
+              {
+                "kind": "line",
+                "a": [
+                  0,
+                  0
+                ],
+                "b": [
+                  25.4,
+                  0
+                ]
+              },
+              {
+                "kind": "circle",
+                "center": [
+                  12.7,
+                  -12.7
+                ],
+                "radius": 6.35
+              }
+            ],
+            "attributes": []
+          }
+        },
+        {
+          "id": "f-block-placed-mm",
+          "name": "the INSERT (at (381, -304.8) mm, scale 2, turned 90 degrees): its shapes are where a CAD places them, to 1e-6 mm (the line ends at (381, -355.6) mm, the circle at (355.6, -330.2) mm radius 12.7 mm)",
+          "ok": true,
+          "detail": {
+            "at": [
+              381,
+              -304.79999999999995
+            ],
+            "rotation": 270,
+            "scale": 2,
+            "placed": {
+              "lines": [
+                [
+                  [
+                    381,
+                    -304.79999999999995
+                  ],
+                  [
+                    381,
+                    -355.59999999999997
+                  ]
+                ]
+              ],
+              "circles": [
+                {
+                  "centre": [
+                    355.6,
+                    -330.19999999999993
+                  ],
+                  "radius": 12.7
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "f-layer-list",
+          "name": "the layers made are General, then A-WALL, A-DIM, S-BEAM, A-OFF, A-FURN in the file's table order, and none for A-TEXT (it holds nothing that is imported)",
+          "ok": true,
+          "detail": [
+            "General",
+            "A-WALL",
+            "A-DIM",
+            "S-BEAM",
+            "A-OFF",
+            "A-FURN"
+          ]
+        },
+        {
+          "id": "f-hidden-layers",
+          "name": "the frozen layer A-DIM and the switched-off layer A-OFF are hidden; the others are shown",
+          "ok": false,
+          "detail": [
+            [
+              "General",
+              true
+            ],
+            [
+              "A-WALL",
+              true
+            ],
+            [
+              "A-DIM",
+              true
+            ],
+            [
+              "S-BEAM",
+              true
+            ],
+            [
+              "A-OFF",
+              true
+            ],
+            [
+              "A-FURN",
+              true
+            ]
+          ]
+        },
+        {
+          "id": "f-locked-layers",
+          "name": "the locked layer S-BEAM is locked; the others are not",
+          "ok": true,
+          "detail": [
+            [
+              "General",
+              false
+            ],
+            [
+              "A-WALL",
+              false
+            ],
+            [
+              "A-DIM",
+              false
+            ],
+            [
+              "S-BEAM",
+              true
+            ],
+            [
+              "A-OFF",
+              false
+            ],
+            [
+              "A-FURN",
+              false
+            ]
+          ]
+        },
+        {
+          "id": "f-membership",
+          "name": "each object is on the layer of its DXF layer's name: A-WALL 4 lines, A-DIM 1, S-BEAM 2, layer 0 (General) 1; the circle on A-OFF; the arc and the INSERT on A-FURN",
+          "ok": true,
+          "detail": {
+            "A-WALL": 4,
+            "A-DIM": 1,
+            "S-BEAM": 2,
+            "General": 1,
+            "circle": "A-OFF",
+            "arc": "A-FURN",
+            "insert": "A-FURN"
+          }
+        },
+        {
+          "id": "f-text-skipped",
+          "name": "the TEXT is not imported and the import says so: no note, no room tag, no layer A-TEXT; \"TEXT entities are not editable reference geometry and were skipped.\"",
+          "ok": true,
+          "detail": {
+            "saved": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+          }
+        },
+        {
+          "id": "f-warning-hidden",
+          "name": "the import names the hidden layers: \"Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF.\"",
+          "ok": false,
+          "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+        },
+        {
+          "id": "f-warning-locked",
+          "name": "the import names the locked layer: \"Layers locked in the file are locked here: S-BEAM.\"",
+          "ok": true,
+          "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+        },
+        {
+          "id": "f-references-sentence",
+          "name": "and says the vectors are references: \"External CAD vectors are references, not inferred wall assemblies.\"",
+          "ok": true,
+          "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+        }
+      ],
+      "browserErrors": [],
+      "failedIds": [
+        "f-hidden-layers",
+        "f-warning-hidden"
+      ],
+      "redMatches": true
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "phases": [
+        "foreign"
+      ],
+      "checks": [
+        {
+          "id": "f-authored-by-ezdxf",
+          "name": "the foreign file was written by ezdxf in inches ($INSUNITS 1), and the two ways of computing the expectation agree (by hand in inches times 25.4, and from the file read back with ezdxf's own unit factor)",
+          "ok": true,
+          "detail": {
+            "wall lines": true,
+            "dimension line": true,
+            "beam lines": true,
+            "layer 0 line": true,
+            "circle": true,
+            "arc": true,
+            "insert": true
+          }
+        },
+        {
+          "id": "f-imported",
+          "name": "the file is imported as reference geometry (the design is named Imported DXF reference geometry; no walls)",
+          "ok": true,
+          "detail": {
+            "name": "Imported DXF reference geometry",
+            "walls": 0
+          }
+        },
+        {
+          "id": "f-line-count",
+          "name": "8 lines: the closed rectangle's 4 sides, the frozen layer's line, the open polyline's 2 sides and the layer 0 line",
+          "ok": true,
+          "detail": 8
+        },
+        {
+          "id": "f-lines-mm",
+          "name": "every line is where inches times 25.4 puts it, both ends, in millimetres with y turned (the plan's y points down)",
+          "ok": true,
+          "detail": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                508,
+                0
+              ]
+            ],
+            [
+              [
+                508,
+                0
+              ],
+              [
+                508,
+                -254
+              ]
+            ],
+            [
+              [
+                508,
+                -254
+              ],
+              [
+                0,
+                -254
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "f-circle-mm",
+          "name": "the circle: centre (304.8, -127) mm and radius 76.2 mm",
+          "ok": true,
+          "detail": [
+            {
+              "id": "b8a9ccda-e22d-4251-9d23-d80f490ba5d6",
+              "revision": 1,
+              "layerId": "57d5cdae-7bbc-471b-ae9f-97c7f763e8d2",
+              "center": [
+                304.79999999999995,
+                -127
+              ],
+              "radius": 76.19999999999999,
+              "levelId": "d80ca4a9-fdf1-41cc-89fb-b6c3022fea76"
+            }
+          ]
+        },
+        {
+          "id": "f-arc-mm",
+          "name": "the arc: centre (127, -127) mm, radius 50.8 mm, its two ends and its middle where a CAD puts the 30-to-120 degree arc (ends (171.0, -152.4) and (101.6, -171.0))",
+          "ok": true,
+          "detail": {
+            "arc": {
+              "id": "5ad99359-6649-4768-adba-ac70d62f782f",
+              "revision": 1,
+              "layerId": "685fe3b5-8d9f-4665-bd95-b919c9d2c77d",
+              "levelId": "d80ca4a9-fdf1-41cc-89fb-b6c3022fea76",
+              "center": [
+                127,
+                -127
+              ],
+              "radius": 50.8,
+              "startAngle": -2.0943951023931953,
+              "endAngle": -0.5235987755982988,
+              "clockwise": false
+            },
+            "ends": [
+              [
+                101.60000000000001,
+                -170.9940905122495
+              ],
+              [
+                170.9940905122495,
+                -152.4
+              ]
+            ],
+            "mid": [
+              140.14800749120806,
+              -176.06903197548468
+            ]
+          }
+        },
+        {
+          "id": "f-block-def-mm",
+          "name": "the block BOLT: one line (0, 0) to (25.4, 0) mm and one circle at (12.7, -12.7) mm radius 6.35 mm, measured from the block's base point",
+          "ok": true,
+          "detail": {
+            "id": "eaf86ef9-c8d4-4dea-ae6c-5b3fdf884afc",
+            "revision": 1,
+            "name": "BOLT",
+            "members": [
+              {
+                "kind": "line",
+                "a": [
+                  0,
+                  0
+                ],
+                "b": [
+                  25.4,
+                  0
+                ]
+              },
+              {
+                "kind": "circle",
+                "center": [
+                  12.7,
+                  -12.7
+                ],
+                "radius": 6.35
+              }
+            ],
+            "attributes": []
+          }
+        },
+        {
+          "id": "f-block-placed-mm",
+          "name": "the INSERT (at (381, -304.8) mm, scale 2, turned 90 degrees): its shapes are where a CAD places them, to 1e-6 mm (the line ends at (381, -355.6) mm, the circle at (355.6, -330.2) mm radius 12.7 mm)",
+          "ok": true,
+          "detail": {
+            "at": [
+              381,
+              -304.79999999999995
+            ],
+            "rotation": 270,
+            "scale": 2,
+            "placed": {
+              "lines": [
+                [
+                  [
+                    381,
+                    -304.79999999999995
+                  ],
+                  [
+                    381,
+                    -355.59999999999997
+                  ]
+                ]
+              ],
+              "circles": [
+                {
+                  "centre": [
+                    355.6,
+                    -330.19999999999993
+                  ],
+                  "radius": 12.7
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "f-layer-list",
+          "name": "the layers made are General, then A-WALL, A-DIM, S-BEAM, A-OFF, A-FURN in the file's table order, and none for A-TEXT (it holds nothing that is imported)",
+          "ok": true,
+          "detail": [
+            "General",
+            "A-WALL",
+            "A-DIM",
+            "S-BEAM",
+            "A-OFF",
+            "A-FURN"
+          ]
+        },
+        {
+          "id": "f-hidden-layers",
+          "name": "the frozen layer A-DIM and the switched-off layer A-OFF are hidden; the others are shown",
+          "ok": false,
+          "detail": [
+            [
+              "General",
+              true
+            ],
+            [
+              "A-WALL",
+              true
+            ],
+            [
+              "A-DIM",
+              true
+            ],
+            [
+              "S-BEAM",
+              true
+            ],
+            [
+              "A-OFF",
+              true
+            ],
+            [
+              "A-FURN",
+              true
+            ]
+          ]
+        },
+        {
+          "id": "f-locked-layers",
+          "name": "the locked layer S-BEAM is locked; the others are not",
+          "ok": true,
+          "detail": [
+            [
+              "General",
+              false
+            ],
+            [
+              "A-WALL",
+              false
+            ],
+            [
+              "A-DIM",
+              false
+            ],
+            [
+              "S-BEAM",
+              true
+            ],
+            [
+              "A-OFF",
+              false
+            ],
+            [
+              "A-FURN",
+              false
+            ]
+          ]
+        },
+        {
+          "id": "f-membership",
+          "name": "each object is on the layer of its DXF layer's name: A-WALL 4 lines, A-DIM 1, S-BEAM 2, layer 0 (General) 1; the circle on A-OFF; the arc and the INSERT on A-FURN",
+          "ok": true,
+          "detail": {
+            "A-WALL": 4,
+            "A-DIM": 1,
+            "S-BEAM": 2,
+            "General": 1,
+            "circle": "A-OFF",
+            "arc": "A-FURN",
+            "insert": "A-FURN"
+          }
+        },
+        {
+          "id": "f-text-skipped",
+          "name": "the TEXT is not imported and the import says so: no note, no room tag, no layer A-TEXT; \"TEXT entities are not editable reference geometry and were skipped.\"",
+          "ok": true,
+          "detail": {
+            "saved": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+          }
+        },
+        {
+          "id": "f-warning-hidden",
+          "name": "the import names the hidden layers: \"Layers frozen or switched off in the file are hidden here: A-DIM, A-OFF.\"",
+          "ok": false,
+          "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+        },
+        {
+          "id": "f-warning-locked",
+          "name": "the import names the locked layer: \"Layers locked in the file are locked here: S-BEAM.\"",
+          "ok": true,
+          "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+        },
+        {
+          "id": "f-references-sentence",
+          "name": "and says the vectors are references: \"External CAD vectors are references, not inferred wall assemblies.\"",
+          "ok": true,
+          "detail": "TEXT entities are not editable reference geometry and were skipped. Blocks were read: 1 block and 1 instance. Nested blocks, mirrored or unevenly scaled INSERTs and entities that are not drafted shapes are left out. Layers locked in the file are locked here: S-BEAM. Unlock them in the Layers panel to edit them. External CAD vectors are references, not inferred wall assemblies."
+        }
+      ],
+      "browserErrors": [],
+      "failedIds": [
+        "f-hidden-layers",
+        "f-warning-hidden"
+      ],
+      "redMatches": true
+    }
+  ],
+  "finishedAt": "2026-11-04T20:10:00.449Z"
+}
