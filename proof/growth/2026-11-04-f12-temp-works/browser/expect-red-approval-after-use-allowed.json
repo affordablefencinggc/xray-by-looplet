@@ -1,0 +1,1712 @@
+{
+  "schema": "xray.f12.temp-works/v1",
+  "mode": "expect-red:approval-after-use-allowed",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "startedAt": "2026-11-04T08:33:44.841Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "e2de7e4386cdd7f14cbc4d70ecb681ff556b5a80",
+    "branch": "feature/proof-f12-1104",
+    "changes": "",
+    "changesAfterRun": ""
+  },
+  "harness": {
+    "file": "browser/f12-temp-works.mjs",
+    "sha256": "6b1b4022fb6b1960facd38327393fbd06dbc3065a2e35dad91ece5108c3d0c20",
+    "baselineCopy": "browser/f12-calc-package-baseline.mjs (byte-identical to proof/growth/2026-10-29-field-F-12/browser/f12-calc-package.mjs)",
+    "baselineSha256": "c16a0695b8827ab6ac354f67f9d2bbf72b09bed73238270055221574d8371696"
+  },
+  "fixture": {
+    "packages": [
+      {
+        "key": "TW-1",
+        "title": "TW-1 propping calculations",
+        "file": "Synthetic-TW1-Propping-Calcs.svg",
+        "reviewState": "confirmed-current",
+        "bytes": 174,
+        "sha256": "abc88e8d6894e1e3b524f9330aa9e24f7f74c56550f16565c0417924c5f1c7b6"
+      },
+      {
+        "key": "TW-2",
+        "title": "TW-2 formwork calculations",
+        "file": "Synthetic-TW2-Formwork-Calcs.svg",
+        "reviewState": "needs-review",
+        "bytes": 174,
+        "sha256": "4c0d918a4e8252b8bbf4b42da7308dbd1d89b03b981b2d200fc9bde7b5bbf2a8"
+      },
+      {
+        "key": "TW-3",
+        "title": "TW-3 scaffold calculations",
+        "file": "Synthetic-TW3-Scaffold-Calcs.svg",
+        "reviewState": "superseded",
+        "bytes": 174,
+        "sha256": "ec4d3a0d06df2ccedf28a500e384b039f0210c7abc83f700ebd2b3d61d9b2805"
+      },
+      {
+        "key": "TW-4",
+        "title": "TW-4 shoring calculations",
+        "file": "Synthetic-TW4-Shoring-Calcs.svg",
+        "reviewState": "confirmed-current",
+        "bytes": 174,
+        "sha256": "1471f0f447035b0025c83fed9ba03687395f94f815552efc997e9ba46067da75"
+      },
+      {
+        "key": "TW-5",
+        "title": "TW-5 hoarding calculations",
+        "file": "Synthetic-TW5-Hoarding-Calcs.svg",
+        "reviewState": "confirmed-current",
+        "bytes": 174,
+        "sha256": "7e32ec8a86b3bb214a871d5f014a7d60da505385acd66edbff2bcca66060103d"
+      }
+    ],
+    "note": "synthetic SVG files written by this script and imported through the app's own import function; no customer document",
+    "items": [
+      {
+        "id": "TW-1",
+        "desc": "Slab edge propping",
+        "des": "Designer",
+        "chk": "Checker",
+        "app": "Engineer",
+        "appOn": "2026-10-18",
+        "use": "2026-10-20",
+        "pkg": "TW-1"
+      },
+      {
+        "id": "TW-2",
+        "desc": "Formwork to level 2",
+        "des": "Designer",
+        "chk": "Designer",
+        "app": "Engineer",
+        "appOn": "2026-10-18",
+        "use": "2026-10-20",
+        "pkg": "TW-2"
+      },
+      {
+        "id": "TW-3",
+        "desc": "Scaffold to east face",
+        "des": "Designer",
+        "chk": "Checker",
+        "app": "Engineer",
+        "appOn": "2026-10-25",
+        "use": "2026-10-20",
+        "pkg": "TW-3"
+      },
+      {
+        "id": "TW-4",
+        "desc": "Shoring to trench",
+        "des": "Designer",
+        "chk": "Checker",
+        "app": "Engineer",
+        "appOn": "2026-10-20",
+        "use": "2026-10-20",
+        "pkg": "TW-4"
+      },
+      {
+        "id": "TW-5",
+        "desc": "Hoarding to street",
+        "des": "Designer",
+        "chk": "Checker",
+        "app": "Engineer",
+        "appOn": "2026-10-18",
+        "use": "2026-10-20",
+        "pkg": "TW-5"
+      },
+      {
+        "id": "TW-6",
+        "desc": "Edge protection",
+        "des": "Designer",
+        "chk": "Checker",
+        "app": "Engineer",
+        "appOn": "",
+        "use": "2026-10-20",
+        "pkg": null
+      },
+      {
+        "id": "TW-7",
+        "desc": "Crane pad",
+        "des": "Designer",
+        "chk": "",
+        "app": "",
+        "appOn": "",
+        "use": "2026-10-20",
+        "pkg": null
+      }
+    ],
+    "chart": [
+      [
+        "10",
+        "8000"
+      ],
+      [
+        "15",
+        "5000"
+      ],
+      [
+        "20",
+        "3000"
+      ]
+    ],
+    "lifts": [
+      {
+        "id": "L1",
+        "r": "15",
+        "load": "4999.8",
+        "rig": "0.1",
+        "hook": "0.1"
+      },
+      {
+        "id": "L2",
+        "r": "20",
+        "load": "2800",
+        "rig": "150.5",
+        "hook": "100"
+      },
+      {
+        "id": "L3",
+        "r": "12",
+        "load": "4000",
+        "rig": "100",
+        "hook": "50"
+      },
+      {
+        "id": "L4",
+        "r": "25",
+        "load": "500",
+        "rig": "0",
+        "hook": "0"
+      }
+    ],
+    "hugeIdLength": 2000,
+    "hugeDescriptionLength": 2000
+  },
+  "input": "Playwright locator clicks (trusted mouse events), typing and native select choice; the stored file bytes are altered by writing to the browser's own IndexedDB; installed Chrome, headless, a fresh on-disk profile per run.",
+  "expectedChecks": [
+    "synthetic-packages-registered",
+    "items-linked-by-choice",
+    "package-checked-is-operator-state-only",
+    "package-not-yet-confirmed-reported",
+    "package-older-reported",
+    "no-package-reported",
+    "checker-equal-to-designer-reported",
+    "no-checker-reported",
+    "independent-checker-not-reported",
+    "approval-after-first-use-reported",
+    "approval-on-day-of-use-not-reported",
+    "approval-missing-date-and-no-approval-reported",
+    "lift-at-capacity-is-within",
+    "lift-over-capacity-sentence",
+    "lift-over-capacity-table-row",
+    "lift-capacity-read-at-next-tabulated-radius",
+    "lift-beyond-chart-reported",
+    "confirming-flips-status-only",
+    "confirming-does-not-clear-checker-finding",
+    "stored-file-changed-register-unchanged",
+    "changed-file-reported",
+    "removed-entry-reported",
+    "link-survives-reload",
+    "empty-item-refused-in-words",
+    "duplicate-item-reported",
+    "huge-values-handled",
+    "values-past-the-limits-refused",
+    "huge-values-survive-reload",
+    "over-limit-text-refused-not-saved"
+  ],
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "synthetic-packages-registered",
+          "pass": true,
+          "pills": [
+            "Confirmed current",
+            "Needs review",
+            "Operator-marked older evidence",
+            "Confirmed current",
+            "Confirmed current"
+          ],
+          "states": [
+            [
+              "TW-1 propping calculations",
+              "confirmed-current"
+            ],
+            [
+              "TW-2 formwork calculations",
+              "needs-review"
+            ],
+            [
+              "TW-3 scaffold calculations",
+              "superseded"
+            ],
+            [
+              "TW-4 shoring calculations",
+              "confirmed-current"
+            ],
+            [
+              "TW-5 hoarding calculations",
+              "confirmed-current"
+            ]
+          ]
+        },
+        {
+          "id": "items-linked-by-choice",
+          "pass": true,
+          "options": [
+            "Not linked",
+            "TW-1 propping calculations - Synthetic-TW1-Propping-Calcs.svg (confirmed current)",
+            "TW-2 formwork calculations - Synthetic-TW2-Formwork-Calcs.svg (needs review)",
+            "TW-3 scaffold calculations - Synthetic-TW3-Scaffold-Calcs.svg (older evidence)",
+            "TW-4 shoring calculations - Synthetic-TW4-Shoring-Calcs.svg (confirmed current)",
+            "TW-5 hoarding calculations - Synthetic-TW5-Hoarding-Calcs.svg (confirmed current)"
+          ],
+          "selected": [
+            "TW-1 propping calculations - Synthetic-TW1-Propping-Calcs.svg (confirmed current)",
+            "TW-2 formwork calculations - Synthetic-TW2-Formwork-Calcs.svg (needs review)",
+            "TW-3 scaffold calculations - Synthetic-TW3-Scaffold-Calcs.svg (older evidence)",
+            "TW-4 shoring calculations - Synthetic-TW4-Shoring-Calcs.svg (confirmed current)",
+            "TW-5 hoarding calculations - Synthetic-TW5-Hoarding-Calcs.svg (confirmed current)",
+            "Not linked",
+            "Not linked"
+          ]
+        },
+        {
+          "id": "package-checked-is-operator-state-only",
+          "pass": true
+        },
+        {
+          "id": "package-not-yet-confirmed-reported",
+          "pass": true
+        },
+        {
+          "id": "package-older-reported",
+          "pass": true
+        },
+        {
+          "id": "no-package-reported",
+          "pass": true
+        },
+        {
+          "id": "checker-equal-to-designer-reported",
+          "pass": true
+        },
+        {
+          "id": "no-checker-reported",
+          "pass": true
+        },
+        {
+          "id": "independent-checker-not-reported",
+          "pass": true
+        },
+        {
+          "id": "approval-after-first-use-reported",
+          "pass": false,
+          "message": "[\"Temporary works item TW-2 has no checker, or the checker is the same person as the designer.\",\"Temporary works item TW-6 has an approval with the approver or the date missing.\",\"Temporary works item TW-7 has no checker, or the checker is the same person as the designer.\",\"Temporary works item TW-7 has no approval recorded.\",\"Lift L2 has a hook load of 3050.5 kg, over the 3000 kg the chart gives.\",\"Lift L4 is at 25 m, beyond the last radius on the crane's load chart. No capacity is assumed.\"]"
+        },
+        {
+          "id": "approval-on-day-of-use-not-reported",
+          "pass": true
+        },
+        {
+          "id": "approval-missing-date-and-no-approval-reported",
+          "pass": true
+        },
+        {
+          "id": "lift-at-capacity-is-within",
+          "pass": true
+        },
+        {
+          "id": "lift-over-capacity-sentence",
+          "pass": true
+        },
+        {
+          "id": "lift-over-capacity-table-row",
+          "pass": true
+        },
+        {
+          "id": "lift-capacity-read-at-next-tabulated-radius",
+          "pass": true
+        },
+        {
+          "id": "lift-beyond-chart-reported",
+          "pass": true
+        },
+        {
+          "id": "confirming-flips-status-only",
+          "pass": true
+        },
+        {
+          "id": "confirming-does-not-clear-checker-finding",
+          "pass": true
+        },
+        {
+          "id": "stored-file-changed-register-unchanged",
+          "pass": true,
+          "before": "1471f0f447035b0025c83fed9ba03687395f94f815552efc997e9ba46067da75",
+          "after": "6d34ff776adef499187a3a76e8fc7911a60b4ac972c1136c77b8839c1d7cb8ee"
+        },
+        {
+          "id": "changed-file-reported",
+          "pass": true
+        },
+        {
+          "id": "removed-entry-reported",
+          "pass": true,
+          "shown": "A package no longer in the project",
+          "note": "Link each temporary works item to its calculation package among the 4 documents in this project's supporting documents; a package counts as checked only once it is confirmed current there and its file is unchanged."
+        },
+        {
+          "id": "link-survives-reload",
+          "pass": true,
+          "links": [
+            "TW-1 propping calculations - Synthetic-TW1-Propping-Calcs.svg (confirmed current)",
+            "TW-2 formwork calculations - Synthetic-TW2-Formwork-Calcs.svg (confirmed current)",
+            "TW-3 scaffold calculations - Synthetic-TW3-Scaffold-Calcs.svg (older evidence)",
+            "TW-4 shoring calculations - Synthetic-TW4-Shoring-Calcs.svg (confirmed current)",
+            "A package no longer in the project",
+            "Not linked",
+            "Not linked"
+          ]
+        },
+        {
+          "id": "empty-item-refused-in-words",
+          "pass": true,
+          "resultShownWithTheError": [
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "id": "duplicate-item-reported",
+          "pass": true,
+          "packageRows": [
+            "TW-1:checked",
+            "TW-2:checked",
+            "TW-3:superseded",
+            "TW-4:file-changed",
+            "TW-5:missing",
+            "TW-6:not-linked",
+            "TW-7:not-linked",
+            "TW-1:checked"
+          ],
+          "observation": "the package table lists the second TW-1 as its own row (the finding says only the first entry is counted)"
+        },
+        {
+          "id": "huge-values-handled",
+          "pass": true,
+          "pageScrollWidth": 1280,
+          "innerWidth": 1280,
+          "wraps": [
+            {
+              "label": "Crane lifts table",
+              "clientWidth": 496,
+              "scrollWidth": 496
+            },
+            {
+              "label": "Calculation packages table",
+              "clientWidth": 496,
+              "scrollWidth": 17155
+            }
+          ]
+        },
+        {
+          "id": "values-past-the-limits-refused",
+          "pass": true,
+          "limits": [
+            {
+              "value": "1000000000.001",
+              "expected": "Lift 5 load: value is outside the supported numeric range.",
+              "errorText": "Lift 5 load: value is outside the supported numeric range."
+            },
+            {
+              "value": "5000.0001",
+              "expected": "Lift 5 load: enter at most 3 decimal places.",
+              "errorText": "Lift 5 load: enter at most 3 decimal places."
+            },
+            {
+              "value": "abc",
+              "expected": "Lift 5 load: enter an explicit decimal value.",
+              "errorText": "Lift 5 load: enter an explicit decimal value."
+            }
+          ]
+        },
+        {
+          "id": "huge-values-survive-reload",
+          "pass": true,
+          "items": 8,
+          "lifts": 5
+        },
+        {
+          "id": "over-limit-text-refused-not-saved",
+          "pass": true,
+          "alertText": "[ { \"origin\": \"string\", \"code\": \"too_big\", \"maximum\": 2000, \"inclusive\": true, \"path\": [ \"twItems\", 7, \"description\" ], \"message\": \"Too big: expected string to have <=2000 characters\" } ] Download unsaved inputs",
+          "savedLength": 2000,
+          "reLength": 2000
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-expect-red-approval-after-use-allowed/desktop-1280x800/01-register.png",
+          "label": "Project > Supporting documents: the synthetic calculation packages as Engineering reports, in the review states Needs review, Confirmed current and Operator-marked older evidence",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 71748,
+          "sha256": "1baf25c7efeba6264e921d5d9c9d5896b41b1f06a42c42f2687af82c25ff9277",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-approval-after-use-allowed/desktop-1280x800/02-items-linked.png",
+          "label": "Worksheet, temporary works items: TW-3 (approved after first use) with its package, the older evidence, chosen from the project's supporting documents",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 127025,
+          "sha256": "19fd71581dc4f907d5d0eac60fe6b8e909c5163644a1ab895b3470e91dfc3025",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-approval-after-use-allowed/desktop-1280x800/03-rules-and-lifts.png",
+          "label": "Result, Temporary works and lifts: the lifts against the chart (at capacity, over, read at the next radius, beyond the chart) and the approval and checker findings",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 155255,
+          "sha256": "104068b040ea090768d10781b9e4c3af588d4b5e02cfdda0424cc87668ac04cc",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-approval-after-use-allowed/desktop-1280x800/04-package-states.png",
+          "label": "Result: each item's calculation package and its state (checked, not yet confirmed, older evidence, not linked) with the package findings",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 166243,
+          "sha256": "b1275151c092c7830037f13f5f3b56dff15574a2f5d42089a1194a04a5b3efdb",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-approval-after-use-allowed/desktop-1280x800/05-tw2-confirmed.png",
+          "label": "After the operator confirms TW-2's package in the register: Checked, and TW-2 is still reported for a checker who is the designer",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 163025,
+          "sha256": "4e36b0d260a0d5c3bd5415f83ede1470d2b950bb366d588543d32d2ff5579566",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-approval-after-use-allowed/desktop-1280x800/06-file-changed.png",
+          "label": "After TW-4's stored file changed (the register and the project's metadata unchanged): File changed, and the sentence says the file no longer matches the fingerprint recorded when it was registered",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 166604,
+          "sha256": "d81fd485f2f3f2f7bd48fec92b7cf8ac6bb5fa5f2ad008eb7b1f0063313a89c4",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-approval-after-use-allowed/desktop-1280x800/07-entry-removed-link.png",
+          "label": "Worksheet after TW-5's entry was removed from the project: the item still shows the link, as 'A package no longer in the project'",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 126040,
+          "sha256": "2a038dcee83fad504bfe363584ca8cb3be9d5725583205a97b221c1f751e0f24",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-approval-after-use-allowed/desktop-1280x800/08-entry-removed.png",
+          "label": "After TW-5's entry was removed from the project: No longer in the project, with the sentence; the other packages as before",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 159947,
+          "sha256": "1ed0693d9561fc9a13b6a70354a039a1225373133ff154b782c0177980d501c4",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-approval-after-use-allowed/desktop-1280x800/09-after-reload.png",
+          "label": "After a reload: the links are kept (TW-4 File changed, TW-5 No longer in the project) and a fresh calculation says the same",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 159947,
+          "sha256": "1ed0693d9561fc9a13b6a70354a039a1225373133ff154b782c0177980d501c4",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-approval-after-use-allowed/desktop-1280x800/10-empty-refused.png",
+          "label": "Self-walk, empty: a new item with only a package chosen is refused in words and nothing is calculated for it",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 116555,
+          "sha256": "bfe7c6f9d56dafef1ff1c61eef930b3d491a6fc539f991b34fbc7ff9165f2a25",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-approval-after-use-allowed/desktop-1280x800/11-duplicate.png",
+          "label": "Self-walk, duplicate: an eighth item named TW-1 is reported as listed more than once, only the first entry is counted",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 158850,
+          "sha256": "db216eac263f7e5d1c6e0b73b8bfd3be7ea30ed18f8d5529e9cb11c9cc05240a",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-approval-after-use-allowed/desktop-1280x800/12-duplicate-package-rows.png",
+          "label": "Self-walk, duplicate: the package table lists TW-1 twice (observation: React warns about the repeated key in the dev build)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 160241,
+          "sha256": "061bea6e1fc2600ac7cc4ca26d1dda5a530bb640523ece766497ee96b45a4ca9",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-approval-after-use-allowed/desktop-1280x800/13-huge.png",
+          "label": "Self-walk, huge: a 2000-character item id and a lift of 3,000,000,000 kg; the lift is over capacity and the page keeps to the window",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 127512,
+          "sha256": "8015291fe59b4516cd1ad8a5613a90307e2174ed6947c512c5e552ca222a56b0",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-approval-after-use-allowed/desktop-1280x800/14-limits-refused.png",
+          "label": "Self-walk, past the limits: not a number is refused in words (a mass above 1,000,000,000 kg and four decimals were refused the same way)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 116757,
+          "sha256": "28dae868fb3b78e8d978ed3959af57eea026f71c63a2de4b95c2d88bd3a8444c",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-approval-after-use-allowed/desktop-1280x800/15-over-limit-refused.png",
+          "label": "Self-walk, over the limit: a description one character past 2000 is refused in an alert, the worksheet is locked and the inputs can be downloaded",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 137444,
+          "sha256": "1abefe012134c98e005df115a835ae9b982d9e42633c2dba367bb6d820f7198e",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "found": {
+        "afterFirstCalculation": {
+          "lifts": [
+            [
+              "L1",
+              "5000",
+              "5000",
+              "100%",
+              "Yes"
+            ],
+            [
+              "L2",
+              "3050.5",
+              "3000",
+              "101.7%",
+              "No"
+            ],
+            [
+              "L3",
+              "4150",
+              "5000",
+              "83%",
+              "Yes"
+            ],
+            [
+              "L4",
+              "500",
+              "Unknown",
+              "Unknown",
+              "Unknown"
+            ]
+          ],
+          "packages": [
+            {
+              "id": "TW-1",
+              "status": "checked",
+              "cells": [
+                "TW-1",
+                "TW-1 propping calculations (Synthetic-TW1-Propping-Calcs.svg)",
+                "Confirmed current",
+                "Checked: confirmed current, file unchanged"
+              ]
+            },
+            {
+              "id": "TW-2",
+              "status": "not-reviewed",
+              "cells": [
+                "TW-2",
+                "TW-2 formwork calculations (Synthetic-TW2-Formwork-Calcs.svg)",
+                "Needs review",
+                "Not yet confirmed"
+              ]
+            },
+            {
+              "id": "TW-3",
+              "status": "superseded",
+              "cells": [
+                "TW-3",
+                "TW-3 scaffold calculations (Synthetic-TW3-Scaffold-Calcs.svg)",
+                "Older evidence",
+                "Older evidence"
+              ]
+            },
+            {
+              "id": "TW-4",
+              "status": "checked",
+              "cells": [
+                "TW-4",
+                "TW-4 shoring calculations (Synthetic-TW4-Shoring-Calcs.svg)",
+                "Confirmed current",
+                "Checked: confirmed current, file unchanged"
+              ]
+            },
+            {
+              "id": "TW-5",
+              "status": "checked",
+              "cells": [
+                "TW-5",
+                "TW-5 hoarding calculations (Synthetic-TW5-Hoarding-Calcs.svg)",
+                "Confirmed current",
+                "Checked: confirmed current, file unchanged"
+              ]
+            },
+            {
+              "id": "TW-6",
+              "status": "not-linked",
+              "cells": [
+                "TW-6",
+                "None linked",
+                "-",
+                "Not linked"
+              ]
+            },
+            {
+              "id": "TW-7",
+              "status": "not-linked",
+              "cells": [
+                "TW-7",
+                "None linked",
+                "-",
+                "Not linked"
+              ]
+            }
+          ],
+          "engine": [
+            "Temporary works item TW-2 has no checker, or the checker is the same person as the designer.",
+            "Temporary works item TW-6 has an approval with the approver or the date missing.",
+            "Temporary works item TW-7 has no checker, or the checker is the same person as the designer.",
+            "Temporary works item TW-7 has no approval recorded.",
+            "Lift L2 has a hook load of 3050.5 kg, over the 3000 kg the chart gives.",
+            "Lift L4 is at 25 m, beyond the last radius on the crane's load chart. No capacity is assumed."
+          ],
+          "pkg": [
+            "Temporary works item TW-2 relies on TW-2 formwork calculations, which is not yet confirmed as current in the project's supporting documents.",
+            "Temporary works item TW-3 relies on TW-3 scaffold calculations, which is marked as older evidence in the project's supporting documents.",
+            "Temporary works item TW-6 has no calculation package linked from the project's supporting documents.",
+            "Temporary works item TW-7 has no calculation package linked from the project's supporting documents."
+          ],
+          "notes": [
+            "A calculation package is read from the project's supporting documents: it counts as checked only when the operator has confirmed it current there and the file still has the fingerprint it was registered with. Nothing here reads or checks the calculations themselves. Hook load is the load plus rigging plus hook block, added in exact grams. Capacity is read from the chart at the first radius at or beyond the planned radius, never interpolated, so it errs towards the lower figure. A hook load equal to the capacity is within it. This compares the figures you typed; it is not a lift plan or an engineering check."
+          ]
+        },
+        "afterDuplicate": {
+          "lifts": [
+            [
+              "L1",
+              "5000",
+              "5000",
+              "100%",
+              "Yes"
+            ],
+            [
+              "L2",
+              "3050.5",
+              "3000",
+              "101.7%",
+              "No"
+            ],
+            [
+              "L3",
+              "4150",
+              "5000",
+              "83%",
+              "Yes"
+            ],
+            [
+              "L4",
+              "500",
+              "Unknown",
+              "Unknown",
+              "Unknown"
+            ]
+          ],
+          "packages": [
+            {
+              "id": "TW-1",
+              "status": "checked",
+              "cells": [
+                "TW-1",
+                "TW-1 propping calculations (Synthetic-TW1-Propping-Calcs.svg)",
+                "Confirmed current",
+                "Checked: confirmed current, file unchanged"
+              ]
+            },
+            {
+              "id": "TW-2",
+              "status": "checked",
+              "cells": [
+                "TW-2",
+                "TW-2 formwork calculations (Synthetic-TW2-Formwork-Calcs.svg)",
+                "Confirmed current",
+                "Checked: confirmed current, file unchanged"
+              ]
+            },
+            {
+              "id": "TW-3",
+              "status": "superseded",
+              "cells": [
+                "TW-3",
+                "TW-3 scaffold calculations (Synthetic-TW3-Scaffold-Calcs.svg)",
+                "Older evidence",
+                "Older evidence"
+              ]
+            },
+            {
+              "id": "TW-4",
+              "status": "file-changed",
+              "cells": [
+                "TW-4",
+                "TW-4 shoring calculations (Synthetic-TW4-Shoring-Calcs.svg)",
+                "Confirmed current",
+                "File changed"
+              ]
+            },
+            {
+              "id": "TW-5",
+              "status": "missing",
+              "cells": [
+                "TW-5",
+                "None linked",
+                "-",
+                "No longer in the project"
+              ]
+            },
+            {
+              "id": "TW-6",
+              "status": "not-linked",
+              "cells": [
+                "TW-6",
+                "None linked",
+                "-",
+                "Not linked"
+              ]
+            },
+            {
+              "id": "TW-7",
+              "status": "not-linked",
+              "cells": [
+                "TW-7",
+                "None linked",
+                "-",
+                "Not linked"
+              ]
+            },
+            {
+              "id": "TW-1",
+              "status": "checked",
+              "cells": [
+                "TW-1",
+                "TW-1 propping calculations (Synthetic-TW1-Propping-Calcs.svg)",
+                "Confirmed current",
+                "Checked: confirmed current, file unchanged"
+              ]
+            }
+          ],
+          "engine": [
+            "Temporary works item TW-2 has no checker, or the checker is the same person as the designer.",
+            "Temporary works item TW-6 has an approval with the approver or the date missing.",
+            "Temporary works item TW-7 has no checker, or the checker is the same person as the designer.",
+            "Temporary works item TW-7 has no approval recorded.",
+            "Temporary works item TW-1 is listed more than once. Only the first entry is counted.",
+            "Lift L2 has a hook load of 3050.5 kg, over the 3000 kg the chart gives.",
+            "Lift L4 is at 25 m, beyond the last radius on the crane's load chart. No capacity is assumed."
+          ],
+          "pkg": [
+            "Temporary works item TW-3 relies on TW-3 scaffold calculations, which is marked as older evidence in the project's supporting documents.",
+            "Temporary works item TW-4 relies on TW-4 shoring calculations, but the file in the project no longer matches the fingerprint recorded when it was registered.",
+            "Temporary works item TW-5 was linked to a calculation package that is no longer in the project's supporting documents.",
+            "Temporary works item TW-6 has no calculation package linked from the project's supporting documents.",
+            "Temporary works item TW-7 has no calculation package linked from the project's supporting documents."
+          ],
+          "notes": [
+            "A calculation package is read from the project's supporting documents: it counts as checked only when the operator has confirmed it current there and the file still has the fingerprint it was registered with. Nothing here reads or checks the calculations themselves. Hook load is the load plus rigging plus hook block, added in exact grams. Capacity is read from the chart at the first radius at or beyond the planned radius, never interpolated, so it errs towards the lower figure. A hook load equal to the capacity is within it. This compares the figures you typed; it is not a lift plan or an engineering check."
+          ]
+        },
+        "afterSecondReload": {
+          "sameAsBefore": true,
+          "packages": [
+            [
+              "TW-1",
+              "checked"
+            ],
+            [
+              "TW-2",
+              "checked"
+            ],
+            [
+              "TW-3",
+              "superseded"
+            ],
+            [
+              "TW-4",
+              "file-changed"
+            ],
+            [
+              "TW-5",
+              "missing"
+            ],
+            [
+              "TW-6",
+              "not-linked"
+            ],
+            [
+              "TW-7",
+              "not-linked"
+            ],
+            [
+              "TW-HHHHHHHHHHHHHHHHH...(2000)",
+              "checked"
+            ]
+          ]
+        }
+      },
+      "failure": null
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "synthetic-packages-registered",
+          "pass": true,
+          "pills": [
+            "Confirmed current",
+            "Needs review",
+            "Operator-marked older evidence",
+            "Confirmed current",
+            "Confirmed current"
+          ],
+          "states": [
+            [
+              "TW-1 propping calculations",
+              "confirmed-current"
+            ],
+            [
+              "TW-2 formwork calculations",
+              "needs-review"
+            ],
+            [
+              "TW-3 scaffold calculations",
+              "superseded"
+            ],
+            [
+              "TW-4 shoring calculations",
+              "confirmed-current"
+            ],
+            [
+              "TW-5 hoarding calculations",
+              "confirmed-current"
+            ]
+          ]
+        },
+        {
+          "id": "items-linked-by-choice",
+          "pass": true,
+          "options": [
+            "Not linked",
+            "TW-1 propping calculations - Synthetic-TW1-Propping-Calcs.svg (confirmed current)",
+            "TW-2 formwork calculations - Synthetic-TW2-Formwork-Calcs.svg (needs review)",
+            "TW-3 scaffold calculations - Synthetic-TW3-Scaffold-Calcs.svg (older evidence)",
+            "TW-4 shoring calculations - Synthetic-TW4-Shoring-Calcs.svg (confirmed current)",
+            "TW-5 hoarding calculations - Synthetic-TW5-Hoarding-Calcs.svg (confirmed current)"
+          ],
+          "selected": [
+            "TW-1 propping calculations - Synthetic-TW1-Propping-Calcs.svg (confirmed current)",
+            "TW-2 formwork calculations - Synthetic-TW2-Formwork-Calcs.svg (needs review)",
+            "TW-3 scaffold calculations - Synthetic-TW3-Scaffold-Calcs.svg (older evidence)",
+            "TW-4 shoring calculations - Synthetic-TW4-Shoring-Calcs.svg (confirmed current)",
+            "TW-5 hoarding calculations - Synthetic-TW5-Hoarding-Calcs.svg (confirmed current)",
+            "Not linked",
+            "Not linked"
+          ]
+        },
+        {
+          "id": "package-checked-is-operator-state-only",
+          "pass": true
+        },
+        {
+          "id": "package-not-yet-confirmed-reported",
+          "pass": true
+        },
+        {
+          "id": "package-older-reported",
+          "pass": true
+        },
+        {
+          "id": "no-package-reported",
+          "pass": true
+        },
+        {
+          "id": "checker-equal-to-designer-reported",
+          "pass": true
+        },
+        {
+          "id": "no-checker-reported",
+          "pass": true
+        },
+        {
+          "id": "independent-checker-not-reported",
+          "pass": true
+        },
+        {
+          "id": "approval-after-first-use-reported",
+          "pass": false,
+          "message": "[\"Temporary works item TW-2 has no checker, or the checker is the same person as the designer.\",\"Temporary works item TW-6 has an approval with the approver or the date missing.\",\"Temporary works item TW-7 has no checker, or the checker is the same person as the designer.\",\"Temporary works item TW-7 has no approval recorded.\",\"Lift L2 has a hook load of 3050.5 kg, over the 3000 kg the chart gives.\",\"Lift L4 is at 25 m, beyond the last radius on the crane's load chart. No capacity is assumed.\"]"
+        },
+        {
+          "id": "approval-on-day-of-use-not-reported",
+          "pass": true
+        },
+        {
+          "id": "approval-missing-date-and-no-approval-reported",
+          "pass": true
+        },
+        {
+          "id": "lift-at-capacity-is-within",
+          "pass": true
+        },
+        {
+          "id": "lift-over-capacity-sentence",
+          "pass": true
+        },
+        {
+          "id": "lift-over-capacity-table-row",
+          "pass": true
+        },
+        {
+          "id": "lift-capacity-read-at-next-tabulated-radius",
+          "pass": true
+        },
+        {
+          "id": "lift-beyond-chart-reported",
+          "pass": true
+        },
+        {
+          "id": "confirming-flips-status-only",
+          "pass": true
+        },
+        {
+          "id": "confirming-does-not-clear-checker-finding",
+          "pass": true
+        },
+        {
+          "id": "stored-file-changed-register-unchanged",
+          "pass": true,
+          "before": "1471f0f447035b0025c83fed9ba03687395f94f815552efc997e9ba46067da75",
+          "after": "6d34ff776adef499187a3a76e8fc7911a60b4ac972c1136c77b8839c1d7cb8ee"
+        },
+        {
+          "id": "changed-file-reported",
+          "pass": true
+        },
+        {
+          "id": "removed-entry-reported",
+          "pass": true,
+          "shown": "A package no longer in the project",
+          "note": "Link each temporary works item to its calculation package among the 4 documents in this project's supporting documents; a package counts as checked only once it is confirmed current there and its file is unchanged."
+        },
+        {
+          "id": "link-survives-reload",
+          "pass": true,
+          "links": [
+            "TW-1 propping calculations - Synthetic-TW1-Propping-Calcs.svg (confirmed current)",
+            "TW-2 formwork calculations - Synthetic-TW2-Formwork-Calcs.svg (confirmed current)",
+            "TW-3 scaffold calculations - Synthetic-TW3-Scaffold-Calcs.svg (older evidence)",
+            "TW-4 shoring calculations - Synthetic-TW4-Shoring-Calcs.svg (confirmed current)",
+            "A package no longer in the project",
+            "Not linked",
+            "Not linked"
+          ]
+        },
+        {
+          "id": "empty-item-refused-in-words",
+          "pass": true,
+          "resultShownWithTheError": [
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "id": "duplicate-item-reported",
+          "pass": true,
+          "packageRows": [
+            "TW-1:checked",
+            "TW-2:checked",
+            "TW-3:superseded",
+            "TW-4:file-changed",
+            "TW-5:missing",
+            "TW-6:not-linked",
+            "TW-7:not-linked",
+            "TW-1:checked"
+          ],
+          "observation": "the package table lists the second TW-1 as its own row (the finding says only the first entry is counted)"
+        },
+        {
+          "id": "huge-values-handled",
+          "pass": true,
+          "pageScrollWidth": 834,
+          "innerWidth": 834,
+          "wraps": [
+            {
+              "label": "Crane lifts table",
+              "clientWidth": 726,
+              "scrollWidth": 726
+            },
+            {
+              "label": "Calculation packages table",
+              "clientWidth": 726,
+              "scrollWidth": 17155
+            }
+          ]
+        },
+        {
+          "id": "values-past-the-limits-refused",
+          "pass": true,
+          "limits": [
+            {
+              "value": "1000000000.001",
+              "expected": "Lift 5 load: value is outside the supported numeric range.",
+              "errorText": "Lift 5 load: value is outside the supported numeric range."
+            },
+            {
+              "value": "5000.0001",
+              "expected": "Lift 5 load: enter at most 3 decimal places.",
+              "errorText": "Lift 5 load: enter at most 3 decimal places."
+            },
+            {
+              "value": "abc",
+              "expected": "Lift 5 load: enter an explicit decimal value.",
+              "errorText": "Lift 5 load: enter an explicit decimal value."
+            }
+          ]
+        },
+        {
+          "id": "huge-values-survive-reload",
+          "pass": true,
+          "items": 8,
+          "lifts": 5
+        },
+        {
+          "id": "over-limit-text-refused-not-saved",
+          "pass": true,
+          "alertText": "[ { \"origin\": \"string\", \"code\": \"too_big\", \"maximum\": 2000, \"inclusive\": true, \"path\": [ \"twItems\", 7, \"description\" ], \"message\": \"Too big: expected string to have <=2000 characters\" } ] Download unsaved inputs",
+          "savedLength": 2000,
+          "reLength": 2000
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-expect-red-approval-after-use-allowed/tablet-834x1112/01-register.png",
+          "label": "Project > Supporting documents: the synthetic calculation packages as Engineering reports, in the review states Needs review, Confirmed current and Operator-marked older evidence",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 83878,
+          "sha256": "90158ccee4b0acfe5b26cad47769aa3c51f55444243afbfe037c606cdac8d9ca",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-approval-after-use-allowed/tablet-834x1112/02-items-linked.png",
+          "label": "Worksheet, temporary works items: TW-3 (approved after first use) with its package, the older evidence, chosen from the project's supporting documents",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 70633,
+          "sha256": "7823495fcbf503b10aeeae78d838befead53f13601c324236852c39eb39d88ab",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-approval-after-use-allowed/tablet-834x1112/03-rules-and-lifts.png",
+          "label": "Result, Temporary works and lifts: the lifts against the chart (at capacity, over, read at the next radius, beyond the chart) and the approval and checker findings",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 146264,
+          "sha256": "e5afa355714ab1b49c56114f39efe5238ddc7eabdd3b2f6e459bec45f4ee41cf",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-approval-after-use-allowed/tablet-834x1112/04-package-states.png",
+          "label": "Result: each item's calculation package and its state (checked, not yet confirmed, older evidence, not linked) with the package findings",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 130614,
+          "sha256": "e416efa834b24ac6695b7f36d0257380c0e8542b24b9db2c4d49f423510bb6e1",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-approval-after-use-allowed/tablet-834x1112/05-tw2-confirmed.png",
+          "label": "After the operator confirms TW-2's package in the register: Checked, and TW-2 is still reported for a checker who is the designer",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 144703,
+          "sha256": "e26e95b86bea1b055f1c35135c439b137d5278084365ff0097c89c5c0d29af6e",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-approval-after-use-allowed/tablet-834x1112/06-file-changed.png",
+          "label": "After TW-4's stored file changed (the register and the project's metadata unchanged): File changed, and the sentence says the file no longer matches the fingerprint recorded when it was registered",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 131207,
+          "sha256": "6d99f938ed5ad2ad9c9f2be1130811a8885e1180baa6fbde916c8d54e373f825",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-approval-after-use-allowed/tablet-834x1112/07-entry-removed-link.png",
+          "label": "Worksheet after TW-5's entry was removed from the project: the item still shows the link, as 'A package no longer in the project'",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 67889,
+          "sha256": "386d13e42a838ef77ea1c3b288e8148c8916377b2cdacabb945ae0a2ad7cb45a",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-approval-after-use-allowed/tablet-834x1112/08-entry-removed.png",
+          "label": "After TW-5's entry was removed from the project: No longer in the project, with the sentence; the other packages as before",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 131176,
+          "sha256": "c79c6ba70fd771acdfeb90164b4ea531c7668286fb73f47f1bc292409c6827f1",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-approval-after-use-allowed/tablet-834x1112/09-after-reload.png",
+          "label": "After a reload: the links are kept (TW-4 File changed, TW-5 No longer in the project) and a fresh calculation says the same",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 131176,
+          "sha256": "c79c6ba70fd771acdfeb90164b4ea531c7668286fb73f47f1bc292409c6827f1",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-approval-after-use-allowed/tablet-834x1112/10-empty-refused.png",
+          "label": "Self-walk, empty: a new item with only a package chosen is refused in words and nothing is calculated for it",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 84612,
+          "sha256": "21683c52c4ed3098678a6ff6660fd4816150398074bf58c7c4b1602526c81c44",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-approval-after-use-allowed/tablet-834x1112/11-duplicate.png",
+          "label": "Self-walk, duplicate: an eighth item named TW-1 is reported as listed more than once, only the first entry is counted",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 132011,
+          "sha256": "c9c3405f45421268777dbce5f3a4da78ffaf88516bb4c85bb269cc6e23783c06",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-approval-after-use-allowed/tablet-834x1112/12-duplicate-package-rows.png",
+          "label": "Self-walk, duplicate: the package table lists TW-1 twice (observation: React warns about the repeated key in the dev build)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 135287,
+          "sha256": "67657582fc8bff2b3191d3862d1189e1659c4fc6884e78458ebf7e47192d3609",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-approval-after-use-allowed/tablet-834x1112/13-huge.png",
+          "label": "Self-walk, huge: a 2000-character item id and a lift of 3,000,000,000 kg; the lift is over capacity and the page keeps to the window",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 73578,
+          "sha256": "5a0f7d73e17b46a1785b873465b48a66df7b927454b69a74c8d5133951a62673",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-approval-after-use-allowed/tablet-834x1112/14-limits-refused.png",
+          "label": "Self-walk, past the limits: not a number is refused in words (a mass above 1,000,000,000 kg and four decimals were refused the same way)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 84434,
+          "sha256": "d08341dc672869ddbfa5770aa3ade4fe3682c24e70d2ecf2c36ac0342fc4dadb",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-approval-after-use-allowed/tablet-834x1112/15-over-limit-refused.png",
+          "label": "Self-walk, over the limit: a description one character past 2000 is refused in an alert, the worksheet is locked and the inputs can be downloaded",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 95557,
+          "sha256": "575ed4f00bdce294e71729eab208743d4271a7d8d2d9c935d846fe2f041b694a",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "found": {
+        "afterFirstCalculation": {
+          "lifts": [
+            [
+              "L1",
+              "5000",
+              "5000",
+              "100%",
+              "Yes"
+            ],
+            [
+              "L2",
+              "3050.5",
+              "3000",
+              "101.7%",
+              "No"
+            ],
+            [
+              "L3",
+              "4150",
+              "5000",
+              "83%",
+              "Yes"
+            ],
+            [
+              "L4",
+              "500",
+              "Unknown",
+              "Unknown",
+              "Unknown"
+            ]
+          ],
+          "packages": [
+            {
+              "id": "TW-1",
+              "status": "checked",
+              "cells": [
+                "TW-1",
+                "TW-1 propping calculations (Synthetic-TW1-Propping-Calcs.svg)",
+                "Confirmed current",
+                "Checked: confirmed current, file unchanged"
+              ]
+            },
+            {
+              "id": "TW-2",
+              "status": "not-reviewed",
+              "cells": [
+                "TW-2",
+                "TW-2 formwork calculations (Synthetic-TW2-Formwork-Calcs.svg)",
+                "Needs review",
+                "Not yet confirmed"
+              ]
+            },
+            {
+              "id": "TW-3",
+              "status": "superseded",
+              "cells": [
+                "TW-3",
+                "TW-3 scaffold calculations (Synthetic-TW3-Scaffold-Calcs.svg)",
+                "Older evidence",
+                "Older evidence"
+              ]
+            },
+            {
+              "id": "TW-4",
+              "status": "checked",
+              "cells": [
+                "TW-4",
+                "TW-4 shoring calculations (Synthetic-TW4-Shoring-Calcs.svg)",
+                "Confirmed current",
+                "Checked: confirmed current, file unchanged"
+              ]
+            },
+            {
+              "id": "TW-5",
+              "status": "checked",
+              "cells": [
+                "TW-5",
+                "TW-5 hoarding calculations (Synthetic-TW5-Hoarding-Calcs.svg)",
+                "Confirmed current",
+                "Checked: confirmed current, file unchanged"
+              ]
+            },
+            {
+              "id": "TW-6",
+              "status": "not-linked",
+              "cells": [
+                "TW-6",
+                "None linked",
+                "-",
+                "Not linked"
+              ]
+            },
+            {
+              "id": "TW-7",
+              "status": "not-linked",
+              "cells": [
+                "TW-7",
+                "None linked",
+                "-",
+                "Not linked"
+              ]
+            }
+          ],
+          "engine": [
+            "Temporary works item TW-2 has no checker, or the checker is the same person as the designer.",
+            "Temporary works item TW-6 has an approval with the approver or the date missing.",
+            "Temporary works item TW-7 has no checker, or the checker is the same person as the designer.",
+            "Temporary works item TW-7 has no approval recorded.",
+            "Lift L2 has a hook load of 3050.5 kg, over the 3000 kg the chart gives.",
+            "Lift L4 is at 25 m, beyond the last radius on the crane's load chart. No capacity is assumed."
+          ],
+          "pkg": [
+            "Temporary works item TW-2 relies on TW-2 formwork calculations, which is not yet confirmed as current in the project's supporting documents.",
+            "Temporary works item TW-3 relies on TW-3 scaffold calculations, which is marked as older evidence in the project's supporting documents.",
+            "Temporary works item TW-6 has no calculation package linked from the project's supporting documents.",
+            "Temporary works item TW-7 has no calculation package linked from the project's supporting documents."
+          ],
+          "notes": [
+            "A calculation package is read from the project's supporting documents: it counts as checked only when the operator has confirmed it current there and the file still has the fingerprint it was registered with. Nothing here reads or checks the calculations themselves. Hook load is the load plus rigging plus hook block, added in exact grams. Capacity is read from the chart at the first radius at or beyond the planned radius, never interpolated, so it errs towards the lower figure. A hook load equal to the capacity is within it. This compares the figures you typed; it is not a lift plan or an engineering check."
+          ]
+        },
+        "afterDuplicate": {
+          "lifts": [
+            [
+              "L1",
+              "5000",
+              "5000",
+              "100%",
+              "Yes"
+            ],
+            [
+              "L2",
+              "3050.5",
+              "3000",
+              "101.7%",
+              "No"
+            ],
+            [
+              "L3",
+              "4150",
+              "5000",
+              "83%",
+              "Yes"
+            ],
+            [
+              "L4",
+              "500",
+              "Unknown",
+              "Unknown",
+              "Unknown"
+            ]
+          ],
+          "packages": [
+            {
+              "id": "TW-1",
+              "status": "checked",
+              "cells": [
+                "TW-1",
+                "TW-1 propping calculations (Synthetic-TW1-Propping-Calcs.svg)",
+                "Confirmed current",
+                "Checked: confirmed current, file unchanged"
+              ]
+            },
+            {
+              "id": "TW-2",
+              "status": "checked",
+              "cells": [
+                "TW-2",
+                "TW-2 formwork calculations (Synthetic-TW2-Formwork-Calcs.svg)",
+                "Confirmed current",
+                "Checked: confirmed current, file unchanged"
+              ]
+            },
+            {
+              "id": "TW-3",
+              "status": "superseded",
+              "cells": [
+                "TW-3",
+                "TW-3 scaffold calculations (Synthetic-TW3-Scaffold-Calcs.svg)",
+                "Older evidence",
+                "Older evidence"
+              ]
+            },
+            {
+              "id": "TW-4",
+              "status": "file-changed",
+              "cells": [
+                "TW-4",
+                "TW-4 shoring calculations (Synthetic-TW4-Shoring-Calcs.svg)",
+                "Confirmed current",
+                "File changed"
+              ]
+            },
+            {
+              "id": "TW-5",
+              "status": "missing",
+              "cells": [
+                "TW-5",
+                "None linked",
+                "-",
+                "No longer in the project"
+              ]
+            },
+            {
+              "id": "TW-6",
+              "status": "not-linked",
+              "cells": [
+                "TW-6",
+                "None linked",
+                "-",
+                "Not linked"
+              ]
+            },
+            {
+              "id": "TW-7",
+              "status": "not-linked",
+              "cells": [
+                "TW-7",
+                "None linked",
+                "-",
+                "Not linked"
+              ]
+            },
+            {
+              "id": "TW-1",
+              "status": "checked",
+              "cells": [
+                "TW-1",
+                "TW-1 propping calculations (Synthetic-TW1-Propping-Calcs.svg)",
+                "Confirmed current",
+                "Checked: confirmed current, file unchanged"
+              ]
+            }
+          ],
+          "engine": [
+            "Temporary works item TW-2 has no checker, or the checker is the same person as the designer.",
+            "Temporary works item TW-6 has an approval with the approver or the date missing.",
+            "Temporary works item TW-7 has no checker, or the checker is the same person as the designer.",
+            "Temporary works item TW-7 has no approval recorded.",
+            "Temporary works item TW-1 is listed more than once. Only the first entry is counted.",
+            "Lift L2 has a hook load of 3050.5 kg, over the 3000 kg the chart gives.",
+            "Lift L4 is at 25 m, beyond the last radius on the crane's load chart. No capacity is assumed."
+          ],
+          "pkg": [
+            "Temporary works item TW-3 relies on TW-3 scaffold calculations, which is marked as older evidence in the project's supporting documents.",
+            "Temporary works item TW-4 relies on TW-4 shoring calculations, but the file in the project no longer matches the fingerprint recorded when it was registered.",
+            "Temporary works item TW-5 was linked to a calculation package that is no longer in the project's supporting documents.",
+            "Temporary works item TW-6 has no calculation package linked from the project's supporting documents.",
+            "Temporary works item TW-7 has no calculation package linked from the project's supporting documents."
+          ],
+          "notes": [
+            "A calculation package is read from the project's supporting documents: it counts as checked only when the operator has confirmed it current there and the file still has the fingerprint it was registered with. Nothing here reads or checks the calculations themselves. Hook load is the load plus rigging plus hook block, added in exact grams. Capacity is read from the chart at the first radius at or beyond the planned radius, never interpolated, so it errs towards the lower figure. A hook load equal to the capacity is within it. This compares the figures you typed; it is not a lift plan or an engineering check."
+          ]
+        },
+        "afterSecondReload": {
+          "sameAsBefore": true,
+          "packages": [
+            [
+              "TW-1",
+              "checked"
+            ],
+            [
+              "TW-2",
+              "checked"
+            ],
+            [
+              "TW-3",
+              "superseded"
+            ],
+            [
+              "TW-4",
+              "file-changed"
+            ],
+            [
+              "TW-5",
+              "missing"
+            ],
+            [
+              "TW-6",
+              "not-linked"
+            ],
+            [
+              "TW-7",
+              "not-linked"
+            ],
+            [
+              "TW-HHHHHHHHHHHHHHHHH...(2000)",
+              "checked"
+            ]
+          ]
+        }
+      },
+      "failure": null
+    }
+  ],
+  "browserErrors": [],
+  "observedWarnings": [
+    {
+      "run": "desktop-1280x800",
+      "phase": "duplicate",
+      "text": "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted \u2014 the behavior is unsupported and could change in a future version. TW-1"
+    },
+    {
+      "run": "desktop-1280x800",
+      "phase": "duplicate",
+      "text": "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted \u2014 the behavior is unsupported and could change in a future version. TW-1"
+    },
+    {
+      "run": "tablet-834x1112",
+      "phase": "duplicate",
+      "text": "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted \u2014 the behavior is unsupported and could change in a future version. TW-1"
+    },
+    {
+      "run": "tablet-834x1112",
+      "phase": "duplicate",
+      "text": "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted \u2014 the behavior is unsupported and could change in a future version. TW-1"
+    }
+  ],
+  "break": {
+    "variant": "approval-after-use-allowed",
+    "why": "an approval dated after first use is no longer reported",
+    "edits": [
+      {
+        "file": "src/studio/industries/construction/temporaryWorksAndLifts.ts",
+        "find": "} else if (item.approvedOn > item.inUseFrom) {",
+        "replace": "} else if (false) {"
+      }
+    ],
+    "mustFail": [
+      "approval-after-first-use-reported"
+    ],
+    "mayFail": [],
+    "diffWhileBroken": "diff --git a/src/studio/industries/construction/temporaryWorksAndLifts.ts b/src/studio/industries/construction/temporaryWorksAndLifts.ts\nindex d272fde3c..d04f52afd 100644\n--- a/src/studio/industries/construction/temporaryWorksAndLifts.ts\n+++ b/src/studio/industries/construction/temporaryWorksAndLifts.ts\n@@ -85,7 +85,7 @@ export function checkTemporaryWorksAndLifts(input: unknown) {\n       issues.push({ kind: \"not-approved-before-use\", itemId: item.itemId });\n     } else if (!item.approvedBy || !item.approvedOn) {\n       issues.push({ kind: \"approval-missing-approver-or-date\", itemId: item.itemId });\n-    } else if (item.approvedOn > item.inUseFrom) {\n+    } else if (false) {\n       issues.push({ kind: \"approved-after-first-use\", itemId: item.itemId, approvedOn: item.approvedOn, inUseFrom: item.inUseFrom });\n     }\n   }",
+    "restored": [
+      {
+        "file": "src/studio/industries/construction/temporaryWorksAndLifts.ts",
+        "originalSha256": "6a47edf07036bf66fc87788e57a359b0c8d275d5cba16f68852126bdaf835997",
+        "restoredSha256": "6a47edf07036bf66fc87788e57a359b0c8d275d5cba16f68852126bdaf835997",
+        "identical": true
+      }
+    ],
+    "perRun": [
+      {
+        "name": "desktop-1280x800",
+        "failedChecks": [
+          "approval-after-first-use-reported"
+        ],
+        "passedChecks": 28,
+        "threw": null
+      },
+      {
+        "name": "tablet-834x1112",
+        "failedChecks": [
+          "approval-after-first-use-reported"
+        ],
+        "passedChecks": 28,
+        "threw": null
+      }
+    ]
+  },
+  "completedAt": "2026-11-04T08:34:52.126Z",
+  "result": "EXPECTED-RED-CONFIRMED"
+}
