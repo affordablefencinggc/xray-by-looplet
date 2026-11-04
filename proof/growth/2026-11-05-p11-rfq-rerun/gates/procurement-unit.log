@@ -1,0 +1,106 @@
+TAP version 13
+# Subtest: P-04: an exact grade, size and finish is matched, and the match survives a save and reload
+ok 1 - P-04: an exact grade, size and finish is matched, and the match survives a save and reload
+  ---
+  duration_ms: 25.9454
+  type: 'test'
+  ...
+# Subtest: P-04: a different grade, size or finish is refused and names what differs
+ok 2 - P-04: a different grade, size or finish is refused and names what differs
+  ---
+  duration_ms: 2.219
+  type: 'test'
+  ...
+# Subtest: P-04: a requirement the supplier does not state, or a different unit, is refused; unrequested attributes are ignored
+ok 3 - P-04: a requirement the supplier does not state, or a different unit, is refused; unrequested attributes are ignored
+  ---
+  duration_ms: 1.9652
+  type: 'test'
+  ...
+# Subtest: P-04: a stored match that no longer meets its item is rejected on load
+ok 4 - P-04: a stored match that no longer meets its item is rejected on load
+  ---
+  duration_ms: 14.0305
+  type: 'test'
+  ...
+# Subtest: P-04: items and matches are managed explicitly
+ok 5 - P-04: items and matches are managed explicitly
+  ---
+  duration_ms: 17.9787
+  type: 'test'
+  ...
+# Subtest: P-13: an approved alternative keeps the original requirements, the reason and who approved it
+ok 6 - P-13: an approved alternative keeps the original requirements, the reason and who approved it
+  ---
+  duration_ms: 2.5403
+  type: 'test'
+  ...
+# Subtest: P-13: an alternative needs a reason and an approver, the same unit, and a real difference
+ok 7 - P-13: an alternative needs a reason and an approver, the same unit, and a real difference
+  ---
+  duration_ms: 1.8486
+  type: 'test'
+  ...
+# Subtest: P-13: a stored alternative whose original requirements or approval were altered is rejected on load
+ok 8 - P-13: a stored alternative whose original requirements or approval were altered is rejected on load
+  ---
+  duration_ms: 10.3484
+  type: 'test'
+  ...
+# Subtest: P-11: an RFQ freezes its lines, and offers are compared over matched scope
+ok 9 - P-11: an RFQ freezes its lines, and offers are compared over matched scope
+  ---
+  duration_ms: 12.0645
+  type: 'test'
+  ...
+# Subtest: P-11: a different grade is not matched scope, and different exclusions are not like for like
+ok 10 - P-11: a different grade is not matched scope, and different exclusions are not like for like
+  ---
+  duration_ms: 3.7669
+  type: 'test'
+  ...
+# Subtest: P-11: offers are refused from suppliers not asked, twice from one supplier, or for items not asked; amounts round half up
+ok 11 - P-11: offers are refused from suppliers not asked, twice from one supplier, or for items not asked; amounts round half up
+  ---
+  duration_ms: 7.5277
+  type: 'test'
+  ...
+# Subtest: P-11/P-12: amounts are exact integer cents beyond Number's safe range, so totals and the lowest offer are right to the cent
+ok 12 - P-11/P-12: amounts are exact integer cents beyond Number's safe range, so totals and the lowest offer are right to the cent
+  ---
+  duration_ms: 23.0861
+  type: 'test'
+  ...
+# Subtest: P-11: a blank rate is a line not priced, and a stored offer from a supplier not asked is rejected on load
+ok 13 - P-11: a blank rate is a line not priced, and a stored offer from a supplier not asked is rejected on load
+  ---
+  duration_ms: 2.5633
+  type: 'test'
+  ...
+# Subtest: P-12: an order takes the offer's rates, is approved as it stands, and only then issued
+ok 14 - P-12: an order takes the offer's rates, is approved as it stands, and only then issued
+  ---
+  duration_ms: 13.1673
+  type: 'test'
+  ...
+# Subtest: P-12: changing a quantity withdraws the approval, and a stored order whose lines left its approval is rejected
+ok 15 - P-12: changing a quantity withdraws the approval, and a stored order whose lines left its approval is rejected
+  ---
+  duration_ms: 5.8138
+  type: 'test'
+  ...
+# Subtest: P-12: quantities cannot exceed what is still to order, and a product that differs cannot be ordered
+ok 16 - P-12: quantities cannot exceed what is still to order, and a product that differs cannot be ordered
+  ---
+  duration_ms: 42.7173
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1145.8331
