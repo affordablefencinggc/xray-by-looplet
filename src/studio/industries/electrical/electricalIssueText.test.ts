@@ -60,6 +60,8 @@ test("the lighting issues read as plain sentences too", () => {
   assert.equal(electricalIssueSentence({ kind: "room-uses-unknown-fixture-type", roomId: "R1", fixtureTypeId: "LED-Z" }), "Room R1 uses fixture type LED-Z, which is not in the list of fixture types.");
   assert.equal(electricalIssueSentence({ kind: "average-lux-below-target", roomId: "R1", averageLux: 234.56789, targetLux: 300 }), "Room R1: the average is 234.6 lux, below your target of 300 lux.");
   assert.equal(electricalIssueSentence({ kind: "factors-missing-result-unknown", roomId: "R1" }), "Room R1: no result, because the utilisation or maintenance factor was not entered. It is not assumed to be 1.");
+  assert.equal(electricalIssueSentence({ kind: "reference-average-lux-outside-tolerance", roomId: "R1", averageLux: 384, measuredAverageLux: 390, toleranceLux: 5 }), "Room R1: the calculated average is 384 lux, which differs from the supplied measured average of 390 lux by more than the supplied tolerance of 5 lux.");
+  assert.equal(electricalIssueSentence({ kind: "reference-average-lux-result-unknown", roomId: "R1" }), "Room R1: the supplied measured average cannot be compared because the lumen-method average is unknown. Enter the missing fixture and calculation inputs first.");
 });
 
 test("the protection issues read as plain sentences too", () => {
@@ -89,6 +91,14 @@ test("the earthing issues read as plain sentences too", () => {
   assert.equal(electricalIssueSentence({ kind: "duplicate-conductor-id", conductorId: "CPC-1" }), "Conductor CPC-1 is listed more than once. Only the first entry is linked.");
   assert.equal(electricalIssueSentence({ kind: "duplicate-test-point-id", testPointId: "TP-1" }), "Test point TP-1 is listed more than once. Only the first entry is linked.");
   assert.equal(electricalIssueSentence({ kind: "test-point-conductor-not-found", testPointId: "TP-2", conductorId: "CPC-X" }), "Test point TP-2 links conductor CPC-X, which is not in the conductor list.");
+});
+
+test("earthing criteria document findings say which link or review detail to fix", () => {
+  assert.equal(electricalIssueSentence({ kind: "duplicate-criteria-document-id", documentId: "EL-1" }), "Criteria document EL-1 is listed more than once. Only the first entry is used.");
+  assert.equal(electricalIssueSentence({ kind: "criteria-document-not-linked", targetKind: "conductor", targetId: "C1" }), "The conductor minimum for circuit C1 has no linked design criteria document. Add a document id and revision with its source reference.");
+  assert.equal(electricalIssueSentence({ kind: "criteria-document-not-found", targetKind: "electrode", targetId: "E1", documentId: "EL-9" }), "The limit for electrode E1 links design criteria document EL-9, which is not listed. Add that document record or choose a listed id.");
+  assert.equal(electricalIssueSentence({ kind: "criteria-document-not-user-reported-reviewed", targetKind: "test point", targetId: "TP-1", documentId: "EL-2" }), "Design criteria document EL-2 linked to test point TP-1 is not marked as reviewed by you. Update its review status or choose another document.");
+  assert.equal(electricalIssueSentence({ kind: "criteria-document-review-details-incomplete", targetKind: "conductor", targetId: "C1", documentId: "EL-2" }), "Design criteria document EL-2 linked to the conductor minimum for circuit C1 is marked reviewed but needs a reviewer reference and review date.");
 });
 
 test("the test record issues read as plain sentences too", () => {
@@ -147,6 +157,10 @@ test("each circuit identity issue reads as one plain sentence", () => {
   assert.equal(electricalIssueSentence({ kind: "unknown-circuit", documentId: "E-01", circuitId: "C9" }), "E-01 mentions circuit C9, which is not in the circuit list.");
   assert.equal(electricalIssueSentence({ kind: "unknown-circuit", documentId: "E-01", circuitId: "C9", sourceReference: "Imported from stale.csv, line 8" }), "E-01 mentions circuit C9, which is not in the circuit list. Source: Imported from stale.csv, line 8.");
   assert.equal(electricalIssueSentence({ kind: "board-mismatch", documentId: "S-01", circuitId: "C1", registryBoardId: "DB-1", documentBoardId: "DB-2" }), "S-01 puts circuit C1 on board DB-2, but the circuit list puts it on board DB-1.");
+  assert.equal(electricalIssueSentence({ kind: "duplicate-alias", documentId: "E-01", aliasId: "LEGACY" }), "Document E-01 lists circuit alias LEGACY more than once, so references using it cannot be matched. Keep one mapping for that document.");
+  assert.equal(electricalIssueSentence({ kind: "unknown-alias-document", documentId: "UNKNOWN", aliasId: "OLD-C1" }), "Circuit alias OLD-C1 names document UNKNOWN, which is not listed as a drawing or schedule. Add the document or remove the alias.");
+  assert.equal(electricalIssueSentence({ kind: "unknown-alias-circuit", documentId: "E-01", aliasId: "ORPHAN", circuitId: "MISSING" }), "Document E-01 maps circuit alias ORPHAN to MISSING, which is not in the circuit list.");
+  assert.equal(electricalIssueSentence({ kind: "alias-collides-with-circuit", documentId: "E-01", aliasId: "C2", circuitId: "C1", registeredCircuitId: "C2" }), "Document E-01 alias C2 reuses listed circuit id C2, so it cannot map to C1. Remove or rename the alias.");
   assert.equal(electricalIssueSentence({ kind: "not-on-any-drawing", circuitId: "C2" }), "Circuit C2 does not appear on any drawing.");
   assert.equal(electricalIssueSentence({ kind: "not-on-any-schedule", circuitId: "C2" }), "Circuit C2 does not appear on any schedule.");
 });

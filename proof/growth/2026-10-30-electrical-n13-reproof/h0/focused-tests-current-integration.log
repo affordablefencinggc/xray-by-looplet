@@ -1,0 +1,23 @@
+command: node --experimental-strip-types --test --test-reporter=spec src/studio/industries/electrical/instrumentationLoopSchedule.test.ts src/studio/industries/electrical/instrumentationLoopImport.test.ts
+✔ a fixed tag CSV keeps the source file and physical line for each row (1.3935ms)
+✔ an extra or aliased credential column refuses the full import (0.2019ms)
+✔ blank required cells and malformed row widths are named and atomic (0.201ms)
+✔ malformed tag identifiers refuse the full import (0.1581ms)
+✔ reimport and size limits are refused (0.4361ms)
+✔ supplied sourced tags, loops and references compare as an unverified draft (4.8611ms)
+✔ duplicate tags and loops, unresolved endpoints, missing sources and line tokens are reported (0.8665ms)
+✔ blank rows are skipped while incomplete sourced rows remain visible (0.2528ms)
+✔ a tag rename previews every matching document line and updates owned loop and reference rows (6.9046ms)
+✔ tag rename includes a line that mentions the tag even when its row is linked to another tag (0.3693ms)
+✔ one document line may cite multiple distinct tags without appearing as a duplicate line (0.3373ms)
+✔ a rename refuses an existing or ambiguous id without changing any record (0.2496ms)
+✔ unknown tags and invalid identifiers are refused (0.715ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 173.0371
+exit_code: 0

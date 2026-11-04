@@ -19,6 +19,7 @@ import {
   createEmptyElectricalContainmentRoute,
   createEmptyElectricalIdentityCircuit,
   createEmptyElectricalIdentityDocument,
+  createEmptyElectricalIdentityAlias,
   createEmptyElectricalIdentityReference,
   createEmptyElectricalContainmentSegment,
   createEmptyElectricalFixtureType,
@@ -45,6 +46,15 @@ import {
 
 const ref = "Synthetic cable table, revision A";
 const op = (value: string, sourceReference = ref) => ({ value, sourceReference });
+const syntheticEarthingCriteriaDocument = () => ({
+  documentId: "SYNTH-DESIGN-1",
+  title: "Synthetic earthing criteria",
+  revision: "A",
+  sourceReference: "SYNTHETIC TEST DOCUMENT, page 2 - not a standard",
+  reviewStatus: "reviewed" as const,
+  reviewerReference: "SYNTHETIC-REVIEWER-1",
+  reviewedOn: "2026-10-30",
+});
 const faultAssumptionSet = {
   ...createEmptyElectricalProtectionFaultAssumptionSet(),
   setId: "SYNTHETIC-FAULT-ASSUMPTIONS",
@@ -56,6 +66,19 @@ const voltageRun = (over: Partial<ReturnType<typeof createEmptyElectricalVoltage
   powerFactor: over.powerFactor ?? { value: "", sourceReference: "" },
 });
 const form = (over: Partial<ElectricalForm> = {}): ElectricalForm => ({ ...createEmptyElectricalForm(), voltageRuns: [], protectionFaultAssumptionSet: faultAssumptionSet, ...over });
+
+test("N-12 form accepts sourced zero battery usability and charger simultaneity", () => {
+  const evaluation = evaluateElectricalForm(form({
+    energyBatteries: [{ batteryId: "BAT-SYN-1", nominalCapacityKwh: op("10", "SYNTHETIC BATTERY BASIS, revision A"), usableFraction: op("0", "SYNTHETIC USABLE FRACTION, revision A") }],
+    energyChargers: [{ chargerId: "EV-SYN-1", ratedKw: op("7.4", "SYNTHETIC CHARGER BASIS, revision A") }],
+    chargerSupplyKw: op("10", "SYNTHETIC SUPPLY BASIS, revision A"),
+    chargerSimultaneity: op("0", "SYNTHETIC SIMULTANEITY BASIS, revision A"),
+  }));
+  assert.equal(evaluation.error, "");
+  assert.equal(evaluation.result?.energySystem?.batteries[0]?.usableKwh, 0);
+  assert.equal(evaluation.result?.energySystem?.chargerLoadKw, 0);
+  assert.deepEqual(evaluation.result?.energySystem?.issues, []);
+});
 
 test("voltage-drop section names every missing source reference and calculates independently", () => {
   const incomplete = voltageRun({
@@ -522,6 +545,39 @@ test("the lighting result names the supplied fixture table and keeps the synthet
   assert.equal(result.lighting!.rooms[0].averageLux, 384);
 });
 
+test("the lighting form carries a sourced measured-average reference and compares it with the supplied tolerance", () => {
+  const result = calculateElectricalForm(form({
+    fixtureTypes: [fixtureType()],
+    fixtureTable: { ...createEmptyElectricalLightingFixtureTable(), tableId: "SYNTHETIC-LIGHTING", revision: "A", sourceReference: "Synthetic reference fixture table" },
+    rooms: [room({ measuredAverageLux: op("390", "Synthetic reference measurement"), referenceToleranceLux: op("5", "Synthetic comparison tolerance") })],
+  }));
+  assert.deepEqual(result.lighting!.rooms[0].referenceComparison, {
+    measuredAverageLux: 390,
+    measuredSourceReference: "Synthetic reference measurement",
+    toleranceLux: 5,
+    toleranceSourceReference: "Synthetic comparison tolerance",
+    differenceLux: -6,
+    withinTolerance: false,
+  });
+  assert.equal(result.lighting!.issues[0].kind, "reference-average-lux-outside-tolerance");
+});
+
+test("the lighting form accepts a sourced zero tolerance but requires both whole-lux references", () => {
+  const exact = calculateElectricalForm(form({
+    fixtureTypes: [fixtureType()],
+    rooms: [room({ measuredAverageLux: op("384", "Synthetic measured average"), referenceToleranceLux: op("0", "Synthetic tolerance") })],
+  }));
+  assert.equal(exact.lighting!.rooms[0].referenceComparison?.withinTolerance, true);
+  assert.throws(() => calculateElectricalForm(form({
+    fixtureTypes: [fixtureType()],
+    rooms: [room({ measuredAverageLux: op("384", "Synthetic measured average") })],
+  })), /Room 1: enter both the measured average and its reference tolerance, or leave both blank/);
+  assert.throws(() => calculateElectricalForm(form({
+    fixtureTypes: [fixtureType()],
+    rooms: [room({ measuredAverageLux: op("384.5", "Synthetic measured average"), referenceToleranceLux: op("1", "Synthetic tolerance") })],
+  })), /Room 1 measured average \(lux\): enter a whole number of lux/);
+});
+
 test("a supplied fixture table requires its identity, revision and source", () => {
   const fixtureTable = createEmptyElectricalLightingFixtureTable();
   assert.throws(() => calculateElectricalForm(form({ fixtureTypes: [fixtureType()], fixtureTable, rooms: [room()] })), /Lighting fixture table id: enter the identifier\./);
@@ -573,6 +629,15 @@ test("a draft saved before the lighting sections existed still opens, with those
   assert.deepEqual(calculateElectricalForm(old), { voltageDrop: null, loadSchedule: null, boardSchedule: null, controlsIo: null, telecom: null, instrumentationLoop: null, security: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null, containment: null, circuitBoardJoin: null, circuitIdentity: null, singleLineDiagram: null });
 });
 
+test("an older saved lighting room opens with the optional reference comparison blank", () => {
+  const oldRoom = room() as unknown as Record<string, unknown>;
+  delete oldRoom.measuredAverageLux;
+  delete oldRoom.referenceToleranceLux;
+  const result = calculateElectricalForm(form({ fixtureTypes: [fixtureType()], rooms: [oldRoom as unknown as ElectricalForm["rooms"][number]] }));
+  assert.equal(result.lighting!.rooms[0].averageLux, 384);
+  assert.equal(result.lighting!.rooms[0].referenceComparison, null);
+});
+
 const protCircuit = (over = {}) => ({
   ...createEmptyElectricalProtectionCircuit(), circuitId: "C1", designCurrentA: op("16", "Synthetic load schedule"),
   cableCapacityA: op("25", "Synthetic cable table"), prospectiveFaultKa: op("6", "Synthetic fault study"), ...over,
@@ -619,17 +684,18 @@ test("blank protection rows are skipped, and a draft saved before the protection
 });
 
 const earthCircuit = (over = {}) => ({
-  ...createEmptyElectricalEarthingCircuit(), circuitId: "C1", requiredMinimumMm2: op("2.5", "Synthetic design basis"),
+  ...createEmptyElectricalEarthingCircuit(), circuitId: "C1", conductorId: "CPC-1", criteriaDocumentId: "SYNTH-DESIGN-1", requiredMinimumMm2: op("2.5", "Synthetic design basis"),
   protectiveConductorMm2: op("2.5", "Synthetic cable schedule"), ...over,
 });
-const electrode = (over = {}) => ({ ...createEmptyElectricalElectrode(), electrodeId: "E1", resistanceOhm: op("8", "Synthetic test"), limitOhm: op("10", "Synthetic design basis"), ...over });
+const electrode = (over = {}) => ({ ...createEmptyElectricalElectrode(), electrodeId: "E1", criteriaDocumentId: "SYNTH-DESIGN-1", resistanceOhm: op("8", "Synthetic test"), limitOhm: op("10", "Synthetic design basis"), ...over });
 const bond = (name: string) => ({ ...createEmptyElectricalBond(), name });
 
 test("the earthing section compares conductor size, electrode resistance and the bond lists with what was entered", () => {
-  const ok = calculateElectricalForm(form({ earthingCircuits: [earthCircuit()], electrodes: [electrode()], requiredBonds: [bond("water")], recordedBonds: [bond("water")] }));
+  const ok = calculateElectricalForm(form({ earthingCriteriaDocuments: [syntheticEarthingCriteriaDocument()], earthingCircuits: [earthCircuit()], electrodes: [electrode()], requiredBonds: [bond("water")], recordedBonds: [bond("water")] }));
   assert.equal(ok.earthing!.consistent, true);
   assert.equal(ok.earthing!.status, "draft-unverified");
   const bad = calculateElectricalForm(form({
+    earthingCriteriaDocuments: [syntheticEarthingCriteriaDocument()],
     earthingCircuits: [earthCircuit({ protectiveConductorMm2: op("1.5", "Synthetic") })],
     electrodes: [electrode({ resistanceOhm: op("12", "Synthetic") })],
     requiredBonds: [bond("water"), bond("gas")], recordedBonds: [bond("water"), bond("Gas")],
@@ -642,10 +708,12 @@ test("the electrical form returns a sourced test point linked to a named conduct
     testPointId: "TP-1",
     location: "Synthetic main earth bar",
     conductorId: "CPC-1",
+    criteriaDocumentId: "SYNTH-DESIGN-1",
     expectedValue: op("0.4", "Synthetic design criterion, revision A"),
     unit: "ohm",
   };
   const result = calculateElectricalForm(form({
+    earthingCriteriaDocuments: [syntheticEarthingCriteriaDocument()],
     earthingCircuits: [earthCircuit({ conductorId: "CPC-1" })],
     earthingTestPoints: [testPoint],
   }));
@@ -657,10 +725,47 @@ test("the electrical form returns a sourced test point linked to a named conduct
   assert.deepEqual(result.earthing!.issues, []);
 });
 
+test("the electrical form carries reviewed-design document links for conductor, electrode and test-point criteria", () => {
+  const result = calculateElectricalForm(form({
+    earthingCriteriaDocuments: [syntheticEarthingCriteriaDocument()],
+    earthingCircuits: [earthCircuit()],
+    electrodes: [electrode()],
+    earthingTestPoints: [{
+      testPointId: "TP-1",
+      location: "Synthetic earth bar",
+      conductorId: "CPC-1",
+      criteriaDocumentId: "SYNTH-DESIGN-1",
+      expectedValue: op("0.4", "Synthetic criteria document, page 2"),
+      unit: "ohm",
+    }],
+  }));
+  assert.equal(result.earthing!.consistent, true);
+  assert.equal(result.earthing!.criteriaDocuments[0].documentId, "SYNTH-DESIGN-1");
+  assert.deepEqual(result.earthing!.criteriaLinks.map(link => [link.targetKind, link.targetId, link.documentId, link.revision]), [
+    ["conductor", "C1", "SYNTH-DESIGN-1", "A"],
+    ["electrode", "E1", "SYNTH-DESIGN-1", "A"],
+    ["test point", "TP-1", "SYNTH-DESIGN-1", "A"],
+  ]);
+});
+
+test("the electrical form reports a criteria document that has not been marked reviewed", () => {
+  const result = calculateElectricalForm(form({
+    earthingCriteriaDocuments: [{ ...syntheticEarthingCriteriaDocument(), reviewStatus: "not-reviewed" }],
+    earthingCircuits: [earthCircuit()],
+    electrodes: [],
+  }));
+  assert.deepEqual(result.earthing!.issues, [{
+    kind: "criteria-document-not-user-reported-reviewed",
+    targetKind: "conductor",
+    targetId: "C1",
+    documentId: "SYNTH-DESIGN-1",
+  }]);
+});
+
 test("a blank conductor size means none recorded, reported and never taken as adequate", () => {
-  const result = calculateElectricalForm(form({ earthingCircuits: [earthCircuit({ protectiveConductorMm2: op("", "") })] }));
+  const result = calculateElectricalForm(form({ earthingCriteriaDocuments: [syntheticEarthingCriteriaDocument()], earthingCircuits: [earthCircuit({ protectiveConductorMm2: op("", "") })] }));
   assert.deepEqual(result.earthing!.issues, [{ kind: "no-protective-conductor-recorded", circuitId: "C1" }]);
-  assert.throws(() => calculateElectricalForm(form({ earthingCircuits: [earthCircuit({ protectiveConductorMm2: op("", "Cable schedule") })] })), /Earthing circuit 1 protective conductor: enter the value for this reference/);
+  assert.throws(() => calculateElectricalForm(form({ earthingCriteriaDocuments: [syntheticEarthingCriteriaDocument()], earthingCircuits: [earthCircuit({ protectiveConductorMm2: op("", "Cable schedule") })] })), /Earthing circuit 1 protective conductor: enter the value for this reference/);
 });
 
 test("half-filled earthing rows are refused in plain words, and blank rows and bond names are skipped", () => {
@@ -817,6 +922,38 @@ test("N-02 threshold accepts zero with a source and refuses a value without a so
   assert.throws(() => calculateElectricalForm(form({ loads, boards: [{ ...jboard, phaseBalanceThreshold: op("101", "Synthetic balance schedule, revision A") }] })), /phase-balance threshold: enter a percentage from 0 to 100/);
 });
 
+test("N-02 accepts a sourced zero circuit factor and keeps an absent factor unknown", () => {
+  const zero = calculateElectricalForm(form({
+    loads: [{ ...jload("C1", "DB-1"), diversityFactor: op("0", "Synthetic demand schedule, revision A") }],
+  }));
+  assert.equal(zero.loadSchedule!.connectedKw, 2);
+  assert.equal(zero.loadSchedule!.demandKw, 0);
+
+  const missing = calculateElectricalForm(form({ loads: [jload("C1", "DB-1")] }));
+  assert.equal(missing.loadSchedule!.connectedKw, 2);
+  assert.equal(missing.loadSchedule!.demandKw, null);
+
+  assert.throws(() => calculateElectricalForm(form({
+    loads: [{ ...jload("C1", "DB-1"), diversityFactor: op("0", "") }],
+  })), /Load 1 diversity factor: enter the source reference/);
+});
+
+test("N-02 accepts a sourced zero child-board feed factor", () => {
+  const result = calculateElectricalForm(form({
+    loads: [{ ...jload("C1", "SB-2"), diversityFactor: op("1", "Synthetic circuit demand, revision A") }],
+    boards: [
+      { ...jboard, boardId: "MB-1", feedType: "supply", feedFromBoardId: "" },
+      { ...jboard, boardId: "SB-2", feedType: "board", feedFromBoardId: "MB-1", feedDiversityFactor: op("0", "Synthetic feeder schedule, revision A") },
+    ],
+  }));
+  const main = result.loadSchedule!.boards.find((board) => board.boardId === "MB-1")!;
+  const sub = result.loadSchedule!.boards.find((board) => board.boardId === "SB-2")!;
+  assert.equal(sub.demandKw, 2);
+  assert.equal(main.connectedKw, 2);
+  assert.equal(main.demandKw, 0);
+  assert.equal(result.loadSchedule!.demandKw, 0);
+});
+
 test("the join runs only when there are both loads and ways", () => {
   assert.equal(calculateElectricalForm(form({ loads: [jload("C1", "DB-1")] })).circuitBoardJoin, null);
   assert.equal(calculateElectricalForm(form({ boards: [jboard], assignments: [jway("DB-1", "C1", "1")] })).circuitBoardJoin, null);
@@ -831,6 +968,35 @@ test("circuit identity agrees when every drawing and schedule names the same cir
   const result = calculateElectricalForm(iform());
   assert.equal(result.circuitIdentity!.circuitCount, 2);
   assert.equal(result.circuitIdentity!.consistent, true);
+});
+
+test("N-01 form uses sourced aliases to compare mentions while keeping the supplied ids", () => {
+  const aliases = [{ documentId: "E-01", aliasId: "OLD-C1", circuitId: "C1", sourceReference: "Synthetic drawing key note 4" }];
+  const input = iform({
+    ...({ identityAliases: aliases } as unknown as Partial<ElectricalForm>),
+    identityReferences: [iref("E-01", "OLD-C1"), iref("E-01", "C2"), iref("S-01", "C1"), iref("S-01", "C2")],
+  });
+  const referencesBefore = structuredClone(input.identityReferences);
+
+  const result = calculateElectricalForm(input);
+
+  assert.equal(result.circuitIdentity!.consistent, true);
+  assert.deepEqual(result.circuitIdentity!.aliasMappings, aliases);
+  assert.deepEqual(input.identityReferences, referencesBefore);
+});
+
+test("N-01 circuit rename updates an alias target and refuses to reuse an alias as a circuit id", () => {
+  const aliases = [{ documentId: "E-01", aliasId: "OLD-C1", circuitId: "C1", sourceReference: "Synthetic drawing key note 4" }];
+  const current = form({
+    ...({ identityAliases: aliases } as unknown as Partial<ElectricalForm>),
+    identityCircuits: [icircuit("C1")],
+    calculated: true,
+  });
+
+  assert.match(electricalCircuitRenameError(current, 0, "C1", "OLD-C1") ?? "", /alias/i);
+  const renamed = renameElectricalCircuit(current, 0, "C1", "C9") as unknown as { identityAliases: typeof aliases; calculated: boolean };
+  assert.deepEqual(renamed.identityAliases, [{ documentId: "E-01", aliasId: "OLD-C1", circuitId: "C9", sourceReference: "Synthetic drawing key note 4" }]);
+  assert.equal(renamed.calculated, false);
 });
 
 test("circuit identity reports a mismatch, an unknown circuit, a repeat and a circuit on no drawing or schedule", () => {
@@ -849,6 +1015,7 @@ test("bad identity values are refused in plain words naming the row and field", 
     [{ identityCircuits: [icircuit("C1", "DB-1", { description: " " })] }, /Circuit 1 description: enter the identifier/],
     [{ identityDocuments: [idoc("E-01"), idoc("E-01", "schedule")] }, /Document 2: E-01 is listed more than once/],
     [{ identityDocuments: [idoc("E-01", "drawing", { revision: "" })] }, /Document 1 revision: enter the identifier/],
+    [{ identityAliases: [{ documentId: "E-01", aliasId: "OLD-C1", circuitId: "C1", sourceReference: "" }] }, /Alias 1 source reference: enter the identifier/],
     [{ identityReferences: [iref("ZZ", "C1")] }, /Reference 1 document: ZZ is not in the list of drawings and schedules/],
     [{ identityReferences: [iref("E-01", "")] }, /Reference 1 circuit: enter the identifier/],
   ];
@@ -856,11 +1023,11 @@ test("bad identity values are refused in plain words naming the row and field", 
 });
 
 test("blank identity rows are skipped and an older saved draft without them still opens", () => {
-  assert.equal(calculateElectricalForm(form({ identityCircuits: [createEmptyElectricalIdentityCircuit()], identityDocuments: [createEmptyElectricalIdentityDocument()], identityReferences: [createEmptyElectricalIdentityReference()] })).circuitIdentity, null);
-  const { identityCircuits, identityDocuments, identityReferences, ...old } = createEmptyElectricalForm();
-  void identityCircuits; void identityDocuments; void identityReferences;
+  assert.equal(calculateElectricalForm(form({ identityCircuits: [createEmptyElectricalIdentityCircuit()], identityDocuments: [createEmptyElectricalIdentityDocument()], identityAliases: [createEmptyElectricalIdentityAlias()], identityReferences: [createEmptyElectricalIdentityReference()] })).circuitIdentity, null);
+  const { identityCircuits, identityDocuments, identityAliases, identityReferences, ...old } = createEmptyElectricalForm();
+  void identityCircuits; void identityDocuments; void identityAliases; void identityReferences;
   const parsed = electricalFormSchema.parse(old);
-  assert.deepEqual([parsed.identityCircuits, parsed.identityDocuments, parsed.identityReferences], [[], [], []]);
+  assert.deepEqual([parsed.identityCircuits, parsed.identityDocuments, parsed.identityAliases, parsed.identityReferences], [[], [], [], []]);
 });
 
 

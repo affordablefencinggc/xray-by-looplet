@@ -1,0 +1,195 @@
+{
+  "schema": "xray.electrical.n12-zero-fractions-browser/v1",
+  "baseUrl": "http://127.0.0.1:8113/",
+  "mode": "green",
+  "startedAt": "2026-10-29T14:35:50.513Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "ed743b3949bb0b73c4fe0570d16f497127c5aa29",
+    "subject": "Merge integration 8ed455d9 before N-12 delivery",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "id": "sourced-zero-fractions-calculate-zero",
+              "pass": true,
+              "batteryKwh": 0,
+              "chargerLoadKw": 0,
+              "text": "Solar, battery and EV charging Usable battery energy: BAT-SYN-1 0 kWh. Chargers: 7.4 kW rated in total. Load at your simultaneity: 0 kW. No issues reported by this check. The DC to AC ratio is shown, not judged. This compares your figures with each other. It is not a design or a yield estimate. Not included: energy yield, shading and orientation, temperature derating, battery cycle life, grid connection requirements, protection and earthing."
+            },
+            {
+              "id": "missing-simultaneity-remains-unknown",
+              "pass": true,
+              "text": "Solar, battery and EV charging Usable battery energy: BAT-SYN-1 0 kWh. Chargers: 7.4 kW rated in total. Load at your simultaneity: Unknown, because no simultaneity was entered. No issues reported by this check. The DC to AC ratio is shown, not judged. This compares your figures with each other. It is not a design or a yield estimate. Not included: energy yield, shading and orientation, temperature derating, battery cycle life, grid connection requirements, protection and earthing."
+            },
+            {
+              "id": "zero-fraction-result-restored-for-capture",
+              "pass": true,
+              "text": "Solar, battery and EV charging Usable battery energy: BAT-SYN-1 0 kWh. Chargers: 7.4 kW rated in total. Load at your simultaneity: 0 kW. No issues reported by this check. The DC to AC ratio is shown, not judged. This compares your figures with each other. It is not a design or a yield estimate. Not included: energy yield, shading and orientation, temperature derating, battery cycle life, grid connection requirements, protection and earthing."
+            },
+            {
+              "id": "multi-view-audit-frame-opened-phone-and-tablet",
+              "pass": true,
+              "devices": [
+                "phone",
+                "tablet"
+              ]
+            },
+            {
+              "id": "no-browser-errors",
+              "pass": true,
+              "browserErrors": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "A sourced zero produces 0 kWh usable battery energy and 0 kW charger load.",
+      "file": "runs/desktop-1280x800/zero-fractions-result.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 145476,
+      "sha256": "ccd91d756ec1eaece6328e78bcdf91b841ed4039487acfb204aaa37b53ec82dc"
+    },
+    {
+      "kind": "Desktop worksheet with the multi-view phone frame visible.",
+      "file": "runs/desktop-1280x800/mva-desktop-phone.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 137322,
+      "sha256": "95d7cbfcc2c974d9ad165cadbd63c2832ff8d035e5315c3db5c48d0125626bf3"
+    },
+    {
+      "kind": "Desktop worksheet with the multi-view tablet frame visible.",
+      "file": "runs/desktop-1280x800/mva-desktop-tablet.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 117902,
+      "sha256": "1e447af8b200c660a258170f4e1f85b3e7a3abcca39133064e9677036c7c4169"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "testedSourceCommit": "ed743b3949bb0b73c4fe0570d16f497127c5aa29",
+  "sourceFileSha256": {
+    "src/studio/industries/electrical/energySystemCheck.ts": "5973d2c4ff280304e4a4b8b900f104c32266ae27b65fe6512fdbc2bef2544a98",
+    "src/studio/industries/electrical/electricalForm.ts": "cbacf235fb332afebcad2415545a6e097d031576efc99b7fed1ee65a4e4fb5e3"
+  },
+  "inputMethod": "Headless Playwright clicks and fills dispatch real mouse and input events; pressSequentially types ids with keyboard events; fresh browser context per viewport run.",
+  "viewport": {
+    "name": "desktop-1280x800",
+    "width": 1280,
+    "height": 800
+  },
+  "mva": [
+    {
+      "device": "phone",
+      "view": {
+        "innerWidth": 390,
+        "innerHeight": 844,
+        "readOnly": true,
+        "text": "X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window. Take Over Session Retry"
+      },
+      "state": {
+        "device": "phone",
+        "landscape": false,
+        "minimized": false,
+        "x": 913,
+        "y": 16,
+        "frameUrl": "http://127.0.0.1:8113/"
+      }
+    },
+    {
+      "device": "tablet",
+      "view": {
+        "innerWidth": 820,
+        "innerHeight": 1180,
+        "readOnly": true,
+        "text": "X-Ray workspace Project is currently open in another window (Read-Only Mode) Editing tools stay closed in this window. Take Over Session Retry"
+      },
+      "state": {
+        "device": "tablet",
+        "landscape": false,
+        "minimized": false,
+        "x": 767,
+        "y": 16,
+        "frameUrl": "http://127.0.0.1:8113/"
+      }
+    }
+  ],
+  "finishedSourceFileSha256": {
+    "src/studio/industries/electrical/energySystemCheck.ts": "5973d2c4ff280304e4a4b8b900f104c32266ae27b65fe6512fdbc2bef2544a98",
+    "src/studio/industries/electrical/electricalForm.ts": "cbacf235fb332afebcad2415545a6e097d031576efc99b7fed1ee65a4e4fb5e3"
+  },
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "sourced-zero-fractions-calculate-zero",
+          "pass": true,
+          "batteryKwh": 0,
+          "chargerLoadKw": 0,
+          "text": "Solar, battery and EV charging Usable battery energy: BAT-SYN-1 0 kWh. Chargers: 7.4 kW rated in total. Load at your simultaneity: 0 kW. No issues reported by this check. The DC to AC ratio is shown, not judged. This compares your figures with each other. It is not a design or a yield estimate. Not included: energy yield, shading and orientation, temperature derating, battery cycle life, grid connection requirements, protection and earthing."
+        },
+        {
+          "id": "missing-simultaneity-remains-unknown",
+          "pass": true,
+          "text": "Solar, battery and EV charging Usable battery energy: BAT-SYN-1 0 kWh. Chargers: 7.4 kW rated in total. Load at your simultaneity: Unknown, because no simultaneity was entered. No issues reported by this check. The DC to AC ratio is shown, not judged. This compares your figures with each other. It is not a design or a yield estimate. Not included: energy yield, shading and orientation, temperature derating, battery cycle life, grid connection requirements, protection and earthing."
+        },
+        {
+          "id": "zero-fraction-result-restored-for-capture",
+          "pass": true,
+          "text": "Solar, battery and EV charging Usable battery energy: BAT-SYN-1 0 kWh. Chargers: 7.4 kW rated in total. Load at your simultaneity: 0 kW. No issues reported by this check. The DC to AC ratio is shown, not judged. This compares your figures with each other. It is not a design or a yield estimate. Not included: energy yield, shading and orientation, temperature derating, battery cycle life, grid connection requirements, protection and earthing."
+        },
+        {
+          "id": "multi-view-audit-frame-opened-phone-and-tablet",
+          "pass": true,
+          "devices": [
+            "phone",
+            "tablet"
+          ]
+        },
+        {
+          "id": "no-browser-errors",
+          "pass": true,
+          "browserErrors": 0
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-29T14:36:17.125Z"
+}

@@ -1,0 +1,301 @@
+✔ no drawings or schedules means circuit identity cannot be compared (2.4031ms)
+✔ matching registry, drawing and schedule is consistent but stays draft (0.6693ms)
+✖ an explicit sourced alias matches drawing and schedule mentions without changing their source ids (1.0163ms)
+✖ a document-scoped alias is not applied to a different drawing or schedule (0.2485ms)
+✖ duplicate, dangling and circuit-colliding aliases are reported instead of guessed (0.2011ms)
+✔ a circuit missing from the schedule is reported (0.2384ms)
+✔ a circuit missing from every drawing is reported (0.1266ms)
+✔ case differences are different circuits, not merged (0.1288ms)
+✔ a drawing that places a circuit on another board is a mismatch (0.1426ms)
+✔ duplicate registry ids and duplicate references are reported once each (0.229ms)
+✔ malformed input is rejected and the input is not mutated (0.8097ms)
+✔ voltage-drop section names every missing source reference and calculates independently (3.4545ms)
+✔ N-01 renames refuse local record collisions but blank rows can adopt their ids (4.328ms)
+✔ N-01 circuit id duplicates compare without case but imported mentions remain external facts (0.1742ms)
+✔ N-01 case-only re-casing updates the selected circuit's linked records (0.1771ms)
+✔ N-01 ambiguous duplicate row can adopt its same-board schedule id without changing records (0.2907ms)
+✔ N-01 voltage-drop refusal names Run 2 when Run 1 is blank (1.5641ms)
+✔ an empty worksheet reports nothing at all, not a zero (1.1268ms)
+✔ N-13 form checks sourced tag, loop and document rows as an unverified draft (3.6701ms)
+✔ older electrical drafts default the instrumentation lists to empty (0.4989ms)
+✔ N-09 controls I/O mappings calculate as exact, sourced, unverified rows (1.4684ms)
+✔ N-10 form joins sourced telecom records and supplied loss inputs into an unverified budget (3.4415ms)
+✔ N-11 form accepts sourced device coverage and a separate restricted-record existence flag (2.9902ms)
+✔ a blank row is skipped, a half-filled row is an error naming the row and the field (1.4557ms)
+✔ blank load, board and way rows are skipped in every section, not reported (2.7299ms)
+✔ a value with no source reference is refused rather than calculated (0.6481ms)
+✔ the voltage drop worksheet reports the drop in volts and percent against the entered limit (4.0656ms)
+✔ zero, negative, signed and non-decimal values are refused in plain words (0.5215ms)
+✔ a blank diversity factor leaves demand unknown, never zero; a reference with no value is refused (1.4195ms)
+✔ N-07 form phases reconcile circuit and way and retain sourced equipment on the way (2.0904ms)
+✔ a diversity factor above 1 is refused by the engine and reported as one plain sentence by the screen helper (0.4681ms)
+✔ the board schedule reports spare ways and flags a way used twice; ways must be whole numbers (1.0677ms)
+✔ listing circuit ways with no board is refused, and a board needs its source reference (0.2703ms)
+✔ the stored form schema is strict: extra keys and numbers in place of text are refused (0.5229ms)
+✔ legacy electrical forms default optional protection revision records (0.127ms)
+✔ protection output names the supplied curve table revision and records when its values change (2.433ms)
+✔ fault assumption revision and circuit fault inputs are named and snapshotted together (0.4219ms)
+✔ a protection comparison without a revisioned fault assumption set does not pass as consistent (0.257ms)
+✔ the screen helper never throws and returns the same result as the calculation (0.6768ms)
+✔ calculating does not change the form it is given (0.3074ms)
+✔ the lighting section reports the average against the target, with the target carried in the result (3.1235ms)
+✔ the lighting result names the supplied fixture table and keeps the synthetic source label (0.9374ms)
+✔ a supplied fixture table requires its identity, revision and source (0.2161ms)
+✔ a blank factor leaves the lighting average unknown, never assumed to be 1; a reference with no value is refused (0.2595ms)
+✔ zero fixtures is a real answer (0 lux, below target), not an error and not blank (0.2021ms)
+✔ lighting inputs that are wrong are refused in plain words naming the room and the field (0.9576ms)
+✔ rooms need fixture types and fixture types need rooms; blank lighting rows are skipped (0.2855ms)
+✔ a draft saved before the lighting sections existed still opens, with those sections empty (0.1971ms)
+✔ the protection section is consistent when the figures sit inside the limits entered, and says what it is not (0.2429ms)
+✔ protection figures that disagree are reported by the engine, and a blank upstream means no upstream device (0.732ms)
+✔ a half-filled protection row is refused in plain words; circuits need devices and devices need circuits (0.6958ms)
+✔ blank protection rows are skipped, and a draft saved before the protection arrays existed still opens (0.227ms)
+✔ the earthing section compares conductor size, electrode resistance and the bond lists with what was entered (1.5489ms)
+✔ the electrical form returns a sourced test point linked to a named conductor (0.8801ms)
+✔ a blank conductor size means none recorded, reported and never taken as adequate (0.4456ms)
+✔ half-filled earthing rows are refused in plain words, and blank rows and bond names are skipped (0.5716ms)
+✔ bond lists alone are enough to run the earthing section, and a draft from before the earthing arrays still opens (0.4135ms)
+✔ earthing circuit records from before conductor ids and test points still open (0.2617ms)
+✔ containment totals segments plus the supplied allowance and gives each circuit a cable length rounded up (3.7398ms)
+✔ a segment length of 1.005 is read exactly and rounds up (0.6395ms)
+✔ electrical form derives a plan-linked route from live geometry and reports supplied fill and clearance checks (3.9111ms)
+✔ containment references without their measured values are refused (0.6694ms)
+✔ bad containment values are refused in plain words naming the row and field (1.4809ms)
+✔ blank containment rows are skipped and an older saved draft without them still opens (0.3226ms)
+✔ the load schedule and the board ways are compared with no extra input (0.9361ms)
+✔ N-02 form calculates stated-phase connected totals against the sourced threshold and way schedule (0.7257ms)
+✔ N-02 threshold accepts zero with a source and refuses a value without a source (0.544ms)
+✔ the join runs only when there are both loads and ways (0.216ms)
+✔ circuit identity agrees when every drawing and schedule names the same circuits on the same boards (4.037ms)
+✖ N-01 form uses sourced aliases to compare mentions while keeping the supplied ids (0.9547ms)
+✖ N-01 circuit rename updates an alias target and refuses to reuse an alias as a circuit id (1.6753ms)
+✔ circuit identity reports a mismatch, an unknown circuit, a repeat and a circuit on no drawing or schedule (1.0411ms)
+✔ bad identity values are refused in plain words naming the row and field (1.7468ms)
+✔ blank identity rows are skipped and an older saved draft without them still opens (0.3341ms)
+✔ legacy circuit and way records open with phase and equipment marked not stated (0.5919ms)
+✔ legacy board and voltage-run records open with supply, submain and power factor marked not stated (0.4504ms)
+✔ board-feed form rolls demand and phases up and adds sourced submain drop to a downstream voltage run (1.793ms)
+✔ board-feed records refuse a missing listed parent and a cycle with a field-specific message (0.5252ms)
+✔ an older saved electrical draft opens with empty cable sizing state (0.1061ms)
+✔ each known electrical issue reads as one plain sentence naming what to look at (1.3336ms)
+✔ phase imbalance issue names the board, phases, user threshold, source and exact way (0.1564ms)
+✔ controls I/O findings name the supplied identifiers and sources (0.7229ms)
+✔ telecom findings name the unresolved identifiers and supplied sources (0.1649ms)
+✔ security schedule findings name supplied device identifiers and sources (0.0788ms)
+✔ the lighting issues read as plain sentences too (0.0807ms)
+✔ the protection issues read as plain sentences too (0.1177ms)
+✔ the earthing issues read as plain sentences too (0.0988ms)
+✔ the test record issues read as plain sentences too (0.1057ms)
+✔ the solar, battery and charging issues read as plain sentences too (0.1446ms)
+✔ a way used twice still reads sensibly when the circuit list is missing (0.058ms)
+✔ an issue this does not know is still shown by its kind and fields, never hidden or blank (0.092ms)
+✔ no known sentence contains raw JSON or the issue kind (0.1402ms)
+✔ each circuit-to-board join issue reads as one plain sentence (0.0576ms)
+✖ each circuit identity issue reads as one plain sentence (0.7565ms)
+✔ phase reconciliation issues name the circuit, board, way and phase in one sentence (0.0875ms)
+✔ instrumentation schedule findings read as actionable sentences (0.1305ms)
+✔ a reused controls terminal identifies its device, terminal, mappings, sources and next step (0.0564ms)
+ℹ tests 97
+ℹ suites 0
+ℹ pass 91
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 320.1732
+
+✖ failing tests:
+
+test at src\studio\industries\electrical\circuitRegistry.test.ts:34:1
+✖ an explicit sourced alias matches drawing and schedule mentions without changing their source ids (1.0163ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "documentId"
+      ],
+      "path": [
+        "aliases",
+        0
+      ],
+      "message": "Unrecognized key: \"documentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "documentId"
+      ],
+      "path": [
+        "aliases",
+        1
+      ],
+      "message": "Unrecognized key: \"documentId\""
+    }
+  ]
+      at checkCircuitIdentity (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/circuitRegistry.ts:59:45)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/circuitRegistry.test.ts:46:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\circuitRegistry.test.ts:54:1
+✖ a document-scoped alias is not applied to a different drawing or schedule (0.2485ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "documentId"
+      ],
+      "path": [
+        "aliases",
+        0
+      ],
+      "message": "Unrecognized key: \"documentId\""
+    }
+  ]
+      at checkCircuitIdentity (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/circuitRegistry.ts:59:45)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/circuitRegistry.test.ts:62:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\circuitRegistry.test.ts:69:1
+✖ duplicate, dangling and circuit-colliding aliases are reported instead of guessed (0.2011ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "documentId"
+      ],
+      "path": [
+        "aliases",
+        0
+      ],
+      "message": "Unrecognized key: \"documentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "documentId"
+      ],
+      "path": [
+        "aliases",
+        1
+      ],
+      "message": "Unrecognized key: \"documentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "documentId"
+      ],
+      "path": [
+        "aliases",
+        2
+      ],
+      "message": "Unrecognized key: \"documentId\""
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "documentId"
+      ],
+      "path": [
+        "aliases",
+        3
+      ],
+      "message": "Unrecognized key: \"documentId\""
+    }
+  ]
+      at checkCircuitIdentity (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/circuitRegistry.ts:59:45)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/circuitRegistry.test.ts:81:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:837:1
+✖ N-01 form uses sourced aliases to compare mentions while keeping the supplied ids (0.9547ms)
+  ZodError: [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "documentId"
+      ],
+      "path": [
+        "identityAliases",
+        0
+      ],
+      "message": "Unrecognized key: \"documentId\""
+    }
+  ]
+      at calculateElectricalForm (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.ts:759:39)
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:845:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at src\studio\industries\electrical\electricalForm.test.ts:852:1
+✖ N-01 circuit rename updates an alias target and refuses to reuse an alias as a circuit id (1.6753ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      {
+        aliasId: 'OLD-C1',
+        circuitId: 'C9',
+  +     documentId: 'E-01',
+        sourceReference: 'Synthetic drawing key note 4'
+      }
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalForm.test.ts:862:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { documentId: 'E-01', aliasId: 'OLD-C1', circuitId: 'C9', sourceReference: 'Synthetic drawing key note 4' } ],
+    expected: [ { aliasId: 'OLD-C1', circuitId: 'C9', sourceReference: 'Synthetic drawing key note 4' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\electricalIssueText.test.ts:145:1
+✖ each circuit identity issue reads as one plain sentence (0.7565ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Circuit alias LEGACY is listed more than once, so references using it cannot be matched. Keep one mapping or choose distinct alias ids.'
+  - 'Document E-01 lists circuit alias LEGACY more than once, so references using it cannot be matched. Keep one mapping for that document.'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/electricalIssueText.test.ts:150:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Circuit alias LEGACY is listed more than once, so references using it cannot be matched. Keep one mapping or choose distinct alias ids.',
+    expected: 'Document E-01 lists circuit alias LEGACY more than once, so references using it cannot be matched. Keep one mapping for that document.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+Expected failing document-scope run exit: 1

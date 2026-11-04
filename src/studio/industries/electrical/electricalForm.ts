@@ -75,6 +75,8 @@ const roomForm = z.object({
   /** Optional: an empty value means "not supplied", which leaves the average unknown, never assumed to be 1. */
   utilisationFactor: operandForm.optional(),
   maintenanceFactor: operandForm.optional(),
+  measuredAverageLux: operandForm.default(() => ({ value: "", sourceReference: "" })),
+  referenceToleranceLux: operandForm.default(() => ({ value: "", sourceReference: "" })),
 }).strict();
 
 const protectionCircuitForm = z.object({
@@ -124,15 +126,26 @@ const protectionFaultAssumptionUseForm = z.object({
 const earthingCircuitForm = z.object({
   circuitId: text,
   conductorId: z.string().trim().max(200).default(""),
+  criteriaDocumentId: z.string().trim().max(200).optional(),
   /** Optional: blank means no protective conductor recorded, which is reported, never taken as adequate. */
   protectiveConductorMm2: operandForm.optional(),
   requiredMinimumMm2: operandForm,
 }).strict();
-const electrodeForm = z.object({ electrodeId: text, resistanceOhm: operandForm, limitOhm: operandForm }).strict();
+const earthingCriteriaDocumentForm = z.object({
+  documentId: z.string().trim().max(200).default(""),
+  title: z.string().trim().max(300).default(""),
+  revision: z.string().trim().max(100).default(""),
+  sourceReference: z.string().trim().max(500).default(""),
+  reviewStatus: z.enum(["reviewed", "not-reviewed"]).default("not-reviewed"),
+  reviewerReference: z.string().trim().max(200).default(""),
+  reviewedOn: z.string().trim().max(10).default(""),
+}).strict();
+const electrodeForm = z.object({ electrodeId: text, criteriaDocumentId: z.string().trim().max(200).optional(), resistanceOhm: operandForm, limitOhm: operandForm }).strict();
 const earthingTestPointForm = z.object({
   testPointId: text,
   location: text,
   conductorId: text,
+  criteriaDocumentId: z.string().trim().max(200).optional(),
   expectedValue: operandForm,
   unit: text,
 }).strict();
@@ -199,6 +212,7 @@ const containmentCableTableForm = z.object({
 }).strict();
 const identityCircuitForm = z.object({ circuitId: text, boardId: text, description: text, sourceReference: text }).strict();
 const identityDocumentForm = z.object({ kind: z.enum(["drawing", "schedule"]), documentId: text, revision: text }).strict();
+const identityAliasForm = z.object({ documentId: text, aliasId: text, circuitId: text, sourceReference: text }).strict();
 // sourceReference is optional: where an imported mention came from (the file and the line). Judged exactly like a typed mention; only recorded.
 const identityReferenceForm = z.object({ documentId: text, circuitId: text, boardId: text, sourceReference: text.optional(), importedFromCsv: z.boolean().optional() }).strict();
 const controlsIoEntryForm = z.object({
@@ -238,6 +252,7 @@ export const electricalFormSchema = z.object({
   protectionCurveLastUsed: protectionCurveUseForm.nullable().default(null),
   protectionFaultAssumptionSet: protectionFaultAssumptionSetForm.nullable().default(null),
   protectionFaultAssumptionLastUsed: protectionFaultAssumptionUseForm.nullable().default(null),
+  earthingCriteriaDocuments: z.array(earthingCriteriaDocumentForm).max(500).default([]),
   earthingCircuits: z.array(earthingCircuitForm).max(500).default([]),
   electrodes: z.array(electrodeForm).max(100).default([]),
   earthingTestPoints: z.array(earthingTestPointForm).max(1000).default([]),
@@ -252,6 +267,7 @@ export const electricalFormSchema = z.object({
   energyChargers: z.array(chargerForm).max(200).default([]),
   identityCircuits: z.array(identityCircuitForm).max(1000).default([]),
   identityDocuments: z.array(identityDocumentForm).max(500).default([]),
+  identityAliases: z.array(identityAliasForm).max(2000).default([]),
   identityReferences: z.array(identityReferenceForm).max(10000).default([]),
   controlsIoEntries: z.array(controlsIoEntryForm).max(500).default([]),
   securityCoverageEntries: z.array(securityCoverageEntryForm).max(500).default([]),
@@ -322,7 +338,7 @@ export const createEmptyElectricalFixtureType = (): ElectricalFixtureTypeForm =>
 export const createEmptyElectricalLightingFixtureTable = (): ElectricalLightingFixtureTableForm => ({ tableId: "", revision: "", sourceReference: "" });
 export const createEmptyElectricalRoom = (): ElectricalRoomForm => ({
   roomId: "", areaM2: emptyOperand(), targetLux: emptyOperand(), fixtureTypeId: "", fixtureCount: "",
-  utilisationFactor: emptyOperand(), maintenanceFactor: emptyOperand(),
+  utilisationFactor: emptyOperand(), maintenanceFactor: emptyOperand(), measuredAverageLux: emptyOperand(), referenceToleranceLux: emptyOperand(),
 });
 export const createEmptyElectricalProtectionCircuit = (): ElectricalProtectionCircuitForm => ({ circuitId: "", designCurrentA: emptyOperand(), cableCapacityA: emptyOperand(), prospectiveFaultKa: emptyOperand() });
 export const createEmptyElectricalProtectionDevice = (): ElectricalProtectionDeviceForm => ({ deviceId: "", circuitId: "", upstreamDeviceId: "", ratingA: emptyOperand(), breakingCapacityKa: emptyOperand() });
@@ -354,9 +370,10 @@ export function protectionFaultAssumptionSetIsStale(
 ): boolean {
   return used !== null && (set === null || protectionFaultFingerprint(set, circuits) !== used.fingerprint);
 }
-export const createEmptyElectricalEarthingCircuit = (): ElectricalEarthingCircuitForm => ({ circuitId: "", conductorId: "", protectiveConductorMm2: emptyOperand(), requiredMinimumMm2: emptyOperand() });
-export const createEmptyElectricalElectrode = (): ElectricalElectrodeForm => ({ electrodeId: "", resistanceOhm: emptyOperand(), limitOhm: emptyOperand() });
-export const createEmptyElectricalEarthingTestPoint = (): ElectricalForm["earthingTestPoints"][number] => ({ testPointId: "", location: "", conductorId: "", expectedValue: emptyOperand(), unit: "" });
+export const createEmptyElectricalEarthingCriteriaDocument = (): ElectricalForm["earthingCriteriaDocuments"][number] => ({ documentId: "", title: "", revision: "", sourceReference: "", reviewStatus: "not-reviewed", reviewerReference: "", reviewedOn: "" });
+export const createEmptyElectricalEarthingCircuit = (): ElectricalEarthingCircuitForm => ({ circuitId: "", conductorId: "", criteriaDocumentId: "", protectiveConductorMm2: emptyOperand(), requiredMinimumMm2: emptyOperand() });
+export const createEmptyElectricalElectrode = (): ElectricalElectrodeForm => ({ electrodeId: "", criteriaDocumentId: "", resistanceOhm: emptyOperand(), limitOhm: emptyOperand() });
+export const createEmptyElectricalEarthingTestPoint = (): ElectricalForm["earthingTestPoints"][number] => ({ testPointId: "", location: "", conductorId: "", criteriaDocumentId: "", expectedValue: emptyOperand(), unit: "" });
 export const createEmptyElectricalBond = (): ElectricalBondForm => ({ name: "" });
 export const createEmptyElectricalTestRequirement = (): ElectricalTestRequirementForm => ({ circuitId: "", testType: "", direction: "at-least", limit: emptyOperand(), unit: "" });
 export const createEmptyElectricalTestResult = (): ElectricalTestResultForm => ({ resultId: "", circuitId: "", testType: "", measured: "", unit: "", testedOn: "", testedBy: "", instrumentId: "" });
@@ -380,6 +397,7 @@ export const createEmptyElectricalContainmentCableTable = (): ElectricalForm["co
 export const createEmptyElectricalContainmentSegment = (): ElectricalForm["containmentSegments"][number] => ({ routeId: "", segmentId: "", lengthM: emptyOperand() });
 export const createEmptyElectricalIdentityCircuit = (): ElectricalForm["identityCircuits"][number] => ({ circuitId: "", boardId: "", description: "", sourceReference: "" });
 export const createEmptyElectricalIdentityDocument = (): ElectricalForm["identityDocuments"][number] => ({ kind: "drawing", documentId: "", revision: "" });
+export const createEmptyElectricalIdentityAlias = (): ElectricalForm["identityAliases"][number] => ({ documentId: "", aliasId: "", circuitId: "", sourceReference: "" });
 export const createEmptyElectricalIdentityReference = (): ElectricalForm["identityReferences"][number] => ({ documentId: "", circuitId: "", boardId: "" });
 export const createEmptyElectricalForm = (): ElectricalForm => ({
   voltageRuns: [createEmptyElectricalVoltageRun()],
@@ -395,6 +413,7 @@ export const createEmptyElectricalForm = (): ElectricalForm => ({
   protectionCurveLastUsed: null,
   protectionFaultAssumptionSet: null,
   protectionFaultAssumptionLastUsed: null,
+  earthingCriteriaDocuments: [],
   earthingCircuits: [],
   electrodes: [],
   earthingTestPoints: [],
@@ -409,6 +428,7 @@ export const createEmptyElectricalForm = (): ElectricalForm => ({
   energyChargers: [],
   identityCircuits: [],
   identityDocuments: [],
+  identityAliases: [],
   identityReferences: [],
   controlsIoEntries: [],
   securityCoverageEntries: [],
@@ -430,15 +450,17 @@ export const createEmptyElectricalForm = (): ElectricalForm => ({
   calculated: false,
 });
 
-/** A supplied operand: an explicit positive decimal with a source reference. A number with no origin
- * is refused rather than calculated. */
-function operandFrom(form: OperandForm, label: string): { value: number; sourceReference: string } {
+/** A supplied operand with a source reference. Positive values are the default; only energy fractions
+ * opt into zero. A number with no origin is refused rather than calculated. */
+function operandFrom(form: OperandForm, label: string, allowZero = false): { value: number; sourceReference: string } {
   const raw = form.value.trim();
   if (raw === "") throw Error(`${label}: enter the value.`);
   if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)) throw Error(`${label}: enter an explicit decimal value.`);
   const value = Number(raw);
   if (!Number.isFinite(value)) throw Error(`${label}: value is outside the supported numeric range.`);
-  if (!(value > 0)) throw Error(`${label}: enter a value greater than zero.`);
+  if (allowZero ? value < 0 : !(value > 0)) {
+    throw Error(allowZero ? `${label}: enter a value of zero or greater.` : `${label}: enter a value greater than zero.`);
+  }
   const sourceReference = form.sourceReference.trim();
   if (sourceReference === "") throw Error(`${label}: enter the source reference for this value.`);
   return { value, sourceReference };
@@ -455,6 +477,14 @@ function optionalOperandFrom(form: OperandForm | undefined, label: string): { va
   return operandFrom(form, label);
 }
 
+/** A sourced diversity factor may be zero, but is never defaulted and cannot exceed one. */
+function optionalDiversityFactorFrom(form: OperandForm | undefined, label: string): { value: number; sourceReference: string } | undefined {
+  const supplied = optionalNonnegativeOperandFrom(form, label);
+  if (supplied === undefined) return undefined;
+  if (supplied.value > 1) throw Error(`${label}: enter a factor from 0 to 1.`);
+  return supplied;
+}
+
 /** An optional supplied nonnegative drop; zero remains a sourced value, not a blank. */
 function optionalNonnegativeOperandFrom(form: OperandForm | undefined, label: string): { value: number; sourceReference: string } | undefined {
   if (form === undefined) return undefined;
@@ -469,6 +499,14 @@ function optionalNonnegativeOperandFrom(form: OperandForm | undefined, label: st
   const sourceReference = form.sourceReference.trim();
   if (sourceReference === "") throw Error(`${label}: enter the source reference for this value.`);
   return { value, sourceReference };
+}
+
+/** An optional, sourced whole number of lux; zero remains a real supplied value. */
+function optionalNonnegativeWholeOperandFrom(form: OperandForm | undefined, label: string): { value: number; sourceReference: string } | undefined {
+  const operand = optionalNonnegativeOperandFrom(form, label);
+  if (operand === undefined) return undefined;
+  if (!Number.isSafeInteger(operand.value)) throw Error(`${label}: enter a whole number of lux.`);
+  return operand;
 }
 
 function nonnegativeOperandFrom(form: OperandForm, label: string): { value: number; sourceReference: string } {
@@ -568,9 +606,9 @@ function seriesCountFrom(value: string, label: string): number {
   return number;
 }
 
-/** A fraction between 0 and 1 (a usable share of battery capacity, a simultaneity). Zero is not accepted. */
-function fractionFrom(form: OperandForm, label: string): { value: number; sourceReference: string } {
-  const operand = operandFrom(form, label);
+/** A supplied fraction; energy fractions may be zero, while the other electrical fractions stay positive. */
+function fractionFrom(form: OperandForm, label: string, allowZero = false): { value: number; sourceReference: string } {
+  const operand = operandFrom(form, label, allowZero);
   if (operand.value > 1) throw Error(`${label}: enter a value between 0 and 1.`);
   return operand;
 }
@@ -643,7 +681,7 @@ function parseBoardFeedRows(boards: ElectricalForm["boards"]): ElectricalBoardFe
     const feedIsBlank = board.feedType === "not stated"
       && rowIsBlank([board.boardId, board.feedFromBoardId, board.feedDiversityFactor, board.incomingSubmainDropV]);
     if (feedIsBlank) return [];
-    const diversityFactor = optionalOperandFrom(board.feedDiversityFactor, `Board ${index + 1} feed diversity factor`);
+    const diversityFactor = optionalDiversityFactorFrom(board.feedDiversityFactor, `Board ${index + 1} feed diversity factor`);
     const submainDropV = optionalNonnegativeOperandFrom(board.incomingSubmainDropV, `Board ${index + 1} incoming submain drop`);
     return [{
       boardId: requiredText(board.boardId, `Board ${index + 1} id`),
@@ -777,9 +815,10 @@ export function calculateElectricalForm(form: unknown, planRoutes?: ContainmentP
     || !rowIsBlank([parsed.telecomLossDbPerKm.value, parsed.telecomLossDbPerKm.sourceReference])
     || !rowIsBlank([parsed.telecomLossDbPerSplice.value, parsed.telecomLossDbPerSplice.sourceReference]);
   const fixtureTypes = parsed.fixtureTypes.filter((type) => !rowIsBlank([type.fixtureTypeId, type.luminousFluxLm]));
-  const rooms = parsed.rooms.filter((room) => !rowIsBlank([room.roomId, room.areaM2, room.targetLux, room.fixtureTypeId, room.fixtureCount, room.utilisationFactor, room.maintenanceFactor]));
+  const rooms = parsed.rooms.filter((room) => !rowIsBlank([room.roomId, room.areaM2, room.targetLux, room.fixtureTypeId, room.fixtureCount, room.utilisationFactor, room.maintenanceFactor, room.measuredAverageLux, room.referenceToleranceLux]));
   const protectionCircuits = parsed.protectionCircuits.filter((entry) => !rowIsBlank([entry.circuitId, entry.designCurrentA, entry.cableCapacityA, entry.prospectiveFaultKa]));
   const protectionDevices = parsed.protectionDevices.filter((entry) => !rowIsBlank([entry.deviceId, entry.circuitId, entry.upstreamDeviceId, entry.ratingA, entry.breakingCapacityKa]));
+  const earthingCriteriaDocuments = parsed.earthingCriteriaDocuments.filter((entry) => !rowIsBlank([entry.documentId, entry.title, entry.revision, entry.sourceReference, entry.reviewerReference, entry.reviewedOn]));
   const testRequirements = parsed.testRequirements.filter((entry) => !rowIsBlank([entry.circuitId, entry.testType, entry.limit, entry.unit]));
   const testResults = parsed.testResults.filter((entry) => !rowIsBlank([entry.resultId, entry.circuitId, entry.testType, entry.measured, entry.unit, entry.testedOn, entry.testedBy, entry.instrumentId]));
   const testInstruments = parsed.testInstruments.filter((entry) => !rowIsBlank([entry.instrumentId, entry.calibrationDueOn]));
@@ -858,10 +897,11 @@ export function calculateElectricalForm(form: unknown, planRoutes?: ContainmentP
   };
   const identityCircuitRows = parsed.identityCircuits.filter((entry) => !rowIsBlank([entry.circuitId, entry.boardId, entry.description, entry.sourceReference]));
   const identityDocumentRows = parsed.identityDocuments.filter((entry) => !rowIsBlank([entry.documentId, entry.revision]));
+  const identityAliasRows = parsed.identityAliases.filter((entry) => !rowIsBlank([entry.documentId, entry.aliasId, entry.circuitId, entry.sourceReference]));
   const identityReferenceRows = parsed.identityReferences.filter((entry) => !rowIsBlank([entry.documentId, entry.circuitId, entry.boardId]));
   const circuitIdentity = (): ReturnType<typeof checkCircuitIdentity> | null => {
-    if (identityCircuitRows.length === 0 && identityDocumentRows.length === 0 && identityReferenceRows.length === 0) return null;
-    if (identityCircuitRows.length === 0) throw Error("Circuit identity: enter at least one circuit before listing drawings, schedules or references.");
+    if (identityCircuitRows.length === 0 && identityDocumentRows.length === 0 && identityAliasRows.length === 0 && identityReferenceRows.length === 0) return null;
+    if (identityCircuitRows.length === 0) throw Error("Circuit identity: enter at least one circuit before listing drawings, schedules, aliases or references.");
     const documentIds = identityDocumentRows.map((entry, index) => requiredText(entry.documentId, `Document ${index + 1} id`));
     documentIds.forEach((id, index) => { if (documentIds.indexOf(id) !== index) throw Error(`Document ${index + 1}: ${id} is listed more than once.`); });
     const documents = identityDocumentRows.map((entry, index) => ({
@@ -882,6 +922,12 @@ export function calculateElectricalForm(form: unknown, planRoutes?: ContainmentP
       if (id === "") throw Error(`Reference ${index + 1} document: enter the identifier.`);
       if (!documentIds.includes(id)) throw Error(`Reference ${index + 1} document: ${id} is not in the list of drawings and schedules.`);
     });
+    const aliases = identityAliasRows.map((entry, index) => ({
+      documentId: requiredText(entry.documentId, `Alias ${index + 1} document`),
+      aliasId: requiredText(entry.aliasId, `Alias ${index + 1} id`),
+      circuitId: requiredText(entry.circuitId, `Alias ${index + 1} listed circuit`),
+      sourceReference: requiredText(entry.sourceReference, `Alias ${index + 1} source reference`),
+    }));
     return checkCircuitIdentity({
       circuits: identityCircuitRows.map((entry, index) => ({
         id: requiredText(entry.circuitId, `Circuit ${index + 1} id`),
@@ -895,6 +941,7 @@ export function calculateElectricalForm(form: unknown, planRoutes?: ContainmentP
       })),
       drawings: documents.filter((document) => document.kind === "drawing").map(({ kind, ...rest }) => rest),
       schedules: documents.filter((document) => document.kind === "schedule").map(({ kind, ...rest }) => rest),
+      aliases,
     });
   };
   const testHandover = (): ReturnType<typeof checkTestHandover> | null => {
@@ -932,7 +979,7 @@ export function calculateElectricalForm(form: unknown, planRoutes?: ContainmentP
   const energyChargers = parsed.energyChargers.filter((entry) => !rowIsBlank([entry.chargerId, entry.ratedKw]));
   const energySystem = (): ReturnType<typeof checkEnergySystemDraft> | null => {
     const supply = optionalOperandFrom(parsed.chargerSupplyKw, "Charger supply");
-    const simultaneity = parsed.chargerSimultaneity.value.trim() === "" && parsed.chargerSimultaneity.sourceReference.trim() === "" ? undefined : fractionFrom(parsed.chargerSimultaneity, "Charger simultaneity");
+    const simultaneity = parsed.chargerSimultaneity.value.trim() === "" && parsed.chargerSimultaneity.sourceReference.trim() === "" ? undefined : fractionFrom(parsed.chargerSimultaneity, "Charger simultaneity", true);
     if (energyInverters.length === 0 && energyStrings.length === 0 && energyBatteries.length === 0 && energyChargers.length === 0 && supply === undefined && simultaneity === undefined) return null;
     if (energyInverters.length === 0 && (energyStrings.length > 0)) throw Error("Energy system: enter at least one inverter before listing strings.");
     return checkEnergySystemDraft({
@@ -952,7 +999,7 @@ export function calculateElectricalForm(form: unknown, planRoutes?: ContainmentP
       batteries: energyBatteries.map((entry, index) => ({
         batteryId: requiredText(entry.batteryId, `Battery ${index + 1} id`),
         nominalCapacityKwh: operandFrom(entry.nominalCapacityKwh, `Battery ${index + 1} nominal capacity`),
-        usableFraction: fractionFrom(entry.usableFraction, `Battery ${index + 1} usable fraction`),
+        usableFraction: fractionFrom(entry.usableFraction, `Battery ${index + 1} usable fraction`, true),
       })),
       chargers: energyChargers.map((entry, index) => ({
         chargerId: requiredText(entry.chargerId, `Charger ${index + 1} id`),
@@ -968,13 +1015,23 @@ export function calculateElectricalForm(form: unknown, planRoutes?: ContainmentP
   const requiredBonds = parsed.requiredBonds.filter((entry) => !rowIsBlank([entry.name]));
   const recordedBonds = parsed.recordedBonds.filter((entry) => !rowIsBlank([entry.name]));
   const earthing = (): ReturnType<typeof checkEarthingDraft> | null => {
-    if (earthingCircuits.length === 0 && electrodes.length === 0 && earthingTestPoints.length === 0 && requiredBonds.length === 0 && recordedBonds.length === 0) return null;
+    if (earthingCriteriaDocuments.length === 0 && earthingCircuits.length === 0 && electrodes.length === 0 && earthingTestPoints.length === 0 && requiredBonds.length === 0 && recordedBonds.length === 0) return null;
     return checkEarthingDraft({
+      criteriaDocuments: earthingCriteriaDocuments.map((entry, index) => ({
+        documentId: requiredText(entry.documentId, `Earthing criteria document ${index + 1} id`),
+        title: requiredText(entry.title, `Earthing criteria document ${index + 1} title`),
+        revision: requiredText(entry.revision, `Earthing criteria document ${index + 1} revision`),
+        sourceReference: requiredText(entry.sourceReference, `Earthing criteria document ${index + 1} source reference`),
+        reviewStatus: entry.reviewStatus,
+        ...(entry.reviewerReference.trim() ? { reviewerReference: requiredText(entry.reviewerReference, `Earthing criteria document ${index + 1} reviewer reference`) } : {}),
+        ...(entry.reviewedOn.trim() ? { reviewedOn: requiredText(entry.reviewedOn, `Earthing criteria document ${index + 1} review date`) } : {}),
+      })),
       circuits: earthingCircuits.map((entry, index) => {
         const conductor = optionalOperandFrom(entry.protectiveConductorMm2, `Earthing circuit ${index + 1} protective conductor`);
         return {
           circuitId: requiredText(entry.circuitId, `Earthing circuit ${index + 1} id`),
           ...(entry.conductorId.trim() ? { conductorId: requiredText(entry.conductorId, `Earthing circuit ${index + 1} conductor id`) } : {}),
+          ...(entry.criteriaDocumentId?.trim() ? { criteriaDocumentId: requiredText(entry.criteriaDocumentId, `Earthing circuit ${index + 1} criteria document`) } : {}),
           requiredMinimumMm2: operandFrom(entry.requiredMinimumMm2, `Earthing circuit ${index + 1} required minimum`),
           ...(conductor === undefined ? {} : { protectiveConductorMm2: conductor }),
         };
@@ -983,11 +1040,13 @@ export function calculateElectricalForm(form: unknown, planRoutes?: ContainmentP
         testPointId: requiredText(entry.testPointId, `Test point ${index + 1} id`),
         location: requiredText(entry.location, `Test point ${index + 1} location`),
         conductorId: requiredText(entry.conductorId, `Test point ${index + 1} linked conductor`),
+        ...(entry.criteriaDocumentId?.trim() ? { criteriaDocumentId: requiredText(entry.criteriaDocumentId, `Test point ${index + 1} criteria document`) } : {}),
         expectedValue: nonnegativeOperandFrom(entry.expectedValue, `Test point ${index + 1} expected value`),
         unit: requiredText(entry.unit, `Test point ${index + 1} unit`),
       })),
       electrodes: electrodes.map((entry, index) => ({
         electrodeId: requiredText(entry.electrodeId, `Electrode ${index + 1} id`),
+        ...(entry.criteriaDocumentId?.trim() ? { criteriaDocumentId: requiredText(entry.criteriaDocumentId, `Electrode ${index + 1} criteria document`) } : {}),
         resistanceOhm: operandFrom(entry.resistanceOhm, `Electrode ${index + 1} resistance`),
         limitOhm: operandFrom(entry.limitOhm, `Electrode ${index + 1} limit`),
       })),
@@ -1054,6 +1113,11 @@ export function calculateElectricalForm(form: unknown, planRoutes?: ContainmentP
       rooms: rooms.map((room, index) => {
         const uf = optionalLimitedOperandFrom(room.utilisationFactor, `Room ${index + 1} utilisation factor`, 3);
         const mf = optionalLimitedOperandFrom(room.maintenanceFactor, `Room ${index + 1} maintenance factor`, 3);
+        const measuredAverageLux = optionalNonnegativeWholeOperandFrom(room.measuredAverageLux, `Room ${index + 1} measured average (lux)`);
+        const referenceToleranceLux = optionalNonnegativeWholeOperandFrom(room.referenceToleranceLux, `Room ${index + 1} reference tolerance (lux)`);
+        if ((measuredAverageLux === undefined) !== (referenceToleranceLux === undefined)) {
+          throw Error(`Room ${index + 1}: enter both the measured average and its reference tolerance, or leave both blank.`);
+        }
         return {
           roomId: requiredText(room.roomId, `Room ${index + 1} id`),
           areaM2: limitedOperandFrom(room.areaM2, `Room ${index + 1} area (m2)`, 2),
@@ -1062,6 +1126,8 @@ export function calculateElectricalForm(form: unknown, planRoutes?: ContainmentP
           fixtureCount: countFrom(room.fixtureCount, `Room ${index + 1} number of fixtures`),
           ...(uf === undefined ? {} : { utilisationFactor: uf }),
           ...(mf === undefined ? {} : { maintenanceFactor: mf }),
+          ...(measuredAverageLux === undefined ? {} : { measuredAverageLux }),
+          ...(referenceToleranceLux === undefined ? {} : { referenceToleranceLux }),
         };
       }),
     });
@@ -1080,7 +1146,7 @@ export function calculateElectricalForm(form: unknown, planRoutes?: ContainmentP
     }),
     loadSchedule: loads.length === 0 ? null : calculateLoadScheduleDraft({
       loads: loads.map((load, index) => {
-        const diversity = optionalOperandFrom(load.diversityFactor, "Load " + (index + 1) + " diversity factor");
+        const diversity = optionalDiversityFactorFrom(load.diversityFactor, "Load " + (index + 1) + " diversity factor");
         return {
           circuitId: requiredText(load.circuitId, "Load " + (index + 1) + " circuit"),
           boardId: requiredText(load.boardId, "Load " + (index + 1) + " board"),

@@ -1,0 +1,110 @@
+TAP version 13
+# Subtest: a string and array inside the supplied limits raise nothing; DC/AC ratio is reported, not judged
+ok 1 - a string and array inside the supplied limits raise nothing; DC/AC ratio is reported, not judged
+  ---
+  duration_ms: 3.2567
+  type: 'test'
+  ...
+# Subtest: a cold string voltage above the inverter limit is reported; exactly the limit is within it
+ok 2 - a cold string voltage above the inverter limit is reported; exactly the limit is within it
+  ---
+  duration_ms: 0.3619
+  type: 'test'
+  ...
+# Subtest: array power above the inverter DC limit is reported without rounding supplied fractions; equal is within it
+ok 3 - array power above the inverter DC limit is reported without rounding supplied fractions; equal is within it
+  ---
+  duration_ms: 0.2306
+  type: 'test'
+  ...
+# Subtest: an inverter with no strings has an unknown array power, never zero; a string on an unknown inverter is reported
+ok 4 - an inverter with no strings has an unknown array power, never zero; a string on an unknown inverter is reported
+  ---
+  duration_ms: 0.1938
+  type: 'test'
+  ...
+# Subtest: battery usable energy is nominal times the supplied usable fraction
+ok 5 - battery usable energy is nominal times the supplied usable fraction
+  ---
+  duration_ms: 1.0081
+  type: 'test'
+  ...
+# Subtest: a sourced zero usable fraction and zero simultaneity produce zero, not a validation error
+ok 6 - a sourced zero usable fraction and zero simultaneity produce zero, not a validation error
+  ---
+  duration_ms: 0.3826
+  type: 'test'
+  ...
+# Subtest: positive energy inputs that underflow to zero are refused
+not ok 7 - positive energy inputs that underflow to zero are refused
+  ---
+  duration_ms: 0.4486
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-b-electrical\\src\\studio\\industries\\electrical\\energySystemCheck.test.ts:58:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-b-electrical/src/studio/industries/electrical/energySystemCheck.test.ts:59:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: charger load is rating times the supplied simultaneity; no simultaneity leaves it unknown, never full rating or zero
+ok 8 - charger load is rating times the supplied simultaneity; no simultaneity leaves it unknown, never full rating or zero
+  ---
+  duration_ms: 0.2263
+  type: 'test'
+  ...
+# Subtest: charger load above the supply is reported; equal to the supply is within it
+ok 9 - charger load above the supply is reported; equal to the supply is within it
+  ---
+  duration_ms: 0.2067
+  type: 'test'
+  ...
+# Subtest: fractional positive differences above supplied limits are not rounded away
+ok 10 - fractional positive differences above supplied limits are not rounded away
+  ---
+  duration_ms: 0.2863
+  type: 'test'
+  ...
+# Subtest: derived energy figures outside the supported calculation range fail closed
+ok 11 - derived energy figures outside the supported calculation range fail closed
+  ---
+  duration_ms: 0.4163
+  type: 'test'
+  ...
+# Subtest: no chargers means no charger figures, not zero
+ok 12 - no chargers means no charger figures, not zero
+  ---
+  duration_ms: 0.102
+  type: 'test'
+  ...
+# Subtest: duplicate inverter, string, battery and charger ids are reported and counted once
+ok 13 - duplicate inverter, string, battery and charger ids are reported and counted once
+  ---
+  duration_ms: 0.1404
+  type: 'test'
+  ...
+# Subtest: zero or negative figures, a fractional series count, a missing source and extra keys are rejected, input unchanged
+ok 14 - zero or negative figures, a fractional series count, a missing source and extra keys are rejected, input unchanged
+  ---
+  duration_ms: 0.6612
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 13
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 174.1742
+exit=1 (expected red)

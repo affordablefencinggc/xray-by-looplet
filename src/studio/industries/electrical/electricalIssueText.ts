@@ -2,6 +2,15 @@ type Issue = { kind: string } & Record<string, unknown>;
 
 const num = (value: unknown) => String(value);
 
+function criteriaTargetLabel(targetKind: unknown, targetId: unknown): string {
+  switch (targetKind) {
+    case "conductor": return `conductor minimum for circuit ${num(targetId)}`;
+    case "electrode": return `limit for electrode ${num(targetId)}`;
+    case "test point": return `test point ${num(targetId)}`;
+    default: return `earthing item ${num(targetId)}`;
+  }
+}
+
 /**
  * One plain sentence for each issue an electrical check can raise. The engines report an issue by its
  * kind and the fields it carries; this puts that in words a person can act on. An issue kind this does
@@ -25,6 +34,14 @@ export function electricalIssueSentence(issue: Issue): string {
       return `${num(issue.documentId)} mentions circuit ${num(issue.circuitId)} more than once. Only the first mention is used.`;
     case "unknown-circuit":
       return `${num(issue.documentId)} mentions circuit ${num(issue.circuitId)}, which is not in the circuit list.${typeof issue.sourceReference === "string" && issue.sourceReference.trim() ? ` Source: ${issue.sourceReference}.` : ""}`;
+    case "duplicate-alias":
+      return `Document ${num(issue.documentId)} lists circuit alias ${num(issue.aliasId)} more than once, so references using it cannot be matched. Keep one mapping for that document.`;
+    case "unknown-alias-document":
+      return `Circuit alias ${num(issue.aliasId)} names document ${num(issue.documentId)}, which is not listed as a drawing or schedule. Add the document or remove the alias.`;
+    case "unknown-alias-circuit":
+      return `Document ${num(issue.documentId)} maps circuit alias ${num(issue.aliasId)} to ${num(issue.circuitId)}, which is not in the circuit list.`;
+    case "alias-collides-with-circuit":
+      return `Document ${num(issue.documentId)} alias ${num(issue.aliasId)} reuses listed circuit id ${num(issue.registeredCircuitId)}, so it cannot map to ${num(issue.circuitId)}. Remove or rename the alias.`;
     case "board-mismatch":
       return `${num(issue.documentId)} puts circuit ${num(issue.circuitId)} on board ${num(issue.documentBoardId)}, but the circuit list puts it on board ${num(issue.registryBoardId)}.`;
     case "not-on-any-drawing":
@@ -76,6 +93,10 @@ export function electricalIssueSentence(issue: Issue): string {
       return `Room ${num(issue.roomId)}: the average is ${num(Number(Number(issue.averageLux).toFixed(1)))} lux, below your target of ${num(issue.targetLux)} lux.`;
     case "factors-missing-result-unknown":
       return `Room ${num(issue.roomId)}: no result, because the utilisation or maintenance factor was not entered. It is not assumed to be 1.`;
+    case "reference-average-lux-outside-tolerance":
+      return `Room ${num(issue.roomId)}: the calculated average is ${num(Number(Number(issue.averageLux).toFixed(1)))} lux, which differs from the supplied measured average of ${num(issue.measuredAverageLux)} lux by more than the supplied tolerance of ${num(issue.toleranceLux)} lux.`;
+    case "reference-average-lux-result-unknown":
+      return `Room ${num(issue.roomId)}: the supplied measured average cannot be compared because the lumen-method average is unknown. Enter the missing fixture and calculation inputs first.`;
     case "duplicate-circuit-id":
       return `Circuit ${num(issue.circuitId)} is listed more than once. Only the first entry is used.`;
     case "duplicate-device-id":
@@ -108,6 +129,16 @@ export function electricalIssueSentence(issue: Issue): string {
       return `Test point ${num(issue.testPointId)} is listed more than once. Only the first entry is linked.`;
     case "test-point-conductor-not-found":
       return `Test point ${num(issue.testPointId)} links conductor ${num(issue.conductorId)}, which is not in the conductor list.`;
+    case "duplicate-criteria-document-id":
+      return `Criteria document ${num(issue.documentId)} is listed more than once. Only the first entry is used.`;
+    case "criteria-document-not-linked":
+      return `The ${criteriaTargetLabel(issue.targetKind, issue.targetId)} has no linked design criteria document. Add a document id and revision with its source reference.`;
+    case "criteria-document-not-found":
+      return `The ${criteriaTargetLabel(issue.targetKind, issue.targetId)} links design criteria document ${num(issue.documentId)}, which is not listed. Add that document record or choose a listed id.`;
+    case "criteria-document-not-user-reported-reviewed":
+      return `Design criteria document ${num(issue.documentId)} linked to ${criteriaTargetLabel(issue.targetKind, issue.targetId)} is not marked as reviewed by you. Update its review status or choose another document.`;
+    case "criteria-document-review-details-incomplete":
+      return `Design criteria document ${num(issue.documentId)} linked to the ${criteriaTargetLabel(issue.targetKind, issue.targetId)} is marked reviewed but needs a reviewer reference and review date.`;
     case "no-protective-conductor-recorded":
       return `Circuit ${num(issue.circuitId)} has no protective conductor recorded. It is not taken as adequate.`;
     case "protective-conductor-below-minimum":

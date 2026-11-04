@@ -16,6 +16,7 @@ import { CONTROLS_IO_IMPORT_COLUMNS, MAX_CONTROLS_IO_IMPORT_CHARS, parseControls
 import { MAX_TELECOM_IMPORT_CHARS, TELECOM_IMPORT_COLUMNS, TELECOM_IMPORT_OPTIONAL_COLUMNS, parseTelecomCsv } from "./telecomImport.ts";
 import { MAX_SECURITY_COVERAGE_IMPORT_CHARS, SECURITY_COVERAGE_IMPORT_COLUMNS, parseSecurityCoverageCsv } from "./securityCoverageImport.ts";
 import { INSTRUMENTATION_TAG_IMPORT_COLUMNS, MAX_INSTRUMENTATION_TAG_IMPORT_CHARS, parseInstrumentationTagCsv } from "./instrumentationLoopImport.ts";
+import { LIGHTING_FIXTURE_IMPORT_COLUMNS, MAX_LIGHTING_FIXTURE_IMPORT_CHARS, parseLightingFixtureCsv } from "./lightingFixtureImport.ts";
 import { previewInstrumentationTagRename, renameInstrumentationTag } from "./instrumentationLoopSchedule.ts";
 import { estimateElectricalLoadCurrent } from "./loadSchedule.ts";
 import { containmentPlanRouteBindingFromSource, containmentPlanRouteIssue } from "./containmentRoute.ts";
@@ -36,6 +37,7 @@ import {
   createEmptyElectricalContainmentCable,
   createEmptyElectricalIdentityCircuit,
   createEmptyElectricalIdentityDocument,
+  createEmptyElectricalIdentityAlias,
   createEmptyElectricalIdentityReference,
   createEmptyElectricalControlsIoEntry,
   createEmptyElectricalTelecomPort,
@@ -49,6 +51,7 @@ import {
   createEmptyElectricalFixtureType,
   createEmptyElectricalLightingFixtureTable,
   createEmptyElectricalBond,
+  createEmptyElectricalEarthingCriteriaDocument,
   createEmptyElectricalEarthingCircuit,
   createEmptyElectricalEarthingTestPoint,
   createEmptyElectricalElectrode,
@@ -656,13 +659,34 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
 
     <fieldset disabled={disabled}>
       <legend>Lighting</legend>
-      <p className="industry-note">Average light level by the lumen method: fixtures x light output x utilisation factor x maintenance factor, divided by the room area. Enter each fixture and its light output from the supplied data. Leave a factor blank if you do not have it: the result then shows Unknown, not a guess. This is an average over the room, not a layout or a check against measured illuminance.</p>
+      <p className="industry-note">Average light level by the lumen method: fixtures x light output x utilisation factor x maintenance factor, divided by the room area. Enter each fixture and its light output from the supplied data. Leave a factor blank if you do not have it: the result then shows Unknown, not a guess. This is an average over the room, not a layout. You can compare it with an average lux value and tolerance you supply; it does not take or calibrate a measurement.</p>
       {value.fixtureTable ? <fieldset>
         <legend>Supplied fixture table</legend>
-        <p className="industry-note">Attach the table identity to keep the room calculation linked to the source you entered from. Fixture rows are typed manually; this does not check measured illuminance or approve the table.</p>
+        <p className="industry-note">Enter the id, revision and source from your fixture table. The CSV reader accepts only the named columns below and keeps each lumen value tied to its file and line. This does not check measured illuminance or approve the table.</p>
         {textField("lighting-fixture-table-id", "Table id", value.fixtureTable.tableId, tableId => change({ ...value, fixtureTable: { ...value.fixtureTable!, tableId } }))}
         {textField("lighting-fixture-table-revision", "Table revision", value.fixtureTable.revision, revision => change({ ...value, fixtureTable: { ...value.fixtureTable!, revision } }))}
         {textField("lighting-fixture-table-source", "Table source", value.fixtureTable.sourceReference, sourceReference => change({ ...value, fixtureTable: { ...value.fixtureTable!, sourceReference } }))}
+        <CsvImportBox marker="lighting-fixture-import" legend="Import fixture types from your table" pasteLabel="Fixture table CSV (paste)" uploadLabel="Or upload a fixture table CSV" buttonLabel="Import fixture types" maxChars={MAX_LIGHTING_FIXTURE_IMPORT_CHARS} existingSources={value.fixtureTypes.map(type => type.luminousFluxLm.sourceReference)}
+          note={`Required columns: ${LIGHTING_FIXTURE_IMPORT_COLUMNS.join(", ")}. Lumens must be positive whole numbers from 1 to 10,000,000. This replaces the current fixture type list only after every row passes; no catalogue values or column aliases are built in.`}
+          run={(text, fileName) => {
+            const result = parseLightingFixtureCsv(text, {
+              fileName,
+              tableId: value.fixtureTable!.tableId,
+              revision: value.fixtureTable!.revision,
+              sourceReference: value.fixtureTable!.sourceReference,
+            });
+            if (!result.ok) return { ok: false, lines: result.problems };
+            change({
+              ...value,
+              fixtureTable: result.fixtureTable,
+              fixtureTypes: result.fixtureTypes.map((type) => ({
+                ...createEmptyElectricalFixtureType(),
+                fixtureTypeId: type.fixtureTypeId,
+                luminousFluxLm: type.luminousFluxLm,
+              })),
+            });
+            return { ok: true, lines: [result.sentence] };
+          }} />
         <button type="button" onClick={() => change({ ...value, fixtureTable: null })}>Remove supplied fixture table</button>
       </fieldset> : <div className="industry-actions"><button type="button" onClick={() => change({ ...value, fixtureTable: createEmptyElectricalLightingFixtureTable() })}>Add supplied fixture table</button></div>}
       {value.fixtureTypes.map((type, index) => <fieldset key={index}>
@@ -675,6 +699,8 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
       {value.rooms.map((room, index) => {
         const uf = room.utilisationFactor ?? { value: "", sourceReference: "" };
         const mf = room.maintenanceFactor ?? { value: "", sourceReference: "" };
+        const measured = room.measuredAverageLux ?? { value: "", sourceReference: "" };
+        const tolerance = room.referenceToleranceLux ?? { value: "", sourceReference: "" };
         return <fieldset key={index}>
           <legend>Room {index + 1}</legend>
           <div className="industry-fields">
@@ -686,6 +712,9 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
           {operandFields(`room-${index}-target`, "Target (lux)", room.targetLux, next => change({ ...value, rooms: value.rooms.map((entry, i) => i === index ? { ...entry, targetLux: next } : entry) }))}
           {operandFields(`room-${index}-uf`, "Utilisation factor (0 to 1, optional)", uf, next => change({ ...value, rooms: value.rooms.map((entry, i) => i === index ? { ...entry, utilisationFactor: next } : entry) }))}
           {operandFields(`room-${index}-mf`, "Maintenance factor (0 to 1, optional)", mf, next => change({ ...value, rooms: value.rooms.map((entry, i) => i === index ? { ...entry, maintenanceFactor: next } : entry) }))}
+          <p className="industry-note">Optional comparison with an average illuminance value you supply. Enter both values with sources; this does not take or calibrate a measurement.</p>
+          {operandFields(`room-${index}-measured-average`, "Supplied measured average (lux)", measured, next => change({ ...value, rooms: value.rooms.map((entry, i) => i === index ? { ...entry, measuredAverageLux: next } : entry) }))}
+          {operandFields(`room-${index}-reference-tolerance`, "Supplied reference tolerance (lux)", tolerance, next => change({ ...value, rooms: value.rooms.map((entry, i) => i === index ? { ...entry, referenceToleranceLux: next } : entry) }))}
           <button type="button" onClick={() => change({ ...value, rooms: value.rooms.filter((_, i) => i !== index) })}>Remove room {index + 1}</button>
         </fieldset>;
       })}
@@ -734,20 +763,41 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
 
     <fieldset disabled={disabled}>
       <legend>Earthing and bonding</legend>
-      <p className="industry-note">Compares each protective conductor with the minimum you require, each electrode resistance with the limit you set, and the items you say must be bonded with the items recorded as bonded. A blank conductor size means none recorded, which is reported and never taken as adequate. It selects no conductor and designs no earthing.</p>
+      <p className="industry-note">Compares supplied conductor sizes, electrode resistance and bond lists. Link each criterion to a document id, revision and source reference. Review status, reviewer reference and date are user-entered; X-Ray does not read the document or verify a qualified review. It selects no conductor and designs no earthing.</p>
+      {value.earthingCriteriaDocuments.map((entry, index) => <fieldset key={`${entry.documentId}-${index}`}>
+        <legend>Design criteria document {index + 1}</legend>
+        <div className="industry-fields">
+          {textField(`ecd-${index}-id`, "Document id", entry.documentId, next => change({ ...value, earthingCriteriaDocuments: value.earthingCriteriaDocuments.map((row, i) => i === index ? { ...row, documentId: next } : row) }))}
+          {textField(`ecd-${index}-title`, "Document title", entry.title, next => change({ ...value, earthingCriteriaDocuments: value.earthingCriteriaDocuments.map((row, i) => i === index ? { ...row, title: next } : row) }))}
+          {textField(`ecd-${index}-revision`, "Revision", entry.revision, next => change({ ...value, earthingCriteriaDocuments: value.earthingCriteriaDocuments.map((row, i) => i === index ? { ...row, revision: next } : row) }))}
+          {textField(`ecd-${index}-source`, "Page, section or source reference", entry.sourceReference, next => change({ ...value, earthingCriteriaDocuments: value.earthingCriteriaDocuments.map((row, i) => i === index ? { ...row, sourceReference: next } : row) }))}
+          <label htmlFor={`${prefix}-ecd-${index}-review-status`}>Reported review status<select id={`${prefix}-ecd-${index}-review-status`} aria-label="Reported review status" value={entry.reviewStatus} onChange={event => change({ ...value, earthingCriteriaDocuments: value.earthingCriteriaDocuments.map((row, i) => i === index ? { ...row, reviewStatus: event.target.value as typeof row.reviewStatus } : row) })}>
+            <option value="not-reviewed">Not reviewed</option>
+            <option value="reviewed">User reports reviewed</option>
+          </select></label>
+          {textField(`ecd-${index}-reviewer`, "Reviewer reference", entry.reviewerReference, next => change({ ...value, earthingCriteriaDocuments: value.earthingCriteriaDocuments.map((row, i) => i === index ? { ...row, reviewerReference: next } : row) }))}
+          {textField(`ecd-${index}-review-date`, "Review date (YYYY-MM-DD)", entry.reviewedOn, next => change({ ...value, earthingCriteriaDocuments: value.earthingCriteriaDocuments.map((row, i) => i === index ? { ...row, reviewedOn: next } : row) }))}
+        </div>
+        <button type="button" onClick={() => change({ ...value, earthingCriteriaDocuments: value.earthingCriteriaDocuments.filter((_, i) => i !== index) })}>Remove criteria document {index + 1}</button>
+      </fieldset>)}
+      <div className="industry-actions"><button type="button" disabled={value.earthingCriteriaDocuments.length >= 500} onClick={() => change({ ...value, earthingCriteriaDocuments: [...value.earthingCriteriaDocuments, createEmptyElectricalEarthingCriteriaDocument()] })}>Add design criteria document</button></div>
       {value.earthingCircuits.map((entry, index) => {
         const conductor = entry.protectiveConductorMm2 ?? { value: "", sourceReference: "" };
         return <fieldset key={index}>
           <legend>Earthed circuit {index + 1}</legend>
           {textField(`ec-${index}-id`, "Circuit", entry.circuitId, next => change({ ...value, earthingCircuits: value.earthingCircuits.map((row, i) => i === index ? { ...row, circuitId: next } : row) }))}
           {textField(`ec-${index}-conductor`, "Conductor id", entry.conductorId, next => change({ ...value, earthingCircuits: value.earthingCircuits.map((row, i) => i === index ? { ...row, conductorId: next } : row) }))}
+          <label htmlFor={`${prefix}-ec-${index}-criteria`}>Criteria document for conductor minimum<select id={`${prefix}-ec-${index}-criteria`} aria-label="Criteria document for conductor minimum" value={entry.criteriaDocumentId ?? ""} onChange={event => change({ ...value, earthingCircuits: value.earthingCircuits.map((row, i) => i === index ? { ...row, criteriaDocumentId: event.target.value } : row) })}>
+            <option value="">Choose a criteria document</option>
+            {value.earthingCriteriaDocuments.filter(document => document.documentId.trim()).map((document, documentIndex) => <option key={`${document.documentId}-${documentIndex}`} value={document.documentId}>{document.documentId} rev {document.revision.trim() || "not stated"} - {document.title.trim() || "untitled"}</option>)}
+          </select></label>
           {operandFields(`ec-${index}-min`, "Required minimum (mm2)", entry.requiredMinimumMm2, next => change({ ...value, earthingCircuits: value.earthingCircuits.map((row, i) => i === index ? { ...row, requiredMinimumMm2: next } : row) }))}
           {operandFields(`ec-${index}-size`, "Protective conductor installed (mm2, optional)", conductor, next => change({ ...value, earthingCircuits: value.earthingCircuits.map((row, i) => i === index ? { ...row, protectiveConductorMm2: next } : row) }))}
           <button type="button" onClick={() => change({ ...value, earthingCircuits: value.earthingCircuits.filter((_, i) => i !== index) })}>Remove earthed circuit {index + 1}</button>
         </fieldset>;
       })}
       <div className="industry-actions"><button type="button" disabled={value.earthingCircuits.length >= 500} onClick={() => change({ ...value, earthingCircuits: [...value.earthingCircuits, createEmptyElectricalEarthingCircuit()] })}>Add earthed circuit</button></div>
-      <p className="industry-note">Conductor ids let you link supplied test-point criteria to a conductor record. A test point stores an id, location, expected value, unit and source reference; it records no measurement and does not judge a result.</p>
+      <p className="industry-note">Link each test-point expected criterion to a design criteria document as well as a named conductor. A test point stores supplied criteria only; it records no measurement and does not judge a result.</p>
       {value.earthingTestPoints.map((entry, index) => <fieldset key={index}>
         <legend>Test point {index + 1}</legend>
         <div className="industry-fields">
@@ -756,6 +806,10 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
           <label htmlFor={`${prefix}-ep-${index}-conductor`}>Linked conductor<select id={`${prefix}-ep-${index}-conductor`} aria-label="Linked conductor" value={entry.conductorId} onChange={event => change({ ...value, earthingTestPoints: value.earthingTestPoints.map((row, i) => i === index ? { ...row, conductorId: event.target.value } : row) })}>
             <option value="">Choose a conductor</option>
             {[...new Set(value.earthingCircuits.map(row => row.conductorId.trim()).filter(Boolean))].map(id => <option key={id} value={id}>{id}</option>)}
+          </select></label>
+          <label htmlFor={`${prefix}-ep-${index}-criteria`}>Criteria document for expected value<select id={`${prefix}-ep-${index}-criteria`} aria-label="Criteria document for expected value" value={entry.criteriaDocumentId ?? ""} onChange={event => change({ ...value, earthingTestPoints: value.earthingTestPoints.map((row, i) => i === index ? { ...row, criteriaDocumentId: event.target.value } : row) })}>
+            <option value="">Choose a criteria document</option>
+            {value.earthingCriteriaDocuments.filter(document => document.documentId.trim()).map((document, documentIndex) => <option key={`${document.documentId}-${documentIndex}`} value={document.documentId}>{document.documentId} rev {document.revision.trim() || "not stated"} - {document.title.trim() || "untitled"}</option>)}
           </select></label>
           {textField(`ep-${index}-unit`, "Expected value unit", entry.unit, next => change({ ...value, earthingTestPoints: value.earthingTestPoints.map((row, i) => i === index ? { ...row, unit: next } : row) }))}
         </div>
@@ -766,6 +820,10 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
       {value.electrodes.map((entry, index) => <fieldset key={index}>
         <legend>Electrode {index + 1}</legend>
         {textField(`el-${index}-id`, "Electrode", entry.electrodeId, next => change({ ...value, electrodes: value.electrodes.map((row, i) => i === index ? { ...row, electrodeId: next } : row) }))}
+        <label htmlFor={`${prefix}-el-${index}-criteria`}>Criteria document for limit<select id={`${prefix}-el-${index}-criteria`} aria-label="Criteria document for limit" value={entry.criteriaDocumentId ?? ""} onChange={event => change({ ...value, electrodes: value.electrodes.map((row, i) => i === index ? { ...row, criteriaDocumentId: event.target.value } : row) })}>
+          <option value="">Choose a criteria document</option>
+          {value.earthingCriteriaDocuments.filter(document => document.documentId.trim()).map((document, documentIndex) => <option key={`${document.documentId}-${documentIndex}`} value={document.documentId}>{document.documentId} rev {document.revision.trim() || "not stated"} - {document.title.trim() || "untitled"}</option>)}
+        </select></label>
         {operandFields(`el-${index}-res`, "Resistance (ohm)", entry.resistanceOhm, next => change({ ...value, electrodes: value.electrodes.map((row, i) => i === index ? { ...row, resistanceOhm: next } : row) }))}
         {operandFields(`el-${index}-lim`, "Limit (ohm)", entry.limitOhm, next => change({ ...value, electrodes: value.electrodes.map((row, i) => i === index ? { ...row, limitOhm: next } : row) }))}
         <button type="button" onClick={() => change({ ...value, electrodes: value.electrodes.filter((_, i) => i !== index) })}>Remove electrode {index + 1}</button>
@@ -867,9 +925,9 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
       {operandFields("chg-simul", "Share of charger rating running at once (0 to 1, optional)", value.chargerSimultaneity, next => change({ ...value, chargerSimultaneity: next }))}
     </fieldset>
 
-    <fieldset disabled={disabled}>
+    <fieldset disabled={disabled} data-electrical-circuit-identity>
       <legend>Circuit identity</legend>
-      <p className="industry-note">List your circuits once, with the board each belongs to. Then list each drawing and schedule with its revision, and the circuits it mentions with the board it shows them on. The check reports any disagreement. Renaming a listed circuit updates locally stored schedules and typed mentions. CSV-imported mentions keep their original file and line so an old id is reported for review.</p>
+      <p className="industry-note">List your circuits once, with the board each belongs to. Then list each drawing and schedule with its revision, and the circuit ids it mentions with the board it shows them on. Add an alias only for the specific listed document that uses a different id for a listed circuit. Alias matches are entered by you, need a source reference and never change the original mention. Renaming a listed circuit updates stored alias targets and typed mentions; CSV-imported mentions keep their original file and line.</p>
       {value.identityCircuits.map((entry, index) => {
         const setCircuit = (patch: Partial<typeof entry>) => change({ ...value, identityCircuits: value.identityCircuits.map((row, i) => i === index ? { ...row, ...patch } : row) });
         return <fieldset key={index}>
@@ -900,6 +958,21 @@ export function ElectricalDraftPanel({ value, onChange, disabled, projectId = ""
         </fieldset>;
       })}
       <div className="industry-actions"><button type="button" disabled={value.identityDocuments.length >= 500} onClick={() => change({ ...value, identityDocuments: [...value.identityDocuments, createEmptyElectricalIdentityDocument()] })}>Add drawing or schedule</button></div>
+      <p className="industry-note">A circuit alias maps one id in one listed drawing or schedule to one listed circuit. Duplicate aliases for that document, unknown documents or circuits and aliases that reuse another circuit id are reported instead of guessed. The worksheet does not read drawing files or independently confirm an alias.</p>
+      {value.identityAliases.map((entry, index) => {
+        const setAlias = (patch: Partial<typeof entry>) => change({ ...value, identityAliases: value.identityAliases.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index} data-electrical-identity-alias-row>
+          <legend>Circuit alias {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`ia-${index}-doc`, "Alias document id", entry.documentId, next => setAlias({ documentId: next }))}
+            {textField(`ia-${index}-id`, "Alias circuit id", entry.aliasId, next => setAlias({ aliasId: next }))}
+            {textField(`ia-${index}-circuit`, "Listed circuit id", entry.circuitId, next => setAlias({ circuitId: next }))}
+            {textField(`ia-${index}-source`, "Alias source reference", entry.sourceReference, next => setAlias({ sourceReference: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, identityAliases: value.identityAliases.filter((_, i) => i !== index) })}>Remove circuit alias {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.identityAliases.length >= 2000} onClick={() => change({ ...value, identityAliases: [...value.identityAliases, createEmptyElectricalIdentityAlias()] })}>Add circuit alias</button></div>
       {value.identityReferences.map((entry, index) => {
         const setReference = (patch: Partial<typeof entry>) => change({ ...value, identityReferences: value.identityReferences.map((row, i) => i === index ? { ...row, ...patch } : row) });
         return <fieldset key={index}>

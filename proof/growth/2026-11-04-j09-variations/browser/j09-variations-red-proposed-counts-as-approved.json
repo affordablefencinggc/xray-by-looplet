@@ -1,0 +1,152 @@
+{
+  "schema": "xray.j09.variations/v1",
+  "baseUrl": "http://127.0.0.1:8124/",
+  "mode": "red",
+  "startedAt": "2026-11-03T15:14:33.010Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "428939709a10015d61464bc516c6f888e0e72f93",
+    "subject": "docs(countdown): refresh after wave 54 # checkpoint: wave54-countdown",
+    "changes": "M src/studio/pricing/costControl.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "setup-sealed-quote-is-the-original-budget",
+              "pass": true,
+              "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"0.00\",\"Approved total\":\"1143.99\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"1143.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"No forecast yet\",\"Forecast variance\":\"-\"}"
+            },
+            {
+              "id": "proposing-a-variation-leaves-the-approved-total-unchanged",
+              "pass": false,
+              "text": "approved total 1343.99, approved variations 200.00, proposed 200.00, rejected 0.00, cost to complete 1343.99"
+            }
+          ],
+          "observations": [],
+          "failure": "desktop-1280x800: proposing-a-variation-leaves-the-approved-total-unchanged: approved total 1343.99, approved variations 200.00, proposed 200.00, rejected 0.00, cost to complete 1343.99"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "setup-sealed-quote-is-the-original-budget",
+              "pass": true,
+              "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"0.00\",\"Approved total\":\"1143.99\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"1143.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"No forecast yet\",\"Forecast variance\":\"-\"}"
+            },
+            {
+              "id": "proposing-a-variation-leaves-the-approved-total-unchanged",
+              "pass": false,
+              "text": "approved total 1343.99, approved variations 200.00, proposed 200.00, rejected 0.00, cost to complete 1343.99"
+            }
+          ],
+          "observations": [],
+          "failure": "tablet-834x1112: proposing-a-variation-leaves-the-approved-total-unchanged: approved total 1343.99, approved variations 200.00, proposed 200.00, rejected 0.00, cost to complete 1343.99"
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-proposed-counts-as-approved/desktop-1280x800/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 123050,
+      "sha256": "1ae3ed61d8056896ddcb231b312138f197c10a3e04fa20f3265c5f7b697ae779"
+    },
+    {
+      "kind": "the page at the check that failed",
+      "file": "runs-red-proposed-counts-as-approved/tablet-834x1112/99-state-at-the-failing-check.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 96754,
+      "sha256": "fb95ac95cf4e20c48f14bffd3562f32619712a24553226640b403fa6e2893893"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "setup-sealed-quote-is-the-original-budget",
+          "pass": true,
+          "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"0.00\",\"Approved total\":\"1143.99\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"1143.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"No forecast yet\",\"Forecast variance\":\"-\"}"
+        },
+        {
+          "id": "proposing-a-variation-leaves-the-approved-total-unchanged",
+          "pass": false,
+          "text": "approved total 1343.99, approved variations 200.00, proposed 200.00, rejected 0.00, cost to complete 1343.99"
+        }
+      ],
+      "observations": [],
+      "failure": "desktop-1280x800: proposing-a-variation-leaves-the-approved-total-unchanged: approved total 1343.99, approved variations 200.00, proposed 200.00, rejected 0.00, cost to complete 1343.99"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "setup-sealed-quote-is-the-original-budget",
+          "pass": true,
+          "text": "{\"Original budget (sealed)\":\"AUD 1143.99\",\"Approved variations\":\"0.00\",\"Approved total\":\"1143.99\",\"Cost to date\":\"0.00\",\"Cost to complete\":\"1143.99\",\"Proposed (not counted)\":\"0.00\",\"Rejected (not counted)\":\"0.00\",\"Forecast final cost\":\"No forecast yet\",\"Forecast variance\":\"-\"}"
+        },
+        {
+          "id": "proposing-a-variation-leaves-the-approved-total-unchanged",
+          "pass": false,
+          "text": "approved total 1343.99, approved variations 200.00, proposed 200.00, rejected 0.00, cost to complete 1343.99"
+        }
+      ],
+      "observations": [],
+      "failure": "tablet-834x1112: proposing-a-variation-leaves-the-approved-total-unchanged: approved total 1343.99, approved variations 200.00, proposed 200.00, rejected 0.00, cost to complete 1343.99"
+    }
+  ],
+  "failure": "desktop-1280x800: proposing-a-variation-leaves-the-approved-total-unchanged: approved total 1343.99, approved variations 200.00, proposed 200.00, rejected 0.00, cost to complete 1343.99 || tablet-834x1112: proposing-a-variation-leaves-the-approved-total-unchanged: approved total 1343.99, approved variations 200.00, proposed 200.00, rejected 0.00, cost to complete 1343.99",
+  "finishedAt": "2026-11-03T15:15:04.187Z"
+}

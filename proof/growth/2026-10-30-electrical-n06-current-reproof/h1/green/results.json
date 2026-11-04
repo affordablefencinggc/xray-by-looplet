@@ -1,0 +1,673 @@
+{
+  "schema": "xray.electrical.n06-criteria-document-links/v1",
+  "mode": "green",
+  "baseUrl": "http://127.0.0.1:8145/",
+  "executionHost": "Daniels",
+  "node": "v24.19.0",
+  "startedAt": "2026-10-29T23:53:22.348Z",
+  "source": {
+    "branch": "feature/electrical-n06-current-reproof",
+    "testedTipCommit": "c74e349fc798c04ad8b9be0b3e303b9dbaa3b04f",
+    "h0Commit": "3c9e49a93",
+    "fileStatus": ""
+  },
+  "syntheticFixture": {
+    "projectName": "Synthetic Earthing Criteria Links",
+    "documentId": "SYNTH-DESIGN-1",
+    "documentRevision": "A",
+    "circuitId": "C-SYN-1",
+    "conductorId": "CPC-SYN-1",
+    "testPointId": "TP-SYN-1",
+    "location": "Synthetic main earth bar",
+    "expectedValue": "0.4 ohm",
+    "criteriaDocumentSource": "SYNTHETIC TEST DOCUMENT, page 2 - not a standard",
+    "reviewStatus": "user-reported reviewed",
+    "reviewerReference": "SYNTHETIC-REVIEWER-1",
+    "reviewedOn": "2026-10-30",
+    "noCustomerData": true,
+    "noMeasurementRecorded": true
+  },
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "reviewed-link-result-names-document-id-revision-source-and-user-reported-status",
+          "pass": true,
+          "documentId": "SYNTH-DESIGN-1",
+          "revision": "A"
+        },
+        {
+          "id": "document-metadata-and-both-links-persist-in-electrical-draft",
+          "pass": true
+        },
+        {
+          "id": "document-review-metadata-and-links-survive-page-reload",
+          "pass": true
+        },
+        {
+          "id": "no-document-horizontal-overflow",
+          "pass": true,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "overflow": false
+        },
+        {
+          "id": "multi-view-audit-phone-and-tablet-frames-inspected-with-no-saved-form-change",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "h1/green/desktop-1280x800/criteria-document-user-review-fields.png",
+          "label": "Document id, title, revision, source, user-reported review status, reviewer reference and date are editable.",
+          "bytes": 125267,
+          "sha256": "73d8e9b7cf2fbc3db587a51f0636c288b7b96657763bff42c871924638db5756",
+          "width": 1280,
+          "height": 800,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        },
+        {
+          "file": "h1/green/desktop-1280x800/conductor-minimum-document-link.png",
+          "label": "The supplied conductor minimum links to the selected design criteria document.",
+          "bytes": 114807,
+          "sha256": "fefc938e7a1a41bc089804f62e145ad51f7d24bbe5e6c9901b1ebba3133219e7",
+          "width": 1280,
+          "height": 800,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        },
+        {
+          "file": "h1/green/desktop-1280x800/test-point-expected-value-document-link.png",
+          "label": "The test-point expected value links to the selected design criteria document and retains its supplied value and source.",
+          "bytes": 117480,
+          "sha256": "52b07e23e73d7bc41e13a2dd0479d23face208d6dca1c84ee1587c70934121f3",
+          "width": 1280,
+          "height": 800,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        },
+        {
+          "file": "h1/green/desktop-1280x800/linked-reviewed-criteria-result.png",
+          "label": "Green draft shows user-reported reviewed criteria links and the document identity.",
+          "bytes": 174512,
+          "sha256": "91d537a39a5bbc479c4cb6077ca91619e022dcb66c58a27dc3196dd9c3b32110",
+          "width": 1280,
+          "height": 800,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        },
+        {
+          "file": "h1/green/desktop-1280x800/criteria-links-after-reload.png",
+          "label": "Reload restores the user-reported review metadata and both criteria links.",
+          "bytes": 174510,
+          "sha256": "fd35951cb7c48ec1a3742d0ae963824028d56c2ed3827ad83eacd7121915d985",
+          "width": 1280,
+          "height": 800,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        },
+        {
+          "file": "h1/mva/green/desktop-1280x800/desktop-with-phone-frame.png",
+          "label": "Desktop 1280x800 with the same page visible in the MVA phone frame; frame access read-only.",
+          "bytes": 167101,
+          "sha256": "e331c8f3b287d37f427fee233db73c2a1db5fb91955eac325143b581a1a91167",
+          "width": 1280,
+          "height": 800,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        },
+        {
+          "file": "h1/mva/green/desktop-1280x800/desktop-with-tablet-frame.png",
+          "label": "Desktop 1280x800 with the same page visible in the MVA tablet frame; frame access read-only.",
+          "bytes": 147251,
+          "sha256": "489c6ba9b535c1f33c18150a686e8eee7f05da0a1ea8ff734df12e4e7f3590bc",
+          "width": 1280,
+          "height": 800,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "phone-390x844",
+        "width": 390,
+        "height": 844
+      },
+      "checks": [
+        {
+          "id": "reviewed-link-result-names-document-id-revision-source-and-user-reported-status",
+          "pass": true,
+          "documentId": "SYNTH-DESIGN-1",
+          "revision": "A"
+        },
+        {
+          "id": "document-metadata-and-both-links-persist-in-electrical-draft",
+          "pass": true
+        },
+        {
+          "id": "document-review-metadata-and-links-survive-page-reload",
+          "pass": true
+        },
+        {
+          "id": "no-document-horizontal-overflow",
+          "pass": true,
+          "viewport": {
+            "name": "phone-390x844",
+            "width": 390,
+            "height": 844
+          },
+          "overflow": false
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "h1/green/phone-390x844/criteria-document-user-review-fields.png",
+          "label": "Document id, title, revision, source, user-reported review status, reviewer reference and date are editable.",
+          "bytes": 45829,
+          "sha256": "9b2f0482741348721fadc7fd026da85aa35e2ec33d8880f6e850c343c446778a",
+          "width": 390,
+          "height": 844,
+          "viewport": {
+            "name": "phone-390x844",
+            "width": 390,
+            "height": 844
+          }
+        },
+        {
+          "file": "h1/green/phone-390x844/conductor-minimum-document-link.png",
+          "label": "The supplied conductor minimum links to the selected design criteria document.",
+          "bytes": 48004,
+          "sha256": "4fcfad539533899ad3dad92ba84f3cfd9c63977eff83a85e2de5cd057fa95b1f",
+          "width": 390,
+          "height": 844,
+          "viewport": {
+            "name": "phone-390x844",
+            "width": 390,
+            "height": 844
+          }
+        },
+        {
+          "file": "h1/green/phone-390x844/test-point-expected-value-document-link.png",
+          "label": "The test-point expected value links to the selected design criteria document and retains its supplied value and source.",
+          "bytes": 45905,
+          "sha256": "9b11bf3d9da67939a502f8160b713ec5aaed4a293d023fce6033c84d5c160de4",
+          "width": 390,
+          "height": 844,
+          "viewport": {
+            "name": "phone-390x844",
+            "width": 390,
+            "height": 844
+          }
+        },
+        {
+          "file": "h1/green/phone-390x844/linked-reviewed-criteria-result.png",
+          "label": "Green draft shows user-reported reviewed criteria links and the document identity.",
+          "bytes": 82570,
+          "sha256": "642fa81070556652356a74a84b9d2b75f1f11ebcde1a0cbefa476ae09a34fbe0",
+          "width": 390,
+          "height": 844,
+          "viewport": {
+            "name": "phone-390x844",
+            "width": 390,
+            "height": 844
+          }
+        },
+        {
+          "file": "h1/green/phone-390x844/criteria-links-after-reload.png",
+          "label": "Reload restores the user-reported review metadata and both criteria links.",
+          "bytes": 81832,
+          "sha256": "ed6aea0d24f42227eda6afa8583b5b1c72ba91f3ccb6a301b016bd4cfd1b1d77",
+          "width": 390,
+          "height": 844,
+          "viewport": {
+            "name": "phone-390x844",
+            "width": 390,
+            "height": 844
+          }
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "reviewed-link-result-names-document-id-revision-source-and-user-reported-status",
+          "pass": true,
+          "documentId": "SYNTH-DESIGN-1",
+          "revision": "A"
+        },
+        {
+          "id": "document-metadata-and-both-links-persist-in-electrical-draft",
+          "pass": true
+        },
+        {
+          "id": "document-review-metadata-and-links-survive-page-reload",
+          "pass": true
+        },
+        {
+          "id": "no-document-horizontal-overflow",
+          "pass": true,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "overflow": false
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "h1/green/tablet-834x1112/criteria-document-user-review-fields.png",
+          "label": "Document id, title, revision, source, user-reported review status, reviewer reference and date are editable.",
+          "bytes": 72884,
+          "sha256": "4c82fb824f59dadabc310c2100cfcc89f5138abe3f718f1ffdb2fccfe9dcd2a5",
+          "width": 834,
+          "height": 1112,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        },
+        {
+          "file": "h1/green/tablet-834x1112/conductor-minimum-document-link.png",
+          "label": "The supplied conductor minimum links to the selected design criteria document.",
+          "bytes": 66959,
+          "sha256": "90fc77151a84c4e78a64de691a14e0d483b9c16281a544b0baeeefa7f3d00305",
+          "width": 834,
+          "height": 1112,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        },
+        {
+          "file": "h1/green/tablet-834x1112/test-point-expected-value-document-link.png",
+          "label": "The test-point expected value links to the selected design criteria document and retains its supplied value and source.",
+          "bytes": 66352,
+          "sha256": "0a5691457a594e73f9ec2ccf3cfdab1c39fc718aa3f9bc560f689234749651c0",
+          "width": 834,
+          "height": 1112,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        },
+        {
+          "file": "h1/green/tablet-834x1112/linked-reviewed-criteria-result.png",
+          "label": "Green draft shows user-reported reviewed criteria links and the document identity.",
+          "bytes": 157442,
+          "sha256": "f5aa8b0b3ec72de77dc1b4ca78321ead9f8faac38615924c049f4e2280a6f6c2",
+          "width": 834,
+          "height": 1112,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        },
+        {
+          "file": "h1/green/tablet-834x1112/criteria-links-after-reload.png",
+          "label": "Reload restores the user-reported review metadata and both criteria links.",
+          "bytes": 157443,
+          "sha256": "bf0458353b8c4e6bf4d4d5577cdf15976dc5de2007603d2e17e1873417f51f02",
+          "width": 834,
+          "height": 1112,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "failedResponses": [],
+  "requestFailures": [],
+  "expectedCancellations": [
+    {
+      "viewport": "desktop-1280x800",
+      "method": "GET",
+      "url": "http://127.0.0.1:8145/api/pricing-research",
+      "error": "net::ERR_ABORTED",
+      "reason": "best-effort page request cancelled during explicit reload or frame teardown"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "method": "GET",
+      "url": "http://127.0.0.1:8145/api/pricing-research",
+      "error": "net::ERR_ABORTED",
+      "reason": "best-effort page request cancelled during explicit reload or frame teardown"
+    },
+    {
+      "viewport": "phone-390x844",
+      "method": "GET",
+      "url": "http://127.0.0.1:8145/api/pricing-research",
+      "error": "net::ERR_ABORTED",
+      "reason": "best-effort page request cancelled during explicit reload or frame teardown"
+    },
+    {
+      "viewport": "phone-390x844",
+      "method": "GET",
+      "url": "http://127.0.0.1:8145/api/pricing-research",
+      "error": "net::ERR_ABORTED",
+      "reason": "best-effort page request cancelled during explicit reload or frame teardown"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "method": "GET",
+      "url": "http://127.0.0.1:8145/api/pricing-research",
+      "error": "net::ERR_ABORTED",
+      "reason": "best-effort page request cancelled during explicit reload or frame teardown"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "method": "GET",
+      "url": "http://127.0.0.1:8145/api/pricing-research",
+      "error": "net::ERR_ABORTED",
+      "reason": "best-effort page request cancelled during explicit reload or frame teardown"
+    }
+  ],
+  "expectedLocalAuth404s": [],
+  "multiViewAudit": [
+    {
+      "device": "phone",
+      "state": "green",
+      "frameViewport": {
+        "width": 390,
+        "height": 844
+      },
+      "desktopViewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scrollWidth": 390,
+      "access": "read-only",
+      "hydrated": false,
+      "bodyText": "X-Ray workspace\n\nProject is currently open in another window (Read-Only Mode)\n\nEditing tools stay closed in this window.\n\nTake Over Session\nRetry",
+      "screenshot": "h1/mva/green/desktop-1280x800/desktop-with-phone-frame.png"
+    },
+    {
+      "device": "tablet",
+      "state": "green",
+      "frameViewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "desktopViewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scrollWidth": 820,
+      "access": "read-only",
+      "hydrated": false,
+      "bodyText": "X-Ray workspace\n\nProject is currently open in another window (Read-Only Mode)\n\nEditing tools stay closed in this window.\n\nTake Over Session\nRetry",
+      "screenshot": "h1/mva/green/desktop-1280x800/desktop-with-tablet-frame.png"
+    }
+  ],
+  "result": "PASS",
+  "finishedAt": "2026-10-29T23:53:40.538Z",
+  "screenshots": [
+    {
+      "file": "h1/green/desktop-1280x800/criteria-document-user-review-fields.png",
+      "label": "Document id, title, revision, source, user-reported review status, reviewer reference and date are editable.",
+      "bytes": 125267,
+      "sha256": "73d8e9b7cf2fbc3db587a51f0636c288b7b96657763bff42c871924638db5756",
+      "width": 1280,
+      "height": 800,
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "file": "h1/green/desktop-1280x800/conductor-minimum-document-link.png",
+      "label": "The supplied conductor minimum links to the selected design criteria document.",
+      "bytes": 114807,
+      "sha256": "fefc938e7a1a41bc089804f62e145ad51f7d24bbe5e6c9901b1ebba3133219e7",
+      "width": 1280,
+      "height": 800,
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "file": "h1/green/desktop-1280x800/test-point-expected-value-document-link.png",
+      "label": "The test-point expected value links to the selected design criteria document and retains its supplied value and source.",
+      "bytes": 117480,
+      "sha256": "52b07e23e73d7bc41e13a2dd0479d23face208d6dca1c84ee1587c70934121f3",
+      "width": 1280,
+      "height": 800,
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "file": "h1/green/desktop-1280x800/linked-reviewed-criteria-result.png",
+      "label": "Green draft shows user-reported reviewed criteria links and the document identity.",
+      "bytes": 174512,
+      "sha256": "91d537a39a5bbc479c4cb6077ca91619e022dcb66c58a27dc3196dd9c3b32110",
+      "width": 1280,
+      "height": 800,
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "file": "h1/green/desktop-1280x800/criteria-links-after-reload.png",
+      "label": "Reload restores the user-reported review metadata and both criteria links.",
+      "bytes": 174510,
+      "sha256": "fd35951cb7c48ec1a3742d0ae963824028d56c2ed3827ad83eacd7121915d985",
+      "width": 1280,
+      "height": 800,
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "file": "h1/mva/green/desktop-1280x800/desktop-with-phone-frame.png",
+      "label": "Desktop 1280x800 with the same page visible in the MVA phone frame; frame access read-only.",
+      "bytes": 167101,
+      "sha256": "e331c8f3b287d37f427fee233db73c2a1db5fb91955eac325143b581a1a91167",
+      "width": 1280,
+      "height": 800,
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "file": "h1/mva/green/desktop-1280x800/desktop-with-tablet-frame.png",
+      "label": "Desktop 1280x800 with the same page visible in the MVA tablet frame; frame access read-only.",
+      "bytes": 147251,
+      "sha256": "489c6ba9b535c1f33c18150a686e8eee7f05da0a1ea8ff734df12e4e7f3590bc",
+      "width": 1280,
+      "height": 800,
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "file": "h1/green/phone-390x844/criteria-document-user-review-fields.png",
+      "label": "Document id, title, revision, source, user-reported review status, reviewer reference and date are editable.",
+      "bytes": 45829,
+      "sha256": "9b2f0482741348721fadc7fd026da85aa35e2ec33d8880f6e850c343c446778a",
+      "width": 390,
+      "height": 844,
+      "viewport": {
+        "name": "phone-390x844",
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "h1/green/phone-390x844/conductor-minimum-document-link.png",
+      "label": "The supplied conductor minimum links to the selected design criteria document.",
+      "bytes": 48004,
+      "sha256": "4fcfad539533899ad3dad92ba84f3cfd9c63977eff83a85e2de5cd057fa95b1f",
+      "width": 390,
+      "height": 844,
+      "viewport": {
+        "name": "phone-390x844",
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "h1/green/phone-390x844/test-point-expected-value-document-link.png",
+      "label": "The test-point expected value links to the selected design criteria document and retains its supplied value and source.",
+      "bytes": 45905,
+      "sha256": "9b11bf3d9da67939a502f8160b713ec5aaed4a293d023fce6033c84d5c160de4",
+      "width": 390,
+      "height": 844,
+      "viewport": {
+        "name": "phone-390x844",
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "h1/green/phone-390x844/linked-reviewed-criteria-result.png",
+      "label": "Green draft shows user-reported reviewed criteria links and the document identity.",
+      "bytes": 82570,
+      "sha256": "642fa81070556652356a74a84b9d2b75f1f11ebcde1a0cbefa476ae09a34fbe0",
+      "width": 390,
+      "height": 844,
+      "viewport": {
+        "name": "phone-390x844",
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "h1/green/phone-390x844/criteria-links-after-reload.png",
+      "label": "Reload restores the user-reported review metadata and both criteria links.",
+      "bytes": 81832,
+      "sha256": "ed6aea0d24f42227eda6afa8583b5b1c72ba91f3ccb6a301b016bd4cfd1b1d77",
+      "width": 390,
+      "height": 844,
+      "viewport": {
+        "name": "phone-390x844",
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "h1/green/tablet-834x1112/criteria-document-user-review-fields.png",
+      "label": "Document id, title, revision, source, user-reported review status, reviewer reference and date are editable.",
+      "bytes": 72884,
+      "sha256": "4c82fb824f59dadabc310c2100cfcc89f5138abe3f718f1ffdb2fccfe9dcd2a5",
+      "width": 834,
+      "height": 1112,
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      }
+    },
+    {
+      "file": "h1/green/tablet-834x1112/conductor-minimum-document-link.png",
+      "label": "The supplied conductor minimum links to the selected design criteria document.",
+      "bytes": 66959,
+      "sha256": "90fc77151a84c4e78a64de691a14e0d483b9c16281a544b0baeeefa7f3d00305",
+      "width": 834,
+      "height": 1112,
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      }
+    },
+    {
+      "file": "h1/green/tablet-834x1112/test-point-expected-value-document-link.png",
+      "label": "The test-point expected value links to the selected design criteria document and retains its supplied value and source.",
+      "bytes": 66352,
+      "sha256": "0a5691457a594e73f9ec2ccf3cfdab1c39fc718aa3f9bc560f689234749651c0",
+      "width": 834,
+      "height": 1112,
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      }
+    },
+    {
+      "file": "h1/green/tablet-834x1112/linked-reviewed-criteria-result.png",
+      "label": "Green draft shows user-reported reviewed criteria links and the document identity.",
+      "bytes": 157442,
+      "sha256": "f5aa8b0b3ec72de77dc1b4ca78321ead9f8faac38615924c049f4e2280a6f6c2",
+      "width": 834,
+      "height": 1112,
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      }
+    },
+    {
+      "file": "h1/green/tablet-834x1112/criteria-links-after-reload.png",
+      "label": "Reload restores the user-reported review metadata and both criteria links.",
+      "bytes": 157443,
+      "sha256": "bf0458353b8c4e6bf4d4d5577cdf15976dc5de2007603d2e17e1873417f51f02",
+      "width": 834,
+      "height": 1112,
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      }
+    }
+  ]
+}

@@ -1,0 +1,493 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: src/studio/industries/electrical/ElectricalDraftPanel.tsx does not match expected source cb536986c4137eb01f38643a32e10b5779ad7cc8
++ actual - expected
+... Skipped lines
+
+  'import { useEffect, useId, useMemo, useRef, useState } from "react";\n' +
+    'import type { IndustryDraftPanelProps } from "../draftPanel";\n' +
+    'import { ELECTRICAL_SCOPE_RULE } from "./electricalPolicy.ts";\n' +
+    'import { electricalCircuitRenameError, renameElectricalCircuit } from "./electricalCircuitRename.ts";\n' +
+    'import { ElectricalDraftResult } from "./ElectricalDraftResult.tsx";\n' +
+...
+    'import { CONTROLS_IO_IMPORT_COLUMNS, MAX_CONTROLS_IO_IMPORT_CHARS, parseControlsIoCsv } from "./controlsIoImport.ts";\n' +
++   'import { MAX_TELECOM_IMPORT_CHARS, TELECOM_IMPORT_COLUMNS, TELECOM_IMPORT_OPTIONAL_COLUMNS, parseTelecomCsv } from "./telecomImport.ts";\n' +
++   'import { MAX_SECURITY_COVERAGE_IMPORT_CHARS, SECURITY_COVERAGE_IMPORT_COLUMNS, parseSecurityCoverageCsv } from "./securityCoverageImport.ts";\n' +
++   'import { INSTRUMENTATION_TAG_IMPORT_COLUMNS, MAX_INSTRUMENTATION_TAG_IMPORT_CHARS, parseInstrumentationTagCsv } from "./instrumentationLoopImport.ts";\n' +
++   'import { previewInstrumentationTagRename, renameInstrumentationTag } from "./instrumentationLoopSchedule.ts";\n' +
+    'import { estimateElectricalLoadCurrent } from "./loadSchedule.ts";\n' +
+    'import { containmentPlanRouteBindingFromSource, containmentPlanRouteIssue } from "./containmentRoute.ts";\n' +
+    'import {\n' +
+    '  addElectricalCircuitEntry,\n' +
+    '  addElectricalCircuitVoltageRun,\n' +
+...
+    '  createEmptyElectricalAssignment,\n' +
++   '  createEmptyElectricalSecurityCoverageEntry,\n' +
+    '  createEmptyElectricalContainmentRoute,\n' +
+    '  createEmptyElectricalContainmentClearance,\n' +
+    '  createEmptyElectricalContainmentCable,\n' +
+    '  createEmptyElectricalIdentityCircuit,\n' +
+    '  createEmptyElectricalIdentityDocument,\n' +
+    '  createEmptyElectricalIdentityReference,\n' +
+    '  createEmptyElectricalControlsIoEntry,\n' +
++   '  createEmptyElectricalTelecomPort,\n' +
++   '  createEmptyElectricalTelecomFibre,\n' +
++   '  createEmptyElectricalTelecomSplice,\n' +
++   '  createEmptyElectricalInstrumentationTag,\n' +
++   '  createEmptyElectricalInstrumentationLoop,\n' +
++   '  createEmptyElectricalInstrumentationDocumentReference,\n' +
+    '  createEmptyElectricalContainmentSegment,\n' +
+    '  createEmptyElectricalBoard,\n' +
+    '  createEmptyElectricalFixtureType,\n' +
+    '  createEmptyElectricalLightingFixtureTable,\n' +
+    '  createEmptyElectricalBond,\n' +
+...
+    '  createEmptyElectricalProtectionCircuit,\n' +
++   '  createEmptyElectricalProtectionFaultAssumptionSet,\n' +
+    '  createEmptyElectricalProtectionCurvePoint,\n' +
+    '  createEmptyElectricalProtectionCurveTable,\n' +
+    '  createEmptyElectricalProtectionDeviceCurve,\n' +
+    '  createEmptyElectricalString,\n' +
+    '  createEmptyElectricalTestInstrument,\n' +
+...
+    '  protectionCurveTableIsStale,\n' +
++   '  protectionFaultAssumptionSetIsStale,\n' +
+    '  snapshotProtectionCurveTable,\n' +
++   '  snapshotProtectionFaultAssumptionSet,\n' +
+    '  type ElectricalForm,\n' +
+    '  type ElectricalProtectionCurveTableForm,\n' +
++   '  type ElectricalProtectionFaultAssumptionSetForm,\n' +
+    '  type ElectricalFormResult,\n' +
+    '} from "./electricalForm.ts";\n' +
+    '\n' +
+    'type OperandForm = { value: string; sourceReference: string };\n' +
+    'const CIRCUIT_PHASE_OPTIONS = ["not stated", "L1", "L2", "L3", "3-phase"] as const;\n' +
+...
+    '    controlsIo: null,\n' +
++   '    telecom: null,\n' +
++   '    instrumentationLoop: null,\n' +
++   '    security: null,\n' +
+    '    lighting: null,\n' +
+    '    protection: null,\n' +
+    '    earthing: null,\n' +
+    '    testHandover: null,\n' +
+    '    energySystem: null,\n' +
+...
+    '  return Boolean(result && (\n' +
++   '    result.loadSchedule || result.boardSchedule || result.controlsIo || result.telecom || result.instrumentationLoop || result.security || result.lighting || result.protection || result.earthing ||\n' +
+-   '    result.loadSchedule || result.boardSchedule || result.controlsIo || result.lighting || result.protection || result.earthing ||\n' +
+    '    result.testHandover || result.energySystem || result.containment || result.circuitBoardJoin ||\n' +
+    '    result.circuitIdentity || result.singleLineDiagram\n' +
+    '  ));\n' +
+    '}\n' +
+    '\n' +
+...
+    '  const [calculationNotice, setCalculationNotice] = useState<string | null>(null);\n' +
++   '  const [voltageDropNotice, setVoltageDropNotice] = useState<string | n'... 119614 more characters
+-   '  const [voltageDropNotice, setVoltageDropNotice] = useState<string | null>(null);\n' +
+-   '  const [containmentNotice, setContainmentNotice] = useState<string | null>(null);\n' +
+-   '  const [selectedPlanRouteId, setSelectedPlanRouteId] = useState("");\n' +
+-   '  const [lastCompleteResult, setLastCompleteResult] = useState<ElectricalFormResult | null>(() => value.calculated ? evaluateElectricalForm(value, planRoutes).result : null);\n' +
+-   '  const [otherSectionsArePrevious, setOtherSectionsArePrevious] = useState(false);\n' +
+-   '  const evaluation = useMemo(() => value.calculated ? evaluateElectricalForm(value, planRoutes) : null, [value, planRoutes]);\n' +
+-   '  const stalePlanRoute = useMemo(() => value.containmentRoutes.find((route) => route.planBinding && containmentPlanRouteIssue(route.planBinding, planRoutes)), [value.containmentRoutes, planRoutes]);\n' +
+-   '  const circuitEntryRows = useMemo(() => buildElectricalCircuitEntryRows(value), [value]);\n' +
+-   '  const unlabelledCircuitEntryCount = useMemo(() => countUnlabelledElectricalCircuitEntries(value), [value]);\n' +
+-   '  const resultToShow = stalePlanRoute ? null : evaluation?.result ?? lastCompleteResult;\n' +
+-   '  const protectionCurveStale = protectionCurveTableIsStale(value.protectionCurveTable, value.protectionCurveLastUsed);\n' +
+-   '  co'... 94643 more characters
+
+    at file:///C:/repos/xray-engine-codex-b-n13/proof/growth/2026-10-30-electrical-n10-wave29-reproof/h3/switch-source-wave30.mjs:38:10
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'import { useEffect, useId, useMemo, useRef, useState } from "react";\n' +
+    'import type { IndustryDraftPanelProps } from "../draftPanel";\n' +
+    'import { ELECTRICAL_SCOPE_RULE } from "./electricalPolicy.ts";\n' +
+    'import { electricalCircuitRenameError, renameElectricalCircuit } from "./electricalCircuitRename.ts";\n' +
+    'import { ElectricalDraftResult } from "./ElectricalDraftResult.tsx";\n' +
+    'import { ElectricalSummaryExport } from "./ElectricalSummaryExport.tsx";\n' +
+    'import { buildElectricalSummary, localElectricalSummaryDate } from "./electricalSummary.ts";\n' +
+    'import { TestResultImportBox } from "./TestResultImportBox.tsx";\n' +
+    'import { LoadScheduleImportBox } from "./LoadScheduleImportBox.tsx";\n' +
+    'import { CsvImportBox } from "./CsvImportBox.tsx";\n' +
+    'import { CableSizingSection } from "./CableSizingSection.tsx";\n' +
+    'import { MAX_MENTION_IMPORT_CHARS, MENTION_IMPORT_COLUMNS, parseMentionCsv } from "./mentionImport.ts";\n' +
+    'import { CONTAINMENT_IMPORT_COLUMNS, MAX_CONTAINMENT_IMPORT_CHARS, OPTIONAL_CONTAINMENT_IMPORT_COLUMNS, parseContainmentCsv } from "./containmentImport.ts";\n' +
+    'import { BOARD_IMPORT_COLUMNS, MAX_BOARD_IMPORT_CHARS, parseBoardCsv } from "./boardImport.ts";\n' +
+    'import { CONTROLS_IO_IMPORT_COLUMNS, MAX_CONTROLS_IO_IMPORT_CHARS, parseControlsIoCsv } from "./controlsIoImport.ts";\n' +
+    'import { MAX_TELECOM_IMPORT_CHARS, TELECOM_IMPORT_COLUMNS, TELECOM_IMPORT_OPTIONAL_COLUMNS, parseTelecomCsv } from "./telecomImport.ts";\n' +
+    'import { MAX_SECURITY_COVERAGE_IMPORT_CHARS, SECURITY_COVERAGE_IMPORT_COLUMNS, parseSecurityCoverageCsv } from "./securityCoverageImport.ts";\n' +
+    'import { INSTRUMENTATION_TAG_IMPORT_COLUMNS, MAX_INSTRUMENTATION_TAG_IMPORT_CHARS, parseInstrumentationTagCsv } from "./instrumentationLoopImport.ts";\n' +
+    'import { previewInstrumentationTagRename, renameInstrumentationTag } from "./instrumentationLoopSchedule.ts";\n' +
+    'import { estimateElectricalLoadCurrent } from "./loadSchedule.ts";\n' +
+    'import { containmentPlanRouteBindingFromSource, containmentPlanRouteIssue } from "./containmentRoute.ts";\n' +
+    'import {\n' +
+    '  addElectricalCircuitEntry,\n' +
+    '  addElectricalCircuitVoltageRun,\n' +
+    '  buildElectricalCircuitEntryRows,\n' +
+    '  countUnlabelledElectricalCircuitEntries,\n' +
+    '  renameElectricalCircuitEntry,\n' +
+    '  updateElectricalCircuitEntry,\n' +
+    '  type ElectricalCircuitEntryDraft,\n' +
+    '} from "./electricalCircuitEntry.ts";\n' +
+    'import {\n' +
+    '  createEmptyElectricalAssignment,\n' +
+    '  createEmptyElectricalSecurityCoverageEntry,\n' +
+    '  createEmptyElectricalContainmentRoute,\n' +
+    '  createEmptyElectricalContainmentClearance,\n' +
+    '  createEmptyElectricalContainmentCable,\n' +
+    '  createEmptyElectricalIdentityCircuit,\n' +
+    '  createEmptyElectricalIdentityDocument,\n' +
+    '  createEmptyElectricalIdentityReference,\n' +
+    '  createEmptyElectricalControlsIoEntry,\n' +
+    '  createEmptyElectricalTelecomPort,\n' +
+    '  createEmptyElectricalTelecomFibre,\n' +
+    '  createEmptyElectricalTelecomSplice,\n' +
+    '  createEmptyElectricalInstrumentationTag,\n' +
+    '  createEmptyElectricalInstrumentationLoop,\n' +
+    '  createEmptyElectricalInstrumentationDocumentReference,\n' +
+    '  createEmptyElectricalContainmentSegment,\n' +
+    '  createEmptyElectricalBoard,\n' +
+    '  createEmptyElectricalFixtureType,\n' +
+    '  createEmptyElectricalLightingFixtureTable,\n' +
+    '  createEmptyElectricalBond,\n' +
+    '  createEmptyElectricalEarthingCircuit,\n' +
+    '  createEmptyElectricalEarthingTestPoint,\n' +
+    '  createEmptyElectricalElectrode,\n' +
+    '  createEmptyElectricalBattery,\n' +
+    '  createEmptyElectricalCharger,\n' +
+    '  createEmptyElectricalInverter,\n' +
+    '  createEmptyElectricalProtectionCircuit,\n' +
+    '  createEmptyElectricalProtectionFaultAssumptionSet,\n' +
+    '  createEmptyElectricalProtectionCurvePoint,\n' +
+    '  createEmptyElectricalProtectionCurveTable,\n' +
+    '  createEmptyElectricalProtectionDeviceCurve,\n' +
+    '  createEmptyElectricalString,\n' +
+    '  createEmptyElectricalTestInstrument,\n' +
+    '  createEmptyElectricalTestRequirement,\n' +
+    '  createEmptyElectricalTestResult,\n' +
+    '  createEmptyElectricalProtectionDevice,\n' +
+    '  createEmptyElectricalRoom,\n' +
+    '  createEmptyElectricalLoad,\n' +
+    '  createEmptyElectricalVoltageRun,\n' +
+    '  evaluateElectricalForm,\n' +
+    '  evaluateVoltageDropSection,\n' +
+    '  protectionCurveTableIsStale,\n' +
+    '  protectionFaultAssumptionSetIsStale,\n' +
+    '  snapshotProtectionCurveTable,\n' +
+    '  snapshotProtectionFaultAssumptionSet,\n' +
+    '  type ElectricalForm,\n' +
+    '  type ElectricalProtectionCurveTableForm,\n' +
+    '  type ElectricalProtectionFaultAssumptionSetForm,\n' +
+    '  type ElectricalFormResult,\n' +
+    '} from "./electricalForm.ts";\n' +
+    '\n' +
+    'type OperandForm = { value: string; sourceReference: string };\n' +
+    'const CIRCUIT_PHASE_OPTIONS = ["not stated", "L1", "L2", "L3", "3-phase"] as const;\n' +
+    'const WAY_PHASE_OPTIONS = ["not stated", "L1", "L2", "L3"] as const;\n' +
+    '\n' +
+    'function emptyElectricalFormResult(): ElectricalFormResult {\n' +
+    '  return {\n' +
+    '    voltageDrop: null,\n' +
+    '    loadSchedule: null,\n' +
+    '    boardSchedule: null,\n' +
+    '    controlsIo: null,\n' +
+    '    telecom: null,\n' +
+    '    instrumentationLoop: null,\n' +
+    '    security: null,\n' +
+    '    lighting: null,\n' +
+    '    protection: null,\n' +
+    '    earthing: null,\n' +
+    '    testHandover: null,\n' +
+    '    energySystem: null,\n' +
+    '    containment: null,\n' +
+    '    circuitBoardJoin: null,\n' +
+    '    circuitIdentity: null,\n' +
+    '    singleLineDiagram: null,\n' +
+    '  };\n' +
+    '}\n' +
+    '\n' +
+    'function hasOtherElectricalResults(result: ElectricalFormResult | null): boolean {\n' +
+    '  return Boolean(result && (\n' +
+    '    result.loadSchedule || result.boardSchedule || result.controlsIo || result.telecom || result.instrumentationLoop || result.security || result.lighting || result.protection || result.earthing ||\n' +
+    '    result.testHandover || result.energySystem || result.containment || result.circuitBoardJoin ||\n' +
+    '    result.circuitIdentity || result.singleLineDiagram\n' +
+    '  ));\n' +
+    '}\n' +
+    '\n' +
+    'function voltageRunHasInput(run: ElectricalForm["voltageRuns"][number]): boolean {\n' +
+    '  return [\n' +
+    '    run.circuitId,\n' +
+    '    run.nominalVoltageV.value, run.nominalVoltageV.sourceReference,\n' +
+    '    run.loadCurrentA.value, run.loadCurrentA.sourceReference,\n' +
+    '    run.routeLengthM.value, run.routeLengthM.sourceReference,\n' +
+    '    run.cableMvPerAmpM.value, run.cableMvPerAmpM.sourceReference,\n' +
+    '    run.maxDropPercent.value, run.maxDropPercent.sourceReference,\n' +
+    '    run.powerFactor?.value ?? "", run.powerFactor?.sourceReference ?? "",\n' +
+    '  ].some((entry) => entry.trim() !== "");\n' +
+    '}\n' +
+    '\n' +
+    'function voltageRunSourceReference(run: ElectricalForm["voltageRuns"][number]): string {\n' +
+    '  const references = [\n' +
+    '    run.nominalVoltageV.sourceReference,\n' +
+    '    run.loadCurrentA.sourceReference,\n' +
+    '    run.routeLengthM.sourceReference,\n' +
+    '    run.cableMvPerAmpM.sourceReference,\n' +
+    '    run.maxDropPercent.sourceReference,\n' +
+    '  ];\n' +
+    '  return references.every((reference) => reference === references[0]) ? references[0] : "";\n' +
+    '}\n' +
+    '\n' +
+    'function withVoltageRunSourceReference(run: ElectricalForm["voltageRuns"][number], sourceReference: string) {\n' +
+    '  return {\n' +
+    '    ...run,\n' +
+    '    nominalVoltageV: { ...run.nominalVoltageV, sourceReference },\n' +
+    '    loadCurrentA: { ...run.loadCurrentA, sourceReference },\n' +
+    '    routeLengthM: { ...run.routeLengthM, sourceReference },\n' +
+    '    cableMvPerAmpM: { ...run.cableMvPerAmpM, sourceReference },\n' +
+    '    maxDropPercent: { ...run.maxDropPercent, sourceReference },\n' +
+    '  };\n' +
+    '}\n' +
+    '\n' +
+    'function scheduleCurrentSuggestion(\n' +
+    '  run: ElectricalForm["voltageRuns"][number],\n' +
+    '  loads: ElectricalForm["loads"],\n' +
+    '): { estimate: ReturnType<typeof estimateElectricalLoadCurrent> | null; message: string; loadSourceReference: string } {\n' +
+    '  const circuitId = run.circuitId.trim();\n' +
+    '  if (circuitId === "") return { estimate: null, message: "Enter the circuit id to look up its scheduled load.", loadSourceReference: "" };\n' +
+    '  const matches = loads.filter((load) => load.circuitId.trim() === circuitId && ![\n' +
+    '    load.circuitId, load.boardId, load.connectedKw.value,\n' +
+    '  ].every((value) => value.trim() === ""));\n' +
+    '  if (matches.length === 0) return { estimate: null, message: `No load schedule row is listed for ${circuitId}.`, loadSourceReference: "" };\n' +
+    '  if (matches.length > 1) return { estimate: null, message: `More than one load schedule row is listed for ${circuitId}; one starting current cannot be calculated.`, loadSourceReference: "" };\n' +
+    '  const load = matches[0];\n' +
+    '  const numeric = (operand: OperandForm, label: string) => {\n' +
+    '    const raw = operand.value.trim();\n' +
+    '    if (!/^(?:\\d+(?:\\.\\d*)?|\\.\\d+)$/.test(raw) || !(Number(raw) > 0) || !Number.isFinite(Number(raw))) throw Error(`Enter a positive ${label}.`);\n' +
+    '    const sourceReference = operand.sourceReference.trim();\n' +
+    '    if (sourceReference === "") throw Error(`Enter the source reference for ${label}.`);\n' +
+    '    return { value: Number(raw), sourceReference };\n' +
+    '  };\n' +
+    '  try {\n' +
+    '    const estimate = estimateElectricalLoadCurrent({\n' +
+    '      connectedKw: numeric(load.connectedKw, "scheduled load"),\n' +
+    '      nominalVoltageV: numeric(run.nominalVoltageV, "run voltage"),\n' +
+    '      phase: load.phase,\n' +
+    '      powerFactor: numeric(run.powerFactor, "power factor"),\n' +
+    '    });\n' +
+    '    return { estimate, message: "", loadSourceReference: load.connectedKw.sourceReference.trim() };\n' +
+    '  } catch (failure) {\n' +
+    '    return { estimate: null, message: failure instanceof Error ? failure.message : "The schedule current could not be calculated.", loadSourceReference: load.connectedKw.sourceReference.trim() };\n' +
+    '  }\n' +
+    '}\n' +
+    '\n' +
+    'export function ElectricalDraftPanel({ value, onChange, disabled, projectId = "", projectName = "Untitled project", draftRevision = 0, draftPending = false, planRoutes }: IndustryDraftPanelProps<ElectricalForm>) {\n' +
+    '  const prefix = useId();\n' +
+    '  const circuitRenameDraftRef = useRef<{ index: number; value: string } | null>(null);\n' +
+    '  const [circuitRenameDraft, setCircuitRenameDraft] = useState<{ index: number; value: string } | null>(null);\n' +
+    '  const [circuitRenameMessage, setCircuitRenameMessage] = useState<{ index: number; message: string } | null>(null);\n' +
+    '  const [circuitEntryDraft, setCircuitEntryDraft] = useState<ElectricalCircuitEntryDraft | null>(null);\n' +
+    '  const [circuitEntryError, setCircuitEntryError] = useState<string | null>(null);\n' +
+    '  const [circuitEntryIdDraft, setCircuitEntryIdDraft] = useState<{ key: string; value: string } | null>(null);\n' +
+    '  const circuitRenameErrorRef = useRef<HTMLParagraphElement | null>(null);\n' +
+    '  const calculationNoticeRef = useRef<HTMLParagraphElement | null>(null);\n' +
+    '  const voltageDropNoticeRef = useRef<HTMLParagraphElement | null>(null);\n' +
+    '  const [calculationNotice, setCalculationNotice] = useState<string | null>(null);\n' +
+    '  const [voltageDropNotice, setVoltageDropNotice] = useState<string | n'... 119614 more characters,
+  expected: 'import { useEffect, useId, useMemo, useRef, useState } from "react";\n' +
+    'import type { IndustryDraftPanelProps } from "../draftPanel";\n' +
+    'import { ELECTRICAL_SCOPE_RULE } from "./electricalPolicy.ts";\n' +
+    'import { electricalCircuitRenameError, renameElectricalCircuit } from "./electricalCircuitRename.ts";\n' +
+    'import { ElectricalDraftResult } from "./ElectricalDraftResult.tsx";\n' +
+    'import { ElectricalSummaryExport } from "./ElectricalSummaryExport.tsx";\n' +
+    'import { buildElectricalSummary, localElectricalSummaryDate } from "./electricalSummary.ts";\n' +
+    'import { TestResultImportBox } from "./TestResultImportBox.tsx";\n' +
+    'import { LoadScheduleImportBox } from "./LoadScheduleImportBox.tsx";\n' +
+    'import { CsvImportBox } from "./CsvImportBox.tsx";\n' +
+    'import { CableSizingSection } from "./CableSizingSection.tsx";\n' +
+    'import { MAX_MENTION_IMPORT_CHARS, MENTION_IMPORT_COLUMNS, parseMentionCsv } from "./mentionImport.ts";\n' +
+    'import { CONTAINMENT_IMPORT_COLUMNS, MAX_CONTAINMENT_IMPORT_CHARS, OPTIONAL_CONTAINMENT_IMPORT_COLUMNS, parseContainmentCsv } from "./containmentImport.ts";\n' +
+    'import { BOARD_IMPORT_COLUMNS, MAX_BOARD_IMPORT_CHARS, parseBoardCsv } from "./boardImport.ts";\n' +
+    'import { CONTROLS_IO_IMPORT_COLUMNS, MAX_CONTROLS_IO_IMPORT_CHARS, parseControlsIoCsv } from "./controlsIoImport.ts";\n' +
+    'import { estimateElectricalLoadCurrent } from "./loadSchedule.ts";\n' +
+    'import { containmentPlanRouteBindingFromSource, containmentPlanRouteIssue } from "./containmentRoute.ts";\n' +
+    'import {\n' +
+    '  addElectricalCircuitEntry,\n' +
+    '  addElectricalCircuitVoltageRun,\n' +
+    '  buildElectricalCircuitEntryRows,\n' +
+    '  countUnlabelledElectricalCircuitEntries,\n' +
+    '  renameElectricalCircuitEntry,\n' +
+    '  updateElectricalCircuitEntry,\n' +
+    '  type ElectricalCircuitEntryDraft,\n' +
+    '} from "./electricalCircuitEntry.ts";\n' +
+    'import {\n' +
+    '  createEmptyElectricalAssignment,\n' +
+    '  createEmptyElectricalContainmentRoute,\n' +
+    '  createEmptyElectricalContainmentClearance,\n' +
+    '  createEmptyElectricalContainmentCable,\n' +
+    '  createEmptyElectricalIdentityCircuit,\n' +
+    '  createEmptyElectricalIdentityDocument,\n' +
+    '  createEmptyElectricalIdentityReference,\n' +
+    '  createEmptyElectricalControlsIoEntry,\n' +
+    '  createEmptyElectricalContainmentSegment,\n' +
+    '  createEmptyElectricalBoard,\n' +
+    '  createEmptyElectricalFixtureType,\n' +
+    '  createEmptyElectricalLightingFixtureTable,\n' +
+    '  createEmptyElectricalBond,\n' +
+    '  createEmptyElectricalEarthingCircuit,\n' +
+    '  createEmptyElectricalEarthingTestPoint,\n' +
+    '  createEmptyElectricalElectrode,\n' +
+    '  createEmptyElectricalBattery,\n' +
+    '  createEmptyElectricalCharger,\n' +
+    '  createEmptyElectricalInverter,\n' +
+    '  createEmptyElectricalProtectionCircuit,\n' +
+    '  createEmptyElectricalProtectionCurvePoint,\n' +
+    '  createEmptyElectricalProtectionCurveTable,\n' +
+    '  createEmptyElectricalProtectionDeviceCurve,\n' +
+    '  createEmptyElectricalString,\n' +
+    '  createEmptyElectricalTestInstrument,\n' +
+    '  createEmptyElectricalTestRequirement,\n' +
+    '  createEmptyElectricalTestResult,\n' +
+    '  createEmptyElectricalProtectionDevice,\n' +
+    '  createEmptyElectricalRoom,\n' +
+    '  createEmptyElectricalLoad,\n' +
+    '  createEmptyElectricalVoltageRun,\n' +
+    '  evaluateElectricalForm,\n' +
+    '  evaluateVoltageDropSection,\n' +
+    '  protectionCurveTableIsStale,\n' +
+    '  snapshotProtectionCurveTable,\n' +
+    '  type ElectricalForm,\n' +
+    '  type ElectricalProtectionCurveTableForm,\n' +
+    '  type ElectricalFormResult,\n' +
+    '} from "./electricalForm.ts";\n' +
+    '\n' +
+    'type OperandForm = { value: string; sourceReference: string };\n' +
+    'const CIRCUIT_PHASE_OPTIONS = ["not stated", "L1", "L2", "L3", "3-phase"] as const;\n' +
+    'const WAY_PHASE_OPTIONS = ["not stated", "L1", "L2", "L3"] as const;\n' +
+    '\n' +
+    'function emptyElectricalFormResult(): ElectricalFormResult {\n' +
+    '  return {\n' +
+    '    voltageDrop: null,\n' +
+    '    loadSchedule: null,\n' +
+    '    boardSchedule: null,\n' +
+    '    controlsIo: null,\n' +
+    '    lighting: null,\n' +
+    '    protection: null,\n' +
+    '    earthing: null,\n' +
+    '    testHandover: null,\n' +
+    '    energySystem: null,\n' +
+    '    containment: null,\n' +
+    '    circuitBoardJoin: null,\n' +
+    '    circuitIdentity: null,\n' +
+    '    singleLineDiagram: null,\n' +
+    '  };\n' +
+    '}\n' +
+    '\n' +
+    'function hasOtherElectricalResults(result: ElectricalFormResult | null): boolean {\n' +
+    '  return Boolean(result && (\n' +
+    '    result.loadSchedule || result.boardSchedule || result.controlsIo || result.lighting || result.protection || result.earthing ||\n' +
+    '    result.testHandover || result.energySystem || result.containment || result.circuitBoardJoin ||\n' +
+    '    result.circuitIdentity || result.singleLineDiagram\n' +
+    '  ));\n' +
+    '}\n' +
+    '\n' +
+    'function voltageRunHasInput(run: ElectricalForm["voltageRuns"][number]): boolean {\n' +
+    '  return [\n' +
+    '    run.circuitId,\n' +
+    '    run.nominalVoltageV.value, run.nominalVoltageV.sourceReference,\n' +
+    '    run.loadCurrentA.value, run.loadCurrentA.sourceReference,\n' +
+    '    run.routeLengthM.value, run.routeLengthM.sourceReference,\n' +
+    '    run.cableMvPerAmpM.value, run.cableMvPerAmpM.sourceReference,\n' +
+    '    run.maxDropPercent.value, run.maxDropPercent.sourceReference,\n' +
+    '    run.powerFactor?.value ?? "", run.powerFactor?.sourceReference ?? "",\n' +
+    '  ].some((entry) => entry.trim() !== "");\n' +
+    '}\n' +
+    '\n' +
+    'function voltageRunSourceReference(run: ElectricalForm["voltageRuns"][number]): string {\n' +
+    '  const references = [\n' +
+    '    run.nominalVoltageV.sourceReference,\n' +
+    '    run.loadCurrentA.sourceReference,\n' +
+    '    run.routeLengthM.sourceReference,\n' +
+    '    run.cableMvPerAmpM.sourceReference,\n' +
+    '    run.maxDropPercent.sourceReference,\n' +
+    '  ];\n' +
+    '  return references.every((reference) => reference === references[0]) ? references[0] : "";\n' +
+    '}\n' +
+    '\n' +
+    'function withVoltageRunSourceReference(run: ElectricalForm["voltageRuns"][number], sourceReference: string) {\n' +
+    '  return {\n' +
+    '    ...run,\n' +
+    '    nominalVoltageV: { ...run.nominalVoltageV, sourceReference },\n' +
+    '    loadCurrentA: { ...run.loadCurrentA, sourceReference },\n' +
+    '    routeLengthM: { ...run.routeLengthM, sourceReference },\n' +
+    '    cableMvPerAmpM: { ...run.cableMvPerAmpM, sourceReference },\n' +
+    '    maxDropPercent: { ...run.maxDropPercent, sourceReference },\n' +
+    '  };\n' +
+    '}\n' +
+    '\n' +
+    'function scheduleCurrentSuggestion(\n' +
+    '  run: ElectricalForm["voltageRuns"][number],\n' +
+    '  loads: ElectricalForm["loads"],\n' +
+    '): { estimate: ReturnType<typeof estimateElectricalLoadCurrent> | null; message: string; loadSourceReference: string } {\n' +
+    '  const circuitId = run.circuitId.trim();\n' +
+    '  if (circuitId === "") return { estimate: null, message: "Enter the circuit id to look up its scheduled load.", loadSourceReference: "" };\n' +
+    '  const matches = loads.filter((load) => load.circuitId.trim() === circuitId && ![\n' +
+    '    load.circuitId, load.boardId, load.connectedKw.value,\n' +
+    '  ].every((value) => value.trim() === ""));\n' +
+    '  if (matches.length === 0) return { estimate: null, message: `No load schedule row is listed for ${circuitId}.`, loadSourceReference: "" };\n' +
+    '  if (matches.length > 1) return { estimate: null, message: `More than one load schedule row is listed for ${circuitId}; one starting current cannot be calculated.`, loadSourceReference: "" };\n' +
+    '  const load = matches[0];\n' +
+    '  const numeric = (operand: OperandForm, label: string) => {\n' +
+    '    const raw = operand.value.trim();\n' +
+    '    if (!/^(?:\\d+(?:\\.\\d*)?|\\.\\d+)$/.test(raw) || !(Number(raw) > 0) || !Number.isFinite(Number(raw))) throw Error(`Enter a positive ${label}.`);\n' +
+    '    const sourceReference = operand.sourceReference.trim();\n' +
+    '    if (sourceReference === "") throw Error(`Enter the source reference for ${label}.`);\n' +
+    '    return { value: Number(raw), sourceReference };\n' +
+    '  };\n' +
+    '  try {\n' +
+    '    const estimate = estimateElectricalLoadCurrent({\n' +
+    '      connectedKw: numeric(load.connectedKw, "scheduled load"),\n' +
+    '      nominalVoltageV: numeric(run.nominalVoltageV, "run voltage"),\n' +
+    '      phase: load.phase,\n' +
+    '      powerFactor: numeric(run.powerFactor, "power factor"),\n' +
+    '    });\n' +
+    '    return { estimate, message: "", loadSourceReference: load.connectedKw.sourceReference.trim() };\n' +
+    '  } catch (failure) {\n' +
+    '    return { estimate: null, message: failure instanceof Error ? failure.message : "The schedule current could not be calculated.", loadSourceReference: load.connectedKw.sourceReference.trim() };\n' +
+    '  }\n' +
+    '}\n' +
+    '\n' +
+    'export function ElectricalDraftPanel({ value, onChange, disabled, projectId = "", projectName = "Untitled project", draftRevision = 0, draftPending = false, planRoutes }: IndustryDraftPanelProps<ElectricalForm>) {\n' +
+    '  const prefix = useId();\n' +
+    '  const circuitRenameDraftRef = useRef<{ index: number; value: string } | null>(null);\n' +
+    '  const [circuitRenameDraft, setCircuitRenameDraft] = useState<{ index: number; value: string } | null>(null);\n' +
+    '  const [circuitRenameMessage, setCircuitRenameMessage] = useState<{ index: number; message: string } | null>(null);\n' +
+    '  const [circuitEntryDraft, setCircuitEntryDraft] = useState<ElectricalCircuitEntryDraft | null>(null);\n' +
+    '  const [circuitEntryError, setCircuitEntryError] = useState<string | null>(null);\n' +
+    '  const [circuitEntryIdDraft, setCircuitEntryIdDraft] = useState<{ key: string; value: string } | null>(null);\n' +
+    '  const circuitRenameErrorRef = useRef<HTMLParagraphElement | null>(null);\n' +
+    '  const calculationNoticeRef = useRef<HTMLParagraphElement | null>(null);\n' +
+    '  const voltageDropNoticeRef = useRef<HTMLParagraphElement | null>(null);\n' +
+    '  const [calculationNotice, setCalculationNotice] = useState<string | null>(null);\n' +
+    '  const [voltageDropNotice, setVoltageDropNotice] = useState<string | null>(null);\n' +
+    '  const [containmentNotice, setContainmentNotice] = useState<string | null>(null);\n' +
+    '  const [selectedPlanRouteId, setSelectedPlanRouteId] = useState("");\n' +
+    '  const [lastCompleteResult, setLastCompleteResult] = useState<ElectricalFormResult | null>(() => value.calculated ? evaluateElectricalForm(value, planRoutes).result : null);\n' +
+    '  const [otherSectionsArePrevious, setOtherSectionsArePrevious] = useState(false);\n' +
+    '  const evaluation = useMemo(() => value.calculated ? evaluateElectricalForm(value, planRoutes) : null, [value, planRoutes]);\n' +
+    '  const stalePlanRoute = useMemo(() => value.containmentRoutes.find((route) => route.planBinding && containmentPlanRouteIssue(route.planBinding, planRoutes)), [value.containmentRoutes, planRoutes]);\n' +
+    '  const circuitEntryRows = useMemo(() => buildElectricalCircuitEntryRows(value), [value]);\n' +
+    '  const unlabelledCircuitEntryCount = useMemo(() => countUnlabelledElectricalCircuitEntries(value), [value]);\n' +
+    '  const resultToShow = stalePlanRoute ? null : evaluation?.result ?? lastCompleteResult;\n' +
+    '  const protectionCurveStale = protectionCurveTableIsStale(value.protectionCurveTable, value.protectionCurveLastUsed);\n' +
+    '  co'... 94643 more characters,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

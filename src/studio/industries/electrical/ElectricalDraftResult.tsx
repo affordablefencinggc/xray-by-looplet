@@ -133,16 +133,43 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
     </div>}
     {result.lighting && <div data-electrical-section="lighting">
       <h3>Lighting</h3>
-      {result.lighting.fixtureTable ? <p className="industry-note" data-electrical-lighting-fixture-table>Supplied fixture table {result.lighting.fixtureTable.tableId}, revision {result.lighting.fixtureTable.revision} ({result.lighting.fixtureTable.fixtureTypeCount} fixture types; source: {result.lighting.fixtureTable.sourceReference}). The averages use the entered fixture values; no measured illuminance or reference case was checked.</p> : <p className="industry-note" data-electrical-lighting-fixture-table>No supplied fixture table revision is attached to this result; fixture data were entered manually.</p>}
-      <div className="industry-table-wrap"><table>
-        <caption>Average lux for each room against the target you entered</caption>
-        <thead><tr><th>Room</th><th>Average (lux)</th><th>Your target (lux)</th><th>Meets your target</th></tr></thead>
-        <tbody>{result.lighting.rooms.map((room) => <tr key={room.roomId}>
-          <td>{room.roomId}</td><td>{room.averageLux === null ? "Unknown" : Number(room.averageLux.toFixed(1))}</td>
-          <td>{room.targetLux}</td><td>{room.meetsTarget === null ? "Unknown" : room.meetsTarget ? "Yes" : "No"}</td>
-        </tr>)}</tbody>
-      </table></div>
-      <p className="industry-note">{result.lighting.formula.charAt(0).toUpperCase() + result.lighting.formula.slice(1)}. An average over the room, not a layout: it says nothing about evenness or glare. Not included: {result.lighting.exclusions.join(", ")}.</p>
+      {result.lighting.fixtureTable ? <p className="industry-note" data-electrical-lighting-fixture-table>Supplied fixture table {result.lighting.fixtureTable.tableId}, revision {result.lighting.fixtureTable.revision} ({result.lighting.fixtureTable.fixtureTypeCount} fixture types; source: {result.lighting.fixtureTable.sourceReference}). Any measured average and tolerance below were supplied by the user; this calculation does not take or calibrate a measurement.</p> : <p className="industry-note" data-electrical-lighting-fixture-table>No supplied fixture table revision is attached to this result; fixture data were entered manually.</p>}
+      {result.lighting.fixtureTypes.length > 0 && <div className="electrical-schedule-cards" data-electrical-lighting-fixture-types role="region" aria-label="Supplied lighting fixture types and source references" tabIndex={0}>
+        <p className="industry-note">Supplied fixture types and source references</p>
+        {result.lighting.fixtureTypes.map((fixture, index) => <article className="electrical-schedule-card" key={fixture.fixtureTypeId + "-" + index}>
+          <h4>{fixture.fixtureTypeId}</h4>
+          <dl>
+            <div><dt>Light output</dt><dd>{fixture.luminousFluxLm} lumens</dd></div>
+            <div><dt>Source</dt><dd>{fixture.sourceReference}</dd></div>
+          </dl>
+        </article>)}
+      </div>}
+      <div className="electrical-schedule-cards" data-electrical-lighting-room-results role="region" aria-label="Lighting room averages and supplied reference comparisons" tabIndex={0}>
+        <p className="industry-note">Average lux for each room against your target and any supplied reference</p>
+        {result.lighting.rooms.map((room) => {
+          const reference = room.referenceComparison;
+          const difference = reference === null || reference.differenceLux === null
+            ? "Unknown"
+            : Number(reference.differenceLux.toFixed(1)) + " lux";
+          const comparison = reference === null
+            ? "Not supplied"
+            : reference.withinTolerance === null
+              ? "Cannot compare: the calculated average is unknown."
+              : (reference.withinTolerance ? "Within" : "Outside") + " supplied tolerance; difference " + difference + ".";
+          return <article className="electrical-schedule-card" data-electrical-lighting-room-row key={room.roomId}>
+            <h4>{room.roomId}</h4>
+            <dl>
+              <div><dt>Calculated average</dt><dd>{room.averageLux === null ? "Unknown" : Number(room.averageLux.toFixed(1)) + " lux"}</dd></div>
+              <div><dt>Your target</dt><dd>{room.targetLux} lux</dd></div>
+              <div><dt>Meets your target</dt><dd>{room.meetsTarget === null ? "Unknown" : room.meetsTarget ? "Yes" : "No"}</dd></div>
+              <div><dt>Supplied measured average</dt><dd>{reference ? reference.measuredAverageLux + " lux — " + reference.measuredSourceReference : "Not supplied"}</dd></div>
+              <div><dt>Supplied tolerance</dt><dd>{reference ? reference.toleranceLux + " lux — " + reference.toleranceSourceReference : "Not supplied"}</dd></div>
+              <div><dt>Reference comparison</dt><dd>{comparison}</dd></div>
+            </dl>
+          </article>;
+        })}
+      </div>
+      <p className="industry-note">{result.lighting.formula.charAt(0).toUpperCase() + result.lighting.formula.slice(1)}. The comparison uses the supplied tolerance inclusively. This is an average over the room, not a layout: it says nothing about evenness or glare. Not included: {result.lighting.exclusions.join(", ")}.</p>
       {issueList(result.lighting.issues)}
     </div>}
 
@@ -157,15 +184,27 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
 
     {result.earthing && <div data-electrical-section="earthing">
       <h3>Earthing and bonding</h3>
-      <p className="industry-note">{result.earthing.consistent ? "Every conductor size, electrode resistance and bond you listed agrees with the limits and lists you entered." : "These figures do not agree with the limits and lists you entered:"}</p>
+      <p className="industry-note">{result.earthing.consistent ? "Every supplied conductor size, electrode resistance and bond list agrees with the limits entered; each criteria link points to a document you report as reviewed." : "Review these supplied figures or criteria links:"}</p>
       {issueList(result.earthing.issues)}
+      {result.earthing.criteriaDocuments.length > 0 && <div data-electrical-earthing-criteria-documents>
+        <h4>Design criteria documents ({result.earthing.criteriaDocuments.length})</h4>
+        <ul>{result.earthing.criteriaDocuments.map((document, index) => <li key={`${document.documentId}-${index}`}>
+          {document.documentId}, revision {document.revision}: {document.title} (source: {document.sourceReference}); review status {document.reviewStatus === "reviewed" ? "reported reviewed" : "not reviewed"}{document.reviewerReference ? `; reviewer reference ${document.reviewerReference}` : ""}{document.reviewedOn ? `; date ${document.reviewedOn}` : ""}.
+        </li>)}</ul>
+      </div>}
+      {result.earthing.criteriaLinks.length > 0 && <div data-electrical-earthing-criteria-links>
+        <h4>Criteria links ({result.earthing.criteriaLinks.length})</h4>
+        <ul>{result.earthing.criteriaLinks.map((link, index) => <li key={`${link.targetKind}-${link.targetId}-${index}`}>
+          {link.targetKind === "conductor" ? `Conductor minimum for circuit ${link.targetId}${link.relatedId ? ` (${link.relatedId})` : ""}` : link.targetKind === "electrode" ? `Limit for electrode ${link.targetId}` : `Test point ${link.targetId}${link.relatedId ? ` on conductor ${link.relatedId}` : ""}`}: {link.documentId ? `${link.documentId}, revision ${link.revision || "not stated"}${link.title ? `, ${link.title}` : ""}${link.sourceReference ? ` (source: ${link.sourceReference})` : ""}; review status ${link.reviewStatus === "reviewed" ? "reported reviewed" : "not reviewed"}` : "no criteria document linked"}.
+        </li>)}</ul>
+      </div>}
       {result.earthing.testPoints.length > 0 && <div data-electrical-earthing-test-points>
         <h4>Recorded test-point criteria ({result.earthing.testPointCount})</h4>
         <ul>{result.earthing.testPoints.map((point, index) => <li key={`${point.testPointId}-${index}`}>
           {point.testPointId} at {point.location}: linked conductor {point.conductorId}; expected {point.expectedValue.value} {point.unit} (source: {point.expectedValue.sourceReference}).
         </li>)}</ul>
       </div>}
-      <p className="industry-note">This compares your figures with the limits you entered. Test-point entries are supplied criteria only; no measured result is recorded or judged. It selects no conductor and designs no earthing or lightning protection. Not included: {result.earthing.exclusions.join(", ")}.</p>
+      <p className="industry-note">Review status and source references are user-entered. X-Ray does not read the linked documents or verify reviewer identity, document contents or the review. Test-point entries are supplied criteria only; no measured result is recorded or judged. It selects no conductor and designs no earthing or lightning protection. Not included: {result.earthing.exclusions.join(", ")}.</p>
     </div>}
 
     {result.testHandover && <div data-electrical-section="test-handover">
@@ -363,10 +402,19 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
     {result.circuitIdentity && <div data-electrical-section="circuit-identity">
       <h3>Circuit identity across drawings and schedules</h3>
       {result.circuitIdentity.comparisonAvailable ? <>
-        <p>{result.circuitIdentity.circuitCount} circuits in the list. {result.circuitIdentity.consistent ? "Every drawing and schedule agrees with the list." : "The drawings, schedules and circuit list do not all agree."}</p>
-        {issueList(result.circuitIdentity.issues)}
+        <p>{result.circuitIdentity.circuitCount} circuits in the list. {result.circuitIdentity.consistent ? "No disagreement was found in the supplied drawing and schedule records." : "The supplied drawing, schedule and circuit-list records do not all agree."}</p>
       </> : <p>No drawings or schedules are listed, so there is nothing to compare the circuits with.</p>}
-      <p className="industry-note">Circuit names are matched exactly as typed, so C1 and c1 are different circuits and are reported, not merged. This finds disagreement between your records; it cannot say a circuit is correct.</p>
+      {result.circuitIdentity.aliasMappings.length > 0 && <div data-electrical-alias-results>
+        <p className="industry-scroll-hint" id="electrical-alias-scroll-hint">If a column is cut off, focus this table and press the left or right arrow key, or scroll sideways, to read every mapping and its source.</p>
+        <div className="industry-table-wrap electrical-result-table-wrap" role="region" aria-label="Supplied circuit alias mappings" aria-describedby="electrical-alias-scroll-hint" tabIndex={0}>
+          <table><caption>Supplied circuit id aliases</caption><thead><tr><th>Document</th><th>Alias id</th><th>Listed circuit id</th><th>Alias source</th></tr></thead>
+            <tbody>{result.circuitIdentity.aliasMappings.map((alias, index) => <tr key={`${alias.documentId}-${alias.aliasId}-${index}`}><td>{alias.documentId}</td><td>{alias.aliasId}</td><td>{alias.circuitId}</td><td>{alias.sourceReference}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <p className="industry-note">These document-specific mappings are user supplied. The drawing and schedule mentions stay as entered.</p>
+      </div>}
+      {issueList(result.circuitIdentity.issues)}
+      <p className="industry-note">Listed circuit ids and aliases are matched exactly as typed; C1 and c1 are different ids unless you enter a document-specific alias. This compares supplied records only and cannot say a circuit is correct.</p>
     </div>}
 
     {!result.voltageDrop && !result.loadSchedule && !result.boardSchedule && !result.controlsIo && !result.instrumentationLoop && !result.telecom && !result.security && !result.lighting && !result.protection && !result.earthing && !result.testHandover && !result.energySystem && !result.containment && !result.circuitBoardJoin && !result.circuitIdentity && !result.singleLineDiagram && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate electrical draft.</p>}

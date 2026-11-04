@@ -77,6 +77,9 @@ export function electricalCircuitRenameError(form: ElectricalForm, registryIndex
   if (form.identityCircuits.some((row, index) => index !== registryIndex && normalizedCircuitId(row.circuitId) === nextKey)) {
     return duplicateCircuitMessage(next, "exists in the circuit list");
   }
+  if (form.identityAliases.some(alias => normalizedCircuitId(alias.aliasId) === nextKey)) {
+    return `Circuit id ${next} is already used as an alias. Remove or rename the alias before using this id for a listed circuit.`;
+  }
   if (oldKey === nextKey) return null;
   const recoveryAdoption = canRecoverByAdoptingScheduleId(form, registryIndex, oldKey, nextKey);
   if (oldKey !== "" && locallyReferencedCircuitIds(form).includes(nextKey) && !recoveryAdoption) {
@@ -101,7 +104,8 @@ export function renameElectricalCircuit(form: ElectricalForm, registryIndex: num
   if (oldId === next) return form;
   const recoveryAdoption = canRecoverByAdoptingScheduleId(form, registryIndex, oldKey, normalizedCircuitId(next));
   const updatedRegistry = form.identityCircuits.map((row, index) => index === registryIndex ? { ...row, circuitId: next } : row);
-  const base = { ...form, identityCircuits: updatedRegistry, calculated: false };
+  const updatedAliases = oldKey === "" ? form.identityAliases : form.identityAliases.map(alias => normalizedCircuitId(alias.circuitId) === oldKey ? { ...alias, circuitId: next } : alias);
+  const base = { ...form, identityCircuits: updatedRegistry, identityAliases: updatedAliases, calculated: false };
   if (oldKey === "" || recoveryAdoption) return base;
   const replaceId = <T extends { circuitId: string }>(rows: T[]): T[] => rows.map(row => normalizedCircuitId(row.circuitId) === oldKey ? { ...row, circuitId: next } : row);
   const routes = form.containmentRoutes.map(route => ({

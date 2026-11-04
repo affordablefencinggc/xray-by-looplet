@@ -1,0 +1,109 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "review_purpose": "Fresh content review of N-01 after wave 38 integration and current browser and gate evidence. This is not owner approval or a register update.",
+    "branch": "feature/electrical-n01-alias-model",
+    "tested_code_tip": "5e5be58b449645ceb9cb6488c67109bf4679e9b6",
+    "implementation_pin": "00bb53ac65667738f2f238d311d05e4722540506",
+    "integration_wave38": "229803f96b7d321bab62c35e58cc744b872773e9",
+    "prior_delivery_tip": "b1ef2bb23b312c6ce665dff4cf820625b2360c8f",
+    "proposed_content": {
+      "proof_report": "# N-01 current-integration reproof, wave 38\n\n## Scope and status\n\nThis is a proof-only refresh on `feature/electrical-n01-alias-model`. N-01 remains partial and unchecked. No register, coverage, test-manifest or N-01 source/test file changed in this reproof.\n\nThe branch merged integration `229803f96b7d321bab62c35e58cc744b872773e9` at `5e5be58b449645ceb9cb6488c67109bf4679e9b6`. The N-01 implementation pin remains `00bb53ac65667738f2f238d311d05e4722540506`. The N-01 source and test paths are unchanged from the prior delivery tip `b1ef2bb23b312c6ce665dff4cf820625b2360c8f` through the wave 38 merge. The browser result pins `circuitRegistry.ts` SHA-256 after restoration: `495e365a0b67d5bfe3d8b61f8d994392829157bf46433ea7fcc70dafdbe6d8a9`.\n\n## Tests\n\nThe original tests-first and deliberate-fix-break red evidence remains in `proof/growth/2026-10-30-electrical-n01-alias-model/h0/`. In particular, `alias-tests-red.log` shows the unsupported alias behavior before implementation and `alias-fix-break-red.log` shows the alias assertion fail when the fix is removed. Current focused suites pass 98/98 on the merged tree; log: `h0/n01-focused-tests.log`.\n\nThe full source runner passes 5,792 of 5,793 tests across 15 batches; one test is skipped and none fail. The test manifest was not changed.\n\n## Browser proof\n\nThe copied Playwright harness is `h1/browser/n01-alias-proof.mjs`. It is pinned to the merged tip above and writes outputs only under this proof package. It uses real clicks, text entry, keyboard focus, save/reload and a synthetic worksheet. The expected-red run temporarily replaced the resolver with direct id matching, then restored the source file byte-for-byte before the green run.\n\n| Direct view | Green | Expected red |\n|---|---:|---:|\n| Desktop 1280x800 | 9/9 checks | 9/9 checks |\n| Tablet 834x1112 | 9/9 checks | 9/9 checks |\n\nThere were zero browser errors and zero failed HTTP requests. All 16 captures in `h1/browser/expected-red/` and `h1/browser/green/` were opened and inspected.\n\nThe injected Multi-View Audit frames show the same worksheet alongside the desktop page:\n\n- Phone 390x844: the alias table and all four columns are visible, with zero table overflow. The surrounding workspace header has a 10 px horizontal excess (`bodyWidth` 400, viewport 390); this is outside the alias table.\n- Tablet 820x1180: the alias table fits with zero table overflow and the document has zero horizontal overflow.\n\nThe MVA frames were look-only. They show the feature UI and the synthetic result; no save or other write action was used inside either frame. Direct desktop/tablet journeys performed the worksheet save and reload.\n\nExpected-red and green outputs are in `h1/browser/expected-red/results.json` and `h1/browser/green/results.json`; command logs are `expected-red-run-wave38.log` and `green-run-wave38.log`.\n\n## Hand check\n\nRegistry: `{C1, C2}`. Drawing E-101: `{OLD-C1, C2}`, with the supplied document alias `OLD-C1 -> C1`. Schedule S-01: `{C1, C2}`. Applying the entered alias gives E-101 `{C1, C2}`; both supplied documents contain two unique listed circuits and agree. With resolution deliberately disabled, E-101 retains unknown `OLD-C1` and reports canonical `C1` missing from that drawing. These are synthetic records; no drawing file was opened.\n\n## Gates and expiry\n\n- `node scripts/run-src-tests.mjs`: 5,792 pass, 1 skipped, 0 fail, across 15 batches.\n- Focused N-01 suites: 98/98 pass.\n- `npx tsc --noEmit`: exit 0.\n- `npm run build`: exit 0; database migration skipped because `DATABASE_URL` is unset.\n- Planning and governance suites: 78/78 pass.\n- `node scripts/proof-expiry.mjs`: 20 verified rows current, 0 expired, 0 unpinned. Of 38 partial rows with a pinned proof, 2 are fresh and 36 are stale; these are not ticked verified rows.\n- `node scripts/proof-expiry.mjs --register`: 56 ticked rows outside the `pricing-rows` package are current, 0 expired, 0 missing code commits, 0 missing file lists and 0 unknown code commits. The pricing-rows package is outside this command's reported scope. No ticked row expired.\n\nThe command logs are in `gates/`. No packages were installed. The local Vite server on port 8121 was stopped after proof; the independent main-repo listener on port 8080 was left untouched. Process identity and cleanup details are in `h1/browser/server-process.json`.\n\n## Limits and review\n\nAliases and source notes are user-entered. This does not read or reconcile drawing files, verify installed wiring, apply a standard, or provide electrical engineering sign-off. No safety, compliance, production, native or hardware claim is made. The chief owns the register and re-gates and merges the delivery. Jev is a content reviewer only; the register remains `Jev review pending` unless Daniel says a model review receipt counts. The fresh content receipt is retained at `review/jev-n01-wave38-content-receipt-r1.json`.",
+      "delivery_note_wave38_section": "## Wave 38 current-integration reproof (proof only)\n\nN-01 remains partial and unchecked. Integration `229803f96b7d321bab62c35e58cc744b872773e9` was merged at `5e5be58b449645ceb9cb6488c67109bf4679e9b6`. The N-01 implementation pin remains `00bb53ac65667738f2f238d311d05e4722540506`; no N-01 source or test path changed from the prior delivered tip `b1ef2bb23b312c6ce665dff4cf820625b2360c8f` to the merge tip. The complete current reproof record is `proof/growth/2026-10-31-electrical-n01-wave38-reproof/h1/README.md`.\n\nFocused N-01 suites: 98/98. Full source tests: 5,792 pass, 1 skipped, 0 fail across 15 batches. Exact `npx tsc --noEmit`: exit 0. `npm run build`: exit 0; database migration skipped because `DATABASE_URL` is unset. Planning/governance: 78/78. Green and expected-red headless browser runs: 9/9 checks per run at 1280x800 and 834x1112; all 16 captures were opened. Browser errors and HTTP failures: 0. MVA phone 390x844 and tablet 820x1180 frames show the alias table with 0 table overflow; the surrounding phone workspace header has 10 px overflow. Manual count: registry, resolved drawing and schedule each contain two unique circuits.\n\nExpiry: `node scripts/proof-expiry.mjs` reports 20 verified current, 0 expired or unpinned; among 38 pinned partial rows, 2 are fresh and 36 stale. `node scripts/proof-expiry.mjs --register` reports 56 ticked rows outside `pricing-rows` current and 0 expired; no ticked row expired. No package or chief-owned register, coverage or test-manifest change was made. The register remains Jev review pending. Fresh content receipt: `proof/growth/2026-10-31-electrical-n01-wave38-reproof/review/jev-n01-wave38-content-receipt-r1.json`.\n\nNo drawing files are read or reconciled, aliases are user-entered, and no qualified electrical review is supplied. No safety, compliance, production, native or hardware claim is made. The chief re-gates and merges.\r\n"
+    },
+    "hand_check": "Registry C1,C2; drawing E-101 OLD-C1,C2 with user-entered OLD-C1 -> C1; schedule S-01 C1,C2. Resolve to C1,C2; two unique circuits in each. With resolver disabled, E-101 reports OLD-C1 unknown and C1 missing.",
+    "evidence": [
+      {
+        "path": "proof/growth/2026-10-31-electrical-n01-wave38-reproof/h1/browser/green/results.json",
+        "detail": "Green headless Playwright: PASS, 9/9 checks at desktop 1280x800 and tablet 834x1112; 8 captures; zero browser errors and HTTP failures. MVA phone 390x844 and tablet 820x1180 frames show the alias table and source; table overflow zero. The surrounding phone workspace has bodyWidth 400 on documentWidth 390."
+      },
+      {
+        "path": "proof/growth/2026-10-31-electrical-n01-wave38-reproof/h1/browser/expected-red/results.json",
+        "detail": "Expected-red after temporary direct-id resolver break: intended failure detected and expected-red assertions pass 9/9 at both direct sizes; 8 captures; zero browser errors and HTTP failures. Source was restored to the green SHA before green run."
+      },
+      {
+        "path": "proof/growth/2026-10-31-electrical-n01-wave38-reproof/h0/n01-focused-tests.log",
+        "detail": "Current focused N-01 suites: 98 pass, 0 fail."
+      },
+      {
+        "path": "proof/growth/2026-10-31-electrical-n01-wave38-reproof/gates/source-tests.log",
+        "detail": "Full source runner: 5793 tests across 15 batches; 5792 pass, 1 skipped, 0 fail."
+      },
+      {
+        "path": "proof/growth/2026-10-31-electrical-n01-wave38-reproof/gates/tsc-noEmit.log",
+        "detail": "Exact npx tsc --noEmit; exit 0."
+      },
+      {
+        "path": "proof/growth/2026-10-31-electrical-n01-wave38-reproof/gates/build.log",
+        "detail": "npm run build; exit 0; DATABASE_URL unset and migration skipped."
+      },
+      {
+        "path": "proof/growth/2026-10-31-electrical-n01-wave38-reproof/gates/planning-and-governance-tests.log",
+        "detail": "Planning and governance suites: 78 pass, 0 fail."
+      },
+      {
+        "path": "proof/growth/2026-10-31-electrical-n01-wave38-reproof/gates/proof-expiry.log",
+        "detail": "20 verified rows current, 0 expired or unpinned; 38 partial pinned rows, 2 fresh and 36 stale."
+      },
+      {
+        "path": "proof/growth/2026-10-31-electrical-n01-wave38-reproof/gates/proof-expiry-register.log",
+        "detail": "56 ticked rows outside pricing-rows current, 0 expired or missing proof references. No ticked row expired."
+      },
+      {
+        "path": "proof/growth/2026-10-30-electrical-n01-alias-model/h0/alias-tests-red.log",
+        "detail": "Original tests-first baseline red is retained; alias behavior failed before implementation. N-01 source/test paths are unchanged by wave 38 merge."
+      },
+      {
+        "path": "proof/growth/2026-10-31-electrical-n01-wave38-reproof/h1/browser/expected-red-run-wave38.log",
+        "detail": "Command, tested tip, expected-red result, and before/restored source hashes retained."
+      }
+    ]
+  },
+  "questions": {
+    "accuracy": {
+      "criteria": {
+        "insufficient_evidence": "The evidence does not establish one or more material statements.",
+        "approve": "All material behavior, test, browser, gate, expiry and limitation claims match the evidence.",
+        "revise": "A material statement conflicts with the evidence."
+      },
+      "type": "choice",
+      "instructions": "Does the proposed N-01 content match the refreshed evidence and its limits?"
+    },
+    "requirement_coverage": {
+      "criteria": {
+        "insufficient_evidence": "Coverage is not established by the evidence.",
+        "approve": "Behavior and partial unchecked state are accurately stated.",
+        "revise": "A requested behavior is missing or the row state is overstated."
+      },
+      "type": "choice",
+      "instructions": "Does the content describe document-scoped user aliases, source notes, preserved mentions, findings and canonical rename behavior while keeping N-01 partial and unchecked?"
+    },
+    "actionability": {
+      "criteria": {
+        "insufficient_evidence": "Information needed to act is missing.",
+        "approve": "Branch, tested pin, proof paths and gates are clear.",
+        "revise": "A branch, commit, path or gate is wrong or materially unclear."
+      },
+      "type": "choice",
+      "instructions": "Can the chief re-gate this branch from its tested pin, proof paths and gate results?"
+    },
+    "evidence_match": {
+      "criteria": {
+        "insufficient_evidence": "The stated boundary is not established.",
+        "approve": "Claims stay within the supplied synthetic evidence and stated limitations.",
+        "revise": "A claim exceeds evidence or a material limit is missing."
+      },
+      "type": "choice",
+      "instructions": "Does the content stay within synthetic worksheet evidence and avoid claims of source-drawing interpretation, electrical design, standards, safety, compliance, production, native or hardware behavior?"
+    },
+    "owner_rule": {
+      "criteria": {
+        "insufficient_evidence": "Status handling is unclear.",
+        "approve": "The register stays Jev review pending and no owner approval is implied.",
+        "revise": "Register status changes or owner approval is implied."
+      },
+      "type": "choice",
+      "instructions": "Does the handoff keep the chief-owned register Jev review pending and avoid treating the receipt as owner approval?"
+    }
+  }
+}

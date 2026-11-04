@@ -1,0 +1,137 @@
+{
+  "schema": "xray.electrical.n10-wave31-browser/v1",
+  "mode": "red",
+  "result": "EXPECTED RED: the review parent has no N-10 telecommunications worksheet",
+  "startedAt": "2026-10-30T02:27:09.245Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "branch": "feature/electrical-n10-wave29-reproof",
+    "testedIntegrationPin": "2afdefae51ec4ae9968b7d6c44fdd903b9d08480",
+    "testedCheckoutCommit": "a7722dd61b3199ebc79610fbb1ef9ce44af9d699",
+    "noTelecomReviewBaseline": "cb536986c4137eb01f38643a32e10b5779ad7cc8",
+    "blobCommit": "cb536986c4137eb01f38643a32e10b5779ad7cc8",
+    "sourceFilesMatchPinnedBlobs": true,
+    "files": [
+      {
+        "path": "src/studio/industries/electrical/ElectricalDraftPanel.tsx",
+        "sha256": "f891109dddb5bcb60e0804a7eae3b7a565b9edb1acf970e347e6a8e852da21f6",
+        "sourceCommit": "cb536986c4137eb01f38643a32e10b5779ad7cc8"
+      },
+      {
+        "path": "src/studio/industries/electrical/ElectricalDraftResult.tsx",
+        "sha256": "0c0be3631b80b79eb122955d3853d9475c13baa3b57cd89861e82a010eb4ac7e",
+        "sourceCommit": "cb536986c4137eb01f38643a32e10b5779ad7cc8"
+      },
+      {
+        "path": "src/studio/industries/electrical/electricalForm.ts",
+        "sha256": "9f36453f4d4fd06c014ef4cf6be3a9ae146c68f165f6156fe67ec1f50a906452",
+        "sourceCommit": "cb536986c4137eb01f38643a32e10b5779ad7cc8"
+      },
+      {
+        "path": "src/studio/industries/electrical/electricalIssueText.ts",
+        "sha256": "cbee0acce276bc6f50f13f73ed20033d79131e7365e1863dbd8964701bd082c3",
+        "sourceCommit": "cb536986c4137eb01f38643a32e10b5779ad7cc8"
+      },
+      {
+        "path": "src/studio/industries/industryDrafts.css",
+        "sha256": "53c96393d3788fcc72c9db49a028783ebee539af59bf41585d3436267b0d81a7",
+        "sourceCommit": "cb536986c4137eb01f38643a32e10b5779ad7cc8"
+      }
+    ],
+    "note": "For expected-red, the browser process runs at the checked-out commit, whose product code includes wave 31. Only the five claimed form, panel, result and style files are temporarily the no-telecom baseline; all other tracked source remains at the checked-out commit."
+  },
+  "scenarioTag": "mva",
+  "input": "Synthetic port, fibre, splice, route length, supplied loss operands and CSV records only; no customer data, licensed standards, equipment or live network.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "runDir": "node_modules/.cache/xray-n10-wave31-runs/runs-red-wave31-r2/desktop-1280x800",
+      "runner": {
+        "verdict": "PASS",
+        "launcherVerdict": "PASS",
+        "sourceCommitSha": "a7722dd61b3199ebc79610fbb1ef9ce44af9d699",
+        "sourceTreeClean": false,
+        "plannedOperations": 17,
+        "completedOperations": 17,
+        "elapsedMs": 7409.129800000001,
+        "browserErrors": []
+      },
+      "screenshots": [
+        {
+          "file": "01-n10-absent-before.png",
+          "bytes": 134720,
+          "sha256": "3e3cb10f6f84d564287e2399a690130c2d538bbb39398825c6953724181e0479"
+        }
+      ],
+      "sourceHashes": {
+        "fast-cdp.mjs": "3c4c1b00f32d589fa2fe2808315edf5c45977d3091ec37b240fb2aa5cc201930",
+        "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+        "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+        "scenario:desktop-1280x800-red-n10-recheck-mva.scenario.json": "406cc69db3bc34173fdfc2e29c8772d0a9a4802d73b7ab03c1ebb5b842439a99"
+      }
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "runDir": "node_modules/.cache/xray-n10-wave31-runs/runs-red-wave31-r2/tablet-834x1112",
+      "runner": {
+        "verdict": "PASS",
+        "launcherVerdict": "PASS",
+        "sourceCommitSha": "a7722dd61b3199ebc79610fbb1ef9ce44af9d699",
+        "sourceTreeClean": false,
+        "plannedOperations": 17,
+        "completedOperations": 17,
+        "elapsedMs": 7800.664400000001,
+        "browserErrors": []
+      },
+      "screenshots": [
+        {
+          "file": "01-n10-absent-before.png",
+          "bytes": 80893,
+          "sha256": "f36172063354fd37b96ae4cf6d52e98be17f293b6b92f19d1a13f1e903c36e57"
+        }
+      ],
+      "sourceHashes": {
+        "fast-cdp.mjs": "3c4c1b00f32d589fa2fe2808315edf5c45977d3091ec37b240fb2aa5cc201930",
+        "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+        "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+        "scenario:tablet-834x1112-red-n10-recheck-mva.scenario.json": "a6ad0444647cc50ffdab6f92211a32d7d5a60cdb0b645f09c0a2df97d008c47d"
+      }
+    }
+  ],
+  "browserErrors": [],
+  "screenshots": [
+    {
+      "run": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "file": "01-n10-absent-before.png",
+      "bytes": 134720,
+      "sha256": "3e3cb10f6f84d564287e2399a690130c2d538bbb39398825c6953724181e0479"
+    },
+    {
+      "run": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "file": "01-n10-absent-before.png",
+      "bytes": 80893,
+      "sha256": "f36172063354fd37b96ae4cf6d52e98be17f293b6b92f19d1a13f1e903c36e57"
+    }
+  ],
+  "limits": [
+    "This proves browser entry, edit, import, supplied-input calculation, duplicate handling and local draft persistence for synthetic identifiers only.",
+    "The calculation is not based on a licensed attenuation table and does not validate a live route, installed splice, device, standard, design, safety or compliance."
+  ]
+}
