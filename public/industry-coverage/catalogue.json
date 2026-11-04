@@ -2379,17 +2379,24 @@
           "id": "I-01",
           "name": "DXF import/export",
           "acceptance": "Independent reader verifies supported geometry, layers and units",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
           "evidence": [
             "proof/growth/2026-10-22-i01-i03-independent-readers/steps/I-01.md",
-            "proof/growth/2026-10-30-codex1-reprove-I-01/README.md"
+            "proof/growth/2026-10-30-codex1-reprove-I-01/README.md",
+            "proof/growth/2026-11-04-i01-dxf-layers/README.md"
           ],
           "code": [
-            "src/studio/architect/exchange.ts"
+            "src/studio/architect/exchange.ts",
+            "src/studio/architect/architect.test.ts",
+            "src/studio/architect/dxfLayers.ts",
+            "src/studio/architect/drawingLayers.ts",
+            "src/studio/architect/dxfCurves.ts",
+            "src/studio/architect/dxfBlocks.ts",
+            "src/studio/architect/ArchitectCadExchange.tsx"
           ],
-          "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). DXF export and import round-trip a parametric project byte-for-byte when the embedded hash matches, fall back to a warned geometry parse when the file has been edited, reject a file that does not declare units, and warn explicitly that imported vectors are references rather than inferred walls (`src/studio/architect/exchange.ts`; `architect.test.ts`). Independent reader added 2026-10-22: the exported DXF, downloaded with a real click on Export DXF, is read by ezdxf 1.4.4 (the engine's reader, not the app's dxf-parser) at desktop 1280x800 and tablet 834x1112 with units declared as millimetres, an audit of zero errors, one declared level layer, only supported entity types and every design room name present as text; the reader first rejected the file for missing AcDbEntity and subclass markers, which is fixed (`5efd0b7d`, `proof/growth/2026-10-22-i01-i03-independent-readers/steps/I-01.md`). Remaining: layer support is limited by the absence of CAD layers (C-06). — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24). Re-checked 2026-10-30 (codex-1; proof only, stays partial): the DXF export on integration `b614b730`, read by ezdxf 1.4.4 (independent of the app's reader): AC1027, millimetres, audit 0 errors, every entity on LEVEL_Ground (still one layer per level, not author-defined CAD layers); browser 9/9 at desktop 1280x800, tablet 834x1112 and phone 390x844; expected red 3/3; no code changed. Proof: `proof/growth/2026-10-30-codex1-reprove-I-01/README.md`."
+          "checked": true,
+          "assessmentText": "State: verified (2026-11-05, see the Verified update at the end of this row; earlier text below is history). DXF export and import round-trip a parametric project byte-for-byte when the embedded hash matches, fall back to a warned geometry parse when the file has been edited, reject a file that does not declare units, and warn explicitly that imported vectors are references rather than inferred walls (`src/studio/architect/exchange.ts`; `architect.test.ts`). Independent reader added 2026-10-22: the exported DXF, downloaded with a real click on Export DXF, is read by ezdxf 1.4.4 (the engine's reader, not the app's dxf-parser) at desktop 1280x800 and tablet 834x1112 with units declared as millimetres, an audit of zero errors, one declared level layer, only supported entity types and every design room name present as text; the reader first rejected the file for missing AcDbEntity and subclass markers, which is fixed (`5efd0b7d`, `proof/growth/2026-10-22-i01-i03-independent-readers/steps/I-01.md`). Remaining: layer support is limited by the absence of CAD layers (C-06). — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24). Re-checked 2026-10-30 (codex-1; proof only, stays partial): the DXF export on integration `b614b730`, read by ezdxf 1.4.4 (independent of the app's reader): AC1027, millimetres, audit 0 errors, every entity on LEVEL_Ground (still one layer per level, not author-defined CAD layers); browser 9/9 at desktop 1280x800, tablet 834x1112 and phone 390x844; expected red 3/3; no code changed. Proof: `proof/growth/2026-10-30-codex1-reprove-I-01/README.md`. Verified 2026-11-05 (a proof worker ran the journey, the chief read captures and ticked it; Jev review pending; supersedes the earlier 'Remaining: layer support is limited by the absence of CAD layers' sentence, which became false when the drawing layers (C-06) landed, and every earlier 'stays partial' sentence in this row): a design built with real clicks (three author layers, a polyline, a spline, a filleted arc, a circle, a block with attributes with one instance turned and scaled, two notes; the layer Existing hidden and the layer Proposed locked) is exported with a real click and read by an independent reader, ezdxf, against an expectation written from the saved design and never from the export: audit with 0 errors, the units header set to millimetres and read as millimetres by ezdxf, the layer table equal to the design's layers with Existing frozen and Proposed locked, every entity on a declared layer, entity counts per layer by type (the demonstration's own objects exactly as its untouched export holds them), every coordinate in millimetres against the design with y negated, and the text and block attribute values; 42 reader checks pass, and 16 deliberately damaged copies of the export are each caught on the named check. A foreign DXF written by ezdxf in inches with frozen, off and locked layers, polylines, a circle, an arc, text and a block is imported with its coordinates converted to millimetres (expected values worked by hand and by ezdxf's own factor, agreeing with the app to 1e-6 mm), its layers and their states survive a reload, a unitless file and a text-only file are refused in words and a 69-character layer name is cut to 60; a one-coordinate-damaged copy of an X-Ray export is imported as plain geometry with a sentence saying so. The journey passes 78 of 78 checks at desktop 1280x800 and at tablet 834x1112 with 0 browser errors, the unchanged earlier I-01 harness 3 of 3 and the unchanged C-06 layers harness 64 of 64 at both sizes; nine deliberate single breaks (the layer table ignored, every entity back on a level layer, the hidden or the locked flag not written, wrong units, the inch factor, a frozen layer read as shown, a locked layer read as unlocked, and layer membership lost on import) each fail exactly their named checks at both sizes; the chief read the tablet captures of the layers panel after the build and of the foreign import. Limits: ezdxf is the only independent reader and no desktop CAD application opened these files; layer colour, linetype and lineweight are not carried; foreign text is skipped and the preview says so; only inches were exercised among the non-metric units; headless Chromium at two sizes. Observations left unfixed: ezdxf's audit reports 0 errors while silently repairing three table-head handles in every export; the exported layer table does not list layer 0 although block shapes sit on it; the export notice does not mention layers or text. Pin: Code commit `52c69cbf49e894d2a8a38c18a24195e66b7f2e67`. Code: `src/studio/architect/exchange.ts`; `src/studio/architect/architect.test.ts`; `src/studio/architect/dxfLayers.ts`; `src/studio/architect/drawingLayers.ts`; `src/studio/architect/dxfCurves.ts`; `src/studio/architect/dxfBlocks.ts`; `src/studio/architect/ArchitectCadExchange.tsx`. Re-proof: proof/growth/2026-11-04-i01-dxf-layers/README.md. Proof: `proof/growth/2026-11-04-i01-dxf-layers/README.md`."
         },
         {
           "id": "I-02",
@@ -6538,12 +6545,27 @@
           "acceptance": "Existing, demolished, new and repaired elements stay visually and quantitatively distinct",
           "state": "partial",
           "delivery": "open",
-          "evidence": [],
+          "evidence": [
+            "proof/growth/2026-11-04-ph01-lifecycle/README.md"
+          ],
           "code": [
-            "planning/industry-work/residential-architecture.md"
+            "planning/industry-work/residential-architecture.md",
+            "src/studio/assistant/architectBridge.ts",
+            "src/studio/assistant/appTools.ts",
+            "src/studio/architect/lifecycleAppearance.ts",
+            "src/studio/architect/lifecycle.ts",
+            "src/studio/architect/Architect3D.tsx",
+            "src/studio/architect/AlterationPanel.tsx",
+            "src/studio/architect/AlterationStagePreview.tsx",
+            "src/studio/architect/alterationStage.ts",
+            "src/studio/architect/alterationQuantities.ts",
+            "src/studio/architect/alterationSchedules.ts",
+            "src/studio/architect/alterationCoordination.ts",
+            "src/studio/architect/geometry.ts",
+            "src/studio/modelVisibility.ts"
           ],
           "checked": false,
-          "assessmentText": "State: partial (2026-09-14). Authored walls/openings/slabs/roofs now retain explicit lifecycle plus supplied references; legacy remains unassigned. Classification UI/CSV, assistant edits, revision/persistence, frozen issue metadata and DXF round trips have bounded proof in planning/industry-work/residential-architecture.md. Material sync refuses classified designs until phase-aware quantities exist. Remaining: phase visuals, lifecycle-aware procurement and full residential workflow acceptance. No source-verification promotion. [section 02]"
+          "assessmentText": "State: partial (2026-09-14). Authored walls/openings/slabs/roofs now retain explicit lifecycle plus supplied references; legacy remains unassigned. Classification UI/CSV, assistant edits, revision/persistence, frozen issue metadata and DXF round trips have bounded proof in planning/industry-work/residential-architecture.md. Material sync refuses classified designs until phase-aware quantities exist. Remaining: phase visuals, lifecycle-aware procurement and full residential workflow acceptance. No source-verification promotion. [section 02] Update 2026-11-05 (a proof worker, wave 62; stays partial; the text above is history, its 'Remaining: phase visuals' is out of date; Jev review pending; OWNER QUESTION: does 'visually distinct' include the 2D plan and sheets, or are 3D plus schedules enough?): on the synthetic Courtyard studio demonstration walls, openings, slabs and roofs carry an explicit lifecycle status and the four statuses are distinct in the 3D view (a colour and a legend count each, with before and proposed phase filtering), in the alteration schedule and its CSV, in the lifecycle wall volume breakdown (existing, demolished, new, repaired and shared junctions, both stages) and in the demolition, salvage, repair, material and stage-opening schedules; the figures agree with numbers the harness computes from the design geometry (for example Before 6.984555, Proposed 7.75632 and Demolished 1.789425 cubic metres, matched to six decimals) and survive a reload. The journey passes 47 of 47 checks at desktop 1280x800 and at tablet 834x1112 with 0 browser errors; eight deliberate breaks (demolished counted as new at every layer, the legend count, the colour, every status one colour, the panel schedule, the breakdown, the stage resolver and the demolition schedule) each fail exactly their predicted checks at both sizes, and a ninth (the materials schedule) is masked because the stage resolver already removes a demolished wall before it. Proof: `proof/growth/2026-11-04-ph01-lifecycle/README.md`. Remaining: the 2D plan and stage drawings do not paint by status; the volume breakdown covers wall solids only, so a repaired slab or roof has no quantity; lifecycle-aware procurement and pricing are not built; one design with one level only; headless Chromium at two sizes. Observations left unfixed: the Demolition tab's demolished solid volume for a wall includes the void cavity (2.592 against 1.782 and 1.789425 on the other tabs, each on its own basis); the stage refusal lists raw element ids; the legend counts ignore the phase filter; the on-screen note that quantities are not phase-filtered is partly stale. Pin: Code commit `52c69cbf49e894d2a8a38c18a24195e66b7f2e67`. Code: `src/studio/assistant/architectBridge.ts`; `src/studio/assistant/appTools.ts`; `src/studio/architect/lifecycleAppearance.ts`; `src/studio/architect/lifecycle.ts`; `src/studio/architect/Architect3D.tsx`; `src/studio/architect/AlterationPanel.tsx`; `src/studio/architect/AlterationStagePreview.tsx`; `src/studio/architect/alterationStage.ts`; `src/studio/architect/alterationQuantities.ts`; `src/studio/architect/alterationSchedules.ts`; `src/studio/architect/alterationCoordination.ts`; `src/studio/architect/geometry.ts`; `src/studio/modelVisibility.ts`. Re-proof: proof/growth/2026-11-04-ph01-lifecycle/README.md."
         },
         {
           "id": "PH-02",
@@ -11311,5 +11333,5 @@
       }
     ]
   },
-  "revision": "43cbe41c45fb39d3"
+  "revision": "707328b6e232a555"
 }
