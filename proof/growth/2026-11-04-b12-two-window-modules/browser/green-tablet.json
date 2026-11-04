@@ -1,0 +1,1276 @@
+{
+  "schema": "xray.b12.two-window-modules/v1",
+  "mode": "green",
+  "baseUrl": "http://127.0.0.1:8123/",
+  "startedAt": "2026-11-04T19:42:24.823Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "harness": {
+    "file": "browser/b12-two-window-modules.mjs",
+    "sha256": "9bb07a2cc754b9e1eedb6773aca67691983476a0449283d799f8b19a0946395f"
+  },
+  "variants": [
+    "lease",
+    "cas",
+    "live"
+  ],
+  "modules": [
+    "project-record",
+    "price-books",
+    "design",
+    "drafts",
+    "project-materials",
+    "reference-price-sheet"
+  ],
+  "runs": [],
+  "screenshots": [
+    {
+      "module": "project-record",
+      "variant": "lease",
+      "label": "the second window is read-only, with no controls of the module",
+      "file": "runs-green-tablet/tablet-834x1112/project-record/01-second-window-read-only.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 27524,
+      "sha256": "c8965ebde347704030d193617622a50191f547ad1310c966439b92fd98e44fbc"
+    },
+    {
+      "module": "project-record",
+      "variant": "lease",
+      "label": "after the takeover the first window is read-only and its module controls are gone",
+      "file": "runs-green-tablet/tablet-834x1112/project-record/02-first-window-now-read-only.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 27368,
+      "sha256": "9dd07f6615752fecb4795e1d0956278d0df2875c4d07f03601bfba802eeec09d"
+    },
+    {
+      "module": "project-record",
+      "variant": "lease",
+      "label": "the window that took over, after its own edit",
+      "file": "runs-green-tablet/tablet-834x1112/project-record/03-second-window-edited.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 98529,
+      "sha256": "7776c3ec5ac3d5f32d2bf482e8dfeb85f53181be414ca1dc1aed081f7cd9af79"
+    },
+    {
+      "module": "project-record",
+      "variant": "cas",
+      "label": "the old window's real edit is refused with the module's own words and the newer bytes are untouched",
+      "file": "runs-green-tablet/tablet-834x1112/project-record/04-refused-newer-revision-preserved.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 54948,
+      "sha256": "52d2f994fc462f86dae98a150b89a7a103cfd915c8f9e33d789184f2ebc51038"
+    },
+    {
+      "module": "project-record",
+      "variant": "cas",
+      "label": "after a reload the window shows the newer record",
+      "file": "runs-green-tablet/tablet-834x1112/project-record/05-after-reload-newer.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 96301,
+      "sha256": "d583491387c301dc95149a0502d72d90df6a5314e58ed88714db5feb1b458d0b"
+    },
+    {
+      "module": "project-record",
+      "variant": "live",
+      "label": "with storage events delivered the old window is told at once",
+      "file": "runs-green-tablet/tablet-834x1112/project-record/06-live-notice.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 54524,
+      "sha256": "dcd3791cba6e15e8e49229966ac6725eb84b38852b4d6d911b61816a589fc43c"
+    },
+    {
+      "module": "price-books",
+      "variant": "lease",
+      "label": "the second window is read-only, with no controls of the module",
+      "file": "runs-green-tablet/tablet-834x1112/price-books/01-second-window-read-only.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 27467,
+      "sha256": "b50cb8b966ed4602faf1ba6f763589b05f007730210764dd237b053585c511ab"
+    },
+    {
+      "module": "price-books",
+      "variant": "lease",
+      "label": "after the takeover the first window is read-only and its module controls are gone",
+      "file": "runs-green-tablet/tablet-834x1112/price-books/02-first-window-now-read-only.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 27272,
+      "sha256": "2e3df2c02d7cc2653099f6a395a77101e88ec6229dc5f334b918ff619f3cc18e"
+    },
+    {
+      "module": "price-books",
+      "variant": "lease",
+      "label": "the window that took over, after its own edit",
+      "file": "runs-green-tablet/tablet-834x1112/price-books/03-second-window-edited.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 88310,
+      "sha256": "4af155071321ad292084b6eb4cb728c955359abc83c89b6882772bfc8471f4c0"
+    },
+    {
+      "module": "price-books",
+      "variant": "cas",
+      "label": "the old window's real edit is refused with the module's own words and the newer bytes are untouched",
+      "file": "runs-green-tablet/tablet-834x1112/price-books/04-refused-newer-revision-preserved.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93322,
+      "sha256": "d1ca442a0e92d9338f568d2604d6d430b201e0b4cead4be464e441fe97019420"
+    },
+    {
+      "module": "price-books",
+      "variant": "cas",
+      "label": "after a reload the window shows the newer record",
+      "file": "runs-green-tablet/tablet-834x1112/price-books/05-after-reload-newer.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 99039,
+      "sha256": "4d36c2972d906110b311e1d8c0869161df2e634b45cad796fe9672dd341a0a9c"
+    },
+    {
+      "module": "price-books",
+      "variant": "live",
+      "label": "with storage events delivered the old window is told at once",
+      "file": "runs-green-tablet/tablet-834x1112/price-books/06-live-notice.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 96588,
+      "sha256": "2ba82df4fd33a84a8cd663717b1c5f9fc63f7d3951e76fa612bedbab45965896"
+    },
+    {
+      "module": "design",
+      "variant": "lease",
+      "label": "the second window is read-only, with no controls of the module",
+      "file": "runs-green-tablet/tablet-834x1112/design/01-second-window-read-only.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 24176,
+      "sha256": "c404aab1047b2b6179fa4dc2b34a46ae7de076ead81c136f6c845a383188ba07"
+    },
+    {
+      "module": "design",
+      "variant": "lease",
+      "label": "after the takeover the first window is read-only and its module controls are gone",
+      "file": "runs-green-tablet/tablet-834x1112/design/02-first-window-now-read-only.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 27302,
+      "sha256": "9502b7a0fbc19f06736e8bef9a4dbc776bb3a7ce0d90f648a984c64f399b0baf"
+    },
+    {
+      "module": "design",
+      "variant": "lease",
+      "label": "the window that took over, after its own edit",
+      "file": "runs-green-tablet/tablet-834x1112/design/03-second-window-edited.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 112294,
+      "sha256": "72b4836c98d6ce02dbfa0200fec032626694b46b969c46b09fca62272b74df62"
+    },
+    {
+      "module": "design",
+      "variant": "cas",
+      "label": "the old window's real edit is refused with the module's own words and the newer bytes are untouched",
+      "file": "runs-green-tablet/tablet-834x1112/design/04-refused-newer-revision-preserved.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 114833,
+      "sha256": "01b38c42b0c556e822b8d4a158bef1a598be775367e6875336d7ff0dd93f6ef5"
+    },
+    {
+      "module": "design",
+      "variant": "cas",
+      "label": "after a reload the window shows the newer record",
+      "file": "runs-green-tablet/tablet-834x1112/design/05-after-reload-newer.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 114381,
+      "sha256": "db0e9478bd1ee474a3c78eef4e02c034bc5bac324b0191310924aae5d3ecae89"
+    },
+    {
+      "module": "design",
+      "variant": "live",
+      "label": "with storage events delivered the old window is told at once",
+      "file": "runs-green-tablet/tablet-834x1112/design/06-live-notice.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 113729,
+      "sha256": "ef81f227a89f65598f5a7034759620369825922ddf9b2054c064e0b125b164db"
+    },
+    {
+      "module": "drafts",
+      "variant": "lease",
+      "label": "the second window is read-only, with no controls of the module",
+      "file": "runs-green-tablet/tablet-834x1112/drafts/01-second-window-read-only.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 24176,
+      "sha256": "c404aab1047b2b6179fa4dc2b34a46ae7de076ead81c136f6c845a383188ba07"
+    },
+    {
+      "module": "drafts",
+      "variant": "lease",
+      "label": "after the takeover the first window is read-only and its module controls are gone",
+      "file": "runs-green-tablet/tablet-834x1112/drafts/02-first-window-now-read-only.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 27231,
+      "sha256": "b7caa159d06226a6f3acf7d8b1ad89fddbf9c2e59cde5a31cc520e03cb4e8eec"
+    },
+    {
+      "module": "drafts",
+      "variant": "lease",
+      "label": "the window that took over, after its own edit",
+      "file": "runs-green-tablet/tablet-834x1112/drafts/03-second-window-edited.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 80735,
+      "sha256": "961f9f084c562b5cd0c1c6f601784812f6acf706422c937f16398a82df48fc10"
+    },
+    {
+      "module": "drafts",
+      "variant": "cas",
+      "label": "the old window's real edit is refused with the module's own words and the newer bytes are untouched",
+      "file": "runs-green-tablet/tablet-834x1112/drafts/04-refused-newer-revision-preserved.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 97816,
+      "sha256": "2350322fa647e493aa1083ff852056cb192d0d813ad65c5fe303dac5d2c76610"
+    },
+    {
+      "module": "drafts",
+      "variant": "cas",
+      "label": "after a reload the window shows the newer record",
+      "file": "runs-green-tablet/tablet-834x1112/drafts/05-after-reload-newer.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 94089,
+      "sha256": "630f4737878aa0428c23670074a5d14fba0d1c9c53d6ce1cdd5f3303d78af7f7"
+    },
+    {
+      "module": "project-materials",
+      "variant": "lease",
+      "label": "the second window is read-only, with no controls of the module",
+      "file": "runs-green-tablet/tablet-834x1112/project-materials/01-second-window-read-only.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 24176,
+      "sha256": "c404aab1047b2b6179fa4dc2b34a46ae7de076ead81c136f6c845a383188ba07"
+    },
+    {
+      "module": "project-materials",
+      "variant": "lease",
+      "label": "after the takeover the first window is read-only and its module controls are gone",
+      "file": "runs-green-tablet/tablet-834x1112/project-materials/02-first-window-now-read-only.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 27137,
+      "sha256": "7e40935c332f743adfed8d581b7b9526f344c17bb0becb4f677f2070cf11f239"
+    },
+    {
+      "module": "project-materials",
+      "variant": "lease",
+      "label": "the window that took over, after its own edit",
+      "file": "runs-green-tablet/tablet-834x1112/project-materials/03-second-window-edited.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 78436,
+      "sha256": "33d70f9fc32a2ef64cee579b33337b33cb579345755ad782b0275b75a793e76e"
+    },
+    {
+      "module": "project-materials",
+      "variant": "cas",
+      "label": "the old window's real edit is refused with the module's own words and the newer bytes are untouched",
+      "file": "runs-green-tablet/tablet-834x1112/project-materials/04-refused-newer-revision-preserved.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102320,
+      "sha256": "4a711b5fa254b36ad3d004538d8ae196baa3cdc3769974454b4c81ae74575afc"
+    },
+    {
+      "module": "project-materials",
+      "variant": "cas",
+      "label": "after a reload the window shows the newer record",
+      "file": "runs-green-tablet/tablet-834x1112/project-materials/05-after-reload-newer.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 78771,
+      "sha256": "09b485df01a1a80610b3949e1a90438cabf36059f24293a97d1a8fcdeeadef43"
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "lease",
+      "label": "the second window is read-only, with no controls of the module",
+      "file": "runs-green-tablet/tablet-834x1112/reference-price-sheet/01-second-window-read-only.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 27716,
+      "sha256": "09145a1ebf66d33e230395a628421f278ff59fa52cf5deccbed2e512400b5d5c"
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "lease",
+      "label": "after the takeover the first window is read-only and its module controls are gone",
+      "file": "runs-green-tablet/tablet-834x1112/reference-price-sheet/02-first-window-now-read-only.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 27444,
+      "sha256": "20ccf00ddf2644036f191751976179e6d1467ac046e20fdb0d955dc19342fc1e"
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "lease",
+      "label": "the window that took over, after its own edit",
+      "file": "runs-green-tablet/tablet-834x1112/reference-price-sheet/03-second-window-edited.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 129501,
+      "sha256": "d3e5ec4f98f2e04a7e4a344ecb5f00abf3aab4c59bbafc1897e11430f19a4a83"
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "cas",
+      "label": "the old window's real edit is refused with the module's own words and the newer bytes are untouched",
+      "file": "runs-green-tablet/tablet-834x1112/reference-price-sheet/04-refused-newer-revision-preserved.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 134208,
+      "sha256": "16686ff359e97c1a988008a246b9d366a34fb1b74dde7f29d44525645c7fe23a"
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "cas",
+      "label": "after a reload the window shows the newer record",
+      "file": "runs-green-tablet/tablet-834x1112/reference-price-sheet/05-after-reload-newer.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 127007,
+      "sha256": "906152da915f59236e772a9b697b137bd68a0d6e2ee849eadc97dc39920357a4"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "52c69cbf49e894d2a8a38c18a24195e66b7f2e67",
+    "subject": "docs(countdown): refresh after wave 60 (88 verified) # checkpoint: wave60-countdown",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "checks": [
+    {
+      "module": "project-record",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-empty-store-untouched-by-second-window",
+      "ok": true,
+      "detail": "a record existed and is unchanged"
+    },
+    {
+      "module": "project-record",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-first-edit-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-record",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-second-window-read-only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-record",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-no-edit-controls-in-second-window",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-record",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-second-window-wrote-nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-record",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-takeover-edit-builds-on-first",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-record",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-first-window-now-read-only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-record",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-first-window-has-no-controls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-record",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-first-window-wrote-nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-record",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-first-edit-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-record",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-storage-events-muted-in-old-window",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-record",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-refusal-shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-record",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-newer-bytes-preserved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-record",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-refused-edit-not-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-record",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-repeat-attempt-preserved",
+      "ok": true,
+      "detail": "second attempt could not be clicked: locator.scrollIntoViewIfNeeded: Timeout 12000ms exceeded.\nCall log:\n?[2m  - waiting for getByPlaceho"
+    },
+    {
+      "module": "project-record",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-reload-adopts-newer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-record",
+      "variant": "live",
+      "viewport": "tablet-834x1112",
+      "name": "live-notice-shown-at-once",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-record",
+      "variant": "live",
+      "viewport": "tablet-834x1112",
+      "name": "live-newer-bytes-preserved",
+      "ok": true,
+      "detail": "edit click raised: locator.scrollIntoViewIfNeeded: Timeout 12000ms exceeded.\nCall log:\n?[2m  - waiting for getByPlaceholder('e.g. Boundary "
+    },
+    {
+      "module": "price-books",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-empty-store-untouched-by-second-window",
+      "ok": true,
+      "detail": "no record before and after"
+    },
+    {
+      "module": "price-books",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-first-edit-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "price-books",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-second-window-read-only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "price-books",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-no-edit-controls-in-second-window",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "price-books",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-second-window-wrote-nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "price-books",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-takeover-edit-builds-on-first",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "price-books",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-first-window-now-read-only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "price-books",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-first-window-has-no-controls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "price-books",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-first-window-wrote-nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "price-books",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-first-edit-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "price-books",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-storage-events-muted-in-old-window",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "price-books",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-refusal-shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "price-books",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-newer-bytes-preserved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "price-books",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-refused-edit-not-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "price-books",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-repeat-attempt-preserved",
+      "ok": true,
+      "detail": "second attempt was clicked; refusal text on screen: true"
+    },
+    {
+      "module": "price-books",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-reload-adopts-newer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "price-books",
+      "variant": "live",
+      "viewport": "tablet-834x1112",
+      "name": "live-notice-shown-at-once",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "price-books",
+      "variant": "live",
+      "viewport": "tablet-834x1112",
+      "name": "live-library-shows-newer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "price-books",
+      "variant": "live",
+      "viewport": "tablet-834x1112",
+      "name": "live-next-edit-builds-on-newer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "design",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-empty-store-untouched-by-second-window",
+      "ok": true,
+      "detail": "no record before and after"
+    },
+    {
+      "module": "design",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-first-edit-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "design",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-second-window-read-only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "design",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-no-edit-controls-in-second-window",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "design",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-second-window-wrote-nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "design",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-takeover-edit-builds-on-first",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "design",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-first-window-now-read-only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "design",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-first-window-has-no-controls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "design",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-first-window-wrote-nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "design",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-first-edit-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "design",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-storage-events-muted-in-old-window",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "design",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-refusal-shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "design",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-newer-bytes-preserved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "design",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-refused-edit-not-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "design",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-repeat-attempt-preserved",
+      "ok": true,
+      "detail": "second attempt was clicked; refusal text on screen: true"
+    },
+    {
+      "module": "design",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-reload-adopts-newer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "design",
+      "variant": "live",
+      "viewport": "tablet-834x1112",
+      "name": "live-notice-shown-at-once",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "design",
+      "variant": "live",
+      "viewport": "tablet-834x1112",
+      "name": "live-newer-bytes-preserved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "drafts",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-empty-store-untouched-by-second-window",
+      "ok": true,
+      "detail": "no record before and after"
+    },
+    {
+      "module": "drafts",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-first-edit-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "drafts",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-second-window-read-only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "drafts",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-no-edit-controls-in-second-window",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "drafts",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-second-window-wrote-nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "drafts",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-takeover-edit-builds-on-first",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "drafts",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-first-window-now-read-only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "drafts",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-first-window-has-no-controls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "drafts",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-first-window-wrote-nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "drafts",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-first-edit-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "drafts",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-storage-events-muted-in-old-window",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "drafts",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-refusal-shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "drafts",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-newer-bytes-preserved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "drafts",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-refused-edit-not-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "drafts",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-repeat-attempt-preserved",
+      "ok": true,
+      "detail": "second attempt could not be clicked: locator.click: Timeout 12000ms exceeded.\nCall log:\n?[2m  - waiting for locator('.industry-workbench "
+    },
+    {
+      "module": "drafts",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-reload-adopts-newer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-materials",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-empty-store-untouched-by-second-window",
+      "ok": true,
+      "detail": "no record before and after"
+    },
+    {
+      "module": "project-materials",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-first-edit-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-materials",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-second-window-read-only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-materials",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-no-edit-controls-in-second-window",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-materials",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-second-window-wrote-nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-materials",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-takeover-edit-builds-on-first",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-materials",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-first-window-now-read-only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-materials",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-first-window-has-no-controls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-materials",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-first-window-wrote-nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-materials",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-first-edit-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-materials",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-storage-events-muted-in-old-window",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-materials",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-refusal-shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-materials",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-newer-bytes-preserved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-materials",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-refused-edit-not-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-materials",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-repeat-attempt-preserved",
+      "ok": true,
+      "detail": "second attempt could not be clicked: locator.click: Timeout 12000ms exceeded.\nCall log:\n?[2m  - waiting for getByRole('checkbox', { name:"
+    },
+    {
+      "module": "project-materials",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-reload-adopts-newer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-empty-store-untouched-by-second-window",
+      "ok": true,
+      "detail": "no record before and after"
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-first-edit-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-second-window-read-only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-no-edit-controls-in-second-window",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-second-window-wrote-nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-takeover-edit-builds-on-first",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-first-window-now-read-only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-first-window-has-no-controls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "lease",
+      "viewport": "tablet-834x1112",
+      "name": "lease-first-window-wrote-nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-first-edit-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-storage-events-muted-in-old-window",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-refusal-shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-newer-bytes-preserved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-refused-edit-not-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-repeat-attempt-preserved",
+      "ok": true,
+      "detail": "second attempt was clicked; refusal text on screen: true"
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-reload-adopts-newer",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "sourceAfter": {
+    "commit": "52c69cbf49e894d2a8a38c18a24195e66b7f2e67",
+    "subject": "docs(countdown): refresh after wave 60 (88 verified) # checkpoint: wave60-countdown",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "checkTotals": {
+    "tablet-834x1112": {
+      "total": 103,
+      "passed": 103
+    }
+  },
+  "finishedAt": "2026-11-04T19:51:19.282Z"
+}
