@@ -1,0 +1,5257 @@
+{
+  "schema": "xray.d12-end-to-end.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "expect-red",
+  "startedAt": "2026-11-04T08:05:53.385Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "1cef64755f5b0064498a2294e9e10a2dff7fd901",
+    "subject": "proof(C-11): a parameter drives the length of an existing wall: 14 of 14 browser checks at desktop and tablet, 7 of 7 deliberate breaks caught, gates green on the merged tree (5968 of 5969 source, tsc, build), no ticked row expired; C-11 stays partial",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/e2e (a callout pinned to an issued revision opens the live sheet)",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "e2e",
+          "break": "a callout pinned to an issued revision opens the live sheet",
+          "checks": [
+            {
+              "name": "R1 is issued: one issue, drawing revision A, both sheets",
+              "ok": true,
+              "detail": {
+                "issues": 1,
+                "rev": "A",
+                "sheets": [
+                  "A-101",
+                  "S-002"
+                ]
+              }
+            },
+            {
+              "name": "the design moved on after R1: a line was drawn and the drawing revision is B",
+              "ok": true,
+              "detail": {
+                "lines": 1,
+                "linesBefore": 0,
+                "rev": "B"
+              }
+            },
+            {
+              "name": "the form offers R1 to pin to (a Live sheet option and Rev A), and Detail 1 is saved pinned to R1's S-002 while Detail 2 is saved to the live sheet",
+              "ok": true,
+              "detail": {
+                "options": [
+                  "Live sheet",
+                  "Rev A - For construction"
+                ],
+                "d1": {
+                  "id": "8ffc1e59-f6e5-47f0-8562-bd355a6b8a51",
+                  "label": "Detail 1",
+                  "fromSheetId": "legacy-sheet",
+                  "toSheetId": "55fb19c4-dd2d-4030-8758-898b89568438",
+                  "toIssueId": "b40f597c-ebb9-4193-80bb-35cd26d1cb3e",
+                  "createdAt": "2026-11-04T08:06:25.856Z"
+                },
+                "d2": {
+                  "id": "abfdce1f-366b-4a3d-90b4-94eb9d933f07",
+                  "label": "Detail 2",
+                  "fromSheetId": "legacy-sheet",
+                  "toSheetId": "55fb19c4-dd2d-4030-8758-898b89568438",
+                  "toIssueId": null,
+                  "createdAt": "2026-11-04T08:06:28.120Z"
+                }
+              }
+            },
+            {
+              "name": "Detail 1's callout names the revision it is pinned to and is not SUPERSEDED while R1 is the current issue; Detail 2's is a plain callout to the live sheet",
+              "ok": true,
+              "detail": {
+                "b1": {
+                  "state": "ok",
+                  "texts": [
+                    "Detail 1",
+                    "S-002",
+                    "Rev A"
+                  ],
+                  "label": "Detail 1: opens S-002 at Rev A",
+                  "cx": 99.9,
+                  "cy": 79.9
+                },
+                "b2": {
+                  "state": "ok",
+                  "texts": [
+                    "Detail 2",
+                    "S-002"
+                  ],
+                  "label": "Detail 2: opens S-002",
+                  "cx": 99.9,
+                  "cy": 129.9
+                }
+              }
+            },
+            {
+              "name": "R2 is issued: two issues, drawing revision B, R1's sheets are superseded by R2",
+              "ok": true,
+              "detail": {
+                "statuses": [
+                  "superseded",
+                  "superseded"
+                ]
+              }
+            },
+            {
+              "name": "the issue-set PDF has a register page and the two sheets, and one link annotation in all: on A-101's page, to the page of S-002",
+              "ok": true,
+              "detail": [
+                [],
+                [
+                  2
+                ],
+                []
+              ]
+            },
+            {
+              "name": "the link's box is centred on Detail 2's bubble (from the saved place, to 0.5 pt) and is the bubble's 12 mm square",
+              "ok": true,
+              "detail": {
+                "box": [
+                  266.1732283464567,
+                  456.66141732283467,
+                  300.1889763779528,
+                  490.6771653543307
+                ],
+                "expected": [
+                  283.1811023622048,
+                  473.6692913385827
+                ],
+                "pts": {
+                  "width": 1190.5511811023623,
+                  "height": 841.8897637795277
+                }
+              }
+            },
+            {
+              "name": "Detail 1 is printed on A-101's page SUPERSEDED (it is pinned to the revision R2 supersedes) and is not a link; Detail 2 is printed with its target S-002",
+              "ok": true,
+              "detail": [
+                "Detail 1",
+                "S-002",
+                "SUPERSEDED",
+                "Detail 2",
+                "S-002"
+              ]
+            },
+            {
+              "name": "on the paper Detail 1 is now drawn SUPERSEDED (R1 has been superseded) and Detail 2 is not",
+              "ok": true,
+              "detail": {
+                "b1": {
+                  "state": "superseded",
+                  "texts": [
+                    "Detail 1",
+                    "S-002",
+                    "Rev A",
+                    "SUPERSEDED"
+                  ],
+                  "label": "Detail 1: opens S-002 at Rev A (superseded; this revision has been replaced)",
+                  "cx": 99.9,
+                  "cy": 79.9
+                },
+                "b2": {
+                  "state": "ok",
+                  "texts": [
+                    "Detail 2",
+                    "S-002"
+                  ],
+                  "label": "Detail 2: opens S-002",
+                  "cx": 99.9,
+                  "cy": 129.9
+                }
+              }
+            },
+            {
+              "name": "the issue history says R1 is SUPERSEDED and R2 is CURRENT",
+              "ok": true,
+              "detail": {
+                "a": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-o",
+                "b": "Rev B | For construction 2026-11-04 | 2 sheets CURRENT No professional sign-off "
+              }
+            },
+            {
+              "name": "before the click the paper shows the live design: Return to live design is not offered and the active sheet is A-101",
+              "ok": true,
+              "detail": "A-101 | A-101"
+            },
+            {
+              "name": "a click on Detail 1 opens R1 of S-002, not the live sheet: Return to live design is offered, the historical sheet is S-002, the title block reads S-002 / REV A, and the panel says an issued revision was opened",
+              "ok": false,
+              "detail": {
+                "shownSheet": "",
+                "title": "S-002 / REV B",
+                "statuses": "Saved on this device |  |  | Saved. | Opened the referenced sheet. |  | This design has no linked external source files."
+              }
+            },
+            {
+              "name": "R1's card says SUPERSEDED while it is the revision being shown",
+              "ok": true,
+              "detail": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
+            },
+            {
+              "name": "the scenario ran to its end (locator.click: Timeout 60000ms exceeded.)",
+              "ok": false
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "e2e",
+          "break": "a callout to a superseded revision is not drawn SUPERSEDED",
+          "checks": [
+            {
+              "name": "R1 is issued: one issue, drawing revision A, both sheets",
+              "ok": true,
+              "detail": {
+                "issues": 1,
+                "rev": "A",
+                "sheets": [
+                  "A-101",
+                  "S-002"
+                ]
+              }
+            },
+            {
+              "name": "the design moved on after R1: a line was drawn and the drawing revision is B",
+              "ok": true,
+              "detail": {
+                "lines": 1,
+                "linesBefore": 0,
+                "rev": "B"
+              }
+            },
+            {
+              "name": "the form offers R1 to pin to (a Live sheet option and Rev A), and Detail 1 is saved pinned to R1's S-002 while Detail 2 is saved to the live sheet",
+              "ok": true,
+              "detail": {
+                "options": [
+                  "Live sheet",
+                  "Rev A - For construction"
+                ],
+                "d1": {
+                  "id": "5db640e9-158b-4f83-a193-a6a37d7d570d",
+                  "label": "Detail 1",
+                  "fromSheetId": "legacy-sheet",
+                  "toSheetId": "30795050-53d2-4bf0-ade2-3f351944aec2",
+                  "toIssueId": "3041b309-e609-473e-904a-747e98f8dd75",
+                  "createdAt": "2026-11-04T08:11:51.843Z"
+                },
+                "d2": {
+                  "id": "0a349526-4396-4f46-ac14-3db46f091974",
+                  "label": "Detail 2",
+                  "fromSheetId": "legacy-sheet",
+                  "toSheetId": "30795050-53d2-4bf0-ade2-3f351944aec2",
+                  "toIssueId": null,
+                  "createdAt": "2026-11-04T08:11:54.107Z"
+                }
+              }
+            },
+            {
+              "name": "Detail 1's callout names the revision it is pinned to and is not SUPERSEDED while R1 is the current issue; Detail 2's is a plain callout to the live sheet",
+              "ok": true,
+              "detail": {
+                "b1": {
+                  "state": "ok",
+                  "texts": [
+                    "Detail 1",
+                    "S-002",
+                    "Rev A"
+                  ],
+                  "label": "Detail 1: opens S-002 at Rev A",
+                  "cx": 99.9,
+                  "cy": 79.9
+                },
+                "b2": {
+                  "state": "ok",
+                  "texts": [
+                    "Detail 2",
+                    "S-002"
+                  ],
+                  "label": "Detail 2: opens S-002",
+                  "cx": 99.9,
+                  "cy": 129.9
+                }
+              }
+            },
+            {
+              "name": "R2 is issued: two issues, drawing revision B, R1's sheets are superseded by R2",
+              "ok": true,
+              "detail": {
+                "statuses": [
+                  "superseded",
+                  "superseded"
+                ]
+              }
+            },
+            {
+              "name": "the issue-set PDF has a register page and the two sheets, and one link annotation in all: on A-101's page, to the page of S-002",
+              "ok": true,
+              "detail": [
+                [],
+                [
+                  2
+                ],
+                []
+              ]
+            },
+            {
+              "name": "the link's box is centred on Detail 2's bubble (from the saved place, to 0.5 pt) and is the bubble's 12 mm square",
+              "ok": true,
+              "detail": {
+                "box": [
+                  266.1732283464567,
+                  456.66141732283467,
+                  300.1889763779528,
+                  490.6771653543307
+                ],
+                "expected": [
+                  283.1811023622048,
+                  473.6692913385827
+                ],
+                "pts": {
+                  "width": 1190.5511811023623,
+                  "height": 841.8897637795277
+                }
+              }
+            },
+            {
+              "name": "Detail 1 is printed on A-101's page SUPERSEDED (it is pinned to the revision R2 supersedes) and is not a link; Detail 2 is printed with its target S-002",
+              "ok": false,
+              "detail": [
+                "Detail 1",
+                "S-002",
+                "Detail 2",
+                "S-002"
+              ]
+            },
+            {
+              "name": "on the paper Detail 1 is now drawn SUPERSEDED (R1 has been superseded) and Detail 2 is not",
+              "ok": false,
+              "detail": {
+                "b1": {
+                  "state": "superseded",
+                  "texts": [
+                    "Detail 1",
+                    "S-002",
+                    "Rev A"
+                  ],
+                  "label": "Detail 1: opens S-002 at Rev A (superseded; this revision has been replaced)",
+                  "cx": 99.9,
+                  "cy": 79.9
+                },
+                "b2": {
+                  "state": "ok",
+                  "texts": [
+                    "Detail 2",
+                    "S-002"
+                  ],
+                  "label": "Detail 2: opens S-002",
+                  "cx": 99.9,
+                  "cy": 129.9
+                }
+              }
+            },
+            {
+              "name": "the issue history says R1 is SUPERSEDED and R2 is CURRENT",
+              "ok": true,
+              "detail": {
+                "a": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-o",
+                "b": "Rev B | For construction 2026-11-04 | 2 sheets CURRENT No professional sign-off "
+              }
+            },
+            {
+              "name": "before the click the paper shows the live design: Return to live design is not offered and the active sheet is A-101",
+              "ok": true,
+              "detail": "A-101 | A-101"
+            },
+            {
+              "name": "a click on Detail 1 opens R1 of S-002, not the live sheet: Return to live design is offered, the historical sheet is S-002, the title block reads S-002 / REV A, and the panel says an issued revision was opened",
+              "ok": true,
+              "detail": {
+                "shownSheet": "S-002 - Drawing sheet 2",
+                "title": "S-002 / REV A",
+                "statuses": "Saved on this device |  |  | Saved. | Opened the referenced issued revision. |  | This design has no linked external source files."
+              }
+            },
+            {
+              "name": "R1's card says SUPERSEDED while it is the revision being shown",
+              "ok": true,
+              "detail": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
+            },
+            {
+              "name": "Return to live design shows the live sheet again: A-101, no issued revision on the paper",
+              "ok": true,
+              "detail": "A-101 | A-101"
+            },
+            {
+              "name": "a click on Detail 2 opens the live S-002: it is the active sheet, no issued revision is shown, and the panel says the referenced sheet was opened",
+              "ok": true,
+              "detail": {
+                "sheet": "S-002 | Drawing sheet 2",
+                "statuses": "Saved on this device |  |  | Saved. | Opened the referenced sheet. |  | This design has no linked external source files."
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/e2e (a link rectangle is 40 mm to the right of its bubble)",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "e2e",
+          "break": "a link rectangle is 40 mm to the right of its bubble",
+          "checks": [
+            {
+              "name": "R1 is issued: one issue, drawing revision A, both sheets",
+              "ok": true,
+              "detail": {
+                "issues": 1,
+                "rev": "A",
+                "sheets": [
+                  "A-101",
+                  "S-002"
+                ]
+              }
+            },
+            {
+              "name": "the design moved on after R1: a line was drawn and the drawing revision is B",
+              "ok": true,
+              "detail": {
+                "lines": 1,
+                "linesBefore": 0,
+                "rev": "B"
+              }
+            },
+            {
+              "name": "the form offers R1 to pin to (a Live sheet option and Rev A), and Detail 1 is saved pinned to R1's S-002 while Detail 2 is saved to the live sheet",
+              "ok": true,
+              "detail": {
+                "options": [
+                  "Live sheet",
+                  "Rev A - For construction"
+                ],
+                "d1": {
+                  "id": "68273dee-9ecd-4e22-9d79-0f9a4a3bd35c",
+                  "label": "Detail 1",
+                  "fromSheetId": "legacy-sheet",
+                  "toSheetId": "289e2dab-38c9-406f-8a78-23e4beb4eadc",
+                  "toIssueId": "5f65f558-6e31-4a24-a42d-7c746498e1f0",
+                  "createdAt": "2026-11-04T08:13:21.555Z"
+                },
+                "d2": {
+                  "id": "d0f089e2-7e5d-4ad8-aef4-882edf145e95",
+                  "label": "Detail 2",
+                  "fromSheetId": "legacy-sheet",
+                  "toSheetId": "289e2dab-38c9-406f-8a78-23e4beb4eadc",
+                  "toIssueId": null,
+                  "createdAt": "2026-11-04T08:13:23.887Z"
+                }
+              }
+            },
+            {
+              "name": "Detail 1's callout names the revision it is pinned to and is not SUPERSEDED while R1 is the current issue; Detail 2's is a plain callout to the live sheet",
+              "ok": true,
+              "detail": {
+                "b1": {
+                  "state": "ok",
+                  "texts": [
+                    "Detail 1",
+                    "S-002",
+                    "Rev A"
+                  ],
+                  "label": "Detail 1: opens S-002 at Rev A",
+                  "cx": 99.9,
+                  "cy": 79.9
+                },
+                "b2": {
+                  "state": "ok",
+                  "texts": [
+                    "Detail 2",
+                    "S-002"
+                  ],
+                  "label": "Detail 2: opens S-002",
+                  "cx": 99.9,
+                  "cy": 129.9
+                }
+              }
+            },
+            {
+              "name": "R2 is issued: two issues, drawing revision B, R1's sheets are superseded by R2",
+              "ok": true,
+              "detail": {
+                "statuses": [
+                  "superseded",
+                  "superseded"
+                ]
+              }
+            },
+            {
+              "name": "the issue-set PDF has a register page and the two sheets, and one link annotation in all: on A-101's page, to the page of S-002",
+              "ok": true,
+              "detail": [
+                [],
+                [
+                  2
+                ],
+                []
+              ]
+            },
+            {
+              "name": "the link's box is centred on Detail 2's bubble (from the saved place, to 0.5 pt) and is the bubble's 12 mm square",
+              "ok": false,
+              "detail": {
+                "box": [
+                  379.5590551181103,
+                  456.66141732283467,
+                  413.57480314960634,
+                  490.6771653543307
+                ],
+                "expected": [
+                  283.1811023622048,
+                  473.6692913385827
+                ],
+                "pts": {
+                  "width": 1190.5511811023623,
+                  "height": 841.8897637795277
+                }
+              }
+            },
+            {
+              "name": "Detail 1 is printed on A-101's page SUPERSEDED (it is pinned to the revision R2 supersedes) and is not a link; Detail 2 is printed with its target S-002",
+              "ok": true,
+              "detail": [
+                "Detail 1",
+                "S-002",
+                "SUPERSEDED",
+                "Detail 2",
+                "S-002"
+              ]
+            },
+            {
+              "name": "on the paper Detail 1 is now drawn SUPERSEDED (R1 has been superseded) and Detail 2 is not",
+              "ok": true,
+              "detail": {
+                "b1": {
+                  "state": "superseded",
+                  "texts": [
+                    "Detail 1",
+                    "S-002",
+                    "Rev A",
+                    "SUPERSEDED"
+                  ],
+                  "label": "Detail 1: opens S-002 at Rev A (superseded; this revision has been replaced)",
+                  "cx": 99.9,
+                  "cy": 79.9
+                },
+                "b2": {
+                  "state": "ok",
+                  "texts": [
+                    "Detail 2",
+                    "S-002"
+                  ],
+                  "label": "Detail 2: opens S-002",
+                  "cx": 99.9,
+                  "cy": 129.9
+                }
+              }
+            },
+            {
+              "name": "the issue history says R1 is SUPERSEDED and R2 is CURRENT",
+              "ok": true,
+              "detail": {
+                "a": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-o",
+                "b": "Rev B | For construction 2026-11-04 | 2 sheets CURRENT No professional sign-off "
+              }
+            },
+            {
+              "name": "before the click the paper shows the live design: Return to live design is not offered and the active sheet is A-101",
+              "ok": true,
+              "detail": "A-101 | A-101"
+            },
+            {
+              "name": "a click on Detail 1 opens R1 of S-002, not the live sheet: Return to live design is offered, the historical sheet is S-002, the title block reads S-002 / REV A, and the panel says an issued revision was opened",
+              "ok": true,
+              "detail": {
+                "shownSheet": "S-002 - Drawing sheet 2",
+                "title": "S-002 / REV A",
+                "statuses": "Saved on this device |  |  | Saved. | Opened the referenced issued revision. |  | This design has no linked external source files."
+              }
+            },
+            {
+              "name": "R1's card says SUPERSEDED while it is the revision being shown",
+              "ok": true,
+              "detail": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
+            },
+            {
+              "name": "Return to live design shows the live sheet again: A-101, no issued revision on the paper",
+              "ok": true,
+              "detail": "A-101 | A-101"
+            },
+            {
+              "name": "a click on Detail 2 opens the live S-002: it is the active sheet, no issued revision is shown, and the panel says the referenced sheet was opened",
+              "ok": true,
+              "detail": {
+                "sheet": "S-002 | Drawing sheet 2",
+                "statuses": "Saved on this device |  |  | Saved. | Opened the referenced sheet. |  | This design has no linked external source files."
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/e2e (a link rectangle is 40 mm above its bubble)",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "e2e",
+          "break": "a link rectangle is 40 mm above its bubble",
+          "checks": [
+            {
+              "name": "R1 is issued: one issue, drawing revision A, both sheets",
+              "ok": true,
+              "detail": {
+                "issues": 1,
+                "rev": "A",
+                "sheets": [
+                  "A-101",
+                  "S-002"
+                ]
+              }
+            },
+            {
+              "name": "the design moved on after R1: a line was drawn and the drawing revision is B",
+              "ok": true,
+              "detail": {
+                "lines": 1,
+                "linesBefore": 0,
+                "rev": "B"
+              }
+            },
+            {
+              "name": "the form offers R1 to pin to (a Live sheet option and Rev A), and Detail 1 is saved pinned to R1's S-002 while Detail 2 is saved to the live sheet",
+              "ok": true,
+              "detail": {
+                "options": [
+                  "Live sheet",
+                  "Rev A - For construction"
+                ],
+                "d1": {
+                  "id": "1cffe004-b573-4f4c-a865-379595a91c25",
+                  "label": "Detail 1",
+                  "fromSheetId": "legacy-sheet",
+                  "toSheetId": "4ddd7cc3-6575-4fd3-b211-26400cf66dd8",
+                  "toIssueId": "1a369837-40b3-4754-bfc8-ae55fa7405de",
+                  "createdAt": "2026-11-04T08:14:52.254Z"
+                },
+                "d2": {
+                  "id": "0bf98699-740c-4b2f-9562-2702fc3d357d",
+                  "label": "Detail 2",
+                  "fromSheetId": "legacy-sheet",
+                  "toSheetId": "4ddd7cc3-6575-4fd3-b211-26400cf66dd8",
+                  "toIssueId": null,
+                  "createdAt": "2026-11-04T08:14:54.516Z"
+                }
+              }
+            },
+            {
+              "name": "Detail 1's callout names the revision it is pinned to and is not SUPERSEDED while R1 is the current issue; Detail 2's is a plain callout to the live sheet",
+              "ok": true,
+              "detail": {
+                "b1": {
+                  "state": "ok",
+                  "texts": [
+                    "Detail 1",
+                    "S-002",
+                    "Rev A"
+                  ],
+                  "label": "Detail 1: opens S-002 at Rev A",
+                  "cx": 99.9,
+                  "cy": 79.9
+                },
+                "b2": {
+                  "state": "ok",
+                  "texts": [
+                    "Detail 2",
+                    "S-002"
+                  ],
+                  "label": "Detail 2: opens S-002",
+                  "cx": 99.9,
+                  "cy": 129.9
+                }
+              }
+            },
+            {
+              "name": "R2 is issued: two issues, drawing revision B, R1's sheets are superseded by R2",
+              "ok": true,
+              "detail": {
+                "statuses": [
+                  "superseded",
+                  "superseded"
+                ]
+              }
+            },
+            {
+              "name": "the issue-set PDF has a register page and the two sheets, and one link annotation in all: on A-101's page, to the page of S-002",
+              "ok": true,
+              "detail": [
+                [],
+                [
+                  2
+                ],
+                []
+              ]
+            },
+            {
+              "name": "the link's box is centred on Detail 2's bubble (from the saved place, to 0.5 pt) and is the bubble's 12 mm square",
+              "ok": false,
+              "detail": {
+                "box": [
+                  266.1732283464567,
+                  570.0472440944882,
+                  300.1889763779528,
+                  604.0629921259844
+                ],
+                "expected": [
+                  283.1811023622048,
+                  473.6692913385827
+                ],
+                "pts": {
+                  "width": 1190.5511811023623,
+                  "height": 841.8897637795277
+                }
+              }
+            },
+            {
+              "name": "Detail 1 is printed on A-101's page SUPERSEDED (it is pinned to the revision R2 supersedes) and is not a link; Detail 2 is printed with its target S-002",
+              "ok": true,
+              "detail": [
+                "Detail 1",
+                "S-002",
+                "SUPERSEDED",
+                "Detail 2",
+                "S-002"
+              ]
+            },
+            {
+              "name": "on the paper Detail 1 is now drawn SUPERSEDED (R1 has been superseded) and Detail 2 is not",
+              "ok": true,
+              "detail": {
+                "b1": {
+                  "state": "superseded",
+                  "texts": [
+                    "Detail 1",
+                    "S-002",
+                    "Rev A",
+                    "SUPERSEDED"
+                  ],
+                  "label": "Detail 1: opens S-002 at Rev A (superseded; this revision has been replaced)",
+                  "cx": 99.9,
+                  "cy": 79.9
+                },
+                "b2": {
+                  "state": "ok",
+                  "texts": [
+                    "Detail 2",
+                    "S-002"
+                  ],
+                  "label": "Detail 2: opens S-002",
+                  "cx": 99.9,
+                  "cy": 129.9
+                }
+              }
+            },
+            {
+              "name": "the issue history says R1 is SUPERSEDED and R2 is CURRENT",
+              "ok": true,
+              "detail": {
+                "a": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-o",
+                "b": "Rev B | For construction 2026-11-04 | 2 sheets CURRENT No professional sign-off "
+              }
+            },
+            {
+              "name": "before the click the paper shows the live design: Return to live design is not offered and the active sheet is A-101",
+              "ok": true,
+              "detail": "A-101 | A-101"
+            },
+            {
+              "name": "a click on Detail 1 opens R1 of S-002, not the live sheet: Return to live design is offered, the historical sheet is S-002, the title block reads S-002 / REV A, and the panel says an issued revision was opened",
+              "ok": true,
+              "detail": {
+                "shownSheet": "S-002 - Drawing sheet 2",
+                "title": "S-002 / REV A",
+                "statuses": "Saved on this device |  |  | Saved. | Opened the referenced issued revision. |  | This design has no linked external source files."
+              }
+            },
+            {
+              "name": "R1's card says SUPERSEDED while it is the revision being shown",
+              "ok": true,
+              "detail": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
+            },
+            {
+              "name": "Return to live design shows the live sheet again: A-101, no issued revision on the paper",
+              "ok": true,
+              "detail": "A-101 | A-101"
+            },
+            {
+              "name": "a click on Detail 2 opens the live S-002: it is the active sheet, no issued revision is shown, and the panel says the referenced sheet was opened",
+              "ok": true,
+              "detail": {
+                "sheet": "S-002 | Drawing sheet 2",
+                "statuses": "Saved on this device |  |  | Saved. | Opened the referenced sheet. |  | This design has no linked external source files."
+              }
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/e2e (a callout pinned to an issued revision opens the live sheet)",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "e2e",
+          "break": "a callout pinned to an issued revision opens the live sheet",
+          "checks": [
+            {
+              "name": "R1 is issued: one issue, drawing revision A, both sheets",
+              "ok": true,
+              "detail": {
+                "issues": 1,
+                "rev": "A",
+                "sheets": [
+                  "A-101",
+                  "S-002"
+                ]
+              }
+            },
+            {
+              "name": "the design moved on after R1: a line was drawn and the drawing revision is B",
+              "ok": true,
+              "detail": {
+                "lines": 1,
+                "linesBefore": 0,
+                "rev": "B"
+              }
+            },
+            {
+              "name": "the form offers R1 to pin to (a Live sheet option and Rev A), and Detail 1 is saved pinned to R1's S-002 while Detail 2 is saved to the live sheet",
+              "ok": true,
+              "detail": {
+                "options": [
+                  "Live sheet",
+                  "Rev A - For construction"
+                ],
+                "d1": {
+                  "id": "d2a92ac6-6922-4ce4-9351-46653ec983d3",
+                  "label": "Detail 1",
+                  "fromSheetId": "legacy-sheet",
+                  "toSheetId": "2dea8388-2846-4f5d-ad2a-80cfaadb462e",
+                  "toIssueId": "7d328dd8-533f-45cd-8160-855b0c0c3ff1",
+                  "createdAt": "2026-11-04T08:09:04.798Z"
+                },
+                "d2": {
+                  "id": "4f4a7afd-0fe1-43c7-a132-0571d832cc11",
+                  "label": "Detail 2",
+                  "fromSheetId": "legacy-sheet",
+                  "toSheetId": "2dea8388-2846-4f5d-ad2a-80cfaadb462e",
+                  "toIssueId": null,
+                  "createdAt": "2026-11-04T08:09:07.083Z"
+                }
+              }
+            },
+            {
+              "name": "Detail 1's callout names the revision it is pinned to and is not SUPERSEDED while R1 is the current issue; Detail 2's is a plain callout to the live sheet",
+              "ok": true,
+              "detail": {
+                "b1": {
+                  "state": "ok",
+                  "texts": [
+                    "Detail 1",
+                    "S-002",
+                    "Rev A"
+                  ],
+                  "label": "Detail 1: opens S-002 at Rev A",
+                  "cx": 99.6,
+                  "cy": 79.4
+                },
+                "b2": {
+                  "state": "ok",
+                  "texts": [
+                    "Detail 2",
+                    "S-002"
+                  ],
+                  "label": "Detail 2: opens S-002",
+                  "cx": 99.6,
+                  "cy": 129.6
+                }
+              }
+            },
+            {
+              "name": "R2 is issued: two issues, drawing revision B, R1's sheets are superseded by R2",
+              "ok": true,
+              "detail": {
+                "statuses": [
+                  "superseded",
+                  "superseded"
+                ]
+              }
+            },
+            {
+              "name": "the issue-set PDF has a register page and the two sheets, and one link annotation in all: on A-101's page, to the page of S-002",
+              "ok": true,
+              "detail": [
+                [],
+                [
+                  2
+                ],
+                []
+              ]
+            },
+            {
+              "name": "the link's box is centred on Detail 2's bubble (from the saved place, to 0.5 pt) and is the bubble's 12 mm square",
+              "ok": true,
+              "detail": {
+                "box": [
+                  265.3228346456693,
+                  457.5118110236221,
+                  299.3385826771654,
+                  491.52755905511816
+                ],
+                "expected": [
+                  282.33070866141736,
+                  474.51968503937013
+                ],
+                "pts": {
+                  "width": 1190.5511811023623,
+                  "height": 841.8897637795277
+                }
+              }
+            },
+            {
+              "name": "Detail 1 is printed on A-101's page SUPERSEDED (it is pinned to the revision R2 supersedes) and is not a link; Detail 2 is printed with its target S-002",
+              "ok": true,
+              "detail": [
+                "Detail 1",
+                "S-002",
+                "SUPERSEDED",
+                "Detail 2",
+                "S-002"
+              ]
+            },
+            {
+              "name": "on the paper Detail 1 is now drawn SUPERSEDED (R1 has been superseded) and Detail 2 is not",
+              "ok": true,
+              "detail": {
+                "b1": {
+                  "state": "superseded",
+                  "texts": [
+                    "Detail 1",
+                    "S-002",
+                    "Rev A",
+                    "SUPERSEDED"
+                  ],
+                  "label": "Detail 1: opens S-002 at Rev A (superseded; this revision has been replaced)",
+                  "cx": 99.6,
+                  "cy": 79.4
+                },
+                "b2": {
+                  "state": "ok",
+                  "texts": [
+                    "Detail 2",
+                    "S-002"
+                  ],
+                  "label": "Detail 2: opens S-002",
+                  "cx": 99.6,
+                  "cy": 129.6
+                }
+              }
+            },
+            {
+              "name": "the issue history says R1 is SUPERSEDED and R2 is CURRENT",
+              "ok": true,
+              "detail": {
+                "a": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-o",
+                "b": "Rev B | For construction 2026-11-04 | 2 sheets CURRENT No professional sign-off "
+              }
+            },
+            {
+              "name": "before the click the paper shows the live design: Return to live design is not offered and the active sheet is A-101",
+              "ok": true,
+              "detail": "A-101 | A-101"
+            },
+            {
+              "name": "a click on Detail 1 opens R1 of S-002, not the live sheet: Return to live design is offered, the historical sheet is S-002, the title block reads S-002 / REV A, and the panel says an issued revision was opened",
+              "ok": false,
+              "detail": {
+                "shownSheet": "",
+                "title": "S-002 / REV B",
+                "statuses": "Saved on this device |  |  | Saved. | Opened the referenced sheet. |  | This design has no linked external source files."
+              }
+            },
+            {
+              "name": "R1's card says SUPERSEDED while it is the revision being shown",
+              "ok": true,
+              "detail": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
+            },
+            {
+              "name": "the scenario ran to its end (locator.click: Timeout 60000ms exceeded.)",
+              "ok": false
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "e2e",
+          "break": "a callout to a superseded revision is not drawn SUPERSEDED",
+          "checks": [
+            {
+              "name": "R1 is issued: one issue, drawing revision A, both sheets",
+              "ok": true,
+              "detail": {
+                "issues": 1,
+                "rev": "A",
+                "sheets": [
+                  "A-101",
+                  "S-002"
+                ]
+              }
+            },
+            {
+              "name": "the design moved on after R1: a line was drawn and the drawing revision is B",
+              "ok": true,
+              "detail": {
+                "lines": 1,
+                "linesBefore": 0,
+                "rev": "B"
+              }
+            },
+            {
+              "name": "the form offers R1 to pin to (a Live sheet option and Rev A), and Detail 1 is saved pinned to R1's S-002 while Detail 2 is saved to the live sheet",
+              "ok": true,
+              "detail": {
+                "options": [
+                  "Live sheet",
+                  "Rev A - For construction"
+                ],
+                "d1": {
+                  "id": "47fd24bd-e15b-4e5e-8e32-e489d8714c56",
+                  "label": "Detail 1",
+                  "fromSheetId": "legacy-sheet",
+                  "toSheetId": "11da4a47-02b9-4e6b-b6f5-3af2ab83e701",
+                  "toIssueId": "100ef0ac-4349-4acc-99c1-b6f21ed53bab",
+                  "createdAt": "2026-11-04T08:12:33.908Z"
+                },
+                "d2": {
+                  "id": "afdad439-09e3-4875-8dfa-047078d860ed",
+                  "label": "Detail 2",
+                  "fromSheetId": "legacy-sheet",
+                  "toSheetId": "11da4a47-02b9-4e6b-b6f5-3af2ab83e701",
+                  "toIssueId": null,
+                  "createdAt": "2026-11-04T08:12:36.273Z"
+                }
+              }
+            },
+            {
+              "name": "Detail 1's callout names the revision it is pinned to and is not SUPERSEDED while R1 is the current issue; Detail 2's is a plain callout to the live sheet",
+              "ok": true,
+              "detail": {
+                "b1": {
+                  "state": "ok",
+                  "texts": [
+                    "Detail 1",
+                    "S-002",
+                    "Rev A"
+                  ],
+                  "label": "Detail 1: opens S-002 at Rev A",
+                  "cx": 99.6,
+                  "cy": 79.4
+                },
+                "b2": {
+                  "state": "ok",
+                  "texts": [
+                    "Detail 2",
+                    "S-002"
+                  ],
+                  "label": "Detail 2: opens S-002",
+                  "cx": 99.6,
+                  "cy": 129.6
+                }
+              }
+            },
+            {
+              "name": "R2 is issued: two issues, drawing revision B, R1's sheets are superseded by R2",
+              "ok": true,
+              "detail": {
+                "statuses": [
+                  "superseded",
+                  "superseded"
+                ]
+              }
+            },
+            {
+              "name": "the issue-set PDF has a register page and the two sheets, and one link annotation in all: on A-101's page, to the page of S-002",
+              "ok": true,
+              "detail": [
+                [],
+                [
+                  2
+                ],
+                []
+              ]
+            },
+            {
+              "name": "the link's box is centred on Detail 2's bubble (from the saved place, to 0.5 pt) and is the bubble's 12 mm square",
+              "ok": true,
+              "detail": {
+                "box": [
+                  265.3228346456693,
+                  457.5118110236221,
+                  299.3385826771654,
+                  491.52755905511816
+                ],
+                "expected": [
+                  282.33070866141736,
+                  474.51968503937013
+                ],
+                "pts": {
+                  "width": 1190.5511811023623,
+                  "height": 841.8897637795277
+                }
+              }
+            },
+            {
+              "name": "Detail 1 is printed on A-101's page SUPERSEDED (it is pinned to the revision R2 supersedes) and is not a link; Detail 2 is printed with its target S-002",
+              "ok": false,
+              "detail": [
+                "Detail 1",
+                "S-002",
+                "Detail 2",
+                "S-002"
+              ]
+            },
+            {
+              "name": "on the paper Detail 1 is now drawn SUPERSEDED (R1 has been superseded) and Detail 2 is not",
+              "ok": false,
+              "detail": {
+                "b1": {
+                  "state": "superseded",
+                  "texts": [
+                    "Detail 1",
+                    "S-002",
+                    "Rev A"
+                  ],
+                  "label": "Detail 1: opens S-002 at Rev A (superseded; this revision has been replaced)",
+                  "cx": 99.6,
+                  "cy": 79.4
+                },
+                "b2": {
+                  "state": "ok",
+                  "texts": [
+                    "Detail 2",
+                    "S-002"
+                  ],
+                  "label": "Detail 2: opens S-002",
+                  "cx": 99.6,
+                  "cy": 129.6
+                }
+              }
+            },
+            {
+              "name": "the issue history says R1 is SUPERSEDED and R2 is CURRENT",
+              "ok": true,
+              "detail": {
+                "a": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-o",
+                "b": "Rev B | For construction 2026-11-04 | 2 sheets CURRENT No professional sign-off "
+              }
+            },
+            {
+              "name": "before the click the paper shows the live design: Return to live design is not offered and the active sheet is A-101",
+              "ok": true,
+              "detail": "A-101 | A-101"
+            },
+            {
+              "name": "a click on Detail 1 opens R1 of S-002, not the live sheet: Return to live design is offered, the historical sheet is S-002, the title block reads S-002 / REV A, and the panel says an issued revision was opened",
+              "ok": true,
+              "detail": {
+                "shownSheet": "S-002 - Drawing sheet 2",
+                "title": "S-002 / REV A",
+                "statuses": "Saved on this device |  |  | Saved. | Opened the referenced issued revision. |  | This design has no linked external source files."
+              }
+            },
+            {
+              "name": "R1's card says SUPERSEDED while it is the revision being shown",
+              "ok": true,
+              "detail": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
+            },
+            {
+              "name": "Return to live design shows the live sheet again: A-101, no issued revision on the paper",
+              "ok": true,
+              "detail": "A-101 | A-101"
+            },
+            {
+              "name": "a click on Detail 2 opens the live S-002: it is the active sheet, no issued revision is shown, and the panel says the referenced sheet was opened",
+              "ok": true,
+              "detail": {
+                "sheet": "S-002 | Drawing sheet 2",
+                "statuses": "Saved on this device |  |  | Saved. | Opened the referenced sheet. |  | This design has no linked external source files."
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/e2e (a link rectangle is 40 mm to the right of its bubble)",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "e2e",
+          "break": "a link rectangle is 40 mm to the right of its bubble",
+          "checks": [
+            {
+              "name": "R1 is issued: one issue, drawing revision A, both sheets",
+              "ok": true,
+              "detail": {
+                "issues": 1,
+                "rev": "A",
+                "sheets": [
+                  "A-101",
+                  "S-002"
+                ]
+              }
+            },
+            {
+              "name": "the design moved on after R1: a line was drawn and the drawing revision is B",
+              "ok": true,
+              "detail": {
+                "lines": 1,
+                "linesBefore": 0,
+                "rev": "B"
+              }
+            },
+            {
+              "name": "the form offers R1 to pin to (a Live sheet option and Rev A), and Detail 1 is saved pinned to R1's S-002 while Detail 2 is saved to the live sheet",
+              "ok": true,
+              "detail": {
+                "options": [
+                  "Live sheet",
+                  "Rev A - For construction"
+                ],
+                "d1": {
+                  "id": "aae0a9e2-ee3b-44fd-bdc8-677c08c9acc4",
+                  "label": "Detail 1",
+                  "fromSheetId": "legacy-sheet",
+                  "toSheetId": "d73d1e5f-13bc-4014-897a-c2e5f69b0bd4",
+                  "toIssueId": "36d1e4f5-32e8-44ee-80c2-eaaa0d3c9ca0",
+                  "createdAt": "2026-11-04T08:14:03.604Z"
+                },
+                "d2": {
+                  "id": "c7da67a3-ffc1-437d-93c2-e4ab77b2ce3b",
+                  "label": "Detail 2",
+                  "fromSheetId": "legacy-sheet",
+                  "toSheetId": "d73d1e5f-13bc-4014-897a-c2e5f69b0bd4",
+                  "toIssueId": null,
+                  "createdAt": "2026-11-04T08:14:05.870Z"
+                }
+              }
+            },
+            {
+              "name": "Detail 1's callout names the revision it is pinned to and is not SUPERSEDED while R1 is the current issue; Detail 2's is a plain callout to the live sheet",
+              "ok": true,
+              "detail": {
+                "b1": {
+                  "state": "ok",
+                  "texts": [
+                    "Detail 1",
+                    "S-002",
+                    "Rev A"
+                  ],
+                  "label": "Detail 1: opens S-002 at Rev A",
+                  "cx": 99.6,
+                  "cy": 79.4
+                },
+                "b2": {
+                  "state": "ok",
+                  "texts": [
+                    "Detail 2",
+                    "S-002"
+                  ],
+                  "label": "Detail 2: opens S-002",
+                  "cx": 99.6,
+                  "cy": 129.6
+                }
+              }
+            },
+            {
+              "name": "R2 is issued: two issues, drawing revision B, R1's sheets are superseded by R2",
+              "ok": true,
+              "detail": {
+                "statuses": [
+                  "superseded",
+                  "superseded"
+                ]
+              }
+            },
+            {
+              "name": "the issue-set PDF has a register page and the two sheets, and one link annotation in all: on A-101's page, to the page of S-002",
+              "ok": true,
+              "detail": [
+                [],
+                [
+                  2
+                ],
+                []
+              ]
+            },
+            {
+              "name": "the link's box is centred on Detail 2's bubble (from the saved place, to 0.5 pt) and is the bubble's 12 mm square",
+              "ok": false,
+              "detail": {
+                "box": [
+                  378.70866141732284,
+                  457.5118110236221,
+                  412.7244094488189,
+                  491.52755905511816
+                ],
+                "expected": [
+                  282.33070866141736,
+                  474.51968503937013
+                ],
+                "pts": {
+                  "width": 1190.5511811023623,
+                  "height": 841.8897637795277
+                }
+              }
+            },
+            {
+              "name": "Detail 1 is printed on A-101's page SUPERSEDED (it is pinned to the revision R2 supersedes) and is not a link; Detail 2 is printed with its target S-002",
+              "ok": true,
+              "detail": [
+                "Detail 1",
+                "S-002",
+                "SUPERSEDED",
+                "Detail 2",
+                "S-002"
+              ]
+            },
+            {
+              "name": "on the paper Detail 1 is now drawn SUPERSEDED (R1 has been superseded) and Detail 2 is not",
+              "ok": true,
+              "detail": {
+                "b1": {
+                  "state": "superseded",
+                  "texts": [
+                    "Detail 1",
+                    "S-002",
+                    "Rev A",
+                    "SUPERSEDED"
+                  ],
+                  "label": "Detail 1: opens S-002 at Rev A (superseded; this revision has been replaced)",
+                  "cx": 99.6,
+                  "cy": 79.4
+                },
+                "b2": {
+                  "state": "ok",
+                  "texts": [
+                    "Detail 2",
+                    "S-002"
+                  ],
+                  "label": "Detail 2: opens S-002",
+                  "cx": 99.6,
+                  "cy": 129.6
+                }
+              }
+            },
+            {
+              "name": "the issue history says R1 is SUPERSEDED and R2 is CURRENT",
+              "ok": true,
+              "detail": {
+                "a": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-o",
+                "b": "Rev B | For construction 2026-11-04 | 2 sheets CURRENT No professional sign-off "
+              }
+            },
+            {
+              "name": "before the click the paper shows the live design: Return to live design is not offered and the active sheet is A-101",
+              "ok": true,
+              "detail": "A-101 | A-101"
+            },
+            {
+              "name": "a click on Detail 1 opens R1 of S-002, not the live sheet: Return to live design is offered, the historical sheet is S-002, the title block reads S-002 / REV A, and the panel says an issued revision was opened",
+              "ok": true,
+              "detail": {
+                "shownSheet": "S-002 - Drawing sheet 2",
+                "title": "S-002 / REV A",
+                "statuses": "Saved on this device |  |  | Saved. | Opened the referenced issued revision. |  | This design has no linked external source files."
+              }
+            },
+            {
+              "name": "R1's card says SUPERSEDED while it is the revision being shown",
+              "ok": true,
+              "detail": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
+            },
+            {
+              "name": "Return to live design shows the live sheet again: A-101, no issued revision on the paper",
+              "ok": true,
+              "detail": "A-101 | A-101"
+            },
+            {
+              "name": "a click on Detail 2 opens the live S-002: it is the active sheet, no issued revision is shown, and the panel says the referenced sheet was opened",
+              "ok": true,
+              "detail": {
+                "sheet": "S-002 | Drawing sheet 2",
+                "statuses": "Saved on this device |  |  | Saved. | Opened the referenced sheet. |  | This design has no linked external source files."
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/e2e (a link rectangle is 40 mm above its bubble)",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "e2e",
+          "break": "a link rectangle is 40 mm above its bubble",
+          "checks": [
+            {
+              "name": "R1 is issued: one issue, drawing revision A, both sheets",
+              "ok": true,
+              "detail": {
+                "issues": 1,
+                "rev": "A",
+                "sheets": [
+                  "A-101",
+                  "S-002"
+                ]
+              }
+            },
+            {
+              "name": "the design moved on after R1: a line was drawn and the drawing revision is B",
+              "ok": true,
+              "detail": {
+                "lines": 1,
+                "linesBefore": 0,
+                "rev": "B"
+              }
+            },
+            {
+              "name": "the form offers R1 to pin to (a Live sheet option and Rev A), and Detail 1 is saved pinned to R1's S-002 while Detail 2 is saved to the live sheet",
+              "ok": true,
+              "detail": {
+                "options": [
+                  "Live sheet",
+                  "Rev A - For construction"
+                ],
+                "d1": {
+                  "id": "1570d8f8-4cef-434f-aee7-85fc19921129",
+                  "label": "Detail 1",
+                  "fromSheetId": "legacy-sheet",
+                  "toSheetId": "032d1c91-a741-4d57-9355-83c7218f0073",
+                  "toIssueId": "df4481c5-acc4-4eb4-bf89-4094fffde592",
+                  "createdAt": "2026-11-04T08:15:33.885Z"
+                },
+                "d2": {
+                  "id": "2aeff773-1e10-41ed-8169-4ff546757908",
+                  "label": "Detail 2",
+                  "fromSheetId": "legacy-sheet",
+                  "toSheetId": "032d1c91-a741-4d57-9355-83c7218f0073",
+                  "toIssueId": null,
+                  "createdAt": "2026-11-04T08:15:36.166Z"
+                }
+              }
+            },
+            {
+              "name": "Detail 1's callout names the revision it is pinned to and is not SUPERSEDED while R1 is the current issue; Detail 2's is a plain callout to the live sheet",
+              "ok": true,
+              "detail": {
+                "b1": {
+                  "state": "ok",
+                  "texts": [
+                    "Detail 1",
+                    "S-002",
+                    "Rev A"
+                  ],
+                  "label": "Detail 1: opens S-002 at Rev A",
+                  "cx": 99.6,
+                  "cy": 79.4
+                },
+                "b2": {
+                  "state": "ok",
+                  "texts": [
+                    "Detail 2",
+                    "S-002"
+                  ],
+                  "label": "Detail 2: opens S-002",
+                  "cx": 99.6,
+                  "cy": 129.6
+                }
+              }
+            },
+            {
+              "name": "R2 is issued: two issues, drawing revision B, R1's sheets are superseded by R2",
+              "ok": true,
+              "detail": {
+                "statuses": [
+                  "superseded",
+                  "superseded"
+                ]
+              }
+            },
+            {
+              "name": "the issue-set PDF has a register page and the two sheets, and one link annotation in all: on A-101's page, to the page of S-002",
+              "ok": true,
+              "detail": [
+                [],
+                [
+                  2
+                ],
+                []
+              ]
+            },
+            {
+              "name": "the link's box is centred on Detail 2's bubble (from the saved place, to 0.5 pt) and is the bubble's 12 mm square",
+              "ok": false,
+              "detail": {
+                "box": [
+                  265.3228346456693,
+                  570.8976377952756,
+                  299.3385826771654,
+                  604.9133858267718
+                ],
+                "expected": [
+                  282.33070866141736,
+                  474.51968503937013
+                ],
+                "pts": {
+                  "width": 1190.5511811023623,
+                  "height": 841.8897637795277
+                }
+              }
+            },
+            {
+              "name": "Detail 1 is printed on A-101's page SUPERSEDED (it is pinned to the revision R2 supersedes) and is not a link; Detail 2 is printed with its target S-002",
+              "ok": true,
+              "detail": [
+                "Detail 1",
+                "S-002",
+                "SUPERSEDED",
+                "Detail 2",
+                "S-002"
+              ]
+            },
+            {
+              "name": "on the paper Detail 1 is now drawn SUPERSEDED (R1 has been superseded) and Detail 2 is not",
+              "ok": true,
+              "detail": {
+                "b1": {
+                  "state": "superseded",
+                  "texts": [
+                    "Detail 1",
+                    "S-002",
+                    "Rev A",
+                    "SUPERSEDED"
+                  ],
+                  "label": "Detail 1: opens S-002 at Rev A (superseded; this revision has been replaced)",
+                  "cx": 99.6,
+                  "cy": 79.4
+                },
+                "b2": {
+                  "state": "ok",
+                  "texts": [
+                    "Detail 2",
+                    "S-002"
+                  ],
+                  "label": "Detail 2: opens S-002",
+                  "cx": 99.6,
+                  "cy": 129.6
+                }
+              }
+            },
+            {
+              "name": "the issue history says R1 is SUPERSEDED and R2 is CURRENT",
+              "ok": true,
+              "detail": {
+                "a": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-o",
+                "b": "Rev B | For construction 2026-11-04 | 2 sheets CURRENT No professional sign-off "
+              }
+            },
+            {
+              "name": "before the click the paper shows the live design: Return to live design is not offered and the active sheet is A-101",
+              "ok": true,
+              "detail": "A-101 | A-101"
+            },
+            {
+              "name": "a click on Detail 1 opens R1 of S-002, not the live sheet: Return to live design is offered, the historical sheet is S-002, the title block reads S-002 / REV A, and the panel says an issued revision was opened",
+              "ok": true,
+              "detail": {
+                "shownSheet": "S-002 - Drawing sheet 2",
+                "title": "S-002 / REV A",
+                "statuses": "Saved on this device |  |  | Saved. | Opened the referenced issued revision. |  | This design has no linked external source files."
+              }
+            },
+            {
+              "name": "R1's card says SUPERSEDED while it is the revision being shown",
+              "ok": true,
+              "detail": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
+            },
+            {
+              "name": "Return to live design shows the live sheet again: A-101, no issued revision on the paper",
+              "ok": true,
+              "detail": "A-101 | A-101"
+            },
+            {
+              "name": "a click on Detail 2 opens the live S-002: it is the active sheet, no issued revision is shown, and the panel says the referenced sheet was opened",
+              "ok": true,
+              "detail": {
+                "sheet": "S-002 | Drawing sheet 2",
+                "statuses": "Saved on this device |  |  | Saved. | Opened the referenced sheet. |  | This design has no linked external source files."
+              }
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "kind": "the issue-set PDF exported when R2 was issued",
+      "file": "runs-red/desktop-1280x800/issue-set-R2.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 61615,
+      "sha256": "b3adc2d42c962bd785dfcc27e10a99ecbaf3ecf5cdb9f0fe1d65e164c93ff887"
+    },
+    {
+      "kind": "the issue-set PDF exported when R2 was issued",
+      "file": "runs-red/tablet-834x1112/issue-set-R2.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 61907,
+      "sha256": "32fcdddb352f2f54374ccb23aef8c4abddda32f0ebf65633144203f2e2b6f8bf"
+    },
+    {
+      "kind": "the issue-set PDF exported when R2 was issued",
+      "file": "runs-red/desktop-1280x800/issue-set-R2.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 61723,
+      "sha256": "4f69681fc83bd73e3adfb69b80ab83a754ebb1a7ecdc8be7a702327688beef4f"
+    },
+    {
+      "kind": "the issue-set PDF exported when R2 was issued",
+      "file": "runs-red/tablet-834x1112/issue-set-R2.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 61852,
+      "sha256": "14fff69808da92dc60b50a1d330ae9b4ba0afaf5a3396610cba58db388d7713a"
+    },
+    {
+      "kind": "the issue-set PDF exported when R2 was issued",
+      "file": "runs-red/desktop-1280x800/issue-set-R2.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 61503,
+      "sha256": "091507d9cd702c4fd455ba825b1c80af087ee6018c688c445f3083ba32709375"
+    },
+    {
+      "kind": "the issue-set PDF exported when R2 was issued",
+      "file": "runs-red/tablet-834x1112/issue-set-R2.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 61509,
+      "sha256": "b933b1d594a5b0282e1532de71d3642daf0ece41fd94d286b4651e0264ee0fd9"
+    },
+    {
+      "kind": "the issue-set PDF exported when R2 was issued",
+      "file": "runs-red/desktop-1280x800/issue-set-R2.pdf",
+      "viewport": "desktop-1280x800",
+      "bytes": 61499,
+      "sha256": "536c817a2b2879d115ac694d670e01c07afda76b809c70df6731585e2e2a7d7b"
+    },
+    {
+      "kind": "the issue-set PDF exported when R2 was issued",
+      "file": "runs-red/tablet-834x1112/issue-set-R2.pdf",
+      "viewport": "tablet-834x1112",
+      "bytes": 61503,
+      "sha256": "4d371cf08b667389f0d62d987917d532d31ad20bf3bfbefc8404110df299b9fc"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "A-101's paper with the two callouts before R2 is issued: Detail 1 pinned to Rev A (not SUPERSEDED), Detail 2 to the live S-002",
+      "file": "runs-red/desktop-1280x800/01-callouts-before-r2.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 31785,
+      "sha256": "cda43645326fb59cb8987d110a7873d89ee1d9057604b6502a631f08b6f956f3"
+    },
+    {
+      "kind": "A-101's paper after R2 is issued: Detail 1 is drawn dashed and says SUPERSEDED, Detail 2 is a plain callout",
+      "file": "runs-red/desktop-1280x800/02-callouts-after-r2.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 32020,
+      "sha256": "d026238ad27a398906287b0abfb4c4ed3338787123360fff5250d4e3a1b49c10"
+    },
+    {
+      "kind": "after the click on Detail 1: R1 of S-002 is on the paper (S-002 / REV A) with Return to live design offered, not the live sheet",
+      "file": "runs-red/desktop-1280x800/03-r1-opened-by-click.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 29901,
+      "sha256": "35f20dd32dfc0d6244645f5f17e1d541ba673bb33df3cb116602209367eeb36a"
+    },
+    {
+      "kind": "A-101's paper with the two callouts before R2 is issued: Detail 1 pinned to Rev A (not SUPERSEDED), Detail 2 to the live S-002",
+      "file": "runs-red/tablet-834x1112/01-callouts-before-r2.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 16212,
+      "sha256": "52bcee3a40ea1c5fd10f8d5caa0ead16570b46f90702f60901124d85117ab46c"
+    },
+    {
+      "kind": "A-101's paper after R2 is issued: Detail 1 is drawn dashed and says SUPERSEDED, Detail 2 is a plain callout",
+      "file": "runs-red/tablet-834x1112/02-callouts-after-r2.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 16362,
+      "sha256": "ef8027a9189cad2a6930d149aa7100119c1e64d0aaa43db57fa8774fe7fe2515"
+    },
+    {
+      "kind": "after the click on Detail 1: R1 of S-002 is on the paper (S-002 / REV A) with Return to live design offered, not the live sheet",
+      "file": "runs-red/tablet-834x1112/03-r1-opened-by-click.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 15112,
+      "sha256": "0d7b4b6a184b74e71a152482a46aabd8ea257c8c43cf6872e4cdc737d671b0e8"
+    },
+    {
+      "kind": "A-101's paper with the two callouts before R2 is issued: Detail 1 pinned to Rev A (not SUPERSEDED), Detail 2 to the live S-002",
+      "file": "runs-red/desktop-1280x800/01-callouts-before-r2.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 31785,
+      "sha256": "cda43645326fb59cb8987d110a7873d89ee1d9057604b6502a631f08b6f956f3"
+    },
+    {
+      "kind": "A-101's paper after R2 is issued: Detail 1 is drawn dashed and says SUPERSEDED, Detail 2 is a plain callout",
+      "file": "runs-red/desktop-1280x800/02-callouts-after-r2.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 31746,
+      "sha256": "20245db8da30c04df260fbe9b946abd83caa7e6b0a662176b3c7eb0817def1ea"
+    },
+    {
+      "kind": "after the click on Detail 1: R1 of S-002 is on the paper (S-002 / REV A) with Return to live design offered, not the live sheet",
+      "file": "runs-red/desktop-1280x800/03-r1-opened-by-click.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 46078,
+      "sha256": "c798e35b157466a8bf60c98ed2284174032b86ecbf978c9be7e1b78645d99713"
+    },
+    {
+      "kind": "A-101's paper with the two callouts before R2 is issued: Detail 1 pinned to Rev A (not SUPERSEDED), Detail 2 to the live S-002",
+      "file": "runs-red/tablet-834x1112/01-callouts-before-r2.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 16212,
+      "sha256": "52bcee3a40ea1c5fd10f8d5caa0ead16570b46f90702f60901124d85117ab46c"
+    },
+    {
+      "kind": "A-101's paper after R2 is issued: Detail 1 is drawn dashed and says SUPERSEDED, Detail 2 is a plain callout",
+      "file": "runs-red/tablet-834x1112/02-callouts-after-r2.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 16232,
+      "sha256": "af65b18ecddd75456ca45c7ad3875581d130ee80bc8ff77cf8cd747076edaedf"
+    },
+    {
+      "kind": "after the click on Detail 1: R1 of S-002 is on the paper (S-002 / REV A) with Return to live design offered, not the live sheet",
+      "file": "runs-red/tablet-834x1112/03-r1-opened-by-click.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 24083,
+      "sha256": "5a2e8d75c4d943f6af0190f3269812c628fc151c771ad073cefedb028e9ad498"
+    },
+    {
+      "kind": "A-101's paper with the two callouts before R2 is issued: Detail 1 pinned to Rev A (not SUPERSEDED), Detail 2 to the live S-002",
+      "file": "runs-red/desktop-1280x800/01-callouts-before-r2.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 31785,
+      "sha256": "cda43645326fb59cb8987d110a7873d89ee1d9057604b6502a631f08b6f956f3"
+    },
+    {
+      "kind": "A-101's paper after R2 is issued: Detail 1 is drawn dashed and says SUPERSEDED, Detail 2 is a plain callout",
+      "file": "runs-red/desktop-1280x800/02-callouts-after-r2.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 32020,
+      "sha256": "d026238ad27a398906287b0abfb4c4ed3338787123360fff5250d4e3a1b49c10"
+    },
+    {
+      "kind": "after the click on Detail 1: R1 of S-002 is on the paper (S-002 / REV A) with Return to live design offered, not the live sheet",
+      "file": "runs-red/desktop-1280x800/03-r1-opened-by-click.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 46078,
+      "sha256": "c798e35b157466a8bf60c98ed2284174032b86ecbf978c9be7e1b78645d99713"
+    },
+    {
+      "kind": "A-101's paper with the two callouts before R2 is issued: Detail 1 pinned to Rev A (not SUPERSEDED), Detail 2 to the live S-002",
+      "file": "runs-red/tablet-834x1112/01-callouts-before-r2.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 16212,
+      "sha256": "52bcee3a40ea1c5fd10f8d5caa0ead16570b46f90702f60901124d85117ab46c"
+    },
+    {
+      "kind": "A-101's paper after R2 is issued: Detail 1 is drawn dashed and says SUPERSEDED, Detail 2 is a plain callout",
+      "file": "runs-red/tablet-834x1112/02-callouts-after-r2.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 16362,
+      "sha256": "ef8027a9189cad2a6930d149aa7100119c1e64d0aaa43db57fa8774fe7fe2515"
+    },
+    {
+      "kind": "after the click on Detail 1: R1 of S-002 is on the paper (S-002 / REV A) with Return to live design offered, not the live sheet",
+      "file": "runs-red/tablet-834x1112/03-r1-opened-by-click.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 24083,
+      "sha256": "5a2e8d75c4d943f6af0190f3269812c628fc151c771ad073cefedb028e9ad498"
+    },
+    {
+      "kind": "A-101's paper with the two callouts before R2 is issued: Detail 1 pinned to Rev A (not SUPERSEDED), Detail 2 to the live S-002",
+      "file": "runs-red/desktop-1280x800/01-callouts-before-r2.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 31785,
+      "sha256": "cda43645326fb59cb8987d110a7873d89ee1d9057604b6502a631f08b6f956f3"
+    },
+    {
+      "kind": "A-101's paper after R2 is issued: Detail 1 is drawn dashed and says SUPERSEDED, Detail 2 is a plain callout",
+      "file": "runs-red/desktop-1280x800/02-callouts-after-r2.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 32020,
+      "sha256": "d026238ad27a398906287b0abfb4c4ed3338787123360fff5250d4e3a1b49c10"
+    },
+    {
+      "kind": "after the click on Detail 1: R1 of S-002 is on the paper (S-002 / REV A) with Return to live design offered, not the live sheet",
+      "file": "runs-red/desktop-1280x800/03-r1-opened-by-click.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 46078,
+      "sha256": "c798e35b157466a8bf60c98ed2284174032b86ecbf978c9be7e1b78645d99713"
+    },
+    {
+      "kind": "A-101's paper with the two callouts before R2 is issued: Detail 1 pinned to Rev A (not SUPERSEDED), Detail 2 to the live S-002",
+      "file": "runs-red/tablet-834x1112/01-callouts-before-r2.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 16212,
+      "sha256": "52bcee3a40ea1c5fd10f8d5caa0ead16570b46f90702f60901124d85117ab46c"
+    },
+    {
+      "kind": "A-101's paper after R2 is issued: Detail 1 is drawn dashed and says SUPERSEDED, Detail 2 is a plain callout",
+      "file": "runs-red/tablet-834x1112/02-callouts-after-r2.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 16362,
+      "sha256": "ef8027a9189cad2a6930d149aa7100119c1e64d0aaa43db57fa8774fe7fe2515"
+    },
+    {
+      "kind": "after the click on Detail 1: R1 of S-002 is on the paper (S-002 / REV A) with Return to live design offered, not the live sheet",
+      "file": "runs-red/tablet-834x1112/03-r1-opened-by-click.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 24083,
+      "sha256": "5a2e8d75c4d943f6af0190f3269812c628fc151c771ad073cefedb028e9ad498"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/e2e (a callout pinned to an issued revision opens the live sheet)",
+      "name": "R1 is issued: one issue, drawing revision A, both sheets",
+      "ok": true,
+      "detail": {
+        "issues": 1,
+        "rev": "A",
+        "sheets": [
+          "A-101",
+          "S-002"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a callout pinned to an issued revision opens the live sheet)",
+      "name": "the design moved on after R1: a line was drawn and the drawing revision is B",
+      "ok": true,
+      "detail": {
+        "lines": 1,
+        "linesBefore": 0,
+        "rev": "B"
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a callout pinned to an issued revision opens the live sheet)",
+      "name": "the form offers R1 to pin to (a Live sheet option and Rev A), and Detail 1 is saved pinned to R1's S-002 while Detail 2 is saved to the live sheet",
+      "ok": true,
+      "detail": {
+        "options": [
+          "Live sheet",
+          "Rev A - For construction"
+        ],
+        "d1": {
+          "id": "8ffc1e59-f6e5-47f0-8562-bd355a6b8a51",
+          "label": "Detail 1",
+          "fromSheetId": "legacy-sheet",
+          "toSheetId": "55fb19c4-dd2d-4030-8758-898b89568438",
+          "toIssueId": "b40f597c-ebb9-4193-80bb-35cd26d1cb3e",
+          "createdAt": "2026-11-04T08:06:25.856Z"
+        },
+        "d2": {
+          "id": "abfdce1f-366b-4a3d-90b4-94eb9d933f07",
+          "label": "Detail 2",
+          "fromSheetId": "legacy-sheet",
+          "toSheetId": "55fb19c4-dd2d-4030-8758-898b89568438",
+          "toIssueId": null,
+          "createdAt": "2026-11-04T08:06:28.120Z"
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a callout pinned to an issued revision opens the live sheet)",
+      "name": "Detail 1's callout names the revision it is pinned to and is not SUPERSEDED while R1 is the current issue; Detail 2's is a plain callout to the live sheet",
+      "ok": true,
+      "detail": {
+        "b1": {
+          "state": "ok",
+          "texts": [
+            "Detail 1",
+            "S-002",
+            "Rev A"
+          ],
+          "label": "Detail 1: opens S-002 at Rev A",
+          "cx": 99.9,
+          "cy": 79.9
+        },
+        "b2": {
+          "state": "ok",
+          "texts": [
+            "Detail 2",
+            "S-002"
+          ],
+          "label": "Detail 2: opens S-002",
+          "cx": 99.9,
+          "cy": 129.9
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a callout pinned to an issued revision opens the live sheet)",
+      "name": "R2 is issued: two issues, drawing revision B, R1's sheets are superseded by R2",
+      "ok": true,
+      "detail": {
+        "statuses": [
+          "superseded",
+          "superseded"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a callout pinned to an issued revision opens the live sheet)",
+      "name": "the issue-set PDF has a register page and the two sheets, and one link annotation in all: on A-101's page, to the page of S-002",
+      "ok": true,
+      "detail": [
+        [],
+        [
+          2
+        ],
+        []
+      ]
+    },
+    {
+      "run": "desktop-1280x800/e2e (a callout pinned to an issued revision opens the live sheet)",
+      "name": "the link's box is centred on Detail 2's bubble (from the saved place, to 0.5 pt) and is the bubble's 12 mm square",
+      "ok": true,
+      "detail": {
+        "box": [
+          266.1732283464567,
+          456.66141732283467,
+          300.1889763779528,
+          490.6771653543307
+        ],
+        "expected": [
+          283.1811023622048,
+          473.6692913385827
+        ],
+        "pts": {
+          "width": 1190.5511811023623,
+          "height": 841.8897637795277
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a callout pinned to an issued revision opens the live sheet)",
+      "name": "Detail 1 is printed on A-101's page SUPERSEDED (it is pinned to the revision R2 supersedes) and is not a link; Detail 2 is printed with its target S-002",
+      "ok": true,
+      "detail": [
+        "Detail 1",
+        "S-002",
+        "SUPERSEDED",
+        "Detail 2",
+        "S-002"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/e2e (a callout pinned to an issued revision opens the live sheet)",
+      "name": "on the paper Detail 1 is now drawn SUPERSEDED (R1 has been superseded) and Detail 2 is not",
+      "ok": true,
+      "detail": {
+        "b1": {
+          "state": "superseded",
+          "texts": [
+            "Detail 1",
+            "S-002",
+            "Rev A",
+            "SUPERSEDED"
+          ],
+          "label": "Detail 1: opens S-002 at Rev A (superseded; this revision has been replaced)",
+          "cx": 99.9,
+          "cy": 79.9
+        },
+        "b2": {
+          "state": "ok",
+          "texts": [
+            "Detail 2",
+            "S-002"
+          ],
+          "label": "Detail 2: opens S-002",
+          "cx": 99.9,
+          "cy": 129.9
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a callout pinned to an issued revision opens the live sheet)",
+      "name": "the issue history says R1 is SUPERSEDED and R2 is CURRENT",
+      "ok": true,
+      "detail": {
+        "a": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-o",
+        "b": "Rev B | For construction 2026-11-04 | 2 sheets CURRENT No professional sign-off "
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a callout pinned to an issued revision opens the live sheet)",
+      "name": "before the click the paper shows the live design: Return to live design is not offered and the active sheet is A-101",
+      "ok": true,
+      "detail": "A-101 | A-101"
+    },
+    {
+      "run": "desktop-1280x800/e2e (a callout pinned to an issued revision opens the live sheet)",
+      "name": "a click on Detail 1 opens R1 of S-002, not the live sheet: Return to live design is offered, the historical sheet is S-002, the title block reads S-002 / REV A, and the panel says an issued revision was opened",
+      "ok": false,
+      "detail": {
+        "shownSheet": "",
+        "title": "S-002 / REV B",
+        "statuses": "Saved on this device |  |  | Saved. | Opened the referenced sheet. |  | This design has no linked external source files."
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a callout pinned to an issued revision opens the live sheet)",
+      "name": "R1's card says SUPERSEDED while it is the revision being shown",
+      "ok": true,
+      "detail": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
+    },
+    {
+      "run": "desktop-1280x800/e2e (a callout pinned to an issued revision opens the live sheet)",
+      "name": "the scenario ran to its end (locator.click: Timeout 60000ms exceeded.)",
+      "ok": false
+    },
+    {
+      "run": "tablet-834x1112/e2e (a callout pinned to an issued revision opens the live sheet)",
+      "name": "R1 is issued: one issue, drawing revision A, both sheets",
+      "ok": true,
+      "detail": {
+        "issues": 1,
+        "rev": "A",
+        "sheets": [
+          "A-101",
+          "S-002"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a callout pinned to an issued revision opens the live sheet)",
+      "name": "the design moved on after R1: a line was drawn and the drawing revision is B",
+      "ok": true,
+      "detail": {
+        "lines": 1,
+        "linesBefore": 0,
+        "rev": "B"
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a callout pinned to an issued revision opens the live sheet)",
+      "name": "the form offers R1 to pin to (a Live sheet option and Rev A), and Detail 1 is saved pinned to R1's S-002 while Detail 2 is saved to the live sheet",
+      "ok": true,
+      "detail": {
+        "options": [
+          "Live sheet",
+          "Rev A - For construction"
+        ],
+        "d1": {
+          "id": "d2a92ac6-6922-4ce4-9351-46653ec983d3",
+          "label": "Detail 1",
+          "fromSheetId": "legacy-sheet",
+          "toSheetId": "2dea8388-2846-4f5d-ad2a-80cfaadb462e",
+          "toIssueId": "7d328dd8-533f-45cd-8160-855b0c0c3ff1",
+          "createdAt": "2026-11-04T08:09:04.798Z"
+        },
+        "d2": {
+          "id": "4f4a7afd-0fe1-43c7-a132-0571d832cc11",
+          "label": "Detail 2",
+          "fromSheetId": "legacy-sheet",
+          "toSheetId": "2dea8388-2846-4f5d-ad2a-80cfaadb462e",
+          "toIssueId": null,
+          "createdAt": "2026-11-04T08:09:07.083Z"
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a callout pinned to an issued revision opens the live sheet)",
+      "name": "Detail 1's callout names the revision it is pinned to and is not SUPERSEDED while R1 is the current issue; Detail 2's is a plain callout to the live sheet",
+      "ok": true,
+      "detail": {
+        "b1": {
+          "state": "ok",
+          "texts": [
+            "Detail 1",
+            "S-002",
+            "Rev A"
+          ],
+          "label": "Detail 1: opens S-002 at Rev A",
+          "cx": 99.6,
+          "cy": 79.4
+        },
+        "b2": {
+          "state": "ok",
+          "texts": [
+            "Detail 2",
+            "S-002"
+          ],
+          "label": "Detail 2: opens S-002",
+          "cx": 99.6,
+          "cy": 129.6
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a callout pinned to an issued revision opens the live sheet)",
+      "name": "R2 is issued: two issues, drawing revision B, R1's sheets are superseded by R2",
+      "ok": true,
+      "detail": {
+        "statuses": [
+          "superseded",
+          "superseded"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a callout pinned to an issued revision opens the live sheet)",
+      "name": "the issue-set PDF has a register page and the two sheets, and one link annotation in all: on A-101's page, to the page of S-002",
+      "ok": true,
+      "detail": [
+        [],
+        [
+          2
+        ],
+        []
+      ]
+    },
+    {
+      "run": "tablet-834x1112/e2e (a callout pinned to an issued revision opens the live sheet)",
+      "name": "the link's box is centred on Detail 2's bubble (from the saved place, to 0.5 pt) and is the bubble's 12 mm square",
+      "ok": true,
+      "detail": {
+        "box": [
+          265.3228346456693,
+          457.5118110236221,
+          299.3385826771654,
+          491.52755905511816
+        ],
+        "expected": [
+          282.33070866141736,
+          474.51968503937013
+        ],
+        "pts": {
+          "width": 1190.5511811023623,
+          "height": 841.8897637795277
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a callout pinned to an issued revision opens the live sheet)",
+      "name": "Detail 1 is printed on A-101's page SUPERSEDED (it is pinned to the revision R2 supersedes) and is not a link; Detail 2 is printed with its target S-002",
+      "ok": true,
+      "detail": [
+        "Detail 1",
+        "S-002",
+        "SUPERSEDED",
+        "Detail 2",
+        "S-002"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/e2e (a callout pinned to an issued revision opens the live sheet)",
+      "name": "on the paper Detail 1 is now drawn SUPERSEDED (R1 has been superseded) and Detail 2 is not",
+      "ok": true,
+      "detail": {
+        "b1": {
+          "state": "superseded",
+          "texts": [
+            "Detail 1",
+            "S-002",
+            "Rev A",
+            "SUPERSEDED"
+          ],
+          "label": "Detail 1: opens S-002 at Rev A (superseded; this revision has been replaced)",
+          "cx": 99.6,
+          "cy": 79.4
+        },
+        "b2": {
+          "state": "ok",
+          "texts": [
+            "Detail 2",
+            "S-002"
+          ],
+          "label": "Detail 2: opens S-002",
+          "cx": 99.6,
+          "cy": 129.6
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a callout pinned to an issued revision opens the live sheet)",
+      "name": "the issue history says R1 is SUPERSEDED and R2 is CURRENT",
+      "ok": true,
+      "detail": {
+        "a": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-o",
+        "b": "Rev B | For construction 2026-11-04 | 2 sheets CURRENT No professional sign-off "
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a callout pinned to an issued revision opens the live sheet)",
+      "name": "before the click the paper shows the live design: Return to live design is not offered and the active sheet is A-101",
+      "ok": true,
+      "detail": "A-101 | A-101"
+    },
+    {
+      "run": "tablet-834x1112/e2e (a callout pinned to an issued revision opens the live sheet)",
+      "name": "a click on Detail 1 opens R1 of S-002, not the live sheet: Return to live design is offered, the historical sheet is S-002, the title block reads S-002 / REV A, and the panel says an issued revision was opened",
+      "ok": false,
+      "detail": {
+        "shownSheet": "",
+        "title": "S-002 / REV B",
+        "statuses": "Saved on this device |  |  | Saved. | Opened the referenced sheet. |  | This design has no linked external source files."
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a callout pinned to an issued revision opens the live sheet)",
+      "name": "R1's card says SUPERSEDED while it is the revision being shown",
+      "ok": true,
+      "detail": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
+    },
+    {
+      "run": "tablet-834x1112/e2e (a callout pinned to an issued revision opens the live sheet)",
+      "name": "the scenario ran to its end (locator.click: Timeout 60000ms exceeded.)",
+      "ok": false
+    },
+    {
+      "run": "desktop-1280x800/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+      "name": "R1 is issued: one issue, drawing revision A, both sheets",
+      "ok": true,
+      "detail": {
+        "issues": 1,
+        "rev": "A",
+        "sheets": [
+          "A-101",
+          "S-002"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+      "name": "the design moved on after R1: a line was drawn and the drawing revision is B",
+      "ok": true,
+      "detail": {
+        "lines": 1,
+        "linesBefore": 0,
+        "rev": "B"
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+      "name": "the form offers R1 to pin to (a Live sheet option and Rev A), and Detail 1 is saved pinned to R1's S-002 while Detail 2 is saved to the live sheet",
+      "ok": true,
+      "detail": {
+        "options": [
+          "Live sheet",
+          "Rev A - For construction"
+        ],
+        "d1": {
+          "id": "5db640e9-158b-4f83-a193-a6a37d7d570d",
+          "label": "Detail 1",
+          "fromSheetId": "legacy-sheet",
+          "toSheetId": "30795050-53d2-4bf0-ade2-3f351944aec2",
+          "toIssueId": "3041b309-e609-473e-904a-747e98f8dd75",
+          "createdAt": "2026-11-04T08:11:51.843Z"
+        },
+        "d2": {
+          "id": "0a349526-4396-4f46-ac14-3db46f091974",
+          "label": "Detail 2",
+          "fromSheetId": "legacy-sheet",
+          "toSheetId": "30795050-53d2-4bf0-ade2-3f351944aec2",
+          "toIssueId": null,
+          "createdAt": "2026-11-04T08:11:54.107Z"
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+      "name": "Detail 1's callout names the revision it is pinned to and is not SUPERSEDED while R1 is the current issue; Detail 2's is a plain callout to the live sheet",
+      "ok": true,
+      "detail": {
+        "b1": {
+          "state": "ok",
+          "texts": [
+            "Detail 1",
+            "S-002",
+            "Rev A"
+          ],
+          "label": "Detail 1: opens S-002 at Rev A",
+          "cx": 99.9,
+          "cy": 79.9
+        },
+        "b2": {
+          "state": "ok",
+          "texts": [
+            "Detail 2",
+            "S-002"
+          ],
+          "label": "Detail 2: opens S-002",
+          "cx": 99.9,
+          "cy": 129.9
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+      "name": "R2 is issued: two issues, drawing revision B, R1's sheets are superseded by R2",
+      "ok": true,
+      "detail": {
+        "statuses": [
+          "superseded",
+          "superseded"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+      "name": "the issue-set PDF has a register page and the two sheets, and one link annotation in all: on A-101's page, to the page of S-002",
+      "ok": true,
+      "detail": [
+        [],
+        [
+          2
+        ],
+        []
+      ]
+    },
+    {
+      "run": "desktop-1280x800/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+      "name": "the link's box is centred on Detail 2's bubble (from the saved place, to 0.5 pt) and is the bubble's 12 mm square",
+      "ok": true,
+      "detail": {
+        "box": [
+          266.1732283464567,
+          456.66141732283467,
+          300.1889763779528,
+          490.6771653543307
+        ],
+        "expected": [
+          283.1811023622048,
+          473.6692913385827
+        ],
+        "pts": {
+          "width": 1190.5511811023623,
+          "height": 841.8897637795277
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+      "name": "Detail 1 is printed on A-101's page SUPERSEDED (it is pinned to the revision R2 supersedes) and is not a link; Detail 2 is printed with its target S-002",
+      "ok": false,
+      "detail": [
+        "Detail 1",
+        "S-002",
+        "Detail 2",
+        "S-002"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+      "name": "on the paper Detail 1 is now drawn SUPERSEDED (R1 has been superseded) and Detail 2 is not",
+      "ok": false,
+      "detail": {
+        "b1": {
+          "state": "superseded",
+          "texts": [
+            "Detail 1",
+            "S-002",
+            "Rev A"
+          ],
+          "label": "Detail 1: opens S-002 at Rev A (superseded; this revision has been replaced)",
+          "cx": 99.9,
+          "cy": 79.9
+        },
+        "b2": {
+          "state": "ok",
+          "texts": [
+            "Detail 2",
+            "S-002"
+          ],
+          "label": "Detail 2: opens S-002",
+          "cx": 99.9,
+          "cy": 129.9
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+      "name": "the issue history says R1 is SUPERSEDED and R2 is CURRENT",
+      "ok": true,
+      "detail": {
+        "a": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-o",
+        "b": "Rev B | For construction 2026-11-04 | 2 sheets CURRENT No professional sign-off "
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+      "name": "before the click the paper shows the live design: Return to live design is not offered and the active sheet is A-101",
+      "ok": true,
+      "detail": "A-101 | A-101"
+    },
+    {
+      "run": "desktop-1280x800/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+      "name": "a click on Detail 1 opens R1 of S-002, not the live sheet: Return to live design is offered, the historical sheet is S-002, the title block reads S-002 / REV A, and the panel says an issued revision was opened",
+      "ok": true,
+      "detail": {
+        "shownSheet": "S-002 - Drawing sheet 2",
+        "title": "S-002 / REV A",
+        "statuses": "Saved on this device |  |  | Saved. | Opened the referenced issued revision. |  | This design has no linked external source files."
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+      "name": "R1's card says SUPERSEDED while it is the revision being shown",
+      "ok": true,
+      "detail": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
+    },
+    {
+      "run": "desktop-1280x800/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+      "name": "Return to live design shows the live sheet again: A-101, no issued revision on the paper",
+      "ok": true,
+      "detail": "A-101 | A-101"
+    },
+    {
+      "run": "desktop-1280x800/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+      "name": "a click on Detail 2 opens the live S-002: it is the active sheet, no issued revision is shown, and the panel says the referenced sheet was opened",
+      "ok": true,
+      "detail": {
+        "sheet": "S-002 | Drawing sheet 2",
+        "statuses": "Saved on this device |  |  | Saved. | Opened the referenced sheet. |  | This design has no linked external source files."
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+      "name": "R1 is issued: one issue, drawing revision A, both sheets",
+      "ok": true,
+      "detail": {
+        "issues": 1,
+        "rev": "A",
+        "sheets": [
+          "A-101",
+          "S-002"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+      "name": "the design moved on after R1: a line was drawn and the drawing revision is B",
+      "ok": true,
+      "detail": {
+        "lines": 1,
+        "linesBefore": 0,
+        "rev": "B"
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+      "name": "the form offers R1 to pin to (a Live sheet option and Rev A), and Detail 1 is saved pinned to R1's S-002 while Detail 2 is saved to the live sheet",
+      "ok": true,
+      "detail": {
+        "options": [
+          "Live sheet",
+          "Rev A - For construction"
+        ],
+        "d1": {
+          "id": "47fd24bd-e15b-4e5e-8e32-e489d8714c56",
+          "label": "Detail 1",
+          "fromSheetId": "legacy-sheet",
+          "toSheetId": "11da4a47-02b9-4e6b-b6f5-3af2ab83e701",
+          "toIssueId": "100ef0ac-4349-4acc-99c1-b6f21ed53bab",
+          "createdAt": "2026-11-04T08:12:33.908Z"
+        },
+        "d2": {
+          "id": "afdad439-09e3-4875-8dfa-047078d860ed",
+          "label": "Detail 2",
+          "fromSheetId": "legacy-sheet",
+          "toSheetId": "11da4a47-02b9-4e6b-b6f5-3af2ab83e701",
+          "toIssueId": null,
+          "createdAt": "2026-11-04T08:12:36.273Z"
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+      "name": "Detail 1's callout names the revision it is pinned to and is not SUPERSEDED while R1 is the current issue; Detail 2's is a plain callout to the live sheet",
+      "ok": true,
+      "detail": {
+        "b1": {
+          "state": "ok",
+          "texts": [
+            "Detail 1",
+            "S-002",
+            "Rev A"
+          ],
+          "label": "Detail 1: opens S-002 at Rev A",
+          "cx": 99.6,
+          "cy": 79.4
+        },
+        "b2": {
+          "state": "ok",
+          "texts": [
+            "Detail 2",
+            "S-002"
+          ],
+          "label": "Detail 2: opens S-002",
+          "cx": 99.6,
+          "cy": 129.6
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+      "name": "R2 is issued: two issues, drawing revision B, R1's sheets are superseded by R2",
+      "ok": true,
+      "detail": {
+        "statuses": [
+          "superseded",
+          "superseded"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+      "name": "the issue-set PDF has a register page and the two sheets, and one link annotation in all: on A-101's page, to the page of S-002",
+      "ok": true,
+      "detail": [
+        [],
+        [
+          2
+        ],
+        []
+      ]
+    },
+    {
+      "run": "tablet-834x1112/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+      "name": "the link's box is centred on Detail 2's bubble (from the saved place, to 0.5 pt) and is the bubble's 12 mm square",
+      "ok": true,
+      "detail": {
+        "box": [
+          265.3228346456693,
+          457.5118110236221,
+          299.3385826771654,
+          491.52755905511816
+        ],
+        "expected": [
+          282.33070866141736,
+          474.51968503937013
+        ],
+        "pts": {
+          "width": 1190.5511811023623,
+          "height": 841.8897637795277
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+      "name": "Detail 1 is printed on A-101's page SUPERSEDED (it is pinned to the revision R2 supersedes) and is not a link; Detail 2 is printed with its target S-002",
+      "ok": false,
+      "detail": [
+        "Detail 1",
+        "S-002",
+        "Detail 2",
+        "S-002"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+      "name": "on the paper Detail 1 is now drawn SUPERSEDED (R1 has been superseded) and Detail 2 is not",
+      "ok": false,
+      "detail": {
+        "b1": {
+          "state": "superseded",
+          "texts": [
+            "Detail 1",
+            "S-002",
+            "Rev A"
+          ],
+          "label": "Detail 1: opens S-002 at Rev A (superseded; this revision has been replaced)",
+          "cx": 99.6,
+          "cy": 79.4
+        },
+        "b2": {
+          "state": "ok",
+          "texts": [
+            "Detail 2",
+            "S-002"
+          ],
+          "label": "Detail 2: opens S-002",
+          "cx": 99.6,
+          "cy": 129.6
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+      "name": "the issue history says R1 is SUPERSEDED and R2 is CURRENT",
+      "ok": true,
+      "detail": {
+        "a": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-o",
+        "b": "Rev B | For construction 2026-11-04 | 2 sheets CURRENT No professional sign-off "
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+      "name": "before the click the paper shows the live design: Return to live design is not offered and the active sheet is A-101",
+      "ok": true,
+      "detail": "A-101 | A-101"
+    },
+    {
+      "run": "tablet-834x1112/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+      "name": "a click on Detail 1 opens R1 of S-002, not the live sheet: Return to live design is offered, the historical sheet is S-002, the title block reads S-002 / REV A, and the panel says an issued revision was opened",
+      "ok": true,
+      "detail": {
+        "shownSheet": "S-002 - Drawing sheet 2",
+        "title": "S-002 / REV A",
+        "statuses": "Saved on this device |  |  | Saved. | Opened the referenced issued revision. |  | This design has no linked external source files."
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+      "name": "R1's card says SUPERSEDED while it is the revision being shown",
+      "ok": true,
+      "detail": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
+    },
+    {
+      "run": "tablet-834x1112/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+      "name": "Return to live design shows the live sheet again: A-101, no issued revision on the paper",
+      "ok": true,
+      "detail": "A-101 | A-101"
+    },
+    {
+      "run": "tablet-834x1112/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+      "name": "a click on Detail 2 opens the live S-002: it is the active sheet, no issued revision is shown, and the panel says the referenced sheet was opened",
+      "ok": true,
+      "detail": {
+        "sheet": "S-002 | Drawing sheet 2",
+        "statuses": "Saved on this device |  |  | Saved. | Opened the referenced sheet. |  | This design has no linked external source files."
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a link rectangle is 40 mm to the right of its bubble)",
+      "name": "R1 is issued: one issue, drawing revision A, both sheets",
+      "ok": true,
+      "detail": {
+        "issues": 1,
+        "rev": "A",
+        "sheets": [
+          "A-101",
+          "S-002"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a link rectangle is 40 mm to the right of its bubble)",
+      "name": "the design moved on after R1: a line was drawn and the drawing revision is B",
+      "ok": true,
+      "detail": {
+        "lines": 1,
+        "linesBefore": 0,
+        "rev": "B"
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a link rectangle is 40 mm to the right of its bubble)",
+      "name": "the form offers R1 to pin to (a Live sheet option and Rev A), and Detail 1 is saved pinned to R1's S-002 while Detail 2 is saved to the live sheet",
+      "ok": true,
+      "detail": {
+        "options": [
+          "Live sheet",
+          "Rev A - For construction"
+        ],
+        "d1": {
+          "id": "68273dee-9ecd-4e22-9d79-0f9a4a3bd35c",
+          "label": "Detail 1",
+          "fromSheetId": "legacy-sheet",
+          "toSheetId": "289e2dab-38c9-406f-8a78-23e4beb4eadc",
+          "toIssueId": "5f65f558-6e31-4a24-a42d-7c746498e1f0",
+          "createdAt": "2026-11-04T08:13:21.555Z"
+        },
+        "d2": {
+          "id": "d0f089e2-7e5d-4ad8-aef4-882edf145e95",
+          "label": "Detail 2",
+          "fromSheetId": "legacy-sheet",
+          "toSheetId": "289e2dab-38c9-406f-8a78-23e4beb4eadc",
+          "toIssueId": null,
+          "createdAt": "2026-11-04T08:13:23.887Z"
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a link rectangle is 40 mm to the right of its bubble)",
+      "name": "Detail 1's callout names the revision it is pinned to and is not SUPERSEDED while R1 is the current issue; Detail 2's is a plain callout to the live sheet",
+      "ok": true,
+      "detail": {
+        "b1": {
+          "state": "ok",
+          "texts": [
+            "Detail 1",
+            "S-002",
+            "Rev A"
+          ],
+          "label": "Detail 1: opens S-002 at Rev A",
+          "cx": 99.9,
+          "cy": 79.9
+        },
+        "b2": {
+          "state": "ok",
+          "texts": [
+            "Detail 2",
+            "S-002"
+          ],
+          "label": "Detail 2: opens S-002",
+          "cx": 99.9,
+          "cy": 129.9
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a link rectangle is 40 mm to the right of its bubble)",
+      "name": "R2 is issued: two issues, drawing revision B, R1's sheets are superseded by R2",
+      "ok": true,
+      "detail": {
+        "statuses": [
+          "superseded",
+          "superseded"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a link rectangle is 40 mm to the right of its bubble)",
+      "name": "the issue-set PDF has a register page and the two sheets, and one link annotation in all: on A-101's page, to the page of S-002",
+      "ok": true,
+      "detail": [
+        [],
+        [
+          2
+        ],
+        []
+      ]
+    },
+    {
+      "run": "desktop-1280x800/e2e (a link rectangle is 40 mm to the right of its bubble)",
+      "name": "the link's box is centred on Detail 2's bubble (from the saved place, to 0.5 pt) and is the bubble's 12 mm square",
+      "ok": false,
+      "detail": {
+        "box": [
+          379.5590551181103,
+          456.66141732283467,
+          413.57480314960634,
+          490.6771653543307
+        ],
+        "expected": [
+          283.1811023622048,
+          473.6692913385827
+        ],
+        "pts": {
+          "width": 1190.5511811023623,
+          "height": 841.8897637795277
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a link rectangle is 40 mm to the right of its bubble)",
+      "name": "Detail 1 is printed on A-101's page SUPERSEDED (it is pinned to the revision R2 supersedes) and is not a link; Detail 2 is printed with its target S-002",
+      "ok": true,
+      "detail": [
+        "Detail 1",
+        "S-002",
+        "SUPERSEDED",
+        "Detail 2",
+        "S-002"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/e2e (a link rectangle is 40 mm to the right of its bubble)",
+      "name": "on the paper Detail 1 is now drawn SUPERSEDED (R1 has been superseded) and Detail 2 is not",
+      "ok": true,
+      "detail": {
+        "b1": {
+          "state": "superseded",
+          "texts": [
+            "Detail 1",
+            "S-002",
+            "Rev A",
+            "SUPERSEDED"
+          ],
+          "label": "Detail 1: opens S-002 at Rev A (superseded; this revision has been replaced)",
+          "cx": 99.9,
+          "cy": 79.9
+        },
+        "b2": {
+          "state": "ok",
+          "texts": [
+            "Detail 2",
+            "S-002"
+          ],
+          "label": "Detail 2: opens S-002",
+          "cx": 99.9,
+          "cy": 129.9
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a link rectangle is 40 mm to the right of its bubble)",
+      "name": "the issue history says R1 is SUPERSEDED and R2 is CURRENT",
+      "ok": true,
+      "detail": {
+        "a": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-o",
+        "b": "Rev B | For construction 2026-11-04 | 2 sheets CURRENT No professional sign-off "
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a link rectangle is 40 mm to the right of its bubble)",
+      "name": "before the click the paper shows the live design: Return to live design is not offered and the active sheet is A-101",
+      "ok": true,
+      "detail": "A-101 | A-101"
+    },
+    {
+      "run": "desktop-1280x800/e2e (a link rectangle is 40 mm to the right of its bubble)",
+      "name": "a click on Detail 1 opens R1 of S-002, not the live sheet: Return to live design is offered, the historical sheet is S-002, the title block reads S-002 / REV A, and the panel says an issued revision was opened",
+      "ok": true,
+      "detail": {
+        "shownSheet": "S-002 - Drawing sheet 2",
+        "title": "S-002 / REV A",
+        "statuses": "Saved on this device |  |  | Saved. | Opened the referenced issued revision. |  | This design has no linked external source files."
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a link rectangle is 40 mm to the right of its bubble)",
+      "name": "R1's card says SUPERSEDED while it is the revision being shown",
+      "ok": true,
+      "detail": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
+    },
+    {
+      "run": "desktop-1280x800/e2e (a link rectangle is 40 mm to the right of its bubble)",
+      "name": "Return to live design shows the live sheet again: A-101, no issued revision on the paper",
+      "ok": true,
+      "detail": "A-101 | A-101"
+    },
+    {
+      "run": "desktop-1280x800/e2e (a link rectangle is 40 mm to the right of its bubble)",
+      "name": "a click on Detail 2 opens the live S-002: it is the active sheet, no issued revision is shown, and the panel says the referenced sheet was opened",
+      "ok": true,
+      "detail": {
+        "sheet": "S-002 | Drawing sheet 2",
+        "statuses": "Saved on this device |  |  | Saved. | Opened the referenced sheet. |  | This design has no linked external source files."
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a link rectangle is 40 mm to the right of its bubble)",
+      "name": "R1 is issued: one issue, drawing revision A, both sheets",
+      "ok": true,
+      "detail": {
+        "issues": 1,
+        "rev": "A",
+        "sheets": [
+          "A-101",
+          "S-002"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a link rectangle is 40 mm to the right of its bubble)",
+      "name": "the design moved on after R1: a line was drawn and the drawing revision is B",
+      "ok": true,
+      "detail": {
+        "lines": 1,
+        "linesBefore": 0,
+        "rev": "B"
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a link rectangle is 40 mm to the right of its bubble)",
+      "name": "the form offers R1 to pin to (a Live sheet option and Rev A), and Detail 1 is saved pinned to R1's S-002 while Detail 2 is saved to the live sheet",
+      "ok": true,
+      "detail": {
+        "options": [
+          "Live sheet",
+          "Rev A - For construction"
+        ],
+        "d1": {
+          "id": "aae0a9e2-ee3b-44fd-bdc8-677c08c9acc4",
+          "label": "Detail 1",
+          "fromSheetId": "legacy-sheet",
+          "toSheetId": "d73d1e5f-13bc-4014-897a-c2e5f69b0bd4",
+          "toIssueId": "36d1e4f5-32e8-44ee-80c2-eaaa0d3c9ca0",
+          "createdAt": "2026-11-04T08:14:03.604Z"
+        },
+        "d2": {
+          "id": "c7da67a3-ffc1-437d-93c2-e4ab77b2ce3b",
+          "label": "Detail 2",
+          "fromSheetId": "legacy-sheet",
+          "toSheetId": "d73d1e5f-13bc-4014-897a-c2e5f69b0bd4",
+          "toIssueId": null,
+          "createdAt": "2026-11-04T08:14:05.870Z"
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a link rectangle is 40 mm to the right of its bubble)",
+      "name": "Detail 1's callout names the revision it is pinned to and is not SUPERSEDED while R1 is the current issue; Detail 2's is a plain callout to the live sheet",
+      "ok": true,
+      "detail": {
+        "b1": {
+          "state": "ok",
+          "texts": [
+            "Detail 1",
+            "S-002",
+            "Rev A"
+          ],
+          "label": "Detail 1: opens S-002 at Rev A",
+          "cx": 99.6,
+          "cy": 79.4
+        },
+        "b2": {
+          "state": "ok",
+          "texts": [
+            "Detail 2",
+            "S-002"
+          ],
+          "label": "Detail 2: opens S-002",
+          "cx": 99.6,
+          "cy": 129.6
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a link rectangle is 40 mm to the right of its bubble)",
+      "name": "R2 is issued: two issues, drawing revision B, R1's sheets are superseded by R2",
+      "ok": true,
+      "detail": {
+        "statuses": [
+          "superseded",
+          "superseded"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a link rectangle is 40 mm to the right of its bubble)",
+      "name": "the issue-set PDF has a register page and the two sheets, and one link annotation in all: on A-101's page, to the page of S-002",
+      "ok": true,
+      "detail": [
+        [],
+        [
+          2
+        ],
+        []
+      ]
+    },
+    {
+      "run": "tablet-834x1112/e2e (a link rectangle is 40 mm to the right of its bubble)",
+      "name": "the link's box is centred on Detail 2's bubble (from the saved place, to 0.5 pt) and is the bubble's 12 mm square",
+      "ok": false,
+      "detail": {
+        "box": [
+          378.70866141732284,
+          457.5118110236221,
+          412.7244094488189,
+          491.52755905511816
+        ],
+        "expected": [
+          282.33070866141736,
+          474.51968503937013
+        ],
+        "pts": {
+          "width": 1190.5511811023623,
+          "height": 841.8897637795277
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a link rectangle is 40 mm to the right of its bubble)",
+      "name": "Detail 1 is printed on A-101's page SUPERSEDED (it is pinned to the revision R2 supersedes) and is not a link; Detail 2 is printed with its target S-002",
+      "ok": true,
+      "detail": [
+        "Detail 1",
+        "S-002",
+        "SUPERSEDED",
+        "Detail 2",
+        "S-002"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/e2e (a link rectangle is 40 mm to the right of its bubble)",
+      "name": "on the paper Detail 1 is now drawn SUPERSEDED (R1 has been superseded) and Detail 2 is not",
+      "ok": true,
+      "detail": {
+        "b1": {
+          "state": "superseded",
+          "texts": [
+            "Detail 1",
+            "S-002",
+            "Rev A",
+            "SUPERSEDED"
+          ],
+          "label": "Detail 1: opens S-002 at Rev A (superseded; this revision has been replaced)",
+          "cx": 99.6,
+          "cy": 79.4
+        },
+        "b2": {
+          "state": "ok",
+          "texts": [
+            "Detail 2",
+            "S-002"
+          ],
+          "label": "Detail 2: opens S-002",
+          "cx": 99.6,
+          "cy": 129.6
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a link rectangle is 40 mm to the right of its bubble)",
+      "name": "the issue history says R1 is SUPERSEDED and R2 is CURRENT",
+      "ok": true,
+      "detail": {
+        "a": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-o",
+        "b": "Rev B | For construction 2026-11-04 | 2 sheets CURRENT No professional sign-off "
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a link rectangle is 40 mm to the right of its bubble)",
+      "name": "before the click the paper shows the live design: Return to live design is not offered and the active sheet is A-101",
+      "ok": true,
+      "detail": "A-101 | A-101"
+    },
+    {
+      "run": "tablet-834x1112/e2e (a link rectangle is 40 mm to the right of its bubble)",
+      "name": "a click on Detail 1 opens R1 of S-002, not the live sheet: Return to live design is offered, the historical sheet is S-002, the title block reads S-002 / REV A, and the panel says an issued revision was opened",
+      "ok": true,
+      "detail": {
+        "shownSheet": "S-002 - Drawing sheet 2",
+        "title": "S-002 / REV A",
+        "statuses": "Saved on this device |  |  | Saved. | Opened the referenced issued revision. |  | This design has no linked external source files."
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a link rectangle is 40 mm to the right of its bubble)",
+      "name": "R1's card says SUPERSEDED while it is the revision being shown",
+      "ok": true,
+      "detail": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
+    },
+    {
+      "run": "tablet-834x1112/e2e (a link rectangle is 40 mm to the right of its bubble)",
+      "name": "Return to live design shows the live sheet again: A-101, no issued revision on the paper",
+      "ok": true,
+      "detail": "A-101 | A-101"
+    },
+    {
+      "run": "tablet-834x1112/e2e (a link rectangle is 40 mm to the right of its bubble)",
+      "name": "a click on Detail 2 opens the live S-002: it is the active sheet, no issued revision is shown, and the panel says the referenced sheet was opened",
+      "ok": true,
+      "detail": {
+        "sheet": "S-002 | Drawing sheet 2",
+        "statuses": "Saved on this device |  |  | Saved. | Opened the referenced sheet. |  | This design has no linked external source files."
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a link rectangle is 40 mm above its bubble)",
+      "name": "R1 is issued: one issue, drawing revision A, both sheets",
+      "ok": true,
+      "detail": {
+        "issues": 1,
+        "rev": "A",
+        "sheets": [
+          "A-101",
+          "S-002"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a link rectangle is 40 mm above its bubble)",
+      "name": "the design moved on after R1: a line was drawn and the drawing revision is B",
+      "ok": true,
+      "detail": {
+        "lines": 1,
+        "linesBefore": 0,
+        "rev": "B"
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a link rectangle is 40 mm above its bubble)",
+      "name": "the form offers R1 to pin to (a Live sheet option and Rev A), and Detail 1 is saved pinned to R1's S-002 while Detail 2 is saved to the live sheet",
+      "ok": true,
+      "detail": {
+        "options": [
+          "Live sheet",
+          "Rev A - For construction"
+        ],
+        "d1": {
+          "id": "1cffe004-b573-4f4c-a865-379595a91c25",
+          "label": "Detail 1",
+          "fromSheetId": "legacy-sheet",
+          "toSheetId": "4ddd7cc3-6575-4fd3-b211-26400cf66dd8",
+          "toIssueId": "1a369837-40b3-4754-bfc8-ae55fa7405de",
+          "createdAt": "2026-11-04T08:14:52.254Z"
+        },
+        "d2": {
+          "id": "0bf98699-740c-4b2f-9562-2702fc3d357d",
+          "label": "Detail 2",
+          "fromSheetId": "legacy-sheet",
+          "toSheetId": "4ddd7cc3-6575-4fd3-b211-26400cf66dd8",
+          "toIssueId": null,
+          "createdAt": "2026-11-04T08:14:54.516Z"
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a link rectangle is 40 mm above its bubble)",
+      "name": "Detail 1's callout names the revision it is pinned to and is not SUPERSEDED while R1 is the current issue; Detail 2's is a plain callout to the live sheet",
+      "ok": true,
+      "detail": {
+        "b1": {
+          "state": "ok",
+          "texts": [
+            "Detail 1",
+            "S-002",
+            "Rev A"
+          ],
+          "label": "Detail 1: opens S-002 at Rev A",
+          "cx": 99.9,
+          "cy": 79.9
+        },
+        "b2": {
+          "state": "ok",
+          "texts": [
+            "Detail 2",
+            "S-002"
+          ],
+          "label": "Detail 2: opens S-002",
+          "cx": 99.9,
+          "cy": 129.9
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a link rectangle is 40 mm above its bubble)",
+      "name": "R2 is issued: two issues, drawing revision B, R1's sheets are superseded by R2",
+      "ok": true,
+      "detail": {
+        "statuses": [
+          "superseded",
+          "superseded"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a link rectangle is 40 mm above its bubble)",
+      "name": "the issue-set PDF has a register page and the two sheets, and one link annotation in all: on A-101's page, to the page of S-002",
+      "ok": true,
+      "detail": [
+        [],
+        [
+          2
+        ],
+        []
+      ]
+    },
+    {
+      "run": "desktop-1280x800/e2e (a link rectangle is 40 mm above its bubble)",
+      "name": "the link's box is centred on Detail 2's bubble (from the saved place, to 0.5 pt) and is the bubble's 12 mm square",
+      "ok": false,
+      "detail": {
+        "box": [
+          266.1732283464567,
+          570.0472440944882,
+          300.1889763779528,
+          604.0629921259844
+        ],
+        "expected": [
+          283.1811023622048,
+          473.6692913385827
+        ],
+        "pts": {
+          "width": 1190.5511811023623,
+          "height": 841.8897637795277
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a link rectangle is 40 mm above its bubble)",
+      "name": "Detail 1 is printed on A-101's page SUPERSEDED (it is pinned to the revision R2 supersedes) and is not a link; Detail 2 is printed with its target S-002",
+      "ok": true,
+      "detail": [
+        "Detail 1",
+        "S-002",
+        "SUPERSEDED",
+        "Detail 2",
+        "S-002"
+      ]
+    },
+    {
+      "run": "desktop-1280x800/e2e (a link rectangle is 40 mm above its bubble)",
+      "name": "on the paper Detail 1 is now drawn SUPERSEDED (R1 has been superseded) and Detail 2 is not",
+      "ok": true,
+      "detail": {
+        "b1": {
+          "state": "superseded",
+          "texts": [
+            "Detail 1",
+            "S-002",
+            "Rev A",
+            "SUPERSEDED"
+          ],
+          "label": "Detail 1: opens S-002 at Rev A (superseded; this revision has been replaced)",
+          "cx": 99.9,
+          "cy": 79.9
+        },
+        "b2": {
+          "state": "ok",
+          "texts": [
+            "Detail 2",
+            "S-002"
+          ],
+          "label": "Detail 2: opens S-002",
+          "cx": 99.9,
+          "cy": 129.9
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a link rectangle is 40 mm above its bubble)",
+      "name": "the issue history says R1 is SUPERSEDED and R2 is CURRENT",
+      "ok": true,
+      "detail": {
+        "a": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-o",
+        "b": "Rev B | For construction 2026-11-04 | 2 sheets CURRENT No professional sign-off "
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a link rectangle is 40 mm above its bubble)",
+      "name": "before the click the paper shows the live design: Return to live design is not offered and the active sheet is A-101",
+      "ok": true,
+      "detail": "A-101 | A-101"
+    },
+    {
+      "run": "desktop-1280x800/e2e (a link rectangle is 40 mm above its bubble)",
+      "name": "a click on Detail 1 opens R1 of S-002, not the live sheet: Return to live design is offered, the historical sheet is S-002, the title block reads S-002 / REV A, and the panel says an issued revision was opened",
+      "ok": true,
+      "detail": {
+        "shownSheet": "S-002 - Drawing sheet 2",
+        "title": "S-002 / REV A",
+        "statuses": "Saved on this device |  |  | Saved. | Opened the referenced issued revision. |  | This design has no linked external source files."
+      }
+    },
+    {
+      "run": "desktop-1280x800/e2e (a link rectangle is 40 mm above its bubble)",
+      "name": "R1's card says SUPERSEDED while it is the revision being shown",
+      "ok": true,
+      "detail": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
+    },
+    {
+      "run": "desktop-1280x800/e2e (a link rectangle is 40 mm above its bubble)",
+      "name": "Return to live design shows the live sheet again: A-101, no issued revision on the paper",
+      "ok": true,
+      "detail": "A-101 | A-101"
+    },
+    {
+      "run": "desktop-1280x800/e2e (a link rectangle is 40 mm above its bubble)",
+      "name": "a click on Detail 2 opens the live S-002: it is the active sheet, no issued revision is shown, and the panel says the referenced sheet was opened",
+      "ok": true,
+      "detail": {
+        "sheet": "S-002 | Drawing sheet 2",
+        "statuses": "Saved on this device |  |  | Saved. | Opened the referenced sheet. |  | This design has no linked external source files."
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a link rectangle is 40 mm above its bubble)",
+      "name": "R1 is issued: one issue, drawing revision A, both sheets",
+      "ok": true,
+      "detail": {
+        "issues": 1,
+        "rev": "A",
+        "sheets": [
+          "A-101",
+          "S-002"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a link rectangle is 40 mm above its bubble)",
+      "name": "the design moved on after R1: a line was drawn and the drawing revision is B",
+      "ok": true,
+      "detail": {
+        "lines": 1,
+        "linesBefore": 0,
+        "rev": "B"
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a link rectangle is 40 mm above its bubble)",
+      "name": "the form offers R1 to pin to (a Live sheet option and Rev A), and Detail 1 is saved pinned to R1's S-002 while Detail 2 is saved to the live sheet",
+      "ok": true,
+      "detail": {
+        "options": [
+          "Live sheet",
+          "Rev A - For construction"
+        ],
+        "d1": {
+          "id": "1570d8f8-4cef-434f-aee7-85fc19921129",
+          "label": "Detail 1",
+          "fromSheetId": "legacy-sheet",
+          "toSheetId": "032d1c91-a741-4d57-9355-83c7218f0073",
+          "toIssueId": "df4481c5-acc4-4eb4-bf89-4094fffde592",
+          "createdAt": "2026-11-04T08:15:33.885Z"
+        },
+        "d2": {
+          "id": "2aeff773-1e10-41ed-8169-4ff546757908",
+          "label": "Detail 2",
+          "fromSheetId": "legacy-sheet",
+          "toSheetId": "032d1c91-a741-4d57-9355-83c7218f0073",
+          "toIssueId": null,
+          "createdAt": "2026-11-04T08:15:36.166Z"
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a link rectangle is 40 mm above its bubble)",
+      "name": "Detail 1's callout names the revision it is pinned to and is not SUPERSEDED while R1 is the current issue; Detail 2's is a plain callout to the live sheet",
+      "ok": true,
+      "detail": {
+        "b1": {
+          "state": "ok",
+          "texts": [
+            "Detail 1",
+            "S-002",
+            "Rev A"
+          ],
+          "label": "Detail 1: opens S-002 at Rev A",
+          "cx": 99.6,
+          "cy": 79.4
+        },
+        "b2": {
+          "state": "ok",
+          "texts": [
+            "Detail 2",
+            "S-002"
+          ],
+          "label": "Detail 2: opens S-002",
+          "cx": 99.6,
+          "cy": 129.6
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a link rectangle is 40 mm above its bubble)",
+      "name": "R2 is issued: two issues, drawing revision B, R1's sheets are superseded by R2",
+      "ok": true,
+      "detail": {
+        "statuses": [
+          "superseded",
+          "superseded"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a link rectangle is 40 mm above its bubble)",
+      "name": "the issue-set PDF has a register page and the two sheets, and one link annotation in all: on A-101's page, to the page of S-002",
+      "ok": true,
+      "detail": [
+        [],
+        [
+          2
+        ],
+        []
+      ]
+    },
+    {
+      "run": "tablet-834x1112/e2e (a link rectangle is 40 mm above its bubble)",
+      "name": "the link's box is centred on Detail 2's bubble (from the saved place, to 0.5 pt) and is the bubble's 12 mm square",
+      "ok": false,
+      "detail": {
+        "box": [
+          265.3228346456693,
+          570.8976377952756,
+          299.3385826771654,
+          604.9133858267718
+        ],
+        "expected": [
+          282.33070866141736,
+          474.51968503937013
+        ],
+        "pts": {
+          "width": 1190.5511811023623,
+          "height": 841.8897637795277
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a link rectangle is 40 mm above its bubble)",
+      "name": "Detail 1 is printed on A-101's page SUPERSEDED (it is pinned to the revision R2 supersedes) and is not a link; Detail 2 is printed with its target S-002",
+      "ok": true,
+      "detail": [
+        "Detail 1",
+        "S-002",
+        "SUPERSEDED",
+        "Detail 2",
+        "S-002"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/e2e (a link rectangle is 40 mm above its bubble)",
+      "name": "on the paper Detail 1 is now drawn SUPERSEDED (R1 has been superseded) and Detail 2 is not",
+      "ok": true,
+      "detail": {
+        "b1": {
+          "state": "superseded",
+          "texts": [
+            "Detail 1",
+            "S-002",
+            "Rev A",
+            "SUPERSEDED"
+          ],
+          "label": "Detail 1: opens S-002 at Rev A (superseded; this revision has been replaced)",
+          "cx": 99.6,
+          "cy": 79.4
+        },
+        "b2": {
+          "state": "ok",
+          "texts": [
+            "Detail 2",
+            "S-002"
+          ],
+          "label": "Detail 2: opens S-002",
+          "cx": 99.6,
+          "cy": 129.6
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a link rectangle is 40 mm above its bubble)",
+      "name": "the issue history says R1 is SUPERSEDED and R2 is CURRENT",
+      "ok": true,
+      "detail": {
+        "a": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-o",
+        "b": "Rev B | For construction 2026-11-04 | 2 sheets CURRENT No professional sign-off "
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a link rectangle is 40 mm above its bubble)",
+      "name": "before the click the paper shows the live design: Return to live design is not offered and the active sheet is A-101",
+      "ok": true,
+      "detail": "A-101 | A-101"
+    },
+    {
+      "run": "tablet-834x1112/e2e (a link rectangle is 40 mm above its bubble)",
+      "name": "a click on Detail 1 opens R1 of S-002, not the live sheet: Return to live design is offered, the historical sheet is S-002, the title block reads S-002 / REV A, and the panel says an issued revision was opened",
+      "ok": true,
+      "detail": {
+        "shownSheet": "S-002 - Drawing sheet 2",
+        "title": "S-002 / REV A",
+        "statuses": "Saved on this device |  |  | Saved. | Opened the referenced issued revision. |  | This design has no linked external source files."
+      }
+    },
+    {
+      "run": "tablet-834x1112/e2e (a link rectangle is 40 mm above its bubble)",
+      "name": "R1's card says SUPERSEDED while it is the revision being shown",
+      "ok": true,
+      "detail": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
+    },
+    {
+      "run": "tablet-834x1112/e2e (a link rectangle is 40 mm above its bubble)",
+      "name": "Return to live design shows the live sheet again: A-101, no issued revision on the paper",
+      "ok": true,
+      "detail": "A-101 | A-101"
+    },
+    {
+      "run": "tablet-834x1112/e2e (a link rectangle is 40 mm above its bubble)",
+      "name": "a click on Detail 2 opens the live S-002: it is the active sheet, no issued revision is shown, and the panel says the referenced sheet was opened",
+      "ok": true,
+      "detail": {
+        "sheet": "S-002 | Drawing sheet 2",
+        "statuses": "Saved on this device |  |  | Saved. | Opened the referenced sheet. |  | This design has no linked external source files."
+      }
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/e2e (a callout pinned to an issued revision opens the live sheet)",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "e2e",
+      "break": "a callout pinned to an issued revision opens the live sheet",
+      "checks": [
+        {
+          "name": "R1 is issued: one issue, drawing revision A, both sheets",
+          "ok": true,
+          "detail": {
+            "issues": 1,
+            "rev": "A",
+            "sheets": [
+              "A-101",
+              "S-002"
+            ]
+          }
+        },
+        {
+          "name": "the design moved on after R1: a line was drawn and the drawing revision is B",
+          "ok": true,
+          "detail": {
+            "lines": 1,
+            "linesBefore": 0,
+            "rev": "B"
+          }
+        },
+        {
+          "name": "the form offers R1 to pin to (a Live sheet option and Rev A), and Detail 1 is saved pinned to R1's S-002 while Detail 2 is saved to the live sheet",
+          "ok": true,
+          "detail": {
+            "options": [
+              "Live sheet",
+              "Rev A - For construction"
+            ],
+            "d1": {
+              "id": "8ffc1e59-f6e5-47f0-8562-bd355a6b8a51",
+              "label": "Detail 1",
+              "fromSheetId": "legacy-sheet",
+              "toSheetId": "55fb19c4-dd2d-4030-8758-898b89568438",
+              "toIssueId": "b40f597c-ebb9-4193-80bb-35cd26d1cb3e",
+              "createdAt": "2026-11-04T08:06:25.856Z"
+            },
+            "d2": {
+              "id": "abfdce1f-366b-4a3d-90b4-94eb9d933f07",
+              "label": "Detail 2",
+              "fromSheetId": "legacy-sheet",
+              "toSheetId": "55fb19c4-dd2d-4030-8758-898b89568438",
+              "toIssueId": null,
+              "createdAt": "2026-11-04T08:06:28.120Z"
+            }
+          }
+        },
+        {
+          "name": "Detail 1's callout names the revision it is pinned to and is not SUPERSEDED while R1 is the current issue; Detail 2's is a plain callout to the live sheet",
+          "ok": true,
+          "detail": {
+            "b1": {
+              "state": "ok",
+              "texts": [
+                "Detail 1",
+                "S-002",
+                "Rev A"
+              ],
+              "label": "Detail 1: opens S-002 at Rev A",
+              "cx": 99.9,
+              "cy": 79.9
+            },
+            "b2": {
+              "state": "ok",
+              "texts": [
+                "Detail 2",
+                "S-002"
+              ],
+              "label": "Detail 2: opens S-002",
+              "cx": 99.9,
+              "cy": 129.9
+            }
+          }
+        },
+        {
+          "name": "R2 is issued: two issues, drawing revision B, R1's sheets are superseded by R2",
+          "ok": true,
+          "detail": {
+            "statuses": [
+              "superseded",
+              "superseded"
+            ]
+          }
+        },
+        {
+          "name": "the issue-set PDF has a register page and the two sheets, and one link annotation in all: on A-101's page, to the page of S-002",
+          "ok": true,
+          "detail": [
+            [],
+            [
+              2
+            ],
+            []
+          ]
+        },
+        {
+          "name": "the link's box is centred on Detail 2's bubble (from the saved place, to 0.5 pt) and is the bubble's 12 mm square",
+          "ok": true,
+          "detail": {
+            "box": [
+              266.1732283464567,
+              456.66141732283467,
+              300.1889763779528,
+              490.6771653543307
+            ],
+            "expected": [
+              283.1811023622048,
+              473.6692913385827
+            ],
+            "pts": {
+              "width": 1190.5511811023623,
+              "height": 841.8897637795277
+            }
+          }
+        },
+        {
+          "name": "Detail 1 is printed on A-101's page SUPERSEDED (it is pinned to the revision R2 supersedes) and is not a link; Detail 2 is printed with its target S-002",
+          "ok": true,
+          "detail": [
+            "Detail 1",
+            "S-002",
+            "SUPERSEDED",
+            "Detail 2",
+            "S-002"
+          ]
+        },
+        {
+          "name": "on the paper Detail 1 is now drawn SUPERSEDED (R1 has been superseded) and Detail 2 is not",
+          "ok": true,
+          "detail": {
+            "b1": {
+              "state": "superseded",
+              "texts": [
+                "Detail 1",
+                "S-002",
+                "Rev A",
+                "SUPERSEDED"
+              ],
+              "label": "Detail 1: opens S-002 at Rev A (superseded; this revision has been replaced)",
+              "cx": 99.9,
+              "cy": 79.9
+            },
+            "b2": {
+              "state": "ok",
+              "texts": [
+                "Detail 2",
+                "S-002"
+              ],
+              "label": "Detail 2: opens S-002",
+              "cx": 99.9,
+              "cy": 129.9
+            }
+          }
+        },
+        {
+          "name": "the issue history says R1 is SUPERSEDED and R2 is CURRENT",
+          "ok": true,
+          "detail": {
+            "a": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-o",
+            "b": "Rev B | For construction 2026-11-04 | 2 sheets CURRENT No professional sign-off "
+          }
+        },
+        {
+          "name": "before the click the paper shows the live design: Return to live design is not offered and the active sheet is A-101",
+          "ok": true,
+          "detail": "A-101 | A-101"
+        },
+        {
+          "name": "a click on Detail 1 opens R1 of S-002, not the live sheet: Return to live design is offered, the historical sheet is S-002, the title block reads S-002 / REV A, and the panel says an issued revision was opened",
+          "ok": false,
+          "detail": {
+            "shownSheet": "",
+            "title": "S-002 / REV B",
+            "statuses": "Saved on this device |  |  | Saved. | Opened the referenced sheet. |  | This design has no linked external source files."
+          }
+        },
+        {
+          "name": "R1's card says SUPERSEDED while it is the revision being shown",
+          "ok": true,
+          "detail": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
+        },
+        {
+          "name": "the scenario ran to its end (locator.click: Timeout 60000ms exceeded.)",
+          "ok": false
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/e2e (a callout pinned to an issued revision opens the live sheet)",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "e2e",
+      "break": "a callout pinned to an issued revision opens the live sheet",
+      "checks": [
+        {
+          "name": "R1 is issued: one issue, drawing revision A, both sheets",
+          "ok": true,
+          "detail": {
+            "issues": 1,
+            "rev": "A",
+            "sheets": [
+              "A-101",
+              "S-002"
+            ]
+          }
+        },
+        {
+          "name": "the design moved on after R1: a line was drawn and the drawing revision is B",
+          "ok": true,
+          "detail": {
+            "lines": 1,
+            "linesBefore": 0,
+            "rev": "B"
+          }
+        },
+        {
+          "name": "the form offers R1 to pin to (a Live sheet option and Rev A), and Detail 1 is saved pinned to R1's S-002 while Detail 2 is saved to the live sheet",
+          "ok": true,
+          "detail": {
+            "options": [
+              "Live sheet",
+              "Rev A - For construction"
+            ],
+            "d1": {
+              "id": "d2a92ac6-6922-4ce4-9351-46653ec983d3",
+              "label": "Detail 1",
+              "fromSheetId": "legacy-sheet",
+              "toSheetId": "2dea8388-2846-4f5d-ad2a-80cfaadb462e",
+              "toIssueId": "7d328dd8-533f-45cd-8160-855b0c0c3ff1",
+              "createdAt": "2026-11-04T08:09:04.798Z"
+            },
+            "d2": {
+              "id": "4f4a7afd-0fe1-43c7-a132-0571d832cc11",
+              "label": "Detail 2",
+              "fromSheetId": "legacy-sheet",
+              "toSheetId": "2dea8388-2846-4f5d-ad2a-80cfaadb462e",
+              "toIssueId": null,
+              "createdAt": "2026-11-04T08:09:07.083Z"
+            }
+          }
+        },
+        {
+          "name": "Detail 1's callout names the revision it is pinned to and is not SUPERSEDED while R1 is the current issue; Detail 2's is a plain callout to the live sheet",
+          "ok": true,
+          "detail": {
+            "b1": {
+              "state": "ok",
+              "texts": [
+                "Detail 1",
+                "S-002",
+                "Rev A"
+              ],
+              "label": "Detail 1: opens S-002 at Rev A",
+              "cx": 99.6,
+              "cy": 79.4
+            },
+            "b2": {
+              "state": "ok",
+              "texts": [
+                "Detail 2",
+                "S-002"
+              ],
+              "label": "Detail 2: opens S-002",
+              "cx": 99.6,
+              "cy": 129.6
+            }
+          }
+        },
+        {
+          "name": "R2 is issued: two issues, drawing revision B, R1's sheets are superseded by R2",
+          "ok": true,
+          "detail": {
+            "statuses": [
+              "superseded",
+              "superseded"
+            ]
+          }
+        },
+        {
+          "name": "the issue-set PDF has a register page and the two sheets, and one link annotation in all: on A-101's page, to the page of S-002",
+          "ok": true,
+          "detail": [
+            [],
+            [
+              2
+            ],
+            []
+          ]
+        },
+        {
+          "name": "the link's box is centred on Detail 2's bubble (from the saved place, to 0.5 pt) and is the bubble's 12 mm square",
+          "ok": true,
+          "detail": {
+            "box": [
+              265.3228346456693,
+              457.5118110236221,
+              299.3385826771654,
+              491.52755905511816
+            ],
+            "expected": [
+              282.33070866141736,
+              474.51968503937013
+            ],
+            "pts": {
+              "width": 1190.5511811023623,
+              "height": 841.8897637795277
+            }
+          }
+        },
+        {
+          "name": "Detail 1 is printed on A-101's page SUPERSEDED (it is pinned to the revision R2 supersedes) and is not a link; Detail 2 is printed with its target S-002",
+          "ok": true,
+          "detail": [
+            "Detail 1",
+            "S-002",
+            "SUPERSEDED",
+            "Detail 2",
+            "S-002"
+          ]
+        },
+        {
+          "name": "on the paper Detail 1 is now drawn SUPERSEDED (R1 has been superseded) and Detail 2 is not",
+          "ok": true,
+          "detail": {
+            "b1": {
+              "state": "superseded",
+              "texts": [
+                "Detail 1",
+                "S-002",
+                "Rev A",
+                "SUPERSEDED"
+              ],
+              "label": "Detail 1: opens S-002 at Rev A (superseded; this revision has been replaced)",
+              "cx": 99.6,
+              "cy": 79.4
+            },
+            "b2": {
+              "state": "ok",
+              "texts": [
+                "Detail 2",
+                "S-002"
+              ],
+              "label": "Detail 2: opens S-002",
+              "cx": 99.6,
+              "cy": 129.6
+            }
+          }
+        },
+        {
+          "name": "the issue history says R1 is SUPERSEDED and R2 is CURRENT",
+          "ok": true,
+          "detail": {
+            "a": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-o",
+            "b": "Rev B | For construction 2026-11-04 | 2 sheets CURRENT No professional sign-off "
+          }
+        },
+        {
+          "name": "before the click the paper shows the live design: Return to live design is not offered and the active sheet is A-101",
+          "ok": true,
+          "detail": "A-101 | A-101"
+        },
+        {
+          "name": "a click on Detail 1 opens R1 of S-002, not the live sheet: Return to live design is offered, the historical sheet is S-002, the title block reads S-002 / REV A, and the panel says an issued revision was opened",
+          "ok": false,
+          "detail": {
+            "shownSheet": "",
+            "title": "S-002 / REV B",
+            "statuses": "Saved on this device |  |  | Saved. | Opened the referenced sheet. |  | This design has no linked external source files."
+          }
+        },
+        {
+          "name": "R1's card says SUPERSEDED while it is the revision being shown",
+          "ok": true,
+          "detail": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
+        },
+        {
+          "name": "the scenario ran to its end (locator.click: Timeout 60000ms exceeded.)",
+          "ok": false
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "e2e",
+      "break": "a callout to a superseded revision is not drawn SUPERSEDED",
+      "checks": [
+        {
+          "name": "R1 is issued: one issue, drawing revision A, both sheets",
+          "ok": true,
+          "detail": {
+            "issues": 1,
+            "rev": "A",
+            "sheets": [
+              "A-101",
+              "S-002"
+            ]
+          }
+        },
+        {
+          "name": "the design moved on after R1: a line was drawn and the drawing revision is B",
+          "ok": true,
+          "detail": {
+            "lines": 1,
+            "linesBefore": 0,
+            "rev": "B"
+          }
+        },
+        {
+          "name": "the form offers R1 to pin to (a Live sheet option and Rev A), and Detail 1 is saved pinned to R1's S-002 while Detail 2 is saved to the live sheet",
+          "ok": true,
+          "detail": {
+            "options": [
+              "Live sheet",
+              "Rev A - For construction"
+            ],
+            "d1": {
+              "id": "5db640e9-158b-4f83-a193-a6a37d7d570d",
+              "label": "Detail 1",
+              "fromSheetId": "legacy-sheet",
+              "toSheetId": "30795050-53d2-4bf0-ade2-3f351944aec2",
+              "toIssueId": "3041b309-e609-473e-904a-747e98f8dd75",
+              "createdAt": "2026-11-04T08:11:51.843Z"
+            },
+            "d2": {
+              "id": "0a349526-4396-4f46-ac14-3db46f091974",
+              "label": "Detail 2",
+              "fromSheetId": "legacy-sheet",
+              "toSheetId": "30795050-53d2-4bf0-ade2-3f351944aec2",
+              "toIssueId": null,
+              "createdAt": "2026-11-04T08:11:54.107Z"
+            }
+          }
+        },
+        {
+          "name": "Detail 1's callout names the revision it is pinned to and is not SUPERSEDED while R1 is the current issue; Detail 2's is a plain callout to the live sheet",
+          "ok": true,
+          "detail": {
+            "b1": {
+              "state": "ok",
+              "texts": [
+                "Detail 1",
+                "S-002",
+                "Rev A"
+              ],
+              "label": "Detail 1: opens S-002 at Rev A",
+              "cx": 99.9,
+              "cy": 79.9
+            },
+            "b2": {
+              "state": "ok",
+              "texts": [
+                "Detail 2",
+                "S-002"
+              ],
+              "label": "Detail 2: opens S-002",
+              "cx": 99.9,
+              "cy": 129.9
+            }
+          }
+        },
+        {
+          "name": "R2 is issued: two issues, drawing revision B, R1's sheets are superseded by R2",
+          "ok": true,
+          "detail": {
+            "statuses": [
+              "superseded",
+              "superseded"
+            ]
+          }
+        },
+        {
+          "name": "the issue-set PDF has a register page and the two sheets, and one link annotation in all: on A-101's page, to the page of S-002",
+          "ok": true,
+          "detail": [
+            [],
+            [
+              2
+            ],
+            []
+          ]
+        },
+        {
+          "name": "the link's box is centred on Detail 2's bubble (from the saved place, to 0.5 pt) and is the bubble's 12 mm square",
+          "ok": true,
+          "detail": {
+            "box": [
+              266.1732283464567,
+              456.66141732283467,
+              300.1889763779528,
+              490.6771653543307
+            ],
+            "expected": [
+              283.1811023622048,
+              473.6692913385827
+            ],
+            "pts": {
+              "width": 1190.5511811023623,
+              "height": 841.8897637795277
+            }
+          }
+        },
+        {
+          "name": "Detail 1 is printed on A-101's page SUPERSEDED (it is pinned to the revision R2 supersedes) and is not a link; Detail 2 is printed with its target S-002",
+          "ok": false,
+          "detail": [
+            "Detail 1",
+            "S-002",
+            "Detail 2",
+            "S-002"
+          ]
+        },
+        {
+          "name": "on the paper Detail 1 is now drawn SUPERSEDED (R1 has been superseded) and Detail 2 is not",
+          "ok": false,
+          "detail": {
+            "b1": {
+              "state": "superseded",
+              "texts": [
+                "Detail 1",
+                "S-002",
+                "Rev A"
+              ],
+              "label": "Detail 1: opens S-002 at Rev A (superseded; this revision has been replaced)",
+              "cx": 99.9,
+              "cy": 79.9
+            },
+            "b2": {
+              "state": "ok",
+              "texts": [
+                "Detail 2",
+                "S-002"
+              ],
+              "label": "Detail 2: opens S-002",
+              "cx": 99.9,
+              "cy": 129.9
+            }
+          }
+        },
+        {
+          "name": "the issue history says R1 is SUPERSEDED and R2 is CURRENT",
+          "ok": true,
+          "detail": {
+            "a": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-o",
+            "b": "Rev B | For construction 2026-11-04 | 2 sheets CURRENT No professional sign-off "
+          }
+        },
+        {
+          "name": "before the click the paper shows the live design: Return to live design is not offered and the active sheet is A-101",
+          "ok": true,
+          "detail": "A-101 | A-101"
+        },
+        {
+          "name": "a click on Detail 1 opens R1 of S-002, not the live sheet: Return to live design is offered, the historical sheet is S-002, the title block reads S-002 / REV A, and the panel says an issued revision was opened",
+          "ok": true,
+          "detail": {
+            "shownSheet": "S-002 - Drawing sheet 2",
+            "title": "S-002 / REV A",
+            "statuses": "Saved on this device |  |  | Saved. | Opened the referenced issued revision. |  | This design has no linked external source files."
+          }
+        },
+        {
+          "name": "R1's card says SUPERSEDED while it is the revision being shown",
+          "ok": true,
+          "detail": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
+        },
+        {
+          "name": "Return to live design shows the live sheet again: A-101, no issued revision on the paper",
+          "ok": true,
+          "detail": "A-101 | A-101"
+        },
+        {
+          "name": "a click on Detail 2 opens the live S-002: it is the active sheet, no issued revision is shown, and the panel says the referenced sheet was opened",
+          "ok": true,
+          "detail": {
+            "sheet": "S-002 | Drawing sheet 2",
+            "statuses": "Saved on this device |  |  | Saved. | Opened the referenced sheet. |  | This design has no linked external source files."
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/e2e (a callout to a superseded revision is not drawn SUPERSEDED)",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "e2e",
+      "break": "a callout to a superseded revision is not drawn SUPERSEDED",
+      "checks": [
+        {
+          "name": "R1 is issued: one issue, drawing revision A, both sheets",
+          "ok": true,
+          "detail": {
+            "issues": 1,
+            "rev": "A",
+            "sheets": [
+              "A-101",
+              "S-002"
+            ]
+          }
+        },
+        {
+          "name": "the design moved on after R1: a line was drawn and the drawing revision is B",
+          "ok": true,
+          "detail": {
+            "lines": 1,
+            "linesBefore": 0,
+            "rev": "B"
+          }
+        },
+        {
+          "name": "the form offers R1 to pin to (a Live sheet option and Rev A), and Detail 1 is saved pinned to R1's S-002 while Detail 2 is saved to the live sheet",
+          "ok": true,
+          "detail": {
+            "options": [
+              "Live sheet",
+              "Rev A - For construction"
+            ],
+            "d1": {
+              "id": "47fd24bd-e15b-4e5e-8e32-e489d8714c56",
+              "label": "Detail 1",
+              "fromSheetId": "legacy-sheet",
+              "toSheetId": "11da4a47-02b9-4e6b-b6f5-3af2ab83e701",
+              "toIssueId": "100ef0ac-4349-4acc-99c1-b6f21ed53bab",
+              "createdAt": "2026-11-04T08:12:33.908Z"
+            },
+            "d2": {
+              "id": "afdad439-09e3-4875-8dfa-047078d860ed",
+              "label": "Detail 2",
+              "fromSheetId": "legacy-sheet",
+              "toSheetId": "11da4a47-02b9-4e6b-b6f5-3af2ab83e701",
+              "toIssueId": null,
+              "createdAt": "2026-11-04T08:12:36.273Z"
+            }
+          }
+        },
+        {
+          "name": "Detail 1's callout names the revision it is pinned to and is not SUPERSEDED while R1 is the current issue; Detail 2's is a plain callout to the live sheet",
+          "ok": true,
+          "detail": {
+            "b1": {
+              "state": "ok",
+              "texts": [
+                "Detail 1",
+                "S-002",
+                "Rev A"
+              ],
+              "label": "Detail 1: opens S-002 at Rev A",
+              "cx": 99.6,
+              "cy": 79.4
+            },
+            "b2": {
+              "state": "ok",
+              "texts": [
+                "Detail 2",
+                "S-002"
+              ],
+              "label": "Detail 2: opens S-002",
+              "cx": 99.6,
+              "cy": 129.6
+            }
+          }
+        },
+        {
+          "name": "R2 is issued: two issues, drawing revision B, R1's sheets are superseded by R2",
+          "ok": true,
+          "detail": {
+            "statuses": [
+              "superseded",
+              "superseded"
+            ]
+          }
+        },
+        {
+          "name": "the issue-set PDF has a register page and the two sheets, and one link annotation in all: on A-101's page, to the page of S-002",
+          "ok": true,
+          "detail": [
+            [],
+            [
+              2
+            ],
+            []
+          ]
+        },
+        {
+          "name": "the link's box is centred on Detail 2's bubble (from the saved place, to 0.5 pt) and is the bubble's 12 mm square",
+          "ok": true,
+          "detail": {
+            "box": [
+              265.3228346456693,
+              457.5118110236221,
+              299.3385826771654,
+              491.52755905511816
+            ],
+            "expected": [
+              282.33070866141736,
+              474.51968503937013
+            ],
+            "pts": {
+              "width": 1190.5511811023623,
+              "height": 841.8897637795277
+            }
+          }
+        },
+        {
+          "name": "Detail 1 is printed on A-101's page SUPERSEDED (it is pinned to the revision R2 supersedes) and is not a link; Detail 2 is printed with its target S-002",
+          "ok": false,
+          "detail": [
+            "Detail 1",
+            "S-002",
+            "Detail 2",
+            "S-002"
+          ]
+        },
+        {
+          "name": "on the paper Detail 1 is now drawn SUPERSEDED (R1 has been superseded) and Detail 2 is not",
+          "ok": false,
+          "detail": {
+            "b1": {
+              "state": "superseded",
+              "texts": [
+                "Detail 1",
+                "S-002",
+                "Rev A"
+              ],
+              "label": "Detail 1: opens S-002 at Rev A (superseded; this revision has been replaced)",
+              "cx": 99.6,
+              "cy": 79.4
+            },
+            "b2": {
+              "state": "ok",
+              "texts": [
+                "Detail 2",
+                "S-002"
+              ],
+              "label": "Detail 2: opens S-002",
+              "cx": 99.6,
+              "cy": 129.6
+            }
+          }
+        },
+        {
+          "name": "the issue history says R1 is SUPERSEDED and R2 is CURRENT",
+          "ok": true,
+          "detail": {
+            "a": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-o",
+            "b": "Rev B | For construction 2026-11-04 | 2 sheets CURRENT No professional sign-off "
+          }
+        },
+        {
+          "name": "before the click the paper shows the live design: Return to live design is not offered and the active sheet is A-101",
+          "ok": true,
+          "detail": "A-101 | A-101"
+        },
+        {
+          "name": "a click on Detail 1 opens R1 of S-002, not the live sheet: Return to live design is offered, the historical sheet is S-002, the title block reads S-002 / REV A, and the panel says an issued revision was opened",
+          "ok": true,
+          "detail": {
+            "shownSheet": "S-002 - Drawing sheet 2",
+            "title": "S-002 / REV A",
+            "statuses": "Saved on this device |  |  | Saved. | Opened the referenced issued revision. |  | This design has no linked external source files."
+          }
+        },
+        {
+          "name": "R1's card says SUPERSEDED while it is the revision being shown",
+          "ok": true,
+          "detail": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
+        },
+        {
+          "name": "Return to live design shows the live sheet again: A-101, no issued revision on the paper",
+          "ok": true,
+          "detail": "A-101 | A-101"
+        },
+        {
+          "name": "a click on Detail 2 opens the live S-002: it is the active sheet, no issued revision is shown, and the panel says the referenced sheet was opened",
+          "ok": true,
+          "detail": {
+            "sheet": "S-002 | Drawing sheet 2",
+            "statuses": "Saved on this device |  |  | Saved. | Opened the referenced sheet. |  | This design has no linked external source files."
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/e2e (a link rectangle is 40 mm to the right of its bubble)",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "e2e",
+      "break": "a link rectangle is 40 mm to the right of its bubble",
+      "checks": [
+        {
+          "name": "R1 is issued: one issue, drawing revision A, both sheets",
+          "ok": true,
+          "detail": {
+            "issues": 1,
+            "rev": "A",
+            "sheets": [
+              "A-101",
+              "S-002"
+            ]
+          }
+        },
+        {
+          "name": "the design moved on after R1: a line was drawn and the drawing revision is B",
+          "ok": true,
+          "detail": {
+            "lines": 1,
+            "linesBefore": 0,
+            "rev": "B"
+          }
+        },
+        {
+          "name": "the form offers R1 to pin to (a Live sheet option and Rev A), and Detail 1 is saved pinned to R1's S-002 while Detail 2 is saved to the live sheet",
+          "ok": true,
+          "detail": {
+            "options": [
+              "Live sheet",
+              "Rev A - For construction"
+            ],
+            "d1": {
+              "id": "68273dee-9ecd-4e22-9d79-0f9a4a3bd35c",
+              "label": "Detail 1",
+              "fromSheetId": "legacy-sheet",
+              "toSheetId": "289e2dab-38c9-406f-8a78-23e4beb4eadc",
+              "toIssueId": "5f65f558-6e31-4a24-a42d-7c746498e1f0",
+              "createdAt": "2026-11-04T08:13:21.555Z"
+            },
+            "d2": {
+              "id": "d0f089e2-7e5d-4ad8-aef4-882edf145e95",
+              "label": "Detail 2",
+              "fromSheetId": "legacy-sheet",
+              "toSheetId": "289e2dab-38c9-406f-8a78-23e4beb4eadc",
+              "toIssueId": null,
+              "createdAt": "2026-11-04T08:13:23.887Z"
+            }
+          }
+        },
+        {
+          "name": "Detail 1's callout names the revision it is pinned to and is not SUPERSEDED while R1 is the current issue; Detail 2's is a plain callout to the live sheet",
+          "ok": true,
+          "detail": {
+            "b1": {
+              "state": "ok",
+              "texts": [
+                "Detail 1",
+                "S-002",
+                "Rev A"
+              ],
+              "label": "Detail 1: opens S-002 at Rev A",
+              "cx": 99.9,
+              "cy": 79.9
+            },
+            "b2": {
+              "state": "ok",
+              "texts": [
+                "Detail 2",
+                "S-002"
+              ],
+              "label": "Detail 2: opens S-002",
+              "cx": 99.9,
+              "cy": 129.9
+            }
+          }
+        },
+        {
+          "name": "R2 is issued: two issues, drawing revision B, R1's sheets are superseded by R2",
+          "ok": true,
+          "detail": {
+            "statuses": [
+              "superseded",
+              "superseded"
+            ]
+          }
+        },
+        {
+          "name": "the issue-set PDF has a register page and the two sheets, and one link annotation in all: on A-101's page, to the page of S-002",
+          "ok": true,
+          "detail": [
+            [],
+            [
+              2
+            ],
+            []
+          ]
+        },
+        {
+          "name": "the link's box is centred on Detail 2's bubble (from the saved place, to 0.5 pt) and is the bubble's 12 mm square",
+          "ok": false,
+          "detail": {
+            "box": [
+              379.5590551181103,
+              456.66141732283467,
+              413.57480314960634,
+              490.6771653543307
+            ],
+            "expected": [
+              283.1811023622048,
+              473.6692913385827
+            ],
+            "pts": {
+              "width": 1190.5511811023623,
+              "height": 841.8897637795277
+            }
+          }
+        },
+        {
+          "name": "Detail 1 is printed on A-101's page SUPERSEDED (it is pinned to the revision R2 supersedes) and is not a link; Detail 2 is printed with its target S-002",
+          "ok": true,
+          "detail": [
+            "Detail 1",
+            "S-002",
+            "SUPERSEDED",
+            "Detail 2",
+            "S-002"
+          ]
+        },
+        {
+          "name": "on the paper Detail 1 is now drawn SUPERSEDED (R1 has been superseded) and Detail 2 is not",
+          "ok": true,
+          "detail": {
+            "b1": {
+              "state": "superseded",
+              "texts": [
+                "Detail 1",
+                "S-002",
+                "Rev A",
+                "SUPERSEDED"
+              ],
+              "label": "Detail 1: opens S-002 at Rev A (superseded; this revision has been replaced)",
+              "cx": 99.9,
+              "cy": 79.9
+            },
+            "b2": {
+              "state": "ok",
+              "texts": [
+                "Detail 2",
+                "S-002"
+              ],
+              "label": "Detail 2: opens S-002",
+              "cx": 99.9,
+              "cy": 129.9
+            }
+          }
+        },
+        {
+          "name": "the issue history says R1 is SUPERSEDED and R2 is CURRENT",
+          "ok": true,
+          "detail": {
+            "a": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-o",
+            "b": "Rev B | For construction 2026-11-04 | 2 sheets CURRENT No professional sign-off "
+          }
+        },
+        {
+          "name": "before the click the paper shows the live design: Return to live design is not offered and the active sheet is A-101",
+          "ok": true,
+          "detail": "A-101 | A-101"
+        },
+        {
+          "name": "a click on Detail 1 opens R1 of S-002, not the live sheet: Return to live design is offered, the historical sheet is S-002, the title block reads S-002 / REV A, and the panel says an issued revision was opened",
+          "ok": true,
+          "detail": {
+            "shownSheet": "S-002 - Drawing sheet 2",
+            "title": "S-002 / REV A",
+            "statuses": "Saved on this device |  |  | Saved. | Opened the referenced issued revision. |  | This design has no linked external source files."
+          }
+        },
+        {
+          "name": "R1's card says SUPERSEDED while it is the revision being shown",
+          "ok": true,
+          "detail": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
+        },
+        {
+          "name": "Return to live design shows the live sheet again: A-101, no issued revision on the paper",
+          "ok": true,
+          "detail": "A-101 | A-101"
+        },
+        {
+          "name": "a click on Detail 2 opens the live S-002: it is the active sheet, no issued revision is shown, and the panel says the referenced sheet was opened",
+          "ok": true,
+          "detail": {
+            "sheet": "S-002 | Drawing sheet 2",
+            "statuses": "Saved on this device |  |  | Saved. | Opened the referenced sheet. |  | This design has no linked external source files."
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/e2e (a link rectangle is 40 mm to the right of its bubble)",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "e2e",
+      "break": "a link rectangle is 40 mm to the right of its bubble",
+      "checks": [
+        {
+          "name": "R1 is issued: one issue, drawing revision A, both sheets",
+          "ok": true,
+          "detail": {
+            "issues": 1,
+            "rev": "A",
+            "sheets": [
+              "A-101",
+              "S-002"
+            ]
+          }
+        },
+        {
+          "name": "the design moved on after R1: a line was drawn and the drawing revision is B",
+          "ok": true,
+          "detail": {
+            "lines": 1,
+            "linesBefore": 0,
+            "rev": "B"
+          }
+        },
+        {
+          "name": "the form offers R1 to pin to (a Live sheet option and Rev A), and Detail 1 is saved pinned to R1's S-002 while Detail 2 is saved to the live sheet",
+          "ok": true,
+          "detail": {
+            "options": [
+              "Live sheet",
+              "Rev A - For construction"
+            ],
+            "d1": {
+              "id": "aae0a9e2-ee3b-44fd-bdc8-677c08c9acc4",
+              "label": "Detail 1",
+              "fromSheetId": "legacy-sheet",
+              "toSheetId": "d73d1e5f-13bc-4014-897a-c2e5f69b0bd4",
+              "toIssueId": "36d1e4f5-32e8-44ee-80c2-eaaa0d3c9ca0",
+              "createdAt": "2026-11-04T08:14:03.604Z"
+            },
+            "d2": {
+              "id": "c7da67a3-ffc1-437d-93c2-e4ab77b2ce3b",
+              "label": "Detail 2",
+              "fromSheetId": "legacy-sheet",
+              "toSheetId": "d73d1e5f-13bc-4014-897a-c2e5f69b0bd4",
+              "toIssueId": null,
+              "createdAt": "2026-11-04T08:14:05.870Z"
+            }
+          }
+        },
+        {
+          "name": "Detail 1's callout names the revision it is pinned to and is not SUPERSEDED while R1 is the current issue; Detail 2's is a plain callout to the live sheet",
+          "ok": true,
+          "detail": {
+            "b1": {
+              "state": "ok",
+              "texts": [
+                "Detail 1",
+                "S-002",
+                "Rev A"
+              ],
+              "label": "Detail 1: opens S-002 at Rev A",
+              "cx": 99.6,
+              "cy": 79.4
+            },
+            "b2": {
+              "state": "ok",
+              "texts": [
+                "Detail 2",
+                "S-002"
+              ],
+              "label": "Detail 2: opens S-002",
+              "cx": 99.6,
+              "cy": 129.6
+            }
+          }
+        },
+        {
+          "name": "R2 is issued: two issues, drawing revision B, R1's sheets are superseded by R2",
+          "ok": true,
+          "detail": {
+            "statuses": [
+              "superseded",
+              "superseded"
+            ]
+          }
+        },
+        {
+          "name": "the issue-set PDF has a register page and the two sheets, and one link annotation in all: on A-101's page, to the page of S-002",
+          "ok": true,
+          "detail": [
+            [],
+            [
+              2
+            ],
+            []
+          ]
+        },
+        {
+          "name": "the link's box is centred on Detail 2's bubble (from the saved place, to 0.5 pt) and is the bubble's 12 mm square",
+          "ok": false,
+          "detail": {
+            "box": [
+              378.70866141732284,
+              457.5118110236221,
+              412.7244094488189,
+              491.52755905511816
+            ],
+            "expected": [
+              282.33070866141736,
+              474.51968503937013
+            ],
+            "pts": {
+              "width": 1190.5511811023623,
+              "height": 841.8897637795277
+            }
+          }
+        },
+        {
+          "name": "Detail 1 is printed on A-101's page SUPERSEDED (it is pinned to the revision R2 supersedes) and is not a link; Detail 2 is printed with its target S-002",
+          "ok": true,
+          "detail": [
+            "Detail 1",
+            "S-002",
+            "SUPERSEDED",
+            "Detail 2",
+            "S-002"
+          ]
+        },
+        {
+          "name": "on the paper Detail 1 is now drawn SUPERSEDED (R1 has been superseded) and Detail 2 is not",
+          "ok": true,
+          "detail": {
+            "b1": {
+              "state": "superseded",
+              "texts": [
+                "Detail 1",
+                "S-002",
+                "Rev A",
+                "SUPERSEDED"
+              ],
+              "label": "Detail 1: opens S-002 at Rev A (superseded; this revision has been replaced)",
+              "cx": 99.6,
+              "cy": 79.4
+            },
+            "b2": {
+              "state": "ok",
+              "texts": [
+                "Detail 2",
+                "S-002"
+              ],
+              "label": "Detail 2: opens S-002",
+              "cx": 99.6,
+              "cy": 129.6
+            }
+          }
+        },
+        {
+          "name": "the issue history says R1 is SUPERSEDED and R2 is CURRENT",
+          "ok": true,
+          "detail": {
+            "a": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-o",
+            "b": "Rev B | For construction 2026-11-04 | 2 sheets CURRENT No professional sign-off "
+          }
+        },
+        {
+          "name": "before the click the paper shows the live design: Return to live design is not offered and the active sheet is A-101",
+          "ok": true,
+          "detail": "A-101 | A-101"
+        },
+        {
+          "name": "a click on Detail 1 opens R1 of S-002, not the live sheet: Return to live design is offered, the historical sheet is S-002, the title block reads S-002 / REV A, and the panel says an issued revision was opened",
+          "ok": true,
+          "detail": {
+            "shownSheet": "S-002 - Drawing sheet 2",
+            "title": "S-002 / REV A",
+            "statuses": "Saved on this device |  |  | Saved. | Opened the referenced issued revision. |  | This design has no linked external source files."
+          }
+        },
+        {
+          "name": "R1's card says SUPERSEDED while it is the revision being shown",
+          "ok": true,
+          "detail": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
+        },
+        {
+          "name": "Return to live design shows the live sheet again: A-101, no issued revision on the paper",
+          "ok": true,
+          "detail": "A-101 | A-101"
+        },
+        {
+          "name": "a click on Detail 2 opens the live S-002: it is the active sheet, no issued revision is shown, and the panel says the referenced sheet was opened",
+          "ok": true,
+          "detail": {
+            "sheet": "S-002 | Drawing sheet 2",
+            "statuses": "Saved on this device |  |  | Saved. | Opened the referenced sheet. |  | This design has no linked external source files."
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/e2e (a link rectangle is 40 mm above its bubble)",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "e2e",
+      "break": "a link rectangle is 40 mm above its bubble",
+      "checks": [
+        {
+          "name": "R1 is issued: one issue, drawing revision A, both sheets",
+          "ok": true,
+          "detail": {
+            "issues": 1,
+            "rev": "A",
+            "sheets": [
+              "A-101",
+              "S-002"
+            ]
+          }
+        },
+        {
+          "name": "the design moved on after R1: a line was drawn and the drawing revision is B",
+          "ok": true,
+          "detail": {
+            "lines": 1,
+            "linesBefore": 0,
+            "rev": "B"
+          }
+        },
+        {
+          "name": "the form offers R1 to pin to (a Live sheet option and Rev A), and Detail 1 is saved pinned to R1's S-002 while Detail 2 is saved to the live sheet",
+          "ok": true,
+          "detail": {
+            "options": [
+              "Live sheet",
+              "Rev A - For construction"
+            ],
+            "d1": {
+              "id": "1cffe004-b573-4f4c-a865-379595a91c25",
+              "label": "Detail 1",
+              "fromSheetId": "legacy-sheet",
+              "toSheetId": "4ddd7cc3-6575-4fd3-b211-26400cf66dd8",
+              "toIssueId": "1a369837-40b3-4754-bfc8-ae55fa7405de",
+              "createdAt": "2026-11-04T08:14:52.254Z"
+            },
+            "d2": {
+              "id": "0bf98699-740c-4b2f-9562-2702fc3d357d",
+              "label": "Detail 2",
+              "fromSheetId": "legacy-sheet",
+              "toSheetId": "4ddd7cc3-6575-4fd3-b211-26400cf66dd8",
+              "toIssueId": null,
+              "createdAt": "2026-11-04T08:14:54.516Z"
+            }
+          }
+        },
+        {
+          "name": "Detail 1's callout names the revision it is pinned to and is not SUPERSEDED while R1 is the current issue; Detail 2's is a plain callout to the live sheet",
+          "ok": true,
+          "detail": {
+            "b1": {
+              "state": "ok",
+              "texts": [
+                "Detail 1",
+                "S-002",
+                "Rev A"
+              ],
+              "label": "Detail 1: opens S-002 at Rev A",
+              "cx": 99.9,
+              "cy": 79.9
+            },
+            "b2": {
+              "state": "ok",
+              "texts": [
+                "Detail 2",
+                "S-002"
+              ],
+              "label": "Detail 2: opens S-002",
+              "cx": 99.9,
+              "cy": 129.9
+            }
+          }
+        },
+        {
+          "name": "R2 is issued: two issues, drawing revision B, R1's sheets are superseded by R2",
+          "ok": true,
+          "detail": {
+            "statuses": [
+              "superseded",
+              "superseded"
+            ]
+          }
+        },
+        {
+          "name": "the issue-set PDF has a register page and the two sheets, and one link annotation in all: on A-101's page, to the page of S-002",
+          "ok": true,
+          "detail": [
+            [],
+            [
+              2
+            ],
+            []
+          ]
+        },
+        {
+          "name": "the link's box is centred on Detail 2's bubble (from the saved place, to 0.5 pt) and is the bubble's 12 mm square",
+          "ok": false,
+          "detail": {
+            "box": [
+              266.1732283464567,
+              570.0472440944882,
+              300.1889763779528,
+              604.0629921259844
+            ],
+            "expected": [
+              283.1811023622048,
+              473.6692913385827
+            ],
+            "pts": {
+              "width": 1190.5511811023623,
+              "height": 841.8897637795277
+            }
+          }
+        },
+        {
+          "name": "Detail 1 is printed on A-101's page SUPERSEDED (it is pinned to the revision R2 supersedes) and is not a link; Detail 2 is printed with its target S-002",
+          "ok": true,
+          "detail": [
+            "Detail 1",
+            "S-002",
+            "SUPERSEDED",
+            "Detail 2",
+            "S-002"
+          ]
+        },
+        {
+          "name": "on the paper Detail 1 is now drawn SUPERSEDED (R1 has been superseded) and Detail 2 is not",
+          "ok": true,
+          "detail": {
+            "b1": {
+              "state": "superseded",
+              "texts": [
+                "Detail 1",
+                "S-002",
+                "Rev A",
+                "SUPERSEDED"
+              ],
+              "label": "Detail 1: opens S-002 at Rev A (superseded; this revision has been replaced)",
+              "cx": 99.9,
+              "cy": 79.9
+            },
+            "b2": {
+              "state": "ok",
+              "texts": [
+                "Detail 2",
+                "S-002"
+              ],
+              "label": "Detail 2: opens S-002",
+              "cx": 99.9,
+              "cy": 129.9
+            }
+          }
+        },
+        {
+          "name": "the issue history says R1 is SUPERSEDED and R2 is CURRENT",
+          "ok": true,
+          "detail": {
+            "a": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-o",
+            "b": "Rev B | For construction 2026-11-04 | 2 sheets CURRENT No professional sign-off "
+          }
+        },
+        {
+          "name": "before the click the paper shows the live design: Return to live design is not offered and the active sheet is A-101",
+          "ok": true,
+          "detail": "A-101 | A-101"
+        },
+        {
+          "name": "a click on Detail 1 opens R1 of S-002, not the live sheet: Return to live design is offered, the historical sheet is S-002, the title block reads S-002 / REV A, and the panel says an issued revision was opened",
+          "ok": true,
+          "detail": {
+            "shownSheet": "S-002 - Drawing sheet 2",
+            "title": "S-002 / REV A",
+            "statuses": "Saved on this device |  |  | Saved. | Opened the referenced issued revision. |  | This design has no linked external source files."
+          }
+        },
+        {
+          "name": "R1's card says SUPERSEDED while it is the revision being shown",
+          "ok": true,
+          "detail": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
+        },
+        {
+          "name": "Return to live design shows the live sheet again: A-101, no issued revision on the paper",
+          "ok": true,
+          "detail": "A-101 | A-101"
+        },
+        {
+          "name": "a click on Detail 2 opens the live S-002: it is the active sheet, no issued revision is shown, and the panel says the referenced sheet was opened",
+          "ok": true,
+          "detail": {
+            "sheet": "S-002 | Drawing sheet 2",
+            "statuses": "Saved on this device |  |  | Saved. | Opened the referenced sheet. |  | This design has no linked external source files."
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/e2e (a link rectangle is 40 mm above its bubble)",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "e2e",
+      "break": "a link rectangle is 40 mm above its bubble",
+      "checks": [
+        {
+          "name": "R1 is issued: one issue, drawing revision A, both sheets",
+          "ok": true,
+          "detail": {
+            "issues": 1,
+            "rev": "A",
+            "sheets": [
+              "A-101",
+              "S-002"
+            ]
+          }
+        },
+        {
+          "name": "the design moved on after R1: a line was drawn and the drawing revision is B",
+          "ok": true,
+          "detail": {
+            "lines": 1,
+            "linesBefore": 0,
+            "rev": "B"
+          }
+        },
+        {
+          "name": "the form offers R1 to pin to (a Live sheet option and Rev A), and Detail 1 is saved pinned to R1's S-002 while Detail 2 is saved to the live sheet",
+          "ok": true,
+          "detail": {
+            "options": [
+              "Live sheet",
+              "Rev A - For construction"
+            ],
+            "d1": {
+              "id": "1570d8f8-4cef-434f-aee7-85fc19921129",
+              "label": "Detail 1",
+              "fromSheetId": "legacy-sheet",
+              "toSheetId": "032d1c91-a741-4d57-9355-83c7218f0073",
+              "toIssueId": "df4481c5-acc4-4eb4-bf89-4094fffde592",
+              "createdAt": "2026-11-04T08:15:33.885Z"
+            },
+            "d2": {
+              "id": "2aeff773-1e10-41ed-8169-4ff546757908",
+              "label": "Detail 2",
+              "fromSheetId": "legacy-sheet",
+              "toSheetId": "032d1c91-a741-4d57-9355-83c7218f0073",
+              "toIssueId": null,
+              "createdAt": "2026-11-04T08:15:36.166Z"
+            }
+          }
+        },
+        {
+          "name": "Detail 1's callout names the revision it is pinned to and is not SUPERSEDED while R1 is the current issue; Detail 2's is a plain callout to the live sheet",
+          "ok": true,
+          "detail": {
+            "b1": {
+              "state": "ok",
+              "texts": [
+                "Detail 1",
+                "S-002",
+                "Rev A"
+              ],
+              "label": "Detail 1: opens S-002 at Rev A",
+              "cx": 99.6,
+              "cy": 79.4
+            },
+            "b2": {
+              "state": "ok",
+              "texts": [
+                "Detail 2",
+                "S-002"
+              ],
+              "label": "Detail 2: opens S-002",
+              "cx": 99.6,
+              "cy": 129.6
+            }
+          }
+        },
+        {
+          "name": "R2 is issued: two issues, drawing revision B, R1's sheets are superseded by R2",
+          "ok": true,
+          "detail": {
+            "statuses": [
+              "superseded",
+              "superseded"
+            ]
+          }
+        },
+        {
+          "name": "the issue-set PDF has a register page and the two sheets, and one link annotation in all: on A-101's page, to the page of S-002",
+          "ok": true,
+          "detail": [
+            [],
+            [
+              2
+            ],
+            []
+          ]
+        },
+        {
+          "name": "the link's box is centred on Detail 2's bubble (from the saved place, to 0.5 pt) and is the bubble's 12 mm square",
+          "ok": false,
+          "detail": {
+            "box": [
+              265.3228346456693,
+              570.8976377952756,
+              299.3385826771654,
+              604.9133858267718
+            ],
+            "expected": [
+              282.33070866141736,
+              474.51968503937013
+            ],
+            "pts": {
+              "width": 1190.5511811023623,
+              "height": 841.8897637795277
+            }
+          }
+        },
+        {
+          "name": "Detail 1 is printed on A-101's page SUPERSEDED (it is pinned to the revision R2 supersedes) and is not a link; Detail 2 is printed with its target S-002",
+          "ok": true,
+          "detail": [
+            "Detail 1",
+            "S-002",
+            "SUPERSEDED",
+            "Detail 2",
+            "S-002"
+          ]
+        },
+        {
+          "name": "on the paper Detail 1 is now drawn SUPERSEDED (R1 has been superseded) and Detail 2 is not",
+          "ok": true,
+          "detail": {
+            "b1": {
+              "state": "superseded",
+              "texts": [
+                "Detail 1",
+                "S-002",
+                "Rev A",
+                "SUPERSEDED"
+              ],
+              "label": "Detail 1: opens S-002 at Rev A (superseded; this revision has been replaced)",
+              "cx": 99.6,
+              "cy": 79.4
+            },
+            "b2": {
+              "state": "ok",
+              "texts": [
+                "Detail 2",
+                "S-002"
+              ],
+              "label": "Detail 2: opens S-002",
+              "cx": 99.6,
+              "cy": 129.6
+            }
+          }
+        },
+        {
+          "name": "the issue history says R1 is SUPERSEDED and R2 is CURRENT",
+          "ok": true,
+          "detail": {
+            "a": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-o",
+            "b": "Rev B | For construction 2026-11-04 | 2 sheets CURRENT No professional sign-off "
+          }
+        },
+        {
+          "name": "before the click the paper shows the live design: Return to live design is not offered and the active sheet is A-101",
+          "ok": true,
+          "detail": "A-101 | A-101"
+        },
+        {
+          "name": "a click on Detail 1 opens R1 of S-002, not the live sheet: Return to live design is offered, the historical sheet is S-002, the title block reads S-002 / REV A, and the panel says an issued revision was opened",
+          "ok": true,
+          "detail": {
+            "shownSheet": "S-002 - Drawing sheet 2",
+            "title": "S-002 / REV A",
+            "statuses": "Saved on this device |  |  | Saved. | Opened the referenced issued revision. |  | This design has no linked external source files."
+          }
+        },
+        {
+          "name": "R1's card says SUPERSEDED while it is the revision being shown",
+          "ok": true,
+          "detail": "Rev A | For construction 2026-11-04 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
+        },
+        {
+          "name": "Return to live design shows the live sheet again: A-101, no issued revision on the paper",
+          "ok": true,
+          "detail": "A-101 | A-101"
+        },
+        {
+          "name": "a click on Detail 2 opens the live S-002: it is the active sheet, no issued revision is shown, and the panel says the referenced sheet was opened",
+          "ok": true,
+          "detail": {
+            "sheet": "S-002 | Drawing sheet 2",
+            "statuses": "Saved on this device |  |  | Saved. | Opened the referenced sheet. |  | This design has no linked external source files."
+          }
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-11-04T08:15:52.008Z"
+}
