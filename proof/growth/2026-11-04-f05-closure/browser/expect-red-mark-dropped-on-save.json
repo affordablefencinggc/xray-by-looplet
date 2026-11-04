@@ -1,0 +1,550 @@
+{
+  "schema": "xray.f05.closure/v1",
+  "mode": "expect-red:mark-dropped-on-save",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "startedAt": "2026-11-03T15:23:24.584Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "428939709a10015d61464bc516c6f888e0e72f93",
+    "branch": "feature/proof-f05-1104",
+    "changes": "",
+    "changesAfterRun": ""
+  },
+  "harness": {
+    "file": "browser/f05-closure.mjs",
+    "sha256": "fbe689f471a810b113fbdce9f6d1c3d20743de4c5cb9b7d6890da8d6ec989c70",
+    "baselineCopy": "browser/f05-f04-photos-baseline.mjs (byte-identical to proof/growth/2026-10-29-field-F-05/browser/f05-f04-photos.mjs)",
+    "baselineSha256": "bda31de8c0133beef982b8c5ed6713ded899a30ca2f88126b806fde8b8172eef"
+  },
+  "fixture": {
+    "drawing": "Synthetic-L1-Plan.svg, written by this script and imported through the app's own import function",
+    "photo": {
+      "name": "Synthetic-door-fixed.png",
+      "bytes": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77",
+      "note": "a 1 x 1 synthetic PNG added through the app's photo file picker"
+    },
+    "typedEvidence": {
+      "note": "synthetic grout inspection note, typed fingerprint",
+      "sha256": "989a0b8b41d93805566c3787682aebe8adde91c58d13a5c4179ff84a2c341d28"
+    },
+    "asOf": "2026-10-22",
+    "hugeTitleLength": 2000,
+    "farDueDate": "9999-12-31"
+  },
+  "input": "Playwright page.mouse (trusted pointer events) on the drawing; locator clicks, typing, native select choice and the photo file chooser; installed Chrome, headless, a fresh on-disk profile per run.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "defect-marked-on-a201-p1",
+          "pass": true,
+          "marker": {
+            "id": "6puu9ub",
+            "label": "Mark 01",
+            "first": {
+              "x": 260.00002597240695,
+              "y": 240.23032605524432
+            }
+          }
+        },
+        {
+          "id": "photo-stored-in-project",
+          "pass": true,
+          "name": "Synthetic-door-fixed.png",
+          "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77",
+          "capturedAt": null
+        },
+        {
+          "id": "empty-punch-list-refused",
+          "pass": true,
+          "errorText": "Punch list: enter at least one task."
+        },
+        {
+          "id": "closed-without-who-and-when-refused",
+          "pass": true,
+          "errorText": "Task 5: a closed task needs who closed it and when."
+        },
+        {
+          "id": "closed-without-evidence-refused",
+          "pass": true,
+          "errorText": "Task 5: a closed task needs at least one piece of evidence. Add it, or set the status back to open."
+        },
+        {
+          "id": "closed-without-evidence-never-counted-closed",
+          "pass": true,
+          "how": "refused: no result is shown, so nothing counts T13 as closed"
+        },
+        {
+          "id": "t9-located-and-closed-with-stored-photo",
+          "pass": true,
+          "locT9": "Task T9 is on drawing A-201 revision P1 (Synthetic-L1-Plan.svg) at (260, 240.2), as marked by Mark 01.",
+          "locT11": "Task T11 is on drawing A-201 revision P1 (Synthetic-L1-Plan.svg) at (260, 240.2), as marked by Mark 01.",
+          "photoT9": "Task T9 was closed with stored photo Synthetic-door-fixed.png (fingerprint c414cd0e204d...), captured 2026-10-20T14:50:00+10:00."
+        },
+        {
+          "id": "typed-fingerprint-closure-counts",
+          "pass": true,
+          "counts1": "As of 2026-10-22: 3 open, 0 in progress, 2 closed."
+        },
+        {
+          "id": "unassigned-open-task-reported",
+          "pass": true,
+          "said": [
+            "Task T10 is still open and has no one assigned."
+          ]
+        },
+        {
+          "id": "overdue-reported-and-due-on-as-of-date-not",
+          "pass": true,
+          "said": [
+            "Task T11 was due on 2026-10-20 and is still open, 2 days overdue."
+          ]
+        },
+        {
+          "id": "huge-input-handled",
+          "pass": true,
+          "titleLength": 2000,
+          "overflowPx": 0
+        },
+        {
+          "id": "duplicate-task-id-refused",
+          "pass": true,
+          "errorText": "Task 6: T9 is listed more than once."
+        },
+        {
+          "id": "photo-removed-counted-open",
+          "pass": true,
+          "counts2": "As of 2026-10-22: 4 open, 0 in progress, 1 closed.",
+          "issues2": [
+            "Task T10 is still open and has no one assigned.",
+            "Task T11 was due on 2026-10-20 and is still open, 2 days overdue.",
+            "Task T9 was located by a mark that is no longer on that drawing issue, so its plan point is not known.",
+            "Task T9's evidence photo Synthetic-door-fixed.png is no longer in the project, so it is not counted as evidence.",
+            "Task T9 is marked closed, but none of its evidence counts, so it is counted as open.",
+            "Task T11 was located by a mark that is no longer on that drawing issue, so its plan point is not known."
+          ]
+        },
+        {
+          "id": "located-survives-reload",
+          "pass": false,
+          "message": "saved before the reload: [{\"taskId\":\"T9\",\"sourceDocumentId\":\"document-8d44bc3f-0175-457d-b784-bcbd4386684a\",\"markupEntityKey\":\"\",\"assignee\":\"Sam\",\"status\":\"closed\"},{\"taskId\":\"T10\",\"sourceDocumentId\":\"\",\"markupEntityKey\":\"\",\"assignee\":\"\",\"status\":\"open\"},{\"taskId\":\"T11\",\"sourceDocumentId\":\"document-8d44bc3f-0175-457d-b784-bcbd4386684a\",\"markupEntityKey\":\"\",\"assignee\":\"Alex\",\"status\":\"open\"},{\"taskId\":\"T12\",\"sourceDocumentId\":\"\",\"markupEntityKey\":\"\",\"assignee\":\"Alex\",\"status\":\"open\"},{\"taskId\":\"T13\",\"sourceDocumentId\":\"\",\"markupEntityKey\":\"\",\"assignee\":\"Sam\",\"status\":\"closed\"}]\n+ actual - expected\n\n  [\n    {\n+     markupEntityKey: '',\n-     markupEntityKey: 'marker:6puu9ub',\n      sourceDocumentId: 'document-8d44bc3f-0175-457d-b784-bcbd4386684a',\n      taskId: 'T9'\n    },\n    {\n+     markupEntityKey: '',\n-     markupEntityKey: 'marker:6puu9ub',\n      sourceDocumentId: 'document-8d44bc3f-0"
+        },
+        {
+          "id": "over-limit-input-refused-not-saved",
+          "pass": true,
+          "alertText": "[ { \"origin\": \"string\", \"code\": \"too_big\", \"maximum\": 2000, \"inclusive\": true, \"path\": [ \"punchTasks\", 1, \"title\" ], \"message\": \"Too big: expected string to have <=2000 characters\" } ] Download unsaved inputs",
+          "savedLength": 2000,
+          "reTitleLength": 2000
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-expect-red-mark-dropped-on-save/desktop-1280x800/01-defect-marked.png",
+          "label": "A-201 P1 in Measure: scale locked and a marker placed in the room where the defect is",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 104350,
+          "sha256": "2ea05191ba8a7823851a10e6ab891fd7b6ba0cefddb9f51950ed1cad329ce96d",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-mark-dropped-on-save/desktop-1280x800/02-photo-stored.png",
+          "label": "Checks > Evidence & exports: the synthetic photo stored in the project, its SHA-256 shown",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 89796,
+          "sha256": "3dac3577a90328fcda9adc53289892e22d5b3710668b792c1389976c6a7ce8c3",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-mark-dropped-on-save/desktop-1280x800/03-empty-refused.png",
+          "label": "Self-walk, empty: an as-of date and no task is refused in a sentence",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 118446,
+          "sha256": "e2a3538efe6fb38e4ccd49a7074dba166e450420ac09dda1b9f083e0e022dc18",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-mark-dropped-on-save/desktop-1280x800/04-refused-no-closer.png",
+          "label": "A task marked closed with nobody named and no time is refused in a sentence",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 113166,
+          "sha256": "c8cbdcf815b811564a5f11d62f553f557524a3b2094637168e16040eb307a8b1",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-mark-dropped-on-save/desktop-1280x800/05-refused-no-evidence.png",
+          "label": "A task marked closed with who and when but no evidence is refused in a sentence (nothing counts it closed)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 114283,
+          "sha256": "a9378725a656abf8b82f85c0620680eb136161c02d761a0517d09a46705eaa99",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-mark-dropped-on-save/desktop-1280x800/06-punch-result.png",
+          "label": "Punch result: T9 and T11 located on A-201 P1, T9 closed with the stored photo, 3 open and 2 closed, T10 unassigned and T11 two days overdue reported, T12 (due on the as-of date) not",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 158329,
+          "sha256": "7f50ea13e016cb28572f6c8f2d5f0f6837d63403684f23c201156a2b60a9a59c",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-mark-dropped-on-save/desktop-1280x800/07-duplicate-refused.png",
+          "label": "Self-walk, duplicate: a sixth task named T9 is refused in a sentence",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 113445,
+          "sha256": "0148693e956584e39637d732317256c2027a13d1905e3b3989b6e55f82e055c2",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-mark-dropped-on-save/desktop-1280x800/08-photo-removed.png",
+          "label": "After the photo is removed from the project: T9 is counted open (4 open, 1 closed) and the two sentences say why, nothing retyped",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 155002,
+          "sha256": "7b5542117c0f7ea408ffdc9de062f98bab3dd8e6740ff896e426806030596722",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-mark-dropped-on-save/desktop-1280x800/09-after-reload.png",
+          "label": "After a reload: T9 and T11 are still located by the mark on A-201 P1, and the counts and reported issues are the same",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 155002,
+          "sha256": "7b5542117c0f7ea408ffdc9de062f98bab3dd8e6740ff896e426806030596722",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-mark-dropped-on-save/desktop-1280x800/10-over-limit-refused.png",
+          "label": "Self-walk, huge: a task title one character past the 2000-character limit is refused in an alert, the worksheet is locked and the inputs can be downloaded",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 133314,
+          "sha256": "56461ad8e8cf151fb736b6070abb714479365468bc9e9e88838ab1675250e965",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "failure": null
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "defect-marked-on-a201-p1",
+          "pass": true,
+          "marker": {
+            "id": "en1mei6",
+            "label": "Mark 01",
+            "first": {
+              "x": 259.9999984309729,
+              "y": 239.98712770123714
+            }
+          }
+        },
+        {
+          "id": "photo-stored-in-project",
+          "pass": true,
+          "name": "Synthetic-door-fixed.png",
+          "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77",
+          "capturedAt": null
+        },
+        {
+          "id": "empty-punch-list-refused",
+          "pass": true,
+          "errorText": "Punch list: enter at least one task."
+        },
+        {
+          "id": "closed-without-who-and-when-refused",
+          "pass": true,
+          "errorText": "Task 5: a closed task needs who closed it and when."
+        },
+        {
+          "id": "closed-without-evidence-refused",
+          "pass": true,
+          "errorText": "Task 5: a closed task needs at least one piece of evidence. Add it, or set the status back to open."
+        },
+        {
+          "id": "closed-without-evidence-never-counted-closed",
+          "pass": true,
+          "how": "refused: no result is shown, so nothing counts T13 as closed"
+        },
+        {
+          "id": "t9-located-and-closed-with-stored-photo",
+          "pass": true,
+          "locT9": "Task T9 is on drawing A-201 revision P1 (Synthetic-L1-Plan.svg) at (260, 240), as marked by Mark 01.",
+          "locT11": "Task T11 is on drawing A-201 revision P1 (Synthetic-L1-Plan.svg) at (260, 240), as marked by Mark 01.",
+          "photoT9": "Task T9 was closed with stored photo Synthetic-door-fixed.png (fingerprint c414cd0e204d...), captured 2026-10-20T14:50:00+10:00."
+        },
+        {
+          "id": "typed-fingerprint-closure-counts",
+          "pass": true,
+          "counts1": "As of 2026-10-22: 3 open, 0 in progress, 2 closed."
+        },
+        {
+          "id": "unassigned-open-task-reported",
+          "pass": true,
+          "said": [
+            "Task T10 is still open and has no one assigned."
+          ]
+        },
+        {
+          "id": "overdue-reported-and-due-on-as-of-date-not",
+          "pass": true,
+          "said": [
+            "Task T11 was due on 2026-10-20 and is still open, 2 days overdue."
+          ]
+        },
+        {
+          "id": "huge-input-handled",
+          "pass": true,
+          "titleLength": 2000,
+          "overflowPx": 0
+        },
+        {
+          "id": "duplicate-task-id-refused",
+          "pass": true,
+          "errorText": "Task 6: T9 is listed more than once."
+        },
+        {
+          "id": "photo-removed-counted-open",
+          "pass": true,
+          "counts2": "As of 2026-10-22: 4 open, 0 in progress, 1 closed.",
+          "issues2": [
+            "Task T10 is still open and has no one assigned.",
+            "Task T11 was due on 2026-10-20 and is still open, 2 days overdue.",
+            "Task T9 was located by a mark that is no longer on that drawing issue, so its plan point is not known.",
+            "Task T9's evidence photo Synthetic-door-fixed.png is no longer in the project, so it is not counted as evidence.",
+            "Task T9 is marked closed, but none of its evidence counts, so it is counted as open.",
+            "Task T11 was located by a mark that is no longer on that drawing issue, so its plan point is not known."
+          ]
+        },
+        {
+          "id": "located-survives-reload",
+          "pass": false,
+          "message": "saved before the reload: [{\"taskId\":\"T9\",\"sourceDocumentId\":\"document-bcc90370-7b05-4bab-bbb5-6f45df11046a\",\"markupEntityKey\":\"\",\"assignee\":\"Sam\",\"status\":\"closed\"},{\"taskId\":\"T10\",\"sourceDocumentId\":\"\",\"markupEntityKey\":\"\",\"assignee\":\"\",\"status\":\"open\"},{\"taskId\":\"T11\",\"sourceDocumentId\":\"document-bcc90370-7b05-4bab-bbb5-6f45df11046a\",\"markupEntityKey\":\"\",\"assignee\":\"Alex\",\"status\":\"open\"},{\"taskId\":\"T12\",\"sourceDocumentId\":\"\",\"markupEntityKey\":\"\",\"assignee\":\"Alex\",\"status\":\"open\"},{\"taskId\":\"T13\",\"sourceDocumentId\":\"\",\"markupEntityKey\":\"\",\"assignee\":\"Sam\",\"status\":\"closed\"}]\n+ actual - expected\n\n  [\n    {\n+     markupEntityKey: '',\n-     markupEntityKey: 'marker:en1mei6',\n      sourceDocumentId: 'document-bcc90370-7b05-4bab-bbb5-6f45df11046a',\n      taskId: 'T9'\n    },\n    {\n+     markupEntityKey: '',\n-     markupEntityKey: 'marker:en1mei6',\n      sourceDocumentId: 'document-bcc90370-7"
+        },
+        {
+          "id": "over-limit-input-refused-not-saved",
+          "pass": true,
+          "alertText": "[ { \"origin\": \"string\", \"code\": \"too_big\", \"maximum\": 2000, \"inclusive\": true, \"path\": [ \"punchTasks\", 1, \"title\" ], \"message\": \"Too big: expected string to have <=2000 characters\" } ] Download unsaved inputs",
+          "savedLength": 2000,
+          "reTitleLength": 2000
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-expect-red-mark-dropped-on-save/tablet-834x1112/01-defect-marked.png",
+          "label": "A-201 P1 in Measure: scale locked and a marker placed in the room where the defect is",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 73777,
+          "sha256": "64e9aee99301837d59eaf38d79c199d305a9b14d2221fa4654dc21045267e698",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-mark-dropped-on-save/tablet-834x1112/02-photo-stored.png",
+          "label": "Checks > Evidence & exports: the synthetic photo stored in the project, its SHA-256 shown",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 87903,
+          "sha256": "6b58f38ddc0cbb1e6f50ac05f23ab4ff57754e3b2aa6258799ce5b65372fdcb2",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-mark-dropped-on-save/tablet-834x1112/03-empty-refused.png",
+          "label": "Self-walk, empty: an as-of date and no task is refused in a sentence",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 81975,
+          "sha256": "e4ccc9768f933c0a1f4e3b2d5960bbf47bc654a1a378a918440811779d72977c",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-mark-dropped-on-save/tablet-834x1112/04-refused-no-closer.png",
+          "label": "A task marked closed with nobody named and no time is refused in a sentence",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 60621,
+          "sha256": "ab594b9bcf149d2c2494effff76ea328a502e688bde9bb0bffcc77f2443b51e0",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-mark-dropped-on-save/tablet-834x1112/05-refused-no-evidence.png",
+          "label": "A task marked closed with who and when but no evidence is refused in a sentence (nothing counts it closed)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 63698,
+          "sha256": "37dba3ec523098c1efd602700e27d1d2545fbefd7e0622b204c4ef5dbcf42392",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-mark-dropped-on-save/tablet-834x1112/06-punch-result.png",
+          "label": "Punch result: T9 and T11 located on A-201 P1, T9 closed with the stored photo, 3 open and 2 closed, T10 unassigned and T11 two days overdue reported, T12 (due on the as-of date) not",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 115729,
+          "sha256": "53dc47edddd8d992192c1bc8714ad27b508f5df5af8127da5d77307aba411968",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-mark-dropped-on-save/tablet-834x1112/07-duplicate-refused.png",
+          "label": "Self-walk, duplicate: a sixth task named T9 is refused in a sentence",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 67455,
+          "sha256": "536426c5c0248a1e96f70527228996d70c147de73f317e5c38ac48aff68aec79",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-mark-dropped-on-save/tablet-834x1112/08-photo-removed.png",
+          "label": "After the photo is removed from the project: T9 is counted open (4 open, 1 closed) and the two sentences say why, nothing retyped",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 114060,
+          "sha256": "c8f4c308b3f378ad964ffbfcc34e0badb52af91bdec613f5004412341f0cb43f",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-mark-dropped-on-save/tablet-834x1112/09-after-reload.png",
+          "label": "After a reload: T9 and T11 are still located by the mark on A-201 P1, and the counts and reported issues are the same",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 114060,
+          "sha256": "c8f4c308b3f378ad964ffbfcc34e0badb52af91bdec613f5004412341f0cb43f",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-mark-dropped-on-save/tablet-834x1112/10-over-limit-refused.png",
+          "label": "Self-walk, huge: a task title one character past the 2000-character limit is refused in an alert, the worksheet is locked and the inputs can be downloaded",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 97432,
+          "sha256": "f67a8c3cae3cdd2387ddc2980228120b240cfb4e6ac661e33c561463adfd08fc",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "failure": null
+    }
+  ],
+  "browserErrors": [],
+  "break": {
+    "variant": "mark-dropped-on-save",
+    "why": "the saved worksheet draft drops each task's location mark (the mark key is saved blank)",
+    "edits": [
+      {
+        "file": "src/studio/industries/draftStorage.ts",
+        "find": "localStorage.setItem(key, JSON.stringify(next));",
+        "replace": "localStorage.setItem(key, JSON.stringify(next, (k, v) => k === \"markupEntityKey\" ? \"\" : v));"
+      }
+    ],
+    "mustFail": [
+      "located-survives-reload"
+    ],
+    "mayFail": [],
+    "diffWhileBroken": "diff --git a/src/studio/industries/draftStorage.ts b/src/studio/industries/draftStorage.ts\nindex ae4029eae..513db4ec4 100644\n--- a/src/studio/industries/draftStorage.ts\n+++ b/src/studio/industries/draftStorage.ts\n@@ -59,7 +59,7 @@ export async function saveIndustryDraft(projectId: string, industry: IndustryDra\n   const key = industryDraftKey(projectId);\n   return navigator.locks.request(key, { mode: 'exclusive' }, () => {\n     const next = updateIndustryDraft(localStorage.getItem(key), projectId, industry, expectedRevision, form, expectedGeneration);\n-    localStorage.setItem(key, JSON.stringify(next));\n+    localStorage.setItem(key, JSON.stringify(next, (k, v) => k === \"markupEntityKey\" ? \"\" : v));\n     return { revision: next.drafts[industry]!.revision, generation: next.generation ?? null };\n   });\n }",
+    "restored": [
+      {
+        "file": "src/studio/industries/draftStorage.ts",
+        "originalSha256": "ce4d96f16166cd82dc8c42f7d2e95986b9630ac316b026f8e3b7303258e0805b",
+        "restoredSha256": "ce4d96f16166cd82dc8c42f7d2e95986b9630ac316b026f8e3b7303258e0805b",
+        "identical": true
+      }
+    ],
+    "perRun": [
+      {
+        "name": "desktop-1280x800",
+        "failedChecks": [
+          "located-survives-reload"
+        ],
+        "passedChecks": 14,
+        "threw": null
+      },
+      {
+        "name": "tablet-834x1112",
+        "failedChecks": [
+          "located-survives-reload"
+        ],
+        "passedChecks": 14,
+        "threw": null
+      }
+    ]
+  },
+  "completedAt": "2026-11-03T15:24:48.044Z",
+  "result": "EXPECTED-RED-CONFIRMED"
+}
