@@ -1,0 +1,1332 @@
+{
+  "schema": "xray.i10.link-statuses/v1",
+  "mode": "expected-red:ungate-sheet-pdf",
+  "variant": "ungate-sheet-pdf",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "startedAt": "2026-11-04T07:18:34.607Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "harness": {
+    "file": "browser/i10-link-statuses.mjs",
+    "sha256": "12a1b4ea17dd2fa3d6a95f2c9f77c4f0473ce8a66d0b1d367a21d84caecdd839"
+  },
+  "fixtures": {
+    "dxf": {
+      "name": "Synthetic-External-CAD-Reference.dxf",
+      "bytes": 54,
+      "sha256": "d50cb68021a81be30365d7f043e462d52703d5e81ee984a12fd877fa0b06ef6d"
+    },
+    "pdf": {
+      "name": "Synthetic-External-Plan.pdf",
+      "bytes": 797,
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    },
+    "svg": {
+      "name": "Synthetic-External-Site.svg",
+      "bytes": 224,
+      "sha256": "6185dfc263c8e7d1d742237531f9456650fccbebed3bb76adbfbac7ee3ea1cce"
+    },
+    "dwg": {
+      "name": "Synthetic-External-Detail.dwg",
+      "bytes": 64,
+      "sha256": "0bc562e5d72e654686d68762cfe2a0db4caf55c0c7aad852064b393efb39ded9"
+    }
+  },
+  "source": {
+    "commit": "0454f5cbb0bd5d0a86f7d23c6125e6aee5b7ebd5",
+    "subject": "docs(countdown): refresh after wave 56 (81 verified) # checkpoint: wave56-countdown",
+    "changes": "",
+    "preExistingUntrackedEntriesOutsideThisWork": 48,
+    "diffAfterRestore": "",
+    "changesAfterRun": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "setup/no-links-initially-says-so",
+          "ok": true,
+          "detail": "{\"rows\":0,\"summary\":\"This design has no linked external source files.\",\"refs\":0}"
+        },
+        {
+          "name": "setup/empty-file-refused-no-link-added",
+          "ok": true,
+          "detail": "{\"alerts\":[\"Choose a non-empty external source no larger than 100 MB.\"],\"refs\":0}"
+        },
+        {
+          "name": "setup/non-drawing-file-refused-nothing-stored",
+          "ok": true,
+          "detail": "{\"alerts\":[\"Synthetic-Not-A-Drawing.dxf has a .dxf extension but has unrecognised file contents. Export it again in the correct format.\"],\"refs\":0,\"storedRows\":0}"
+        },
+        {
+          "name": "setup/over-limit-file-refused-nothing-stored",
+          "ok": true,
+          "detail": "{\"alerts\":[\"Choose a non-empty external source no larger than 100 MB.\"],\"refs\":0}"
+        },
+        {
+          "name": "setup/reference-line-drawn-for-geojson",
+          "ok": true,
+          "detail": "{\"lines\":1,\"revision\":3,\"points\":{\"a\":{\"x\":157.06578947368422,\"y\":436.5},\"b\":{\"x\":292.1274671052631,\"y\":436.5},\"box\":{\"x\":13,\"y\":236.5,\"width\":513.234375,\"height\":400,\"top\":236.5,\"right\":526.234375,\"bottom\":636.5,\"left\":13},\"vb\":\"-1200 -1200 11400 8400\"}}"
+        },
+        {
+          "name": "link/four-kinds-saved-with-exact-hash-size-and-stored-bytes",
+          "ok": true,
+          "detail": "{\"refs\":[[\"Synthetic-External-CAD-Reference.dxf\",\"dxf\",54,\"d50cb68021a8\"],[\"Synthetic-External-Plan.pdf\",\"pdf\",797,\"c895f828cb4d\"],[\"Synthetic-External-Site.svg\",\"svg\",224,\"6185dfc263c8\"],[\"Synthetic-External-Detail.dwg\",\"dwg\",64,\"0bc562e5d72e\"]],\"storedRows\":4}"
+        },
+        {
+          "name": "link/panel-names-each-file-with-kind-hash-and-present",
+          "ok": true,
+          "detail": "{\"rows\":[[\"Synthetic-External-CAD-Reference.dxf\",\"present\",\"DXF | 54 bytes | SHA-256 d50cb68021a81be3...\"],[\"Synthetic-External-Plan.pdf\",\"present\",\"PDF | 797 bytes | SHA-256 c895f828cb4d0c63...\"],[\"Synthetic-External-Site.svg\",\"present\",\"SVG | 224 bytes | SHA-256 6185dfc263c8e7d1...\"],[\"Synthetic-External-Detail.dwg\",\"present\",\"DWG | 64 bytes | SHA-256 0bc562e5d72e6546...\"]],\"summary\":\"All 4 linked external source files are stored in this browser and match their saved revisions.\"}"
+        },
+        {
+          "name": "base/downloads-folder-empty-before-first-export",
+          "ok": true,
+          "detail": "{\"files\":0}"
+        },
+        {
+          "name": "base/export-allowed/sheet-pdf",
+          "ok": true,
+          "detail": "{\"downloaded\":true,\"newFiles\":1,\"suggested\":\"A-101.pdf\",\"bytes\":22156,\"issueDelta\":0,\"logDelta\":1}"
+        },
+        {
+          "name": "base/export-allowed/issue-pdf",
+          "ok": true,
+          "detail": "{\"downloaded\":true,\"newFiles\":1,\"suggested\":\"Courtyard studio demonstration REV A 2026-11-04.pdf\",\"bytes\":40136,\"issueDelta\":1,\"logDelta\":0}"
+        },
+        {
+          "name": "base/export-allowed/dxf",
+          "ok": true,
+          "detail": "{\"downloaded\":true,\"newFiles\":1,\"suggested\":\"architect-design.dxf\",\"bytes\":42808,\"issueDelta\":0,\"logDelta\":1}"
+        },
+        {
+          "name": "base/export-allowed/ifc",
+          "ok": true,
+          "detail": "{\"downloaded\":true,\"newFiles\":1,\"suggested\":\"architect-design.ifc\",\"bytes\":42089,\"issueDelta\":0,\"logDelta\":1}"
+        },
+        {
+          "name": "base/export-allowed/geojson",
+          "ok": true,
+          "detail": "{\"downloaded\":true,\"newFiles\":1,\"suggested\":\"architect-reference-lines.geojson\",\"bytes\":1029,\"issueDelta\":0,\"logDelta\":1}"
+        },
+        {
+          "name": "base/downloads-folder-holds-five-files",
+          "ok": true,
+          "detail": "{\"files\":5}"
+        },
+        {
+          "name": "stale/panel-names-each-file-and-status",
+          "ok": true,
+          "detail": "{\"rows\":[[\"Synthetic-External-CAD-Reference.dxf\",\"stale\"],[\"Synthetic-External-Plan.pdf\",\"present\"],[\"Synthetic-External-Site.svg\",\"present\"],[\"Synthetic-External-Detail.dwg\",\"present\"]],\"summary\":\"1 of 4 linked external source files cannot be verified: Synthetic-External-CAD-Reference.dxf (stale).\",\"alerts\":[\"Sheet PDF exports and issue creation are blocked until every linked source is cu\"],\"expectedSummary\":\"1 of 4 linked external source files cannot be verified: Synthetic-External-CAD-Reference.dxf (stale).\"}"
+        },
+        {
+          "name": "stale/stored-facts-match-what-was-done",
+          "ok": true,
+          "detail": "[{\"key\":\"dxf\",\"want\":\"stale\",\"rowPresent\":true,\"bytesMatchSavedHash\":false,\"faultInjected\":false,\"ok\":true},{\"key\":\"pdf\",\"want\":\"present\",\"rowPresent\":true,\"bytesMatchSavedHash\":true,\"faultInjected\":false,\"ok\":true},{\"key\":\"svg\",\"want\":\"present\",\"rowPresent\":true,\"bytesMatchSavedHash\":true,\"faultInjected\":false,\"ok\":true},{\"key\":\"dwg\",\"want\":\"present\",\"rowPresent\":true,\"bytesMatchSavedHash\":true,\"faultInjected\":false,\"ok\":true}]"
+        },
+        {
+          "name": "stale/refused-sentence/sheet-pdf",
+          "ok": false,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale. Re-link the exact source or reload the intended revision.\",\"got\":\"\"}"
+        },
+        {
+          "name": "stale/nothing-produced/sheet-pdf",
+          "ok": false,
+          "detail": "{\"downloadEvent\":true,\"newFilesInDownloadsFolder\":1,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":1,\"designUnchanged\":true,\"downloadsFolderFiles\":6}"
+        },
+        {
+          "name": "stale/refused-sentence/issue-pdf",
+          "ok": true,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale. Re-link the exact source or reload the intended revision.\",\"got\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "stale/nothing-produced/issue-pdf",
+          "ok": true,
+          "detail": "{\"downloadEvent\":false,\"newFilesInDownloadsFolder\":0,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":0,\"designUnchanged\":true,\"downloadsFolderFiles\":6}"
+        },
+        {
+          "name": "stale/refused-sentence/dxf",
+          "ok": true,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale. Re-link the exact source or reload the intended revision.\",\"got\":\"Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "stale/nothing-produced/dxf",
+          "ok": true,
+          "detail": "{\"downloadEvent\":false,\"newFilesInDownloadsFolder\":0,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":0,\"designUnchanged\":true,\"downloadsFolderFiles\":6}"
+        },
+        {
+          "name": "stale/refused-sentence/ifc",
+          "ok": true,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale. Re-link the exact source or reload the intended revision.\",\"got\":\"Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "stale/nothing-produced/ifc",
+          "ok": true,
+          "detail": "{\"downloadEvent\":false,\"newFilesInDownloadsFolder\":0,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":0,\"designUnchanged\":true,\"downloadsFolderFiles\":6}"
+        },
+        {
+          "name": "stale/refused-sentence/geojson",
+          "ok": true,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale. Re-link the exact source or reload the intended revision.\",\"got\":\"Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "stale/nothing-produced/geojson",
+          "ok": true,
+          "detail": "{\"downloadEvent\":false,\"newFilesInDownloadsFolder\":0,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":0,\"designUnchanged\":true,\"downloadsFolderFiles\":6}"
+        },
+        {
+          "name": "stale/reload-keeps-stale",
+          "ok": true,
+          "detail": "{\"rows\":[[\"Synthetic-External-CAD-Reference.dxf\",\"stale\"],[\"Synthetic-External-Plan.pdf\",\"present\"],[\"Synthetic-External-Site.svg\",\"present\"],[\"Synthetic-External-Detail.dwg\",\"present\"]],\"summary\":\"1 of 4 linked external source files cannot be verified: Synthetic-External-CAD-Reference.dxf (stale).\"}"
+        },
+        {
+          "name": "stale/relink-exact-bytes-restores-present",
+          "ok": true,
+          "detail": "{\"notice\":\"Repaired the stored Synthetic-External-CAD-Reference.dxf source from the exact selected bytes at SHA-256 d50cb68021a8.... The conflicting source record was retained.\",\"statuses\":[\"present\",\"present\",\"present\",\"present\"],\"sameHash\":true,\"newDocumentId\":true,\"conflictingRowKept\":true}"
+        },
+        {
+          "name": "stale-repaired/export-allowed/dxf",
+          "ok": true,
+          "detail": "{\"downloaded\":true,\"newFiles\":1,\"suggested\":\"architect-design.dxf\",\"bytes\":42796,\"issueDelta\":0,\"logDelta\":1}"
+        },
+        {
+          "name": "missing/panel-names-each-file-and-status",
+          "ok": true,
+          "detail": "{\"rows\":[[\"Synthetic-External-CAD-Reference.dxf\",\"present\"],[\"Synthetic-External-Plan.pdf\",\"missing\"],[\"Synthetic-External-Site.svg\",\"present\"],[\"Synthetic-External-Detail.dwg\",\"present\"]],\"summary\":\"1 of 4 linked external source files cannot be verified: Synthetic-External-Plan.pdf (missing).\",\"alerts\":[\"Sheet PDF exports and issue creation are blocked until every linked source is cu\"],\"expectedSummary\":\"1 of 4 linked external source files cannot be verified: Synthetic-External-Plan.pdf (missing).\"}"
+        },
+        {
+          "name": "missing/stored-facts-match-what-was-done",
+          "ok": true,
+          "detail": "[{\"key\":\"dxf\",\"want\":\"present\",\"rowPresent\":true,\"bytesMatchSavedHash\":true,\"faultInjected\":false,\"ok\":true},{\"key\":\"pdf\",\"want\":\"missing\",\"rowPresent\":false,\"bytesMatchSavedHash\":null,\"faultInjected\":false,\"ok\":true},{\"key\":\"svg\",\"want\":\"present\",\"rowPresent\":true,\"bytesMatchSavedHash\":true,\"faultInjected\":false,\"ok\":true},{\"key\":\"dwg\",\"want\":\"present\",\"rowPresent\":true,\"bytesMatchSavedHash\":true,\"faultInjected\":false,\"ok\":true}]"
+        },
+        {
+          "name": "missing/refused-sentence/sheet-pdf",
+          "ok": false,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Plan.pdf is missing. Re-link the exact source or reload the intended revision.\",\"got\":\"\"}"
+        },
+        {
+          "name": "missing/nothing-produced/sheet-pdf",
+          "ok": false,
+          "detail": "{\"downloadEvent\":true,\"newFilesInDownloadsFolder\":1,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":1,\"designUnchanged\":true,\"downloadsFolderFiles\":8}"
+        },
+        {
+          "name": "missing/refused-sentence/issue-pdf",
+          "ok": true,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Plan.pdf is missing. Re-link the exact source or reload the intended revision.\",\"got\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Plan.pdf is missing. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "missing/nothing-produced/issue-pdf",
+          "ok": true,
+          "detail": "{\"downloadEvent\":false,\"newFilesInDownloadsFolder\":0,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":0,\"designUnchanged\":true,\"downloadsFolderFiles\":8}"
+        },
+        {
+          "name": "missing/refused-sentence/dxf",
+          "ok": true,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Plan.pdf is missing. Re-link the exact source or reload the intended revision.\",\"got\":\"Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Plan.pdf is missing. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "missing/nothing-produced/dxf",
+          "ok": true,
+          "detail": "{\"downloadEvent\":false,\"newFilesInDownloadsFolder\":0,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":0,\"designUnchanged\":true,\"downloadsFolderFiles\":8}"
+        },
+        {
+          "name": "missing/refused-sentence/ifc",
+          "ok": true,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Plan.pdf is missing. Re-link the exact source or reload the intended revision.\",\"got\":\"Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Plan.pdf is missing. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "missing/nothing-produced/ifc",
+          "ok": true,
+          "detail": "{\"downloadEvent\":false,\"newFilesInDownloadsFolder\":0,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":0,\"designUnchanged\":true,\"downloadsFolderFiles\":8}"
+        },
+        {
+          "name": "missing/refused-sentence/geojson",
+          "ok": true,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Plan.pdf is missing. Re-link the exact source or reload the intended revision.\",\"got\":\"Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Plan.pdf is missing. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "missing/nothing-produced/geojson",
+          "ok": true,
+          "detail": "{\"downloadEvent\":false,\"newFilesInDownloadsFolder\":0,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":0,\"designUnchanged\":true,\"downloadsFolderFiles\":8}"
+        },
+        {
+          "name": "missing/relink-exact-bytes-restores-present",
+          "ok": true,
+          "detail": "{\"notice\":\"Verified Synthetic-External-Plan.pdf against the exact saved revision. Its source bytes are available in this browser.\",\"statuses\":[\"present\",\"present\",\"present\",\"present\"],\"rowRestored\":true}"
+        },
+        {
+          "name": "missing-repaired/export-allowed/dxf",
+          "ok": true,
+          "detail": "{\"downloaded\":true,\"newFiles\":1,\"suggested\":\"architect-design.dxf\",\"bytes\":42796,\"issueDelta\":0,\"logDelta\":1}"
+        },
+        {
+          "name": "unreadable/panel-names-each-file-and-status",
+          "ok": true,
+          "detail": "{\"rows\":[[\"Synthetic-External-CAD-Reference.dxf\",\"present\"],[\"Synthetic-External-Plan.pdf\",\"present\"],[\"Synthetic-External-Site.svg\",\"unreadable\"],[\"Synthetic-External-Detail.dwg\",\"present\"]],\"summary\":\"1 of 4 linked external source files cannot be verified: Synthetic-External-Site.svg (unreadable).\",\"alerts\":[\"Sheet PDF exports and issue creation are blocked until every linked source is cu\"],\"expectedSummary\":\"1 of 4 linked external source files cannot be verified: Synthetic-External-Site.svg (unreadable).\"}"
+        },
+        {
+          "name": "unreadable/stored-facts-match-what-was-done",
+          "ok": true,
+          "detail": "[{\"key\":\"dxf\",\"want\":\"present\",\"rowPresent\":true,\"bytesMatchSavedHash\":true,\"faultInjected\":false,\"ok\":true},{\"key\":\"pdf\",\"want\":\"present\",\"rowPresent\":true,\"bytesMatchSavedHash\":true,\"faultInjected\":false,\"ok\":true},{\"key\":\"svg\",\"want\":\"unreadable\",\"rowPresent\":true,\"bytesMatchSavedHash\":true,\"faultInjected\":true,\"ok\":true},{\"key\":\"dwg\",\"want\":\"present\",\"rowPresent\":true,\"bytesMatchSavedHash\":true,\"faultInjected\":false,\"ok\":true}]"
+        },
+        {
+          "name": "unreadable/refused-sentence/sheet-pdf",
+          "ok": false,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\",\"got\":\"\"}"
+        },
+        {
+          "name": "unreadable/nothing-produced/sheet-pdf",
+          "ok": false,
+          "detail": "{\"downloadEvent\":true,\"newFilesInDownloadsFolder\":1,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":1,\"designUnchanged\":true,\"downloadsFolderFiles\":10}"
+        },
+        {
+          "name": "unreadable/refused-sentence/issue-pdf",
+          "ok": true,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\",\"got\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "unreadable/nothing-produced/issue-pdf",
+          "ok": true,
+          "detail": "{\"downloadEvent\":false,\"newFilesInDownloadsFolder\":0,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":0,\"designUnchanged\":true,\"downloadsFolderFiles\":10}"
+        },
+        {
+          "name": "unreadable/refused-sentence/dxf",
+          "ok": true,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\",\"got\":\"Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "unreadable/nothing-produced/dxf",
+          "ok": true,
+          "detail": "{\"downloadEvent\":false,\"newFilesInDownloadsFolder\":0,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":0,\"designUnchanged\":true,\"downloadsFolderFiles\":10}"
+        },
+        {
+          "name": "unreadable/refused-sentence/ifc",
+          "ok": true,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\",\"got\":\"Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "unreadable/nothing-produced/ifc",
+          "ok": true,
+          "detail": "{\"downloadEvent\":false,\"newFilesInDownloadsFolder\":0,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":0,\"designUnchanged\":true,\"downloadsFolderFiles\":10}"
+        },
+        {
+          "name": "unreadable/refused-sentence/geojson",
+          "ok": true,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\",\"got\":\"Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "unreadable/nothing-produced/geojson",
+          "ok": true,
+          "detail": "{\"downloadEvent\":false,\"newFilesInDownloadsFolder\":0,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":0,\"designUnchanged\":true,\"downloadsFolderFiles\":10}"
+        },
+        {
+          "name": "unreadable/relink-under-fault-is-refused-and-stays-unreadable",
+          "ok": true,
+          "detail": "{\"svgStatus\":\"unreadable\",\"alerts\":[\"Sheet PDF exports and issue creation are blocked until every linked source is current. Re-link the matching source or reload the intended revision.\",\"Could not save plan content: Injected read fault for the I-10 proof\"],\"notice\":null,\"faultHitsAdded\":1}"
+        },
+        {
+          "name": "unreadable/relink-exact-bytes-after-read-works-restores-present",
+          "ok": true,
+          "detail": "{\"notice\":\"Verified Synthetic-External-Site.svg against the exact saved revision. Its source bytes are available in this browser.\",\"statuses\":[\"present\",\"present\",\"present\",\"present\"]}"
+        },
+        {
+          "name": "unreadable-repaired/export-allowed/dxf",
+          "ok": true,
+          "detail": "{\"downloaded\":true,\"newFiles\":1,\"suggested\":\"architect-design.dxf\",\"bytes\":42796,\"issueDelta\":0,\"logDelta\":1}"
+        },
+        {
+          "name": "allbad/panel-names-each-file-and-status",
+          "ok": true,
+          "detail": "{\"rows\":[[\"Synthetic-External-CAD-Reference.dxf\",\"stale\"],[\"Synthetic-External-Plan.pdf\",\"missing\"],[\"Synthetic-External-Site.svg\",\"unreadable\"],[\"Synthetic-External-Detail.dwg\",\"present\"]],\"summary\":\"3 of 4 linked external source files cannot be verified: Synthetic-External-CAD-Reference.dxf (stale); Synthetic-External-Plan.pdf (missing); Synthetic-External-Site.svg (unreadable).\",\"alerts\":[\"Sheet PDF exports and issue creation are blocked until every linked source is cu\"],\"expectedSummary\":\"3 of 4 linked external source files cannot be verified: Synthetic-External-CAD-Reference.dxf (stale); Synthetic-External-Plan.pdf (missing); Synthetic-External-Site.svg (unreadable).\"}"
+        },
+        {
+          "name": "allbad/stored-facts-match-what-was-done",
+          "ok": true,
+          "detail": "[{\"key\":\"dxf\",\"want\":\"stale\",\"rowPresent\":true,\"bytesMatchSavedHash\":false,\"faultInjected\":false,\"ok\":true},{\"key\":\"pdf\",\"want\":\"missing\",\"rowPresent\":false,\"bytesMatchSavedHash\":null,\"faultInjected\":false,\"ok\":true},{\"key\":\"svg\",\"want\":\"unreadable\",\"rowPresent\":true,\"bytesMatchSavedHash\":true,\"faultInjected\":true,\"ok\":true},{\"key\":\"dwg\",\"want\":\"present\",\"rowPresent\":true,\"bytesMatchSavedHash\":true,\"faultInjected\":false,\"ok\":true}]"
+        },
+        {
+          "name": "allbad/refused-sentence/sheet-pdf",
+          "ok": false,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale; Synthetic-External-Plan.pdf is missing; Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\",\"got\":\"\"}"
+        },
+        {
+          "name": "allbad/nothing-produced/sheet-pdf",
+          "ok": false,
+          "detail": "{\"downloadEvent\":true,\"newFilesInDownloadsFolder\":1,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":1,\"designUnchanged\":true,\"downloadsFolderFiles\":12}"
+        },
+        {
+          "name": "allbad/refused-sentence/issue-pdf",
+          "ok": true,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale; Synthetic-External-Plan.pdf is missing; Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\",\"got\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale; Synthetic-External-Plan.pdf is missing; Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "allbad/nothing-produced/issue-pdf",
+          "ok": true,
+          "detail": "{\"downloadEvent\":false,\"newFilesInDownloadsFolder\":0,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":0,\"designUnchanged\":true,\"downloadsFolderFiles\":12}"
+        },
+        {
+          "name": "allbad/refused-sentence/dxf",
+          "ok": true,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale; Synthetic-External-Plan.pdf is missing; Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\",\"got\":\"Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale; Synthetic-External-Plan.pdf is missing; Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "allbad/nothing-produced/dxf",
+          "ok": true,
+          "detail": "{\"downloadEvent\":false,\"newFilesInDownloadsFolder\":0,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":0,\"designUnchanged\":true,\"downloadsFolderFiles\":12}"
+        },
+        {
+          "name": "allbad/refused-sentence/ifc",
+          "ok": true,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale; Synthetic-External-Plan.pdf is missing; Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\",\"got\":\"Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale; Synthetic-External-Plan.pdf is missing; Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "allbad/nothing-produced/ifc",
+          "ok": true,
+          "detail": "{\"downloadEvent\":false,\"newFilesInDownloadsFolder\":0,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":0,\"designUnchanged\":true,\"downloadsFolderFiles\":12}"
+        },
+        {
+          "name": "allbad/refused-sentence/geojson",
+          "ok": true,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale; Synthetic-External-Plan.pdf is missing; Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\",\"got\":\"Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale; Synthetic-External-Plan.pdf is missing; Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "allbad/nothing-produced/geojson",
+          "ok": true,
+          "detail": "{\"downloadEvent\":false,\"newFilesInDownloadsFolder\":0,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":0,\"designUnchanged\":true,\"downloadsFolderFiles\":12}"
+        },
+        {
+          "name": "allbad/reload-keeps-stale-and-missing-clears-fault",
+          "ok": true,
+          "detail": "{\"rows\":[[\"Synthetic-External-CAD-Reference.dxf\",\"stale\"],[\"Synthetic-External-Plan.pdf\",\"missing\"],[\"Synthetic-External-Site.svg\",\"present\"],[\"Synthetic-External-Detail.dwg\",\"present\"]],\"summary\":\"2 of 4 linked external source files cannot be verified: Synthetic-External-CAD-Reference.dxf (stale); Synthetic-External-Plan.pdf (missing).\"}"
+        },
+        {
+          "name": "allbad/after-reload-refusal-names-stale-and-missing",
+          "ok": true,
+          "detail": "{\"got\":\"Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale; Synthetic-External-Plan.pdf is missing. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "allbad/repairing-the-dxf-leaves-only-the-pdf-named",
+          "ok": true,
+          "detail": "{\"rows\":[[\"Synthetic-External-CAD-Reference.dxf\",\"present\"],[\"Synthetic-External-Plan.pdf\",\"missing\"],[\"Synthetic-External-Site.svg\",\"present\"],[\"Synthetic-External-Detail.dwg\",\"present\"]],\"summary\":\"1 of 4 linked external source files cannot be verified: Synthetic-External-Plan.pdf (missing).\"}"
+        },
+        {
+          "name": "allbad/refusal-after-partial-repair-names-only-the-pdf",
+          "ok": true,
+          "detail": "{\"got\":\"Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Plan.pdf is missing. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "allbad/repairing-the-pdf-too-restores-all-four-present",
+          "ok": true,
+          "detail": "{\"rows\":[[\"Synthetic-External-CAD-Reference.dxf\",\"present\"],[\"Synthetic-External-Plan.pdf\",\"present\"],[\"Synthetic-External-Site.svg\",\"present\"],[\"Synthetic-External-Detail.dwg\",\"present\"]],\"summary\":\"All 4 linked external source files are stored in this browser and match their saved revisions.\"}"
+        },
+        {
+          "name": "changed/different-bytes-ask-for-confirmation-naming-the-file",
+          "ok": true,
+          "detail": "X-RAY WORKSPACE\nReview design change\nClose\n\nSynthetic-External-CAD-Reference.dxf has different contents or identity from the saved Synthetic-External-CAD-Reference.dxf revision (d50cb68021a8...). Reload this linked reference as a new revision (3931a9c17d7d...)? The existing source bytes will be kept in this browser.\n\nCancel change\nConfirm design change"
+        },
+        {
+          "name": "changed/declining-changes-nothing",
+          "ok": true,
+          "detail": "{\"sameSavedReferences\":true,\"sameStoredRows\":true,\"statuses\":[\"present\",\"present\",\"present\",\"present\"]}"
+        },
+        {
+          "name": "changed/confirming-stores-a-new-revision-and-keeps-the-old",
+          "ok": true,
+          "detail": "{\"sameReferenceId\":true,\"newSha\":\"3931a9c17d7d\",\"expectedSha\":\"3931a9c17d7d\",\"rows\":7,\"notice\":\"Reloaded Synthetic-External-CAD-Reference.dxf as SHA-256 3931a9c17d7d.... The previous source is retained in this browser.\",\"statuses\":[\"present\",\"present\",\"present\",\"present\"]}"
+        },
+        {
+          "name": "final/export-allowed/sheet-pdf",
+          "ok": true,
+          "detail": "{\"downloaded\":true,\"newFiles\":1,\"suggested\":\"A-101.pdf\",\"bytes\":22156,\"issueDelta\":0,\"logDelta\":1}"
+        },
+        {
+          "name": "final/export-allowed/issue-pdf",
+          "ok": true,
+          "detail": "{\"downloaded\":true,\"newFiles\":1,\"suggested\":\"Courtyard studio demonstration REV A 2026-11-04.pdf\",\"bytes\":39531,\"issueDelta\":1,\"logDelta\":0}"
+        },
+        {
+          "name": "final/export-allowed/dxf",
+          "ok": true,
+          "detail": "{\"downloaded\":true,\"newFiles\":1,\"suggested\":\"architect-design.dxf\",\"bytes\":52736,\"issueDelta\":0,\"logDelta\":1}"
+        },
+        {
+          "name": "final/export-allowed/ifc",
+          "ok": true,
+          "detail": "{\"downloaded\":true,\"newFiles\":1,\"suggested\":\"architect-design.ifc\",\"bytes\":42089,\"issueDelta\":0,\"logDelta\":1}"
+        },
+        {
+          "name": "final/export-allowed/geojson",
+          "ok": true,
+          "detail": "{\"downloaded\":true,\"newFiles\":1,\"suggested\":\"architect-reference-lines.geojson\",\"bytes\":1029,\"issueDelta\":0,\"logDelta\":1}"
+        },
+        {
+          "name": "final/downloads-folder-holds-every-allowed-export-and-no-refused-one",
+          "ok": false,
+          "detail": "{\"files\":17,\"downloadEvents\":17,\"expected\":13}"
+        },
+        {
+          "name": "dup/same-bytes-under-a-190-character-name-is-a-separate-link-and-fits",
+          "ok": true,
+          "detail": "{\"rows\":5,\"nameLength\":214,\"fit\":{\"panel\":[1224,1224],\"doc\":[1280,1280]}}"
+        },
+        {
+          "name": "dup/removing-the-duplicate-leaves-the-four",
+          "ok": true,
+          "detail": "{\"refs\":4}"
+        },
+        {
+          "name": "page/no-horizontal-overflow",
+          "ok": true,
+          "detail": "{\"scrollWidth\":1280,\"clientWidth\":1280}"
+        },
+        {
+          "name": "page/no-unexpected-browser-errors",
+          "ok": true,
+          "detail": "none"
+        }
+      ],
+      "captures": [
+        {
+          "kind": "four linked originals (DXF, PDF, SVG, DWG) all present",
+          "file": "runs-expect-red-ungate-sheet-pdf/desktop-1280x800/01-four-sources-linked-and-current.png",
+          "bytes": 74773,
+          "sha256": "6f3c636aa38954cd44319417b040107ddd20bc92b526264062475bf928087df6"
+        },
+        {
+          "kind": "DXF stale, three others present, blocked notice",
+          "file": "runs-expect-red-ungate-sheet-pdf/desktop-1280x800/02-stale-dxf-panel.png",
+          "bytes": 79017,
+          "sha256": "97c27222046101c0c38b1ea82f2c755910ea3ebb8217cd8635265b87988f23ad"
+        },
+        {
+          "kind": "after re-linking the exact bytes all four are present",
+          "file": "runs-expect-red-ungate-sheet-pdf/desktop-1280x800/03-stale-repaired-by-exact-relink.png",
+          "bytes": 76017,
+          "sha256": "235ea0e2e37f31a3f148f4449d7347b7df6bd3f71780d5417c60fcf808498853"
+        },
+        {
+          "kind": "PDF missing, three others present, blocked notice",
+          "file": "runs-expect-red-ungate-sheet-pdf/desktop-1280x800/04-missing-pdf-panel.png",
+          "bytes": 81137,
+          "sha256": "a3088e8d287074c010f9a85d18bbdb05611c5c6118afe77a7d94fb5fc66f0228"
+        },
+        {
+          "kind": "SVG unreadable (injected read fault), three others present, blocked notice",
+          "file": "runs-expect-red-ungate-sheet-pdf/desktop-1280x800/05-unreadable-svg-panel.png",
+          "bytes": 79490,
+          "sha256": "0d2f33bf638ff28e382d306ee8997714cd24470da1f69b44108f108e99ee3b95"
+        },
+        {
+          "kind": "DXF stale, PDF missing, SVG unreadable, DWG present",
+          "file": "runs-expect-red-ungate-sheet-pdf/desktop-1280x800/06-three-bad-at-once-panel.png",
+          "bytes": 81679,
+          "sha256": "1d2111484f646a346c9d583234a5667e86a7b11bb06ee82b04cefcfb70cf0d62"
+        },
+        {
+          "kind": "DXF export refused, the alert names all three files and their statuses",
+          "file": "runs-expect-red-ungate-sheet-pdf/desktop-1280x800/07-three-bad-dxf-export-refused.png",
+          "bytes": 95552,
+          "sha256": "8bf811ed2af0674f3482ae6cd3d5e0f28da60b0774bf7e922344e9652b56e4ff"
+        },
+        {
+          "kind": "after a reload the changed and deleted copies are still reported, the injected fault is gone",
+          "file": "runs-expect-red-ungate-sheet-pdf/desktop-1280x800/08-after-reload-stale-and-missing-remain.png",
+          "bytes": 76430,
+          "sha256": "4dc8e85647d73a99456442638c17af92e2ba0cbf71249e95743e0b63fd5d9afe"
+        },
+        {
+          "kind": "after the last exact re-link all four are present again",
+          "file": "runs-expect-red-ungate-sheet-pdf/desktop-1280x800/09-all-repaired-present.png",
+          "bytes": 74006,
+          "sha256": "49128e724e8e8d53e35fffb8372d672d67aa590fd16e8f89c8f8952e104da06e"
+        },
+        {
+          "kind": "the changed file waits for a decision",
+          "file": "runs-expect-red-ungate-sheet-pdf/desktop-1280x800/10-changed-file-confirmation.png",
+          "bytes": 121526,
+          "sha256": "7d27e146ade91c62fd23dc0ea80bf091ff16a299672aab4887b4f3b7a4fa095e"
+        },
+        {
+          "kind": "the changed DXF is a new revision, the old copy is kept, all present",
+          "file": "runs-expect-red-ungate-sheet-pdf/desktop-1280x800/11-changed-file-confirmed-new-revision.png",
+          "bytes": 75212,
+          "sha256": "0283111c0d762ef666fcb0898b7805483f6d308db296953cb02c25606a664570"
+        },
+        {
+          "kind": "the same bytes linked again under a 190-character name wrap inside the panel",
+          "file": "runs-expect-red-ungate-sheet-pdf/desktop-1280x800/12-duplicate-bytes-long-name.png",
+          "bytes": 91689,
+          "sha256": "c27a8a4f4dec5db1c5577ac5147f15b156b9385276a274a6f544408722dc1484"
+        }
+      ],
+      "downloads": [
+        {
+          "filename": "A-101.pdf",
+          "at": 1793776756894
+        },
+        {
+          "filename": "Courtyard studio demonstration REV A 2026-11-04.pdf",
+          "at": 1793776758404
+        },
+        {
+          "filename": "architect-design.dxf",
+          "at": 1793776759587
+        },
+        {
+          "filename": "architect-design.ifc",
+          "at": 1793776760513
+        },
+        {
+          "filename": "architect-reference-lines.geojson",
+          "at": 1793776761576
+        },
+        {
+          "filename": "A-101.pdf",
+          "at": 1793776764828
+        },
+        {
+          "filename": "architect-design.dxf",
+          "at": 1793776796825
+        },
+        {
+          "filename": "A-101.pdf",
+          "at": 1793776800215
+        },
+        {
+          "filename": "architect-design.dxf",
+          "at": 1793776825822
+        },
+        {
+          "filename": "A-101.pdf",
+          "at": 1793776829082
+        },
+        {
+          "filename": "architect-design.dxf",
+          "at": 1793776857924
+        },
+        {
+          "filename": "A-101.pdf",
+          "at": 1793776860966
+        },
+        {
+          "filename": "A-101.pdf",
+          "at": 1793776904797
+        },
+        {
+          "filename": "Courtyard studio demonstration REV A 2026-11-04.pdf",
+          "at": 1793776906523
+        },
+        {
+          "filename": "architect-design.dxf",
+          "at": 1793776907664
+        },
+        {
+          "filename": "architect-design.ifc",
+          "at": 1793776908546
+        },
+        {
+          "filename": "architect-reference-lines.geojson",
+          "at": 1793776909862
+        }
+      ],
+      "notes": {
+        "dwgExportButton": {
+          "disabled": true,
+          "title": "DWG conversion is available in the Windows desktop app. Use DXF on the web."
+        },
+        "downloadsFolderAfterAllBad": 12,
+        "browserErrors": [],
+        "downloadsFolderFinal": 17
+      },
+      "browser": {
+        "channel": "chromium",
+        "headless": true,
+        "version": "151.0.7922.34"
+      },
+      "failing": [
+        "stale/refused-sentence/sheet-pdf",
+        "stale/nothing-produced/sheet-pdf",
+        "missing/refused-sentence/sheet-pdf",
+        "missing/nothing-produced/sheet-pdf",
+        "unreadable/refused-sentence/sheet-pdf",
+        "unreadable/nothing-produced/sheet-pdf",
+        "allbad/refused-sentence/sheet-pdf",
+        "allbad/nothing-produced/sheet-pdf",
+        "final/downloads-folder-holds-every-allowed-export-and-no-refused-one"
+      ],
+      "passed": 79,
+      "total": 88,
+      "expectedFailing": [
+        "stale/refused-sentence/sheet-pdf",
+        "stale/nothing-produced/sheet-pdf",
+        "missing/refused-sentence/sheet-pdf",
+        "missing/nothing-produced/sheet-pdf",
+        "unreadable/refused-sentence/sheet-pdf",
+        "unreadable/nothing-produced/sheet-pdf",
+        "allbad/refused-sentence/sheet-pdf",
+        "allbad/nothing-produced/sheet-pdf",
+        "final/downloads-folder-holds-every-allowed-export-and-no-refused-one"
+      ],
+      "unexpectedPass": [],
+      "unexpectedFail": [],
+      "redConfirmed": true
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "setup/no-links-initially-says-so",
+          "ok": true,
+          "detail": "{\"rows\":0,\"summary\":\"This design has no linked external source files.\",\"refs\":0}"
+        },
+        {
+          "name": "setup/empty-file-refused-no-link-added",
+          "ok": true,
+          "detail": "{\"alerts\":[\"Choose a non-empty external source no larger than 100 MB.\"],\"refs\":0}"
+        },
+        {
+          "name": "setup/non-drawing-file-refused-nothing-stored",
+          "ok": true,
+          "detail": "{\"alerts\":[\"Synthetic-Not-A-Drawing.dxf has a .dxf extension but has unrecognised file contents. Export it again in the correct format.\"],\"refs\":0,\"storedRows\":0}"
+        },
+        {
+          "name": "setup/over-limit-file-refused-nothing-stored",
+          "ok": true,
+          "detail": "{\"alerts\":[\"Choose a non-empty external source no larger than 100 MB.\"],\"refs\":0}"
+        },
+        {
+          "name": "setup/reference-line-drawn-for-geojson",
+          "ok": true,
+          "detail": "{\"lines\":1,\"revision\":3,\"points\":{\"a\":{\"x\":197.35714285714286,\"y\":592.890625},\"b\":{\"x\":325.92857142857144,\"y\":592.890625},\"box\":{\"x\":13,\"y\":412.890625,\"width\":583,\"height\":360,\"top\":412.890625,\"right\":596,\"bottom\":772.890625,\"left\":13},\"vb\":\"-1200 -1200 11400 8400\"}}"
+        },
+        {
+          "name": "link/four-kinds-saved-with-exact-hash-size-and-stored-bytes",
+          "ok": true,
+          "detail": "{\"refs\":[[\"Synthetic-External-CAD-Reference.dxf\",\"dxf\",54,\"d50cb68021a8\"],[\"Synthetic-External-Plan.pdf\",\"pdf\",797,\"c895f828cb4d\"],[\"Synthetic-External-Site.svg\",\"svg\",224,\"6185dfc263c8\"],[\"Synthetic-External-Detail.dwg\",\"dwg\",64,\"0bc562e5d72e\"]],\"storedRows\":4}"
+        },
+        {
+          "name": "link/panel-names-each-file-with-kind-hash-and-present",
+          "ok": true,
+          "detail": "{\"rows\":[[\"Synthetic-External-CAD-Reference.dxf\",\"present\",\"DXF | 54 bytes | SHA-256 d50cb68021a81be3...\"],[\"Synthetic-External-Plan.pdf\",\"present\",\"PDF | 797 bytes | SHA-256 c895f828cb4d0c63...\"],[\"Synthetic-External-Site.svg\",\"present\",\"SVG | 224 bytes | SHA-256 6185dfc263c8e7d1...\"],[\"Synthetic-External-Detail.dwg\",\"present\",\"DWG | 64 bytes | SHA-256 0bc562e5d72e6546...\"]],\"summary\":\"All 4 linked external source files are stored in this browser and match their saved revisions.\"}"
+        },
+        {
+          "name": "base/downloads-folder-empty-before-first-export",
+          "ok": true,
+          "detail": "{\"files\":0}"
+        },
+        {
+          "name": "base/export-allowed/sheet-pdf",
+          "ok": true,
+          "detail": "{\"downloaded\":true,\"newFiles\":1,\"suggested\":\"A-101.pdf\",\"bytes\":22160,\"issueDelta\":0,\"logDelta\":1}"
+        },
+        {
+          "name": "base/export-allowed/issue-pdf",
+          "ok": true,
+          "detail": "{\"downloaded\":true,\"newFiles\":1,\"suggested\":\"Courtyard studio demonstration REV A 2026-11-04.pdf\",\"bytes\":40140,\"issueDelta\":1,\"logDelta\":0}"
+        },
+        {
+          "name": "base/export-allowed/dxf",
+          "ok": true,
+          "detail": "{\"downloaded\":true,\"newFiles\":1,\"suggested\":\"architect-design.dxf\",\"bytes\":42819,\"issueDelta\":0,\"logDelta\":1}"
+        },
+        {
+          "name": "base/export-allowed/ifc",
+          "ok": true,
+          "detail": "{\"downloaded\":true,\"newFiles\":1,\"suggested\":\"architect-design.ifc\",\"bytes\":42089,\"issueDelta\":0,\"logDelta\":1}"
+        },
+        {
+          "name": "base/export-allowed/geojson",
+          "ok": true,
+          "detail": "{\"downloaded\":true,\"newFiles\":1,\"suggested\":\"architect-reference-lines.geojson\",\"bytes\":1029,\"issueDelta\":0,\"logDelta\":1}"
+        },
+        {
+          "name": "base/downloads-folder-holds-five-files",
+          "ok": true,
+          "detail": "{\"files\":5}"
+        },
+        {
+          "name": "stale/panel-names-each-file-and-status",
+          "ok": true,
+          "detail": "{\"rows\":[[\"Synthetic-External-CAD-Reference.dxf\",\"stale\"],[\"Synthetic-External-Plan.pdf\",\"present\"],[\"Synthetic-External-Site.svg\",\"present\"],[\"Synthetic-External-Detail.dwg\",\"present\"]],\"summary\":\"1 of 4 linked external source files cannot be verified: Synthetic-External-CAD-Reference.dxf (stale).\",\"alerts\":[\"Sheet PDF exports and issue creation are blocked until every linked source is cu\"],\"expectedSummary\":\"1 of 4 linked external source files cannot be verified: Synthetic-External-CAD-Reference.dxf (stale).\"}"
+        },
+        {
+          "name": "stale/stored-facts-match-what-was-done",
+          "ok": true,
+          "detail": "[{\"key\":\"dxf\",\"want\":\"stale\",\"rowPresent\":true,\"bytesMatchSavedHash\":false,\"faultInjected\":false,\"ok\":true},{\"key\":\"pdf\",\"want\":\"present\",\"rowPresent\":true,\"bytesMatchSavedHash\":true,\"faultInjected\":false,\"ok\":true},{\"key\":\"svg\",\"want\":\"present\",\"rowPresent\":true,\"bytesMatchSavedHash\":true,\"faultInjected\":false,\"ok\":true},{\"key\":\"dwg\",\"want\":\"present\",\"rowPresent\":true,\"bytesMatchSavedHash\":true,\"faultInjected\":false,\"ok\":true}]"
+        },
+        {
+          "name": "stale/refused-sentence/sheet-pdf",
+          "ok": false,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale. Re-link the exact source or reload the intended revision.\",\"got\":\"\"}"
+        },
+        {
+          "name": "stale/nothing-produced/sheet-pdf",
+          "ok": false,
+          "detail": "{\"downloadEvent\":true,\"newFilesInDownloadsFolder\":1,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":1,\"designUnchanged\":true,\"downloadsFolderFiles\":6}"
+        },
+        {
+          "name": "stale/refused-sentence/issue-pdf",
+          "ok": true,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale. Re-link the exact source or reload the intended revision.\",\"got\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "stale/nothing-produced/issue-pdf",
+          "ok": true,
+          "detail": "{\"downloadEvent\":false,\"newFilesInDownloadsFolder\":0,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":0,\"designUnchanged\":true,\"downloadsFolderFiles\":6}"
+        },
+        {
+          "name": "stale/refused-sentence/dxf",
+          "ok": true,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale. Re-link the exact source or reload the intended revision.\",\"got\":\"Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "stale/nothing-produced/dxf",
+          "ok": true,
+          "detail": "{\"downloadEvent\":false,\"newFilesInDownloadsFolder\":0,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":0,\"designUnchanged\":true,\"downloadsFolderFiles\":6}"
+        },
+        {
+          "name": "stale/refused-sentence/ifc",
+          "ok": true,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale. Re-link the exact source or reload the intended revision.\",\"got\":\"Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "stale/nothing-produced/ifc",
+          "ok": true,
+          "detail": "{\"downloadEvent\":false,\"newFilesInDownloadsFolder\":0,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":0,\"designUnchanged\":true,\"downloadsFolderFiles\":6}"
+        },
+        {
+          "name": "stale/refused-sentence/geojson",
+          "ok": true,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale. Re-link the exact source or reload the intended revision.\",\"got\":\"Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "stale/nothing-produced/geojson",
+          "ok": true,
+          "detail": "{\"downloadEvent\":false,\"newFilesInDownloadsFolder\":0,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":0,\"designUnchanged\":true,\"downloadsFolderFiles\":6}"
+        },
+        {
+          "name": "stale/reload-keeps-stale",
+          "ok": true,
+          "detail": "{\"rows\":[[\"Synthetic-External-CAD-Reference.dxf\",\"stale\"],[\"Synthetic-External-Plan.pdf\",\"present\"],[\"Synthetic-External-Site.svg\",\"present\"],[\"Synthetic-External-Detail.dwg\",\"present\"]],\"summary\":\"1 of 4 linked external source files cannot be verified: Synthetic-External-CAD-Reference.dxf (stale).\"}"
+        },
+        {
+          "name": "stale/relink-exact-bytes-restores-present",
+          "ok": true,
+          "detail": "{\"notice\":\"Repaired the stored Synthetic-External-CAD-Reference.dxf source from the exact selected bytes at SHA-256 d50cb68021a8.... The conflicting source record was retained.\",\"statuses\":[\"present\",\"present\",\"present\",\"present\"],\"sameHash\":true,\"newDocumentId\":true,\"conflictingRowKept\":true}"
+        },
+        {
+          "name": "stale-repaired/export-allowed/dxf",
+          "ok": true,
+          "detail": "{\"downloaded\":true,\"newFiles\":1,\"suggested\":\"architect-design.dxf\",\"bytes\":42807,\"issueDelta\":0,\"logDelta\":1}"
+        },
+        {
+          "name": "missing/panel-names-each-file-and-status",
+          "ok": true,
+          "detail": "{\"rows\":[[\"Synthetic-External-CAD-Reference.dxf\",\"present\"],[\"Synthetic-External-Plan.pdf\",\"missing\"],[\"Synthetic-External-Site.svg\",\"present\"],[\"Synthetic-External-Detail.dwg\",\"present\"]],\"summary\":\"1 of 4 linked external source files cannot be verified: Synthetic-External-Plan.pdf (missing).\",\"alerts\":[\"Sheet PDF exports and issue creation are blocked until every linked source is cu\"],\"expectedSummary\":\"1 of 4 linked external source files cannot be verified: Synthetic-External-Plan.pdf (missing).\"}"
+        },
+        {
+          "name": "missing/stored-facts-match-what-was-done",
+          "ok": true,
+          "detail": "[{\"key\":\"dxf\",\"want\":\"present\",\"rowPresent\":true,\"bytesMatchSavedHash\":true,\"faultInjected\":false,\"ok\":true},{\"key\":\"pdf\",\"want\":\"missing\",\"rowPresent\":false,\"bytesMatchSavedHash\":null,\"faultInjected\":false,\"ok\":true},{\"key\":\"svg\",\"want\":\"present\",\"rowPresent\":true,\"bytesMatchSavedHash\":true,\"faultInjected\":false,\"ok\":true},{\"key\":\"dwg\",\"want\":\"present\",\"rowPresent\":true,\"bytesMatchSavedHash\":true,\"faultInjected\":false,\"ok\":true}]"
+        },
+        {
+          "name": "missing/refused-sentence/sheet-pdf",
+          "ok": false,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Plan.pdf is missing. Re-link the exact source or reload the intended revision.\",\"got\":\"\"}"
+        },
+        {
+          "name": "missing/nothing-produced/sheet-pdf",
+          "ok": false,
+          "detail": "{\"downloadEvent\":true,\"newFilesInDownloadsFolder\":1,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":1,\"designUnchanged\":true,\"downloadsFolderFiles\":8}"
+        },
+        {
+          "name": "missing/refused-sentence/issue-pdf",
+          "ok": true,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Plan.pdf is missing. Re-link the exact source or reload the intended revision.\",\"got\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Plan.pdf is missing. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "missing/nothing-produced/issue-pdf",
+          "ok": true,
+          "detail": "{\"downloadEvent\":false,\"newFilesInDownloadsFolder\":0,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":0,\"designUnchanged\":true,\"downloadsFolderFiles\":8}"
+        },
+        {
+          "name": "missing/refused-sentence/dxf",
+          "ok": true,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Plan.pdf is missing. Re-link the exact source or reload the intended revision.\",\"got\":\"Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Plan.pdf is missing. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "missing/nothing-produced/dxf",
+          "ok": true,
+          "detail": "{\"downloadEvent\":false,\"newFilesInDownloadsFolder\":0,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":0,\"designUnchanged\":true,\"downloadsFolderFiles\":8}"
+        },
+        {
+          "name": "missing/refused-sentence/ifc",
+          "ok": true,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Plan.pdf is missing. Re-link the exact source or reload the intended revision.\",\"got\":\"Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Plan.pdf is missing. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "missing/nothing-produced/ifc",
+          "ok": true,
+          "detail": "{\"downloadEvent\":false,\"newFilesInDownloadsFolder\":0,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":0,\"designUnchanged\":true,\"downloadsFolderFiles\":8}"
+        },
+        {
+          "name": "missing/refused-sentence/geojson",
+          "ok": true,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Plan.pdf is missing. Re-link the exact source or reload the intended revision.\",\"got\":\"Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Plan.pdf is missing. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "missing/nothing-produced/geojson",
+          "ok": true,
+          "detail": "{\"downloadEvent\":false,\"newFilesInDownloadsFolder\":0,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":0,\"designUnchanged\":true,\"downloadsFolderFiles\":8}"
+        },
+        {
+          "name": "missing/relink-exact-bytes-restores-present",
+          "ok": true,
+          "detail": "{\"notice\":\"Verified Synthetic-External-Plan.pdf against the exact saved revision. Its source bytes are available in this browser.\",\"statuses\":[\"present\",\"present\",\"present\",\"present\"],\"rowRestored\":true}"
+        },
+        {
+          "name": "missing-repaired/export-allowed/dxf",
+          "ok": true,
+          "detail": "{\"downloaded\":true,\"newFiles\":1,\"suggested\":\"architect-design.dxf\",\"bytes\":42807,\"issueDelta\":0,\"logDelta\":1}"
+        },
+        {
+          "name": "unreadable/panel-names-each-file-and-status",
+          "ok": true,
+          "detail": "{\"rows\":[[\"Synthetic-External-CAD-Reference.dxf\",\"present\"],[\"Synthetic-External-Plan.pdf\",\"present\"],[\"Synthetic-External-Site.svg\",\"unreadable\"],[\"Synthetic-External-Detail.dwg\",\"present\"]],\"summary\":\"1 of 4 linked external source files cannot be verified: Synthetic-External-Site.svg (unreadable).\",\"alerts\":[\"Sheet PDF exports and issue creation are blocked until every linked source is cu\"],\"expectedSummary\":\"1 of 4 linked external source files cannot be verified: Synthetic-External-Site.svg (unreadable).\"}"
+        },
+        {
+          "name": "unreadable/stored-facts-match-what-was-done",
+          "ok": true,
+          "detail": "[{\"key\":\"dxf\",\"want\":\"present\",\"rowPresent\":true,\"bytesMatchSavedHash\":true,\"faultInjected\":false,\"ok\":true},{\"key\":\"pdf\",\"want\":\"present\",\"rowPresent\":true,\"bytesMatchSavedHash\":true,\"faultInjected\":false,\"ok\":true},{\"key\":\"svg\",\"want\":\"unreadable\",\"rowPresent\":true,\"bytesMatchSavedHash\":true,\"faultInjected\":true,\"ok\":true},{\"key\":\"dwg\",\"want\":\"present\",\"rowPresent\":true,\"bytesMatchSavedHash\":true,\"faultInjected\":false,\"ok\":true}]"
+        },
+        {
+          "name": "unreadable/refused-sentence/sheet-pdf",
+          "ok": false,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\",\"got\":\"\"}"
+        },
+        {
+          "name": "unreadable/nothing-produced/sheet-pdf",
+          "ok": false,
+          "detail": "{\"downloadEvent\":true,\"newFilesInDownloadsFolder\":1,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":1,\"designUnchanged\":true,\"downloadsFolderFiles\":10}"
+        },
+        {
+          "name": "unreadable/refused-sentence/issue-pdf",
+          "ok": true,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\",\"got\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "unreadable/nothing-produced/issue-pdf",
+          "ok": true,
+          "detail": "{\"downloadEvent\":false,\"newFilesInDownloadsFolder\":0,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":0,\"designUnchanged\":true,\"downloadsFolderFiles\":10}"
+        },
+        {
+          "name": "unreadable/refused-sentence/dxf",
+          "ok": true,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\",\"got\":\"Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "unreadable/nothing-produced/dxf",
+          "ok": true,
+          "detail": "{\"downloadEvent\":false,\"newFilesInDownloadsFolder\":0,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":0,\"designUnchanged\":true,\"downloadsFolderFiles\":10}"
+        },
+        {
+          "name": "unreadable/refused-sentence/ifc",
+          "ok": true,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\",\"got\":\"Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "unreadable/nothing-produced/ifc",
+          "ok": true,
+          "detail": "{\"downloadEvent\":false,\"newFilesInDownloadsFolder\":0,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":0,\"designUnchanged\":true,\"downloadsFolderFiles\":10}"
+        },
+        {
+          "name": "unreadable/refused-sentence/geojson",
+          "ok": true,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\",\"got\":\"Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "unreadable/nothing-produced/geojson",
+          "ok": true,
+          "detail": "{\"downloadEvent\":false,\"newFilesInDownloadsFolder\":0,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":0,\"designUnchanged\":true,\"downloadsFolderFiles\":10}"
+        },
+        {
+          "name": "unreadable/relink-under-fault-is-refused-and-stays-unreadable",
+          "ok": true,
+          "detail": "{\"svgStatus\":\"unreadable\",\"alerts\":[\"Sheet PDF exports and issue creation are blocked until every linked source is current. Re-link the matching source or reload the intended revision.\",\"Could not save plan content: Injected read fault for the I-10 proof\"],\"notice\":null,\"faultHitsAdded\":1}"
+        },
+        {
+          "name": "unreadable/relink-exact-bytes-after-read-works-restores-present",
+          "ok": true,
+          "detail": "{\"notice\":\"Verified Synthetic-External-Site.svg against the exact saved revision. Its source bytes are available in this browser.\",\"statuses\":[\"present\",\"present\",\"present\",\"present\"]}"
+        },
+        {
+          "name": "unreadable-repaired/export-allowed/dxf",
+          "ok": true,
+          "detail": "{\"downloaded\":true,\"newFiles\":1,\"suggested\":\"architect-design.dxf\",\"bytes\":42807,\"issueDelta\":0,\"logDelta\":1}"
+        },
+        {
+          "name": "allbad/panel-names-each-file-and-status",
+          "ok": true,
+          "detail": "{\"rows\":[[\"Synthetic-External-CAD-Reference.dxf\",\"stale\"],[\"Synthetic-External-Plan.pdf\",\"missing\"],[\"Synthetic-External-Site.svg\",\"unreadable\"],[\"Synthetic-External-Detail.dwg\",\"present\"]],\"summary\":\"3 of 4 linked external source files cannot be verified: Synthetic-External-CAD-Reference.dxf (stale); Synthetic-External-Plan.pdf (missing); Synthetic-External-Site.svg (unreadable).\",\"alerts\":[\"Sheet PDF exports and issue creation are blocked until every linked source is cu\"],\"expectedSummary\":\"3 of 4 linked external source files cannot be verified: Synthetic-External-CAD-Reference.dxf (stale); Synthetic-External-Plan.pdf (missing); Synthetic-External-Site.svg (unreadable).\"}"
+        },
+        {
+          "name": "allbad/stored-facts-match-what-was-done",
+          "ok": true,
+          "detail": "[{\"key\":\"dxf\",\"want\":\"stale\",\"rowPresent\":true,\"bytesMatchSavedHash\":false,\"faultInjected\":false,\"ok\":true},{\"key\":\"pdf\",\"want\":\"missing\",\"rowPresent\":false,\"bytesMatchSavedHash\":null,\"faultInjected\":false,\"ok\":true},{\"key\":\"svg\",\"want\":\"unreadable\",\"rowPresent\":true,\"bytesMatchSavedHash\":true,\"faultInjected\":true,\"ok\":true},{\"key\":\"dwg\",\"want\":\"present\",\"rowPresent\":true,\"bytesMatchSavedHash\":true,\"faultInjected\":false,\"ok\":true}]"
+        },
+        {
+          "name": "allbad/refused-sentence/sheet-pdf",
+          "ok": false,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale; Synthetic-External-Plan.pdf is missing; Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\",\"got\":\"\"}"
+        },
+        {
+          "name": "allbad/nothing-produced/sheet-pdf",
+          "ok": false,
+          "detail": "{\"downloadEvent\":true,\"newFilesInDownloadsFolder\":1,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":1,\"designUnchanged\":true,\"downloadsFolderFiles\":12}"
+        },
+        {
+          "name": "allbad/refused-sentence/issue-pdf",
+          "ok": true,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale; Synthetic-External-Plan.pdf is missing; Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\",\"got\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale; Synthetic-External-Plan.pdf is missing; Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "allbad/nothing-produced/issue-pdf",
+          "ok": true,
+          "detail": "{\"downloadEvent\":false,\"newFilesInDownloadsFolder\":0,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":0,\"designUnchanged\":true,\"downloadsFolderFiles\":12}"
+        },
+        {
+          "name": "allbad/refused-sentence/dxf",
+          "ok": true,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale; Synthetic-External-Plan.pdf is missing; Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\",\"got\":\"Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale; Synthetic-External-Plan.pdf is missing; Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "allbad/nothing-produced/dxf",
+          "ok": true,
+          "detail": "{\"downloadEvent\":false,\"newFilesInDownloadsFolder\":0,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":0,\"designUnchanged\":true,\"downloadsFolderFiles\":12}"
+        },
+        {
+          "name": "allbad/refused-sentence/ifc",
+          "ok": true,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale; Synthetic-External-Plan.pdf is missing; Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\",\"got\":\"Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale; Synthetic-External-Plan.pdf is missing; Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "allbad/nothing-produced/ifc",
+          "ok": true,
+          "detail": "{\"downloadEvent\":false,\"newFilesInDownloadsFolder\":0,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":0,\"designUnchanged\":true,\"downloadsFolderFiles\":12}"
+        },
+        {
+          "name": "allbad/refused-sentence/geojson",
+          "ok": true,
+          "detail": "{\"expected\":\"Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale; Synthetic-External-Plan.pdf is missing; Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\",\"got\":\"Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale; Synthetic-External-Plan.pdf is missing; Synthetic-External-Site.svg is unreadable. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "allbad/nothing-produced/geojson",
+          "ok": true,
+          "detail": "{\"downloadEvent\":false,\"newFilesInDownloadsFolder\":0,\"issueRecordsAdded\":0,\"exportLogEntriesAdded\":0,\"designUnchanged\":true,\"downloadsFolderFiles\":12}"
+        },
+        {
+          "name": "allbad/reload-keeps-stale-and-missing-clears-fault",
+          "ok": true,
+          "detail": "{\"rows\":[[\"Synthetic-External-CAD-Reference.dxf\",\"stale\"],[\"Synthetic-External-Plan.pdf\",\"missing\"],[\"Synthetic-External-Site.svg\",\"present\"],[\"Synthetic-External-Detail.dwg\",\"present\"]],\"summary\":\"2 of 4 linked external source files cannot be verified: Synthetic-External-CAD-Reference.dxf (stale); Synthetic-External-Plan.pdf (missing).\"}"
+        },
+        {
+          "name": "allbad/after-reload-refusal-names-stale-and-missing",
+          "ok": true,
+          "detail": "{\"got\":\"Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-CAD-Reference.dxf is stale; Synthetic-External-Plan.pdf is missing. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "allbad/repairing-the-dxf-leaves-only-the-pdf-named",
+          "ok": true,
+          "detail": "{\"rows\":[[\"Synthetic-External-CAD-Reference.dxf\",\"present\"],[\"Synthetic-External-Plan.pdf\",\"missing\"],[\"Synthetic-External-Site.svg\",\"present\"],[\"Synthetic-External-Detail.dwg\",\"present\"]],\"summary\":\"1 of 4 linked external source files cannot be verified: Synthetic-External-Plan.pdf (missing).\"}"
+        },
+        {
+          "name": "allbad/refusal-after-partial-repair-names-only-the-pdf",
+          "ok": true,
+          "detail": "{\"got\":\"Error: Cannot export or issue this design until its linked source files are available and current: Synthetic-External-Plan.pdf is missing. Re-link the exact source or reload the intended revision.\\nx\"}"
+        },
+        {
+          "name": "allbad/repairing-the-pdf-too-restores-all-four-present",
+          "ok": true,
+          "detail": "{\"rows\":[[\"Synthetic-External-CAD-Reference.dxf\",\"present\"],[\"Synthetic-External-Plan.pdf\",\"present\"],[\"Synthetic-External-Site.svg\",\"present\"],[\"Synthetic-External-Detail.dwg\",\"present\"]],\"summary\":\"All 4 linked external source files are stored in this browser and match their saved revisions.\"}"
+        },
+        {
+          "name": "changed/different-bytes-ask-for-confirmation-naming-the-file",
+          "ok": true,
+          "detail": "X-RAY WORKSPACE\nReview design change\nClose\n\nSynthetic-External-CAD-Reference.dxf has different contents or identity from the saved Synthetic-External-CAD-Reference.dxf revision (d50cb68021a8...). Reload this linked reference as a new revision (3931a9c17d7d...)? The existing source bytes will be kept in this browser.\n\nCancel change\nConfirm design change"
+        },
+        {
+          "name": "changed/declining-changes-nothing",
+          "ok": true,
+          "detail": "{\"sameSavedReferences\":true,\"sameStoredRows\":true,\"statuses\":[\"present\",\"present\",\"present\",\"present\"]}"
+        },
+        {
+          "name": "changed/confirming-stores-a-new-revision-and-keeps-the-old",
+          "ok": true,
+          "detail": "{\"sameReferenceId\":true,\"newSha\":\"3931a9c17d7d\",\"expectedSha\":\"3931a9c17d7d\",\"rows\":7,\"notice\":\"Reloaded Synthetic-External-CAD-Reference.dxf as SHA-256 3931a9c17d7d.... The previous source is retained in this browser.\",\"statuses\":[\"present\",\"present\",\"present\",\"present\"]}"
+        },
+        {
+          "name": "final/export-allowed/sheet-pdf",
+          "ok": true,
+          "detail": "{\"downloaded\":true,\"newFiles\":1,\"suggested\":\"A-101.pdf\",\"bytes\":22160,\"issueDelta\":0,\"logDelta\":1}"
+        },
+        {
+          "name": "final/export-allowed/issue-pdf",
+          "ok": true,
+          "detail": "{\"downloaded\":true,\"newFiles\":1,\"suggested\":\"Courtyard studio demonstration REV A 2026-11-04.pdf\",\"bytes\":39536,\"issueDelta\":1,\"logDelta\":0}"
+        },
+        {
+          "name": "final/export-allowed/dxf",
+          "ok": true,
+          "detail": "{\"downloaded\":true,\"newFiles\":1,\"suggested\":\"architect-design.dxf\",\"bytes\":52751,\"issueDelta\":0,\"logDelta\":1}"
+        },
+        {
+          "name": "final/export-allowed/ifc",
+          "ok": true,
+          "detail": "{\"downloaded\":true,\"newFiles\":1,\"suggested\":\"architect-design.ifc\",\"bytes\":42089,\"issueDelta\":0,\"logDelta\":1}"
+        },
+        {
+          "name": "final/export-allowed/geojson",
+          "ok": true,
+          "detail": "{\"downloaded\":true,\"newFiles\":1,\"suggested\":\"architect-reference-lines.geojson\",\"bytes\":1029,\"issueDelta\":0,\"logDelta\":1}"
+        },
+        {
+          "name": "final/downloads-folder-holds-every-allowed-export-and-no-refused-one",
+          "ok": false,
+          "detail": "{\"files\":17,\"downloadEvents\":17,\"expected\":13}"
+        },
+        {
+          "name": "dup/same-bytes-under-a-190-character-name-is-a-separate-link-and-fits",
+          "ok": true,
+          "detail": "{\"rows\":5,\"nameLength\":214,\"fit\":{\"panel\":[778,778],\"doc\":[834,834]}}"
+        },
+        {
+          "name": "dup/removing-the-duplicate-leaves-the-four",
+          "ok": true,
+          "detail": "{\"refs\":4}"
+        },
+        {
+          "name": "page/no-horizontal-overflow",
+          "ok": true,
+          "detail": "{\"scrollWidth\":834,\"clientWidth\":834}"
+        },
+        {
+          "name": "page/no-unexpected-browser-errors",
+          "ok": true,
+          "detail": "none"
+        }
+      ],
+      "captures": [
+        {
+          "kind": "four linked originals (DXF, PDF, SVG, DWG) all present",
+          "file": "runs-expect-red-ungate-sheet-pdf/tablet-834x1112/01-four-sources-linked-and-current.png",
+          "bytes": 77344,
+          "sha256": "a4ce5edcaed4925e8d59f461a55bdd6b522c96cac81b4ff67e2df9701137e665"
+        },
+        {
+          "kind": "DXF stale, three others present, blocked notice",
+          "file": "runs-expect-red-ungate-sheet-pdf/tablet-834x1112/02-stale-dxf-panel.png",
+          "bytes": 77639,
+          "sha256": "077c01d7d577ccaa622bf9ac18616787cdc4759a1ef15fd8df3ddecb5a8ebdaf"
+        },
+        {
+          "kind": "after re-linking the exact bytes all four are present",
+          "file": "runs-expect-red-ungate-sheet-pdf/tablet-834x1112/03-stale-repaired-by-exact-relink.png",
+          "bytes": 74795,
+          "sha256": "e7f80418609a118c0ceeb1c8739446d61524a430bb2ee02e1c29d757ce876f29"
+        },
+        {
+          "kind": "PDF missing, three others present, blocked notice",
+          "file": "runs-expect-red-ungate-sheet-pdf/tablet-834x1112/04-missing-pdf-panel.png",
+          "bytes": 79499,
+          "sha256": "d7648066ab54956dff004899a35d3336de585f97046fc3ce4fb4667838da32d2"
+        },
+        {
+          "kind": "SVG unreadable (injected read fault), three others present, blocked notice",
+          "file": "runs-expect-red-ungate-sheet-pdf/tablet-834x1112/05-unreadable-svg-panel.png",
+          "bytes": 77425,
+          "sha256": "c6266c6852f1dc7401897a49368d0e3248d36b58960c5aed46ab32a6940a2536"
+        },
+        {
+          "kind": "DXF stale, PDF missing, SVG unreadable, DWG present",
+          "file": "runs-expect-red-ungate-sheet-pdf/tablet-834x1112/06-three-bad-at-once-panel.png",
+          "bytes": 80327,
+          "sha256": "f130af7466931bda2b4f52ef766fe1119de0e00f09cac916ac091b604e4f74d3"
+        },
+        {
+          "kind": "DXF export refused, the alert names all three files and their statuses",
+          "file": "runs-expect-red-ungate-sheet-pdf/tablet-834x1112/07-three-bad-dxf-export-refused.png",
+          "bytes": 114304,
+          "sha256": "fad6e2412440614d2dcc5258d04dc73551584864b8d616a13773defa3f5d592e"
+        },
+        {
+          "kind": "after a reload the changed and deleted copies are still reported, the injected fault is gone",
+          "file": "runs-expect-red-ungate-sheet-pdf/tablet-834x1112/08-after-reload-stale-and-missing-remain.png",
+          "bytes": 74387,
+          "sha256": "3ea98876803e519041d319a416a1cc3071262de1286890bf1bac266b3133b7d4"
+        },
+        {
+          "kind": "after the last exact re-link all four are present again",
+          "file": "runs-expect-red-ungate-sheet-pdf/tablet-834x1112/09-all-repaired-present.png",
+          "bytes": 72582,
+          "sha256": "184ee078fc756d22e9aa3100887c1091863a0ac10a5bfeb23a5889c0ca7dd97a"
+        },
+        {
+          "kind": "the changed file waits for a decision",
+          "file": "runs-expect-red-ungate-sheet-pdf/tablet-834x1112/10-changed-file-confirmation.png",
+          "bytes": 118331,
+          "sha256": "d20ba8fddf96f84587ce6cba36fd0cebb1c1eee717db00c93d3622b8a80f5a78"
+        },
+        {
+          "kind": "the changed DXF is a new revision, the old copy is kept, all present",
+          "file": "runs-expect-red-ungate-sheet-pdf/tablet-834x1112/11-changed-file-confirmed-new-revision.png",
+          "bytes": 73565,
+          "sha256": "c1e5f291850e251d974f4c88e349da828bf43c9ed2cc0dce0dbae0559c45c4ae"
+        },
+        {
+          "kind": "the same bytes linked again under a 190-character name wrap inside the panel",
+          "file": "runs-expect-red-ungate-sheet-pdf/tablet-834x1112/12-duplicate-bytes-long-name.png",
+          "bytes": 96843,
+          "sha256": "8e772b1c3a8b76f0e4454c39ab373e2d0ef0027352da4ef01edb1a6fc60dc363"
+        }
+      ],
+      "downloads": [
+        {
+          "filename": "A-101.pdf",
+          "at": 1793776756856
+        },
+        {
+          "filename": "Courtyard studio demonstration REV A 2026-11-04.pdf",
+          "at": 1793776758423
+        },
+        {
+          "filename": "architect-design.dxf",
+          "at": 1793776759516
+        },
+        {
+          "filename": "architect-design.ifc",
+          "at": 1793776760442
+        },
+        {
+          "filename": "architect-reference-lines.geojson",
+          "at": 1793776761510
+        },
+        {
+          "filename": "A-101.pdf",
+          "at": 1793776764891
+        },
+        {
+          "filename": "architect-design.dxf",
+          "at": 1793776796543
+        },
+        {
+          "filename": "A-101.pdf",
+          "at": 1793776799806
+        },
+        {
+          "filename": "architect-design.dxf",
+          "at": 1793776824711
+        },
+        {
+          "filename": "A-101.pdf",
+          "at": 1793776827827
+        },
+        {
+          "filename": "architect-design.dxf",
+          "at": 1793776856152
+        },
+        {
+          "filename": "A-101.pdf",
+          "at": 1793776859432
+        },
+        {
+          "filename": "A-101.pdf",
+          "at": 1793776902809
+        },
+        {
+          "filename": "Courtyard studio demonstration REV A 2026-11-04.pdf",
+          "at": 1793776904581
+        },
+        {
+          "filename": "architect-design.dxf",
+          "at": 1793776905702
+        },
+        {
+          "filename": "architect-design.ifc",
+          "at": 1793776906624
+        },
+        {
+          "filename": "architect-reference-lines.geojson",
+          "at": 1793776907702
+        }
+      ],
+      "notes": {
+        "dwgExportButton": {
+          "disabled": true,
+          "title": "DWG conversion is available in the Windows desktop app. Use DXF on the web."
+        },
+        "downloadsFolderAfterAllBad": 12,
+        "browserErrors": [],
+        "downloadsFolderFinal": 17
+      },
+      "browser": {
+        "channel": "chromium",
+        "headless": true,
+        "version": "151.0.7922.34"
+      },
+      "failing": [
+        "stale/refused-sentence/sheet-pdf",
+        "stale/nothing-produced/sheet-pdf",
+        "missing/refused-sentence/sheet-pdf",
+        "missing/nothing-produced/sheet-pdf",
+        "unreadable/refused-sentence/sheet-pdf",
+        "unreadable/nothing-produced/sheet-pdf",
+        "allbad/refused-sentence/sheet-pdf",
+        "allbad/nothing-produced/sheet-pdf",
+        "final/downloads-folder-holds-every-allowed-export-and-no-refused-one"
+      ],
+      "passed": 79,
+      "total": 88,
+      "expectedFailing": [
+        "stale/refused-sentence/sheet-pdf",
+        "stale/nothing-produced/sheet-pdf",
+        "missing/refused-sentence/sheet-pdf",
+        "missing/nothing-produced/sheet-pdf",
+        "unreadable/refused-sentence/sheet-pdf",
+        "unreadable/nothing-produced/sheet-pdf",
+        "allbad/refused-sentence/sheet-pdf",
+        "allbad/nothing-produced/sheet-pdf",
+        "final/downloads-folder-holds-every-allowed-export-and-no-refused-one"
+      ],
+      "unexpectedPass": [],
+      "unexpectedFail": [],
+      "redConfirmed": true
+    }
+  ],
+  "result": "EXPECTED-RED-CONFIRMED",
+  "break": {
+    "note": "the sheet PDF export no longer calls the readiness guard",
+    "files": [
+      "src/studio/architect/ArchitectSheets.tsx"
+    ],
+    "diffWhileBroken": "src/studio/architect/ArchitectSheets.tsx | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+    "servedChanged": true
+  },
+  "restore": [
+    {
+      "file": "src/studio/architect/ArchitectSheets.tsx",
+      "sha256Before": "8b157bad1279267f0624df2cefd754ebc4c319c602c6298d6f56210393640302",
+      "sha256AfterRestore": "8b157bad1279267f0624df2cefd754ebc4c319c602c6298d6f56210393640302",
+      "identical": true
+    }
+  ],
+  "restoreVerified": true,
+  "finishedAt": "2026-11-04T07:22:33.879Z"
+}
