@@ -1,0 +1,142 @@
+{
+  "commit": "0454f5cbb0bd5d0a86f7d23c6125e6aee5b7ebd5",
+  "srcChangesAtStart": "",
+  "files": [
+    "src/studio/industries/construction/deliveryReceiving.test.ts",
+    "src/studio/industries/construction/constructionDeliveryForm.test.ts"
+  ],
+  "green": {
+    "status": 0,
+    "tests": 27,
+    "pass": 27,
+    "fail": 0
+  },
+  "breaks": {
+    "other-unit-counted": {
+      "file": "src/studio/industries/construction/deliveryReceiving.ts",
+      "layer": "engine (deliveryReceiving.ts): a docket line in another unit is still reported but no longer skipped",
+      "status": 1,
+      "tests": 27,
+      "pass": 26,
+      "fail": 1,
+      "failedNames": [
+        "a unit different from the order is reported and not counted or converted"
+      ],
+      "restore": [
+        {
+          "file": "src/studio/industries/construction/deliveryReceiving.ts",
+          "workBlob": "53fe15a0b961bd9b79191e65b7dbb1aacfb7b521",
+          "headBlob": "53fe15a0b961bd9b79191e65b7dbb1aacfb7b521",
+          "identical": true
+        }
+      ]
+    },
+    "rejections-ignored": {
+      "file": "src/studio/industries/construction/deliveryReceiving.ts",
+      "layer": "engine (deliveryReceiving.ts): the running rejected total never grows, so accepted equals delivered (the rejection list is untouched)",
+      "status": 1,
+      "tests": 27,
+      "pass": 22,
+      "fail": 5,
+      "failedNames": [
+        "accepted is delivered minus rejected over several dockets, and the position follows what was ordered",
+        "accepted is delivered minus rejected, summed over several dockets, and position follows ordered",
+        "short and over are reported as positions with the outstanding quantity",
+        "P-14: kept is accepted minus returned; invoiced is invoices minus credit notes; each reconciles with what was kept",
+        "F-09: a rejection with no reason recorded is reported, and the rejected quantity still counts"
+      ],
+      "restore": [
+        {
+          "file": "src/studio/industries/construction/deliveryReceiving.ts",
+          "workBlob": "53fe15a0b961bd9b79191e65b7dbb1aacfb7b521",
+          "headBlob": "53fe15a0b961bd9b79191e65b7dbb1aacfb7b521",
+          "identical": true
+        }
+      ]
+    },
+    "float-drift": {
+      "file": "src/studio/industries/construction/deliveryReceiving.ts",
+      "layer": "engine (deliveryReceiving.ts): quantities are multiplied by 1000 without rounding, so sums are no longer exact thousandths",
+      "status": 1,
+      "tests": 27,
+      "pass": 26,
+      "fail": 1,
+      "failedNames": [
+        "short and over are shown and a quantity of 0.29 and 1.005 is exact"
+      ],
+      "restore": [
+        {
+          "file": "src/studio/industries/construction/deliveryReceiving.ts",
+          "workBlob": "53fe15a0b961bd9b79191e65b7dbb1aacfb7b521",
+          "headBlob": "53fe15a0b961bd9b79191e65b7dbb1aacfb7b521",
+          "identical": true
+        }
+      ]
+    },
+    "position-from-delivered": {
+      "file": "src/studio/industries/construction/deliveryReceiving.ts",
+      "layer": "engine (deliveryReceiving.ts): short, complete or over is decided from what was delivered, not from what was kept",
+      "status": 1,
+      "tests": 27,
+      "pass": 24,
+      "fail": 3,
+      "failedNames": [
+        "accepted is delivered minus rejected over several dockets, and the position follows what was ordered",
+        "accepted is delivered minus rejected, summed over several dockets, and position follows ordered",
+        "P-14: kept is accepted minus returned; invoiced is invoices minus credit notes; each reconciles with what was kept"
+      ],
+      "restore": [
+        {
+          "file": "src/studio/industries/construction/deliveryReceiving.ts",
+          "workBlob": "53fe15a0b961bd9b79191e65b7dbb1aacfb7b521",
+          "headBlob": "53fe15a0b961bd9b79191e65b7dbb1aacfb7b521",
+          "identical": true
+        }
+      ]
+    },
+    "order-units-summed": {
+      "file": "src/studio/industries/construction/deliveryReceiving.ts",
+      "layer": "engine (deliveryReceiving.ts): the same item ordered again in another unit is still reported but is added to the first line",
+      "status": 1,
+      "tests": 27,
+      "pass": 25,
+      "fail": 2,
+      "failedNames": [
+        "an item ordered twice in different units is reported, not summed",
+        "an item ordered twice in different units is reported and the second line is not added to the first"
+      ],
+      "restore": [
+        {
+          "file": "src/studio/industries/construction/deliveryReceiving.ts",
+          "workBlob": "53fe15a0b961bd9b79191e65b7dbb1aacfb7b521",
+          "headBlob": "53fe15a0b961bd9b79191e65b7dbb1aacfb7b521",
+          "identical": true
+        }
+      ]
+    },
+    "display-over-from-delivered": {
+      "file": "src/studio/industries/construction/ConstructionDraftResult.tsx",
+      "layer": "display (ConstructionDraftResult.tsx): 'Over by' is printed from delivered minus ordered instead of kept minus ordered (the engine is right)",
+      "status": 0,
+      "tests": 27,
+      "pass": 27,
+      "fail": 0,
+      "failedNames": [],
+      "restore": [
+        {
+          "file": "src/studio/industries/construction/ConstructionDraftResult.tsx",
+          "workBlob": "6db5bc4f1cf52bde0cb552906af8d707a36710e2",
+          "headBlob": "6db5bc4f1cf52bde0cb552906af8d707a36710e2",
+          "identical": true
+        }
+      ]
+    }
+  },
+  "greenAfterRestore": {
+    "status": 0,
+    "tests": 27,
+    "pass": 27,
+    "fail": 0
+  },
+  "srcChangesAtEnd": ""
+}

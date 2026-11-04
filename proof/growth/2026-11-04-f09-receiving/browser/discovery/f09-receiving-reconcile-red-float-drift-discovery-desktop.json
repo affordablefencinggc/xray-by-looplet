@@ -1,0 +1,881 @@
+{
+  "schema": "xray.field.f09-receiving-reconcile/v1",
+  "mode": "expected-red:float-drift",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "startedAt": "2026-11-04T06:43:03.389Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "0454f5cbb0bd5d0a86f7d23c6125e6aee5b7ebd5",
+    "subject": "docs(countdown): refresh after wave 56 (81 verified) # checkpoint: wave56-countdown",
+    "changes": "",
+    "changesDuringRun": "M src/studio/industries/construction/deliveryReceiving.ts",
+    "changesAfterRestore": ""
+  },
+  "fixture": {
+    "order": {
+      "id": "PO-9",
+      "date": "2026-10-10"
+    },
+    "orderLines": [
+      {
+        "item": "TIMBER-90",
+        "unit": "lm",
+        "qty": "100.5"
+      },
+      {
+        "item": "NAIL-60",
+        "unit": "box",
+        "qty": "10"
+      },
+      {
+        "item": "GLASS-6",
+        "unit": "sheet",
+        "qty": "4"
+      }
+    ],
+    "dockets": {
+      "D1": {
+        "no": "D1",
+        "order": "PO-9",
+        "date": "2026-10-12",
+        "by": "Storeman",
+        "lines": [
+          {
+            "item": "TIMBER-90",
+            "unit": "lm",
+            "del": "40.007",
+            "rej": "2.007",
+            "why": "Water damaged ends"
+          },
+          {
+            "item": "NAIL-60",
+            "unit": "box",
+            "del": "10",
+            "rej": "0",
+            "why": ""
+          },
+          {
+            "item": "GLASS-6",
+            "unit": "sheet",
+            "del": "4",
+            "rej": "4",
+            "why": "Cracked in transit"
+          }
+        ]
+      },
+      "D2": {
+        "no": "D2",
+        "order": "PO-9",
+        "date": "2026-10-14",
+        "by": "Foreman",
+        "lines": [
+          {
+            "item": "TIMBER-90",
+            "unit": "lm",
+            "del": "62.5",
+            "rej": "0",
+            "why": ""
+          },
+          {
+            "item": "GLASS-6",
+            "unit": "sheet",
+            "del": "4",
+            "rej": "0",
+            "why": ""
+          }
+        ]
+      },
+      "D3": {
+        "no": "D3",
+        "order": "PO-9",
+        "date": "2026-10-16",
+        "by": "Storeman",
+        "lines": [
+          {
+            "item": "TIMBER-90",
+            "unit": "lm",
+            "del": "3.015",
+            "rej": "0.015",
+            "why": "Chipped corners"
+          }
+        ]
+      },
+      "D4": {
+        "no": "D4",
+        "order": "PO-9",
+        "date": "2026-10-17",
+        "by": "Foreman",
+        "lines": [
+          {
+            "item": "TIMBER-90",
+            "unit": "m",
+            "del": "500",
+            "rej": "5",
+            "why": "Wrong unit supplied"
+          },
+          {
+            "item": "NAIL-60",
+            "unit": "box",
+            "del": "2",
+            "rej": "0",
+            "why": ""
+          }
+        ]
+      }
+    },
+    "big": {
+      "order": {
+        "id": "PO-BIG",
+        "date": "2026-10-10"
+      },
+      "line": {
+        "order": "PO-BIG",
+        "item": "BIGITEM",
+        "unit": "lm",
+        "qty": "999999999.999"
+      },
+      "docket": {
+        "no": "D5",
+        "order": "PO-BIG",
+        "date": "2026-10-18",
+        "by": "Foreman"
+      },
+      "docketLine": {
+        "docket": "D5",
+        "item": "BIGITEM",
+        "unit": "lm",
+        "del": "999999999.999",
+        "rej": "0.001",
+        "why": "Chipped"
+      }
+    },
+    "note": "synthetic values typed through the screen; every expected figure is computed in the harness from these strings in integer thousandths"
+  },
+  "input": "Playwright locator clicks (trusted mouse events), typing and native select choice; installed Chrome, headless, a fresh browser context per size.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "empty-says-nothing-entered",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "order-without-lines-is-refused-in-words",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "docket-without-lines-is-refused-in-words",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "typed-fields-are-what-the-harness-typed-d1",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "d1-figures-match-the-hand-check",
+          "pass": true,
+          "red": [
+            "rejections-ignored",
+            "position-from-delivered"
+          ],
+          "rows": {
+            "PO-9/TIMBER-90": [
+              "TIMBER-90",
+              "lm",
+              "100.5",
+              "40.007",
+              "2.007",
+              "38",
+              "0",
+              "38",
+              "Short by 62.5"
+            ],
+            "PO-9/NAIL-60": [
+              "NAIL-60",
+              "box",
+              "10",
+              "10",
+              "0",
+              "10",
+              "0",
+              "10",
+              "Complete"
+            ],
+            "PO-9/GLASS-6": [
+              "GLASS-6",
+              "sheet",
+              "4",
+              "4",
+              "4",
+              "0",
+              "0",
+              "0",
+              "Short by 4"
+            ]
+          }
+        },
+        {
+          "id": "d1-positions-short-short-complete",
+          "pass": true,
+          "red": [
+            "rejections-ignored",
+            "position-from-delivered"
+          ]
+        },
+        {
+          "id": "d1-rejections-listed-with-reason-docket-date-receiver",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "d1-no-issues-reported",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "d1-two-tables-agree-with-each-other",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "d2-result-clears-when-an-input-changes",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "d2-figures-match-the-hand-check",
+          "pass": true,
+          "red": [
+            "rejections-ignored",
+            "position-from-delivered"
+          ],
+          "rows": {
+            "PO-9/TIMBER-90": [
+              "TIMBER-90",
+              "lm",
+              "100.5",
+              "102.507",
+              "2.007",
+              "100.5",
+              "0",
+              "100.5",
+              "Complete"
+            ],
+            "PO-9/NAIL-60": [
+              "NAIL-60",
+              "box",
+              "10",
+              "10",
+              "0",
+              "10",
+              "0",
+              "10",
+              "Complete"
+            ],
+            "PO-9/GLASS-6": [
+              "GLASS-6",
+              "sheet",
+              "4",
+              "8",
+              "4",
+              "4",
+              "0",
+              "4",
+              "Complete"
+            ]
+          }
+        },
+        {
+          "id": "d2-timber-complete-because-the-rejection-is-not-accepted",
+          "pass": true,
+          "red": [
+            "rejections-ignored",
+            "position-from-delivered"
+          ]
+        },
+        {
+          "id": "d2-glass-redelivered-after-a-full-rejection-is-complete",
+          "pass": true,
+          "red": [
+            "rejections-ignored",
+            "position-from-delivered"
+          ]
+        },
+        {
+          "id": "d2-no-issues-reported",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "d2-two-tables-agree-with-each-other",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "d3-figures-match-the-hand-check",
+          "pass": false,
+          "red": [
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "error": "receiving table at D3\n+ actual - expected\n... Skipped lines\n\n  {\n    'PO-9/GLASS-6': [\n      'GLASS-6',\n      'sheet',\n      '4',\n...\n      '105.522',\n+     '2.0220000000000002',\n-     '2.022',\n      '103.5',\n      '0',\n      '103.5',\n      'Over by 3'\n    ]\n"
+        },
+        {
+          "id": "d3-timber-over-by-exactly-3",
+          "pass": false,
+          "red": [
+            "rejections-ignored",
+            "float-drift",
+            "display-over-from-delivered"
+          ],
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'TIMBER-90',\n    'lm',\n    '100.5',\n    '105.522',\n+   '2.0220000000000002',\n-   '2.022',\n    '103.5',\n    '0',\n    '103.5',\n    'Over by 3'\n  ]\n"
+        },
+        {
+          "id": "d3-rejections-listed-with-reason-docket-date-receiver",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "d3-no-issues-reported-over-is-shown-not-judged",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "d3-two-tables-agree-with-each-other",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "d3b-rejection-without-reason-is-reported-and-listed",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "d3b-figures-unchanged-by-a-missing-reason",
+          "pass": false,
+          "red": [
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "error": "receiving table at D3b\n+ actual - expected\n... Skipped lines\n\n  {\n    'PO-9/GLASS-6': [\n      'GLASS-6',\n      'sheet',\n      '4',\n...\n      '105.522',\n+     '2.0220000000000002',\n-     '2.022',\n      '103.5',\n      '0',\n      '103.5',\n      'Over by 3'\n    ]\n"
+        },
+        {
+          "id": "d3c-reason-put-back-no-issues",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "typed-fields-are-what-the-harness-typed-d4",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "d4-figures-match-the-hand-check",
+          "pass": false,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "error": "receiving table at D4\n+ actual - expected\n... Skipped lines\n\n  {\n    'PO-9/GLASS-6': [\n      'GLASS-6',\n      'sheet',\n      '4',\n...\n      '105.522',\n+     '2.0220000000000002',\n-     '2.022',\n      '103.5',\n      '0',\n      '103.5',\n      'Over by 3'\n    ]\n"
+        },
+        {
+          "id": "d4-timber-has-no-trace-of-the-500-m-docket-line",
+          "pass": false,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "display-over-from-delivered"
+          ],
+          "error": "exactly the figures before D4\n+ actual - expected\n\n  [\n    'TIMBER-90',\n    'lm',\n    '100.5',\n    '105.522',\n+   '2.0220000000000002',\n-   '2.022',\n    '103.5',\n    '0',\n    '103.5',\n    'Over by 3'\n  ]\n"
+        },
+        {
+          "id": "d4-other-unit-line-reported-in-words-not-converted",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "d4-other-unit-rejection-is-not-listed",
+          "pass": true,
+          "red": [
+            "other-unit-counted"
+          ]
+        },
+        {
+          "id": "d4-good-line-on-the-same-docket-is-counted",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "d4-two-tables-agree-with-each-other",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "d4-both-tables-fit-their-column",
+          "pass": false,
+          "red": [],
+          "error": "tables overflow: [{\"client\":496,\"scroll\":564},{\"client\":496,\"scroll\":496}]"
+        },
+        {
+          "id": "stored-draft-holds-exactly-the-typed-strings",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "reload-every-field-is-what-was-typed",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "reload-stored-draft-unchanged",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "reload-figures-match-the-hand-check",
+          "pass": false,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "error": "receiving table at reload\n+ actual - expected\n... Skipped lines\n\n  {\n    'PO-9/GLASS-6': [\n      'GLASS-6',\n      'sheet',\n      '4',\n...\n      '105.522',\n+     '2.0220000000000002',\n-     '2.022',\n      '103.5',\n      '0',\n      '103.5',\n      'Over by 3'\n    ]\n"
+        },
+        {
+          "id": "reload-other-unit-line-still-not-counted",
+          "pass": false,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "display-over-from-delivered"
+          ],
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'TIMBER-90',\n    'lm',\n    '100.5',\n    '105.522',\n+   '2.0220000000000002',\n-   '2.022',\n    '103.5',\n    '0',\n    '103.5',\n    'Over by 3'\n  ]\n"
+        },
+        {
+          "id": "orderline-other-unit-conflict-is-reported",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "orderline-second-unit-is-not-added-to-the-first",
+          "pass": true,
+          "red": [
+            "order-units-summed"
+          ]
+        },
+        {
+          "id": "orderline-figures-match-the-hand-check",
+          "pass": false,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "order-units-summed",
+            "display-over-from-delivered"
+          ],
+          "error": "receiving table at orderline\n+ actual - expected\n... Skipped lines\n\n  {\n    'PO-9/GLASS-6': [\n      'GLASS-6',\n      'sheet',\n      '4',\n...\n      '105.522',\n+     '2.0220000000000002',\n-     '2.022',\n      '103.5',\n      '0',\n      '103.5',\n      'Over by 3'\n    ]\n"
+        },
+        {
+          "id": "orderline-removed-figures-match-the-hand-check",
+          "pass": false,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "error": "receiving table at orderline-removed\n+ actual - expected\n... Skipped lines\n\n  {\n    'PO-9/GLASS-6': [\n      'GLASS-6',\n      'sheet',\n      '4',\n...\n      '105.522',\n+     '2.0220000000000002',\n-     '2.022',\n      '103.5',\n      '0',\n      '103.5',\n      'Over by 3'\n    ]\n"
+        },
+        {
+          "id": "dupline-second-line-of-an-item-on-a-docket-is-not-counted",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "dupline-figures-match-the-hand-check",
+          "pass": false,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "error": "receiving table at dupline\n+ actual - expected\n... Skipped lines\n\n  {\n    'PO-9/GLASS-6': [\n      'GLASS-6',\n      'sheet',\n      '4',\n...\n      '105.522',\n+     '2.0220000000000002',\n-     '2.022',\n      '103.5',\n      '0',\n      '103.5',\n      'Over by 3'\n    ]\n"
+        },
+        {
+          "id": "refusal-blank-delivered-quantity",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "refusal-too-big-delivered-quantity",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "refusal-four-decimals",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "refusal-negative",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "refusal-rejected-more-than-delivered",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "dupline-removed-figures-match-the-hand-check",
+          "pass": false,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "error": "receiving table at dupline-removed\n+ actual - expected\n... Skipped lines\n\n  {\n    'PO-9/GLASS-6': [\n      'GLASS-6',\n      'sheet',\n      '4',\n...\n      '105.522',\n+     '2.0220000000000002',\n-     '2.022',\n      '103.5',\n      '0',\n      '103.5',\n      'Over by 3'\n    ]\n"
+        },
+        {
+          "id": "duplicate-docket-number-is-refused-in-words",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "dupdocket-removed-figures-match-the-hand-check",
+          "pass": false,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "error": "receiving table at dupdocket-removed\n+ actual - expected\n... Skipped lines\n\n  {\n    'PO-9/GLASS-6': [\n      'GLASS-6',\n      'sheet',\n      '4',\n...\n      '105.522',\n+     '2.0220000000000002',\n-     '2.022',\n      '103.5',\n      '0',\n      '103.5',\n      'Over by 3'\n    ]\n"
+        },
+        {
+          "id": "duplicate-order-id-is-refused-in-words",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "big-figures-match-the-hand-check",
+          "pass": false,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "error": "receiving table at big\n+ actual - expected\n... Skipped lines\n\n  {\n    'PO-9/GLASS-6': [\n      'GLASS-6',\n      'sheet',\n      '4',\n...\n      '105.522',\n+     '2.0220000000000002',\n-     '2.022',\n      '103.5',\n      '0',\n      '103.5',\n      'Over by 3'\n    ],\n"
+        },
+        {
+          "id": "big-limit-quantity-stays-exact-in-thousandths",
+          "pass": true,
+          "red": [
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered"
+          ]
+        },
+        {
+          "id": "big-second-order-does-not-change-po-9",
+          "pass": false,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "error": "PO-9/TIMBER-90\n+ actual - expected\n\n  [\n    'TIMBER-90',\n    'lm',\n    '100.5',\n    '105.522',\n+   '2.0220000000000002',\n-   '2.022',\n    '103.5',\n    '0',\n    '103.5',\n    'Over by 3'\n  ]\n"
+        },
+        {
+          "id": "big-removed-figures-match-the-hand-check",
+          "pass": false,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "error": "receiving table at big-removed\n+ actual - expected\n... Skipped lines\n\n  {\n    'PO-9/GLASS-6': [\n      'GLASS-6',\n      'sheet',\n      '4',\n...\n      '105.522',\n+     '2.0220000000000002',\n-     '2.022',\n      '103.5',\n      '0',\n      '103.5',\n      'Over by 3'\n    ]\n"
+        },
+        {
+          "id": "final-reload-every-field-is-what-was-typed",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "final-reload-stored-draft-holds-exactly-the-typed-strings",
+          "pass": true,
+          "red": []
+        },
+        {
+          "id": "final-reload-figures-match-the-hand-check",
+          "pass": false,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "error": "receiving table at final\n+ actual - expected\n... Skipped lines\n\n  {\n    'PO-9/GLASS-6': [\n      'GLASS-6',\n      'sheet',\n      '4',\n...\n      '105.522',\n+     '2.0220000000000002',\n-     '2.022',\n      '103.5',\n      '0',\n      '103.5',\n      'Over by 3'\n    ]\n"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red-float-drift/desktop-1280x800/02-d2-complete.png",
+          "label": "After docket D2: timber delivered 102.507 but accepted 100.5, Complete; glass redelivered, Complete",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 151998,
+          "sha256": "281e5ec3cc2d9a21a705fe687bdc5cf9807a9d2297f0c33e3a0d74094019f53d"
+        },
+        {
+          "file": "runs-red-float-drift/desktop-1280x800/03-d3-over.png",
+          "label": "After docket D3: timber over by 3 (kept 103.5 against 100.5 ordered), three rejections each with its reason",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 153376,
+          "sha256": "b173abccdba76d4ecc45a93941caf83860782f855cdebfa1003da1fbd06c68d8"
+        },
+        {
+          "file": "runs-red-float-drift/desktop-1280x800/05-d4-other-unit-not-counted.png",
+          "label": "After docket D4: timber unchanged (500 m not counted, not converted); nails over by 2; the sentence names docket D4",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 155933,
+          "sha256": "195820b74a13e3a5bd47b161c0f3c94643986aa4f3d85609f4694a7c842a1c9f"
+        },
+        {
+          "file": "runs-red-float-drift/desktop-1280x800/07-after-reload.png",
+          "label": "After a reload: the same fields and the same figures",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 155933,
+          "sha256": "195820b74a13e3a5bd47b161c0f3c94643986aa4f3d85609f4694a7c842a1c9f"
+        }
+      ],
+      "found": {
+        "projectId": "job-833ea7e5-6f3c-4a21-9cd5-e1bc889bf07c",
+        "bigTablesFit": [
+          {
+            "client": 496,
+            "scroll": 564
+          },
+          {
+            "client": 496,
+            "scroll": 496
+          },
+          {
+            "client": 496,
+            "scroll": 649
+          },
+          {
+            "client": 496,
+            "scroll": 496
+          }
+        ]
+      }
+    }
+  ],
+  "browserErrors": [],
+  "result": "RED-NOT-AS-EXPECTED",
+  "break": {
+    "name": "float-drift",
+    "file": "src/studio/industries/construction/deliveryReceiving.ts",
+    "layer": "engine (deliveryReceiving.ts): quantities are multiplied by 1000 without rounding, so sums are no longer exact thousandths",
+    "headBlob": "53fe15a0b961bd9b79191e65b7dbb1aacfb7b521",
+    "servedBeforeBreakWithoutIt": {
+      "waitedMs": 18
+    },
+    "servedAfterBreakWithIt": {
+      "waitedMs": 10
+    },
+    "diff": "diff --git a/src/studio/industries/construction/deliveryReceiving.ts b/src/studio/industries/construction/deliveryReceiving.ts\nindex 53fe15a0b..4f571ef55 100644\n--- a/src/studio/industries/construction/deliveryReceiving.ts\n+++ b/src/studio/industries/construction/deliveryReceiving.ts\n@@ -10,7 +10,7 @@ const calendarDate = z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/).refine((value) => {\n \n // Quantities carry at most three decimals so sums are exact in thousandths, never float drift.\n const quantity = z.number().finite().nonnegative().max(1_000_000_000).refine((value) => Math.abs(value * 1000 - Math.round(value * 1000)) < 1e-6, \"At most three decimals.\");\n-const milli = (value: number) => Math.round(value * 1000);\n+const milli = (value: number) => value * 1000;\n \n const orderLineSchema = z.object({ itemCode: text, unit: text, orderedQty: quantity.refine((value) => value > 0, \"Ordered quantity must be positive.\") }).strict();"
+  },
+  "browser": {
+    "channel": "chrome",
+    "headless": true,
+    "version": "155.0.8059.82"
+  },
+  "restore": [
+    {
+      "file": "src/studio/industries/construction/deliveryReceiving.ts",
+      "workBlob": "53fe15a0b961bd9b79191e65b7dbb1aacfb7b521",
+      "headBlob": "53fe15a0b961bd9b79191e65b7dbb1aacfb7b521",
+      "identical": true
+    }
+  ],
+  "summary": {
+    "checksPerRun": {
+      "desktop-1280x800": {
+        "total": 58,
+        "passed": 41,
+        "failed": 17
+      }
+    },
+    "failedChecks": [
+      {
+        "run": "desktop-1280x800",
+        "id": "d3-figures-match-the-hand-check",
+        "mustFailUnderThisBreak": true,
+        "error": "receiving table at D3\n+ actual - expected\n... Skipped lines\n\n  {\n    'PO-9/GLASS-6': [\n      'GLASS-6',\n      'sheet',\n      '4',\n...\n      '105.522',\n+     '2.0220000000000002',\n-     '2.022',\n      '103.5',\n      '0',\n      '103.5',\n      'Over by 3'\n    ]\n"
+      },
+      {
+        "run": "desktop-1280x800",
+        "id": "d3-timber-over-by-exactly-3",
+        "mustFailUnderThisBreak": true,
+        "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'TIMBER-90',\n    'lm',\n    '100.5',\n    '105.522',\n+   '2.0220000000000002',\n-   '2.022',\n    '103.5',\n    '0',\n    '103.5',\n    'Over by 3'\n  ]\n"
+      },
+      {
+        "run": "desktop-1280x800",
+        "id": "d3b-figures-unchanged-by-a-missing-reason",
+        "mustFailUnderThisBreak": true,
+        "error": "receiving table at D3b\n+ actual - expected\n... Skipped lines\n\n  {\n    'PO-9/GLASS-6': [\n      'GLASS-6',\n      'sheet',\n      '4',\n...\n      '105.522',\n+     '2.0220000000000002',\n-     '2.022',\n      '103.5',\n      '0',\n      '103.5',\n      'Over by 3'\n    ]\n"
+      },
+      {
+        "run": "desktop-1280x800",
+        "id": "d4-figures-match-the-hand-check",
+        "mustFailUnderThisBreak": true,
+        "error": "receiving table at D4\n+ actual - expected\n... Skipped lines\n\n  {\n    'PO-9/GLASS-6': [\n      'GLASS-6',\n      'sheet',\n      '4',\n...\n      '105.522',\n+     '2.0220000000000002',\n-     '2.022',\n      '103.5',\n      '0',\n      '103.5',\n      'Over by 3'\n    ]\n"
+      },
+      {
+        "run": "desktop-1280x800",
+        "id": "d4-timber-has-no-trace-of-the-500-m-docket-line",
+        "mustFailUnderThisBreak": true,
+        "error": "exactly the figures before D4\n+ actual - expected\n\n  [\n    'TIMBER-90',\n    'lm',\n    '100.5',\n    '105.522',\n+   '2.0220000000000002',\n-   '2.022',\n    '103.5',\n    '0',\n    '103.5',\n    'Over by 3'\n  ]\n"
+      },
+      {
+        "run": "desktop-1280x800",
+        "id": "d4-both-tables-fit-their-column",
+        "mustFailUnderThisBreak": false,
+        "error": "tables overflow: [{\"client\":496,\"scroll\":564},{\"client\":496,\"scroll\":496}]"
+      },
+      {
+        "run": "desktop-1280x800",
+        "id": "reload-figures-match-the-hand-check",
+        "mustFailUnderThisBreak": true,
+        "error": "receiving table at reload\n+ actual - expected\n... Skipped lines\n\n  {\n    'PO-9/GLASS-6': [\n      'GLASS-6',\n      'sheet',\n      '4',\n...\n      '105.522',\n+     '2.0220000000000002',\n-     '2.022',\n      '103.5',\n      '0',\n      '103.5',\n      'Over by 3'\n    ]\n"
+      },
+      {
+        "run": "desktop-1280x800",
+        "id": "reload-other-unit-line-still-not-counted",
+        "mustFailUnderThisBreak": true,
+        "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'TIMBER-90',\n    'lm',\n    '100.5',\n    '105.522',\n+   '2.0220000000000002',\n-   '2.022',\n    '103.5',\n    '0',\n    '103.5',\n    'Over by 3'\n  ]\n"
+      },
+      {
+        "run": "desktop-1280x800",
+        "id": "orderline-figures-match-the-hand-check",
+        "mustFailUnderThisBreak": true,
+        "error": "receiving table at orderline\n+ actual - expected\n... Skipped lines\n\n  {\n    'PO-9/GLASS-6': [\n      'GLASS-6',\n      'sheet',\n      '4',\n...\n      '105.522',\n+     '2.0220000000000002',\n-     '2.022',\n      '103.5',\n      '0',\n      '103.5',\n      'Over by 3'\n    ]\n"
+      },
+      {
+        "run": "desktop-1280x800",
+        "id": "orderline-removed-figures-match-the-hand-check",
+        "mustFailUnderThisBreak": true,
+        "error": "receiving table at orderline-removed\n+ actual - expected\n... Skipped lines\n\n  {\n    'PO-9/GLASS-6': [\n      'GLASS-6',\n      'sheet',\n      '4',\n...\n      '105.522',\n+     '2.0220000000000002',\n-     '2.022',\n      '103.5',\n      '0',\n      '103.5',\n      'Over by 3'\n    ]\n"
+      },
+      {
+        "run": "desktop-1280x800",
+        "id": "dupline-figures-match-the-hand-check",
+        "mustFailUnderThisBreak": true,
+        "error": "receiving table at dupline\n+ actual - expected\n... Skipped lines\n\n  {\n    'PO-9/GLASS-6': [\n      'GLASS-6',\n      'sheet',\n      '4',\n...\n      '105.522',\n+     '2.0220000000000002',\n-     '2.022',\n      '103.5',\n      '0',\n      '103.5',\n      'Over by 3'\n    ]\n"
+      },
+      {
+        "run": "desktop-1280x800",
+        "id": "dupline-removed-figures-match-the-hand-check",
+        "mustFailUnderThisBreak": true,
+        "error": "receiving table at dupline-removed\n+ actual - expected\n... Skipped lines\n\n  {\n    'PO-9/GLASS-6': [\n      'GLASS-6',\n      'sheet',\n      '4',\n...\n      '105.522',\n+     '2.0220000000000002',\n-     '2.022',\n      '103.5',\n      '0',\n      '103.5',\n      'Over by 3'\n    ]\n"
+      },
+      {
+        "run": "desktop-1280x800",
+        "id": "dupdocket-removed-figures-match-the-hand-check",
+        "mustFailUnderThisBreak": true,
+        "error": "receiving table at dupdocket-removed\n+ actual - expected\n... Skipped lines\n\n  {\n    'PO-9/GLASS-6': [\n      'GLASS-6',\n      'sheet',\n      '4',\n...\n      '105.522',\n+     '2.0220000000000002',\n-     '2.022',\n      '103.5',\n      '0',\n      '103.5',\n      'Over by 3'\n    ]\n"
+      },
+      {
+        "run": "desktop-1280x800",
+        "id": "big-figures-match-the-hand-check",
+        "mustFailUnderThisBreak": true,
+        "error": "receiving table at big\n+ actual - expected\n... Skipped lines\n\n  {\n    'PO-9/GLASS-6': [\n      'GLASS-6',\n      'sheet',\n      '4',\n...\n      '105.522',\n+     '2.0220000000000002',\n-     '2.022',\n      '103.5',\n      '0',\n      '103.5',\n      'Over by 3'\n    ],\n"
+      },
+      {
+        "run": "desktop-1280x800",
+        "id": "big-second-order-does-not-change-po-9",
+        "mustFailUnderThisBreak": true,
+        "error": "PO-9/TIMBER-90\n+ actual - expected\n\n  [\n    'TIMBER-90',\n    'lm',\n    '100.5',\n    '105.522',\n+   '2.0220000000000002',\n-   '2.022',\n    '103.5',\n    '0',\n    '103.5',\n    'Over by 3'\n  ]\n"
+      },
+      {
+        "run": "desktop-1280x800",
+        "id": "big-removed-figures-match-the-hand-check",
+        "mustFailUnderThisBreak": true,
+        "error": "receiving table at big-removed\n+ actual - expected\n... Skipped lines\n\n  {\n    'PO-9/GLASS-6': [\n      'GLASS-6',\n      'sheet',\n      '4',\n...\n      '105.522',\n+     '2.0220000000000002',\n-     '2.022',\n      '103.5',\n      '0',\n      '103.5',\n      'Over by 3'\n    ]\n"
+      },
+      {
+        "run": "desktop-1280x800",
+        "id": "final-reload-figures-match-the-hand-check",
+        "mustFailUnderThisBreak": true,
+        "error": "receiving table at final\n+ actual - expected\n... Skipped lines\n\n  {\n    'PO-9/GLASS-6': [\n      'GLASS-6',\n      'sheet',\n      '4',\n...\n      '105.522',\n+     '2.0220000000000002',\n-     '2.022',\n      '103.5',\n      '0',\n      '103.5',\n      'Over by 3'\n    ]\n"
+      }
+    ],
+    "fatal": [],
+    "screenshots": 4
+  },
+  "completedAt": "2026-11-04T06:43:57.147Z",
+  "mismatches": [
+    {
+      "run": "desktop-1280x800",
+      "id": "d4-both-tables-fit-their-column",
+      "failed": true,
+      "mustFail": false
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "big-limit-quantity-stays-exact-in-thousandths",
+      "failed": false,
+      "mustFail": true
+    }
+  ],
+  "redAsExpected": false,
+  "browserErrorCount": 0
+}

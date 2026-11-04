@@ -1,0 +1,35 @@
+[pass] accepted is delivered minus rejected over several dockets, and the position follows what was ordered (15.2354ms)
+[pass] short and over are shown and a quantity of 0.29 and 1.005 is exact (1.0412ms)
+[pass] an item in another unit, an item not on the order, a repeated line and an early docket are reported (0.6041ms)
+[pass] a docket for an order that is not listed is reported and not counted (0.4075ms)
+[pass] an item ordered twice in different units is reported, not summed (0.4371ms)
+[pass] bad values are refused in plain words naming the row and field (2.2548ms)
+[pass] blank rows are skipped and an older saved draft without delivery fields still opens (0.6973ms)
+[pass] each delivery issue reads as one plain sentence (0.9742ms)
+[pass] P-14: returns, invoices and credit notes are read from the form and reconcile with what was kept (2.5154ms)
+[pass] F-09: a rejected quantity needs a reason; without one it is reported in a sentence (0.4611ms)
+[pass] P-14: bad return and invoice rows are refused in plain words naming the row and field (0.7465ms)
+[pass] P-14: an older draft without returns, invoices or rejection reasons still opens (0.1734ms)
+[pass] P-14: each return, invoice and rejection issue reads as one plain sentence (0.1366ms)
+[pass] accepted is delivered minus rejected, summed over several dockets, and position follows ordered (8.1428ms)
+[pass] short and over are reported as positions with the outstanding quantity (0.5341ms)
+[pass] quantities add exactly in thousandths, not as floats (0.3194ms)
+[pass] a quantity that is inexact in floating point (1.005) is still read as exactly 1005 thousandths (0.3468ms)
+[pass] a unit different from the order is reported and not counted or converted (0.5819ms)
+[pass] unknown order, item not on the order and an item listed twice are reported (0.6444ms)
+[pass] delivery before the order date, duplicate dockets and duplicate orders are reported (0.7375ms)
+[pass] rejecting more than delivered, four decimals, negatives, zero order quantity and extra keys are refused, input unchanged (2.376ms)
+[pass] an item ordered twice in different units is reported and the second line is not added to the first (0.4288ms)
+[pass] P-14: kept is accepted minus returned; invoiced is invoices minus credit notes; each reconciles with what was kept (3.1814ms)
+[pass] P-14: invoicing more than was kept is reported; invoicing less is shown as not yet invoiced (0.5636ms)
+[pass] P-14: returning more than was accepted, a return dated before any delivery and a credit beyond what was invoiced are reported (0.4265ms)
+[pass] P-14: duplicate numbers, unknown orders, items not on the order and other units are reported and not counted (0.6776ms)
+[pass] F-09: a rejection with no reason recorded is reported, and the rejected quantity still counts (0.319ms)
+[info] tests 27
+[info] suites 0
+[info] pass 27
+[info] fail 0
+[info] cancelled 0
+[info] skipped 0
+[info] todo 0
+[info] duration_ms 2575.6065
