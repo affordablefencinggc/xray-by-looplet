@@ -327,6 +327,15 @@ const SCENARIOS = {
       await page.mouse.move(at.x, at.y); await page.mouse.down(); await page.mouse.up(); await page.waitForTimeout(900);
     };
     const sheetText = async () => flat(await t.activeSelect.evaluate((s) => s.options[s.selectedIndex].textContent));
+    // Package copy: the listed capture is a viewport screenshot (shot() with no locator, so it is checked to be a PNG of the viewport's size). The paper (or, for the opened issued revision, the Return to live design button just above it) is scrolled to the top of the clear view first.
+    // The element crop of the paper is kept as an extra file under runs/<viewport>/crops/ and is NOT listed in evidence.screenshots.
+    const capture = async (file, kind, anchor = t.paper) => {
+      await t.paper.evaluate((el) => el.scrollIntoView({ block: "center" })); await page.waitForTimeout(300);
+      mkdirSync(join(packageDir, runsDir, vp.name, "crops"), { recursive: true });
+      await t.paper.screenshot({ path: join(packageDir, runsDir, vp.name, "crops", file) });
+      await scrollClear(page, anchor, "top"); await page.waitForTimeout(300);
+      await shot(page, vp.name, file, kind);
+    };
 
     // 1. R1.
     await setRevision("A");
@@ -365,8 +374,7 @@ const SCENARIOS = {
     await t.place("Detail 2", [100, 130]);
     let b1 = await bubbleInfo("Detail 1"), b2 = await bubbleInfo("Detail 2");
     check("Detail 1's callout names the revision it is pinned to and is not SUPERSEDED while R1 is the current issue; Detail 2's is a plain callout to the live sheet", b1.state === "ok" && b1.texts.some((x) => /Rev A/.test(x)) && !b1.texts.includes("SUPERSEDED") && b2.state === "ok" && !b2.texts.some((x) => /Rev /.test(x)), { b1, b2 });
-    await t.paper.evaluate((el) => el.scrollIntoView({ block: "center" })); await page.waitForTimeout(300);
-    await shot(page, vp.name, "01-callouts-before-r2.png", "A-101's paper with the two callouts before R2 is issued: Detail 1 pinned to Rev A (not SUPERSEDED), Detail 2 to the live S-002", t.paper);
+    await capture("01-callouts-before-r2.png", "A-101's paper with the two callouts before R2 is issued: Detail 1 pinned to Rev A (not SUPERSEDED), Detail 2 to the live S-002");
 
     // 5. R2, and its PDF.
     const pdf = await issueBoth();
@@ -386,8 +394,7 @@ const SCENARIOS = {
     b1 = await bubbleInfo("Detail 1"); b2 = await bubbleInfo("Detail 2");
     check("on the paper Detail 1 is now drawn SUPERSEDED (R1 has been superseded) and Detail 2 is not", b1.state === "superseded" && b1.texts.includes("SUPERSEDED") && b2.state === "ok" && !b2.texts.includes("SUPERSEDED"), { b1, b2 });
     check("the issue history says R1 is SUPERSEDED and R2 is CURRENT", /SUPERSEDED/.test(flat(await card("A").innerText())) && /CURRENT/.test(flat(await card("B").innerText())), { a: flat(await card("A").innerText()).slice(0, 80), b: flat(await card("B").innerText()).slice(0, 80) });
-    await t.paper.evaluate((el) => el.scrollIntoView({ block: "center" })); await page.waitForTimeout(300);
-    await shot(page, vp.name, "02-callouts-after-r2.png", "A-101's paper after R2 is issued: Detail 1 is drawn dashed and says SUPERSEDED, Detail 2 is a plain callout", t.paper);
+    await capture("02-callouts-after-r2.png", "A-101's paper after R2 is issued: Detail 1 is drawn dashed and says SUPERSEDED, Detail 2 is a plain callout");
 
     // 7. A click on Detail 1 opens R1 of S-002, not the live sheet.
     check("before the click the paper shows the live design: Return to live design is not offered and the active sheet is A-101", (await page.getByRole("button", { name: "Return to live design", exact: true }).count()) === 0 && (await sheetText()).startsWith("A-101"), await sheetText());
@@ -397,8 +404,7 @@ const SCENARIOS = {
     const paperText = flat(await t.paper.evaluate((svg) => svg.textContent ?? ""));
     check("a click on Detail 1 opens R1 of S-002, not the live sheet: Return to live design is offered, the historical sheet is S-002, the title block reads S-002 / REV A, and the panel says an issued revision was opened", (await page.getByRole("button", { name: "Return to live design", exact: true }).count()) === 1 && /^S-002/.test(shownSheet) && /S-002 \/ REV A/.test(paperText) && /Opened the referenced issued revision\./.test(await t.statuses()), { shownSheet, title: paperText.match(/S-002 \/ REV [A-Z]/)?.[0], statuses: await t.statuses() });
     check("R1's card says SUPERSEDED while it is the revision being shown", /SUPERSEDED/.test(flat(await card("A").innerText())), flat(await card("A").innerText()).slice(0, 100));
-    await t.paper.evaluate((el) => el.scrollIntoView({ block: "center" })); await page.waitForTimeout(300);
-    await shot(page, vp.name, "03-r1-opened-by-click.png", "after the click on Detail 1: R1 of S-002 is on the paper (S-002 / REV A) with Return to live design offered, not the live sheet", t.paper);
+    await capture("03-r1-opened-by-click.png", "after the click on Detail 1: R1 of S-002 is on the paper (S-002 / REV A) with Return to live design offered, not the live sheet", page.getByRole("button", { name: "Return to live design", exact: true }).first());
 
     // 8. A click on Detail 2 (to the live sheet) opens the live S-002.
     await page.getByRole("button", { name: "Return to live design", exact: true }).first().click(); await page.waitForTimeout(900);
