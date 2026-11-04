@@ -2,6 +2,7 @@ import { z, ZodError } from "zod";
 import { checkRfiRegister } from "./rfiRegister.ts";
 import { AS_BUILT_LABEL, checkAsBuiltMarkup } from "./asBuiltMarkup.ts";
 import { checkSiteSafety } from "./permitsAndObservations.ts";
+import { safetyVisibilityIssues, type SafetyVisibilityIssue } from "./safetyVisibility.ts";
 import { summariseProgressClaims } from "./progressClaims.ts";
 import { checkDailySiteReports } from "./dailySiteReport.ts";
 import { checkOfflinePackage } from "./offlinePackage.ts";
@@ -552,7 +553,7 @@ export type ConstructionSafetyBindingIssue =
   /** Review finding 6: the chosen photo is listed in the project but this device does not hold its verified bytes, so the observation is not closed. */
   | { kind: "observation-photo-unverified"; observationId: string; photoId: string; bytes: ConstructionPhotoBytesProblem };
 export type ConstructionSafetyResult = Omit<ReturnType<typeof checkSiteSafety>, "issues"> & {
-  issues: Array<ReturnType<typeof checkSiteSafety>["issues"][number] | ConstructionSafetyBindingIssue>;
+  issues: Array<ReturnType<typeof checkSiteSafety>["issues"][number] | ConstructionSafetyBindingIssue | SafetyVisibilityIssue>;
   permitDocuments: ConstructionPermitDocument[];
   observationPhotos: Array<{ observationId: string; photoId: string; name: string; sha256: string }>;
 };
@@ -1060,7 +1061,7 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
       if (status === "not-confirmed") safetyIssues.push({ kind: "permit-document-not-confirmed", permitId: permit.permitId, title: found!.title });
       return status === "confirmed";
     });
-    const safetyChecked = checkSiteSafety({
+    const safetyInput = {
       asOf: dateFrom(parsed.safetyAsOf, "Site safety as-of date"),
       permits: coveringPermits,
       work: workRows.map((entry, index) => {
@@ -1098,9 +1099,12 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec
           ...(!closing || notHeld ? {} : { closure: { closedOn: dateFrom(entry.closedOn, `${label} closed date`), closedBy: requiredText(entry.closedBy, `${label} closed by`), evidenceSha256 } }),
         };
       }),
-    });
+    };
+    const safetyChecked = checkSiteSafety(safetyInput);
+    // F-11: every permit entered (covering work or not) and every observation still open is named, not only counted.
+    const visibleIssues = safetyVisibilityIssues({ asOf: safetyInput.asOf, permits, observations: safetyInput.observations });
     // Every permit entered is counted; one that covers no work (its document not confirmed) is still a permit on record.
-    return { ...safetyChecked, permitCount: safetyChecked.permitCount + (permits.length - coveringPermits.length), issues: [...safetyIssues, ...safetyChecked.issues], permitDocuments, observationPhotos };
+    return { ...safetyChecked, permitCount: safetyChecked.permitCount + (permits.length - coveringPermits.length), issues: [...safetyIssues, ...safetyChecked.issues, ...visibleIssues], permitDocuments, observationPhotos };
   };
   const claimItemRows = parsed.claimItems.filter((entry) => !rowIsBlank([entry.itemCode, entry.unit, entry.contractQty, entry.rate, entry.takeoffItemId]));
   const claimRows = parsed.claims.filter((entry) => !rowIsBlank([entry.claimNumber, entry.periodEnd]));
