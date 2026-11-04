@@ -32,14 +32,16 @@ function refuseDisplacedOpenings(q: ArchitectProject, because: string) {
       throw Error(`${because} would put ${o.tag} outside ${w.name}: it needs the wall from ${mm(o.offset - o.width / 2)} to ${mm(o.offset + o.width / 2)} and the wall would be ${mm(length)} long. Move or narrow ${o.tag} first.`);
   }
 }
+/** The parameters a constraint uses, in the order it names them. */
+export const constraintParams = (c: Constraint): string[] => (c.kind === "rectangle" ? [c.widthParam, c.depthParam] : c.kind === "wallLength" ? [c.lengthParam] : [c.distanceParam]);
 /** How many constraints use a parameter. */
 export function parameterUse(p: ArchitectProject, name: string): number {
-  return (p.constraints ?? []).filter((c) => (c.kind === "rectangle" ? [c.widthParam, c.depthParam] : [c.distanceParam]).some((n) => n.toLowerCase() === name.toLowerCase())).length;
+  return (p.constraints ?? []).filter((c) => constraintParams(c).some((n) => n.toLowerCase() === name.toLowerCase())).length;
 }
 /** The constraint that drives a wall, if one does. */
 export const constraintOn = (p: ArchitectProject, wallId: string): Constraint | undefined => (p.constraints ?? []).find((c) => (c.kind === "rectangle" ? c.wallIds.includes(wallId) : c.wallId === wallId));
 /** A constraint in words: "a rectangle room: Width by Depth", "an offset wall: Gap to the left". */
-export const describeConstraint = (c: Constraint) => (c.kind === "rectangle" ? `a rectangle room: ${c.widthParam} by ${c.depthParam}` : `an offset wall: ${c.distanceParam} to the ${c.side}`);
+export const describeConstraint = (c: Constraint) => (c.kind === "rectangle" ? `a rectangle room: ${c.widthParam} by ${c.depthParam}` : c.kind === "wallLength" ? `a wall length: ${c.lengthParam}` : `an offset wall: ${c.distanceParam} to the ${c.side}`);
 
 export function addParameter(p: ArchitectProject, name: string, value: number, makeId: () => string = uuid): ArchitectProject {
   const n = name.trim();
@@ -123,6 +125,22 @@ export function addOffsetWall(p: ArchitectProject, input: OffsetInput, makeId: (
   (q.constraints ??= []).push({ id: constraintId, revision: 1, kind: "offsetWall", levelId: base.levelId, baseWallId: base.id, wallId: wall.id, distanceParam, side: input.side });
   regenerate(q);
   return { project: revise(p, q), wallId: wall.id, constraintId };
+}
+export type WallLengthInput = { wallId: string; lengthName: string; length: number };
+/** A parameter drives the length of an existing wall (the wall's start and direction stay). An existing parameter is used as it stands, so the wall takes its value; a new one starts with the value given. */
+export function addWallLength(p: ArchitectProject, input: WallLengthInput, makeId: () => string = uuid): { project: ArchitectProject; constraintId: string } {
+  const w = p.walls.find((x) => x.id === input.wallId);
+  if (!w) throw Error("Select the wall whose length the parameter is to drive.");
+  const driver = constraintOn(p, w.id);
+  if (driver) throw Error(`${w.name} is already driven by ${describeConstraint(driver)}: remove that constraint first.`);
+  if ((p.constraints ?? []).length >= CONSTRAINT_LIMIT) throw Error(`A design can have at most ${CONSTRAINT_LIMIT} constraints.`);
+  const q = structuredClone(p);
+  const lengthParam = parameterFor(q, input.lengthName, input.length, makeId);
+  const constraintId = makeId();
+  (q.constraints ??= []).push({ id: constraintId, revision: 1, kind: "wallLength", levelId: w.levelId, wallId: w.id, lengthParam });
+  regenerate(q);
+  refuseDisplacedOpenings(q, `Making ${lengthParam} ${mm(parameterNamed(q, lengthParam)!.value)}`);
+  return { project: revise(p, q), constraintId };
 }
 /** Free the walls a constraint drives: they stay where they are, as ordinary walls. */
 export function removeConstraint(p: ArchitectProject, constraintId: string): ArchitectProject {

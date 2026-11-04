@@ -2,10 +2,11 @@ import { z } from "zod";
 import type { Point } from "./model.ts";
 
 /**
- * C-11: named driving dimensions (parameters) and the constraints that let them drive walls. Two cases are constrained, and only these:
+ * C-11: named driving dimensions (parameters) and the constraints that let them drive walls. Three cases are constrained, and only these:
  *  - a rectangle room: four walls whose corners are the origin, the origin moved along +X by the width parameter, along +Y by the depth parameter too, and back (wall 1 runs origin -> +width, wall 2 on to +depth,
  *    wall 3 back to x = origin, wall 4 home);
  *  - an offset wall: a wall that runs parallel to a base wall at the distance a parameter gives, on its left or its right as seen on the plan looking from the base wall's start to its end, with the same ends along it.
+ *  - a wall length: an existing wall whose length is a parameter. Its start and its direction stay as they are (it can be moved or turned); its end is the start moved along that direction by the length.
  * Both fields of a design (parameters, constraints) are optional, with one rule each (validateParameters); a design without them is exactly what it was. A constraint always holds: the stored walls are the regenerated walls, so
  * a driven wall cannot be edited by its ends, only by changing a parameter (or removing the constraint).
  */
@@ -32,6 +33,9 @@ export const constraintSchema = z.discriminatedUnion("kind", [
   z
     .object({ ...base, kind: z.literal("offsetWall"), levelId: id, baseWallId: id, wallId: id, distanceParam: z.string().min(1).max(30), side: z.enum(["left", "right"]) })
     .strict(),
+  z
+    .object({ ...base, kind: z.literal("wallLength"), levelId: id, wallId: id, lengthParam: z.string().min(1).max(30) })
+    .strict(),
 ]);
 export type Constraint = z.infer<typeof constraintSchema>;
 
@@ -53,11 +57,17 @@ export function drivenWalls(p: Host): Map<string, Driven> {
         const [x, y] = c.origin, w = value(c.widthParam), d = value(c.depthParam);
         const corners: Point[] = [[x, y], [x + w, y], [x + w, y + d], [x, y + d]];
         c.wallIds.forEach((wallId, i) => { wall(wallId, "A rectangle room"); out.set(wallId, { a: corners[i]!, b: corners[(i + 1) % 4]!, by: c }); });
+      } else if (c.kind === "wallLength") {
+        // Its own stored start and direction, and the parameter's length: nothing else it depends on.
+        const w = wall(c.wallId, "A wall length"), dx = w.b[0] - w.a[0], dy = w.b[1] - w.a[1], len = Math.hypot(dx, dy);
+        if (len < 1) throw Error(`${w.name} must be at least 1 mm long to be driven by a length: a shorter wall has no direction.`);
+        const d = value(c.lengthParam);
+        out.set(c.wallId, { a: [w.a[0], w.a[1]], b: [w.a[0] + (dx / len) * d, w.a[1] + (dy / len) * d], by: c });
       } else {
         wall(c.wallId, "An offset wall");
         const baseWall = wall(c.baseWallId, "An offset wall");
         // The base wall may itself be driven: it has to be worked out first.
-        if ((p.constraints ?? []).some((o) => o !== c && ((o.kind === "rectangle" && o.wallIds.includes(c.baseWallId)) || (o.kind === "offsetWall" && o.wallId === c.baseWallId))) && !out.has(c.baseWallId)) { next.push(c); continue; }
+        if ((p.constraints ?? []).some((o) => o !== c && ((o.kind === "rectangle" && o.wallIds.includes(c.baseWallId)) || (o.kind !== "rectangle" && o.wallId === c.baseWallId))) && !out.has(c.baseWallId)) { next.push(c); continue; }
         const from = out.get(c.baseWallId) ?? baseWall, dx = from.b[0] - from.a[0], dy = from.b[1] - from.a[1], len = Math.hypot(dx, dy);
         if (len < 1) throw Error("An offset wall needs a base wall of at least 1 mm.");
         const d = value(c.distanceParam), s = c.side === "left" ? 1 : -1, nx = (s * dy) / len, ny = (-s * dx) / len;
@@ -71,7 +81,7 @@ export function drivenWalls(p: Host): Map<string, Driven> {
 }
 
 const near = (a: Point, b: Point) => Math.abs(a[0] - b[0]) < 1e-6 && Math.abs(a[1] - b[1]) < 1e-6;
-const describe = (c: Constraint) => (c.kind === "rectangle" ? `the parameters ${c.widthParam} and ${c.depthParam}` : `the parameter ${c.distanceParam}`);
+const describe = (c: Constraint) => (c.kind === "rectangle" ? `the parameters ${c.widthParam} and ${c.depthParam}` : c.kind === "wallLength" ? `the wall length ${c.lengthParam}` : `the parameter ${c.distanceParam}`);
 
 /** The rules between records: unique parameter names, constraints that refer to what exists, a wall driven once, and every driven wall exactly where its constraint puts it. */
 export function validateParameters(p: Host): void {
@@ -101,12 +111,12 @@ export function validateParameters(p: Host): void {
 /** Take out the constraints that refer to a wall that is going: the other walls they drove become ordinary walls. */
 export function withoutConstraintsOn<T extends { constraints?: Constraint[] }>(q: T, gone: ReadonlySet<string>): T {
   if (!q.constraints) return q;
-  q.constraints = q.constraints.filter((c) => !(c.kind === "rectangle" ? c.wallIds.some((w) => gone.has(w)) : gone.has(c.wallId) || gone.has(c.baseWallId)));
+  q.constraints = q.constraints.filter((c) => !(c.kind === "rectangle" ? c.wallIds.some((w) => gone.has(w)) : c.kind === "offsetWall" ? gone.has(c.wallId) || gone.has(c.baseWallId) : gone.has(c.wallId)));
   if (!q.constraints.length) delete q.constraints;
   return q;
 }
 
-const drivenSentence = (wallName: string, by: Constraint) => `${wallName} is driven by ${describe(by)}: its ends cannot be changed directly. Change the parameter, or remove the constraint to edit the wall freely.`;
+const drivenSentence = (wallName: string, by: Constraint) => `${wallName} is driven by ${describe(by)}: its ${by.kind === "wallLength" ? "length" : "ends"} cannot be changed directly. Change the parameter, or remove the constraint to edit the wall freely.`;
 /**
  * Make a draft of a design consistent with its constraints before it is checked: a driven wall whose ends were typed, moved or turned in the draft is refused (the sentence names the parameters), and a driven wall that only
  * lies where it does because something it depends on changed (its base wall moved, a parameter was set) is put where its constraint says.
