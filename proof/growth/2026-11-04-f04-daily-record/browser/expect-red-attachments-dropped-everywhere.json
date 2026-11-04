@@ -1,0 +1,3437 @@
+{
+  "schema": "xray.field.f04-daily-record/v1",
+  "mode": "expect-red:attachments-dropped-everywhere",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "startedAt": "2026-11-04T07:27:37.234Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "0454f5cbb0bd5d0a86f7d23c6125e6aee5b7ebd5",
+    "branch": "feature/proof-f04-1104",
+    "subject": "docs(countdown): refresh after wave 56 (81 verified) # checkpoint: wave56-countdown",
+    "changes": "",
+    "changesAfterRun": "",
+    "srcDiffAfterRun": ""
+  },
+  "harness": {
+    "file": "browser/f04-daily-record.mjs",
+    "sha256": "2464f3e3091aaaff526a6c47fb84fe58f9cfaaa9c3fd2a00aa1624dfc162acc0",
+    "baselineCopy": "browser/photo-bytes-baseline.mjs (byte-identical to proof/growth/2026-10-29-field-photo-bytes/browser/photo-bytes.mjs)",
+    "baselineSha256": "d08a1b71732b468bb379c4ece69d8eebdc7292989067f18d2afdded8fa6c942a"
+  },
+  "fixture": {
+    "drawing": "Synthetic-site-plan.svg",
+    "photo": {
+      "name": "Synthetic-site-photo.png",
+      "bytes": 70,
+      "sha256": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+      "note": "a 1 x 1 synthetic PNG added through the app's photo file picker"
+    },
+    "typedAttachmentSha256": "396d3484db1ee4880e891ec81c859b5441bebbfda3c3a72773c78be100d60309",
+    "note": "synthetic names and values typed through the screen; the typed fingerprint is the SHA-256 of a fixed synthetic string",
+    "reports": [
+      {
+        "id": "DSR-1",
+        "site": "SITE-A",
+        "date": "2026-10-20",
+        "created": "2026-10-20T17:00:00+10:00",
+        "author": "Foreman",
+        "role": "Site supervisor",
+        "weather": "Light rain",
+        "lost": "1.5"
+      },
+      {
+        "id": "DSR-2",
+        "site": "SITE-B",
+        "date": "2026-10-20",
+        "created": "2026-10-20T16:30:00+10:00",
+        "author": "Leading hand",
+        "role": "Crew leader",
+        "weather": "",
+        "lost": ""
+      }
+    ],
+    "labour": [
+      {
+        "report": "DSR-1",
+        "trade": "Carpenter",
+        "workers": "3",
+        "hours": "7.1"
+      },
+      {
+        "report": "DSR-1",
+        "trade": "Labourer",
+        "workers": "1",
+        "hours": "0.2"
+      }
+    ],
+    "plant": [
+      {
+        "report": "DSR-1",
+        "item": "Excavator",
+        "hours": "0.1"
+      },
+      {
+        "report": "DSR-1",
+        "item": "Roller",
+        "hours": "0.2"
+      }
+    ],
+    "work": [
+      {
+        "report": "DSR-1",
+        "description": "Frame level 1 walls",
+        "location": "Level 1"
+      },
+      {
+        "report": "DSR-2",
+        "description": "Clean up and secure materials",
+        "location": ""
+      }
+    ],
+    "typedAttachment": {
+      "report": "DSR-1",
+      "id": "P1",
+      "file": "P1-wall-frame.jpg",
+      "author": "Foreman",
+      "captured": "2026-10-20T09:30:00+10:00",
+      "sha": "396d3484db1ee4880e891ec81c859b5441bebbfda3c3a72773c78be100d60309"
+    },
+    "storedAttachment": {
+      "report": "DSR-1",
+      "author": "Apprentice",
+      "captured": "2026-10-20T14:50:00+10:00"
+    }
+  },
+  "input": "Playwright locator clicks (trusted mouse events), typing, native select choice, the photo file chooser and the photo's Remove button; installed Chrome, headless, a fresh in-memory browser context per profile; the backup package is a real download.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "photo-stored-in-the-project-with-its-fingerprint",
+          "pass": true,
+          "subjects": [],
+          "source": "readiness",
+          "when": "live",
+          "photo": {
+            "id": "photo-e2467710-aef0-4344-8ee1-e99ae7466ecf",
+            "name": "Synthetic-site-photo.png",
+            "sha256": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0"
+          }
+        },
+        {
+          "id": "empty-worksheet-says-nothing-entered",
+          "pass": true,
+          "subjects": [],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "labour-with-no-report-is-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "refusal",
+          "when": "live"
+        },
+        {
+          "id": "typed-result-lists-both-reports",
+          "pass": true,
+          "subjects": [],
+          "source": "result",
+          "when": "live",
+          "rows": [
+            [
+              "DSR-1",
+              "SITE-A",
+              "2026-10-20",
+              "Foreman",
+              "21.5",
+              "0.3",
+              "1.5",
+              "0"
+            ],
+            [
+              "DSR-2",
+              "SITE-B",
+              "2026-10-20",
+              "Leading hand",
+              "0",
+              "0",
+              "Unknown",
+              "0"
+            ]
+          ]
+        },
+        {
+          "id": "typed-result-names-the-report-authors",
+          "pass": true,
+          "subjects": [
+            "report-author"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "typed-result-labour-hours-exact",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "typed-result-plant-hours-exact",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "typed-result-weather-hours-lost-and-unknown",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "typed-result-work-record-keeps-a-report-from-being-empty",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "typed-result-attachment-counts",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "live",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n-   '2',\n    '0',\n+   '0'\n  ]\n"
+        },
+        {
+          "id": "typed-result-names-the-stored-photo",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "live",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Report DSR-1: stored photo Synthetic-site-photo.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00.'\n- ]\n"
+        },
+        {
+          "id": "typed-result-reports-no-issue",
+          "pass": true,
+          "subjects": [],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "typed-draft-report-identity",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "typed-draft-report-author-and-role",
+          "pass": true,
+          "subjects": [
+            "report-author",
+            "report-role"
+          ],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "typed-draft-weather",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "typed-draft-labour",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "typed-draft-plant",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "typed-draft-work-records",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "typed-draft-attachments",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "stored",
+          "when": "live",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     attachmentId: 'P1',\n-     capturedAt: '2026-10-20T09:30:00+10:00',\n-     fileName: 'P1-wall-frame.jpg',\n-     photoId: '',\n-     reportId: 'DSR-1',\n-     sha256: '396d3484db1ee4880e891ec81c859b5441bebbfda3c3a72773c78be100d60309'\n-   },\n-   {\n-     attachmentId: 'Synthetic-site-photo.png',\n-     capturedAt: '2026-10-20T14:50:00+10:00',\n-     fileName: 'Synthetic-site-photo.png',\n-     photoId: 'photo-e2467710-aef0-4344-8ee1-e99ae7466ecf',\n-     reportId: 'DSR-1',\n-     sha256: '6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0'\n-   }\n- ]\n"
+        },
+        {
+          "id": "typed-draft-attachment-authors",
+          "pass": false,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "stored",
+          "when": "live",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     authorName: 'Foreman'\n-   },\n-   {\n-     authorName: 'Apprentice'\n-   }\n- ]\n"
+        },
+        {
+          "id": "typed-draft-is-marked-calculated",
+          "pass": true,
+          "subjects": [],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "typed-inputs-report-identity",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "typed-inputs-report-author-and-role",
+          "pass": true,
+          "subjects": [
+            "report-author",
+            "report-role"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "typed-inputs-weather",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "typed-inputs-labour",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "typed-inputs-plant",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "typed-inputs-work-records",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "typed-inputs-attachments",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "typed-inputs-attachment-authors",
+          "pass": true,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "weather-not-stated-reads-unknown-not-zero",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "result",
+          "when": "live",
+          "row": [
+            "DSR-1",
+            "SITE-A",
+            "2026-10-20",
+            "Foreman",
+            "21.5",
+            "0.3",
+            "Unknown",
+            "0"
+          ]
+        },
+        {
+          "id": "weather-hours-lost-without-conditions-is-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Report 1 weather: enter the conditions to go with the hours lost, or clear the hours lost."
+        },
+        {
+          "id": "weather-hours-lost-over-24-is-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Report 1 weather hours lost: more than the 24 hours in a day."
+        },
+        {
+          "id": "blank-report-author-is-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "report-author"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Report 1 author: enter the identifier."
+        },
+        {
+          "id": "blank-report-role-is-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "report-role"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Report 1 author role: enter the identifier."
+        },
+        {
+          "id": "blank-typed-attachment-author-is-refused-in-words",
+          "pass": false,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ null\n- 'Attachment 1 author: enter the identifier.'\n"
+        },
+        {
+          "id": "blank-stored-photo-attachment-author-is-refused-in-words",
+          "pass": false,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ null\n- 'Attachment 2 author: enter the identifier.'\n"
+        },
+        {
+          "id": "author-is-whatever-name-is-typed-no-sign-in-check",
+          "pass": true,
+          "subjects": [
+            "report-author"
+          ],
+          "source": "result",
+          "when": "live",
+          "row": [
+            "DSR-1",
+            "SITE-A",
+            "2026-10-20",
+            "Somebody Else",
+            "21.5",
+            "0.3",
+            "1.5",
+            "0"
+          ]
+        },
+        {
+          "id": "labour-hours-with-three-decimals-are-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Labour line 1 hours each: enter at most 2 decimal places."
+        },
+        {
+          "id": "labour-hours-over-24-are-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Labour line 1 hours each: one entry cannot be more than 24 hours."
+        },
+        {
+          "id": "plant-hours-with-three-decimals-are-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Plant line 1 hours: enter at most 2 decimal places."
+        },
+        {
+          "id": "zero-workers-are-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Labour line 1 workers: enter a number greater than zero."
+        },
+        {
+          "id": "a-line-for-an-unlisted-report-is-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Plant line 2 report: DSR-9 is not in the list of reports."
+        },
+        {
+          "id": "report-with-its-work-record-removed-is-reported-empty",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "result",
+          "when": "live",
+          "issues": [
+            "Report DSR-2 has no labour, plant or work records."
+          ]
+        },
+        {
+          "id": "work-record-added-back-the-empty-report-sentence-is-gone",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "typed-attachment-from-another-day-is-reported-in-words",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "live",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   \"Report DSR-1: attachment P1 was captured at 2026-10-19T09:30:00+10:00, which is not on the report's date.\"\n- ]\n"
+        },
+        {
+          "id": "repeated-attachment-id-is-reported-in-words",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "live",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Report DSR-1 lists attachment P1 more than once.'\n- ]\n"
+        },
+        {
+          "id": "repeated-report-id-is-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Report 3: DSR-1 is listed more than once."
+        },
+        {
+          "id": "two-reports-for-one-site-and-date-are-reported-in-words",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "result",
+          "when": "live",
+          "issues": [
+            "Site SITE-A has more than one report for 2026-10-20 (DSR-1, DSR-3)."
+          ]
+        },
+        {
+          "id": "huge-labour-figure-is-added-exactly",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "result",
+          "when": "live",
+          "row": [
+            "DSR-1",
+            "SITE-A",
+            "2026-10-20",
+            "Foreman",
+            "2400000.2",
+            "0.3",
+            "1.5",
+            "0"
+          ]
+        },
+        {
+          "id": "workers-over-the-limit-are-refused-and-no-result-is-shown",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "reports 0 labour 0 workers: Too big: expected number to be <=100000"
+        },
+        {
+          "id": "huge-author-of-2000-characters-is-kept-whole-in-the-result",
+          "pass": true,
+          "subjects": [
+            "report-author"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "after-the-variations-every-input-is-the-fixture-again",
+          "pass": true,
+          "subjects": [
+            "report-identity",
+            "report-author",
+            "report-role",
+            "weather",
+            "labour",
+            "plant",
+            "work",
+            "attachments",
+            "attachment-author"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "after-the-variations-the-result-is-the-fixture-again",
+          "pass": false,
+          "subjects": [
+            "report-author",
+            "labour",
+            "plant",
+            "weather",
+            "work",
+            "attachments"
+          ],
+          "source": "result",
+          "when": "live",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'DSR-1',\n      'SITE-A',\n      '2026-10-20',\n...\n      '1.5',\n+     '0'\n-     '2'\n    ],\n    [\n      'DSR-2',\n      'SITE-B',\n      '2026-10-20',\n"
+        },
+        {
+          "id": "reload-inputs-report-identity",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-inputs-report-author-and-role",
+          "pass": true,
+          "subjects": [
+            "report-author",
+            "report-role"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-inputs-weather",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-inputs-labour",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-inputs-plant",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-inputs-work-records",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-inputs-attachments",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "fields",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     fields: {\n-       'Attachment captured at': '2026-10-20T09:30:00+10:00',\n-       'Attachment file name': 'P1-wall-frame.jpg',\n-       'Attachment fingerprint (SHA-256)': '396d3484db1ee4880e891ec81c859b5441bebbfda3c3a72773c78be100d60309',\n-       'Attachment report': 'DSR-1',\n-       'Attachment stored photo': '',\n-       Attachment: 'P1'\n-     },\n-     legend: 'Attachment 1'\n-   },\n-   {\n-     fields: {\n-       'Attachment captured at': '2026-10-20T14:50:00+10:00',\n-       'Attachment report': 'DSR-1',\n-       'Attachment stored photo': 'photo-e2467710-aef0-4344-8ee1-e99ae7466ecf',\n-       Attachment: 'Synth"
+        },
+        {
+          "id": "reload-inputs-attachment-authors",
+          "pass": false,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "fields",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     'Attachment author': 'Foreman',\n-     legend: 'Attachment 1'\n-   },\n-   {\n-     'Attachment author': 'Apprentice',\n-     legend: 'Attachment 2'\n-   }\n- ]\n"
+        },
+        {
+          "id": "reload-draft-report-identity",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-draft-report-author-and-role",
+          "pass": true,
+          "subjects": [
+            "report-author",
+            "report-role"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-draft-weather",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-draft-labour",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-draft-plant",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-draft-work-records",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-draft-attachments",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "stored",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     attachmentId: 'P1',\n-     capturedAt: '2026-10-20T09:30:00+10:00',\n-     fileName: 'P1-wall-frame.jpg',\n-     photoId: '',\n-     reportId: 'DSR-1',\n-     sha256: '396d3484db1ee4880e891ec81c859b5441bebbfda3c3a72773c78be100d60309'\n-   },\n-   {\n-     attachmentId: 'Synthetic-site-photo.png',\n-     capturedAt: '2026-10-20T14:50:00+10:00',\n-     fileName: 'Synthetic-site-photo.png',\n-     photoId: 'photo-e2467710-aef0-4344-8ee1-e99ae7466ecf',\n-     reportId: 'DSR-1',\n-     sha256: '6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0'\n-   }\n- ]\n"
+        },
+        {
+          "id": "reload-draft-attachment-authors",
+          "pass": false,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "stored",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     authorName: 'Foreman'\n-   },\n-   {\n-     authorName: 'Apprentice'\n-   }\n- ]\n"
+        },
+        {
+          "id": "reload-stored-draft-unchanged",
+          "pass": true,
+          "subjects": [],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-result-lists-both-reports",
+          "pass": true,
+          "subjects": [],
+          "source": "result",
+          "when": "loaded",
+          "rows": [
+            [
+              "DSR-1",
+              "SITE-A",
+              "2026-10-20",
+              "Foreman",
+              "21.5",
+              "0.3",
+              "1.5",
+              "0"
+            ],
+            [
+              "DSR-2",
+              "SITE-B",
+              "2026-10-20",
+              "Leading hand",
+              "0",
+              "0",
+              "Unknown",
+              "0"
+            ]
+          ]
+        },
+        {
+          "id": "reload-result-names-the-report-authors",
+          "pass": true,
+          "subjects": [
+            "report-author"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-result-labour-hours-exact",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-result-plant-hours-exact",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-result-weather-hours-lost-and-unknown",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-result-work-record-keeps-a-report-from-being-empty",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-result-attachment-counts",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n-   '2',\n    '0',\n+   '0'\n  ]\n"
+        },
+        {
+          "id": "reload-result-names-the-stored-photo",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Report DSR-1: stored photo Synthetic-site-photo.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00.'\n- ]\n"
+        },
+        {
+          "id": "reload-result-reports-no-issue",
+          "pass": true,
+          "subjects": [],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "package-file-holds-the-construction-draft-as-stored",
+          "pass": true,
+          "subjects": [],
+          "source": "package",
+          "when": "loaded"
+        },
+        {
+          "id": "package-draft-report-identity",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "package-draft-report-author-and-role",
+          "pass": true,
+          "subjects": [
+            "report-author",
+            "report-role"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "package-draft-weather",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "package-draft-labour",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "package-draft-plant",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "package-draft-work-records",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "package-draft-attachments",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "stored",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     attachmentId: 'P1',\n-     capturedAt: '2026-10-20T09:30:00+10:00',\n-     fileName: 'P1-wall-frame.jpg',\n-     photoId: '',\n-     reportId: 'DSR-1',\n-     sha256: '396d3484db1ee4880e891ec81c859b5441bebbfda3c3a72773c78be100d60309'\n-   },\n-   {\n-     attachmentId: 'Synthetic-site-photo.png',\n-     capturedAt: '2026-10-20T14:50:00+10:00',\n-     fileName: 'Synthetic-site-photo.png',\n-     photoId: 'photo-e2467710-aef0-4344-8ee1-e99ae7466ecf',\n-     reportId: 'DSR-1',\n-     sha256: '6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0'\n-   }\n- ]\n"
+        },
+        {
+          "id": "package-draft-attachment-authors",
+          "pass": false,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "stored",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     authorName: 'Foreman'\n-   },\n-   {\n-     authorName: 'Apprentice'\n-   }\n- ]\n"
+        },
+        {
+          "id": "package-file-carries-the-stored-photo-bytes",
+          "pass": true,
+          "subjects": [],
+          "source": "readiness",
+          "when": "loaded",
+          "asset": {
+            "id": "photo-e2467710-aef0-4344-8ee1-e99ae7466ecf",
+            "name": "Synthetic-site-photo.png",
+            "sha256": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+            "bytes": 70
+          }
+        },
+        {
+          "id": "huge-work-description-of-2000-characters-is-kept",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "work-description-of-2001-characters-is-refused-and-the-worksheet-locks",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "[ { \"origin\": \"string\", \"code\": \"too_big\", \"maximum\": 2000, \"inclusive\": true, \"path\": [ \"dsrWork\", 1, \"description\" ], \"message\": \"Too big: expected string to have <=2000 characters\" } ] Download unsaved inputs"
+        },
+        {
+          "id": "after-the-refusal-and-a-reload-the-last-good-draft-persists",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "package-review-names-industry-drafts",
+          "pass": true,
+          "subjects": [],
+          "source": "package",
+          "when": "loaded",
+          "contents": [
+            "Job, document workspaces, measurements and evidence",
+            "BOM and review state",
+            "Component inventory",
+            "Industry drafts"
+          ]
+        },
+        {
+          "id": "restore-1-same-project-id-as-the-sender",
+          "pass": true,
+          "subjects": [],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-stored-draft-equals-the-package-draft",
+          "pass": true,
+          "subjects": [],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-stored-photo-bytes-are-held-and-verified-on-this-device",
+          "pass": true,
+          "subjects": [],
+          "source": "readiness",
+          "when": "loaded",
+          "photoState": "ready"
+        },
+        {
+          "id": "restore-1-inputs-report-identity",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-inputs-report-author-and-role",
+          "pass": true,
+          "subjects": [
+            "report-author",
+            "report-role"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-inputs-weather",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-inputs-labour",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-inputs-plant",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-inputs-work-records",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-inputs-attachments",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "fields",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     fields: {\n-       'Attachment captured at': '2026-10-20T09:30:00+10:00',\n-       'Attachment file name': 'P1-wall-frame.jpg',\n-       'Attachment fingerprint (SHA-256)': '396d3484db1ee4880e891ec81c859b5441bebbfda3c3a72773c78be100d60309',\n-       'Attachment report': 'DSR-1',\n-       'Attachment stored photo': '',\n-       Attachment: 'P1'\n-     },\n-     legend: 'Attachment 1'\n-   },\n-   {\n-     fields: {\n-       'Attachment captured at': '2026-10-20T14:50:00+10:00',\n-       'Attachment report': 'DSR-1',\n-       'Attachment stored photo': 'photo-e2467710-aef0-4344-8ee1-e99ae7466ecf',\n-       Attachment: 'Synth"
+        },
+        {
+          "id": "restore-1-inputs-attachment-authors",
+          "pass": false,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "fields",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     'Attachment author': 'Foreman',\n-     legend: 'Attachment 1'\n-   },\n-   {\n-     'Attachment author': 'Apprentice',\n-     legend: 'Attachment 2'\n-   }\n- ]\n"
+        },
+        {
+          "id": "restore-1-draft-report-identity",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-draft-report-author-and-role",
+          "pass": true,
+          "subjects": [
+            "report-author",
+            "report-role"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-draft-weather",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-draft-labour",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-draft-plant",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-draft-work-records",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-draft-attachments",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "stored",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     attachmentId: 'P1',\n-     capturedAt: '2026-10-20T09:30:00+10:00',\n-     fileName: 'P1-wall-frame.jpg',\n-     photoId: '',\n-     reportId: 'DSR-1',\n-     sha256: '396d3484db1ee4880e891ec81c859b5441bebbfda3c3a72773c78be100d60309'\n-   },\n-   {\n-     attachmentId: 'Synthetic-site-photo.png',\n-     capturedAt: '2026-10-20T14:50:00+10:00',\n-     fileName: 'Synthetic-site-photo.png',\n-     photoId: 'photo-e2467710-aef0-4344-8ee1-e99ae7466ecf',\n-     reportId: 'DSR-1',\n-     sha256: '6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0'\n-   }\n- ]\n"
+        },
+        {
+          "id": "restore-1-draft-attachment-authors",
+          "pass": false,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "stored",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     authorName: 'Foreman'\n-   },\n-   {\n-     authorName: 'Apprentice'\n-   }\n- ]\n"
+        },
+        {
+          "id": "restore-1-result-lists-both-reports",
+          "pass": true,
+          "subjects": [],
+          "source": "result",
+          "when": "loaded",
+          "rows": [
+            [
+              "DSR-1",
+              "SITE-A",
+              "2026-10-20",
+              "Foreman",
+              "21.5",
+              "0.3",
+              "1.5",
+              "0"
+            ],
+            [
+              "DSR-2",
+              "SITE-B",
+              "2026-10-20",
+              "Leading hand",
+              "0",
+              "0",
+              "Unknown",
+              "0"
+            ]
+          ]
+        },
+        {
+          "id": "restore-1-result-names-the-report-authors",
+          "pass": true,
+          "subjects": [
+            "report-author"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-result-labour-hours-exact",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-result-plant-hours-exact",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-result-weather-hours-lost-and-unknown",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-result-work-record-keeps-a-report-from-being-empty",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-result-attachment-counts",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n-   '2',\n    '0',\n+   '0'\n  ]\n"
+        },
+        {
+          "id": "restore-1-result-names-the-stored-photo",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Report DSR-1: stored photo Synthetic-site-photo.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00.'\n- ]\n"
+        },
+        {
+          "id": "restore-1-result-reports-no-issue",
+          "pass": true,
+          "subjects": [],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-2-everything-is-the-same-as-the-first-restore",
+          "pass": false,
+          "subjects": [
+            "report-identity",
+            "report-author",
+            "report-role",
+            "weather",
+            "labour",
+            "plant",
+            "work",
+            "attachments",
+            "attachment-author"
+          ],
+          "source": "fields",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    {\n      fields: {\n        'Report author role': 'Site supervisor',\n        'Report author': 'Foreman',\n...\n    },\n-   {\n-     fields: {\n-       'Attachment author': 'Foreman',\n-       'Attachment captured at': '2026-10-20T09:30:00+10:00',\n-       'Attachment file name': 'P1-wall-frame.jpg',\n-       'Attachment fingerprint (SHA-256)': '396d3484db1ee4880e891ec81c859b5441bebbfda3c3a72773c78be100d60309',\n-       'Attachment report': 'DSR-1',\n-       'Attachment stored photo': '',\n-       Attachment: 'P1'\n-     },\n-     legend: 'Attachment 1'\n-   },\n-   {\n-     fields: {\n-       'Attachment author': 'Apprent"
+        },
+        {
+          "id": "restore-2-result-is-the-same",
+          "pass": false,
+          "subjects": [
+            "report-author",
+            "labour",
+            "plant",
+            "weather",
+            "work",
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'DSR-1',\n      'SITE-A',\n      '2026-10-20',\n...\n      '1.5',\n+     '0'\n-     '2'\n    ],\n    [\n      'DSR-2',\n      'SITE-B',\n      '2026-10-20',\n"
+        },
+        {
+          "id": "import-twice-no-doubled-reports-or-attachments",
+          "pass": false,
+          "subjects": [
+            "report-identity",
+            "attachments"
+          ],
+          "source": "fields",
+          "when": "loaded",
+          "error": "Expected values to be strictly equal:\n\n0 !== 2\n"
+        },
+        {
+          "id": "recipient-library-keeps-own-project",
+          "pass": true,
+          "subjects": [],
+          "source": "readiness",
+          "when": "loaded"
+        },
+        {
+          "id": "restored-then-removed-photo-removed-typed-attachment-still-counts",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n-   '1',\n    '0',\n+   '0'\n  ]\n"
+        },
+        {
+          "id": "restored-then-removed-photo-removed-is-said-and-not-counted",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   \"Report DSR-1's attachment Synthetic-site-photo.png is no longer in the project, so it is not counted as an attachment.\"\n- ]\n"
+        },
+        {
+          "id": "restored-then-removed-typed-attachment-is-still-in-the-draft",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "stored",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'P1',\n-   'Synthetic-site-photo.png'\n- ]\n"
+        },
+        {
+          "id": "restored-then-removed-after-reload-photo-removed-typed-attachment-still-counts",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n-   '1',\n    '0',\n+   '0'\n  ]\n"
+        },
+        {
+          "id": "restored-then-removed-after-reload-photo-removed-is-said-and-not-counted",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   \"Report DSR-1's attachment Synthetic-site-photo.png is no longer in the project, so it is not counted as an attachment.\"\n- ]\n"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-expect-red-attachments-dropped-everywhere/desktop-1280x800/05-result.png",
+          "label": "Result: DSR-1 and DSR-2 with author, labour 21.5, plant 0.3, weather hours lost 1.5 and Unknown, attachments 2 and 0, the stored photo line and no issue",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 142549,
+          "sha256": "4fbb8ef50eddd890cb213c7b280e4b6d07f734e5c3a5b0ef7cdbd9dffe5c993c"
+        },
+        {
+          "file": "runs-expect-red-attachments-dropped-everywhere/desktop-1280x800/07-after-reload-result.png",
+          "label": "After a reload: the same result table, the stored photo line and no issue",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 142600,
+          "sha256": "b597397e0db9a93831bcf930e3143f14341ef84cbaf46cff8b98a4b15a43ee8a"
+        },
+        {
+          "file": "runs-expect-red-attachments-dropped-everywhere/desktop-1280x800/15-restored-result.png",
+          "label": "restore-1: the result as restored from the package",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 142600,
+          "sha256": "b597397e0db9a93831bcf930e3143f14341ef84cbaf46cff8b98a4b15a43ee8a"
+        }
+      ],
+      "found": {
+        "photo": {
+          "id": "photo-e2467710-aef0-4344-8ee1-e99ae7466ecf",
+          "name": "Synthetic-site-photo.png",
+          "sha256": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0"
+        },
+        "resultAtTyping": {
+          "rows": [
+            [
+              "DSR-1",
+              "SITE-A",
+              "2026-10-20",
+              "Foreman",
+              "21.5",
+              "0.3",
+              "1.5",
+              "0"
+            ],
+            [
+              "DSR-2",
+              "SITE-B",
+              "2026-10-20",
+              "Leading hand",
+              "0",
+              "0",
+              "Unknown",
+              "0"
+            ]
+          ],
+          "photos": [],
+          "issues": [],
+          "noIssues": true
+        },
+        "projectId": "job-acc54d0e-77c7-4bbf-a54b-53725c835141",
+        "workersOverLimit": {
+          "present": false,
+          "error": "reports 0 labour 0 workers: Too big: expected number to be <=100000"
+        },
+        "package": {
+          "file": "F-04 daily record package.xray-backup.json",
+          "bytes": 6557,
+          "sha256": "21805c88797455d40dfa1ebb87d2a34540883898d02310f36fbd54d65939d327"
+        },
+        "overLimitRefusal": "[ { \"origin\": \"string\", \"code\": \"too_big\", \"maximum\": 2000, \"inclusive\": true, \"path\": [ \"dsrWork\", 1, \"description\" ], \"message\": \"Too big: expected string to have <=2000 characters\" } ] Download unsaved inputs",
+        "recipientOwnProjectBeforeRestore": "job-15a0f23e-7d5d-4c71-a176-2d7c326a7934",
+        "contents-first": [
+          "Job, document workspaces, measurements and evidence",
+          "BOM and review state",
+          "Component inventory",
+          "Industry drafts"
+        ],
+        "contents-second": [
+          "Job, document workspaces, measurements and evidence",
+          "BOM and review state",
+          "Component inventory",
+          "Industry drafts"
+        ]
+      },
+      "fatal": null
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "photo-stored-in-the-project-with-its-fingerprint",
+          "pass": true,
+          "subjects": [],
+          "source": "readiness",
+          "when": "live",
+          "photo": {
+            "id": "photo-9d577d2b-626d-4cb6-aebe-5d96ce9a0fee",
+            "name": "Synthetic-site-photo.png",
+            "sha256": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0"
+          }
+        },
+        {
+          "id": "empty-worksheet-says-nothing-entered",
+          "pass": true,
+          "subjects": [],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "labour-with-no-report-is-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "refusal",
+          "when": "live"
+        },
+        {
+          "id": "typed-result-lists-both-reports",
+          "pass": true,
+          "subjects": [],
+          "source": "result",
+          "when": "live",
+          "rows": [
+            [
+              "DSR-1",
+              "SITE-A",
+              "2026-10-20",
+              "Foreman",
+              "21.5",
+              "0.3",
+              "1.5",
+              "0"
+            ],
+            [
+              "DSR-2",
+              "SITE-B",
+              "2026-10-20",
+              "Leading hand",
+              "0",
+              "0",
+              "Unknown",
+              "0"
+            ]
+          ]
+        },
+        {
+          "id": "typed-result-names-the-report-authors",
+          "pass": true,
+          "subjects": [
+            "report-author"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "typed-result-labour-hours-exact",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "typed-result-plant-hours-exact",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "typed-result-weather-hours-lost-and-unknown",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "typed-result-work-record-keeps-a-report-from-being-empty",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "typed-result-attachment-counts",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "live",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n-   '2',\n    '0',\n+   '0'\n  ]\n"
+        },
+        {
+          "id": "typed-result-names-the-stored-photo",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "live",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Report DSR-1: stored photo Synthetic-site-photo.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00.'\n- ]\n"
+        },
+        {
+          "id": "typed-result-reports-no-issue",
+          "pass": true,
+          "subjects": [],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "typed-draft-report-identity",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "typed-draft-report-author-and-role",
+          "pass": true,
+          "subjects": [
+            "report-author",
+            "report-role"
+          ],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "typed-draft-weather",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "typed-draft-labour",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "typed-draft-plant",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "typed-draft-work-records",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "typed-draft-attachments",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "stored",
+          "when": "live",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     attachmentId: 'P1',\n-     capturedAt: '2026-10-20T09:30:00+10:00',\n-     fileName: 'P1-wall-frame.jpg',\n-     photoId: '',\n-     reportId: 'DSR-1',\n-     sha256: '396d3484db1ee4880e891ec81c859b5441bebbfda3c3a72773c78be100d60309'\n-   },\n-   {\n-     attachmentId: 'Synthetic-site-photo.png',\n-     capturedAt: '2026-10-20T14:50:00+10:00',\n-     fileName: 'Synthetic-site-photo.png',\n-     photoId: 'photo-9d577d2b-626d-4cb6-aebe-5d96ce9a0fee',\n-     reportId: 'DSR-1',\n-     sha256: '6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0'\n-   }\n- ]\n"
+        },
+        {
+          "id": "typed-draft-attachment-authors",
+          "pass": false,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "stored",
+          "when": "live",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     authorName: 'Foreman'\n-   },\n-   {\n-     authorName: 'Apprentice'\n-   }\n- ]\n"
+        },
+        {
+          "id": "typed-draft-is-marked-calculated",
+          "pass": true,
+          "subjects": [],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "typed-inputs-report-identity",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "typed-inputs-report-author-and-role",
+          "pass": true,
+          "subjects": [
+            "report-author",
+            "report-role"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "typed-inputs-weather",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "typed-inputs-labour",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "typed-inputs-plant",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "typed-inputs-work-records",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "typed-inputs-attachments",
+          "pass": true,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "typed-inputs-attachment-authors",
+          "pass": true,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "weather-not-stated-reads-unknown-not-zero",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "result",
+          "when": "live",
+          "row": [
+            "DSR-1",
+            "SITE-A",
+            "2026-10-20",
+            "Foreman",
+            "21.5",
+            "0.3",
+            "Unknown",
+            "0"
+          ]
+        },
+        {
+          "id": "weather-hours-lost-without-conditions-is-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Report 1 weather: enter the conditions to go with the hours lost, or clear the hours lost."
+        },
+        {
+          "id": "weather-hours-lost-over-24-is-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Report 1 weather hours lost: more than the 24 hours in a day."
+        },
+        {
+          "id": "blank-report-author-is-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "report-author"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Report 1 author: enter the identifier."
+        },
+        {
+          "id": "blank-report-role-is-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "report-role"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Report 1 author role: enter the identifier."
+        },
+        {
+          "id": "blank-typed-attachment-author-is-refused-in-words",
+          "pass": false,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ null\n- 'Attachment 1 author: enter the identifier.'\n"
+        },
+        {
+          "id": "blank-stored-photo-attachment-author-is-refused-in-words",
+          "pass": false,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ null\n- 'Attachment 2 author: enter the identifier.'\n"
+        },
+        {
+          "id": "author-is-whatever-name-is-typed-no-sign-in-check",
+          "pass": true,
+          "subjects": [
+            "report-author"
+          ],
+          "source": "result",
+          "when": "live",
+          "row": [
+            "DSR-1",
+            "SITE-A",
+            "2026-10-20",
+            "Somebody Else",
+            "21.5",
+            "0.3",
+            "1.5",
+            "0"
+          ]
+        },
+        {
+          "id": "labour-hours-with-three-decimals-are-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Labour line 1 hours each: enter at most 2 decimal places."
+        },
+        {
+          "id": "labour-hours-over-24-are-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Labour line 1 hours each: one entry cannot be more than 24 hours."
+        },
+        {
+          "id": "plant-hours-with-three-decimals-are-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Plant line 1 hours: enter at most 2 decimal places."
+        },
+        {
+          "id": "zero-workers-are-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Labour line 1 workers: enter a number greater than zero."
+        },
+        {
+          "id": "a-line-for-an-unlisted-report-is-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Plant line 2 report: DSR-9 is not in the list of reports."
+        },
+        {
+          "id": "report-with-its-work-record-removed-is-reported-empty",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "result",
+          "when": "live",
+          "issues": [
+            "Report DSR-2 has no labour, plant or work records."
+          ]
+        },
+        {
+          "id": "work-record-added-back-the-empty-report-sentence-is-gone",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "typed-attachment-from-another-day-is-reported-in-words",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "live",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   \"Report DSR-1: attachment P1 was captured at 2026-10-19T09:30:00+10:00, which is not on the report's date.\"\n- ]\n"
+        },
+        {
+          "id": "repeated-attachment-id-is-reported-in-words",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "live",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Report DSR-1 lists attachment P1 more than once.'\n- ]\n"
+        },
+        {
+          "id": "repeated-report-id-is-refused-in-words",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "Report 3: DSR-1 is listed more than once."
+        },
+        {
+          "id": "two-reports-for-one-site-and-date-are-reported-in-words",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "result",
+          "when": "live",
+          "issues": [
+            "Site SITE-A has more than one report for 2026-10-20 (DSR-1, DSR-3)."
+          ]
+        },
+        {
+          "id": "huge-labour-figure-is-added-exactly",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "result",
+          "when": "live",
+          "row": [
+            "DSR-1",
+            "SITE-A",
+            "2026-10-20",
+            "Foreman",
+            "2400000.2",
+            "0.3",
+            "1.5",
+            "0"
+          ]
+        },
+        {
+          "id": "workers-over-the-limit-are-refused-and-no-result-is-shown",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "reports 0 labour 0 workers: Too big: expected number to be <=100000"
+        },
+        {
+          "id": "huge-author-of-2000-characters-is-kept-whole-in-the-result",
+          "pass": true,
+          "subjects": [
+            "report-author"
+          ],
+          "source": "result",
+          "when": "live"
+        },
+        {
+          "id": "after-the-variations-every-input-is-the-fixture-again",
+          "pass": true,
+          "subjects": [
+            "report-identity",
+            "report-author",
+            "report-role",
+            "weather",
+            "labour",
+            "plant",
+            "work",
+            "attachments",
+            "attachment-author"
+          ],
+          "source": "fields",
+          "when": "live"
+        },
+        {
+          "id": "after-the-variations-the-result-is-the-fixture-again",
+          "pass": false,
+          "subjects": [
+            "report-author",
+            "labour",
+            "plant",
+            "weather",
+            "work",
+            "attachments"
+          ],
+          "source": "result",
+          "when": "live",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'DSR-1',\n      'SITE-A',\n      '2026-10-20',\n...\n      '1.5',\n+     '0'\n-     '2'\n    ],\n    [\n      'DSR-2',\n      'SITE-B',\n      '2026-10-20',\n"
+        },
+        {
+          "id": "reload-inputs-report-identity",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-inputs-report-author-and-role",
+          "pass": true,
+          "subjects": [
+            "report-author",
+            "report-role"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-inputs-weather",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-inputs-labour",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-inputs-plant",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-inputs-work-records",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-inputs-attachments",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "fields",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     fields: {\n-       'Attachment captured at': '2026-10-20T09:30:00+10:00',\n-       'Attachment file name': 'P1-wall-frame.jpg',\n-       'Attachment fingerprint (SHA-256)': '396d3484db1ee4880e891ec81c859b5441bebbfda3c3a72773c78be100d60309',\n-       'Attachment report': 'DSR-1',\n-       'Attachment stored photo': '',\n-       Attachment: 'P1'\n-     },\n-     legend: 'Attachment 1'\n-   },\n-   {\n-     fields: {\n-       'Attachment captured at': '2026-10-20T14:50:00+10:00',\n-       'Attachment report': 'DSR-1',\n-       'Attachment stored photo': 'photo-9d577d2b-626d-4cb6-aebe-5d96ce9a0fee',\n-       Attachment: 'Synth"
+        },
+        {
+          "id": "reload-inputs-attachment-authors",
+          "pass": false,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "fields",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     'Attachment author': 'Foreman',\n-     legend: 'Attachment 1'\n-   },\n-   {\n-     'Attachment author': 'Apprentice',\n-     legend: 'Attachment 2'\n-   }\n- ]\n"
+        },
+        {
+          "id": "reload-draft-report-identity",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-draft-report-author-and-role",
+          "pass": true,
+          "subjects": [
+            "report-author",
+            "report-role"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-draft-weather",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-draft-labour",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-draft-plant",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-draft-work-records",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-draft-attachments",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "stored",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     attachmentId: 'P1',\n-     capturedAt: '2026-10-20T09:30:00+10:00',\n-     fileName: 'P1-wall-frame.jpg',\n-     photoId: '',\n-     reportId: 'DSR-1',\n-     sha256: '396d3484db1ee4880e891ec81c859b5441bebbfda3c3a72773c78be100d60309'\n-   },\n-   {\n-     attachmentId: 'Synthetic-site-photo.png',\n-     capturedAt: '2026-10-20T14:50:00+10:00',\n-     fileName: 'Synthetic-site-photo.png',\n-     photoId: 'photo-9d577d2b-626d-4cb6-aebe-5d96ce9a0fee',\n-     reportId: 'DSR-1',\n-     sha256: '6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0'\n-   }\n- ]\n"
+        },
+        {
+          "id": "reload-draft-attachment-authors",
+          "pass": false,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "stored",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     authorName: 'Foreman'\n-   },\n-   {\n-     authorName: 'Apprentice'\n-   }\n- ]\n"
+        },
+        {
+          "id": "reload-stored-draft-unchanged",
+          "pass": true,
+          "subjects": [],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-result-lists-both-reports",
+          "pass": true,
+          "subjects": [],
+          "source": "result",
+          "when": "loaded",
+          "rows": [
+            [
+              "DSR-1",
+              "SITE-A",
+              "2026-10-20",
+              "Foreman",
+              "21.5",
+              "0.3",
+              "1.5",
+              "0"
+            ],
+            [
+              "DSR-2",
+              "SITE-B",
+              "2026-10-20",
+              "Leading hand",
+              "0",
+              "0",
+              "Unknown",
+              "0"
+            ]
+          ]
+        },
+        {
+          "id": "reload-result-names-the-report-authors",
+          "pass": true,
+          "subjects": [
+            "report-author"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-result-labour-hours-exact",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-result-plant-hours-exact",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-result-weather-hours-lost-and-unknown",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-result-work-record-keeps-a-report-from-being-empty",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "reload-result-attachment-counts",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n-   '2',\n    '0',\n+   '0'\n  ]\n"
+        },
+        {
+          "id": "reload-result-names-the-stored-photo",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Report DSR-1: stored photo Synthetic-site-photo.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00.'\n- ]\n"
+        },
+        {
+          "id": "reload-result-reports-no-issue",
+          "pass": true,
+          "subjects": [],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "package-file-holds-the-construction-draft-as-stored",
+          "pass": true,
+          "subjects": [],
+          "source": "package",
+          "when": "loaded"
+        },
+        {
+          "id": "package-draft-report-identity",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "package-draft-report-author-and-role",
+          "pass": true,
+          "subjects": [
+            "report-author",
+            "report-role"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "package-draft-weather",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "package-draft-labour",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "package-draft-plant",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "package-draft-work-records",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "package-draft-attachments",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "stored",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     attachmentId: 'P1',\n-     capturedAt: '2026-10-20T09:30:00+10:00',\n-     fileName: 'P1-wall-frame.jpg',\n-     photoId: '',\n-     reportId: 'DSR-1',\n-     sha256: '396d3484db1ee4880e891ec81c859b5441bebbfda3c3a72773c78be100d60309'\n-   },\n-   {\n-     attachmentId: 'Synthetic-site-photo.png',\n-     capturedAt: '2026-10-20T14:50:00+10:00',\n-     fileName: 'Synthetic-site-photo.png',\n-     photoId: 'photo-9d577d2b-626d-4cb6-aebe-5d96ce9a0fee',\n-     reportId: 'DSR-1',\n-     sha256: '6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0'\n-   }\n- ]\n"
+        },
+        {
+          "id": "package-draft-attachment-authors",
+          "pass": false,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "stored",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     authorName: 'Foreman'\n-   },\n-   {\n-     authorName: 'Apprentice'\n-   }\n- ]\n"
+        },
+        {
+          "id": "package-file-carries-the-stored-photo-bytes",
+          "pass": true,
+          "subjects": [],
+          "source": "readiness",
+          "when": "loaded",
+          "asset": {
+            "id": "photo-9d577d2b-626d-4cb6-aebe-5d96ce9a0fee",
+            "name": "Synthetic-site-photo.png",
+            "sha256": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+            "bytes": 70
+          }
+        },
+        {
+          "id": "huge-work-description-of-2000-characters-is-kept",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "stored",
+          "when": "live"
+        },
+        {
+          "id": "work-description-of-2001-characters-is-refused-and-the-worksheet-locks",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "refusal",
+          "when": "live",
+          "message": "[ { \"origin\": \"string\", \"code\": \"too_big\", \"maximum\": 2000, \"inclusive\": true, \"path\": [ \"dsrWork\", 1, \"description\" ], \"message\": \"Too big: expected string to have <=2000 characters\" } ] Download unsaved inputs"
+        },
+        {
+          "id": "after-the-refusal-and-a-reload-the-last-good-draft-persists",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "package-review-names-industry-drafts",
+          "pass": true,
+          "subjects": [],
+          "source": "package",
+          "when": "loaded",
+          "contents": [
+            "Job, document workspaces, measurements and evidence",
+            "BOM and review state",
+            "Component inventory",
+            "Industry drafts"
+          ]
+        },
+        {
+          "id": "restore-1-same-project-id-as-the-sender",
+          "pass": true,
+          "subjects": [],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-stored-draft-equals-the-package-draft",
+          "pass": true,
+          "subjects": [],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-stored-photo-bytes-are-held-and-verified-on-this-device",
+          "pass": true,
+          "subjects": [],
+          "source": "readiness",
+          "when": "loaded",
+          "photoState": "ready"
+        },
+        {
+          "id": "restore-1-inputs-report-identity",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-inputs-report-author-and-role",
+          "pass": true,
+          "subjects": [
+            "report-author",
+            "report-role"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-inputs-weather",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-inputs-labour",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-inputs-plant",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-inputs-work-records",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "fields",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-inputs-attachments",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "fields",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     fields: {\n-       'Attachment captured at': '2026-10-20T09:30:00+10:00',\n-       'Attachment file name': 'P1-wall-frame.jpg',\n-       'Attachment fingerprint (SHA-256)': '396d3484db1ee4880e891ec81c859b5441bebbfda3c3a72773c78be100d60309',\n-       'Attachment report': 'DSR-1',\n-       'Attachment stored photo': '',\n-       Attachment: 'P1'\n-     },\n-     legend: 'Attachment 1'\n-   },\n-   {\n-     fields: {\n-       'Attachment captured at': '2026-10-20T14:50:00+10:00',\n-       'Attachment report': 'DSR-1',\n-       'Attachment stored photo': 'photo-9d577d2b-626d-4cb6-aebe-5d96ce9a0fee',\n-       Attachment: 'Synth"
+        },
+        {
+          "id": "restore-1-inputs-attachment-authors",
+          "pass": false,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "fields",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     'Attachment author': 'Foreman',\n-     legend: 'Attachment 1'\n-   },\n-   {\n-     'Attachment author': 'Apprentice',\n-     legend: 'Attachment 2'\n-   }\n- ]\n"
+        },
+        {
+          "id": "restore-1-draft-report-identity",
+          "pass": true,
+          "subjects": [
+            "report-identity"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-draft-report-author-and-role",
+          "pass": true,
+          "subjects": [
+            "report-author",
+            "report-role"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-draft-weather",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-draft-labour",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-draft-plant",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-draft-work-records",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "stored",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-draft-attachments",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "stored",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     attachmentId: 'P1',\n-     capturedAt: '2026-10-20T09:30:00+10:00',\n-     fileName: 'P1-wall-frame.jpg',\n-     photoId: '',\n-     reportId: 'DSR-1',\n-     sha256: '396d3484db1ee4880e891ec81c859b5441bebbfda3c3a72773c78be100d60309'\n-   },\n-   {\n-     attachmentId: 'Synthetic-site-photo.png',\n-     capturedAt: '2026-10-20T14:50:00+10:00',\n-     fileName: 'Synthetic-site-photo.png',\n-     photoId: 'photo-9d577d2b-626d-4cb6-aebe-5d96ce9a0fee',\n-     reportId: 'DSR-1',\n-     sha256: '6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0'\n-   }\n- ]\n"
+        },
+        {
+          "id": "restore-1-draft-attachment-authors",
+          "pass": false,
+          "subjects": [
+            "attachment-author"
+          ],
+          "source": "stored",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     authorName: 'Foreman'\n-   },\n-   {\n-     authorName: 'Apprentice'\n-   }\n- ]\n"
+        },
+        {
+          "id": "restore-1-result-lists-both-reports",
+          "pass": true,
+          "subjects": [],
+          "source": "result",
+          "when": "loaded",
+          "rows": [
+            [
+              "DSR-1",
+              "SITE-A",
+              "2026-10-20",
+              "Foreman",
+              "21.5",
+              "0.3",
+              "1.5",
+              "0"
+            ],
+            [
+              "DSR-2",
+              "SITE-B",
+              "2026-10-20",
+              "Leading hand",
+              "0",
+              "0",
+              "Unknown",
+              "0"
+            ]
+          ]
+        },
+        {
+          "id": "restore-1-result-names-the-report-authors",
+          "pass": true,
+          "subjects": [
+            "report-author"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-result-labour-hours-exact",
+          "pass": true,
+          "subjects": [
+            "labour"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-result-plant-hours-exact",
+          "pass": true,
+          "subjects": [
+            "plant"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-result-weather-hours-lost-and-unknown",
+          "pass": true,
+          "subjects": [
+            "weather"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-result-work-record-keeps-a-report-from-being-empty",
+          "pass": true,
+          "subjects": [
+            "work"
+          ],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-1-result-attachment-counts",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n-   '2',\n    '0',\n+   '0'\n  ]\n"
+        },
+        {
+          "id": "restore-1-result-names-the-stored-photo",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Report DSR-1: stored photo Synthetic-site-photo.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00.'\n- ]\n"
+        },
+        {
+          "id": "restore-1-result-reports-no-issue",
+          "pass": true,
+          "subjects": [],
+          "source": "result",
+          "when": "loaded"
+        },
+        {
+          "id": "restore-2-everything-is-the-same-as-the-first-restore",
+          "pass": false,
+          "subjects": [
+            "report-identity",
+            "report-author",
+            "report-role",
+            "weather",
+            "labour",
+            "plant",
+            "work",
+            "attachments",
+            "attachment-author"
+          ],
+          "source": "fields",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    {\n      fields: {\n        'Report author role': 'Site supervisor',\n        'Report author': 'Foreman',\n...\n    },\n-   {\n-     fields: {\n-       'Attachment author': 'Foreman',\n-       'Attachment captured at': '2026-10-20T09:30:00+10:00',\n-       'Attachment file name': 'P1-wall-frame.jpg',\n-       'Attachment fingerprint (SHA-256)': '396d3484db1ee4880e891ec81c859b5441bebbfda3c3a72773c78be100d60309',\n-       'Attachment report': 'DSR-1',\n-       'Attachment stored photo': '',\n-       Attachment: 'P1'\n-     },\n-     legend: 'Attachment 1'\n-   },\n-   {\n-     fields: {\n-       'Attachment author': 'Apprent"
+        },
+        {
+          "id": "restore-2-result-is-the-same",
+          "pass": false,
+          "subjects": [
+            "report-author",
+            "labour",
+            "plant",
+            "weather",
+            "work",
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'DSR-1',\n      'SITE-A',\n      '2026-10-20',\n...\n      '1.5',\n+     '0'\n-     '2'\n    ],\n    [\n      'DSR-2',\n      'SITE-B',\n      '2026-10-20',\n"
+        },
+        {
+          "id": "import-twice-no-doubled-reports-or-attachments",
+          "pass": false,
+          "subjects": [
+            "report-identity",
+            "attachments"
+          ],
+          "source": "fields",
+          "when": "loaded",
+          "error": "Expected values to be strictly equal:\n\n0 !== 2\n"
+        },
+        {
+          "id": "recipient-library-keeps-own-project",
+          "pass": true,
+          "subjects": [],
+          "source": "readiness",
+          "when": "loaded"
+        },
+        {
+          "id": "restored-then-removed-photo-removed-typed-attachment-still-counts",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n-   '1',\n    '0',\n+   '0'\n  ]\n"
+        },
+        {
+          "id": "restored-then-removed-photo-removed-is-said-and-not-counted",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   \"Report DSR-1's attachment Synthetic-site-photo.png is no longer in the project, so it is not counted as an attachment.\"\n- ]\n"
+        },
+        {
+          "id": "restored-then-removed-typed-attachment-is-still-in-the-draft",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "stored",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'P1',\n-   'Synthetic-site-photo.png'\n- ]\n"
+        },
+        {
+          "id": "restored-then-removed-after-reload-photo-removed-typed-attachment-still-counts",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n-   '1',\n    '0',\n+   '0'\n  ]\n"
+        },
+        {
+          "id": "restored-then-removed-after-reload-photo-removed-is-said-and-not-counted",
+          "pass": false,
+          "subjects": [
+            "attachments"
+          ],
+          "source": "result",
+          "when": "loaded",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   \"Report DSR-1's attachment Synthetic-site-photo.png is no longer in the project, so it is not counted as an attachment.\"\n- ]\n"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-expect-red-attachments-dropped-everywhere/tablet-834x1112/05-result.png",
+          "label": "Result: DSR-1 and DSR-2 with author, labour 21.5, plant 0.3, weather hours lost 1.5 and Unknown, attachments 2 and 0, the stored photo line and no issue",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 100748,
+          "sha256": "9608ed9083efeb13b39f4f3e42d2dd914bc26d9fac99ea29a3b884924e156b94"
+        },
+        {
+          "file": "runs-expect-red-attachments-dropped-everywhere/tablet-834x1112/07-after-reload-result.png",
+          "label": "After a reload: the same result table, the stored photo line and no issue",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 100647,
+          "sha256": "a2b3bde010428cd9938af2c8272dd6c28f86ab40bf00c6c300fc0fd33d856904"
+        },
+        {
+          "file": "runs-expect-red-attachments-dropped-everywhere/tablet-834x1112/15-restored-result.png",
+          "label": "restore-1: the result as restored from the package",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 100549,
+          "sha256": "3916334d7090f87958c8ed88eb5e6f5c03248782a66505638087d628c38fa1cc"
+        }
+      ],
+      "found": {
+        "photo": {
+          "id": "photo-9d577d2b-626d-4cb6-aebe-5d96ce9a0fee",
+          "name": "Synthetic-site-photo.png",
+          "sha256": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0"
+        },
+        "resultAtTyping": {
+          "rows": [
+            [
+              "DSR-1",
+              "SITE-A",
+              "2026-10-20",
+              "Foreman",
+              "21.5",
+              "0.3",
+              "1.5",
+              "0"
+            ],
+            [
+              "DSR-2",
+              "SITE-B",
+              "2026-10-20",
+              "Leading hand",
+              "0",
+              "0",
+              "Unknown",
+              "0"
+            ]
+          ],
+          "photos": [],
+          "issues": [],
+          "noIssues": true
+        },
+        "projectId": "job-e02412b0-55fc-4dab-993c-c4d4c77b426b",
+        "workersOverLimit": {
+          "present": false,
+          "error": "reports 0 labour 0 workers: Too big: expected number to be <=100000"
+        },
+        "package": {
+          "file": "F-04 daily record package.xray-backup.json",
+          "bytes": 6557,
+          "sha256": "79dd45dbad24332eb63d0fda63875bf91d3e50ab2cc00860cbd32754ddaf6b57"
+        },
+        "overLimitRefusal": "[ { \"origin\": \"string\", \"code\": \"too_big\", \"maximum\": 2000, \"inclusive\": true, \"path\": [ \"dsrWork\", 1, \"description\" ], \"message\": \"Too big: expected string to have <=2000 characters\" } ] Download unsaved inputs",
+        "recipientOwnProjectBeforeRestore": "job-ce13a7ea-376d-484c-92d2-3a5416b42349",
+        "contents-first": [
+          "Job, document workspaces, measurements and evidence",
+          "BOM and review state",
+          "Component inventory",
+          "Industry drafts"
+        ],
+        "contents-second": [
+          "Job, document workspaces, measurements and evidence",
+          "BOM and review state",
+          "Component inventory",
+          "Industry drafts"
+        ]
+      },
+      "fatal": null
+    }
+  ],
+  "browserErrors": [],
+  "break": {
+    "variant": "attachments-dropped-everywhere",
+    "why": "the attachments are dropped at both layers: the form hands the check none (constructionForm.ts) and the saved draft drops them (draftStorage.ts).",
+    "edits": [
+      {
+        "file": "src/studio/industries/construction/constructionForm.ts",
+        "find": "attachments: dsrAttachmentRows.filter((line) => line.reportId.trim() === reportIds[index]).flatMap((line) => {",
+        "replace": "attachments: dsrAttachmentRows.filter((line) => line.reportId.trim() === reportIds[index] && false).flatMap((line) => {"
+      },
+      {
+        "file": "src/studio/industries/draftStorage.ts",
+        "find": "localStorage.setItem(key, JSON.stringify(next));",
+        "replace": "localStorage.setItem(key, JSON.stringify(next, (k, v) => k === \"dsrAttachments\" ? [] : v));"
+      }
+    ],
+    "diffWhileBroken": "diff --git a/src/studio/industries/construction/constructionForm.ts b/src/studio/industries/construction/constructionForm.ts\nindex 68df81d25..6283faa73 100644\n--- a/src/studio/industries/construction/constructionForm.ts\n+++ b/src/studio/industries/construction/constructionForm.ts\n@@ -1386,7 +1386,7 @@ export function calculateConstructionForm(form: unknown, records: IndustryProjec\n             const location = line.locationRef.trim();\n             return { description: requiredText(line.description, `Work record ${n} description`), ...(location === \"\" ? {} : { locationRef: location }) };\n           }),\n-          attachments: dsrAttachmentRows.filter((line) => line.reportId.trim() === reportIds[index]).flatMap((line) => {\n+          attachments: dsrAttachmentRows.filter((line) => line.reportId.trim() === reportIds[index] && false).flatMap((line) => {\n             const n = dsrAttachmentRows.indexOf(line) + 1;\n             const attachmentId = requiredText(line.attachmentId, `Attachment ${n} id`);\n             const photoId = line.photoId.trim();\ndiff --git a/src/studio/industries/draftStorage.ts b/src/studio/industries/draftStorage.ts\nindex ae4029eae..f14ef1824 100644\n--- a/src/studio/industries/draftStorage.ts\n+++ b/src/studio/industries/draftStorage.ts\n@@ -59,7 +59,7 @@ export async function saveIndustryDraft(projectId: string, industry: IndustryDra\n   const key = industryDraftKey(projectId);\n   return navigator.locks.request(key, { mode: 'exclusive' }, () => {\n     const next = updateIndustryDraft(localStorage.getItem(key), projectId, industry, expectedRevision, form, expectedGeneration);\n-    localStorage.setItem(key, JSON.stringify(next));\n+    localStorage.setItem(key, JSON.stringify(next, (k, v) => k === \"dsrAttachments\" ? [] : v));\n     return { revision: next.drafts[industry]!.revision, generation: next.generation ?? null };\n   });\n }",
+    "restored": [
+      {
+        "file": "src/studio/industries/construction/constructionForm.ts",
+        "originalSha256": "56f6f73e253e3fe5990f288cd1f8051629b0adb9d8c97277144cc6d0f8a2eed9",
+        "restoredSha256": "56f6f73e253e3fe5990f288cd1f8051629b0adb9d8c97277144cc6d0f8a2eed9",
+        "identical": true,
+        "gitBlobAtHead": "68df81d25fb0912413ad4f7d1f4da23648e41211",
+        "gitHashObjectNow": "68df81d25fb0912413ad4f7d1f4da23648e41211"
+      },
+      {
+        "file": "src/studio/industries/draftStorage.ts",
+        "originalSha256": "ce4d96f16166cd82dc8c42f7d2e95986b9630ac316b026f8e3b7303258e0805b",
+        "restoredSha256": "ce4d96f16166cd82dc8c42f7d2e95986b9630ac316b026f8e3b7303258e0805b",
+        "identical": true,
+        "gitBlobAtHead": "ae4029eaed3b18e608d61b576bf6f9bbaeb60000",
+        "gitHashObjectNow": "ae4029eaed3b18e608d61b576bf6f9bbaeb60000"
+      }
+    ],
+    "rule": "(c) => hasAny(c, \"attachments\", \"attachment-author\") && (c.source === \"result\" || c.source === \"refusal\" || c.source === \"stored\" || c.source === \"package\" || loadedField(c))",
+    "perRun": [
+      {
+        "name": "desktop-1280x800",
+        "fatal": null,
+        "checks": 130,
+        "passedChecks": 99,
+        "expectedToFail": [
+          "typed-result-attachment-counts",
+          "typed-result-names-the-stored-photo",
+          "typed-draft-attachments",
+          "typed-draft-attachment-authors",
+          "blank-typed-attachment-author-is-refused-in-words",
+          "blank-stored-photo-attachment-author-is-refused-in-words",
+          "typed-attachment-from-another-day-is-reported-in-words",
+          "repeated-attachment-id-is-reported-in-words",
+          "after-the-variations-the-result-is-the-fixture-again",
+          "reload-inputs-attachments",
+          "reload-inputs-attachment-authors",
+          "reload-draft-attachments",
+          "reload-draft-attachment-authors",
+          "reload-result-attachment-counts",
+          "reload-result-names-the-stored-photo",
+          "package-draft-attachments",
+          "package-draft-attachment-authors",
+          "restore-1-inputs-attachments",
+          "restore-1-inputs-attachment-authors",
+          "restore-1-draft-attachments",
+          "restore-1-draft-attachment-authors",
+          "restore-1-result-attachment-counts",
+          "restore-1-result-names-the-stored-photo",
+          "restore-2-everything-is-the-same-as-the-first-restore",
+          "restore-2-result-is-the-same",
+          "import-twice-no-doubled-reports-or-attachments",
+          "restored-then-removed-photo-removed-typed-attachment-still-counts",
+          "restored-then-removed-photo-removed-is-said-and-not-counted",
+          "restored-then-removed-typed-attachment-is-still-in-the-draft",
+          "restored-then-removed-after-reload-photo-removed-typed-attachment-still-counts",
+          "restored-then-removed-after-reload-photo-removed-is-said-and-not-counted"
+        ],
+        "failedChecks": [
+          "typed-result-attachment-counts",
+          "typed-result-names-the-stored-photo",
+          "typed-draft-attachments",
+          "typed-draft-attachment-authors",
+          "blank-typed-attachment-author-is-refused-in-words",
+          "blank-stored-photo-attachment-author-is-refused-in-words",
+          "typed-attachment-from-another-day-is-reported-in-words",
+          "repeated-attachment-id-is-reported-in-words",
+          "after-the-variations-the-result-is-the-fixture-again",
+          "reload-inputs-attachments",
+          "reload-inputs-attachment-authors",
+          "reload-draft-attachments",
+          "reload-draft-attachment-authors",
+          "reload-result-attachment-counts",
+          "reload-result-names-the-stored-photo",
+          "package-draft-attachments",
+          "package-draft-attachment-authors",
+          "restore-1-inputs-attachments",
+          "restore-1-inputs-attachment-authors",
+          "restore-1-draft-attachments",
+          "restore-1-draft-attachment-authors",
+          "restore-1-result-attachment-counts",
+          "restore-1-result-names-the-stored-photo",
+          "restore-2-everything-is-the-same-as-the-first-restore",
+          "restore-2-result-is-the-same",
+          "import-twice-no-doubled-reports-or-attachments",
+          "restored-then-removed-photo-removed-typed-attachment-still-counts",
+          "restored-then-removed-photo-removed-is-said-and-not-counted",
+          "restored-then-removed-typed-attachment-is-still-in-the-draft",
+          "restored-then-removed-after-reload-photo-removed-typed-attachment-still-counts",
+          "restored-then-removed-after-reload-photo-removed-is-said-and-not-counted"
+        ],
+        "missingFromFailed": [],
+        "unexpectedlyFailed": [],
+        "failures": [
+          {
+            "id": "typed-result-attachment-counts",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n-   '2',\n    '0',\n+   '0'\n  ]\n"
+          },
+          {
+            "id": "typed-result-names-the-stored-photo",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Report DSR-1: stored photo Synthetic-site-photo.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00.'\n- ]\n"
+          },
+          {
+            "id": "typed-draft-attachments",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     attachmentId: 'P1',\n-     capturedAt: '2026-10-20T09:30:00+10:00',\n-     fileName: 'P1-wall-frame.jpg',\n-     photoId: '',\n-     reportId: 'DSR-1',\n-     sha256: '396d3484db1ee4880e891ec81c859b5441bebbfda3c3a72773c78be100d60309'\n-   },\n-   {\n-     attachmentId: 'Synthetic-site-photo.png',\n-     capturedAt: '2026-10-20T14:50:00+10:00',\n-     fileName: 'Synthetic-site-photo.png',\n-     photoId: 'photo-e2467710-aef0-4344-8ee1-e99ae7466ecf',\n-     reportId: 'DSR-1',\n-     sha256: '6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0'\n-   }\n- ]\n"
+          },
+          {
+            "id": "typed-draft-attachment-authors",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     authorName: 'Foreman'\n-   },\n-   {\n-     authorName: 'Apprentice'\n-   }\n- ]\n"
+          },
+          {
+            "id": "blank-typed-attachment-author-is-refused-in-words",
+            "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ null\n- 'Attachment 1 author: enter the identifier.'\n"
+          },
+          {
+            "id": "blank-stored-photo-attachment-author-is-refused-in-words",
+            "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ null\n- 'Attachment 2 author: enter the identifier.'\n"
+          },
+          {
+            "id": "typed-attachment-from-another-day-is-reported-in-words",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   \"Report DSR-1: attachment P1 was captured at 2026-10-19T09:30:00+10:00, which is not on the report's date.\"\n- ]\n"
+          },
+          {
+            "id": "repeated-attachment-id-is-reported-in-words",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Report DSR-1 lists attachment P1 more than once.'\n- ]\n"
+          },
+          {
+            "id": "after-the-variations-the-result-is-the-fixture-again",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'DSR-1',\n      'SITE-A',\n      '2026-10-20',\n...\n      '1.5',\n+     '0'\n-     '2'\n    ],\n    [\n      'DSR-2',\n      'SITE-B',\n      '2026-10-20',\n"
+          },
+          {
+            "id": "reload-inputs-attachments",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     fields: {\n-       'Attachment captured at': '2026-10-20T09:30:00+10:00',\n-       'Attachment file name': 'P1-wall-frame.jpg',\n-       'Attachment fingerprint (SHA-256)': '396d3484db1ee4880e891ec81c859b5441bebbfda3c3a72773c78be100d60309',\n-       'Attachment report': 'DSR-1',\n-       'Attachment stored photo': '',\n-       Attachment: 'P1'\n-     },\n-     legend: 'Attachment 1'\n-   },\n-   {\n-     fields: {\n-       'Attachment captured at': '2026-10-20T14:50:00+10:00',\n-       'Attachment report': 'DSR-1',\n-       'Attachment stored photo': 'photo-e2467710-aef0-4344-8ee1-e99ae7466ecf',\n-       Attachment: 'Synth"
+          },
+          {
+            "id": "reload-inputs-attachment-authors",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     'Attachment author': 'Foreman',\n-     legend: 'Attachment 1'\n-   },\n-   {\n-     'Attachment author': 'Apprentice',\n-     legend: 'Attachment 2'\n-   }\n- ]\n"
+          },
+          {
+            "id": "reload-draft-attachments",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     attachmentId: 'P1',\n-     capturedAt: '2026-10-20T09:30:00+10:00',\n-     fileName: 'P1-wall-frame.jpg',\n-     photoId: '',\n-     reportId: 'DSR-1',\n-     sha256: '396d3484db1ee4880e891ec81c859b5441bebbfda3c3a72773c78be100d60309'\n-   },\n-   {\n-     attachmentId: 'Synthetic-site-photo.png',\n-     capturedAt: '2026-10-20T14:50:00+10:00',\n-     fileName: 'Synthetic-site-photo.png',\n-     photoId: 'photo-e2467710-aef0-4344-8ee1-e99ae7466ecf',\n-     reportId: 'DSR-1',\n-     sha256: '6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0'\n-   }\n- ]\n"
+          },
+          {
+            "id": "reload-draft-attachment-authors",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     authorName: 'Foreman'\n-   },\n-   {\n-     authorName: 'Apprentice'\n-   }\n- ]\n"
+          },
+          {
+            "id": "reload-result-attachment-counts",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n-   '2',\n    '0',\n+   '0'\n  ]\n"
+          },
+          {
+            "id": "reload-result-names-the-stored-photo",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Report DSR-1: stored photo Synthetic-site-photo.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00.'\n- ]\n"
+          },
+          {
+            "id": "package-draft-attachments",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     attachmentId: 'P1',\n-     capturedAt: '2026-10-20T09:30:00+10:00',\n-     fileName: 'P1-wall-frame.jpg',\n-     photoId: '',\n-     reportId: 'DSR-1',\n-     sha256: '396d3484db1ee4880e891ec81c859b5441bebbfda3c3a72773c78be100d60309'\n-   },\n-   {\n-     attachmentId: 'Synthetic-site-photo.png',\n-     capturedAt: '2026-10-20T14:50:00+10:00',\n-     fileName: 'Synthetic-site-photo.png',\n-     photoId: 'photo-e2467710-aef0-4344-8ee1-e99ae7466ecf',\n-     reportId: 'DSR-1',\n-     sha256: '6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0'\n-   }\n- ]\n"
+          },
+          {
+            "id": "package-draft-attachment-authors",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     authorName: 'Foreman'\n-   },\n-   {\n-     authorName: 'Apprentice'\n-   }\n- ]\n"
+          },
+          {
+            "id": "restore-1-inputs-attachments",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     fields: {\n-       'Attachment captured at': '2026-10-20T09:30:00+10:00',\n-       'Attachment file name': 'P1-wall-frame.jpg',\n-       'Attachment fingerprint (SHA-256)': '396d3484db1ee4880e891ec81c859b5441bebbfda3c3a72773c78be100d60309',\n-       'Attachment report': 'DSR-1',\n-       'Attachment stored photo': '',\n-       Attachment: 'P1'\n-     },\n-     legend: 'Attachment 1'\n-   },\n-   {\n-     fields: {\n-       'Attachment captured at': '2026-10-20T14:50:00+10:00',\n-       'Attachment report': 'DSR-1',\n-       'Attachment stored photo': 'photo-e2467710-aef0-4344-8ee1-e99ae7466ecf',\n-       Attachment: 'Synth"
+          },
+          {
+            "id": "restore-1-inputs-attachment-authors",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     'Attachment author': 'Foreman',\n-     legend: 'Attachment 1'\n-   },\n-   {\n-     'Attachment author': 'Apprentice',\n-     legend: 'Attachment 2'\n-   }\n- ]\n"
+          },
+          {
+            "id": "restore-1-draft-attachments",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     attachmentId: 'P1',\n-     capturedAt: '2026-10-20T09:30:00+10:00',\n-     fileName: 'P1-wall-frame.jpg',\n-     photoId: '',\n-     reportId: 'DSR-1',\n-     sha256: '396d3484db1ee4880e891ec81c859b5441bebbfda3c3a72773c78be100d60309'\n-   },\n-   {\n-     attachmentId: 'Synthetic-site-photo.png',\n-     capturedAt: '2026-10-20T14:50:00+10:00',\n-     fileName: 'Synthetic-site-photo.png',\n-     photoId: 'photo-e2467710-aef0-4344-8ee1-e99ae7466ecf',\n-     reportId: 'DSR-1',\n-     sha256: '6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0'\n-   }\n- ]\n"
+          },
+          {
+            "id": "restore-1-draft-attachment-authors",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     authorName: 'Foreman'\n-   },\n-   {\n-     authorName: 'Apprentice'\n-   }\n- ]\n"
+          },
+          {
+            "id": "restore-1-result-attachment-counts",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n-   '2',\n    '0',\n+   '0'\n  ]\n"
+          },
+          {
+            "id": "restore-1-result-names-the-stored-photo",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Report DSR-1: stored photo Synthetic-site-photo.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00.'\n- ]\n"
+          },
+          {
+            "id": "restore-2-everything-is-the-same-as-the-first-restore",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    {\n      fields: {\n        'Report author role': 'Site supervisor',\n        'Report author': 'Foreman',\n...\n    },\n-   {\n-     fields: {\n-       'Attachment author': 'Foreman',\n-       'Attachment captured at': '2026-10-20T09:30:00+10:00',\n-       'Attachment file name': 'P1-wall-frame.jpg',\n-       'Attachment fingerprint (SHA-256)': '396d3484db1ee4880e891ec81c859b5441bebbfda3c3a72773c78be100d60309',\n-       'Attachment report': 'DSR-1',\n-       'Attachment stored photo': '',\n-       Attachment: 'P1'\n-     },\n-     legend: 'Attachment 1'\n-   },\n-   {\n-     fields: {\n-       'Attachment author': 'Apprent"
+          },
+          {
+            "id": "restore-2-result-is-the-same",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'DSR-1',\n      'SITE-A',\n      '2026-10-20',\n...\n      '1.5',\n+     '0'\n-     '2'\n    ],\n    [\n      'DSR-2',\n      'SITE-B',\n      '2026-10-20',\n"
+          },
+          {
+            "id": "import-twice-no-doubled-reports-or-attachments",
+            "error": "Expected values to be strictly equal:\n\n0 !== 2\n"
+          },
+          {
+            "id": "restored-then-removed-photo-removed-typed-attachment-still-counts",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n-   '1',\n    '0',\n+   '0'\n  ]\n"
+          },
+          {
+            "id": "restored-then-removed-photo-removed-is-said-and-not-counted",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   \"Report DSR-1's attachment Synthetic-site-photo.png is no longer in the project, so it is not counted as an attachment.\"\n- ]\n"
+          },
+          {
+            "id": "restored-then-removed-typed-attachment-is-still-in-the-draft",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'P1',\n-   'Synthetic-site-photo.png'\n- ]\n"
+          },
+          {
+            "id": "restored-then-removed-after-reload-photo-removed-typed-attachment-still-counts",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n-   '1',\n    '0',\n+   '0'\n  ]\n"
+          },
+          {
+            "id": "restored-then-removed-after-reload-photo-removed-is-said-and-not-counted",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   \"Report DSR-1's attachment Synthetic-site-photo.png is no longer in the project, so it is not counted as an attachment.\"\n- ]\n"
+          }
+        ]
+      },
+      {
+        "name": "tablet-834x1112",
+        "fatal": null,
+        "checks": 130,
+        "passedChecks": 99,
+        "expectedToFail": [
+          "typed-result-attachment-counts",
+          "typed-result-names-the-stored-photo",
+          "typed-draft-attachments",
+          "typed-draft-attachment-authors",
+          "blank-typed-attachment-author-is-refused-in-words",
+          "blank-stored-photo-attachment-author-is-refused-in-words",
+          "typed-attachment-from-another-day-is-reported-in-words",
+          "repeated-attachment-id-is-reported-in-words",
+          "after-the-variations-the-result-is-the-fixture-again",
+          "reload-inputs-attachments",
+          "reload-inputs-attachment-authors",
+          "reload-draft-attachments",
+          "reload-draft-attachment-authors",
+          "reload-result-attachment-counts",
+          "reload-result-names-the-stored-photo",
+          "package-draft-attachments",
+          "package-draft-attachment-authors",
+          "restore-1-inputs-attachments",
+          "restore-1-inputs-attachment-authors",
+          "restore-1-draft-attachments",
+          "restore-1-draft-attachment-authors",
+          "restore-1-result-attachment-counts",
+          "restore-1-result-names-the-stored-photo",
+          "restore-2-everything-is-the-same-as-the-first-restore",
+          "restore-2-result-is-the-same",
+          "import-twice-no-doubled-reports-or-attachments",
+          "restored-then-removed-photo-removed-typed-attachment-still-counts",
+          "restored-then-removed-photo-removed-is-said-and-not-counted",
+          "restored-then-removed-typed-attachment-is-still-in-the-draft",
+          "restored-then-removed-after-reload-photo-removed-typed-attachment-still-counts",
+          "restored-then-removed-after-reload-photo-removed-is-said-and-not-counted"
+        ],
+        "failedChecks": [
+          "typed-result-attachment-counts",
+          "typed-result-names-the-stored-photo",
+          "typed-draft-attachments",
+          "typed-draft-attachment-authors",
+          "blank-typed-attachment-author-is-refused-in-words",
+          "blank-stored-photo-attachment-author-is-refused-in-words",
+          "typed-attachment-from-another-day-is-reported-in-words",
+          "repeated-attachment-id-is-reported-in-words",
+          "after-the-variations-the-result-is-the-fixture-again",
+          "reload-inputs-attachments",
+          "reload-inputs-attachment-authors",
+          "reload-draft-attachments",
+          "reload-draft-attachment-authors",
+          "reload-result-attachment-counts",
+          "reload-result-names-the-stored-photo",
+          "package-draft-attachments",
+          "package-draft-attachment-authors",
+          "restore-1-inputs-attachments",
+          "restore-1-inputs-attachment-authors",
+          "restore-1-draft-attachments",
+          "restore-1-draft-attachment-authors",
+          "restore-1-result-attachment-counts",
+          "restore-1-result-names-the-stored-photo",
+          "restore-2-everything-is-the-same-as-the-first-restore",
+          "restore-2-result-is-the-same",
+          "import-twice-no-doubled-reports-or-attachments",
+          "restored-then-removed-photo-removed-typed-attachment-still-counts",
+          "restored-then-removed-photo-removed-is-said-and-not-counted",
+          "restored-then-removed-typed-attachment-is-still-in-the-draft",
+          "restored-then-removed-after-reload-photo-removed-typed-attachment-still-counts",
+          "restored-then-removed-after-reload-photo-removed-is-said-and-not-counted"
+        ],
+        "missingFromFailed": [],
+        "unexpectedlyFailed": [],
+        "failures": [
+          {
+            "id": "typed-result-attachment-counts",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n-   '2',\n    '0',\n+   '0'\n  ]\n"
+          },
+          {
+            "id": "typed-result-names-the-stored-photo",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Report DSR-1: stored photo Synthetic-site-photo.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00.'\n- ]\n"
+          },
+          {
+            "id": "typed-draft-attachments",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     attachmentId: 'P1',\n-     capturedAt: '2026-10-20T09:30:00+10:00',\n-     fileName: 'P1-wall-frame.jpg',\n-     photoId: '',\n-     reportId: 'DSR-1',\n-     sha256: '396d3484db1ee4880e891ec81c859b5441bebbfda3c3a72773c78be100d60309'\n-   },\n-   {\n-     attachmentId: 'Synthetic-site-photo.png',\n-     capturedAt: '2026-10-20T14:50:00+10:00',\n-     fileName: 'Synthetic-site-photo.png',\n-     photoId: 'photo-9d577d2b-626d-4cb6-aebe-5d96ce9a0fee',\n-     reportId: 'DSR-1',\n-     sha256: '6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0'\n-   }\n- ]\n"
+          },
+          {
+            "id": "typed-draft-attachment-authors",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     authorName: 'Foreman'\n-   },\n-   {\n-     authorName: 'Apprentice'\n-   }\n- ]\n"
+          },
+          {
+            "id": "blank-typed-attachment-author-is-refused-in-words",
+            "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ null\n- 'Attachment 1 author: enter the identifier.'\n"
+          },
+          {
+            "id": "blank-stored-photo-attachment-author-is-refused-in-words",
+            "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ null\n- 'Attachment 2 author: enter the identifier.'\n"
+          },
+          {
+            "id": "typed-attachment-from-another-day-is-reported-in-words",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   \"Report DSR-1: attachment P1 was captured at 2026-10-19T09:30:00+10:00, which is not on the report's date.\"\n- ]\n"
+          },
+          {
+            "id": "repeated-attachment-id-is-reported-in-words",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Report DSR-1 lists attachment P1 more than once.'\n- ]\n"
+          },
+          {
+            "id": "after-the-variations-the-result-is-the-fixture-again",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'DSR-1',\n      'SITE-A',\n      '2026-10-20',\n...\n      '1.5',\n+     '0'\n-     '2'\n    ],\n    [\n      'DSR-2',\n      'SITE-B',\n      '2026-10-20',\n"
+          },
+          {
+            "id": "reload-inputs-attachments",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     fields: {\n-       'Attachment captured at': '2026-10-20T09:30:00+10:00',\n-       'Attachment file name': 'P1-wall-frame.jpg',\n-       'Attachment fingerprint (SHA-256)': '396d3484db1ee4880e891ec81c859b5441bebbfda3c3a72773c78be100d60309',\n-       'Attachment report': 'DSR-1',\n-       'Attachment stored photo': '',\n-       Attachment: 'P1'\n-     },\n-     legend: 'Attachment 1'\n-   },\n-   {\n-     fields: {\n-       'Attachment captured at': '2026-10-20T14:50:00+10:00',\n-       'Attachment report': 'DSR-1',\n-       'Attachment stored photo': 'photo-9d577d2b-626d-4cb6-aebe-5d96ce9a0fee',\n-       Attachment: 'Synth"
+          },
+          {
+            "id": "reload-inputs-attachment-authors",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     'Attachment author': 'Foreman',\n-     legend: 'Attachment 1'\n-   },\n-   {\n-     'Attachment author': 'Apprentice',\n-     legend: 'Attachment 2'\n-   }\n- ]\n"
+          },
+          {
+            "id": "reload-draft-attachments",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     attachmentId: 'P1',\n-     capturedAt: '2026-10-20T09:30:00+10:00',\n-     fileName: 'P1-wall-frame.jpg',\n-     photoId: '',\n-     reportId: 'DSR-1',\n-     sha256: '396d3484db1ee4880e891ec81c859b5441bebbfda3c3a72773c78be100d60309'\n-   },\n-   {\n-     attachmentId: 'Synthetic-site-photo.png',\n-     capturedAt: '2026-10-20T14:50:00+10:00',\n-     fileName: 'Synthetic-site-photo.png',\n-     photoId: 'photo-9d577d2b-626d-4cb6-aebe-5d96ce9a0fee',\n-     reportId: 'DSR-1',\n-     sha256: '6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0'\n-   }\n- ]\n"
+          },
+          {
+            "id": "reload-draft-attachment-authors",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     authorName: 'Foreman'\n-   },\n-   {\n-     authorName: 'Apprentice'\n-   }\n- ]\n"
+          },
+          {
+            "id": "reload-result-attachment-counts",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n-   '2',\n    '0',\n+   '0'\n  ]\n"
+          },
+          {
+            "id": "reload-result-names-the-stored-photo",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Report DSR-1: stored photo Synthetic-site-photo.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00.'\n- ]\n"
+          },
+          {
+            "id": "package-draft-attachments",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     attachmentId: 'P1',\n-     capturedAt: '2026-10-20T09:30:00+10:00',\n-     fileName: 'P1-wall-frame.jpg',\n-     photoId: '',\n-     reportId: 'DSR-1',\n-     sha256: '396d3484db1ee4880e891ec81c859b5441bebbfda3c3a72773c78be100d60309'\n-   },\n-   {\n-     attachmentId: 'Synthetic-site-photo.png',\n-     capturedAt: '2026-10-20T14:50:00+10:00',\n-     fileName: 'Synthetic-site-photo.png',\n-     photoId: 'photo-9d577d2b-626d-4cb6-aebe-5d96ce9a0fee',\n-     reportId: 'DSR-1',\n-     sha256: '6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0'\n-   }\n- ]\n"
+          },
+          {
+            "id": "package-draft-attachment-authors",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     authorName: 'Foreman'\n-   },\n-   {\n-     authorName: 'Apprentice'\n-   }\n- ]\n"
+          },
+          {
+            "id": "restore-1-inputs-attachments",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     fields: {\n-       'Attachment captured at': '2026-10-20T09:30:00+10:00',\n-       'Attachment file name': 'P1-wall-frame.jpg',\n-       'Attachment fingerprint (SHA-256)': '396d3484db1ee4880e891ec81c859b5441bebbfda3c3a72773c78be100d60309',\n-       'Attachment report': 'DSR-1',\n-       'Attachment stored photo': '',\n-       Attachment: 'P1'\n-     },\n-     legend: 'Attachment 1'\n-   },\n-   {\n-     fields: {\n-       'Attachment captured at': '2026-10-20T14:50:00+10:00',\n-       'Attachment report': 'DSR-1',\n-       'Attachment stored photo': 'photo-9d577d2b-626d-4cb6-aebe-5d96ce9a0fee',\n-       Attachment: 'Synth"
+          },
+          {
+            "id": "restore-1-inputs-attachment-authors",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     'Attachment author': 'Foreman',\n-     legend: 'Attachment 1'\n-   },\n-   {\n-     'Attachment author': 'Apprentice',\n-     legend: 'Attachment 2'\n-   }\n- ]\n"
+          },
+          {
+            "id": "restore-1-draft-attachments",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     attachmentId: 'P1',\n-     capturedAt: '2026-10-20T09:30:00+10:00',\n-     fileName: 'P1-wall-frame.jpg',\n-     photoId: '',\n-     reportId: 'DSR-1',\n-     sha256: '396d3484db1ee4880e891ec81c859b5441bebbfda3c3a72773c78be100d60309'\n-   },\n-   {\n-     attachmentId: 'Synthetic-site-photo.png',\n-     capturedAt: '2026-10-20T14:50:00+10:00',\n-     fileName: 'Synthetic-site-photo.png',\n-     photoId: 'photo-9d577d2b-626d-4cb6-aebe-5d96ce9a0fee',\n-     reportId: 'DSR-1',\n-     sha256: '6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0'\n-   }\n- ]\n"
+          },
+          {
+            "id": "restore-1-draft-attachment-authors",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     authorName: 'Foreman'\n-   },\n-   {\n-     authorName: 'Apprentice'\n-   }\n- ]\n"
+          },
+          {
+            "id": "restore-1-result-attachment-counts",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n-   '2',\n    '0',\n+   '0'\n  ]\n"
+          },
+          {
+            "id": "restore-1-result-names-the-stored-photo",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'Report DSR-1: stored photo Synthetic-site-photo.png (fingerprint 6b7fa434f92a...), captured 2026-10-20T14:50:00+10:00.'\n- ]\n"
+          },
+          {
+            "id": "restore-2-everything-is-the-same-as-the-first-restore",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    {\n      fields: {\n        'Report author role': 'Site supervisor',\n        'Report author': 'Foreman',\n...\n    },\n-   {\n-     fields: {\n-       'Attachment author': 'Foreman',\n-       'Attachment captured at': '2026-10-20T09:30:00+10:00',\n-       'Attachment file name': 'P1-wall-frame.jpg',\n-       'Attachment fingerprint (SHA-256)': '396d3484db1ee4880e891ec81c859b5441bebbfda3c3a72773c78be100d60309',\n-       'Attachment report': 'DSR-1',\n-       'Attachment stored photo': '',\n-       Attachment: 'P1'\n-     },\n-     legend: 'Attachment 1'\n-   },\n-   {\n-     fields: {\n-       'Attachment author': 'Apprent"
+          },
+          {
+            "id": "restore-2-result-is-the-same",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'DSR-1',\n      'SITE-A',\n      '2026-10-20',\n...\n      '1.5',\n+     '0'\n-     '2'\n    ],\n    [\n      'DSR-2',\n      'SITE-B',\n      '2026-10-20',\n"
+          },
+          {
+            "id": "import-twice-no-doubled-reports-or-attachments",
+            "error": "Expected values to be strictly equal:\n\n0 !== 2\n"
+          },
+          {
+            "id": "restored-then-removed-photo-removed-typed-attachment-still-counts",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n-   '1',\n    '0',\n+   '0'\n  ]\n"
+          },
+          {
+            "id": "restored-then-removed-photo-removed-is-said-and-not-counted",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   \"Report DSR-1's attachment Synthetic-site-photo.png is no longer in the project, so it is not counted as an attachment.\"\n- ]\n"
+          },
+          {
+            "id": "restored-then-removed-typed-attachment-is-still-in-the-draft",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'P1',\n-   'Synthetic-site-photo.png'\n- ]\n"
+          },
+          {
+            "id": "restored-then-removed-after-reload-photo-removed-typed-attachment-still-counts",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n-   '1',\n    '0',\n+   '0'\n  ]\n"
+          },
+          {
+            "id": "restored-then-removed-after-reload-photo-removed-is-said-and-not-counted",
+            "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   \"Report DSR-1's attachment Synthetic-site-photo.png is no longer in the project, so it is not counted as an attachment.\"\n- ]\n"
+          }
+        ]
+      }
+    ]
+  },
+  "browser": {
+    "channel": "chrome",
+    "headless": true,
+    "version": "155.0.8059.82"
+  },
+  "completedAt": "2026-11-04T07:30:48.261Z",
+  "summary": {
+    "checksPerRun": {
+      "desktop-1280x800": {
+        "total": 130,
+        "passed": 99,
+        "failed": 31
+      },
+      "tablet-834x1112": {
+        "total": 130,
+        "passed": 99,
+        "failed": 31
+      }
+    },
+    "screenshots": 6
+  },
+  "browserErrorCount": 0,
+  "result": "EXPECTED-RED-CONFIRMED"
+}
