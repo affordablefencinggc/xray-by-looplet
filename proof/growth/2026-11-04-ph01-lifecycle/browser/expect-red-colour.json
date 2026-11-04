@@ -1,0 +1,1082 @@
+{
+  "schema": "xray.ph01.lifecycle/v1",
+  "mode": "expect-red",
+  "variant": "colour",
+  "baseUrl": "http://127.0.0.1:8124/",
+  "startedAt": "2026-11-04T19:39:57.991Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "harness": {
+    "file": "browser/ph01-lifecycle.mjs",
+    "sha256": "59462b4998533635be3bd1ea7efdded87f8ff8a07260381294b04bbb671a6b0a"
+  },
+  "source": {
+    "commit": "52c69cbf49e894d2a8a38c18a24195e66b7f2e67",
+    "subject": "docs(countdown): refresh after wave 60 (88 verified) # checkpoint: wave60-countdown",
+    "changes": "",
+    "changesAfterRun": "",
+    "srcDiffAfterRun": ""
+  },
+  "expected": {
+    "counts": {
+      "unassigned": 0,
+      "existing": 3,
+      "demolished": 2,
+      "new": 3,
+      "repaired": 2
+    },
+    "countsRoofHidden": {
+      "unassigned": 0,
+      "existing": 3,
+      "demolished": 2,
+      "new": 2,
+      "repaired": 2
+    },
+    "volumesM3": {
+      "before": {
+        "total": 6.984555,
+        "existing": 3.60453,
+        "demolished": 1.789425,
+        "new": 0,
+        "repaired": 1.5906,
+        "shared": 0,
+        "perWall": {
+          "Wall 1": 2.31825,
+          "Wall 2": 1.789425,
+          "Wall 4": 1.5906,
+          "Wall 5": 1.2935699999999999
+        }
+      },
+      "proposed": {
+        "total": 7.75632,
+        "existing": 3.7542449999999996,
+        "demolished": 0,
+        "new": 2.1979349999999998,
+        "repaired": 1.79685,
+        "shared": 0.00729,
+        "perWall": {
+          "Wall 1": 2.310825,
+          "Wall 3": 2.205225,
+          "Wall 4": 1.79685,
+          "Wall 5": 1.4579999999999997
+        }
+      }
+    },
+    "hand": {
+      "before": {
+        "existing": 3.60453,
+        "demolished": 1.789425,
+        "repaired": 1.5906,
+        "shared": 0
+      },
+      "proposed": {
+        "existing": 3.754245,
+        "new": 2.197935,
+        "repaired": 1.79685,
+        "shared": 0.00729
+      },
+      "wall3Net": 2.205225,
+      "wall4Net": 1.79685
+    },
+    "demolition": {
+      "wallVol": 2.592,
+      "wallArea": 16.2,
+      "doorVol": 0.16443,
+      "doorArea": 1.827,
+      "totalVol": 2.75643,
+      "totalArea": 18.027,
+      "netSalvage": 1.94643
+    },
+    "repairDeltaM3": 0.288,
+    "excluded": {
+      "before": 4,
+      "proposed": 3
+    }
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "design-inputs-match-constants",
+          "ok": true,
+          "detail": "{\"walls\":5,\"openings\":3,\"dimensions\":4}"
+        },
+        {
+          "id": "independent-figures-agree",
+          "ok": true,
+          "detail": "{\"clipping\":{\"before\":{\"total\":6.984555,\"existing\":3.60453,\"demolished\":1.789425,\"new\":0,\"repaired\":1.5906,\"shared\":0,\"perWall\":{\"Wall 1\":2.31825,\"Wall 2\":1.789425,\"Wall 4\":1.5906,\"Wall 5\":1.2935699999999999}},\"proposed\":{\"total\":7.75632,\"existing\":3.7542449999999996,\"demolished\":0,\"new\":2.1979349999999998,\"repaired\":1.79685,\"shared\":0.00729,\"perWall\":{\"Wall 1\":2.310825,\"Wall 3\":2.205225,\"Wall 4\":1.79685,\"Wall 5\":1.4579999999999997}}},\"hand\":{\"before\":{\"existing\":3.60453,\"demolished\":1.789425,\"repaired\":1.5906,\"shared\":0},\"proposed\":{\"existing\":3.754245,\"new\":2.197935,\"repaired\":1.79685,\"shared\":0.00729},\"wall3Net\":2.205225,\"wall4Net\":1.79685}}"
+        },
+        {
+          "id": "start-unassigned-legend",
+          "ok": true,
+          "detail": "{\"legend\":{\"unassigned\":10,\"existing\":0,\"demolished\":0,\"new\":0,\"repaired\":0},\"noLifecycleStored\":true}"
+        },
+        {
+          "id": "start-unassigned-panel",
+          "ok": true,
+          "detail": "{\"counts\":{\"unassigned\":10,\"existing\":0,\"new\":0,\"demolished\":0,\"repaired\":0},\"rows\":10}"
+        },
+        {
+          "id": "start-apply-empty-refused",
+          "ok": true,
+          "detail": "Choose a work status and enter a survey or client brief reference."
+        },
+        {
+          "id": "start-stage-refused",
+          "ok": true,
+          "detail": "{\"emptyAlert\":\"Enter a reference and confirm the recorded changes and remaining unchanged geometry before reviewing these stages.\",\"blockers\":10,\"volumeBlocked\":\"Volume comparison unavailable\\nf15bab35-ade1-479e-8222-752b02561743: Unassigned l\"}"
+        },
+        {
+          "id": "assigned-stored-lifecycle",
+          "ok": true,
+          "detail": "{\"stored\":{\"Wall 1\":\"existing\",\"Wall 2\":\"demolished\",\"Wall 3\":\"new\",\"Wall 4\":\"repaired\",\"Wall 5\":\"existing\",\"D01\":\"new\",\"W01\":\"existing\",\"D02\":\"demolished\",\"Ground slab\":\"repaired\",\"Main roof\":\"new\"},\"expected\":{\"Wall 1\":\"existing\",\"Wall 2\":\"demolished\",\"Wall 3\":\"new\",\"Wall 4\":\"repaired\",\"Wall 5\":\"existing\",\"W01\":\"existing\",\"D01\":\"new\",\"D02\":\"demolished\",\"Ground slab\":\"repaired\",\"Main roof\":\"new\"},\"repair\":{\"height\":2400,\"reference\":\"Synthetic survey S-PH01 p4 before-repair height\"},\"infill\":{\"kind\":\"infill\",\"reference\":\"Synthetic brief B-PH01 item 5 door opening infilled\"}}"
+        },
+        {
+          "id": "break-modules-fetched-fresh",
+          "ok": true,
+          "detail": "{\"attempts\":1,\"breakStartedAtMs\":1793821228023,\"loads\":[{\"file\":\"src/studio/architect/lifecycleAppearance.ts\",\"stamp\":1793821228063,\"transferSize\":5788}]}"
+        },
+        {
+          "id": "stored-design-loaded-again",
+          "ok": true,
+          "detail": "{\"statuses\":{\"Wall 1\":\"existing\",\"Wall 2\":\"demolished\",\"Wall 3\":\"new\",\"Wall 4\":\"repaired\",\"Wall 5\":\"existing\",\"D01\":\"new\",\"W01\":\"existing\",\"D02\":\"demolished\",\"Ground slab\":\"repaired\",\"Main roof\":\"new\"}}"
+        },
+        {
+          "id": "panel-counts",
+          "ok": true,
+          "detail": "{\"panel\":{\"unassigned\":0,\"existing\":3,\"new\":3,\"demolished\":2,\"repaired\":2},\"expected\":{\"unassigned\":0,\"existing\":3,\"demolished\":2,\"new\":3,\"repaired\":2}}"
+        },
+        {
+          "id": "panel-rows",
+          "ok": true,
+          "detail": "Wall 1:Existing Wall 2:Demolished Wall 3:New Wall 4:Repaired Wall 5:Existing D01:New W01:Existing D02:Demolished Ground slab:Repaired Main roof:New"
+        },
+        {
+          "id": "csv-rows",
+          "ok": true,
+          "detail": "{\"rows\":10,\"statuses\":{\"unassigned\":0,\"existing\":3,\"demolished\":2,\"new\":3,\"repaired\":2}}"
+        },
+        {
+          "id": "limit-2d-plan-does-not-paint-by-status",
+          "ok": true,
+          "detail": "{\"paintsBefore\":13,\"paintsAfter\":13,\"paints\":[\"rgb(0, 0, 0)\",\"rgb(124, 133, 137)\",\"rgb(124, 134, 142)\",\"rgb(127, 137, 133)\",\"rgb(200, 204, 206)\",\"rgb(206, 185, 152)\",\"rgb(216, 199, 176)\",\"rgb(248, 246, 239)\",\"rgb(255, 254, 250)\",\"rgb(38, 52, 61)\",\"rgb(65, 73, 82)\",\"rgb(66, 73, 82)\",\"url(\\\"#architect-grid\\\")\"]}"
+        },
+        {
+          "id": "legend-counts-roof-on",
+          "ok": true,
+          "detail": "{\"legend\":{\"unassigned\":0,\"existing\":3,\"demolished\":2,\"new\":3,\"repaired\":2},\"expected\":{\"unassigned\":0,\"existing\":3,\"demolished\":2,\"new\":3,\"repaired\":2},\"attrs\":{\"colours\":\"on\",\"selected\":\"\"}}"
+        },
+        {
+          "id": "legend-swatches-distinct",
+          "ok": false,
+          "detail": "{\"colours\":[\"Unassigned rgb(126, 133, 138)\",\"Existing rgb(59, 111, 145)\",\"Demolished rgb(40, 122, 98)\",\"New rgb(40, 122, 98)\",\"Repaired rgb(166, 109, 23)\"],\"minPairwiseDistance\":0}"
+        },
+        {
+          "id": "legend-counts-roof-off",
+          "ok": true,
+          "detail": "{\"legend\":{\"unassigned\":0,\"existing\":3,\"demolished\":2,\"new\":2,\"repaired\":2},\"expected\":{\"unassigned\":0,\"existing\":3,\"demolished\":2,\"new\":2,\"repaired\":2}}"
+        },
+        {
+          "id": "hue-existing-present",
+          "ok": true,
+          "detail": "{\"family\":\"blue\",\"pixels\":9554,\"fraction\":0.0506,\"minimum\":0.01}"
+        },
+        {
+          "id": "hue-demolished-present",
+          "ok": false,
+          "detail": "{\"family\":\"red\",\"pixels\":0,\"fraction\":0,\"minimum\":0.01}"
+        },
+        {
+          "id": "hue-new-present",
+          "ok": true,
+          "detail": "{\"family\":\"green\",\"pixels\":17940,\"fraction\":0.09502,\"minimum\":0.01}"
+        },
+        {
+          "id": "hue-repaired-present",
+          "ok": true,
+          "detail": "{\"family\":\"amber\",\"pixels\":7809,\"fraction\":0.04136,\"minimum\":0.01}"
+        },
+        {
+          "id": "phase-hide-proposed-ids",
+          "ok": true,
+          "detail": "{\"shown\":7,\"expected\":7}"
+        },
+        {
+          "id": "hue-new-gone-when-proposed-hidden",
+          "ok": false,
+          "detail": "{\"all\":{\"red\":0,\"amber\":7809,\"green\":17940,\"blue\":9554},\"hideProposed\":{\"red\":0,\"amber\":18623,\"green\":5578,\"blue\":11116}}"
+        },
+        {
+          "id": "phase-hide-before-ids",
+          "ok": true,
+          "detail": "{\"shown\":7,\"expected\":7}"
+        },
+        {
+          "id": "hue-demolished-gone-when-before-hidden",
+          "ok": false,
+          "detail": "{\"all\":{\"red\":0,\"amber\":7809,\"green\":17940,\"blue\":9554},\"hideBefore\":{\"red\":0,\"amber\":11711,\"green\":12449,\"blue\":11063}}"
+        },
+        {
+          "id": "colors-off-removes-all-four-hues",
+          "ok": false,
+          "detail": "{\"on\":{\"red\":0,\"amber\":7809,\"green\":17940,\"blue\":9554},\"off\":{\"red\":0,\"amber\":0,\"green\":0,\"blue\":0}}"
+        },
+        {
+          "id": "hue-roof-new-shown-green",
+          "ok": true,
+          "detail": "{\"roofHidden\":{\"red\":0,\"amber\":7809,\"green\":17940,\"blue\":9554},\"roofShown\":{\"red\":0,\"amber\":364,\"green\":37135,\"blue\":140}}"
+        },
+        {
+          "id": "breakdown-headline",
+          "ok": true,
+          "detail": "{\"page\":[6.984555,7.75632,0.771765],\"expected\":[\"6.984555\",\"7.75632\",\"0.771765\"]}"
+        },
+        {
+          "id": "breakdown-existing",
+          "ok": true,
+          "detail": "{\"page\":{\"before\":3.60453,\"proposed\":3.754245},\"expected\":{\"before\":\"3.60453\",\"proposed\":\"3.754245\"}}"
+        },
+        {
+          "id": "breakdown-demolished",
+          "ok": true,
+          "detail": "{\"page\":{\"before\":1.789425,\"proposed\":null},\"expected\":{\"before\":\"1.789425\",\"proposed\":\"none\"}}"
+        },
+        {
+          "id": "breakdown-new",
+          "ok": true,
+          "detail": "{\"page\":{\"before\":null,\"proposed\":2.197935},\"expected\":{\"before\":\"none\",\"proposed\":\"2.197935\"}}"
+        },
+        {
+          "id": "breakdown-repaired",
+          "ok": true,
+          "detail": "{\"page\":{\"before\":1.5906,\"proposed\":1.79685},\"expected\":{\"before\":\"1.5906\",\"proposed\":\"1.79685\"}}"
+        },
+        {
+          "id": "breakdown-shared",
+          "ok": true,
+          "detail": "{\"page\":{\"before\":0,\"proposed\":0.00729},\"expected\":{\"before\":0,\"proposed\":\"0.00729\"},\"notice\":\"Notice: Shared junction volume between distinct lifecycle classifications is dis\"}"
+        },
+        {
+          "id": "breakdown-parts-sum-to-total",
+          "ok": true,
+          "detail": "{\"page\":{\"before\":6.984555,\"proposed\":7.75632,\"delta\":0.771765,\"existing\":{\"before\":3.60453,\"proposed\":3.754245},\"demolished\":{\"before\":1.789425,\"proposed\":null},\"new\":{\"before\":null,\"proposed\":2.197935},\"repaired\":{\"before\":1.5906,\"proposed\":1.79685},\"shared\":{\"before\":0,\"proposed\":0.00729},\"rowCount\":5,\"notice\":\"Notice: Shared junction volume between distinct lifecycle classifications is disclosed separately without arbitrary category priority or lexical ID assignment.\"}}"
+        },
+        {
+          "id": "stage-excluded-counts",
+          "ok": true,
+          "detail": "{\"before\":4,\"proposed\":3,\"expected\":{\"before\":4,\"proposed\":3},\"drawn\":[true,true]}"
+        },
+        {
+          "id": "stage-openings-schedule",
+          "ok": true,
+          "detail": "{\"before\":[\"D02:demolished\",\"W01:existing\"],\"proposed\":[\"D01:new\",\"W01:existing\"]}"
+        },
+        {
+          "id": "demolition-schedule",
+          "ok": true,
+          "detail": "{\"label\":\"Demolition (2)\",\"volume\":2.756,\"expected\":2.75643,\"areaExpected\":18.027}"
+        },
+        {
+          "id": "salvage-schedule",
+          "ok": true,
+          "detail": "{\"volume\":1.946,\"expected\":1.94643}"
+        },
+        {
+          "id": "repair-schedule",
+          "ok": true,
+          "detail": "{\"volume\":0.288,\"expected\":0.288}"
+        },
+        {
+          "id": "materials-schedule",
+          "ok": true,
+          "detail": "{\"rows\":[\"Main roof:new\",\"Wall 3:new\",\"Wall 4:repaired\"],\"wall3\":2.205,\"wall4\":1.797,\"total\":4.002,\"expected\":[2.205225,1.79685]}"
+        },
+        {
+          "id": "self-duplicate-reapply",
+          "ok": true,
+          "detail": "{\"before\":{\"unassigned\":0,\"existing\":3,\"new\":3,\"demolished\":2,\"repaired\":2},\"after\":{\"unassigned\":0,\"existing\":3,\"new\":3,\"demolished\":2,\"repaired\":2}}"
+        },
+        {
+          "id": "self-huge-reference",
+          "ok": true,
+          "detail": "{\"typedLength\":500,\"storedLength\":500,\"horizontalOverflowPx\":0}"
+        },
+        {
+          "id": "reload-stored-unchanged",
+          "ok": true,
+          "detail": "{\"statuses\":{\"Wall 1\":\"existing\",\"Wall 2\":\"demolished\",\"Wall 3\":\"new\",\"Wall 4\":\"repaired\",\"Wall 5\":\"existing\",\"D01\":\"new\",\"W01\":\"existing\",\"D02\":\"demolished\",\"Ground slab\":\"repaired\",\"Main roof\":\"new\"}}"
+        },
+        {
+          "id": "reload-panel-counts",
+          "ok": true,
+          "detail": "{\"unassigned\":0,\"existing\":3,\"new\":3,\"demolished\":2,\"repaired\":2}"
+        },
+        {
+          "id": "reload-legend-counts",
+          "ok": true,
+          "detail": "{\"unassigned\":0,\"existing\":3,\"demolished\":2,\"new\":3,\"repaired\":2}"
+        },
+        {
+          "id": "reload-review-required",
+          "ok": true,
+          "detail": "Volume comparison unavailable\njob-25c5a020-2d9f-4d62-aa8f-0a786d226f4c: Review a referenced geometry basis before resolving either alteration stage.\n\nResolve al"
+        },
+        {
+          "id": "reload-figures-same",
+          "ok": true,
+          "detail": "{\"before\":6.984555,\"proposed\":7.75632,\"delta\":0.771765}"
+        },
+        {
+          "id": "self-duplicate-review",
+          "ok": true,
+          "detail": "{\"again\":[6.984555,7.75632]}"
+        },
+        {
+          "id": "no-browser-errors",
+          "ok": true,
+          "detail": "[]"
+        }
+      ],
+      "passed": 43,
+      "total": 48,
+      "failing": [
+        "colors-off-removes-all-four-hues",
+        "hue-demolished-gone-when-before-hidden",
+        "hue-demolished-present",
+        "hue-new-gone-when-proposed-hidden",
+        "legend-swatches-distinct"
+      ],
+      "figures": {
+        "planPaintsBefore": [
+          "rgb(0, 0, 0)",
+          "rgb(124, 133, 137)",
+          "rgb(124, 134, 142)",
+          "rgb(127, 137, 133)",
+          "rgb(200, 204, 206)",
+          "rgb(206, 185, 152)",
+          "rgb(216, 199, 176)",
+          "rgb(248, 246, 239)",
+          "rgb(255, 254, 250)",
+          "rgb(38, 52, 61)",
+          "rgb(65, 73, 82)",
+          "rgb(66, 73, 82)",
+          "url(\"#architect-grid\")"
+        ],
+        "storedLifecycle": {
+          "Wall 1": {
+            "status": "existing",
+            "reference": "Synthetic survey S-PH01 p1 south wall retained",
+            "repair": null
+          },
+          "Wall 2": {
+            "status": "demolished",
+            "reference": "Synthetic survey S-PH01 p2 east wall removed",
+            "repair": null
+          },
+          "Wall 3": {
+            "status": "new",
+            "reference": "Synthetic brief B-PH01 item 3 new north wall",
+            "repair": null
+          },
+          "Wall 4": {
+            "status": "repaired",
+            "reference": "Synthetic survey S-PH01 p4 west wall repaired",
+            "repair": {
+              "height": 2400,
+              "reference": "Synthetic survey S-PH01 p4 before-repair height"
+            }
+          },
+          "Wall 5": {
+            "status": "existing",
+            "reference": "Synthetic survey S-PH01 p5 internal wall retained",
+            "repair": null
+          },
+          "D01": {
+            "status": "new",
+            "reference": "Synthetic brief B-PH01 item 4 new door",
+            "host": "Wall 3",
+            "disposition": null
+          },
+          "W01": {
+            "status": "existing",
+            "reference": "Synthetic survey S-PH01 p6 window retained",
+            "host": "Wall 1",
+            "disposition": null
+          },
+          "D02": {
+            "status": "demolished",
+            "reference": "Synthetic survey S-PH01 p7 door removed",
+            "host": "Wall 5",
+            "disposition": {
+              "kind": "infill",
+              "reference": "Synthetic brief B-PH01 item 5 door opening infilled"
+            }
+          },
+          "Ground slab": {
+            "status": "repaired",
+            "reference": "Synthetic survey S-PH01 p8 slab cracks repaired"
+          },
+          "Main roof": {
+            "status": "new",
+            "reference": "Synthetic brief B-PH01 item 6 new roof"
+          }
+        },
+        "moduleLoads": {
+          "attempts": 1,
+          "loads": [
+            {
+              "file": "src/studio/architect/lifecycleAppearance.ts",
+              "stamp": 1793821228063,
+              "transferSize": 5788
+            }
+          ]
+        },
+        "csvBytes": 2569,
+        "hueAll": {
+          "red": 0,
+          "amber": 7809,
+          "green": 17940,
+          "blue": 9554
+        },
+        "canvas": {
+          "w": 472,
+          "h": 400
+        },
+        "hueRoofOn": {
+          "red": 0,
+          "amber": 364,
+          "green": 37135,
+          "blue": 140
+        },
+        "breakdown": {
+          "before": 6.984555,
+          "proposed": 7.75632,
+          "delta": 0.771765,
+          "existing": {
+            "before": 3.60453,
+            "proposed": 3.754245
+          },
+          "demolished": {
+            "before": 1.789425,
+            "proposed": null
+          },
+          "new": {
+            "before": null,
+            "proposed": 2.197935
+          },
+          "repaired": {
+            "before": 1.5906,
+            "proposed": 1.79685
+          },
+          "shared": {
+            "before": 0,
+            "proposed": 0.00729
+          },
+          "rowCount": 5,
+          "notice": "Notice: Shared junction volume between distinct lifecycle classifications is disclosed separately without arbitrary category priority or lexical ID assignment."
+        },
+        "restoredRoof": true
+      },
+      "browserErrors": [],
+      "break": {
+        "variant": "colour",
+        "startedAtMs": 1793821228023,
+        "edits": [
+          {
+            "key": "colour",
+            "file": "src/studio/architect/lifecycleAppearance.ts",
+            "from": "demolished: { label: \"Demolished\", color: \"#b54c48\" },",
+            "to": "demolished: { label: \"Demolished\", color: \"#287a62\" },"
+          }
+        ],
+        "diffStatWhileBroken": "src/studio/architect/lifecycleAppearance.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+        "servedChange": [
+          {
+            "file": "src/studio/architect/lifecycleAppearance.ts",
+            "served": "\t\tcolor: \"#b54c48\"",
+            "nowServed": "\t\tcolor: \"#287a62\""
+          }
+        ]
+      },
+      "restore": [
+        {
+          "file": "src/studio/architect/lifecycleAppearance.ts",
+          "sha256": "0c00acf59e11ad9f4c011ae6767cc3324adfde7fe217bab053164f9bec0ce4c7",
+          "restoredSha256": "0c00acf59e11ad9f4c011ae6767cc3324adfde7fe217bab053164f9bec0ce4c7",
+          "identical": true,
+          "servedRestored": true
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "design-inputs-match-constants",
+          "ok": true,
+          "detail": "{\"walls\":5,\"openings\":3,\"dimensions\":4}"
+        },
+        {
+          "id": "independent-figures-agree",
+          "ok": true,
+          "detail": "{\"clipping\":{\"before\":{\"total\":6.984555,\"existing\":3.60453,\"demolished\":1.789425,\"new\":0,\"repaired\":1.5906,\"shared\":0,\"perWall\":{\"Wall 1\":2.31825,\"Wall 2\":1.789425,\"Wall 4\":1.5906,\"Wall 5\":1.2935699999999999}},\"proposed\":{\"total\":7.75632,\"existing\":3.7542449999999996,\"demolished\":0,\"new\":2.1979349999999998,\"repaired\":1.79685,\"shared\":0.00729,\"perWall\":{\"Wall 1\":2.310825,\"Wall 3\":2.205225,\"Wall 4\":1.79685,\"Wall 5\":1.4579999999999997}}},\"hand\":{\"before\":{\"existing\":3.60453,\"demolished\":1.789425,\"repaired\":1.5906,\"shared\":0},\"proposed\":{\"existing\":3.754245,\"new\":2.197935,\"repaired\":1.79685,\"shared\":0.00729},\"wall3Net\":2.205225,\"wall4Net\":1.79685}}"
+        },
+        {
+          "id": "start-unassigned-legend",
+          "ok": true,
+          "detail": "{\"legend\":{\"unassigned\":10,\"existing\":0,\"demolished\":0,\"new\":0,\"repaired\":0},\"noLifecycleStored\":true}"
+        },
+        {
+          "id": "start-unassigned-panel",
+          "ok": true,
+          "detail": "{\"counts\":{\"unassigned\":10,\"existing\":0,\"new\":0,\"demolished\":0,\"repaired\":0},\"rows\":10}"
+        },
+        {
+          "id": "start-apply-empty-refused",
+          "ok": true,
+          "detail": "Choose a work status and enter a survey or client brief reference."
+        },
+        {
+          "id": "start-stage-refused",
+          "ok": true,
+          "detail": "{\"emptyAlert\":\"Enter a reference and confirm the recorded changes and remaining unchanged geometry before reviewing these stages.\",\"blockers\":10,\"volumeBlocked\":\"Volume comparison unavailable\\nc015c70d-296a-4dc6-8627-80d3726e9d5e: Unassigned l\"}"
+        },
+        {
+          "id": "assigned-stored-lifecycle",
+          "ok": true,
+          "detail": "{\"stored\":{\"Wall 1\":\"existing\",\"Wall 2\":\"demolished\",\"Wall 3\":\"new\",\"Wall 4\":\"repaired\",\"Wall 5\":\"existing\",\"D01\":\"new\",\"W01\":\"existing\",\"D02\":\"demolished\",\"Ground slab\":\"repaired\",\"Main roof\":\"new\"},\"expected\":{\"Wall 1\":\"existing\",\"Wall 2\":\"demolished\",\"Wall 3\":\"new\",\"Wall 4\":\"repaired\",\"Wall 5\":\"existing\",\"W01\":\"existing\",\"D01\":\"new\",\"D02\":\"demolished\",\"Ground slab\":\"repaired\",\"Main roof\":\"new\"},\"repair\":{\"height\":2400,\"reference\":\"Synthetic survey S-PH01 p4 before-repair height\"},\"infill\":{\"kind\":\"infill\",\"reference\":\"Synthetic brief B-PH01 item 5 door opening infilled\"}}"
+        },
+        {
+          "id": "break-modules-fetched-fresh",
+          "ok": true,
+          "detail": "{\"attempts\":1,\"breakStartedAtMs\":1793821293132,\"loads\":[{\"file\":\"src/studio/architect/lifecycleAppearance.ts\",\"stamp\":1793821293158,\"transferSize\":5788}]}"
+        },
+        {
+          "id": "stored-design-loaded-again",
+          "ok": true,
+          "detail": "{\"statuses\":{\"Wall 1\":\"existing\",\"Wall 2\":\"demolished\",\"Wall 3\":\"new\",\"Wall 4\":\"repaired\",\"Wall 5\":\"existing\",\"D01\":\"new\",\"W01\":\"existing\",\"D02\":\"demolished\",\"Ground slab\":\"repaired\",\"Main roof\":\"new\"}}"
+        },
+        {
+          "id": "panel-counts",
+          "ok": true,
+          "detail": "{\"panel\":{\"unassigned\":0,\"existing\":3,\"new\":3,\"demolished\":2,\"repaired\":2},\"expected\":{\"unassigned\":0,\"existing\":3,\"demolished\":2,\"new\":3,\"repaired\":2}}"
+        },
+        {
+          "id": "panel-rows",
+          "ok": true,
+          "detail": "Wall 1:Existing Wall 2:Demolished Wall 3:New Wall 4:Repaired Wall 5:Existing D01:New W01:Existing D02:Demolished Ground slab:Repaired Main roof:New"
+        },
+        {
+          "id": "csv-rows",
+          "ok": true,
+          "detail": "{\"rows\":10,\"statuses\":{\"unassigned\":0,\"existing\":3,\"demolished\":2,\"new\":3,\"repaired\":2}}"
+        },
+        {
+          "id": "limit-2d-plan-does-not-paint-by-status",
+          "ok": true,
+          "detail": "{\"paintsBefore\":13,\"paintsAfter\":13,\"paints\":[\"rgb(0, 0, 0)\",\"rgb(124, 133, 137)\",\"rgb(124, 134, 142)\",\"rgb(127, 137, 133)\",\"rgb(200, 204, 206)\",\"rgb(206, 185, 152)\",\"rgb(216, 199, 176)\",\"rgb(248, 246, 239)\",\"rgb(255, 254, 250)\",\"rgb(38, 52, 61)\",\"rgb(65, 73, 82)\",\"rgb(66, 73, 82)\",\"url(\\\"#architect-grid\\\")\"]}"
+        },
+        {
+          "id": "legend-counts-roof-on",
+          "ok": true,
+          "detail": "{\"legend\":{\"unassigned\":0,\"existing\":3,\"demolished\":2,\"new\":3,\"repaired\":2},\"expected\":{\"unassigned\":0,\"existing\":3,\"demolished\":2,\"new\":3,\"repaired\":2},\"attrs\":{\"colours\":\"on\",\"selected\":\"\"}}"
+        },
+        {
+          "id": "legend-swatches-distinct",
+          "ok": false,
+          "detail": "{\"colours\":[\"Unassigned rgb(126, 133, 138)\",\"Existing rgb(59, 111, 145)\",\"Demolished rgb(40, 122, 98)\",\"New rgb(40, 122, 98)\",\"Repaired rgb(166, 109, 23)\"],\"minPairwiseDistance\":0}"
+        },
+        {
+          "id": "legend-counts-roof-off",
+          "ok": true,
+          "detail": "{\"legend\":{\"unassigned\":0,\"existing\":3,\"demolished\":2,\"new\":2,\"repaired\":2},\"expected\":{\"unassigned\":0,\"existing\":3,\"demolished\":2,\"new\":2,\"repaired\":2}}"
+        },
+        {
+          "id": "hue-existing-present",
+          "ok": true,
+          "detail": "{\"family\":\"blue\",\"pixels\":8752,\"fraction\":0.04706,\"minimum\":0.01}"
+        },
+        {
+          "id": "hue-demolished-present",
+          "ok": false,
+          "detail": "{\"family\":\"red\",\"pixels\":0,\"fraction\":0,\"minimum\":0.01}"
+        },
+        {
+          "id": "hue-new-present",
+          "ok": true,
+          "detail": "{\"family\":\"green\",\"pixels\":16424,\"fraction\":0.08831,\"minimum\":0.01}"
+        },
+        {
+          "id": "hue-repaired-present",
+          "ok": true,
+          "detail": "{\"family\":\"amber\",\"pixels\":7381,\"fraction\":0.03969,\"minimum\":0.01}"
+        },
+        {
+          "id": "phase-hide-proposed-ids",
+          "ok": true,
+          "detail": "{\"shown\":7,\"expected\":7}"
+        },
+        {
+          "id": "hue-new-gone-when-proposed-hidden",
+          "ok": false,
+          "detail": "{\"all\":{\"red\":0,\"amber\":7381,\"green\":16424,\"blue\":8752},\"hideProposed\":{\"red\":0,\"amber\":17534,\"green\":4873,\"blue\":10189}}"
+        },
+        {
+          "id": "phase-hide-before-ids",
+          "ok": true,
+          "detail": "{\"shown\":7,\"expected\":7}"
+        },
+        {
+          "id": "hue-demolished-gone-when-before-hidden",
+          "ok": false,
+          "detail": "{\"all\":{\"red\":0,\"amber\":7381,\"green\":16424,\"blue\":8752},\"hideBefore\":{\"red\":0,\"amber\":10786,\"green\":11626,\"blue\":10039}}"
+        },
+        {
+          "id": "colors-off-removes-all-four-hues",
+          "ok": false,
+          "detail": "{\"on\":{\"red\":0,\"amber\":7381,\"green\":16424,\"blue\":8752},\"off\":{\"red\":0,\"amber\":0,\"green\":0,\"blue\":0}}"
+        },
+        {
+          "id": "hue-roof-new-shown-green",
+          "ok": true,
+          "detail": "{\"roofHidden\":{\"red\":0,\"amber\":7381,\"green\":16424,\"blue\":8752},\"roofShown\":{\"red\":0,\"amber\":307,\"green\":34178,\"blue\":122}}"
+        },
+        {
+          "id": "breakdown-headline",
+          "ok": true,
+          "detail": "{\"page\":[6.984555,7.75632,0.771765],\"expected\":[\"6.984555\",\"7.75632\",\"0.771765\"]}"
+        },
+        {
+          "id": "breakdown-existing",
+          "ok": true,
+          "detail": "{\"page\":{\"before\":3.60453,\"proposed\":3.754245},\"expected\":{\"before\":\"3.60453\",\"proposed\":\"3.754245\"}}"
+        },
+        {
+          "id": "breakdown-demolished",
+          "ok": true,
+          "detail": "{\"page\":{\"before\":1.789425,\"proposed\":null},\"expected\":{\"before\":\"1.789425\",\"proposed\":\"none\"}}"
+        },
+        {
+          "id": "breakdown-new",
+          "ok": true,
+          "detail": "{\"page\":{\"before\":null,\"proposed\":2.197935},\"expected\":{\"before\":\"none\",\"proposed\":\"2.197935\"}}"
+        },
+        {
+          "id": "breakdown-repaired",
+          "ok": true,
+          "detail": "{\"page\":{\"before\":1.5906,\"proposed\":1.79685},\"expected\":{\"before\":\"1.5906\",\"proposed\":\"1.79685\"}}"
+        },
+        {
+          "id": "breakdown-shared",
+          "ok": true,
+          "detail": "{\"page\":{\"before\":0,\"proposed\":0.00729},\"expected\":{\"before\":0,\"proposed\":\"0.00729\"},\"notice\":\"Notice: Shared junction volume between distinct lifecycle classifications is dis\"}"
+        },
+        {
+          "id": "breakdown-parts-sum-to-total",
+          "ok": true,
+          "detail": "{\"page\":{\"before\":6.984555,\"proposed\":7.75632,\"delta\":0.771765,\"existing\":{\"before\":3.60453,\"proposed\":3.754245},\"demolished\":{\"before\":1.789425,\"proposed\":null},\"new\":{\"before\":null,\"proposed\":2.197935},\"repaired\":{\"before\":1.5906,\"proposed\":1.79685},\"shared\":{\"before\":0,\"proposed\":0.00729},\"rowCount\":5,\"notice\":\"Notice: Shared junction volume between distinct lifecycle classifications is disclosed separately without arbitrary category priority or lexical ID assignment.\"}}"
+        },
+        {
+          "id": "stage-excluded-counts",
+          "ok": true,
+          "detail": "{\"before\":4,\"proposed\":3,\"expected\":{\"before\":4,\"proposed\":3},\"drawn\":[true,true]}"
+        },
+        {
+          "id": "stage-openings-schedule",
+          "ok": true,
+          "detail": "{\"before\":[\"D02:demolished\",\"W01:existing\"],\"proposed\":[\"D01:new\",\"W01:existing\"]}"
+        },
+        {
+          "id": "demolition-schedule",
+          "ok": true,
+          "detail": "{\"label\":\"Demolition (2)\",\"volume\":2.756,\"expected\":2.75643,\"areaExpected\":18.027}"
+        },
+        {
+          "id": "salvage-schedule",
+          "ok": true,
+          "detail": "{\"volume\":1.946,\"expected\":1.94643}"
+        },
+        {
+          "id": "repair-schedule",
+          "ok": true,
+          "detail": "{\"volume\":0.288,\"expected\":0.288}"
+        },
+        {
+          "id": "materials-schedule",
+          "ok": true,
+          "detail": "{\"rows\":[\"Main roof:new\",\"Wall 3:new\",\"Wall 4:repaired\"],\"wall3\":2.205,\"wall4\":1.797,\"total\":4.002,\"expected\":[2.205225,1.79685]}"
+        },
+        {
+          "id": "self-duplicate-reapply",
+          "ok": true,
+          "detail": "{\"before\":{\"unassigned\":0,\"existing\":3,\"new\":3,\"demolished\":2,\"repaired\":2},\"after\":{\"unassigned\":0,\"existing\":3,\"new\":3,\"demolished\":2,\"repaired\":2}}"
+        },
+        {
+          "id": "self-huge-reference",
+          "ok": true,
+          "detail": "{\"typedLength\":500,\"storedLength\":500,\"horizontalOverflowPx\":0}"
+        },
+        {
+          "id": "reload-stored-unchanged",
+          "ok": true,
+          "detail": "{\"statuses\":{\"Wall 1\":\"existing\",\"Wall 2\":\"demolished\",\"Wall 3\":\"new\",\"Wall 4\":\"repaired\",\"Wall 5\":\"existing\",\"D01\":\"new\",\"W01\":\"existing\",\"D02\":\"demolished\",\"Ground slab\":\"repaired\",\"Main roof\":\"new\"}}"
+        },
+        {
+          "id": "reload-panel-counts",
+          "ok": true,
+          "detail": "{\"unassigned\":0,\"existing\":3,\"new\":3,\"demolished\":2,\"repaired\":2}"
+        },
+        {
+          "id": "reload-legend-counts",
+          "ok": true,
+          "detail": "{\"unassigned\":0,\"existing\":3,\"demolished\":2,\"new\":3,\"repaired\":2}"
+        },
+        {
+          "id": "reload-review-required",
+          "ok": true,
+          "detail": "Volume comparison unavailable\njob-afb8cb5b-73db-416f-adcd-e1ab5a899197: Review a referenced geometry basis before resolving either alteration stage.\n\nResolve al"
+        },
+        {
+          "id": "reload-figures-same",
+          "ok": true,
+          "detail": "{\"before\":6.984555,\"proposed\":7.75632,\"delta\":0.771765}"
+        },
+        {
+          "id": "self-duplicate-review",
+          "ok": true,
+          "detail": "{\"again\":[6.984555,7.75632]}"
+        },
+        {
+          "id": "no-browser-errors",
+          "ok": true,
+          "detail": "[]"
+        }
+      ],
+      "passed": 43,
+      "total": 48,
+      "failing": [
+        "colors-off-removes-all-four-hues",
+        "hue-demolished-gone-when-before-hidden",
+        "hue-demolished-present",
+        "hue-new-gone-when-proposed-hidden",
+        "legend-swatches-distinct"
+      ],
+      "figures": {
+        "planPaintsBefore": [
+          "rgb(0, 0, 0)",
+          "rgb(124, 133, 137)",
+          "rgb(124, 134, 142)",
+          "rgb(127, 137, 133)",
+          "rgb(200, 204, 206)",
+          "rgb(206, 185, 152)",
+          "rgb(216, 199, 176)",
+          "rgb(248, 246, 239)",
+          "rgb(255, 254, 250)",
+          "rgb(38, 52, 61)",
+          "rgb(65, 73, 82)",
+          "rgb(66, 73, 82)",
+          "url(\"#architect-grid\")"
+        ],
+        "storedLifecycle": {
+          "Wall 1": {
+            "status": "existing",
+            "reference": "Synthetic survey S-PH01 p1 south wall retained",
+            "repair": null
+          },
+          "Wall 2": {
+            "status": "demolished",
+            "reference": "Synthetic survey S-PH01 p2 east wall removed",
+            "repair": null
+          },
+          "Wall 3": {
+            "status": "new",
+            "reference": "Synthetic brief B-PH01 item 3 new north wall",
+            "repair": null
+          },
+          "Wall 4": {
+            "status": "repaired",
+            "reference": "Synthetic survey S-PH01 p4 west wall repaired",
+            "repair": {
+              "height": 2400,
+              "reference": "Synthetic survey S-PH01 p4 before-repair height"
+            }
+          },
+          "Wall 5": {
+            "status": "existing",
+            "reference": "Synthetic survey S-PH01 p5 internal wall retained",
+            "repair": null
+          },
+          "D01": {
+            "status": "new",
+            "reference": "Synthetic brief B-PH01 item 4 new door",
+            "host": "Wall 3",
+            "disposition": null
+          },
+          "W01": {
+            "status": "existing",
+            "reference": "Synthetic survey S-PH01 p6 window retained",
+            "host": "Wall 1",
+            "disposition": null
+          },
+          "D02": {
+            "status": "demolished",
+            "reference": "Synthetic survey S-PH01 p7 door removed",
+            "host": "Wall 5",
+            "disposition": {
+              "kind": "infill",
+              "reference": "Synthetic brief B-PH01 item 5 door opening infilled"
+            }
+          },
+          "Ground slab": {
+            "status": "repaired",
+            "reference": "Synthetic survey S-PH01 p8 slab cracks repaired"
+          },
+          "Main roof": {
+            "status": "new",
+            "reference": "Synthetic brief B-PH01 item 6 new roof"
+          }
+        },
+        "moduleLoads": {
+          "attempts": 1,
+          "loads": [
+            {
+              "file": "src/studio/architect/lifecycleAppearance.ts",
+              "stamp": 1793821293158,
+              "transferSize": 5788
+            }
+          ]
+        },
+        "csvBytes": 2569,
+        "hueAll": {
+          "red": 0,
+          "amber": 7381,
+          "green": 16424,
+          "blue": 8752
+        },
+        "canvas": {
+          "w": 583,
+          "h": 319
+        },
+        "hueRoofOn": {
+          "red": 0,
+          "amber": 307,
+          "green": 34178,
+          "blue": 122
+        },
+        "breakdown": {
+          "before": 6.984555,
+          "proposed": 7.75632,
+          "delta": 0.771765,
+          "existing": {
+            "before": 3.60453,
+            "proposed": 3.754245
+          },
+          "demolished": {
+            "before": 1.789425,
+            "proposed": null
+          },
+          "new": {
+            "before": null,
+            "proposed": 2.197935
+          },
+          "repaired": {
+            "before": 1.5906,
+            "proposed": 1.79685
+          },
+          "shared": {
+            "before": 0,
+            "proposed": 0.00729
+          },
+          "rowCount": 5,
+          "notice": "Notice: Shared junction volume between distinct lifecycle classifications is disclosed separately without arbitrary category priority or lexical ID assignment."
+        },
+        "restoredRoof": true
+      },
+      "browserErrors": [],
+      "break": {
+        "variant": "colour",
+        "startedAtMs": 1793821293132,
+        "edits": [
+          {
+            "key": "colour",
+            "file": "src/studio/architect/lifecycleAppearance.ts",
+            "from": "demolished: { label: \"Demolished\", color: \"#b54c48\" },",
+            "to": "demolished: { label: \"Demolished\", color: \"#287a62\" },"
+          }
+        ],
+        "diffStatWhileBroken": "src/studio/architect/lifecycleAppearance.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+        "servedChange": [
+          {
+            "file": "src/studio/architect/lifecycleAppearance.ts",
+            "served": "\t\tcolor: \"#b54c48\"",
+            "nowServed": "\t\tcolor: \"#287a62\""
+          }
+        ]
+      },
+      "restore": [
+        {
+          "file": "src/studio/architect/lifecycleAppearance.ts",
+          "sha256": "0c00acf59e11ad9f4c011ae6767cc3324adfde7fe217bab053164f9bec0ce4c7",
+          "restoredSha256": "0c00acf59e11ad9f4c011ae6767cc3324adfde7fe217bab053164f9bec0ce4c7",
+          "identical": true,
+          "servedRestored": true
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs-expect-red-colour/desktop-1280x800/01-alteration-table-top.png",
+      "viewport": "desktop-1280x800",
+      "element": false,
+      "width": 1280,
+      "height": 800,
+      "bytes": 152712,
+      "sha256": "f6aa6f0281181ccc53c0556d4bf595074cbce398c321621ac454b32a8b592fb2"
+    },
+    {
+      "file": "runs-expect-red-colour/desktop-1280x800/02-3d-four-statuses-roof-hidden.png",
+      "viewport": "desktop-1280x800",
+      "element": true,
+      "width": 474,
+      "height": 401,
+      "bytes": 52627,
+      "sha256": "b74c9eebab28f0a6d1c9078c90ea1ebfd664188c188ab71ab787bc68cec48fe8"
+    },
+    {
+      "file": "runs-expect-red-colour/desktop-1280x800/03-3d-proposed-hidden.png",
+      "viewport": "desktop-1280x800",
+      "element": true,
+      "width": 474,
+      "height": 401,
+      "bytes": 42923,
+      "sha256": "7b01c62a93ddedad5b58b4dec864962ff8d0170c3416ba2673dd41417c2b46c8"
+    },
+    {
+      "file": "runs-expect-red-colour/desktop-1280x800/04-3d-before-hidden.png",
+      "viewport": "desktop-1280x800",
+      "element": true,
+      "width": 474,
+      "height": 401,
+      "bytes": 56305,
+      "sha256": "6965369589fa6397c40e7d6dc8091935e4cad148794bb21952d142b6c46a0fac"
+    },
+    {
+      "file": "runs-expect-red-colour/desktop-1280x800/05-stage-wall-breakdown.png",
+      "viewport": "desktop-1280x800",
+      "element": false,
+      "width": 1280,
+      "height": 800,
+      "bytes": 91110,
+      "sha256": "7d245b627a50a239df4b86901762f6169fe8913588d7cd3dce7910213263e664"
+    },
+    {
+      "file": "runs-expect-red-colour/desktop-1280x800/06-demolition-schedule.png",
+      "viewport": "desktop-1280x800",
+      "element": false,
+      "width": 1280,
+      "height": 800,
+      "bytes": 103000,
+      "sha256": "a6641868d9f19096e944bde7f2be81ff52f0c050431c8a28faa83e6b3903913e"
+    },
+    {
+      "file": "runs-expect-red-colour/tablet-834x1112/01-alteration-table-top.png",
+      "viewport": "tablet-834x1112",
+      "element": false,
+      "width": 834,
+      "height": 1112,
+      "bytes": 148981,
+      "sha256": "279ec1278160a9de5d87ae176da31e29a7c1526547f6d88b7d3f17d806b98384"
+    },
+    {
+      "file": "runs-expect-red-colour/tablet-834x1112/02-3d-four-statuses-roof-hidden.png",
+      "viewport": "tablet-834x1112",
+      "element": true,
+      "width": 583,
+      "height": 321,
+      "bytes": 47943,
+      "sha256": "6578398752ca7e9d600e7ba84d1aa9fdfd4258423d0be4d66afad3921eabe609"
+    },
+    {
+      "file": "runs-expect-red-colour/tablet-834x1112/03-3d-proposed-hidden.png",
+      "viewport": "tablet-834x1112",
+      "element": true,
+      "width": 583,
+      "height": 321,
+      "bytes": 39638,
+      "sha256": "bf07104505b9c2e34e953a53f99e94cce262fcaf64747b930fa864d307ff8c7f"
+    },
+    {
+      "file": "runs-expect-red-colour/tablet-834x1112/04-3d-before-hidden.png",
+      "viewport": "tablet-834x1112",
+      "element": true,
+      "width": 583,
+      "height": 321,
+      "bytes": 51526,
+      "sha256": "4f1b9ce3b7d3b38f07110f5b2cd95e0fff825bd8d83b09e87d5f4c80013ff348"
+    },
+    {
+      "file": "runs-expect-red-colour/tablet-834x1112/05-stage-wall-breakdown.png",
+      "viewport": "tablet-834x1112",
+      "element": false,
+      "width": 834,
+      "height": 1112,
+      "bytes": 122274,
+      "sha256": "187f3f46b3c717614b38d292f4646718b33aab78e02e706f568cfd899ce313be"
+    },
+    {
+      "file": "runs-expect-red-colour/tablet-834x1112/06-demolition-schedule.png",
+      "viewport": "tablet-834x1112",
+      "element": false,
+      "width": 834,
+      "height": 1112,
+      "bytes": 135268,
+      "sha256": "7d6cbd1b130f5df2bc30f3646562839b8b8ce95dd954e3fbbbaf351907c2f4c0"
+    }
+  ],
+  "browserErrors": [],
+  "result": "EXPECTED-RED-CONFIRMED",
+  "expectedFailing": [
+    "colors-off-removes-all-four-hues",
+    "hue-demolished-gone-when-before-hidden",
+    "hue-demolished-present",
+    "hue-new-gone-when-proposed-hidden",
+    "legend-swatches-distinct"
+  ],
+  "redCheck": [
+    {
+      "run": "desktop-1280x800",
+      "failing": [
+        "colors-off-removes-all-four-hues",
+        "hue-demolished-gone-when-before-hidden",
+        "hue-demolished-present",
+        "hue-new-gone-when-proposed-hidden",
+        "legend-swatches-distinct"
+      ],
+      "unexpectedFailures": [],
+      "missingFailures": []
+    },
+    {
+      "run": "tablet-834x1112",
+      "failing": [
+        "colors-off-removes-all-four-hues",
+        "hue-demolished-gone-when-before-hidden",
+        "hue-demolished-present",
+        "hue-new-gone-when-proposed-hidden",
+        "legend-swatches-distinct"
+      ],
+      "unexpectedFailures": [],
+      "missingFailures": []
+    }
+  ],
+  "finishedAt": "2026-11-04T19:42:13.592Z"
+}
