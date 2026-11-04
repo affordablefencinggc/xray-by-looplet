@@ -1,0 +1,56 @@
+{
+  "schema": "xray.r03-cap-geometry/v1",
+  "mode": "expect-red:cap-over-notch",
+  "result": "PASS (expected red reproduced exactly)",
+  "checks": [
+    {
+      "id": "tube-cap-area",
+      "pass": true,
+      "detail": "a 4x4 square tube with a 2x2 hole is cut at mid height: the cap's triangles add up to 12.000000 (shoelace: 16 - 4 = 12), in 1 cap surface(s)"
+    },
+    {
+      "id": "tube-hole-not-capped",
+      "pass": true,
+      "detail": "0 of 144 sample points inside the 2x2 hole lie under a cap triangle"
+    },
+    {
+      "id": "tube-cap-on-plane",
+      "pass": true,
+      "detail": "every cap vertex is on the cutting plane (largest distance 0.00e+0)"
+    },
+    {
+      "id": "slab-cap-area",
+      "pass": false,
+      "detail": "the concave slab is cut mid-thickness: the cap adds up to 38.280000 m2, the polygon's shoelace area is 37.580000 m2, in 1 cap surface(s)"
+    },
+    {
+      "id": "slab-notch-not-capped",
+      "pass": false,
+      "detail": "144 of 144 sample points inside the 1.0 x 0.7 m notch lie under a cap triangle"
+    },
+    {
+      "id": "gap-wall-caps",
+      "pass": true,
+      "detail": "two wall pieces cut at 1.0 m: caps 0.6000 and 0.6000 m2 (3.0 x 0.2 = 0.6 each)"
+    },
+    {
+      "id": "gap-not-capped",
+      "pass": true,
+      "detail": "0 of 144 sample points inside the 0.9 m door gap lie under a cap triangle"
+    },
+    {
+      "id": "open-cut-left-uncapped",
+      "pass": true,
+      "detail": "a single open triangle cut by a plane yields 0 cap surfaces"
+    }
+  ],
+  "restored": {
+    "hashAfter": "287a4e29a66a4ac7839fd6c80a86b455051e4766bb0eaf7911d3f4eb79d7af56",
+    "srcDiffEmpty": true
+  },
+  "break": {
+    "name": "cap-over-notch",
+    "file": "src/studio/modelSection.ts",
+    "says": "a cap is triangulated from the convex hull of its outline, so a concave cut face is filled across its notch"
+  }
+}

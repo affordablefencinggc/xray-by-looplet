@@ -1,0 +1,1098 @@
+{
+  "schema": "xray.r03-section-caps/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "mode": "expect-red:box-drag-ignored",
+  "startedAt": "2026-11-04T23:04:11.680Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "design": {
+      "path": "proof/growth/2026-11-05-r03-section-caps/fixture/r03-section-design.json",
+      "sha256": "e99056ba4d00ee3ef9b083ca2cbd67d9de9816b8af28e59d7baa1d7e8321c00e"
+    }
+  },
+  "source": {
+    "commit": "509caae6f6d1b775b28c5495512d56ca9d22d453",
+    "subject": "docs(countdown): refresh after wave 65 (91 verified) # checkpoint: wave65-countdown",
+    "changes": "M src/studio/ModelSectionControls.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": 64,
+      "passed": 55
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": 64,
+      "passed": 55
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "file": "runs-expect-red-box-drag-ignored/C1-section-box-fit-desktop-1280x800.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 144834,
+      "sha256": "aad645ff299859b563b569764eb388c335593f649e12a9ad39be54b0139b2f84"
+    },
+    {
+      "file": "runs-expect-red-box-drag-ignored/C2-section-box-fit-desktop-1280x800.png",
+      "viewport": "desktop-1280x800",
+      "bytes": 144834,
+      "sha256": "aad645ff299859b563b569764eb388c335593f649e12a9ad39be54b0139b2f84"
+    },
+    {
+      "file": "runs-expect-red-box-drag-ignored/C1-section-box-fit-tablet-834x1112.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 122270,
+      "sha256": "8ccf4da626a57da06be38d5f6fdfbf0fe872bd464dcfa57d79d72a0658eceaaf"
+    },
+    {
+      "file": "runs-expect-red-box-drag-ignored/C2-section-box-fit-tablet-834x1112.png",
+      "viewport": "tablet-834x1112",
+      "bytes": 122270,
+      "sha256": "8ccf4da626a57da06be38d5f6fdfbf0fe872bd464dcfa57d79d72a0658eceaaf"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "setup",
+      "id": "design-restored",
+      "pass": true,
+      "detail": "the Design header names the restored synthetic design: 4 walls, 2 openings, 1 level"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "setup",
+      "id": "uncut-state",
+      "pass": true,
+      "detail": "uncut: 0 cap surfaces; objects drawn door-d01, slab-terrace, wall-east, wall-north, wall-south, wall-west"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A0",
+      "id": "camera-fit-ray",
+      "pass": true,
+      "detail": "camera 10.746,9.021,11.880 is 15.160 m from the design centre along (0.5109,0.5109,0.6913); the fit rule gives 15.160 m along (0.5109,0.5109,0.6913)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A0",
+      "id": "class-map",
+      "pass": true,
+      "detail": "173791/173792 stable pixels carry the class the ray caster predicts (1.000); mismatches {\"wall->slab\":1}"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A0",
+      "id": "reference-colours",
+      "pass": true,
+      "detail": "uncut wall top (n=1074) (77.5,143.3,175.4); sunlit slab top (n=859) (55.4,157.3,123.3)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A1",
+      "id": "controls",
+      "pass": true,
+      "detail": "plane at 1.0 m: through the door and the aperture: the controls read back plane on, axis y, keep negative, position 1"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A1",
+      "id": "object-list",
+      "pass": true,
+      "detail": "objects drawn still 6 (door-d01, slab-terrace, wall-east, wall-north, wall-south, wall-west) after the cut"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A1",
+      "id": "caps-built",
+      "pass": true,
+      "detail": "the viewer reports 9 cap surfaces for this cut"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A1",
+      "id": "class-map",
+      "pass": true,
+      "detail": "174668/174668 stable pixels carry the class the ray caster predicts (1.000); mismatches {}"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A1",
+      "id": "gone",
+      "pass": true,
+      "detail": "22767 pixels showed wall or door before the cut and must not now; 0 still do (0.000)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A1",
+      "id": "room-uncapped",
+      "pass": true,
+      "detail": "the room inside the wall ring at 1 m: 10555 pixels look through the opening and none may be capped; 10555 show what the design says lies behind (1.000)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A1",
+      "id": "aperture-uncapped",
+      "pass": true,
+      "detail": "the void aperture in the back wall at 1 m: 103 pixels look through the opening and none may be capped; 103 show what the design says lies behind (1.000)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A1",
+      "id": "cap-fill",
+      "pass": true,
+      "detail": "wall cap: 1127 pixels well inside the predicted cut face, mean (78.4,144.1,176.0) against (77.5,143.3,175.4) for the same material and face direction uncut (1074 px); 1127 of 1127 within 14 levels"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A2",
+      "id": "controls",
+      "pass": true,
+      "detail": "plane moved to 0.4 m: under the aperture sill, still through the door: the controls read back plane on, axis y, keep negative, position 0.4"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A2",
+      "id": "object-list",
+      "pass": true,
+      "detail": "objects drawn still 6 (door-d01, slab-terrace, wall-east, wall-north, wall-south, wall-west) after the cut"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A2",
+      "id": "caps-built",
+      "pass": true,
+      "detail": "the viewer reports 8 cap surfaces for this cut"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A2",
+      "id": "class-map",
+      "pass": true,
+      "detail": "173716/173716 stable pixels carry the class the ray caster predicts (1.000); mismatches {}"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A2",
+      "id": "gone",
+      "pass": true,
+      "detail": "30819 pixels showed wall or door before the cut and must not now; 0 still do (0.000)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A2",
+      "id": "room-uncapped",
+      "pass": true,
+      "detail": "the room inside the wall ring at 0.4 m: 14539 pixels look through the opening and none may be capped; 14539 show what the design says lies behind (1.000)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A2",
+      "id": "cap-fill",
+      "pass": true,
+      "detail": "wall cap: 1267 pixels well inside the predicted cut face, mean (78.6,144.1,176.0) against (77.5,143.3,175.4) for the same material and face direction uncut (1074 px); 1267 of 1267 within 14 levels"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A2",
+      "id": "moved",
+      "pass": true,
+      "detail": "plane moved to 0.4 m: under the aperture sill, still through the door: the old cut face (1093 px) no longer shows the cap colour in 1093; the new cut face (1253 px) shows the cap colour in 1253"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A3",
+      "id": "controls",
+      "pass": true,
+      "detail": "plane moved to 2.3 m: above the door head and the aperture: the controls read back plane on, axis y, keep negative, position 2.3"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A3",
+      "id": "object-list",
+      "pass": true,
+      "detail": "objects drawn still 6 (door-d01, slab-terrace, wall-east, wall-north, wall-south, wall-west) after the cut"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A3",
+      "id": "caps-built",
+      "pass": true,
+      "detail": "the viewer reports 4 cap surfaces for this cut"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A3",
+      "id": "class-map",
+      "pass": true,
+      "detail": "173665/173666 stable pixels carry the class the ray caster predicts (1.000); mismatches {\"wall->slab\":1}"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A3",
+      "id": "gone",
+      "pass": true,
+      "detail": "3633 pixels showed wall or door before the cut and must not now; 0 still do (0.000)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A3",
+      "id": "room-uncapped",
+      "pass": true,
+      "detail": "the room inside the wall ring at 2.3 m: 3159 pixels look through the opening and none may be capped; 3159 show what the design says lies behind (1.000)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A3",
+      "id": "cap-fill",
+      "pass": true,
+      "detail": "wall cap: 1052 pixels well inside the predicted cut face, mean (78.3,144.0,176.0) against (77.5,143.3,175.4) for the same material and face direction uncut (1074 px); 1052 of 1052 within 14 levels"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A3",
+      "id": "moved",
+      "pass": true,
+      "detail": "plane moved to 2.3 m: above the door head and the aperture: the old cut face (1256 px) no longer shows the cap colour in 1256; the new cut face (1024 px) shows the cap colour in 1024"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A4",
+      "id": "controls",
+      "pass": true,
+      "detail": "plane moved to -0.075 m: inside the slab: the controls read back plane on, axis y, keep negative, position -0.075"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A4",
+      "id": "object-list",
+      "pass": true,
+      "detail": "objects drawn still 6 (door-d01, slab-terrace, wall-east, wall-north, wall-south, wall-west) after the cut"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A4",
+      "id": "caps-built",
+      "pass": true,
+      "detail": "the viewer reports 1 cap surfaces for this cut"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A4",
+      "id": "class-map",
+      "pass": true,
+      "detail": "179546/179546 stable pixels carry the class the ray caster predicts (1.000); mismatches {}"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A4",
+      "id": "gone",
+      "pass": true,
+      "detail": "40731 pixels showed wall or door before the cut and must not now; 0 still do (0.000)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A4",
+      "id": "notch-uncapped",
+      "pass": true,
+      "detail": "the planter notch in the concave slab at -0.075 m: 198 pixels look through the opening and none may be capped; 198 show what the design says lies behind (1.000)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A4",
+      "id": "cap-fill",
+      "pass": true,
+      "detail": "slab cap: 28574 pixels well inside the predicted cut face, mean (55.9,158.0,124.0) against (55.4,157.3,123.3) for the same material and face direction uncut (859 px); 28574 of 28574 within 14 levels"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A4",
+      "id": "moved",
+      "pass": true,
+      "detail": "plane moved to -0.075 m: inside the slab: the old cut face (1085 px) no longer shows its class in 1085; the new cut face (18759 px) shows its class in 18759"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "B1",
+      "id": "canvas-focused",
+      "pass": true,
+      "detail": "a real click on an empty corner of the 3D canvas gave it keyboard focus without selecting anything"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "B1",
+      "id": "zoom-distance",
+      "pass": true,
+      "detail": "six real '+' key presses moved the camera to 5.077 m from the design centre (the viewer stops at 4.6 m)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "B1",
+      "id": "class-map",
+      "pass": true,
+      "detail": "177113/177113 stable pixels carry the class the ray caster predicts (1.000); mismatches {}"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "B1",
+      "id": "gone",
+      "pass": true,
+      "detail": "97622 pixels showed wall or door before the cut and must not now; 0 still do (0.000)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "B1",
+      "id": "room-uncapped",
+      "pass": true,
+      "detail": "the room inside the wall ring at 1 m: 76634 pixels look through the opening and none may be capped; 76634 show what the design says lies behind (1.000)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "B1",
+      "id": "door-gap-uncapped",
+      "pass": true,
+      "detail": "the door opening either side of the leaf at 1 m: 108 pixels look through the opening and none may be capped; 108 show what the design says lies behind (1.000)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "B1",
+      "id": "cap-fill",
+      "pass": true,
+      "detail": "wall cap close-up: 2205 pixels well inside the predicted cut face, mean (78.2,144.0,176.0) against (77.5,143.3,175.4) for the same material and face direction uncut (1074 px); 2205 of 2205 within 14 levels"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "B1",
+      "id": "door-members-capped",
+      "pass": true,
+      "detail": "67 predicted door-member cap pixels (two jambs, one leaf, cut at 1.0 m), 67 painted in the door colour"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "C0",
+      "id": "class-map",
+      "pass": true,
+      "detail": "173703/173703 stable pixels carry the class the ray caster predicts (1.000); mismatches {}"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "C0",
+      "id": "orbit-west",
+      "pass": true,
+      "detail": "twenty-four real Shift+ArrowLeft presses put the camera at azimuth -107.5 degrees (south-west of the design), still 15.160 m away"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "C0",
+      "id": "reference-colour",
+      "pass": true,
+      "detail": "uncut wall face looking along +X (n=23936) (39.2,100.6,132.5)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "C1",
+      "id": "box-drag-moved",
+      "pass": false,
+      "detail": "box X minimum face dragged to about 1.5 m: through the door: the real drag left the X minimum face at -0.3 m (expected between 1.2 and 1.8); the other five faces stay at the model bounds"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "C1",
+      "id": "object-list",
+      "pass": true,
+      "detail": "objects drawn still 6 (door-d01, slab-terrace, wall-east, wall-north, wall-south, wall-west) after the cut"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "C1",
+      "id": "caps-built",
+      "pass": true,
+      "detail": "the viewer reports 9 cap surfaces for this cut"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "C1",
+      "id": "class-map",
+      "pass": true,
+      "detail": "173703/173703 stable pixels carry the class the ray caster predicts (1.000); mismatches {}"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "C1",
+      "id": "gone",
+      "pass": false,
+      "detail": "0 pixels showed wall or door before the cut and must not now; 0 still do (0.000)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "C1",
+      "id": "room-uncapped",
+      "pass": false,
+      "detail": "the room's air inside the walls at x = -0.3 m: 0 pixels look through the opening and none may be capped; 0 show what the design says lies behind (0.000)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "C1",
+      "id": "cap-fill",
+      "pass": false,
+      "detail": "wall cap facing the camera (normal -X): 0 pixels well inside the predicted cut face, mean (NaN,NaN,NaN) against (39.2,100.6,132.5) for the same material and face direction uncut (23936 px); 0 of 0 within 14 levels"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "C2",
+      "id": "box-drag-moved",
+      "pass": false,
+      "detail": "box X minimum face dragged on to about 3.2 m: through the aperture, past the planter notch: the real drag left the X minimum face at -0.3 m (expected between 2.6 and 3.45); the other five faces stay at the model bounds"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "C2",
+      "id": "object-list",
+      "pass": true,
+      "detail": "objects drawn still 6 (door-d01, slab-terrace, wall-east, wall-north, wall-south, wall-west) after the cut"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "C2",
+      "id": "caps-built",
+      "pass": true,
+      "detail": "the viewer reports 9 cap surfaces for this cut"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "C2",
+      "id": "class-map",
+      "pass": true,
+      "detail": "173703/173703 stable pixels carry the class the ray caster predicts (1.000); mismatches {}"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "C2",
+      "id": "gone",
+      "pass": false,
+      "detail": "0 pixels showed wall or door before the cut and must not now; 0 still do (0.000)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "C2",
+      "id": "room-uncapped",
+      "pass": false,
+      "detail": "the room's air inside the walls at x = -0.3 m: 0 pixels look through the opening and none may be capped; 0 show what the design says lies behind (0.000)"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "C2",
+      "id": "cap-fill",
+      "pass": false,
+      "detail": "wall cap facing the camera (normal -X): 0 pixels well inside the predicted cut face, mean (NaN,NaN,NaN) against (39.2,100.6,132.5) for the same material and face direction uncut (23936 px); 0 of 0 within 14 levels"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "C2",
+      "id": "moved",
+      "pass": false,
+      "detail": "box X minimum face dragged on to about 3.2 m: through the aperture, past the planter notch: the old cut face (0 px) no longer shows its class in 0; the new cut face (0 px) shows the cap colour in 0"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "end",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": "no page errors or console errors"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "setup",
+      "id": "design-restored",
+      "pass": true,
+      "detail": "the Design header names the restored synthetic design: 4 walls, 2 openings, 1 level"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "setup",
+      "id": "uncut-state",
+      "pass": true,
+      "detail": "uncut: 0 cap surfaces; objects drawn door-d01, slab-terrace, wall-east, wall-north, wall-south, wall-west"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A0",
+      "id": "camera-fit-ray",
+      "pass": true,
+      "detail": "camera 10.746,9.021,11.880 is 15.160 m from the design centre along (0.5109,0.5109,0.6913); the fit rule gives 15.160 m along (0.5109,0.5109,0.6913)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A0",
+      "id": "class-map",
+      "pass": true,
+      "detail": "172810/172810 stable pixels carry the class the ray caster predicts (1.000); mismatches {}"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A0",
+      "id": "reference-colours",
+      "pass": true,
+      "detail": "uncut wall top (n=457) (77.3,143.2,175.3); sunlit slab top (n=396) (55.3,157.3,123.2)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A1",
+      "id": "controls",
+      "pass": true,
+      "detail": "plane at 1.0 m: through the door and the aperture: the controls read back plane on, axis y, keep negative, position 1"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A1",
+      "id": "object-list",
+      "pass": true,
+      "detail": "objects drawn still 6 (door-d01, slab-terrace, wall-east, wall-north, wall-south, wall-west) after the cut"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A1",
+      "id": "caps-built",
+      "pass": true,
+      "detail": "the viewer reports 9 cap surfaces for this cut"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A1",
+      "id": "class-map",
+      "pass": true,
+      "detail": "173499/173499 stable pixels carry the class the ray caster predicts (1.000); mismatches {}"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A1",
+      "id": "gone",
+      "pass": true,
+      "detail": "13864 pixels showed wall or door before the cut and must not now; 0 still do (0.000)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A1",
+      "id": "room-uncapped",
+      "pass": true,
+      "detail": "the room inside the wall ring at 1 m: 6504 pixels look through the opening and none may be capped; 6504 show what the design says lies behind (1.000)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A1",
+      "id": "aperture-uncapped",
+      "pass": true,
+      "detail": "the void aperture in the back wall at 1 m: 49 pixels look through the opening and none may be capped; 49 show what the design says lies behind (1.000)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A1",
+      "id": "cap-fill",
+      "pass": true,
+      "detail": "wall cap: 488 pixels well inside the predicted cut face, mean (78.3,144.0,176.0) against (77.3,143.2,175.3) for the same material and face direction uncut (457 px); 488 of 488 within 14 levels"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A2",
+      "id": "controls",
+      "pass": true,
+      "detail": "plane moved to 0.4 m: under the aperture sill, still through the door: the controls read back plane on, axis y, keep negative, position 0.4"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A2",
+      "id": "object-list",
+      "pass": true,
+      "detail": "objects drawn still 6 (door-d01, slab-terrace, wall-east, wall-north, wall-south, wall-west) after the cut"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A2",
+      "id": "caps-built",
+      "pass": true,
+      "detail": "the viewer reports 8 cap surfaces for this cut"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A2",
+      "id": "class-map",
+      "pass": true,
+      "detail": "172762/172762 stable pixels carry the class the ray caster predicts (1.000); mismatches {}"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A2",
+      "id": "gone",
+      "pass": true,
+      "detail": "18726 pixels showed wall or door before the cut and must not now; 0 still do (0.000)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A2",
+      "id": "room-uncapped",
+      "pass": true,
+      "detail": "the room inside the wall ring at 0.4 m: 9000 pixels look through the opening and none may be capped; 9000 show what the design says lies behind (1.000)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A2",
+      "id": "cap-fill",
+      "pass": true,
+      "detail": "wall cap: 537 pixels well inside the predicted cut face, mean (78.5,144.0,176.0) against (77.3,143.2,175.3) for the same material and face direction uncut (457 px); 537 of 537 within 14 levels"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A2",
+      "id": "moved",
+      "pass": true,
+      "detail": "plane moved to 0.4 m: under the aperture sill, still through the door: the old cut face (473 px) no longer shows the cap colour in 473; the new cut face (536 px) shows the cap colour in 536"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A3",
+      "id": "controls",
+      "pass": true,
+      "detail": "plane moved to 2.3 m: above the door head and the aperture: the controls read back plane on, axis y, keep negative, position 2.3"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A3",
+      "id": "object-list",
+      "pass": true,
+      "detail": "objects drawn still 6 (door-d01, slab-terrace, wall-east, wall-north, wall-south, wall-west) after the cut"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A3",
+      "id": "caps-built",
+      "pass": true,
+      "detail": "the viewer reports 4 cap surfaces for this cut"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A3",
+      "id": "class-map",
+      "pass": true,
+      "detail": "172705/172705 stable pixels carry the class the ray caster predicts (1.000); mismatches {}"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A3",
+      "id": "gone",
+      "pass": true,
+      "detail": "1890 pixels showed wall or door before the cut and must not now; 0 still do (0.000)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A3",
+      "id": "room-uncapped",
+      "pass": true,
+      "detail": "the room inside the wall ring at 2.3 m: 1820 pixels look through the opening and none may be capped; 1820 show what the design says lies behind (1.000)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A3",
+      "id": "cap-fill",
+      "pass": true,
+      "detail": "wall cap: 452 pixels well inside the predicted cut face, mean (78.1,144.0,176.0) against (77.3,143.2,175.3) for the same material and face direction uncut (457 px); 452 of 452 within 14 levels"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A3",
+      "id": "moved",
+      "pass": true,
+      "detail": "plane moved to 2.3 m: above the door head and the aperture: the old cut face (537 px) no longer shows the cap colour in 537; the new cut face (439 px) shows the cap colour in 439"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A4",
+      "id": "controls",
+      "pass": true,
+      "detail": "plane moved to -0.075 m: inside the slab: the controls read back plane on, axis y, keep negative, position -0.075"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A4",
+      "id": "object-list",
+      "pass": true,
+      "detail": "objects drawn still 6 (door-d01, slab-terrace, wall-east, wall-north, wall-south, wall-west) after the cut"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A4",
+      "id": "caps-built",
+      "pass": true,
+      "detail": "the viewer reports 1 cap surfaces for this cut"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A4",
+      "id": "class-map",
+      "pass": true,
+      "detail": "177372/177372 stable pixels carry the class the ray caster predicts (1.000); mismatches {}"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A4",
+      "id": "gone",
+      "pass": true,
+      "detail": "24977 pixels showed wall or door before the cut and must not now; 0 still do (0.000)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A4",
+      "id": "notch-uncapped",
+      "pass": true,
+      "detail": "the planter notch in the concave slab at -0.075 m: 109 pixels look through the opening and none may be capped; 109 show what the design says lies behind (1.000)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A4",
+      "id": "cap-fill",
+      "pass": true,
+      "detail": "slab cap: 17812 pixels well inside the predicted cut face, mean (55.9,158.0,124.0) against (55.3,157.3,123.2) for the same material and face direction uncut (396 px); 17812 of 17812 within 14 levels"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A4",
+      "id": "moved",
+      "pass": true,
+      "detail": "plane moved to -0.075 m: inside the slab: the old cut face (544 px) no longer shows its class in 544; the new cut face (11483 px) shows its class in 11483"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "B1",
+      "id": "canvas-focused",
+      "pass": true,
+      "detail": "a real click on an empty corner of the 3D canvas gave it keyboard focus without selecting anything"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "B1",
+      "id": "zoom-distance",
+      "pass": true,
+      "detail": "six real '+' key presses moved the camera to 5.077 m from the design centre (the viewer stops at 4.6 m)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "B1",
+      "id": "class-map",
+      "pass": true,
+      "detail": "172442/172442 stable pixels carry the class the ray caster predicts (1.000); mismatches {}"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "B1",
+      "id": "gone",
+      "pass": true,
+      "detail": "95093 pixels showed wall or door before the cut and must not now; 0 still do (0.000)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "B1",
+      "id": "room-uncapped",
+      "pass": true,
+      "detail": "the room inside the wall ring at 1 m: 58434 pixels look through the opening and none may be capped; 58434 show what the design says lies behind (1.000)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "B1",
+      "id": "door-gap-uncapped",
+      "pass": true,
+      "detail": "the door opening either side of the leaf at 1 m: 42 pixels look through the opening and none may be capped; 42 show what the design says lies behind (1.000)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "B1",
+      "id": "cap-fill",
+      "pass": true,
+      "detail": "wall cap close-up: 3195 pixels well inside the predicted cut face, mean (80.4,144.7,176.4) against (77.3,143.2,175.3) for the same material and face direction uncut (457 px); 3195 of 3195 within 14 levels"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "B1",
+      "id": "door-members-capped",
+      "pass": true,
+      "detail": "29 predicted door-member cap pixels (two jambs, one leaf, cut at 1.0 m), 29 painted in the door colour"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "C0",
+      "id": "class-map",
+      "pass": true,
+      "detail": "172759/172759 stable pixels carry the class the ray caster predicts (1.000); mismatches {}"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "C0",
+      "id": "orbit-west",
+      "pass": true,
+      "detail": "twenty-four real Shift+ArrowLeft presses put the camera at azimuth -107.5 degrees (south-west of the design), still 15.160 m away"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "C0",
+      "id": "reference-colour",
+      "pass": true,
+      "detail": "uncut wall face looking along +X (n=14919) (39.3,100.7,132.6)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "C1",
+      "id": "box-drag-moved",
+      "pass": false,
+      "detail": "box X minimum face dragged to about 1.5 m: through the door: the real drag left the X minimum face at -0.3 m (expected between 1.2 and 1.8); the other five faces stay at the model bounds"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "C1",
+      "id": "object-list",
+      "pass": true,
+      "detail": "objects drawn still 6 (door-d01, slab-terrace, wall-east, wall-north, wall-south, wall-west) after the cut"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "C1",
+      "id": "caps-built",
+      "pass": true,
+      "detail": "the viewer reports 9 cap surfaces for this cut"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "C1",
+      "id": "class-map",
+      "pass": true,
+      "detail": "172759/172759 stable pixels carry the class the ray caster predicts (1.000); mismatches {}"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "C1",
+      "id": "gone",
+      "pass": false,
+      "detail": "0 pixels showed wall or door before the cut and must not now; 0 still do (0.000)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "C1",
+      "id": "room-uncapped",
+      "pass": false,
+      "detail": "the room's air inside the walls at x = -0.3 m: 0 pixels look through the opening and none may be capped; 0 show what the design says lies behind (0.000)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "C1",
+      "id": "cap-fill",
+      "pass": false,
+      "detail": "wall cap facing the camera (normal -X): 0 pixels well inside the predicted cut face, mean (NaN,NaN,NaN) against (39.3,100.7,132.6) for the same material and face direction uncut (14919 px); 0 of 0 within 14 levels"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "C2",
+      "id": "box-drag-moved",
+      "pass": false,
+      "detail": "box X minimum face dragged on to about 3.2 m: through the aperture, past the planter notch: the real drag left the X minimum face at -0.3 m (expected between 2.6 and 3.45); the other five faces stay at the model bounds"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "C2",
+      "id": "object-list",
+      "pass": true,
+      "detail": "objects drawn still 6 (door-d01, slab-terrace, wall-east, wall-north, wall-south, wall-west) after the cut"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "C2",
+      "id": "caps-built",
+      "pass": true,
+      "detail": "the viewer reports 9 cap surfaces for this cut"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "C2",
+      "id": "class-map",
+      "pass": true,
+      "detail": "172759/172759 stable pixels carry the class the ray caster predicts (1.000); mismatches {}"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "C2",
+      "id": "gone",
+      "pass": false,
+      "detail": "0 pixels showed wall or door before the cut and must not now; 0 still do (0.000)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "C2",
+      "id": "room-uncapped",
+      "pass": false,
+      "detail": "the room's air inside the walls at x = -0.3 m: 0 pixels look through the opening and none may be capped; 0 show what the design says lies behind (0.000)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "C2",
+      "id": "cap-fill",
+      "pass": false,
+      "detail": "wall cap facing the camera (normal -X): 0 pixels well inside the predicted cut face, mean (NaN,NaN,NaN) against (39.3,100.7,132.6) for the same material and face direction uncut (14919 px); 0 of 0 within 14 levels"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "C2",
+      "id": "moved",
+      "pass": false,
+      "detail": "box X minimum face dragged on to about 3.2 m: through the aperture, past the planter notch: the old cut face (0 px) no longer shows its class in 0; the new cut face (0 px) shows the cap colour in 0"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "end",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": "no page errors or console errors"
+    }
+  ],
+  "result": "PASS (expected red reproduced exactly)",
+  "observations": [
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "setup",
+      "id": "legend-covers-canvas",
+      "canvasCssPx": [
+        473,
+        400
+      ],
+      "legendCoversShareOfCanvas": 0.181,
+      "says": "the Lifecycle legend is drawn over the lower part of the 3D canvas in the Design workspace"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "stage": "A4",
+      "id": "shadow-of-removed-geometry",
+      "ghostGroundSamples": 2272,
+      "ghostMeanLuminance": 209.6,
+      "litGroundSamples": 33973,
+      "litMeanLuminance": 228.5,
+      "says": "ground pixels the sun reaches once the section has removed the walls, but which the uncut design shades: they are drawn in shadow (the removed walls still cast theirs)"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "setup",
+      "id": "legend-covers-canvas",
+      "canvasCssPx": [
+        583,
+        319
+      ],
+      "legendCoversShareOfCanvas": 0.228,
+      "says": "the Lifecycle legend is drawn over the lower part of the 3D canvas in the Design workspace"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "stage": "A4",
+      "id": "shadow-of-removed-geometry",
+      "ghostGroundSamples": 1437,
+      "ghostMeanLuminance": 209.4,
+      "litGroundSamples": 37605,
+      "litMeanLuminance": 228.4,
+      "says": "ground pixels the sun reaches once the section has removed the walls, but which the uncut design shades: they are drawn in shadow (the removed walls still cast theirs)"
+    }
+  ],
+  "break": {
+    "name": "box-drag-ignored",
+    "file": "src/studio/ModelSectionControls.tsx",
+    "says": "dragging a section-box face handle changes nothing (the number fields still work)",
+    "sha256Before": "40f66615c3a3892aa290adb8b16a02e235d46cc009f10519e95ef3285d228833",
+    "sha256Broken": "bc2645b33bfc54819761070c55661bb4e9530c529c0ee76c1e95c356c9591e85",
+    "diffWhileBroken": "src/studio/ModelSectionControls.tsx | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)"
+  },
+  "restored": {
+    "hashAfter": "40f66615c3a3892aa290adb8b16a02e235d46cc009f10519e95ef3285d228833",
+    "srcDiffEmpty": true
+  },
+  "redPlan": {
+    "must": [
+      "C1:box-drag-moved",
+      "C1:gone",
+      "C1:cap-fill",
+      "C2:box-drag-moved",
+      "C2:gone",
+      "C2:cap-fill",
+      "C2:moved"
+    ],
+    "either": [
+      "C1:room-uncapped",
+      "C1:caps-built",
+      "C2:room-uncapped",
+      "C2:caps-built"
+    ],
+    "shots": [
+      "C1-section-box-fit",
+      "C2-section-box-fit"
+    ]
+  },
+  "redResult": [
+    {
+      "viewport": "desktop-1280x800",
+      "failedChecks": [
+        "C1:box-drag-moved",
+        "C1:cap-fill",
+        "C1:gone",
+        "C1:room-uncapped",
+        "C2:box-drag-moved",
+        "C2:cap-fill",
+        "C2:gone",
+        "C2:moved",
+        "C2:room-uncapped"
+      ],
+      "mustFailAndDid": 7,
+      "predictedMissing": [],
+      "unpredictedFailures": [],
+      "eitherFailed": [
+        "C1:room-uncapped",
+        "C2:room-uncapped"
+      ],
+      "eitherPassed": [
+        "C1:caps-built",
+        "C2:caps-built"
+      ],
+      "exact": true
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "failedChecks": [
+        "C1:box-drag-moved",
+        "C1:cap-fill",
+        "C1:gone",
+        "C1:room-uncapped",
+        "C2:box-drag-moved",
+        "C2:cap-fill",
+        "C2:gone",
+        "C2:moved",
+        "C2:room-uncapped"
+      ],
+      "mustFailAndDid": 7,
+      "predictedMissing": [],
+      "unpredictedFailures": [],
+      "eitherFailed": [
+        "C1:room-uncapped",
+        "C2:room-uncapped"
+      ],
+      "eitherPassed": [
+        "C1:caps-built",
+        "C2:caps-built"
+      ],
+      "exact": true
+    }
+  ],
+  "finishedAt": "2026-11-04T23:05:16.723Z"
+}
