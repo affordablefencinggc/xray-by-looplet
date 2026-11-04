@@ -1,0 +1,860 @@
+{
+  "schema": "xray.c12c-note-tool.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-11-03T15:10:29.443Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "6da31cb9ea55215620d098b5f8253ac122ab4eb2",
+    "subject": "Merge integration 08f4aa64e (wave 53) into C-12 (c)",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/note-tool",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "note-tool",
+          "checks": [
+            {
+              "name": "the toolbar has a Note tool; choosing it opens the Notes panel and the line beside the toolbar says to type the note first",
+              "ok": true,
+              "detail": {
+                "pressed": "Note",
+                "hint": "Type the note in the Notes panel, then click where it goes"
+              }
+            },
+            {
+              "name": "the panel explains the tool in its own words",
+              "ok": true
+            },
+            {
+              "name": "a click with no words typed is refused in words and nothing is placed or started",
+              "ok": true,
+              "detail": {
+                "alerts": "A note needs some text. x",
+                "hint": "Type the note in the Notes panel, then click where it goes"
+              }
+            },
+            {
+              "name": "with the words typed, the first click saves nothing yet and the line beside the toolbar asks where the leader ends",
+              "ok": true,
+              "detail": {
+                "stored": 0,
+                "hint": "Click where the leader ends, or click the same spot or press Enter to place the note without one | Esc cancels"
+              }
+            },
+            {
+              "name": "a second click on the same spot places the note: its two lines at the click, 3.5 mm, no leader, revision 1, selected, and the tool is back to Select",
+              "ok": true,
+              "detail": {
+                "one": [
+                  {
+                    "id": "b0b19e4b-adc9-48f6-bd8d-b6a07d6b9f12",
+                    "revision": 1,
+                    "levelId": "59b0badb-25e9-42d9-8bab-4031aa4ac149",
+                    "point": [
+                      1500,
+                      1200
+                    ],
+                    "text": "Fire-rated wall\n60 min",
+                    "heightMm": 3.5
+                  }
+                ],
+                "pressed": "Select"
+              }
+            },
+            {
+              "name": "the placed note is drawn: one text mark per line and no leader marks",
+              "ok": true,
+              "detail": 2
+            },
+            {
+              "name": "choosing the tool again leaves the panel boxes empty (the placed note is no longer selected)",
+              "ok": true,
+              "detail": {
+                "text": ""
+              }
+            },
+            {
+              "name": "a second click away from the first places the note with its leader ending there, the default height and its own words",
+              "ok": true,
+              "detail": [
+                {
+                  "t": "Fire-rated wall\n60 min",
+                  "p": [
+                    1500,
+                    1200
+                  ]
+                },
+                {
+                  "t": "Bin store",
+                  "p": [
+                    1500,
+                    4800
+                  ],
+                  "l": [
+                    3000,
+                    4800
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "the note with a leader is drawn with one text mark and three line marks (leader and arrowhead)",
+              "ok": true,
+              "detail": 4
+            },
+            {
+              "name": "Enter after the first click places the note with no leader and returns to Select",
+              "ok": true,
+              "detail": {
+                "three": 3,
+                "pressed": "Select"
+              }
+            },
+            {
+              "name": "Escape after the first click places nothing and leaves no half-made note",
+              "ok": true,
+              "detail": {
+                "hint": "Select an element | wheel zoom | right-drag pan"
+              }
+            },
+            {
+              "name": "a height outside the range is refused in words and nothing is placed",
+              "ok": true,
+              "detail": "Give the letter height on paper as a number from 1.5 to 25 mm, or leave it empty for 2.5 mm. x"
+            },
+            {
+              "name": "one Undo takes the last placed note away and leaves the other two",
+              "ok": true,
+              "detail": [
+                "Fire-rated wall\n60 min",
+                "Bin store"
+              ]
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/note-tool",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "note-tool",
+          "checks": [
+            {
+              "name": "the toolbar has a Note tool; choosing it opens the Notes panel and the line beside the toolbar says to type the note first",
+              "ok": true,
+              "detail": {
+                "pressed": "Note",
+                "hint": "Type the note in the Notes panel, then click where it goes"
+              }
+            },
+            {
+              "name": "the panel explains the tool in its own words",
+              "ok": true
+            },
+            {
+              "name": "a click with no words typed is refused in words and nothing is placed or started",
+              "ok": true,
+              "detail": {
+                "alerts": "A note needs some text. x",
+                "hint": "Type the note in the Notes panel, then click where it goes"
+              }
+            },
+            {
+              "name": "with the words typed, the first click saves nothing yet and the line beside the toolbar asks where the leader ends",
+              "ok": true,
+              "detail": {
+                "stored": 0,
+                "hint": "Click where the leader ends, or click the same spot or press Enter to place the note without one | Esc cancels"
+              }
+            },
+            {
+              "name": "a second click on the same spot places the note: its two lines at the click, 3.5 mm, no leader, revision 1, selected, and the tool is back to Select",
+              "ok": true,
+              "detail": {
+                "one": [
+                  {
+                    "id": "c56c538c-ee2f-4e71-b0c4-d3ee5c6a0522",
+                    "revision": 1,
+                    "levelId": "7c580dcb-5d5f-4758-85d6-139900a70435",
+                    "point": [
+                      1500,
+                      1200
+                    ],
+                    "text": "Fire-rated wall\n60 min",
+                    "heightMm": 3.5
+                  }
+                ],
+                "pressed": "Select"
+              }
+            },
+            {
+              "name": "the placed note is drawn: one text mark per line and no leader marks",
+              "ok": true,
+              "detail": 2
+            },
+            {
+              "name": "choosing the tool again leaves the panel boxes empty (the placed note is no longer selected)",
+              "ok": true,
+              "detail": {
+                "text": ""
+              }
+            },
+            {
+              "name": "a second click away from the first places the note with its leader ending there, the default height and its own words",
+              "ok": true,
+              "detail": [
+                {
+                  "t": "Fire-rated wall\n60 min",
+                  "p": [
+                    1500,
+                    1200
+                  ]
+                },
+                {
+                  "t": "Bin store",
+                  "p": [
+                    1500,
+                    4800
+                  ],
+                  "l": [
+                    3000,
+                    4800
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "the note with a leader is drawn with one text mark and three line marks (leader and arrowhead)",
+              "ok": true,
+              "detail": 4
+            },
+            {
+              "name": "Enter after the first click places the note with no leader and returns to Select",
+              "ok": true,
+              "detail": {
+                "three": 3,
+                "pressed": "Select"
+              }
+            },
+            {
+              "name": "Escape after the first click places nothing and leaves no half-made note",
+              "ok": true,
+              "detail": {
+                "hint": "Select an element | wheel zoom | right-drag pan"
+              }
+            },
+            {
+              "name": "a height outside the range is refused in words and nothing is placed",
+              "ok": true,
+              "detail": "Give the letter height on paper as a number from 1.5 to 25 mm, or leave it empty for 2.5 mm. x"
+            },
+            {
+              "name": "one Undo takes the last placed note away and leaves the other two",
+              "ok": true,
+              "detail": [
+                "Fire-rated wall\n60 min",
+                "Bin store"
+              ]
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the first click is made and the cursor is away from it: the rubber band from the text's place, and the hint asking where the leader ends",
+      "file": "runs/desktop-1280x800/01-first-click-leader-hint.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 163358,
+      "sha256": "0d7f25aed407d8a4e3fe4fd9ad6dca04c230ae28a93335377286a48e4d162147"
+    },
+    {
+      "kind": "the two notes placed by clicking: Fire-rated wall (3.5 mm, no leader) and Bin store with a leader and arrowhead",
+      "file": "runs/desktop-1280x800/02-two-notes-placed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 161941,
+      "sha256": "332368340cd83537963d1a53d45fef993e2bb693a137a85ea883cb7624375938"
+    },
+    {
+      "kind": "the first click is made and the cursor is away from it: the rubber band from the text's place, and the hint asking where the leader ends",
+      "file": "runs/tablet-834x1112/01-first-click-leader-hint.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 162475,
+      "sha256": "a1792ac98205dd72f498784fabd06dab7aee9cb6f10bf748805930654701995b"
+    },
+    {
+      "kind": "the two notes placed by clicking: Fire-rated wall (3.5 mm, no leader) and Bin store with a leader and arrowhead",
+      "file": "runs/tablet-834x1112/02-two-notes-placed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 159650,
+      "sha256": "a0255a053a0f3b790e41c464315c0f5e5cb0c94fe7d53cc9338f5efbb1dc4569"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/note-tool",
+      "name": "the toolbar has a Note tool; choosing it opens the Notes panel and the line beside the toolbar says to type the note first",
+      "ok": true,
+      "detail": {
+        "pressed": "Note",
+        "hint": "Type the note in the Notes panel, then click where it goes"
+      }
+    },
+    {
+      "run": "desktop-1280x800/note-tool",
+      "name": "the panel explains the tool in its own words",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/note-tool",
+      "name": "a click with no words typed is refused in words and nothing is placed or started",
+      "ok": true,
+      "detail": {
+        "alerts": "A note needs some text. x",
+        "hint": "Type the note in the Notes panel, then click where it goes"
+      }
+    },
+    {
+      "run": "desktop-1280x800/note-tool",
+      "name": "with the words typed, the first click saves nothing yet and the line beside the toolbar asks where the leader ends",
+      "ok": true,
+      "detail": {
+        "stored": 0,
+        "hint": "Click where the leader ends, or click the same spot or press Enter to place the note without one | Esc cancels"
+      }
+    },
+    {
+      "run": "desktop-1280x800/note-tool",
+      "name": "a second click on the same spot places the note: its two lines at the click, 3.5 mm, no leader, revision 1, selected, and the tool is back to Select",
+      "ok": true,
+      "detail": {
+        "one": [
+          {
+            "id": "b0b19e4b-adc9-48f6-bd8d-b6a07d6b9f12",
+            "revision": 1,
+            "levelId": "59b0badb-25e9-42d9-8bab-4031aa4ac149",
+            "point": [
+              1500,
+              1200
+            ],
+            "text": "Fire-rated wall\n60 min",
+            "heightMm": 3.5
+          }
+        ],
+        "pressed": "Select"
+      }
+    },
+    {
+      "run": "desktop-1280x800/note-tool",
+      "name": "the placed note is drawn: one text mark per line and no leader marks",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "run": "desktop-1280x800/note-tool",
+      "name": "choosing the tool again leaves the panel boxes empty (the placed note is no longer selected)",
+      "ok": true,
+      "detail": {
+        "text": ""
+      }
+    },
+    {
+      "run": "desktop-1280x800/note-tool",
+      "name": "a second click away from the first places the note with its leader ending there, the default height and its own words",
+      "ok": true,
+      "detail": [
+        {
+          "t": "Fire-rated wall\n60 min",
+          "p": [
+            1500,
+            1200
+          ]
+        },
+        {
+          "t": "Bin store",
+          "p": [
+            1500,
+            4800
+          ],
+          "l": [
+            3000,
+            4800
+          ]
+        }
+      ]
+    },
+    {
+      "run": "desktop-1280x800/note-tool",
+      "name": "the note with a leader is drawn with one text mark and three line marks (leader and arrowhead)",
+      "ok": true,
+      "detail": 4
+    },
+    {
+      "run": "desktop-1280x800/note-tool",
+      "name": "Enter after the first click places the note with no leader and returns to Select",
+      "ok": true,
+      "detail": {
+        "three": 3,
+        "pressed": "Select"
+      }
+    },
+    {
+      "run": "desktop-1280x800/note-tool",
+      "name": "Escape after the first click places nothing and leaves no half-made note",
+      "ok": true,
+      "detail": {
+        "hint": "Select an element | wheel zoom | right-drag pan"
+      }
+    },
+    {
+      "run": "desktop-1280x800/note-tool",
+      "name": "a height outside the range is refused in words and nothing is placed",
+      "ok": true,
+      "detail": "Give the letter height on paper as a number from 1.5 to 25 mm, or leave it empty for 2.5 mm. x"
+    },
+    {
+      "run": "desktop-1280x800/note-tool",
+      "name": "one Undo takes the last placed note away and leaves the other two",
+      "ok": true,
+      "detail": [
+        "Fire-rated wall\n60 min",
+        "Bin store"
+      ]
+    },
+    {
+      "run": "tablet-834x1112/note-tool",
+      "name": "the toolbar has a Note tool; choosing it opens the Notes panel and the line beside the toolbar says to type the note first",
+      "ok": true,
+      "detail": {
+        "pressed": "Note",
+        "hint": "Type the note in the Notes panel, then click where it goes"
+      }
+    },
+    {
+      "run": "tablet-834x1112/note-tool",
+      "name": "the panel explains the tool in its own words",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/note-tool",
+      "name": "a click with no words typed is refused in words and nothing is placed or started",
+      "ok": true,
+      "detail": {
+        "alerts": "A note needs some text. x",
+        "hint": "Type the note in the Notes panel, then click where it goes"
+      }
+    },
+    {
+      "run": "tablet-834x1112/note-tool",
+      "name": "with the words typed, the first click saves nothing yet and the line beside the toolbar asks where the leader ends",
+      "ok": true,
+      "detail": {
+        "stored": 0,
+        "hint": "Click where the leader ends, or click the same spot or press Enter to place the note without one | Esc cancels"
+      }
+    },
+    {
+      "run": "tablet-834x1112/note-tool",
+      "name": "a second click on the same spot places the note: its two lines at the click, 3.5 mm, no leader, revision 1, selected, and the tool is back to Select",
+      "ok": true,
+      "detail": {
+        "one": [
+          {
+            "id": "c56c538c-ee2f-4e71-b0c4-d3ee5c6a0522",
+            "revision": 1,
+            "levelId": "7c580dcb-5d5f-4758-85d6-139900a70435",
+            "point": [
+              1500,
+              1200
+            ],
+            "text": "Fire-rated wall\n60 min",
+            "heightMm": 3.5
+          }
+        ],
+        "pressed": "Select"
+      }
+    },
+    {
+      "run": "tablet-834x1112/note-tool",
+      "name": "the placed note is drawn: one text mark per line and no leader marks",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "run": "tablet-834x1112/note-tool",
+      "name": "choosing the tool again leaves the panel boxes empty (the placed note is no longer selected)",
+      "ok": true,
+      "detail": {
+        "text": ""
+      }
+    },
+    {
+      "run": "tablet-834x1112/note-tool",
+      "name": "a second click away from the first places the note with its leader ending there, the default height and its own words",
+      "ok": true,
+      "detail": [
+        {
+          "t": "Fire-rated wall\n60 min",
+          "p": [
+            1500,
+            1200
+          ]
+        },
+        {
+          "t": "Bin store",
+          "p": [
+            1500,
+            4800
+          ],
+          "l": [
+            3000,
+            4800
+          ]
+        }
+      ]
+    },
+    {
+      "run": "tablet-834x1112/note-tool",
+      "name": "the note with a leader is drawn with one text mark and three line marks (leader and arrowhead)",
+      "ok": true,
+      "detail": 4
+    },
+    {
+      "run": "tablet-834x1112/note-tool",
+      "name": "Enter after the first click places the note with no leader and returns to Select",
+      "ok": true,
+      "detail": {
+        "three": 3,
+        "pressed": "Select"
+      }
+    },
+    {
+      "run": "tablet-834x1112/note-tool",
+      "name": "Escape after the first click places nothing and leaves no half-made note",
+      "ok": true,
+      "detail": {
+        "hint": "Select an element | wheel zoom | right-drag pan"
+      }
+    },
+    {
+      "run": "tablet-834x1112/note-tool",
+      "name": "a height outside the range is refused in words and nothing is placed",
+      "ok": true,
+      "detail": "Give the letter height on paper as a number from 1.5 to 25 mm, or leave it empty for 2.5 mm. x"
+    },
+    {
+      "run": "tablet-834x1112/note-tool",
+      "name": "one Undo takes the last placed note away and leaves the other two",
+      "ok": true,
+      "detail": [
+        "Fire-rated wall\n60 min",
+        "Bin store"
+      ]
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/note-tool",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "note-tool",
+      "checks": [
+        {
+          "name": "the toolbar has a Note tool; choosing it opens the Notes panel and the line beside the toolbar says to type the note first",
+          "ok": true,
+          "detail": {
+            "pressed": "Note",
+            "hint": "Type the note in the Notes panel, then click where it goes"
+          }
+        },
+        {
+          "name": "the panel explains the tool in its own words",
+          "ok": true
+        },
+        {
+          "name": "a click with no words typed is refused in words and nothing is placed or started",
+          "ok": true,
+          "detail": {
+            "alerts": "A note needs some text. x",
+            "hint": "Type the note in the Notes panel, then click where it goes"
+          }
+        },
+        {
+          "name": "with the words typed, the first click saves nothing yet and the line beside the toolbar asks where the leader ends",
+          "ok": true,
+          "detail": {
+            "stored": 0,
+            "hint": "Click where the leader ends, or click the same spot or press Enter to place the note without one | Esc cancels"
+          }
+        },
+        {
+          "name": "a second click on the same spot places the note: its two lines at the click, 3.5 mm, no leader, revision 1, selected, and the tool is back to Select",
+          "ok": true,
+          "detail": {
+            "one": [
+              {
+                "id": "b0b19e4b-adc9-48f6-bd8d-b6a07d6b9f12",
+                "revision": 1,
+                "levelId": "59b0badb-25e9-42d9-8bab-4031aa4ac149",
+                "point": [
+                  1500,
+                  1200
+                ],
+                "text": "Fire-rated wall\n60 min",
+                "heightMm": 3.5
+              }
+            ],
+            "pressed": "Select"
+          }
+        },
+        {
+          "name": "the placed note is drawn: one text mark per line and no leader marks",
+          "ok": true,
+          "detail": 2
+        },
+        {
+          "name": "choosing the tool again leaves the panel boxes empty (the placed note is no longer selected)",
+          "ok": true,
+          "detail": {
+            "text": ""
+          }
+        },
+        {
+          "name": "a second click away from the first places the note with its leader ending there, the default height and its own words",
+          "ok": true,
+          "detail": [
+            {
+              "t": "Fire-rated wall\n60 min",
+              "p": [
+                1500,
+                1200
+              ]
+            },
+            {
+              "t": "Bin store",
+              "p": [
+                1500,
+                4800
+              ],
+              "l": [
+                3000,
+                4800
+              ]
+            }
+          ]
+        },
+        {
+          "name": "the note with a leader is drawn with one text mark and three line marks (leader and arrowhead)",
+          "ok": true,
+          "detail": 4
+        },
+        {
+          "name": "Enter after the first click places the note with no leader and returns to Select",
+          "ok": true,
+          "detail": {
+            "three": 3,
+            "pressed": "Select"
+          }
+        },
+        {
+          "name": "Escape after the first click places nothing and leaves no half-made note",
+          "ok": true,
+          "detail": {
+            "hint": "Select an element | wheel zoom | right-drag pan"
+          }
+        },
+        {
+          "name": "a height outside the range is refused in words and nothing is placed",
+          "ok": true,
+          "detail": "Give the letter height on paper as a number from 1.5 to 25 mm, or leave it empty for 2.5 mm. x"
+        },
+        {
+          "name": "one Undo takes the last placed note away and leaves the other two",
+          "ok": true,
+          "detail": [
+            "Fire-rated wall\n60 min",
+            "Bin store"
+          ]
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/note-tool",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "note-tool",
+      "checks": [
+        {
+          "name": "the toolbar has a Note tool; choosing it opens the Notes panel and the line beside the toolbar says to type the note first",
+          "ok": true,
+          "detail": {
+            "pressed": "Note",
+            "hint": "Type the note in the Notes panel, then click where it goes"
+          }
+        },
+        {
+          "name": "the panel explains the tool in its own words",
+          "ok": true
+        },
+        {
+          "name": "a click with no words typed is refused in words and nothing is placed or started",
+          "ok": true,
+          "detail": {
+            "alerts": "A note needs some text. x",
+            "hint": "Type the note in the Notes panel, then click where it goes"
+          }
+        },
+        {
+          "name": "with the words typed, the first click saves nothing yet and the line beside the toolbar asks where the leader ends",
+          "ok": true,
+          "detail": {
+            "stored": 0,
+            "hint": "Click where the leader ends, or click the same spot or press Enter to place the note without one | Esc cancels"
+          }
+        },
+        {
+          "name": "a second click on the same spot places the note: its two lines at the click, 3.5 mm, no leader, revision 1, selected, and the tool is back to Select",
+          "ok": true,
+          "detail": {
+            "one": [
+              {
+                "id": "c56c538c-ee2f-4e71-b0c4-d3ee5c6a0522",
+                "revision": 1,
+                "levelId": "7c580dcb-5d5f-4758-85d6-139900a70435",
+                "point": [
+                  1500,
+                  1200
+                ],
+                "text": "Fire-rated wall\n60 min",
+                "heightMm": 3.5
+              }
+            ],
+            "pressed": "Select"
+          }
+        },
+        {
+          "name": "the placed note is drawn: one text mark per line and no leader marks",
+          "ok": true,
+          "detail": 2
+        },
+        {
+          "name": "choosing the tool again leaves the panel boxes empty (the placed note is no longer selected)",
+          "ok": true,
+          "detail": {
+            "text": ""
+          }
+        },
+        {
+          "name": "a second click away from the first places the note with its leader ending there, the default height and its own words",
+          "ok": true,
+          "detail": [
+            {
+              "t": "Fire-rated wall\n60 min",
+              "p": [
+                1500,
+                1200
+              ]
+            },
+            {
+              "t": "Bin store",
+              "p": [
+                1500,
+                4800
+              ],
+              "l": [
+                3000,
+                4800
+              ]
+            }
+          ]
+        },
+        {
+          "name": "the note with a leader is drawn with one text mark and three line marks (leader and arrowhead)",
+          "ok": true,
+          "detail": 4
+        },
+        {
+          "name": "Enter after the first click places the note with no leader and returns to Select",
+          "ok": true,
+          "detail": {
+            "three": 3,
+            "pressed": "Select"
+          }
+        },
+        {
+          "name": "Escape after the first click places nothing and leaves no half-made note",
+          "ok": true,
+          "detail": {
+            "hint": "Select an element | wheel zoom | right-drag pan"
+          }
+        },
+        {
+          "name": "a height outside the range is refused in words and nothing is placed",
+          "ok": true,
+          "detail": "Give the letter height on paper as a number from 1.5 to 25 mm, or leave it empty for 2.5 mm. x"
+        },
+        {
+          "name": "one Undo takes the last placed note away and leaves the other two",
+          "ok": true,
+          "detail": [
+            "Fire-rated wall\n60 min",
+            "Bin store"
+          ]
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-11-03T15:11:40.060Z"
+}

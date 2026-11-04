@@ -11,7 +11,7 @@ const shownPoint = (point: Point | undefined) => (point ? `${Math.round(point[0]
  * of its letters on paper (empty is 2.5 mm), the point it is placed at and, if it has one, the point its leader ends on, all in millimetres. With no note selected it adds one to the level being drawn; with one
  * selected it shows that note's own values and changes them. Every change is one undo step; a refusal is shown here in words, and what was typed stays in the boxes.
  */
-export function NotesSection({ project, selection, levelId, onChange, onSelection, disabled = false }: { project: ArchitectProject; selection: readonly string[]; levelId: string; onChange: (next: ArchitectProject) => boolean; onSelection?: (ids: string[]) => void; disabled?: boolean }) {
+export function NotesSection({ project, selection, levelId, onChange, onSelection, disabled = false, noteTool }: { project: ArchitectProject; selection: readonly string[]; levelId: string; onChange: (next: ArchitectProject) => boolean; onSelection?: (ids: string[]) => void; disabled?: boolean; noteTool?: { armed: boolean; onDraft: (draft: { text: string; height: string }) => void } }) {
   const onLevel = (project.placedNotes ?? []).filter((note) => note.levelId === levelId);
   const picked = selection.length === 1 ? (project.placedNotes ?? []).find((note) => note.id === selection[0]) : undefined;
   const [open, setOpen] = useState(false), [message, setMessage] = useState<{ text: string; revision: number } | null>(null), alertId = useId();
@@ -22,6 +22,10 @@ export function NotesSection({ project, selection, levelId, onChange, onSelectio
     if (picked) setOpen(true);
   }, [picked?.id, picked?.revision]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => setMessage(null), [selection.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
+  // C-12 (c): the Note tool places the words typed here, so the panel opens when the tool is chosen and reports its text and height as they change.
+  const armed = noteTool?.armed ?? false, reportDraft = noteTool?.onDraft;
+  useEffect(() => { if (armed) setOpen(true); }, [armed]);
+  useEffect(() => { reportDraft?.({ text, height }); }, [text, height, reportDraft]);
 
   function run(make: () => ArchitectProject, then?: (next: ArchitectProject) => void) {
     let next: ArchitectProject;
@@ -42,7 +46,7 @@ export function NotesSection({ project, selection, levelId, onChange, onSelectio
     <details className="arch-notes" data-testid="notes-panel" open={open} onToggle={(event) => setOpen((event.currentTarget as HTMLDetailsElement).open)}>
       <summary>Notes · {onLevel.length} on this level</summary>
       {shownMessage && <p role="alert" id={alertId} className="arch-notes-message">{shownMessage.text} What you typed is still in the boxes.</p>}
-      <p>{picked ? "The selected note. Change what you like and press Update note; clear the leader box to remove the leader." : "Place text, with a leader if you want one, by typing where it goes. It is added to the level you are drawing."}</p>
+      <p>{picked ? "The selected note. Change what you like and press Update note; clear the leader box to remove the leader." : armed ? "Note tool: type the words here, then click on the drawing where they go. Click again to end a leader there, or click the same spot or press Enter to place the note without one." : "Place text, with a leader if you want one, by typing where it goes, or choose the Note tool and click on the drawing. It is added to the level you are drawing."}</p>
       <form className="arch-notes-form" onSubmit={(event) => { event.preventDefault(); submit(); }}>
         <label className="arch-field">
           Note text
