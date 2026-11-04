@@ -1,0 +1,1186 @@
+{
+  "schema": "xray.c11-wall-length.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-11-04T06:13:21.608Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "6d629468991dd2667d19ec5f233a2d31303ffa10",
+    "subject": "feat(C-11): a parameter can drive the length of an existing wall (a driving dimension): the wall keeps its start and direction and can be moved or turned, a typed end or scale that changes its length is refused with the parameter named, an offset wall from it follows; 10 tests, 15 of 15 deliberate breaks caught",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/wall-length",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "wall-length",
+          "checks": [
+            {
+              "name": "the building's right wall (9000, 0) to (9000, 6000) is selected from the Design objects list, alone",
+              "ok": true,
+              "detail": "Selected: 1 wall"
+            },
+            {
+              "name": "the Parameters panel offers to drive the length of the selected wall, with its current length 6000 filled in",
+              "ok": true,
+              "detail": {
+                "text": "Drive the length of Wall 2 Length parameter Length mm (new parameter) Drive this wall's length",
+                "value": "6000"
+              }
+            },
+            {
+              "name": "Drive this wall's length adds one constraint and the parameter Length 6000, and the wall has not moved",
+              "ok": true,
+              "detail": {
+                "constraints": [
+                  {
+                    "id": "21438686-7fd2-4857-b821-d83700af56f4",
+                    "revision": 1,
+                    "kind": "wallLength",
+                    "levelId": "ea6f56db-fed2-4f21-a880-187059149b98",
+                    "wallId": "93678b69-21b8-4cf2-8f07-b9d124aa1a9f",
+                    "lengthParam": "Length"
+                  }
+                ],
+                "parameters": [
+                  {
+                    "id": "4c489fd5-2196-41db-bf97-4d6eee6ce1eb",
+                    "revision": 1,
+                    "name": "Length",
+                    "value": 6000
+                  }
+                ],
+                "wall": [
+                  [
+                    9000,
+                    0
+                  ],
+                  [
+                    9000,
+                    6000
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "the inspector says the wall's length is driven by a wall length: Length, that it can still be moved or turned, and offers the parameter with its value",
+              "ok": true,
+              "detail": "This wall's length is driven by a wall length: Length. You can still move or turn the wall; change the parameter here to lengthen or shorten it, or remove the constraint to edit the wall freely. Lengt"
+            },
+            {
+              "name": "Length set to 8000 lengthens the wall along its own direction in one step: it now runs (9000, 0) to (9000, 8000), a new revision",
+              "ok": true,
+              "detail": [
+                [
+                  9000,
+                  0
+                ],
+                [
+                  9000,
+                  8000
+                ]
+              ]
+            },
+            {
+              "name": "Undo names the step (change parameters) and puts Length and the wall back to 6000",
+              "ok": true,
+              "detail": {
+                "label": "Undo: change parameters",
+                "length": 6000
+              }
+            },
+            {
+              "name": "typing another end Y is refused with the wall length named, and the wall does not move",
+              "ok": true,
+              "detail": {
+                "refusal": "Wall 2 is driven by the wall length Length: its length cannot be changed directly. Change the parameter, or remove the constraint to edit the wall freely. x",
+                "b": [
+                  9000,
+                  6000
+                ]
+              }
+            },
+            {
+              "name": "the Move panel moves the wall 500 mm east with its length kept: (9500, 0) to (9500, 6000), and the constraint is still there",
+              "ok": true,
+              "detail": [
+                [
+                  9500,
+                  0
+                ],
+                [
+                  9500,
+                  6000
+                ]
+              ]
+            },
+            {
+              "name": "Rotate turns it 90 degrees about its start with its length kept: it now runs along the x axis, 6000 long, from the same start",
+              "ok": true,
+              "detail": [
+                [
+                  9500,
+                  0
+                ],
+                [
+                  3500,
+                  0
+                ]
+              ]
+            },
+            {
+              "name": "Length set to 7000 now lengthens the wall along its new direction: 7000 long from the same start, still on the x axis",
+              "ok": true,
+              "detail": [
+                [
+                  9500,
+                  0
+                ],
+                [
+                  2500,
+                  0
+                ]
+              ]
+            },
+            {
+              "name": "Scale by 2 is refused in the preview with the wall length named, and nothing changes",
+              "ok": true,
+              "detail": "Scale 1 wall by 2 about 9500, 0 1 item will change. Nothing has changed yet. 93678b69 Wall 2 b 2500, 0 -> -4500, 0 Wall 2 is driven by the wall length Length: its length cannot be changed directly. Change the parameter, or remove the constra"
+            },
+            {
+              "name": "after a reload the design still holds the parameter Length 7000 and the wall-length constraint",
+              "ok": true,
+              "detail": {
+                "parameters": [
+                  {
+                    "id": "4c489fd5-2196-41db-bf97-4d6eee6ce1eb",
+                    "revision": 4,
+                    "name": "Length",
+                    "value": 7000
+                  }
+                ],
+                "constraints": [
+                  {
+                    "id": "21438686-7fd2-4857-b821-d83700af56f4",
+                    "revision": 1,
+                    "kind": "wallLength",
+                    "levelId": "ea6f56db-fed2-4f21-a880-187059149b98",
+                    "wallId": "93678b69-21b8-4cf2-8f07-b9d124aa1a9f",
+                    "lengthParam": "Length"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Remove constraint frees the wall where it is (7000 long on the x axis), keeps the parameter and leaves no constraint",
+              "ok": true,
+              "detail": {
+                "length": 7000
+              }
+            },
+            {
+              "name": "and a typed end now moves the wall: its end X is 12000",
+              "ok": true,
+              "detail": [
+                12000,
+                0
+              ]
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/wall-length",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "wall-length",
+          "checks": [
+            {
+              "name": "the building's right wall (9000, 0) to (9000, 6000) is selected from the Design objects list, alone",
+              "ok": true,
+              "detail": "Selected: 1 wall"
+            },
+            {
+              "name": "the Parameters panel offers to drive the length of the selected wall, with its current length 6000 filled in",
+              "ok": true,
+              "detail": {
+                "text": "Drive the length of Wall 2 Length parameter Length mm (new parameter) Drive this wall's length",
+                "value": "6000"
+              }
+            },
+            {
+              "name": "Drive this wall's length adds one constraint and the parameter Length 6000, and the wall has not moved",
+              "ok": true,
+              "detail": {
+                "constraints": [
+                  {
+                    "id": "014075f5-480c-46d1-98e9-7cf720b51d7c",
+                    "revision": 1,
+                    "kind": "wallLength",
+                    "levelId": "965a69c5-36e6-47b9-b14a-8d853be16cb6",
+                    "wallId": "24a3f3c1-81d2-4a49-9b4c-681a4f10f0ba",
+                    "lengthParam": "Length"
+                  }
+                ],
+                "parameters": [
+                  {
+                    "id": "a64a0868-ce34-433f-b242-a7095770ba1a",
+                    "revision": 1,
+                    "name": "Length",
+                    "value": 6000
+                  }
+                ],
+                "wall": [
+                  [
+                    9000,
+                    0
+                  ],
+                  [
+                    9000,
+                    6000
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "the inspector says the wall's length is driven by a wall length: Length, that it can still be moved or turned, and offers the parameter with its value",
+              "ok": true,
+              "detail": "This wall's length is driven by a wall length: Length. You can still move or turn the wall; change the parameter here to lengthen or shorten it, or remove the constraint to edit the wall freely. Lengt"
+            },
+            {
+              "name": "Length set to 8000 lengthens the wall along its own direction in one step: it now runs (9000, 0) to (9000, 8000), a new revision",
+              "ok": true,
+              "detail": [
+                [
+                  9000,
+                  0
+                ],
+                [
+                  9000,
+                  8000
+                ]
+              ]
+            },
+            {
+              "name": "Undo names the step (change parameters) and puts Length and the wall back to 6000",
+              "ok": true,
+              "detail": {
+                "label": "Undo: change parameters",
+                "length": 6000
+              }
+            },
+            {
+              "name": "typing another end Y is refused with the wall length named, and the wall does not move",
+              "ok": true,
+              "detail": {
+                "refusal": "Wall 2 is driven by the wall length Length: its length cannot be changed directly. Change the parameter, or remove the constraint to edit the wall freely. x",
+                "b": [
+                  9000,
+                  6000
+                ]
+              }
+            },
+            {
+              "name": "the Move panel moves the wall 500 mm east with its length kept: (9500, 0) to (9500, 6000), and the constraint is still there",
+              "ok": true,
+              "detail": [
+                [
+                  9500,
+                  0
+                ],
+                [
+                  9500,
+                  6000
+                ]
+              ]
+            },
+            {
+              "name": "Rotate turns it 90 degrees about its start with its length kept: it now runs along the x axis, 6000 long, from the same start",
+              "ok": true,
+              "detail": [
+                [
+                  9500,
+                  0
+                ],
+                [
+                  3500,
+                  0
+                ]
+              ]
+            },
+            {
+              "name": "Length set to 7000 now lengthens the wall along its new direction: 7000 long from the same start, still on the x axis",
+              "ok": true,
+              "detail": [
+                [
+                  9500,
+                  0
+                ],
+                [
+                  2500,
+                  0
+                ]
+              ]
+            },
+            {
+              "name": "Scale by 2 is refused in the preview with the wall length named, and nothing changes",
+              "ok": true,
+              "detail": "Scale 1 wall by 2 about 9500, 0 1 item will change. Nothing has changed yet. 24a3f3c1 Wall 2 b 2500, 0 -> -4500, 0 Wall 2 is driven by the wall length Length: its length cannot be changed directly. Change the parameter, or remove the constra"
+            },
+            {
+              "name": "after a reload the design still holds the parameter Length 7000 and the wall-length constraint",
+              "ok": true,
+              "detail": {
+                "parameters": [
+                  {
+                    "id": "a64a0868-ce34-433f-b242-a7095770ba1a",
+                    "revision": 4,
+                    "name": "Length",
+                    "value": 7000
+                  }
+                ],
+                "constraints": [
+                  {
+                    "id": "014075f5-480c-46d1-98e9-7cf720b51d7c",
+                    "revision": 1,
+                    "kind": "wallLength",
+                    "levelId": "965a69c5-36e6-47b9-b14a-8d853be16cb6",
+                    "wallId": "24a3f3c1-81d2-4a49-9b4c-681a4f10f0ba",
+                    "lengthParam": "Length"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Remove constraint frees the wall where it is (7000 long on the x axis), keeps the parameter and leaves no constraint",
+              "ok": true,
+              "detail": {
+                "length": 7000
+              }
+            },
+            {
+              "name": "and a typed end now moves the wall: its end X is 12000",
+              "ok": true,
+              "detail": [
+                12000,
+                0
+              ]
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the right wall selected after Drive this wall's length: the inspector says its length is driven by Length and offers the parameter and Remove constraint",
+      "file": "runs/desktop-1280x800/01-driven-length.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 159647,
+      "sha256": "def65363ff50b1c156b8746dbe32783ebfc38d0a287d7c1cf64aff3155589f8c"
+    },
+    {
+      "kind": "the Scale preview for the length-driven wall: refused in words naming the wall length",
+      "file": "runs/desktop-1280x800/02-scale-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 162294,
+      "sha256": "0fb722f3f311d96fa9d858cf435335f3c5dfd45277d02f5a86b49c7444e917d7"
+    },
+    {
+      "kind": "the right wall selected after Drive this wall's length: the inspector says its length is driven by Length and offers the parameter and Remove constraint",
+      "file": "runs/tablet-834x1112/01-driven-length.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 158131,
+      "sha256": "d7e63df87ea202ab4f6851df03e6a79d62699f7ed4501291966aea88a500386f"
+    },
+    {
+      "kind": "the Scale preview for the length-driven wall: refused in words naming the wall length",
+      "file": "runs/tablet-834x1112/02-scale-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 154234,
+      "sha256": "367ff31dee5fb602df535e16f6b3b060997d2861a0af4e67c0ec13f56eb1fbcd"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/wall-length",
+      "name": "the building's right wall (9000, 0) to (9000, 6000) is selected from the Design objects list, alone",
+      "ok": true,
+      "detail": "Selected: 1 wall"
+    },
+    {
+      "run": "desktop-1280x800/wall-length",
+      "name": "the Parameters panel offers to drive the length of the selected wall, with its current length 6000 filled in",
+      "ok": true,
+      "detail": {
+        "text": "Drive the length of Wall 2 Length parameter Length mm (new parameter) Drive this wall's length",
+        "value": "6000"
+      }
+    },
+    {
+      "run": "desktop-1280x800/wall-length",
+      "name": "Drive this wall's length adds one constraint and the parameter Length 6000, and the wall has not moved",
+      "ok": true,
+      "detail": {
+        "constraints": [
+          {
+            "id": "21438686-7fd2-4857-b821-d83700af56f4",
+            "revision": 1,
+            "kind": "wallLength",
+            "levelId": "ea6f56db-fed2-4f21-a880-187059149b98",
+            "wallId": "93678b69-21b8-4cf2-8f07-b9d124aa1a9f",
+            "lengthParam": "Length"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "4c489fd5-2196-41db-bf97-4d6eee6ce1eb",
+            "revision": 1,
+            "name": "Length",
+            "value": 6000
+          }
+        ],
+        "wall": [
+          [
+            9000,
+            0
+          ],
+          [
+            9000,
+            6000
+          ]
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/wall-length",
+      "name": "the inspector says the wall's length is driven by a wall length: Length, that it can still be moved or turned, and offers the parameter with its value",
+      "ok": true,
+      "detail": "This wall's length is driven by a wall length: Length. You can still move or turn the wall; change the parameter here to lengthen or shorten it, or remove the constraint to edit the wall freely. Lengt"
+    },
+    {
+      "run": "desktop-1280x800/wall-length",
+      "name": "Length set to 8000 lengthens the wall along its own direction in one step: it now runs (9000, 0) to (9000, 8000), a new revision",
+      "ok": true,
+      "detail": [
+        [
+          9000,
+          0
+        ],
+        [
+          9000,
+          8000
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/wall-length",
+      "name": "Undo names the step (change parameters) and puts Length and the wall back to 6000",
+      "ok": true,
+      "detail": {
+        "label": "Undo: change parameters",
+        "length": 6000
+      }
+    },
+    {
+      "run": "desktop-1280x800/wall-length",
+      "name": "typing another end Y is refused with the wall length named, and the wall does not move",
+      "ok": true,
+      "detail": {
+        "refusal": "Wall 2 is driven by the wall length Length: its length cannot be changed directly. Change the parameter, or remove the constraint to edit the wall freely. x",
+        "b": [
+          9000,
+          6000
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/wall-length",
+      "name": "the Move panel moves the wall 500 mm east with its length kept: (9500, 0) to (9500, 6000), and the constraint is still there",
+      "ok": true,
+      "detail": [
+        [
+          9500,
+          0
+        ],
+        [
+          9500,
+          6000
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/wall-length",
+      "name": "Rotate turns it 90 degrees about its start with its length kept: it now runs along the x axis, 6000 long, from the same start",
+      "ok": true,
+      "detail": [
+        [
+          9500,
+          0
+        ],
+        [
+          3500,
+          0
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/wall-length",
+      "name": "Length set to 7000 now lengthens the wall along its new direction: 7000 long from the same start, still on the x axis",
+      "ok": true,
+      "detail": [
+        [
+          9500,
+          0
+        ],
+        [
+          2500,
+          0
+        ]
+      ]
+    },
+    {
+      "run": "desktop-1280x800/wall-length",
+      "name": "Scale by 2 is refused in the preview with the wall length named, and nothing changes",
+      "ok": true,
+      "detail": "Scale 1 wall by 2 about 9500, 0 1 item will change. Nothing has changed yet. 93678b69 Wall 2 b 2500, 0 -> -4500, 0 Wall 2 is driven by the wall length Length: its length cannot be changed directly. Change the parameter, or remove the constra"
+    },
+    {
+      "run": "desktop-1280x800/wall-length",
+      "name": "after a reload the design still holds the parameter Length 7000 and the wall-length constraint",
+      "ok": true,
+      "detail": {
+        "parameters": [
+          {
+            "id": "4c489fd5-2196-41db-bf97-4d6eee6ce1eb",
+            "revision": 4,
+            "name": "Length",
+            "value": 7000
+          }
+        ],
+        "constraints": [
+          {
+            "id": "21438686-7fd2-4857-b821-d83700af56f4",
+            "revision": 1,
+            "kind": "wallLength",
+            "levelId": "ea6f56db-fed2-4f21-a880-187059149b98",
+            "wallId": "93678b69-21b8-4cf2-8f07-b9d124aa1a9f",
+            "lengthParam": "Length"
+          }
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/wall-length",
+      "name": "Remove constraint frees the wall where it is (7000 long on the x axis), keeps the parameter and leaves no constraint",
+      "ok": true,
+      "detail": {
+        "length": 7000
+      }
+    },
+    {
+      "run": "desktop-1280x800/wall-length",
+      "name": "and a typed end now moves the wall: its end X is 12000",
+      "ok": true,
+      "detail": [
+        12000,
+        0
+      ]
+    },
+    {
+      "run": "tablet-834x1112/wall-length",
+      "name": "the building's right wall (9000, 0) to (9000, 6000) is selected from the Design objects list, alone",
+      "ok": true,
+      "detail": "Selected: 1 wall"
+    },
+    {
+      "run": "tablet-834x1112/wall-length",
+      "name": "the Parameters panel offers to drive the length of the selected wall, with its current length 6000 filled in",
+      "ok": true,
+      "detail": {
+        "text": "Drive the length of Wall 2 Length parameter Length mm (new parameter) Drive this wall's length",
+        "value": "6000"
+      }
+    },
+    {
+      "run": "tablet-834x1112/wall-length",
+      "name": "Drive this wall's length adds one constraint and the parameter Length 6000, and the wall has not moved",
+      "ok": true,
+      "detail": {
+        "constraints": [
+          {
+            "id": "014075f5-480c-46d1-98e9-7cf720b51d7c",
+            "revision": 1,
+            "kind": "wallLength",
+            "levelId": "965a69c5-36e6-47b9-b14a-8d853be16cb6",
+            "wallId": "24a3f3c1-81d2-4a49-9b4c-681a4f10f0ba",
+            "lengthParam": "Length"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "a64a0868-ce34-433f-b242-a7095770ba1a",
+            "revision": 1,
+            "name": "Length",
+            "value": 6000
+          }
+        ],
+        "wall": [
+          [
+            9000,
+            0
+          ],
+          [
+            9000,
+            6000
+          ]
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/wall-length",
+      "name": "the inspector says the wall's length is driven by a wall length: Length, that it can still be moved or turned, and offers the parameter with its value",
+      "ok": true,
+      "detail": "This wall's length is driven by a wall length: Length. You can still move or turn the wall; change the parameter here to lengthen or shorten it, or remove the constraint to edit the wall freely. Lengt"
+    },
+    {
+      "run": "tablet-834x1112/wall-length",
+      "name": "Length set to 8000 lengthens the wall along its own direction in one step: it now runs (9000, 0) to (9000, 8000), a new revision",
+      "ok": true,
+      "detail": [
+        [
+          9000,
+          0
+        ],
+        [
+          9000,
+          8000
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/wall-length",
+      "name": "Undo names the step (change parameters) and puts Length and the wall back to 6000",
+      "ok": true,
+      "detail": {
+        "label": "Undo: change parameters",
+        "length": 6000
+      }
+    },
+    {
+      "run": "tablet-834x1112/wall-length",
+      "name": "typing another end Y is refused with the wall length named, and the wall does not move",
+      "ok": true,
+      "detail": {
+        "refusal": "Wall 2 is driven by the wall length Length: its length cannot be changed directly. Change the parameter, or remove the constraint to edit the wall freely. x",
+        "b": [
+          9000,
+          6000
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/wall-length",
+      "name": "the Move panel moves the wall 500 mm east with its length kept: (9500, 0) to (9500, 6000), and the constraint is still there",
+      "ok": true,
+      "detail": [
+        [
+          9500,
+          0
+        ],
+        [
+          9500,
+          6000
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/wall-length",
+      "name": "Rotate turns it 90 degrees about its start with its length kept: it now runs along the x axis, 6000 long, from the same start",
+      "ok": true,
+      "detail": [
+        [
+          9500,
+          0
+        ],
+        [
+          3500,
+          0
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/wall-length",
+      "name": "Length set to 7000 now lengthens the wall along its new direction: 7000 long from the same start, still on the x axis",
+      "ok": true,
+      "detail": [
+        [
+          9500,
+          0
+        ],
+        [
+          2500,
+          0
+        ]
+      ]
+    },
+    {
+      "run": "tablet-834x1112/wall-length",
+      "name": "Scale by 2 is refused in the preview with the wall length named, and nothing changes",
+      "ok": true,
+      "detail": "Scale 1 wall by 2 about 9500, 0 1 item will change. Nothing has changed yet. 24a3f3c1 Wall 2 b 2500, 0 -> -4500, 0 Wall 2 is driven by the wall length Length: its length cannot be changed directly. Change the parameter, or remove the constra"
+    },
+    {
+      "run": "tablet-834x1112/wall-length",
+      "name": "after a reload the design still holds the parameter Length 7000 and the wall-length constraint",
+      "ok": true,
+      "detail": {
+        "parameters": [
+          {
+            "id": "a64a0868-ce34-433f-b242-a7095770ba1a",
+            "revision": 4,
+            "name": "Length",
+            "value": 7000
+          }
+        ],
+        "constraints": [
+          {
+            "id": "014075f5-480c-46d1-98e9-7cf720b51d7c",
+            "revision": 1,
+            "kind": "wallLength",
+            "levelId": "965a69c5-36e6-47b9-b14a-8d853be16cb6",
+            "wallId": "24a3f3c1-81d2-4a49-9b4c-681a4f10f0ba",
+            "lengthParam": "Length"
+          }
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/wall-length",
+      "name": "Remove constraint frees the wall where it is (7000 long on the x axis), keeps the parameter and leaves no constraint",
+      "ok": true,
+      "detail": {
+        "length": 7000
+      }
+    },
+    {
+      "run": "tablet-834x1112/wall-length",
+      "name": "and a typed end now moves the wall: its end X is 12000",
+      "ok": true,
+      "detail": [
+        12000,
+        0
+      ]
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/wall-length",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "wall-length",
+      "checks": [
+        {
+          "name": "the building's right wall (9000, 0) to (9000, 6000) is selected from the Design objects list, alone",
+          "ok": true,
+          "detail": "Selected: 1 wall"
+        },
+        {
+          "name": "the Parameters panel offers to drive the length of the selected wall, with its current length 6000 filled in",
+          "ok": true,
+          "detail": {
+            "text": "Drive the length of Wall 2 Length parameter Length mm (new parameter) Drive this wall's length",
+            "value": "6000"
+          }
+        },
+        {
+          "name": "Drive this wall's length adds one constraint and the parameter Length 6000, and the wall has not moved",
+          "ok": true,
+          "detail": {
+            "constraints": [
+              {
+                "id": "21438686-7fd2-4857-b821-d83700af56f4",
+                "revision": 1,
+                "kind": "wallLength",
+                "levelId": "ea6f56db-fed2-4f21-a880-187059149b98",
+                "wallId": "93678b69-21b8-4cf2-8f07-b9d124aa1a9f",
+                "lengthParam": "Length"
+              }
+            ],
+            "parameters": [
+              {
+                "id": "4c489fd5-2196-41db-bf97-4d6eee6ce1eb",
+                "revision": 1,
+                "name": "Length",
+                "value": 6000
+              }
+            ],
+            "wall": [
+              [
+                9000,
+                0
+              ],
+              [
+                9000,
+                6000
+              ]
+            ]
+          }
+        },
+        {
+          "name": "the inspector says the wall's length is driven by a wall length: Length, that it can still be moved or turned, and offers the parameter with its value",
+          "ok": true,
+          "detail": "This wall's length is driven by a wall length: Length. You can still move or turn the wall; change the parameter here to lengthen or shorten it, or remove the constraint to edit the wall freely. Lengt"
+        },
+        {
+          "name": "Length set to 8000 lengthens the wall along its own direction in one step: it now runs (9000, 0) to (9000, 8000), a new revision",
+          "ok": true,
+          "detail": [
+            [
+              9000,
+              0
+            ],
+            [
+              9000,
+              8000
+            ]
+          ]
+        },
+        {
+          "name": "Undo names the step (change parameters) and puts Length and the wall back to 6000",
+          "ok": true,
+          "detail": {
+            "label": "Undo: change parameters",
+            "length": 6000
+          }
+        },
+        {
+          "name": "typing another end Y is refused with the wall length named, and the wall does not move",
+          "ok": true,
+          "detail": {
+            "refusal": "Wall 2 is driven by the wall length Length: its length cannot be changed directly. Change the parameter, or remove the constraint to edit the wall freely. x",
+            "b": [
+              9000,
+              6000
+            ]
+          }
+        },
+        {
+          "name": "the Move panel moves the wall 500 mm east with its length kept: (9500, 0) to (9500, 6000), and the constraint is still there",
+          "ok": true,
+          "detail": [
+            [
+              9500,
+              0
+            ],
+            [
+              9500,
+              6000
+            ]
+          ]
+        },
+        {
+          "name": "Rotate turns it 90 degrees about its start with its length kept: it now runs along the x axis, 6000 long, from the same start",
+          "ok": true,
+          "detail": [
+            [
+              9500,
+              0
+            ],
+            [
+              3500,
+              0
+            ]
+          ]
+        },
+        {
+          "name": "Length set to 7000 now lengthens the wall along its new direction: 7000 long from the same start, still on the x axis",
+          "ok": true,
+          "detail": [
+            [
+              9500,
+              0
+            ],
+            [
+              2500,
+              0
+            ]
+          ]
+        },
+        {
+          "name": "Scale by 2 is refused in the preview with the wall length named, and nothing changes",
+          "ok": true,
+          "detail": "Scale 1 wall by 2 about 9500, 0 1 item will change. Nothing has changed yet. 93678b69 Wall 2 b 2500, 0 -> -4500, 0 Wall 2 is driven by the wall length Length: its length cannot be changed directly. Change the parameter, or remove the constra"
+        },
+        {
+          "name": "after a reload the design still holds the parameter Length 7000 and the wall-length constraint",
+          "ok": true,
+          "detail": {
+            "parameters": [
+              {
+                "id": "4c489fd5-2196-41db-bf97-4d6eee6ce1eb",
+                "revision": 4,
+                "name": "Length",
+                "value": 7000
+              }
+            ],
+            "constraints": [
+              {
+                "id": "21438686-7fd2-4857-b821-d83700af56f4",
+                "revision": 1,
+                "kind": "wallLength",
+                "levelId": "ea6f56db-fed2-4f21-a880-187059149b98",
+                "wallId": "93678b69-21b8-4cf2-8f07-b9d124aa1a9f",
+                "lengthParam": "Length"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Remove constraint frees the wall where it is (7000 long on the x axis), keeps the parameter and leaves no constraint",
+          "ok": true,
+          "detail": {
+            "length": 7000
+          }
+        },
+        {
+          "name": "and a typed end now moves the wall: its end X is 12000",
+          "ok": true,
+          "detail": [
+            12000,
+            0
+          ]
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/wall-length",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "wall-length",
+      "checks": [
+        {
+          "name": "the building's right wall (9000, 0) to (9000, 6000) is selected from the Design objects list, alone",
+          "ok": true,
+          "detail": "Selected: 1 wall"
+        },
+        {
+          "name": "the Parameters panel offers to drive the length of the selected wall, with its current length 6000 filled in",
+          "ok": true,
+          "detail": {
+            "text": "Drive the length of Wall 2 Length parameter Length mm (new parameter) Drive this wall's length",
+            "value": "6000"
+          }
+        },
+        {
+          "name": "Drive this wall's length adds one constraint and the parameter Length 6000, and the wall has not moved",
+          "ok": true,
+          "detail": {
+            "constraints": [
+              {
+                "id": "014075f5-480c-46d1-98e9-7cf720b51d7c",
+                "revision": 1,
+                "kind": "wallLength",
+                "levelId": "965a69c5-36e6-47b9-b14a-8d853be16cb6",
+                "wallId": "24a3f3c1-81d2-4a49-9b4c-681a4f10f0ba",
+                "lengthParam": "Length"
+              }
+            ],
+            "parameters": [
+              {
+                "id": "a64a0868-ce34-433f-b242-a7095770ba1a",
+                "revision": 1,
+                "name": "Length",
+                "value": 6000
+              }
+            ],
+            "wall": [
+              [
+                9000,
+                0
+              ],
+              [
+                9000,
+                6000
+              ]
+            ]
+          }
+        },
+        {
+          "name": "the inspector says the wall's length is driven by a wall length: Length, that it can still be moved or turned, and offers the parameter with its value",
+          "ok": true,
+          "detail": "This wall's length is driven by a wall length: Length. You can still move or turn the wall; change the parameter here to lengthen or shorten it, or remove the constraint to edit the wall freely. Lengt"
+        },
+        {
+          "name": "Length set to 8000 lengthens the wall along its own direction in one step: it now runs (9000, 0) to (9000, 8000), a new revision",
+          "ok": true,
+          "detail": [
+            [
+              9000,
+              0
+            ],
+            [
+              9000,
+              8000
+            ]
+          ]
+        },
+        {
+          "name": "Undo names the step (change parameters) and puts Length and the wall back to 6000",
+          "ok": true,
+          "detail": {
+            "label": "Undo: change parameters",
+            "length": 6000
+          }
+        },
+        {
+          "name": "typing another end Y is refused with the wall length named, and the wall does not move",
+          "ok": true,
+          "detail": {
+            "refusal": "Wall 2 is driven by the wall length Length: its length cannot be changed directly. Change the parameter, or remove the constraint to edit the wall freely. x",
+            "b": [
+              9000,
+              6000
+            ]
+          }
+        },
+        {
+          "name": "the Move panel moves the wall 500 mm east with its length kept: (9500, 0) to (9500, 6000), and the constraint is still there",
+          "ok": true,
+          "detail": [
+            [
+              9500,
+              0
+            ],
+            [
+              9500,
+              6000
+            ]
+          ]
+        },
+        {
+          "name": "Rotate turns it 90 degrees about its start with its length kept: it now runs along the x axis, 6000 long, from the same start",
+          "ok": true,
+          "detail": [
+            [
+              9500,
+              0
+            ],
+            [
+              3500,
+              0
+            ]
+          ]
+        },
+        {
+          "name": "Length set to 7000 now lengthens the wall along its new direction: 7000 long from the same start, still on the x axis",
+          "ok": true,
+          "detail": [
+            [
+              9500,
+              0
+            ],
+            [
+              2500,
+              0
+            ]
+          ]
+        },
+        {
+          "name": "Scale by 2 is refused in the preview with the wall length named, and nothing changes",
+          "ok": true,
+          "detail": "Scale 1 wall by 2 about 9500, 0 1 item will change. Nothing has changed yet. 24a3f3c1 Wall 2 b 2500, 0 -> -4500, 0 Wall 2 is driven by the wall length Length: its length cannot be changed directly. Change the parameter, or remove the constra"
+        },
+        {
+          "name": "after a reload the design still holds the parameter Length 7000 and the wall-length constraint",
+          "ok": true,
+          "detail": {
+            "parameters": [
+              {
+                "id": "a64a0868-ce34-433f-b242-a7095770ba1a",
+                "revision": 4,
+                "name": "Length",
+                "value": 7000
+              }
+            ],
+            "constraints": [
+              {
+                "id": "014075f5-480c-46d1-98e9-7cf720b51d7c",
+                "revision": 1,
+                "kind": "wallLength",
+                "levelId": "965a69c5-36e6-47b9-b14a-8d853be16cb6",
+                "wallId": "24a3f3c1-81d2-4a49-9b4c-681a4f10f0ba",
+                "lengthParam": "Length"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Remove constraint frees the wall where it is (7000 long on the x axis), keeps the parameter and leaves no constraint",
+          "ok": true,
+          "detail": {
+            "length": 7000
+          }
+        },
+        {
+          "name": "and a typed end now moves the wall: its end X is 12000",
+          "ok": true,
+          "detail": [
+            12000,
+            0
+          ]
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-11-04T06:14:50.936Z"
+}
