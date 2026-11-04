@@ -1,0 +1,25 @@
+=== green 19:18:18
+exit 0 for green
+[69s] tablet-834x1112 design backup (over: alert "Design backup exceeds 8 MB.", at-limit review true)
+Z-09 limits PASS: 2 viewports, 114 checks, 18 captures, defects recorded: 2
+=== expansion-limit 19:19:44
+exit 0 for expansion-limit
+Z-09 red (expansion-limit) AS EXPECTED: failed ["xlsx-bomb-64mib-refused","xlsx-bomb-64mib-words","xlsx-bomb-limit-plus-one-refused","xlsx-bomb-limit-plus-one-words","xlsx-bomb-lying-directory-words"]; expected ["xlsx-bomb-64mib-refused","xlsx-bomb-64mib-words","xlsx-bomb-limit-plus-one-refused","xlsx-bomb-limit-plus-one-words","xlsx-bomb-lying-directory-words"]; source restored byte for byte: true
+git status src: []
+=== size-limit 19:21:05
+exit 0 for size-limit
+Z-09 red (size-limit) AS EXPECTED: failed ["xlsx-size-limit-plus-one-refused","xlsx-size-limit-plus-one-words"]; expected ["xlsx-size-limit-plus-one-refused","xlsx-size-limit-plus-one-words"]; source restored byte for byte: true
+git status src: []
+=== size-limit-panel-only 19:22:31
+exit 0 for size-limit-panel-only
+Z-09 red (size-limit-panel-only) AS EXPECTED: failed ["xlsx-size-limit-plus-one-words"]; expected ["xlsx-size-limit-plus-one-words"]; source restored byte for byte: true
+git status src: []
+=== backup-8mb 19:23:55
+exit 0 for backup-8mb
+Z-09 red (backup-8mb) AS EXPECTED: failed ["backup-over-limit-no-review-screen","backup-over-limit-words"]; expected ["backup-over-limit-no-review-screen","backup-over-limit-words"]; source restored byte for byte: true
+git status src: []
+=== attachment-500mb 19:25:19
+exit 0 for attachment-500mb
+Z-09 red (attachment-500mb) AS EXPECTED: failed ["assistant-boundary-limit-plus-one-throws","assistant-over-limit-nothing-stored","assistant-over-limit-words"]; expected ["assistant-boundary-limit-plus-one-throws","assistant-over-limit-nothing-stored","assistant-over-limit-words"]; source restored byte for byte: true
+git status src: []
+ALL DONE 19:27:13

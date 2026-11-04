@@ -829,7 +829,8 @@ export function LiveAssistant() {
         disabled={chat.busy || readingImages || projectActivityBusy}
         aria-label="Attach files to assistant"
         onChange={(event) => {
-          void attachImages(event.target.files, uploadKind.current, uploadLibrary.current);
+          // Copy the list first: resetting the value empties the live FileList, and attachImages reads its files only after awaiting the project lock.
+          void attachImages(Array.from(event.target.files ?? []), uploadKind.current, uploadLibrary.current);
           event.target.value = "";
         }}
       />

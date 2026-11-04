@@ -327,9 +327,9 @@ test("document rows without current row-specific evidence stay not-assessed", ()
   assert.equal(documentItems.get("D-11")?.state, "partial");
   assert.equal(documentItems.get("D-11")?.checked, false);
   assert.match(documentItems.get("D-11")?.assessmentText ?? "", /assessed 2026-10-22/);
-  assert.equal(documentItems.get("D-12")?.state, "partial");
-  assert.equal(documentItems.get("D-12")?.checked, false);
-  assert.match(documentItems.get("D-12")?.assessmentText ?? "", /review fixes 2026-10-28/);
+  assert.equal(documentItems.get("D-12")?.state, "verified");
+  assert.equal(documentItems.get("D-12")?.checked, true);
+  assert.match(documentItems.get("D-12")?.assessmentText ?? "", /2026-11-05/);
   assert.equal(documentItems.get("D-13")?.state, "verified");
   assert.equal(documentItems.get("D-13")?.checked, true);
   assert.equal(documentItems.get("D-14")?.state, "verified");
@@ -390,11 +390,11 @@ test("generated A–Z report keeps all rows and displays only reviewed verified 
   const provenanceRow = generatedItems.find((item) => item.id === "T-12");
 
   assert.equal(generatedItems.length, 375);
-  assert.equal(verified.length, 88);
-  assert.deepEqual(checked.map((item) => item.id).sort(), ["B-01", "B-04", "B-07", "B-10", "C-03", "C-04", "C-05", "C-06", "C-09", "C-10", "C-14", "D-01", "D-02", "D-03", "D-04", "D-05", "D-06", "D-07", "D-08", "D-09", "D-10", "D-13", "D-14", "D-15", "E-01", "E-02", "E-03", "E-04", "E-05", "E-07", "E-08", "E-09", "E-10", "E-11", "E-12", "E-13", "E-14", "E-15", "F-02", "F-03", "F-04", "F-05", "F-08", "F-09", "F-12", "H-01", "H-02", "H-06", "H-07", "H-08", "H-10", "H-11", "H-13", "I-08", "I-09", "I-10", "J-09", "Q-01", "Q-03", "Q-14", "R-01", "R-02", "R-05", "R-06", "R-07", "R-08", "R-10", "R-13", "T-01", "T-02", "T-03", "T-04", "T-06", "T-07", "T-09", "T-10", "T-11", "T-12", "T-13", "U-14", "X-02", "X-06", "X-07", "X-08", "X-12", "X-13", "X-14", "Z-13"]);
+  assert.equal(verified.length, 89);
+  assert.deepEqual(checked.map((item) => item.id).sort(), ["B-01", "B-04", "B-07", "B-10", "C-03", "C-04", "C-05", "C-06", "C-09", "C-10", "C-14", "D-01", "D-02", "D-03", "D-04", "D-05", "D-06", "D-07", "D-08", "D-09", "D-10", "D-12", "D-13", "D-14", "D-15", "E-01", "E-02", "E-03", "E-04", "E-05", "E-07", "E-08", "E-09", "E-10", "E-11", "E-12", "E-13", "E-14", "E-15", "F-02", "F-03", "F-04", "F-05", "F-08", "F-09", "F-12", "H-01", "H-02", "H-06", "H-07", "H-08", "H-10", "H-11", "H-13", "I-08", "I-09", "I-10", "J-09", "Q-01", "Q-03", "Q-14", "R-01", "R-02", "R-05", "R-06", "R-07", "R-08", "R-10", "R-13", "T-01", "T-02", "T-03", "T-04", "T-06", "T-07", "T-09", "T-10", "T-11", "T-12", "T-13", "U-14", "X-02", "X-06", "X-07", "X-08", "X-12", "X-13", "X-14", "Z-13"]);
   assert.ok(checked.every((item) => item.state === "verified"));
-  assert.ok(reportHtml.includes("<strong>88</strong><span>Acceptance rows checked</span>"));
-  assert.ok(reportHtml.includes("<strong>88</strong><span>Rows assessed as verified</span>"));
+  assert.ok(reportHtml.includes("<strong>89</strong><span>Acceptance rows checked</span>"));
+  assert.ok(reportHtml.includes("<strong>89</strong><span>Rows assessed as verified</span>"));
   // Q-05 was the register's one planned row until w-exchange built its rule sets (2026-10-29); it is partial now and keeps its planned slice as earlier text.
   const formerlyPlanned = generatedItems.find((item) => item.id === "Q-05");
   assert.equal(formerlyPlanned?.state, "partial");
@@ -414,7 +414,7 @@ test("generated A–Z report keeps all rows and displays only reviewed verified 
   const z12 = generatedItems.find((item) => item.id === "Z-12");
   assert.equal(z12?.checked, false, "Z-12 stays open until its row-specific acceptance passes");
   assert.equal(z12?.state, "partial", "Z-12 has a named remaining acceptance boundary");
-  assert.equal(validation.verifiedRequirements, 88);
+  assert.equal(validation.verifiedRequirements, 89);
   assert.equal(generated.categories.some((category) => category.items.some((item) => item.id === "F-15")), false);
   assert.match(checklistText, /XRAY\.EXT\.001 \(legacy alias F-15\).*outside the A–Z requirement count and status totals/i);
   const reconciliationRow = generatedItems.find((item) => item.id === "T-13");
