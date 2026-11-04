@@ -1,0 +1,99 @@
+[pass] accepted is delivered minus rejected over several dockets, and the position follows what was ordered (16.7321ms)
+[pass] short and over are shown and a quantity of 0.29 and 1.005 is exact (5.1094ms)
+[pass] an item in another unit, an item not on the order, a repeated line and an early docket are reported (0.969ms)
+[pass] a docket for an order that is not listed is reported and not counted (0.6855ms)
+[fail] an item ordered twice in different units is reported, not summed (1.5784ms)
+[pass] bad values are refused in plain words naming the row and field (3.9195ms)
+[pass] blank rows are skipped and an older saved draft without delivery fields still opens (0.6028ms)
+[pass] each delivery issue reads as one plain sentence (1.0231ms)
+[pass] P-14: returns, invoices and credit notes are read from the form and reconcile with what was kept (4.6404ms)
+[pass] F-09: a rejected quantity needs a reason; without one it is reported in a sentence (1.2029ms)
+[pass] P-14: bad return and invoice rows are refused in plain words naming the row and field (2.3892ms)
+[pass] P-14: an older draft without returns, invoices or rejection reasons still opens (0.4016ms)
+[pass] P-14: each return, invoice and rejection issue reads as one plain sentence (0.2908ms)
+[pass] accepted is delivered minus rejected, summed over several dockets, and position follows ordered (8.0365ms)
+[pass] short and over are reported as positions with the outstanding quantity (0.7056ms)
+[pass] quantities add exactly in thousandths, not as floats (0.4196ms)
+[pass] a quantity that is inexact in floating point (1.005) is still read as exactly 1005 thousandths (0.3218ms)
+[pass] a unit different from the order is reported and not counted or converted (0.602ms)
+[pass] unknown order, item not on the order and an item listed twice are reported (0.5325ms)
+[pass] delivery before the order date, duplicate dockets and duplicate orders are reported (0.4615ms)
+[pass] rejecting more than delivered, four decimals, negatives, zero order quantity and extra keys are refused, input unchanged (2.0475ms)
+[fail] an item ordered twice in different units is reported and the second line is not added to the first (1.7301ms)
+[pass] P-14: kept is accepted minus returned; invoiced is invoices minus credit notes; each reconciles with what was kept (3.1708ms)
+[pass] P-14: invoicing more than was kept is reported; invoicing less is shown as not yet invoiced (0.618ms)
+[pass] P-14: returning more than was accepted, a return dated before any delivery and a credit beyond what was invoiced are reported (0.913ms)
+[pass] P-14: duplicate numbers, unknown orders, items not on the order and other units are reported and not counted (0.6236ms)
+[pass] F-09: a rejection with no reason recorded is reported, and the rejected quantity still counts (0.2975ms)
+[info] tests 27
+[info] suites 0
+[info] pass 25
+[info] fail 2
+[info] cancelled 0
+[info] skipped 0
+[info] todo 0
+[info] duration_ms 1104.956
+
+[fail] failing tests:
+
+test at src\studio\industries\construction\constructionDeliveryForm.test.ts:64:1
+[fail] an item ordered twice in different units is reported, not summed (1.5784ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'order-line-unit-conflict',
+  +   'unit-differs-from-order'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/industries/construction/constructionDeliveryForm.test.ts:66:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'order-line-unit-conflict', 'unit-differs-from-order' ],
+    expected: [ 'order-line-unit-conflict' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\construction\deliveryReceiving.test.ts:94:1
+[fail] an item ordered twice in different units is reported and the second line is not added to the first (1.7301ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      {
+        firstUnit: 'lm',
+        itemCode: 'TIMBER-90',
+        kind: 'order-line-unit-conflict',
+  ...
+      },
+  +   {
+  +     docketNumber: 'D1',
+  +     docketUnit: 'lm',
+  +     itemCode: 'TIMBER-90',
+  +     kind: 'unit-differs-from-order',
+  +     orderUnit: 'ea'
+  +   }
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/industries/construction/deliveryReceiving.test.ts:98:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { kind: 'order-line-unit-conflict', orderId: 'PO-1', itemCode: 'TIMBER-90', firstUnit: 'lm', otherUnit: 'ea' }, { kind: 'unit-differs-from-order', docketNumber: 'D1', itemCode: 'TIMBER-90', orderUnit: 'ea', docketUnit: 'lm' } ],
+    expected: [ { kind: 'order-line-unit-conflict', orderId: 'PO-1', itemCode: 'TIMBER-90', firstUnit: 'lm', otherUnit: 'ea' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

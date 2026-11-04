@@ -1,0 +1,156 @@
+[fail] accepted is delivered minus rejected over several dockets, and the position follows what was ordered (37.8524ms)
+[pass] short and over are shown and a quantity of 0.29 and 1.005 is exact (2.7803ms)
+[pass] an item in another unit, an item not on the order, a repeated line and an early docket are reported (1.5585ms)
+[pass] a docket for an order that is not listed is reported and not counted (1.6695ms)
+[pass] an item ordered twice in different units is reported, not summed (1.0562ms)
+[pass] bad values are refused in plain words naming the row and field (3.5846ms)
+[pass] blank rows are skipped and an older saved draft without delivery fields still opens (0.6923ms)
+[pass] each delivery issue reads as one plain sentence (1.5032ms)
+[pass] P-14: returns, invoices and credit notes are read from the form and reconcile with what was kept (5.6532ms)
+[pass] F-09: a rejected quantity needs a reason; without one it is reported in a sentence (1.6913ms)
+[pass] P-14: bad return and invoice rows are refused in plain words naming the row and field (2.6813ms)
+[pass] P-14: an older draft without returns, invoices or rejection reasons still opens (0.5116ms)
+[pass] P-14: each return, invoice and rejection issue reads as one plain sentence (0.313ms)
+[fail] accepted is delivered minus rejected, summed over several dockets, and position follows ordered (8.8715ms)
+[fail] short and over are reported as positions with the outstanding quantity (0.8767ms)
+[pass] quantities add exactly in thousandths, not as floats (0.5063ms)
+[pass] a quantity that is inexact in floating point (1.005) is still read as exactly 1005 thousandths (0.3364ms)
+[pass] a unit different from the order is reported and not counted or converted (1.1631ms)
+[pass] unknown order, item not on the order and an item listed twice are reported (0.8556ms)
+[pass] delivery before the order date, duplicate dockets and duplicate orders are reported (0.7326ms)
+[pass] rejecting more than delivered, four decimals, negatives, zero order quantity and extra keys are refused, input unchanged (2.5895ms)
+[pass] an item ordered twice in different units is reported and the second line is not added to the first (0.4654ms)
+[fail] P-14: kept is accepted minus returned; invoiced is invoices minus credit notes; each reconciles with what was kept (4.5775ms)
+[pass] P-14: invoicing more than was kept is reported; invoicing less is shown as not yet invoiced (0.6461ms)
+[pass] P-14: returning more than was accepted, a return dated before any delivery and a credit beyond what was invoiced are reported (0.6026ms)
+[pass] P-14: duplicate numbers, unknown orders, items not on the order and other units are reported and not counted (0.849ms)
+[fail] F-09: a rejection with no reason recorded is reported, and the rejected quantity still counts (0.4468ms)
+[info] tests 27
+[info] suites 0
+[info] pass 22
+[info] fail 5
+[info] cancelled 0
+[info] skipped 0
+[info] todo 0
+[info] duration_ms 1806.5148
+
+[fail] failing tests:
+
+test at src\studio\industries\construction\constructionDeliveryForm.test.ts:28:1
+[fail] accepted is delivered minus rejected over several dockets, and the position follows what was ordered (37.8524ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  105 !== 100
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/industries/construction/constructionDeliveryForm.test.ts:34:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 105,
+    expected: 100,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\construction\deliveryReceiving.test.ts:11:1
+[fail] accepted is delivered minus rejected, summed over several dockets, and position follows ordered (8.8715ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 5
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/industries/construction/deliveryReceiving.test.ts:18:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 5,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\construction\deliveryReceiving.test.ts:26:1
+[fail] short and over are reported as positions with the outstanding quantity (0.8767ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  40 !== 45
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/industries/construction/deliveryReceiving.test.ts:29:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 40,
+    expected: 45,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\construction\deliveryReceiving.test.ts:115:1
+[fail] P-14: kept is accepted minus returned; invoiced is invoices minus credit notes; each reconciles with what was kept (4.5775ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      100,
+      110,
+  +   0,
+  +   110,
+  -   4,
+  -   106,
+      6,
+  +   104,
+  -   100,
+      0,
+  +   'over'
+  -   'complete'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/industries/construction/deliveryReceiving.test.ts:122:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [
+      100, 110,    0,
+      110, 6,      104,
+      0,   'over'
+    ],
+    expected: [ 100, 110, 4, 106, 6, 100, 0, 'complete' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\construction\deliveryReceiving.test.ts:169:1
+[fail] F-09: a rejection with no reason recorded is reported, and the rejected quantity still counts (0.4468ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  60 !== 55
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/industries/construction/deliveryReceiving.test.ts:172:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 60,
+    expected: 55,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

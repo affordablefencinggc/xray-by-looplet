@@ -1,0 +1,226 @@
+{
+  "schema": "xray.field.p14-receiving-returns/v1",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "startedAt": "2026-11-04T06:31:29.492Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "0454f5cbb0bd5d0a86f7d23c6125e6aee5b7ebd5",
+    "srcChanges": ""
+  },
+  "fixture": "Synthetic order, docket, return, invoice and credit note figures typed by this script; no supplier, customer or address.",
+  "input": "Playwright locator clicks (trusted mouse events), typing and native select choice; installed Chrome, headless, a fresh on-disk profile per run.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "records-entered",
+          "pass": true,
+          "order": "PO-1",
+          "docket": "D1",
+          "return": "R1",
+          "invoice": "INV-1"
+        },
+        {
+          "id": "over-invoice-and-unexplained-rejection",
+          "pass": true,
+          "timber": "110 delivered, 4 rejected, 106 accepted, 6 returned, 100 kept, 110 invoiced (over by 10)",
+          "tablesFit": [
+            {
+              "client": 496,
+              "scroll": 496
+            },
+            {
+              "client": 496,
+              "scroll": 496
+            }
+          ]
+        },
+        {
+          "id": "credited-and-explained",
+          "pass": true,
+          "invoiced": 100,
+          "kept": 100
+        },
+        {
+          "id": "survives-reload",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-p14-baseline/desktop-1280x800/01-return-and-invoice-entered.png",
+          "label": "Return R1 (6 lm TIMBER-90, Surplus) and invoice INV-1 entered",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 105448,
+          "sha256": "b3236d8acce4d974f7aff2e739ed63b5c8c4242e6c3d5bc235435317aa4131e9",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-p14-baseline/desktop-1280x800/02-over-invoiced.png",
+          "label": "Kept 100 lm against 110 lm invoiced: over by 10, reported; the 4 lm rejection has no reason, reported",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 146329,
+          "sha256": "a3f8f69a6c96d8903e852d8116a951e7c0d69a4533de6911b881d9f4bf9b1b87",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-p14-baseline/desktop-1280x800/03-credit-note-entered.png",
+          "label": "Credit note CN-1 for 10 lm TIMBER-90 entered",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 106487,
+          "sha256": "24137a72893a01e38f692fd24148414f70d1912cb72e026912fcdbf4aa19dbf4",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-p14-baseline/desktop-1280x800/04-reconciled.png",
+          "label": "After the credit note: invoiced 100 lm matches kept; the rejection is listed with its reason; no issues",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 146326,
+          "sha256": "e31fb905ad467f6a20eb7ca01934255ccc3571ace62a91424623cccba65cb3f8",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-p14-baseline/desktop-1280x800/05-after-reload.png",
+          "label": "After a reload: the same reconciliation",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 146326,
+          "sha256": "e31fb905ad467f6a20eb7ca01934255ccc3571ace62a91424623cccba65cb3f8",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "records-entered",
+          "pass": true,
+          "order": "PO-1",
+          "docket": "D1",
+          "return": "R1",
+          "invoice": "INV-1"
+        },
+        {
+          "id": "over-invoice-and-unexplained-rejection",
+          "pass": true,
+          "timber": "110 delivered, 4 rejected, 106 accepted, 6 returned, 100 kept, 110 invoiced (over by 10)",
+          "tablesFit": [
+            {
+              "client": 726,
+              "scroll": 726
+            },
+            {
+              "client": 726,
+              "scroll": 726
+            }
+          ]
+        },
+        {
+          "id": "credited-and-explained",
+          "pass": true,
+          "invoiced": 100,
+          "kept": 100
+        },
+        {
+          "id": "survives-reload",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-p14-baseline/tablet-834x1112/01-return-and-invoice-entered.png",
+          "label": "Return R1 (6 lm TIMBER-90, Surplus) and invoice INV-1 entered",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 51500,
+          "sha256": "830f0d847014ba2cc06d05b1ef202fc017bdfd4211d9fc84b867e42dbf5ea797",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-p14-baseline/tablet-834x1112/02-over-invoiced.png",
+          "label": "Kept 100 lm against 110 lm invoiced: over by 10, reported; the 4 lm rejection has no reason, reported",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 109650,
+          "sha256": "ba47255c6f3a719cdee56ae14de7bc7409508b9aec17d8307cf8b49fd34d1e02",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-p14-baseline/tablet-834x1112/03-credit-note-entered.png",
+          "label": "Credit note CN-1 for 10 lm TIMBER-90 entered",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 52986,
+          "sha256": "5bb8b71e13a412d1b7aa2c69b362f8d98c036d8b6823522954fdc0c23d6b16bc",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-p14-baseline/tablet-834x1112/04-reconciled.png",
+          "label": "After the credit note: invoiced 100 lm matches kept; the rejection is listed with its reason; no issues",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 104510,
+          "sha256": "1307ee1b18aa9f922451397c2267d2d047af2951ca2e107616fc5cbbee1484cb",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-p14-baseline/tablet-834x1112/05-after-reload.png",
+          "label": "After a reload: the same reconciliation",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 104510,
+          "sha256": "1307ee1b18aa9f922451397c2267d2d047af2951ca2e107616fc5cbbee1484cb",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-11-04T06:32:22.811Z",
+  "result": "PASS"
+}
