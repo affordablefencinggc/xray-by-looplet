@@ -744,7 +744,8 @@
           "state": "partial",
           "delivery": "open",
           "evidence": [
-            "proof/growth/2026-10-30-c11-parameters/README.md"
+            "proof/growth/2026-10-30-c11-parameters/README.md",
+            "proof/growth/2026-11-04-c11-wall-length/README.md"
           ],
           "code": [
             "src/studio/architect/parameterSchema.ts",
@@ -757,10 +758,11 @@
             "src/studio/architect/importPreview.ts",
             "src/studio/architect/ArchitectInspector.tsx",
             "src/studio/architect/parameters.test.ts",
-            "src/studio/architect/parametersIntegration.test.ts"
+            "src/studio/architect/parametersIntegration.test.ts",
+            "src/studio/architect/parametersLength.test.ts"
           ],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-10-30). Named parameters (millimetres) drive two constrained cases: a rectangle room (four walls from a corner, a width and a depth) and an offset wall (parallel to a base wall at a distance, left or right). Changing a parameter regenerates every dependent wall in one undo step and in dependency order (an offset of an offset follows), keeps doors and windows at their offset and refuses, in a sentence naming the opening and the wall, a value that would put one outside its wall; a driven wall's ends cannot be typed, moved or turned (refused with the parameters named) until its constraint is removed; a base wall's own edit carries its offset wall; parameters and constraints survive a reload, the JSON backup and an unchanged DXF, and an issue freezes the walls as they were. Remaining: no general constraint solver: a dimension on the plan cannot be made driving, there are no parallel, perpendicular, equal, angle or coincidence constraints between arbitrary objects, and openings, slabs, roofs, room tags, drawn shapes and dimensions are not driven; parameters are plain values (no formulas). Before 2026-10-30: no geometric or dimensional constraint solver existed. (w-editor 2026-10-30, wave 38; Jev review pending.) Code commit `0bec18396dff4ef2fe70ddece53cc2f4960608ec`. Code: `src/studio/architect/parameterSchema.ts`; `src/studio/architect/parameters.ts`; `src/studio/architect/ParametersSection.tsx`; `src/studio/architect/parametersSection.css`; `src/studio/architect/model.ts`; `src/studio/architect/batchEdit.ts`; `src/studio/architect/editingFeedback.ts`; `src/studio/architect/importPreview.ts`; `src/studio/architect/ArchitectInspector.tsx`; `src/studio/architect/parameters.test.ts`; `src/studio/architect/parametersIntegration.test.ts`. Proof: `proof/growth/2026-10-30-c11-parameters/README.md`. [section 02]"
+          "assessmentText": "State: partial (assessed 2026-10-30). Named parameters (millimetres) drive two constrained cases: a rectangle room (four walls from a corner, a width and a depth) and an offset wall (parallel to a base wall at a distance, left or right). Changing a parameter regenerates every dependent wall in one undo step and in dependency order (an offset of an offset follows), keeps doors and windows at their offset and refuses, in a sentence naming the opening and the wall, a value that would put one outside its wall; a driven wall's ends cannot be typed, moved or turned (refused with the parameters named) until its constraint is removed; a base wall's own edit carries its offset wall; parameters and constraints survive a reload, the JSON backup and an unchanged DXF, and an issue freezes the walls as they were. Remaining: no general constraint solver: a dimension on the plan cannot be made driving, there are no parallel, perpendicular, equal, angle or coincidence constraints between arbitrary objects, and openings, slabs, roofs, room tags, drawn shapes and dimensions are not driven; parameters are plain values (no formulas). Before 2026-10-30: no geometric or dimensional constraint solver existed. (w-editor 2026-10-30, wave 38; Jev review pending.) Code commit `0bec18396dff4ef2fe70ddece53cc2f4960608ec`. Code: `src/studio/architect/parameterSchema.ts`; `src/studio/architect/parameters.ts`; `src/studio/architect/ParametersSection.tsx`; `src/studio/architect/parametersSection.css`; `src/studio/architect/model.ts`; `src/studio/architect/batchEdit.ts`; `src/studio/architect/editingFeedback.ts`; `src/studio/architect/importPreview.ts`; `src/studio/architect/ArchitectInspector.tsx`; `src/studio/architect/parameters.test.ts`; `src/studio/architect/parametersIntegration.test.ts`. Proof: `proof/growth/2026-10-30-c11-parameters/README.md`. [section 02] Update 2026-11-04 (w-editor, wave 58; stays partial; Jev review pending): a parameter can drive the length of an existing wall (a driving dimension on the plan): the wall keeps its start and direction and can still be moved or turned, its length is the parameter's, a change of the parameter lengthens or shortens it along its direction in one undo step, a typed end or a scale that would change its length is refused with the wall length named, a window that would no longer fit refuses the change, and an offset wall from it follows. Proof: `proof/growth/2026-11-04-c11-wall-length/README.md` (10 tests, 15 of 15 deliberate breaks of the module caught; a 14-check journey at desktop 1280x800 and tablet 834x1112 with 7 of 7 deliberate source breaks caught). Remaining: parallel, perpendicular, equal, angle and coincident constraints, formulas, and driving anything other than a wall length. Pin: Code commit `6d6294689`. Code: `src/studio/architect/parameterSchema.ts`; `src/studio/architect/parameters.ts`; `src/studio/architect/ParametersSection.tsx`; `src/studio/architect/parametersLength.test.ts`. Proof: `proof/growth/2026-11-04-c11-wall-length/README.md`."
         },
         {
           "id": "C-12",
@@ -11300,5 +11302,5 @@
       }
     ]
   },
-  "revision": "89df6aa852f437be"
+  "revision": "cadb549aee0c6104"
 }
