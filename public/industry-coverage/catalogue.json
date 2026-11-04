@@ -3959,14 +3959,22 @@
           "id": "P-11",
           "name": "RFQ preparation and comparisons",
           "acceptance": "Supplier offers compare matched scope and exclusions",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
           "evidence": [
-            "proof/growth/2026-10-29-p11-rfq/README.md"
+            "proof/growth/2026-10-29-p11-rfq/README.md",
+            "proof/growth/2026-11-05-p11-rfq-rerun/README.md"
           ],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: partial (w-quality 2026-10-29; Jev review pending). A request for quotation is prepared from chosen requested items. It keeps a frozen copy of each line with its grade, size and finish, and gives the request as text to send. Each supplier's offer is entered line by line with what the supplier states, the lead time and the exclusions. The comparison shows each offer's matched scope line by line (matched, differs with the reason, or not priced) and its matched total. Only offers that match every line with the same exclusions are compared on price, and a partial or differing offer is never ranked. In the browser three offers to RFQ-001 give B lowest at 1,600.00 against A, with C named as covering 1 of 2 lines, and the comparison is kept after a reload. Code commits `7fae2fb87`, `1bc407bc2`, `138b271ee`. Proof: `proof/growth/2026-10-29-p11-rfq/README.md`. Remaining: Requests are not sent or exported as PDF. Offers are typed, in one currency and unit, with no validity dates. Earlier assessment: gap (assessed 2026-09-10). Request-for-quotation preparation and offer comparison are not implemented. [section 05]"
+          "code": [
+            "src/studio/pricing/procurement.ts",
+            "src/studio/pricing/procurementActions.ts",
+            "src/studio/pricing/RfqSection.tsx",
+            "src/studio/pricing/ProcurementSection.tsx",
+            "src/studio/pricing/procurement.css",
+            "src/studio/pricing/priceBooks.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-11-05, see the Verified update at the end of this row; earlier text below is history). A request for quotation is prepared from chosen requested items. It keeps a frozen copy of each line with its grade, size and finish, and gives the request as text to send. Each supplier's offer is entered line by line with what the supplier states, the lead time and the exclusions. The comparison shows each offer's matched scope line by line (matched, differs with the reason, or not priced) and its matched total. Only offers that match every line with the same exclusions are compared on price, and a partial or differing offer is never ranked. In the browser three offers to RFQ-001 give B lowest at 1,600.00 against A, with C named as covering 1 of 2 lines, and the comparison is kept after a reload. Code commits `7fae2fb87`, `1bc407bc2`, `138b271ee`. Proof: `proof/growth/2026-10-29-p11-rfq/README.md`. Remaining: Requests are not sent or exported as PDF. Offers are typed, in one currency and unit, with no validity dates. Earlier assessment: gap (assessed 2026-09-10). Request-for-quotation preparation and offer comparison are not implemented. [section 05] Verified 2026-11-05 (a proof worker ran the journey, the chief read captures and ticked it; Jev review pending; supersedes every earlier 'stays partial' sentence in this row): supplier offers compare matched scope and exclusions. A reader that computes every line amount, matched total, scope count, like-for-like group and lowest offer from the typed inputs alone (BigInt cents, half up, cross-checked by a second implementation in Python decimal before the browser opens) compares them with the screen and with the RFQ the app stored, at desktop 1280x800 and tablet 834x1112: 65 of 65 checks per size with 0 browser errors, and the register's own earlier journey (14 checks) green unchanged at both sizes. Five offers to RFQ-001, one not pricing an item, one with a different grade (a C350 post for a C450 request) and one with a second exclusion, give Supplier B lowest like for like at 1,686.80 (compared with Supplier A) while the cheaper partial offers C (1,037.00, 2 of 3 lines) and D (563.97, 2 of 3 lines) are named with their scope and never ranked; the same exclusion typed in another case is treated as the same exclusion; adding the cheaper full-scope offer E with an extra exclusion makes the comparison say that no offer can be compared on price yet because the full-scope offers state different exclusions, and removing E restores B; a second request with totals near 10^19 and rates one millionth apart is exact to the cent; both requests are kept after a reload. Nine deliberate breaks at the engine, storage and display layers (an unmatched line treated as matched, partial offers ranked, scope shown as full, an unmatched amount added to the total, exclusions ignored, exclusions dropped on save, the exclusions column hidden, float arithmetic, cents truncated) each turn exactly the predicted checks red at both sizes with the source restored byte for byte; the chief read the desktop phase 1 and tablet phase 2 verdict captures. Limits: requests are not sent or exported as PDF; offers are typed, in one currency and unit, with no validity dates; walks cover 'grade differs' as the mismatch type (other mismatch types, ties and a tax-included option are unit-level or untested); headless Chromium at two sizes, development server. Observations left unfixed: the Prepared and reply-by dates use the UTC date (procurementActions.ts line 83, so between midnight and 10:00 Brisbane the previous day is used; read in code, not run); at 1280 px the comparison table breaks words inside cells ('Sup plier', 'Matche d'); a cheaper full-scope offer with an extra exclusion makes the verdict read 'No offers can be compared on price yet' although A and B still agree (documented design). Pin: Code commit `7e1d0872b5608dec983aefa808e81f39d9bfe990`. Code: `src/studio/pricing/procurement.ts`; `src/studio/pricing/procurementActions.ts`; `src/studio/pricing/RfqSection.tsx`; `src/studio/pricing/ProcurementSection.tsx`; `src/studio/pricing/procurement.css`; `src/studio/pricing/priceBooks.ts`. Re-proof: proof/growth/2026-11-05-p11-rfq-rerun/README.md. Proof: `proof/growth/2026-11-05-p11-rfq-rerun/README.md`."
         },
         {
           "id": "P-12",
@@ -11356,5 +11364,5 @@
       }
     ]
   },
-  "revision": "e60dddbcc71a503b"
+  "revision": "fb802a0674ae9a54"
 }
