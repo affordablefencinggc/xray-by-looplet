@@ -1,0 +1,1992 @@
+{
+  "schema": "xray.z09.limits/v1",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "mode": "green",
+  "startedAt": "2026-11-04T09:18:19.702Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "e2de7e4386cdd7f14cbc4d70ecb681ff556b5a80",
+    "subject": "docs(countdown): refresh after wave 57 (85 verified) # checkpoint: wave57-countdown",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "found": {
+        "xlsx": {
+          "xlsx-bomb-limit": {
+            "file": "Z09-expanded-exactly-20MiB.xlsx",
+            "bytes": 22267,
+            "expandedBytes": 20971520,
+            "settled": true,
+            "ms": 708,
+            "seen": {
+              "state": "choose-sheet",
+              "notice": "",
+              "reading": false,
+              "fileLine": "Z09-expanded-exactly-20MiB.xlsx",
+              "sheets": [
+                "Choose a worksheet",
+                "Prices"
+              ],
+              "reviewButton": true
+            },
+            "longTasks": {
+              "maxMs": 0,
+              "count": 0
+            },
+            "tabClickMs": 161
+          },
+          "xlsx-bomb-limit-plus-one": {
+            "file": "Z09-expanded-20MiB-plus-1.xlsx",
+            "bytes": 22267,
+            "expandedBytes": 20971521,
+            "settled": true,
+            "ms": 278,
+            "seen": {
+              "state": "idle",
+              "notice": "Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need.",
+              "reading": false,
+              "fileLine": "",
+              "sheets": [],
+              "reviewButton": false
+            },
+            "longTasks": {
+              "maxMs": 0,
+              "count": 0
+            },
+            "tabClickMs": 203
+          },
+          "xlsx-bomb-64mib": {
+            "file": "Z09-zip-bomb-64MiB.xlsx",
+            "bytes": 67295,
+            "expandedBytes": 67108864,
+            "settled": true,
+            "ms": 264,
+            "seen": {
+              "state": "idle",
+              "notice": "Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need.",
+              "reading": false,
+              "fileLine": "",
+              "sheets": [],
+              "reviewButton": false
+            },
+            "longTasks": {
+              "maxMs": 0,
+              "count": 0
+            },
+            "tabClickMs": 122
+          },
+          "xlsx-bomb-lying-directory": {
+            "file": "Z09-zip-bomb-lying-directory.xlsx",
+            "bytes": 67295,
+            "expandedBytes": 67108864,
+            "settled": true,
+            "ms": 350,
+            "seen": {
+              "state": "idle",
+              "notice": "Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need.",
+              "reading": false,
+              "fileLine": "",
+              "sheets": [],
+              "reviewButton": false
+            },
+            "longTasks": {
+              "maxMs": 0,
+              "count": 0
+            },
+            "tabClickMs": 134
+          },
+          "xlsx-size-limit": {
+            "file": "Z09-exactly-2MiB.xlsx",
+            "bytes": 2097152,
+            "expandedBytes": 2067073,
+            "settled": true,
+            "ms": 454,
+            "seen": {
+              "state": "choose-sheet",
+              "notice": "",
+              "reading": false,
+              "fileLine": "Z09-exactly-2MiB.xlsx",
+              "sheets": [
+                "Choose a worksheet",
+                "Prices"
+              ],
+              "reviewButton": true
+            },
+            "longTasks": {
+              "maxMs": 0,
+              "count": 0
+            },
+            "tabClickMs": 144
+          },
+          "xlsx-size-limit-plus-one": {
+            "file": "Z09-2MiB-plus-1.xlsx",
+            "bytes": 2097153,
+            "expandedBytes": 2067074,
+            "settled": true,
+            "ms": 49,
+            "seen": {
+              "state": "idle",
+              "notice": "Choose a non-empty CSV or XLSX file up to 2 MB.",
+              "reading": false,
+              "fileLine": "",
+              "sheets": [],
+              "reviewButton": false
+            },
+            "longTasks": {
+              "maxMs": 0,
+              "count": 0
+            },
+            "tabClickMs": 136
+          },
+          "xlsx-empty-file": {
+            "file": "Z09-empty.xlsx",
+            "bytes": 0,
+            "settled": true,
+            "ms": 53,
+            "seen": {
+              "state": "idle",
+              "notice": "Choose a non-empty CSV or XLSX file up to 2 MB.",
+              "reading": false,
+              "fileLine": "",
+              "sheets": [],
+              "reviewButton": false
+            },
+            "longTasks": {
+              "maxMs": 0,
+              "count": 0
+            },
+            "tabClickMs": 133
+          },
+          "xlsx-bomb-64mib-chosen-again": {
+            "file": "Z09-zip-bomb-64MiB.xlsx",
+            "bytes": 67295,
+            "expandedBytes": 67108864,
+            "settled": true,
+            "ms": 292,
+            "seen": {
+              "state": "idle",
+              "notice": "Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need.",
+              "reading": false,
+              "fileLine": "",
+              "sheets": [],
+              "reviewButton": false
+            },
+            "longTasks": {
+              "maxMs": 0,
+              "count": 0
+            },
+            "tabClickMs": 129
+          }
+        },
+        "backup": {
+          "over": {
+            "outcome": "alert",
+            "alertText": "Design backup exceeds 8 MB.",
+            "reviewOpenedForOver": false,
+            "tabClickMs": 137,
+            "longTasks": {
+              "maxMs": 0,
+              "count": 0
+            }
+          },
+          "at": {
+            "reachedReview": true,
+            "incoming": "Z09 incoming backup | revision 2"
+          }
+        },
+        "assistant": {
+          "control": {
+            "dropped": {
+              "size": 64,
+              "handled": true
+            },
+            "message": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+            "stored": [
+              {
+                "name": "Z09-dropped-note.txt",
+                "size": 64
+              }
+            ]
+          },
+          "boundary": {
+            "limit": 524288000,
+            "atLimit": "accepted",
+            "plusOne": "Each file must be non-empty and no larger than 500 MB.",
+            "empty": "Each file must be non-empty and no larger than 500 MB.",
+            "wrongKind": "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files."
+          },
+          "chooserSmall": {
+            "label": "a small valid file through the real file chooser",
+            "file": "Z09-small-note.txt",
+            "bytes": 53,
+            "message": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+            "storedBefore": 1,
+            "storedAfter": 1
+          },
+          "chooserOversized": {
+            "label": "a sparse 500 MiB + 1 byte file through the real file chooser",
+            "file": "Z09-sparse-500MiB-plus-1.txt",
+            "bytes": 524288001,
+            "message": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+            "storedBefore": 1,
+            "storedAfter": 1
+          },
+          "over": {
+            "dropped": {
+              "size": 524288001,
+              "handled": true
+            },
+            "message": "Each file must be non-empty and no larger than 500 MB.",
+            "refusedInWords": true,
+            "settledMessage": "Each file must be non-empty and no larger than 500 MB.",
+            "storedAfter": [
+              {
+                "name": "Z09-dropped-note.txt",
+                "size": 64
+              }
+            ],
+            "tabClickMs": 202,
+            "longTasks": {
+              "maxMs": 75,
+              "count": 1
+            }
+          },
+          "afterRefusal": {
+            "message": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+            "stored": [
+              "Z09-dropped-after-refusal.txt",
+              "Z09-dropped-note.txt"
+            ]
+          }
+        },
+        "reload": {
+          "filesBefore": [
+            {
+              "name": "Z09-dropped-after-refusal.txt",
+              "size": 32
+            },
+            {
+              "name": "Z09-dropped-note.txt",
+              "size": 64
+            }
+          ],
+          "filesAfter": [
+            {
+              "name": "Z09-dropped-after-refusal.txt",
+              "size": 32
+            },
+            {
+              "name": "Z09-dropped-note.txt",
+              "size": 64
+            }
+          ],
+          "tabClickMs": 71
+        },
+        "apiPosts": []
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "found": {
+        "xlsx": {
+          "xlsx-bomb-limit": {
+            "file": "Z09-expanded-exactly-20MiB.xlsx",
+            "bytes": 22267,
+            "expandedBytes": 20971520,
+            "settled": true,
+            "ms": 806,
+            "seen": {
+              "state": "choose-sheet",
+              "notice": "",
+              "reading": false,
+              "fileLine": "Z09-expanded-exactly-20MiB.xlsx",
+              "sheets": [
+                "Choose a worksheet",
+                "Prices"
+              ],
+              "reviewButton": true
+            },
+            "longTasks": {
+              "maxMs": 0,
+              "count": 0
+            },
+            "tabClickMs": 167
+          },
+          "xlsx-bomb-limit-plus-one": {
+            "file": "Z09-expanded-20MiB-plus-1.xlsx",
+            "bytes": 22267,
+            "expandedBytes": 20971521,
+            "settled": true,
+            "ms": 268,
+            "seen": {
+              "state": "idle",
+              "notice": "Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need.",
+              "reading": false,
+              "fileLine": "",
+              "sheets": [],
+              "reviewButton": false
+            },
+            "longTasks": {
+              "maxMs": 0,
+              "count": 0
+            },
+            "tabClickMs": 156
+          },
+          "xlsx-bomb-64mib": {
+            "file": "Z09-zip-bomb-64MiB.xlsx",
+            "bytes": 67295,
+            "expandedBytes": 67108864,
+            "settled": true,
+            "ms": 184,
+            "seen": {
+              "state": "idle",
+              "notice": "Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need.",
+              "reading": false,
+              "fileLine": "",
+              "sheets": [],
+              "reviewButton": false
+            },
+            "longTasks": {
+              "maxMs": 0,
+              "count": 0
+            },
+            "tabClickMs": 181
+          },
+          "xlsx-bomb-lying-directory": {
+            "file": "Z09-zip-bomb-lying-directory.xlsx",
+            "bytes": 67295,
+            "expandedBytes": 67108864,
+            "settled": true,
+            "ms": 348,
+            "seen": {
+              "state": "idle",
+              "notice": "Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need.",
+              "reading": false,
+              "fileLine": "",
+              "sheets": [],
+              "reviewButton": false
+            },
+            "longTasks": {
+              "maxMs": 0,
+              "count": 0
+            },
+            "tabClickMs": 186
+          },
+          "xlsx-size-limit": {
+            "file": "Z09-exactly-2MiB.xlsx",
+            "bytes": 2097152,
+            "expandedBytes": 2067073,
+            "settled": true,
+            "ms": 405,
+            "seen": {
+              "state": "choose-sheet",
+              "notice": "",
+              "reading": false,
+              "fileLine": "Z09-exactly-2MiB.xlsx",
+              "sheets": [
+                "Choose a worksheet",
+                "Prices"
+              ],
+              "reviewButton": true
+            },
+            "longTasks": {
+              "maxMs": 0,
+              "count": 0
+            },
+            "tabClickMs": 167
+          },
+          "xlsx-size-limit-plus-one": {
+            "file": "Z09-2MiB-plus-1.xlsx",
+            "bytes": 2097153,
+            "expandedBytes": 2067074,
+            "settled": true,
+            "ms": 40,
+            "seen": {
+              "state": "idle",
+              "notice": "Choose a non-empty CSV or XLSX file up to 2 MB.",
+              "reading": false,
+              "fileLine": "",
+              "sheets": [],
+              "reviewButton": false
+            },
+            "longTasks": {
+              "maxMs": 0,
+              "count": 0
+            },
+            "tabClickMs": 178
+          },
+          "xlsx-empty-file": {
+            "file": "Z09-empty.xlsx",
+            "bytes": 0,
+            "settled": true,
+            "ms": 36,
+            "seen": {
+              "state": "idle",
+              "notice": "Choose a non-empty CSV or XLSX file up to 2 MB.",
+              "reading": false,
+              "fileLine": "",
+              "sheets": [],
+              "reviewButton": false
+            },
+            "longTasks": {
+              "maxMs": 0,
+              "count": 0
+            },
+            "tabClickMs": 155
+          },
+          "xlsx-bomb-64mib-chosen-again": {
+            "file": "Z09-zip-bomb-64MiB.xlsx",
+            "bytes": 67295,
+            "expandedBytes": 67108864,
+            "settled": true,
+            "ms": 247,
+            "seen": {
+              "state": "idle",
+              "notice": "Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need.",
+              "reading": false,
+              "fileLine": "",
+              "sheets": [],
+              "reviewButton": false
+            },
+            "longTasks": {
+              "maxMs": 0,
+              "count": 0
+            },
+            "tabClickMs": 171
+          }
+        },
+        "backup": {
+          "over": {
+            "outcome": "alert",
+            "alertText": "Design backup exceeds 8 MB.",
+            "reviewOpenedForOver": false,
+            "tabClickMs": 126,
+            "longTasks": {
+              "maxMs": 0,
+              "count": 0
+            }
+          },
+          "at": {
+            "reachedReview": true,
+            "incoming": "Z09 incoming backup | revision 2"
+          }
+        },
+        "assistant": {
+          "control": {
+            "dropped": {
+              "size": 64,
+              "handled": true
+            },
+            "message": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+            "stored": [
+              {
+                "name": "Z09-dropped-note.txt",
+                "size": 64
+              }
+            ]
+          },
+          "boundary": {
+            "limit": 524288000,
+            "atLimit": "accepted",
+            "plusOne": "Each file must be non-empty and no larger than 500 MB.",
+            "empty": "Each file must be non-empty and no larger than 500 MB.",
+            "wrongKind": "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files."
+          },
+          "chooserSmall": {
+            "label": "a small valid file through the real file chooser",
+            "file": "Z09-small-note.txt",
+            "bytes": 53,
+            "message": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+            "storedBefore": 1,
+            "storedAfter": 1
+          },
+          "chooserOversized": {
+            "label": "a sparse 500 MiB + 1 byte file through the real file chooser",
+            "file": "Z09-sparse-500MiB-plus-1.txt",
+            "bytes": 524288001,
+            "message": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+            "storedBefore": 1,
+            "storedAfter": 1
+          },
+          "over": {
+            "dropped": {
+              "size": 524288001,
+              "handled": true
+            },
+            "message": "Each file must be non-empty and no larger than 500 MB.",
+            "refusedInWords": true,
+            "settledMessage": "Each file must be non-empty and no larger than 500 MB.",
+            "storedAfter": [
+              {
+                "name": "Z09-dropped-note.txt",
+                "size": 64
+              }
+            ],
+            "tabClickMs": 118,
+            "longTasks": {
+              "maxMs": 54,
+              "count": 2
+            }
+          },
+          "afterRefusal": {
+            "message": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+            "stored": [
+              "Z09-dropped-after-refusal.txt",
+              "Z09-dropped-note.txt"
+            ]
+          }
+        },
+        "reload": {
+          "filesBefore": [
+            {
+              "name": "Z09-dropped-after-refusal.txt",
+              "size": 32
+            },
+            {
+              "name": "Z09-dropped-note.txt",
+              "size": 64
+            }
+          ],
+          "filesAfter": [
+            {
+              "name": "Z09-dropped-after-refusal.txt",
+              "size": 32
+            },
+            {
+              "name": "Z09-dropped-note.txt",
+              "size": 64
+            }
+          ],
+          "tabClickMs": 62
+        },
+        "apiPosts": []
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "an XLSX under 2 MB compressed and 64 MiB expanded (honest directory) refused in words",
+      "file": "runs/desktop-1280x800/10-xlsx-zip-bomb-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 142380,
+      "sha256": "09e78367b59eef6a4d30eab27e0eac8418add566c3952da8f35c72f531d38e5d"
+    },
+    {
+      "kind": "the same bomb with a lying ZIP directory refused in words",
+      "file": "runs/desktop-1280x800/11-xlsx-lying-directory-bomb-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 142380,
+      "sha256": "09e78367b59eef6a4d30eab27e0eac8418add566c3952da8f35c72f531d38e5d"
+    },
+    {
+      "kind": "an XLSX of exactly 2 MiB is read: the worksheet picker appears",
+      "file": "runs/desktop-1280x800/13-xlsx-exactly-2mib-accepted.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 117872,
+      "sha256": "c6c0bf6202a83b1b6e9ebe13a5d9f4edb9e075e7bf7dd8541b3a58e5e048ef73"
+    },
+    {
+      "kind": "an XLSX one byte over 2 MiB refused in words",
+      "file": "runs/desktop-1280x800/12-xlsx-over-2mib-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 141036,
+      "sha256": "45dcbaa2aca925467bc1fc4cb34a4c1c85ba821679d41286393dfae519eff723"
+    },
+    {
+      "kind": "a zero-byte .xlsx refused in words",
+      "file": "runs/desktop-1280x800/18-xlsx-empty-file-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 141036,
+      "sha256": "45dcbaa2aca925467bc1fc4cb34a4c1c85ba821679d41286393dfae519eff723"
+    },
+    {
+      "kind": "a design backup one byte over 8 MiB: what the person is told, and no review screen",
+      "file": "runs/desktop-1280x800/14-design-backup-over-8mb-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 116694,
+      "sha256": "dca456cb276ff41032eac58775ecbced01ed0d27686abdba728b3cf38749d59f"
+    },
+    {
+      "kind": "a design backup of exactly 8 MiB passes the size check and reaches the review screen (then cancelled)",
+      "file": "runs/desktop-1280x800/15-design-backup-exactly-8mb-reaches-review.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 164068,
+      "sha256": "f4e81a2831e181b9b0204f4df04a7cba810f9e4301e74914b277583c07f368d1"
+    },
+    {
+      "kind": "the assistant's file chooser: a small valid file is chosen, the screen says 'Files saved.' and nothing is stored",
+      "file": "runs/desktop-1280x800/17-assistant-file-chooser-says-saved.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 181239,
+      "sha256": "83ba0af921e5d8e25a4349a2f1670a7713fc1385e457ade0452ca5a381920dfd"
+    },
+    {
+      "kind": "an attachment of 500 MiB + 1 byte dropped on the assistant: what the person is told",
+      "file": "runs/desktop-1280x800/16-assistant-over-500mb-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 179726,
+      "sha256": "fa523a805f6c74a4918d0a4de8b345370c2c26917ae70ce0115f3f5c859c5286"
+    },
+    {
+      "kind": "an XLSX under 2 MB compressed and 64 MiB expanded (honest directory) refused in words",
+      "file": "runs/tablet-834x1112/10-xlsx-zip-bomb-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 106550,
+      "sha256": "2291e0b4287bed2c70322e59ad0977db6604b6c42a177768d047b63e7802c817"
+    },
+    {
+      "kind": "the same bomb with a lying ZIP directory refused in words",
+      "file": "runs/tablet-834x1112/11-xlsx-lying-directory-bomb-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 106550,
+      "sha256": "2291e0b4287bed2c70322e59ad0977db6604b6c42a177768d047b63e7802c817"
+    },
+    {
+      "kind": "an XLSX of exactly 2 MiB is read: the worksheet picker appears",
+      "file": "runs/tablet-834x1112/13-xlsx-exactly-2mib-accepted.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 95674,
+      "sha256": "3775b7e887969c2251cf69e0912ebc4f6c7bc0f736a0e24ee02245d8f4ed74e2"
+    },
+    {
+      "kind": "an XLSX one byte over 2 MiB refused in words",
+      "file": "runs/tablet-834x1112/12-xlsx-over-2mib-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 106931,
+      "sha256": "b4807769336c7feff7c24c2eba3a303e2d8a75f051f9f5bb1d6069751b70c5a7"
+    },
+    {
+      "kind": "a zero-byte .xlsx refused in words",
+      "file": "runs/tablet-834x1112/18-xlsx-empty-file-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 105281,
+      "sha256": "65f3e3abd8e2556251c9d553c5738cd2392cf661c6fa626cca4f4e101fefe3ee"
+    },
+    {
+      "kind": "a design backup one byte over 8 MiB: what the person is told, and no review screen",
+      "file": "runs/tablet-834x1112/14-design-backup-over-8mb-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 126283,
+      "sha256": "e09d0f49cb7fee065eddc8b91d1d0f24805d24172dfd680b973eb2ac6c9f8b88"
+    },
+    {
+      "kind": "a design backup of exactly 8 MiB passes the size check and reaches the review screen (then cancelled)",
+      "file": "runs/tablet-834x1112/15-design-backup-exactly-8mb-reaches-review.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 137933,
+      "sha256": "106f7cd289a65c2abfe375cc744d18671a0cae4ea0b4daf5b6c7e490cef3cb43"
+    },
+    {
+      "kind": "the assistant's file chooser: a small valid file is chosen, the screen says 'Files saved.' and nothing is stored",
+      "file": "runs/tablet-834x1112/17-assistant-file-chooser-says-saved.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 180578,
+      "sha256": "341c9be6916f82f8b6e377f5aae2434d8507e24f2ceb312b51bc4ad6cc5c4e1a"
+    },
+    {
+      "kind": "an attachment of 500 MiB + 1 byte dropped on the assistant: what the person is told",
+      "file": "runs/tablet-834x1112/16-assistant-over-500mb-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 179309,
+      "sha256": "a63eca9b1d1c46887a0b1a0898c70e25892dc9bd1584d1562e445dd9c6bb9073"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800",
+      "id": "long-task-observer-sees-a-130ms-block",
+      "pass": true,
+      "detail": {
+        "maxMs": 130,
+        "count": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "xlsx-bomb-limit-accepted",
+      "pass": true,
+      "detail": {
+        "state": "choose-sheet",
+        "fileLine": "Z09-expanded-exactly-20MiB.xlsx",
+        "sheets": [
+          "Choose a worksheet",
+          "Prices"
+        ],
+        "notice": ""
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "xlsx-bomb-limit-store-unchanged",
+      "pass": true,
+      "detail": {
+        "revisionBefore": 1,
+        "revisionAfter": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "xlsx-bomb-limit-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 161,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "xlsx-bomb-limit-plus-one-refused",
+      "pass": true,
+      "detail": {
+        "state": "idle",
+        "notice": "Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need.",
+        "fileShown": false
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "xlsx-bomb-limit-plus-one-words",
+      "pass": true,
+      "detail": {
+        "says": "Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need.",
+        "expected": "Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need."
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "xlsx-bomb-limit-plus-one-store-unchanged",
+      "pass": true,
+      "detail": {
+        "revisionBefore": 1,
+        "revisionAfter": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "xlsx-bomb-limit-plus-one-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 203,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "xlsx-bomb-64mib-refused",
+      "pass": true,
+      "detail": {
+        "state": "idle",
+        "notice": "Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need.",
+        "fileShown": false
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "xlsx-bomb-64mib-words",
+      "pass": true,
+      "detail": {
+        "says": "Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need.",
+        "expected": "Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need."
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "xlsx-bomb-64mib-store-unchanged",
+      "pass": true,
+      "detail": {
+        "revisionBefore": 1,
+        "revisionAfter": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "xlsx-bomb-64mib-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 122,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "xlsx-bomb-lying-directory-refused",
+      "pass": true,
+      "detail": {
+        "state": "idle",
+        "notice": "Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need.",
+        "fileShown": false
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "xlsx-bomb-lying-directory-words",
+      "pass": true,
+      "detail": {
+        "says": "Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need.",
+        "expected": "Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need."
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "xlsx-bomb-lying-directory-store-unchanged",
+      "pass": true,
+      "detail": {
+        "revisionBefore": 1,
+        "revisionAfter": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "xlsx-bomb-lying-directory-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 134,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "xlsx-size-limit-accepted",
+      "pass": true,
+      "detail": {
+        "state": "choose-sheet",
+        "fileLine": "Z09-exactly-2MiB.xlsx",
+        "sheets": [
+          "Choose a worksheet",
+          "Prices"
+        ],
+        "notice": ""
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "xlsx-size-limit-store-unchanged",
+      "pass": true,
+      "detail": {
+        "revisionBefore": 1,
+        "revisionAfter": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "xlsx-size-limit-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 144,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "xlsx-size-limit-plus-one-refused",
+      "pass": true,
+      "detail": {
+        "state": "idle",
+        "notice": "Choose a non-empty CSV or XLSX file up to 2 MB.",
+        "fileShown": false
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "xlsx-size-limit-plus-one-words",
+      "pass": true,
+      "detail": {
+        "says": "Choose a non-empty CSV or XLSX file up to 2 MB.",
+        "expected": "Choose a non-empty CSV or XLSX file up to 2 MB."
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "xlsx-size-limit-plus-one-store-unchanged",
+      "pass": true,
+      "detail": {
+        "revisionBefore": 1,
+        "revisionAfter": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "xlsx-size-limit-plus-one-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 136,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "xlsx-empty-file-refused",
+      "pass": true,
+      "detail": {
+        "state": "idle",
+        "notice": "Choose a non-empty CSV or XLSX file up to 2 MB.",
+        "fileShown": false
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "xlsx-empty-file-words",
+      "pass": true,
+      "detail": {
+        "says": "Choose a non-empty CSV or XLSX file up to 2 MB.",
+        "expected": "Choose a non-empty CSV or XLSX file up to 2 MB."
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "xlsx-empty-file-store-unchanged",
+      "pass": true,
+      "detail": {
+        "revisionBefore": 1,
+        "revisionAfter": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "xlsx-empty-file-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 133,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "xlsx-bomb-64mib-chosen-again-refused",
+      "pass": true,
+      "detail": {
+        "state": "idle",
+        "notice": "Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need.",
+        "fileShown": false
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "xlsx-bomb-64mib-chosen-again-words",
+      "pass": true,
+      "detail": {
+        "says": "Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need.",
+        "expected": "Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need."
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "xlsx-bomb-64mib-chosen-again-store-unchanged",
+      "pass": true,
+      "detail": {
+        "revisionBefore": 1,
+        "revisionAfter": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "xlsx-bomb-64mib-chosen-again-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 129,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "backup-design-loaded",
+      "pass": true,
+      "detail": {
+        "name": "Courtyard studio / demonstration",
+        "revision": 2
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "backup-over-limit-words",
+      "pass": true,
+      "detail": {
+        "says": "Design backup exceeds 8 MB."
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "backup-over-limit-no-review-screen",
+      "pass": true,
+      "detail": {
+        "reviewOpenedForOver": false
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "backup-over-limit-store-unchanged",
+      "pass": true,
+      "detail": {
+        "sameBytes": true
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "backup-over-limit-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 137,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "backup-at-limit-reaches-review",
+      "pass": true,
+      "detail": {
+        "atOpened": true,
+        "atIncoming": "Z09 incoming backup | revision 2"
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "backup-at-limit-cancel-store-unchanged",
+      "pass": true,
+      "detail": {
+        "sameBytes": true,
+        "currentName": "Courtyard studio / demonstration"
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "assistant-control-small-file-stored",
+      "pass": true,
+      "detail": {
+        "dropped": {
+          "size": 64,
+          "handled": true
+        },
+        "message": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+        "stored": [
+          {
+            "name": "Z09-dropped-note.txt",
+            "size": 64
+          }
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "assistant-boundary-limit-accepted",
+      "pass": true,
+      "detail": {
+        "limit": 524288000,
+        "atLimit": "accepted",
+        "plusOne": "Each file must be non-empty and no larger than 500 MB.",
+        "empty": "Each file must be non-empty and no larger than 500 MB.",
+        "wrongKind": "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files."
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "assistant-boundary-limit-plus-one-throws",
+      "pass": true,
+      "detail": {
+        "limit": 524288000,
+        "atLimit": "accepted",
+        "plusOne": "Each file must be non-empty and no larger than 500 MB.",
+        "empty": "Each file must be non-empty and no larger than 500 MB.",
+        "wrongKind": "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files."
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "assistant-boundary-empty-and-wrong-kind-refused",
+      "pass": true,
+      "detail": {
+        "limit": 524288000,
+        "atLimit": "accepted",
+        "plusOne": "Each file must be non-empty and no larger than 500 MB.",
+        "empty": "Each file must be non-empty and no larger than 500 MB.",
+        "wrongKind": "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files."
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "assistant-chooser-path-oversized-stores-nothing",
+      "pass": true,
+      "detail": {
+        "label": "a sparse 500 MiB + 1 byte file through the real file chooser",
+        "file": "Z09-sparse-500MiB-plus-1.txt",
+        "bytes": 524288001,
+        "message": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+        "storedBefore": 1,
+        "storedAfter": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "assistant-drop-handled",
+      "pass": true,
+      "detail": {
+        "size": 524288001,
+        "handled": true
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "assistant-over-limit-words",
+      "pass": true,
+      "detail": {
+        "says": "Each file must be non-empty and no larger than 500 MB."
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "assistant-over-limit-nothing-stored",
+      "pass": true,
+      "detail": {
+        "before": 1,
+        "after": 1,
+        "settledMessage": "Each file must be non-empty and no larger than 500 MB."
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "assistant-over-limit-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 202,
+        "longestTaskMs": 75
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "assistant-over-limit-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revisionBefore": 1,
+        "revisionAfter": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "assistant-after-refusal-small-file-stored",
+      "pass": true,
+      "detail": {
+        "message": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+        "stored": [
+          "Z09-dropped-after-refusal.txt",
+          "Z09-dropped-note.txt"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "assistant-hostile-provider-never-called",
+      "pass": true,
+      "detail": {
+        "providerRequests": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "reload-project-and-price-books-unchanged",
+      "pass": true,
+      "detail": {
+        "revisionBefore": 1,
+        "revisionAfter": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "reload-design-unchanged",
+      "pass": true,
+      "detail": {
+        "sameBytes": true
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "reload-assistant-files-unchanged",
+      "pass": true,
+      "detail": {
+        "before": [
+          {
+            "name": "Z09-dropped-after-refusal.txt",
+            "size": 32
+          },
+          {
+            "name": "Z09-dropped-note.txt",
+            "size": 64
+          }
+        ],
+        "after": [
+          {
+            "name": "Z09-dropped-after-refusal.txt",
+            "size": 32
+          },
+          {
+            "name": "Z09-dropped-note.txt",
+            "size": 64
+          }
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "reload-no-oversized-file-persisted",
+      "pass": true,
+      "detail": {
+        "sizes": [
+          32,
+          64
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "reload-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 71
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "no-request-carried-a-big-body",
+      "pass": true,
+      "detail": {
+        "posts": 0,
+        "largest": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "long-task-observer-sees-a-130ms-block",
+      "pass": true,
+      "detail": {
+        "maxMs": 130,
+        "count": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "xlsx-bomb-limit-accepted",
+      "pass": true,
+      "detail": {
+        "state": "choose-sheet",
+        "fileLine": "Z09-expanded-exactly-20MiB.xlsx",
+        "sheets": [
+          "Choose a worksheet",
+          "Prices"
+        ],
+        "notice": ""
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "xlsx-bomb-limit-store-unchanged",
+      "pass": true,
+      "detail": {
+        "revisionBefore": 1,
+        "revisionAfter": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "xlsx-bomb-limit-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 167,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "xlsx-bomb-limit-plus-one-refused",
+      "pass": true,
+      "detail": {
+        "state": "idle",
+        "notice": "Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need.",
+        "fileShown": false
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "xlsx-bomb-limit-plus-one-words",
+      "pass": true,
+      "detail": {
+        "says": "Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need.",
+        "expected": "Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "xlsx-bomb-limit-plus-one-store-unchanged",
+      "pass": true,
+      "detail": {
+        "revisionBefore": 1,
+        "revisionAfter": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "xlsx-bomb-limit-plus-one-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 156,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "xlsx-bomb-64mib-refused",
+      "pass": true,
+      "detail": {
+        "state": "idle",
+        "notice": "Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need.",
+        "fileShown": false
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "xlsx-bomb-64mib-words",
+      "pass": true,
+      "detail": {
+        "says": "Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need.",
+        "expected": "Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "xlsx-bomb-64mib-store-unchanged",
+      "pass": true,
+      "detail": {
+        "revisionBefore": 1,
+        "revisionAfter": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "xlsx-bomb-64mib-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 181,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "xlsx-bomb-lying-directory-refused",
+      "pass": true,
+      "detail": {
+        "state": "idle",
+        "notice": "Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need.",
+        "fileShown": false
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "xlsx-bomb-lying-directory-words",
+      "pass": true,
+      "detail": {
+        "says": "Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need.",
+        "expected": "Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "xlsx-bomb-lying-directory-store-unchanged",
+      "pass": true,
+      "detail": {
+        "revisionBefore": 1,
+        "revisionAfter": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "xlsx-bomb-lying-directory-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 186,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "xlsx-size-limit-accepted",
+      "pass": true,
+      "detail": {
+        "state": "choose-sheet",
+        "fileLine": "Z09-exactly-2MiB.xlsx",
+        "sheets": [
+          "Choose a worksheet",
+          "Prices"
+        ],
+        "notice": ""
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "xlsx-size-limit-store-unchanged",
+      "pass": true,
+      "detail": {
+        "revisionBefore": 1,
+        "revisionAfter": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "xlsx-size-limit-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 167,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "xlsx-size-limit-plus-one-refused",
+      "pass": true,
+      "detail": {
+        "state": "idle",
+        "notice": "Choose a non-empty CSV or XLSX file up to 2 MB.",
+        "fileShown": false
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "xlsx-size-limit-plus-one-words",
+      "pass": true,
+      "detail": {
+        "says": "Choose a non-empty CSV or XLSX file up to 2 MB.",
+        "expected": "Choose a non-empty CSV or XLSX file up to 2 MB."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "xlsx-size-limit-plus-one-store-unchanged",
+      "pass": true,
+      "detail": {
+        "revisionBefore": 1,
+        "revisionAfter": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "xlsx-size-limit-plus-one-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 178,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "xlsx-empty-file-refused",
+      "pass": true,
+      "detail": {
+        "state": "idle",
+        "notice": "Choose a non-empty CSV or XLSX file up to 2 MB.",
+        "fileShown": false
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "xlsx-empty-file-words",
+      "pass": true,
+      "detail": {
+        "says": "Choose a non-empty CSV or XLSX file up to 2 MB.",
+        "expected": "Choose a non-empty CSV or XLSX file up to 2 MB."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "xlsx-empty-file-store-unchanged",
+      "pass": true,
+      "detail": {
+        "revisionBefore": 1,
+        "revisionAfter": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "xlsx-empty-file-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 155,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "xlsx-bomb-64mib-chosen-again-refused",
+      "pass": true,
+      "detail": {
+        "state": "idle",
+        "notice": "Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need.",
+        "fileShown": false
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "xlsx-bomb-64mib-chosen-again-words",
+      "pass": true,
+      "detail": {
+        "says": "Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need.",
+        "expected": "Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "xlsx-bomb-64mib-chosen-again-store-unchanged",
+      "pass": true,
+      "detail": {
+        "revisionBefore": 1,
+        "revisionAfter": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "xlsx-bomb-64mib-chosen-again-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 171,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "backup-design-loaded",
+      "pass": true,
+      "detail": {
+        "name": "Courtyard studio / demonstration",
+        "revision": 2
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "backup-over-limit-words",
+      "pass": true,
+      "detail": {
+        "says": "Design backup exceeds 8 MB."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "backup-over-limit-no-review-screen",
+      "pass": true,
+      "detail": {
+        "reviewOpenedForOver": false
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "backup-over-limit-store-unchanged",
+      "pass": true,
+      "detail": {
+        "sameBytes": true
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "backup-over-limit-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 126,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "backup-at-limit-reaches-review",
+      "pass": true,
+      "detail": {
+        "atOpened": true,
+        "atIncoming": "Z09 incoming backup | revision 2"
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "backup-at-limit-cancel-store-unchanged",
+      "pass": true,
+      "detail": {
+        "sameBytes": true,
+        "currentName": "Courtyard studio / demonstration"
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "assistant-control-small-file-stored",
+      "pass": true,
+      "detail": {
+        "dropped": {
+          "size": 64,
+          "handled": true
+        },
+        "message": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+        "stored": [
+          {
+            "name": "Z09-dropped-note.txt",
+            "size": 64
+          }
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "assistant-boundary-limit-accepted",
+      "pass": true,
+      "detail": {
+        "limit": 524288000,
+        "atLimit": "accepted",
+        "plusOne": "Each file must be non-empty and no larger than 500 MB.",
+        "empty": "Each file must be non-empty and no larger than 500 MB.",
+        "wrongKind": "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "assistant-boundary-limit-plus-one-throws",
+      "pass": true,
+      "detail": {
+        "limit": 524288000,
+        "atLimit": "accepted",
+        "plusOne": "Each file must be non-empty and no larger than 500 MB.",
+        "empty": "Each file must be non-empty and no larger than 500 MB.",
+        "wrongKind": "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "assistant-boundary-empty-and-wrong-kind-refused",
+      "pass": true,
+      "detail": {
+        "limit": 524288000,
+        "atLimit": "accepted",
+        "plusOne": "Each file must be non-empty and no larger than 500 MB.",
+        "empty": "Each file must be non-empty and no larger than 500 MB.",
+        "wrongKind": "Choose PDF, PNG, JPEG, WebP, TXT, Markdown, CSV, JSON, DXF, IFC or SVG files."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "assistant-chooser-path-oversized-stores-nothing",
+      "pass": true,
+      "detail": {
+        "label": "a sparse 500 MiB + 1 byte file through the real file chooser",
+        "file": "Z09-sparse-500MiB-plus-1.txt",
+        "bytes": 524288001,
+        "message": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+        "storedBefore": 1,
+        "storedAfter": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "assistant-drop-handled",
+      "pass": true,
+      "detail": {
+        "size": 524288001,
+        "handled": true
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "assistant-over-limit-words",
+      "pass": true,
+      "detail": {
+        "says": "Each file must be non-empty and no larger than 500 MB."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "assistant-over-limit-nothing-stored",
+      "pass": true,
+      "detail": {
+        "before": 1,
+        "after": 1,
+        "settledMessage": "Each file must be non-empty and no larger than 500 MB."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "assistant-over-limit-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 118,
+        "longestTaskMs": 54
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "assistant-over-limit-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revisionBefore": 1,
+        "revisionAfter": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "assistant-after-refusal-small-file-stored",
+      "pass": true,
+      "detail": {
+        "message": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+        "stored": [
+          "Z09-dropped-after-refusal.txt",
+          "Z09-dropped-note.txt"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "assistant-hostile-provider-never-called",
+      "pass": true,
+      "detail": {
+        "providerRequests": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "reload-project-and-price-books-unchanged",
+      "pass": true,
+      "detail": {
+        "revisionBefore": 1,
+        "revisionAfter": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "reload-design-unchanged",
+      "pass": true,
+      "detail": {
+        "sameBytes": true
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "reload-assistant-files-unchanged",
+      "pass": true,
+      "detail": {
+        "before": [
+          {
+            "name": "Z09-dropped-after-refusal.txt",
+            "size": 32
+          },
+          {
+            "name": "Z09-dropped-note.txt",
+            "size": 64
+          }
+        ],
+        "after": [
+          {
+            "name": "Z09-dropped-after-refusal.txt",
+            "size": 32
+          },
+          {
+            "name": "Z09-dropped-note.txt",
+            "size": 64
+          }
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "reload-no-oversized-file-persisted",
+      "pass": true,
+      "detail": {
+        "sizes": [
+          32,
+          64
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "reload-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 62
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "no-request-carried-a-big-body",
+      "pass": true,
+      "detail": {
+        "posts": 0,
+        "largest": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "result": "PASS",
+  "files": {
+    "bombLimit": {
+      "name": "Z09-expanded-exactly-20MiB.xlsx",
+      "bytes": 22267,
+      "expandedBytes": 20971520,
+      "directoryClaimsBytes": null
+    },
+    "bombPlusOne": {
+      "name": "Z09-expanded-20MiB-plus-1.xlsx",
+      "bytes": 22267,
+      "expandedBytes": 20971521,
+      "directoryClaimsBytes": null
+    },
+    "bomb64": {
+      "name": "Z09-zip-bomb-64MiB.xlsx",
+      "bytes": 67295,
+      "expandedBytes": 67108864,
+      "directoryClaimsBytes": null
+    },
+    "bombLying": {
+      "name": "Z09-zip-bomb-lying-directory.xlsx",
+      "bytes": 67295,
+      "expandedBytes": 67108864,
+      "directoryClaimsBytes": 1000
+    },
+    "sizeAt": {
+      "name": "Z09-exactly-2MiB.xlsx",
+      "bytes": 2097152,
+      "expandedBytes": 2067073,
+      "directoryClaimsBytes": null
+    },
+    "sizePlusOne": {
+      "name": "Z09-2MiB-plus-1.xlsx",
+      "bytes": 2097153,
+      "expandedBytes": 2067074,
+      "directoryClaimsBytes": null
+    },
+    "smallTxt": {
+      "name": "Z09-small-note.txt",
+      "bytes": 53,
+      "expandedBytes": null,
+      "directoryClaimsBytes": null
+    },
+    "emptyXlsx": {
+      "name": "Z09-empty.xlsx",
+      "bytes": 0,
+      "expandedBytes": null,
+      "directoryClaimsBytes": null
+    },
+    "sparse": {
+      "name": "Z09-sparse-500MiB-plus-1.txt",
+      "bytes": 524288001,
+      "expandedBytes": null,
+      "directoryClaimsBytes": null
+    },
+    "backup_at": {
+      "name": "Z09-design-backup-exactly-8MiB.json",
+      "bytes": 8388608
+    },
+    "backup_over": {
+      "name": "Z09-design-backup-8MiB-plus-1.json",
+      "bytes": 8388609
+    }
+  },
+  "defects": [
+    {
+      "id": "assistant-file-chooser-loses-files",
+      "where": "src/studio/LiveAssistant.tsx onChange of the 'Attach files to assistant' input, with attachImages and src/studio/projectActivity.ts withProjectActivity",
+      "input": "any file chosen through Add to assistant > Upload files (a valid 53-byte .txt)",
+      "observed": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files. | files stored before and after: 1 and 1",
+      "oversizedAlso": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files. | stored before and after: 1 and 1"
+    },
+    {
+      "id": "assistant-file-chooser-loses-files",
+      "where": "src/studio/LiveAssistant.tsx onChange of the 'Attach files to assistant' input, with attachImages and src/studio/projectActivity.ts withProjectActivity",
+      "input": "any file chosen through Add to assistant > Upload files (a valid 53-byte .txt)",
+      "observed": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files. | files stored before and after: 1 and 1",
+      "oversizedAlso": "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files. | stored before and after: 1 and 1"
+    }
+  ],
+  "observations": [],
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "summary": {
+    "checks": 114,
+    "passed": 114,
+    "failed": [],
+    "failedPerRun": {
+      "desktop-1280x800": [],
+      "tablet-834x1112": []
+    }
+  },
+  "finishedAt": "2026-11-04T09:19:42.360Z"
+}

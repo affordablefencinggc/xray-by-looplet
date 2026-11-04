@@ -1,0 +1,25 @@
+[8s] desktop-1280x800 xlsx-bomb-limit accepted (choose-sheet: ) 164 ms
+  CHECK FAILED [desktop-1280x800] xlsx-bomb-limit-plus-one-refused: {"state":"choose-sheet","notice":"","fileShown":true}
+  CHECK FAILED [desktop-1280x800] xlsx-bomb-limit-plus-one-words: {"says":"","expected":"Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need."}
+[9s] desktop-1280x800 xlsx-bomb-limit-plus-one refused (choose-sheet: ) 113 ms
+  CHECK FAILED [desktop-1280x800] xlsx-bomb-64mib-refused: {"state":"choose-sheet","notice":"","fileShown":true}
+  CHECK FAILED [desktop-1280x800] xlsx-bomb-64mib-words: {"says":"","expected":"Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need."}
+[12s] desktop-1280x800 xlsx-bomb-64mib refused (choose-sheet: ) 131 ms
+  CHECK FAILED [desktop-1280x800] xlsx-bomb-lying-directory-words: {"says":"Workbook ZIP entry failed its size or checksum check.","expected":"Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need."}
+[13s] desktop-1280x800 xlsx-bomb-lying-directory refused (idle: Workbook ZIP entry failed its size or checksum check.) 121 ms
+[15s] desktop-1280x800 xlsx-size-limit accepted (choose-sheet: ) 131 ms
+[16s] desktop-1280x800 xlsx-size-limit-plus-one refused (idle: Choose a non-empty CSV or XLSX file up to 2 MB.) 136 ms
+[27s] desktop-1280x800 design backup (over: alert "Design backup exceeds 8 MB.", at-limit review true)
+[47s] tablet-834x1112 xlsx-bomb-limit accepted (choose-sheet: ) 171 ms
+  CHECK FAILED [tablet-834x1112] xlsx-bomb-limit-plus-one-refused: {"state":"choose-sheet","notice":"","fileShown":true}
+  CHECK FAILED [tablet-834x1112] xlsx-bomb-limit-plus-one-words: {"says":"","expected":"Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need."}
+[48s] tablet-834x1112 xlsx-bomb-limit-plus-one refused (choose-sheet: ) 175 ms
+  CHECK FAILED [tablet-834x1112] xlsx-bomb-64mib-refused: {"state":"choose-sheet","notice":"","fileShown":true}
+  CHECK FAILED [tablet-834x1112] xlsx-bomb-64mib-words: {"says":"","expected":"Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need."}
+[51s] tablet-834x1112 xlsx-bomb-64mib refused (choose-sheet: ) 187 ms
+  CHECK FAILED [tablet-834x1112] xlsx-bomb-lying-directory-words: {"says":"Workbook ZIP entry failed its size or checksum check.","expected":"Workbook expands beyond the 20 MB reading limit. Export only the supplier sheet you need."}
+[52s] tablet-834x1112 xlsx-bomb-lying-directory refused (idle: Workbook ZIP entry failed its size or checksum check.) 223 ms
+[54s] tablet-834x1112 xlsx-size-limit accepted (choose-sheet: ) 189 ms
+[55s] tablet-834x1112 xlsx-size-limit-plus-one refused (idle: Choose a non-empty CSV or XLSX file up to 2 MB.) 156 ms
+[66s] tablet-834x1112 design backup (over: alert "Design backup exceeds 8 MB.", at-limit review true)
+Z-09 red (expansion-limit) AS EXPECTED: failed ["xlsx-bomb-64mib-refused","xlsx-bomb-64mib-words","xlsx-bomb-limit-plus-one-refused","xlsx-bomb-limit-plus-one-words","xlsx-bomb-lying-directory-words"]; expected ["xlsx-bomb-64mib-refused","xlsx-bomb-64mib-words","xlsx-bomb-limit-plus-one-refused","xlsx-bomb-limit-plus-one-words","xlsx-bomb-lying-directory-words"]; source restored byte for byte: true
