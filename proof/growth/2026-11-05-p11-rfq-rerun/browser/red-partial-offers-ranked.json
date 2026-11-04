@@ -1,0 +1,2193 @@
+{
+  "schema": "xray.p11.rfq-rerun/v1",
+  "mode": "expect-red:partial-offers-ranked",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "startedAt": "2026-11-04T20:14:23.197Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "7e1d0872b5608dec983aefa808e81f39d9bfe990",
+    "branch": "feature/proof-p11-1105",
+    "subject": "docs(countdown): refresh after wave 61 (89 verified) # checkpoint: wave61-countdown",
+    "changes": "",
+    "changesAfterRun": "",
+    "srcDiffAfterRun": ""
+  },
+  "harness": {
+    "file": "browser/p11-rerun.mjs",
+    "sha256": "42f676622f5d8fc684eb1938d2fb29abe1ba4153292ef822bfa8aab611ac3508",
+    "baselineCopy": "browser/p11-rfq-baseline.mjs (byte-identical to proof/growth/2026-10-29-p11-rfq/browser/p11-rfq.mjs)",
+    "baselineSha256": "09d1414eb45020ff632fb8c52b36fa5bdc84cd236fa8576164f578432e921ecc",
+    "crosscheck": "browser/decimal-crosscheck.py (Python decimal, ROUND_HALF_UP) computes the same line amounts from the same typed rates and quantities",
+    "crosscheckSha256": "0a4f9c51765e9170fd7f5220066e87f34d00d13e6ac00d745f4596c2a51bfca8"
+  },
+  "fixture": {
+    "synthetic": true,
+    "replyBy": "2026-11-30",
+    "typedAmountsCents": {
+      "rfq1": {
+        "Supplier A": {
+          "lines": [
+            [
+              "Fence post",
+              "matched",
+              "115200"
+            ],
+            [
+              "Fence rail",
+              "matched",
+              "50000"
+            ],
+            [
+              "Gate latch",
+              "matched",
+              "8642"
+            ]
+          ],
+          "matchedTotal": "173842",
+          "full": true,
+          "exclusions": [
+            "Delivery"
+          ]
+        },
+        "Supplier B": {
+          "lines": [
+            [
+              "Fence post",
+              "matched",
+              "108000"
+            ],
+            [
+              "Fence rail",
+              "matched",
+              "52000"
+            ],
+            [
+              "Gate latch",
+              "matched",
+              "8680"
+            ]
+          ],
+          "matchedTotal": "168680",
+          "full": true,
+          "exclusions": [
+            "DELIVERY"
+          ]
+        },
+        "Supplier C": {
+          "lines": [
+            [
+              "Fence post",
+              "matched",
+              "96000"
+            ],
+            [
+              "Fence rail",
+              "not-quoted",
+              null
+            ],
+            [
+              "Gate latch",
+              "matched",
+              "7700"
+            ]
+          ],
+          "matchedTotal": "103700",
+          "full": false,
+          "exclusions": [
+            "Delivery"
+          ]
+        },
+        "Supplier D": {
+          "lines": [
+            [
+              "Fence post",
+              "differs",
+              "72000"
+            ],
+            [
+              "Fence rail",
+              "matched",
+              "48000"
+            ],
+            [
+              "Gate latch",
+              "matched",
+              "8397"
+            ]
+          ],
+          "matchedTotal": "56397",
+          "full": false,
+          "exclusions": [
+            "Delivery"
+          ]
+        }
+      },
+      "rfq1WithE": {
+        "Supplier A": "173842",
+        "Supplier B": "168680",
+        "Supplier C": "103700",
+        "Supplier D": "56397",
+        "Supplier E": "162870"
+      },
+      "rfq2": {
+        "Supplier S1": {
+          "matchedTotal": "999999999999998900000",
+          "full": true
+        },
+        "Supplier S2": {
+          "matchedTotal": "999999999999997900000",
+          "full": true
+        },
+        "Supplier S3": {
+          "matchedTotal": "0",
+          "full": false
+        }
+      }
+    },
+    "expected": {
+      "phase1": {
+        "verdict": "Lowest like-for-like offer: Supplier B, AUD 1,686.80 (compared: Supplier A, Supplier B).",
+        "warnings": [
+          "Supplier C covers 2 of 3 lines as asked, so it is not compared on price.",
+          "Supplier D covers 2 of 3 lines as asked, so it is not compared on price."
+        ]
+      },
+      "phase2": {
+        "verdict": "No offers can be compared on price yet.",
+        "warnings": [
+          "Supplier C covers 2 of 3 lines as asked, so it is not compared on price.",
+          "Supplier D covers 2 of 3 lines as asked, so it is not compared on price.",
+          "Full-scope offers state different exclusions, so they are not like for like. Price is compared only within one set of exclusions."
+        ]
+      },
+      "huge": {
+        "verdict": "Lowest like-for-like offer: Supplier S2, AUD 9,999,999,999,999,979,000.00 (compared: Supplier S1, Supplier S2).",
+        "warnings": [
+          "Supplier S3 covers 0 of 1 lines as asked, so it is not compared on price."
+        ]
+      }
+    },
+    "floatWouldDiffer": {
+      "11.995 x 7": {
+        "exactCents": "8397",
+        "floatCents": "8396"
+      },
+      "999999999.999999 x 9999999999.999999": {
+        "exactCents": "999999999999998900000",
+        "floatCents": "999999999999998820352"
+      },
+      "999999999.999998 x 9999999999.999999": {
+        "exactCents": "999999999999997900000",
+        "floatCents": "999999999999997771776"
+      }
+    },
+    "crosscheck": {
+      "python": "python",
+      "pairs": 16,
+      "agree": true,
+      "differences": []
+    }
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "w-empty-form-cannot-prepare",
+          "pass": true
+        },
+        {
+          "id": "p0-reply-date-typed",
+          "pass": true
+        },
+        {
+          "id": "p0-request-text-lists-each-item-with-its-requirements",
+          "pass": true,
+          "detail": {
+            "text": "Request for quotation RFQ-001 / Prepared by QA estimator on 2026-11-04. Reply by 2026-11-30. / Prices in AUD, tax excluded, per the unit shown. Please state the grade, size and finish of each product offered, its lead time, and any exclusions. /  / 1. Fence post: 24 ea. Grade C450, Size 65x65x2.5, Finish Galvanised. / 2. Fence rail: 40 ea. Size 2.4 m, Finish Galvanised. / 3. Gate latch: 7 ea. Size 100 mm, Finish Zinc."
+          }
+        },
+        {
+          "id": "w-duplicate-reference-refused",
+          "pass": true,
+          "detail": {
+            "refusal": "Each request for quotation needs its own identity and reference."
+          }
+        },
+        {
+          "id": "w-add-offer-disabled-until-a-supplier-is-chosen",
+          "pass": true
+        },
+        {
+          "id": "p1-replied-supplier-cannot-reply-again",
+          "pass": true,
+          "detail": {
+            "options": [
+              "",
+              "Supplier E"
+            ]
+          }
+        },
+        {
+          "id": "p1-line-cells",
+          "pass": true,
+          "detail": {
+            "cells": [
+              [
+                "Matched | 1,152.00 | 5 days",
+                "Matched | 500.00 | 3 days",
+                "Matched | 86.42 | In stock"
+              ],
+              [
+                "Matched | 1,080.00 | In stock",
+                "Matched | 520.00 | 1 week",
+                "Matched | 86.80"
+              ],
+              [
+                "Matched | 960.00 | 2 weeks",
+                "Not priced",
+                "Matched | 77.00"
+              ],
+              [
+                "Differs from the request | 720.00 | 4 days Grade differs: requested C450, offered C350.",
+                "Matched | 480.00",
+                "Matched | 83.97"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "p1-matched-totals",
+          "pass": true,
+          "detail": {
+            "totals": [
+              [
+                "Supplier A",
+                "1,738.42"
+              ],
+              [
+                "Supplier B",
+                "1,686.80"
+              ],
+              [
+                "Supplier C",
+                "1,037.00"
+              ],
+              [
+                "Supplier D",
+                "563.97"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "p1-scope",
+          "pass": true,
+          "detail": {
+            "scope": [
+              [
+                "Supplier A",
+                "3 of 3 lines",
+                "yes"
+              ],
+              [
+                "Supplier B",
+                "3 of 3 lines",
+                "yes"
+              ],
+              [
+                "Supplier C",
+                "2 of 3 lines",
+                "no"
+              ],
+              [
+                "Supplier D",
+                "2 of 3 lines",
+                "no"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "p1-exclusions",
+          "pass": true,
+          "detail": {
+            "exclusions": [
+              [
+                "Supplier A",
+                "Delivery"
+              ],
+              [
+                "Supplier B",
+                "DELIVERY"
+              ],
+              [
+                "Supplier C",
+                "Delivery"
+              ],
+              [
+                "Supplier D",
+                "Delivery"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "p1-verdict",
+          "pass": false,
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'Lowest like-for-like offer: Supplier D, AUD 563.97 (compared: Supplier A, Supplier B, Supplier C, Supplier D).'\n- 'Lowest like-for-like offer: Supplier B, AUD 1,686.80 (compared: Supplier A, Supplier B).'\n"
+        },
+        {
+          "id": "p1-warnings",
+          "pass": true,
+          "detail": {
+            "warnings": [
+              "Supplier C covers 2 of 3 lines as asked, so it is not compared on price.",
+              "Supplier D covers 2 of 3 lines as asked, so it is not compared on price."
+            ]
+          }
+        },
+        {
+          "id": "p1-scope-gap-offer-not-ranked",
+          "pass": false,
+          "message": "the cheaper offer with a scope gap is not in the verdict"
+        },
+        {
+          "id": "p1-unmatched-offer-not-ranked",
+          "pass": false,
+          "message": "the cheaper offer with an unmatched line is not in the verdict"
+        },
+        {
+          "id": "p1-differing-line-reason",
+          "pass": true
+        },
+        {
+          "id": "p1-fits-column",
+          "pass": true,
+          "detail": {
+            "page": 0,
+            "card": 0,
+            "tableScrollsInsideItsWrapper": false
+          }
+        },
+        {
+          "id": "p1-stored",
+          "pass": true,
+          "detail": {
+            "offers": 4
+          }
+        },
+        {
+          "id": "p1-stored-totals",
+          "pass": false,
+          "message": "the lowest offer from the stored rates against the screen\n+ actual - expected\n\n+ 'Lowest like-for-like offer: Supplier D, AUD 563.97 (compared: Supplier A, Supplier B, Supplier C, Supplier D).'\n- 'Lowest like-for-like offer: Supplier B, AUD 1,686.80 (compared: Supplier A, Supplier B).'\n"
+        },
+        {
+          "id": "p2-line-cells",
+          "pass": true,
+          "detail": {
+            "cells": [
+              [
+                "Matched | 1,152.00 | 5 days",
+                "Matched | 500.00 | 3 days",
+                "Matched | 86.42 | In stock"
+              ],
+              [
+                "Matched | 1,080.00 | In stock",
+                "Matched | 520.00 | 1 week",
+                "Matched | 86.80"
+              ],
+              [
+                "Matched | 960.00 | 2 weeks",
+                "Not priced",
+                "Matched | 77.00"
+              ],
+              [
+                "Differs from the request | 720.00 | 4 days Grade differs: requested C450, offered C350.",
+                "Matched | 480.00",
+                "Matched | 83.97"
+              ],
+              [
+                "Matched | 1,032.00",
+                "Matched | 512.00",
+                "Matched | 84.70"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "p2-matched-totals",
+          "pass": true,
+          "detail": {
+            "totals": [
+              [
+                "Supplier A",
+                "1,738.42"
+              ],
+              [
+                "Supplier B",
+                "1,686.80"
+              ],
+              [
+                "Supplier C",
+                "1,037.00"
+              ],
+              [
+                "Supplier D",
+                "563.97"
+              ],
+              [
+                "Supplier E",
+                "1,628.70"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "p2-scope",
+          "pass": true,
+          "detail": {
+            "scope": [
+              [
+                "Supplier A",
+                "3 of 3 lines",
+                "yes"
+              ],
+              [
+                "Supplier B",
+                "3 of 3 lines",
+                "yes"
+              ],
+              [
+                "Supplier C",
+                "2 of 3 lines",
+                "no"
+              ],
+              [
+                "Supplier D",
+                "2 of 3 lines",
+                "no"
+              ],
+              [
+                "Supplier E",
+                "3 of 3 lines",
+                "yes"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "p2-exclusions",
+          "pass": true,
+          "detail": {
+            "exclusions": [
+              [
+                "Supplier A",
+                "Delivery"
+              ],
+              [
+                "Supplier B",
+                "DELIVERY"
+              ],
+              [
+                "Supplier C",
+                "Delivery"
+              ],
+              [
+                "Supplier D",
+                "Delivery"
+              ],
+              [
+                "Supplier E",
+                "Installation; delivery"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "p2-verdict",
+          "pass": true,
+          "detail": {
+            "verdict": "No offers can be compared on price yet."
+          }
+        },
+        {
+          "id": "p2-warnings",
+          "pass": true,
+          "detail": {
+            "warnings": [
+              "Supplier C covers 2 of 3 lines as asked, so it is not compared on price.",
+              "Supplier D covers 2 of 3 lines as asked, so it is not compared on price.",
+              "Full-scope offers state different exclusions, so they are not like for like. Price is compared only within one set of exclusions."
+            ]
+          }
+        },
+        {
+          "id": "p2-exclusion-difference-blocks-ranking",
+          "pass": true
+        },
+        {
+          "id": "p2-stored",
+          "pass": true,
+          "detail": {
+            "offers": 5
+          }
+        },
+        {
+          "id": "p2-stored-totals",
+          "pass": true,
+          "detail": {
+            "fromStored": [
+              [
+                "Supplier A",
+                "1,738.42"
+              ],
+              [
+                "Supplier B",
+                "1,686.80"
+              ],
+              [
+                "Supplier C",
+                "1,037.00"
+              ],
+              [
+                "Supplier D",
+                "563.97"
+              ],
+              [
+                "Supplier E",
+                "1,628.70"
+              ]
+            ],
+            "lowest": null
+          }
+        },
+        {
+          "id": "p3-line-cells",
+          "pass": true,
+          "detail": {
+            "cells": [
+              [
+                "Matched | 1,152.00 | 5 days",
+                "Matched | 500.00 | 3 days",
+                "Matched | 86.42 | In stock"
+              ],
+              [
+                "Matched | 1,080.00 | In stock",
+                "Matched | 520.00 | 1 week",
+                "Matched | 86.80"
+              ],
+              [
+                "Matched | 960.00 | 2 weeks",
+                "Not priced",
+                "Matched | 77.00"
+              ],
+              [
+                "Differs from the request | 720.00 | 4 days Grade differs: requested C450, offered C350.",
+                "Matched | 480.00",
+                "Matched | 83.97"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "p3-matched-totals",
+          "pass": true,
+          "detail": {
+            "totals": [
+              [
+                "Supplier A",
+                "1,738.42"
+              ],
+              [
+                "Supplier B",
+                "1,686.80"
+              ],
+              [
+                "Supplier C",
+                "1,037.00"
+              ],
+              [
+                "Supplier D",
+                "563.97"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "p3-scope",
+          "pass": true,
+          "detail": {
+            "scope": [
+              [
+                "Supplier A",
+                "3 of 3 lines",
+                "yes"
+              ],
+              [
+                "Supplier B",
+                "3 of 3 lines",
+                "yes"
+              ],
+              [
+                "Supplier C",
+                "2 of 3 lines",
+                "no"
+              ],
+              [
+                "Supplier D",
+                "2 of 3 lines",
+                "no"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "p3-exclusions",
+          "pass": true,
+          "detail": {
+            "exclusions": [
+              [
+                "Supplier A",
+                "Delivery"
+              ],
+              [
+                "Supplier B",
+                "DELIVERY"
+              ],
+              [
+                "Supplier C",
+                "Delivery"
+              ],
+              [
+                "Supplier D",
+                "Delivery"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "p3-verdict",
+          "pass": false,
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'Lowest like-for-like offer: Supplier D, AUD 563.97 (compared: Supplier A, Supplier B, Supplier C, Supplier D).'\n- 'Lowest like-for-like offer: Supplier B, AUD 1,686.80 (compared: Supplier A, Supplier B).'\n"
+        },
+        {
+          "id": "p3-warnings",
+          "pass": true,
+          "detail": {
+            "warnings": [
+              "Supplier C covers 2 of 3 lines as asked, so it is not compared on price.",
+              "Supplier D covers 2 of 3 lines as asked, so it is not compared on price."
+            ]
+          }
+        },
+        {
+          "id": "p3-removed-supplier-can-reply-again",
+          "pass": true
+        },
+        {
+          "id": "p3-stored",
+          "pass": true,
+          "detail": {
+            "offers": 4
+          }
+        },
+        {
+          "id": "p3-stored-totals",
+          "pass": false,
+          "message": "the lowest offer from the stored rates against the screen\n+ actual - expected\n\n+ 'Lowest like-for-like offer: Supplier D, AUD 563.97 (compared: Supplier A, Supplier B, Supplier C, Supplier D).'\n- 'Lowest like-for-like offer: Supplier B, AUD 1,686.80 (compared: Supplier A, Supplier B).'\n"
+        },
+        {
+          "id": "h-line-cells",
+          "pass": true,
+          "detail": {
+            "cells": [
+              [
+                "Matched | 9,999,999,999,999,989,000.00"
+              ],
+              [
+                "Matched | 9,999,999,999,999,979,000.00"
+              ],
+              [
+                "Not priced"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "h-matched-totals",
+          "pass": true,
+          "detail": {
+            "totals": [
+              [
+                "Supplier S1",
+                "9,999,999,999,999,989,000.00"
+              ],
+              [
+                "Supplier S2",
+                "9,999,999,999,999,979,000.00"
+              ],
+              [
+                "Supplier S3",
+                "0.00"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "h-scope",
+          "pass": true,
+          "detail": {
+            "scope": [
+              [
+                "Supplier S1",
+                "1 of 1 lines",
+                "yes"
+              ],
+              [
+                "Supplier S2",
+                "1 of 1 lines",
+                "yes"
+              ],
+              [
+                "Supplier S3",
+                "0 of 1 lines",
+                "no"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "h-exclusions",
+          "pass": true,
+          "detail": {
+            "exclusions": [
+              [
+                "Supplier S1",
+                "Freight"
+              ],
+              [
+                "Supplier S2",
+                "freight"
+              ],
+              [
+                "Supplier S3",
+                "None stated"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "h-verdict",
+          "pass": false,
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'No offers can be compared on price yet.'\n- 'Lowest like-for-like offer: Supplier S2, AUD 9,999,999,999,999,979,000.00 (compared: Supplier S1, Supplier S2).'\n"
+        },
+        {
+          "id": "h-warnings",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'Supplier S3 covers 0 of 1 lines as asked, so it is not compared on price.',\n+   'Full-scope offers state different exclusions, so they are not like for like. Price is compared only within one set of exclusions.'\n  ]\n"
+        },
+        {
+          "id": "h-empty-offer-never-lowest",
+          "pass": true
+        },
+        {
+          "id": "h-exact-beyond-number-precision",
+          "pass": true,
+          "detail": {
+            "s2": "9,999,999,999,999,979,000.00",
+            "exactCents": "999999999999997900000"
+          }
+        },
+        {
+          "id": "h-fits-column",
+          "pass": true,
+          "detail": {
+            "page": 0,
+            "card": 0,
+            "tableScrollsInsideItsWrapper": false
+          }
+        },
+        {
+          "id": "h-stored",
+          "pass": true,
+          "detail": {
+            "offers": 3
+          }
+        },
+        {
+          "id": "h-stored-totals",
+          "pass": false,
+          "message": "the lowest offer from the stored rates against the screen\n+ actual - expected\n\n+ 'No offers can be compared on price yet.'\n- 'Lowest like-for-like offer: Supplier S2, AUD 9,999,999,999,999,979,000.00 (compared: Supplier S1, Supplier S2).'\n"
+        },
+        {
+          "id": "r-line-cells",
+          "pass": true,
+          "detail": {
+            "cells": [
+              [
+                "Matched | 1,152.00 | 5 days",
+                "Matched | 500.00 | 3 days",
+                "Matched | 86.42 | In stock"
+              ],
+              [
+                "Matched | 1,080.00 | In stock",
+                "Matched | 520.00 | 1 week",
+                "Matched | 86.80"
+              ],
+              [
+                "Matched | 960.00 | 2 weeks",
+                "Not priced",
+                "Matched | 77.00"
+              ],
+              [
+                "Differs from the request | 720.00 | 4 days Grade differs: requested C450, offered C350.",
+                "Matched | 480.00",
+                "Matched | 83.97"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "r-matched-totals",
+          "pass": true,
+          "detail": {
+            "totals": [
+              [
+                "Supplier A",
+                "1,738.42"
+              ],
+              [
+                "Supplier B",
+                "1,686.80"
+              ],
+              [
+                "Supplier C",
+                "1,037.00"
+              ],
+              [
+                "Supplier D",
+                "563.97"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "r-scope",
+          "pass": true,
+          "detail": {
+            "scope": [
+              [
+                "Supplier A",
+                "3 of 3 lines",
+                "yes"
+              ],
+              [
+                "Supplier B",
+                "3 of 3 lines",
+                "yes"
+              ],
+              [
+                "Supplier C",
+                "2 of 3 lines",
+                "no"
+              ],
+              [
+                "Supplier D",
+                "2 of 3 lines",
+                "no"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "r-exclusions",
+          "pass": true,
+          "detail": {
+            "exclusions": [
+              [
+                "Supplier A",
+                "Delivery"
+              ],
+              [
+                "Supplier B",
+                "DELIVERY"
+              ],
+              [
+                "Supplier C",
+                "Delivery"
+              ],
+              [
+                "Supplier D",
+                "Delivery"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "r-verdict",
+          "pass": false,
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'Lowest like-for-like offer: Supplier D, AUD 563.97 (compared: Supplier A, Supplier B, Supplier C, Supplier D).'\n- 'Lowest like-for-like offer: Supplier B, AUD 1,686.80 (compared: Supplier A, Supplier B).'\n"
+        },
+        {
+          "id": "r-warnings",
+          "pass": true,
+          "detail": {
+            "warnings": [
+              "Supplier C covers 2 of 3 lines as asked, so it is not compared on price.",
+              "Supplier D covers 2 of 3 lines as asked, so it is not compared on price."
+            ]
+          }
+        },
+        {
+          "id": "r-stored",
+          "pass": true,
+          "detail": {
+            "offers": 4
+          }
+        },
+        {
+          "id": "r-stored-totals",
+          "pass": false,
+          "message": "the lowest offer from the stored rates against the screen\n+ actual - expected\n\n+ 'Lowest like-for-like offer: Supplier D, AUD 563.97 (compared: Supplier A, Supplier B, Supplier C, Supplier D).'\n- 'Lowest like-for-like offer: Supplier B, AUD 1,686.80 (compared: Supplier A, Supplier B).'\n"
+        },
+        {
+          "id": "rh-line-cells",
+          "pass": true,
+          "detail": {
+            "cells": [
+              [
+                "Matched | 9,999,999,999,999,989,000.00"
+              ],
+              [
+                "Matched | 9,999,999,999,999,979,000.00"
+              ],
+              [
+                "Not priced"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "rh-matched-totals",
+          "pass": true,
+          "detail": {
+            "totals": [
+              [
+                "Supplier S1",
+                "9,999,999,999,999,989,000.00"
+              ],
+              [
+                "Supplier S2",
+                "9,999,999,999,999,979,000.00"
+              ],
+              [
+                "Supplier S3",
+                "0.00"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "rh-scope",
+          "pass": true,
+          "detail": {
+            "scope": [
+              [
+                "Supplier S1",
+                "1 of 1 lines",
+                "yes"
+              ],
+              [
+                "Supplier S2",
+                "1 of 1 lines",
+                "yes"
+              ],
+              [
+                "Supplier S3",
+                "0 of 1 lines",
+                "no"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "rh-exclusions",
+          "pass": true,
+          "detail": {
+            "exclusions": [
+              [
+                "Supplier S1",
+                "Freight"
+              ],
+              [
+                "Supplier S2",
+                "freight"
+              ],
+              [
+                "Supplier S3",
+                "None stated"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "rh-verdict",
+          "pass": false,
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'No offers can be compared on price yet.'\n- 'Lowest like-for-like offer: Supplier S2, AUD 9,999,999,999,999,979,000.00 (compared: Supplier S1, Supplier S2).'\n"
+        },
+        {
+          "id": "rh-warnings",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'Supplier S3 covers 0 of 1 lines as asked, so it is not compared on price.',\n+   'Full-scope offers state different exclusions, so they are not like for like. Price is compared only within one set of exclusions.'\n  ]\n"
+        },
+        {
+          "id": "rh-stored",
+          "pass": true,
+          "detail": {
+            "offers": 3
+          }
+        },
+        {
+          "id": "rh-stored-totals",
+          "pass": false,
+          "message": "the lowest offer from the stored rates against the screen\n+ actual - expected\n\n+ 'No offers can be compared on price yet.'\n- 'Lowest like-for-like offer: Supplier S2, AUD 9,999,999,999,999,979,000.00 (compared: Supplier S1, Supplier S2).'\n"
+        },
+        {
+          "id": "r-same-verdicts-as-before-the-reload",
+          "pass": true
+        },
+        {
+          "id": "z-no-browser-errors",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red-partial-offers-ranked/desktop-1280x800/01-rfq-request-text.png",
+          "label": "RFQ-001 prepared: the request text lists the three items with grade, size and finish",
+          "bytes": 122466,
+          "sha256": "65472443660067ebf52a295b67e58f1f8669024b0faa0b527f82f2c4c1464eab"
+        },
+        {
+          "file": "runs-red-partial-offers-ranked/desktop-1280x800/02-duplicate-reference-refused.png",
+          "label": "a second RFQ with the same reference in lower case is refused in a sentence; one RFQ is stored",
+          "bytes": 118590,
+          "sha256": "92aa242aaf207c7898315ee1150d3646dada1daa9d2bdde300236387f5130200"
+        },
+        {
+          "file": "runs-red-partial-offers-ranked/desktop-1280x800/03-phase1-comparison-left.png",
+          "label": "offers A to D: statuses, amounts and the matched totals; B is lowest like for like; C and D are named, not ranked",
+          "bytes": 114893,
+          "sha256": "9eded966b637840f4a7ac40c507061c8d34a2b86c4aa795b1afcecb2c1336541"
+        },
+        {
+          "file": "runs-red-partial-offers-ranked/desktop-1280x800/05-phase1-verdict.png",
+          "label": "verdict and warnings under the table: B lowest like for like, C and D named as partial",
+          "bytes": 124996,
+          "sha256": "f31fbc828a07c3a3819fae43a6c6f1f06634201586ed29237e056e803c13cbdb"
+        },
+        {
+          "file": "runs-red-partial-offers-ranked/desktop-1280x800/06-phase2-left.png",
+          "label": "offer E added: full scope and cheapest, with a second exclusion",
+          "bytes": 114995,
+          "sha256": "c8993eff1267d46b68fd1ae1a3e861574c7b049ade7f54bf20d808dc163fd424"
+        },
+        {
+          "file": "runs-red-partial-offers-ranked/desktop-1280x800/08-phase2-verdict.png",
+          "label": "no offer is named lowest: the full-scope offers state different exclusions",
+          "bytes": 126399,
+          "sha256": "95211ed6e7ff0324663f06cf7a98457a86dec6ae87085d33b95fe319a08bfc18"
+        },
+        {
+          "file": "runs-red-partial-offers-ranked/desktop-1280x800/09-phase3-after-remove.png",
+          "label": "offer E removed: B is lowest like for like again, as before E",
+          "bytes": 124996,
+          "sha256": "f31fbc828a07c3a3819fae43a6c6f1f06634201586ed29237e056e803c13cbdb"
+        },
+        {
+          "file": "runs-red-partial-offers-ranked/desktop-1280x800/10-rfq002-huge-amounts.png",
+          "label": "RFQ-002: totals near 10^19 currency units shown to the cent; S2 lowest; S3 prices nothing and is not ranked",
+          "bytes": 114271,
+          "sha256": "25d277c17757552d05601363f129b14917b60e30be71ac6f3cdda3b2f8f9a824"
+        },
+        {
+          "file": "runs-red-partial-offers-ranked/desktop-1280x800/11-rfq002-verdict.png",
+          "label": "RFQ-002 verdict and warnings",
+          "bytes": 127357,
+          "sha256": "25e900f2c5593b3f389d90135148b0b9e8b50d1b9ba808ecff1a06aa27d65654"
+        },
+        {
+          "file": "runs-red-partial-offers-ranked/desktop-1280x800/12-after-reload-rfq001.png",
+          "label": "after a reload: RFQ-001 offers A to D as before",
+          "bytes": 114969,
+          "sha256": "49a508a3b25c2aaeb99724a6bcb3c98b12b35f81b56ade2ccb6f97a803696c3f"
+        },
+        {
+          "file": "runs-red-partial-offers-ranked/desktop-1280x800/13-after-reload-rfq001-verdict.png",
+          "label": "after a reload: the same verdict and warnings",
+          "bytes": 119045,
+          "sha256": "f95908136e501b408ab71be95311f85d4e47873573b53e62b48e907a9e9bafe9"
+        },
+        {
+          "file": "runs-red-partial-offers-ranked/desktop-1280x800/14-after-reload-rfq002.png",
+          "label": "after a reload: RFQ-002 totals the same to the cent",
+          "bytes": 114231,
+          "sha256": "09950dcb5555296c65e8436d285e9e4e614a5ce45ebe7caddb43ff64d6c652b9"
+        }
+      ],
+      "failure": null
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "w-empty-form-cannot-prepare",
+          "pass": true
+        },
+        {
+          "id": "p0-reply-date-typed",
+          "pass": true
+        },
+        {
+          "id": "p0-request-text-lists-each-item-with-its-requirements",
+          "pass": true,
+          "detail": {
+            "text": "Request for quotation RFQ-001 / Prepared by QA estimator on 2026-11-04. Reply by 2026-11-30. / Prices in AUD, tax excluded, per the unit shown. Please state the grade, size and finish of each product offered, its lead time, and any exclusions. /  / 1. Fence post: 24 ea. Grade C450, Size 65x65x2.5, Finish Galvanised. / 2. Fence rail: 40 ea. Size 2.4 m, Finish Galvanised. / 3. Gate latch: 7 ea. Size 100 mm, Finish Zinc."
+          }
+        },
+        {
+          "id": "w-duplicate-reference-refused",
+          "pass": true,
+          "detail": {
+            "refusal": "Each request for quotation needs its own identity and reference."
+          }
+        },
+        {
+          "id": "w-add-offer-disabled-until-a-supplier-is-chosen",
+          "pass": true
+        },
+        {
+          "id": "p1-replied-supplier-cannot-reply-again",
+          "pass": true,
+          "detail": {
+            "options": [
+              "",
+              "Supplier E"
+            ]
+          }
+        },
+        {
+          "id": "p1-line-cells",
+          "pass": true,
+          "detail": {
+            "cells": [
+              [
+                "Matched | 1,152.00 | 5 days",
+                "Matched | 500.00 | 3 days",
+                "Matched | 86.42 | In stock"
+              ],
+              [
+                "Matched | 1,080.00 | In stock",
+                "Matched | 520.00 | 1 week",
+                "Matched | 86.80"
+              ],
+              [
+                "Matched | 960.00 | 2 weeks",
+                "Not priced",
+                "Matched | 77.00"
+              ],
+              [
+                "Differs from the request | 720.00 | 4 days Grade differs: requested C450, offered C350.",
+                "Matched | 480.00",
+                "Matched | 83.97"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "p1-matched-totals",
+          "pass": true,
+          "detail": {
+            "totals": [
+              [
+                "Supplier A",
+                "1,738.42"
+              ],
+              [
+                "Supplier B",
+                "1,686.80"
+              ],
+              [
+                "Supplier C",
+                "1,037.00"
+              ],
+              [
+                "Supplier D",
+                "563.97"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "p1-scope",
+          "pass": true,
+          "detail": {
+            "scope": [
+              [
+                "Supplier A",
+                "3 of 3 lines",
+                "yes"
+              ],
+              [
+                "Supplier B",
+                "3 of 3 lines",
+                "yes"
+              ],
+              [
+                "Supplier C",
+                "2 of 3 lines",
+                "no"
+              ],
+              [
+                "Supplier D",
+                "2 of 3 lines",
+                "no"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "p1-exclusions",
+          "pass": true,
+          "detail": {
+            "exclusions": [
+              [
+                "Supplier A",
+                "Delivery"
+              ],
+              [
+                "Supplier B",
+                "DELIVERY"
+              ],
+              [
+                "Supplier C",
+                "Delivery"
+              ],
+              [
+                "Supplier D",
+                "Delivery"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "p1-verdict",
+          "pass": false,
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'Lowest like-for-like offer: Supplier D, AUD 563.97 (compared: Supplier A, Supplier B, Supplier C, Supplier D).'\n- 'Lowest like-for-like offer: Supplier B, AUD 1,686.80 (compared: Supplier A, Supplier B).'\n"
+        },
+        {
+          "id": "p1-warnings",
+          "pass": true,
+          "detail": {
+            "warnings": [
+              "Supplier C covers 2 of 3 lines as asked, so it is not compared on price.",
+              "Supplier D covers 2 of 3 lines as asked, so it is not compared on price."
+            ]
+          }
+        },
+        {
+          "id": "p1-scope-gap-offer-not-ranked",
+          "pass": false,
+          "message": "the cheaper offer with a scope gap is not in the verdict"
+        },
+        {
+          "id": "p1-unmatched-offer-not-ranked",
+          "pass": false,
+          "message": "the cheaper offer with an unmatched line is not in the verdict"
+        },
+        {
+          "id": "p1-differing-line-reason",
+          "pass": true
+        },
+        {
+          "id": "p1-fits-column",
+          "pass": true,
+          "detail": {
+            "page": 0,
+            "card": 0,
+            "tableScrollsInsideItsWrapper": false
+          }
+        },
+        {
+          "id": "p1-stored",
+          "pass": true,
+          "detail": {
+            "offers": 4
+          }
+        },
+        {
+          "id": "p1-stored-totals",
+          "pass": false,
+          "message": "the lowest offer from the stored rates against the screen\n+ actual - expected\n\n+ 'Lowest like-for-like offer: Supplier D, AUD 563.97 (compared: Supplier A, Supplier B, Supplier C, Supplier D).'\n- 'Lowest like-for-like offer: Supplier B, AUD 1,686.80 (compared: Supplier A, Supplier B).'\n"
+        },
+        {
+          "id": "p2-line-cells",
+          "pass": true,
+          "detail": {
+            "cells": [
+              [
+                "Matched | 1,152.00 | 5 days",
+                "Matched | 500.00 | 3 days",
+                "Matched | 86.42 | In stock"
+              ],
+              [
+                "Matched | 1,080.00 | In stock",
+                "Matched | 520.00 | 1 week",
+                "Matched | 86.80"
+              ],
+              [
+                "Matched | 960.00 | 2 weeks",
+                "Not priced",
+                "Matched | 77.00"
+              ],
+              [
+                "Differs from the request | 720.00 | 4 days Grade differs: requested C450, offered C350.",
+                "Matched | 480.00",
+                "Matched | 83.97"
+              ],
+              [
+                "Matched | 1,032.00",
+                "Matched | 512.00",
+                "Matched | 84.70"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "p2-matched-totals",
+          "pass": true,
+          "detail": {
+            "totals": [
+              [
+                "Supplier A",
+                "1,738.42"
+              ],
+              [
+                "Supplier B",
+                "1,686.80"
+              ],
+              [
+                "Supplier C",
+                "1,037.00"
+              ],
+              [
+                "Supplier D",
+                "563.97"
+              ],
+              [
+                "Supplier E",
+                "1,628.70"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "p2-scope",
+          "pass": true,
+          "detail": {
+            "scope": [
+              [
+                "Supplier A",
+                "3 of 3 lines",
+                "yes"
+              ],
+              [
+                "Supplier B",
+                "3 of 3 lines",
+                "yes"
+              ],
+              [
+                "Supplier C",
+                "2 of 3 lines",
+                "no"
+              ],
+              [
+                "Supplier D",
+                "2 of 3 lines",
+                "no"
+              ],
+              [
+                "Supplier E",
+                "3 of 3 lines",
+                "yes"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "p2-exclusions",
+          "pass": true,
+          "detail": {
+            "exclusions": [
+              [
+                "Supplier A",
+                "Delivery"
+              ],
+              [
+                "Supplier B",
+                "DELIVERY"
+              ],
+              [
+                "Supplier C",
+                "Delivery"
+              ],
+              [
+                "Supplier D",
+                "Delivery"
+              ],
+              [
+                "Supplier E",
+                "Installation; delivery"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "p2-verdict",
+          "pass": true,
+          "detail": {
+            "verdict": "No offers can be compared on price yet."
+          }
+        },
+        {
+          "id": "p2-warnings",
+          "pass": true,
+          "detail": {
+            "warnings": [
+              "Supplier C covers 2 of 3 lines as asked, so it is not compared on price.",
+              "Supplier D covers 2 of 3 lines as asked, so it is not compared on price.",
+              "Full-scope offers state different exclusions, so they are not like for like. Price is compared only within one set of exclusions."
+            ]
+          }
+        },
+        {
+          "id": "p2-exclusion-difference-blocks-ranking",
+          "pass": true
+        },
+        {
+          "id": "p2-stored",
+          "pass": true,
+          "detail": {
+            "offers": 5
+          }
+        },
+        {
+          "id": "p2-stored-totals",
+          "pass": true,
+          "detail": {
+            "fromStored": [
+              [
+                "Supplier A",
+                "1,738.42"
+              ],
+              [
+                "Supplier B",
+                "1,686.80"
+              ],
+              [
+                "Supplier C",
+                "1,037.00"
+              ],
+              [
+                "Supplier D",
+                "563.97"
+              ],
+              [
+                "Supplier E",
+                "1,628.70"
+              ]
+            ],
+            "lowest": null
+          }
+        },
+        {
+          "id": "p3-line-cells",
+          "pass": true,
+          "detail": {
+            "cells": [
+              [
+                "Matched | 1,152.00 | 5 days",
+                "Matched | 500.00 | 3 days",
+                "Matched | 86.42 | In stock"
+              ],
+              [
+                "Matched | 1,080.00 | In stock",
+                "Matched | 520.00 | 1 week",
+                "Matched | 86.80"
+              ],
+              [
+                "Matched | 960.00 | 2 weeks",
+                "Not priced",
+                "Matched | 77.00"
+              ],
+              [
+                "Differs from the request | 720.00 | 4 days Grade differs: requested C450, offered C350.",
+                "Matched | 480.00",
+                "Matched | 83.97"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "p3-matched-totals",
+          "pass": true,
+          "detail": {
+            "totals": [
+              [
+                "Supplier A",
+                "1,738.42"
+              ],
+              [
+                "Supplier B",
+                "1,686.80"
+              ],
+              [
+                "Supplier C",
+                "1,037.00"
+              ],
+              [
+                "Supplier D",
+                "563.97"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "p3-scope",
+          "pass": true,
+          "detail": {
+            "scope": [
+              [
+                "Supplier A",
+                "3 of 3 lines",
+                "yes"
+              ],
+              [
+                "Supplier B",
+                "3 of 3 lines",
+                "yes"
+              ],
+              [
+                "Supplier C",
+                "2 of 3 lines",
+                "no"
+              ],
+              [
+                "Supplier D",
+                "2 of 3 lines",
+                "no"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "p3-exclusions",
+          "pass": true,
+          "detail": {
+            "exclusions": [
+              [
+                "Supplier A",
+                "Delivery"
+              ],
+              [
+                "Supplier B",
+                "DELIVERY"
+              ],
+              [
+                "Supplier C",
+                "Delivery"
+              ],
+              [
+                "Supplier D",
+                "Delivery"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "p3-verdict",
+          "pass": false,
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'Lowest like-for-like offer: Supplier D, AUD 563.97 (compared: Supplier A, Supplier B, Supplier C, Supplier D).'\n- 'Lowest like-for-like offer: Supplier B, AUD 1,686.80 (compared: Supplier A, Supplier B).'\n"
+        },
+        {
+          "id": "p3-warnings",
+          "pass": true,
+          "detail": {
+            "warnings": [
+              "Supplier C covers 2 of 3 lines as asked, so it is not compared on price.",
+              "Supplier D covers 2 of 3 lines as asked, so it is not compared on price."
+            ]
+          }
+        },
+        {
+          "id": "p3-removed-supplier-can-reply-again",
+          "pass": true
+        },
+        {
+          "id": "p3-stored",
+          "pass": true,
+          "detail": {
+            "offers": 4
+          }
+        },
+        {
+          "id": "p3-stored-totals",
+          "pass": false,
+          "message": "the lowest offer from the stored rates against the screen\n+ actual - expected\n\n+ 'Lowest like-for-like offer: Supplier D, AUD 563.97 (compared: Supplier A, Supplier B, Supplier C, Supplier D).'\n- 'Lowest like-for-like offer: Supplier B, AUD 1,686.80 (compared: Supplier A, Supplier B).'\n"
+        },
+        {
+          "id": "h-line-cells",
+          "pass": true,
+          "detail": {
+            "cells": [
+              [
+                "Matched | 9,999,999,999,999,989,000.00"
+              ],
+              [
+                "Matched | 9,999,999,999,999,979,000.00"
+              ],
+              [
+                "Not priced"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "h-matched-totals",
+          "pass": true,
+          "detail": {
+            "totals": [
+              [
+                "Supplier S1",
+                "9,999,999,999,999,989,000.00"
+              ],
+              [
+                "Supplier S2",
+                "9,999,999,999,999,979,000.00"
+              ],
+              [
+                "Supplier S3",
+                "0.00"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "h-scope",
+          "pass": true,
+          "detail": {
+            "scope": [
+              [
+                "Supplier S1",
+                "1 of 1 lines",
+                "yes"
+              ],
+              [
+                "Supplier S2",
+                "1 of 1 lines",
+                "yes"
+              ],
+              [
+                "Supplier S3",
+                "0 of 1 lines",
+                "no"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "h-exclusions",
+          "pass": true,
+          "detail": {
+            "exclusions": [
+              [
+                "Supplier S1",
+                "Freight"
+              ],
+              [
+                "Supplier S2",
+                "freight"
+              ],
+              [
+                "Supplier S3",
+                "None stated"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "h-verdict",
+          "pass": false,
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'No offers can be compared on price yet.'\n- 'Lowest like-for-like offer: Supplier S2, AUD 9,999,999,999,999,979,000.00 (compared: Supplier S1, Supplier S2).'\n"
+        },
+        {
+          "id": "h-warnings",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'Supplier S3 covers 0 of 1 lines as asked, so it is not compared on price.',\n+   'Full-scope offers state different exclusions, so they are not like for like. Price is compared only within one set of exclusions.'\n  ]\n"
+        },
+        {
+          "id": "h-empty-offer-never-lowest",
+          "pass": true
+        },
+        {
+          "id": "h-exact-beyond-number-precision",
+          "pass": true,
+          "detail": {
+            "s2": "9,999,999,999,999,979,000.00",
+            "exactCents": "999999999999997900000"
+          }
+        },
+        {
+          "id": "h-fits-column",
+          "pass": true,
+          "detail": {
+            "page": 0,
+            "card": 0,
+            "tableScrollsInsideItsWrapper": false
+          }
+        },
+        {
+          "id": "h-stored",
+          "pass": true,
+          "detail": {
+            "offers": 3
+          }
+        },
+        {
+          "id": "h-stored-totals",
+          "pass": false,
+          "message": "the lowest offer from the stored rates against the screen\n+ actual - expected\n\n+ 'No offers can be compared on price yet.'\n- 'Lowest like-for-like offer: Supplier S2, AUD 9,999,999,999,999,979,000.00 (compared: Supplier S1, Supplier S2).'\n"
+        },
+        {
+          "id": "r-line-cells",
+          "pass": true,
+          "detail": {
+            "cells": [
+              [
+                "Matched | 1,152.00 | 5 days",
+                "Matched | 500.00 | 3 days",
+                "Matched | 86.42 | In stock"
+              ],
+              [
+                "Matched | 1,080.00 | In stock",
+                "Matched | 520.00 | 1 week",
+                "Matched | 86.80"
+              ],
+              [
+                "Matched | 960.00 | 2 weeks",
+                "Not priced",
+                "Matched | 77.00"
+              ],
+              [
+                "Differs from the request | 720.00 | 4 days Grade differs: requested C450, offered C350.",
+                "Matched | 480.00",
+                "Matched | 83.97"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "r-matched-totals",
+          "pass": true,
+          "detail": {
+            "totals": [
+              [
+                "Supplier A",
+                "1,738.42"
+              ],
+              [
+                "Supplier B",
+                "1,686.80"
+              ],
+              [
+                "Supplier C",
+                "1,037.00"
+              ],
+              [
+                "Supplier D",
+                "563.97"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "r-scope",
+          "pass": true,
+          "detail": {
+            "scope": [
+              [
+                "Supplier A",
+                "3 of 3 lines",
+                "yes"
+              ],
+              [
+                "Supplier B",
+                "3 of 3 lines",
+                "yes"
+              ],
+              [
+                "Supplier C",
+                "2 of 3 lines",
+                "no"
+              ],
+              [
+                "Supplier D",
+                "2 of 3 lines",
+                "no"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "r-exclusions",
+          "pass": true,
+          "detail": {
+            "exclusions": [
+              [
+                "Supplier A",
+                "Delivery"
+              ],
+              [
+                "Supplier B",
+                "DELIVERY"
+              ],
+              [
+                "Supplier C",
+                "Delivery"
+              ],
+              [
+                "Supplier D",
+                "Delivery"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "r-verdict",
+          "pass": false,
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'Lowest like-for-like offer: Supplier D, AUD 563.97 (compared: Supplier A, Supplier B, Supplier C, Supplier D).'\n- 'Lowest like-for-like offer: Supplier B, AUD 1,686.80 (compared: Supplier A, Supplier B).'\n"
+        },
+        {
+          "id": "r-warnings",
+          "pass": true,
+          "detail": {
+            "warnings": [
+              "Supplier C covers 2 of 3 lines as asked, so it is not compared on price.",
+              "Supplier D covers 2 of 3 lines as asked, so it is not compared on price."
+            ]
+          }
+        },
+        {
+          "id": "r-stored",
+          "pass": true,
+          "detail": {
+            "offers": 4
+          }
+        },
+        {
+          "id": "r-stored-totals",
+          "pass": false,
+          "message": "the lowest offer from the stored rates against the screen\n+ actual - expected\n\n+ 'Lowest like-for-like offer: Supplier D, AUD 563.97 (compared: Supplier A, Supplier B, Supplier C, Supplier D).'\n- 'Lowest like-for-like offer: Supplier B, AUD 1,686.80 (compared: Supplier A, Supplier B).'\n"
+        },
+        {
+          "id": "rh-line-cells",
+          "pass": true,
+          "detail": {
+            "cells": [
+              [
+                "Matched | 9,999,999,999,999,989,000.00"
+              ],
+              [
+                "Matched | 9,999,999,999,999,979,000.00"
+              ],
+              [
+                "Not priced"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "rh-matched-totals",
+          "pass": true,
+          "detail": {
+            "totals": [
+              [
+                "Supplier S1",
+                "9,999,999,999,999,989,000.00"
+              ],
+              [
+                "Supplier S2",
+                "9,999,999,999,999,979,000.00"
+              ],
+              [
+                "Supplier S3",
+                "0.00"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "rh-scope",
+          "pass": true,
+          "detail": {
+            "scope": [
+              [
+                "Supplier S1",
+                "1 of 1 lines",
+                "yes"
+              ],
+              [
+                "Supplier S2",
+                "1 of 1 lines",
+                "yes"
+              ],
+              [
+                "Supplier S3",
+                "0 of 1 lines",
+                "no"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "rh-exclusions",
+          "pass": true,
+          "detail": {
+            "exclusions": [
+              [
+                "Supplier S1",
+                "Freight"
+              ],
+              [
+                "Supplier S2",
+                "freight"
+              ],
+              [
+                "Supplier S3",
+                "None stated"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "rh-verdict",
+          "pass": false,
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'No offers can be compared on price yet.'\n- 'Lowest like-for-like offer: Supplier S2, AUD 9,999,999,999,999,979,000.00 (compared: Supplier S1, Supplier S2).'\n"
+        },
+        {
+          "id": "rh-warnings",
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'Supplier S3 covers 0 of 1 lines as asked, so it is not compared on price.',\n+   'Full-scope offers state different exclusions, so they are not like for like. Price is compared only within one set of exclusions.'\n  ]\n"
+        },
+        {
+          "id": "rh-stored",
+          "pass": true,
+          "detail": {
+            "offers": 3
+          }
+        },
+        {
+          "id": "rh-stored-totals",
+          "pass": false,
+          "message": "the lowest offer from the stored rates against the screen\n+ actual - expected\n\n+ 'No offers can be compared on price yet.'\n- 'Lowest like-for-like offer: Supplier S2, AUD 9,999,999,999,999,979,000.00 (compared: Supplier S1, Supplier S2).'\n"
+        },
+        {
+          "id": "r-same-verdicts-as-before-the-reload",
+          "pass": true
+        },
+        {
+          "id": "z-no-browser-errors",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red-partial-offers-ranked/tablet-834x1112/01-rfq-request-text.png",
+          "label": "RFQ-001 prepared: the request text lists the three items with grade, size and finish",
+          "bytes": 76370,
+          "sha256": "1a4d1560b84895f2373ce047b8eefad962033789bf380b705b0f33c957756cf7"
+        },
+        {
+          "file": "runs-red-partial-offers-ranked/tablet-834x1112/02-duplicate-reference-refused.png",
+          "label": "a second RFQ with the same reference in lower case is refused in a sentence; one RFQ is stored",
+          "bytes": 79305,
+          "sha256": "951f77a80fd0560dbf662e6ec7b54dc76826e3bf14e720c2a1e4a2c8ba346178"
+        },
+        {
+          "file": "runs-red-partial-offers-ranked/tablet-834x1112/03-phase1-comparison-left.png",
+          "label": "offers A to D: statuses, amounts and the matched totals; B is lowest like for like; C and D are named, not ranked",
+          "bytes": 87145,
+          "sha256": "3c2ad32567792e21b2ed5f1b028079fb0cad3da209826b905de423e78617fa5d"
+        },
+        {
+          "file": "runs-red-partial-offers-ranked/tablet-834x1112/05-phase1-verdict.png",
+          "label": "verdict and warnings under the table: B lowest like for like, C and D named as partial",
+          "bytes": 91066,
+          "sha256": "9c3e6a6735489cc0c4b7198c6742a0c60667d096f4a7e5567b09bce70780c7f1"
+        },
+        {
+          "file": "runs-red-partial-offers-ranked/tablet-834x1112/06-phase2-left.png",
+          "label": "offer E added: full scope and cheapest, with a second exclusion",
+          "bytes": 88698,
+          "sha256": "9afb5237584a0eb520d61220c934c30d7558a5adfb630e4ea3537a22ba285712"
+        },
+        {
+          "file": "runs-red-partial-offers-ranked/tablet-834x1112/08-phase2-verdict.png",
+          "label": "no offer is named lowest: the full-scope offers state different exclusions",
+          "bytes": 97456,
+          "sha256": "99bb741a46c5fb15b399533b46789eda29ef06b2226e22975400ba7b58be0d7b"
+        },
+        {
+          "file": "runs-red-partial-offers-ranked/tablet-834x1112/09-phase3-after-remove.png",
+          "label": "offer E removed: B is lowest like for like again, as before E",
+          "bytes": 91066,
+          "sha256": "9c3e6a6735489cc0c4b7198c6742a0c60667d096f4a7e5567b09bce70780c7f1"
+        },
+        {
+          "file": "runs-red-partial-offers-ranked/tablet-834x1112/10-rfq002-huge-amounts.png",
+          "label": "RFQ-002: totals near 10^19 currency units shown to the cent; S2 lowest; S3 prices nothing and is not ranked",
+          "bytes": 80478,
+          "sha256": "ee0e0749565fb26dcf768fc3758799dcfb30af1088783ff94135882ccf0f2e26"
+        },
+        {
+          "file": "runs-red-partial-offers-ranked/tablet-834x1112/11-rfq002-verdict.png",
+          "label": "RFQ-002 verdict and warnings",
+          "bytes": 81933,
+          "sha256": "749383e3918c98e5e0d8abde11e0dd0cf8a9751e5a448465645022173f40d7e3"
+        },
+        {
+          "file": "runs-red-partial-offers-ranked/tablet-834x1112/12-after-reload-rfq001.png",
+          "label": "after a reload: RFQ-001 offers A to D as before",
+          "bytes": 90968,
+          "sha256": "22d684583279e678b9502acec1128b843a62440e93a1ef4f598c5896f4255260"
+        },
+        {
+          "file": "runs-red-partial-offers-ranked/tablet-834x1112/13-after-reload-rfq001-verdict.png",
+          "label": "after a reload: the same verdict and warnings",
+          "bytes": 97448,
+          "sha256": "08e53eb2091950b03d7e9d34638d800472eda1ac8a5d2df0c59fe67452d8f816"
+        },
+        {
+          "file": "runs-red-partial-offers-ranked/tablet-834x1112/14-after-reload-rfq002.png",
+          "label": "after a reload: RFQ-002 totals the same to the cent",
+          "bytes": 80424,
+          "sha256": "944de967fbd4cd48399c7be911e4a97196fa77d9de698312e9aca132d5e8efd3"
+        }
+      ],
+      "failure": null
+    }
+  ],
+  "browserErrors": [],
+  "break": {
+    "variant": "partial-offers-ranked",
+    "why": "compareRfqOffers lets offers that do not cover every line into the price comparison (the cheaper partial offer is named lowest)",
+    "edits": [
+      {
+        "file": "src/studio/pricing/procurement.ts",
+        "find": "const full = rfq.offers.filter((_, i) => offers[i].fullScope);",
+        "replace": "const full = rfq.offers.filter(() => true);"
+      }
+    ],
+    "mustFail": [
+      "p1-verdict",
+      "p3-verdict",
+      "r-verdict",
+      "h-verdict",
+      "h-warnings",
+      "rh-verdict",
+      "rh-warnings",
+      "p1-scope-gap-offer-not-ranked",
+      "p1-unmatched-offer-not-ranked",
+      "p1-stored-totals",
+      "p3-stored-totals",
+      "r-stored-totals",
+      "h-stored-totals",
+      "rh-stored-totals"
+    ],
+    "mayFail": [],
+    "diffWhileBroken": "diff --git a/src/studio/pricing/procurement.ts b/src/studio/pricing/procurement.ts\nindex c7316f267..a882288da 100644\n--- a/src/studio/pricing/procurement.ts\n+++ b/src/studio/pricing/procurement.ts\n@@ -145,7 +145,7 @@ export function compareRfqOffers(rfq: Rfq): RfqComparison {\n     return { offerId: offer.id, supplier: offer.supplier, supplierReference: offer.supplierReference, lines, matchedLines: matched.length, fullScope: matched.length === rfq.lines.length,\n       matchedTotalMinor: matched.reduce((sum, l) => sum + (l.amountMinor ?? 0n), 0n), exclusions: offer.exclusions };\n   });\n-  const full = rfq.offers.filter((_, i) => offers[i].fullScope);\n+  const full = rfq.offers.filter(() => true);\n   const groups = new Map<string, string[]>();\n   for (const offer of full) groups.set(exclusionKey(offer), [...(groups.get(exclusionKey(offer)) ?? []), offer.supplier]);\n   const warnings = [",
+    "restored": [
+      {
+        "file": "src/studio/pricing/procurement.ts",
+        "originalSha256": "30af1e9c4e3feb9ec67234e7207ccf4472ed27c70b6b64d7b170b353f0a8a22e",
+        "restoredSha256": "30af1e9c4e3feb9ec67234e7207ccf4472ed27c70b6b64d7b170b353f0a8a22e",
+        "blobBefore": "c7316f2679afe1be5855c8d8118e8a2188d11b16",
+        "blobInHead": "c7316f2679afe1be5855c8d8118e8a2188d11b16",
+        "blobAfter": "c7316f2679afe1be5855c8d8118e8a2188d11b16",
+        "identical": true
+      }
+    ],
+    "perRun": [
+      {
+        "name": "desktop-1280x800",
+        "failedChecks": [
+          "p1-verdict",
+          "p1-scope-gap-offer-not-ranked",
+          "p1-unmatched-offer-not-ranked",
+          "p1-stored-totals",
+          "p3-verdict",
+          "p3-stored-totals",
+          "h-verdict",
+          "h-warnings",
+          "h-stored-totals",
+          "r-verdict",
+          "r-stored-totals",
+          "rh-verdict",
+          "rh-warnings",
+          "rh-stored-totals"
+        ],
+        "passedChecks": 51,
+        "totalChecks": 65,
+        "threw": null,
+        "missingExpectedFailures": [],
+        "unexpectedFailures": []
+      },
+      {
+        "name": "tablet-834x1112",
+        "failedChecks": [
+          "p1-verdict",
+          "p1-scope-gap-offer-not-ranked",
+          "p1-unmatched-offer-not-ranked",
+          "p1-stored-totals",
+          "p3-verdict",
+          "p3-stored-totals",
+          "h-verdict",
+          "h-warnings",
+          "h-stored-totals",
+          "r-verdict",
+          "r-stored-totals",
+          "rh-verdict",
+          "rh-warnings",
+          "rh-stored-totals"
+        ],
+        "passedChecks": 51,
+        "totalChecks": 65,
+        "threw": null,
+        "missingExpectedFailures": [],
+        "unexpectedFailures": []
+      }
+    ]
+  },
+  "completedAt": "2026-11-04T20:16:16.350Z",
+  "result": "EXPECTED-RED-CONFIRMED"
+}
