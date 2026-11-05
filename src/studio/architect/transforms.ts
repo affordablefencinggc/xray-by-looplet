@@ -3,6 +3,7 @@ import { anchorAt, type AnchorRef } from "./dimensionAnchors.ts";
 import { rooms } from "./geometry.ts";
 import { SECTION_ID, entityLabel, kindIndex } from "./selection.ts";
 import { flattenSpline } from "./draftingCurves.ts";
+import { carriedRoofs } from "./transformCarriedRoofs.ts";
 
 /**
  * C-08: move, rotate, scale and copy. Each is built as a draft of the whole design (the design given is never changed), so the same preview, refusal and single undo as every other batch edit apply
@@ -125,6 +126,11 @@ function sort(p: ArchitectProject, ids: readonly string[], forCopy: boolean): So
       notes.push("The section line was not copied: a design has one.");
     } else moving.add(id);
   }
+  // A roof goes with the walls it stands over (transformCarriedRoofs.ts): the plan does not draw a roof, so a window round a building takes the walls and could never take the roof. Each one that goes, and each that
+  // would go but is on a hidden or a locked layer and so stays, is said in a note.
+  const roofs = carriedRoofs(p, moving);
+  for (const id of roofs.carried) { moving.add(id); notes.push(`${entityLabel(p, id)} stands over the selected walls, so it ${forCopy ? "is copied" : "moves"} with them.`); }
+  for (const s of roofs.stays) notes.push(`${entityLabel(p, s.id)} stands over the selected walls but is on the ${s.why} layer "${s.layer}", so it ${forCopy ? "was not copied" : "stays where it is"}.`);
   if (!forCopy)
     for (const d of p.freeDimensions ?? []) {
       if (!moving.has(d.id)) continue;
