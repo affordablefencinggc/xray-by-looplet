@@ -1,0 +1,1500 @@
+{
+  "schema": "xray.c08-richer.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-11-05T18:45:09.552Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "9733b0a974e7f7ed24669a358ce41eb11a2c16d7",
+    "subject": "Merge integration db1c360db (wave 70) into the C-08 richer design branch",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/c08-richer",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "c08-richer",
+          "checks": [
+            {
+              "name": "the rich design is loaded from the saved record: 5 walls, 3 openings, 4 polylines (one hidden, one locked), a spline, 2 block instances, 2 notes, 2 free dimensions, an issue, an alteration draft",
+              "ok": true,
+              "detail": {
+                "walls": 5,
+                "polylines": 4,
+                "issues": 1
+              }
+            },
+            {
+              "name": "a window drag round the building selects it and what is round it: 5 walls, 3 openings, the slab, 2 polylines, the spline, 2 block instances, 2 room tags, 4 dimensions, 2 free dimensions and 2 notes, and neither the hidden nor the locked polyline far away",
+              "ok": true,
+              "detail": "Selected: 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line"
+            },
+            {
+              "name": "move: the preview lists what would change and nothing has changed yet",
+              "ok": true,
+              "detail": {
+                "items": 17
+              }
+            },
+            {
+              "name": "move: every id is kept, in the same order",
+              "ok": true
+            },
+            {
+              "name": "move: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+              "ok": true,
+              "detail": {
+                "wall0": [
+                  [
+                    1000,
+                    500
+                  ],
+                  [
+                    10000,
+                    500
+                  ]
+                ],
+                "expected": [
+                  [
+                    1000,
+                    500
+                  ],
+                  [
+                    10000,
+                    500
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "move: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+              "ok": true
+            },
+            {
+              "name": "move: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+              "ok": true
+            },
+            {
+              "name": "move: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+              "ok": true,
+              "detail": null
+            },
+            {
+              "name": "rotate: the preview lists what would change and nothing has changed yet",
+              "ok": true,
+              "detail": {
+                "items": 17
+              }
+            },
+            {
+              "name": "rotate: every id is kept, in the same order",
+              "ok": true
+            },
+            {
+              "name": "rotate: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+              "ok": true,
+              "detail": {
+                "wall0": [
+                  [
+                    7500,
+                    -1500
+                  ],
+                  [
+                    7500,
+                    7500
+                  ]
+                ],
+                "expected": [
+                  [
+                    7500,
+                    -1500.0000000000002
+                  ],
+                  [
+                    7500,
+                    7500
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "rotate: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+              "ok": true
+            },
+            {
+              "name": "rotate: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+              "ok": true
+            },
+            {
+              "name": "rotate: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+              "ok": true,
+              "detail": null
+            },
+            {
+              "name": "scale: the preview lists what would change and nothing has changed yet",
+              "ok": true,
+              "detail": {
+                "items": 20
+              }
+            },
+            {
+              "name": "scale: every id is kept, in the same order",
+              "ok": true
+            },
+            {
+              "name": "scale: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+              "ok": true,
+              "detail": {
+                "wall0": [
+                  [
+                    -4500,
+                    -3000
+                  ],
+                  [
+                    13500,
+                    -3000
+                  ]
+                ],
+                "expected": [
+                  [
+                    -4500,
+                    -3000
+                  ],
+                  [
+                    13500,
+                    -3000
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "scale: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+              "ok": true
+            },
+            {
+              "name": "scale: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+              "ok": true
+            },
+            {
+              "name": "scale: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+              "ok": true,
+              "detail": null
+            },
+            {
+              "name": "the object on the locked layer, selected alone, cannot be moved: the preview refuses in words naming the layer and nothing changes",
+              "ok": true,
+              "detail": {
+                "lockedStatus": "Selected: 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line",
+                "refusal": "Move 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line by 100, 0 mm 18 items will change. Nothing has changed yet. 486"
+              }
+            },
+            {
+              "name": "a row of one copy 12000 mm on: the originals are as they were, new walls and objects were added, and no copy carries an existing status",
+              "ok": true,
+              "detail": {
+                "walls": 10
+              }
+            },
+            {
+              "name": "the issue, the saved alteration draft and the layer table are untouched by the copy",
+              "ok": true
+            },
+            {
+              "name": "one Undo takes the copy away and puts the whole saved design back byte for byte, apart from the revision counters",
+              "ok": true,
+              "detail": null
+            },
+            {
+              "name": "the Copy as select shows all its option texts at this window size: none is wider than the select's text area",
+              "ok": true,
+              "detail": {
+                "room": 150,
+                "options": [
+                  {
+                    "text": "A row of copies",
+                    "width": 75
+                  },
+                  {
+                    "text": "A rectangular array",
+                    "width": 94
+                  },
+                  {
+                    "text": "Round the point above",
+                    "width": 111
+                  },
+                  {
+                    "text": "To another level",
+                    "width": 79
+                  }
+                ]
+              }
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/c08-richer",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "c08-richer",
+          "checks": [
+            {
+              "name": "the rich design is loaded from the saved record: 5 walls, 3 openings, 4 polylines (one hidden, one locked), a spline, 2 block instances, 2 notes, 2 free dimensions, an issue, an alteration draft",
+              "ok": true,
+              "detail": {
+                "walls": 5,
+                "polylines": 4,
+                "issues": 1
+              }
+            },
+            {
+              "name": "a window drag round the building selects it and what is round it: 5 walls, 3 openings, the slab, 2 polylines, the spline, 2 block instances, 2 room tags, 4 dimensions, 2 free dimensions and 2 notes, and neither the hidden nor the locked polyline far away",
+              "ok": true,
+              "detail": "Selected: 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line"
+            },
+            {
+              "name": "move: the preview lists what would change and nothing has changed yet",
+              "ok": true,
+              "detail": {
+                "items": 17
+              }
+            },
+            {
+              "name": "move: every id is kept, in the same order",
+              "ok": true
+            },
+            {
+              "name": "move: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+              "ok": true,
+              "detail": {
+                "wall0": [
+                  [
+                    1000,
+                    500
+                  ],
+                  [
+                    10000,
+                    500
+                  ]
+                ],
+                "expected": [
+                  [
+                    1000,
+                    500
+                  ],
+                  [
+                    10000,
+                    500
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "move: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+              "ok": true
+            },
+            {
+              "name": "move: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+              "ok": true
+            },
+            {
+              "name": "move: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+              "ok": true,
+              "detail": null
+            },
+            {
+              "name": "rotate: the preview lists what would change and nothing has changed yet",
+              "ok": true,
+              "detail": {
+                "items": 17
+              }
+            },
+            {
+              "name": "rotate: every id is kept, in the same order",
+              "ok": true
+            },
+            {
+              "name": "rotate: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+              "ok": true,
+              "detail": {
+                "wall0": [
+                  [
+                    7500,
+                    -1500
+                  ],
+                  [
+                    7500,
+                    7500
+                  ]
+                ],
+                "expected": [
+                  [
+                    7500,
+                    -1500.0000000000002
+                  ],
+                  [
+                    7500,
+                    7500
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "rotate: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+              "ok": true
+            },
+            {
+              "name": "rotate: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+              "ok": true
+            },
+            {
+              "name": "rotate: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+              "ok": true,
+              "detail": null
+            },
+            {
+              "name": "scale: the preview lists what would change and nothing has changed yet",
+              "ok": true,
+              "detail": {
+                "items": 20
+              }
+            },
+            {
+              "name": "scale: every id is kept, in the same order",
+              "ok": true
+            },
+            {
+              "name": "scale: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+              "ok": true,
+              "detail": {
+                "wall0": [
+                  [
+                    -4500,
+                    -3000
+                  ],
+                  [
+                    13500,
+                    -3000
+                  ]
+                ],
+                "expected": [
+                  [
+                    -4500,
+                    -3000
+                  ],
+                  [
+                    13500,
+                    -3000
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "scale: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+              "ok": true
+            },
+            {
+              "name": "scale: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+              "ok": true
+            },
+            {
+              "name": "scale: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+              "ok": true,
+              "detail": null
+            },
+            {
+              "name": "the object on the locked layer, selected alone, cannot be moved: the preview refuses in words naming the layer and nothing changes",
+              "ok": true,
+              "detail": {
+                "lockedStatus": "Selected: 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line",
+                "refusal": "Move 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line by 100, 0 mm 18 items will change. Nothing has changed yet. 3bc"
+              }
+            },
+            {
+              "name": "a row of one copy 12000 mm on: the originals are as they were, new walls and objects were added, and no copy carries an existing status",
+              "ok": true,
+              "detail": {
+                "walls": 10
+              }
+            },
+            {
+              "name": "the issue, the saved alteration draft and the layer table are untouched by the copy",
+              "ok": true
+            },
+            {
+              "name": "one Undo takes the copy away and puts the whole saved design back byte for byte, apart from the revision counters",
+              "ok": true,
+              "detail": null
+            },
+            {
+              "name": "the Copy as select shows all its option texts at this window size: none is wider than the select's text area",
+              "ok": true,
+              "detail": {
+                "room": 120,
+                "options": [
+                  {
+                    "text": "A row of copies",
+                    "width": 75
+                  },
+                  {
+                    "text": "A rectangular array",
+                    "width": 94
+                  },
+                  {
+                    "text": "Round the point above",
+                    "width": 111
+                  },
+                  {
+                    "text": "To another level",
+                    "width": 79
+                  }
+                ]
+              }
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the rich design with a window drag round the building and its notes, curves and blocks: the selection count in the status bar",
+      "file": "runs/desktop-1280x800/01-window-selected.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 140393,
+      "sha256": "571cdfb743e212b8f3dc6ff1eb39e2956743bfd392085a25eeaed62ee289a12e"
+    },
+    {
+      "kind": "the Rotate preview for the window selection: the objects that would change, listed before anything changes",
+      "file": "runs/desktop-1280x800/02-rotate-preview.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 153895,
+      "sha256": "a6cf392e13a133c48edd31c2b08c1943f4510457056778cb1586fffd773bb094"
+    },
+    {
+      "kind": "the rich design turned 90 degrees about (4500, 3000): the building, curves, block instances and notes have turned together; the far hidden and locked polylines have not",
+      "file": "runs/desktop-1280x800/03-rotated.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 131126,
+      "sha256": "e931e9686a8159536a7815221f84aaebe0160b5e78f51cc739cdd51557b82a8d"
+    },
+    {
+      "kind": "the Copy as select of the Transform panel at this window size",
+      "file": "runs/desktop-1280x800/04-copy-as-select.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 1432,
+      "sha256": "fab665d6c68e076b9e44b38bc569660b09de5fb64fa9a1ce6ba93a7bc4608bf8"
+    },
+    {
+      "kind": "the rich design with a window drag round the building and its notes, curves and blocks: the selection count in the status bar",
+      "file": "runs/tablet-834x1112/01-window-selected.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 153294,
+      "sha256": "288d26b2c9cd66da93aa0a72b7763e8d1e612e359c3f9bcb559823cf7f9cdb06"
+    },
+    {
+      "kind": "the Rotate preview for the window selection: the objects that would change, listed before anything changes",
+      "file": "runs/tablet-834x1112/02-rotate-preview.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 158019,
+      "sha256": "5d4823638ad340ca406d52871b33d503b5f32e8d3df3a99c6f011b45dbb8ad0f"
+    },
+    {
+      "kind": "the rich design turned 90 degrees about (4500, 3000): the building, curves, block instances and notes have turned together; the far hidden and locked polylines have not",
+      "file": "runs/tablet-834x1112/03-rotated.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 136839,
+      "sha256": "6d2a1f0796d0413ed4837e6faa48a83ede9893a20b6468d1f960a305fe28e939"
+    },
+    {
+      "kind": "the Copy as select of the Transform panel at this window size",
+      "file": "runs/tablet-834x1112/04-copy-as-select.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 1404,
+      "sha256": "e9ba01c0ee681b0ed552ed12ef7ad5c38fd52ea8f0d8f019d03c7c90f959681f"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/c08-richer",
+      "name": "the rich design is loaded from the saved record: 5 walls, 3 openings, 4 polylines (one hidden, one locked), a spline, 2 block instances, 2 notes, 2 free dimensions, an issue, an alteration draft",
+      "ok": true,
+      "detail": {
+        "walls": 5,
+        "polylines": 4,
+        "issues": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/c08-richer",
+      "name": "a window drag round the building selects it and what is round it: 5 walls, 3 openings, the slab, 2 polylines, the spline, 2 block instances, 2 room tags, 4 dimensions, 2 free dimensions and 2 notes, and neither the hidden nor the locked polyline far away",
+      "ok": true,
+      "detail": "Selected: 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line"
+    },
+    {
+      "run": "desktop-1280x800/c08-richer",
+      "name": "move: the preview lists what would change and nothing has changed yet",
+      "ok": true,
+      "detail": {
+        "items": 17
+      }
+    },
+    {
+      "run": "desktop-1280x800/c08-richer",
+      "name": "move: every id is kept, in the same order",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/c08-richer",
+      "name": "move: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+      "ok": true,
+      "detail": {
+        "wall0": [
+          [
+            1000,
+            500
+          ],
+          [
+            10000,
+            500
+          ]
+        ],
+        "expected": [
+          [
+            1000,
+            500
+          ],
+          [
+            10000,
+            500
+          ]
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/c08-richer",
+      "name": "move: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/c08-richer",
+      "name": "move: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/c08-richer",
+      "name": "move: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "desktop-1280x800/c08-richer",
+      "name": "rotate: the preview lists what would change and nothing has changed yet",
+      "ok": true,
+      "detail": {
+        "items": 17
+      }
+    },
+    {
+      "run": "desktop-1280x800/c08-richer",
+      "name": "rotate: every id is kept, in the same order",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/c08-richer",
+      "name": "rotate: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+      "ok": true,
+      "detail": {
+        "wall0": [
+          [
+            7500,
+            -1500
+          ],
+          [
+            7500,
+            7500
+          ]
+        ],
+        "expected": [
+          [
+            7500,
+            -1500.0000000000002
+          ],
+          [
+            7500,
+            7500
+          ]
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/c08-richer",
+      "name": "rotate: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/c08-richer",
+      "name": "rotate: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/c08-richer",
+      "name": "rotate: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "desktop-1280x800/c08-richer",
+      "name": "scale: the preview lists what would change and nothing has changed yet",
+      "ok": true,
+      "detail": {
+        "items": 20
+      }
+    },
+    {
+      "run": "desktop-1280x800/c08-richer",
+      "name": "scale: every id is kept, in the same order",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/c08-richer",
+      "name": "scale: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+      "ok": true,
+      "detail": {
+        "wall0": [
+          [
+            -4500,
+            -3000
+          ],
+          [
+            13500,
+            -3000
+          ]
+        ],
+        "expected": [
+          [
+            -4500,
+            -3000
+          ],
+          [
+            13500,
+            -3000
+          ]
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/c08-richer",
+      "name": "scale: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/c08-richer",
+      "name": "scale: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/c08-richer",
+      "name": "scale: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "desktop-1280x800/c08-richer",
+      "name": "the object on the locked layer, selected alone, cannot be moved: the preview refuses in words naming the layer and nothing changes",
+      "ok": true,
+      "detail": {
+        "lockedStatus": "Selected: 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line",
+        "refusal": "Move 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line by 100, 0 mm 18 items will change. Nothing has changed yet. 486"
+      }
+    },
+    {
+      "run": "desktop-1280x800/c08-richer",
+      "name": "a row of one copy 12000 mm on: the originals are as they were, new walls and objects were added, and no copy carries an existing status",
+      "ok": true,
+      "detail": {
+        "walls": 10
+      }
+    },
+    {
+      "run": "desktop-1280x800/c08-richer",
+      "name": "the issue, the saved alteration draft and the layer table are untouched by the copy",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/c08-richer",
+      "name": "one Undo takes the copy away and puts the whole saved design back byte for byte, apart from the revision counters",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "desktop-1280x800/c08-richer",
+      "name": "the Copy as select shows all its option texts at this window size: none is wider than the select's text area",
+      "ok": true,
+      "detail": {
+        "room": 150,
+        "options": [
+          {
+            "text": "A row of copies",
+            "width": 75
+          },
+          {
+            "text": "A rectangular array",
+            "width": 94
+          },
+          {
+            "text": "Round the point above",
+            "width": 111
+          },
+          {
+            "text": "To another level",
+            "width": 79
+          }
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/c08-richer",
+      "name": "the rich design is loaded from the saved record: 5 walls, 3 openings, 4 polylines (one hidden, one locked), a spline, 2 block instances, 2 notes, 2 free dimensions, an issue, an alteration draft",
+      "ok": true,
+      "detail": {
+        "walls": 5,
+        "polylines": 4,
+        "issues": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112/c08-richer",
+      "name": "a window drag round the building selects it and what is round it: 5 walls, 3 openings, the slab, 2 polylines, the spline, 2 block instances, 2 room tags, 4 dimensions, 2 free dimensions and 2 notes, and neither the hidden nor the locked polyline far away",
+      "ok": true,
+      "detail": "Selected: 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line"
+    },
+    {
+      "run": "tablet-834x1112/c08-richer",
+      "name": "move: the preview lists what would change and nothing has changed yet",
+      "ok": true,
+      "detail": {
+        "items": 17
+      }
+    },
+    {
+      "run": "tablet-834x1112/c08-richer",
+      "name": "move: every id is kept, in the same order",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/c08-richer",
+      "name": "move: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+      "ok": true,
+      "detail": {
+        "wall0": [
+          [
+            1000,
+            500
+          ],
+          [
+            10000,
+            500
+          ]
+        ],
+        "expected": [
+          [
+            1000,
+            500
+          ],
+          [
+            10000,
+            500
+          ]
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/c08-richer",
+      "name": "move: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/c08-richer",
+      "name": "move: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/c08-richer",
+      "name": "move: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "tablet-834x1112/c08-richer",
+      "name": "rotate: the preview lists what would change and nothing has changed yet",
+      "ok": true,
+      "detail": {
+        "items": 17
+      }
+    },
+    {
+      "run": "tablet-834x1112/c08-richer",
+      "name": "rotate: every id is kept, in the same order",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/c08-richer",
+      "name": "rotate: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+      "ok": true,
+      "detail": {
+        "wall0": [
+          [
+            7500,
+            -1500
+          ],
+          [
+            7500,
+            7500
+          ]
+        ],
+        "expected": [
+          [
+            7500,
+            -1500.0000000000002
+          ],
+          [
+            7500,
+            7500
+          ]
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/c08-richer",
+      "name": "rotate: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/c08-richer",
+      "name": "rotate: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/c08-richer",
+      "name": "rotate: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "tablet-834x1112/c08-richer",
+      "name": "scale: the preview lists what would change and nothing has changed yet",
+      "ok": true,
+      "detail": {
+        "items": 20
+      }
+    },
+    {
+      "run": "tablet-834x1112/c08-richer",
+      "name": "scale: every id is kept, in the same order",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/c08-richer",
+      "name": "scale: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+      "ok": true,
+      "detail": {
+        "wall0": [
+          [
+            -4500,
+            -3000
+          ],
+          [
+            13500,
+            -3000
+          ]
+        ],
+        "expected": [
+          [
+            -4500,
+            -3000
+          ],
+          [
+            13500,
+            -3000
+          ]
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/c08-richer",
+      "name": "scale: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/c08-richer",
+      "name": "scale: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/c08-richer",
+      "name": "scale: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "tablet-834x1112/c08-richer",
+      "name": "the object on the locked layer, selected alone, cannot be moved: the preview refuses in words naming the layer and nothing changes",
+      "ok": true,
+      "detail": {
+        "lockedStatus": "Selected: 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line",
+        "refusal": "Move 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line by 100, 0 mm 18 items will change. Nothing has changed yet. 3bc"
+      }
+    },
+    {
+      "run": "tablet-834x1112/c08-richer",
+      "name": "a row of one copy 12000 mm on: the originals are as they were, new walls and objects were added, and no copy carries an existing status",
+      "ok": true,
+      "detail": {
+        "walls": 10
+      }
+    },
+    {
+      "run": "tablet-834x1112/c08-richer",
+      "name": "the issue, the saved alteration draft and the layer table are untouched by the copy",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/c08-richer",
+      "name": "one Undo takes the copy away and puts the whole saved design back byte for byte, apart from the revision counters",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "tablet-834x1112/c08-richer",
+      "name": "the Copy as select shows all its option texts at this window size: none is wider than the select's text area",
+      "ok": true,
+      "detail": {
+        "room": 120,
+        "options": [
+          {
+            "text": "A row of copies",
+            "width": 75
+          },
+          {
+            "text": "A rectangular array",
+            "width": 94
+          },
+          {
+            "text": "Round the point above",
+            "width": 111
+          },
+          {
+            "text": "To another level",
+            "width": 79
+          }
+        ]
+      }
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/c08-richer",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "c08-richer",
+      "checks": [
+        {
+          "name": "the rich design is loaded from the saved record: 5 walls, 3 openings, 4 polylines (one hidden, one locked), a spline, 2 block instances, 2 notes, 2 free dimensions, an issue, an alteration draft",
+          "ok": true,
+          "detail": {
+            "walls": 5,
+            "polylines": 4,
+            "issues": 1
+          }
+        },
+        {
+          "name": "a window drag round the building selects it and what is round it: 5 walls, 3 openings, the slab, 2 polylines, the spline, 2 block instances, 2 room tags, 4 dimensions, 2 free dimensions and 2 notes, and neither the hidden nor the locked polyline far away",
+          "ok": true,
+          "detail": "Selected: 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line"
+        },
+        {
+          "name": "move: the preview lists what would change and nothing has changed yet",
+          "ok": true,
+          "detail": {
+            "items": 17
+          }
+        },
+        {
+          "name": "move: every id is kept, in the same order",
+          "ok": true
+        },
+        {
+          "name": "move: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+          "ok": true,
+          "detail": {
+            "wall0": [
+              [
+                1000,
+                500
+              ],
+              [
+                10000,
+                500
+              ]
+            ],
+            "expected": [
+              [
+                1000,
+                500
+              ],
+              [
+                10000,
+                500
+              ]
+            ]
+          }
+        },
+        {
+          "name": "move: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+          "ok": true
+        },
+        {
+          "name": "move: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+          "ok": true
+        },
+        {
+          "name": "move: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "rotate: the preview lists what would change and nothing has changed yet",
+          "ok": true,
+          "detail": {
+            "items": 17
+          }
+        },
+        {
+          "name": "rotate: every id is kept, in the same order",
+          "ok": true
+        },
+        {
+          "name": "rotate: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+          "ok": true,
+          "detail": {
+            "wall0": [
+              [
+                7500,
+                -1500
+              ],
+              [
+                7500,
+                7500
+              ]
+            ],
+            "expected": [
+              [
+                7500,
+                -1500.0000000000002
+              ],
+              [
+                7500,
+                7500
+              ]
+            ]
+          }
+        },
+        {
+          "name": "rotate: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+          "ok": true
+        },
+        {
+          "name": "rotate: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+          "ok": true
+        },
+        {
+          "name": "rotate: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "scale: the preview lists what would change and nothing has changed yet",
+          "ok": true,
+          "detail": {
+            "items": 20
+          }
+        },
+        {
+          "name": "scale: every id is kept, in the same order",
+          "ok": true
+        },
+        {
+          "name": "scale: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+          "ok": true,
+          "detail": {
+            "wall0": [
+              [
+                -4500,
+                -3000
+              ],
+              [
+                13500,
+                -3000
+              ]
+            ],
+            "expected": [
+              [
+                -4500,
+                -3000
+              ],
+              [
+                13500,
+                -3000
+              ]
+            ]
+          }
+        },
+        {
+          "name": "scale: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+          "ok": true
+        },
+        {
+          "name": "scale: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+          "ok": true
+        },
+        {
+          "name": "scale: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "the object on the locked layer, selected alone, cannot be moved: the preview refuses in words naming the layer and nothing changes",
+          "ok": true,
+          "detail": {
+            "lockedStatus": "Selected: 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line",
+            "refusal": "Move 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line by 100, 0 mm 18 items will change. Nothing has changed yet. 486"
+          }
+        },
+        {
+          "name": "a row of one copy 12000 mm on: the originals are as they were, new walls and objects were added, and no copy carries an existing status",
+          "ok": true,
+          "detail": {
+            "walls": 10
+          }
+        },
+        {
+          "name": "the issue, the saved alteration draft and the layer table are untouched by the copy",
+          "ok": true
+        },
+        {
+          "name": "one Undo takes the copy away and puts the whole saved design back byte for byte, apart from the revision counters",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "the Copy as select shows all its option texts at this window size: none is wider than the select's text area",
+          "ok": true,
+          "detail": {
+            "room": 150,
+            "options": [
+              {
+                "text": "A row of copies",
+                "width": 75
+              },
+              {
+                "text": "A rectangular array",
+                "width": 94
+              },
+              {
+                "text": "Round the point above",
+                "width": 111
+              },
+              {
+                "text": "To another level",
+                "width": 79
+              }
+            ]
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/c08-richer",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "c08-richer",
+      "checks": [
+        {
+          "name": "the rich design is loaded from the saved record: 5 walls, 3 openings, 4 polylines (one hidden, one locked), a spline, 2 block instances, 2 notes, 2 free dimensions, an issue, an alteration draft",
+          "ok": true,
+          "detail": {
+            "walls": 5,
+            "polylines": 4,
+            "issues": 1
+          }
+        },
+        {
+          "name": "a window drag round the building selects it and what is round it: 5 walls, 3 openings, the slab, 2 polylines, the spline, 2 block instances, 2 room tags, 4 dimensions, 2 free dimensions and 2 notes, and neither the hidden nor the locked polyline far away",
+          "ok": true,
+          "detail": "Selected: 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line"
+        },
+        {
+          "name": "move: the preview lists what would change and nothing has changed yet",
+          "ok": true,
+          "detail": {
+            "items": 17
+          }
+        },
+        {
+          "name": "move: every id is kept, in the same order",
+          "ok": true
+        },
+        {
+          "name": "move: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+          "ok": true,
+          "detail": {
+            "wall0": [
+              [
+                1000,
+                500
+              ],
+              [
+                10000,
+                500
+              ]
+            ],
+            "expected": [
+              [
+                1000,
+                500
+              ],
+              [
+                10000,
+                500
+              ]
+            ]
+          }
+        },
+        {
+          "name": "move: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+          "ok": true
+        },
+        {
+          "name": "move: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+          "ok": true
+        },
+        {
+          "name": "move: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "rotate: the preview lists what would change and nothing has changed yet",
+          "ok": true,
+          "detail": {
+            "items": 17
+          }
+        },
+        {
+          "name": "rotate: every id is kept, in the same order",
+          "ok": true
+        },
+        {
+          "name": "rotate: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+          "ok": true,
+          "detail": {
+            "wall0": [
+              [
+                7500,
+                -1500
+              ],
+              [
+                7500,
+                7500
+              ]
+            ],
+            "expected": [
+              [
+                7500,
+                -1500.0000000000002
+              ],
+              [
+                7500,
+                7500
+              ]
+            ]
+          }
+        },
+        {
+          "name": "rotate: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+          "ok": true
+        },
+        {
+          "name": "rotate: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+          "ok": true
+        },
+        {
+          "name": "rotate: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "scale: the preview lists what would change and nothing has changed yet",
+          "ok": true,
+          "detail": {
+            "items": 20
+          }
+        },
+        {
+          "name": "scale: every id is kept, in the same order",
+          "ok": true
+        },
+        {
+          "name": "scale: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+          "ok": true,
+          "detail": {
+            "wall0": [
+              [
+                -4500,
+                -3000
+              ],
+              [
+                13500,
+                -3000
+              ]
+            ],
+            "expected": [
+              [
+                -4500,
+                -3000
+              ],
+              [
+                13500,
+                -3000
+              ]
+            ]
+          }
+        },
+        {
+          "name": "scale: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+          "ok": true
+        },
+        {
+          "name": "scale: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+          "ok": true
+        },
+        {
+          "name": "scale: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "the object on the locked layer, selected alone, cannot be moved: the preview refuses in words naming the layer and nothing changes",
+          "ok": true,
+          "detail": {
+            "lockedStatus": "Selected: 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line",
+            "refusal": "Move 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line by 100, 0 mm 18 items will change. Nothing has changed yet. 3bc"
+          }
+        },
+        {
+          "name": "a row of one copy 12000 mm on: the originals are as they were, new walls and objects were added, and no copy carries an existing status",
+          "ok": true,
+          "detail": {
+            "walls": 10
+          }
+        },
+        {
+          "name": "the issue, the saved alteration draft and the layer table are untouched by the copy",
+          "ok": true
+        },
+        {
+          "name": "one Undo takes the copy away and puts the whole saved design back byte for byte, apart from the revision counters",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "the Copy as select shows all its option texts at this window size: none is wider than the select's text area",
+          "ok": true,
+          "detail": {
+            "room": 120,
+            "options": [
+              {
+                "text": "A row of copies",
+                "width": 75
+              },
+              {
+                "text": "A rectangular array",
+                "width": 94
+              },
+              {
+                "text": "Round the point above",
+                "width": 111
+              },
+              {
+                "text": "To another level",
+                "width": 79
+              }
+            ]
+          }
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-11-05T18:47:05.349Z"
+}
