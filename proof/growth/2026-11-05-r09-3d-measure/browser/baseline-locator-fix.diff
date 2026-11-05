@@ -1,0 +1,4 @@
+123c123
+<     const authored = { heightMm: Number(await page.getByLabel("Wall height mm", { exact: true }).inputValue()), lengthMm: Number(await page.getByLabel("Wall length mm", { exact: true }).inputValue()) };
+---
+>     const authored = { heightMm: Number(await page.getByLabel("Wall height mm", { exact: true }).inputValue()), lengthMm: Number(await page.getByLabel("Wall length mm", { exact: true }).first().inputValue()) };

@@ -1,0 +1,56 @@
+FAIL R-09 format: lengths are written in metres to 0.1 mm, and never as a negative zero (1.0358ms)
+ok R-09 format: the stated accuracy is the bound plus half the display step, rounded up (0.2975ms)
+FAIL R-09 format: the figure a person reads is within the stated accuracy of the design, for any two points (10.2284ms)
+i tests 3
+i suites 0
+i pass 1
+i fail 2
+i cancelled 0
+i skipped 0
+i todo 0
+i duration_ms 428.077
+
+FAIL failing tests:
+
+test at src\studio\designMeasureFormat.test.ts:11:1
+FAIL R-09 format: lengths are written in metres to 0.1 mm, and never as a negative zero (1.0358ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '8.786 m'
+  - '8.7864 m'
+          ^
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-1/src/studio/designMeasureFormat.test.ts:13:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '8.786 m',
+    expected: '8.7864 m',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\designMeasureFormat.test.ts:36:1
+FAIL R-09 format: the figure a person reads is within the stated accuracy of the design, for any two points (10.2284ms)
+  AssertionError [ERR_ASSERTION]: no distance read at 0.1 mm is further from the design than the stated accuracy (worst 2.501 of it)
+  
+  2195 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-1/src/studio/designMeasureFormat.test.ts:56:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2195,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
