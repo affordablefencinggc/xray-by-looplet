@@ -1,0 +1,462 @@
+{
+  "content": {
+    "format": "xray.hvac-draft-package/v1",
+    "projectId": "job-68b437ef-3fd6-4ed4-a86b-15690037c367",
+    "sourceBinding": null,
+    "network": {
+      "reference": "SAMPLE - replace with your drawing reference",
+      "evidence": "sample",
+      "occupancy": "residential",
+      "nodes": [
+        {
+          "id": "AHU-1",
+          "zone": "Plant",
+          "kind": "equipment",
+          "x": 0,
+          "y": 2.8,
+          "z": 0,
+          "designAirflowLs": 900,
+          "measuredLs": 900,
+          "equipmentTag": "AHU-1",
+          "installedRevision": "B",
+          "testedRevision": "A",
+          "testedAt": "2026-10-20",
+          "testReference": "QA synthetic balancing sheet 3"
+        },
+        {
+          "id": "J-1",
+          "zone": "East",
+          "kind": "junction",
+          "x": 4,
+          "y": 2.8,
+          "z": 0,
+          "designAirflowLs": null,
+          "equipmentTag": ""
+        },
+        {
+          "id": "GR-1",
+          "zone": "West",
+          "kind": "diffuser",
+          "x": 4,
+          "y": 2.8,
+          "z": 3,
+          "designAirflowLs": 450,
+          "measuredLs": 440,
+          "equipmentTag": "GR-1",
+          "installedRevision": "C",
+          "testedRevision": "C",
+          "testedAt": "2026-10-21",
+          "testReference": "QA synthetic balancing sheet 4"
+        },
+        {
+          "id": "node-3890255a",
+          "zone": "Unassigned",
+          "kind": "diffuser",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "designAirflowLs": 200,
+          "measuredLs": 150,
+          "equipmentTag": "",
+          "installedRevision": "D",
+          "testedAt": "2026-10-22",
+          "testReference": "QA synthetic balancing sheet 5"
+        }
+      ],
+      "edges": [
+        {
+          "id": "S-1",
+          "from": "AHU-1",
+          "to": "J-1",
+          "shape": "rectangular",
+          "widthM": 0.4,
+          "heightM": 0.3,
+          "insulationM": 0.025,
+          "availablePlenumM": 0.32,
+          "airflowLs": 900,
+          "pressureAllowancePaPerM": null
+        },
+        {
+          "id": "S-2",
+          "from": "J-1",
+          "to": "GR-1",
+          "shape": "rectangular",
+          "widthM": 0.2,
+          "heightM": 0.2,
+          "insulationM": 0.025,
+          "availablePlenumM": 0.4,
+          "airflowLs": 450,
+          "pressureAllowancePaPerM": 1.2
+        }
+      ],
+      "beams": [
+        {
+          "id": "B-1",
+          "min": [
+            1.5,
+            2.65,
+            -0.5
+          ],
+          "max": [
+            2,
+            3.1,
+            0.5
+          ]
+        }
+      ]
+    },
+    "schedules": {
+      "status": "draft-unverified",
+      "estimateLabel": "Estimate — not engineering sign-off",
+      "verifiedQuoteEligible": false,
+      "network": {
+        "reference": "SAMPLE - replace with your drawing reference",
+        "evidence": "sample",
+        "occupancy": "residential",
+        "nodes": [
+          {
+            "id": "AHU-1",
+            "zone": "Plant",
+            "kind": "equipment",
+            "x": 0,
+            "y": 2.8,
+            "z": 0,
+            "designAirflowLs": 900,
+            "measuredLs": 900,
+            "equipmentTag": "AHU-1",
+            "installedRevision": "B",
+            "testedRevision": "A",
+            "testedAt": "2026-10-20",
+            "testReference": "QA synthetic balancing sheet 3"
+          },
+          {
+            "id": "J-1",
+            "zone": "East",
+            "kind": "junction",
+            "x": 4,
+            "y": 2.8,
+            "z": 0,
+            "designAirflowLs": null,
+            "equipmentTag": ""
+          },
+          {
+            "id": "GR-1",
+            "zone": "West",
+            "kind": "diffuser",
+            "x": 4,
+            "y": 2.8,
+            "z": 3,
+            "designAirflowLs": 450,
+            "measuredLs": 440,
+            "equipmentTag": "GR-1",
+            "installedRevision": "C",
+            "testedRevision": "C",
+            "testedAt": "2026-10-21",
+            "testReference": "QA synthetic balancing sheet 4"
+          },
+          {
+            "id": "node-3890255a",
+            "zone": "Unassigned",
+            "kind": "diffuser",
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "designAirflowLs": 200,
+            "measuredLs": 150,
+            "equipmentTag": "",
+            "installedRevision": "D",
+            "testedAt": "2026-10-22",
+            "testReference": "QA synthetic balancing sheet 5"
+          }
+        ],
+        "edges": [
+          {
+            "id": "S-1",
+            "from": "AHU-1",
+            "to": "J-1",
+            "shape": "rectangular",
+            "widthM": 0.4,
+            "heightM": 0.3,
+            "insulationM": 0.025,
+            "availablePlenumM": 0.32,
+            "airflowLs": 900,
+            "pressureAllowancePaPerM": null
+          },
+          {
+            "id": "S-2",
+            "from": "J-1",
+            "to": "GR-1",
+            "shape": "rectangular",
+            "widthM": 0.2,
+            "heightM": 0.2,
+            "insulationM": 0.025,
+            "availablePlenumM": 0.4,
+            "airflowLs": 450,
+            "pressureAllowancePaPerM": 1.2
+          }
+        ],
+        "beams": [
+          {
+            "id": "B-1",
+            "min": [
+              1.5,
+              2.65,
+              -0.5
+            ],
+            "max": [
+              2,
+              3.1,
+              0.5
+            ]
+          }
+        ]
+      },
+      "runs": [
+        {
+          "id": "S-1",
+          "from": "AHU-1",
+          "to": "J-1",
+          "shape": "rectangular",
+          "widthM": 0.4,
+          "heightM": 0.3,
+          "insulationM": 0.025,
+          "availablePlenumM": 0.32,
+          "airflowLs": 900,
+          "pressureAllowancePaPerM": null,
+          "lengthM": 4,
+          "areaM2": 0.12,
+          "outerHeightM": 0.35,
+          "start": [
+            0,
+            2.8,
+            0
+          ],
+          "end": [
+            4,
+            2.8,
+            0
+          ],
+          "straightLengthM": 4
+        },
+        {
+          "id": "S-2",
+          "from": "J-1",
+          "to": "GR-1",
+          "shape": "rectangular",
+          "widthM": 0.2,
+          "heightM": 0.2,
+          "insulationM": 0.025,
+          "availablePlenumM": 0.4,
+          "airflowLs": 450,
+          "pressureAllowancePaPerM": 1.2,
+          "lengthM": 3,
+          "areaM2": 0.04000000000000001,
+          "outerHeightM": 0.25,
+          "start": [
+            4,
+            2.8,
+            0
+          ],
+          "end": [
+            4,
+            2.8,
+            3
+          ],
+          "straightLengthM": 3
+        }
+      ],
+      "fittings": [],
+      "maintenance": {
+        "zones": [],
+        "undeclaredEquipment": [
+          "AHU-1"
+        ]
+      },
+      "issues": [
+        {
+          "code": "beam",
+          "target": "S-1",
+          "message": "Insulated rectangular envelope intersects beam B-1 (including touching faces). Review declared geometry."
+        },
+        {
+          "code": "plenum",
+          "target": "S-1",
+          "message": "Insulated run height exceeds the entered ceiling void."
+        },
+        {
+          "code": "transition",
+          "target": "J-1",
+          "message": "Different duct dimensions meet without an explicit reducer."
+        },
+        {
+          "code": "disconnected",
+          "target": "node-3890255a",
+          "message": "Node has no connection to matching air equipment or a pump."
+        }
+      ],
+      "limitMs": 6,
+      "pressureLoss": {
+        "estimateLabel": "Estimate — not engineering sign-off",
+        "method": "declared-darcy-and-k-v1",
+        "straight": [
+          {
+            "id": "S-1",
+            "service": "duct",
+            "straightLengthM": 4,
+            "hydraulicDiameterM": 0.34285714285714286,
+            "velocityMs": 7.500000000000001,
+            "densityKgM3": null,
+            "darcyFrictionFactor": null,
+            "reference": "",
+            "lossPa": null,
+            "reasons": [
+              "Run geometry or fluid connection needs review",
+              "Fluid density missing",
+              "Darcy friction factor missing",
+              "Pressure input source reference missing"
+            ]
+          },
+          {
+            "id": "S-2",
+            "service": "duct",
+            "straightLengthM": 3,
+            "hydraulicDiameterM": 0.20000000000000004,
+            "velocityMs": 11.249999999999998,
+            "densityKgM3": null,
+            "darcyFrictionFactor": null,
+            "reference": "",
+            "lossPa": null,
+            "reasons": [
+              "Run geometry or fluid connection needs review",
+              "Fluid density missing",
+              "Darcy friction factor missing",
+              "Pressure input source reference missing"
+            ]
+          }
+        ],
+        "fittings": [
+          {
+            "nodeId": "J-1",
+            "kind": "junction",
+            "inletEdgeId": "",
+            "outletEdgeId": "",
+            "velocityEdgeId": "",
+            "coefficientK": null,
+            "reference": "",
+            "velocityMs": null,
+            "densityKgM3": null,
+            "lossPa": null,
+            "reasons": [
+              "Select an incoming and outgoing run and a velocity basis on that path",
+              "Reference flow or inside diameter missing",
+              "Referenced fluid density and source required",
+              "Fitting loss coefficient K missing",
+              "Fitting coefficient source reference missing"
+            ]
+          }
+        ],
+        "designChecks": [],
+        "designCheckIssues": [],
+        "limits": "Per-run and per-path estimates only. No sum across branches, network balancing, fan/pump selection, static-pressure regain or compressible-flow assessment. Entered Pa/m allowances remain separate."
+      },
+      "airflow": [
+        {
+          "id": "S-1",
+          "velocityMs": 7.500000000000001,
+          "velocityStatus": "review-noise",
+          "pressureAllowancePa": null
+        },
+        {
+          "id": "S-2",
+          "velocityMs": 11.249999999999998,
+          "velocityStatus": "review-noise",
+          "pressureAllowancePa": 3.5999999999999996
+        }
+      ],
+      "pipeFlow": [],
+      "commissioning": [
+        {
+          "id": "AHU-1",
+          "zone": "Plant",
+          "kind": "equipment",
+          "tag": "AHU-1",
+          "service": "duct",
+          "designLs": 900,
+          "minimumLs": 810,
+          "maximumLs": 990.0000000000001,
+          "measuredLs": 900,
+          "status": "tested-other-revision",
+          "installedRevision": "B",
+          "testedRevision": "A",
+          "testedAt": "2026-10-20",
+          "testReference": "QA synthetic balancing sheet 3",
+          "revisionLink": "other-revision"
+        },
+        {
+          "id": "GR-1",
+          "zone": "West",
+          "kind": "diffuser",
+          "tag": "GR-1",
+          "service": "duct",
+          "designLs": 450,
+          "minimumLs": 405,
+          "maximumLs": 495.00000000000006,
+          "measuredLs": 440,
+          "status": "within-tolerance",
+          "installedRevision": "C",
+          "testedRevision": "C",
+          "testedAt": "2026-10-21",
+          "testReference": "QA synthetic balancing sheet 4",
+          "revisionLink": "linked"
+        },
+        {
+          "id": "node-3890255a",
+          "zone": "Unassigned",
+          "kind": "diffuser",
+          "tag": "",
+          "service": "duct",
+          "designLs": 200,
+          "minimumLs": 180,
+          "maximumLs": 220.00000000000003,
+          "measuredLs": 150,
+          "status": "outside-tolerance",
+          "installedRevision": "D",
+          "testedRevision": null,
+          "testedAt": "2026-10-22",
+          "testReference": "QA synthetic balancing sheet 5",
+          "revisionLink": "not-stated"
+        }
+      ],
+      "commissioningIssues": [
+        {
+          "code": "tested-other-revision",
+          "target": "AHU-1",
+          "message": "Measured on revision A but revision B is installed; retest the installed equipment."
+        }
+      ],
+      "selections": [
+        {
+          "id": "AHU-1",
+          "tag": "AHU-1",
+          "unit": null,
+          "reference": null,
+          "parameters": [],
+          "status": "no-selection"
+        }
+      ],
+      "selectionIssues": []
+    }
+  },
+  "delivery": {
+    "format": "xray.delivery-record/v1",
+    "id": "hvac-37212a331b6d997b",
+    "kind": "hvac-commissioning",
+    "projectId": "job-68b437ef-3fd6-4ed4-a86b-15690037c367",
+    "state": "draft-export",
+    "revision": 1,
+    "createdAt": "2026-11-04T22:40:17.607Z",
+    "sourceBinding": null,
+    "contentSha256": "37212a331b6d997ba0a712355c9ea5c94ef52d7abcd064e079398060adcc0050",
+    "status": "active"
+  }
+}

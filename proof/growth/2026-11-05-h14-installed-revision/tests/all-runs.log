@@ -1,0 +1,23 @@
+=== green
+exit 0
+=== ignore-revision
+exit 0
+RED-AS-EXPECTED [["desktop-1280x800",true,["correct-installed-status-changes","csv-result-column","other-revision-low-not-judged","other-revision-not-judged","pdf-result","reload-status"]],["tablet-834x1112",true,["correct-installed-status-changes","csv-result-column","other-revision-low-not-judged","other-revision-not-judged","pdf-result","reload-status"]]] [true,true,"","",true]
+src diff: []
+=== unstated-is-match
+exit 0
+RED-AS-EXPECTED [["desktop-1280x800",true,["csv-unstated-row","pdf-unstated-row","reload-unstated-link","unstated-installed-link","unstated-tested-link"]],["tablet-834x1112",true,["csv-unstated-row","pdf-unstated-row","reload-unstated-link","unstated-installed-link","unstated-tested-link"]]] [true,true,"","",true]
+src diff: []
+=== csv-drops-revision
+exit 0
+RED-AS-EXPECTED [["desktop-1280x800",true,["csv-revision-columns","csv-revision-fields","csv-unstated-row"]],["tablet-834x1112",true,["csv-revision-columns","csv-revision-fields","csv-unstated-row"]]] [true,true,"","",true]
+src diff: []
+=== no-issue
+exit 0
+RED-AS-EXPECTED [["desktop-1280x800",true,["correct-installed-issue-clears","csv-issue-row","other-revision-issue"]],["tablet-834x1112",true,["correct-installed-issue-clears","csv-issue-row","other-revision-issue"]]] [true,true,"","",true]
+src diff: []
+=== pdf-drops-revision
+exit 0
+RED-AS-EXPECTED [["desktop-1280x800",true,["pdf-revision-fields","pdf-unstated-row"]],["tablet-834x1112",true,["pdf-revision-fields","pdf-unstated-row"]]] [true,true,"","",true]
+src diff: []
+ALLDONE
