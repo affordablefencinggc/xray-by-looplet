@@ -1,3 +1,5 @@
+import { rememberStoredBytes, throwIfChangedInAnotherWindow } from "./lastSeenStoredBytes.ts";
+
 /**
  * v1 was a device-wide record. It is deliberately retained as an inert legacy
  * backup, but the live viewer never reads from or writes to it. A project must
@@ -166,7 +168,10 @@ export function nextPreset(current: string): BuildingAppearance {
   const i = VISUAL_PRESETS.findIndex((p) => p.id === current);
   return presetAppearance(VISUAL_PRESETS[(i + 1) % VISUAL_PRESETS.length].id);
 }
-type AppearanceStorage = Pick<Storage, "setItem">;
+type AppearanceStorage = Pick<Storage, "setItem"> & Partial<Pick<Storage, "getItem">>;
+/** B-12: said when a save finds that another window changed the record after this window read it. */
+export const APPEARANCE_CHANGED_ELSEWHERE =
+  "Visual settings changed in another window, so this change was not saved and the newer copy was kept. Reload to use the newer copy.";
 type StoredProjectAppearance = {
   schema: typeof PROJECT_APPEARANCE_SCHEMA;
   projectId: string;
@@ -199,6 +204,7 @@ export function loadAppearance(
 ): BuildingAppearance {
   try {
     const raw = storage.getItem(projectAppearanceKey(projectId));
+    rememberStoredBytes(storage, projectAppearanceKey(projectId), raw);
     return raw ? parseStoredProjectAppearance(JSON.parse(raw), projectId) : { ...DEFAULT_APPEARANCE };
   } catch {
     return { ...DEFAULT_APPEARANCE };
@@ -213,5 +219,9 @@ export function saveAppearance(storage: AppearanceStorage, projectId: string, va
     projectId,
     appearance,
   };
-  storage.setItem(projectAppearanceKey(projectId), JSON.stringify(record));
+  const key = projectAppearanceKey(projectId);
+  throwIfChangedInAnotherWindow(storage, key, APPEARANCE_CHANGED_ELSEWHERE);
+  const serialized = JSON.stringify(record);
+  storage.setItem(key, serialized);
+  rememberStoredBytes(storage, key, serialized);
 }

@@ -1,18 +1,22 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
-  addModelIssueComment, createModelIssue, filterModelIssues, modelIssueArchive, modelIssuesCsv,
-  readModelIssues, savedViewForIssue, updateModelIssue, writeModelIssues,
+  createModelIssue, filterModelIssues, modelIssueArchive, modelIssuesCsv,
+  readModelIssues, savedViewForIssue,
   type ModelIssue, type ModelIssueStatus,
 } from "./modelIssues.ts";
 import { latestModelView, requestViewRestore, subscribeModelViews } from "./modelViewSnapshot.ts";
 import {
-  createModelRevision, diffModelRevisions, readModelRevisions, writeModelRevisions,
+  createModelRevision, diffModelRevisions, readModelRevisions,
   type ModelComparisonObjectInput, type ModelRevision, type ModelRevisionDiff,
 } from "./modelComparison.ts";
 import {
-  addPresentationComment, createModelPresentation, readModelPresentation, recordPresentationDecision, writeModelPresentation,
+  addPresentationComment, createModelPresentation, readModelPresentation, recordPresentationDecision,
   type ModelPresentation,
 } from "./modelPresentation.ts";
+import {
+  ISSUES_KEPT_OTHERS, PRESENTATION_NEWER_COPY, REVISIONS_KEPT_OTHERS,
+  addModelRevision, applyModelIssueChange, saveModelPresentationChecked, type ModelIssueChange,
+} from "./modelReviewConcurrency.ts";
 
 export type ModelReviewIdentity = Readonly<{
   projectId: string; documentId: string; sourceSha256: string; sceneId: string; sceneSha256: string;
@@ -50,6 +54,8 @@ export function ModelReviewControls({ projectId, identity, objectIds, modelObjec
   }, [identity, liveView]);
   const [issues, setIssues] = useState<ModelIssue[]>([]);
   const [storageProblem, setStorageProblem] = useState<string | null>(null);
+  const [issuesNote, setIssuesNote] = useState<string | null>(null);
+  const [revisionsNote, setRevisionsNote] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
   const [dueDate, setDueDate] = useState("");
@@ -101,12 +107,11 @@ export function ModelReviewControls({ projectId, identity, objectIds, modelObjec
   } : null;
   const canCreate = Boolean(currentView && sameModel(identity, activeIdentity) && !storageProblem);
 
-  function save(next: ModelIssue[]) {
-    if (!writeModelIssues(deviceStorage(), projectId, next)) {
-      setStorageProblem("This browser could not save the issue. Existing issue data is unchanged.");
-      return false;
-    }
-    setIssues(next); setStorageProblem(null); return true;
+  // B-12: a change is applied to the list as it is stored now, so another window's saved work is kept, not replaced.
+  function applyIssueChange(change: ModelIssueChange) {
+    const result = applyModelIssueChange(deviceStorage(), projectId, issues, change);
+    if (!result.saved) { setStorageProblem(result.message); return false; }
+    setIssues(result.issues); setStorageProblem(null); setIssuesNote(result.keptOthers ? ISSUES_KEPT_OTHERS : null); return true;
   }
   function submitIssue(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -118,18 +123,18 @@ export function ModelReviewControls({ projectId, identity, objectIds, modelObjec
     try {
       const issue = createModelIssue({ projectId, title, author, dueDate: dueDate || null, references: refs, modelView: currentView },
         { id: crypto.randomUUID(), now: new Date().toISOString() });
-      if (save([issue, ...issues])) { setTitle(""); setDueDate(""); setStorageProblem(null); }
+      if (applyIssueChange({ kind: "create", issue })) { setTitle(""); setDueDate(""); setStorageProblem(null); }
     } catch (error) { setStorageProblem(error instanceof Error ? error.message : "The issue could not be saved."); }
   }
   function addComment(issue: ModelIssue) {
     const draft = commentDrafts[issue.id] ?? { author: "", text: "" };
     try {
-      const next = addModelIssueComment(issues, issue.id, draft, { id: crypto.randomUUID(), now: new Date().toISOString() });
-      if (save(next)) setCommentDrafts(value => ({ ...value, [issue.id]: { ...draft, text: "" } }));
+      if (applyIssueChange({ kind: "comment", issueId: issue.id, comment: draft, id: crypto.randomUUID(), now: new Date().toISOString() }))
+        setCommentDrafts(value => ({ ...value, [issue.id]: { ...draft, text: "" } }));
     } catch (error) { setStorageProblem(error instanceof Error ? error.message : "The comment could not be saved."); }
   }
   function changeIssue(issue: ModelIssue, change: { status?: ModelIssueStatus; dueDate?: string | null }) {
-    try { save(updateModelIssue(issues, issue.id, change, new Date().toISOString())); }
+    try { applyIssueChange({ kind: "update", issueId: issue.id, change, now: new Date().toISOString() }); }
     catch (error) { setStorageProblem(error instanceof Error ? error.message : "The issue could not be updated."); }
   }
   function openView(issue: ModelIssue) {
@@ -141,9 +146,10 @@ export function ModelReviewControls({ projectId, identity, objectIds, modelObjec
     try {
       const revision = createModelRevision({ identity, label: revisionLabel.trim() || `Revision ${revisions.length + 1}`, objects: modelObjects },
         { id: crypto.randomUUID(), now: new Date().toISOString() });
-      const next = [revision, ...revisions.filter(item => item.id !== revision.id)].slice(0, 20);
-      if (!writeModelRevisions(deviceStorage(), projectId, identity.sceneId, next)) throw Error("This browser could not save the model revision.");
-      setRevisions(next); setBaselineRevisionId(current => current || revision.id); setRevisionLabel(""); setRevisionError(null); setRevisionDiff(null);
+      const saved = addModelRevision(deviceStorage(), projectId, identity.sceneId, revisions, revision);
+      if (!saved.saved) throw Error(saved.message);
+      setRevisions(saved.revisions); setBaselineRevisionId(current => current || revision.id); setRevisionLabel(""); setRevisionError(null); setRevisionDiff(null);
+      setRevisionsNote(saved.keptOthers ? REVISIONS_KEPT_OTHERS : null);
     } catch (error) { setRevisionError(error instanceof Error ? error.message : "The model revision could not be saved."); }
   }
   function compareWithCurrent() {
@@ -156,9 +162,12 @@ export function ModelReviewControls({ projectId, identity, objectIds, modelObjec
       setRevisionDiff({ baselineId: baseline.id, diff: diffModelRevisions(baseline, current) }); setRevisionError(null);
     } catch (error) { setRevisionError(error instanceof Error ? error.message : "These revisions could not be compared."); setRevisionDiff(null); }
   }
+  // B-12: saved only when the stored record is the one this change was built on; otherwise the newer record is kept and shown.
   function savePresentation(next: ModelPresentation) {
-    if (!writeModelPresentation(deviceStorage(), next)) { setPresentationError("This browser could not save the presentation record."); return false; }
-    setPresentation(next); setPresentationError(null); return true;
+    const result = saveModelPresentationChecked(deviceStorage(), next, presentation);
+    if (result.saved) { setPresentation(next); setPresentationError(null); return true; }
+    if (result.current) { setPresentation(result.current); setPresentationError(PRESENTATION_NEWER_COPY); return false; }
+    setPresentationError("This browser could not save the presentation record."); return false;
   }
   function startPresentation() {
     if (!identity || !currentView) { setPresentationError("Wait for the current model camera and revision to load before starting a presentation."); return; }
@@ -194,6 +203,7 @@ export function ModelReviewControls({ projectId, identity, objectIds, modelObjec
           <button className="pill self-end" type="button" disabled={!identity || !baselineRevisionId} onClick={compareWithCurrent} data-testid="model-revision-compare">Compare with current</button>
         </div>}
         {revisionError && <p role="alert" data-testid="model-revision-error">{revisionError}</p>}
+        {revisionsNote && <p role="status" data-testid="model-revision-kept-others">{revisionsNote}</p>}
         {revisionDiff && (() => {
           const baseline = revisions.find(revision => revision.id === revisionDiff.baselineId);
           return <div className="grid gap-2 rounded border border-line p-2" data-testid="model-revision-diff" data-added-count={revisionDiff.diff.added.length} data-removed-count={revisionDiff.diff.removed.length} data-changed-count={revisionDiff.diff.changed.length}>
@@ -271,6 +281,7 @@ export function ModelReviewControls({ projectId, identity, objectIds, modelObjec
           <button className="pill" type="button" disabled={!issues.length} onClick={() => downloadText(`${filename}.csv`, modelIssuesCsv(issues), "text/csv;charset=utf-8")}>Export CSV</button>
         </div>
         {storageProblem && <p role="alert" data-testid="model-issue-error" className="text-sm">{storageProblem}</p>}
+        {issuesNote && <p role="status" data-testid="model-issue-kept-others" className="text-sm">{issuesNote}</p>}
         <ol className="grid gap-2" aria-label="3D model issues">
           {visibleIssues.map(issue => {
             const view = savedViewForIssue(issue);
