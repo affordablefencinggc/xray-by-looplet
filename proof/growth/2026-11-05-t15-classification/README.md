@@ -125,6 +125,7 @@ None. No file a ticked row lists was edited; this delivery adds files only under
 - **The refusal names the items instead of giving a bare count.** A count is implied (one name, or "A and B", or a list of ten), and g1's cross-check compares names and singular or plural against the stored items. A node with children that is also greyed for that reason (C in capture 03) shows its reason only as a tooltip, not as a sentence; that is the worksheet's older rule and is not part of this row.
 - **Synthetic fixtures only; headless Chromium; development server.** No production, native or hardware claim. Jev review is pending.
 - The extra runs, the setup and the exports are a synthetic job (SC10), no customer data.
+- The SHA-256 values in the evidence JSON (`exports` per run) are of the bytes the browser downloaded. The CSV copies under `exports-*` went through git, which may turn their CRLF line endings into LF on some checkouts (git warned at commit), so hash a copy only after allowing for that; the XLSX files are binary and unaffected.
 
 ## Observations (not fixed)
 
