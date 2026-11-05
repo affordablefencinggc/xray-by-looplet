@@ -1,0 +1,32 @@
+{
+  "schema": "xray.r03-clip-shadows-experiment/v1",
+  "note": "throwaway; the source line is restored and `git diff -- src` is empty afterwards",
+  "readings": [
+    {
+      "label": "as-is",
+      "ghostSamples": 2276,
+      "ghostMeanLuminance": 209.6,
+      "litGroundMeanLuminance": 228.5,
+      "errors": [],
+      "capture": "runs-experiment/A4-as-is-desktop-1280x800.png"
+    },
+    {
+      "label": "clipShadows-true",
+      "ghostSamples": 2276,
+      "ghostMeanLuminance": 228,
+      "litGroundMeanLuminance": 228.5,
+      "errors": [],
+      "capture": "runs-experiment/A4-clipShadows-true-desktop-1280x800.png"
+    }
+  ],
+  "edit": {
+    "file": "src/studio/architect/Architect3D.tsx",
+    "says": "the clipped solids stop casting shadow where they are clipped (clipShadows = true)",
+    "sha256Before": "9ce2d9995954855c5713f323038f6454d292236568ae99287a4658697f5be8e1",
+    "sha256Edited": "25d23cf6704932eea00095a72517c23ade5ce3be876cc900b8a52b862169604e"
+  },
+  "restored": {
+    "hashAfter": "9ce2d9995954855c5713f323038f6454d292236568ae99287a4658697f5be8e1",
+    "srcDiffEmpty": true
+  }
+}

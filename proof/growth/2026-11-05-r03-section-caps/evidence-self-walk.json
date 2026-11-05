@@ -1,0 +1,123 @@
+{
+  "schema": "xray.r03-self-walk/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "mode": "self-walk",
+  "startedAt": "2026-11-04T22:58:39.699Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "design": {
+      "path": "proof/growth/2026-11-05-r03-section-caps/fixture/r03-section-design.json",
+      "sha256": "e99056ba4d00ee3ef9b083ca2cbd67d9de9816b8af28e59d7baa1d7e8321c00e"
+    }
+  },
+  "source": {
+    "commit": "509caae6f6d1b775b28c5495512d56ca9d22d453",
+    "subject": "docs(countdown): refresh after wave 65 (91 verified) # checkpoint: wave65-countdown",
+    "changes": ""
+  },
+  "runs": [],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "id": "empty-design-cut-is-harmless",
+      "pass": true,
+      "detail": "empty design, box and plane switched on: 0 objects, 0 cap surfaces, 0 page errors"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "duplicate-cut-changes-nothing",
+      "pass": true,
+      "detail": "the same plane typed again and its checkbox ticked again: 9 then 9 cap surfaces, canvas hash 670285219 then 670285219"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "huge-plane-above-keeps-everything",
+      "pass": true,
+      "detail": "plane at 1,000,000,000 m keeping the side below: 6 objects drawn, 45010 wall, 6781 slab, 1543 door pixels against 45010 wall, 6781 slab, 1543 door pixels uncut, 0 cap surfaces, 0 page errors"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "huge-plane-below-removes-everything",
+      "pass": true,
+      "detail": "plane at -1,000,000,000 m keeping the side below: 0 wall, 0 slab, 0 door pixels, 0 cap surfaces, 0 page errors"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "reload-restores-design-and-cut",
+      "pass": true,
+      "detail": "after a page reload: plane on at 1 m, 9 cap surfaces, canvas hash 670285219 against 670285219 before"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": "no page or console errors outside the deliberate 1e13 entry"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "empty-design-cut-is-harmless",
+      "pass": true,
+      "detail": "empty design, box and plane switched on: 0 objects, 0 cap surfaces, 0 page errors"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "duplicate-cut-changes-nothing",
+      "pass": true,
+      "detail": "the same plane typed again and its checkbox ticked again: 9 then 9 cap surfaces, canvas hash 408015815 then 408015815"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "huge-plane-above-keeps-everything",
+      "pass": true,
+      "detail": "plane at 1,000,000,000 m keeping the side below: 6 objects drawn, 28707 wall, 4288 slab, 987 door pixels against 28707 wall, 4288 slab, 987 door pixels uncut, 0 cap surfaces, 0 page errors"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "huge-plane-below-removes-everything",
+      "pass": true,
+      "detail": "plane at -1,000,000,000 m keeping the side below: 0 wall, 0 slab, 0 door pixels, 0 cap surfaces, 0 page errors"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "reload-restores-design-and-cut",
+      "pass": true,
+      "detail": "after a page reload: plane on at 1 m, 9 cap surfaces, canvas hash 408015815 against 408015815 before"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": "no page or console errors outside the deliberate 1e13 entry"
+    }
+  ],
+  "result": "PASS",
+  "observations": [
+    {
+      "viewport": "desktop-1280x800",
+      "id": "plane-position-beyond-1e12",
+      "typed": "10000000000000",
+      "fieldShows": "-1000000000",
+      "pageErrors": [
+        "pageerror: Invalid model section plane"
+      ],
+      "canvasAfter": "0 wall, 0 slab, 0 door pixels",
+      "says": "a plane position past the model-section limit of 1e12 is typed into the Section plane position field"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "plane-position-beyond-1e12",
+      "typed": "10000000000000",
+      "fieldShows": "-1000000000",
+      "pageErrors": [
+        "pageerror: Invalid model section plane"
+      ],
+      "canvasAfter": "0 wall, 0 slab, 0 door pixels",
+      "says": "a plane position past the model-section limit of 1e12 is typed into the Section plane position field"
+    }
+  ],
+  "finishedAt": "2026-11-04T22:59:32.917Z"
+}
