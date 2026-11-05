@@ -1,6 +1,6 @@
 /* The whole viewer scrolls, so the full 3D canvas can always be brought above the footer bars; before, only the model panel scrolled, by a few pixels. */
 .live-wireframe { display: flex; flex-direction: column; height: 100%; min-height: 0; overflow-y: auto; background: var(--color-paper); color: var(--color-ink); }
-.live-wireframe-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; }
+.live-wireframe-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 20px; }
 .live-wireframe-heading strong { font-size: 18px; }
 .live-wireframe-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .live-wireframe-controls select { color: var(--color-ink); background: var(--color-card); padding: 8px; border: 1px solid var(--color-line); }
@@ -20,6 +20,9 @@
 .live-wireframe-loading-mark { position: absolute; top: 16px; right: 16px; }
 /* The viewer's title line (part counts and kinds) may shrink, so the view buttons stay on its row. Wrapped under it they cost the model a second row of the first screen (measured: 47 to 61 percent of the canvas showing at 1280x800 with it, see proof/growth/2026-11-05-viewer-waiting-first-screen). */
 @media (min-width: 640px) { .live-wireframe-model > section > header > div:first-child { flex: 1 1 12rem; } }
+/* With wall framing on (the default since 28 Oct) the viewer header carries a colour-key row, and a plan that also offers a prepared reconstruction adds a row above it: Ruffles showed 57 percent of the canvas at 1280x800 against the 60 percent target of 27 Oct. Four pixels less padding on each side of the header and of the project heading, and no gap above the key, give the model about 24 px back. */
+.live-wireframe-model > section > header { padding-top: 6px; padding-bottom: 6px; row-gap: 4px; }
+.live-wireframe-model > section > header [data-testid="framing-role-legend"] { padding-top: 0; }
 .live-wireframe-empty h2 { margin: 8px 0; font-size: 20px; }
 .live-wireframe-empty p:last-child { max-width: 620px; color: var(--color-muted); }
 @media (max-width: 900px) { .live-wireframe-panes[data-compare="true"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(240px, 1fr)); overflow: auto; } }

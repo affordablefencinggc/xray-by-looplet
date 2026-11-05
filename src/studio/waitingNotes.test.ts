@@ -77,5 +77,9 @@ test("the two closed rows (parts, section box) sit under the 3D canvas and above
   const source = read("./SourceModelViewer.tsx");
   const canvas = source.indexOf("ref={hostRef}"), parts = source.indexOf("<ModelVisibilityControls"), section = source.indexOf("<ModelSectionControls"), footer = source.indexOf('<footer className="grid gap-2 border-t');
   assert.ok(canvas > 0 && parts > canvas && section > parts && footer > section, `canvas ${canvas}, parts row ${parts}, section row ${section}, footer ${footer}: the rows come after the canvas, before the footer`);
-  assert.match(read("./liveWireframe.css"), /@media \(min-width: 640px\) \{ \.live-wireframe-model > section > header > div:first-child \{ flex: 1 1 12rem; \} \}/);
+  const css = read("./liveWireframe.css");
+  assert.match(css, /@media \(min-width: 640px\) \{ \.live-wireframe-model > section > header > div:first-child \{ flex: 1 1 12rem; \} \}/);
+  assert.match(css, /\.live-wireframe-model > section > header \{ padding-top: 6px; padding-bottom: 6px; row-gap: 4px; \}/, "the viewer header is tightened so the model gets its first-screen share back");
+  assert.match(css, /framing-role-legend"\] \{ padding-top: 0; \}/);
+  assert.match(css, /\.live-wireframe-heading \{[^}]*padding: 8px 20px;/);
 });
