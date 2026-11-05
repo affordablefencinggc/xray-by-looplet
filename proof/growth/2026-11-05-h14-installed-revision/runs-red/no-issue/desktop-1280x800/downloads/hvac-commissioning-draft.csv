@@ -1,0 +1,41 @@
+"HVAC draft - unverified; not a commissioning certificate","5b7dc2e15169afa098b6f2950f67283e525b96a66f5c9cde9b767c9f1b820f51"
+"Reference","SAMPLE - replace with your drawing reference"
+"Evidence","sample"
+"Estimate — not engineering sign-off"
+"Node","Zone","Kind","Equipment tag","Service","Design L/s","Minimum L/s (-10%)","Maximum L/s (+10%)","Measured L/s","Status","Installed revision","Tested revision","Tested at","Test reference","Revision link"
+"AHU-1","Plant","equipment","AHU-1","duct","900","810","990.0000000000001","900","tested-other-revision","B","A","2026-10-20","QA synthetic balancing sheet 3","other-revision"
+"GR-1","West","diffuser","GR-1","duct","450","405","495.00000000000006","440","within-tolerance","C","C","2026-10-21","QA synthetic balancing sheet 4","linked"
+"node-e7db5e5b","Unassigned","diffuser","","duct","200","180","220.00000000000003","150","outside-tolerance","D","unknown","2026-10-22","QA synthetic balancing sheet 5","not-stated"
+
+"Maintenance clearance","Equipment","Purpose","Source","Min x y z m","Max x y z m","Status","Entered by"
+"Equipment with no declared maintenance clearance (not checked)","AHU-1"
+
+"Equipment selection","Selected unit","Parameter","Specified","Rated","Margin %","Result","Source"
+"AHU-1","unknown","","unknown","unknown","unknown","no-selection","unknown"
+
+"Run","Velocity m/s","Check","Entered pressure allowance Pa"
+"S-1","7.500000000000001","review-noise","unknown"
+"S-2","11.249999999999998","review-noise","3.5999999999999996"
+
+"Pipe run","Outside diameter m","Inside diameter m","Pipe flow L/s","Velocity m/s","Check","Entered pressure allowance Pa"
+
+"Fitting node","Type","Service","Source reference","Ports","Conservative clearance"
+
+"Straight pressure loss estimate","Service","Trimmed length m","Hydraulic diameter m","Velocity m/s","Fluid density kg/m3","Darcy f","Loss Pa","Source","Unknown reasons"
+"S-1","duct","4","0.34285714285714286","7.500000000000001","unknown","unknown","unknown","","Run geometry or fluid connection needs review; Fluid density missing; Darcy friction factor missing; Pressure input source reference missing"
+"S-2","duct","3","0.20000000000000004","11.249999999999998","unknown","unknown","unknown","","Run geometry or fluid connection needs review; Fluid density missing; Darcy friction factor missing; Pressure input source reference missing"
+
+"Fitting pressure loss estimate","Incoming run","Outgoing run","Velocity basis run","K","Velocity m/s","Fluid density kg/m3","Loss Pa","Source","Unknown reasons"
+"J-1","","","","unknown","unknown","unknown","unknown","","Select an incoming and outgoing run and a velocity basis on that path; Reference flow or inside diameter missing; Referenced fluid density and source required; Fitting loss coefficient K missing; Fitting coefficient source reference missing"
+"Per-run and per-path estimates only. No sum across branches, network balancing, fan/pump selection, static-pressure regain or compressible-flow assessment. Entered Pa/m allowances remain separate."
+
+"Checked calculation","Figure","Computed","Checked","Difference %","Tolerance %","Result","Reference"
+
+"Network issue","Target","Message"
+"beam","S-1","Insulated rectangular envelope intersects beam B-1 (including touching faces). Review declared geometry."
+"plenum","S-1","Insulated run height exceeds the entered ceiling void."
+"transition","J-1","Different duct dimensions meet without an explicit reducer."
+"disconnected","node-e7db5e5b","Node has no connection to matching air equipment or a pump."
+
+"Network inputs (metres; flow L/s)","{""beams"":[{""id"":""B-1"",""max"":[2,3.1,0.5],""min"":[1.5,2.65,-0.5]}],""edges"":[{""airflowLs"":900,""availablePlenumM"":0.32,""from"":""AHU-1"",""heightM"":0.3,""id"":""S-1"",""insulationM"":0.025,""pressureAllowancePaPerM"":null,""shape"":""rectangular"",""to"":""J-1"",""widthM"":0.4},{""airflowLs"":450,""availablePlenumM"":0.4,""from"":""J-1"",""heightM"":0.2,""id"":""S-2"",""insulationM"":0.025,""pressureAllowancePaPerM"":1.2,""shape"":""rectangular"",""to"":""GR-1"",""widthM"":0.2}],""evidence"":""sample"",""nodes"":[{""designAirflowLs"":900,""equipmentTag"":""AHU-1"",""id"":""AHU-1"",""installedRevision"":""B"",""kind"":""equipment"",""measuredLs"":900,""testReference"":""QA synthetic balancing sheet 3"",""testedAt"":""2026-10-20"",""testedRevision"":""A"",""x"":0,""y"":2.8,""z"":0,""zone"":""Plant""},{""designAirflowLs"":null,""equipmentTag"":"""",""id"":""J-1"",""kind"":""junction"",""x"":4,""y"":2.8,""z"":0,""zone"":""East""},{""designAirflowLs"":450,""equipmentTag"":""GR-1"",""id"":""GR-1"",""installedRevision"":""C"",""kind"":""diffuser"",""measuredLs"":440,""testReference"":""QA synthetic balancing sheet 4"",""testedAt"":""2026-10-21"",""testedRevision"":""C"",""x"":4,""y"":2.8,""z"":3,""zone"":""West""},{""designAirflowLs"":200,""equipmentTag"":"""",""id"":""node-e7db5e5b"",""installedRevision"":""D"",""kind"":""diffuser"",""measuredLs"":150,""testReference"":""QA synthetic balancing sheet 5"",""testedAt"":""2026-10-22"",""x"":0,""y"":0,""z"":0,""zone"":""Unassigned""}],""occupancy"":""residential"",""reference"":""SAMPLE - replace with your drawing reference""}"
+"Delivery metadata","{""contentSha256"":""5b7dc2e15169afa098b6f2950f67283e525b96a66f5c9cde9b767c9f1b820f51"",""createdAt"":""2026-11-04T22:37:37.696Z"",""format"":""xray.delivery-record/v1"",""id"":""hvac-5b7dc2e15169afa0"",""kind"":""hvac-commissioning"",""projectId"":""job-43b667f3-fefa-40af-83e5-999b0e60c5e0"",""revision"":1,""sourceBinding"":null,""state"":""draft-export"",""status"":""active""}"

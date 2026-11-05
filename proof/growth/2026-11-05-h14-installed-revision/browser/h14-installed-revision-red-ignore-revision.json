@@ -1,0 +1,2045 @@
+{
+  "schema": "xray.hvac.installed-revision/v1",
+  "baseUrl": "http://127.0.0.1:8125/",
+  "expectRed": "ignore-revision",
+  "startedAt": "2026-11-04T22:31:27.614Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "70305fec5da5f9b5b0b840dcb582011c0b6b127e",
+    "subject": "docs(register): wave 64: Q-05 updated (independent journey 124 per size, thirteen breaks caught, Q-04 regression green), stays partial pending owner question 8 # checkpoint: wave64-r1",
+    "srcChanges": ""
+  },
+  "input": "Playwright locator clicks (trusted mouse events at the control), keyboard fill followed by Tab, mouse-wheel scrolling of the table; headless installed Chrome; fresh on-disk profile per viewport",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "linked-within",
+          "pass": true,
+          "cells": [
+            "AHU-1 AHU-1",
+            "Plant",
+            "duct",
+            "900",
+            "810.00 – 990.00",
+            "900",
+            "within-tolerance",
+            "B",
+            "B",
+            "2026-10-20",
+            "QA synthetic balancing sheet 3",
+            "Tested on the installed revision"
+          ]
+        },
+        {
+          "id": "view-linked-within",
+          "pass": true,
+          "views": 2,
+          "cells": [
+            "within-tolerance",
+            "Tested on the installed revision"
+          ]
+        },
+        {
+          "id": "view-row-identity",
+          "pass": true,
+          "cells": [
+            "AHU-1 AHU-1",
+            "900"
+          ]
+        },
+        {
+          "id": "linked-outside",
+          "pass": true,
+          "cells": [
+            "AHU-1 AHU-1",
+            "Plant",
+            "duct",
+            "900",
+            "810.00 – 990.00",
+            "700",
+            "outside-tolerance",
+            "B",
+            "B",
+            "2026-10-20",
+            "QA synthetic balancing sheet 3",
+            "Tested on the installed revision"
+          ]
+        },
+        {
+          "id": "view-linked-outside",
+          "pass": true,
+          "views": 2,
+          "cells": [
+            "outside-tolerance",
+            "Tested on the installed revision"
+          ]
+        },
+        {
+          "id": "other-revision-not-judged",
+          "pass": false,
+          "error": "900 L/s is inside 810 to 990 but was taken on another revision + actual - expected  + 'within-tolerance'"
+        },
+        {
+          "id": "other-revision-link",
+          "pass": true
+        },
+        {
+          "id": "other-revision-issue",
+          "pass": true,
+          "heading": "Network review · 4 issues",
+          "issues": "S-1: beam — Insulated rectangular envelope intersects beam B-1 (including touching faces). Review declared geometry. S-1: plenum — Insulated run height exceeds the entered ceiling void. J-1: transition — Different duct dimensions meet without an explicit reducer. AHU-1: tested-other-revision — Measured on revision A but revision B is installed; retest the installed equipment."
+        },
+        {
+          "id": "view-other-revision",
+          "pass": true,
+          "views": 2,
+          "cells": [
+            "within-tolerance",
+            "Tested on another revision"
+          ]
+        },
+        {
+          "id": "other-revision-low-not-judged",
+          "pass": false,
+          "error": "700 L/s on another revision must not be called outside-tolerance either + actual - expected  + 'outside-tolerance'"
+        },
+        {
+          "id": "correct-installed-status-changes",
+          "pass": false,
+          "error": "Expected values to be strictly equal: + actual - expected  + 'within-tolerance'"
+        },
+        {
+          "id": "correct-installed-issue-clears",
+          "pass": true,
+          "before": "S-1: beam — Insulated rectangular envelope intersects beam B-1 (including touching faces). Review declared geometry. S-1: plenum — Insulated run height exceeds the entered ceiling void. J-1: transition — Different duct dimensions meet without an explicit reducer. AHU-1: tested-other-revision — Measu",
+          "after": "S-1: beam — Insulated rectangular envelope intersects beam B-1 (including touching faces). Review declared geometry. S-1: plenum — Insulated run height exceeds the entered ceiling void. J-1: transition — Different duct dimensions meet without an explicit reducer."
+        },
+        {
+          "id": "view-corrected",
+          "pass": true,
+          "views": 2,
+          "cells": [
+            "within-tolerance",
+            "Tested on the installed revision"
+          ]
+        },
+        {
+          "id": "unstated-installed-link",
+          "pass": true,
+          "cells": [
+            "AHU-1 AHU-1",
+            "Plant",
+            "duct",
+            "900",
+            "810.00 – 990.00",
+            "900",
+            "within-tolerance",
+            "Not stated",
+            "A",
+            "2026-10-20",
+            "QA synthetic balancing sheet 3",
+            "Revision not stated"
+          ]
+        },
+        {
+          "id": "view-unstated-installed",
+          "pass": true,
+          "views": 2,
+          "cells": [
+            "within-tolerance",
+            "Revision not stated"
+          ]
+        },
+        {
+          "id": "unstated-tested-link",
+          "pass": true,
+          "cells": [
+            "AHU-1 AHU-1",
+            "Plant",
+            "duct",
+            "900",
+            "810.00 – 990.00",
+            "900",
+            "within-tolerance",
+            "B",
+            "Not stated",
+            "2026-10-20",
+            "QA synthetic balancing sheet 3",
+            "Revision not stated"
+          ]
+        },
+        {
+          "id": "view-unstated-tested",
+          "pass": true,
+          "views": 2,
+          "cells": [
+            "within-tolerance",
+            "Revision not stated"
+          ]
+        },
+        {
+          "id": "untested-row",
+          "pass": true,
+          "cells": [
+            "GR-1 GR-1",
+            "West",
+            "duct",
+            "450",
+            "405.00 – 495.00",
+            "Not tested",
+            "not-tested",
+            "Not stated",
+            "Not stated",
+            "Not stated",
+            "Not stated",
+            "Not tested"
+          ]
+        },
+        {
+          "id": "export-state-rows",
+          "pass": true,
+          "rows": [
+            [
+              "AHU-1 AHU-1",
+              "Plant",
+              "duct",
+              "900",
+              "810.00 – 990.00",
+              "900",
+              "within-tolerance",
+              "B",
+              "A",
+              "2026-10-20",
+              "QA synthetic balancing sheet 3",
+              "Tested on another revision"
+            ],
+            [
+              "GR-1 GR-1",
+              "West",
+              "duct",
+              "450",
+              "405.00 – 495.00",
+              "440",
+              "within-tolerance",
+              "C",
+              "C",
+              "2026-10-21",
+              "QA synthetic balancing sheet 4",
+              "Tested on the installed revision"
+            ],
+            [
+              "node-3c909c9d",
+              "Unassigned",
+              "duct",
+              "200",
+              "180.00 – 220.00",
+              "150",
+              "outside-tolerance",
+              "D",
+              "Not stated",
+              "2026-10-22",
+              "QA synthetic balancing sheet 5",
+              "Revision not stated"
+            ]
+          ]
+        },
+        {
+          "id": "csv-minimum-header",
+          "pass": true,
+          "header": [
+            "Node",
+            "Zone",
+            "Kind",
+            "Equipment tag",
+            "Service",
+            "Design L/s",
+            "Minimum L/s (-10%)",
+            "Maximum L/s (+10%)",
+            "Measured L/s",
+            "Status",
+            "Installed revision",
+            "Tested revision",
+            "Tested at",
+            "Test reference",
+            "Revision link"
+          ]
+        },
+        {
+          "id": "csv-revision-columns",
+          "pass": true,
+          "header": [
+            "Node",
+            "Zone",
+            "Kind",
+            "Equipment tag",
+            "Service",
+            "Design L/s",
+            "Minimum L/s (-10%)",
+            "Maximum L/s (+10%)",
+            "Measured L/s",
+            "Status",
+            "Installed revision",
+            "Tested revision",
+            "Tested at",
+            "Test reference",
+            "Revision link"
+          ]
+        },
+        {
+          "id": "csv-revision-fields",
+          "pass": true,
+          "ahu": [
+            "AHU-1",
+            "Plant",
+            "equipment",
+            "AHU-1",
+            "duct",
+            "900",
+            "810",
+            "990.0000000000001",
+            "900",
+            "within-tolerance",
+            "B",
+            "A",
+            "2026-10-20",
+            "QA synthetic balancing sheet 3",
+            "other-revision"
+          ],
+          "gr": [
+            "GR-1",
+            "West",
+            "diffuser",
+            "GR-1",
+            "duct",
+            "450",
+            "405",
+            "495.00000000000006",
+            "440",
+            "within-tolerance",
+            "C",
+            "C",
+            "2026-10-21",
+            "QA synthetic balancing sheet 4",
+            "linked"
+          ]
+        },
+        {
+          "id": "csv-unstated-row",
+          "pass": true,
+          "row": [
+            "node-3c909c9d",
+            "Unassigned",
+            "diffuser",
+            "",
+            "duct",
+            "200",
+            "180",
+            "220.00000000000003",
+            "150",
+            "outside-tolerance",
+            "D",
+            "unknown",
+            "2026-10-22",
+            "QA synthetic balancing sheet 5",
+            "not-stated"
+          ]
+        },
+        {
+          "id": "csv-result-column",
+          "pass": false,
+          "error": "Expected values to be strictly deep-equal: + actual - expected    ["
+        },
+        {
+          "id": "csv-issue-row",
+          "pass": true,
+          "row": [
+            "tested-other-revision",
+            "AHU-1",
+            "Measured on revision A but revision B is installed; retest the installed equipment."
+          ]
+        },
+        {
+          "id": "pdf-range-sentence",
+          "pass": true,
+          "lines": 50
+        },
+        {
+          "id": "pdf-revision-fields",
+          "pass": true
+        },
+        {
+          "id": "pdf-result",
+          "pass": false,
+          "error": "the PDF result for AHU-1 is not tested-other-revision"
+        },
+        {
+          "id": "pdf-unstated-row",
+          "pass": true
+        },
+        {
+          "id": "sealed-package",
+          "pass": true,
+          "sha256": "77ea7f029fc9c2018a5c863e5f11ee7ae9b63205a74d3fc7213b19a6dad5b2ee",
+          "state": "draft-export"
+        },
+        {
+          "id": "reload-inputs",
+          "pass": true
+        },
+        {
+          "id": "reload-link",
+          "pass": true,
+          "cells": [
+            "Tested on another revision",
+            "Tested on the installed revision",
+            "Revision not stated"
+          ]
+        },
+        {
+          "id": "reload-unstated-link",
+          "pass": true,
+          "cell": "Revision not stated"
+        },
+        {
+          "id": "reload-status",
+          "pass": false,
+          "error": "Expected values to be strictly deep-equal: + actual - expected    ["
+        },
+        {
+          "id": "view-after-reload",
+          "pass": true,
+          "views": 2,
+          "cells": [
+            "within-tolerance",
+            "Tested on another revision"
+          ]
+        },
+        {
+          "id": "tamper-control-clean",
+          "pass": true
+        },
+        {
+          "id": "tamper-ui-refused",
+          "pass": true,
+          "tampered": {
+            "ok": true,
+            "before": "A",
+            "after": "B",
+            "key": "xray.industry-drafts.v1:job-18fab478-27f3-4489-b59c-50fec1d6fd03"
+          },
+          "alert": "HVAC schedule no longer matches its inputs."
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/ignore-revision/desktop-1280x800/h14-01-linked-within-result.png",
+          "label": "AHU-1 900 L/s, tested and installed revision B: within-tolerance, Tested on the installed revision (result cell in view)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "kind": "viewport",
+          "bytes": 128652,
+          "sha256": "293c389dbf5939032cbbce8f5ff36ea07ec3d8c7c8d64cb42a051a686ab44903",
+          "width": 1280,
+          "height": 800,
+          "cellsInView": {
+            "all": true,
+            "cells": [
+              {
+                "text": "within-tolerance",
+                "x": 701,
+                "y": 450,
+                "w": 113,
+                "inside": true,
+                "topmost": true
+              }
+            ],
+            "wrap": {
+              "x": 322,
+              "w": 496
+            }
+          }
+        },
+        {
+          "file": "runs-red/ignore-revision/desktop-1280x800/h14-01-linked-within-link.png",
+          "label": "AHU-1 900 L/s, tested and installed revision B: within-tolerance, Tested on the installed revision (link cell in view)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "kind": "viewport",
+          "bytes": 126049,
+          "sha256": "57b7e63ef6da9f28666d717b0eda2e334144e919bcc3327fd8509e3b825289f1",
+          "width": 1280,
+          "height": 800,
+          "cellsInView": {
+            "all": true,
+            "cells": [
+              {
+                "text": "Tested on the installed revision",
+                "x": 627,
+                "y": 450,
+                "w": 191,
+                "inside": true,
+                "topmost": true
+              }
+            ],
+            "wrap": {
+              "x": 322,
+              "w": 496
+            }
+          }
+        },
+        {
+          "file": "runs-red/ignore-revision/desktop-1280x800/h14-01-row-identity.png",
+          "label": "Row identity: the first row is AHU-1 AHU-1 (design 900), the second GR-1 GR-1 (design 450)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "kind": "viewport",
+          "bytes": 131241,
+          "sha256": "80c236249c71ffbdd8e3f4c031ef6db4e76e0d7aac774742e0a5d5d8a1501639",
+          "width": 1280,
+          "height": 800,
+          "cellsInView": {
+            "all": true,
+            "cells": [
+              {
+                "text": "AHU-1 AHU-1",
+                "x": 322,
+                "y": 450,
+                "w": 143,
+                "inside": true,
+                "topmost": true
+              },
+              {
+                "text": "900",
+                "x": 582,
+                "y": 450,
+                "w": 90,
+                "inside": true,
+                "topmost": true
+              }
+            ],
+            "wrap": {
+              "x": 322,
+              "w": 496
+            }
+          }
+        },
+        {
+          "file": "runs-red/ignore-revision/desktop-1280x800/h14-02-linked-outside-result.png",
+          "label": "AHU-1 700 L/s on the installed revision B: outside-tolerance, Tested on the installed revision (result cell in view)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "kind": "viewport",
+          "bytes": 128377,
+          "sha256": "f35984b76c300249aaf95d3b8549282fa35e66b05bccb5a995dd582987fcb72b",
+          "width": 1280,
+          "height": 800,
+          "cellsInView": {
+            "all": true,
+            "cells": [
+              {
+                "text": "outside-tolerance",
+                "x": 694,
+                "y": 450,
+                "w": 120,
+                "inside": true,
+                "topmost": true
+              }
+            ],
+            "wrap": {
+              "x": 322,
+              "w": 496
+            }
+          }
+        },
+        {
+          "file": "runs-red/ignore-revision/desktop-1280x800/h14-02-linked-outside-link.png",
+          "label": "AHU-1 700 L/s on the installed revision B: outside-tolerance, Tested on the installed revision (link cell in view)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "kind": "viewport",
+          "bytes": 125806,
+          "sha256": "10013dd8532157b8a33215d68e2d595b23922b7a4cc0e1b7d2deb375650d2963",
+          "width": 1280,
+          "height": 800,
+          "cellsInView": {
+            "all": true,
+            "cells": [
+              {
+                "text": "Tested on the installed revision",
+                "x": 627,
+                "y": 450,
+                "w": 191,
+                "inside": true,
+                "topmost": true
+              }
+            ],
+            "wrap": {
+              "x": 322,
+              "w": 496
+            }
+          }
+        },
+        {
+          "file": "runs-red/ignore-revision/desktop-1280x800/h14-03-other-revision-result.png",
+          "label": "AHU-1 900 L/s tested on revision A, B installed: tested-other-revision, Tested on another revision (result cell in view)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "kind": "viewport",
+          "bytes": 128707,
+          "sha256": "02c4948e12bab61ea92eb5b1a26ab053bbb65c21c6d43e0edcd9bc885474dcb7",
+          "width": 1280,
+          "height": 800,
+          "cellsInView": {
+            "all": true,
+            "cells": [
+              {
+                "text": "within-tolerance",
+                "x": 701,
+                "y": 450,
+                "w": 113,
+                "inside": true,
+                "topmost": true
+              }
+            ],
+            "wrap": {
+              "x": 322,
+              "w": 496
+            }
+          }
+        },
+        {
+          "file": "runs-red/ignore-revision/desktop-1280x800/h14-03-other-revision-link.png",
+          "label": "AHU-1 900 L/s tested on revision A, B installed: tested-other-revision, Tested on another revision (link cell in view)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "kind": "viewport",
+          "bytes": 126089,
+          "sha256": "33411982000bbaddf6f2c6f99c2a645a000ac02c5b9cba0c0b47801425637fd1",
+          "width": 1280,
+          "height": 800,
+          "cellsInView": {
+            "all": true,
+            "cells": [
+              {
+                "text": "Tested on another revision",
+                "x": 652,
+                "y": 450,
+                "w": 166,
+                "inside": true,
+                "topmost": true
+              }
+            ],
+            "wrap": {
+              "x": 322,
+              "w": 496
+            }
+          }
+        },
+        {
+          "file": "runs-red/ignore-revision/desktop-1280x800/h14-04-other-revision-issue.png",
+          "label": "Network review list with AHU-1: tested-other-revision",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "kind": "viewport",
+          "bytes": 131900,
+          "sha256": "7de9dc5e8843851054e926d808e19604dbe507a93d43c4898db23f6d86728298",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red/ignore-revision/desktop-1280x800/h14-05-corrected-installed-revision-result.png",
+          "label": "AHU-1 installed revision corrected to A after the test: within-tolerance, Tested on the installed revision (result cell in view)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "kind": "viewport",
+          "bytes": 128652,
+          "sha256": "293c389dbf5939032cbbce8f5ff36ea07ec3d8c7c8d64cb42a051a686ab44903",
+          "width": 1280,
+          "height": 800,
+          "cellsInView": {
+            "all": true,
+            "cells": [
+              {
+                "text": "within-tolerance",
+                "x": 701,
+                "y": 450,
+                "w": 113,
+                "inside": true,
+                "topmost": true
+              }
+            ],
+            "wrap": {
+              "x": 322,
+              "w": 496
+            }
+          }
+        },
+        {
+          "file": "runs-red/ignore-revision/desktop-1280x800/h14-05-corrected-installed-revision-link.png",
+          "label": "AHU-1 installed revision corrected to A after the test: within-tolerance, Tested on the installed revision (link cell in view)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "kind": "viewport",
+          "bytes": 126049,
+          "sha256": "57b7e63ef6da9f28666d717b0eda2e334144e919bcc3327fd8509e3b825289f1",
+          "width": 1280,
+          "height": 800,
+          "cellsInView": {
+            "all": true,
+            "cells": [
+              {
+                "text": "Tested on the installed revision",
+                "x": 627,
+                "y": 450,
+                "w": 191,
+                "inside": true,
+                "topmost": true
+              }
+            ],
+            "wrap": {
+              "x": 322,
+              "w": 496
+            }
+          }
+        },
+        {
+          "file": "runs-red/ignore-revision/desktop-1280x800/h14-06-unstated-installed-result.png",
+          "label": "AHU-1 installed revision blank, tested A: Revision not stated (result cell in view)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "kind": "viewport",
+          "bytes": 128652,
+          "sha256": "293c389dbf5939032cbbce8f5ff36ea07ec3d8c7c8d64cb42a051a686ab44903",
+          "width": 1280,
+          "height": 800,
+          "cellsInView": {
+            "all": true,
+            "cells": [
+              {
+                "text": "within-tolerance",
+                "x": 701,
+                "y": 450,
+                "w": 113,
+                "inside": true,
+                "topmost": true
+              }
+            ],
+            "wrap": {
+              "x": 322,
+              "w": 496
+            }
+          }
+        },
+        {
+          "file": "runs-red/ignore-revision/desktop-1280x800/h14-06-unstated-installed-link.png",
+          "label": "AHU-1 installed revision blank, tested A: Revision not stated (link cell in view)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "kind": "viewport",
+          "bytes": 126241,
+          "sha256": "2c889a59861b776abc6c2d4e8af9b567121287946f5bdf5dafbdf990304f7ace",
+          "width": 1280,
+          "height": 800,
+          "cellsInView": {
+            "all": true,
+            "cells": [
+              {
+                "text": "Revision not stated",
+                "x": 692,
+                "y": 450,
+                "w": 127,
+                "inside": true,
+                "topmost": true
+              }
+            ],
+            "wrap": {
+              "x": 322,
+              "w": 496
+            }
+          }
+        },
+        {
+          "file": "runs-red/ignore-revision/desktop-1280x800/h14-07-unstated-tested-result.png",
+          "label": "AHU-1 installed B, tested revision blank: Revision not stated (result cell in view)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "kind": "viewport",
+          "bytes": 128652,
+          "sha256": "293c389dbf5939032cbbce8f5ff36ea07ec3d8c7c8d64cb42a051a686ab44903",
+          "width": 1280,
+          "height": 800,
+          "cellsInView": {
+            "all": true,
+            "cells": [
+              {
+                "text": "within-tolerance",
+                "x": 701,
+                "y": 450,
+                "w": 113,
+                "inside": true,
+                "topmost": true
+              }
+            ],
+            "wrap": {
+              "x": 322,
+              "w": 496
+            }
+          }
+        },
+        {
+          "file": "runs-red/ignore-revision/desktop-1280x800/h14-07-unstated-tested-link.png",
+          "label": "AHU-1 installed B, tested revision blank: Revision not stated (link cell in view)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "kind": "viewport",
+          "bytes": 126713,
+          "sha256": "aff974674bb4816071fb99d815f03e2796ec67254676c5505649a3bbd976b555",
+          "width": 1280,
+          "height": 800,
+          "cellsInView": {
+            "all": true,
+            "cells": [
+              {
+                "text": "Revision not stated",
+                "x": 692,
+                "y": 450,
+                "w": 127,
+                "inside": true,
+                "topmost": true
+              }
+            ],
+            "wrap": {
+              "x": 322,
+              "w": 496
+            }
+          }
+        },
+        {
+          "file": "runs-red/ignore-revision/desktop-1280x800/h14-08-sealed-package-downloads.png",
+          "label": "Sealed HVAC draft package with the CSV, PDF and sealed JSON download buttons",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "kind": "viewport",
+          "bytes": 139884,
+          "sha256": "c0769ffaae4685b4c48d64b19d39e5fa89e995ef5c52972d9da8a63107b01ff0",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-red/ignore-revision/desktop-1280x800/h14-09-after-reload-result.png",
+          "label": "After a reload: AHU-1 Tested on another revision, GR-1 Tested on the installed revision, third terminal Revision not stated (result cell in view)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "kind": "viewport",
+          "bytes": 127933,
+          "sha256": "d4e230dd756c7f09dc5e3951985d28753166359fb55fc46ec09b8bc22e4b7d72",
+          "width": 1280,
+          "height": 800,
+          "cellsInView": {
+            "all": true,
+            "cells": [
+              {
+                "text": "within-tolerance",
+                "x": 694,
+                "y": 450,
+                "w": 120,
+                "inside": true,
+                "topmost": true
+              }
+            ],
+            "wrap": {
+              "x": 322,
+              "w": 496
+            }
+          }
+        },
+        {
+          "file": "runs-red/ignore-revision/desktop-1280x800/h14-09-after-reload-link.png",
+          "label": "After a reload: AHU-1 Tested on another revision, GR-1 Tested on the installed revision, third terminal Revision not stated (link cell in view)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "kind": "viewport",
+          "bytes": 129071,
+          "sha256": "539cff8e6f940ef9eace553d04203879277e201040032e6b176e5e600600d293",
+          "width": 1280,
+          "height": 800,
+          "cellsInView": {
+            "all": true,
+            "cells": [
+              {
+                "text": "Tested on another revision",
+                "x": 627,
+                "y": 450,
+                "w": 191,
+                "inside": true,
+                "topmost": true
+              }
+            ],
+            "wrap": {
+              "x": 322,
+              "w": 496
+            }
+          }
+        },
+        {
+          "file": "runs-red/ignore-revision/desktop-1280x800/h14-10-tampered-record-refused.png",
+          "label": "Stored sealed record edited (tested revision A to B): the page shows HVAC schedule no longer matches its inputs",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "kind": "viewport",
+          "bytes": 124521,
+          "sha256": "d96d52b3d6b7ecee82ef7d6f75db00c8528c9633b96165ddbe9d0de40ee9080c",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "downloads": [
+        {
+          "button": "Download HVAC CSV",
+          "suggested": "hvac-commissioning-draft.csv",
+          "file": "runs-red/ignore-revision/desktop-1280x800/downloads/hvac-commissioning-draft.csv",
+          "bytes": 5725,
+          "sha256": "b5b9cbcd741a1d04f3c6ca4c22657be5b24dd64b0010df5a323936ad61512e8e"
+        },
+        {
+          "button": "Download HVAC PDF",
+          "suggested": "hvac-commissioning-draft.pdf",
+          "file": "runs-red/ignore-revision/desktop-1280x800/downloads/hvac-commissioning-draft.pdf",
+          "bytes": 26475,
+          "sha256": "5d6008d379df07b08cc6eea1ca23f774523b828730971b1c90aa1a93ec335cbf"
+        },
+        {
+          "button": "Download sealed HVAC JSON",
+          "suggested": "hvac-commissioning-draft.json",
+          "file": "runs-red/ignore-revision/desktop-1280x800/downloads/hvac-commissioning-draft.json",
+          "bytes": 12962,
+          "sha256": "4c61496047b30caa91b2df5ebade9a903c374b534defa0f8881fcc24ddbde449"
+        }
+      ],
+      "observations": [
+        {
+          "id": "unstated-installed-still-judged",
+          "input": "AHU-1 measured 900 L/s (design 900), installed revision blank, tested revision A",
+          "resultCell": "within-tolerance",
+          "linkCell": "Revision not stated"
+        },
+        {
+          "id": "unstated-tested-still-judged",
+          "input": "AHU-1 measured 900 L/s (design 900), installed revision B, tested revision blank",
+          "resultCell": "within-tolerance",
+          "linkCell": "Revision not stated"
+        },
+        {
+          "id": "third-terminal",
+          "input": "node-3c909c9d design 200, measured 150, installed D, tested blank",
+          "resultCell": "outside-tolerance",
+          "linkCell": "Revision not stated"
+        }
+      ],
+      "failed": [
+        "other-revision-not-judged",
+        "other-revision-low-not-judged",
+        "correct-installed-status-changes",
+        "csv-result-column",
+        "pdf-result",
+        "reload-status"
+      ],
+      "passed": 31
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "linked-within",
+          "pass": true,
+          "cells": [
+            "AHU-1 AHU-1",
+            "Plant",
+            "duct",
+            "900",
+            "810.00 – 990.00",
+            "900",
+            "within-tolerance",
+            "B",
+            "B",
+            "2026-10-20",
+            "QA synthetic balancing sheet 3",
+            "Tested on the installed revision"
+          ]
+        },
+        {
+          "id": "view-linked-within",
+          "pass": true,
+          "views": 2,
+          "cells": [
+            "within-tolerance",
+            "Tested on the installed revision"
+          ]
+        },
+        {
+          "id": "view-row-identity",
+          "pass": true,
+          "cells": [
+            "AHU-1 AHU-1",
+            "900"
+          ]
+        },
+        {
+          "id": "linked-outside",
+          "pass": true,
+          "cells": [
+            "AHU-1 AHU-1",
+            "Plant",
+            "duct",
+            "900",
+            "810.00 – 990.00",
+            "700",
+            "outside-tolerance",
+            "B",
+            "B",
+            "2026-10-20",
+            "QA synthetic balancing sheet 3",
+            "Tested on the installed revision"
+          ]
+        },
+        {
+          "id": "view-linked-outside",
+          "pass": true,
+          "views": 2,
+          "cells": [
+            "outside-tolerance",
+            "Tested on the installed revision"
+          ]
+        },
+        {
+          "id": "other-revision-not-judged",
+          "pass": false,
+          "error": "900 L/s is inside 810 to 990 but was taken on another revision + actual - expected  + 'within-tolerance'"
+        },
+        {
+          "id": "other-revision-link",
+          "pass": true
+        },
+        {
+          "id": "other-revision-issue",
+          "pass": true,
+          "heading": "Network review · 4 issues",
+          "issues": "S-1: beam — Insulated rectangular envelope intersects beam B-1 (including touching faces). Review declared geometry. S-1: plenum — Insulated run height exceeds the entered ceiling void. J-1: transition — Different duct dimensions meet without an explicit reducer. AHU-1: tested-other-revision — Measured on revision A but revision B is installed; retest the installed equipment."
+        },
+        {
+          "id": "view-other-revision",
+          "pass": true,
+          "views": 2,
+          "cells": [
+            "within-tolerance",
+            "Tested on another revision"
+          ]
+        },
+        {
+          "id": "other-revision-low-not-judged",
+          "pass": false,
+          "error": "700 L/s on another revision must not be called outside-tolerance either + actual - expected  + 'outside-tolerance'"
+        },
+        {
+          "id": "correct-installed-status-changes",
+          "pass": false,
+          "error": "Expected values to be strictly equal: + actual - expected  + 'within-tolerance'"
+        },
+        {
+          "id": "correct-installed-issue-clears",
+          "pass": true,
+          "before": "S-1: beam — Insulated rectangular envelope intersects beam B-1 (including touching faces). Review declared geometry. S-1: plenum — Insulated run height exceeds the entered ceiling void. J-1: transition — Different duct dimensions meet without an explicit reducer. AHU-1: tested-other-revision — Measu",
+          "after": "S-1: beam — Insulated rectangular envelope intersects beam B-1 (including touching faces). Review declared geometry. S-1: plenum — Insulated run height exceeds the entered ceiling void. J-1: transition — Different duct dimensions meet without an explicit reducer."
+        },
+        {
+          "id": "view-corrected",
+          "pass": true,
+          "views": 2,
+          "cells": [
+            "within-tolerance",
+            "Tested on the installed revision"
+          ]
+        },
+        {
+          "id": "unstated-installed-link",
+          "pass": true,
+          "cells": [
+            "AHU-1 AHU-1",
+            "Plant",
+            "duct",
+            "900",
+            "810.00 – 990.00",
+            "900",
+            "within-tolerance",
+            "Not stated",
+            "A",
+            "2026-10-20",
+            "QA synthetic balancing sheet 3",
+            "Revision not stated"
+          ]
+        },
+        {
+          "id": "view-unstated-installed",
+          "pass": true,
+          "views": 2,
+          "cells": [
+            "within-tolerance",
+            "Revision not stated"
+          ]
+        },
+        {
+          "id": "unstated-tested-link",
+          "pass": true,
+          "cells": [
+            "AHU-1 AHU-1",
+            "Plant",
+            "duct",
+            "900",
+            "810.00 – 990.00",
+            "900",
+            "within-tolerance",
+            "B",
+            "Not stated",
+            "2026-10-20",
+            "QA synthetic balancing sheet 3",
+            "Revision not stated"
+          ]
+        },
+        {
+          "id": "view-unstated-tested",
+          "pass": true,
+          "views": 2,
+          "cells": [
+            "within-tolerance",
+            "Revision not stated"
+          ]
+        },
+        {
+          "id": "untested-row",
+          "pass": true,
+          "cells": [
+            "GR-1 GR-1",
+            "West",
+            "duct",
+            "450",
+            "405.00 – 495.00",
+            "Not tested",
+            "not-tested",
+            "Not stated",
+            "Not stated",
+            "Not stated",
+            "Not stated",
+            "Not tested"
+          ]
+        },
+        {
+          "id": "export-state-rows",
+          "pass": true,
+          "rows": [
+            [
+              "AHU-1 AHU-1",
+              "Plant",
+              "duct",
+              "900",
+              "810.00 – 990.00",
+              "900",
+              "within-tolerance",
+              "B",
+              "A",
+              "2026-10-20",
+              "QA synthetic balancing sheet 3",
+              "Tested on another revision"
+            ],
+            [
+              "GR-1 GR-1",
+              "West",
+              "duct",
+              "450",
+              "405.00 – 495.00",
+              "440",
+              "within-tolerance",
+              "C",
+              "C",
+              "2026-10-21",
+              "QA synthetic balancing sheet 4",
+              "Tested on the installed revision"
+            ],
+            [
+              "node-35ddf7c7",
+              "Unassigned",
+              "duct",
+              "200",
+              "180.00 – 220.00",
+              "150",
+              "outside-tolerance",
+              "D",
+              "Not stated",
+              "2026-10-22",
+              "QA synthetic balancing sheet 5",
+              "Revision not stated"
+            ]
+          ]
+        },
+        {
+          "id": "csv-minimum-header",
+          "pass": true,
+          "header": [
+            "Node",
+            "Zone",
+            "Kind",
+            "Equipment tag",
+            "Service",
+            "Design L/s",
+            "Minimum L/s (-10%)",
+            "Maximum L/s (+10%)",
+            "Measured L/s",
+            "Status",
+            "Installed revision",
+            "Tested revision",
+            "Tested at",
+            "Test reference",
+            "Revision link"
+          ]
+        },
+        {
+          "id": "csv-revision-columns",
+          "pass": true,
+          "header": [
+            "Node",
+            "Zone",
+            "Kind",
+            "Equipment tag",
+            "Service",
+            "Design L/s",
+            "Minimum L/s (-10%)",
+            "Maximum L/s (+10%)",
+            "Measured L/s",
+            "Status",
+            "Installed revision",
+            "Tested revision",
+            "Tested at",
+            "Test reference",
+            "Revision link"
+          ]
+        },
+        {
+          "id": "csv-revision-fields",
+          "pass": true,
+          "ahu": [
+            "AHU-1",
+            "Plant",
+            "equipment",
+            "AHU-1",
+            "duct",
+            "900",
+            "810",
+            "990.0000000000001",
+            "900",
+            "within-tolerance",
+            "B",
+            "A",
+            "2026-10-20",
+            "QA synthetic balancing sheet 3",
+            "other-revision"
+          ],
+          "gr": [
+            "GR-1",
+            "West",
+            "diffuser",
+            "GR-1",
+            "duct",
+            "450",
+            "405",
+            "495.00000000000006",
+            "440",
+            "within-tolerance",
+            "C",
+            "C",
+            "2026-10-21",
+            "QA synthetic balancing sheet 4",
+            "linked"
+          ]
+        },
+        {
+          "id": "csv-unstated-row",
+          "pass": true,
+          "row": [
+            "node-35ddf7c7",
+            "Unassigned",
+            "diffuser",
+            "",
+            "duct",
+            "200",
+            "180",
+            "220.00000000000003",
+            "150",
+            "outside-tolerance",
+            "D",
+            "unknown",
+            "2026-10-22",
+            "QA synthetic balancing sheet 5",
+            "not-stated"
+          ]
+        },
+        {
+          "id": "csv-result-column",
+          "pass": false,
+          "error": "Expected values to be strictly deep-equal: + actual - expected    ["
+        },
+        {
+          "id": "csv-issue-row",
+          "pass": true,
+          "row": [
+            "tested-other-revision",
+            "AHU-1",
+            "Measured on revision A but revision B is installed; retest the installed equipment."
+          ]
+        },
+        {
+          "id": "pdf-range-sentence",
+          "pass": true,
+          "lines": 50
+        },
+        {
+          "id": "pdf-revision-fields",
+          "pass": true
+        },
+        {
+          "id": "pdf-result",
+          "pass": false,
+          "error": "the PDF result for AHU-1 is not tested-other-revision"
+        },
+        {
+          "id": "pdf-unstated-row",
+          "pass": true
+        },
+        {
+          "id": "sealed-package",
+          "pass": true,
+          "sha256": "641dd4691ac2b88d08a795465d3bc65fd34058cc911329913bd48fd104499c3d",
+          "state": "draft-export"
+        },
+        {
+          "id": "reload-inputs",
+          "pass": true
+        },
+        {
+          "id": "reload-link",
+          "pass": true,
+          "cells": [
+            "Tested on another revision",
+            "Tested on the installed revision",
+            "Revision not stated"
+          ]
+        },
+        {
+          "id": "reload-unstated-link",
+          "pass": true,
+          "cell": "Revision not stated"
+        },
+        {
+          "id": "reload-status",
+          "pass": false,
+          "error": "Expected values to be strictly deep-equal: + actual - expected    ["
+        },
+        {
+          "id": "view-after-reload",
+          "pass": true,
+          "views": 2,
+          "cells": [
+            "within-tolerance",
+            "Tested on another revision"
+          ]
+        },
+        {
+          "id": "tamper-control-clean",
+          "pass": true
+        },
+        {
+          "id": "tamper-ui-refused",
+          "pass": true,
+          "tampered": {
+            "ok": true,
+            "before": "A",
+            "after": "B",
+            "key": "xray.industry-drafts.v1:job-41a37a0e-23a4-4ccb-ad62-7c858f1d9195"
+          },
+          "alert": "HVAC schedule no longer matches its inputs."
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/ignore-revision/tablet-834x1112/h14-01-linked-within-result.png",
+          "label": "AHU-1 900 L/s, tested and installed revision B: within-tolerance, Tested on the installed revision (result cell in view)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "kind": "viewport",
+          "bytes": 111882,
+          "sha256": "77c4e48ff9e80490c3a71a7d3ebf03b52acd9dfc3a2d62bf1229c6ccfab1deb1",
+          "width": 834,
+          "height": 1112,
+          "cellsInView": {
+            "all": true,
+            "cells": [
+              {
+                "text": "within-tolerance",
+                "x": 600,
+                "y": 606,
+                "w": 113,
+                "inside": true,
+                "topmost": true
+              }
+            ],
+            "wrap": {
+              "x": 54,
+              "w": 726
+            }
+          }
+        },
+        {
+          "file": "runs-red/ignore-revision/tablet-834x1112/h14-01-linked-within-link.png",
+          "label": "AHU-1 900 L/s, tested and installed revision B: within-tolerance, Tested on the installed revision (link cell in view)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "kind": "viewport",
+          "bytes": 105274,
+          "sha256": "b85ac36a0e9d00c92ccdc25db65e1696f05ae856a996b7c645e906c1e4ba5940",
+          "width": 834,
+          "height": 1112,
+          "cellsInView": {
+            "all": true,
+            "cells": [
+              {
+                "text": "Tested on the installed revision",
+                "x": 589,
+                "y": 606,
+                "w": 191,
+                "inside": true,
+                "topmost": true
+              }
+            ],
+            "wrap": {
+              "x": 54,
+              "w": 726
+            }
+          }
+        },
+        {
+          "file": "runs-red/ignore-revision/tablet-834x1112/h14-01-row-identity.png",
+          "label": "Row identity: the first row is AHU-1 AHU-1 (design 900), the second GR-1 GR-1 (design 450)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "kind": "viewport",
+          "bytes": 111882,
+          "sha256": "77c4e48ff9e80490c3a71a7d3ebf03b52acd9dfc3a2d62bf1229c6ccfab1deb1",
+          "width": 834,
+          "height": 1112,
+          "cellsInView": {
+            "all": true,
+            "cells": [
+              {
+                "text": "AHU-1 AHU-1",
+                "x": 54,
+                "y": 606,
+                "w": 143,
+                "inside": true,
+                "topmost": true
+              },
+              {
+                "text": "900",
+                "x": 314,
+                "y": 606,
+                "w": 90,
+                "inside": true,
+                "topmost": true
+              }
+            ],
+            "wrap": {
+              "x": 54,
+              "w": 726
+            }
+          }
+        },
+        {
+          "file": "runs-red/ignore-revision/tablet-834x1112/h14-02-linked-outside-result.png",
+          "label": "AHU-1 700 L/s on the installed revision B: outside-tolerance, Tested on the installed revision (result cell in view)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "kind": "viewport",
+          "bytes": 111660,
+          "sha256": "209c704b5dff25086a2e1b565edc095c836bb107b6c71ce709bc6c5cf675b418",
+          "width": 834,
+          "height": 1112,
+          "cellsInView": {
+            "all": true,
+            "cells": [
+              {
+                "text": "outside-tolerance",
+                "x": 600,
+                "y": 606,
+                "w": 120,
+                "inside": true,
+                "topmost": true
+              }
+            ],
+            "wrap": {
+              "x": 54,
+              "w": 726
+            }
+          }
+        },
+        {
+          "file": "runs-red/ignore-revision/tablet-834x1112/h14-02-linked-outside-link.png",
+          "label": "AHU-1 700 L/s on the installed revision B: outside-tolerance, Tested on the installed revision (link cell in view)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "kind": "viewport",
+          "bytes": 105018,
+          "sha256": "a1f47a5b23b723ac52058cddd867e730463a391d44e82eac16f80f88f39f7de0",
+          "width": 834,
+          "height": 1112,
+          "cellsInView": {
+            "all": true,
+            "cells": [
+              {
+                "text": "Tested on the installed revision",
+                "x": 589,
+                "y": 606,
+                "w": 191,
+                "inside": true,
+                "topmost": true
+              }
+            ],
+            "wrap": {
+              "x": 54,
+              "w": 726
+            }
+          }
+        },
+        {
+          "file": "runs-red/ignore-revision/tablet-834x1112/h14-03-other-revision-result.png",
+          "label": "AHU-1 900 L/s tested on revision A, B installed: tested-other-revision, Tested on another revision (result cell in view)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "kind": "viewport",
+          "bytes": 111884,
+          "sha256": "ca3bfb5f7ad2dba26b9abd6d47624386cf9882622027fbcaf7e8c42653ec3959",
+          "width": 834,
+          "height": 1112,
+          "cellsInView": {
+            "all": true,
+            "cells": [
+              {
+                "text": "within-tolerance",
+                "x": 600,
+                "y": 605,
+                "w": 113,
+                "inside": true,
+                "topmost": true
+              }
+            ],
+            "wrap": {
+              "x": 54,
+              "w": 726
+            }
+          }
+        },
+        {
+          "file": "runs-red/ignore-revision/tablet-834x1112/h14-03-other-revision-link.png",
+          "label": "AHU-1 900 L/s tested on revision A, B installed: tested-other-revision, Tested on another revision (link cell in view)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "kind": "viewport",
+          "bytes": 105437,
+          "sha256": "c84c44bacf09c92708566b5a6b1995449a6c448ea6b261eae88b695f27efb0ad",
+          "width": 834,
+          "height": 1112,
+          "cellsInView": {
+            "all": true,
+            "cells": [
+              {
+                "text": "Tested on another revision",
+                "x": 614,
+                "y": 605,
+                "w": 166,
+                "inside": true,
+                "topmost": true
+              }
+            ],
+            "wrap": {
+              "x": 54,
+              "w": 726
+            }
+          }
+        },
+        {
+          "file": "runs-red/ignore-revision/tablet-834x1112/h14-04-other-revision-issue.png",
+          "label": "Network review list with AHU-1: tested-other-revision",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "kind": "viewport",
+          "bytes": 87539,
+          "sha256": "65aa782b19d00bbd319929343784c2014acc6a119d8fecc2a1d44adb1d67d5d2",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red/ignore-revision/tablet-834x1112/h14-05-corrected-installed-revision-result.png",
+          "label": "AHU-1 installed revision corrected to A after the test: within-tolerance, Tested on the installed revision (result cell in view)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "kind": "viewport",
+          "bytes": 111914,
+          "sha256": "abfe953478b7603fd9d30ec5e3c25f426c217b6d04ca41048fc08b956b81b409",
+          "width": 834,
+          "height": 1112,
+          "cellsInView": {
+            "all": true,
+            "cells": [
+              {
+                "text": "within-tolerance",
+                "x": 600,
+                "y": 606,
+                "w": 113,
+                "inside": true,
+                "topmost": true
+              }
+            ],
+            "wrap": {
+              "x": 54,
+              "w": 726
+            }
+          }
+        },
+        {
+          "file": "runs-red/ignore-revision/tablet-834x1112/h14-05-corrected-installed-revision-link.png",
+          "label": "AHU-1 installed revision corrected to A after the test: within-tolerance, Tested on the installed revision (link cell in view)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "kind": "viewport",
+          "bytes": 105297,
+          "sha256": "43ead6e6804610b5ed3984d6395019726a073aff80b9fc5ccf6bfd59f2701d9e",
+          "width": 834,
+          "height": 1112,
+          "cellsInView": {
+            "all": true,
+            "cells": [
+              {
+                "text": "Tested on the installed revision",
+                "x": 589,
+                "y": 606,
+                "w": 191,
+                "inside": true,
+                "topmost": true
+              }
+            ],
+            "wrap": {
+              "x": 54,
+              "w": 726
+            }
+          }
+        },
+        {
+          "file": "runs-red/ignore-revision/tablet-834x1112/h14-06-unstated-installed-result.png",
+          "label": "AHU-1 installed revision blank, tested A: Revision not stated (result cell in view)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "kind": "viewport",
+          "bytes": 112295,
+          "sha256": "7036bb52607c285288a0625be2a9135f3d0ddbcf226b8dd74b824d8bc8673063",
+          "width": 834,
+          "height": 1112,
+          "cellsInView": {
+            "all": true,
+            "cells": [
+              {
+                "text": "within-tolerance",
+                "x": 600,
+                "y": 606,
+                "w": 113,
+                "inside": true,
+                "topmost": true
+              }
+            ],
+            "wrap": {
+              "x": 54,
+              "w": 726
+            }
+          }
+        },
+        {
+          "file": "runs-red/ignore-revision/tablet-834x1112/h14-06-unstated-installed-link.png",
+          "label": "AHU-1 installed revision blank, tested A: Revision not stated (link cell in view)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "kind": "viewport",
+          "bytes": 106146,
+          "sha256": "4f81ce082a262c087897b7863b217e3cb3eb615055d32350205549d9e8521b33",
+          "width": 834,
+          "height": 1112,
+          "cellsInView": {
+            "all": true,
+            "cells": [
+              {
+                "text": "Revision not stated",
+                "x": 654,
+                "y": 606,
+                "w": 127,
+                "inside": true,
+                "topmost": true
+              }
+            ],
+            "wrap": {
+              "x": 54,
+              "w": 726
+            }
+          }
+        },
+        {
+          "file": "runs-red/ignore-revision/tablet-834x1112/h14-07-unstated-tested-result.png",
+          "label": "AHU-1 installed B, tested revision blank: Revision not stated (result cell in view)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "kind": "viewport",
+          "bytes": 111882,
+          "sha256": "77c4e48ff9e80490c3a71a7d3ebf03b52acd9dfc3a2d62bf1229c6ccfab1deb1",
+          "width": 834,
+          "height": 1112,
+          "cellsInView": {
+            "all": true,
+            "cells": [
+              {
+                "text": "within-tolerance",
+                "x": 600,
+                "y": 606,
+                "w": 113,
+                "inside": true,
+                "topmost": true
+              }
+            ],
+            "wrap": {
+              "x": 54,
+              "w": 726
+            }
+          }
+        },
+        {
+          "file": "runs-red/ignore-revision/tablet-834x1112/h14-07-unstated-tested-link.png",
+          "label": "AHU-1 installed B, tested revision blank: Revision not stated (link cell in view)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "kind": "viewport",
+          "bytes": 106240,
+          "sha256": "fccd1787a9b3e59fc979f45f85275b6ce8ecbf75590fcc906a76f8c55d789a0d",
+          "width": 834,
+          "height": 1112,
+          "cellsInView": {
+            "all": true,
+            "cells": [
+              {
+                "text": "Revision not stated",
+                "x": 654,
+                "y": 606,
+                "w": 127,
+                "inside": true,
+                "topmost": true
+              }
+            ],
+            "wrap": {
+              "x": 54,
+              "w": 726
+            }
+          }
+        },
+        {
+          "file": "runs-red/ignore-revision/tablet-834x1112/h14-08-sealed-package-downloads.png",
+          "label": "Sealed HVAC draft package with the CSV, PDF and sealed JSON download buttons",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "kind": "viewport",
+          "bytes": 108439,
+          "sha256": "075d4a8df7aa013014c0ca19305534a5b8feafa1620b2415fa909af98b684aba",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-red/ignore-revision/tablet-834x1112/h14-09-after-reload-result.png",
+          "label": "After a reload: AHU-1 Tested on another revision, GR-1 Tested on the installed revision, third terminal Revision not stated (result cell in view)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "kind": "viewport",
+          "bytes": 113846,
+          "sha256": "4300a80ba74e7cd08ccf3fc5892ebbdc447133bcd21f4f4d5f0b2fe28dcc38f2",
+          "width": 834,
+          "height": 1112,
+          "cellsInView": {
+            "all": true,
+            "cells": [
+              {
+                "text": "within-tolerance",
+                "x": 633,
+                "y": 605,
+                "w": 120,
+                "inside": true,
+                "topmost": true
+              }
+            ],
+            "wrap": {
+              "x": 54,
+              "w": 726
+            }
+          }
+        },
+        {
+          "file": "runs-red/ignore-revision/tablet-834x1112/h14-09-after-reload-link.png",
+          "label": "After a reload: AHU-1 Tested on another revision, GR-1 Tested on the installed revision, third terminal Revision not stated (link cell in view)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "kind": "viewport",
+          "bytes": 109738,
+          "sha256": "e1cb5558c86c4e9d39c9c033c65fdeab6f5ec0636ad64282f1aa29a47a70f567",
+          "width": 834,
+          "height": 1112,
+          "cellsInView": {
+            "all": true,
+            "cells": [
+              {
+                "text": "Tested on another revision",
+                "x": 589,
+                "y": 605,
+                "w": 191,
+                "inside": true,
+                "topmost": true
+              }
+            ],
+            "wrap": {
+              "x": 54,
+              "w": 726
+            }
+          }
+        },
+        {
+          "file": "runs-red/ignore-revision/tablet-834x1112/h14-10-tampered-record-refused.png",
+          "label": "Stored sealed record edited (tested revision A to B): the page shows HVAC schedule no longer matches its inputs",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "kind": "viewport",
+          "bytes": 76877,
+          "sha256": "d3bf9b883d65c69c68b30ec4d312d0408f3eb98507f524bbb0041ad9a6cc13e7",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "downloads": [
+        {
+          "button": "Download HVAC CSV",
+          "suggested": "hvac-commissioning-draft.csv",
+          "file": "runs-red/ignore-revision/tablet-834x1112/downloads/hvac-commissioning-draft.csv",
+          "bytes": 5725,
+          "sha256": "9741f0297c94eeea15f3fe16a9cc54b936156f8a197b2e30b639fa75b26baf22"
+        },
+        {
+          "button": "Download HVAC PDF",
+          "suggested": "hvac-commissioning-draft.pdf",
+          "file": "runs-red/ignore-revision/tablet-834x1112/downloads/hvac-commissioning-draft.pdf",
+          "bytes": 26476,
+          "sha256": "a6f6d3458f7b84c09244594befb6341045840a543140c4756f6b940a97e019a7"
+        },
+        {
+          "button": "Download sealed HVAC JSON",
+          "suggested": "hvac-commissioning-draft.json",
+          "file": "runs-red/ignore-revision/tablet-834x1112/downloads/hvac-commissioning-draft.json",
+          "bytes": 12962,
+          "sha256": "bd8de2120d943c112aba845922842f6894963a64d3b3b3a25df36a70e8f6ed60"
+        }
+      ],
+      "observations": [
+        {
+          "id": "unstated-installed-still-judged",
+          "input": "AHU-1 measured 900 L/s (design 900), installed revision blank, tested revision A",
+          "resultCell": "within-tolerance",
+          "linkCell": "Revision not stated"
+        },
+        {
+          "id": "unstated-tested-still-judged",
+          "input": "AHU-1 measured 900 L/s (design 900), installed revision B, tested revision blank",
+          "resultCell": "within-tolerance",
+          "linkCell": "Revision not stated"
+        },
+        {
+          "id": "third-terminal",
+          "input": "node-35ddf7c7 design 200, measured 150, installed D, tested blank",
+          "resultCell": "outside-tolerance",
+          "linkCell": "Revision not stated"
+        }
+      ],
+      "failed": [
+        "other-revision-not-judged",
+        "other-revision-low-not-judged",
+        "correct-installed-status-changes",
+        "csv-result-column",
+        "pdf-result",
+        "reload-status"
+      ],
+      "passed": 31
+    }
+  ],
+  "browserErrors": [],
+  "failures": [],
+  "break": {
+    "name": "ignore-revision",
+    "layer": "status derivation (calculateHvacSchedules, status)",
+    "file": "src/studio/industries/hvac/hvacSchedules.ts",
+    "predicted": [
+      "other-revision-not-judged",
+      "other-revision-low-not-judged",
+      "correct-installed-status-changes",
+      "csv-result-column",
+      "pdf-result",
+      "reload-status"
+    ],
+    "applied": {
+      "hashBefore": "4e32953fdfb7f2bade19f207d3ea76da640bc16d",
+      "hashBroken": "efed4fab8b1a660f8c6199fd7dd37edc6d34da9a"
+    },
+    "servedBaseSha256": "3cf89c4ea583ce5ed6234399530d7965d285d7e9baa5ab5050bca267dfcdfd09",
+    "servedBrokenSha256": "416d1552f6907937382e817d0e306aa3abea162686dd3120dcf1e4229042e49b",
+    "restored": {
+      "hashAfter": "4e32953fdfb7f2bade19f207d3ea76da640bc16d",
+      "identical": true,
+      "srcDiff": "",
+      "srcStatus": "",
+      "bytesIdentical": true
+    },
+    "servedRestoredSha256": "3cf89c4ea583ce5ed6234399530d7965d285d7e9baa5ab5050bca267dfcdfd09",
+    "servedRestoredEqualsBase": true
+  },
+  "thirdTerminalId": "node-3c909c9d",
+  "prediction": [
+    {
+      "run": "desktop-1280x800",
+      "predicted": [
+        "correct-installed-status-changes",
+        "csv-result-column",
+        "other-revision-low-not-judged",
+        "other-revision-not-judged",
+        "pdf-result",
+        "reload-status"
+      ],
+      "failed": [
+        "correct-installed-status-changes",
+        "csv-result-column",
+        "other-revision-low-not-judged",
+        "other-revision-not-judged",
+        "pdf-result",
+        "reload-status"
+      ],
+      "exact": true
+    },
+    {
+      "run": "tablet-834x1112",
+      "predicted": [
+        "correct-installed-status-changes",
+        "csv-result-column",
+        "other-revision-low-not-judged",
+        "other-revision-not-judged",
+        "pdf-result",
+        "reload-status"
+      ],
+      "failed": [
+        "correct-installed-status-changes",
+        "csv-result-column",
+        "other-revision-low-not-judged",
+        "other-revision-not-judged",
+        "pdf-result",
+        "reload-status"
+      ],
+      "exact": true
+    }
+  ],
+  "result": "RED-AS-EXPECTED",
+  "finishedAt": "2026-11-04T22:33:15.670Z"
+}
