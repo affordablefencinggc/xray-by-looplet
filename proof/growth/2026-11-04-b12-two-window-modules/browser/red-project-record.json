@@ -1,0 +1,252 @@
+{
+  "schema": "xray.b12.two-window-modules/v1",
+  "mode": "expect-red:project-record",
+  "baseUrl": "http://127.0.0.1:8123/",
+  "startedAt": "2026-11-04T22:26:20.978Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "harness": {
+    "file": "browser/b12-two-window-modules.mjs",
+    "sha256": "f90aaa78ee867b3f4d22d07d47176e4ed22bf4b97c9d44489c0a878229bbd1f7"
+  },
+  "variants": [
+    "cas"
+  ],
+  "modules": [
+    "project-record"
+  ],
+  "runs": [],
+  "screenshots": [
+    {
+      "module": "project-record",
+      "variant": "cas",
+      "label": "the old window's real edit is refused with the module's own words and the newer bytes are untouched",
+      "file": "runs-red-project-record/desktop-1280x800/project-record/04-refused-newer-revision-preserved.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 134985,
+      "sha256": "1d3c33980bacee100cc948f40778b39eb2af12ecbf628dd4426fae5988aa38ac"
+    },
+    {
+      "module": "project-record",
+      "variant": "cas",
+      "label": "after a reload the window shows the newer record",
+      "file": "runs-red-project-record/desktop-1280x800/project-record/05-after-reload-newer.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 134778,
+      "sha256": "ae74dcd365240c06b640019cd6b981269e86d502f08ff2b4e1b74f4a893f141b"
+    },
+    {
+      "module": "project-record",
+      "variant": "cas",
+      "label": "the old window's real edit is refused with the module's own words and the newer bytes are untouched",
+      "file": "runs-red-project-record/tablet-834x1112/project-record/04-refused-newer-revision-preserved.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 99002,
+      "sha256": "43b5be0fb35f85678474a679bad3a926fd661e867640bdf5cfbeb1b0a3616db1"
+    },
+    {
+      "module": "project-record",
+      "variant": "cas",
+      "label": "after a reload the window shows the newer record",
+      "file": "runs-red-project-record/tablet-834x1112/project-record/05-after-reload-newer.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102454,
+      "sha256": "429d4ae685d82930219fe2c527dfd14fba0e1d4ab0eed11062d57258abe43fd3"
+    }
+  ],
+  "browserErrors": [],
+  "result": "EXPECTED-RED-CONFIRMED",
+  "source": {
+    "commit": "4e53382bd3c36b06054b7329244a041ed3f6ee95",
+    "subject": "Merge remote-tracking branch 'origin/codex/automatic-live-plan-trace-20261017' into feature/proof-b12-1104",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "break": {
+    "module": "project-record",
+    "file": "src/studio/persistence.ts",
+    "find": "if (current !== options.expectedRaw) return { ok: false, stale: true, error: STALE_PROJECT_WRITE_MESSAGE };",
+    "replace": "/* B12-RED: compare-and-swap removed */",
+    "originalSha256": "2b86c4e6868f5f89be1fd1f9e1174cd0faeaf42637c973345e14623b6b65c9e3",
+    "diffWhileBroken": "src/studio/persistence.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+    "servedWithBreak": true
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "checks": [
+    {
+      "module": "project-record",
+      "variant": "cas",
+      "viewport": "desktop-1280x800",
+      "name": "cas-first-edit-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-record",
+      "variant": "cas",
+      "viewport": "desktop-1280x800",
+      "name": "cas-storage-events-muted-in-old-window",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-record",
+      "variant": "cas",
+      "viewport": "desktop-1280x800",
+      "name": "cas-refusal-shown",
+      "ok": false,
+      "detail": "page.waitForFunction: Timeout 15000ms exceeded."
+    },
+    {
+      "module": "project-record",
+      "variant": "cas",
+      "viewport": "desktop-1280x800",
+      "name": "cas-newer-bytes-preserved",
+      "ok": false,
+      "detail": "stored bytes differ from the newer record"
+    },
+    {
+      "module": "project-record",
+      "variant": "cas",
+      "viewport": "desktop-1280x800",
+      "name": "cas-refused-edit-not-stored",
+      "ok": false,
+      "detail": "returned false"
+    },
+    {
+      "module": "project-record",
+      "variant": "cas",
+      "viewport": "desktop-1280x800",
+      "name": "cas-repeat-attempt-preserved",
+      "ok": false,
+      "detail": "second attempt was clicked; refusal text on screen: false"
+    },
+    {
+      "module": "project-record",
+      "variant": "cas",
+      "viewport": "desktop-1280x800",
+      "name": "cas-reload-adopts-newer",
+      "ok": false,
+      "detail": "locator.click: Timeout 15000ms exceeded.\nCall log:\n?[2m  - waiting for getByRole('button', { name: 'Reload latest revision' })?[22m\n"
+    },
+    {
+      "module": "project-record",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-first-edit-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-record",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-storage-events-muted-in-old-window",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "project-record",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-refusal-shown",
+      "ok": false,
+      "detail": "page.waitForFunction: Timeout 15000ms exceeded."
+    },
+    {
+      "module": "project-record",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-newer-bytes-preserved",
+      "ok": false,
+      "detail": "stored bytes differ from the newer record"
+    },
+    {
+      "module": "project-record",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-refused-edit-not-stored",
+      "ok": false,
+      "detail": "returned false"
+    },
+    {
+      "module": "project-record",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-repeat-attempt-preserved",
+      "ok": false,
+      "detail": "second attempt was clicked; refusal text on screen: false"
+    },
+    {
+      "module": "project-record",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-reload-adopts-newer",
+      "ok": false,
+      "detail": "locator.click: Timeout 15000ms exceeded.\nCall log:\n?[2m  - waiting for getByRole('button', { name: 'Reload latest revision' })?[22m\n"
+    }
+  ],
+  "redSummary": {
+    "failedNames": [
+      "cas-newer-bytes-preserved",
+      "cas-refusal-shown",
+      "cas-refused-edit-not-stored",
+      "cas-reload-adopts-newer",
+      "cas-repeat-attempt-preserved"
+    ],
+    "unexpected": [],
+    "desktop-1280x800": [
+      "cas-newer-bytes-preserved",
+      "cas-refusal-shown",
+      "cas-refused-edit-not-stored",
+      "cas-reload-adopts-newer",
+      "cas-repeat-attempt-preserved"
+    ],
+    "tablet-834x1112": [
+      "cas-newer-bytes-preserved",
+      "cas-refusal-shown",
+      "cas-refused-edit-not-stored",
+      "cas-reload-adopts-newer",
+      "cas-repeat-attempt-preserved"
+    ]
+  },
+  "restore": {
+    "file": "src/studio/persistence.ts",
+    "sha256Equal": true,
+    "diffStatAfter": "",
+    "servedRestored": true
+  },
+  "sourceAfter": {
+    "commit": "4e53382bd3c36b06054b7329244a041ed3f6ee95",
+    "subject": "Merge remote-tracking branch 'origin/codex/automatic-live-plan-trace-20261017' into feature/proof-b12-1104",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "checkTotals": {
+    "desktop-1280x800": {
+      "total": 7,
+      "passed": 2
+    },
+    "tablet-834x1112": {
+      "total": 7,
+      "passed": 2
+    }
+  },
+  "finishedAt": "2026-11-04T22:28:17.529Z"
+}

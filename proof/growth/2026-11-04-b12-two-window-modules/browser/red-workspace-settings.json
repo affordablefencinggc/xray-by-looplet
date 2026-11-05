@@ -1,0 +1,230 @@
+{
+  "schema": "xray.b12.two-window-modules/v1",
+  "mode": "expect-red:workspace-settings",
+  "baseUrl": "http://127.0.0.1:8123/",
+  "startedAt": "2026-11-04T22:40:09.717Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "harness": {
+    "file": "browser/b12-two-window-modules.mjs",
+    "sha256": "f90aaa78ee867b3f4d22d07d47176e4ed22bf4b97c9d44489c0a878229bbd1f7"
+  },
+  "variants": [
+    "cas"
+  ],
+  "modules": [
+    "workspace-settings"
+  ],
+  "runs": [],
+  "screenshots": [
+    {
+      "module": "workspace-settings",
+      "variant": "cas",
+      "label": "the old window's real edit is stored and the newer writer's content is still in the record",
+      "file": "runs-red-workspace-settings/desktop-1280x800/workspace-settings/04-merge-newer-kept.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 118658,
+      "sha256": "e8924d4944587f6fd628dfe24786ca5f5218f6733b69a2c2873b2d33089907b7"
+    },
+    {
+      "module": "workspace-settings",
+      "variant": "cas",
+      "label": "after a reload the window shows both the newer writer's content and its own edit",
+      "file": "runs-red-workspace-settings/desktop-1280x800/workspace-settings/05-after-reload-both.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 116542,
+      "sha256": "25dabc34eb05cfc3e81807e8cb924f3917ff046c8389c4f99725f03934a77b53"
+    },
+    {
+      "module": "workspace-settings",
+      "variant": "cas",
+      "label": "the old window's real edit is stored and the newer writer's content is still in the record",
+      "file": "runs-red-workspace-settings/tablet-834x1112/workspace-settings/04-merge-newer-kept.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 73051,
+      "sha256": "b9f00924e5149b339534e74d3a4aa6777fe1a224bf35d30f87399527f1ecbeda"
+    },
+    {
+      "module": "workspace-settings",
+      "variant": "cas",
+      "label": "after a reload the window shows both the newer writer's content and its own edit",
+      "file": "runs-red-workspace-settings/tablet-834x1112/workspace-settings/05-after-reload-both.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 72951,
+      "sha256": "72f6fe579889e7b7eb556ba20c4fad57ccbc429cc9186ff0ed23133affa4df6b"
+    }
+  ],
+  "browserErrors": [],
+  "result": "EXPECTED-RED-CONFIRMED",
+  "source": {
+    "commit": "4e53382bd3c36b06054b7329244a041ed3f6ee95",
+    "subject": "Merge remote-tracking branch 'origin/codex/automatic-live-plan-trace-20261017' into feature/proof-b12-1104",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "break": {
+    "module": "workspace-settings",
+    "file": "src/studio/projectWorkspaceSettings.ts",
+    "find": "const value: ProjectWorkspaceSettingsValue = { ...readProjectWorkspaceSettings(normalizedProjectId, storage), ...patch };",
+    "replace": "const value: ProjectWorkspaceSettingsValue = { ...projectWorkspaceSettingsDefaults(), ...patch }; /* B12-RED: the stored choices are not re-read */",
+    "originalSha256": "aa00d9a4b728796a645147204b7eb5c0f9fe51feb9f1bffb5cf3f16568599c86",
+    "diffWhileBroken": "src/studio/projectWorkspaceSettings.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+    "servedWithBreak": true
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "checks": [
+    {
+      "module": "workspace-settings",
+      "variant": "cas",
+      "viewport": "desktop-1280x800",
+      "name": "cas-first-edit-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "workspace-settings",
+      "variant": "cas",
+      "viewport": "desktop-1280x800",
+      "name": "cas-storage-events-muted-in-old-window",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "workspace-settings",
+      "variant": "cas",
+      "viewport": "desktop-1280x800",
+      "name": "merge-edit-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "workspace-settings",
+      "variant": "cas",
+      "viewport": "desktop-1280x800",
+      "name": "merge-newer-kept",
+      "ok": false,
+      "detail": "the newer writer's content is gone from the stored record"
+    },
+    {
+      "module": "workspace-settings",
+      "variant": "cas",
+      "viewport": "desktop-1280x800",
+      "name": "merge-repeat-keeps-newer",
+      "ok": false,
+      "detail": "second edit made"
+    },
+    {
+      "module": "workspace-settings",
+      "variant": "cas",
+      "viewport": "desktop-1280x800",
+      "name": "merge-reload-shows-both",
+      "ok": false,
+      "detail": "returned false"
+    },
+    {
+      "module": "workspace-settings",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-first-edit-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "workspace-settings",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-storage-events-muted-in-old-window",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "workspace-settings",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "merge-edit-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "workspace-settings",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "merge-newer-kept",
+      "ok": false,
+      "detail": "the newer writer's content is gone from the stored record"
+    },
+    {
+      "module": "workspace-settings",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "merge-repeat-keeps-newer",
+      "ok": false,
+      "detail": "second edit made"
+    },
+    {
+      "module": "workspace-settings",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "merge-reload-shows-both",
+      "ok": false,
+      "detail": "returned false"
+    }
+  ],
+  "redSummary": {
+    "failedNames": [
+      "merge-newer-kept",
+      "merge-reload-shows-both",
+      "merge-repeat-keeps-newer"
+    ],
+    "unexpected": [],
+    "desktop-1280x800": [
+      "merge-newer-kept",
+      "merge-reload-shows-both",
+      "merge-repeat-keeps-newer"
+    ],
+    "tablet-834x1112": [
+      "merge-newer-kept",
+      "merge-reload-shows-both",
+      "merge-repeat-keeps-newer"
+    ]
+  },
+  "restore": {
+    "file": "src/studio/projectWorkspaceSettings.ts",
+    "sha256Equal": true,
+    "diffStatAfter": "",
+    "servedRestored": true
+  },
+  "sourceAfter": {
+    "commit": "4e53382bd3c36b06054b7329244a041ed3f6ee95",
+    "subject": "Merge remote-tracking branch 'origin/codex/automatic-live-plan-trace-20261017' into feature/proof-b12-1104",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "checkTotals": {
+    "desktop-1280x800": {
+      "total": 6,
+      "passed": 3
+    },
+    "tablet-834x1112": {
+      "total": 6,
+      "passed": 3
+    }
+  },
+  "finishedAt": "2026-11-04T22:41:01.217Z"
+}
