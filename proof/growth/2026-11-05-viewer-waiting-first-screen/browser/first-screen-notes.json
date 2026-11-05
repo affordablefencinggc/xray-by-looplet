@@ -1,0 +1,798 @@
+{
+  "schema": "xray.visualise.first-screen-notes/v1",
+  "baseUrl": "http://127.0.0.1:8139/",
+  "mode": "green",
+  "startedAt": "2026-11-05T10:59:43.168Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "synthetic": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    },
+    "house": {
+      "path": "proof/growth/2026-10-27-plan-opening-schedule/fixtures/schedule-house.pdf",
+      "sha256": "b52ab98635df850e3b40068ee93a502aca7e4d3f9d0091fe1bc5f84e6169b8e8"
+    },
+    "shed": {
+      "path": "engine/fixtures/shed-manners-aline.pdf",
+      "sha256": "9a98fdd29bbb36486082b6f1aaf7fc08bdb04c5fbe724acd6b6acae69a6f2cd9"
+    },
+    "ruffles": {
+      "path": "public/models/ruffles/source.pdf",
+      "sha256": "7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33"
+    }
+  },
+  "source": {
+    "commit": "49b3d1e1c5627b11106a04865d4900f22cafb691",
+    "subject": "fix(visualise): the viewer header and the project heading give the model about 24 px back, so Ruffles clears the 60 percent first-screen target",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic printed-scale plan",
+          "steps": [
+            {
+              "id": "synthetic-the-model-shows-on-the-first-screen",
+              "pass": true,
+              "text": "canvas top 378, 377 of 480 px visible (79%), window 800"
+            },
+            {
+              "id": "synthetic-no-information-note-sits-above-the-model",
+              "pass": true,
+              "text": "0 note(s) above the canvas: none"
+            },
+            {
+              "id": "synthetic-every-note-the-sheet-has-is-still-there-below-the-model",
+              "pass": true,
+              "text": "notes present: live-trace-openings; below the canvas: live-trace-openings"
+            },
+            {
+              "id": "synthetic-the-last-note-can-be-scrolled-to",
+              "pass": true,
+              "text": "live-trace-openings visible after scrolling: true"
+            }
+          ]
+        },
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic house with marks and an opening schedule",
+          "steps": [
+            {
+              "id": "house-the-model-shows-on-the-first-screen",
+              "pass": true,
+              "text": "canvas top 378, 377 of 480 px visible (79%), window 800"
+            },
+            {
+              "id": "house-no-information-note-sits-above-the-model",
+              "pass": true,
+              "text": "0 note(s) above the canvas: none"
+            },
+            {
+              "id": "house-every-note-the-sheet-has-is-still-there-below-the-model",
+              "pass": true,
+              "text": "notes present: live-trace-openings; below the canvas: live-trace-openings"
+            },
+            {
+              "id": "house-the-last-note-can-be-scrolled-to",
+              "pass": true,
+              "text": "live-trace-openings visible after scrolling: true"
+            }
+          ]
+        },
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "public shed plan",
+          "steps": [
+            {
+              "id": "shed-the-model-shows-on-the-first-screen",
+              "pass": true,
+              "text": "canvas top 398, 357 of 480 px visible (74%), window 800"
+            },
+            {
+              "id": "shed-no-information-note-sits-above-the-model",
+              "pass": true,
+              "text": "0 note(s) above the canvas: none"
+            },
+            {
+              "id": "shed-every-note-the-sheet-has-is-still-there-below-the-model",
+              "pass": true,
+              "text": "notes present: live-trace-openings, live-trace-dimension-check, live-trace-read-notes; below the canvas: live-trace-openings, live-trace-dimension-check, live-trace-read-notes"
+            },
+            {
+              "id": "shed-the-last-note-can-be-scrolled-to",
+              "pass": true,
+              "text": "live-trace-read-notes visible after scrolling: true"
+            }
+          ]
+        },
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "public Ruffles drawing set",
+          "steps": [
+            {
+              "id": "ruffles-the-model-shows-on-the-first-screen",
+              "pass": true,
+              "text": "canvas top 447, 308 of 480 px visible (64%), window 800"
+            },
+            {
+              "id": "ruffles-no-information-note-sits-above-the-model",
+              "pass": true,
+              "text": "0 note(s) above the canvas: none"
+            },
+            {
+              "id": "ruffles-every-note-the-sheet-has-is-still-there-below-the-model",
+              "pass": true,
+              "text": "notes present: live-trace-openings, live-trace-sheets-not-read; below the canvas: live-trace-openings, live-trace-sheets-not-read"
+            },
+            {
+              "id": "ruffles-the-last-note-can-be-scrolled-to",
+              "pass": true,
+              "text": "live-trace-sheets-not-read visible after scrolling: true"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "synthetic printed-scale plan",
+          "steps": [
+            {
+              "id": "synthetic-the-model-shows-on-the-first-screen",
+              "pass": true,
+              "text": "canvas top 405, 662 of 667 px visible (99%), window 1112"
+            },
+            {
+              "id": "synthetic-no-information-note-sits-above-the-model",
+              "pass": true,
+              "text": "0 note(s) above the canvas: none"
+            },
+            {
+              "id": "synthetic-every-note-the-sheet-has-is-still-there-below-the-model",
+              "pass": true,
+              "text": "notes present: live-trace-openings; below the canvas: live-trace-openings"
+            },
+            {
+              "id": "synthetic-the-last-note-can-be-scrolled-to",
+              "pass": true,
+              "text": "live-trace-openings visible after scrolling: true"
+            }
+          ]
+        },
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "synthetic house with marks and an opening schedule",
+          "steps": [
+            {
+              "id": "house-the-model-shows-on-the-first-screen",
+              "pass": true,
+              "text": "canvas top 405, 662 of 667 px visible (99%), window 1112"
+            },
+            {
+              "id": "house-no-information-note-sits-above-the-model",
+              "pass": true,
+              "text": "0 note(s) above the canvas: none"
+            },
+            {
+              "id": "house-every-note-the-sheet-has-is-still-there-below-the-model",
+              "pass": true,
+              "text": "notes present: live-trace-openings; below the canvas: live-trace-openings"
+            },
+            {
+              "id": "house-the-last-note-can-be-scrolled-to",
+              "pass": true,
+              "text": "live-trace-openings visible after scrolling: true"
+            }
+          ]
+        },
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "public shed plan",
+          "steps": [
+            {
+              "id": "shed-the-model-shows-on-the-first-screen",
+              "pass": true,
+              "text": "canvas top 426, 641 of 667 px visible (96%), window 1112"
+            },
+            {
+              "id": "shed-no-information-note-sits-above-the-model",
+              "pass": true,
+              "text": "0 note(s) above the canvas: none"
+            },
+            {
+              "id": "shed-every-note-the-sheet-has-is-still-there-below-the-model",
+              "pass": true,
+              "text": "notes present: live-trace-openings, live-trace-dimension-check, live-trace-read-notes; below the canvas: live-trace-openings, live-trace-dimension-check, live-trace-read-notes"
+            },
+            {
+              "id": "shed-the-last-note-can-be-scrolled-to",
+              "pass": true,
+              "text": "live-trace-read-notes visible after scrolling: true"
+            }
+          ]
+        },
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "public Ruffles drawing set",
+          "steps": [
+            {
+              "id": "ruffles-the-model-shows-on-the-first-screen",
+              "pass": true,
+              "text": "canvas top 474, 593 of 667 px visible (89%), window 1112"
+            },
+            {
+              "id": "ruffles-no-information-note-sits-above-the-model",
+              "pass": true,
+              "text": "0 note(s) above the canvas: none"
+            },
+            {
+              "id": "ruffles-every-note-the-sheet-has-is-still-there-below-the-model",
+              "pass": true,
+              "text": "notes present: live-trace-openings, live-trace-sheets-not-read; below the canvas: live-trace-openings, live-trace-sheets-not-read"
+            },
+            {
+              "id": "ruffles-the-last-note-can-be-scrolled-to",
+              "pass": true,
+              "text": "live-trace-sheets-not-read visible after scrolling: true"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "synthetic printed-scale plan: the first screen after the plan is traced, nothing scrolled",
+      "file": "runs/desktop-1280x800/synthetic-01-first-screen.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 87495,
+      "sha256": "4c8422b7ce0d97e1e51ffbc900b2e93d3ceae3d67c63c6e0eab7f835682f9fdf"
+    },
+    {
+      "kind": "synthetic printed-scale plan: scrolled to the notes that now sit under the model",
+      "file": "runs/desktop-1280x800/synthetic-02-notes-below-the-model.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 96352,
+      "sha256": "3325b67b787c6c756b1895eb6a9ab19b5192bb4f63a999cbd9bc5d41e8c0fc14"
+    },
+    {
+      "kind": "synthetic house with marks and an opening schedule: the first screen after the plan is traced, nothing scrolled",
+      "file": "runs/desktop-1280x800/house-01-first-screen.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 88700,
+      "sha256": "3641cef18c06c59f304a7f7eeeddbde6cb851a6d6c32b9b3178c87718c51b738"
+    },
+    {
+      "kind": "synthetic house with marks and an opening schedule: scrolled to the notes that now sit under the model",
+      "file": "runs/desktop-1280x800/house-02-notes-below-the-model.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 120555,
+      "sha256": "c1eaa33b70a243b0e90a8c4b84febdb1b4f8eb6d4dfed6040a73663a2c753b2b"
+    },
+    {
+      "kind": "public shed plan: the first screen after the plan is traced, nothing scrolled",
+      "file": "runs/desktop-1280x800/shed-01-first-screen.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 104099,
+      "sha256": "1e566e89c3c05d8ffb4943a99e4612195deba35c8f8f228ad62719a7d3fce962"
+    },
+    {
+      "kind": "public shed plan: scrolled to the notes that now sit under the model",
+      "file": "runs/desktop-1280x800/shed-02-notes-below-the-model.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 108919,
+      "sha256": "13a6dc3355119f818f1c139e3b6fe67fa02eecdb13c15da063c51e910d49eb2d"
+    },
+    {
+      "kind": "public Ruffles drawing set: the first screen after the plan is traced, nothing scrolled",
+      "file": "runs/desktop-1280x800/ruffles-01-first-screen.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 93707,
+      "sha256": "ef9f66cdd8610fb35b2f60946e007a7f2a507c7719771065552d7d12960acec8"
+    },
+    {
+      "kind": "public Ruffles drawing set: scrolled to the notes that now sit under the model",
+      "file": "runs/desktop-1280x800/ruffles-02-notes-below-the-model.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 122420,
+      "sha256": "4107da3cebaa074f39e452e5ca0a6419ffbb0449b6a4a66b7c510353fbf71bb4"
+    },
+    {
+      "kind": "synthetic printed-scale plan: the first screen after the plan is traced, nothing scrolled",
+      "file": "runs/tablet-834x1112/synthetic-01-first-screen.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 106841,
+      "sha256": "20be9664d889e41dffe24273296943181fc281c7a7d0a41f2dc3c41e1be5eadb"
+    },
+    {
+      "kind": "synthetic printed-scale plan: scrolled to the notes that now sit under the model",
+      "file": "runs/tablet-834x1112/synthetic-02-notes-below-the-model.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 116919,
+      "sha256": "0ca55396af2121de40de2a761e4a56615aa7475affb87436c4b31f8cc58e6834"
+    },
+    {
+      "kind": "synthetic house with marks and an opening schedule: the first screen after the plan is traced, nothing scrolled",
+      "file": "runs/tablet-834x1112/house-01-first-screen.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 107543,
+      "sha256": "0dcee90c67d6f6c267e84221d9b941ed163d2c73dd9816e0caba15a268d26a99"
+    },
+    {
+      "kind": "synthetic house with marks and an opening schedule: scrolled to the notes that now sit under the model",
+      "file": "runs/tablet-834x1112/house-02-notes-below-the-model.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 139441,
+      "sha256": "85ae8113a3244186e516baf7d357b7fcde55ccd3f774e5def18af8174037c84b"
+    },
+    {
+      "kind": "public shed plan: the first screen after the plan is traced, nothing scrolled",
+      "file": "runs/tablet-834x1112/shed-01-first-screen.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 125734,
+      "sha256": "956854ddf1a10d5f67e4862d02c80a4c8e3a2742dbb20c0ed6fdcf58948ae8a3"
+    },
+    {
+      "kind": "public shed plan: scrolled to the notes that now sit under the model",
+      "file": "runs/tablet-834x1112/shed-02-notes-below-the-model.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 127032,
+      "sha256": "e5ba1a4772528549007003e3e4ff6b6e3480c85c67786512ba5edac5e6110235"
+    },
+    {
+      "kind": "public Ruffles drawing set: the first screen after the plan is traced, nothing scrolled",
+      "file": "runs/tablet-834x1112/ruffles-01-first-screen.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 110176,
+      "sha256": "6aa15aa899c050eedbf1c6d4add3f148a245ab380658a733bb1e8b0a9819f4ca"
+    },
+    {
+      "kind": "public Ruffles drawing set: scrolled to the notes that now sit under the model",
+      "file": "runs/tablet-834x1112/ruffles-02-notes-below-the-model.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 155236,
+      "sha256": "571a3c9e7076d00af09e2507ebe0f919eacaf326a5b92044c521f87bff6f8742"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "table": [
+    {
+      "viewport": "desktop-1280x800",
+      "sheet": "synthetic",
+      "canvasTop": 378,
+      "visible": 377,
+      "of": 480,
+      "share": 0.79,
+      "noticesAbove": 0,
+      "aboveIds": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "sheet": "house",
+      "canvasTop": 378,
+      "visible": 377,
+      "of": 480,
+      "share": 0.79,
+      "noticesAbove": 0,
+      "aboveIds": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "sheet": "shed",
+      "canvasTop": 398,
+      "visible": 357,
+      "of": 480,
+      "share": 0.74,
+      "noticesAbove": 0,
+      "aboveIds": []
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "sheet": "ruffles",
+      "canvasTop": 447,
+      "visible": 308,
+      "of": 480,
+      "share": 0.64,
+      "noticesAbove": 0,
+      "aboveIds": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "sheet": "synthetic",
+      "canvasTop": 405,
+      "visible": 662,
+      "of": 667,
+      "share": 0.99,
+      "noticesAbove": 0,
+      "aboveIds": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "sheet": "house",
+      "canvasTop": 405,
+      "visible": 662,
+      "of": 667,
+      "share": 0.99,
+      "noticesAbove": 0,
+      "aboveIds": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "sheet": "shed",
+      "canvasTop": 426,
+      "visible": 641,
+      "of": 667,
+      "share": 0.96,
+      "noticesAbove": 0,
+      "aboveIds": []
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "sheet": "ruffles",
+      "canvasTop": 474,
+      "visible": 593,
+      "of": 667,
+      "share": 0.89,
+      "noticesAbove": 0,
+      "aboveIds": []
+    }
+  ],
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic printed-scale plan",
+      "steps": [
+        {
+          "id": "synthetic-the-model-shows-on-the-first-screen",
+          "pass": true,
+          "text": "canvas top 378, 377 of 480 px visible (79%), window 800"
+        },
+        {
+          "id": "synthetic-no-information-note-sits-above-the-model",
+          "pass": true,
+          "text": "0 note(s) above the canvas: none"
+        },
+        {
+          "id": "synthetic-every-note-the-sheet-has-is-still-there-below-the-model",
+          "pass": true,
+          "text": "notes present: live-trace-openings; below the canvas: live-trace-openings"
+        },
+        {
+          "id": "synthetic-the-last-note-can-be-scrolled-to",
+          "pass": true,
+          "text": "live-trace-openings visible after scrolling: true"
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic house with marks and an opening schedule",
+      "steps": [
+        {
+          "id": "house-the-model-shows-on-the-first-screen",
+          "pass": true,
+          "text": "canvas top 378, 377 of 480 px visible (79%), window 800"
+        },
+        {
+          "id": "house-no-information-note-sits-above-the-model",
+          "pass": true,
+          "text": "0 note(s) above the canvas: none"
+        },
+        {
+          "id": "house-every-note-the-sheet-has-is-still-there-below-the-model",
+          "pass": true,
+          "text": "notes present: live-trace-openings; below the canvas: live-trace-openings"
+        },
+        {
+          "id": "house-the-last-note-can-be-scrolled-to",
+          "pass": true,
+          "text": "live-trace-openings visible after scrolling: true"
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "public shed plan",
+      "steps": [
+        {
+          "id": "shed-the-model-shows-on-the-first-screen",
+          "pass": true,
+          "text": "canvas top 398, 357 of 480 px visible (74%), window 800"
+        },
+        {
+          "id": "shed-no-information-note-sits-above-the-model",
+          "pass": true,
+          "text": "0 note(s) above the canvas: none"
+        },
+        {
+          "id": "shed-every-note-the-sheet-has-is-still-there-below-the-model",
+          "pass": true,
+          "text": "notes present: live-trace-openings, live-trace-dimension-check, live-trace-read-notes; below the canvas: live-trace-openings, live-trace-dimension-check, live-trace-read-notes"
+        },
+        {
+          "id": "shed-the-last-note-can-be-scrolled-to",
+          "pass": true,
+          "text": "live-trace-read-notes visible after scrolling: true"
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "public Ruffles drawing set",
+      "steps": [
+        {
+          "id": "ruffles-the-model-shows-on-the-first-screen",
+          "pass": true,
+          "text": "canvas top 447, 308 of 480 px visible (64%), window 800"
+        },
+        {
+          "id": "ruffles-no-information-note-sits-above-the-model",
+          "pass": true,
+          "text": "0 note(s) above the canvas: none"
+        },
+        {
+          "id": "ruffles-every-note-the-sheet-has-is-still-there-below-the-model",
+          "pass": true,
+          "text": "notes present: live-trace-openings, live-trace-sheets-not-read; below the canvas: live-trace-openings, live-trace-sheets-not-read"
+        },
+        {
+          "id": "ruffles-the-last-note-can-be-scrolled-to",
+          "pass": true,
+          "text": "live-trace-sheets-not-read visible after scrolling: true"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "synthetic printed-scale plan",
+      "steps": [
+        {
+          "id": "synthetic-the-model-shows-on-the-first-screen",
+          "pass": true,
+          "text": "canvas top 405, 662 of 667 px visible (99%), window 1112"
+        },
+        {
+          "id": "synthetic-no-information-note-sits-above-the-model",
+          "pass": true,
+          "text": "0 note(s) above the canvas: none"
+        },
+        {
+          "id": "synthetic-every-note-the-sheet-has-is-still-there-below-the-model",
+          "pass": true,
+          "text": "notes present: live-trace-openings; below the canvas: live-trace-openings"
+        },
+        {
+          "id": "synthetic-the-last-note-can-be-scrolled-to",
+          "pass": true,
+          "text": "live-trace-openings visible after scrolling: true"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "synthetic house with marks and an opening schedule",
+      "steps": [
+        {
+          "id": "house-the-model-shows-on-the-first-screen",
+          "pass": true,
+          "text": "canvas top 405, 662 of 667 px visible (99%), window 1112"
+        },
+        {
+          "id": "house-no-information-note-sits-above-the-model",
+          "pass": true,
+          "text": "0 note(s) above the canvas: none"
+        },
+        {
+          "id": "house-every-note-the-sheet-has-is-still-there-below-the-model",
+          "pass": true,
+          "text": "notes present: live-trace-openings; below the canvas: live-trace-openings"
+        },
+        {
+          "id": "house-the-last-note-can-be-scrolled-to",
+          "pass": true,
+          "text": "live-trace-openings visible after scrolling: true"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "public shed plan",
+      "steps": [
+        {
+          "id": "shed-the-model-shows-on-the-first-screen",
+          "pass": true,
+          "text": "canvas top 426, 641 of 667 px visible (96%), window 1112"
+        },
+        {
+          "id": "shed-no-information-note-sits-above-the-model",
+          "pass": true,
+          "text": "0 note(s) above the canvas: none"
+        },
+        {
+          "id": "shed-every-note-the-sheet-has-is-still-there-below-the-model",
+          "pass": true,
+          "text": "notes present: live-trace-openings, live-trace-dimension-check, live-trace-read-notes; below the canvas: live-trace-openings, live-trace-dimension-check, live-trace-read-notes"
+        },
+        {
+          "id": "shed-the-last-note-can-be-scrolled-to",
+          "pass": true,
+          "text": "live-trace-read-notes visible after scrolling: true"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "public Ruffles drawing set",
+      "steps": [
+        {
+          "id": "ruffles-the-model-shows-on-the-first-screen",
+          "pass": true,
+          "text": "canvas top 474, 593 of 667 px visible (89%), window 1112"
+        },
+        {
+          "id": "ruffles-no-information-note-sits-above-the-model",
+          "pass": true,
+          "text": "0 note(s) above the canvas: none"
+        },
+        {
+          "id": "ruffles-every-note-the-sheet-has-is-still-there-below-the-model",
+          "pass": true,
+          "text": "notes present: live-trace-openings, live-trace-sheets-not-read; below the canvas: live-trace-openings, live-trace-sheets-not-read"
+        },
+        {
+          "id": "ruffles-the-last-note-can-be-scrolled-to",
+          "pass": true,
+          "text": "live-trace-sheets-not-read visible after scrolling: true"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-11-05T11:02:27.218Z"
+}
