@@ -1,0 +1,162 @@
+{
+  "schema": "xray.t15.self-walk/v1",
+  "baseUrl": "http://127.0.0.1:8124/",
+  "startedAt": "2026-11-05T10:25:13.387Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "8323ebc5184d881e698f32fd28787749622a5db7",
+    "branch": "feature/takeoff-t15-classification-guard",
+    "changes": "",
+    "changesAfterRun": ""
+  },
+  "harness": {
+    "file": "browser/t15-self-walk.mjs",
+    "sha256": "fbe1159acf5e2f1b6f697b87abb814d1a785a212200c3a2abd70534b89a31b4f"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "d1-twin-codes-each-item-has-its-own-row-and-the-sum-is-right",
+          "pass": true,
+          "detail": "Every measured quantity is classified: 2 of 2 measured items, no unclassified residue. | [[\"X.1\",\"1\",\"5.00 m\",\"5.00 m\"],[\"X.1\",\"1\",\"4.00 m\",\"4.00 m\"]]"
+        },
+        {
+          "id": "d2-twin-codes-csv-rows-carry-code-and-path",
+          "pass": true,
+          "detail": "[[\"Wall one\",\"X.1\",\"X.1 Twin\"],[\"Wall two\",\"X.1\",\"X.1 Twin\"]]"
+        },
+        {
+          "id": "d3-twin-codes-each-refusal-names-its-own-item",
+          "pass": true,
+          "detail": "[{\"code\":\"X.1\",\"label\":\"Twin\",\"disabled\":true,\"note\":\"Takeoff item Wall one uses this classification. Reclassify it in Takeoff > Takeoff items before removing it.\"},{\"code\":\"X.1\",\"label\":\"Twin\",\"disabled\":true,\"note\":\"Takeoff item Wall two uses this classification. Reclassify it in Takeoff > Takeoff items before removing it.\"}]"
+        },
+        {
+          "id": "d4-blanking-a-used-code-still-leaves-remove-refused",
+          "pass": true,
+          "detail": "[{\"code\":\"\",\"label\":\"Twin\",\"disabled\":true,\"note\":\"Takeoff item Wall one uses this classification. Reclassify it in Takeoff > Takeoff items before removing it.\"},{\"code\":\"X.1\",\"label\":\"Twin\",\"disabled\":true,\"note\":\"Takeoff item Wall two uses this classification. Reclassify it in Takeoff > Takeoff items before removing it.\"}]"
+        },
+        {
+          "id": "d5-blank-code-on-a-used-node-is-counted-as-residue-with-the-reason",
+          "pass": true,
+          "detail": "Unclassified residue: 1 measured item is not classified (Wall one, 5.00 m), and 0 measurements belong to no item. 1 of 2 measured items are classified. | Classified as X.1 Twin, which cannot be used: This classification has no code or label yet. ; This classification has no code or label yet."
+        }
+      ],
+      "observations": [
+        {
+          "id": "twin-codes-takeoff",
+          "detail": "Every measured quantity is classified: 2 of 2 measured items, no unclassified residue. | [[\"X.1\",\"1\",\"5.00 m\",\"5.00 m\"],[\"X.1\",\"1\",\"4.00 m\",\"4.00 m\"]]"
+        },
+        {
+          "id": "twin-codes-csv",
+          "detail": "[[\"Wall one\",\"X.1\",\"X.1 Twin\"],[\"Wall two\",\"X.1\",\"X.1 Twin\"]]"
+        },
+        {
+          "id": "blank-code-takeoff",
+          "detail": "Unclassified residue: 1 measured item is not classified (Wall one, 5.00 m), and 0 measurements belong to no item. 1 of 2 measured items are classified. | Classified as X.1 Twin, which cannot be used: This classification has no code or label yet. ; This classification has no code or label yet."
+        }
+      ],
+      "failure": null
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "d1-twin-codes-each-item-has-its-own-row-and-the-sum-is-right",
+          "pass": true,
+          "detail": "Every measured quantity is classified: 2 of 2 measured items, no unclassified residue. | [[\"X.1\",\"1\",\"5.00 m\",\"5.00 m\"],[\"X.1\",\"1\",\"4.00 m\",\"4.00 m\"]]"
+        },
+        {
+          "id": "d2-twin-codes-csv-rows-carry-code-and-path",
+          "pass": true,
+          "detail": "[[\"Wall one\",\"X.1\",\"X.1 Twin\"],[\"Wall two\",\"X.1\",\"X.1 Twin\"]]"
+        },
+        {
+          "id": "d3-twin-codes-each-refusal-names-its-own-item",
+          "pass": true,
+          "detail": "[{\"code\":\"X.1\",\"label\":\"Twin\",\"disabled\":true,\"note\":\"Takeoff item Wall one uses this classification. Reclassify it in Takeoff > Takeoff items before removing it.\"},{\"code\":\"X.1\",\"label\":\"Twin\",\"disabled\":true,\"note\":\"Takeoff item Wall two uses this classification. Reclassify it in Takeoff > Takeoff items before removing it.\"}]"
+        },
+        {
+          "id": "d4-blanking-a-used-code-still-leaves-remove-refused",
+          "pass": true,
+          "detail": "[{\"code\":\"\",\"label\":\"Twin\",\"disabled\":true,\"note\":\"Takeoff item Wall one uses this classification. Reclassify it in Takeoff > Takeoff items before removing it.\"},{\"code\":\"X.1\",\"label\":\"Twin\",\"disabled\":true,\"note\":\"Takeoff item Wall two uses this classification. Reclassify it in Takeoff > Takeoff items before removing it.\"}]"
+        },
+        {
+          "id": "d5-blank-code-on-a-used-node-is-counted-as-residue-with-the-reason",
+          "pass": true,
+          "detail": "Unclassified residue: 1 measured item is not classified (Wall one, 5.00 m), and 0 measurements belong to no item. 1 of 2 measured items are classified. | Classified as X.1 Twin, which cannot be used: This classification has no code or label yet. ; This classification has no code or label yet."
+        }
+      ],
+      "observations": [
+        {
+          "id": "twin-codes-takeoff",
+          "detail": "Every measured quantity is classified: 2 of 2 measured items, no unclassified residue. | [[\"X.1\",\"1\",\"5.00 m\",\"5.00 m\"],[\"X.1\",\"1\",\"4.00 m\",\"4.00 m\"]]"
+        },
+        {
+          "id": "twin-codes-csv",
+          "detail": "[[\"Wall one\",\"X.1\",\"X.1 Twin\"],[\"Wall two\",\"X.1\",\"X.1 Twin\"]]"
+        },
+        {
+          "id": "blank-code-takeoff",
+          "detail": "Unclassified residue: 1 measured item is not classified (Wall one, 5.00 m), and 0 measurements belong to no item. 1 of 2 measured items are classified. | Classified as X.1 Twin, which cannot be used: This classification has no code or label yet. ; This classification has no code or label yet."
+        }
+      ],
+      "failure": null
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "Takeoff: two classifications with the same code and label each carry their own item and quantity",
+      "file": "runs-self-walk/desktop-1280x800/01-twin-codes-takeoff.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 123173,
+      "sha256": "72f0be88cf42573c72079f096d80e7b8be1823147bf1c37479caff380b86183e"
+    },
+    {
+      "kind": "Takeoff after the code of a used classification was blanked: the item is counted as residue and the reason is given",
+      "file": "runs-self-walk/desktop-1280x800/02-blank-code-takeoff.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 118543,
+      "sha256": "fe720919361bd0efb9035a24d5cae538303f392cadd9e28fd5d041eb4866b285"
+    },
+    {
+      "kind": "Takeoff: two classifications with the same code and label each carry their own item and quantity",
+      "file": "runs-self-walk/tablet-834x1112/01-twin-codes-takeoff.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 116348,
+      "sha256": "b43bf4179ea5a721c7b5e081576d723d78149d03fb607a96cc46aca9a6e75cae"
+    },
+    {
+      "kind": "Takeoff after the code of a used classification was blanked: the item is counted as residue and the reason is given",
+      "file": "runs-self-walk/tablet-834x1112/02-blank-code-takeoff.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 119223,
+      "sha256": "40a70620eaa68a7d9b426abd60713adfc719889458f4a00c84c21c48edd36856"
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-11-05T10:26:01.789Z",
+  "result": "PASS"
+}

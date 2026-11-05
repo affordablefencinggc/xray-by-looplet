@@ -1,0 +1,693 @@
+{
+  "schema": "xray.t15.whole-sentence/v1",
+  "mode": "expect-red:sentence-first-name-only",
+  "baseUrl": "http://127.0.0.1:8124/",
+  "startedAt": "2026-11-05T10:40:31.040Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "8323ebc5184d881e698f32fd28787749622a5db7",
+    "branch": "feature/takeoff-t15-classification-guard",
+    "changes": "",
+    "changesAfterRun": ""
+  },
+  "harness": {
+    "file": "browser/t15-whole-sentence.mjs",
+    "sha256": "9248ac02e56cb79d37c291c9ff2df24101032c63bd769f393f85577ed259e03b",
+    "xlsxReader": "browser/read-xlsx.py (openpyxl)",
+    "xlsxReaderSha256": "a625263fb840242be6fe41ba646d04abd017b408ba1a3fab360f1d06173b0822"
+  },
+  "fixtures": {
+    "seed": {
+      "path": "proof/growth/2026-10-22-e08-e09-build-up/browser/seed-source.mjs",
+      "sha256": "37f374261b8300f4f0d1ec42fe4871afee09b7abca4cd22c3f5516244434c150"
+    },
+    "library": {
+      "path": "proof/growth/2026-10-25-r01-orbit-pan-zoom-fit/browser/walk-lib.mjs",
+      "sha256": "6a8efe66fd233212d316b92688c0cdec746203d7c580189adf829fd1bbc4f14e"
+    }
+  },
+  "input": "Playwright locator clicks, typing and keyboard-driven native select choices (trusted events), headless Chromium, a fresh context per size.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "c01-no-hierarchy-says-where-to-define-one",
+          "pass": true,
+          "detail": "No classification hierarchy yet. Define one in Estimate > Industry worksheets > Quantity classification. | complete=no"
+        },
+        {
+          "id": "c02-hierarchy-three-depths-stored",
+          "pass": true,
+          "detail": "[[\"B\",\"Superstructure\",\"\"],[\"B.2\",\"External walls\",\"B\"],[\"B.2.1\",\"Cladding\",\"B.2\"],[\"B.3\",\"Internal walls\",\"B\"],[\"C\",\"Services\",\"\"],[\"C.1\",\"Plumbing\",\"C\"]]"
+        },
+        {
+          "id": "c03-before-any-item-is-classified-only-childless-nodes-are-removable",
+          "pass": true,
+          "detail": "[[\"B\",true,null],[\"B.2\",true,null],[\"B.2.1\",false,null],[\"B.3\",false,null],[\"C\",true,null],[\"C.1\",false,null]]"
+        },
+        {
+          "id": "c04-loose-runs-reported-before-any-assignment",
+          "pass": true,
+          "detail": "Unclassified residue: 0 measured items are not classified, and 4 measurements belong to no item (14.50 m). 0 of 0 measured items are classified. | complete=no"
+        },
+        {
+          "id": "c05-residue-names-unclassified-items-and-the-loose-run",
+          "pass": true,
+          "detail": "Unclassified residue: 3 measured items are not classified (External wall, 5.00 m; Partition, 4.00 m; Lintel, 2.50 m), and 1 measurement belongs to no item (3.00 m). 0 of 3 measured items are classified. | complete=no"
+        },
+        {
+          "id": "c06-residue-state-exports-read-unclassified",
+          "pass": true,
+          "detail": "summary {\"rows\":9,\"examined\":{\"External wall\":2,\"Partition\":2,\"Lintel\":2,\"Plinth\":1,\"Skirting\":1,\"(unassigned)\":1},\"mismatches\":[],\"missing\":[],\"unclassifiedCells\":9} | evidence {\"rows\":13,\"examined\":{\"External wall\":3,\"Partition\":3,\"Lintel\":3,\"Plinth\":1,\"Skirting\":1,\"(unassigned)\":2},\"mismatches\":[],\"missing\":[],\"unclassifiedCells\":13}"
+        },
+        {
+          "id": "c07-three-classified-leaves-only-the-loose-run",
+          "pass": true,
+          "detail": "Unclassified residue: 0 measured items are not classified, and 1 measurement belongs to no item (3.00 m). 3 of 3 measured items are classified. | complete=no"
+        },
+        {
+          "id": "c08-roll-up-through-three-depths",
+          "pass": true,
+          "detail": "[[\"B\",\"nothing yet\",\"11.50 m\"],[\"B.2\",\"2.50 m\",\"7.50 m\"],[\"B.2.1\",\"5.00 m\",\"5.00 m\"],[\"B.3\",\"4.00 m\",\"4.00 m\"],[\"C\",\"nothing yet\",\"nothing yet\"],[\"C.1\",\"nothing yet\",\"nothing yet\"]]"
+        },
+        {
+          "id": "c09-loose-run-assigned-and-classified-no-residue",
+          "pass": true,
+          "detail": "Every measured quantity is classified: 4 of 4 measured items, no unclassified residue. | complete=yes"
+        },
+        {
+          "id": "c11-an-unmeasured-unclassified-item-is-not-residue",
+          "pass": true,
+          "detail": "Skirting reads \"Not classified\"; complete=yes"
+        },
+        {
+          "id": "c10-roll-up-with-no-residue",
+          "pass": true,
+          "detail": "[[\"B\",\"3.00 m\",\"14.50 m\"],[\"B.2\",\"2.50 m\",\"7.50 m\"],[\"B.2.1\",\"5.00 m\",\"5.00 m\"],[\"B.3\",\"4.00 m\",\"4.00 m\"],[\"C\",\"nothing yet\",\"nothing yet\"],[\"C.1\",\"nothing yet\",\"nothing yet\"]] | Every measured quantity is classified: 4 of 4 measured items, no unclassified residue."
+        },
+        {
+          "id": "c12-summary-csv-code-and-path-on-every-row",
+          "pass": true,
+          "detail": "{\"rows\":9,\"examined\":{\"External wall\":2,\"Partition\":2,\"Lintel\":2,\"Plinth\":2,\"Skirting\":1},\"mismatches\":[],\"missing\":[],\"unclassifiedCells\":0}"
+        },
+        {
+          "id": "c13-evidence-csv-code-and-path-on-every-row",
+          "pass": true,
+          "detail": "{\"rows\":13,\"examined\":{\"External wall\":3,\"Partition\":3,\"Lintel\":3,\"Plinth\":3,\"Skirting\":1},\"mismatches\":[],\"missing\":[],\"unclassifiedCells\":0}"
+        },
+        {
+          "id": "c14-summary-xlsx-code-and-path-on-every-row",
+          "pass": true,
+          "detail": "{\"rows\":9,\"examined\":{\"External wall\":2,\"Partition\":2,\"Lintel\":2,\"Plinth\":2,\"Skirting\":1},\"mismatches\":[],\"missing\":[],\"unclassifiedCells\":0}"
+        },
+        {
+          "id": "c15-evidence-xlsx-code-and-path-on-every-row",
+          "pass": true,
+          "detail": "{\"rows\":13,\"examined\":{\"External wall\":3,\"Partition\":3,\"Lintel\":3,\"Plinth\":3,\"Skirting\":1},\"mismatches\":[],\"missing\":[],\"unclassifiedCells\":0}"
+        },
+        {
+          "id": "g1-remove-refused-for-used-leaf-nodes",
+          "pass": true,
+          "detail": "[[\"B\",true],[\"B.2\",true],[\"B.2.1\",true],[\"B.3\",true],[\"C\",true],[\"C.1\",false]]"
+        },
+        {
+          "id": "g1-refusal-names-the-items",
+          "pass": false,
+          "detail": "[[\"B\",\"Takeoff item Plinth uses this classification. Reclassify it in Takeoff > Takeoff items before removing it.\"],[\"B.2\",\"Takeoff item Lintel uses this classification. Reclassify it in Takeoff > Takeoff items before removing it.\"],[\"B.2.1\",\"Takeoff item External wall uses this classification. Reclassify it in Takeoff > Takeoff items before removing it.\"],[\"B.3\",\"Takeoff items Partition use this classification. Reclassify them in Takeoff > Takeoff items before removing it.\"],[\"C\",null],[\"C.1\",null]]"
+        },
+        {
+          "id": "g1-sentence-count-matches-the-stored-items",
+          "pass": false,
+          "detail": "{\"B.2.1\":[\"External wall\"],\"B.3\":[\"Partition\",\"Skirting\"],\"B.2\":[\"Lintel\"],\"B\":[\"Plinth\"]}"
+        },
+        {
+          "id": "g2-a-forced-press-removes-nothing",
+          "pass": true,
+          "detail": "nodes [\"B\",\"B.2\",\"B.2.1\",\"B.3\",\"C\",\"C.1\"]; items unchanged=true"
+        },
+        {
+          "id": "c17-unused-leaf-removed-then-its-emptied-parent",
+          "pass": true,
+          "detail": "C.1 removable=true; C removable once empty=true; left [\"B\",\"B.2\",\"B.2.1\",\"B.3\"]"
+        },
+        {
+          "id": "c18-roll-up-after-removing-unused-nodes",
+          "pass": true,
+          "detail": "[[\"B\",\"3.00 m\",\"14.50 m\"],[\"B.2\",\"2.50 m\",\"7.50 m\"],[\"B.2.1\",\"5.00 m\",\"5.00 m\"],[\"B.3\",\"4.00 m\",\"4.00 m\"]] | Every measured quantity is classified: 4 of 4 measured items, no unclassified residue."
+        },
+        {
+          "id": "r1-items-keep-classification-after-reload",
+          "pass": true,
+          "detail": "[[\"External wall\",\"B Superstructure > B.2 External walls > B.2.1 Cladding\"],[\"Partition\",\"B Superstructure > B.3 Internal walls\"],[\"Lintel\",\"B Superstructure > B.2 External walls\"],[\"Plinth\",\"B Superstructure\"],[\"Skirting\",\"B Superstructure > B.3 Internal walls\"]]"
+        },
+        {
+          "id": "r2-residue-and-roll-up-after-reload",
+          "pass": true,
+          "detail": "[[\"B\",\"3.00 m\",\"14.50 m\"],[\"B.2\",\"2.50 m\",\"7.50 m\"],[\"B.2.1\",\"5.00 m\",\"5.00 m\"],[\"B.3\",\"4.00 m\",\"4.00 m\"]] | Every measured quantity is classified: 4 of 4 measured items, no unclassified residue."
+        },
+        {
+          "id": "r3-summary-csv-after-reload",
+          "pass": true,
+          "detail": "{\"rows\":9,\"examined\":{\"External wall\":2,\"Partition\":2,\"Lintel\":2,\"Plinth\":2,\"Skirting\":1},\"mismatches\":[],\"missing\":[],\"unclassifiedCells\":0}"
+        },
+        {
+          "id": "g3-after-reload-remove-refused",
+          "pass": true,
+          "detail": "[[\"B\",true],[\"B.2\",true],[\"B.2.1\",true],[\"B.3\",true]]"
+        },
+        {
+          "id": "g3-after-reload-refusal-names-the-items",
+          "pass": false,
+          "detail": "[[\"B\",\"Takeoff item Plinth uses this classification. Reclassify it in Takeoff > Takeoff items before removing it.\"],[\"B.2\",\"Takeoff item Lintel uses this classification. Reclassify it in Takeoff > Takeoff items before removing it.\"],[\"B.2.1\",\"Takeoff item External wall uses this classification. Reclassify it in Takeoff > Takeoff items before removing it.\"],[\"B.3\",\"Takeoff items Partition use this classification. Reclassify them in Takeoff > Takeoff items before removing it.\"]]"
+        },
+        {
+          "id": "g4-after-a-move-remove-refused",
+          "pass": true,
+          "detail": "[[\"B\",true],[\"B.2\",true],[\"B.2.1\",false],[\"B.3\",true]]"
+        },
+        {
+          "id": "g4-after-a-move-refusal-names-the-items",
+          "pass": false,
+          "detail": "[[\"B\",\"Takeoff item Plinth uses this classification. Reclassify it in Takeoff > Takeoff items before removing it.\"],[\"B.2\",\"Takeoff items External wall use this classification. Reclassify them in Takeoff > Takeoff items before removing it.\"],[\"B.2.1\",null],[\"B.3\",\"Takeoff items Partition use this classification. Reclassify them in Takeoff > Takeoff items before removing it.\"]]"
+        },
+        {
+          "id": "m2-a-node-released-by-the-move-is-removed",
+          "pass": true,
+          "detail": "removable=true; left [\"B\",\"B.2\",\"B.3\"]"
+        },
+        {
+          "id": "m3-residue-and-roll-up-after-the-move",
+          "pass": true,
+          "detail": "[[\"B\",\"3.00 m\",\"14.50 m\"],[\"B.2\",\"7.50 m\",\"7.50 m\"],[\"B.3\",\"4.00 m\",\"4.00 m\"]] | Every measured quantity is classified: 4 of 4 measured items, no unclassified residue."
+        },
+        {
+          "id": "f1-node-gone-elsewhere-is-counted-as-residue",
+          "pass": true,
+          "detail": "Unclassified residue: 1 measured item is not classified (Partition, 4.00 m), and 0 measurements belong to no item. 3 of 4 measured items are classified. | [[\"B\",\"3.00 m\",\"10.50 m\"],[\"B.2\",\"7.50 m\",\"7.50 m\"]] | Classified as B Superstructure > B.3 Internal walls, which is no longer in the worksheet ; Classified as B Superstructure > B.3 Internal walls, which is no longer in the worksheet (node B.3)"
+        },
+        {
+          "id": "f2-putting-the-worksheet-back-clears-it",
+          "pass": true,
+          "detail": "Every measured quantity is classified: 4 of 4 measured items, no unclassified residue. | complete=yes"
+        },
+        {
+          "id": "s1-a-blank-classification-cannot-be-chosen",
+          "pass": true,
+          "detail": "[[\"(cannot be used)\",true]]"
+        },
+        {
+          "id": "s2-ten-items-on-one-node-all-named",
+          "pass": false,
+          "detail": "true | 564/1280 doc 1280 clipped=false | Takeoff items Partition use this classification. Reclassify them in Takeoff > Takeoff items before removing it."
+        }
+      ],
+      "exports": [
+        {
+          "label": "residue-summary",
+          "file": "takeoff-items-SC10-measured-walls-Rev-C.csv",
+          "bytes": 1422,
+          "sha256": "0248e5031052421de7236c9997b4612f8520c48b0809f59d4bfbbb7202a45e02"
+        },
+        {
+          "label": "residue-evidence",
+          "file": "takeoff-evidence.csv",
+          "bytes": 4814,
+          "sha256": "27233444fdc0b6b83dec526f389ea6107747af175e33e798c5b347544808514c"
+        },
+        {
+          "label": "zero-summary",
+          "file": "takeoff-items-SC10-measured-walls-Rev-C.csv",
+          "bytes": 1641,
+          "sha256": "c0051e4611db447c2ed856b8cf34a4824ba048ab30d3d1102b14781fcb829931"
+        },
+        {
+          "label": "zero-evidence",
+          "file": "takeoff-evidence.csv",
+          "bytes": 5110,
+          "sha256": "337bd41e1c94e9776d41a241e1321939ca04a7bae1c2ea91785c943ccb11e9e6"
+        },
+        {
+          "label": "zero-summary",
+          "file": "takeoff-items-SC10-measured-walls-Rev-C.xlsx",
+          "bytes": 10944,
+          "sha256": "4df5c617fabecbd2970b2b98e707ab29bc5f1a67d78b055704bb166e8476fed0"
+        },
+        {
+          "label": "zero-evidence",
+          "file": "takeoff-evidence.xlsx",
+          "bytes": 15174,
+          "sha256": "8d51bf54ad21f4d05d1eedebaae90c345108f1b60a3ed4c02cb24a1d18867fab"
+        },
+        {
+          "label": "reload-summary",
+          "file": "takeoff-items-SC10-measured-walls-Rev-C.csv",
+          "bytes": 1641,
+          "sha256": "c0051e4611db447c2ed856b8cf34a4824ba048ab30d3d1102b14781fcb829931"
+        }
+      ],
+      "observations": [
+        {
+          "id": "setup",
+          "detail": "seeded [\"5\",\"4\"] m; runs now [[\"Measured wall A\",5],[\"Measured wall B\",4],[\"Measured wall C\",2.5],[\"Measured wall D\",3]]"
+        }
+      ],
+      "failure": null
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "c01-no-hierarchy-says-where-to-define-one",
+          "pass": true,
+          "detail": "No classification hierarchy yet. Define one in Estimate > Industry worksheets > Quantity classification. | complete=no"
+        },
+        {
+          "id": "c02-hierarchy-three-depths-stored",
+          "pass": true,
+          "detail": "[[\"B\",\"Superstructure\",\"\"],[\"B.2\",\"External walls\",\"B\"],[\"B.2.1\",\"Cladding\",\"B.2\"],[\"B.3\",\"Internal walls\",\"B\"],[\"C\",\"Services\",\"\"],[\"C.1\",\"Plumbing\",\"C\"]]"
+        },
+        {
+          "id": "c03-before-any-item-is-classified-only-childless-nodes-are-removable",
+          "pass": true,
+          "detail": "[[\"B\",true,null],[\"B.2\",true,null],[\"B.2.1\",false,null],[\"B.3\",false,null],[\"C\",true,null],[\"C.1\",false,null]]"
+        },
+        {
+          "id": "c04-loose-runs-reported-before-any-assignment",
+          "pass": true,
+          "detail": "Unclassified residue: 0 measured items are not classified, and 4 measurements belong to no item (14.50 m). 0 of 0 measured items are classified. | complete=no"
+        },
+        {
+          "id": "c05-residue-names-unclassified-items-and-the-loose-run",
+          "pass": true,
+          "detail": "Unclassified residue: 3 measured items are not classified (External wall, 5.00 m; Partition, 4.00 m; Lintel, 2.50 m), and 1 measurement belongs to no item (3.00 m). 0 of 3 measured items are classified. | complete=no"
+        },
+        {
+          "id": "c06-residue-state-exports-read-unclassified",
+          "pass": true,
+          "detail": "summary {\"rows\":9,\"examined\":{\"External wall\":2,\"Partition\":2,\"Lintel\":2,\"Plinth\":1,\"Skirting\":1,\"(unassigned)\":1},\"mismatches\":[],\"missing\":[],\"unclassifiedCells\":9} | evidence {\"rows\":13,\"examined\":{\"External wall\":3,\"Partition\":3,\"Lintel\":3,\"Plinth\":1,\"Skirting\":1,\"(unassigned)\":2},\"mismatches\":[],\"missing\":[],\"unclassifiedCells\":13}"
+        },
+        {
+          "id": "c07-three-classified-leaves-only-the-loose-run",
+          "pass": true,
+          "detail": "Unclassified residue: 0 measured items are not classified, and 1 measurement belongs to no item (3.00 m). 3 of 3 measured items are classified. | complete=no"
+        },
+        {
+          "id": "c08-roll-up-through-three-depths",
+          "pass": true,
+          "detail": "[[\"B\",\"nothing yet\",\"11.50 m\"],[\"B.2\",\"2.50 m\",\"7.50 m\"],[\"B.2.1\",\"5.00 m\",\"5.00 m\"],[\"B.3\",\"4.00 m\",\"4.00 m\"],[\"C\",\"nothing yet\",\"nothing yet\"],[\"C.1\",\"nothing yet\",\"nothing yet\"]]"
+        },
+        {
+          "id": "c09-loose-run-assigned-and-classified-no-residue",
+          "pass": true,
+          "detail": "Every measured quantity is classified: 4 of 4 measured items, no unclassified residue. | complete=yes"
+        },
+        {
+          "id": "c11-an-unmeasured-unclassified-item-is-not-residue",
+          "pass": true,
+          "detail": "Skirting reads \"Not classified\"; complete=yes"
+        },
+        {
+          "id": "c10-roll-up-with-no-residue",
+          "pass": true,
+          "detail": "[[\"B\",\"3.00 m\",\"14.50 m\"],[\"B.2\",\"2.50 m\",\"7.50 m\"],[\"B.2.1\",\"5.00 m\",\"5.00 m\"],[\"B.3\",\"4.00 m\",\"4.00 m\"],[\"C\",\"nothing yet\",\"nothing yet\"],[\"C.1\",\"nothing yet\",\"nothing yet\"]] | Every measured quantity is classified: 4 of 4 measured items, no unclassified residue."
+        },
+        {
+          "id": "c12-summary-csv-code-and-path-on-every-row",
+          "pass": true,
+          "detail": "{\"rows\":9,\"examined\":{\"External wall\":2,\"Partition\":2,\"Lintel\":2,\"Plinth\":2,\"Skirting\":1},\"mismatches\":[],\"missing\":[],\"unclassifiedCells\":0}"
+        },
+        {
+          "id": "c13-evidence-csv-code-and-path-on-every-row",
+          "pass": true,
+          "detail": "{\"rows\":13,\"examined\":{\"External wall\":3,\"Partition\":3,\"Lintel\":3,\"Plinth\":3,\"Skirting\":1},\"mismatches\":[],\"missing\":[],\"unclassifiedCells\":0}"
+        },
+        {
+          "id": "c14-summary-xlsx-code-and-path-on-every-row",
+          "pass": true,
+          "detail": "{\"rows\":9,\"examined\":{\"External wall\":2,\"Partition\":2,\"Lintel\":2,\"Plinth\":2,\"Skirting\":1},\"mismatches\":[],\"missing\":[],\"unclassifiedCells\":0}"
+        },
+        {
+          "id": "c15-evidence-xlsx-code-and-path-on-every-row",
+          "pass": true,
+          "detail": "{\"rows\":13,\"examined\":{\"External wall\":3,\"Partition\":3,\"Lintel\":3,\"Plinth\":3,\"Skirting\":1},\"mismatches\":[],\"missing\":[],\"unclassifiedCells\":0}"
+        },
+        {
+          "id": "g1-remove-refused-for-used-leaf-nodes",
+          "pass": true,
+          "detail": "[[\"B\",true],[\"B.2\",true],[\"B.2.1\",true],[\"B.3\",true],[\"C\",true],[\"C.1\",false]]"
+        },
+        {
+          "id": "g1-refusal-names-the-items",
+          "pass": false,
+          "detail": "[[\"B\",\"Takeoff item Plinth uses this classification. Reclassify it in Takeoff > Takeoff items before removing it.\"],[\"B.2\",\"Takeoff item Lintel uses this classification. Reclassify it in Takeoff > Takeoff items before removing it.\"],[\"B.2.1\",\"Takeoff item External wall uses this classification. Reclassify it in Takeoff > Takeoff items before removing it.\"],[\"B.3\",\"Takeoff items Partition use this classification. Reclassify them in Takeoff > Takeoff items before removing it.\"],[\"C\",null],[\"C.1\",null]]"
+        },
+        {
+          "id": "g1-sentence-count-matches-the-stored-items",
+          "pass": false,
+          "detail": "{\"B.2.1\":[\"External wall\"],\"B.3\":[\"Partition\",\"Skirting\"],\"B.2\":[\"Lintel\"],\"B\":[\"Plinth\"]}"
+        },
+        {
+          "id": "g2-a-forced-press-removes-nothing",
+          "pass": true,
+          "detail": "nodes [\"B\",\"B.2\",\"B.2.1\",\"B.3\",\"C\",\"C.1\"]; items unchanged=true"
+        },
+        {
+          "id": "c17-unused-leaf-removed-then-its-emptied-parent",
+          "pass": true,
+          "detail": "C.1 removable=true; C removable once empty=true; left [\"B\",\"B.2\",\"B.2.1\",\"B.3\"]"
+        },
+        {
+          "id": "c18-roll-up-after-removing-unused-nodes",
+          "pass": true,
+          "detail": "[[\"B\",\"3.00 m\",\"14.50 m\"],[\"B.2\",\"2.50 m\",\"7.50 m\"],[\"B.2.1\",\"5.00 m\",\"5.00 m\"],[\"B.3\",\"4.00 m\",\"4.00 m\"]] | Every measured quantity is classified: 4 of 4 measured items, no unclassified residue."
+        },
+        {
+          "id": "r1-items-keep-classification-after-reload",
+          "pass": true,
+          "detail": "[[\"External wall\",\"B Superstructure > B.2 External walls > B.2.1 Cladding\"],[\"Partition\",\"B Superstructure > B.3 Internal walls\"],[\"Lintel\",\"B Superstructure > B.2 External walls\"],[\"Plinth\",\"B Superstructure\"],[\"Skirting\",\"B Superstructure > B.3 Internal walls\"]]"
+        },
+        {
+          "id": "r2-residue-and-roll-up-after-reload",
+          "pass": true,
+          "detail": "[[\"B\",\"3.00 m\",\"14.50 m\"],[\"B.2\",\"2.50 m\",\"7.50 m\"],[\"B.2.1\",\"5.00 m\",\"5.00 m\"],[\"B.3\",\"4.00 m\",\"4.00 m\"]] | Every measured quantity is classified: 4 of 4 measured items, no unclassified residue."
+        },
+        {
+          "id": "r3-summary-csv-after-reload",
+          "pass": true,
+          "detail": "{\"rows\":9,\"examined\":{\"External wall\":2,\"Partition\":2,\"Lintel\":2,\"Plinth\":2,\"Skirting\":1},\"mismatches\":[],\"missing\":[],\"unclassifiedCells\":0}"
+        },
+        {
+          "id": "g3-after-reload-remove-refused",
+          "pass": true,
+          "detail": "[[\"B\",true],[\"B.2\",true],[\"B.2.1\",true],[\"B.3\",true]]"
+        },
+        {
+          "id": "g3-after-reload-refusal-names-the-items",
+          "pass": false,
+          "detail": "[[\"B\",\"Takeoff item Plinth uses this classification. Reclassify it in Takeoff > Takeoff items before removing it.\"],[\"B.2\",\"Takeoff item Lintel uses this classification. Reclassify it in Takeoff > Takeoff items before removing it.\"],[\"B.2.1\",\"Takeoff item External wall uses this classification. Reclassify it in Takeoff > Takeoff items before removing it.\"],[\"B.3\",\"Takeoff items Partition use this classification. Reclassify them in Takeoff > Takeoff items before removing it.\"]]"
+        },
+        {
+          "id": "g4-after-a-move-remove-refused",
+          "pass": true,
+          "detail": "[[\"B\",true],[\"B.2\",true],[\"B.2.1\",false],[\"B.3\",true]]"
+        },
+        {
+          "id": "g4-after-a-move-refusal-names-the-items",
+          "pass": false,
+          "detail": "[[\"B\",\"Takeoff item Plinth uses this classification. Reclassify it in Takeoff > Takeoff items before removing it.\"],[\"B.2\",\"Takeoff items External wall use this classification. Reclassify them in Takeoff > Takeoff items before removing it.\"],[\"B.2.1\",null],[\"B.3\",\"Takeoff items Partition use this classification. Reclassify them in Takeoff > Takeoff items before removing it.\"]]"
+        },
+        {
+          "id": "m2-a-node-released-by-the-move-is-removed",
+          "pass": true,
+          "detail": "removable=true; left [\"B\",\"B.2\",\"B.3\"]"
+        },
+        {
+          "id": "m3-residue-and-roll-up-after-the-move",
+          "pass": true,
+          "detail": "[[\"B\",\"3.00 m\",\"14.50 m\"],[\"B.2\",\"7.50 m\",\"7.50 m\"],[\"B.3\",\"4.00 m\",\"4.00 m\"]] | Every measured quantity is classified: 4 of 4 measured items, no unclassified residue."
+        },
+        {
+          "id": "f1-node-gone-elsewhere-is-counted-as-residue",
+          "pass": true,
+          "detail": "Unclassified residue: 1 measured item is not classified (Partition, 4.00 m), and 0 measurements belong to no item. 3 of 4 measured items are classified. | [[\"B\",\"3.00 m\",\"10.50 m\"],[\"B.2\",\"7.50 m\",\"7.50 m\"]] | Classified as B Superstructure > B.3 Internal walls, which is no longer in the worksheet ; Classified as B Superstructure > B.3 Internal walls, which is no longer in the worksheet (node B.3)"
+        },
+        {
+          "id": "f2-putting-the-worksheet-back-clears-it",
+          "pass": true,
+          "detail": "Every measured quantity is classified: 4 of 4 measured items, no unclassified residue. | complete=yes"
+        },
+        {
+          "id": "s1-a-blank-classification-cannot-be-chosen",
+          "pass": true,
+          "detail": "[[\"(cannot be used)\",true]]"
+        },
+        {
+          "id": "s2-ten-items-on-one-node-all-named",
+          "pass": false,
+          "detail": "true | 780/834 doc 834 clipped=false | Takeoff items Partition use this classification. Reclassify them in Takeoff > Takeoff items before removing it."
+        }
+      ],
+      "exports": [
+        {
+          "label": "residue-summary",
+          "file": "takeoff-items-SC10-measured-walls-Rev-C.csv",
+          "bytes": 1422,
+          "sha256": "0248e5031052421de7236c9997b4612f8520c48b0809f59d4bfbbb7202a45e02"
+        },
+        {
+          "label": "residue-evidence",
+          "file": "takeoff-evidence.csv",
+          "bytes": 4814,
+          "sha256": "27233444fdc0b6b83dec526f389ea6107747af175e33e798c5b347544808514c"
+        },
+        {
+          "label": "zero-summary",
+          "file": "takeoff-items-SC10-measured-walls-Rev-C.csv",
+          "bytes": 1641,
+          "sha256": "c0051e4611db447c2ed856b8cf34a4824ba048ab30d3d1102b14781fcb829931"
+        },
+        {
+          "label": "zero-evidence",
+          "file": "takeoff-evidence.csv",
+          "bytes": 5110,
+          "sha256": "337bd41e1c94e9776d41a241e1321939ca04a7bae1c2ea91785c943ccb11e9e6"
+        },
+        {
+          "label": "zero-summary",
+          "file": "takeoff-items-SC10-measured-walls-Rev-C.xlsx",
+          "bytes": 10944,
+          "sha256": "4df5c617fabecbd2970b2b98e707ab29bc5f1a67d78b055704bb166e8476fed0"
+        },
+        {
+          "label": "zero-evidence",
+          "file": "takeoff-evidence.xlsx",
+          "bytes": 15174,
+          "sha256": "8d51bf54ad21f4d05d1eedebaae90c345108f1b60a3ed4c02cb24a1d18867fab"
+        },
+        {
+          "label": "reload-summary",
+          "file": "takeoff-items-SC10-measured-walls-Rev-C.csv",
+          "bytes": 1641,
+          "sha256": "c0051e4611db447c2ed856b8cf34a4824ba048ab30d3d1102b14781fcb829931"
+        }
+      ],
+      "observations": [
+        {
+          "id": "setup",
+          "detail": "seeded [\"5\",\"4\"] m; runs now [[\"Measured wall A\",5],[\"Measured wall B\",4],[\"Measured wall C\",2.5],[\"Measured wall D\",3]]"
+        }
+      ],
+      "failure": null
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "Takeoff, Classification: three measured items unclassified and one loose 3 m run named",
+      "file": "runs-expect-red-sentence-first-name-only/desktop-1280x800/01-residue-before.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 126693,
+      "sha256": "eef6ab596504062df2e9ad025e9514b015155fdc30c8401582b3d3758f4cedbb"
+    },
+    {
+      "kind": "Takeoff, Classification: every measured quantity classified, B rolls up 14.50 m, no residue",
+      "file": "runs-expect-red-sentence-first-name-only/desktop-1280x800/02-no-residue.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 120803,
+      "sha256": "d7d71fac7c63baaadd98cf07f0ba48430b7304336deccab8b89192eeb525d8e8"
+    },
+    {
+      "kind": "Worksheet: Remove is refused for B.2.1, B.3, B and B.2 and each row names the takeoff items that use it; C.1 is removable",
+      "file": "runs-expect-red-sentence-first-name-only/desktop-1280x800/03-remove-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 106850,
+      "sha256": "5a7dc4aae573a5e7c633c64f36c2a2fba14fe0a99b5032489a575d69c456d860"
+    },
+    {
+      "kind": "Takeoff after a reload: classifications, roll-up and the no-residue sentence are the same; C and C.1 are gone",
+      "file": "runs-expect-red-sentence-first-name-only/desktop-1280x800/04-after-reload-takeoff.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 118866,
+      "sha256": "a6399ffa28ec58b5530931ed4c141ee0388560fc444dc1a71ea6e087e1f62ee8"
+    },
+    {
+      "kind": "Worksheet after a reload: B, B.2, B.2.1 and B.3 remain, Remove still refused for each with the items named",
+      "file": "runs-expect-red-sentence-first-name-only/desktop-1280x800/05-after-reload-worksheet.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 104220,
+      "sha256": "c83a858c15d64dca4523addbaba170e7e27f765981e00a7a166757a5ef40b0d0"
+    },
+    {
+      "kind": "Takeoff when B.3 is missing from the stored worksheet: Partition is counted as residue and says it is no longer in the worksheet",
+      "file": "runs-expect-red-sentence-first-name-only/desktop-1280x800/06-node-gone-elsewhere.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 123864,
+      "sha256": "b9738155af8c44e9d17fa030012af3089cd69670fc0a79bd14e98e8c22cba291"
+    },
+    {
+      "kind": "Worksheet: B.3 is used by ten takeoff items, all named in the refusal sentence",
+      "file": "runs-expect-red-sentence-first-name-only/desktop-1280x800/07-ten-items-one-node.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 104558,
+      "sha256": "dc6da3616e94997c056d195048c5c3ff301ab4c12717a9afd481a21d7d691007"
+    },
+    {
+      "kind": "Takeoff, Classification: three measured items unclassified and one loose 3 m run named",
+      "file": "runs-expect-red-sentence-first-name-only/tablet-834x1112/01-residue-before.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 115761,
+      "sha256": "4d8a385dc53b6e4107f90adebe9a85ebff4b416f49f04a8aa27bb39aaa69289d"
+    },
+    {
+      "kind": "Takeoff, Classification: every measured quantity classified, B rolls up 14.50 m, no residue",
+      "file": "runs-expect-red-sentence-first-name-only/tablet-834x1112/02-no-residue.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 108815,
+      "sha256": "13a611ae92dd9d91450b6804f38ce3cc20a1423271ace43733b1fc6384ab485b"
+    },
+    {
+      "kind": "Worksheet: Remove is refused for B.2.1, B.3, B and B.2 and each row names the takeoff items that use it; C.1 is removable",
+      "file": "runs-expect-red-sentence-first-name-only/tablet-834x1112/03-remove-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 55695,
+      "sha256": "039e9ea1bcb10ac14da6a8b0d6c1108bc4ec41bfbda56ea6ba2538553a5c9443"
+    },
+    {
+      "kind": "Takeoff after a reload: classifications, roll-up and the no-residue sentence are the same; C and C.1 are gone",
+      "file": "runs-expect-red-sentence-first-name-only/tablet-834x1112/04-after-reload-takeoff.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 113430,
+      "sha256": "ebaceb0d46c43044f3c8be5a679cd398767b5feeaded1182e2f88fc9f60a7cd4"
+    },
+    {
+      "kind": "Worksheet after a reload: B, B.2, B.2.1 and B.3 remain, Remove still refused for each with the items named",
+      "file": "runs-expect-red-sentence-first-name-only/tablet-834x1112/05-after-reload-worksheet.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 66190,
+      "sha256": "a432b7d7731049ece872798f775a43adde5f1dfe98d26e74b46ac5c66a555024"
+    },
+    {
+      "kind": "Takeoff when B.3 is missing from the stored worksheet: Partition is counted as residue and says it is no longer in the worksheet",
+      "file": "runs-expect-red-sentence-first-name-only/tablet-834x1112/06-node-gone-elsewhere.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 120741,
+      "sha256": "d80cc8ed2bdb7972f938e39c8e345b9124e26e141ee1bc40221283977de7f94d"
+    },
+    {
+      "kind": "Worksheet: B.3 is used by ten takeoff items, all named in the refusal sentence",
+      "file": "runs-expect-red-sentence-first-name-only/tablet-834x1112/07-ten-items-one-node.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 65941,
+      "sha256": "074b88de9b272fa5ca9f6a55ea48842f3a084f08a77b4bf5e4df750944c85b25"
+    }
+  ],
+  "browserErrors": [],
+  "break": {
+    "variant": "sentence-first-name-only",
+    "layer": "QuantityDraftPanel.tsx: the refusal sentence names only the first item, so the count it implies is wrong",
+    "edits": [
+      {
+        "file": "src/studio/industries/quantity-surveying/QuantityDraftPanel.tsx",
+        "find": "names.length === 1 ? names[0] : `${names.slice(0, -1).join(\", \")} and ${names[names.length - 1]}`",
+        "replace": "names[0]"
+      }
+    ],
+    "mustFail": [
+      "g1-refusal-names-the-items",
+      "g1-sentence-count-matches-the-stored-items",
+      "g3-after-reload-refusal-names-the-items",
+      "g4-after-a-move-refusal-names-the-items",
+      "s2-ten-items-on-one-node-all-named"
+    ],
+    "diffWhileBroken": "src/studio/industries/quantity-surveying/QuantityDraftPanel.tsx | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+    "restored": [
+      {
+        "file": "src/studio/industries/quantity-surveying/QuantityDraftPanel.tsx",
+        "originalSha256": "4fc9f4bc7a6e5802878d3735e6090dc823b4a096a31b6bc987c52acf636961ec",
+        "restoredSha256": "4fc9f4bc7a6e5802878d3735e6090dc823b4a096a31b6bc987c52acf636961ec",
+        "identical": true
+      }
+    ],
+    "perRun": [
+      {
+        "name": "desktop-1280x800",
+        "failedChecks": [
+          "g1-refusal-names-the-items",
+          "g1-sentence-count-matches-the-stored-items",
+          "g3-after-reload-refusal-names-the-items",
+          "g4-after-a-move-refusal-names-the-items",
+          "s2-ten-items-on-one-node-all-named"
+        ],
+        "passedChecks": 29,
+        "totalChecks": 34,
+        "threw": null
+      },
+      {
+        "name": "tablet-834x1112",
+        "failedChecks": [
+          "g1-refusal-names-the-items",
+          "g1-sentence-count-matches-the-stored-items",
+          "g3-after-reload-refusal-names-the-items",
+          "g4-after-a-move-refusal-names-the-items",
+          "s2-ten-items-on-one-node-all-named"
+        ],
+        "passedChecks": 29,
+        "totalChecks": 34,
+        "threw": null
+      }
+    ]
+  },
+  "completedAt": "2026-11-05T10:43:54.891Z",
+  "result": "EXPECTED-RED-CONFIRMED"
+}
