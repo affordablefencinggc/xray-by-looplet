@@ -919,14 +919,15 @@ export function SourceModelViewer({ model, planName, message, mode = "components
         </li>)}
       </ul>}
     </header>
-    {model && <ModelVisibilityControls facets={visibilityFacets} value={visibility} onChange={setVisibility} />}
-    {model && section && sectionBounds && <ModelSectionControls value={section} bounds={sectionBounds} units={model.source.units} disabled={!controlsRef.current} onChange={(next) => { setSection(next); controlsRef.current?.setSection(next); }} />}
     <div className="relative min-h-[clamp(20rem,60vh,48rem)] flex-1">
       <div ref={hostRef} className="absolute inset-0" />
       {rendererError && <p role="status" className="absolute inset-x-3 top-3 rounded-panel bg-card/95 p-3 text-sm">{rendererError}</p>}
       {restoreNote && <p role="status" data-testid="trace-restore-stale" className="absolute inset-x-3 top-3 rounded-panel bg-card/95 p-3 text-sm">{restoreNote}</p>}
       <p className="pointer-events-none absolute bottom-2 left-2 rounded-panel bg-card/90 px-2 py-1 text-xs text-muted">Drag to orbit · {isPlanTrace || isFraming ? "Ctrl + scroll to zoom" : "scroll to zoom"} · select a {isPlanTrace ? "traced object" : isFraming ? "framing part" : "part"} to inspect its source</p>
     </div>
+    {/* The two closed rows sit under the model, not over it: over it they cost the model 76 px of its first screen (on 27 Oct it was the first thing on screen; the rows arrived with R-03 and R-04 on 28 Oct). */}
+    {model && <ModelVisibilityControls facets={visibilityFacets} value={visibility} onChange={setVisibility} />}
+    {model && section && sectionBounds && <ModelSectionControls value={section} bounds={sectionBounds} units={model.source.units} disabled={!controlsRef.current} onChange={(next) => { setSection(next); controlsRef.current?.setSection(next); }} />}
     <footer className="grid gap-2 border-t border-line px-3 py-2.5 text-xs sm:grid-cols-2">
       <div><span className="kicker">Drawing</span><p className="truncate" title={planName}>{planName}</p></div>
       <div><span className="kicker">{isPlanTrace ? "Traced object" : isFraming ? "Generated part" : "Component"}</span><p>{selectedPart ? `${typeof selectedPart.source.attributes.sourceLabel === "string" ? selectedPart.source.attributes.sourceLabel : selectedPart.type} · ${selectedPart.source.layer || "unlayered"} · ${selectedPart.source.id}` : `Select a ${isPlanTrace ? "traced object" : isFraming ? "framing part" : "component"} to inspect its source link.`}</p></div>

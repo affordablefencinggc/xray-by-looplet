@@ -1,0 +1,294 @@
+{
+  "schema": "xray.visualise.waiting-status/v1",
+  "baseUrl": "http://127.0.0.1:8139/",
+  "mode": "red",
+  "startedAt": "2026-11-05T11:11:53.275Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "synthetic": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "b5f2da4405b763f720f162f85cd6dcbfde9510ee",
+    "subject": "fix(visualise): the still bar a system set to reduce motion gets is striped, so it does not read as a full bar (done)",
+    "changes": "M src/studio/waitingStatus.css"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic printed-scale plan, trace held 10.5 s, motion",
+          "steps": [
+            {
+              "id": "motion-the-wait-is-on-screen",
+              "pass": true,
+              "text": "clock reads \"Working for 0 s\""
+            },
+            {
+              "id": "motion-the-wait-is-inside-the-first-screen",
+              "pass": true,
+              "text": "rect 430,579,420,82 in a window of 1280x800"
+            },
+            {
+              "id": "motion-the-wait-sits-in-the-middle-of-its-panel",
+              "pass": true,
+              "text": "0 px from the panel's centre line (panel 1240 px wide)"
+            },
+            {
+              "id": "motion-the-old-corner-logo-is-gone",
+              "pass": true,
+              "text": "0 corner logo(s); the new spinner is in the wait: true"
+            },
+            {
+              "id": "motion-the-clock-counts",
+              "pass": true,
+              "text": "\"Working for 1 s\" then \"Working for 3 s\""
+            },
+            {
+              "id": "motion-the-bar-has-a-name-and-the-role-of-a-progress-bar",
+              "pass": true,
+              "text": "role progressbar, name \"Working. How long it will take is not known.\""
+            },
+            {
+              "id": "motion-the-bar-moves",
+              "pass": true,
+              "text": "animation waiting-slide; the slider sat at 254.5, 21.8, 124.8 px"
+            },
+            {
+              "id": "motion-there-is-no-note-in-the-first-seconds",
+              "pass": true,
+              "text": "note: none"
+            },
+            {
+              "id": "motion-a-note-appears-once-it-runs-long",
+              "pass": true,
+              "text": "clock \"Working for 8 s\", note: Still working. The clock keeps counting while the engine works; if it stops, the page has stopped."
+            },
+            {
+              "id": "motion-the-wait-goes-away-when-the-trace-ends",
+              "pass": true,
+              "text": "0 wait element(s) left; the model canvas is there"
+            }
+          ]
+        },
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "synthetic printed-scale plan, trace held 10.5 s, reduced-motion",
+          "steps": [
+            {
+              "id": "reduced-motion-the-wait-is-on-screen",
+              "pass": true,
+              "text": "clock reads \"Working for 0 s\""
+            },
+            {
+              "id": "reduced-motion-the-wait-is-inside-the-first-screen",
+              "pass": true,
+              "text": "rect 430,579,420,82 in a window of 1280x800"
+            },
+            {
+              "id": "reduced-motion-the-wait-sits-in-the-middle-of-its-panel",
+              "pass": true,
+              "text": "0 px from the panel's centre line (panel 1240 px wide)"
+            },
+            {
+              "id": "reduced-motion-the-old-corner-logo-is-gone",
+              "pass": true,
+              "text": "0 corner logo(s); the new spinner is in the wait: true"
+            },
+            {
+              "id": "reduced-motion-the-clock-counts",
+              "pass": true,
+              "text": "\"Working for 1 s\" then \"Working for 3 s\""
+            },
+            {
+              "id": "reduced-motion-the-bar-has-a-name-and-the-role-of-a-progress-bar",
+              "pass": true,
+              "text": "role progressbar, name \"Working. How long it will take is not known.\""
+            },
+            {
+              "id": "reduced-motion-the-bar-is-still-and-says-so-by-being-full-width-and-pale",
+              "pass": false,
+              "text": "animation waiting-slide; the slider fills 38% of the bar"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "motion: the wait a second or two in, nothing scrolled",
+      "file": "runs-red-reduced-motion-still-animates/desktop-1280x800/wait-01-motion-first-seconds.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 82710,
+      "sha256": "38276cd6f56dfe97d57a7debe73f0ef9211e0ad885819f13325f2cc7b4f5f2a2"
+    },
+    {
+      "kind": "motion: the same wait after eight seconds, with its note",
+      "file": "runs-red-reduced-motion-still-animates/desktop-1280x800/wait-02-motion-still-working.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 87410,
+      "sha256": "8a1e408ece8d954e8ad87955db56a3c19f7eda06a522f3ec5c5d17c70049410f"
+    },
+    {
+      "kind": "reduced-motion: the wait a second or two in, nothing scrolled",
+      "file": "runs-red-reduced-motion-still-animates/desktop-1280x800/wait-01-reduced-motion-first-seconds.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 81303,
+      "sha256": "e6fcb8e1dda7317b11dfe1688eaad7c591abee802c46b71bf229e71d6346d7cb"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "table": [
+    {
+      "viewport": "desktop-1280x800",
+      "motion": "motion",
+      "first": "Working for 1 s",
+      "then": "Working for 3 s",
+      "late": "Working for 8 s",
+      "note": "Still working. The clock keeps counting "
+    }
+  ],
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic printed-scale plan, trace held 10.5 s, motion",
+      "steps": [
+        {
+          "id": "motion-the-wait-is-on-screen",
+          "pass": true,
+          "text": "clock reads \"Working for 0 s\""
+        },
+        {
+          "id": "motion-the-wait-is-inside-the-first-screen",
+          "pass": true,
+          "text": "rect 430,579,420,82 in a window of 1280x800"
+        },
+        {
+          "id": "motion-the-wait-sits-in-the-middle-of-its-panel",
+          "pass": true,
+          "text": "0 px from the panel's centre line (panel 1240 px wide)"
+        },
+        {
+          "id": "motion-the-old-corner-logo-is-gone",
+          "pass": true,
+          "text": "0 corner logo(s); the new spinner is in the wait: true"
+        },
+        {
+          "id": "motion-the-clock-counts",
+          "pass": true,
+          "text": "\"Working for 1 s\" then \"Working for 3 s\""
+        },
+        {
+          "id": "motion-the-bar-has-a-name-and-the-role-of-a-progress-bar",
+          "pass": true,
+          "text": "role progressbar, name \"Working. How long it will take is not known.\""
+        },
+        {
+          "id": "motion-the-bar-moves",
+          "pass": true,
+          "text": "animation waiting-slide; the slider sat at 254.5, 21.8, 124.8 px"
+        },
+        {
+          "id": "motion-there-is-no-note-in-the-first-seconds",
+          "pass": true,
+          "text": "note: none"
+        },
+        {
+          "id": "motion-a-note-appears-once-it-runs-long",
+          "pass": true,
+          "text": "clock \"Working for 8 s\", note: Still working. The clock keeps counting while the engine works; if it stops, the page has stopped."
+        },
+        {
+          "id": "motion-the-wait-goes-away-when-the-trace-ends",
+          "pass": true,
+          "text": "0 wait element(s) left; the model canvas is there"
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "synthetic printed-scale plan, trace held 10.5 s, reduced-motion",
+      "steps": [
+        {
+          "id": "reduced-motion-the-wait-is-on-screen",
+          "pass": true,
+          "text": "clock reads \"Working for 0 s\""
+        },
+        {
+          "id": "reduced-motion-the-wait-is-inside-the-first-screen",
+          "pass": true,
+          "text": "rect 430,579,420,82 in a window of 1280x800"
+        },
+        {
+          "id": "reduced-motion-the-wait-sits-in-the-middle-of-its-panel",
+          "pass": true,
+          "text": "0 px from the panel's centre line (panel 1240 px wide)"
+        },
+        {
+          "id": "reduced-motion-the-old-corner-logo-is-gone",
+          "pass": true,
+          "text": "0 corner logo(s); the new spinner is in the wait: true"
+        },
+        {
+          "id": "reduced-motion-the-clock-counts",
+          "pass": true,
+          "text": "\"Working for 1 s\" then \"Working for 3 s\""
+        },
+        {
+          "id": "reduced-motion-the-bar-has-a-name-and-the-role-of-a-progress-bar",
+          "pass": true,
+          "text": "role progressbar, name \"Working. How long it will take is not known.\""
+        },
+        {
+          "id": "reduced-motion-the-bar-is-still-and-says-so-by-being-full-width-and-pale",
+          "pass": false,
+          "text": "animation waiting-slide; the slider fills 38% of the bar"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: reduced-motion: the-bar-is-still-and-says-so-by-being-full-width-and-pale: animation waiting-slide; the slider fills 38% of the bar",
+  "finishedAt": "2026-11-05T11:12:26.001Z"
+}
