@@ -4358,14 +4358,24 @@
           "id": "R-03",
           "name": "Section boxes and clipping",
           "acceptance": "Clipped geometry and caps reveal intended interior sections",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
           "evidence": [
-            "proof/growth/2026-10-29-review3d-R-03/README.md"
+            "proof/growth/2026-10-29-review3d-R-03/README.md",
+            "proof/growth/2026-11-05-r03-section-caps/README.md"
           ],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: partial (w-services 2026-10-29; Jev review pending). Section box (six faces) and an independent clipping plane, set by number, range handle and keyboard, on the automatic plan trace, the prepared reconstruction and the authored design, at desktop 1280x800 and tablet 834x1112; closed meshes get cap surfaces (26, 40 and 115 on the three models); the object list is unchanged by a cut; the cut is restored after navigation, remount and reload. Proof: `proof/growth/2026-10-29-review3d-R-03/README.md`. Remaining: open or non-manifold cuts are uncapped; caps are shown by count and pixel change, not yet by a close-up capture. Earlier assessment: gap (assessed 2026-09-10). Section cutting produces real plan and section output in the drawing pipeline, but there is no interactive 3D section box or clipping with caps in the viewer, which is what this row requires. [section 02]"
+          "code": [
+            "src/studio/modelSection.ts",
+            "src/studio/ModelSectionControls.tsx",
+            "src/studio/architect/Architect3D.tsx",
+            "src/studio/orbitKeyboard.ts",
+            "src/studio/architect/lifecycleAppearance.ts",
+            "src/studio/architect/geometry.ts",
+            "src/studio/architect/model.ts",
+            "src/studio/architect/ArchitectWorkspace.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (2026-11-05, see the Verified update at the end of this row; earlier text below is history). Section box (six faces) and an independent clipping plane, set by number, range handle and keyboard, on the automatic plan trace, the prepared reconstruction and the authored design, at desktop 1280x800 and tablet 834x1112; closed meshes get cap surfaces (26, 40 and 115 on the three models); the object list is unchanged by a cut; the cut is restored after navigation, remount and reload. Proof: `proof/growth/2026-10-29-review3d-R-03/README.md`. Remaining: open or non-manifold cuts are uncapped; caps are shown by count and pixel change, not yet by a close-up capture. Earlier assessment: gap (assessed 2026-09-10). Section cutting produces real plan and section output in the drawing pipeline, but there is no interactive 3D section box or clipping with caps in the viewer, which is what this row requires. [section 02] Verified 2026-11-05 (a proof worker ran the journey, the chief read captures and ticked it; Jev review pending; supersedes the earlier 'Remaining: caps are shown by count and pixel change, not yet by a close-up capture' sentence and every 'stays partial' sentence in this row): clipped geometry and caps reveal intended interior sections, shown for closed solids in the authored Design viewer. A reader that uses no application code (a plain-numbers synthetic design: a closed four-wall ring with a door opening, a void aperture and a notched slab, a textbook camera and a small ray caster) matches the uncut render in 173,791 of 173,792 stable pixels at desktop 1280x800 and in 172,810 of 172,810 at tablet 834x1112, and then reads each cut from the rendered pixels: with the plane typed to 1.0, 0.4, 2.3 and -0.075 m, a close-up after six plus presses, and a box face dragged twice, there are 0 stray wall or door pixels after every cut and the six object ids are unchanged; every cap fills its cut face in the colour of the same material and face direction left uncut (within 1 to 5 levels; the same pixels without caps read about (13, 67, 97) against (77, 143, 175)); the cap is absent over the door opening, the void aperture, the room interior and the slab notch; the cut moves each time the plane is retyped or a box face is dragged. The journey passes 66 of 66 checks per size with real pointer and keyboard input, the node-level cap builder 8 of 8 on a tube with a hole, a concave slab and a door gap against shoelace areas, and a self-walk (empty, duplicate, huge, reload) 12 of 12 per size; the earlier 2026-10-29 harness was re-run unchanged and passes for design, plan and reconstruction at both sizes. Seven deliberate breaks (no caps, clipping ignored, cap colour wrong, cap over the notch, box drag ignored, and in the cap builder a hole filled and a cap over the notch) each turn exactly their predicted checks red at both sizes with the source restored byte for byte; the chief read the door close-up at desktop and the section box fit at tablet. Limits: open or non-manifold cuts are uncapped by design; the plan trace and the prepared reconstruction viewers are covered only by the earlier count and pixel-change proof and the unchanged re-run, not by the ray-cast reading; the authored model cannot hold a slab with a hole (a slab is one polygon), so a notched slab was used and the hole logic is exercised only at node level; the viewer will not zoom closer than 4.6 m from its target; the cap colour is checked by numbers, the pictures alone do not show it; headless Chromium at two sizes. Observations left unfixed: cut-away walls still cast shadow in the Design 3D view and the Model viewer because clipShadows is not set (Architect3D.tsx line 497 and SourceModelViewer.tsx line 588; SourceBuildingViewer.tsx line 483 already sets it; a throwaway one-line change brought the ground luminance from 209.6 to 228.0 against 228.5 expected); typing a plane position above 1e12 throws an uncaught Error: Invalid model section plane (ModelSectionControls.tsx line 25 updatePlane, modelSection.ts line 45; the field reverts and the page keeps working); the lifecycle legend overlaps the 3D canvas (18.1 per cent at desktop, 22.8 per cent at tablet). Pin: Code commit `509caae6f6d1b775b28c5495512d56ca9d22d453`. Code: `src/studio/modelSection.ts`; `src/studio/ModelSectionControls.tsx`; `src/studio/architect/Architect3D.tsx`; `src/studio/orbitKeyboard.ts`; `src/studio/architect/lifecycleAppearance.ts`; `src/studio/architect/geometry.ts`; `src/studio/architect/model.ts`; `src/studio/architect/ArchitectWorkspace.tsx`. Re-proof: proof/growth/2026-11-05-r03-section-caps/README.md. Proof: `proof/growth/2026-11-05-r03-section-caps/README.md`."
         },
         {
           "id": "R-04",
@@ -11370,5 +11380,5 @@
       }
     ]
   },
-  "revision": "1801e2b30de4b5c2"
+  "revision": "89198bbf16a3f603"
 }
