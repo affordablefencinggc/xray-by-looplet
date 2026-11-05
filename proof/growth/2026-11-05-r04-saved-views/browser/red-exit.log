@@ -1,0 +1,11 @@
+break facet-registry-off exit 0
+break record-save-truncates exit 0
+break restore-wrong-set exit 0
+break phase-filter-ignored exit 1
+break record-lost-on-reload exit 1
+break design-store-read-empty exit 0
+break design-store-write-drops exit 0
+all breaks done
+rerun phase-filter-ignored exit 0
+rerun record-lost-on-reload exit 0
+reruns done

@@ -1,0 +1,1174 @@
+{
+  "schema": "xray.r04.saved-views/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "mode": "expect-red:record-lost-on-reload",
+  "startedAt": "2026-11-05T12:18:12.584Z",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "85b005cbbaa785794d9cb619122d85564de4beed",
+    "subject": "feat(R-04): a recorded view of an authored design keeps its layer and phase filters",
+    "changes": ""
+  },
+  "fixtures": {
+    "fixture/r04-design.json": "7a479be293733f969333391391fba57ec81d60d24865e04a5f7ce6f2f875fe34",
+    "fixture/r04-design-edited.json": "fab50139fc1f627b04097a462356963804841f4f037dac52c555d4a88fdf8b9b"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "D0:design-restored",
+          "pass": true,
+          "text": "the Design header names the restored synthetic design (6 walls, 2 openings)"
+        },
+        {
+          "id": "D0:nothing-hidden-at-start",
+          "pass": true,
+          "text": "every filter on, no \"hidden:\" line (status null)"
+        },
+        {
+          "id": "D0:camera-model",
+          "pass": true,
+          "text": "the independent camera puts 11 objects where the picture has them: every object has at least 40 pixels that differ between shown and hidden (fewest: door-d1 248 of 248; wall-a:625 door-d1:248 wall-b:1386 wall-c:711 window-w1:335 wall-d:918 wall-e:2069 wall-f:2643 slab-new:1527 slab-old:1524 roof-main:771)"
+        },
+        {
+          "id": "D0:hidden-is-ground",
+          "pass": true,
+          "text": "with every kind off the app lists 0 drawn ids and 0 of 12757 pixels where objects stand differ from the ground colour (229,228,225) by more than 36"
+        },
+        {
+          "id": "D0:shown-again",
+          "pass": true,
+          "text": "after switching every kind off and on again the picture is the first one (mean difference 0.00 per channel, camera unchanged) and every one of the 11 objects reads as drawn (read as drawn: door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1; unreadable: (none))"
+        },
+        {
+          "id": "D0:facets-listed",
+          "pass": true,
+          "text": "Design workspace lists kinds kind:opening, kind:roof, kind:slab, kind:wall; layers layer:Brickwork, layer:Face brick, layer:Timber cladding; phases phase:before, phase:proposed, phase:unassigned"
+        },
+        {
+          "id": "D1:pixels",
+          "pass": true,
+          "text": "Proposed phase off (set 1): the picture shows door-d1, slab-old, wall-a, wall-d, wall-e, wall-f; the typed design says door-d1, slab-old, wall-a, wall-d, wall-e, wall-f"
+        },
+        {
+          "id": "D1:app-ids",
+          "pass": true,
+          "text": "the viewer's own drawn list reads door-d1, slab-old, wall-a, wall-d, wall-e, wall-f"
+        },
+        {
+          "id": "D1:controls",
+          "pass": true,
+          "text": "controls: phase:proposed off; status line \"hidden: 1 kind\""
+        },
+        {
+          "id": "D1:stored",
+          "pass": true,
+          "text": "the stored record holds exactly phase:proposed"
+        },
+        {
+          "id": "D2:pixels",
+          "pass": true,
+          "text": "Slabs and layer Brickwork off (set 2), set 1 undone: the picture shows door-d1, roof-main, wall-c, wall-e, wall-f, window-w1; the typed design says door-d1, roof-main, wall-c, wall-e, wall-f, window-w1"
+        },
+        {
+          "id": "D2:app-ids",
+          "pass": true,
+          "text": "the viewer's own drawn list reads door-d1, roof-main, wall-c, wall-e, wall-f, window-w1"
+        },
+        {
+          "id": "D2:controls",
+          "pass": true,
+          "text": "controls: kind:slab + layer:Brickwork off; status line \"hidden: 2 kinds\""
+        },
+        {
+          "id": "D2:stored",
+          "pass": true,
+          "text": "the stored record holds exactly kind:slab, layer:Brickwork"
+        },
+        {
+          "id": "D3:pixels",
+          "pass": true,
+          "text": "after a page reload, set 2: the picture shows door-d1, roof-main, wall-c, wall-e, wall-f, window-w1; the typed design says door-d1, roof-main, wall-c, wall-e, wall-f, window-w1"
+        },
+        {
+          "id": "D3:app-ids",
+          "pass": true,
+          "text": "the viewer's own drawn list reads door-d1, roof-main, wall-c, wall-e, wall-f, window-w1"
+        },
+        {
+          "id": "D3:controls",
+          "pass": true,
+          "text": "controls: kind:slab + layer:Brickwork off; status line \"hidden: 2 kinds\""
+        },
+        {
+          "id": "D3:stored",
+          "pass": true,
+          "text": "the stored record holds exactly kind:slab, layer:Brickwork"
+        },
+        {
+          "id": "D4:pixels",
+          "pass": true,
+          "text": "after leaving the Design tab for Visualise and coming back, set 2: the picture shows door-d1, roof-main, wall-c, wall-e, wall-f, window-w1; the typed design says door-d1, roof-main, wall-c, wall-e, wall-f, window-w1"
+        },
+        {
+          "id": "D4:app-ids",
+          "pass": true,
+          "text": "the viewer's own drawn list reads door-d1, roof-main, wall-c, wall-e, wall-f, window-w1"
+        },
+        {
+          "id": "D4:controls",
+          "pass": true,
+          "text": "controls: kind:slab + layer:Brickwork off; status line \"hidden: 2 kinds\""
+        },
+        {
+          "id": "D4:stored",
+          "pass": true,
+          "text": "the stored record holds exactly kind:slab, layer:Brickwork"
+        },
+        {
+          "id": "D5:pixels",
+          "pass": true,
+          "text": "set 1 chosen again by clicking: the picture shows door-d1, slab-old, wall-a, wall-d, wall-e, wall-f; the typed design says door-d1, slab-old, wall-a, wall-d, wall-e, wall-f"
+        },
+        {
+          "id": "D5:app-ids",
+          "pass": true,
+          "text": "the viewer's own drawn list reads door-d1, slab-old, wall-a, wall-d, wall-e, wall-f"
+        },
+        {
+          "id": "D5:controls",
+          "pass": true,
+          "text": "controls: phase:proposed off; status line \"hidden: 1 kind\""
+        },
+        {
+          "id": "D5:stored",
+          "pass": true,
+          "text": "the stored record holds exactly phase:proposed"
+        },
+        {
+          "id": "D6:pixels",
+          "pass": true,
+          "text": "Before and Unassigned off (set 3): the picture shows door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-e, window-w1; the typed design says door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-e, window-w1"
+        },
+        {
+          "id": "D6:app-ids",
+          "pass": true,
+          "text": "the viewer's own drawn list reads door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-e, window-w1"
+        },
+        {
+          "id": "D6:controls",
+          "pass": true,
+          "text": "controls: phase:before + phase:unassigned off; status line \"hidden: 2 kinds\""
+        },
+        {
+          "id": "D6:stored",
+          "pass": true,
+          "text": "the stored record holds exactly phase:before, phase:unassigned"
+        },
+        {
+          "id": "M0:facets-listed",
+          "pass": true,
+          "text": "Model viewer lists kinds kind:door, kind:roof, kind:slab, kind:wall, kind:window; layers layer:Brickwork, layer:Face brick, layer:Timber cladding; phases phase:before, phase:proposed, phase:unassigned"
+        },
+        {
+          "id": "M0:no-missing-label-sentences",
+          "pass": true,
+          "text": "the viewer no longer says \"No discipline or layer labels are assigned\" or \"No alteration-phase tags are assigned\" for this design"
+        },
+        {
+          "id": "M0:filters-note",
+          "pass": true,
+          "text": "the viewer says what a recorded view keeps: \"Layer and phase filters come from the tags in your design. A recorded view on the Render page keeps them for this version of the design: after you change the de\""
+        },
+        {
+          "id": "M0:nothing-hidden-at-start",
+          "pass": true,
+          "text": "every filter on, no \"hidden:\" line (status null)"
+        },
+        {
+          "id": "M0:camera-model",
+          "pass": true,
+          "text": "the independent camera puts 11 objects where the picture has them: every object has at least 40 pixels that differ between shown and hidden (fewest: door-d1 307 of 307; wall-a:793 door-d1:307 wall-b:1787 wall-c:1014 window-w1:419 wall-d:1122 wall-e:2664 wall-f:3854 slab-new:2189 slab-old:2179 roof-main:1119)"
+        },
+        {
+          "id": "M0:hidden-is-ground",
+          "pass": true,
+          "text": "with every kind off the app lists 0 drawn ids and 0 of 17447 pixels where objects stand differ from the ground colour (234,234,232) by more than 36"
+        },
+        {
+          "id": "M0:shown-again",
+          "pass": true,
+          "text": "after switching every kind off and on again the picture is the first one (mean difference 0.00 per channel, camera unchanged) and every one of the 11 objects reads as drawn (read as drawn: door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1; unreadable: (none))"
+        },
+        {
+          "id": "M1:pixels",
+          "pass": true,
+          "text": "Model viewer, Proposed phase off (set 1): the picture shows door-d1, slab-old, wall-a, wall-d, wall-e, wall-f; the typed design says door-d1, slab-old, wall-a, wall-d, wall-e, wall-f"
+        },
+        {
+          "id": "M1:app-ids",
+          "pass": true,
+          "text": "the viewer's own drawn list reads door-d1, slab-old, wall-a, wall-d, wall-e, wall-f"
+        },
+        {
+          "id": "M1:controls",
+          "pass": true,
+          "text": "controls: phase:proposed off; status line \"hidden: 1 kind\""
+        },
+        {
+          "id": "M1:recorded-says",
+          "pass": true,
+          "text": "the Render page's Camera brief card says \"Recorded\": Authored design \u00b7 perspective \u00b7 position 17.01, 12.21, 13.93 \u00b7 zoom 1.00"
+        },
+        {
+          "id": "M1:stored",
+          "pass": true,
+          "text": "the stored view holds exactly phase:proposed, for the design digest abcbfeb1c11d"
+        },
+        {
+          "id": "M2:app-ids",
+          "pass": true,
+          "text": "the viewer's own drawn list reads door-d1, slab-new, slab-old, wall-c, wall-e, wall-f, window-w1"
+        },
+        {
+          "id": "M2:controls",
+          "pass": true,
+          "text": "controls: kind:roof + layer:Brickwork off; status line \"hidden: 2 kinds\""
+        },
+        {
+          "id": "M2ref:camera-model",
+          "pass": true,
+          "text": "the independent camera puts 11 objects where the picture has them: every object has at least 40 pixels that differ between shown and hidden (fewest: door-d1 418 of 418; wall-a:1097 door-d1:418 wall-b:2161 wall-c:1420 window-w1:590 wall-d:1294 wall-e:3565 wall-f:5190 slab-new:3167 slab-old:3160 roof-main:1602)"
+        },
+        {
+          "id": "M2ref:hidden-is-ground",
+          "pass": true,
+          "text": "with every kind off the app lists 0 drawn ids and 0 of 23664 pixels where objects stand differ from the ground colour (234,234,232) by more than 36"
+        },
+        {
+          "id": "M2ref:shown-again",
+          "pass": true,
+          "text": "after switching every kind off and on again the picture is the first one (mean difference 0.00 per channel, camera unchanged) and every one of the 11 objects reads as drawn (read as drawn: door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1; unreadable: (none))"
+        },
+        {
+          "id": "M2:pixels",
+          "pass": true,
+          "text": "changed to Roof and layer Brickwork off (not recorded): the picture shows door-d1, slab-new, slab-old, wall-c, wall-e, wall-f, window-w1; the typed design says door-d1, slab-new, slab-old, wall-c, wall-e, wall-f, window-w1"
+        },
+        {
+          "id": "M3:restore-available",
+          "pass": true,
+          "text": "the Render page offers Restore camera in Model"
+        },
+        {
+          "id": "M3:pixels",
+          "pass": true,
+          "text": "Restore camera in Model brings set 1 back: the picture shows door-d1, slab-old, wall-a, wall-d, wall-e, wall-f; the typed design says door-d1, slab-old, wall-a, wall-d, wall-e, wall-f"
+        },
+        {
+          "id": "M3:app-ids",
+          "pass": true,
+          "text": "the viewer's own drawn list reads door-d1, slab-old, wall-a, wall-d, wall-e, wall-f"
+        },
+        {
+          "id": "M3:controls",
+          "pass": true,
+          "text": "controls: phase:proposed off; status line \"hidden: 1 kind\""
+        },
+        {
+          "id": "M4:app-ids",
+          "pass": true,
+          "text": "the viewer's own drawn list reads door-d1, slab-old, wall-a, wall-d, wall-e, wall-f"
+        },
+        {
+          "id": "M4:controls",
+          "pass": true,
+          "text": "controls: phase:proposed off; status line \"hidden: 1 kind\""
+        },
+        {
+          "id": "M4ref:camera-model",
+          "pass": true,
+          "text": "the independent camera puts 11 objects where the picture has them: every object has at least 40 pixels that differ between shown and hidden (fewest: door-d1 418 of 418; wall-a:1097 door-d1:418 wall-b:2161 wall-c:1420 window-w1:590 wall-d:1294 wall-e:3565 wall-f:5190 slab-new:3167 slab-old:3160 roof-main:1602)"
+        },
+        {
+          "id": "M4ref:hidden-is-ground",
+          "pass": true,
+          "text": "with every kind off the app lists 0 drawn ids and 0 of 23664 pixels where objects stand differ from the ground colour (234,234,232) by more than 36"
+        },
+        {
+          "id": "M4ref:shown-again",
+          "pass": true,
+          "text": "after switching every kind off and on again the picture is the first one (mean difference 0.00 per channel, camera unchanged) and every one of the 11 objects reads as drawn (read as drawn: door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1; unreadable: (none))"
+        },
+        {
+          "id": "M4:pixels",
+          "pass": true,
+          "text": "after leaving Visualise for Takeoff and coming back: the picture shows door-d1, slab-old, wall-a, wall-d, wall-e, wall-f; the typed design says door-d1, slab-old, wall-a, wall-d, wall-e, wall-f"
+        },
+        {
+          "id": "M5:default-after-reload",
+          "pass": true,
+          "text": "showing the design again after a reload starts with everything shown (11 objects, no filter on)"
+        },
+        {
+          "id": "M5:record-still-there",
+          "pass": false,
+          "text": "after the reload the Camera brief card says \"Not recorded\" and the stored view is byte for byte the one recorded before the reload"
+        },
+        {
+          "id": "M5:restore-available",
+          "pass": false,
+          "text": "Restore camera in Model is switched off: no recorded view is read"
+        },
+        {
+          "id": "M5:pixels",
+          "pass": false,
+          "text": "after a reload, Restore brings set 1 back: the picture shows wall-a, window-w1; the typed design says door-d1, slab-old, wall-a, wall-d, wall-e, wall-f; unreadable: door-d1, wall-b, wall-c, wall-d, wall-e; the camera is not the reference camera (now 21.706,16.899,20.276 target 6.350,1.543,-0.500; reference 17.014,12.207,13.928 target 6.350,1.543,-0.500)"
+        },
+        {
+          "id": "M5:app-ids",
+          "pass": false,
+          "text": "the viewer's own drawn list reads door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1"
+        },
+        {
+          "id": "M5:controls",
+          "pass": false,
+          "text": "controls: phase:proposed off; status line \"null\""
+        },
+        {
+          "id": "M6:pixels",
+          "pass": false,
+          "text": "Face brick layer and Before phase off (set 3): the picture shows (none); the typed design says door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, window-w1; unreadable: door-d1, wall-a, wall-b, wall-c, wall-d, wall-e, window-w1; the camera is not the reference camera (now 21.706,16.899,20.276 target 6.350,1.543,-0.500; reference 17.014,12.207,13.928 target 6.350,1.543,-0.500)"
+        },
+        {
+          "id": "M6:app-ids",
+          "pass": true,
+          "text": "the viewer's own drawn list reads door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, window-w1"
+        },
+        {
+          "id": "M6:controls",
+          "pass": true,
+          "text": "controls: layer:Face brick + phase:before off; status line \"hidden: 2 kinds\""
+        },
+        {
+          "id": "M6:stored",
+          "pass": true,
+          "text": "the stored view now holds exactly layer:Face brick, phase:before; 1 recorded view for the design"
+        },
+        {
+          "id": "M6:replaces",
+          "pass": true,
+          "text": "recording set 3 replaced set 1: one record, different bytes (the app keeps one recorded view per design)"
+        },
+        {
+          "id": "M7:restore-available",
+          "pass": true,
+          "text": "the Render page offers Restore camera in Model"
+        },
+        {
+          "id": "M7:pixels",
+          "pass": false,
+          "text": "set 3 restored after showing everything: the picture shows (none); the typed design says door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, window-w1; unreadable: door-d1, wall-a, wall-b, wall-c, wall-d, wall-e, window-w1; the camera is not the reference camera (now 21.706,16.899,20.276 target 6.350,1.543,-0.500; reference 17.014,12.207,13.928 target 6.350,1.543,-0.500)"
+        },
+        {
+          "id": "M7:app-ids",
+          "pass": true,
+          "text": "the viewer's own drawn list reads door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, window-w1"
+        },
+        {
+          "id": "M7:controls",
+          "pass": true,
+          "text": "controls: layer:Face brick + phase:before off; status line \"hidden: 2 kinds\""
+        },
+        {
+          "id": "B1:backup-carries-the-design",
+          "pass": true,
+          "text": "the backup file holds the design (6 walls, \"R-04 saved views fixture (synthetic)\")"
+        },
+        {
+          "id": "E1:revision-moved",
+          "pass": true,
+          "text": "the edit made a new design revision (2 -> 3)"
+        },
+        {
+          "id": "E1:camera-model",
+          "pass": true,
+          "text": "the independent camera puts 11 objects where the picture has them: every object has at least 40 pixels that differ between shown and hidden (fewest: door-d1 222 of 222; wall-a:559 door-d1:222 wall-b:1399 wall-c:659 window-w1:308 wall-e:1915 wall-f:2635 wall-g:3406 slab-new:1379 slab-old:1376 roof-main:683)"
+        },
+        {
+          "id": "E1:hidden-is-ground",
+          "pass": true,
+          "text": "with every kind off the app lists 0 drawn ids and 0 of 14541 pixels where objects stand differ from the ground colour (229,228,225) by more than 36"
+        },
+        {
+          "id": "E1:shown-again",
+          "pass": true,
+          "text": "after switching every kind off and on again the picture is the first one (mean difference 0.00 per channel, camera unchanged) and every one of the 11 objects reads as drawn (read as drawn: door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-e, wall-f, wall-g, window-w1; unreadable: (none))"
+        },
+        {
+          "id": "E1:deleted-object-gone",
+          "pass": true,
+          "text": "the 960 pixels where wall D stood now look like the ground (915 of 960)"
+        },
+        {
+          "id": "E1:added-object-shown",
+          "pass": true,
+          "text": "wall G is drawn where the edited design puts it (3406 separable pixels) and all 11 objects of the edited design read as drawn"
+        },
+        {
+          "id": "E2:offers-latest",
+          "pass": true,
+          "text": "after the edit Visualise offers \"Show my latest design\""
+        },
+        {
+          "id": "E2:camera-model",
+          "pass": true,
+          "text": "the independent camera puts 11 objects where the picture has them: every object has at least 40 pixels that differ between shown and hidden (fewest: door-d1 239 of 239; wall-a:608 door-d1:239 wall-b:1563 wall-c:745 window-w1:329 wall-e:2135 wall-f:3159 wall-g:4043 slab-new:1633 slab-old:1619 roof-main:811)"
+        },
+        {
+          "id": "E2:hidden-is-ground",
+          "pass": true,
+          "text": "with every kind off the app lists 0 drawn ids and 0 of 16884 pixels where objects stand differ from the ground colour (234,234,232) by more than 36"
+        },
+        {
+          "id": "E2:shown-again",
+          "pass": true,
+          "text": "after switching every kind off and on again the picture is the first one (mean difference 0.00 per channel, camera unchanged) and every one of the 11 objects reads as drawn (read as drawn: door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-e, wall-f, wall-g, window-w1; unreadable: (none))"
+        },
+        {
+          "id": "E2:no-stale-view-offered",
+          "pass": true,
+          "text": "after the edit the Camera brief card says \"Not recorded\", Restore camera in Model is off and the earlier view is no longer stored: an old view is never applied to the changed design"
+        },
+        {
+          "id": "Z:no-browser-errors",
+          "pass": true,
+          "text": "no page errors and no console errors"
+        }
+      ],
+      "observations": [
+        {
+          "id": "M2ref:filters-at-start",
+          "says": "the viewer starts with filters still off: kind:roof, layer:Brickwork",
+          "data": {
+            "clean": false,
+            "status": "hidden: 2 kinds",
+            "off": [
+              "kind:roof",
+              "layer:Brickwork"
+            ]
+          }
+        },
+        {
+          "id": "M4ref:filters-at-start",
+          "says": "the viewer starts with filters still off: phase:proposed",
+          "data": {
+            "clean": false,
+            "status": "hidden: 1 kind",
+            "off": [
+              "phase:proposed"
+            ]
+          }
+        },
+        {
+          "id": "B1:backup-and-saved-views",
+          "says": "a project backup made with a recorded design view on the device holds 0 recorded view(s) (none of them is the authored design's) and no design workspace filter record",
+          "data": {
+            "format": "xray.workspace-backup/v4",
+            "modelViews": 0,
+            "designViewInBackup": false,
+            "designFilterRecordsInBackup": false,
+            "architectureRevision": 2
+          }
+        },
+        {
+          "id": "E1:design-filters-after-edit",
+          "says": "what the Design workspace's filters do when the design is edited",
+          "data": {
+            "revisionBefore": "2",
+            "revisionAfter": "3",
+            "statusLine": null,
+            "hiddenFacets": [],
+            "storedFilterKeysBefore": [
+              "xray.model-visibility/v1:job-0301bdf5-c592-4e94-b084-7da1bb14061a:1",
+              "xray.model-visibility/v1:job-0301bdf5-c592-4e94-b084-7da1bb14061a:2"
+            ],
+            "storedFilterKeysAfter": [
+              "xray.model-visibility/v1:job-0301bdf5-c592-4e94-b084-7da1bb14061a:3",
+              "xray.model-visibility/v1:job-0301bdf5-c592-4e94-b084-7da1bb14061a:1",
+              "xray.model-visibility/v1:job-0301bdf5-c592-4e94-b084-7da1bb14061a:2"
+            ],
+            "savedLine": "Filters are saved on this device for project revision 3."
+          }
+        },
+        {
+          "id": "E1:filters-at-start",
+          "says": "the viewer starts with every filter on",
+          "data": {
+            "clean": true,
+            "status": null,
+            "off": []
+          }
+        },
+        {
+          "id": "E2:filters-at-start",
+          "says": "the viewer starts with every filter on",
+          "data": {
+            "clean": true,
+            "status": null,
+            "off": []
+          }
+        },
+        {
+          "id": "E2:model-view-after-edit",
+          "says": "what became of the recorded view when the design was edited",
+          "data": {
+            "cameraCard": {
+              "value": "Not recorded",
+              "note": "Authored design \u00b7 Visit Model with this source, then record its camera"
+            },
+            "restoreEnabled": false,
+            "storedViewsBefore": [
+              "designed:abcbfeb1c11d:[\"layer:Face brick\",\"phase:before\"]"
+            ],
+            "storedViewsAfter": [],
+            "explanationOnPage": false
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "D0:design-restored",
+          "pass": true,
+          "text": "the Design header names the restored synthetic design (6 walls, 2 openings)"
+        },
+        {
+          "id": "D0:nothing-hidden-at-start",
+          "pass": true,
+          "text": "every filter on, no \"hidden:\" line (status null)"
+        },
+        {
+          "id": "D0:camera-model",
+          "pass": true,
+          "text": "the independent camera puts 11 objects where the picture has them: every object has at least 40 pixels that differ between shown and hidden (fewest: door-d1 134 of 134; wall-a:322 door-d1:134 wall-b:837 wall-c:374 window-w1:188 wall-d:540 wall-e:1259 wall-f:1609 slab-new:928 slab-old:925 roof-main:451)"
+        },
+        {
+          "id": "D0:hidden-is-ground",
+          "pass": true,
+          "text": "with every kind off the app lists 0 drawn ids and 0 of 7567 pixels where objects stand differ from the ground colour (229,228,225) by more than 36"
+        },
+        {
+          "id": "D0:shown-again",
+          "pass": true,
+          "text": "after switching every kind off and on again the picture is the first one (mean difference 0.00 per channel, camera unchanged) and every one of the 11 objects reads as drawn (read as drawn: door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1; unreadable: (none))"
+        },
+        {
+          "id": "D0:facets-listed",
+          "pass": true,
+          "text": "Design workspace lists kinds kind:opening, kind:roof, kind:slab, kind:wall; layers layer:Brickwork, layer:Face brick, layer:Timber cladding; phases phase:before, phase:proposed, phase:unassigned"
+        },
+        {
+          "id": "D1:pixels",
+          "pass": true,
+          "text": "Proposed phase off (set 1): the picture shows door-d1, slab-old, wall-a, wall-d, wall-e, wall-f; the typed design says door-d1, slab-old, wall-a, wall-d, wall-e, wall-f"
+        },
+        {
+          "id": "D1:app-ids",
+          "pass": true,
+          "text": "the viewer's own drawn list reads door-d1, slab-old, wall-a, wall-d, wall-e, wall-f"
+        },
+        {
+          "id": "D1:controls",
+          "pass": true,
+          "text": "controls: phase:proposed off; status line \"hidden: 1 kind\""
+        },
+        {
+          "id": "D1:stored",
+          "pass": true,
+          "text": "the stored record holds exactly phase:proposed"
+        },
+        {
+          "id": "D2:pixels",
+          "pass": true,
+          "text": "Slabs and layer Brickwork off (set 2), set 1 undone: the picture shows door-d1, roof-main, wall-c, wall-e, wall-f, window-w1; the typed design says door-d1, roof-main, wall-c, wall-e, wall-f, window-w1"
+        },
+        {
+          "id": "D2:app-ids",
+          "pass": true,
+          "text": "the viewer's own drawn list reads door-d1, roof-main, wall-c, wall-e, wall-f, window-w1"
+        },
+        {
+          "id": "D2:controls",
+          "pass": true,
+          "text": "controls: kind:slab + layer:Brickwork off; status line \"hidden: 2 kinds\""
+        },
+        {
+          "id": "D2:stored",
+          "pass": true,
+          "text": "the stored record holds exactly kind:slab, layer:Brickwork"
+        },
+        {
+          "id": "D3:pixels",
+          "pass": true,
+          "text": "after a page reload, set 2: the picture shows door-d1, roof-main, wall-c, wall-e, wall-f, window-w1; the typed design says door-d1, roof-main, wall-c, wall-e, wall-f, window-w1"
+        },
+        {
+          "id": "D3:app-ids",
+          "pass": true,
+          "text": "the viewer's own drawn list reads door-d1, roof-main, wall-c, wall-e, wall-f, window-w1"
+        },
+        {
+          "id": "D3:controls",
+          "pass": true,
+          "text": "controls: kind:slab + layer:Brickwork off; status line \"hidden: 2 kinds\""
+        },
+        {
+          "id": "D3:stored",
+          "pass": true,
+          "text": "the stored record holds exactly kind:slab, layer:Brickwork"
+        },
+        {
+          "id": "D4:pixels",
+          "pass": true,
+          "text": "after leaving the Design tab for Visualise and coming back, set 2: the picture shows door-d1, roof-main, wall-c, wall-e, wall-f, window-w1; the typed design says door-d1, roof-main, wall-c, wall-e, wall-f, window-w1"
+        },
+        {
+          "id": "D4:app-ids",
+          "pass": true,
+          "text": "the viewer's own drawn list reads door-d1, roof-main, wall-c, wall-e, wall-f, window-w1"
+        },
+        {
+          "id": "D4:controls",
+          "pass": true,
+          "text": "controls: kind:slab + layer:Brickwork off; status line \"hidden: 2 kinds\""
+        },
+        {
+          "id": "D4:stored",
+          "pass": true,
+          "text": "the stored record holds exactly kind:slab, layer:Brickwork"
+        },
+        {
+          "id": "D5:pixels",
+          "pass": true,
+          "text": "set 1 chosen again by clicking: the picture shows door-d1, slab-old, wall-a, wall-d, wall-e, wall-f; the typed design says door-d1, slab-old, wall-a, wall-d, wall-e, wall-f"
+        },
+        {
+          "id": "D5:app-ids",
+          "pass": true,
+          "text": "the viewer's own drawn list reads door-d1, slab-old, wall-a, wall-d, wall-e, wall-f"
+        },
+        {
+          "id": "D5:controls",
+          "pass": true,
+          "text": "controls: phase:proposed off; status line \"hidden: 1 kind\""
+        },
+        {
+          "id": "D5:stored",
+          "pass": true,
+          "text": "the stored record holds exactly phase:proposed"
+        },
+        {
+          "id": "D6:pixels",
+          "pass": true,
+          "text": "Before and Unassigned off (set 3): the picture shows door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-e, window-w1; the typed design says door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-e, window-w1"
+        },
+        {
+          "id": "D6:app-ids",
+          "pass": true,
+          "text": "the viewer's own drawn list reads door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-e, window-w1"
+        },
+        {
+          "id": "D6:controls",
+          "pass": true,
+          "text": "controls: phase:before + phase:unassigned off; status line \"hidden: 2 kinds\""
+        },
+        {
+          "id": "D6:stored",
+          "pass": true,
+          "text": "the stored record holds exactly phase:before, phase:unassigned"
+        },
+        {
+          "id": "M0:facets-listed",
+          "pass": true,
+          "text": "Model viewer lists kinds kind:door, kind:roof, kind:slab, kind:wall, kind:window; layers layer:Brickwork, layer:Face brick, layer:Timber cladding; phases phase:before, phase:proposed, phase:unassigned"
+        },
+        {
+          "id": "M0:no-missing-label-sentences",
+          "pass": true,
+          "text": "the viewer no longer says \"No discipline or layer labels are assigned\" or \"No alteration-phase tags are assigned\" for this design"
+        },
+        {
+          "id": "M0:filters-note",
+          "pass": true,
+          "text": "the viewer says what a recorded view keeps: \"Layer and phase filters come from the tags in your design. A recorded view on the Render page keeps them for this version of the design: after you change the de\""
+        },
+        {
+          "id": "M0:nothing-hidden-at-start",
+          "pass": true,
+          "text": "every filter on, no \"hidden:\" line (status null)"
+        },
+        {
+          "id": "M0:camera-model",
+          "pass": true,
+          "text": "the independent camera puts 11 objects where the picture has them: every object has at least 40 pixels that differ between shown and hidden (fewest: door-d1 307 of 307; wall-a:793 door-d1:307 wall-b:1787 wall-c:1014 window-w1:419 wall-d:1122 wall-e:2664 wall-f:3854 slab-new:2189 slab-old:2179 roof-main:1119)"
+        },
+        {
+          "id": "M0:hidden-is-ground",
+          "pass": true,
+          "text": "with every kind off the app lists 0 drawn ids and 0 of 17447 pixels where objects stand differ from the ground colour (234,234,232) by more than 36"
+        },
+        {
+          "id": "M0:shown-again",
+          "pass": true,
+          "text": "after switching every kind off and on again the picture is the first one (mean difference 0.00 per channel, camera unchanged) and every one of the 11 objects reads as drawn (read as drawn: door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1; unreadable: (none))"
+        },
+        {
+          "id": "M1:pixels",
+          "pass": true,
+          "text": "Model viewer, Proposed phase off (set 1): the picture shows door-d1, slab-old, wall-a, wall-d, wall-e, wall-f; the typed design says door-d1, slab-old, wall-a, wall-d, wall-e, wall-f"
+        },
+        {
+          "id": "M1:app-ids",
+          "pass": true,
+          "text": "the viewer's own drawn list reads door-d1, slab-old, wall-a, wall-d, wall-e, wall-f"
+        },
+        {
+          "id": "M1:controls",
+          "pass": true,
+          "text": "controls: phase:proposed off; status line \"hidden: 1 kind\""
+        },
+        {
+          "id": "M1:recorded-says",
+          "pass": true,
+          "text": "the Render page's Camera brief card says \"Recorded\": Authored design \u00b7 perspective \u00b7 position 17.01, 12.21, 13.93 \u00b7 zoom 1.00"
+        },
+        {
+          "id": "M1:stored",
+          "pass": true,
+          "text": "the stored view holds exactly phase:proposed, for the design digest dadc0b61a845"
+        },
+        {
+          "id": "M2:app-ids",
+          "pass": true,
+          "text": "the viewer's own drawn list reads door-d1, slab-new, slab-old, wall-c, wall-e, wall-f, window-w1"
+        },
+        {
+          "id": "M2:controls",
+          "pass": true,
+          "text": "controls: kind:roof + layer:Brickwork off; status line \"hidden: 2 kinds\""
+        },
+        {
+          "id": "M2ref:camera-model",
+          "pass": true,
+          "text": "the independent camera puts 11 objects where the picture has them: every object has at least 40 pixels that differ between shown and hidden (fewest: door-d1 418 of 418; wall-a:1097 door-d1:418 wall-b:2161 wall-c:1420 window-w1:590 wall-d:1294 wall-e:3565 wall-f:5190 slab-new:3167 slab-old:3160 roof-main:1602)"
+        },
+        {
+          "id": "M2ref:hidden-is-ground",
+          "pass": true,
+          "text": "with every kind off the app lists 0 drawn ids and 0 of 23664 pixels where objects stand differ from the ground colour (234,234,232) by more than 36"
+        },
+        {
+          "id": "M2ref:shown-again",
+          "pass": true,
+          "text": "after switching every kind off and on again the picture is the first one (mean difference 0.00 per channel, camera unchanged) and every one of the 11 objects reads as drawn (read as drawn: door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1; unreadable: (none))"
+        },
+        {
+          "id": "M2:pixels",
+          "pass": true,
+          "text": "changed to Roof and layer Brickwork off (not recorded): the picture shows door-d1, slab-new, slab-old, wall-c, wall-e, wall-f, window-w1; the typed design says door-d1, slab-new, slab-old, wall-c, wall-e, wall-f, window-w1"
+        },
+        {
+          "id": "M3:restore-available",
+          "pass": true,
+          "text": "the Render page offers Restore camera in Model"
+        },
+        {
+          "id": "M3:pixels",
+          "pass": true,
+          "text": "Restore camera in Model brings set 1 back: the picture shows door-d1, slab-old, wall-a, wall-d, wall-e, wall-f; the typed design says door-d1, slab-old, wall-a, wall-d, wall-e, wall-f"
+        },
+        {
+          "id": "M3:app-ids",
+          "pass": true,
+          "text": "the viewer's own drawn list reads door-d1, slab-old, wall-a, wall-d, wall-e, wall-f"
+        },
+        {
+          "id": "M3:controls",
+          "pass": true,
+          "text": "controls: phase:proposed off; status line \"hidden: 1 kind\""
+        },
+        {
+          "id": "M4:app-ids",
+          "pass": true,
+          "text": "the viewer's own drawn list reads door-d1, slab-old, wall-a, wall-d, wall-e, wall-f"
+        },
+        {
+          "id": "M4:controls",
+          "pass": true,
+          "text": "controls: phase:proposed off; status line \"hidden: 1 kind\""
+        },
+        {
+          "id": "M4ref:camera-model",
+          "pass": true,
+          "text": "the independent camera puts 11 objects where the picture has them: every object has at least 40 pixels that differ between shown and hidden (fewest: door-d1 418 of 418; wall-a:1097 door-d1:418 wall-b:2161 wall-c:1420 window-w1:590 wall-d:1294 wall-e:3565 wall-f:5190 slab-new:3167 slab-old:3160 roof-main:1602)"
+        },
+        {
+          "id": "M4ref:hidden-is-ground",
+          "pass": true,
+          "text": "with every kind off the app lists 0 drawn ids and 0 of 23664 pixels where objects stand differ from the ground colour (234,234,232) by more than 36"
+        },
+        {
+          "id": "M4ref:shown-again",
+          "pass": true,
+          "text": "after switching every kind off and on again the picture is the first one (mean difference 0.00 per channel, camera unchanged) and every one of the 11 objects reads as drawn (read as drawn: door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1; unreadable: (none))"
+        },
+        {
+          "id": "M4:pixels",
+          "pass": true,
+          "text": "after leaving Visualise for Takeoff and coming back: the picture shows door-d1, slab-old, wall-a, wall-d, wall-e, wall-f; the typed design says door-d1, slab-old, wall-a, wall-d, wall-e, wall-f"
+        },
+        {
+          "id": "M5:default-after-reload",
+          "pass": true,
+          "text": "showing the design again after a reload starts with everything shown (11 objects, no filter on)"
+        },
+        {
+          "id": "M5:record-still-there",
+          "pass": false,
+          "text": "after the reload the Camera brief card says \"Not recorded\" and the stored view is byte for byte the one recorded before the reload"
+        },
+        {
+          "id": "M5:restore-available",
+          "pass": false,
+          "text": "Restore camera in Model is switched off: no recorded view is read"
+        },
+        {
+          "id": "M5:pixels",
+          "pass": false,
+          "text": "after a reload, Restore brings set 1 back: the picture shows wall-a, window-w1; the typed design says door-d1, slab-old, wall-a, wall-d, wall-e, wall-f; unreadable: door-d1, wall-b, wall-c, wall-d, wall-e; the camera is not the reference camera (now 21.706,16.899,20.276 target 6.350,1.543,-0.500; reference 17.014,12.207,13.928 target 6.350,1.543,-0.500)"
+        },
+        {
+          "id": "M5:app-ids",
+          "pass": false,
+          "text": "the viewer's own drawn list reads door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1"
+        },
+        {
+          "id": "M5:controls",
+          "pass": false,
+          "text": "controls: phase:proposed off; status line \"null\""
+        },
+        {
+          "id": "M6:pixels",
+          "pass": false,
+          "text": "Face brick layer and Before phase off (set 3): the picture shows (none); the typed design says door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, window-w1; unreadable: door-d1, wall-a, wall-b, wall-c, wall-d, wall-e, window-w1; the camera is not the reference camera (now 21.706,16.899,20.276 target 6.350,1.543,-0.500; reference 17.014,12.207,13.928 target 6.350,1.543,-0.500)"
+        },
+        {
+          "id": "M6:app-ids",
+          "pass": true,
+          "text": "the viewer's own drawn list reads door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, window-w1"
+        },
+        {
+          "id": "M6:controls",
+          "pass": true,
+          "text": "controls: layer:Face brick + phase:before off; status line \"hidden: 2 kinds\""
+        },
+        {
+          "id": "M6:stored",
+          "pass": true,
+          "text": "the stored view now holds exactly layer:Face brick, phase:before; 1 recorded view for the design"
+        },
+        {
+          "id": "M6:replaces",
+          "pass": true,
+          "text": "recording set 3 replaced set 1: one record, different bytes (the app keeps one recorded view per design)"
+        },
+        {
+          "id": "M7:restore-available",
+          "pass": true,
+          "text": "the Render page offers Restore camera in Model"
+        },
+        {
+          "id": "M7:pixels",
+          "pass": false,
+          "text": "set 3 restored after showing everything: the picture shows (none); the typed design says door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, window-w1; unreadable: door-d1, wall-a, wall-b, wall-c, wall-d, wall-e, window-w1; the camera is not the reference camera (now 21.706,16.899,20.276 target 6.350,1.543,-0.500; reference 17.014,12.207,13.928 target 6.350,1.543,-0.500)"
+        },
+        {
+          "id": "M7:app-ids",
+          "pass": true,
+          "text": "the viewer's own drawn list reads door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, window-w1"
+        },
+        {
+          "id": "M7:controls",
+          "pass": true,
+          "text": "controls: layer:Face brick + phase:before off; status line \"hidden: 2 kinds\""
+        },
+        {
+          "id": "B1:backup-carries-the-design",
+          "pass": true,
+          "text": "the backup file holds the design (6 walls, \"R-04 saved views fixture (synthetic)\")"
+        },
+        {
+          "id": "E1:revision-moved",
+          "pass": true,
+          "text": "the edit made a new design revision (2 -> 3)"
+        },
+        {
+          "id": "E1:camera-model",
+          "pass": true,
+          "text": "the independent camera puts 11 objects where the picture has them: every object has at least 40 pixels that differ between shown and hidden (fewest: door-d1 118 of 118; wall-a:280 door-d1:118 wall-b:847 wall-c:309 window-w1:172 wall-e:1163 wall-f:1611 wall-g:2093 slab-new:834 slab-old:839 roof-main:394)"
+        },
+        {
+          "id": "E1:hidden-is-ground",
+          "pass": true,
+          "text": "with every kind off the app lists 0 drawn ids and 0 of 8660 pixels where objects stand differ from the ground colour (229,228,225) by more than 36"
+        },
+        {
+          "id": "E1:shown-again",
+          "pass": true,
+          "text": "after switching every kind off and on again the picture is the first one (mean difference 0.00 per channel, camera unchanged) and every one of the 11 objects reads as drawn (read as drawn: door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-e, wall-f, wall-g, window-w1; unreadable: (none))"
+        },
+        {
+          "id": "E1:deleted-object-gone",
+          "pass": true,
+          "text": "the 572 pixels where wall D stood now look like the ground (550 of 572)"
+        },
+        {
+          "id": "E1:added-object-shown",
+          "pass": true,
+          "text": "wall G is drawn where the edited design puts it (2093 separable pixels) and all 11 objects of the edited design read as drawn"
+        },
+        {
+          "id": "E2:offers-latest",
+          "pass": true,
+          "text": "after the edit Visualise offers \"Show my latest design\""
+        },
+        {
+          "id": "E2:camera-model",
+          "pass": true,
+          "text": "the independent camera puts 11 objects where the picture has them: every object has at least 40 pixels that differ between shown and hidden (fewest: door-d1 239 of 239; wall-a:608 door-d1:239 wall-b:1563 wall-c:745 window-w1:329 wall-e:2135 wall-f:3159 wall-g:4043 slab-new:1633 slab-old:1619 roof-main:811)"
+        },
+        {
+          "id": "E2:hidden-is-ground",
+          "pass": true,
+          "text": "with every kind off the app lists 0 drawn ids and 0 of 16884 pixels where objects stand differ from the ground colour (234,234,232) by more than 36"
+        },
+        {
+          "id": "E2:shown-again",
+          "pass": true,
+          "text": "after switching every kind off and on again the picture is the first one (mean difference 0.00 per channel, camera unchanged) and every one of the 11 objects reads as drawn (read as drawn: door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-e, wall-f, wall-g, window-w1; unreadable: (none))"
+        },
+        {
+          "id": "E2:no-stale-view-offered",
+          "pass": true,
+          "text": "after the edit the Camera brief card says \"Not recorded\", Restore camera in Model is off and the earlier view is no longer stored: an old view is never applied to the changed design"
+        },
+        {
+          "id": "Z:no-browser-errors",
+          "pass": true,
+          "text": "no page errors and no console errors"
+        }
+      ],
+      "observations": [
+        {
+          "id": "M2ref:filters-at-start",
+          "says": "the viewer starts with filters still off: kind:roof, layer:Brickwork",
+          "data": {
+            "clean": false,
+            "status": "hidden: 2 kinds",
+            "off": [
+              "kind:roof",
+              "layer:Brickwork"
+            ]
+          }
+        },
+        {
+          "id": "M4ref:filters-at-start",
+          "says": "the viewer starts with filters still off: phase:proposed",
+          "data": {
+            "clean": false,
+            "status": "hidden: 1 kind",
+            "off": [
+              "phase:proposed"
+            ]
+          }
+        },
+        {
+          "id": "B1:backup-and-saved-views",
+          "says": "a project backup made with a recorded design view on the device holds 0 recorded view(s) (none of them is the authored design's) and no design workspace filter record",
+          "data": {
+            "format": "xray.workspace-backup/v4",
+            "modelViews": 0,
+            "designViewInBackup": false,
+            "designFilterRecordsInBackup": false,
+            "architectureRevision": 2
+          }
+        },
+        {
+          "id": "E1:design-filters-after-edit",
+          "says": "what the Design workspace's filters do when the design is edited",
+          "data": {
+            "revisionBefore": "2",
+            "revisionAfter": "3",
+            "statusLine": null,
+            "hiddenFacets": [],
+            "storedFilterKeysBefore": [
+              "xray.model-visibility/v1:job-7db29d95-a131-4f66-ad2f-d471274970ac:1",
+              "xray.model-visibility/v1:job-7db29d95-a131-4f66-ad2f-d471274970ac:2"
+            ],
+            "storedFilterKeysAfter": [
+              "xray.model-visibility/v1:job-7db29d95-a131-4f66-ad2f-d471274970ac:1",
+              "xray.model-visibility/v1:job-7db29d95-a131-4f66-ad2f-d471274970ac:2",
+              "xray.model-visibility/v1:job-7db29d95-a131-4f66-ad2f-d471274970ac:3"
+            ],
+            "savedLine": "Filters are saved on this device for project revision 3."
+          }
+        },
+        {
+          "id": "E1:filters-at-start",
+          "says": "the viewer starts with every filter on",
+          "data": {
+            "clean": true,
+            "status": null,
+            "off": []
+          }
+        },
+        {
+          "id": "E2:filters-at-start",
+          "says": "the viewer starts with every filter on",
+          "data": {
+            "clean": true,
+            "status": null,
+            "off": []
+          }
+        },
+        {
+          "id": "E2:model-view-after-edit",
+          "says": "what became of the recorded view when the design was edited",
+          "data": {
+            "cameraCard": {
+              "value": "Not recorded",
+              "note": "Authored design \u00b7 Visit Model with this source, then record its camera"
+            },
+            "restoreEnabled": false,
+            "storedViewsBefore": [
+              "designed:dadc0b61a845:[\"layer:Face brick\",\"phase:before\"]"
+            ],
+            "storedViewsAfter": [],
+            "explanationOnPage": false
+          }
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs-expect-red-record-lost-on-reload/M5-restored-after-reload-desktop-1280x800-view.png",
+      "bytes": 147046,
+      "sha256": "cf746ecc38d46f0ef193b448a447eca89e86acd680c093caa536d3e07f5550ef"
+    },
+    {
+      "file": "runs-expect-red-record-lost-on-reload/M5-restored-after-reload-desktop-1280x800-canvas.png",
+      "bytes": 46754,
+      "sha256": "7c998b258d45e92ea1ee0b7f3ceec4a7646d7ef88a8dae86a15af104aa2f8d76"
+    },
+    {
+      "file": "runs-expect-red-record-lost-on-reload/M5-restored-after-reload-desktop-1280x800-controls.png",
+      "bytes": 137894,
+      "sha256": "b85cd8a647daae7f6d65b5b82392c1e2c8dc29ad6536bff9df905900705f9358"
+    },
+    {
+      "file": "exports/project-backup-record-lost-on-reload-desktop-1280x800.json",
+      "bytes": 8335,
+      "sha256": "55d430e8352138f8b53c51ff62d4c4babe17e55bf74a163296cd7333f36bccca"
+    },
+    {
+      "file": "runs-expect-red-record-lost-on-reload/M5-restored-after-reload-tablet-834x1112-view.png",
+      "bytes": 133628,
+      "sha256": "0a801cb1751f79501aee71ab53811694592f746d4ce387e592311f279cc39040"
+    },
+    {
+      "file": "runs-expect-red-record-lost-on-reload/M5-restored-after-reload-tablet-834x1112-canvas.png",
+      "bytes": 42918,
+      "sha256": "0ef587838c601f37b4a13d5c860013cf21e6c4acdf67e4fc82c6b17610f25e90"
+    },
+    {
+      "file": "runs-expect-red-record-lost-on-reload/M5-restored-after-reload-tablet-834x1112-controls.png",
+      "bytes": 135362,
+      "sha256": "04b6223596d05d107b2252ce8bb5914af87d2a2068da0ea99fdbf45170f6efa1"
+    },
+    {
+      "file": "exports/project-backup-record-lost-on-reload-tablet-834x1112.json",
+      "bytes": 8335,
+      "sha256": "49cbfa7ce0a5ff40284a53147ba96bfeae88614faf169407707fbf956f3ebb7a"
+    }
+  ],
+  "result": "PASS (expected red reproduced exactly)",
+  "restore": {
+    "restored": true,
+    "file": "src/studio/modelViewSnapshot.ts",
+    "shaBefore": "7f20f22d1ca0414a6d955ffc23cb56591512ff691e551b27d507c6355f179723",
+    "shaAfter": "7f20f22d1ca0414a6d955ffc23cb56591512ff691e551b27d507c6355f179723",
+    "identical": true,
+    "diffEmpty": true
+  },
+  "finishedAt": "2026-11-05T12:23:42.157Z",
+  "summary": [
+    {
+      "viewport": "desktop-1280x800",
+      "checks": 86,
+      "passed": 79,
+      "failed": 7
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "checks": 86,
+      "passed": 79,
+      "failed": 7
+    }
+  ],
+  "redPlan": {
+    "must": [
+      "M5:record-still-there",
+      "M5:restore-available",
+      "M5:pixels",
+      "M5:app-ids",
+      "M5:controls",
+      "M6:pixels",
+      "M7:pixels"
+    ],
+    "shots": [
+      "M5-restored-after-reload"
+    ]
+  },
+  "verdicts": [
+    {
+      "viewport": "desktop-1280x800",
+      "failed": 7,
+      "missing": [],
+      "unpredicted": [],
+      "exact": true
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "failed": 7,
+      "missing": [],
+      "unpredicted": [],
+      "exact": true
+    }
+  ]
+}

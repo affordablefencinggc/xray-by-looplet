@@ -1,0 +1,42 @@
+  obs  desktop empty:design-workspace  Design workspace with nothing drawn: 3D canvas present, visibility controls present: "No discipline or layer labels are assigned to this model. No alteration-phase tags are assigned to this model."
+  ok   desktop empty:no-invented-filters  no filter button is offered for a design with no objects
+  obs  desktop empty:model-viewer  Visualise > 3D viewer with nothing drawn: the Show my design button is not offered
+  ok   desktop empty:says-why  no button is offered, so nothing can be shown without a design
+  ok   desktop duplicate:back-where-it-was  two clicks on Proposed leave it on (status line null); 11 of 11 objects drawn
+  ok   desktop duplicate:stored-is-true  the stored record holds [[]] (nothing hidden)
+  ok   desktop odd:listed-with-exact-words  the layer filters are "Brick \"A\" : <1> & caf\u00e9", "Timber/cladding\\x", "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW" (the 120 character name is whole)
+  ok   desktop odd:hides-exactly-those-walls  with the awkward layer off the viewer draws wall-2, wall-3, wall-5, wall-6; the design says wall-2, wall-3, wall-5, wall-6
+  ok   desktop odd:stored-byte-for-byte  the stored record holds [["layer:Brick \"A\" : <1> & caf\u00e9"]]
+  ok   desktop odd:kept-over-reload  after a reload the viewer draws wall-2, wall-3, wall-5, wall-6; the awkward layer is still off
+  ok   desktop odd:120-character-name-hides  with the 120 character layer off too the viewer draws wall-3, wall-6; the design says wall-3, wall-6
+  ok   desktop odd:model-lists-them  the Model viewer lists the same three layer filters
+  ok   desktop odd:model-hides-exactly-those-walls  the Model viewer draws wall-2, wall-3, wall-5, wall-6; the design says wall-2, wall-3, wall-5, wall-6
+  ok   desktop odd:recorded-byte-for-byte  the stored view holds ["layer:Brick \"A\" : <1> & caf\u00e9"]
+  ok   desktop odd:restored-after-reload  after a reload and Restore the Model viewer draws wall-2, wall-3, wall-5, wall-6
+  ok   desktop huge:all-drawn  150 of 150 walls drawn
+  ok   desktop huge:one-filter-hides-exactly  with Face brick off 100 walls are drawn; the design says 100 (took 225 ms)
+  ok   desktop huge:quick  the filter took 225 ms to show
+  ok   desktop huge:kept-over-reload  after a reload 100 walls are drawn
+  ok   desktop z:no-browser-errors  no page errors and no console errors
+  obs  tablet empty:design-workspace  Design workspace with nothing drawn: 3D canvas present, visibility controls present: "No discipline or layer labels are assigned to this model. No alteration-phase tags are assigned to this model."
+  ok   tablet empty:no-invented-filters  no filter button is offered for a design with no objects
+  obs  tablet empty:model-viewer  Visualise > 3D viewer with nothing drawn: the Show my design button is not offered
+  ok   tablet empty:says-why  no button is offered, so nothing can be shown without a design
+  ok   tablet duplicate:back-where-it-was  two clicks on Proposed leave it on (status line null); 11 of 11 objects drawn
+  ok   tablet duplicate:stored-is-true  the stored record holds [[]] (nothing hidden)
+  ok   tablet odd:listed-with-exact-words  the layer filters are "Brick \"A\" : <1> & caf\u00e9", "Timber/cladding\\x", "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW" (the 120 character name is whole)
+  ok   tablet odd:hides-exactly-those-walls  with the awkward layer off the viewer draws wall-2, wall-3, wall-5, wall-6; the design says wall-2, wall-3, wall-5, wall-6
+  ok   tablet odd:stored-byte-for-byte  the stored record holds [["layer:Brick \"A\" : <1> & caf\u00e9"]]
+  ok   tablet odd:kept-over-reload  after a reload the viewer draws wall-2, wall-3, wall-5, wall-6; the awkward layer is still off
+  ok   tablet odd:120-character-name-hides  with the 120 character layer off too the viewer draws wall-3, wall-6; the design says wall-3, wall-6
+  ok   tablet odd:model-lists-them  the Model viewer lists the same three layer filters
+  ok   tablet odd:model-hides-exactly-those-walls  the Model viewer draws wall-2, wall-3, wall-5, wall-6; the design says wall-2, wall-3, wall-5, wall-6
+  ok   tablet odd:recorded-byte-for-byte  the stored view holds ["layer:Brick \"A\" : <1> & caf\u00e9"]
+  ok   tablet odd:restored-after-reload  after a reload and Restore the Model viewer draws wall-2, wall-3, wall-5, wall-6
+  ok   tablet huge:all-drawn  150 of 150 walls drawn
+  ok   tablet huge:one-filter-hides-exactly  with Face brick off 100 walls are drawn; the design says 100 (took 226 ms)
+  ok   tablet huge:quick  the filter took 226 ms to show
+  ok   tablet huge:kept-over-reload  after a reload 100 walls are drawn
+  ok   tablet z:no-browser-errors  no page errors and no console errors
+R04 self-walk PASS: desktop-1280x800 18/18; tablet-834x1112 18/18
+exit 0
