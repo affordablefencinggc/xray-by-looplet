@@ -109,6 +109,7 @@ Opened and read, final run, at their real size:
 - The plus or minus 10 per cent range is the worksheet's fixed project range, not a tolerance the user states with a source. It is disclosed in the table caption, the CSV header and the PDF.
 - The tester is a typed record reference and date, not a signed-in person. No standard is encoded, a qualified review is outstanding, and this is not a compliance tool. Jev review is pending; nothing here claims approval.
 - Headless Chrome only, desktop 1280x800 and tablet 834x1112 only, synthetic data. The tamper is made by editing browser storage from the harness. The PDF and CSV were read from the downloads, not opened in a viewer.
+- The downloaded CSV files were written with CRLF line ends and the sha256 values in the evidence JSON are of those bytes; Git normalises the committed copies to LF, so re-hashing a checked-out CSV gives a different digest (the content is the same). The PDF and sealed JSON are unaffected.
 - CSV observations (cosmetic): the minimum and maximum cells are not rounded (`990.0000000000001`, `495.00000000000006`, `220.00000000000003`) while the screen and PDF show two decimals; an unstated revision or date is written as `unknown`.
 
 ## Observation, not fixed: an unstated revision is still judged against the range
