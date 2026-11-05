@@ -58,6 +58,7 @@ import { isAuthoredDesignExportName } from "./authoredExport";
 import { projectNameLabel } from "./projectIdentity";
 import { loadArchitect } from "./architect/persistence";
 import { buildDesignedScene } from "./architect/designedScene";
+import { designedFacetsFor } from "./designedFacets.ts";
 import { isTraceSceneId } from "./traceRecord";
 import { ShowDesignButton, useSavedDesignDigest } from "./ShowDesignButton";
 import { showDesignOffered } from "./showDesignInViewer";
@@ -129,6 +130,8 @@ function sourceBuildingVisibilityObjects(model: SourceBuilding | null): Visibili
     const facets: VisibilityFacet[] = [];
     const kind = visibilityFacet("kind", part.category, categoryLabel(part.category));
     if (kind) facets.push(kind);
+    // R-04: an authored design also carries the layers and alteration phase of the object each part belongs to (designedFacets.ts); no other model does.
+    facets.push(...designedFacetsFor(model?.source.sha256, part.id));
     return { id: part.id, facets };
   });
 }
@@ -1670,6 +1673,7 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
             <p id="building-measurement-scale-reason" role="status" className="min-w-0 flex-1">{SCALE_NEEDED_MESSAGE}</p>
           </div>}
           {isDisplayable && model && <ModelVisibilityControls facets={visibilityFacets} value={options.visibility} onChange={(visibility) => setOptions((current) => ({ ...current, visibility }))} />}
+          {isDisplayable && model && visibilityFacets.some((facet) => facet.group !== "kind") && <p className="px-3 text-xs text-muted" data-testid="designed-filters-note">Layer and phase filters come from the tags in your design. A recorded view on the Render page keeps them for this version of the design: after you change the design, show it again and record a new view.</p>}
           {isDisplayable && model && <ModelSectionControls value={options.section ?? createModelSection(model.bounds)} bounds={model.bounds} units={model.units} disabled={!isDisplayable} onChange={(section) => setOptions((current) => ({ ...current, section, sectionScope: optionsScope }))} />}
           <div className={`building-comparison${compareSource && binary ? ' is-comparing' : ''}`}>
           {compareSource && binary && <section className="building-source-comparison" aria-label="Source sheet beside model">
