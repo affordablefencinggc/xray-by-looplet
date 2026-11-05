@@ -1,0 +1,116 @@
+{
+  "schema": "xray.b12.concurrent-edit-protection/v1",
+  "baseUrl": "http://127.0.0.1:8123/",
+  "startedAt": "2026-11-05T10:35:15.717Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the second window says the project is open in another window and offers no editing tools",
+      "file": "runs/desktop-1280x800/01-second-window-read-only.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 23759,
+      "sha256": "f3f5f70ad4cf37237b411c1f517f5431909ee18ef70df1c8620c08fad0c7e713"
+    },
+    {
+      "kind": "after the takeover the first window is read-only",
+      "file": "runs/desktop-1280x800/02-first-window-now-read-only.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 27022,
+      "sha256": "be416302e839b530b221931a254d7e630fdb25a2225a1676483c47bfbdcbffb4"
+    },
+    {
+      "kind": "a newer revision in storage: this window's edit is refused, the newer revision is preserved, reload and download are offered",
+      "file": "runs/desktop-1280x800/03-newer-revision-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 69534,
+      "sha256": "87398014491ef8bb6109c959400dc1251b6ec6b8f148ccc4b4a097a8f4777017"
+    },
+    {
+      "kind": "the second window says the project is open in another window and offers no editing tools",
+      "file": "runs/tablet-834x1112/01-second-window-read-only.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 24176,
+      "sha256": "c404aab1047b2b6179fa4dc2b34a46ae7de076ead81c136f6c845a383188ba07"
+    },
+    {
+      "kind": "after the takeover the first window is read-only",
+      "file": "runs/tablet-834x1112/02-first-window-now-read-only.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 27566,
+      "sha256": "2f56c987b0007e17cf4660c1d459a0e5c1721a0af9425815e6abd6331fca349f"
+    },
+    {
+      "kind": "a newer revision in storage: this window's edit is refused, the newer revision is preserved, reload and download are offered",
+      "file": "runs/tablet-834x1112/03-newer-revision-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 54948,
+      "sha256": "52d2f994fc462f86dae98a150b89a7a103cfd915c8f9e33d789184f2ebc51038"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "3460e1ac3d6a9fac8166762c1e441781837fb4fd",
+    "subject": "fix(B-12): a stale window no longer silently replaces a newer 3D issue list, revision history, presentation record or viewer appearance; issues and revisions apply each change to the record as stored now (nothing of either window lost), the presentation record and the appearance refuse a write built on an older copy and keep the newer bytes (the presentation window is handed the newer record with one plain sentence); new suite modelReviewConcurrency.test.ts (19 tests, 13 red on the old behaviour) # checkpoint: b12fix-h0",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "second window": "read-only with a plain message, no editing tools, Take Over Session offered",
+        "takeover": "B edits the latest record; A becomes read-only and a programmatic edit attempt changes nothing in storage",
+        "newer revision": "edit refused; newer bytes byte-identical; unsaved revision downloadable",
+        "reload": "adopts the newer revision"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "second window": "read-only with a plain message, no editing tools, Take Over Session offered",
+        "takeover": "B edits the latest record; A becomes read-only and a programmatic edit attempt changes nothing in storage",
+        "newer revision": "edit refused; newer bytes byte-identical; unsaved revision downloadable",
+        "reload": "adopts the newer revision"
+      }
+    }
+  ],
+  "finishedAt": "2026-11-05T10:36:18.557Z"
+}
