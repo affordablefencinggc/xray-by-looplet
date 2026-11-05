@@ -72,3 +72,10 @@ test("the parts list is closed by default, holds every chip, and the 'hidden' li
   assert.ok(hiddenLine > close, "the hidden line is outside the closed list");
   assert.match(source, /Show or hide parts/);
 });
+
+test("the two closed rows (parts, section box) sit under the 3D canvas and above the footer, and the viewer's title line may shrink so its buttons stay on one row", () => {
+  const source = read("./SourceModelViewer.tsx");
+  const canvas = source.indexOf("ref={hostRef}"), parts = source.indexOf("<ModelVisibilityControls"), section = source.indexOf("<ModelSectionControls"), footer = source.indexOf('<footer className="grid gap-2 border-t');
+  assert.ok(canvas > 0 && parts > canvas && section > parts && footer > section, `canvas ${canvas}, parts row ${parts}, section row ${section}, footer ${footer}: the rows come after the canvas, before the footer`);
+  assert.match(read("./liveWireframe.css"), /@media \(min-width: 640px\) \{ \.live-wireframe-model > section > header > div:first-child \{ flex: 1 1 12rem; \} \}/);
+});
