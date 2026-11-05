@@ -1,0 +1,24 @@
+[desktop-1280x800] fencing-recipes / cas
+   ok   cas-first-edit-stored
+   ok   cas-storage-events-muted-in-old-window
+   FAIL cas-refusal-shown :: page.waitForFunction: Timeout 15000ms exceeded.
+   FAIL cas-newer-bytes-preserved :: stored bytes differ from the newer record
+   FAIL cas-refused-edit-not-stored :: returned false
+   FAIL cas-repeat-attempt-preserved :: second attempt was clicked; refusal text on screen: false
+   FAIL cas-reload-adopts-newer :: locator.scrollIntoViewIfNeeded: Timeout 15000ms exceeded.
+Call log:
+?[2m  - waiting for getByRole('button', { name: 'Reload saved recipe decisions', exact: true })?[22m
+
+[tablet-834x1112] fencing-recipes / cas
+   ok   cas-first-edit-stored
+   ok   cas-storage-events-muted-in-old-window
+   FAIL cas-refusal-shown :: page.waitForFunction: Timeout 15000ms exceeded.
+   FAIL cas-newer-bytes-preserved :: stored bytes differ from the newer record
+   FAIL cas-refused-edit-not-stored :: returned false
+   FAIL cas-repeat-attempt-preserved :: second attempt was clicked; refusal text on screen: false
+   FAIL cas-reload-adopts-newer :: locator.scrollIntoViewIfNeeded: Timeout 15000ms exceeded.
+Call log:
+?[2m  - waiting for getByRole('button', { name: 'Reload saved recipe decisions', exact: true })?[22m
+
+EXPECTED-RED-CONFIRMED (red-fencing-recipes.json)
+exit 0

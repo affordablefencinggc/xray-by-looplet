@@ -21,6 +21,8 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { openSyntheticDrawing } from "../../2026-10-22-x-assistant-fixture/fixture.mjs";
+import { openDrawing } from "../../2026-10-27-storage-proof/browser/lib.mjs";
+import { traceRun } from "../../2026-10-27-storage-proof/browser/recipes.mjs";
 
 const browserDir = import.meta.dirname;
 const packageDir = dirname(browserDir);
@@ -66,8 +68,47 @@ const BREAKS = {
     find: "  if (storage.getItem(key) !== session.raw)\n    throw new ReferenceRatesNotSavedError(",
     replace: "  if (false && storage.getItem(key) !== session.raw)\n    throw new ReferenceRatesNotSavedError(" },
 };
+// Stores that keep their data safe by re-reading the stored record at the moment of the write and merging into it (the two display and framing preference
+// records, the export log) are broken the same way: the one line that re-reads is replaced, so the write is built from what this window holds.
+Object.assign(BREAKS, {
+  "fencing-recipes": { file: "src/studio/fencingRecipePersistence.ts",
+    find: 'if (options.baseRevision !== undefined && stored.recipeSet.revision !== options.baseRevision) return { ok: false, reason: "stale" };',
+    replace: "/* B12-RED: base revision comparison removed */" },
+  "component-inventory": { file: "src/studio/construction/inventoryPersistence.ts",
+    find: "    if (stored.success && stored.data.projectId === inventory.projectId && stored.data.revision > inventory.revision)",
+    replace: "    if (false && stored.success && stored.data.projectId === inventory.projectId && stored.data.revision > inventory.revision)" },
+  "export-log": { file: "src/studio/exportLog.ts",
+    find: "    const { entries, clean } = loadRecord(raw, projectId);",
+    replace: "    const { clean } = loadRecord(raw, projectId); const entries: never[] = []; /* B12-RED: the stored entries are not carried into the write */" },
+  "workspace-settings": { file: "src/studio/projectWorkspaceSettings.ts",
+    find: "const value: ProjectWorkspaceSettingsValue = { ...readProjectWorkspaceSettings(normalizedProjectId, storage), ...patch };",
+    replace: "const value: ProjectWorkspaceSettingsValue = { ...projectWorkspaceSettingsDefaults(), ...patch }; /* B12-RED: the stored choices are not re-read */" },
+  "connection-trial": { file: "src/studio/construction/connectionTrial.ts",
+    find: '    if (storage.getItem(key) !== session.raw) return { ...session, blocked: true, error: "Saved review changed in another session. Saving is blocked. Retry restore to recover it." };',
+    replace: "    /* B12-RED: stored bytes not compared with this window's copy */" },
+  "framing-defaults": { file: "src/studio/framingDefaultsStore.ts",
+    find: "return publish(projectId, { ...refresh(projectId), [key]: value } as FramingDefaults);",
+    replace: "return publish(projectId, { ...read(projectId), [key]: value } as FramingDefaults); /* B12-RED: this window's copy is used, not the stored one */" },
+});
+// What the dev server must serve for the guard to count as in place. The tokens are compared with all whitespace removed and are present only in the restored
+// code (a disabled guard has "false &&" in front of the condition, a removed one is gone), so the same token proves both "broken" and "restored".
+const GUARD_TOKEN = {
+  "project-record": "current!==options.expectedRaw",
+  "price-books": "Pricebookschangedinanotherwindow.Reloadbeforesaving",
+  "design": "if(storage.getItem(key)!==session.raw)",
+  "drafts": "if((current?.revision??0)!==expectedRevision)",
+  "project-materials": "if(!sameStored(request.result??null,session.raw))",
+  "reference-price-sheet": "if(storage.getItem(key)!==session.raw)",
+  "fencing-recipes": "options.baseRevision!==undefined&&stored.recipeSet.revision!==options.baseRevision",
+  "component-inventory": "if(stored.success&&stored.data.projectId===inventory.projectId&&stored.data.revision>inventory.revision)",
+  "export-log": "const{entries,clean}=loadRecord(raw,projectId)",
+  "workspace-settings": "...readProjectWorkspaceSettings(normalizedProjectId,storage)",
+  "framing-defaults": "...refresh(projectId),[key]:value",
+  "connection-trial": "Savedreviewchangedinanothersession.Savingisblocked",
+};
 // The checks that must go red when that break is in, and no others.
 const RED_CHECKS = ["cas-refusal-shown", "cas-newer-bytes-preserved", "cas-refused-edit-not-stored", "cas-repeat-attempt-preserved", "cas-reload-adopts-newer"];
+const RED_CHECKS_MERGE = ["merge-newer-kept", "merge-repeat-keeps-newer", "merge-reload-shows-both"];
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------------------
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="120" viewBox="0 0 240 120"><title>Synthetic concurrency source</title><rect x="8" y="8" width="224" height="104" fill="none" stroke="#173b38" stroke-width="2"/></svg>';
@@ -105,6 +146,8 @@ async function waitStored(page, key, predicate, label, ms = 20_000) {
   throw new Error("timed out waiting for stored state: " + label + " (stored: " + clean(String(raw).slice(0, 200)) + ")");
 }
 
+const SIGNOFF_NAMES = ["Checker one", "Checker two", "Checker three", "Checker four"];
+const recipeAccepted = (raw) => JSON.parse(raw).recipeSet.recipes.flatMap((r) => r.assumptions).filter((a) => a.status === "accepted").length;
 // Opens the card's "Rename price book" disclosure unless it is already open (a repeated attempt must not toggle it shut).
 const openRename = async (card) => {
   const details = card.locator("details", { has: card.page().locator("summary", { hasText: "Rename price book" }) }).first();
@@ -267,8 +310,189 @@ const specs = {
     shows: async (page) => { await specs["reference-price-sheet"].open(page); return (await page.locator("label:has-text('Currency') select").first().inputValue()) === "NZD"; },
     recover: null,
   },
+  // ------------------------------------------------------------------------------------------------------------------------------------------------------------
+  // Stores walked in the second pass.
+  "fencing-recipes": {
+    title: "Fencing recipe decisions (Estimate, Accept assumption)", refusal: /The recipe decision changed in another window, so this change was not saved and the newer copy was kept\. Reload the saved copy to continue\./,
+    key: (id) => "xray:fencing-recipe-state:v1:" + encodeURIComponent(id),
+    // A synthetic drawing, one traced fence run, fully specified and approved, so that the Estimate screen lists the recipe's assumptions to accept.
+    prelude: async (page) => {
+      await openDrawing(page, "b12-recipes.svg");
+      await traceRun(page);
+      const fld = (label, tag) => page.locator("label", { hasText: label }).locator(tag).first();
+      await fld("Takeoff type", "select").selectOption("fencing"); await pause(page, 500);
+      await fld("Assembly / system", "select").selectOption("colorbond"); await pause(page, 300);
+      await fld("Profile / product", "input").fill("Good Neighbour"); await pause(page, 300);
+      await fld("Height (m)", "input").fill("1.8"); await pause(page, 250);
+      await fld("Bay width (m)", "input").fill("2.4"); await pause(page, 250);
+      for (const [label, value] of [["Ground", "soil"], ["Slope", "level"], ["Access", "clear"], ["Sleepers", "none"]]) { await page.getByLabel(label, { exact: true }).selectOption(value); await pause(page, 250); }
+      await nav(page, "Checks");
+      await page.getByPlaceholder("Required for approve or reject").fill("Synthetic Reviewer");
+      await page.locator(".review-entity-list article").first().getByRole("button", { name: "Approve", exact: true }).click();
+      await page.waitForFunction(async () => (await import("/src/studio/store.ts")).useStudio.getState().job.runs[0]?.review.status === "approved", null, { timeout: 30_000 });
+    },
+    open: async (page) => {
+      await nav(page, "Estimate");
+      await page.locator('section[aria-label="Fencing bay layout"]').waitFor({ timeout: 30_000 });
+      await page.locator("section.bom-panel").first().waitFor({ timeout: 30_000 });
+      await page.getByPlaceholder("Name required to accept or reopen assumptions").fill("Synthetic Reviewer");
+    },
+    control: (page) => page.locator("section.bom-panel").first().getByRole("button", { name: "Accept assumption", exact: true }),
+    edit: async (page) => {
+      await specs["fencing-recipes"].open(page);
+      await press(page.locator("section.bom-panel").first().getByRole("button", { name: "Accept assumption", exact: true }).first());
+      await pause(page, 1200);
+    },
+    after: (raw, n) => recipeAccepted(raw) === n,
+    notStored: (raw) => recipeAccepted(raw) === 0,
+    // The newer decisions are written by the app's own recipe code run in the second page: another reviewer reopens the decision window A accepted.
+    writeNewer: async (page, key, s1, id) => {
+      const result = await page.evaluate(async (jobId) => {
+        const m = await import("/src/studio/fencingRecipes.ts"), p = await import("/src/studio/fencingRecipePersistence.ts");
+        const loaded = await p.loadFencingRecipeSet(jobId);
+        if (!loaded.ok) return "load failed: " + loaded.reason;
+        const set = loaded.recipeSet, recipe = set.recipes.find((r) => r.assumptions.some((a) => a.status === "accepted"));
+        const assumption = recipe.assumptions.find((a) => a.status === "accepted");
+        const t = await m.reopenRecipeAssumption(set, { recipeId: recipe.id, assumptionId: assumption.id, expectedSetRevision: set.revision, expectedRecipeRevision: recipe.revision, actor: "Another Reviewer", at: new Date().toISOString() });
+        const saved = await p.saveFencingRecipeSet(jobId, t.recipeSet, undefined, { baseRevision: set.revision });
+        return saved.ok ? "ok" : "save failed: " + saved.reason;
+      }, id);
+      assert.equal(result, "ok", "the newer recipe decisions are stored (" + result + ")");
+    },
+    shows: async (page) => { await specs["fencing-recipes"].open(page); return (await specs["fencing-recipes"].control(page).count()) === 4; },
+    recover: async (page) => { await press(page.getByRole("button", { name: "Reload saved recipe decisions", exact: true })); await pause(page, 1200); },
+  },
+  "export-log": {
+    title: "Export log and sign-off (Checks, Evidence & exports)", kind: "merge",
+    key: (id) => "xray:export-log:v1:" + encodeURIComponent(id),
+    open: async (page) => {
+      await nav(page, "Checks");
+      await press(page.getByLabel("Workspace tools").getByRole("button", { name: "Evidence & exports", exact: true }));
+      await page.getByRole("button", { name: "Save sign-off", exact: true }).waitFor({ timeout: 30_000 });
+    },
+    control: (page) => page.getByRole("button", { name: "Save sign-off", exact: true }),
+    edit: async (page, n) => {
+      await specs["export-log"].open(page);
+      await fill(page.getByLabel(/^Checked by/), SIGNOFF_NAMES[n - 1]);
+      await fill(page.getByLabel(/^Declared limitations/), "Synthetic limitation " + n);
+      await press(page.getByRole("button", { name: "Save sign-off", exact: true }));
+      await pause(page, 900);
+    },
+    after: (raw, n) => JSON.parse(raw).signOff?.checker === SIGNOFF_NAMES[n - 1],
+    ownEdit: (raw) => JSON.parse(raw).signOff?.checker === SIGNOFF_NAMES[2],
+    // The newer writer appends an export entry with the app's own writer (the log is append-only and every write re-reads it).
+    writeNewer: async (page, key, s1, id) => {
+      const ok = await page.evaluate(async (jobId) => {
+        const { recordExport } = await import("/src/studio/exportLog.ts");
+        return recordExport(localStorage, jobId, { kind: "evidence-manifest", filename: "newer-writer.json", revision: 1, data: "export made by the newer writer" });
+      }, id);
+      assert.equal(ok, true, "the newer writer's export entry is stored");
+    },
+    mergeKept: (raw) => { try { return JSON.parse(raw).entries.some((e) => e.filename === "newer-writer.json"); } catch { return false; } },
+    showsBoth: async (page) => { await specs["export-log"].open(page); const t = await bodyText(page); return /newer-writer\.json/.test(t) && (await page.getByLabel(/^Checked by/).count()) === 1; },
+    showMarker: /newer-writer\.json/,
+  },
+  "workspace-settings": {
+    title: "Project display and measurement choices (the plan preview's Snap, Vectors and Manual buttons)", kind: "merge",
+    key: (id) => "xray:project-workspace-settings:v1:" + encodeURIComponent(id),
+    // The buttons are in the plan preview toolbar, which shows on the Takeoff screen at both sizes once a drawing is open (the Estimate screen has them only at desktop width).
+    prelude: async (page) => { await openSyntheticDrawing(page, "b12-prefs.svg", SVG); },
+    open: async (page) => { await nav(page, "Takeoff"); await page.getByRole("button", { name: "Vectors", exact: true }).first().waitFor({ timeout: 30_000 }); },
+    control: (page) => page.getByRole("button", { name: "Vectors", exact: true }),
+    // 1: Vectors off (window A), 2: Manual off (window B after the takeover), 3 and 4: the snapping toggle in the old window.
+    edit: async (page, n) => {
+      await specs["workspace-settings"].open(page);
+      await press(n === 1 ? page.getByRole("button", { name: "Vectors", exact: true }).first() : n === 2 ? page.getByRole("button", { name: "Manual", exact: true }).first() : page.getByRole("button", { name: /^Snap (ON|OFF)$/ }).first());
+      await pause(page, 700);
+    },
+    after: (raw, n) => { const r = JSON.parse(raw); return n === 1 ? r.showSrc === false : r.showSrc === false && r.showMan === false; },
+    ownEdit: (raw) => JSON.parse(raw).snappingEnabled === false,
+    // The newer writer changes a field the old window never touches: the skin.
+    newer: (raw) => { const r = JSON.parse(raw); r.skin = "navy"; return JSON.stringify(r); },
+    mergeKept: (raw) => { try { const r = JSON.parse(raw); return r.skin === "navy" && r.showSrc === false; } catch { return false; } },
+    showsBoth: async (page) => page.evaluate(async () => { const s = (await import("/src/studio/store.ts")).useStudio.getState(); return s.skin === "navy" && s.showSrc === false; }),
+    live: { probe: (page) => page.evaluate(async () => (await import("/src/studio/store.ts")).useStudio.getState().skin === "navy") },
+  },
+  "framing-defaults": {
+    title: "Framing defaults (Settings, Framing)", kind: "merge",
+    key: (id) => "xray:framing-defaults:v3:" + encodeURIComponent(id),
+    open: async (page) => {
+      if (!(await page.getByRole("button", { name: "Framing", exact: true }).count())) { await page.getByRole("button", { name: "Settings", exact: true }).first().click(); await pause(page, 1200); }
+      await press(page.getByRole("button", { name: "Framing", exact: true }));
+      await page.locator("#framing-default-noggingRowsAuto").waitFor({ timeout: 30_000 });
+    },
+    control: (page) => page.locator("#framing-default-noggingRowsAuto"),
+    // 1: the "choose noggin rows from the wall height" box ticked off (window A), 2: stud size 70x35 (window B after the takeover), 3 and 4: stud size again in the old window.
+    edit: async (page, n) => {
+      await specs["framing-defaults"].open(page);
+      if (n === 1) await press(page.locator("#framing-default-noggingRowsAuto"));
+      else { await page.locator("#framing-default-studSize").scrollIntoViewIfNeeded(); await page.locator("#framing-default-studSize").selectOption(n === 4 ? "90x45" : "70x35"); await pause(page, 600); }
+    },
+    after: (raw, n) => { const v = JSON.parse(raw).values; return n === 1 ? v.noggingRowsAuto === false : v.noggingRowsAuto === false && v.studSize === "70x35"; },
+    ownEdit: (raw) => JSON.parse(raw).values.studSize === "70x35",
+    // The newer writer sets a door-jack count the old window never touches (the researched default is 1).
+    newer: (raw) => { const r = JSON.parse(raw); r.values.doorJacks = 3; return JSON.stringify(r); },
+    mergeKept: (raw) => { try { const v = JSON.parse(raw).values; return v.doorJacks === 3 && v.noggingRowsAuto === false; } catch { return false; } },
+    showsBoth: async (page) => { await specs["framing-defaults"].open(page); return (await page.locator("#framing-default-studSize").inputValue()) === "90x45" && (await page.locator("#framing-default-doorJacks").inputValue()) === "3" && !(await page.locator("#framing-default-noggingRowsAuto").isChecked()); },
+    live: { probe: (page) => page.evaluate(async () => (await import("/src/studio/framingDefaultsStore.ts")).getFramingDefaults().doorJacks === 3) },
+  },
+  "connection-trial": {
+    title: "Structural connection trial (Takeoff, Quantities & components)", refusal: /Saved review changed in another session\. Saving is blocked\. Retry restore to recover it\./,
+    key: (id) => "xray:connection-trial:" + encodeURIComponent(id) + ":28fe1e51d38cbb1347e5875870b60bcd4ed9a9a0b9dc66e1bf5a611ce3f693f6",
+    // The app's own "Open bolt-count trial in a separate project" button creates the trial project and imports the bundled reference drawing.
+    prelude: async (page) => {
+      await nav(page, "Takeoff");
+      await nav(page, "Quantities & components");
+      await press(page.getByRole("button", { name: "Components & source trials", exact: true }));
+      await press(page.getByRole("button", { name: /Open bolt-count trial in a separate project/ }));
+      await page.getByText("Follow every bolt to the drawing").waitFor({ timeout: 120_000 }); await pause(page, 2500);
+    },
+    open: async (page) => {
+      await nav(page, "Takeoff");
+      if (!(await page.getByLabel("Review note", { exact: true }).count())) await nav(page, "Quantities & components");
+      await page.getByLabel("Review note", { exact: true }).waitFor({ timeout: 30_000 });
+      await page.waitForFunction(() => { const t = document.querySelector('textarea[aria-label="Review note"]'); return t && !t.disabled; }, null, { timeout: 30_000 });
+    },
+    control: (page) => page.getByLabel("Review note", { exact: true }),
+    edit: async (page, n) => {
+      await specs["connection-trial"].open(page);
+      await fill(page.getByLabel("Review note", { exact: true }), "Synthetic review note " + n);
+      await press(page.getByRole("button", { name: "Save connection review", exact: true }));
+      await pause(page, 900);
+    },
+    after: (raw, n) => { const r = JSON.parse(raw).reviews[0]; return r.note === "Synthetic review note " + n && r.revision === 1 + n; },
+    notStored: (raw) => JSON.parse(raw).reviews[0].note === "Newer note from another writer",
+    newer: (raw) => { const j = JSON.parse(raw); j.reviews[0] = { ...j.reviews[0], note: "Newer note from another writer", revision: j.reviews[0].revision + 5 }; return JSON.stringify(j); },
+    shows: async (page) => { await specs["connection-trial"].open(page); return (await page.getByLabel("Review note", { exact: true }).inputValue()) === "Newer note from another writer"; },
+    recover: async (page) => { await press(page.getByRole("button", { name: "Retry restore", exact: true })); await pause(page, 1200); },
+  },
+  "component-inventory": {
+    // There is NO control on any screen that edits or saves the component inventory. Its autosave (a store subscription) writes whenever the inventory held in the
+    // store changes, and nothing on the screens changes it. So the edit in this journey is the store's own action called in the page: it is NOT a click, and the
+    // README says so. What is real: the app's autosave, the stored bytes, and the words of the notice on the Components screen.
+    title: "Component inventory (store action; no screen control saves it)", storeDriven: true,
+    refusal: /The component inventory changed in another window, so this change was not saved and the newer copy was kept\. Reload the saved copy to continue\./,
+    key: (id) => "xray:component-inventory:v1:" + encodeURIComponent(id),
+    open: async (page) => {
+      await nav(page, "Takeoff");
+      if (!(await page.getByRole("button", { name: "Components & source trials", exact: true }).count())) await nav(page, "Quantities & components");
+      await press(page.getByRole("button", { name: "Components & source trials", exact: true }));
+      await page.getByText("Component inventory", { exact: true }).first().waitFor({ timeout: 30_000 });
+    },
+    control: (page) => page.getByRole("button", { name: "Components & source trials", exact: true }),
+    edit: async (page) => {
+      await specs["component-inventory"].open(page);
+      await page.evaluate(async () => { const { useStudio } = await import("/src/studio/store.ts"); const s = useStudio.getState(); s.setComponentInventory({ ...s.componentInventory, revision: s.componentInventory.revision + 1 }); });
+      await pause(page, 1200);
+    },
+    after: (raw, n) => JSON.parse(raw).revision === n + 1,
+    notStored: (raw) => JSON.parse(raw).revision === 7,
+    newer: (raw) => { const j = JSON.parse(raw); j.revision += 5; return JSON.stringify(j); },
+    shows: async (page) => page.evaluate(async () => (await import("/src/studio/store.ts")).useStudio.getState().componentInventory.revision === 7),
+    recover: null,
+  },
 };
-const order = ["project-record", "price-books", "design", "drafts", "project-materials", "reference-price-sheet"];
+const order = ["project-record", "price-books", "design", "drafts", "project-materials", "reference-price-sheet", "fencing-recipes", "export-log", "workspace-settings", "framing-defaults", "component-inventory", "connection-trial"];
 const selected = order.filter((m) => (expectRed ? m === expectRed : !onlyModule || m === onlyModule));
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -299,8 +523,11 @@ function restoreBreak() {
   evidence.restore = { file: broken.file, sha256Equal: after === broken.sha256, diffStatAfter: git(["diff", "--stat", "--", "src"]) ?? "" };
   broken = null;
 }
-async function servedHash(file) { const r = await fetch(baseUrl.replace(/\/$/, "") + "/" + file + "?b12=" + Date.now()); return sha(await r.text()); }
-async function waitServed(file, predicate) { for (let i = 0; i < 40; i++) { if (predicate(await servedHash(file))) return true; await new Promise((r) => setTimeout(r, 500)); } return false; }
+// What the dev server serves for a source file right now, whitespace removed. (An earlier version compared the served file's hash before the break with its
+// hash after the restore; Vite re-stamps the imports of a module it has seen change, so those hashes differ even for identical code and the "restored" flag
+// read false. It is a harness correction: the flag now asks whether the guard's token is in the served text, which is what it is meant to prove.)
+async function servedText(file) { const r = await fetch(baseUrl.replace(/\/$/, "") + "/" + file + "?b12=" + Date.now()); return (await r.text()).replace(/\s+/g, ""); }
+async function waitServedGuard(file, token, present) { for (let i = 0; i < 60; i++) { if ((await servedText(file)).includes(token) === present) return true; await new Promise((r) => setTimeout(r, 500)); } return false; }
 
 const checks = []; // { module, variant, viewport, name, ok, detail }
 let current = null;
@@ -390,6 +617,7 @@ async function leaseRun(browser, vp, m) {
 
 async function casRun(browser, vp, m) {
   const spec = specs[m];
+  const merge = spec.kind === "merge";
   const { context, A, B, errors } = await openPair(browser, vp, { muteA: true });
   try {
     await startA(A, spec);
@@ -399,19 +627,43 @@ async function casRun(browser, vp, m) {
     await check("cas-first-edit-stored", () => spec.after(s1, 1));
     await boot(B);
     await B.getByText(READ_ONLY).waitFor({ timeout: 40_000 });
-    const newer = spec.newer(s1);
+    // The newer record: written by hand into storage, or (where the record carries a digest or is an append-only log) by the app's own writer run in this second page.
+    let newer;
+    if (spec.writeNewer) { await spec.writeNewer(B, key, s1, id); newer = await rawOf(B, key); }
+    else { newer = spec.newer(s1); const echoed = await putRaw(B, key, newer); assert.equal(echoed, newer, "the newer record is in storage"); }
     assert.notEqual(newer, s1, "the newer record must differ from what window A stored");
-    const echoed = await putRaw(B, key, newer);
-    assert.equal(echoed, newer, "the newer record is in storage");
     // The second window has done its job (it stood in for a writer with no lease). A read-only window takes the lease over by itself the moment the holder's page
     // goes away, so it is closed here: window A can then be reloaded at the end without handing the lease to it.
     await B.close();
-    await check("cas-storage-events-muted-in-old-window", async () => { await pause(A, 1200); return !(await spec.refusal.test(await bodyText(A))); });
-    // Window A makes a REAL click edit with a stale view.
+    await check("cas-storage-events-muted-in-old-window", async () => { await pause(A, 1200); return spec.refusal ? !(await spec.refusal.test(await bodyText(A))) : (await rawOf(A, key)) === newer; });
+    // Window A makes a REAL click edit with a stale view (for a store with no screen control the edit is the store's own action: spec.storeDriven).
     let editError = "";
-    A.setDefaultTimeout(12_000);
+    const editTimeout = merge ? 30_000 : 12_000;
+    A.setDefaultTimeout(editTimeout);
     try { await spec.edit(A, 3); } catch (e) { editError = clean(e instanceof Error ? e.message : e); }
     A.setDefaultTimeout(45_000);
+    if (merge) {
+      // A store that re-reads at the moment of the write: nothing is refused, this window's edit lands on top of the newer record and the newer record's content stays.
+      const ownRaw = await waitStored(A, key, (r) => spec.ownEdit(r), "window A's stale-window edit").catch(() => null);
+      await check("merge-edit-stored", async () => ({ ok: ownRaw !== null, detail: editError ? "edit click raised: " + editError.slice(0, 120) : "" }));
+      await pause(A, 1500);
+      await check("merge-newer-kept", async () => { const now = await rawOf(A, key); return { ok: spec.mergeKept(now), detail: spec.mergeKept(now) ? "" : "the newer writer's content is gone from the stored record" }; });
+      if (spec.showMarker) await revealText(A, spec.showMarker);
+      await shot(A, "04-merge-newer-kept.png", "the old window's real edit is stored and the newer writer's content is still in the record");
+      A.setDefaultTimeout(editTimeout);
+      let repeatError = "";
+      try { await spec.edit(A, 4); } catch (e) { repeatError = clean(e instanceof Error ? e.message : e); }
+      A.setDefaultTimeout(45_000);
+      await pause(A, 1500);
+      await check("merge-repeat-keeps-newer", async () => ({ ok: spec.mergeKept(await rawOf(A, key)), detail: repeatError ? "second attempt could not be clicked: " + repeatError.slice(0, 100) : "second edit made" }));
+      await check("merge-reload-shows-both", async () => {
+        await A.reload({ waitUntil: "domcontentloaded" }); await ready(A); await pause(A, 2500);
+        return spec.showsBoth(A);
+      });
+      if (spec.showMarker) await revealText(A, spec.showMarker);
+      await shot(A, "05-after-reload-both.png", "after a reload the window shows both the newer writer's content and its own edit");
+      return;
+    }
     await check("cas-refusal-shown", async () => { await waitText(A, spec.refusal, 15_000); return { ok: true, detail: editError ? "edit click raised: " + editError.slice(0, 120) : "" }; });
     await pause(A, 2500);
     await check("cas-newer-bytes-preserved", async () => { const now = await rawOf(A, key); return { ok: now === newer, detail: now === newer ? "" : "stored bytes differ from the newer record" }; });
@@ -450,6 +702,17 @@ async function liveRun(browser, vp, m) {
     await B.getByText(READ_ONLY).waitFor({ timeout: 40_000 });
     const newer = spec.newer(s1);
     await putRaw(B, key, newer);
+    if (spec.live.probe) {
+      // A store that adopts the other window's record without a notice: the old window's own state must show it with no click.
+      await check("live-adopts-newer-at-once", async () => { const end = Date.now() + 15_000; while (Date.now() < end) { if (await spec.live.probe(A)) return true; await pause(A, 250); } return false; });
+      await shot(A, "06-live-adopted.png", "with storage events delivered the old window carries the newer record without any click");
+      A.setDefaultTimeout(30_000);
+      try { await spec.edit(A, 3); } catch { /* recorded by the check below */ }
+      A.setDefaultTimeout(45_000);
+      await pause(A, 1500);
+      await check("live-edit-keeps-newer", async () => spec.mergeKept(await rawOf(A, key)));
+      return;
+    }
     await check("live-notice-shown-at-once", async () => { await waitText(A, spec.live.text, 15_000); return true; });
     await revealText(A, spec.live.text);
     await shot(A, "06-live-notice.png", "with storage events delivered the old window is told at once");
@@ -475,10 +738,12 @@ try {
     assert.ok(BREAKS[expectRed], "unknown --expect-red module " + expectRed);
     assert.equal(evidence.source.changesOutsideFolder, "", "refusing to start: the working tree has changes outside this folder:\n" + evidence.source.changesOutsideFolder);
     const brokenFile = BREAKS[expectRed].file;
-    servedBefore = await servedHash(brokenFile);
+    assert.ok(GUARD_TOKEN[expectRed], "no guard token for " + expectRed);
+    assert.equal(await waitServedGuard(brokenFile, GUARD_TOKEN[expectRed], true), true, "before the break the dev server serves the guard");
     applyBreak(expectRed);
-    evidence.break.servedWithBreak = await waitServed(brokenFile, (h) => h !== servedBefore);
-    assert.ok(evidence.break.servedWithBreak, "the dev server must serve the broken module");
+    servedBefore = true;
+    evidence.break.servedWithBreak = await waitServedGuard(brokenFile, GUARD_TOKEN[expectRed], false);
+    assert.ok(evidence.break.servedWithBreak, "the dev server must serve the module without its guard");
   }
   browser = await chromium.launch({ headless: true });
   evidence.browser = { channel: "chromium", headless: true, version: browser.version() };
@@ -510,12 +775,13 @@ try {
   if (expectRed) {
     // Both sizes: exactly the CAS checks failed, and nothing else failed.
     const failedNames = [...new Set(failed.map((c) => c.name))].sort();
-    const unexpected = failed.filter((c) => !RED_CHECKS.includes(c.name));
+    const redSet = specs[expectRed].kind === "merge" ? RED_CHECKS_MERGE : RED_CHECKS;
+    const unexpected = failed.filter((c) => !redSet.includes(c.name));
     evidence.redSummary = { failedNames, unexpected: unexpected.map((c) => c.viewport + " " + c.name + " " + c.detail) };
     for (const vp of viewports) {
       const here = failed.filter((c) => c.viewport === vp.name).map((c) => c.name).sort();
       evidence.redSummary[vp.name] = here;
-      assert.deepEqual(here, [...RED_CHECKS].sort(), "at " + vp.name + " exactly the compare-and-swap checks must fail with the break in; failed: " + here.join(", "));
+      assert.deepEqual(here, [...redSet].sort(), "at " + vp.name + " exactly the guard checks must fail with the break in; failed: " + here.join(", "));
     }
     evidence.result = "EXPECTED-RED-CONFIRMED";
   } else {
@@ -531,7 +797,7 @@ try {
 } finally {
   try { await browser?.close(); } catch { /* closed */ }
   restoreBreak();
-  if (servedBefore) evidence.restore = { ...evidence.restore, servedRestored: await waitServed(BREAKS[expectRed].file, (h) => h === servedBefore) };
+  if (servedBefore) evidence.restore = { ...evidence.restore, servedRestored: await waitServedGuard(BREAKS[expectRed].file, GUARD_TOKEN[expectRed], true) };
   evidence.sourceAfter = sourceState();
   evidence.checks = checks;
   evidence.checkTotals = Object.fromEntries(viewports.map((vp) => [vp.name, { total: checks.filter((c) => c.viewport === vp.name).length, passed: checks.filter((c) => c.viewport === vp.name && c.ok).length }]));
