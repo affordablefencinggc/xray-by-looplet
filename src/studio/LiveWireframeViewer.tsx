@@ -5,7 +5,7 @@ import { activePlanForCurrentProject, type ActivePlanScopeState } from "./active
 import { AdjustableTopRow } from "./AdjustableTopRow";
 import { DocumentPreview } from "./DocumentPreview";
 import { SourceModelViewer } from "./SourceModelViewer";
-import { LoopletMark } from "./LoopletMark";
+import { WaitingStatus } from "./WaitingStatus";
 import { useReportBusy } from "./busyIndicator";
 import { lockedTraceScales, noModelStatusLine } from "./planTraceGate";
 import { generatePlanTrace, PlanTraceNeedsWallThickness, sourceBuildingToPresentationModel, type LivePlanTrace } from "./planTrace";
@@ -649,7 +649,6 @@ export function LiveWireframeViewer({
       )}
       {viewMode === "model" && !trace && (
         <div className="live-wireframe-empty" role="status">
-          {running && <LoopletMark size={30} spinning className="live-wireframe-loading-mark" />}
           <p className="kicker">Interactive model</p>
           <h2>{running ? "Tracing your drawing" : "No source-linked model to show"}</h2>
           <p>
@@ -659,6 +658,8 @@ export function LiveWireframeViewer({
                 ? `The reason is in the message above.${drawingPage && drawingPage.pathCount === 0 ? "" : " Switch to 2D source lines to inspect what the engine could read."}`
                 : "The drawing produced no traceable plan geometry. Switch to 2D source lines to inspect what the engine could read."}
           </p>
+          {/* A clock, a moving bar and, when it runs long, a note: a still page cannot be told from a stuck one. 120 s is the time the server allows one trace (planTrace.server.ts). */}
+          {running && <WaitingStatus limitSeconds={120} />}
         </div>
       )}
       {viewMode === "outlines" && (
