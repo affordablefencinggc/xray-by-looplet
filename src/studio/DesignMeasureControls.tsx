@@ -1,7 +1,5 @@
 import type { DesignMeasureState } from "./designMeasureLayer.ts";
-
-const metres = (value: number) => `${(value + 0).toFixed(3)} m`;
-const fixedAccuracy = (mm: number) => (mm < 1 ? mm.toFixed(2) : mm.toFixed(1));
+import { formatAccuracyMm, formatMetres } from "./designMeasureFormat.ts";
 
 /**
  * R-09 on an authored design: the measure button, its status line and the result. The result names both points (a corner or a surface point),
@@ -20,10 +18,10 @@ export function DesignMeasureControls({ state, onStart, onCancel, onClear }: { s
       {state.status && <p role="status" data-testid="design-measure-status" className="min-w-0 flex-1 text-xs">{state.status}</p>}
     </div>
     {result && <div className="mt-2 grid gap-x-4 gap-y-1 text-xs sm:grid-cols-2" data-testid="design-measure-result" aria-label="Measured distance result">
-      {state.points.map((pick, index) => <p key={index}><strong>Point {index ? "B" : "A"}</strong> ({pick.corner ? "corner" : "surface"}) · X {metres(pick.point[0])} · Y {metres(pick.point[1])} · Z {metres(pick.point[2])}</p>)}
-      <p><strong>Components</strong> · dX {metres(result.components[0])} · dY {metres(result.components[1])} (vertical) · dZ {metres(result.components[2])}</p>
-      <p><strong>Distance</strong> · <span data-testid="design-measure-distance">{metres(result.distance)}</span></p>
-      <p className="sm:col-span-2" data-testid="design-measure-accuracy"><strong>Accuracy basis</strong> · within {fixedAccuracy(result.accuracyMm)} mm: Float32 drawing and 0.1 mm vertex rounding. {result.scaleAccuracyEvidence}</p>
+      {state.points.map((pick, index) => <p key={index}><strong>Point {index ? "B" : "A"}</strong> ({pick.corner ? "corner" : "surface"}) · X {formatMetres(pick.point[0])} · Y {formatMetres(pick.point[1])} · Z {formatMetres(pick.point[2])}</p>)}
+      <p><strong>Components</strong> · dX {formatMetres(result.components[0])} · dY {formatMetres(result.components[1])} (vertical) · dZ {formatMetres(result.components[2])}</p>
+      <p><strong>Distance</strong> · <span data-testid="design-measure-distance">{formatMetres(result.distance)}</span></p>
+      <p className="sm:col-span-2" data-testid="design-measure-accuracy"><strong>Accuracy basis</strong> · within {formatAccuracyMm(result.accuracyMm)} mm: Float32 drawing, 0.1 mm vertex rounding and figures shown to 0.1 mm. {result.scaleAccuracyEvidence}</p>
     </div>}
   </div>;
 }
