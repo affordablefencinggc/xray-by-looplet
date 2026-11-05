@@ -1,0 +1,88 @@
+{
+  "schema": "xray.b12fix.unit-expect-red/v1",
+  "commit": "3460e1ac3d6a9fac8166762c1e441781837fb4fd",
+  "startedAt": "2026-11-05T10:59:06.250Z",
+  "runs": [
+    {
+      "break": "issues",
+      "file": "src/studio/modelReviewConcurrency.ts",
+      "status": 1,
+      "totals": "# tests 19, # pass 15, # fail 4",
+      "failed": [
+        "issues: a stale window's new issue is added to the list another window saved, not put in its place",
+        "issues: a comment from a stale window keeps another window's comment AND its status change on the same issue",
+        "issues: a status change from a stale window keeps another window's comment and issue",
+        "issues: unreadable stored bytes are never replaced, and a change to an issue that is no longer stored says so"
+      ],
+      "unexpectedFailures": [],
+      "expectedButGreen": [],
+      "restore": {
+        "sha256Equal": true,
+        "hashObject": "0770efe3c8ccce92d8350ace572f287548b07369",
+        "headBlob": "0770efe3c8ccce92d8350ace572f287548b07369"
+      }
+    },
+    {
+      "break": "revisions",
+      "file": "src/studio/modelReviewConcurrency.ts",
+      "status": 1,
+      "totals": "# tests 19, # pass 17, # fail 2",
+      "failed": [
+        "revisions: a stale window's saved revision is added to the history another window saved, not put in its place",
+        "revisions: unreadable stored bytes are never replaced"
+      ],
+      "unexpectedFailures": [],
+      "expectedButGreen": [],
+      "restore": {
+        "sha256Equal": true,
+        "hashObject": "0770efe3c8ccce92d8350ace572f287548b07369",
+        "headBlob": "0770efe3c8ccce92d8350ace572f287548b07369"
+      }
+    },
+    {
+      "break": "presentation",
+      "file": "src/studio/modelReviewConcurrency.ts",
+      "status": 1,
+      "totals": "# tests 19, # pass 15, # fail 4",
+      "failed": [
+        "presentation: a stale window's comment is refused, the newer record stays byte for byte and the window is handed it",
+        "presentation: a stale window's typed decision is refused the same way",
+        "presentation: starting one from a window that saw none does not replace the one another window started",
+        "presentation: with nothing newer the write goes through (first start, then a comment), and after adopting the newer record the next write goes through too"
+      ],
+      "unexpectedFailures": [],
+      "expectedButGreen": [],
+      "restore": {
+        "sha256Equal": true,
+        "hashObject": "0770efe3c8ccce92d8350ace572f287548b07369",
+        "headBlob": "0770efe3c8ccce92d8350ace572f287548b07369"
+      }
+    },
+    {
+      "break": "appearance",
+      "file": "src/studio/buildingAppearance.ts",
+      "status": 1,
+      "totals": "# tests 19, # pass 16, # fail 3",
+      "failed": [
+        "appearance: a stale window's change is refused, the newer record stays byte for byte and the window is told",
+        "appearance: with nothing newer every save goes through, and a reload (a fresh read) adopts the newer record and can save again",
+        "appearance: a window that read an empty store is refused when another window then saved a record"
+      ],
+      "unexpectedFailures": [],
+      "expectedButGreen": [],
+      "restore": {
+        "sha256Equal": true,
+        "hashObject": "d8c2fa1597cdfa27ace7a7d413a4804a220be91e",
+        "headBlob": "d8c2fa1597cdfa27ace7a7d413a4804a220be91e"
+      }
+    }
+  ],
+  "green": {
+    "status": 0,
+    "totals": "# tests 19, # pass 19, # fail 0",
+    "failed": []
+  },
+  "diffStatAfter": "",
+  "result": "UNIT-RED-CONFIRMED-AND-RESTORED",
+  "finishedAt": "2026-11-05T10:59:08.794Z"
+}

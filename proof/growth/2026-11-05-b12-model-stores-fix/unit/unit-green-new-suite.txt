@@ -1,0 +1,124 @@
+TAP version 13
+# Subtest: issues: a stale window's new issue is added to the list another window saved, not put in its place
+ok 1 - issues: a stale window's new issue is added to the list another window saved, not put in its place
+  ---
+  duration_ms: 5.9276
+  type: 'test'
+  ...
+# Subtest: issues: with no other writer the stored bytes are exactly what the old save wrote and nothing is reported
+ok 2 - issues: with no other writer the stored bytes are exactly what the old save wrote and nothing is reported
+  ---
+  duration_ms: 0.6238
+  type: 'test'
+  ...
+# Subtest: issues: a comment from a stale window keeps another window's comment AND its status change on the same issue
+ok 3 - issues: a comment from a stale window keeps another window's comment AND its status change on the same issue
+  ---
+  duration_ms: 1.0557
+  type: 'test'
+  ...
+# Subtest: issues: a status change from a stale window keeps another window's comment and issue
+ok 4 - issues: a status change from a stale window keeps another window's comment and issue
+  ---
+  duration_ms: 1.8952
+  type: 'test'
+  ...
+# Subtest: issues: unreadable stored bytes are never replaced, and a change to an issue that is no longer stored says so
+ok 5 - issues: unreadable stored bytes are never replaced, and a change to an issue that is no longer stored says so
+  ---
+  duration_ms: 0.6114
+  type: 'test'
+  ...
+# Subtest: issues: a storage that refuses the write leaves the stored list as it was and says it was not saved
+ok 6 - issues: a storage that refuses the write leaves the stored list as it was and says it was not saved
+  ---
+  duration_ms: 0.6213
+  type: 'test'
+  ...
+# Subtest: revisions: a stale window's saved revision is added to the history another window saved, not put in its place
+ok 7 - revisions: a stale window's saved revision is added to the history another window saved, not put in its place
+  ---
+  duration_ms: 4.4209
+  type: 'test'
+  ...
+# Subtest: revisions: with no other writer the stored bytes are exactly what the old save wrote; the history is still capped at 20
+ok 8 - revisions: with no other writer the stored bytes are exactly what the old save wrote; the history is still capped at 20
+  ---
+  duration_ms: 7.8476
+  type: 'test'
+  ...
+# Subtest: revisions: unreadable stored bytes are never replaced
+ok 9 - revisions: unreadable stored bytes are never replaced
+  ---
+  duration_ms: 0.7538
+  type: 'test'
+  ...
+# Subtest: presentation: a stale window's comment is refused, the newer record stays byte for byte and the window is handed it
+ok 10 - presentation: a stale window's comment is refused, the newer record stays byte for byte and the window is handed it
+  ---
+  duration_ms: 1.4138
+  type: 'test'
+  ...
+# Subtest: presentation: a stale window's typed decision is refused the same way
+ok 11 - presentation: a stale window's typed decision is refused the same way
+  ---
+  duration_ms: 0.7849
+  type: 'test'
+  ...
+# Subtest: presentation: starting one from a window that saw none does not replace the one another window started
+ok 12 - presentation: starting one from a window that saw none does not replace the one another window started
+  ---
+  duration_ms: 0.412
+  type: 'test'
+  ...
+# Subtest: presentation: with nothing newer the write goes through (first start, then a comment), and after adopting the newer record the next write goes through too
+ok 13 - presentation: with nothing newer the write goes through (first start, then a comment), and after adopting the newer record the next write goes through too
+  ---
+  duration_ms: 0.7586
+  type: 'test'
+  ...
+# Subtest: presentation: a record for another revision under the key is never replaced
+ok 14 - presentation: a record for another revision under the key is never replaced
+  ---
+  duration_ms: 0.2768
+  type: 'test'
+  ...
+# Subtest: appearance: a stale window's change is refused, the newer record stays byte for byte and the window is told
+ok 15 - appearance: a stale window's change is refused, the newer record stays byte for byte and the window is told
+  ---
+  duration_ms: 0.6009
+  type: 'test'
+  ...
+# Subtest: appearance: with nothing newer every save goes through, and a reload (a fresh read) adopts the newer record and can save again
+ok 16 - appearance: with nothing newer every save goes through, and a reload (a fresh read) adopts the newer record and can save again
+  ---
+  duration_ms: 0.2351
+  type: 'test'
+  ...
+# Subtest: appearance: a window that read an empty store is refused when another window then saved a record
+ok 17 - appearance: a window that read an empty store is refused when another window then saved a record
+  ---
+  duration_ms: 0.1085
+  type: 'test'
+  ...
+# Subtest: appearance: another project's key is not affected by this window's guard
+ok 18 - appearance: another project's key is not affected by this window's guard
+  ---
+  duration_ms: 0.1156
+  type: 'test'
+  ...
+# Subtest: the 3D review screen saves only through the guarded writers, never the plain replace writers
+ok 19 - the 3D review screen saves only through the guarded writers, never the plain replace writers
+  ---
+  duration_ms: 0.3915
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 256.9021

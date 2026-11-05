@@ -1,0 +1,266 @@
+{
+  "schema": "xray.b12.model-stores-fix/v1",
+  "mode": "green",
+  "baseUrl": "http://127.0.0.1:8123/",
+  "startedAt": "2026-11-05T18:41:08.358Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "harness": {
+    "file": "browser/b12-model-stores-fix.mjs",
+    "sha256": "381d16f387a883169cd6afb3c7d1ad555d8d6ad181d9f102b8e577192d75db5c"
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "viewport": "tablet-834x1112",
+      "label": "window A after its stale Save issue click: the issue list and the note",
+      "file": "runs-green-tablet/tablet-834x1112/01-issues-after-stale-click.png",
+      "bytes": 129397,
+      "sha256": "6530597e68a1a68f7f9de269aa8fc1a57d7a625ba0f330bd5b5e13b589aadd13"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "window A after its stale Save current revision click: the history, the baseline list and the note",
+      "file": "runs-green-tablet/tablet-834x1112/02-revisions-after-stale-click.png",
+      "bytes": 146593,
+      "sha256": "13ca08b15b42ef217be168b45d3358fb2ab4ed47338f6180184ec97ffafebc47"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "window A after the refused comment: the newer copy's comments and the typed text still in the box",
+      "file": "runs-green-tablet/tablet-834x1112/03a-presentation-comments-and-typed-text.png",
+      "bytes": 136891,
+      "sha256": "8d5660ee9b14ea5170c0dc0bff787d3097b8d9d45af794ed497891b9d4bf5544"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "window A after the refused comment: the sentence",
+      "file": "runs-green-tablet/tablet-834x1112/03b-presentation-refusal-sentence.png",
+      "bytes": 116048,
+      "sha256": "3e9151749e435c38fff2626e11abaf2c7c3b2ecdb68237a082f730098fbe552d"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "window A after adding the comment again: all three comments",
+      "file": "runs-green-tablet/tablet-834x1112/03c-presentation-after-way-forward.png",
+      "bytes": 135761,
+      "sha256": "8c7207d6b61bc6926d10c9c7627967baf427d5ff471bd3eaeada2bb516cb83a1"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "window A after choosing Carbon from a stale copy: the Visual settings panel with its sentence",
+      "file": "runs-green-tablet/tablet-834x1112/04-appearance-after-stale-choice.png",
+      "bytes": 107117,
+      "sha256": "a8eb7e56aa6c86c52f2ea854ad4cdd26a679090094e2933c934a7e1610b05529"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "window A after leaving Visualise and coming back and choosing Carbon again",
+      "file": "runs-green-tablet/tablet-834x1112/05-appearance-after-way-forward.png",
+      "bytes": 141598,
+      "sha256": "a9c6d18dc85737fe8694633952594f07f37c6ef98cffeac54e726fd2923e762f"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "3460e1ac3d6a9fac8166762c1e441781837fb4fd",
+    "subject": "fix(B-12): a stale window no longer silently replaces a newer 3D issue list, revision history, presentation record or viewer appearance; issues and revisions apply each change to the record as stored now (nothing of either window lost), the presentation record and the appearance refuse a write built on an older copy and keep the newer bytes (the presentation window is handed the newer record with one plain sentence); new suite modelReviewConcurrency.test.ts (19 tests, 13 red on the old behaviour) # checkpoint: b12fix-h0",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "observations": [
+    {
+      "viewport": "tablet-834x1112",
+      "headerStatusAfterRefusals": "Saved on this device"
+    }
+  ],
+  "checks": [
+    {
+      "viewport": "tablet-834x1112",
+      "store": "setup",
+      "name": "setup-window-a-saved-all-four-by-clicks",
+      "ok": true,
+      "detail": "issues 1, revisions 1, comments 1, preset blueprint"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "setup",
+      "name": "setup-newer-writer-stored-all-four",
+      "ok": true,
+      "detail": "{\"issues\":true,\"revisions\":true,\"presentation\":true,\"appearance\":true}; issues 2, revisions 2, comments 2, environment sunset"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "setup",
+      "name": "setup-window-a-has-not-learned-of-the-newer-records",
+      "ok": true,
+      "detail": "issues shown 1; \"Model revision comparison | 1 saved\"; environment shown studio"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "issues",
+      "name": "issues-newer-issue-kept",
+      "ok": true,
+      "detail": "stored titles: Issue from window A, second | Issue from the newer writer | Issue from window A, first"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "issues",
+      "name": "issues-newer-changes-to-shared-issue-kept",
+      "ok": true,
+      "detail": "status resolved, comments 1"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "issues",
+      "name": "issues-own-issue-stored",
+      "ok": true,
+      "detail": "3 stored"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "issues",
+      "name": "issues-screen-shows-all",
+      "ok": true,
+      "detail": "issue count on screen 3"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "issues",
+      "name": "issues-kept-note-shown",
+      "ok": true,
+      "detail": "Another window saved changes to the issues while this one was open. They were kept and are shown with your change."
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "issues",
+      "name": "issues-no-error-shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "revisions",
+      "name": "revisions-newer-revision-kept",
+      "ok": true,
+      "detail": "stored labels: Revision 2 | Revision from the newer writer | Revision 1"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "revisions",
+      "name": "revisions-own-revision-stored",
+      "ok": true,
+      "detail": "3 stored"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "revisions",
+      "name": "revisions-screen-shows-all",
+      "ok": true,
+      "detail": "\"Model revision comparison | 3 saved\", 3 baseline options"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "revisions",
+      "name": "revisions-kept-note-shown",
+      "ok": true,
+      "detail": "Another window saved revisions while this one was open. They were kept and are listed with yours."
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "revisions",
+      "name": "revisions-no-error-shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "presentation",
+      "name": "presentation-refusal-shown",
+      "ok": true,
+      "detail": "The presentation changed in another window, so this change was not saved and the newer copy was kept. The newer copy is shown now; add your comment or decision again if it is still needed."
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "presentation",
+      "name": "presentation-newer-bytes-preserved",
+      "ok": true,
+      "detail": "stored comments: Comment from window A, first | Comment from the newer writer"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "presentation",
+      "name": "presentation-refused-comment-not-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "presentation",
+      "name": "presentation-screen-shows-newer",
+      "ok": true,
+      "detail": "Presentation created 2026-11-05T18:41:33.096Z | view selection none. Comments and decisions bind to revision e6c418fdd488c4ef. Viewer comments | 2 Review Exampl"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "presentation",
+      "name": "presentation-typed-text-kept",
+      "ok": true,
+      "detail": "text box holds: Comment from window A, second"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "presentation",
+      "name": "presentation-way-forward-builds-on-newer",
+      "ok": true,
+      "detail": "stored comments: Comment from window A, first | Comment from the newer writer | Comment from window A, second; sentence gone true"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "appearance",
+      "name": "appearance-refusal-shown",
+      "ok": true,
+      "detail": "Appearance works here, but these settings could not be saved."
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "appearance",
+      "name": "appearance-newer-bytes-preserved",
+      "ok": true,
+      "detail": "stored preset blueprint, environment sunset"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "appearance",
+      "name": "appearance-newer-settings-kept",
+      "ok": true,
+      "detail": "preset blueprint, environment sunset"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "store": "appearance",
+      "name": "appearance-way-forward-reads-newer",
+      "ok": true,
+      "detail": "environment after coming back sunset; stored preset carbon; sentence shown false"
+    }
+  ],
+  "sourceAfter": {
+    "commit": "3460e1ac3d6a9fac8166762c1e441781837fb4fd",
+    "subject": "fix(B-12): a stale window no longer silently replaces a newer 3D issue list, revision history, presentation record or viewer appearance; issues and revisions apply each change to the record as stored now (nothing of either window lost), the presentation record and the appearance refuse a write built on an older copy and keep the newer bytes (the presentation window is handed the newer record with one plain sentence); new suite modelReviewConcurrency.test.ts (19 tests, 13 red on the old behaviour) # checkpoint: b12fix-h0",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "checkTotals": {
+    "tablet-834x1112": {
+      "total": 24,
+      "passed": 24
+    }
+  },
+  "finishedAt": "2026-11-05T18:41:59.291Z"
+}

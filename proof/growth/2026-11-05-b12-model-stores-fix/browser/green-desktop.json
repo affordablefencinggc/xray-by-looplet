@@ -1,0 +1,266 @@
+{
+  "schema": "xray.b12.model-stores-fix/v1",
+  "mode": "green",
+  "baseUrl": "http://127.0.0.1:8123/",
+  "startedAt": "2026-11-05T18:41:08.371Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "harness": {
+    "file": "browser/b12-model-stores-fix.mjs",
+    "sha256": "381d16f387a883169cd6afb3c7d1ad555d8d6ad181d9f102b8e577192d75db5c"
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A after its stale Save issue click: the issue list and the note",
+      "file": "runs-green-desktop/desktop-1280x800/01-issues-after-stale-click.png",
+      "bytes": 154408,
+      "sha256": "d574cacb50d995ae4c51a05c08fc429b2b89829dfe9d41ed0295f210d0b961b7"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A after its stale Save current revision click: the history, the baseline list and the note",
+      "file": "runs-green-desktop/desktop-1280x800/02-revisions-after-stale-click.png",
+      "bytes": 160527,
+      "sha256": "fa11508140f5e241b48cc7897bdf048b8ef21da524ada4bd63b69d47af7f62ae"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A after the refused comment: the newer copy's comments and the typed text still in the box",
+      "file": "runs-green-desktop/desktop-1280x800/03a-presentation-comments-and-typed-text.png",
+      "bytes": 151256,
+      "sha256": "a865936119c6e7cc272e252053dc82260d64be973a5c183307705837a1de6cdc"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A after the refused comment: the sentence",
+      "file": "runs-green-desktop/desktop-1280x800/03b-presentation-refusal-sentence.png",
+      "bytes": 151769,
+      "sha256": "aecef16e3ab4cbc475e8693a8f5c536dc7da20349d32069fb680c956db721699"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A after adding the comment again: all three comments",
+      "file": "runs-green-desktop/desktop-1280x800/03c-presentation-after-way-forward.png",
+      "bytes": 153583,
+      "sha256": "a9c5b0fc0f2394d9bb24d61f8b9a515f151847b9303fb50e763014ae688ad374"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A after choosing Carbon from a stale copy: the Visual settings panel with its sentence",
+      "file": "runs-green-desktop/desktop-1280x800/04-appearance-after-stale-choice.png",
+      "bytes": 131503,
+      "sha256": "eafb197f1b9b70940f9e9fa77da6213f9881c96a157c97530a41fcc47b2f3302"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "window A after leaving Visualise and coming back and choosing Carbon again",
+      "file": "runs-green-desktop/desktop-1280x800/05-appearance-after-way-forward.png",
+      "bytes": 134888,
+      "sha256": "f78aac7b77fda8340ca256664ce01f24158038b0f0bde695d108d496afefd36d"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "3460e1ac3d6a9fac8166762c1e441781837fb4fd",
+    "subject": "fix(B-12): a stale window no longer silently replaces a newer 3D issue list, revision history, presentation record or viewer appearance; issues and revisions apply each change to the record as stored now (nothing of either window lost), the presentation record and the appearance refuse a write built on an older copy and keep the newer bytes (the presentation window is handed the newer record with one plain sentence); new suite modelReviewConcurrency.test.ts (19 tests, 13 red on the old behaviour) # checkpoint: b12fix-h0",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "observations": [
+    {
+      "viewport": "desktop-1280x800",
+      "headerStatusAfterRefusals": "Saved on this device"
+    }
+  ],
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "store": "setup",
+      "name": "setup-window-a-saved-all-four-by-clicks",
+      "ok": true,
+      "detail": "issues 1, revisions 1, comments 1, preset blueprint"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "setup",
+      "name": "setup-newer-writer-stored-all-four",
+      "ok": true,
+      "detail": "{\"issues\":true,\"revisions\":true,\"presentation\":true,\"appearance\":true}; issues 2, revisions 2, comments 2, environment sunset"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "setup",
+      "name": "setup-window-a-has-not-learned-of-the-newer-records",
+      "ok": true,
+      "detail": "issues shown 1; \"Model revision comparison | 1 saved\"; environment shown studio"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "issues",
+      "name": "issues-newer-issue-kept",
+      "ok": true,
+      "detail": "stored titles: Issue from window A, second | Issue from the newer writer | Issue from window A, first"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "issues",
+      "name": "issues-newer-changes-to-shared-issue-kept",
+      "ok": true,
+      "detail": "status resolved, comments 1"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "issues",
+      "name": "issues-own-issue-stored",
+      "ok": true,
+      "detail": "3 stored"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "issues",
+      "name": "issues-screen-shows-all",
+      "ok": true,
+      "detail": "issue count on screen 3"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "issues",
+      "name": "issues-kept-note-shown",
+      "ok": true,
+      "detail": "Another window saved changes to the issues while this one was open. They were kept and are shown with your change."
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "issues",
+      "name": "issues-no-error-shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "revisions",
+      "name": "revisions-newer-revision-kept",
+      "ok": true,
+      "detail": "stored labels: Revision 2 | Revision from the newer writer | Revision 1"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "revisions",
+      "name": "revisions-own-revision-stored",
+      "ok": true,
+      "detail": "3 stored"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "revisions",
+      "name": "revisions-screen-shows-all",
+      "ok": true,
+      "detail": "\"Model revision comparison | 3 saved\", 3 baseline options"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "revisions",
+      "name": "revisions-kept-note-shown",
+      "ok": true,
+      "detail": "Another window saved revisions while this one was open. They were kept and are listed with yours."
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "revisions",
+      "name": "revisions-no-error-shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "presentation",
+      "name": "presentation-refusal-shown",
+      "ok": true,
+      "detail": "The presentation changed in another window, so this change was not saved and the newer copy was kept. The newer copy is shown now; add your comment or decision again if it is still needed."
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "presentation",
+      "name": "presentation-newer-bytes-preserved",
+      "ok": true,
+      "detail": "stored comments: Comment from window A, first | Comment from the newer writer"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "presentation",
+      "name": "presentation-refused-comment-not-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "presentation",
+      "name": "presentation-screen-shows-newer",
+      "ok": true,
+      "detail": "Presentation created 2026-11-05T18:41:33.295Z | view selection none. Comments and decisions bind to revision 9502037c614e9b12. Viewer comments | 2 Review Exampl"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "presentation",
+      "name": "presentation-typed-text-kept",
+      "ok": true,
+      "detail": "text box holds: Comment from window A, second"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "presentation",
+      "name": "presentation-way-forward-builds-on-newer",
+      "ok": true,
+      "detail": "stored comments: Comment from window A, first | Comment from the newer writer | Comment from window A, second; sentence gone true"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "appearance",
+      "name": "appearance-refusal-shown",
+      "ok": true,
+      "detail": "Appearance works here, but these settings could not be saved."
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "appearance",
+      "name": "appearance-newer-bytes-preserved",
+      "ok": true,
+      "detail": "stored preset blueprint, environment sunset"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "appearance",
+      "name": "appearance-newer-settings-kept",
+      "ok": true,
+      "detail": "preset blueprint, environment sunset"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "store": "appearance",
+      "name": "appearance-way-forward-reads-newer",
+      "ok": true,
+      "detail": "environment after coming back sunset; stored preset carbon; sentence shown false"
+    }
+  ],
+  "sourceAfter": {
+    "commit": "3460e1ac3d6a9fac8166762c1e441781837fb4fd",
+    "subject": "fix(B-12): a stale window no longer silently replaces a newer 3D issue list, revision history, presentation record or viewer appearance; issues and revisions apply each change to the record as stored now (nothing of either window lost), the presentation record and the appearance refuse a write built on an older copy and keep the newer bytes (the presentation window is handed the newer record with one plain sentence); new suite modelReviewConcurrency.test.ts (19 tests, 13 red on the old behaviour) # checkpoint: b12fix-h0",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "checkTotals": {
+    "desktop-1280x800": {
+      "total": 24,
+      "passed": 24
+    }
+  },
+  "finishedAt": "2026-11-05T18:41:59.960Z"
+}

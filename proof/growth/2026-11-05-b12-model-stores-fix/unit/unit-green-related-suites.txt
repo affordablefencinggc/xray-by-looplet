@@ -1,0 +1,1051 @@
+TAP version 13
+# Subtest: Project B never inherits Project A's saved model appearance or the legacy global record
+ok 1 - Project B never inherits Project A's saved model appearance or the legacy global record
+  ---
+  duration_ms: 2.2941
+  type: 'test'
+  ...
+# Subtest: a copied Project A appearance record fails closed when placed at Project B's address
+ok 2 - a copied Project A appearance record fails closed when placed at Project B's address
+  ---
+  duration_ms: 0.2614
+  type: 'test'
+  ...
+# Subtest: the render-time session guard returns a neutral appearance until the incoming project loads
+ok 3 - the render-time session guard returns a neutral appearance until the incoming project loads
+  ---
+  duration_ms: 0.2233
+  type: 'test'
+  ...
+# Subtest: the source viewer loads, renders and saves appearance with the active project identity
+ok 4 - the source viewer loads, renders and saves appearance with the active project identity
+  ---
+  duration_ms: 0.7397
+  type: 'test'
+  ...
+# Subtest: twelve presets include required palettes and cycle exactly once
+ok 5 - twelve presets include required palettes and cycle exactly once
+  ---
+  duration_ms: 0.8579
+  type: 'test'
+  ...
+# Subtest: rejects malformed persisted colours and out-of-range/nonfinite controls
+ok 6 - rejects malformed persisted colours and out-of-range/nonfinite controls
+  ---
+  duration_ms: 0.2306
+  type: 'test'
+  ...
+# Subtest: preferences roundtrip, storage corruption falls back, save failure stays explicit
+ok 7 - preferences roundtrip, storage corruption falls back, save failure stays explicit
+  ---
+  duration_ms: 0.903
+  type: 'test'
+  ...
+# Subtest: revision comparison classifies added, removed and changed objects by stable identity
+ok 8 - revision comparison classifies added, removed and changed objects by stable identity
+  ---
+  duration_ms: 11.1696
+  type: 'test'
+  ...
+# Subtest: revision comparison does not treat input order as object identity
+ok 9 - revision comparison does not treat input order as object identity
+  ---
+  duration_ms: 1.3909
+  type: 'test'
+  ...
+# Subtest: revision creation refuses aggregate geometry above the local hashing bound
+ok 10 - revision creation refuses aggregate geometry above the local hashing bound
+  ---
+  duration_ms: 4.7772
+  type: 'test'
+  ...
+# Subtest: revision archives validate their project and scene boundary
+ok 11 - revision archives validate their project and scene boundary
+  ---
+  duration_ms: 0.9732
+  type: 'test'
+  ...
+# Subtest: revision comparison refuses a different project, document or scene
+ok 12 - revision comparison refuses a different project, document or scene
+  ---
+  duration_ms: 1.1333
+  type: 'test'
+  ...
+# Subtest: a presentation view is bound to one exact project, drawing and scene revision
+ok 13 - a presentation view is bound to one exact project, drawing and scene revision
+  ---
+  duration_ms: 4.3705
+  type: 'test'
+  ...
+# Subtest: viewer comments and a typed decision are saved to the same revision record
+ok 14 - viewer comments and a typed decision are saved to the same revision record
+  ---
+  duration_ms: 2.7276
+  type: 'test'
+  ...
+# Subtest: presentation records roundtrip through the exact-revision local storage key
+ok 15 - presentation records roundtrip through the exact-revision local storage key
+  ---
+  duration_ms: 0.6859
+  type: 'test'
+  ...
+# Subtest: presentation comments and decisions require typed names, real dates and bounded text
+ok 16 - presentation comments and decisions require typed names, real dates and bounded text
+  ---
+  duration_ms: 1.8038
+  type: 'test'
+  ...
+# Subtest: issues: a stale window's new issue is added to the list another window saved, not put in its place
+ok 17 - issues: a stale window's new issue is added to the list another window saved, not put in its place
+  ---
+  duration_ms: 6.1343
+  type: 'test'
+  ...
+# Subtest: issues: with no other writer the stored bytes are exactly what the old save wrote and nothing is reported
+ok 18 - issues: with no other writer the stored bytes are exactly what the old save wrote and nothing is reported
+  ---
+  duration_ms: 1.0986
+  type: 'test'
+  ...
+# Subtest: issues: a comment from a stale window keeps another window's comment AND its status change on the same issue
+ok 19 - issues: a comment from a stale window keeps another window's comment AND its status change on the same issue
+  ---
+  duration_ms: 2.0431
+  type: 'test'
+  ...
+# Subtest: issues: a status change from a stale window keeps another window's comment and issue
+ok 20 - issues: a status change from a stale window keeps another window's comment and issue
+  ---
+  duration_ms: 2.4067
+  type: 'test'
+  ...
+# Subtest: issues: unreadable stored bytes are never replaced, and a change to an issue that is no longer stored says so
+ok 21 - issues: unreadable stored bytes are never replaced, and a change to an issue that is no longer stored says so
+  ---
+  duration_ms: 0.669
+  type: 'test'
+  ...
+# Subtest: issues: a storage that refuses the write leaves the stored list as it was and says it was not saved
+ok 22 - issues: a storage that refuses the write leaves the stored list as it was and says it was not saved
+  ---
+  duration_ms: 0.6061
+  type: 'test'
+  ...
+# Subtest: revisions: a stale window's saved revision is added to the history another window saved, not put in its place
+ok 23 - revisions: a stale window's saved revision is added to the history another window saved, not put in its place
+  ---
+  duration_ms: 5.8836
+  type: 'test'
+  ...
+# Subtest: revisions: with no other writer the stored bytes are exactly what the old save wrote; the history is still capped at 20
+ok 24 - revisions: with no other writer the stored bytes are exactly what the old save wrote; the history is still capped at 20
+  ---
+  duration_ms: 9.81
+  type: 'test'
+  ...
+# Subtest: revisions: unreadable stored bytes are never replaced
+ok 25 - revisions: unreadable stored bytes are never replaced
+  ---
+  duration_ms: 0.8445
+  type: 'test'
+  ...
+# Subtest: presentation: a stale window's comment is refused, the newer record stays byte for byte and the window is handed it
+ok 26 - presentation: a stale window's comment is refused, the newer record stays byte for byte and the window is handed it
+  ---
+  duration_ms: 1.6031
+  type: 'test'
+  ...
+# Subtest: presentation: a stale window's typed decision is refused the same way
+ok 27 - presentation: a stale window's typed decision is refused the same way
+  ---
+  duration_ms: 0.9045
+  type: 'test'
+  ...
+# Subtest: presentation: starting one from a window that saw none does not replace the one another window started
+ok 28 - presentation: starting one from a window that saw none does not replace the one another window started
+  ---
+  duration_ms: 0.4676
+  type: 'test'
+  ...
+# Subtest: presentation: with nothing newer the write goes through (first start, then a comment), and after adopting the newer record the next write goes through too
+ok 29 - presentation: with nothing newer the write goes through (first start, then a comment), and after adopting the newer record the next write goes through too
+  ---
+  duration_ms: 0.6557
+  type: 'test'
+  ...
+# Subtest: presentation: a record for another revision under the key is never replaced
+ok 30 - presentation: a record for another revision under the key is never replaced
+  ---
+  duration_ms: 0.2739
+  type: 'test'
+  ...
+# Subtest: appearance: a stale window's change is refused, the newer record stays byte for byte and the window is told
+ok 31 - appearance: a stale window's change is refused, the newer record stays byte for byte and the window is told
+  ---
+  duration_ms: 0.6271
+  type: 'test'
+  ...
+# Subtest: appearance: with nothing newer every save goes through, and a reload (a fresh read) adopts the newer record and can save again
+ok 32 - appearance: with nothing newer every save goes through, and a reload (a fresh read) adopts the newer record and can save again
+  ---
+  duration_ms: 0.258
+  type: 'test'
+  ...
+# Subtest: appearance: a window that read an empty store is refused when another window then saved a record
+ok 33 - appearance: a window that read an empty store is refused when another window then saved a record
+  ---
+  duration_ms: 0.1084
+  type: 'test'
+  ...
+# Subtest: appearance: another project's key is not affected by this window's guard
+ok 34 - appearance: another project's key is not affected by this window's guard
+  ---
+  duration_ms: 0.1176
+  type: 'test'
+  ...
+# Subtest: the 3D review screen saves only through the guarded writers, never the plain replace writers
+ok 35 - the 3D review screen saves only through the guarded writers, never the plain replace writers
+  ---
+  duration_ms: 0.3636
+  type: 'test'
+  ...
+# Subtest: architect design: an empty store loads as empty, and a valid record round-trips
+ok 36 - architect design: an empty store loads as empty, and a valid record round-trips
+  ---
+  duration_ms: 6.8468
+  type: 'test'
+  ...
+# Subtest: architect design: hostile stored bytes never throw, never change the store, and are never overwritten
+ok 37 - architect design: hostile stored bytes never throw, never change the store, and are never overwritten
+  ---
+  duration_ms: 4.6346
+  type: 'test'
+  ...
+# Subtest: architect design: another project's record under this key is blocked, not adopted
+ok 38 - architect design: another project's record under this key is blocked, not adopted
+  ---
+  duration_ms: 0.4496
+  type: 'test'
+  ...
+# Subtest: architect design: a stale writer is refused and the newer bytes survive
+ok 39 - architect design: a stale writer is refused and the newer bytes survive
+  ---
+  duration_ms: 1.111
+  type: 'test'
+  ...
+# Subtest: architect design: a failing write (quota) leaves the stored bytes as they were
+ok 40 - architect design: a failing write (quota) leaves the stored bytes as they were
+  ---
+  duration_ms: 0.7087
+  type: 'test'
+  ...
+# Subtest: project materials: an empty store loads as empty, and a valid record round-trips
+ok 41 - project materials: an empty store loads as empty, and a valid record round-trips
+  ---
+  duration_ms: 1.1612
+  type: 'test'
+  ...
+# Subtest: project materials: hostile stored bytes never throw, never change the store, and are never overwritten
+ok 42 - project materials: hostile stored bytes never throw, never change the store, and are never overwritten
+  ---
+  duration_ms: 0.4861
+  type: 'test'
+  ...
+# Subtest: project materials: another project's record under this key is blocked, not adopted
+ok 43 - project materials: another project's record under this key is blocked, not adopted
+  ---
+  duration_ms: 0.1597
+  type: 'test'
+  ...
+# Subtest: project materials: a stale writer is refused and the newer bytes survive
+ok 44 - project materials: a stale writer is refused and the newer bytes survive
+  ---
+  duration_ms: 0.2488
+  type: 'test'
+  ...
+# Subtest: project materials: a failing write (quota) leaves the stored bytes as they were
+ok 45 - project materials: a failing write (quota) leaves the stored bytes as they were
+  ---
+  duration_ms: 0.392
+  type: 'test'
+  ...
+# Subtest: source takeoff: an empty store loads as empty, and a valid record round-trips
+ok 46 - source takeoff: an empty store loads as empty, and a valid record round-trips
+  ---
+  duration_ms: 2.1932
+  type: 'test'
+  ...
+# Subtest: source takeoff: hostile stored bytes never throw, never change the store, and are never overwritten
+ok 47 - source takeoff: hostile stored bytes never throw, never change the store, and are never overwritten
+  ---
+  duration_ms: 1.5459
+  type: 'test'
+  ...
+# Subtest: source takeoff: another project's record under this key is blocked, not adopted
+ok 48 - source takeoff: another project's record under this key is blocked, not adopted
+  ---
+  duration_ms: 0.3626
+  type: 'test'
+  ...
+# Subtest: source takeoff: a stale writer is refused and the newer bytes survive
+ok 49 - source takeoff: a stale writer is refused and the newer bytes survive
+  ---
+  duration_ms: 0.3458
+  type: 'test'
+  ...
+# Subtest: source takeoff: a failing write (quota) leaves the stored bytes as they were
+ok 50 - source takeoff: a failing write (quota) leaves the stored bytes as they were
+  ---
+  duration_ms: 0.3543
+  type: 'test'
+  ...
+# Subtest: price books: an empty store loads as empty, and a valid record round-trips
+ok 51 - price books: an empty store loads as empty, and a valid record round-trips
+  ---
+  duration_ms: 1.8016
+  type: 'test'
+  ...
+# Subtest: price books: hostile stored bytes never throw, never change the store, and are never overwritten
+ok 52 - price books: hostile stored bytes never throw, never change the store, and are never overwritten
+  ---
+  duration_ms: 6.8306
+  type: 'test'
+  ...
+# Subtest: price books: another project's record under this key is blocked, not adopted
+ok 53 - price books: another project's record under this key is blocked, not adopted
+  ---
+  duration_ms: 0.1682
+  type: 'test'
+  ...
+# Subtest: price books: a stale writer is refused and the newer bytes survive
+ok 54 - price books: a stale writer is refused and the newer bytes survive
+  ---
+  duration_ms: 0.1015
+  type: 'test'
+  ...
+# Subtest: price books: a failing write (quota) leaves the stored bytes as they were
+ok 55 - price books: a failing write (quota) leaves the stored bytes as they were
+  ---
+  duration_ms: 0.0962
+  type: 'test'
+  ...
+# Subtest: component inventory: an empty store loads as empty, and a valid record round-trips
+ok 56 - component inventory: an empty store loads as empty, and a valid record round-trips
+  ---
+  duration_ms: 1.3526
+  type: 'test'
+  ...
+# Subtest: component inventory: hostile stored bytes never throw, never change the store, and are never overwritten
+ok 57 - component inventory: hostile stored bytes never throw, never change the store, and are never overwritten
+  ---
+  duration_ms: 0.7647
+  type: 'test'
+  ...
+# Subtest: component inventory: another project's record under this key is blocked, not adopted
+ok 58 - component inventory: another project's record under this key is blocked, not adopted
+  ---
+  duration_ms: 0.0854
+  type: 'test'
+  ...
+# Subtest: component inventory: a stale writer is refused and the newer bytes survive
+ok 59 - component inventory: a stale writer is refused and the newer bytes survive
+  ---
+  duration_ms: 0.1728
+  type: 'test'
+  ...
+# Subtest: component inventory: a failing write (quota) leaves the stored bytes as they were
+ok 60 - component inventory: a failing write (quota) leaves the stored bytes as they were
+  ---
+  duration_ms: 0.1711
+  type: 'test'
+  ...
+# Subtest: project record: an empty store loads as empty, and a valid record round-trips
+ok 61 - project record: an empty store loads as empty, and a valid record round-trips
+  ---
+  duration_ms: 4.0893
+  type: 'test'
+  ...
+# Subtest: project record: hostile stored bytes never throw, never change the store, and are never overwritten
+ok 62 - project record: hostile stored bytes never throw, never change the store, and are never overwritten
+  ---
+  duration_ms: 4.4626
+  type: 'test'
+  ...
+# Subtest: project record: a stale writer is refused and the newer bytes survive
+ok 63 - project record: a stale writer is refused and the newer bytes survive
+  ---
+  duration_ms: 0.7748
+  type: 'test'
+  ...
+# Subtest: project record: a failing write (quota) leaves the stored bytes as they were
+ok 64 - project record: a failing write (quota) leaves the stored bytes as they were
+  ---
+  duration_ms: 2.9328
+  type: 'test'
+  ...
+# Subtest: reference price sheet: an empty store loads as empty, and a valid record round-trips
+ok 65 - reference price sheet: an empty store loads as empty, and a valid record round-trips
+  ---
+  duration_ms: 0.4361
+  type: 'test'
+  ...
+# Subtest: reference price sheet: hostile stored bytes never throw, never change the store, and are never overwritten
+ok 66 - reference price sheet: hostile stored bytes never throw, never change the store, and are never overwritten
+  ---
+  duration_ms: 6.1282
+  type: 'test'
+  ...
+# Subtest: reference price sheet: a stale writer is refused and the newer bytes survive
+ok 67 - reference price sheet: a stale writer is refused and the newer bytes survive
+  ---
+  duration_ms: 0.1699
+  type: 'test'
+  ...
+# Subtest: reference price sheet: a failing write (quota) leaves the stored bytes as they were
+ok 68 - reference price sheet: a failing write (quota) leaves the stored bytes as they were
+  ---
+  duration_ms: 0.1123
+  type: 'test'
+  ...
+# Subtest: connection trial: an empty store loads as empty, and a valid record round-trips
+ok 69 - connection trial: an empty store loads as empty, and a valid record round-trips
+  ---
+  duration_ms: 0.7876
+  type: 'test'
+  ...
+# Subtest: connection trial: hostile stored bytes never throw, never change the store, and are never overwritten
+ok 70 - connection trial: hostile stored bytes never throw, never change the store, and are never overwritten
+  ---
+  duration_ms: 0.8203
+  type: 'test'
+  ...
+# Subtest: connection trial: another project's record under this key is blocked, not adopted
+ok 71 - connection trial: another project's record under this key is blocked, not adopted
+  ---
+  duration_ms: 0.1637
+  type: 'test'
+  ...
+# Subtest: connection trial: a stale writer is refused and the newer bytes survive
+ok 72 - connection trial: a stale writer is refused and the newer bytes survive
+  ---
+  duration_ms: 0.1596
+  type: 'test'
+  ...
+# Subtest: connection trial: a failing write (quota) leaves the stored bytes as they were
+ok 73 - connection trial: a failing write (quota) leaves the stored bytes as they were
+  ---
+  duration_ms: 0.308
+  type: 'test'
+  ...
+# Subtest: bill of materials state: an empty store loads as empty, and a valid record round-trips
+ok 74 - bill of materials state: an empty store loads as empty, and a valid record round-trips
+  ---
+  duration_ms: 0.3005
+  type: 'test'
+  ...
+# Subtest: bill of materials state: hostile stored bytes never throw, never change the store, and are never overwritten
+ok 75 - bill of materials state: hostile stored bytes never throw, never change the store, and are never overwritten
+  ---
+  duration_ms: 0.4521
+  type: 'test'
+  ...
+# Subtest: bill of materials state: another project's record under this key is blocked, not adopted
+ok 76 - bill of materials state: another project's record under this key is blocked, not adopted
+  ---
+  duration_ms: 0.0609
+  type: 'test'
+  ...
+# Subtest: bill of materials state: a stale writer is refused and the newer bytes survive
+ok 77 - bill of materials state: a stale writer is refused and the newer bytes survive
+  ---
+  duration_ms: 0.1112
+  type: 'test'
+  ...
+# Subtest: bill of materials state: a failing write (quota) leaves the stored bytes as they were
+ok 78 - bill of materials state: a failing write (quota) leaves the stored bytes as they were
+  ---
+  duration_ms: 0.1176
+  type: 'test'
+  ...
+# Subtest: migration audit: an empty store loads as empty, and a valid record round-trips
+ok 79 - migration audit: an empty store loads as empty, and a valid record round-trips
+  ---
+  duration_ms: 0.627
+  type: 'test'
+  ...
+# Subtest: migration audit: hostile stored bytes never throw, never change the store, and are never overwritten
+ok 80 - migration audit: hostile stored bytes never throw, never change the store, and are never overwritten
+  ---
+  duration_ms: 0.2215
+  type: 'test'
+  ...
+# Subtest: migration audit: another project's record under this key is blocked, not adopted
+ok 81 - migration audit: another project's record under this key is blocked, not adopted
+  ---
+  duration_ms: 0.1121
+  type: 'test'
+  ...
+# Subtest: migration audit: a failing write (quota) leaves the stored bytes as they were
+ok 82 - migration audit: a failing write (quota) leaves the stored bytes as they were
+  ---
+  duration_ms: 0.2535
+  type: 'test'
+  ...
+# Subtest: sheet references: an empty store loads as empty, and a valid record round-trips
+ok 83 - sheet references: an empty store loads as empty, and a valid record round-trips
+  ---
+  duration_ms: 0.1895
+  type: 'test'
+  ...
+# Subtest: sheet references: hostile stored bytes never throw, never change the store, and are never overwritten
+ok 84 - sheet references: hostile stored bytes never throw, never change the store, and are never overwritten
+  ---
+  duration_ms: 0.2996
+  type: 'test'
+  ...
+# Subtest: sheet references: another project's record under this key is blocked, not adopted
+ok 85 - sheet references: another project's record under this key is blocked, not adopted
+  ---
+  duration_ms: 0.0932
+  type: 'test'
+  ...
+# Subtest: sheet references: a stale writer is refused and the newer bytes survive
+ok 86 - sheet references: a stale writer is refused and the newer bytes survive
+  ---
+  duration_ms: 0.1009
+  type: 'test'
+  ...
+# Subtest: sheet references: a failing write (quota) leaves the stored bytes as they were
+ok 87 - sheet references: a failing write (quota) leaves the stored bytes as they were
+  ---
+  duration_ms: 0.0978
+  type: 'test'
+  ...
+# Subtest: model revision history: an empty store loads as empty, and a valid record round-trips
+ok 88 - model revision history: an empty store loads as empty, and a valid record round-trips
+  ---
+  duration_ms: 2.2512
+  type: 'test'
+  ...
+# Subtest: model revision history: hostile stored bytes never throw, never change the store, and are never overwritten
+ok 89 - model revision history: hostile stored bytes never throw, never change the store, and are never overwritten
+  ---
+  duration_ms: 2.36
+  type: 'test'
+  ...
+# Subtest: model revision history: another project's record under this key is blocked, not adopted
+ok 90 - model revision history: another project's record under this key is blocked, not adopted
+  ---
+  duration_ms: 0.2421
+  type: 'test'
+  ...
+# Subtest: model revision history: a failing write (quota) leaves the stored bytes as they were
+ok 91 - model revision history: a failing write (quota) leaves the stored bytes as they were
+  ---
+  duration_ms: 0.5957
+  type: 'test'
+  ...
+# Subtest: model issues: an empty store loads as empty, and a valid record round-trips
+ok 92 - model issues: an empty store loads as empty, and a valid record round-trips
+  ---
+  duration_ms: 1.796
+  type: 'test'
+  ...
+# Subtest: model issues: hostile stored bytes never throw, never change the store, and are never overwritten
+ok 93 - model issues: hostile stored bytes never throw, never change the store, and are never overwritten
+  ---
+  duration_ms: 1.6825
+  type: 'test'
+  ...
+# Subtest: model issues: another project's record under this key is blocked, not adopted
+ok 94 - model issues: another project's record under this key is blocked, not adopted
+  ---
+  duration_ms: 0.2309
+  type: 'test'
+  ...
+# Subtest: model issues: a failing write (quota) leaves the stored bytes as they were
+ok 95 - model issues: a failing write (quota) leaves the stored bytes as they were
+  ---
+  duration_ms: 0.3856
+  type: 'test'
+  ...
+# Subtest: model presentation: an empty store loads as empty, and a valid record round-trips
+ok 96 - model presentation: an empty store loads as empty, and a valid record round-trips
+  ---
+  duration_ms: 0.8763
+  type: 'test'
+  ...
+# Subtest: model presentation: hostile stored bytes never throw, never change the store, and are never overwritten
+ok 97 - model presentation: hostile stored bytes never throw, never change the store, and are never overwritten
+  ---
+  duration_ms: 1.5084
+  type: 'test'
+  ...
+# Subtest: model presentation: another project's record under this key is blocked, not adopted
+ok 98 - model presentation: another project's record under this key is blocked, not adopted
+  ---
+  duration_ms: 0.2257
+  type: 'test'
+  ...
+# Subtest: model presentation: a failing write (quota) leaves the stored bytes as they were
+ok 99 - model presentation: a failing write (quota) leaves the stored bytes as they were
+  ---
+  duration_ms: 0.4046
+  type: 'test'
+  ...
+# Subtest: model federation alignment: an empty store loads as empty, and a valid record round-trips
+ok 100 - model federation alignment: an empty store loads as empty, and a valid record round-trips
+  ---
+  duration_ms: 1.0158
+  type: 'test'
+  ...
+# Subtest: model federation alignment: hostile stored bytes never throw, never change the store, and are never overwritten
+ok 101 - model federation alignment: hostile stored bytes never throw, never change the store, and are never overwritten
+  ---
+  duration_ms: 1.1439
+  type: 'test'
+  ...
+# Subtest: model federation alignment: another project's record under this key is blocked, not adopted
+ok 102 - model federation alignment: another project's record under this key is blocked, not adopted
+  ---
+  duration_ms: 0.1948
+  type: 'test'
+  ...
+# Subtest: model federation alignment: a failing write (quota) leaves the stored bytes as they were
+ok 103 - model federation alignment: a failing write (quota) leaves the stored bytes as they were
+  ---
+  duration_ms: 0.2877
+  type: 'test'
+  ...
+# Subtest: the project library registry refuses to rewrite an unreadable library and keeps its bytes
+ok 104 - the project library registry refuses to rewrite an unreadable library and keeps its bytes
+  ---
+  duration_ms: 0.5691
+  type: 'test'
+  ...
+# Subtest: every persisted data store has an adversarial adapter: a new key family fails this test until it is covered
+ok 105 - every persisted data store has an adversarial adapter: a new key family fails this test until it is covered
+  ---
+  duration_ms: 74.9413
+  type: 'test'
+  ...
+# Subtest: project workspace settings: an empty store reads as the defaults without writing, and a saved value reads back
+ok 106 - project workspace settings: an empty store reads as the defaults without writing, and a saved value reads back
+  ---
+  duration_ms: 0.5115
+  type: 'test'
+  ...
+# Subtest: project workspace settings: hostile stored bytes never throw, never change the store, and are read as the defaults
+ok 107 - project workspace settings: hostile stored bytes never throw, never change the store, and are read as the defaults
+  ---
+  duration_ms: 0.2274
+  type: 'test'
+  ...
+# Subtest: project workspace settings: another project's record under this key is not adopted
+ok 108 - project workspace settings: another project's record under this key is not adopted
+  ---
+  duration_ms: 0.0848
+  type: 'test'
+  ...
+# Subtest: project workspace settings: a failing write (quota) leaves the stored bytes as they were
+ok 109 - project workspace settings: a failing write (quota) leaves the stored bytes as they were
+  ---
+  duration_ms: 0.0748
+  type: 'test'
+  ...
+# Subtest: building appearance: an empty store reads as the defaults without writing, and a saved value reads back
+ok 110 - building appearance: an empty store reads as the defaults without writing, and a saved value reads back
+  ---
+  duration_ms: 0.4292
+  type: 'test'
+  ...
+# Subtest: building appearance: hostile stored bytes never throw, never change the store, and are read as the defaults
+ok 111 - building appearance: hostile stored bytes never throw, never change the store, and are read as the defaults
+  ---
+  duration_ms: 0.1758
+  type: 'test'
+  ...
+# Subtest: building appearance: another project's record under this key is not adopted
+ok 112 - building appearance: another project's record under this key is not adopted
+  ---
+  duration_ms: 0.0673
+  type: 'test'
+  ...
+# Subtest: building appearance: a failing write (quota) leaves the stored bytes as they were
+ok 113 - building appearance: a failing write (quota) leaves the stored bytes as they were
+  ---
+  duration_ms: 0.0439
+  type: 'test'
+  ...
+# Subtest: framing defaults: an empty store reads as the defaults without writing, and a saved value reads back
+ok 114 - framing defaults: an empty store reads as the defaults without writing, and a saved value reads back
+  ---
+  duration_ms: 0.391
+  type: 'test'
+  ...
+# Subtest: framing defaults: hostile stored bytes never throw, never change the store, and are read as the defaults
+ok 115 - framing defaults: hostile stored bytes never throw, never change the store, and are read as the defaults
+  ---
+  duration_ms: 0.173
+  type: 'test'
+  ...
+# Subtest: framing defaults: another project's record under this key is not adopted
+ok 116 - framing defaults: another project's record under this key is not adopted
+  ---
+  duration_ms: 0.0826
+  type: 'test'
+  ...
+# Subtest: framing defaults: a failing write (quota) leaves the stored bytes as they were
+ok 117 - framing defaults: a failing write (quota) leaves the stored bytes as they were
+  ---
+  duration_ms: 0.0535
+  type: 'test'
+  ...
+# Subtest: recorded model view: an empty store reads as the defaults without writing, and a saved value reads back
+ok 118 - recorded model view: an empty store reads as the defaults without writing, and a saved value reads back
+  ---
+  duration_ms: 0.3608
+  type: 'test'
+  ...
+# Subtest: recorded model view: hostile stored bytes never throw, never change the store, and are read as the defaults
+ok 119 - recorded model view: hostile stored bytes never throw, never change the store, and are read as the defaults
+  ---
+  duration_ms: 0.1072
+  type: 'test'
+  ...
+# Subtest: recorded model view: another project's record under this key is not adopted
+ok 120 - recorded model view: another project's record under this key is not adopted
+  ---
+  duration_ms: 0.0976
+  type: 'test'
+  ...
+# Subtest: recorded model view: a failing write (quota) leaves the stored bytes as they were
+ok 121 - recorded model view: a failing write (quota) leaves the stored bytes as they were
+  ---
+  duration_ms: 0.1637
+  type: 'test'
+  ...
+# Subtest: fencing recipe state: hostile stored bytes are reported, never change the store, and are copied aside before a save replaces them
+ok 122 - fencing recipe state: hostile stored bytes are reported, never change the store, and are copied aside before a save replaces them
+  ---
+  duration_ms: 30.8037
+  type: 'test'
+  ...
+# Subtest: export log: hostile bytes read as empty without writing, are kept aside before a new entry, another project's log is not shown, and a full store changes nothing
+ok 123 - export log: hostile bytes read as empty without writing, are kept aside before a new entry, another project's log is not shown, and a full store changes nothing
+  ---
+  duration_ms: 1.8376
+  type: 'test'
+  ...
+# Subtest: architect design: a write that hits the browser's quota says storage is full and keeps the stored bytes
+ok 124 - architect design: a write that hits the browser's quota says storage is full and keeps the stored bytes
+  ---
+  duration_ms: 0.5431
+  type: 'test'
+  ...
+# Subtest: bill of materials state: unreadable stored bytes are copied to a recovery key before a save replaces them
+ok 125 - bill of materials state: unreadable stored bytes are copied to a recovery key before a save replaces them
+  ---
+  duration_ms: 0.1547
+  type: 'test'
+  ...
+# Subtest: storageFailure: a full browser is said in words from either browser message, an empty reason is not a bare colon, and other reasons pass through
+ok 126 - storageFailure: a full browser is said in words from either browser message, an empty reason is not a bare colon, and other reasons pass through
+  ---
+  duration_ms: 0.4438
+  type: 'test'
+  ...
+# Subtest: plain words: the connection trial, sheet references and project materials say storage is full instead of quoting the browser
+ok 127 - plain words: the connection trial, sheet references and project materials say storage is full instead of quoting the browser
+  ---
+  duration_ms: 0.3691
+  type: 'test'
+  ...
+# Subtest: export log: a download whose entry could not be stored raises a not-logged event; a stored one raises the logged event
+ok 128 - export log: a download whose entry could not be stored raises a not-logged event; a stored one raises the logged event
+  ---
+  duration_ms: 33.8683
+  type: 'test'
+  ...
+# Subtest: portable main workspace backups
+    # Subtest: keeps v1, v2 and v3 packages readable while version-binding newer records
+    ok 1 - keeps v1, v2 and v3 packages readable while version-binding newer records
+      ---
+      duration_ms: 33.6142
+      type: 'test'
+      ...
+    # Subtest: version-binds the saved model alignment, keeps it optional in v4 and refuses another project's or damaged one
+    ok 2 - version-binds the saved model alignment, keeps it optional in v4 and refuses another project's or damaged one
+      ---
+      duration_ms: 6.9116
+      type: 'test'
+      ...
+    # Subtest: captures only validated recorded views bound to the backed-up project's current document hashes
+    ok 3 - captures only validated recorded views bound to the backed-up project's current document hashes
+      ---
+      duration_ms: 10.9156
+      type: 'test'
+      ...
+    # Subtest: keeps model issues bound to their exact saved view and preserves threaded comments
+    ok 4 - keeps model issues bound to their exact saved view and preserves threaded comments
+      ---
+      duration_ms: 6.4215
+      type: 'test'
+      ...
+    # Subtest: backs up and restores model issues only with their matching project and model view
+    ok 5 - backs up and restores model issues only with their matching project and model view
+      ---
+      duration_ms: 6.7754
+      type: 'test'
+      ...
+    # Subtest: round-trips source-bound sheet organisation and job-bound pricing without accepting mismatched records
+    ok 6 - round-trips source-bound sheet organisation and job-bound pricing without accepting mismatched records
+      ---
+      duration_ms: 8.2782
+      type: 'test'
+      ...
+    # Subtest: round-trips two source documents, inactive-plan photo evidence and the full architectural design
+    ok 7 - round-trips two source documents, inactive-plan photo evidence and the full architectural design
+      ---
+      duration_ms: 2.8407
+      type: 'test'
+      ...
+    # Subtest: captures and restores an explicitly confirmed source-drawing revision chain with its project
+    ok 8 - captures and restores an explicitly confirmed source-drawing revision chain with its project
+      ---
+      duration_ms: 5.295
+      type: 'test'
+      ...
+    # Subtest: round-trips supporting-document evidence bound to the exact registered drawing issue
+    ok 9 - round-trips supporting-document evidence bound to the exact registered drawing issue
+      ---
+      duration_ms: 6.5422
+      type: 'test'
+      ...
+    # Subtest: preserves every authored sheet layout, active selection, managed order and archived sheet through capture and parsing
+    ok 10 - preserves every authored sheet layout, active selection, managed order and archived sheet through capture and parsing
+      ---
+      duration_ms: 6.3693
+      type: 'test'
+      ...
+    # Subtest: refuses a missing inactive-plan photo instead of producing an incomplete backup
+    ok 11 - refuses a missing inactive-plan photo instead of producing an incomplete backup
+      ---
+      duration_ms: 2.0659
+      type: 'test'
+      ...
+    # Subtest: rejects missing plans, duplicate assets and unreferenced assets
+    ok 12 - rejects missing plans, duplicate assets and unreferenced assets
+      ---
+      duration_ms: 2.5419
+      type: 'test'
+      ...
+    # Subtest: rejects modified source bytes, mismatched MIME types and page counts
+    ok 13 - rejects modified source bytes, mismatched MIME types and page counts
+      ---
+      duration_ms: 3.1461
+      type: 'test'
+      ...
+    # Subtest: rejects an oversized original before the restore port opens the IndexedDB asset store
+    ok 14 - rejects an oversized original before the restore port opens the IndexedDB asset store
+      ---
+      duration_ms: 17.2456
+      type: 'test'
+      ...
+    # Subtest: rejects invalid encoding, future formats and unexpected top-level data
+    ok 15 - rejects invalid encoding, future formats and unexpected top-level data
+      ---
+      duration_ms: 2.0939
+      type: 'test'
+      ...
+    # Subtest: rejects another project's design and corrupt saved modules
+    ok 16 - rejects another project's design and corrupt saved modules
+      ---
+      duration_ms: 2.5263
+      type: 'test'
+      ...
+    # Subtest: rejects a schema-valid component inventory belonging to another project
+    ok 17 - rejects a schema-valid component inventory belonging to another project
+      ---
+      duration_ms: 3.3792
+      type: 'test'
+      ...
+    # Subtest: rejects changes to the job or another saved module during capture
+    ok 18 - rejects changes to the job or another saved module during capture
+      ---
+      duration_ms: 4.9878
+      type: 'test'
+      ...
+    # Subtest: rejects a job change that completes during the final asynchronous module read
+    ok 19 - rejects a job change that completes during the final asynchronous module read
+      ---
+      duration_ms: 3.0426
+      type: 'test'
+      ...
+    # Subtest: refuses a removed or silently changed original even when job and module records stay unchanged
+    ok 20 - refuses a removed or silently changed original even when job and module records stay unchanged
+      ---
+      duration_ms: 4.2761
+      type: 'test'
+      ...
+    # Subtest: rechecks inactive-document photo bytes before returning the package
+    ok 21 - rechecks inactive-document photo bytes before returning the package
+      ---
+      duration_ms: 3.7131
+      type: 'test'
+      ...
+    # Subtest: does not conceal a stored original's wrong identity, kind or byte length
+    ok 22 - does not conceal a stored original's wrong identity, kind or byte length
+      ---
+      duration_ms: 3.6201
+      type: 'test'
+      ...
+    # Subtest: refuses plan bytes returned from a different project namespace
+    ok 23 - refuses plan bytes returned from a different project namespace
+      ---
+      duration_ms: 1.9662
+      type: 'test'
+      ...
+    # Subtest: accepts an empty job with clear zero-original coverage and trims its backup label
+    ok 24 - accepts an empty job with clear zero-original coverage and trims its backup label
+      ---
+      duration_ms: 0.4042
+      type: 'test'
+      ...
+    1..24
+ok 129 - portable main workspace backups
+  ---
+  duration_ms: 151.2267
+  type: 'suite'
+  ...
+# Subtest: captures industry drafts, validates project identity and retains omitted legacy records
+ok 130 - captures industry drafts, validates project identity and retains omitted legacy records
+  ---
+  duration_ms: 4.4681
+  type: 'test'
+  ...
+# Subtest: B-09 the Not included list names every record family a backup leaves behind
+    # Subtest: names assistant conversations (IndexedDB xray-chat-history-v1)
+    ok 1 - names assistant conversations (IndexedDB xray-chat-history-v1)
+      ---
+      duration_ms: 0.2018
+      type: 'test'
+      ...
+    # Subtest: names assistant context notes (IndexedDB xray-assistant-context-v1)
+    ok 2 - names assistant context notes (IndexedDB xray-assistant-context-v1)
+      ---
+      duration_ms: 0.0417
+      type: 'test'
+      ...
+    # Subtest: names assistant files (IndexedDB xray-assistant-files-v1)
+    ok 3 - names assistant files (IndexedDB xray-assistant-files-v1)
+      ---
+      duration_ms: 0.0306
+      type: 'test'
+      ...
+    # Subtest: names assistant task records (IndexedDB xray-governed-work-v1)
+    ok 4 - names assistant task records (IndexedDB xray-governed-work-v1)
+      ---
+      duration_ms: 0.0256
+      type: 'test'
+      ...
+    # Subtest: names saved site models (IndexedDB xray-project-sites-v1)
+    ok 5 - names saved site models (IndexedDB xray-project-sites-v1)
+      ---
+      duration_ms: 0.047
+      type: 'test'
+      ...
+    # Subtest: names framing defaults (xray:framing-defaults:v3:<id>)
+    ok 6 - names framing defaults (xray:framing-defaults:v3:<id>)
+      ---
+      duration_ms: 0.035
+      type: 'test'
+      ...
+    # Subtest: names workspace colour and layout (xray:project-workspace-settings:v1:<id>, xray:top-row:v2:...)
+    ok 7 - names workspace colour and layout (xray:project-workspace-settings:v1:<id>, xray:top-row:v2:...)
+      ---
+      duration_ms: 0.0306
+      type: 'test'
+      ...
+    # Subtest: names the last screen shown (xray:last-pane:v1:<id>, xray:design-mode:v1:<id>)
+    ok 8 - names the last screen shown (xray:last-pane:v1:<id>, xray:design-mode:v1:<id>)
+      ---
+      duration_ms: 0.0325
+      type: 'test'
+      ...
+    # Subtest: names 3D view display settings (xray.model-section/v1, xray.model-visibility/v1)
+    ok 9 - names 3D view display settings (xray.model-section/v1, xray.model-visibility/v1)
+      ---
+      duration_ms: 0.0335
+      type: 'test'
+      ...
+    # Subtest: names the design's undo history (xray:architect:history:v1:<id>)
+    ok 10 - names the design's undo history (xray:architect:history:v1:<id>)
+      ---
+      duration_ms: 0.0421
+      type: 'test'
+      ...
+    # Subtest: names project reference rates unless chosen in the restore review (xray:reference-price-sheet:v2:<id>)
+    ok 11 - names project reference rates unless chosen in the restore review (xray:reference-price-sheet:v2:<id>)
+      ---
+      duration_ms: 0.0435
+      type: 'test'
+      ...
+    # Subtest: names source-model location notes and appearance settings
+    ok 12 - names source-model location notes and appearance settings
+      ---
+      duration_ms: 0.0384
+      type: 'test'
+      ...
+    1..12
+ok 131 - B-09 the Not included list names every record family a backup leaves behind
+  ---
+  duration_ms: 0.7786
+  type: 'suite'
+  ...
+# Subtest: Q-12 importing a file that is not a backup says so in words
+    # Subtest: a text file named .json
+    ok 1 - a text file named .json
+      ---
+      duration_ms: 0.2418
+      type: 'test'
+      ...
+    # Subtest: a JSON file that is not a backup
+    ok 2 - a JSON file that is not a backup
+      ---
+      duration_ms: 0.2713
+      type: 'test'
+      ...
+    # Subtest: an empty file
+    ok 3 - an empty file
+      ---
+      duration_ms: 0.1005
+      type: 'test'
+      ...
+    # Subtest: a refusal that is already in plain words is kept
+    ok 4 - a refusal that is already in plain words is kept
+      ---
+      duration_ms: 0.0606
+      type: 'test'
+      ...
+    # Subtest: never shows the parser's own sentence
+    ok 5 - never shows the parser's own sentence
+      ---
+      duration_ms: 0.3158
+      type: 'test'
+      ...
+    1..5
+ok 132 - Q-12 importing a file that is not a backup says so in words
+  ---
+  duration_ms: 1.1052
+  type: 'suite'
+  ...
+1..132
+# tests 170
+# suites 3
+# pass 170
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 882.1749
