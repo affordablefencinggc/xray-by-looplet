@@ -58,6 +58,7 @@ test("the bar moves, and a system set to reduce motion gets a still bar", () => 
   const css = read("./waitingStatus.css");
   assert.match(css, /\.waiting-bar > span \{[^}]*animation: waiting-slide/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.waiting-bar > span \{ animation: none/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.waiting-bar > span \{[^}]*repeating-linear-gradient/, "a still bar is striped, so that it does not read as a full bar (done)");
 });
 
 test("the parts list is closed by default, holds every chip, and the 'hidden' line stays outside it so a closed list still says something is hidden", () => {

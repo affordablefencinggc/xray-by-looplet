@@ -7,5 +7,5 @@
 /* In the trace panel the detail line used to be the last paragraph; the wait now follows it, so it is styled by what it is. */
 .live-wireframe-empty > p:not(.kicker) { max-width: 620px; color: var(--color-muted); }
 @keyframes waiting-slide { from { left: 0; } to { left: 62%; } }
-/* A system set to reduce motion gets a still bar; the clock still counts, which is what says the work has not stopped. */
-@media (prefers-reduced-motion: reduce) { .waiting-bar > span { animation: none; width: 100%; opacity: 0.35; } }
+/* A system set to reduce motion gets a still bar, striped so that it does not read as a full bar (done); the clock still counts, which is what says the work has not stopped. */
+@media (prefers-reduced-motion: reduce) { .waiting-bar > span { animation: none; width: 100%; opacity: 0.45; background: repeating-linear-gradient(135deg, var(--color-ink) 0 6px, transparent 6px 12px); } }
