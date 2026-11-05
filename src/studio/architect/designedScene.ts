@@ -3,6 +3,7 @@ import { SURFACE_APPEARANCES, surfaceMaterialKey } from './surfaceAppearance.ts'
 import { parseSourceBuilding, type SourceBuilding } from "../sourceBuilding.ts";
 import { roofFaces, roofTrims, wallSolids } from "./geometry.ts";
 import { add, cross, distance, mul, unit, wallThickness, type ArchitectProject, type Point } from "./model.ts";
+import { designedPartFacets, registerDesignedFacets, type DesignedPartOwner } from "../designedFacets.ts";
 
 /**
  * Model mode: turns the authored Architectural design into a Model-viewer scene ("Designed model").
@@ -145,8 +146,12 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
     levelOf = (levelId: string): Level => ((levelById.get(levelId)?.elevation ?? lowest) > lowest ? "upper" : "ground"),
     sourceRef: DesignedObject["sourceRefs"][number] = { page: 1, region: [0, 0, SHEET_WIDTH, SHEET_HEIGHT], evidenceState: "inferred", note: DESIGNED_SOURCE_NOTE },
     objects: DesignedObject[] = [];
+  // R-04: the design object each part belongs to, so Model can filter by the object's layers and alteration phase (designedFacets.ts).
+  const owners = new Map<string, DesignedPartOwner>();
+  let owner: DesignedPartOwner | null = null;
   const part = (id: string, category: Category, label: string, material: string, levelId: string, level: Level, m: Mesh, note: string) => {
     if (m.indices.length < 3) return;
+    if (owner) owners.set(id, owner);
     objects.push({
       id, category, label: label.slice(0, 300), positions: m.positions, indices: m.indices, material, level,
       ...(storeys ? { storey: storeyIds.get(levelId) } : {}),
@@ -164,11 +169,13 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
     for (const polygon of solid.polygons) extrude(entry.mesh, polygon, solid.bottom, solid.top);
   }
   for (const [key, entry] of wallMeshes) {
+    owner = { id: entry.wallId, kind: "wall" };
     const wall = p.walls.find((w) => w.id === entry.wallId);
     part(`wall-${key.replace("/", "-")}`, "wall", `${wall?.name ?? "Wall"} — ${[...entry.layers].join(", ")}`, HATCH_MATERIAL[entry.hatch] ?? "plaster", entry.levelId, levelOf(entry.levelId), entry.mesh,
       `Authored wall assembly layer(s) hatched ${entry.hatch}; ${wall ? `${Math.round(distance(wall.a, wall.b))} mm long, ${Math.round(wall.height)} mm high` : "host wall removed"}.`);
   }
   for (const slab of p.slabs) {
+    owner = { id: slab.id, kind: "slab" };
     const elevation = (levelById.get(slab.levelId)?.elevation ?? lowest) + slab.offset, m: Mesh = { positions: [], indices: [] };
     extrude(m, [slab.points], elevation - slab.thickness, elevation);
     part(`slab-${slab.id}`, "slab", slab.name, surfaceMaterialKey(slab.material), slab.levelId, levelOf(slab.levelId), m, `Authored slab ${slab.thickness} mm thick${slab.material ? `, ${slab.material}` : ""}.`);
@@ -177,6 +184,7 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
     if (o.kind === "void") continue; // Apertures are already cut from wall geometry; never invent a fixture.
     const w = p.walls.find((wall) => wall.id === o.wallId);
     if (!w) continue;
+    owner = { id: o.id, kind: "opening" };
     const y = (levelById.get(w.levelId)?.elevation ?? lowest) + o.sill, d = unit(w.a, w.b), t = wallThickness(w),
       a = add(w.a, mul(d, o.offset - o.width / 2)), b = add(a, mul(d, o.width)),
       frame: Mesh = { positions: [], indices: [] }, leaf: Mesh = { positions: [], indices: [] },
@@ -195,6 +203,7 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
   }
   let roofFaceCount = 0;
   for (const r of p.roofs) {
+    owner = { id: r.id, kind: "roof" };
     const y = (levelById.get(r.levelId)?.elevation ?? lowest) + r.offset, m: Mesh = { positions: [], indices: [] }, faces = roofFaces(r);
     for (const f of faces) face(m, f.points.map(([x, z], i) => [x * MM, (y + f.heights[i]) * MM, z * MM]));
     roofFaceCount += faces.length;
@@ -252,5 +261,7 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
       visibleNamedRooms: p.roomTags.length, method: "Designed geometry from the Architectural workspace.", status: "designed",
     },
   };
-  return parseSourceBuilding(scene);
+  const parsed = parseSourceBuilding(scene);
+  registerDesignedFacets(parsed.source.sha256, designedPartFacets(p, owners));
+  return parsed;
 }

@@ -1,0 +1,130 @@
+\u2716 a designed scene registers the layers and alteration phases of the object each part belongs to (23.8278ms)
+\u2716 the Model viewer's filters over a designed scene select the object sets the design implies (7.8582ms)
+\u2716 the viewer lists the design's layer and phase facets next to the part kinds (3.3029ms)
+\u2716 facets belong to one scene digest: another scene and an unknown part have none (5.0717ms)
+\u2716 the registry stays small: only the most recent scenes are kept (48.3368ms)
+\u2714 designedPartFacets reads only objects the design really has (0.7861ms)
+\u2714 a view recorded with a phase and a layer hidden is stored and read back with exactly those filters (2.6055ms)
+\u2714 SourceBuildingViewer asks the registry for each part and says what the filters keep (0.7685ms)
+\u2139 tests 8
+\u2139 suites 0
+\u2139 pass 3
+\u2139 fail 5
+\u2139 cancelled 0
+\u2139 skipped 0
+\u2139 todo 0
+\u2139 duration_ms 516.9336
+
+\u2716 failing tests:
+
+test at src\studio\designedFacets.test.ts:45:1
+\u2716 a designed scene registers the layers and alteration phases of the object each part belongs to (23.8278ms)
+  AssertionError [ERR_ASSERTION]: existing brick wall: its layer, in both phases
+  + actual - expected
+  
+  + []
+  - [
+  -   'layer:Brickwork',
+  -   'phase:before',
+  -   'phase:proposed'
+  - ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/designedFacets.test.ts:49:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'layer:Brickwork', 'phase:before', 'phase:proposed' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\designedFacets.test.ts:61:1
+\u2716 the Model viewer's filters over a designed scene select the object sets the design implies (7.8582ms)
+  AssertionError [ERR_ASSERTION]: new objects go with the Proposed phase
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/designedFacets.test.ts:67:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\studio\designedFacets.test.ts:78:1
+\u2716 the viewer lists the design's layer and phase facets next to the part kinds (3.3029ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'layer:Brickwork',
+  -   'layer:Concrete panel',
+  -   'layer:Timber cladding'
+  - ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/designedFacets.test.ts:81:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'layer:Brickwork', 'layer:Concrete panel', 'layer:Timber cladding' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\designedFacets.test.ts:86:1
+\u2716 facets belong to one scene digest: another scene and an unknown part have none (5.0717ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(designedFacetsFor(scene.source.sha256, "slab-slab-1").length > 0)
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/designedFacets.test.ts:88:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\studio\designedFacets.test.ts:99:1
+\u2716 the registry stays small: only the most recent scenes are kept (48.3368ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(designedFacetsFor(last.source.sha256, "slab-slab-1").length > 0)
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/designedFacets.test.ts:104:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

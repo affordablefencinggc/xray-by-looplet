@@ -1,0 +1,191 @@
+break facet-registry-off applied to src/studio/designedFacets.ts: the Model viewer is offered no layer or phase facets for a design (the registry is never consulted)
+  ok   desktop D0:design-restored  the Design header names the restored synthetic design (6 walls, 2 openings)
+  ok   desktop D0:nothing-hidden-at-start  every filter on, no "hidden:" line (status null)
+  ok   desktop D0:camera-model  the independent camera puts 11 objects where the picture has them: every object has at least 40 pixels that differ between shown and hidden (fewest: door-d1 248 of 248; wall-a:625 door-d1:248 wall-b:1386 wall-c:711 window-w1:335 wall-d:918 wall-e:2069 wall-f:2643 slab-new:1527 slab-old:1524 roof-main:771)
+  ok   desktop D0:hidden-is-ground  with every kind off the app lists 0 drawn ids and 0 of 12757 pixels where objects stand differ from the ground colour (229,228,225) by more than 36
+  ok   desktop D0:shown-again  after switching every kind off and on again the picture is the first one (mean difference 0.00 per channel, camera unchanged) and every one of the 11 objects reads as drawn (read as drawn: door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1; unreadable: (none))
+  ok   desktop D0:facets-listed  Design workspace lists kinds kind:opening, kind:roof, kind:slab, kind:wall; layers layer:Brickwork, layer:Face brick, layer:Timber cladding; phases phase:before, phase:proposed, phase:unassigned
+  ok   desktop D1:pixels  Proposed phase off (set 1): the picture shows door-d1, slab-old, wall-a, wall-d, wall-e, wall-f; the typed design says door-d1, slab-old, wall-a, wall-d, wall-e, wall-f
+  ok   desktop D1:app-ids  the viewer's own drawn list reads door-d1, slab-old, wall-a, wall-d, wall-e, wall-f
+  ok   desktop D1:controls  controls: phase:proposed off; status line "hidden: 1 kind"
+  ok   desktop D1:stored  the stored record holds exactly phase:proposed
+  ok   desktop D2:pixels  Slabs and layer Brickwork off (set 2), set 1 undone: the picture shows door-d1, roof-main, wall-c, wall-e, wall-f, window-w1; the typed design says door-d1, roof-main, wall-c, wall-e, wall-f, window-w1
+  ok   desktop D2:app-ids  the viewer's own drawn list reads door-d1, roof-main, wall-c, wall-e, wall-f, window-w1
+  ok   desktop D2:controls  controls: kind:slab + layer:Brickwork off; status line "hidden: 2 kinds"
+  ok   desktop D2:stored  the stored record holds exactly kind:slab, layer:Brickwork
+  ok   desktop D3:pixels  after a page reload, set 2: the picture shows door-d1, roof-main, wall-c, wall-e, wall-f, window-w1; the typed design says door-d1, roof-main, wall-c, wall-e, wall-f, window-w1
+  ok   desktop D3:app-ids  the viewer's own drawn list reads door-d1, roof-main, wall-c, wall-e, wall-f, window-w1
+  ok   desktop D3:controls  controls: kind:slab + layer:Brickwork off; status line "hidden: 2 kinds"
+  ok   desktop D3:stored  the stored record holds exactly kind:slab, layer:Brickwork
+  ok   desktop D4:pixels  after leaving the Design tab for Visualise and coming back, set 2: the picture shows door-d1, roof-main, wall-c, wall-e, wall-f, window-w1; the typed design says door-d1, roof-main, wall-c, wall-e, wall-f, window-w1
+  ok   desktop D4:app-ids  the viewer's own drawn list reads door-d1, roof-main, wall-c, wall-e, wall-f, window-w1
+  ok   desktop D4:controls  controls: kind:slab + layer:Brickwork off; status line "hidden: 2 kinds"
+  ok   desktop D4:stored  the stored record holds exactly kind:slab, layer:Brickwork
+  ok   desktop D5:pixels  set 1 chosen again by clicking: the picture shows door-d1, slab-old, wall-a, wall-d, wall-e, wall-f; the typed design says door-d1, slab-old, wall-a, wall-d, wall-e, wall-f
+  ok   desktop D5:app-ids  the viewer's own drawn list reads door-d1, slab-old, wall-a, wall-d, wall-e, wall-f
+  ok   desktop D5:controls  controls: phase:proposed off; status line "hidden: 1 kind"
+  ok   desktop D5:stored  the stored record holds exactly phase:proposed
+  ok   desktop D6:pixels  Before and Unassigned off (set 3): the picture shows door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-e, window-w1; the typed design says door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-e, window-w1
+  ok   desktop D6:app-ids  the viewer's own drawn list reads door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-e, window-w1
+  ok   desktop D6:controls  controls: phase:before + phase:unassigned off; status line "hidden: 2 kinds"
+  ok   desktop D6:stored  the stored record holds exactly phase:before, phase:unassigned
+  FAIL desktop M0:facets-listed  Model viewer lists kinds kind:door, kind:roof, kind:slab, kind:wall, kind:window; layers (none); phases (none)
+  FAIL desktop M0:no-missing-label-sentences  the viewer no longer says "No discipline or layer labels are assigned" or "No alteration-phase tags are assigned" for this design
+  FAIL desktop M0:filters-note  the viewer says what a recorded view keeps: ""
+  ok   desktop M0:nothing-hidden-at-start  every filter on, no "hidden:" line (status null)
+  ok   desktop M0:camera-model  the independent camera puts 11 objects where the picture has them: every object has at least 40 pixels that differ between shown and hidden (fewest: door-d1 307 of 307; wall-a:793 door-d1:307 wall-b:1787 wall-c:1014 window-w1:419 wall-d:1122 wall-e:2664 wall-f:3854 slab-new:2189 slab-old:2179 roof-main:1119)
+  ok   desktop M0:hidden-is-ground  with every kind off the app lists 0 drawn ids and 0 of 17447 pixels where objects stand differ from the ground colour (234,234,232) by more than 36
+  ok   desktop M0:shown-again  after switching every kind off and on again the picture is the first one (mean difference 0.00 per channel, camera unchanged) and every one of the 11 objects reads as drawn (read as drawn: door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1; unreadable: (none))
+  FAIL desktop M1:pixels  Model viewer, Proposed phase off (set 1): the picture shows door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1; the typed design says door-d1, slab-old, wall-a, wall-d, wall-e, wall-f
+  FAIL desktop M1:app-ids  the viewer's own drawn list reads door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1
+  FAIL desktop M1:controls  controls: phase:proposed off; status line "null"
+  ok   desktop M1:recorded-says  the Render page's Camera brief card says "Recorded": Authored design \u00b7 perspective \u00b7 position 17.01, 12.21, 13.93 \u00b7 zoom 1.00
+  FAIL desktop M1:stored  the stored view holds exactly phase:proposed, for the design digest b8f981b30890
+  FAIL desktop M2:app-ids  the viewer's own drawn list reads door-d1, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1
+  FAIL desktop M2:controls  controls: kind:roof + layer:Brickwork off; status line "hidden: 1 kind"
+  obs  desktop M2ref:filters-at-start  the viewer starts with filters still off: kind:roof
+  ok   desktop M2ref:camera-model  the independent camera puts 11 objects where the picture has them: every object has at least 40 pixels that differ between shown and hidden (fewest: door-d1 307 of 307; wall-a:793 door-d1:307 wall-b:1787 wall-c:1014 window-w1:419 wall-d:1122 wall-e:2664 wall-f:3854 slab-new:2189 slab-old:2179 roof-main:1119)
+  ok   desktop M2ref:hidden-is-ground  with every kind off the app lists 0 drawn ids and 0 of 17447 pixels where objects stand differ from the ground colour (234,234,232) by more than 36
+  ok   desktop M2ref:shown-again  after switching every kind off and on again the picture is the first one (mean difference 0.00 per channel, camera unchanged) and every one of the 11 objects reads as drawn (read as drawn: door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1; unreadable: (none))
+  FAIL desktop M2:pixels  changed to Roof and layer Brickwork off (not recorded): the picture shows door-d1, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1; the typed design says door-d1, slab-new, slab-old, wall-c, wall-e, wall-f, window-w1
+  ok   desktop M3:restore-available  the Render page offers Restore camera in Model
+  FAIL desktop M3:pixels  Restore camera in Model brings set 1 back: the picture shows door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1; the typed design says door-d1, slab-old, wall-a, wall-d, wall-e, wall-f
+  FAIL desktop M3:app-ids  the viewer's own drawn list reads door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1
+  FAIL desktop M3:controls  controls: phase:proposed off; status line "null"
+  FAIL desktop M4:app-ids  the viewer's own drawn list reads door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1
+  FAIL desktop M4:controls  controls: phase:proposed off; status line "null"
+  obs  desktop M4ref:filters-at-start  the viewer starts with every filter on
+  ok   desktop M4ref:camera-model  the independent camera puts 11 objects where the picture has them: every object has at least 40 pixels that differ between shown and hidden (fewest: door-d1 307 of 307; wall-a:793 door-d1:307 wall-b:1787 wall-c:1014 window-w1:419 wall-d:1122 wall-e:2664 wall-f:3854 slab-new:2189 slab-old:2179 roof-main:1119)
+  ok   desktop M4ref:hidden-is-ground  with every kind off the app lists 0 drawn ids and 0 of 17447 pixels where objects stand differ from the ground colour (234,234,232) by more than 36
+  ok   desktop M4ref:shown-again  after switching every kind off and on again the picture is the first one (mean difference 0.00 per channel, camera unchanged) and every one of the 11 objects reads as drawn (read as drawn: door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1; unreadable: (none))
+  FAIL desktop M4:pixels  after leaving Visualise for Takeoff and coming back: the picture shows door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1; the typed design says door-d1, slab-old, wall-a, wall-d, wall-e, wall-f
+  ok   desktop M5:default-after-reload  showing the design again after a reload starts with everything shown (11 objects, no filter on)
+  ok   desktop M5:record-still-there  after the reload the Camera brief card says "Recorded" and the stored view is byte for byte the one recorded before the reload
+  ok   desktop M5:restore-available  the Render page offers Restore camera in Model
+  FAIL desktop M5:pixels  after a reload, Restore brings set 1 back: the picture shows door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1; the typed design says door-d1, slab-old, wall-a, wall-d, wall-e, wall-f
+  FAIL desktop M5:app-ids  the viewer's own drawn list reads door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1
+  FAIL desktop M5:controls  controls: phase:proposed off; status line "null"
+  FAIL desktop M6:pixels  Face brick layer and Before phase off (set 3): the picture shows door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1; the typed design says door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, window-w1
+  FAIL desktop M6:app-ids  the viewer's own drawn list reads door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1
+  FAIL desktop M6:controls  controls: layer:Face brick + phase:before off; status line "null"
+  FAIL desktop M6:stored  the stored view now holds exactly layer:Face brick, phase:before; 1 recorded view for the design
+  ok   desktop M6:replaces  recording set 3 replaced set 1: one record, different bytes (the app keeps one recorded view per design)
+  ok   desktop M7:restore-available  the Render page offers Restore camera in Model
+  FAIL desktop M7:pixels  set 3 restored after showing everything: the picture shows door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1; the typed design says door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, window-w1
+  FAIL desktop M7:app-ids  the viewer's own drawn list reads door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1
+  FAIL desktop M7:controls  controls: layer:Face brick + phase:before off; status line "null"
+  ok   desktop B1:backup-carries-the-design  the backup file holds the design (6 walls, "R-04 saved views fixture (synthetic)")
+  obs  desktop B1:backup-and-saved-views  a project backup made with a recorded design view on the device holds 0 recorded view(s) (none of them is the authored design's) and no design workspace filter record
+  obs  desktop E1:design-filters-after-edit  revision 2 -> 3; status line null; hidden facets 0
+  ok   desktop E1:revision-moved  the edit made a new design revision (2 -> 3)
+  obs  desktop E1:filters-at-start  the viewer starts with every filter on
+  ok   desktop E1:camera-model  the independent camera puts 11 objects where the picture has them: every object has at least 40 pixels that differ between shown and hidden (fewest: door-d1 222 of 222; wall-a:559 door-d1:222 wall-b:1399 wall-c:659 window-w1:308 wall-e:1915 wall-f:2635 wall-g:3406 slab-new:1379 slab-old:1376 roof-main:683)
+  ok   desktop E1:hidden-is-ground  with every kind off the app lists 0 drawn ids and 0 of 14541 pixels where objects stand differ from the ground colour (229,228,225) by more than 36
+  ok   desktop E1:shown-again  after switching every kind off and on again the picture is the first one (mean difference 0.00 per channel, camera unchanged) and every one of the 11 objects reads as drawn (read as drawn: door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-e, wall-f, wall-g, window-w1; unreadable: (none))
+  ok   desktop E1:deleted-object-gone  the 960 pixels where wall D stood now look like the ground (915 of 960)
+  ok   desktop E1:added-object-shown  wall G is drawn where the edited design puts it (3406 separable pixels) and all 11 objects of the edited design read as drawn
+  ok   desktop E2:offers-latest  after the edit Visualise offers "Show my latest design"
+  obs  desktop E2:filters-at-start  the viewer starts with every filter on
+  ok   desktop E2:camera-model  the independent camera puts 11 objects where the picture has them: every object has at least 40 pixels that differ between shown and hidden (fewest: door-d1 239 of 239; wall-a:608 door-d1:239 wall-b:1563 wall-c:745 window-w1:329 wall-e:2135 wall-f:3159 wall-g:4043 slab-new:1633 slab-old:1619 roof-main:811)
+  ok   desktop E2:hidden-is-ground  with every kind off the app lists 0 drawn ids and 0 of 16884 pixels where objects stand differ from the ground colour (234,234,232) by more than 36
+  ok   desktop E2:shown-again  after switching every kind off and on again the picture is the first one (mean difference 0.00 per channel, camera unchanged) and every one of the 11 objects reads as drawn (read as drawn: door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-e, wall-f, wall-g, window-w1; unreadable: (none))
+  ok   desktop E2:no-stale-view-offered  after the edit the Camera brief card says "Not recorded", Restore camera in Model is off and the earlier view is no longer stored: an old view is never applied to the changed design
+  obs  desktop E2:model-view-after-edit  Camera brief card "Not recorded"; explanation on the page: none; stored designed views 0; facets listed 5
+  ok   desktop Z:no-browser-errors  no page errors and no console errors
+  ok   tablet D0:design-restored  the Design header names the restored synthetic design (6 walls, 2 openings)
+  ok   tablet D0:nothing-hidden-at-start  every filter on, no "hidden:" line (status null)
+  ok   tablet D0:camera-model  the independent camera puts 11 objects where the picture has them: every object has at least 40 pixels that differ between shown and hidden (fewest: door-d1 134 of 134; wall-a:322 door-d1:134 wall-b:837 wall-c:374 window-w1:188 wall-d:540 wall-e:1259 wall-f:1609 slab-new:928 slab-old:925 roof-main:451)
+  ok   tablet D0:hidden-is-ground  with every kind off the app lists 0 drawn ids and 0 of 7567 pixels where objects stand differ from the ground colour (229,228,225) by more than 36
+  ok   tablet D0:shown-again  after switching every kind off and on again the picture is the first one (mean difference 0.00 per channel, camera unchanged) and every one of the 11 objects reads as drawn (read as drawn: door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1; unreadable: (none))
+  ok   tablet D0:facets-listed  Design workspace lists kinds kind:opening, kind:roof, kind:slab, kind:wall; layers layer:Brickwork, layer:Face brick, layer:Timber cladding; phases phase:before, phase:proposed, phase:unassigned
+  ok   tablet D1:pixels  Proposed phase off (set 1): the picture shows door-d1, slab-old, wall-a, wall-d, wall-e, wall-f; the typed design says door-d1, slab-old, wall-a, wall-d, wall-e, wall-f
+  ok   tablet D1:app-ids  the viewer's own drawn list reads door-d1, slab-old, wall-a, wall-d, wall-e, wall-f
+  ok   tablet D1:controls  controls: phase:proposed off; status line "hidden: 1 kind"
+  ok   tablet D1:stored  the stored record holds exactly phase:proposed
+  ok   tablet D2:pixels  Slabs and layer Brickwork off (set 2), set 1 undone: the picture shows door-d1, roof-main, wall-c, wall-e, wall-f, window-w1; the typed design says door-d1, roof-main, wall-c, wall-e, wall-f, window-w1
+  ok   tablet D2:app-ids  the viewer's own drawn list reads door-d1, roof-main, wall-c, wall-e, wall-f, window-w1
+  ok   tablet D2:controls  controls: kind:slab + layer:Brickwork off; status line "hidden: 2 kinds"
+  ok   tablet D2:stored  the stored record holds exactly kind:slab, layer:Brickwork
+  ok   tablet D3:pixels  after a page reload, set 2: the picture shows door-d1, roof-main, wall-c, wall-e, wall-f, window-w1; the typed design says door-d1, roof-main, wall-c, wall-e, wall-f, window-w1
+  ok   tablet D3:app-ids  the viewer's own drawn list reads door-d1, roof-main, wall-c, wall-e, wall-f, window-w1
+  ok   tablet D3:controls  controls: kind:slab + layer:Brickwork off; status line "hidden: 2 kinds"
+  ok   tablet D3:stored  the stored record holds exactly kind:slab, layer:Brickwork
+  ok   tablet D4:pixels  after leaving the Design tab for Visualise and coming back, set 2: the picture shows door-d1, roof-main, wall-c, wall-e, wall-f, window-w1; the typed design says door-d1, roof-main, wall-c, wall-e, wall-f, window-w1
+  ok   tablet D4:app-ids  the viewer's own drawn list reads door-d1, roof-main, wall-c, wall-e, wall-f, window-w1
+  ok   tablet D4:controls  controls: kind:slab + layer:Brickwork off; status line "hidden: 2 kinds"
+  ok   tablet D4:stored  the stored record holds exactly kind:slab, layer:Brickwork
+  ok   tablet D5:pixels  set 1 chosen again by clicking: the picture shows door-d1, slab-old, wall-a, wall-d, wall-e, wall-f; the typed design says door-d1, slab-old, wall-a, wall-d, wall-e, wall-f
+  ok   tablet D5:app-ids  the viewer's own drawn list reads door-d1, slab-old, wall-a, wall-d, wall-e, wall-f
+  ok   tablet D5:controls  controls: phase:proposed off; status line "hidden: 1 kind"
+  ok   tablet D5:stored  the stored record holds exactly phase:proposed
+  ok   tablet D6:pixels  Before and Unassigned off (set 3): the picture shows door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-e, window-w1; the typed design says door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-e, window-w1
+  ok   tablet D6:app-ids  the viewer's own drawn list reads door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-e, window-w1
+  ok   tablet D6:controls  controls: phase:before + phase:unassigned off; status line "hidden: 2 kinds"
+  ok   tablet D6:stored  the stored record holds exactly phase:before, phase:unassigned
+  FAIL tablet M0:facets-listed  Model viewer lists kinds kind:door, kind:roof, kind:slab, kind:wall, kind:window; layers (none); phases (none)
+  FAIL tablet M0:no-missing-label-sentences  the viewer no longer says "No discipline or layer labels are assigned" or "No alteration-phase tags are assigned" for this design
+  FAIL tablet M0:filters-note  the viewer says what a recorded view keeps: ""
+  ok   tablet M0:nothing-hidden-at-start  every filter on, no "hidden:" line (status null)
+  ok   tablet M0:camera-model  the independent camera puts 11 objects where the picture has them: every object has at least 40 pixels that differ between shown and hidden (fewest: door-d1 307 of 307; wall-a:793 door-d1:307 wall-b:1787 wall-c:1014 window-w1:419 wall-d:1122 wall-e:2664 wall-f:3854 slab-new:2189 slab-old:2179 roof-main:1119)
+  ok   tablet M0:hidden-is-ground  with every kind off the app lists 0 drawn ids and 0 of 17447 pixels where objects stand differ from the ground colour (234,234,232) by more than 36
+  ok   tablet M0:shown-again  after switching every kind off and on again the picture is the first one (mean difference 0.00 per channel, camera unchanged) and every one of the 11 objects reads as drawn (read as drawn: door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1; unreadable: (none))
+  FAIL tablet M1:pixels  Model viewer, Proposed phase off (set 1): the picture shows door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1; the typed design says door-d1, slab-old, wall-a, wall-d, wall-e, wall-f
+  FAIL tablet M1:app-ids  the viewer's own drawn list reads door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1
+  FAIL tablet M1:controls  controls: phase:proposed off; status line "null"
+  ok   tablet M1:recorded-says  the Render page's Camera brief card says "Recorded": Authored design \u00b7 perspective \u00b7 position 17.01, 12.21, 13.93 \u00b7 zoom 1.00
+  FAIL tablet M1:stored  the stored view holds exactly phase:proposed, for the design digest 50f328f52848
+  FAIL tablet M2:app-ids  the viewer's own drawn list reads door-d1, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1
+  FAIL tablet M2:controls  controls: kind:roof + layer:Brickwork off; status line "hidden: 1 kind"
+  obs  tablet M2ref:filters-at-start  the viewer starts with filters still off: kind:roof
+  ok   tablet M2ref:camera-model  the independent camera puts 11 objects where the picture has them: every object has at least 40 pixels that differ between shown and hidden (fewest: door-d1 307 of 307; wall-a:793 door-d1:307 wall-b:1787 wall-c:1014 window-w1:419 wall-d:1122 wall-e:2664 wall-f:3854 slab-new:2189 slab-old:2179 roof-main:1119)
+  ok   tablet M2ref:hidden-is-ground  with every kind off the app lists 0 drawn ids and 0 of 17447 pixels where objects stand differ from the ground colour (234,234,232) by more than 36
+  ok   tablet M2ref:shown-again  after switching every kind off and on again the picture is the first one (mean difference 0.00 per channel, camera unchanged) and every one of the 11 objects reads as drawn (read as drawn: door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1; unreadable: (none))
+  FAIL tablet M2:pixels  changed to Roof and layer Brickwork off (not recorded): the picture shows door-d1, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1; the typed design says door-d1, slab-new, slab-old, wall-c, wall-e, wall-f, window-w1
+  ok   tablet M3:restore-available  the Render page offers Restore camera in Model
+  FAIL tablet M3:pixels  Restore camera in Model brings set 1 back: the picture shows door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1; the typed design says door-d1, slab-old, wall-a, wall-d, wall-e, wall-f
+  FAIL tablet M3:app-ids  the viewer's own drawn list reads door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1
+  FAIL tablet M3:controls  controls: phase:proposed off; status line "null"
+  FAIL tablet M4:app-ids  the viewer's own drawn list reads door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1
+  FAIL tablet M4:controls  controls: phase:proposed off; status line "null"
+  obs  tablet M4ref:filters-at-start  the viewer starts with every filter on
+  ok   tablet M4ref:camera-model  the independent camera puts 11 objects where the picture has them: every object has at least 40 pixels that differ between shown and hidden (fewest: door-d1 307 of 307; wall-a:793 door-d1:307 wall-b:1787 wall-c:1014 window-w1:419 wall-d:1122 wall-e:2664 wall-f:3854 slab-new:2189 slab-old:2179 roof-main:1119)
+  ok   tablet M4ref:hidden-is-ground  with every kind off the app lists 0 drawn ids and 0 of 17447 pixels where objects stand differ from the ground colour (234,234,232) by more than 36
+  ok   tablet M4ref:shown-again  after switching every kind off and on again the picture is the first one (mean difference 0.00 per channel, camera unchanged) and every one of the 11 objects reads as drawn (read as drawn: door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1; unreadable: (none))
+  FAIL tablet M4:pixels  after leaving Visualise for Takeoff and coming back: the picture shows door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1; the typed design says door-d1, slab-old, wall-a, wall-d, wall-e, wall-f
+  ok   tablet M5:default-after-reload  showing the design again after a reload starts with everything shown (11 objects, no filter on)
+  ok   tablet M5:record-still-there  after the reload the Camera brief card says "Recorded" and the stored view is byte for byte the one recorded before the reload
+  ok   tablet M5:restore-available  the Render page offers Restore camera in Model
+  FAIL tablet M5:pixels  after a reload, Restore brings set 1 back: the picture shows door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1; the typed design says door-d1, slab-old, wall-a, wall-d, wall-e, wall-f
+  FAIL tablet M5:app-ids  the viewer's own drawn list reads door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1
+  FAIL tablet M5:controls  controls: phase:proposed off; status line "null"
+  FAIL tablet M6:pixels  Face brick layer and Before phase off (set 3): the picture shows door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1; the typed design says door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, window-w1
+  FAIL tablet M6:app-ids  the viewer's own drawn list reads door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1
+  FAIL tablet M6:controls  controls: layer:Face brick + phase:before off; status line "null"
+  FAIL tablet M6:stored  the stored view now holds exactly layer:Face brick, phase:before; 1 recorded view for the design
+  ok   tablet M6:replaces  recording set 3 replaced set 1: one record, different bytes (the app keeps one recorded view per design)
+  ok   tablet M7:restore-available  the Render page offers Restore camera in Model
+  FAIL tablet M7:pixels  set 3 restored after showing everything: the picture shows door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1; the typed design says door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, window-w1
+  FAIL tablet M7:app-ids  the viewer's own drawn list reads door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-d, wall-e, wall-f, window-w1
+  FAIL tablet M7:controls  controls: layer:Face brick + phase:before off; status line "null"
+  ok   tablet B1:backup-carries-the-design  the backup file holds the design (6 walls, "R-04 saved views fixture (synthetic)")
+  obs  tablet B1:backup-and-saved-views  a project backup made with a recorded design view on the device holds 0 recorded view(s) (none of them is the authored design's) and no design workspace filter record
+  obs  tablet E1:design-filters-after-edit  revision 2 -> 3; status line null; hidden facets 0
+  ok   tablet E1:revision-moved  the edit made a new design revision (2 -> 3)
+  obs  tablet E1:filters-at-start  the viewer starts with every filter on
+  ok   tablet E1:camera-model  the independent camera puts 11 objects where the picture has them: every object has at least 40 pixels that differ between shown and hidden (fewest: door-d1 118 of 118; wall-a:280 door-d1:118 wall-b:847 wall-c:309 window-w1:172 wall-e:1163 wall-f:1611 wall-g:2093 slab-new:834 slab-old:839 roof-main:394)
+  ok   tablet E1:hidden-is-ground  with every kind off the app lists 0 drawn ids and 0 of 8660 pixels where objects stand differ from the ground colour (229,228,225) by more than 36
+  ok   tablet E1:shown-again  after switching every kind off and on again the picture is the first one (mean difference 0.00 per channel, camera unchanged) and every one of the 11 objects reads as drawn (read as drawn: door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-e, wall-f, wall-g, window-w1; unreadable: (none))
+  ok   tablet E1:deleted-object-gone  the 572 pixels where wall D stood now look like the ground (550 of 572)
+  ok   tablet E1:added-object-shown  wall G is drawn where the edited design puts it (2093 separable pixels) and all 11 objects of the edited design read as drawn
+  ok   tablet E2:offers-latest  after the edit Visualise offers "Show my latest design"
+  obs  tablet E2:filters-at-start  the viewer starts with every filter on
+  ok   tablet E2:camera-model  the independent camera puts 11 objects where the picture has them: every object has at least 40 pixels that differ between shown and hidden (fewest: door-d1 239 of 239; wall-a:608 door-d1:239 wall-b:1563 wall-c:745 window-w1:329 wall-e:2135 wall-f:3159 wall-g:4043 slab-new:1633 slab-old:1619 roof-main:811)
+  ok   tablet E2:hidden-is-ground  with every kind off the app lists 0 drawn ids and 0 of 16884 pixels where objects stand differ from the ground colour (234,234,232) by more than 36
+  ok   tablet E2:shown-again  after switching every kind off and on again the picture is the first one (mean difference 0.00 per channel, camera unchanged) and every one of the 11 objects reads as drawn (read as drawn: door-d1, roof-main, slab-new, slab-old, wall-a, wall-b, wall-c, wall-e, wall-f, wall-g, window-w1; unreadable: (none))
+  ok   tablet E2:no-stale-view-offered  after the edit the Camera brief card says "Not recorded", Restore camera in Model is off and the earlier view is no longer stored: an old view is never applied to the changed design
+  obs  tablet E2:model-view-after-edit  Camera brief card "Not recorded"; explanation on the page: none; stored designed views 0; facets listed 5
+  ok   tablet Z:no-browser-errors  no page errors and no console errors
+source restored: bytes identical; git diff -- src is empty
+desktop-1280x800: 26 failed; predicted-but-green none; unpredicted none
+tablet-834x1112: 26 failed; predicted-but-green none; unpredicted none
+R04 expect-red:facet-registry-off: PASS (expected red reproduced exactly); desktop-1280x800 60/86; tablet-834x1112 60/86
