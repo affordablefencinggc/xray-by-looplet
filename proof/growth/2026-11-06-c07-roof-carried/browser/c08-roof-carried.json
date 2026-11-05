@@ -1,0 +1,2420 @@
+{
+  "schema": "xray.c08-roof-carried.v1",
+  "baseUrl": "http://127.0.0.1:8127/",
+  "mode": "green",
+  "startedAt": "2026-11-05T19:00:18.564Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "5e519492b85765616afac5cfe9cd9164826da15d",
+    "subject": "feat(C-08): a roof goes with the walls it stands over: move, rotate, scale and copy carry the roofs of the selected walls; 12 tests, 10 of 10 deliberate breaks caught",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/c08-roof-carried",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "c08-roof-carried",
+          "checks": [
+            {
+              "name": "the rich design is loaded from the saved record: 5 walls, 3 openings, 4 polylines (one hidden, one locked), a spline, 2 block instances, 2 notes, 2 free dimensions, an issue, an alteration draft",
+              "ok": true,
+              "detail": {
+                "walls": 5,
+                "polylines": 4,
+                "issues": 1
+              }
+            },
+            {
+              "name": "a window drag round the building selects it and what is round it: 5 walls, 3 openings, the slab, 2 polylines, the spline, 2 block instances, 2 room tags, 4 dimensions, 2 free dimensions and 2 notes, and neither the hidden nor the locked polyline far away, and not the roof (the plan does not draw one)",
+              "ok": true,
+              "detail": "Selected: 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line"
+            },
+            {
+              "name": "move: the preview lists what would change and nothing has changed yet",
+              "ok": true,
+              "detail": {
+                "items": 18
+              }
+            },
+            {
+              "name": "move: the preview lists the roof among the objects that would change and says it goes with the walls",
+              "ok": true,
+              "detail": "Move 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line by 1000, 500 mm 18 items will change. Nothing has changed yet. e8d9fd5c Wall 1 a 0, 0 -> 1000, 500, b 9000, 0 -> 10000, 500 f464e37c Wall 2 a 9000, 0 -> 10000, 500, b"
+            },
+            {
+              "name": "move: every id is kept, in the same order",
+              "ok": true
+            },
+            {
+              "name": "move: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+              "ok": true,
+              "detail": {
+                "wall0": [
+                  [
+                    1000,
+                    500
+                  ],
+                  [
+                    10000,
+                    500
+                  ]
+                ],
+                "expected": [
+                  [
+                    1000,
+                    500
+                  ],
+                  [
+                    10000,
+                    500
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "move: the roof, which the window did not take, is where the arithmetic from its stored corners puts it, so it still sits on the walls, and nothing else of it changed",
+              "ok": true,
+              "detail": {
+                "roof": [
+                  [
+                    1000,
+                    500
+                  ],
+                  [
+                    10000,
+                    500
+                  ],
+                  [
+                    10000,
+                    6500
+                  ],
+                  [
+                    1000,
+                    6500
+                  ]
+                ],
+                "expected": [
+                  [
+                    1000,
+                    500
+                  ],
+                  [
+                    10000,
+                    500
+                  ],
+                  [
+                    10000,
+                    6500
+                  ],
+                  [
+                    1000,
+                    6500
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "move: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+              "ok": true
+            },
+            {
+              "name": "move: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+              "ok": true
+            },
+            {
+              "name": "move: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+              "ok": true,
+              "detail": null
+            },
+            {
+              "name": "rotate: the preview lists what would change and nothing has changed yet",
+              "ok": true,
+              "detail": {
+                "items": 18
+              }
+            },
+            {
+              "name": "rotate: the preview lists the roof among the objects that would change and says it goes with the walls",
+              "ok": true,
+              "detail": "Rotate 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line by 90 degrees about 4500, 3000 18 items will change. Nothing has changed yet. e8d9fd5c Wall 1 a 0, 0 -> 7500, -1500, b 9000, 0 -> 7500, 7500 f464e37c Wall 2 a 9000"
+            },
+            {
+              "name": "rotate: every id is kept, in the same order",
+              "ok": true
+            },
+            {
+              "name": "rotate: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+              "ok": true,
+              "detail": {
+                "wall0": [
+                  [
+                    7500,
+                    -1500
+                  ],
+                  [
+                    7500,
+                    7500
+                  ]
+                ],
+                "expected": [
+                  [
+                    7500,
+                    -1500.0000000000002
+                  ],
+                  [
+                    7500,
+                    7500
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "rotate: the roof, which the window did not take, is where the arithmetic from its stored corners puts it, so it still sits on the walls, and nothing else of it changed",
+              "ok": true,
+              "detail": {
+                "roof": [
+                  [
+                    7500,
+                    -1500
+                  ],
+                  [
+                    7500,
+                    7500
+                  ],
+                  [
+                    1500,
+                    7500
+                  ],
+                  [
+                    1500,
+                    -1500
+                  ]
+                ],
+                "expected": [
+                  [
+                    7500,
+                    -1500.0000000000002
+                  ],
+                  [
+                    7500,
+                    7500
+                  ],
+                  [
+                    1500,
+                    7500
+                  ],
+                  [
+                    1500,
+                    -1499.9999999999998
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "rotate: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+              "ok": true
+            },
+            {
+              "name": "rotate: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+              "ok": true
+            },
+            {
+              "name": "rotate: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+              "ok": true,
+              "detail": null
+            },
+            {
+              "name": "scale: the preview lists what would change and nothing has changed yet",
+              "ok": true,
+              "detail": {
+                "items": 21
+              }
+            },
+            {
+              "name": "scale: the preview lists the roof among the objects that would change and says it goes with the walls",
+              "ok": true,
+              "detail": "Scale 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line by 2 about 4500, 3000 21 items will change. Nothing has changed yet. e8d9fd5c Wall 1 a 0, 0 -> -4500, -3000, b 9000, 0 -> 13500, -3000 f464e37c Wall 2 a 9000, 0 -> 1"
+            },
+            {
+              "name": "scale: every id is kept, in the same order",
+              "ok": true
+            },
+            {
+              "name": "scale: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+              "ok": true,
+              "detail": {
+                "wall0": [
+                  [
+                    -4500,
+                    -3000
+                  ],
+                  [
+                    13500,
+                    -3000
+                  ]
+                ],
+                "expected": [
+                  [
+                    -4500,
+                    -3000
+                  ],
+                  [
+                    13500,
+                    -3000
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "scale: the roof, which the window did not take, is where the arithmetic from its stored corners puts it, so it still sits on the walls, and nothing else of it changed",
+              "ok": true,
+              "detail": {
+                "roof": [
+                  [
+                    -4500,
+                    -3000
+                  ],
+                  [
+                    13500,
+                    -3000
+                  ],
+                  [
+                    13500,
+                    9000
+                  ],
+                  [
+                    -4500,
+                    9000
+                  ]
+                ],
+                "expected": [
+                  [
+                    -4500,
+                    -3000
+                  ],
+                  [
+                    13500,
+                    -3000
+                  ],
+                  [
+                    13500,
+                    9000
+                  ],
+                  [
+                    -4500,
+                    9000
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "scale: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+              "ok": true
+            },
+            {
+              "name": "scale: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+              "ok": true
+            },
+            {
+              "name": "scale: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+              "ok": true,
+              "detail": null
+            },
+            {
+              "name": "the object on the locked layer, selected alone, cannot be moved: the preview refuses in words naming the layer and nothing changes",
+              "ok": true,
+              "detail": {
+                "lockedStatus": "Selected: 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line",
+                "refusal": "Move 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line by 100, 0 mm 19 items will change. Nothing has changed yet. e8d"
+              }
+            },
+            {
+              "name": "a row of one copy 12000 mm on: the originals are as they were, new walls and objects were added, and no copy carries an existing status",
+              "ok": true,
+              "detail": {
+                "walls": 10
+              }
+            },
+            {
+              "name": "the copy carries a copy of the roof: one roof added with a new id and the next free name, 12000 mm further on, and the original roof as it was",
+              "ok": true,
+              "detail": {
+                "roofs": [
+                  "Main roof",
+                  "Main roof 2"
+                ]
+              }
+            },
+            {
+              "name": "the issue, the saved alteration draft and the layer table are untouched by the copy",
+              "ok": true
+            },
+            {
+              "name": "one Undo takes the copy away and puts the whole saved design back byte for byte, apart from the revision counters",
+              "ok": true,
+              "detail": null
+            },
+            {
+              "name": "the Copy as select shows all its option texts at this window size: none is wider than the select's text area",
+              "ok": true,
+              "detail": {
+                "room": 150,
+                "options": [
+                  {
+                    "text": "A row of copies",
+                    "width": 75
+                  },
+                  {
+                    "text": "A rectangular array",
+                    "width": 94
+                  },
+                  {
+                    "text": "Round the point above",
+                    "width": 111
+                  },
+                  {
+                    "text": "To another level",
+                    "width": 79
+                  }
+                ]
+              }
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/c08-roof-carried",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "c08-roof-carried",
+          "checks": [
+            {
+              "name": "the rich design is loaded from the saved record: 5 walls, 3 openings, 4 polylines (one hidden, one locked), a spline, 2 block instances, 2 notes, 2 free dimensions, an issue, an alteration draft",
+              "ok": true,
+              "detail": {
+                "walls": 5,
+                "polylines": 4,
+                "issues": 1
+              }
+            },
+            {
+              "name": "a window drag round the building selects it and what is round it: 5 walls, 3 openings, the slab, 2 polylines, the spline, 2 block instances, 2 room tags, 4 dimensions, 2 free dimensions and 2 notes, and neither the hidden nor the locked polyline far away, and not the roof (the plan does not draw one)",
+              "ok": true,
+              "detail": "Selected: 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line"
+            },
+            {
+              "name": "move: the preview lists what would change and nothing has changed yet",
+              "ok": true,
+              "detail": {
+                "items": 18
+              }
+            },
+            {
+              "name": "move: the preview lists the roof among the objects that would change and says it goes with the walls",
+              "ok": true,
+              "detail": "Move 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line by 1000, 500 mm 18 items will change. Nothing has changed yet. 0a2a51ee Wall 1 a 0, 0 -> 1000, 500, b 9000, 0 -> 10000, 500 68ecfb69 Wall 2 a 9000, 0 -> 10000, 500, b"
+            },
+            {
+              "name": "move: every id is kept, in the same order",
+              "ok": true
+            },
+            {
+              "name": "move: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+              "ok": true,
+              "detail": {
+                "wall0": [
+                  [
+                    1000,
+                    500
+                  ],
+                  [
+                    10000,
+                    500
+                  ]
+                ],
+                "expected": [
+                  [
+                    1000,
+                    500
+                  ],
+                  [
+                    10000,
+                    500
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "move: the roof, which the window did not take, is where the arithmetic from its stored corners puts it, so it still sits on the walls, and nothing else of it changed",
+              "ok": true,
+              "detail": {
+                "roof": [
+                  [
+                    1000,
+                    500
+                  ],
+                  [
+                    10000,
+                    500
+                  ],
+                  [
+                    10000,
+                    6500
+                  ],
+                  [
+                    1000,
+                    6500
+                  ]
+                ],
+                "expected": [
+                  [
+                    1000,
+                    500
+                  ],
+                  [
+                    10000,
+                    500
+                  ],
+                  [
+                    10000,
+                    6500
+                  ],
+                  [
+                    1000,
+                    6500
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "move: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+              "ok": true
+            },
+            {
+              "name": "move: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+              "ok": true
+            },
+            {
+              "name": "move: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+              "ok": true,
+              "detail": null
+            },
+            {
+              "name": "rotate: the preview lists what would change and nothing has changed yet",
+              "ok": true,
+              "detail": {
+                "items": 18
+              }
+            },
+            {
+              "name": "rotate: the preview lists the roof among the objects that would change and says it goes with the walls",
+              "ok": true,
+              "detail": "Rotate 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line by 90 degrees about 4500, 3000 18 items will change. Nothing has changed yet. 0a2a51ee Wall 1 a 0, 0 -> 7500, -1500, b 9000, 0 -> 7500, 7500 68ecfb69 Wall 2 a 9000"
+            },
+            {
+              "name": "rotate: every id is kept, in the same order",
+              "ok": true
+            },
+            {
+              "name": "rotate: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+              "ok": true,
+              "detail": {
+                "wall0": [
+                  [
+                    7500,
+                    -1500
+                  ],
+                  [
+                    7500,
+                    7500
+                  ]
+                ],
+                "expected": [
+                  [
+                    7500,
+                    -1500.0000000000002
+                  ],
+                  [
+                    7500,
+                    7500
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "rotate: the roof, which the window did not take, is where the arithmetic from its stored corners puts it, so it still sits on the walls, and nothing else of it changed",
+              "ok": true,
+              "detail": {
+                "roof": [
+                  [
+                    7500,
+                    -1500
+                  ],
+                  [
+                    7500,
+                    7500
+                  ],
+                  [
+                    1500,
+                    7500
+                  ],
+                  [
+                    1500,
+                    -1500
+                  ]
+                ],
+                "expected": [
+                  [
+                    7500,
+                    -1500.0000000000002
+                  ],
+                  [
+                    7500,
+                    7500
+                  ],
+                  [
+                    1500,
+                    7500
+                  ],
+                  [
+                    1500,
+                    -1499.9999999999998
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "rotate: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+              "ok": true
+            },
+            {
+              "name": "rotate: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+              "ok": true
+            },
+            {
+              "name": "rotate: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+              "ok": true,
+              "detail": null
+            },
+            {
+              "name": "scale: the preview lists what would change and nothing has changed yet",
+              "ok": true,
+              "detail": {
+                "items": 21
+              }
+            },
+            {
+              "name": "scale: the preview lists the roof among the objects that would change and says it goes with the walls",
+              "ok": true,
+              "detail": "Scale 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line by 2 about 4500, 3000 21 items will change. Nothing has changed yet. 0a2a51ee Wall 1 a 0, 0 -> -4500, -3000, b 9000, 0 -> 13500, -3000 68ecfb69 Wall 2 a 9000, 0 -> 1"
+            },
+            {
+              "name": "scale: every id is kept, in the same order",
+              "ok": true
+            },
+            {
+              "name": "scale: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+              "ok": true,
+              "detail": {
+                "wall0": [
+                  [
+                    -4500,
+                    -3000
+                  ],
+                  [
+                    13500,
+                    -3000
+                  ]
+                ],
+                "expected": [
+                  [
+                    -4500,
+                    -3000
+                  ],
+                  [
+                    13500,
+                    -3000
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "scale: the roof, which the window did not take, is where the arithmetic from its stored corners puts it, so it still sits on the walls, and nothing else of it changed",
+              "ok": true,
+              "detail": {
+                "roof": [
+                  [
+                    -4500,
+                    -3000
+                  ],
+                  [
+                    13500,
+                    -3000
+                  ],
+                  [
+                    13500,
+                    9000
+                  ],
+                  [
+                    -4500,
+                    9000
+                  ]
+                ],
+                "expected": [
+                  [
+                    -4500,
+                    -3000
+                  ],
+                  [
+                    13500,
+                    -3000
+                  ],
+                  [
+                    13500,
+                    9000
+                  ],
+                  [
+                    -4500,
+                    9000
+                  ]
+                ]
+              }
+            },
+            {
+              "name": "scale: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+              "ok": true
+            },
+            {
+              "name": "scale: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+              "ok": true
+            },
+            {
+              "name": "scale: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+              "ok": true,
+              "detail": null
+            },
+            {
+              "name": "the object on the locked layer, selected alone, cannot be moved: the preview refuses in words naming the layer and nothing changes",
+              "ok": true,
+              "detail": {
+                "lockedStatus": "Selected: 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line",
+                "refusal": "Move 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line by 100, 0 mm 19 items will change. Nothing has changed yet. 0a2"
+              }
+            },
+            {
+              "name": "a row of one copy 12000 mm on: the originals are as they were, new walls and objects were added, and no copy carries an existing status",
+              "ok": true,
+              "detail": {
+                "walls": 10
+              }
+            },
+            {
+              "name": "the copy carries a copy of the roof: one roof added with a new id and the next free name, 12000 mm further on, and the original roof as it was",
+              "ok": true,
+              "detail": {
+                "roofs": [
+                  "Main roof",
+                  "Main roof 2"
+                ]
+              }
+            },
+            {
+              "name": "the issue, the saved alteration draft and the layer table are untouched by the copy",
+              "ok": true
+            },
+            {
+              "name": "one Undo takes the copy away and puts the whole saved design back byte for byte, apart from the revision counters",
+              "ok": true,
+              "detail": null
+            },
+            {
+              "name": "the Copy as select shows all its option texts at this window size: none is wider than the select's text area",
+              "ok": true,
+              "detail": {
+                "room": 120,
+                "options": [
+                  {
+                    "text": "A row of copies",
+                    "width": 75
+                  },
+                  {
+                    "text": "A rectangular array",
+                    "width": 94
+                  },
+                  {
+                    "text": "Round the point above",
+                    "width": 111
+                  },
+                  {
+                    "text": "To another level",
+                    "width": 79
+                  }
+                ]
+              }
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the rich design with a window drag round the building and its notes, curves and blocks: the selection count in the status bar",
+      "file": "runs/desktop-1280x800/01-window-selected.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 140393,
+      "sha256": "571cdfb743e212b8f3dc6ff1eb39e2956743bfd392085a25eeaed62ee289a12e"
+    },
+    {
+      "kind": "the Rotate preview for the window selection: the objects that would change, listed before anything changes",
+      "file": "runs/desktop-1280x800/02-rotate-preview.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 155562,
+      "sha256": "a76cf785d56125521b552010642a04091d0e216fff363992c5e25b4f12276432"
+    },
+    {
+      "kind": "the rich design turned 90 degrees about (4500, 3000): the building, curves, block instances and notes have turned together and the roof has turned with the walls and still sits on them; the far hidden and locked polylines have not",
+      "file": "runs/desktop-1280x800/03-rotated.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 126088,
+      "sha256": "a03138b49381d890940b2f0510120b20d171efbe1822f6e4d733a52419f8c6fb"
+    },
+    {
+      "kind": "the Copy as select of the Transform panel at this window size",
+      "file": "runs/desktop-1280x800/04-copy-as-select.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 1432,
+      "sha256": "fab665d6c68e076b9e44b38bc569660b09de5fb64fa9a1ce6ba93a7bc4608bf8"
+    },
+    {
+      "kind": "the rich design with a window drag round the building and its notes, curves and blocks: the selection count in the status bar",
+      "file": "runs/tablet-834x1112/01-window-selected.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 153294,
+      "sha256": "288d26b2c9cd66da93aa0a72b7763e8d1e612e359c3f9bcb559823cf7f9cdb06"
+    },
+    {
+      "kind": "the Rotate preview for the window selection: the objects that would change, listed before anything changes",
+      "file": "runs/tablet-834x1112/02-rotate-preview.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 158022,
+      "sha256": "3e36d63c752844b444e2749a2ea1e57a162947b3e35b3415a6ae6b8cb308a8b5"
+    },
+    {
+      "kind": "the rich design turned 90 degrees about (4500, 3000): the building, curves, block instances and notes have turned together and the roof has turned with the walls and still sits on them; the far hidden and locked polylines have not",
+      "file": "runs/tablet-834x1112/03-rotated.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 134886,
+      "sha256": "3b60499dd7b470f63aacfbd88a782485515ab26024a40b97d6801924568eaaf6"
+    },
+    {
+      "kind": "the Copy as select of the Transform panel at this window size",
+      "file": "runs/tablet-834x1112/04-copy-as-select.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 1404,
+      "sha256": "e9ba01c0ee681b0ed552ed12ef7ad5c38fd52ea8f0d8f019d03c7c90f959681f"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/c08-roof-carried",
+      "name": "the rich design is loaded from the saved record: 5 walls, 3 openings, 4 polylines (one hidden, one locked), a spline, 2 block instances, 2 notes, 2 free dimensions, an issue, an alteration draft",
+      "ok": true,
+      "detail": {
+        "walls": 5,
+        "polylines": 4,
+        "issues": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/c08-roof-carried",
+      "name": "a window drag round the building selects it and what is round it: 5 walls, 3 openings, the slab, 2 polylines, the spline, 2 block instances, 2 room tags, 4 dimensions, 2 free dimensions and 2 notes, and neither the hidden nor the locked polyline far away, and not the roof (the plan does not draw one)",
+      "ok": true,
+      "detail": "Selected: 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line"
+    },
+    {
+      "run": "desktop-1280x800/c08-roof-carried",
+      "name": "move: the preview lists what would change and nothing has changed yet",
+      "ok": true,
+      "detail": {
+        "items": 18
+      }
+    },
+    {
+      "run": "desktop-1280x800/c08-roof-carried",
+      "name": "move: the preview lists the roof among the objects that would change and says it goes with the walls",
+      "ok": true,
+      "detail": "Move 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line by 1000, 500 mm 18 items will change. Nothing has changed yet. e8d9fd5c Wall 1 a 0, 0 -> 1000, 500, b 9000, 0 -> 10000, 500 f464e37c Wall 2 a 9000, 0 -> 10000, 500, b"
+    },
+    {
+      "run": "desktop-1280x800/c08-roof-carried",
+      "name": "move: every id is kept, in the same order",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/c08-roof-carried",
+      "name": "move: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+      "ok": true,
+      "detail": {
+        "wall0": [
+          [
+            1000,
+            500
+          ],
+          [
+            10000,
+            500
+          ]
+        ],
+        "expected": [
+          [
+            1000,
+            500
+          ],
+          [
+            10000,
+            500
+          ]
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/c08-roof-carried",
+      "name": "move: the roof, which the window did not take, is where the arithmetic from its stored corners puts it, so it still sits on the walls, and nothing else of it changed",
+      "ok": true,
+      "detail": {
+        "roof": [
+          [
+            1000,
+            500
+          ],
+          [
+            10000,
+            500
+          ],
+          [
+            10000,
+            6500
+          ],
+          [
+            1000,
+            6500
+          ]
+        ],
+        "expected": [
+          [
+            1000,
+            500
+          ],
+          [
+            10000,
+            500
+          ],
+          [
+            10000,
+            6500
+          ],
+          [
+            1000,
+            6500
+          ]
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/c08-roof-carried",
+      "name": "move: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/c08-roof-carried",
+      "name": "move: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/c08-roof-carried",
+      "name": "move: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "desktop-1280x800/c08-roof-carried",
+      "name": "rotate: the preview lists what would change and nothing has changed yet",
+      "ok": true,
+      "detail": {
+        "items": 18
+      }
+    },
+    {
+      "run": "desktop-1280x800/c08-roof-carried",
+      "name": "rotate: the preview lists the roof among the objects that would change and says it goes with the walls",
+      "ok": true,
+      "detail": "Rotate 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line by 90 degrees about 4500, 3000 18 items will change. Nothing has changed yet. e8d9fd5c Wall 1 a 0, 0 -> 7500, -1500, b 9000, 0 -> 7500, 7500 f464e37c Wall 2 a 9000"
+    },
+    {
+      "run": "desktop-1280x800/c08-roof-carried",
+      "name": "rotate: every id is kept, in the same order",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/c08-roof-carried",
+      "name": "rotate: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+      "ok": true,
+      "detail": {
+        "wall0": [
+          [
+            7500,
+            -1500
+          ],
+          [
+            7500,
+            7500
+          ]
+        ],
+        "expected": [
+          [
+            7500,
+            -1500.0000000000002
+          ],
+          [
+            7500,
+            7500
+          ]
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/c08-roof-carried",
+      "name": "rotate: the roof, which the window did not take, is where the arithmetic from its stored corners puts it, so it still sits on the walls, and nothing else of it changed",
+      "ok": true,
+      "detail": {
+        "roof": [
+          [
+            7500,
+            -1500
+          ],
+          [
+            7500,
+            7500
+          ],
+          [
+            1500,
+            7500
+          ],
+          [
+            1500,
+            -1500
+          ]
+        ],
+        "expected": [
+          [
+            7500,
+            -1500.0000000000002
+          ],
+          [
+            7500,
+            7500
+          ],
+          [
+            1500,
+            7500
+          ],
+          [
+            1500,
+            -1499.9999999999998
+          ]
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/c08-roof-carried",
+      "name": "rotate: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/c08-roof-carried",
+      "name": "rotate: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/c08-roof-carried",
+      "name": "rotate: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "desktop-1280x800/c08-roof-carried",
+      "name": "scale: the preview lists what would change and nothing has changed yet",
+      "ok": true,
+      "detail": {
+        "items": 21
+      }
+    },
+    {
+      "run": "desktop-1280x800/c08-roof-carried",
+      "name": "scale: the preview lists the roof among the objects that would change and says it goes with the walls",
+      "ok": true,
+      "detail": "Scale 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line by 2 about 4500, 3000 21 items will change. Nothing has changed yet. e8d9fd5c Wall 1 a 0, 0 -> -4500, -3000, b 9000, 0 -> 13500, -3000 f464e37c Wall 2 a 9000, 0 -> 1"
+    },
+    {
+      "run": "desktop-1280x800/c08-roof-carried",
+      "name": "scale: every id is kept, in the same order",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/c08-roof-carried",
+      "name": "scale: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+      "ok": true,
+      "detail": {
+        "wall0": [
+          [
+            -4500,
+            -3000
+          ],
+          [
+            13500,
+            -3000
+          ]
+        ],
+        "expected": [
+          [
+            -4500,
+            -3000
+          ],
+          [
+            13500,
+            -3000
+          ]
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/c08-roof-carried",
+      "name": "scale: the roof, which the window did not take, is where the arithmetic from its stored corners puts it, so it still sits on the walls, and nothing else of it changed",
+      "ok": true,
+      "detail": {
+        "roof": [
+          [
+            -4500,
+            -3000
+          ],
+          [
+            13500,
+            -3000
+          ],
+          [
+            13500,
+            9000
+          ],
+          [
+            -4500,
+            9000
+          ]
+        ],
+        "expected": [
+          [
+            -4500,
+            -3000
+          ],
+          [
+            13500,
+            -3000
+          ],
+          [
+            13500,
+            9000
+          ],
+          [
+            -4500,
+            9000
+          ]
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/c08-roof-carried",
+      "name": "scale: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/c08-roof-carried",
+      "name": "scale: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/c08-roof-carried",
+      "name": "scale: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "desktop-1280x800/c08-roof-carried",
+      "name": "the object on the locked layer, selected alone, cannot be moved: the preview refuses in words naming the layer and nothing changes",
+      "ok": true,
+      "detail": {
+        "lockedStatus": "Selected: 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line",
+        "refusal": "Move 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line by 100, 0 mm 19 items will change. Nothing has changed yet. e8d"
+      }
+    },
+    {
+      "run": "desktop-1280x800/c08-roof-carried",
+      "name": "a row of one copy 12000 mm on: the originals are as they were, new walls and objects were added, and no copy carries an existing status",
+      "ok": true,
+      "detail": {
+        "walls": 10
+      }
+    },
+    {
+      "run": "desktop-1280x800/c08-roof-carried",
+      "name": "the copy carries a copy of the roof: one roof added with a new id and the next free name, 12000 mm further on, and the original roof as it was",
+      "ok": true,
+      "detail": {
+        "roofs": [
+          "Main roof",
+          "Main roof 2"
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800/c08-roof-carried",
+      "name": "the issue, the saved alteration draft and the layer table are untouched by the copy",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/c08-roof-carried",
+      "name": "one Undo takes the copy away and puts the whole saved design back byte for byte, apart from the revision counters",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "desktop-1280x800/c08-roof-carried",
+      "name": "the Copy as select shows all its option texts at this window size: none is wider than the select's text area",
+      "ok": true,
+      "detail": {
+        "room": 150,
+        "options": [
+          {
+            "text": "A row of copies",
+            "width": 75
+          },
+          {
+            "text": "A rectangular array",
+            "width": 94
+          },
+          {
+            "text": "Round the point above",
+            "width": 111
+          },
+          {
+            "text": "To another level",
+            "width": 79
+          }
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/c08-roof-carried",
+      "name": "the rich design is loaded from the saved record: 5 walls, 3 openings, 4 polylines (one hidden, one locked), a spline, 2 block instances, 2 notes, 2 free dimensions, an issue, an alteration draft",
+      "ok": true,
+      "detail": {
+        "walls": 5,
+        "polylines": 4,
+        "issues": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112/c08-roof-carried",
+      "name": "a window drag round the building selects it and what is round it: 5 walls, 3 openings, the slab, 2 polylines, the spline, 2 block instances, 2 room tags, 4 dimensions, 2 free dimensions and 2 notes, and neither the hidden nor the locked polyline far away, and not the roof (the plan does not draw one)",
+      "ok": true,
+      "detail": "Selected: 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line"
+    },
+    {
+      "run": "tablet-834x1112/c08-roof-carried",
+      "name": "move: the preview lists what would change and nothing has changed yet",
+      "ok": true,
+      "detail": {
+        "items": 18
+      }
+    },
+    {
+      "run": "tablet-834x1112/c08-roof-carried",
+      "name": "move: the preview lists the roof among the objects that would change and says it goes with the walls",
+      "ok": true,
+      "detail": "Move 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line by 1000, 500 mm 18 items will change. Nothing has changed yet. 0a2a51ee Wall 1 a 0, 0 -> 1000, 500, b 9000, 0 -> 10000, 500 68ecfb69 Wall 2 a 9000, 0 -> 10000, 500, b"
+    },
+    {
+      "run": "tablet-834x1112/c08-roof-carried",
+      "name": "move: every id is kept, in the same order",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/c08-roof-carried",
+      "name": "move: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+      "ok": true,
+      "detail": {
+        "wall0": [
+          [
+            1000,
+            500
+          ],
+          [
+            10000,
+            500
+          ]
+        ],
+        "expected": [
+          [
+            1000,
+            500
+          ],
+          [
+            10000,
+            500
+          ]
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/c08-roof-carried",
+      "name": "move: the roof, which the window did not take, is where the arithmetic from its stored corners puts it, so it still sits on the walls, and nothing else of it changed",
+      "ok": true,
+      "detail": {
+        "roof": [
+          [
+            1000,
+            500
+          ],
+          [
+            10000,
+            500
+          ],
+          [
+            10000,
+            6500
+          ],
+          [
+            1000,
+            6500
+          ]
+        ],
+        "expected": [
+          [
+            1000,
+            500
+          ],
+          [
+            10000,
+            500
+          ],
+          [
+            10000,
+            6500
+          ],
+          [
+            1000,
+            6500
+          ]
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/c08-roof-carried",
+      "name": "move: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/c08-roof-carried",
+      "name": "move: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/c08-roof-carried",
+      "name": "move: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "tablet-834x1112/c08-roof-carried",
+      "name": "rotate: the preview lists what would change and nothing has changed yet",
+      "ok": true,
+      "detail": {
+        "items": 18
+      }
+    },
+    {
+      "run": "tablet-834x1112/c08-roof-carried",
+      "name": "rotate: the preview lists the roof among the objects that would change and says it goes with the walls",
+      "ok": true,
+      "detail": "Rotate 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line by 90 degrees about 4500, 3000 18 items will change. Nothing has changed yet. 0a2a51ee Wall 1 a 0, 0 -> 7500, -1500, b 9000, 0 -> 7500, 7500 68ecfb69 Wall 2 a 9000"
+    },
+    {
+      "run": "tablet-834x1112/c08-roof-carried",
+      "name": "rotate: every id is kept, in the same order",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/c08-roof-carried",
+      "name": "rotate: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+      "ok": true,
+      "detail": {
+        "wall0": [
+          [
+            7500,
+            -1500
+          ],
+          [
+            7500,
+            7500
+          ]
+        ],
+        "expected": [
+          [
+            7500,
+            -1500.0000000000002
+          ],
+          [
+            7500,
+            7500
+          ]
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/c08-roof-carried",
+      "name": "rotate: the roof, which the window did not take, is where the arithmetic from its stored corners puts it, so it still sits on the walls, and nothing else of it changed",
+      "ok": true,
+      "detail": {
+        "roof": [
+          [
+            7500,
+            -1500
+          ],
+          [
+            7500,
+            7500
+          ],
+          [
+            1500,
+            7500
+          ],
+          [
+            1500,
+            -1500
+          ]
+        ],
+        "expected": [
+          [
+            7500,
+            -1500.0000000000002
+          ],
+          [
+            7500,
+            7500
+          ],
+          [
+            1500,
+            7500
+          ],
+          [
+            1500,
+            -1499.9999999999998
+          ]
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/c08-roof-carried",
+      "name": "rotate: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/c08-roof-carried",
+      "name": "rotate: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/c08-roof-carried",
+      "name": "rotate: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "tablet-834x1112/c08-roof-carried",
+      "name": "scale: the preview lists what would change and nothing has changed yet",
+      "ok": true,
+      "detail": {
+        "items": 21
+      }
+    },
+    {
+      "run": "tablet-834x1112/c08-roof-carried",
+      "name": "scale: the preview lists the roof among the objects that would change and says it goes with the walls",
+      "ok": true,
+      "detail": "Scale 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line by 2 about 4500, 3000 21 items will change. Nothing has changed yet. 0a2a51ee Wall 1 a 0, 0 -> -4500, -3000, b 9000, 0 -> 13500, -3000 68ecfb69 Wall 2 a 9000, 0 -> 1"
+    },
+    {
+      "run": "tablet-834x1112/c08-roof-carried",
+      "name": "scale: every id is kept, in the same order",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/c08-roof-carried",
+      "name": "scale: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+      "ok": true,
+      "detail": {
+        "wall0": [
+          [
+            -4500,
+            -3000
+          ],
+          [
+            13500,
+            -3000
+          ]
+        ],
+        "expected": [
+          [
+            -4500,
+            -3000
+          ],
+          [
+            13500,
+            -3000
+          ]
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/c08-roof-carried",
+      "name": "scale: the roof, which the window did not take, is where the arithmetic from its stored corners puts it, so it still sits on the walls, and nothing else of it changed",
+      "ok": true,
+      "detail": {
+        "roof": [
+          [
+            -4500,
+            -3000
+          ],
+          [
+            13500,
+            -3000
+          ],
+          [
+            13500,
+            9000
+          ],
+          [
+            -4500,
+            9000
+          ]
+        ],
+        "expected": [
+          [
+            -4500,
+            -3000
+          ],
+          [
+            13500,
+            -3000
+          ],
+          [
+            13500,
+            9000
+          ],
+          [
+            -4500,
+            9000
+          ]
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/c08-roof-carried",
+      "name": "scale: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/c08-roof-carried",
+      "name": "scale: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/c08-roof-carried",
+      "name": "scale: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "tablet-834x1112/c08-roof-carried",
+      "name": "the object on the locked layer, selected alone, cannot be moved: the preview refuses in words naming the layer and nothing changes",
+      "ok": true,
+      "detail": {
+        "lockedStatus": "Selected: 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line",
+        "refusal": "Move 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line by 100, 0 mm 19 items will change. Nothing has changed yet. 0a2"
+      }
+    },
+    {
+      "run": "tablet-834x1112/c08-roof-carried",
+      "name": "a row of one copy 12000 mm on: the originals are as they were, new walls and objects were added, and no copy carries an existing status",
+      "ok": true,
+      "detail": {
+        "walls": 10
+      }
+    },
+    {
+      "run": "tablet-834x1112/c08-roof-carried",
+      "name": "the copy carries a copy of the roof: one roof added with a new id and the next free name, 12000 mm further on, and the original roof as it was",
+      "ok": true,
+      "detail": {
+        "roofs": [
+          "Main roof",
+          "Main roof 2"
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112/c08-roof-carried",
+      "name": "the issue, the saved alteration draft and the layer table are untouched by the copy",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/c08-roof-carried",
+      "name": "one Undo takes the copy away and puts the whole saved design back byte for byte, apart from the revision counters",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "run": "tablet-834x1112/c08-roof-carried",
+      "name": "the Copy as select shows all its option texts at this window size: none is wider than the select's text area",
+      "ok": true,
+      "detail": {
+        "room": 120,
+        "options": [
+          {
+            "text": "A row of copies",
+            "width": 75
+          },
+          {
+            "text": "A rectangular array",
+            "width": 94
+          },
+          {
+            "text": "Round the point above",
+            "width": 111
+          },
+          {
+            "text": "To another level",
+            "width": 79
+          }
+        ]
+      }
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/c08-roof-carried",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "c08-roof-carried",
+      "checks": [
+        {
+          "name": "the rich design is loaded from the saved record: 5 walls, 3 openings, 4 polylines (one hidden, one locked), a spline, 2 block instances, 2 notes, 2 free dimensions, an issue, an alteration draft",
+          "ok": true,
+          "detail": {
+            "walls": 5,
+            "polylines": 4,
+            "issues": 1
+          }
+        },
+        {
+          "name": "a window drag round the building selects it and what is round it: 5 walls, 3 openings, the slab, 2 polylines, the spline, 2 block instances, 2 room tags, 4 dimensions, 2 free dimensions and 2 notes, and neither the hidden nor the locked polyline far away, and not the roof (the plan does not draw one)",
+          "ok": true,
+          "detail": "Selected: 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line"
+        },
+        {
+          "name": "move: the preview lists what would change and nothing has changed yet",
+          "ok": true,
+          "detail": {
+            "items": 18
+          }
+        },
+        {
+          "name": "move: the preview lists the roof among the objects that would change and says it goes with the walls",
+          "ok": true,
+          "detail": "Move 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line by 1000, 500 mm 18 items will change. Nothing has changed yet. e8d9fd5c Wall 1 a 0, 0 -> 1000, 500, b 9000, 0 -> 10000, 500 f464e37c Wall 2 a 9000, 0 -> 10000, 500, b"
+        },
+        {
+          "name": "move: every id is kept, in the same order",
+          "ok": true
+        },
+        {
+          "name": "move: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+          "ok": true,
+          "detail": {
+            "wall0": [
+              [
+                1000,
+                500
+              ],
+              [
+                10000,
+                500
+              ]
+            ],
+            "expected": [
+              [
+                1000,
+                500
+              ],
+              [
+                10000,
+                500
+              ]
+            ]
+          }
+        },
+        {
+          "name": "move: the roof, which the window did not take, is where the arithmetic from its stored corners puts it, so it still sits on the walls, and nothing else of it changed",
+          "ok": true,
+          "detail": {
+            "roof": [
+              [
+                1000,
+                500
+              ],
+              [
+                10000,
+                500
+              ],
+              [
+                10000,
+                6500
+              ],
+              [
+                1000,
+                6500
+              ]
+            ],
+            "expected": [
+              [
+                1000,
+                500
+              ],
+              [
+                10000,
+                500
+              ],
+              [
+                10000,
+                6500
+              ],
+              [
+                1000,
+                6500
+              ]
+            ]
+          }
+        },
+        {
+          "name": "move: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+          "ok": true
+        },
+        {
+          "name": "move: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+          "ok": true
+        },
+        {
+          "name": "move: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "rotate: the preview lists what would change and nothing has changed yet",
+          "ok": true,
+          "detail": {
+            "items": 18
+          }
+        },
+        {
+          "name": "rotate: the preview lists the roof among the objects that would change and says it goes with the walls",
+          "ok": true,
+          "detail": "Rotate 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line by 90 degrees about 4500, 3000 18 items will change. Nothing has changed yet. e8d9fd5c Wall 1 a 0, 0 -> 7500, -1500, b 9000, 0 -> 7500, 7500 f464e37c Wall 2 a 9000"
+        },
+        {
+          "name": "rotate: every id is kept, in the same order",
+          "ok": true
+        },
+        {
+          "name": "rotate: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+          "ok": true,
+          "detail": {
+            "wall0": [
+              [
+                7500,
+                -1500
+              ],
+              [
+                7500,
+                7500
+              ]
+            ],
+            "expected": [
+              [
+                7500,
+                -1500.0000000000002
+              ],
+              [
+                7500,
+                7500
+              ]
+            ]
+          }
+        },
+        {
+          "name": "rotate: the roof, which the window did not take, is where the arithmetic from its stored corners puts it, so it still sits on the walls, and nothing else of it changed",
+          "ok": true,
+          "detail": {
+            "roof": [
+              [
+                7500,
+                -1500
+              ],
+              [
+                7500,
+                7500
+              ],
+              [
+                1500,
+                7500
+              ],
+              [
+                1500,
+                -1500
+              ]
+            ],
+            "expected": [
+              [
+                7500,
+                -1500.0000000000002
+              ],
+              [
+                7500,
+                7500
+              ],
+              [
+                1500,
+                7500
+              ],
+              [
+                1500,
+                -1499.9999999999998
+              ]
+            ]
+          }
+        },
+        {
+          "name": "rotate: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+          "ok": true
+        },
+        {
+          "name": "rotate: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+          "ok": true
+        },
+        {
+          "name": "rotate: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "scale: the preview lists what would change and nothing has changed yet",
+          "ok": true,
+          "detail": {
+            "items": 21
+          }
+        },
+        {
+          "name": "scale: the preview lists the roof among the objects that would change and says it goes with the walls",
+          "ok": true,
+          "detail": "Scale 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line by 2 about 4500, 3000 21 items will change. Nothing has changed yet. e8d9fd5c Wall 1 a 0, 0 -> -4500, -3000, b 9000, 0 -> 13500, -3000 f464e37c Wall 2 a 9000, 0 -> 1"
+        },
+        {
+          "name": "scale: every id is kept, in the same order",
+          "ok": true
+        },
+        {
+          "name": "scale: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+          "ok": true,
+          "detail": {
+            "wall0": [
+              [
+                -4500,
+                -3000
+              ],
+              [
+                13500,
+                -3000
+              ]
+            ],
+            "expected": [
+              [
+                -4500,
+                -3000
+              ],
+              [
+                13500,
+                -3000
+              ]
+            ]
+          }
+        },
+        {
+          "name": "scale: the roof, which the window did not take, is where the arithmetic from its stored corners puts it, so it still sits on the walls, and nothing else of it changed",
+          "ok": true,
+          "detail": {
+            "roof": [
+              [
+                -4500,
+                -3000
+              ],
+              [
+                13500,
+                -3000
+              ],
+              [
+                13500,
+                9000
+              ],
+              [
+                -4500,
+                9000
+              ]
+            ],
+            "expected": [
+              [
+                -4500,
+                -3000
+              ],
+              [
+                13500,
+                -3000
+              ],
+              [
+                13500,
+                9000
+              ],
+              [
+                -4500,
+                9000
+              ]
+            ]
+          }
+        },
+        {
+          "name": "scale: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+          "ok": true
+        },
+        {
+          "name": "scale: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+          "ok": true
+        },
+        {
+          "name": "scale: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "the object on the locked layer, selected alone, cannot be moved: the preview refuses in words naming the layer and nothing changes",
+          "ok": true,
+          "detail": {
+            "lockedStatus": "Selected: 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line",
+            "refusal": "Move 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line by 100, 0 mm 19 items will change. Nothing has changed yet. e8d"
+          }
+        },
+        {
+          "name": "a row of one copy 12000 mm on: the originals are as they were, new walls and objects were added, and no copy carries an existing status",
+          "ok": true,
+          "detail": {
+            "walls": 10
+          }
+        },
+        {
+          "name": "the copy carries a copy of the roof: one roof added with a new id and the next free name, 12000 mm further on, and the original roof as it was",
+          "ok": true,
+          "detail": {
+            "roofs": [
+              "Main roof",
+              "Main roof 2"
+            ]
+          }
+        },
+        {
+          "name": "the issue, the saved alteration draft and the layer table are untouched by the copy",
+          "ok": true
+        },
+        {
+          "name": "one Undo takes the copy away and puts the whole saved design back byte for byte, apart from the revision counters",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "the Copy as select shows all its option texts at this window size: none is wider than the select's text area",
+          "ok": true,
+          "detail": {
+            "room": 150,
+            "options": [
+              {
+                "text": "A row of copies",
+                "width": 75
+              },
+              {
+                "text": "A rectangular array",
+                "width": 94
+              },
+              {
+                "text": "Round the point above",
+                "width": 111
+              },
+              {
+                "text": "To another level",
+                "width": 79
+              }
+            ]
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/c08-roof-carried",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "c08-roof-carried",
+      "checks": [
+        {
+          "name": "the rich design is loaded from the saved record: 5 walls, 3 openings, 4 polylines (one hidden, one locked), a spline, 2 block instances, 2 notes, 2 free dimensions, an issue, an alteration draft",
+          "ok": true,
+          "detail": {
+            "walls": 5,
+            "polylines": 4,
+            "issues": 1
+          }
+        },
+        {
+          "name": "a window drag round the building selects it and what is round it: 5 walls, 3 openings, the slab, 2 polylines, the spline, 2 block instances, 2 room tags, 4 dimensions, 2 free dimensions and 2 notes, and neither the hidden nor the locked polyline far away, and not the roof (the plan does not draw one)",
+          "ok": true,
+          "detail": "Selected: 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line"
+        },
+        {
+          "name": "move: the preview lists what would change and nothing has changed yet",
+          "ok": true,
+          "detail": {
+            "items": 18
+          }
+        },
+        {
+          "name": "move: the preview lists the roof among the objects that would change and says it goes with the walls",
+          "ok": true,
+          "detail": "Move 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line by 1000, 500 mm 18 items will change. Nothing has changed yet. 0a2a51ee Wall 1 a 0, 0 -> 1000, 500, b 9000, 0 -> 10000, 500 68ecfb69 Wall 2 a 9000, 0 -> 10000, 500, b"
+        },
+        {
+          "name": "move: every id is kept, in the same order",
+          "ok": true
+        },
+        {
+          "name": "move: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+          "ok": true,
+          "detail": {
+            "wall0": [
+              [
+                1000,
+                500
+              ],
+              [
+                10000,
+                500
+              ]
+            ],
+            "expected": [
+              [
+                1000,
+                500
+              ],
+              [
+                10000,
+                500
+              ]
+            ]
+          }
+        },
+        {
+          "name": "move: the roof, which the window did not take, is where the arithmetic from its stored corners puts it, so it still sits on the walls, and nothing else of it changed",
+          "ok": true,
+          "detail": {
+            "roof": [
+              [
+                1000,
+                500
+              ],
+              [
+                10000,
+                500
+              ],
+              [
+                10000,
+                6500
+              ],
+              [
+                1000,
+                6500
+              ]
+            ],
+            "expected": [
+              [
+                1000,
+                500
+              ],
+              [
+                10000,
+                500
+              ],
+              [
+                10000,
+                6500
+              ],
+              [
+                1000,
+                6500
+              ]
+            ]
+          }
+        },
+        {
+          "name": "move: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+          "ok": true
+        },
+        {
+          "name": "move: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+          "ok": true
+        },
+        {
+          "name": "move: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "rotate: the preview lists what would change and nothing has changed yet",
+          "ok": true,
+          "detail": {
+            "items": 18
+          }
+        },
+        {
+          "name": "rotate: the preview lists the roof among the objects that would change and says it goes with the walls",
+          "ok": true,
+          "detail": "Rotate 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line by 90 degrees about 4500, 3000 18 items will change. Nothing has changed yet. 0a2a51ee Wall 1 a 0, 0 -> 7500, -1500, b 9000, 0 -> 7500, 7500 68ecfb69 Wall 2 a 9000"
+        },
+        {
+          "name": "rotate: every id is kept, in the same order",
+          "ok": true
+        },
+        {
+          "name": "rotate: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+          "ok": true,
+          "detail": {
+            "wall0": [
+              [
+                7500,
+                -1500
+              ],
+              [
+                7500,
+                7500
+              ]
+            ],
+            "expected": [
+              [
+                7500,
+                -1500.0000000000002
+              ],
+              [
+                7500,
+                7500
+              ]
+            ]
+          }
+        },
+        {
+          "name": "rotate: the roof, which the window did not take, is where the arithmetic from its stored corners puts it, so it still sits on the walls, and nothing else of it changed",
+          "ok": true,
+          "detail": {
+            "roof": [
+              [
+                7500,
+                -1500
+              ],
+              [
+                7500,
+                7500
+              ],
+              [
+                1500,
+                7500
+              ],
+              [
+                1500,
+                -1500
+              ]
+            ],
+            "expected": [
+              [
+                7500,
+                -1500.0000000000002
+              ],
+              [
+                7500,
+                7500
+              ],
+              [
+                1500,
+                7500
+              ],
+              [
+                1500,
+                -1499.9999999999998
+              ]
+            ]
+          }
+        },
+        {
+          "name": "rotate: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+          "ok": true
+        },
+        {
+          "name": "rotate: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+          "ok": true
+        },
+        {
+          "name": "rotate: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "scale: the preview lists what would change and nothing has changed yet",
+          "ok": true,
+          "detail": {
+            "items": 21
+          }
+        },
+        {
+          "name": "scale: the preview lists the roof among the objects that would change and says it goes with the walls",
+          "ok": true,
+          "detail": "Scale 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line by 2 about 4500, 3000 21 items will change. Nothing has changed yet. 0a2a51ee Wall 1 a 0, 0 -> -4500, -3000, b 9000, 0 -> 13500, -3000 68ecfb69 Wall 2 a 9000, 0 -> 1"
+        },
+        {
+          "name": "scale: every id is kept, in the same order",
+          "ok": true
+        },
+        {
+          "name": "scale: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them",
+          "ok": true,
+          "detail": {
+            "wall0": [
+              [
+                -4500,
+                -3000
+              ],
+              [
+                13500,
+                -3000
+              ]
+            ],
+            "expected": [
+              [
+                -4500,
+                -3000
+              ],
+              [
+                13500,
+                -3000
+              ]
+            ]
+          }
+        },
+        {
+          "name": "scale: the roof, which the window did not take, is where the arithmetic from its stored corners puts it, so it still sits on the walls, and nothing else of it changed",
+          "ok": true,
+          "detail": {
+            "roof": [
+              [
+                -4500,
+                -3000
+              ],
+              [
+                13500,
+                -3000
+              ],
+              [
+                13500,
+                9000
+              ],
+              [
+                -4500,
+                9000
+              ]
+            ],
+            "expected": [
+              [
+                -4500,
+                -3000
+              ],
+              [
+                13500,
+                -3000
+              ],
+              [
+                13500,
+                9000
+              ],
+              [
+                -4500,
+                9000
+              ]
+            ]
+          }
+        },
+        {
+          "name": "scale: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record",
+          "ok": true
+        },
+        {
+          "name": "scale: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer",
+          "ok": true
+        },
+        {
+          "name": "scale: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "the object on the locked layer, selected alone, cannot be moved: the preview refuses in words naming the layer and nothing changes",
+          "ok": true,
+          "detail": {
+            "lockedStatus": "Selected: 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line",
+            "refusal": "Move 5 walls, 3 openings, 1 slab, 3 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes, 1 section line by 100, 0 mm 19 items will change. Nothing has changed yet. 0a2"
+          }
+        },
+        {
+          "name": "a row of one copy 12000 mm on: the originals are as they were, new walls and objects were added, and no copy carries an existing status",
+          "ok": true,
+          "detail": {
+            "walls": 10
+          }
+        },
+        {
+          "name": "the copy carries a copy of the roof: one roof added with a new id and the next free name, 12000 mm further on, and the original roof as it was",
+          "ok": true,
+          "detail": {
+            "roofs": [
+              "Main roof",
+              "Main roof 2"
+            ]
+          }
+        },
+        {
+          "name": "the issue, the saved alteration draft and the layer table are untouched by the copy",
+          "ok": true
+        },
+        {
+          "name": "one Undo takes the copy away and puts the whole saved design back byte for byte, apart from the revision counters",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "the Copy as select shows all its option texts at this window size: none is wider than the select's text area",
+          "ok": true,
+          "detail": {
+            "room": 120,
+            "options": [
+              {
+                "text": "A row of copies",
+                "width": 75
+              },
+              {
+                "text": "A rectangular array",
+                "width": 94
+              },
+              {
+                "text": "Round the point above",
+                "width": 111
+              },
+              {
+                "text": "To another level",
+                "width": 79
+              }
+            ]
+          }
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-11-05T19:02:16.031Z"
+}

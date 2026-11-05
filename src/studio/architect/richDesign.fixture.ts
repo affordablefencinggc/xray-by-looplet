@@ -72,3 +72,36 @@ export function richDesign(jobId = "rich-design"): ArchitectProject {
   p = revise(p, appendAlterationDraft(p, draft));
   return validateProject(p);
 }
+
+/**
+ * The roof rule (transformCarriedRoofs.ts): a roof goes with the walls it stands over. These variants of the rich design give each case its own design; ids are fixed names.
+ *  richDesignTwoBuildings    a second four-wall building 12000 mm east of the first, and the one roof widened to cover both
+ *  richDesignLonelyRoof      a second roof, 30000 mm east, with no wall under it
+ *  richDesignRoofOnLayer     the roof on a layer of its own that is then hidden or locked
+ */
+export const RICH_ROOF = {
+  secondWalls: ["00000000-0000-4000-8000-000000000f21", "00000000-0000-4000-8000-000000000f22", "00000000-0000-4000-8000-000000000f23", "00000000-0000-4000-8000-000000000f24"],
+  lonelyRoof: "00000000-0000-4000-8000-000000000f31",
+  roofLayer: "00000000-0000-4000-8000-000000000f41",
+};
+
+export function richDesignTwoBuildings(jobId = "rich-two-buildings"): ArchitectProject {
+  const p = richDesign(jobId);
+  p.walls.slice(0, 4).forEach((w, i) => p.walls.push({ ...structuredClone(w), id: RICH_ROOF.secondWalls[i]!, name: `Second ${i + 1}`, a: [w.a[0] + 12000, w.a[1]] as Point, b: [w.b[0] + 12000, w.b[1]] as Point }));
+  p.roofs[0].points = [[0, 0], [21000, 0], [21000, 6000], [0, 6000]];
+  return validateProject(p);
+}
+
+export function richDesignLonelyRoof(jobId = "rich-lonely-roof"): ArchitectProject {
+  const p = richDesign(jobId);
+  p.roofs.push({ ...structuredClone(p.roofs[0]), id: RICH_ROOF.lonelyRoof, name: "Lonely roof", points: [[30000, 0], [34000, 0], [34000, 3000], [30000, 3000]] });
+  return validateProject(p);
+}
+
+export function richDesignRoofOnLayer(kind: "hidden" | "locked", jobId = `rich-roof-${kind}`): ArchitectProject {
+  let p = richDesign(jobId);
+  p = revise(p, addLayer(p, "Roofs", () => RICH_ROOF.roofLayer).draft);
+  p = revise(p, moveToLayer(p, [p.roofs[0].id], RICH_ROOF.roofLayer));
+  p = revise(p, kind === "hidden" ? setLayerVisible(p, RICH_ROOF.roofLayer, false) : setLayerLocked(p, RICH_ROOF.roofLayer, true));
+  return validateProject(p);
+}
