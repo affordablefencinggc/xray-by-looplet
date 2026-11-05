@@ -1,0 +1,230 @@
+{
+  "schema": "xray.b12.two-window-modules/v1",
+  "mode": "expect-red:framing-defaults",
+  "baseUrl": "http://127.0.0.1:8123/",
+  "startedAt": "2026-11-04T22:41:01.531Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "harness": {
+    "file": "browser/b12-two-window-modules.mjs",
+    "sha256": "f90aaa78ee867b3f4d22d07d47176e4ed22bf4b97c9d44489c0a878229bbd1f7"
+  },
+  "variants": [
+    "cas"
+  ],
+  "modules": [
+    "framing-defaults"
+  ],
+  "runs": [],
+  "screenshots": [
+    {
+      "module": "framing-defaults",
+      "variant": "cas",
+      "label": "the old window's real edit is stored and the newer writer's content is still in the record",
+      "file": "runs-red-framing-defaults/desktop-1280x800/framing-defaults/04-merge-newer-kept.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 132619,
+      "sha256": "35a833cab3ffecb301b2c5b668898377c5674b3d73f41202bb9dd66b2b017240"
+    },
+    {
+      "module": "framing-defaults",
+      "variant": "cas",
+      "label": "after a reload the window shows both the newer writer's content and its own edit",
+      "file": "runs-red-framing-defaults/desktop-1280x800/framing-defaults/05-after-reload-both.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 164434,
+      "sha256": "42aeee23395d6159477dc50d3ef5fbafe20c7cd2ae1abce74ce8e8974091724b"
+    },
+    {
+      "module": "framing-defaults",
+      "variant": "cas",
+      "label": "the old window's real edit is stored and the newer writer's content is still in the record",
+      "file": "runs-red-framing-defaults/tablet-834x1112/framing-defaults/04-merge-newer-kept.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 167386,
+      "sha256": "1bbba3a9ed059eeaaf80a67c72d22e4d34ba78cb051e4425186b36c0919048d5"
+    },
+    {
+      "module": "framing-defaults",
+      "variant": "cas",
+      "label": "after a reload the window shows both the newer writer's content and its own edit",
+      "file": "runs-red-framing-defaults/tablet-834x1112/framing-defaults/05-after-reload-both.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 184177,
+      "sha256": "384f68087c18ee49c02de96fbef56ff3a7c1876a470e507552c89fdc5b364dee"
+    }
+  ],
+  "browserErrors": [],
+  "result": "EXPECTED-RED-CONFIRMED",
+  "source": {
+    "commit": "4e53382bd3c36b06054b7329244a041ed3f6ee95",
+    "subject": "Merge remote-tracking branch 'origin/codex/automatic-live-plan-trace-20261017' into feature/proof-b12-1104",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "break": {
+    "module": "framing-defaults",
+    "file": "src/studio/framingDefaultsStore.ts",
+    "find": "return publish(projectId, { ...refresh(projectId), [key]: value } as FramingDefaults);",
+    "replace": "return publish(projectId, { ...read(projectId), [key]: value } as FramingDefaults); /* B12-RED: this window's copy is used, not the stored one */",
+    "originalSha256": "0ce2dca69a8ba027d606a6d88947b892c1f9c9fed37534c383c7e1e8f759d883",
+    "diffWhileBroken": "src/studio/framingDefaultsStore.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+    "servedWithBreak": true
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "checks": [
+    {
+      "module": "framing-defaults",
+      "variant": "cas",
+      "viewport": "desktop-1280x800",
+      "name": "cas-first-edit-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "framing-defaults",
+      "variant": "cas",
+      "viewport": "desktop-1280x800",
+      "name": "cas-storage-events-muted-in-old-window",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "framing-defaults",
+      "variant": "cas",
+      "viewport": "desktop-1280x800",
+      "name": "merge-edit-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "framing-defaults",
+      "variant": "cas",
+      "viewport": "desktop-1280x800",
+      "name": "merge-newer-kept",
+      "ok": false,
+      "detail": "the newer writer's content is gone from the stored record"
+    },
+    {
+      "module": "framing-defaults",
+      "variant": "cas",
+      "viewport": "desktop-1280x800",
+      "name": "merge-repeat-keeps-newer",
+      "ok": false,
+      "detail": "second edit made"
+    },
+    {
+      "module": "framing-defaults",
+      "variant": "cas",
+      "viewport": "desktop-1280x800",
+      "name": "merge-reload-shows-both",
+      "ok": false,
+      "detail": "returned false"
+    },
+    {
+      "module": "framing-defaults",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-first-edit-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "framing-defaults",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-storage-events-muted-in-old-window",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "framing-defaults",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "merge-edit-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "framing-defaults",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "merge-newer-kept",
+      "ok": false,
+      "detail": "the newer writer's content is gone from the stored record"
+    },
+    {
+      "module": "framing-defaults",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "merge-repeat-keeps-newer",
+      "ok": false,
+      "detail": "second edit made"
+    },
+    {
+      "module": "framing-defaults",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "merge-reload-shows-both",
+      "ok": false,
+      "detail": "returned false"
+    }
+  ],
+  "redSummary": {
+    "failedNames": [
+      "merge-newer-kept",
+      "merge-reload-shows-both",
+      "merge-repeat-keeps-newer"
+    ],
+    "unexpected": [],
+    "desktop-1280x800": [
+      "merge-newer-kept",
+      "merge-reload-shows-both",
+      "merge-repeat-keeps-newer"
+    ],
+    "tablet-834x1112": [
+      "merge-newer-kept",
+      "merge-reload-shows-both",
+      "merge-repeat-keeps-newer"
+    ]
+  },
+  "restore": {
+    "file": "src/studio/framingDefaultsStore.ts",
+    "sha256Equal": true,
+    "diffStatAfter": "",
+    "servedRestored": true
+  },
+  "sourceAfter": {
+    "commit": "4e53382bd3c36b06054b7329244a041ed3f6ee95",
+    "subject": "Merge remote-tracking branch 'origin/codex/automatic-live-plan-trace-20261017' into feature/proof-b12-1104",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "checkTotals": {
+    "desktop-1280x800": {
+      "total": 6,
+      "passed": 3
+    },
+    "tablet-834x1112": {
+      "total": 6,
+      "passed": 3
+    }
+  },
+  "finishedAt": "2026-11-04T22:41:48.305Z"
+}

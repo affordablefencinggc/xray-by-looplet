@@ -1,0 +1,512 @@
+{
+  "ezdxf": "1.4.4",
+  "file": "architect-design-i01.dxf",
+  "perLayer": {
+    "General": {
+      "LWPOLYLINE": 15,
+      "TEXT": 20,
+      "LINE": 186,
+      "ARC": 2,
+      "CIRCLE": 4
+    },
+    "Existing": {
+      "TEXT": 1,
+      "LWPOLYLINE": 1
+    },
+    "Proposed": {
+      "TEXT": 1,
+      "INSERT": 2
+    },
+    "Drafting": {
+      "LINE": 2,
+      "CIRCLE": 1,
+      "ARC": 1,
+      "SPLINE": 1
+    }
+  },
+  "checks": [
+    {
+      "id": "audit",
+      "name": "ezdxf opens the file and its audit finds no error",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "id": "version",
+      "name": "the file is DXF AC1027",
+      "ok": true,
+      "detail": "AC1027"
+    },
+    {
+      "id": "units",
+      "name": "units are declared as millimetres ($INSUNITS 4, ezdxf reads MM)",
+      "ok": true,
+      "detail": [
+        4,
+        4
+      ]
+    },
+    {
+      "id": "layer-table",
+      "name": "the layer table names exactly the design's layers (General, Drafting, Existing, Proposed) and no LEVEL_ layer",
+      "ok": true,
+      "detail": [
+        "Drafting",
+        "Existing",
+        "General",
+        "Proposed"
+      ]
+    },
+    {
+      "id": "state-General",
+      "name": "layer General is neither frozen nor locked",
+      "ok": true,
+      "detail": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "state-Drafting",
+      "name": "layer Drafting is neither frozen nor locked",
+      "ok": true,
+      "detail": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "state-Existing",
+      "name": "layer Existing is frozen (hidden in the design) and not locked",
+      "ok": false,
+      "detail": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "state-Proposed",
+      "name": "layer Proposed is locked and not frozen",
+      "ok": true,
+      "detail": [
+        true,
+        false
+      ]
+    },
+    {
+      "id": "switched-on",
+      "name": "every layer is switched on (the design's hidden layer is frozen, not switched off)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "id": "entity-layers",
+      "name": "every entity is on a layer of the table (ezdxf resolves each entity's layer through it)",
+      "ok": true,
+      "detail": [
+        "Drafting",
+        "Existing",
+        "General",
+        "Proposed"
+      ]
+    },
+    {
+      "id": "count-Drafting",
+      "name": "layer Drafting holds exactly 1 ARC, 1 CIRCLE, 2 LINE, 1 SPLINE (the design's own objects on it)",
+      "ok": true,
+      "detail": {
+        "LINE": 2,
+        "CIRCLE": 1,
+        "ARC": 1,
+        "SPLINE": 1
+      }
+    },
+    {
+      "id": "count-Existing",
+      "name": "layer Existing holds exactly 1 LWPOLYLINE, 1 TEXT (the design's own objects on it)",
+      "ok": true,
+      "detail": {
+        "TEXT": 1,
+        "LWPOLYLINE": 1
+      }
+    },
+    {
+      "id": "count-Proposed",
+      "name": "layer Proposed holds exactly 2 INSERT, 1 TEXT (the design's own objects on it)",
+      "ok": true,
+      "detail": {
+        "TEXT": 1,
+        "INSERT": 2
+      }
+    },
+    {
+      "id": "count-General",
+      "name": "layer General holds what the untouched demonstration holds, by type (the objects moved off it are on their own layers)",
+      "ok": true,
+      "detail": {
+        "LWPOLYLINE": 15,
+        "TEXT": 20,
+        "LINE": 186,
+        "ARC": 2,
+        "CIRCLE": 4
+      }
+    },
+    {
+      "id": "count-total",
+      "name": "the whole file holds General's entities plus the author layers' entities and nothing else",
+      "ok": true,
+      "detail": {
+        "General": 227,
+        "Existing": 2,
+        "Proposed": 3,
+        "Drafting": 5
+      }
+    },
+    {
+      "id": "polyline-one",
+      "name": "the polyline is one LWPOLYLINE on Existing, the hidden layer (hiding is a view: it is still in the file)",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "id": "polyline-vertices",
+      "name": "its 4 vertices are the design's, to the digit, in millimetres: [[500.5, 1100.25], [3500, 1100.25], [3500, 400.5], [500.5, 400.5]]",
+      "ok": true,
+      "detail": [
+        [
+          500.5,
+          1100.25
+        ],
+        [
+          3500.0,
+          1100.25
+        ],
+        [
+          3500.0,
+          400.5
+        ],
+        [
+          500.5,
+          400.5
+        ]
+      ]
+    },
+    {
+      "id": "polyline-closed",
+      "name": "ezdxf reads it as closed",
+      "ok": true,
+      "detail": true
+    },
+    {
+      "id": "spline-one",
+      "name": "the spline is one SPLINE on Drafting",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "id": "spline-points",
+      "name": "degree 3 and 6 control points exactly as the design has them",
+      "ok": true,
+      "detail": [
+        [
+          12000.0,
+          -2500.0
+        ],
+        [
+          13000.0,
+          -1700.0
+        ],
+        [
+          14300.0,
+          -2900.0
+        ],
+        [
+          15700.0,
+          -1800.0
+        ],
+        [
+          17100.0,
+          -2800.0
+        ],
+        [
+          18500.0,
+          -2000.0
+        ]
+      ]
+    },
+    {
+      "id": "spline-knots",
+      "name": "the clamped uniform knots 0 0 0 0 1 2 3 3 3 3",
+      "ok": true,
+      "detail": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        2.0,
+        3.0,
+        3.0,
+        3.0,
+        3.0
+      ]
+    },
+    {
+      "id": "spline-tolerance",
+      "name": "the tolerance 0.25 mm is the fit tolerance",
+      "ok": true,
+      "detail": 0.25
+    },
+    {
+      "id": "circle-one",
+      "name": "the circle is one CIRCLE on Drafting",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "id": "circle-geometry",
+      "name": "its centre and radius are the design's (mm)",
+      "ok": true,
+      "detail": [
+        6000.0,
+        900.0,
+        500.0
+      ]
+    },
+    {
+      "id": "lines",
+      "name": "the 2 lines are the design's, both ends of each, in millimetres",
+      "ok": true,
+      "detail": [
+        [
+          [
+            3900.0,
+            1500.0
+          ],
+          [
+            4900.0,
+            1500.0
+          ]
+        ],
+        [
+          [
+            5200.0,
+            900.0
+          ],
+          [
+            5200.0,
+            1200.0
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "arc-one",
+      "name": "the arc is one ARC on Drafting",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "id": "arc-centre-radius",
+      "name": "the arc's centre and radius are the design's",
+      "ok": true,
+      "detail": [
+        4900.0,
+        1200.0,
+        300.0
+      ]
+    },
+    {
+      "id": "arc-ends",
+      "name": "the arc's two ends, as ezdxf computes them from its angles, are the design's two ends",
+      "ok": true,
+      "detail": [
+        [
+          4900.0,
+          1500.0
+        ],
+        [
+          5200.0,
+          1200.0
+        ]
+      ]
+    },
+    {
+      "id": "arc-bulge",
+      "name": "the arc bulges the way the design's does (its middle, counter-clockwise from the DXF start angle, is the design's middle)",
+      "ok": true,
+      "detail": [
+        5112.132034355965,
+        1412.1320343559642
+      ]
+    },
+    {
+      "id": "arc-meets-lines",
+      "name": "each end of the arc is the end of one of the two lines (the fillet is closed: nothing is open at a corner)",
+      "ok": true,
+      "detail": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "text-one-0",
+      "name": "the text \"EXISTING WALL\" is one TEXT on Existing",
+      "ok": true,
+      "detail": [
+        "EXISTING WALL"
+      ]
+    },
+    {
+      "id": "text-place-0",
+      "name": "\"EXISTING WALL\" is at the design's point and as high as paper height times the sheet scale makes it",
+      "ok": true,
+      "detail": [
+        1500.0,
+        1800.0,
+        200.0,
+        200
+      ]
+    },
+    {
+      "id": "text-one-1",
+      "name": "the text \"NEW STORE\" is one TEXT on Proposed",
+      "ok": true,
+      "detail": [
+        "NEW STORE"
+      ]
+    },
+    {
+      "id": "text-place-1",
+      "name": "\"NEW STORE\" is at the design's point and as high as paper height times the sheet scale makes it",
+      "ok": true,
+      "detail": [
+        7600.0,
+        1800.0,
+        200.0,
+        200
+      ]
+    },
+    {
+      "id": "block-defined",
+      "name": "the BLOCKS section holds the block Tick",
+      "ok": true,
+      "detail": [
+        "*Model_Space",
+        "*Paper_Space",
+        "Tick"
+      ]
+    },
+    {
+      "id": "block-shapes",
+      "name": "the block is 2 lines, 1 circle and the attribute definition [{\"tag\": \"NO\", \"default\": \"1\"}]",
+      "ok": true,
+      "detail": [
+        {
+          "LINE": 2,
+          "CIRCLE": 1,
+          "ATTDEF": 1
+        },
+        [
+          [
+            "NO",
+            "1"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "insert-one-0",
+      "name": "the INSERT of Tick number 1 (scale 1) is one INSERT on Proposed at the design's point",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "id": "insert-attrib-0",
+      "name": "the INSERT of Tick number 1 (scale 1) carries the attribute values {\"NO\": \"A-7\"} and its scale is 1 in x, y and z",
+      "ok": true,
+      "detail": [
+        {
+          "NO": "A-7"
+        },
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "id": "insert-placed-0",
+      "name": "the INSERT of Tick number 1 (scale 1) puts the block's shapes where the design puts them (ezdxf places them: turn and scale applied)",
+      "ok": true,
+      "detail": [
+        [
+          [
+            7600.0,
+            400.5
+          ],
+          [
+            7600.0,
+            1100.25
+          ]
+        ],
+        [
+          [
+            7600.0,
+            1100.25
+          ],
+          [
+            8600.0,
+            1100.25
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "insert-one-1",
+      "name": "the INSERT of Tick number 2 (scale 2) is one INSERT on Proposed at the design's point",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "id": "insert-attrib-1",
+      "name": "the INSERT of Tick number 2 (scale 2) carries the attribute values {\"NO\": \"B-2\"} and its scale is 2 in x, y and z",
+      "ok": true,
+      "detail": [
+        {
+          "NO": "B-2"
+        },
+        2.0,
+        2.0,
+        2.0
+      ]
+    },
+    {
+      "id": "insert-placed-1",
+      "name": "the INSERT of Tick number 2 (scale 2) puts the block's shapes where the design puts them (ezdxf places them: turn and scale applied)",
+      "ok": true,
+      "detail": [
+        [
+          [
+            10401.0,
+            3000.0000000000005
+          ],
+          [
+            11800.5,
+            3000.0
+          ]
+        ],
+        [
+          [
+            11800.5,
+            1000.0
+          ],
+          [
+            11800.5,
+            3000.0
+          ]
+        ]
+      ]
+    }
+  ],
+  "result": "FAIL"
+}

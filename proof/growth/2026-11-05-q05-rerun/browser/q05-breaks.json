@@ -1,0 +1,180 @@
+{
+  "tip": "7e1d0872b5608dec983aefa808e81f39d9bfe990",
+  "results": [
+    {
+      "name": "missing-never",
+      "unit": {
+        "break": "missing-never",
+        "what": "the missing-property rule never finds anything missing",
+        "unitRed": true,
+        "said": "a design missing one required property fails the selected rule set with that exact finding",
+        "restored": true
+      },
+      "browserValid": true,
+      "browserSaid": "RED AS EXPECTED missing-never: desktop-1280x800: 47 failed, 47 expected, missing 0, unexpected 0; tablet-834x1112: 47 failed, 47 expected, missing 0, unexpected 0; restored true",
+      "sourceRestored": true
+    },
+    {
+      "name": "blank-string-present",
+      "unit": {
+        "break": "blank-string-present",
+        "what": "an empty or blank string counts as present",
+        "unitRed": true,
+        "said": "a design missing one required property fails the selected rule set with that exact finding",
+        "restored": true
+      },
+      "browserValid": true,
+      "browserSaid": "RED AS EXPECTED blank-string-present: desktop-1280x800: 31 failed, 31 expected, missing 0, unexpected 0; tablet-834x1112: 31 failed, 31 expected, missing 0, unexpected 0; restored true",
+      "sourceRestored": true
+    },
+    {
+      "name": "null-present",
+      "unit": {
+        "break": "null-present",
+        "what": "a null (a rate or density never entered) counts as present",
+        "unitRed": true,
+        "said": "each finding names its element: the cost estimate lists every solid wall layer without a rate, and not the cavity",
+        "restored": true
+      },
+      "browserValid": true,
+      "browserSaid": "RED AS EXPECTED null-present: desktop-1280x800: 16 failed, 16 expected, missing 0, unexpected 0; tablet-834x1112: 16 failed, 16 expected, missing 0, unexpected 0; restored true",
+      "sourceRestored": true
+    },
+    {
+      "name": "undefined-present",
+      "unit": {
+        "break": "undefined-present",
+        "what": "an absent value (no existing/new status recorded) counts as present",
+        "unitRed": true,
+        "said": "each finding names its element: the cost estimate lists every solid wall layer without a rate, and not the cavity",
+        "restored": true
+      },
+      "browserValid": true,
+      "browserSaid": "RED AS EXPECTED undefined-present: desktop-1280x800: 11 failed, 11 expected, missing 0, unexpected 0; tablet-834x1112: 11 failed, 11 expected, missing 0, unexpected 0; restored true",
+      "sourceRestored": true
+    },
+    {
+      "name": "first-finding-only",
+      "unit": {
+        "break": "first-finding-only",
+        "what": "only the first object missing a property is reported, the rest are dropped",
+        "unitRed": true,
+        "said": "each finding names its element: the cost estimate lists every solid wall layer without a rate, and not the cavity",
+        "restored": true
+      },
+      "browserValid": true,
+      "browserSaid": "RED AS EXPECTED first-finding-only: desktop-1280x800: 30 failed, 30 expected, missing 0, unexpected 0; tablet-834x1112: 30 failed, 30 expected, missing 0, unexpected 0; restored true",
+      "sourceRestored": true
+    },
+    {
+      "name": "void-layers-checked",
+      "unit": {
+        "break": "void-layers-checked",
+        "what": "cavity layers are required to carry rates and densities too",
+        "unitRed": true,
+        "said": "each finding names its element: the cost estimate lists every solid wall layer without a rate, and not the cavity",
+        "restored": true
+      },
+      "browserValid": true,
+      "browserSaid": "RED AS EXPECTED void-layers-checked: desktop-1280x800: 42 failed, 42 expected, missing 0, unexpected 0; tablet-834x1112: 42 failed, 42 expected, missing 0, unexpected 0; restored true",
+      "sourceRestored": true
+    },
+    {
+      "name": "eval-ignores-rule-set",
+      "unit": {
+        "break": "eval-ignores-rule-set",
+        "what": "evaluate() always applies the first rule set, whichever is selected",
+        "unitRed": true,
+        "said": "each finding names its element: the cost estimate lists every solid wall layer without a rate, and not the cavity",
+        "restored": true
+      },
+      "browserValid": true,
+      "browserSaid": "RED AS EXPECTED eval-ignores-rule-set: desktop-1280x800: 52 failed, 52 expected, missing 0, unexpected 0; tablet-834x1112: 52 failed, 52 expected, missing 0, unexpected 0; restored true",
+      "sourceRestored": true
+    },
+    {
+      "name": "choose-first",
+      "unit": {
+        "break": "choose-first",
+        "what": "choosing any rule set selects the first one",
+        "unitRed": false,
+        "said": "",
+        "restored": true
+      },
+      "browserValid": true,
+      "browserSaid": "RED AS EXPECTED choose-first: desktop-1280x800: 62 failed, 62 expected, missing 0, unexpected 0; tablet-834x1112: 62 failed, 62 expected, missing 0, unexpected 0; restored true",
+      "sourceRestored": true
+    },
+    {
+      "name": "selection-read-null",
+      "unit": {
+        "break": "selection-read-null",
+        "what": "the stored selection is never read back",
+        "unitRed": true,
+        "said": "the selected rule set is kept per project and anything unreadable reads as no selection",
+        "restored": true
+      },
+      "browserValid": true,
+      "browserSaid": "RED AS EXPECTED selection-read-null: desktop-1280x800: 6 failed, 6 expected, missing 0, unexpected 0; tablet-834x1112: 6 failed, 6 expected, missing 0, unexpected 0; restored true",
+      "sourceRestored": true
+    },
+    {
+      "name": "selection-write-noop",
+      "unit": {
+        "break": "selection-write-noop",
+        "what": "the chosen rule set is never stored",
+        "unitRed": true,
+        "said": "the selected rule set is kept per project and anything unreadable reads as no selection",
+        "restored": true
+      },
+      "browserValid": true,
+      "browserSaid": "RED AS EXPECTED selection-write-noop: desktop-1280x800: 10 failed, 10 expected, missing 0, unexpected 0; tablet-834x1112: 10 failed, 10 expected, missing 0, unexpected 0; restored true",
+      "sourceRestored": true
+    },
+    {
+      "name": "selection-stored-wrong",
+      "unit": {
+        "break": "selection-stored-wrong",
+        "what": "the first rule set is stored whichever was chosen",
+        "unitRed": false,
+        "said": "",
+        "restored": true
+      },
+      "browserValid": true,
+      "browserSaid": "RED AS EXPECTED selection-stored-wrong: desktop-1280x800: 9 failed, 9 expected, missing 0, unexpected 0; tablet-834x1112: 9 failed, 9 expected, missing 0, unexpected 0; restored true",
+      "sourceRestored": true
+    },
+    {
+      "name": "panel-says-pass",
+      "unit": {
+        "break": "panel-says-pass",
+        "what": "the panel reports a pass although findings exist (the list is still rendered)",
+        "unitRed": false,
+        "said": "",
+        "restored": true
+      },
+      "browserValid": true,
+      "browserSaid": "RED AS EXPECTED panel-says-pass: desktop-1280x800: 24 failed, 24 expected, missing 0, unexpected 0; tablet-834x1112: 24 failed, 24 expected, missing 0, unexpected 0; restored true",
+      "sourceRestored": true
+    },
+    {
+      "name": "panel-hides-findings",
+      "unit": {
+        "break": "panel-hides-findings",
+        "what": "the panel reports the count but does not list the findings",
+        "unitRed": false,
+        "said": "",
+        "restored": true
+      },
+      "browserValid": true,
+      "browserSaid": "RED AS EXPECTED panel-hides-findings: desktop-1280x800: 25 failed, 25 expected, missing 0, unexpected 0; tablet-834x1112: 25 failed, 25 expected, missing 0, unexpected 0; restored true",
+      "sourceRestored": true
+    }
+  ],
+  "summary": {
+    "breaks": 13,
+    "browserRedAsExpected": 13,
+    "unitRed": 9,
+    "restored": true
+  }
+}

@@ -1,29 +1,29 @@
 2026-10-22-d12-cross-sheet-references H0 typecheck and build
-captured: 2026-10-24T10:45:57.608Z
-source.commit: 8dbf468a68d473bb3cf250935e7cf8db3847f5fe
-source.subject: proof(q-07): pin the re-proof to its code and proof commits
+captured: 2026-11-04T09:34:35.978Z
+source.commit: 9a33dc44351e4a4f2ca8b1cae3b095bb3cc0b302
+source.subject: proof(pricing-rows): D-12 recorded as verified, pointing at its end-to-end journey (copied into its package as e2e.mjs; the two PDF-reader harnesses stay in the d12-end-to-end folder) # checkpoint: d12-h0
 source.changes: (clean)
 $ npm run typecheck
-started: 2026-10-24T10:44:53.431Z
-finished: 2026-10-24T10:45:27.837Z
+started: 2026-11-04T09:30:52.607Z
+finished: 2026-11-04T09:31:47.109Z
 exit: 0
 
 
 
 $ vite build (no db:migrate)
-started: 2026-10-24T10:45:27.837Z
-finished: 2026-10-24T10:45:34.182Z
+started: 2026-11-04T09:31:47.109Z
+finished: 2026-11-04T09:32:01.311Z
 exit: 0
 
-[90m[[90mnitro[90m][39m [32m✔[39m You can deploy this build using [36mnpx nitro deploy --prebuilt[39m
-[build-resources] Local Windows build: below-normal priority; Rayon workers=6.
-(node:74320) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
-(Use `node --trace-deprecation ...` to show where the warning was created)
-[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0m../xray-engine/node_modules/three/examples/jsm/loaders/GLTFLoader.js is dynamically imported by src/studio/SiteImport.tsx but also statically imported by src/studio/FirstPersonArm.ts, dynamic import will not move module into another chunk.
-[39m
-[33m[plugin builtin:vite-reporter] 
-(!) Some chunks are larger than 500 kB after minification. Consider:
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/studio/assistant/workPacketStore.ts is dynamically imported by src/studio/assistant/rejectionJournal.ts but also statically imported by src/studio/assistant/WorkPacketPanel.tsx, src/studio/assistant/appTools.ts, src/studio/assistant/useAssistantChat.ts, src/studio/assistant/workPacketRuntime.ts, dynamic import will not move module into another chunk.
+
+[33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 2.5s of this 3.1s build (81%).
+The slowest hooks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+  - @tailwindcss/vite:generate:build transform (58%, 1.8s, 88 calls)
+Additional hook time came from the hooks below and from hooks under 1s.
+2 hooks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
+  - tanstack-start-core:import-protection resolveId (3218 calls)
+  - tanstack-start-core::server-fn:ssr transform (10 calls)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
 

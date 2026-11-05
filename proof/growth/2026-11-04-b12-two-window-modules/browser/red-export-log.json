@@ -1,0 +1,230 @@
+{
+  "schema": "xray.b12.two-window-modules/v1",
+  "mode": "expect-red:export-log",
+  "baseUrl": "http://127.0.0.1:8123/",
+  "startedAt": "2026-11-04T22:39:07.008Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "harness": {
+    "file": "browser/b12-two-window-modules.mjs",
+    "sha256": "f90aaa78ee867b3f4d22d07d47176e4ed22bf4b97c9d44489c0a878229bbd1f7"
+  },
+  "variants": [
+    "cas"
+  ],
+  "modules": [
+    "export-log"
+  ],
+  "runs": [],
+  "screenshots": [
+    {
+      "module": "export-log",
+      "variant": "cas",
+      "label": "the old window's real edit is stored and the newer writer's content is still in the record",
+      "file": "runs-red-export-log/desktop-1280x800/export-log/04-merge-newer-kept.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 107899,
+      "sha256": "bac001ba991d2aeda484ffd2cc555f83d9294bc244c8fe1eaadb0f1b0d86e3cf"
+    },
+    {
+      "module": "export-log",
+      "variant": "cas",
+      "label": "after a reload the window shows both the newer writer's content and its own edit",
+      "file": "runs-red-export-log/desktop-1280x800/export-log/05-after-reload-both.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 103816,
+      "sha256": "6fb9b76ccc4734e392ec2fab13ab88a8f4d890eecccd708460b29857313f3823"
+    },
+    {
+      "module": "export-log",
+      "variant": "cas",
+      "label": "the old window's real edit is stored and the newer writer's content is still in the record",
+      "file": "runs-red-export-log/tablet-834x1112/export-log/04-merge-newer-kept.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 108900,
+      "sha256": "b09e26db4a2c73eb8e81464fb2717853a8bf9fa403b23757b8b2c815058a5229"
+    },
+    {
+      "module": "export-log",
+      "variant": "cas",
+      "label": "after a reload the window shows both the newer writer's content and its own edit",
+      "file": "runs-red-export-log/tablet-834x1112/export-log/05-after-reload-both.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 107447,
+      "sha256": "50b33a4eb21406ea0dc6998a03aa273c04c5e15dcf86acf69f0df1adcb821296"
+    }
+  ],
+  "browserErrors": [],
+  "result": "EXPECTED-RED-CONFIRMED",
+  "source": {
+    "commit": "4e53382bd3c36b06054b7329244a041ed3f6ee95",
+    "subject": "Merge remote-tracking branch 'origin/codex/automatic-live-plan-trace-20261017' into feature/proof-b12-1104",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "break": {
+    "module": "export-log",
+    "file": "src/studio/exportLog.ts",
+    "find": "    const { entries, clean } = loadRecord(raw, projectId);",
+    "replace": "    const { clean } = loadRecord(raw, projectId); const entries: never[] = []; /* B12-RED: the stored entries are not carried into the write */",
+    "originalSha256": "6deda41e4b201373cacfb4ab5773a7ec289161244d917c42a56100f5ab5d90d7",
+    "diffWhileBroken": "src/studio/exportLog.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+    "servedWithBreak": true
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "checks": [
+    {
+      "module": "export-log",
+      "variant": "cas",
+      "viewport": "desktop-1280x800",
+      "name": "cas-first-edit-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "export-log",
+      "variant": "cas",
+      "viewport": "desktop-1280x800",
+      "name": "cas-storage-events-muted-in-old-window",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "export-log",
+      "variant": "cas",
+      "viewport": "desktop-1280x800",
+      "name": "merge-edit-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "export-log",
+      "variant": "cas",
+      "viewport": "desktop-1280x800",
+      "name": "merge-newer-kept",
+      "ok": false,
+      "detail": "the newer writer's content is gone from the stored record"
+    },
+    {
+      "module": "export-log",
+      "variant": "cas",
+      "viewport": "desktop-1280x800",
+      "name": "merge-repeat-keeps-newer",
+      "ok": false,
+      "detail": "second edit made"
+    },
+    {
+      "module": "export-log",
+      "variant": "cas",
+      "viewport": "desktop-1280x800",
+      "name": "merge-reload-shows-both",
+      "ok": false,
+      "detail": "returned false"
+    },
+    {
+      "module": "export-log",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-first-edit-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "export-log",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-storage-events-muted-in-old-window",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "export-log",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "merge-edit-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "export-log",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "merge-newer-kept",
+      "ok": false,
+      "detail": "the newer writer's content is gone from the stored record"
+    },
+    {
+      "module": "export-log",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "merge-repeat-keeps-newer",
+      "ok": false,
+      "detail": "second edit made"
+    },
+    {
+      "module": "export-log",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "merge-reload-shows-both",
+      "ok": false,
+      "detail": "returned false"
+    }
+  ],
+  "redSummary": {
+    "failedNames": [
+      "merge-newer-kept",
+      "merge-reload-shows-both",
+      "merge-repeat-keeps-newer"
+    ],
+    "unexpected": [],
+    "desktop-1280x800": [
+      "merge-newer-kept",
+      "merge-reload-shows-both",
+      "merge-repeat-keeps-newer"
+    ],
+    "tablet-834x1112": [
+      "merge-newer-kept",
+      "merge-reload-shows-both",
+      "merge-repeat-keeps-newer"
+    ]
+  },
+  "restore": {
+    "file": "src/studio/exportLog.ts",
+    "sha256Equal": true,
+    "diffStatAfter": "",
+    "servedRestored": true
+  },
+  "sourceAfter": {
+    "commit": "4e53382bd3c36b06054b7329244a041ed3f6ee95",
+    "subject": "Merge remote-tracking branch 'origin/codex/automatic-live-plan-trace-20261017' into feature/proof-b12-1104",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "checkTotals": {
+    "desktop-1280x800": {
+      "total": 6,
+      "passed": 3
+    },
+    "tablet-834x1112": {
+      "total": 6,
+      "passed": 3
+    }
+  },
+  "finishedAt": "2026-11-04T22:40:09.237Z"
+}

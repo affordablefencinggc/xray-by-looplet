@@ -1,0 +1,221 @@
+{
+  "schema": "xray.b13.full-storage-modules/v2",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "green",
+  "startedAt": "2026-11-04T21:05:02.975Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "7e1d0872b5608dec983aefa808e81f39d9bfe990",
+    "subject": "docs(countdown): refresh after wave 61 (89 verified) # checkpoint: wave61-countdown",
+    "changes": "M src/studio/projectMaterialsPersistence.ts"
+  },
+  "runs": [
+    {
+      "id": "backups",
+      "label": "Saved project backup",
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Saved project backup: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "IndexedDB origin quota reached (browser-enforced), took 30 s"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": false,
+          "text": "the person reads: \"The 1 referenced file is stored on this device and matches its recorded identity.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"The 1 referenced file is stored on this device and matches its recorded identity.\""
+        },
+        {
+          "id": "storage-freed",
+          "pass": true,
+          "text": "IndexedDB limit lifted, took 0 s"
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"The 1 referenced file is stored on this device and matches its recorded identity. | ?full-backups-1280? saved and verified on this device. Download a copy to keep it outside this app.\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs-smoke/desktop-1280x800/01-backups-full-refused.png",
+        "runs-smoke/desktop-1280x800/03-backups-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 46,
+      "result": "FAIL"
+    },
+    {
+      "id": "backups",
+      "label": "Saved project backup",
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "opened",
+          "pass": true,
+          "text": "Saved project backup: screen open, 0 stored record(s) before the edit"
+        },
+        {
+          "id": "storage-full",
+          "pass": true,
+          "text": "IndexedDB origin quota reached (browser-enforced), took 30 s"
+        },
+        {
+          "id": "stored-bytes-unchanged",
+          "pass": true,
+          "text": "stored records after the refused edit: byte for byte as they were"
+        },
+        {
+          "id": "says-so-in-words",
+          "pass": false,
+          "text": "the person reads: \"The 1 referenced file is stored on this device and matches its recorded identity.\""
+        },
+        {
+          "id": "no-raw-exception",
+          "pass": true,
+          "text": "no browser exception text, no empty reason, no bare colon in: \"The 1 referenced file is stored on this device and matches its recorded identity.\""
+        },
+        {
+          "id": "storage-freed",
+          "pass": true,
+          "text": "IndexedDB limit lifted, took 0 s"
+        },
+        {
+          "id": "retry-stores-it",
+          "pass": true,
+          "text": "after the space is freed the same edit is stored: true"
+        },
+        {
+          "id": "failure-notice-cleared",
+          "pass": true,
+          "text": "the refusal notice is gone after the save worked: \"The 1 referenced file is stored on this device and matches its recorded identity. | ?full-backups-834? saved and verified on this device. Download a copy to keep it outside this app.\""
+        },
+        {
+          "id": "survives-reload",
+          "pass": true,
+          "text": "after a reload the stored records still hold the edit: true"
+        }
+      ],
+      "shots": [
+        "runs-smoke/tablet-834x1112/01-backups-full-refused.png",
+        "runs-smoke/tablet-834x1112/03-backups-after-retry.png"
+      ],
+      "browserErrors": [],
+      "seconds": 46,
+      "result": "FAIL"
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Saved project backup: the browser is full, the edit is refused",
+      "file": "runs-smoke/desktop-1280x800/01-backups-full-refused.png",
+      "case": "backups",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 103254,
+      "sha256": "e5d8c216b154d9e09321afd93b2bbae9852809061ecbc986f407da178d8ead65"
+    },
+    {
+      "kind": "Saved project backup: space freed, the retry is stored",
+      "file": "runs-smoke/desktop-1280x800/03-backups-after-retry.png",
+      "case": "backups",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 104397,
+      "sha256": "c19e18c9f3f3468fe2765b6b079857d7d0b3e38cce4262d0491e0966ecae303c"
+    },
+    {
+      "kind": "Saved project backup: the browser is full, the edit is refused",
+      "file": "runs-smoke/tablet-834x1112/01-backups-full-refused.png",
+      "case": "backups",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 91751,
+      "sha256": "833788e7e67f74e3333b5c7f0eff9a7f0b8f63a5dc915649fa5713b53b43a902"
+    },
+    {
+      "kind": "Saved project backup: space freed, the retry is stored",
+      "file": "runs-smoke/tablet-834x1112/03-backups-after-retry.png",
+      "case": "backups",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 92896,
+      "sha256": "75d481a6b5fb9c5281e53ad3a051a4c05b37b4dfd6a9d5a52a330e3a00d1bb4b"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "cases": [],
+  "summary": [
+    {
+      "viewport": "desktop-1280x800",
+      "id": "backups",
+      "result": "FAIL",
+      "steps": 9,
+      "failed": [
+        "says-so-in-words"
+      ]
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "id": "backups",
+      "result": "FAIL",
+      "steps": 9,
+      "failed": [
+        "says-so-in-words"
+      ]
+    }
+  ],
+  "finishedAt": "2026-11-04T21:06:36.314Z",
+  "failure": "cases failed: backups"
+}

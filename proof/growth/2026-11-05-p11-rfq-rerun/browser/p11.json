@@ -1,0 +1,283 @@
+{
+  "schema": "xray.p11.rfq/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "mode": "green",
+  "startedAt": "2026-11-04T19:59:48.901Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "7e1d0872b5608dec983aefa808e81f39d9bfe990",
+    "subject": "docs(countdown): refresh after wave 61 (89 verified) # checkpoint: wave61-countdown",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "reply-date-typed",
+              "pass": true,
+              "text": "2026-11-05"
+            },
+            {
+              "id": "the-request-text-lists-each-item-with-its-requirements",
+              "pass": true,
+              "text": "Request for quotation RFQ-001\nPrepared by QA estimator on 2026-11-04. Reply by 2026-11-05.\nPrices in AUD, tax excluded, per the unit shown. Please state the grade, size and finish of each product offered, its lead time, and any exclusions.\n\n1. Fence post: 24 ea. Grade C450, Size 65x65x2.5, Finish Galvanised.\n2. Fence rail: 40 ea. Size 2.4 m, Finish Galvanised."
+            },
+            {
+              "id": "each-offer-shows-its-matched-scope-and-total",
+              "pass": true,
+              "text": "[[\"Supplier A\",\"yes\",\"165200\"],[\"Supplier B\",\"yes\",\"160000\"],[\"Supplier C\",\"no\",\"96000\"]]"
+            },
+            {
+              "id": "only-like-for-like-offers-are-ranked",
+              "pass": true,
+              "text": "Lowest like-for-like offer: Supplier B, AUD 1,600.00 (compared: Supplier A, Supplier B)."
+            },
+            {
+              "id": "the-partial-offer-is-named-not-ranked",
+              "pass": true,
+              "text": "Supplier C covers 1 of 2 lines as asked, so it is not compared on price."
+            },
+            {
+              "id": "the-rfq-card-fits-its-column",
+              "pass": true,
+              "text": "{\"page\":0,\"card\":0}"
+            },
+            {
+              "id": "after-a-reload-the-comparison-is-the-same",
+              "pass": true,
+              "text": "Lowest like-for-like offer: Supplier B, AUD 1,600.00 (compared: Supplier A, Supplier B)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "reply-date-typed",
+              "pass": true,
+              "text": "2026-11-05"
+            },
+            {
+              "id": "the-request-text-lists-each-item-with-its-requirements",
+              "pass": true,
+              "text": "Request for quotation RFQ-001\nPrepared by QA estimator on 2026-11-04. Reply by 2026-11-05.\nPrices in AUD, tax excluded, per the unit shown. Please state the grade, size and finish of each product offered, its lead time, and any exclusions.\n\n1. Fence post: 24 ea. Grade C450, Size 65x65x2.5, Finish Galvanised.\n2. Fence rail: 40 ea. Size 2.4 m, Finish Galvanised."
+            },
+            {
+              "id": "each-offer-shows-its-matched-scope-and-total",
+              "pass": true,
+              "text": "[[\"Supplier A\",\"yes\",\"165200\"],[\"Supplier B\",\"yes\",\"160000\"],[\"Supplier C\",\"no\",\"96000\"]]"
+            },
+            {
+              "id": "only-like-for-like-offers-are-ranked",
+              "pass": true,
+              "text": "Lowest like-for-like offer: Supplier B, AUD 1,600.00 (compared: Supplier A, Supplier B)."
+            },
+            {
+              "id": "the-partial-offer-is-named-not-ranked",
+              "pass": true,
+              "text": "Supplier C covers 1 of 2 lines as asked, so it is not compared on price."
+            },
+            {
+              "id": "the-rfq-card-fits-its-column",
+              "pass": true,
+              "text": "{\"page\":0,\"card\":0}"
+            },
+            {
+              "id": "after-a-reload-the-comparison-is-the-same",
+              "pass": true,
+              "text": "Lowest like-for-like offer: Supplier B, AUD 1,600.00 (compared: Supplier A, Supplier B)."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "RFQ-001 prepared: the request text lists both items with grade, size and finish",
+      "file": "runs/desktop-1280x800/01-rfq-request-text.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 120767,
+      "sha256": "e6d888e1587995c7ad1332c1a9b6cf58a76e41e4d9300488c5aa83a658145e60"
+    },
+    {
+      "kind": "offer comparison: A and B full scope with the same exclusions, B lowest; C covers 1 of 2 lines",
+      "file": "runs/desktop-1280x800/02-offer-comparison.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 137357,
+      "sha256": "85d055cdfdc3d47e99595837bcfdbab1600e432a4431253d158a96270b3b43cb"
+    },
+    {
+      "kind": "after a reload: the same offers and verdict",
+      "file": "runs/desktop-1280x800/03-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 137028,
+      "sha256": "193a11775a72c101a8e18313de18e6a7ad844f03b7b0a37e2cf38d824a9695c4"
+    },
+    {
+      "kind": "RFQ-001 prepared: the request text lists both items with grade, size and finish",
+      "file": "runs/tablet-834x1112/01-rfq-request-text.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 76097,
+      "sha256": "021fae6a04d6c92cd3a2a13da985c68e3b3b1a8bd37fb62e74afa2b8c872b65f"
+    },
+    {
+      "kind": "offer comparison: A and B full scope with the same exclusions, B lowest; C covers 1 of 2 lines",
+      "file": "runs/tablet-834x1112/02-offer-comparison.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 103228,
+      "sha256": "5008f3c5d9e1014530808766057589307e8c917fa3bb4e2d611a172740e40fac"
+    },
+    {
+      "kind": "after a reload: the same offers and verdict",
+      "file": "runs/tablet-834x1112/03-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 92308,
+      "sha256": "450f638b24699501aade241717cdc3cd74f9195fe1d8c3cb4c87c1e8debe5984"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "reply-date-typed",
+          "pass": true,
+          "text": "2026-11-05"
+        },
+        {
+          "id": "the-request-text-lists-each-item-with-its-requirements",
+          "pass": true,
+          "text": "Request for quotation RFQ-001\nPrepared by QA estimator on 2026-11-04. Reply by 2026-11-05.\nPrices in AUD, tax excluded, per the unit shown. Please state the grade, size and finish of each product offered, its lead time, and any exclusions.\n\n1. Fence post: 24 ea. Grade C450, Size 65x65x2.5, Finish Galvanised.\n2. Fence rail: 40 ea. Size 2.4 m, Finish Galvanised."
+        },
+        {
+          "id": "each-offer-shows-its-matched-scope-and-total",
+          "pass": true,
+          "text": "[[\"Supplier A\",\"yes\",\"165200\"],[\"Supplier B\",\"yes\",\"160000\"],[\"Supplier C\",\"no\",\"96000\"]]"
+        },
+        {
+          "id": "only-like-for-like-offers-are-ranked",
+          "pass": true,
+          "text": "Lowest like-for-like offer: Supplier B, AUD 1,600.00 (compared: Supplier A, Supplier B)."
+        },
+        {
+          "id": "the-partial-offer-is-named-not-ranked",
+          "pass": true,
+          "text": "Supplier C covers 1 of 2 lines as asked, so it is not compared on price."
+        },
+        {
+          "id": "the-rfq-card-fits-its-column",
+          "pass": true,
+          "text": "{\"page\":0,\"card\":0}"
+        },
+        {
+          "id": "after-a-reload-the-comparison-is-the-same",
+          "pass": true,
+          "text": "Lowest like-for-like offer: Supplier B, AUD 1,600.00 (compared: Supplier A, Supplier B)."
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "reply-date-typed",
+          "pass": true,
+          "text": "2026-11-05"
+        },
+        {
+          "id": "the-request-text-lists-each-item-with-its-requirements",
+          "pass": true,
+          "text": "Request for quotation RFQ-001\nPrepared by QA estimator on 2026-11-04. Reply by 2026-11-05.\nPrices in AUD, tax excluded, per the unit shown. Please state the grade, size and finish of each product offered, its lead time, and any exclusions.\n\n1. Fence post: 24 ea. Grade C450, Size 65x65x2.5, Finish Galvanised.\n2. Fence rail: 40 ea. Size 2.4 m, Finish Galvanised."
+        },
+        {
+          "id": "each-offer-shows-its-matched-scope-and-total",
+          "pass": true,
+          "text": "[[\"Supplier A\",\"yes\",\"165200\"],[\"Supplier B\",\"yes\",\"160000\"],[\"Supplier C\",\"no\",\"96000\"]]"
+        },
+        {
+          "id": "only-like-for-like-offers-are-ranked",
+          "pass": true,
+          "text": "Lowest like-for-like offer: Supplier B, AUD 1,600.00 (compared: Supplier A, Supplier B)."
+        },
+        {
+          "id": "the-partial-offer-is-named-not-ranked",
+          "pass": true,
+          "text": "Supplier C covers 1 of 2 lines as asked, so it is not compared on price."
+        },
+        {
+          "id": "the-rfq-card-fits-its-column",
+          "pass": true,
+          "text": "{\"page\":0,\"card\":0}"
+        },
+        {
+          "id": "after-a-reload-the-comparison-is-the-same",
+          "pass": true,
+          "text": "Lowest like-for-like offer: Supplier B, AUD 1,600.00 (compared: Supplier A, Supplier B)."
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-11-04T20:00:53.503Z"
+}

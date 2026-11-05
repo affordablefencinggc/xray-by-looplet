@@ -1,0 +1,252 @@
+{
+  "schema": "xray.b12.two-window-modules/v1",
+  "mode": "expect-red:reference-price-sheet",
+  "baseUrl": "http://127.0.0.1:8123/",
+  "startedAt": "2026-11-04T22:35:16.952Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "harness": {
+    "file": "browser/b12-two-window-modules.mjs",
+    "sha256": "f90aaa78ee867b3f4d22d07d47176e4ed22bf4b97c9d44489c0a878229bbd1f7"
+  },
+  "variants": [
+    "cas"
+  ],
+  "modules": [
+    "reference-price-sheet"
+  ],
+  "runs": [],
+  "screenshots": [
+    {
+      "module": "reference-price-sheet",
+      "variant": "cas",
+      "label": "the old window's real edit is refused with the module's own words and the newer bytes are untouched",
+      "file": "runs-red-reference-price-sheet/desktop-1280x800/reference-price-sheet/04-refused-newer-revision-preserved.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 108733,
+      "sha256": "2b9bc5d083fec512ec5874ae8c6eaf7ce193bb7ad9a8830f9ee85725c18ce9dc"
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "cas",
+      "label": "after a reload the window shows the newer record",
+      "file": "runs-red-reference-price-sheet/desktop-1280x800/reference-price-sheet/05-after-reload-newer.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 106130,
+      "sha256": "4737be0259a2f1ccc9b9dc9f572ddd78f415552f7ded087b454f223b1c4d2412"
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "cas",
+      "label": "the old window's real edit is refused with the module's own words and the newer bytes are untouched",
+      "file": "runs-red-reference-price-sheet/tablet-834x1112/reference-price-sheet/04-refused-newer-revision-preserved.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 129393,
+      "sha256": "dc7db38343f1cf939bcdd84cd1bf87723d2a8a08fc9ba019cb958c61596f119d"
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "cas",
+      "label": "after a reload the window shows the newer record",
+      "file": "runs-red-reference-price-sheet/tablet-834x1112/reference-price-sheet/05-after-reload-newer.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 126982,
+      "sha256": "b0bc8e8f59c29b81e5c9a3746231a7a421032d41c291e00c346f1e5038edf944"
+    }
+  ],
+  "browserErrors": [],
+  "result": "EXPECTED-RED-CONFIRMED",
+  "source": {
+    "commit": "4e53382bd3c36b06054b7329244a041ed3f6ee95",
+    "subject": "Merge remote-tracking branch 'origin/codex/automatic-live-plan-trace-20261017' into feature/proof-b12-1104",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "break": {
+    "module": "reference-price-sheet",
+    "file": "src/studio/pricing/referencePriceSheet.ts",
+    "find": "  if (storage.getItem(key) !== session.raw)\n    throw new ReferenceRatesNotSavedError(",
+    "replace": "  if (false && storage.getItem(key) !== session.raw)\n    throw new ReferenceRatesNotSavedError(",
+    "originalSha256": "70420c29c2462637aca616b749c672e81fc1d0fa716e232404357aab23e9b5d3",
+    "diffWhileBroken": "src/studio/pricing/referencePriceSheet.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+    "servedWithBreak": true
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "checks": [
+    {
+      "module": "reference-price-sheet",
+      "variant": "cas",
+      "viewport": "desktop-1280x800",
+      "name": "cas-first-edit-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "cas",
+      "viewport": "desktop-1280x800",
+      "name": "cas-storage-events-muted-in-old-window",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "cas",
+      "viewport": "desktop-1280x800",
+      "name": "cas-refusal-shown",
+      "ok": false,
+      "detail": "page.waitForFunction: Timeout 15000ms exceeded."
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "cas",
+      "viewport": "desktop-1280x800",
+      "name": "cas-newer-bytes-preserved",
+      "ok": false,
+      "detail": "stored bytes differ from the newer record"
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "cas",
+      "viewport": "desktop-1280x800",
+      "name": "cas-refused-edit-not-stored",
+      "ok": false,
+      "detail": "returned false"
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "cas",
+      "viewport": "desktop-1280x800",
+      "name": "cas-repeat-attempt-preserved",
+      "ok": false,
+      "detail": "second attempt was clicked; refusal text on screen: false"
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "cas",
+      "viewport": "desktop-1280x800",
+      "name": "cas-reload-adopts-newer",
+      "ok": false,
+      "detail": "returned false"
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-first-edit-stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-storage-events-muted-in-old-window",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-refusal-shown",
+      "ok": false,
+      "detail": "page.waitForFunction: Timeout 15000ms exceeded."
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-newer-bytes-preserved",
+      "ok": false,
+      "detail": "stored bytes differ from the newer record"
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-refused-edit-not-stored",
+      "ok": false,
+      "detail": "returned false"
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-repeat-attempt-preserved",
+      "ok": false,
+      "detail": "second attempt was clicked; refusal text on screen: false"
+    },
+    {
+      "module": "reference-price-sheet",
+      "variant": "cas",
+      "viewport": "tablet-834x1112",
+      "name": "cas-reload-adopts-newer",
+      "ok": false,
+      "detail": "returned false"
+    }
+  ],
+  "redSummary": {
+    "failedNames": [
+      "cas-newer-bytes-preserved",
+      "cas-refusal-shown",
+      "cas-refused-edit-not-stored",
+      "cas-reload-adopts-newer",
+      "cas-repeat-attempt-preserved"
+    ],
+    "unexpected": [],
+    "desktop-1280x800": [
+      "cas-newer-bytes-preserved",
+      "cas-refusal-shown",
+      "cas-refused-edit-not-stored",
+      "cas-reload-adopts-newer",
+      "cas-repeat-attempt-preserved"
+    ],
+    "tablet-834x1112": [
+      "cas-newer-bytes-preserved",
+      "cas-refusal-shown",
+      "cas-refused-edit-not-stored",
+      "cas-reload-adopts-newer",
+      "cas-repeat-attempt-preserved"
+    ]
+  },
+  "restore": {
+    "file": "src/studio/pricing/referencePriceSheet.ts",
+    "sha256Equal": true,
+    "diffStatAfter": "",
+    "servedRestored": true
+  },
+  "sourceAfter": {
+    "commit": "4e53382bd3c36b06054b7329244a041ed3f6ee95",
+    "subject": "Merge remote-tracking branch 'origin/codex/automatic-live-plan-trace-20261017' into feature/proof-b12-1104",
+    "changes": "",
+    "changesOutsideFolder": ""
+  },
+  "checkTotals": {
+    "desktop-1280x800": {
+      "total": 7,
+      "passed": 2
+    },
+    "tablet-834x1112": {
+      "total": 7,
+      "passed": 2
+    }
+  },
+  "finishedAt": "2026-11-04T22:36:49.836Z"
+}
