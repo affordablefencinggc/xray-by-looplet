@@ -121,8 +121,8 @@ export function TransformPanel({
           <select aria-label="Copy as" value={mode} onChange={(e) => setMode(e.target.value as CopyMode)}>
             <option value="row">A row of copies</option>
             <option value="grid">A rectangular array</option>
-            <option value="round">Copies round the point above</option>
-            <option value="level">One copy on another level</option>
+            <option value="round">Round the point above</option>
+            <option value="level">To another level</option>
           </select>
         </label>
         {mode === "level" && (

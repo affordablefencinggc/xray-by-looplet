@@ -1,0 +1,213 @@
+// C-08 on a richer design (the chief's order of 2026-11-04), browser journey. One scenario in its own browser context: the demonstration building is replaced (in the page, from the app's own modules) by the rich design of
+// richDesign.fixture.ts: three layers (one hidden, one locked, each with an object far from the building), curves, a block inserted twice, notes, an attached and a loose free dimension, an issued set and a saved alteration
+// draft. A real window drag on the plan selects the building and what is round it; then, with typed values in the Move, rotate, scale or copy panel and real clicks:
+//   move, rotate and scale  each shows its preview, is applied and read from the saved design against arithmetic written out in this file from the corners the design stored before: every id kept, walls, a polyline, a spline,
+//                           a block instance, a note, a free dimension moved to where the arithmetic says, a door's record kept, the issue, the saved alteration draft, the layer table and the hidden and locked objects byte for
+//                           byte as they were; then the Undo button puts the whole saved design back byte for byte
+//   locked                  the object on the locked layer, selected alone, cannot be moved: the preview refuses in words naming the layer, and nothing changes
+//   copy                    a row of one copy 12000 mm on: the originals are as they were, new objects are added, the issue and the draft are untouched; Undo puts the design back byte for byte
+//   select                  the Copy as select shows all its option texts at the size of the window (none is cut off)
+// Headless Chromium at desktop 1280x800 and tablet 834x1112.
+//
+//   node c08-richer.mjs [http://127.0.0.1:8127/]               green run: every check must hold
+//   node c08-richer.mjs [http://127.0.0.1:8127/] --expect-red  against each deliberate break (restored afterwards): each must fail a check
+import { readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { chromium } from "playwright";
+import { boot, clean, finish, makeEvidence, openDesignWorkspace, repoRootOf, shotWriter, viewports } from "../../2026-10-25-r01-orbit-pan-zoom-fit/browser/walk-lib.mjs";
+import { checker, chooseTool, clickPlan, dragPlan, plan, press, selectionText, storedProject, storedText, typeInto } from "../../2026-10-30-c06-drawing-layers/browser/editor-lib.mjs";
+
+const red = process.argv.includes("--expect-red");
+const only = (process.argv.find((a) => a.startsWith("--only=")) ?? "").slice(7); // development aid
+const runViewports = viewports.filter((v) => !only || v.name.includes(only));
+const baseUrl = process.argv.find((a) => /^https?:/.test(a)) ?? "http://127.0.0.1:8127/";
+const repoRoot = repoRootOf(import.meta.url);
+const packageDir = resolve(import.meta.dirname, "..");
+const resultPath = join(import.meta.dirname, red ? "c08-richer.red.json" : "c08-richer.json");
+const A = "src/studio/architect/";
+const ELLIPSIS = String.fromCharCode(8230); // the app's own button labels end with this character (Move..., Rotate..., Scale..., Copy...); written so that this file stays ASCII
+const SOURCE_PATHS = [A + "transforms.ts", A + "TransformPanel.tsx", A + "transformPanel.css", A + "richDesign.fixture.ts"];
+const BREAKS = [
+  { file: A + "transforms.ts", from: 'if (t.kind === "rotate") i.rotation = r6(i.rotation + t.degrees);', to: 'if (t.kind === "rotate") i.rotation = r6(i.rotation);', what: "a turn does not turn a block instance" },
+  { file: A + "transforms.ts", from: "o.offset = r6(o.offset * t.factor);", to: "o.offset = o.offset;", what: "a scale leaves a door where it was along its wall" },
+  { file: A + "transforms.ts", from: "e.controlPoints = e.controlPoints.map(at);", to: "e.controlPoints = e.controlPoints;", what: "a spline does not move" },
+  { file: A + "transforms.ts", from: "for (const e of q.polylines ?? []) if (take(e.id)) e.points = e.points.map(at);", to: "", what: "a polyline does not move" },
+  { file: A + "transforms.ts", from: "if (e.leaderTo) e.leaderTo = at(e.leaderTo);", to: "", what: "a note's leader end does not move" },
+  { file: A + "TransformPanel.tsx", from: ">Round the point above<", to: ">Copies round the point above<", what: "the Copy as option 'Copies round the point above' is back (cut off at 834 px)" },
+  { file: A + "TransformPanel.tsx", from: ">To another level<", to: ">One copy on another level and all that it carries<", what: "the Copy as option 'To another level' is long again (cut off at 834 px)" },
+];
+
+const evidence = makeEvidence({ schema: "xray.c08-richer.v1", baseUrl, mode: red ? "expect-red" : "green", repoRoot, sourcePaths: SOURCE_PATHS });
+const shot = shotWriter({ packageDir, evidence, red });
+const flat = (s) => String(s).replace(/\s+/g, " ").trim();
+const near = (a, b, tolerance = 1e-6) => Array.isArray(a) && a.length === b.length && a.every((x, i) => Math.abs(x - b[i]) <= tolerance);
+const r6 = (n) => Math.round(n * 1e6) / 1e6;
+const json = (v) => JSON.stringify(v);
+const byId = (list, id) => (list ?? []).find((e) => e.id === id);
+const ABOUT = [4500, 3000];
+const goes = (t) => (pt) => {
+  if (t.kind === "move") return [pt[0] + t.dx, pt[1] + t.dy];
+  if (t.kind === "scale") return [t.about[0] + (pt[0] - t.about[0]) * t.factor, t.about[1] + (pt[1] - t.about[1]) * t.factor];
+  const c = Math.cos((t.degrees * Math.PI) / 180), s = Math.sin((t.degrees * Math.PI) / 180), dx = pt[0] - t.about[0], dy = pt[1] - t.about[1];
+  return [t.about[0] + dx * c - dy * s, t.about[1] + dx * s + dy * c];
+};
+const RICH = { open: "00000000-0000-4000-8000-000000000b01", spline: "00000000-0000-4000-8000-000000000b03", hiddenPolyline: "00000000-0000-4000-8000-000000000b04", lockedPolyline: "00000000-0000-4000-8000-000000000b05", instanceA: "00000000-0000-4000-8000-000000000c04", noteB: "00000000-0000-4000-8000-000000000d02", freeDimension: "00000000-0000-4000-8000-000000000e01", looseDimension: "00000000-0000-4000-8000-000000000e02" };
+const inspector = (page) => page.locator("aside.arch-inspector", { has: page.locator(".kicker", { hasText: "PARAMETRIC INSPECTOR" }) });
+
+async function richer({ page, vp, check }) {
+  await openDesignWorkspace(page);
+  const stored = () => storedProject(page), savedText = () => storedText(page);
+  // The rich design replaces the demonstration in the saved record, and the page is loaded again from it.
+  await page.evaluate(async () => {
+    const { richDesign } = await import("/src/studio/architect/richDesign.fixture.ts");
+    const key = Object.keys(localStorage).find((x) => /^xray:architect:v1:[^:]+$/.test(x));
+    const id = JSON.parse(localStorage.getItem(key)).id;
+    localStorage.setItem(key, JSON.stringify(richDesign(id)));
+  });
+  await page.reload({ waitUntil: "domcontentloaded" }); await page.waitForSelector('[data-hydration-status="ready"]'); await page.waitForTimeout(2200);
+  await page.getByRole("button", { name: "Design", exact: true }).first().click(); await page.waitForTimeout(1000);
+  await page.getByRole("button", { name: "Architectural workspace", exact: true }).first().click().catch(() => {}); await page.waitForTimeout(1200);
+  await page.getByRole("button", { name: "Drawing studio", exact: true }).first().click(); await page.waitForTimeout(900);
+  await plan(page).waitFor();
+  const start = await stored(), startText = await savedText();
+  check("the rich design is loaded from the saved record: 5 walls, 3 openings, 4 polylines (one hidden, one locked), a spline, 2 block instances, 2 notes, 2 free dimensions, an issue, an alteration draft", start.walls.length === 5 && start.openings.length === 3 && start.polylines.length === 4 && start.splines.length === 1 && start.blockInstances.length === 2 && start.placedNotes.length === 2 && start.freeDimensions.length === 2 && start.issues.length === 1 && start.alterationDrafts.length === 1, { walls: start.walls.length, polylines: start.polylines?.length, issues: start.issues?.length });
+  await chooseTool(page, "Fit");
+  if (process.env.JOURNEY_DEBUG) console.log("viewBox", await plan(page).getAttribute("viewBox"));
+  const undoButton = page.getByRole("button", { name: /^Undo:/ });
+  const panel = inspector(page).getByTestId("transform-panel");
+  const openPanel = async () => { await panel.scrollIntoViewIfNeeded(); if (!(await panel.evaluate((el) => el.open))) { await panel.locator("summary").click(); await page.waitForTimeout(400); } };
+  const fill = async (label, text) => { const box = page.getByLabel(label, { exact: true }); await box.scrollIntoViewIfNeeded(); await typeInto(page, box, text); await page.waitForTimeout(150); };
+  const windowSelect = async () => { await chooseTool(page, "Select"); await dragPlan(page, [-1000, -2700], [10200, 8000]); await page.waitForTimeout(500); };
+  const preview = page.getByTestId("affected-items-preview");
+  const ask = async (button) => { await openPanel(); const b = panel.getByRole("button", { name: button, exact: true }); await b.scrollIntoViewIfNeeded(); await b.click(); await page.waitForTimeout(500); await preview.waitFor(); };
+  const apply = async (label) => { await preview.getByRole("button", { name: label, exact: true }).click(); await page.waitForTimeout(900); };
+  const unchanged = (now, was, what) => json(now) === json(was);
+
+  await windowSelect();
+  const status = await selectionText(page);
+  check("a window drag round the building selects it and what is round it: 5 walls, 3 openings, the slab, 2 polylines, the spline, 2 block instances, 2 room tags, 4 dimensions, 2 free dimensions and 2 notes, and neither the hidden nor the locked polyline far away", /Selected: 5 walls, 3 openings, 1 slab, 2 polylines, 1 spline, 2 blocks, 2 room tags, 4 dimensions, 2 free dimensions, 2 notes/.test(status), status);
+  await shot(page, vp.name, "01-window-selected.png", "the rich design with a window drag round the building and its notes, curves and blocks: the selection count in the status bar", null);
+
+  const cases = [
+    { name: "move", t: { kind: "move", dx: 1000, dy: 500 }, set: async () => fill("Move by", "1000,500"), ask: "Move" + ELLIPSIS, label: "Move" },
+    { name: "rotate", t: { kind: "rotate", about: ABOUT, degrees: 90 }, set: async () => { await fill("About the point", "4500,3000"); await fill("Rotate by degrees", "90"); }, ask: "Rotate" + ELLIPSIS, label: "Rotate" },
+    { name: "scale", t: { kind: "scale", about: ABOUT, factor: 2 }, set: async () => { await fill("About the point", "4500,3000"); await fill("Scale by factor", "2"); }, ask: "Scale" + ELLIPSIS, label: "Scale" },
+  ];
+  for (const c of cases) {
+    const was = await stored(), wasText = await savedText(), at = goes(c.t);
+    await openPanel(); await c.set(); await ask(c.ask);
+    check(`${c.name}: the preview lists what would change and nothing has changed yet`, (await preview.locator("li").count()) > 5 && (await savedText()) === wasText, { items: await preview.locator("li").count() });
+    if (c.name === "rotate") { await preview.scrollIntoViewIfNeeded(); await shot(page, vp.name, "02-rotate-preview.png", "the Rotate preview for the window selection: the objects that would change, listed before anything changes", null); }
+    await apply(c.label);
+    const next = await stored();
+    check(`${c.name}: every id is kept, in the same order`, json([next.walls, next.openings, next.slabs, next.roofs, next.polylines, next.splines, next.blockInstances, next.placedNotes, next.freeDimensions, next.dimensions, next.roomTags].map((l) => (l ?? []).map((e) => e.id))) === json([was.walls, was.openings, was.slabs, was.roofs, was.polylines, was.splines, was.blockInstances, was.placedNotes, was.freeDimensions, was.dimensions, was.roomTags].map((l) => (l ?? []).map((e) => e.id))));
+    check(`${c.name}: every wall's corners, a polyline's points, a spline's control points, a block instance's place, turn and scale, a note's point and leader and both free dimensions are where the arithmetic from the stored corners puts them`,
+      was.walls.every((w) => near(byId(next.walls, w.id).a, at(w.a)) && near(byId(next.walls, w.id).b, at(w.b)))
+      && byId(next.polylines, RICH.open).points.every((pt, i) => near(pt, at(byId(was.polylines, RICH.open).points[i])))
+      && byId(next.splines, RICH.spline).controlPoints.every((pt, i) => near(pt, at(byId(was.splines, RICH.spline).controlPoints[i])))
+      && near(byId(next.blockInstances, RICH.instanceA).at, at(byId(was.blockInstances, RICH.instanceA).at))
+      && byId(next.blockInstances, RICH.instanceA).rotation === (c.t.kind === "rotate" ? r6(byId(was.blockInstances, RICH.instanceA).rotation + c.t.degrees) : byId(was.blockInstances, RICH.instanceA).rotation)
+      && byId(next.blockInstances, RICH.instanceA).scale === (c.t.kind === "scale" ? r6(byId(was.blockInstances, RICH.instanceA).scale * c.t.factor) : byId(was.blockInstances, RICH.instanceA).scale)
+      && near(byId(next.placedNotes, RICH.noteB).point, at(byId(was.placedNotes, RICH.noteB).point)) && near(byId(next.placedNotes, RICH.noteB).leaderTo, at(byId(was.placedNotes, RICH.noteB).leaderTo))
+      && near(byId(next.freeDimensions, RICH.freeDimension).a, at(byId(was.freeDimensions, RICH.freeDimension).a)) && near(byId(next.freeDimensions, RICH.freeDimension).b, at(byId(was.freeDimensions, RICH.freeDimension).b))
+      && near(byId(next.freeDimensions, RICH.looseDimension).a, at(byId(was.freeDimensions, RICH.looseDimension).a)) && near(byId(next.freeDimensions, RICH.looseDimension).b, at(byId(was.freeDimensions, RICH.looseDimension).b)),
+      { wall0: [next.walls[0].a, next.walls[0].b], expected: [at(was.walls[0].a), at(was.walls[0].b)] });
+    check(`${c.name}: a door keeps its record (size, tag, hinge; its place along the wall only follows a scale) and a hosted dimension keeps its record`,
+      was.openings.every((o) => { const now = byId(next.openings, o.id); return json({ ...now, offset: 0, revision: 0 }) === json({ ...o, offset: 0, revision: 0 }) && now.offset === (c.t.kind === "scale" ? r6(o.offset * c.t.factor) : o.offset); }) && was.dimensions.every((d) => json(byId(next.dimensions, d.id)) === json(d)));
+    check(`${c.name}: the issue, the saved alteration draft and the layer table are byte for byte as they were, and so are the objects on the hidden and the locked layer`,
+      json(next.issues) === json(was.issues) && json(next.alterationDrafts) === json(was.alterationDrafts) && json(next.drawingLayers) === json(was.drawingLayers) && json(byId(next.polylines, RICH.hiddenPolyline)) === json(byId(was.polylines, RICH.hiddenPolyline)) && json(byId(next.polylines, RICH.lockedPolyline)) === json(byId(was.polylines, RICH.lockedPolyline)));
+    if (c.name === "rotate") { await plan(page).evaluate((el) => el.scrollIntoView({ block: "center" })); await page.waitForTimeout(300); await shot(page, vp.name, "03-rotated.png", "the rich design turned 90 degrees about (4500, 3000): the building, curves, block instances and notes have turned together; the far hidden and locked polylines have not", null); }
+    await undoButton.click(); await page.waitForTimeout(900);
+    const afterUndo = await savedText();
+    check(`${c.name}: one Undo puts the whole saved design back byte for byte, apart from the revision counters (Undo is itself a step and advances them)`, sameButRevision(wasText, afterUndo), firstDifference(withoutRevision(wasText), withoutRevision(afterUndo)));
+    await windowSelect();
+  }
+
+  // The locked layer.
+  const lockedBefore = await savedText();
+  await windowSelect();
+  await clickPlan(page, [31000, 3500], { shift: true });
+  const lockedStatus = await selectionText(page);
+  if (process.env.JOURNEY_DEBUG) console.log("locked status:", lockedStatus);
+  await fillSafe(page, openPanel, fill, "Move by", "100,0");
+  await ask("Move" + ELLIPSIS);
+  const refusal = flat(await preview.innerText());
+  check("the object on the locked layer, selected alone, cannot be moved: the preview refuses in words naming the layer and nothing changes", /Frozen/.test(refusal) && (await savedText()) === lockedBefore, { lockedStatus, refusal: refusal.slice(0, 200) });
+  await preview.getByRole("button", { name: "Cancel", exact: true }).click(); await page.waitForTimeout(300);
+
+  // A row of copies.
+  await windowSelect();
+  const copyWas = await stored(), copyText = await savedText();
+  await openPanel();
+  await page.getByLabel("Copy as", { exact: true }).selectOption("row"); await page.waitForTimeout(200);
+  await fill("Number of copies", "1"); await fill("Step between copies", "0,12000");
+  await ask("Copy" + ELLIPSIS);
+  await apply("Copy");
+  const copied = await stored();
+  const oldIds = new Set([...copyWas.walls, ...copyWas.openings, ...(copyWas.polylines ?? []), ...(copyWas.blockInstances ?? [])].map((e) => e.id));
+  check("a row of one copy 12000 mm on: the originals are as they were, new walls and objects were added, and no copy carries an existing status", copyWas.walls.every((w) => json(byId(copied.walls, w.id)) === json(w)) && copied.walls.length === 2 * copyWas.walls.length && copied.walls.filter((w) => !oldIds.has(w.id)).every((w) => !w.lifecycle && copyWas.walls.some((o) => near(w.a, [o.a[0], o.a[1] + 12000]))), { walls: copied.walls.length });
+  check("the issue, the saved alteration draft and the layer table are untouched by the copy", json(copied.issues) === json(copyWas.issues) && json(copied.alterationDrafts) === json(copyWas.alterationDrafts) && json(copied.drawingLayers) === json(copyWas.drawingLayers));
+  await undoButton.click(); await page.waitForTimeout(900);
+  const afterCopyUndo = await savedText();
+  check("one Undo takes the copy away and puts the whole saved design back byte for byte, apart from the revision counters", sameButRevision(copyText, afterCopyUndo), firstDifference(withoutRevision(copyText), withoutRevision(afterCopyUndo)));
+
+  // The Copy as select shows every option text at this window size (Undo cleared the selection, so the window is dragged again to bring the panel back).
+  await windowSelect();
+  await openPanel();
+  const select = page.getByLabel("Copy as", { exact: true });
+  await select.scrollIntoViewIfNeeded();
+  const fit = await select.evaluate((el) => {
+    const style = getComputedStyle(el), ctx = document.createElement("canvas").getContext("2d");
+    ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const room = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 20; // the arrow takes about 20 px
+    return { room: Math.round(room), options: [...el.options].map((o) => ({ text: o.textContent, width: Math.round(ctx.measureText(o.textContent).width) })) };
+  });
+  check("the Copy as select shows all its option texts at this window size: none is wider than the select's text area", fit.options.every((o) => o.width <= fit.room), fit);
+  await shot(page, vp.name, "04-copy-as-select.png", "the Copy as select of the Transform panel at this window size", select);
+}
+/** The saved text with every revision counter taken out: the record keeps counting, and Undo is itself a step that advances the counter of the project and of each object it restores. */
+const withoutRevision = (text) => JSON.stringify(JSON.parse(text), (key, value) => (key === "revision" ? undefined : value));
+const sameButRevision = (a, b) => withoutRevision(a) === withoutRevision(b);
+/** Where two texts first differ, with some text round it (null when they are equal). */
+function firstDifference(a, b) { if (a === b) return null; let i = 0; while (i < a.length && a[i] === b[i]) i++; return { at: i, was: a.slice(Math.max(0, i - 60), i + 60), now: b.slice(Math.max(0, i - 60), i + 60), lengths: [a.length, b.length] }; }
+async function fillSafe(page, openPanel, fill, label, text) { await openPanel(); await fill(label, text); }
+
+async function withBreak(b, body) {
+  if (!b) return body();
+  const file = join(repoRoot, b.file), bytes = readFileSync(file), source = bytes.toString("utf8");
+  const count = source.split(b.from).length - 1;
+  if (count !== 1) throw new Error(`${b.what}: the break must match exactly once in ${b.file}, found ${count}`);
+  try { writeFileSync(file, source.replace(b.from, () => b.to)); await new Promise((r) => setTimeout(r, 2500)); return await body(); }
+  finally { writeFileSync(file, bytes); await new Promise((r) => setTimeout(r, 2500)); }
+}
+const ascii = (value) => (typeof value === "string" ? clean(value) : value === undefined ? undefined : JSON.parse(clean(JSON.stringify(value))));
+const cases = red ? BREAKS.map((b) => ({ b })) : [{ b: null }];
+const browser = await chromium.launch({ headless: true });
+let failure = null;
+try {
+  for (const { b } of cases) {
+    await withBreak(b, async () => {
+      for (const vp of runViewports) {
+        const run = { name: `${vp.name}/c08-richer${b ? ` (${b.what})` : ""}`, viewport: vp, scenario: "c08-richer", ...(b ? { break: b.what } : {}) };
+        evidence.runs.push(run);
+        const errors = [];
+        const { context, page } = await boot(browser, vp, baseUrl, errors);
+        const { check: record, finish: done } = checker(evidence, run);
+        const check = (label, condition, detail) => record(clean(label), condition, ascii(detail));
+        try { await richer({ page, vp, check }); } catch (e) { if (process.env.JOURNEY_DEBUG) console.log(e.stack); check(`the scenario ran to its end (${clean(e.message).split("\n")[0].slice(0, 160)})`, false); }
+        const { total, failed } = done();
+        run.browserErrors = errors.map(clean); evidence.browserErrors.push(...errors.map((e) => `${run.name}: ${clean(e)}`));
+        console.log(`${red ? (failed.length ? "RED  " : "GREEN (not caught!) ") : failed.length ? "FAIL " : "ok   "}${run.name}: ${total - failed.length}/${total} checks held${errors.length ? `, ${errors.length} browser errors` : ""}`);
+        for (const f of failed) console.log(`       - ${clean(f.name)}${process.env.JOURNEY_DEBUG ? " :: " + String(JSON.stringify(f.detail) ?? "").slice(0, 400) : ""}`);
+        await context.close();
+      }
+    });
+  }
+  const failedAll = evidence.checks.filter((c) => !c.ok);
+  if (red) { if (!cases.every(({ b }) => evidence.checks.some((c) => c.run.includes(`(${b.what})`) && !c.ok))) throw new Error("a break was not caught"); }
+  else if (failedAll.length || evidence.browserErrors.length) throw new Error(`${failedAll.length} checks failed, ${evidence.browserErrors.length} browser errors`);
+} catch (e) { failure = e; }
+await browser.close();
+finish(evidence, resultPath, failure);
+console.log(failure ? "FAIL: " + clean(failure.message) : red ? "every break was caught" : "PASS: all checks held");
+process.exitCode = failure ? 1 : 0;
