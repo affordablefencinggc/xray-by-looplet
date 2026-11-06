@@ -4,7 +4,9 @@ import { WorkspaceDialog } from "../WorkspaceDialog";
 export function useDesignConfirmation() {
   const [message, setMessage] = useState<{ text: string; detail?: ReactNode } | null>(null);
   const pending = useRef<((accepted: boolean) => void) | null>(null);
-  useEffect(() => () => { pending.current?.(false); }, []);
+  // React also runs this when it hides the tree (and only the setup when it shows it again, with the state kept): a question still open is answered no here, so its dialog closes with it.
+  // Left on screen, its Confirm button would resolve nothing and the change would silently not be made.
+  useEffect(() => () => { pending.current?.(false); setMessage(null); }, []);
   const finish = (accepted: boolean) => {
     pending.current?.(accepted);
     pending.current = null;

@@ -42,7 +42,13 @@ export function NccLibrary({ onAttach, initialTopic = "" }: { onAttach: (text: s
     return()=>{clearTimeout(timer);controller.abort();};
   },[library.length,topic,libraryEdition]);
   useEffect(() => { let active = true; void listNccDocuments().then(value => { if (active) { setDocuments(value); setStatus(""); } }).catch(error => { if (active) setError(String(error)); }); return () => { active = false; }; }, []);
-  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview.url.split("#")[0]); }, [preview]);
+  // React also runs this cleanup when it hides the tree (and only the setup when it shows it again, with the state kept): the page link on screen then points at an object URL that was just released.
+  // The setup drops such a link; a library page's URL is a server address, nothing was released, so it stays.
+  const released = useRef<string | null>(null);
+  useEffect(() => {
+    if (preview && released.current === preview.url) setPreview(null);
+    return () => { if (preview) { if (preview.url.startsWith("blob:")) released.current = preview.url; URL.revokeObjectURL(preview.url.split("#")[0]); } };
+  }, [preview]);
   const results = useMemo(() => [...libraryMatches,...searchNcc(documents, topic)], [documents, topic, libraryMatches]);
   return <section className="assistant-ncc-library" aria-label="NCC reference library">
     <details className="ncc-publisher-check">
