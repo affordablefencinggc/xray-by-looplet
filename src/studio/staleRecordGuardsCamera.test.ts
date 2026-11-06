@@ -57,12 +57,13 @@ test("camera: a stale window's recording is refused, the newer bytes stay exactl
   });
 });
 
-test("camera: a window that loaded the stored record is refused too when another window recorded after that", () => {
-  const storage = memory();
+test("camera: a window that only READ the stored record (it never wrote one) is refused too when another window recorded after that", () => {
+  // The record was made by another window's storage object, so this window has no memory of writing it: what it remembers is only what loadRecordedModelView read.
+  const seed = memory(); let seeded: string | null = null;
+  withDevice(seed, () => { record("Recorded before this window opened"); seeded = seed.getItem(key); });
+  const storage = memory(); storage.setItem(key, seeded!);
   withDevice(storage, () => {
-    record("Recorded before this window opened");
-    invalidateModelViews(project, "plan-b", "b".repeat(64));          // this window starts with nothing in its session
-    assert.equal(recordedModelView(), null);
+    assert.equal(recordedModelView(), null);                          // this window starts with nothing in its session
     assert.equal(loadRecordedModelView(project, doc, source)?.annotation, "Recorded before this window opened");
     otherWindowRecords(storage, "Recorded by the other window after that");
     const newerBytes = storage.getItem(key);
