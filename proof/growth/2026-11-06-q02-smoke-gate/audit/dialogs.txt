@@ -1,0 +1,19 @@
+# Dialog inventory from the source (wk-r14, 2026-11-06, tip + R-14 code commit). 'Opened by the gate' means scripts/smoke-all-screens.mjs opens and records it (DIALOG_OPENERS: Project, MCP, Commands, Settings, Live assistant, Diagnostics) - it presses only tab and tool navigation and those six openers.
+# file:line  title  | how a person opens it  | opened by the gate
+src/studio/architect/ArchitectWalkStart.tsx:27  "Pick your walkthrough starting point" | Walk-through button on a 3D canvas (needs a model) | no
+src/studio/architect/useDesignConfirmation.tsx:22  "Review design change" | design edit that needs confirmation (the design state setup confirms one, the walk does not record it) | no
+src/studio/CapabilitiesChecklist.tsx:446  "Capabilities & live checklist" | capsOpen toggle (header or footer control) | no
+src/studio/CommandPalette.tsx:60  "Keyboard shortcuts" | Commands > Show keyboard shortcuts | no
+src/studio/CommandPalette.tsx:68  "Commands" | header Commands button / Ctrl+K | YES
+src/studio/ComponentLocationMaps.tsx:340  {titles[open]} | Components & source trials location maps (needs components) | no
+src/studio/McpChatDialog.tsx:26  "AI tools" | Visualise > Renders > AI drawing tools button | no
+src/studio/McpConnectionButton.tsx:30  "External model connections" | header MCP button | YES
+src/studio/PhotoEvidencePanel.tsx:313  "Inspection photo viewer" | Inspection photos (needs a photo) | no
+src/studio/ProjectBackups.tsx:140  {`Project backups · ${job.name} | inside the Project dialog (section) | no
+src/studio/ProjectLibrary.tsx:31  "Project library" | inside the Project dialog (section) | no
+src/studio/ProjectMaterialsPanel.tsx:1176  "source preview" | Takeoff > Materials source preview (needs a registered source) | no
+src/studio/Studio.tsx:367  "Project" | header Project button | YES
+src/studio/Studio.tsx:402  "Start a new project" | Project dialog > new project | no
+src/studio/WalkStartDialog.tsx:42  "Pick your walkthrough starting point" | Walk-through button on a 3D canvas (needs a model) | no
+src/studio/architect/AlterationIssueModal.tsx  (modal, role=dialog) | Design alteration stage preview > issue (needs alteration data) | no
+src/studio/assistant/PermissionControls.tsx  (role=alertdialog permission card) | assistant asks to run a tool | no
