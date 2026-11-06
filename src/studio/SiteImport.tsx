@@ -5,6 +5,8 @@ import {AdjustableTopRow} from "./AdjustableTopRow";
 import {inspectSiteFile} from "./siteFile";
 import {plainStorageMessage} from "../lib/storageFailure";
 import {getRenderAiStatus,requestRenderAi,RENDER_AI_SCHEMA,type RenderAiRequest} from "./assistant/renderTool";
+import {attachOrbitKeyboard} from "./orbitKeyboard.ts";
+import {SITE_PREVIEW_CANVAS_LABEL,siteVisualisationFileName} from "./siteVisualisationFile";
 const digest=async(bytes:ArrayBuffer)=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),b=>b.toString(16).padStart(2,"0")).join("");
 type Capture={data:string;width:number;height:number;camera:NonNullable<RenderAiRequest["view"]["camera"]>};
 export function SiteImport({projectId}:{projectId:string}) {
@@ -34,8 +36,10 @@ export function SiteImport({projectId}:{projectId:string}) {
    const box=new T.Box3().setFromObject(model.scene);if(box.isEmpty()){disposeModel();renderer.dispose();renderer.domElement.remove();throw Error("This site has no visible geometry.");}
    const target=box.getCenter(new T.Vector3());const radius=Math.max(2,box.getSize(new T.Vector3()).length());const camera=new T.PerspectiveCamera(45,1,.1,Math.max(1000,radius*10));camera.position.copy(target).add(new T.Vector3(.6,.5,.6).normalize().multiplyScalar(radius*1.3));const controls=new OrbitControls(camera,renderer.domElement);controls.target.copy(target);controls.update();
    const draw=()=>renderer.render(scene,camera);const resize=()=>{const width=Math.min(1280,Math.max(1,element.clientWidth)),height=360;renderer.setSize(width,height);camera.aspect=width/height;camera.updateProjectionMatrix();draw();};const observer=new ResizeObserver(resize);observer.observe(element);controls.addEventListener("change",draw);resize();
+   const home={position:camera.position.clone(),target:target.clone()};renderer.domElement.setAttribute("role","application");renderer.domElement.setAttribute("aria-label",SITE_PREVIEW_CANVAS_LABEL);
+   const detachKeys=attachOrbitKeyboard({canvas:renderer.domElement,camera:()=>camera,controls:()=>controls,fit:()=>{camera.position.copy(home.position);controls.target.copy(home.target);controls.update();draw();},invalidate:draw});
    capture.current=()=>{draw();return {data:renderer.domElement.toDataURL("image/png").split(",")[1],width:renderer.domElement.width,height:renderer.domElement.height,camera:{projection:"perspective",position:camera.position.toArray(),target:controls.target.toArray(),zoom:camera.zoom}};};
-   cleanup=()=>{observer.disconnect();controls.dispose();disposeModel();renderer.dispose();renderer.domElement.remove();};setStatus("Site ready. Drag to orbit. Use Save site to keep a copy on this device.");
+   cleanup=()=>{detachKeys();observer.disconnect();controls.dispose();disposeModel();renderer.dispose();renderer.domElement.remove();};setStatus("Site ready. Drag to orbit. Use Save site to keep a copy on this device.");
   })().catch(e=>{if(!cancelled)setStatus(e instanceof Error?e.message:"3D preview failed.");});
   return()=>{cancelled=true;capture.current=null;cleanup();};
  },[file]);
@@ -46,6 +50,6 @@ export function SiteImport({projectId}:{projectId:string}) {
   <div className="mt-3 flex flex-wrap items-center gap-2">{file&&<button className="pill" disabled={libraryBusy||busy} onClick={()=>void save()}>Save site</button>}{file&&download?.bytes===file.bytes&&<a className="pill" href={download.url} download={file.name.replace(/[<>:"/\\|?*\x00-\x1f]/g,"_").replace(/\.glb$/i,"")+".glb"}>Download site backup</a>}<label className="min-w-0 max-w-full">Reopen saved site <select aria-label="Reopen saved site" className="pill max-w-full" value="" disabled={libraryBusy||!savedSites.length} onChange={e=>{if(e.target.value)void reopen(e.target.value);}}><option value="">{savedSites.length?"Choose a saved site":"No saved sites in this project"}</option>{savedSites.map(s=><option key={s.id} value={s.id}>{s.address||s.name} · {new Date(s.savedAt).toLocaleString()}</option>)}</select></label></div><p className="mt-2 text-xs text-muted">Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it on another device.</p><p role="status" className="mt-2 text-sm">{libraryStatus}</p>
   {!file&&<p className="mt-2 text-sm text-muted">In the mapping app’s 3D view, choose Export to X-Ray, then import that site here.</p>}
   {file&&<><p className="my-2 text-sm"><strong>{file.site.address??file.name}</strong> · {file.site.terrain?.source?.label??"Source unreported"} · metres</p><div ref={host} className="w-full overflow-hidden rounded-lg"/><p className="mt-2 text-xs text-muted">Processed terrain estimates; verify elevations before engineering use. The 3D file retains the source data and fence settings.</p></>}
-  <p role="status" className="mt-2 text-sm">{status}</p>{image&&<><img src={image} alt="AI visualisation of the imported site" className="mt-3 w-full rounded-lg"/><a className="pill mt-2 inline-block" href={image} download="site-visualisation.png">Download visualisation</a></>}
+  <p role="status" className="mt-2 text-sm">{status}</p>{image&&<><img src={image} alt="AI visualisation of the imported site" className="mt-3 w-full rounded-lg"/><a className="pill mt-2 inline-block" href={image} download={siteVisualisationFileName(image)}>Download visualisation</a></>}
  </section>;
 }
