@@ -1,6 +1,8 @@
 import { useState } from "react";
 import type { ArchitectProject, Point } from "./model";
 import type { GeoJsonAnchor } from "./geoJsonExchange";
+import { geoJsonReport } from "./exchangeReports";
+import { ExchangeReportDetails } from "./ExchangeReportDetails";
 
 export function GeoJsonExchangeControls({
   project,
@@ -44,6 +46,7 @@ export function GeoJsonExchangeControls({
         design; it does not replace it.
       </p>
       <p>Only straight reference lines are exported. Polylines and splines are not exported.</p>
+      <ExchangeReportDetails title="What GeoJSON export keeps and does not carry" reports={[geoJsonReport(project)]} />
       <div className="arch-geojson-anchor">
         <label>
           Anchor longitude (degrees)

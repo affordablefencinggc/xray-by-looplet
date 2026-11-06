@@ -12,6 +12,8 @@ import {
   type BcfIssue,
   type BcfIssueStore,
 } from "./bcfExchange.ts";
+import { bcfReport, exchangeLossSummary } from "./exchangeReports.ts";
+import { ExchangeReportDetails } from "./ExchangeReportDetails";
 import "./bcfIssuesPanel.css";
 
 type Props = {
@@ -125,7 +127,7 @@ export function BcfIssuesPanel({ project, selectedElementIds }: Props) {
     try {
       downloadBcf(exportBcf21(project, store.issues, store.rootFiles), `${project.name.replace(/[^A-Za-z0-9._-]+/g, "-") || "design"}-issues.bcf`);
       setError("");
-      setNotice("Exported a BCF 2.1 package. IFC part references use the design's exported GlobalIds.");
+      setNotice("Exported a BCF 2.1 package. IFC part references use the design's exported GlobalIds. " + exchangeLossSummary(bcfReport(project, store.issues)));
     } catch (caught) {
       setError(safeMessage(caught));
     }
@@ -173,6 +175,7 @@ export function BcfIssuesPanel({ project, selectedElementIds }: Props) {
 
       {error && <p role="alert" className="bcf-message bcf-error">{error}</p>}
       {notice && <p role="status" className="bcf-message bcf-notice">{notice}</p>}
+      {store && <ExchangeReportDetails title="What BCF export keeps and does not carry" reports={[bcfReport(project, store.issues)]} />}
 
       <div className="bcf-layout">
         <form className="bcf-card bcf-create" onSubmit={createIssue}>
