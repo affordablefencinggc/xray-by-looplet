@@ -492,7 +492,7 @@ export function CapabilitiesChecklist({ onClose }: { onClose: () => void }) {
         </p>
       )}
       {keptOthers && (
-        <p className="capability-note" role="status" data-testid="capabilities-kept-others">
+        <p className="capability-note" style={{ padding: "0 28px" }} role="status" data-testid="capabilities-kept-others">
           {CAPABILITIES_KEPT_OTHERS}
         </p>
       )}
