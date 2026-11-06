@@ -2,7 +2,8 @@ import type { ArchitectProject } from "./model.ts";
 import { diffDesigns, previewDraft, type Affected } from "./batchEdit.ts";
 import { DEFAULT_LAYER_NAME, layerIndex, layersOf, moveSelectionToLayer } from "./drawingLayers.ts";
 import { defineBlock, redefineBlock, type DefineInput, type RedefineInput } from "./blocks.ts";
-import { SECTION_ID, entityLabel } from "./selection.ts";
+import { SECTION_ID } from "./selection.ts";
+import { placedLabel } from "./affectedNames.ts";
 import { describeDesignError } from "./designProblems.ts";
 
 /**
@@ -32,27 +33,11 @@ const shapes = (n: number) => count(n, "shape", "shapes");
 const shown = (n: number) => String(Math.round(n * 1000) / 1000);
 const attributesText = (tags: readonly string[]) => (tags.length === 0 ? "no attributes" : tags.length === 1 ? `attribute ${tags[0]}` : `attributes ${tags.join(", ")}`);
 
-/**
- * The words that name one object in these previews. A reference circle, a curve, a line, a polyline, a spline, a dimension and a free dimension all carry only their kind as a label ("Reference circle"), so a list of four of them could not
- * be told apart: these say where each is (the same facts the inspector shows when one is selected). Everything else keeps the label the selection module gives it.
- */
-function labelOf(p: ArchitectProject, id: string): string {
-  const at = (pt: readonly number[]) => `${shown(pt[0]!)}, ${shown(pt[1]!)}`;
-  const circle = p.circles.find((e) => e.id === id); if (circle) return `${entityLabel(p, id)} at ${at(circle.center)}, radius ${shown(circle.radius)}`;
-  const arc = p.arcs.find((e) => e.id === id); if (arc) return `${entityLabel(p, id)} at ${at(arc.center)}, radius ${shown(arc.radius)}`;
-  const line = p.lines.find((e) => e.id === id); if (line) return `${entityLabel(p, id)} from ${at(line.a)} to ${at(line.b)}`;
-  const polyline = (p.polylines ?? []).find((e) => e.id === id); if (polyline) return `${entityLabel(p, id)} of ${count(polyline.points.length, "point", "points")} from ${at(polyline.points[0]!)}`;
-  const spline = (p.splines ?? []).find((e) => e.id === id); if (spline) return `${entityLabel(p, id)} of ${count(spline.controlPoints.length, "control point", "control points")} from ${at(spline.controlPoints[0]!)}`;
-  const dimension = p.dimensions.find((e) => e.id === id); if (dimension) return `${entityLabel(p, id)} of ${p.walls.find((w) => w.id === dimension.wallId)?.name ?? "a wall"}, offset ${shown(dimension.offset)}`;
-  const free = (p.freeDimensions ?? []).find((e) => e.id === id); if (free) return `${entityLabel(p, id)} from ${at(free.a)} to ${at(free.b)}`;
-  return entityLabel(p, id);
-}
-
 function refused(title: string, applyLabel: string, error: unknown, design: ArchitectProject): BulkPreview {
   return { title, applyLabel, done: "", items: [], notes: [], refusal: describeDesignError(error, design), draft: null, selectAfter: null };
 }
 /** One object a draft changes, for the list: an object the change adds is named in the design that has it, every other in the design as it is now. */
-const itemOf = (before: ArchitectProject, a: Affected): BulkItem => ({ id: a.id, label: a.effect === "added" ? a.label : labelOf(before, a.id), detail: a.effect === "changed" ? a.detail : a.effect });
+const itemOf = (before: ArchitectProject, a: Affected): BulkItem => ({ id: a.id, label: a.effect === "added" ? a.label : placedLabel(before, a.id), detail: a.effect === "changed" ? a.detail : a.effect });
 
 /** Move the selection to a layer: every object that would change layer (a wall brings the openings and dimensions it hosts), with its layer before and after. */
 export function previewMoveToLayer(p: ArchitectProject, selection: readonly string[], layerId: string): BulkPreview {
@@ -63,7 +48,7 @@ export function previewMoveToLayer(p: ArchitectProject, selection: readonly stri
   const result = previewDraft(p, drafted.draft), listed = new Set(result.items.map((i) => i.id));
   // A door, a window or a dimension that hangs on a wall follows it to the layer without a layer of its own in its record: the design's diff does not list it, but it moves, so it is listed with the reason.
   const names = new Map(layersOf(p).map((l) => [l.id, l.name])), named = (layer: string) => `"${names.get(layer) ?? DEFAULT_LAYER_NAME}"`, was = layerIndex(p), now = layerIndex(drafted.draft);
-  const followers: BulkItem[] = [...was].filter(([id, layer]) => id !== SECTION_ID && now.get(id) !== layer && !listed.has(id)).map(([id, layer]) => ({ id, label: labelOf(p, id), detail: `follows its wall: layer ${named(layer)} ${ARROW} ${named(now.get(id)!)}` }));
+  const followers: BulkItem[] = [...was].filter(([id, layer]) => id !== SECTION_ID && now.get(id) !== layer && !listed.has(id)).map(([id, layer]) => ({ id, label: placedLabel(p, id), detail: `follows its wall: layer ${named(layer)} ${ARROW} ${named(now.get(id)!)}` }));
   const asked = [...new Set(selection)].filter((id) => id !== SECTION_ID), stays = asked.filter((id) => !listed.has(id));
   const notes = stays.length ? [`${stays.length} of the ${asked.length} selected objects ${stays.length === 1 ? "stays as it is: it is" : "stay as they are: they are"} on the layer already.`] : [];
   const objects = count(drafted.moved, "object", "objects");

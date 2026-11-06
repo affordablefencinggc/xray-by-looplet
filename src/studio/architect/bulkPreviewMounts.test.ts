@@ -29,6 +29,20 @@ test("the preview component is the shared AffectedItemsPreview with a pending st
   assert.match(source, /useEffect\(\(\) => setValue\(null\), \[resetKey\]\)/, "a preview describes one design and one selection: when either changes it is stale, so it goes");
 });
 
+test("batch edit, batch delete (MultiSelectionPanel) and Move, Rotate, Scale and Copy (TransformPanel) name the objects they list by where they are, through the one naming module", () => {
+  for (const name of ["MultiSelectionPanel.tsx", "TransformPanel.tsx"]) {
+    const source = read(name);
+    assert.match(source, /import \{ namePreview \} from "\.\/affectedNames\.ts"/, `${name} imports the naming`);
+    assert.match(source, /namePreview\(project, /, `${name} names the preview it shows`);
+  }
+});
+
+test("the Layers and Blocks previews take their names from the same module, not from a copy of it", () => {
+  const source = read("bulkActionPreviews.ts");
+  assert.match(source, /import \{ placedLabel \} from "\.\/affectedNames\.ts"/);
+  assert.doesNotMatch(source, /function labelOf/, "one set of words for one object, wherever it is listed");
+});
+
 test("the component hands the shared preview everything the preview module built: the title, the items, the notes, the design's refusal and the label of the button", () => {
   const source = read("BulkActionPreview.tsx");
   for (const prop of ["title={preview.title}", "items={preview.items}", "notes={preview.notes}", "refusal={preview.refusal}", "applyLabel={preview.applyLabel}", "onApply={onApply}", "onCancel={onCancel}"]) assert.ok(source.includes(prop), prop);
