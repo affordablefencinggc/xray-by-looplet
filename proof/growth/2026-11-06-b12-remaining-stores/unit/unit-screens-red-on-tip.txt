@@ -1,0 +1,397 @@
+✖ the BCF issues panel saves through applyBcfChange and never writes the whole store itself (0.9903ms)
+✖ the capabilities checklist sets a tick through applyCapabilityTick and never writes the whole checklist itself (0.8679ms)
+✖ the location details dialog remembers what it read and saves only through writeUnlessChangedElsewhere (0.2954ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 113.3647
+
+✖ failing tests:
+
+test at src\studio\staleRecordGuardsScreens.test.ts:12:1
+✖ the BCF issues panel saves through applyBcfChange and never writes the whole store itself (0.9903ms)
+  AssertionError [ERR_ASSERTION]: persist applies the change to the stored store
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/staleRecordGuardsScreens.test.ts:14:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";\nimport type { ArchitectProject } from "./model.ts";\nimport {\n  addBcfComment,\n  createBcfIssue,\n  exportBcf21,\n  ifcComponentsForProject,\n  importBcf21,\n  loadBcfIssueStore,\n  mergeBcfIssues,\n  saveBcfIssueStore,\n  type BcfIssue,\n  type BcfIssueStore,\n} from "./bcfExchange.ts";\nimport "./bcfIssuesPanel.css";\n\ntype Props = {\n  project: ArchitectProject;\n  selectedElementIds: string[];\n};\n\nfunction safeMessage(error: unknown) {\n  return error instanceof Error ? error.message : "The BCF operation failed.";\n}\n\nfunction downloadBcf(bytes: Uint8Array, name: string) {\n  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/octet-stream" })),\n    anchor = document.createElement("a");\n  anchor.href = url;\n  anchor.download = name;\n  anchor.click();\n  setTimeout(() => URL.revokeObjectURL(url), 1000);\n}\n\nfunction mergeRootFiles(current: BcfIssueStore["rootFiles"], incoming: BcfIssueStore["rootFiles"]) {\n  const files = new Map(current.map((file) => [file.path.toLowerCase(), file]));\n  for (const file of incoming) if (!files.has(file.path.toLowerCase())) files.set(file.path.toLowerCase(), file);\n  return [...files.values()];\n}\n\nexport function BcfIssuesPanel({ project, selectedElementIds }: Props) {\n  const [store, setStore] = useState<BcfIssueStore | null>(null),\n    [loadFailed, setLoadFailed] = useState(false),\n    [activeGuid, setActiveGuid] = useState(""),\n    [title, setTitle] = useState(""),\n    [description, setDescription] = useState(""),\n    [comment, setComment] = useState(""),\n    [selectedParts, setSelectedParts] = useState<string[]>(selectedElementIds),\n    [error, setError] = useState(""),\n    [notice, setNotice] = useState(""),\n    [saving, setSaving] = useState(false),\n    upload = useRef<HTMLInputElement>(null);\n\n  useEffect(() => {\n    try {\n      setStore(loadBcfIssueStore(project.id, window.localStorage));\n      setLoadFailed(false);\n      setError("");\n    } catch (caught) {\n      setStore({ issues: [], rootFiles: [] });\n      setLoadFailed(true);\n      setError(`${safeMessage(caught)} Nothing was replaced.`);\n    }\n    setSelectedParts(selectedElementIds);\n    setActiveGuid("");\n    setNotice("");\n  }, [project.id, selectedElementIds]);\n\n  const components = useMemo(\n    () => ifcComponentsForProject(project).filter((item): item is typeof item & { elementId: string } => item.elementId !== null),\n    [project],\n  );\n  const componentById = useMemo(() => new Map(components.map((item) => [item.elementId, item])), [components]);\n  const activeIssue = store?.issues.find((issue) => issue.guid === activeGuid) ?? store?.issues[0] ?? null;\n  const selectedReferences = selectedParts.map((id) => componentById.get(id)).filter((item) => item !== undefined);\n  const canWrite = !!store && !loadFailed && !saving;\n\n  function persist(next: BcfIssueStore, success: string) {\n    setSaving(true);\n    try {\n      saveBcfIssueStore(project.id, next, window.localStorage);\n      setStore(next);\n      setError("");\n      setNotice(success);\n    } catch (caught) {\n      setError(`${safeMessage(caught)} Existing saved issues were left unchanged.`);\n    } finally {\n      setSaving(false);\n    }\n  }\n\n  function createIssue(event: FormEvent<HTMLFormElement>) {\n    event.preventDefault();\n    if (!store || !canWrite || !title.trim() || !selectedReferences.length) return;\n    try {\n      const issue = createBcfIssue(project, {\n        title: title.trim(),\n        description: description.trim(),\n        createdBy: "X-Ray user",\n        componentRefs: selectedReferences,\n      });\n      persist({ ...store, issues: [issue, ...store.issues] }, `Created BCF topic ${issue.guid}.`);\n      setActiveGuid(issue.guid);\n      setTitle("");\n      setDescription("");\n    } catch (caught) {\n      setError(safeMessage(caught));\n    }\n  }\n\n  function addComment(event: FormEvent<HTMLFormElement>) {\n    event.preventDefault();\n    if (!store || !activeIssue || !canWrite || !comment.trim()) return;\n    try {\n      const nextIssue = addBcfComment(activeIssue, { author: "X-Ray user", text: comment.trim() });\n      persist({ ...store, issues: store.issues.map((issue) => issue.guid === activeIssue.guid ? nextIssue : issue) }, "Comment added to the BCF topic.");\n      setComment("");\n    } catch (caught) {\n      setError(safeMessage(caught));\n    }\n  }\n\n  function exportPackage() {\n    if (!store || !store.issues.length) return;\n    try {\n      downloadBcf(exportBcf21(project, store.issues, store.rootFiles), `${project.name.replace(/[^A-Za-z0-9._-]+/g, "-") || "design"}-issues.bcf`);\n      setError("");\n      setNotice("Exported a BCF 2.1 package. IFC part references use the design\'s exported GlobalIds.");\n    } catch (caught) {\n      setError(safeMessage(caught));\n    }\n  }\n\n  async function importFile(event: ChangeEvent<HTMLInputElement>) {\n    const file = event.target.files?.[0];\n    event.target.value = "";\n    if (!file || !store || !canWrite) return;\n    setSaving(true);\n    try {\n      const incoming = importBcf21(new Uint8Array(await file.arrayBuffer()), project),\n        issues = mergeBcfIssues(store.issues, incoming.issues),\n        rootFiles = mergeRootFiles(store.rootFiles, incoming.rootFiles),\n        added = issues.length - store.issues.length,\n        merged = incoming.issues.length - added,\n        next = { issues, rootFiles };\n      saveBcfIssueStore(project.id, next, window.localStorage);\n      setStore(next);\n      setLoadFailed(false);\n      setError("");\n      setActiveGuid(incoming.issues[0]?.guid ?? activeGuid);\n      setNotice(`Imported ${incoming.issues.length} BCF topic${incoming.issues.length === 1 ? "" : "s"}: ${added} new, ${merged} matched by GUID. Existing topic text and status were kept; missing comments, viewpoints, IFC references and files were merged.`);\n    } catch (caught) {\n      setError(`${safeMessage(caught)} No imported topic replaced the project store.`);\n    } finally {\n      setSaving(false);\n    }\n  }\n\n  return (\n    <section className="bcf-panel" aria-label="BCF issue exchange">\n      <header className="bcf-panel-header">\n        <div>\n          <p className="bcf-kicker">BIM COLLABORATION FORMAT 2.1</p>\n          <h2>Issue exchange</h2>\n          <p>Topics, discussion and selected IFC parts are stored with this project.</p>\n        </div>\n        <div className="bcf-actions">\n          <button type="button" onClick={() => upload.current?.click()} disabled={!canWrite}>Import BCF 2.1</button>\n          <button type="button" onClick={exportPackage} disabled={!store?.issues.length}>Export BCF 2.1</button>\n          <input ref={upload} className="bcf-file-input" type="file" accept=".bcf,application/octet-stream,application/zip" aria-label="Choose BCF 2.1 package" onChange={(event) => void importFile(event)} />\n        </div>\n      </header>\n\n      {error && <p role="alert" className="bcf-message bcf-error">{error}</p>}\n      {notice && <p role="status" className="bcf-message bcf-notice">{notice}</p>}\n\n      <div className="bcf-layout">\n        <form className="bcf-card bcf-create" onSubmit={createIssue}>\n          <h3>New coordination topic</h3>\n          <label>\n            <span>Title</span>\n            <input aria-label="BCF topic title" maxLength={255} value={title} onChange={(event) => setTitle(event.target.value)} />\n          </label>\n          <label>\n            <span>Description</span>\n            <textarea aria-label="BCF topic description" rows={3} maxLength={20000} value={description} onChange={(event) => setDescription(event.target.value)} />\n          </label>\n          <fieldset className="bcf-part-list">\n            <legend>IFC parts to reference</legend>\n            <p>Select design parts. Their IFC GlobalIds are written to the viewpoint.</p>\n            {components.length ? components.map((component) => (\n              <label key={component.elementId} className="bcf-part-option">\n                <input\n                  type="checkbox"\n                  aria-label={`Include ${component.label}`}\n                  checked={selectedParts.includes(component.elementId)}\n                  disabled={!canWrite}\n                  onChange={(event) => setSelectedParts((current) => event.target.checked\n                    ? [...current, component.elementId]\n                    : current.filter((id) => id !== component.elementId))}\n                />\n                <span>{component.label}</span>\n              </label>\n            )) : <p>No IFC-addressable parts are present in this design.</p>}\n          </fieldset>\n          <button type="submit" disabled={!canWrite || !title.trim() || !selectedReferences.length}>Create issue</button>\n        </form>\n\n        <section className="bcf-card bcf-topics" aria-label="Saved BCF topics">\n          <div className="bcf-topics-heading">\n            <h3>Project topics</h3>\n            <span>{store?.issues.length ?? 0}</span>\n          </div>\n          {!store?.issues.length ? <p className="bcf-empty">No issues saved for this project yet.</p> : (\n            <div className="bcf-topic-list">\n              {store.issues.map((issue) => (\n                <button key={issue.guid} type="button" className="bcf-topic-row" aria-pressed={activeIssue?.guid === issue.guid} onClick={() => setActiveGuid(issue.guid)}>\n                  <span className="bcf-topic-title">{issue.title}</span>\n                  <span className="bcf-topic-meta">{issue.topicStatus} · {issue.componentRefs.length} IFC part{issue.componentRefs.length === 1 ? "" : "s"} · {issue.comments.length} comment{issue.comments.length === 1 ? "" : "s"}</span>\n                </button>\n              ))}\n            </div>\n          )}\n          {activeIssue && <IssueDetail issue={activeIssue} onAddComment={addComment} comment={comment} setComment={setComment} disabled={!canWrite} />}\n        </section>\n      </div>\n    </section>\n  );\n}\n\nfunction IssueDetail({ issue, onAddComment, comment, setCo'... 1718 more characters,
+    expected: /applyBcfChange\(window\.localStorage, project\.id, store, change\)/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\studio\staleRecordGuardsScreens.test.ts:21:1
+✖ the capabilities checklist sets a tick through applyCapabilityTick and never writes the whole checklist itself (0.8679ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /applyCapabilityTick\(localStorage, projectId, checks, id, checked\)/. Input:
+  
+  'import { useEffect, useMemo, useState } from "react";\n' +
+    'import { useStudio, type Pane } from "./store";\n' +
+    'import { BUILDING_CATALOG } from "./sourceBuilding";\n' +
+    'import { ALTITUDE_SHA } from "./construction/altitudeTakeoff";\n' +
+    'import { WorkspaceDialog } from "./WorkspaceDialog";\n' +
+    'import {\n' +
+    '  capabilitiesChecklistForProject,\n' +
+    '  readCapabilitiesChecklist,\n' +
+    '  saveCapabilitiesChecklist,\n' +
+    '  type CapabilityChecklistSnapshot,\n' +
+    '} from "./capabilitiesChecklistStorage";\n' +
+    'type Status = "Available" | "Needs source" | "Limited" | "Planned";\n' +
+    'type Capability = {\n' +
+    '  id: string;\n' +
+    '  group: string;\n' +
+    '  title: string;\n' +
+    '  detail: string;\n' +
+    '  status: Status;\n' +
+    '  pane: Pane;\n' +
+    '};\n' +
+    'export function CapabilitiesChecklist({ onClose }: { onClose: () => void }) {\n' +
+    '  const s = useStudio(),\n' +
+    '    source = !!s.activePlanBinary,\n' +
+    '    model = BUILDING_CATALOG.find((c) => c.sha256 === s.activePlanBinary?.sha256),\n' +
+    '    altitude = s.activePlanBinary?.sha256 === ALTITUDE_SHA;\n' +
+    '  const [search, setSearch] = useState(""),\n' +
+    '    [filter, setFilter] = useState("all"),\n' +
+    '    [loadedChecklist, setLoadedChecklist] = useState<CapabilityChecklistSnapshot | null>(null);\n' +
+    '  const projectId = s.job.id;\n' +
+    '  const { ready, checks, error } = capabilitiesChecklistForProject(projectId, loadedChecklist);\n' +
+    '  useEffect(() => {\n' +
+    '    setLoadedChecklist(readCapabilitiesChecklist(projectId, typeof localStorage === "undefined" ? null : localStorage));\n' +
+    '  }, [projectId]);\n' +
+    '  const rows = useMemo(() => {\n' +
+    '    const result: Capability[] = [];\n' +
+    '    const add = (\n' +
+    '      group: string,\n' +
+    '      id: string,\n' +
+    '      title: string,\n' +
+    '      detail: string,\n' +
+    '      status: Status,\n' +
+    '      pane: Pane,\n' +
+    '    ) => result.push({ group, id, title, detail, status, pane });\n' +
+    '    add(\n' +
+    '      "Architectural sketch",\n' +
+    '      "architect-model",\n' +
+    '      "Layered walls, openings and levels",\n' +
+    '      "Sketch ? Architectural workspace. Millimetre geometry, hosted opening healing, levels, slabs and convex roof zones.",\n' +
+    '      "Available",\n' +
+    '      "sketch",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Architectural sketch",\n' +
+    '      "architect-cad",\n' +
+    '      "Precision drawing and schedules",\n' +
+    '      "Object snaps, exact lengths, polar/ortho tracking, reference-line fillets, trim/extend/mirror/offset, room areas and opening schedules.",\n' +
+    '      "Available",\n' +
+    '      "sketch",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Architectural sketch",\n' +
+    '      "architect-docs",\n' +
+    '      "Live drawings and scaled sheets",\n' +
+    '      "Plan, four elevations, modelled section, A1/A3 viewports and vector PDF. Print at 100%.",\n' +
+    '      "Available",\n' +
+    '      "sketch",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Architectural sketch",\n' +
+    '      "architect-exchange",\n' +
+    '      "DXF and IFC exchange",\n' +
+    '      "Unchanged X-Ray DXF round trips retain parametric IDs. External DXF imports reference geometry. IFC exports modelled building elements.",\n' +
+    '      "Available",\n' +
+    '      "sketch",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Architectural sketch",\n' +
+    '      "architect-dwg",\n' +
+    '      "Native DWG translation",\n' +
+    '      "Windows desktop: local DWG drawing import/export. External CAD becomes supported 2D reference geometry; use DXF or backup for parametric assemblies. Web uses DXF.",\n' +
+    '      "Limited",\n' +
+    '      "sketch",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Architectural sketch",\n' +
+    '      "architect-materials",\n' +
+    '      "Live design quantities and material sync",\n' +
+    '      "Net geometry, explicit supplier rates and densities. Sync saves a PDF evidence snapshot and updates existing design rows.",\n' +
+    '      "Available",\n' +
+    '      "sketch",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Architectural sketch",\n' +
+    '      "architect-ai",\n' +
+    '      "Reviewed Gemini layout proposals",\n' +
+    '      "Provider configuration required. Validates geometry before review and apply; no regulatory or structural certification.",\n' +
+    '      "Limited",\n' +
+    '      "sketch",\n' +
+    '    );\n' +
+    '    const drawing: Status = source ? "Available" : "Needs source",\n' +
+    '      geometry: Status = model ? "Available" : "Needs source";\n' +
+    '    add(\n' +
+    '      "Plans & evidence",\n' +
+    '      "import",\n' +
+    '      "Open original plans",\n' +
+    '      "Import PDF, DXF or SVG; keep the original bytes and source identity.",\n' +
+    '      "Available",\n' +
+    '      "sheets",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Plans & evidence",\n' +
+    '      "sheets",\n' +
+    '      "Browse drawing sheets",\n' +
+    '      "Navigate the pages of the active source without mixing document identities.",\n' +
+    '      drawing,\n' +
+    '      "sheets",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Plans & evidence",\n' +
+    '      "sources",\n' +
+    '      "Check source identity",\n' +
+    '      "Saved drawing hashes and restoration checks protect evidence links.",\n' +
+    '      drawing,\n' +
+    '      "overview",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Plans & evidence",\n' +
+    '      "photos",\n' +
+    '      "Attach photo evidence",\n' +
+    '      "Record photographs and evidence references for reviewed items.",\n' +
+    '      drawing,\n' +
+    '      "review",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Plans & evidence",\n' +
+    '      "proof",\n' +
+    '      "Export proof manifest",\n' +
+    '      "Export the current source, evidence and review state.",\n' +
+    '      drawing,\n' +
+    '      "proof",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Measure & specify",\n' +
+    '      "scale",\n' +
+    '      "Calibrate drawing scale",\n' +
+    '      "Set a known distance and lock the scale before relying on measured quantities.",\n' +
+    '      drawing,\n' +
+    '      "measure",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Measure & specify",\n' +
+    '      "length",\n' +
+    '      "Measure length",\n' +
+    '      "Trace source-bound runs and inspect their calibrated length.",\n' +
+    '      drawing,\n' +
+    '      "measure",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Measure & specify",\n' +
+    '      "area-volume",\n' +
+    '      "Strip area and rectangular volume",\n' +
+    '      "Enter width/depth for gross area or volume; missing inputs remain unknown.",\n' +
+    '      drawing,\n' +
+    '      "measure",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Measure & specify",\n' +
+    '      "specify",\n' +
+    '      "General construction specifications",\n' +
+    '      "Describe wall, slab, conduit and other runs with trade and reference details.",\n' +
+    '      drawing,\n' +
+    '      "measure",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Measure & specify",\n' +
+    '      "trace-edit",\n' +
+    '      "Edit traced geometry",\n' +
+    '      "Move points, split and merge runs with undo/redo and review invalidation.",\n' +
+    '      drawing,\n' +
+    '      "measure",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Measure & specify",\n' +
+    '      "sketch",\n' +
+    '      "Sketch and precision scope",\n' +
+    '      "Create manual marks and magnify a small source region. Sketches are not verified quantities.",\n' +
+    '      drawing,\n' +
+    '      "sketch",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Model & locate",\n' +
+    '      "prepared",\n' +
+    '      "Prepared source 3D",\n' +
+    '      "Crown Wharf, Caroline and Ruffles have curated source-linked reconstructions.",\n' +
+    '      "Available",\n' +
+    '      "model",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Model & locate",\n' +
+    '      "floors",\n' +
+    '      "Isolate floors and roof",\n' +
+    '      "Inspect a single storey, orbit, zoom, fit and switch to plan projection.",\n' +
+    '      geometry,\n' +
+    '      "model",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Model & locate",\n' +
+    '      "cutaway",\n' +
+    '      "Cutaway, wireframe and explode",\n' +
+    '      "Inspect internal model geometry and separate the floor stack.",\n' +
+    '      geometry,\n' +
+    '      "model",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Model & locate",\n' +
+    '      "fly",\n' +
+    '      "First-person flight",\n' +
+    '      "Use WASD and mouse look, Shift to accelerate, Space/Ctrl for altitude and Esc to exit. Desktop mouse capture required.",\n' +
+    '      geometry,\n' +
+    '      "model",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Model & locate",\n' +
+    '      "walk",\n' +
+    '      "Cinematic floor walkthrough",\n' +
+    '      "Smooth movement at eye height on the selected floor. Navigation does not include collision detection.",\n' +
+    '      geometry,\n' +
+    '      "model",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Model & locate",\n' +
+    '      "parts",\n' +
+    '      "Inspect source model parts",\n' +
+    '      "Browse the matching model parts by floor/category and inspect drawing references.",\n' +
+    '      geometry,\n' +
+    '      "components",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Model & locate",\n' +
+    '      "maps",\n' +
+    '      "Four location maps",\n' +
+    '      "Red highlights show floor, assigned room, selected part and source region.",\n' +
+    '      geometry,\n' +
+    '      "components",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Model & locate",\n' +
+    '      "room-notes",\n' +
+    '      "Room links and location notes",\n' +
+    '      "Mark a room area or choose a modeled room; your annotations stay separate from source evidence.",\n' +
+    '      geometry,\n' +
+    '      "components",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Model & locate",\n' +
+    '      "png",\n' +
+    '      "Export model images",\n' +
+    '      "Export the real model view as PNG with source and reconstruction information.",\n' +
+    '      geometry,\n' +
+    '      "model",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Model & locate",\n' +
+    '      "auto-bim",\n' +
+    '      "Automatic arbitrary-plan BIM",\n' +
+    '      "Automatic complete building reconstruction from any PDF is not implemented.",\n' +
+    '      "Planned",\n' +
+    '      "model",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Engineering & architecture",\n' +
+    '      "sections",\n' +
+    '      "Dimensioned sections and elevations",\n' +
+    '      "Generate source-aligned section cuts with dimensions and drawing exports.",\n' +
+    '      "Planned",\n' +
+    '      "model",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Engineering & architecture",\n' +
+    '      "levels",\n' +
+    '      "Editable levels and room schedules",\n' +
+    '      "Edit storey datums, room boundaries, areas and architectural room schedules.",\n' +
+    '      "Planned",\n' +
+    '      "model",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Engineering & architecture",\n' +
+    '      "materials",\n' +
+    '      "Engineering material specifications",\n' +
+    '      "Bind grades, profiles, densities and design properties to verified components.",\n' +
+    '      "Planned",\n' +
+    '      "model",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Engineering & architecture",\n' +
+    '      "clashes",\n' +
+    '      "Clash and clearance checks",\n' +
+    '      "Check structural and services intersections with recorded review decisions.",\n' +
+    '      "Planned",\n' +
+    '      "model",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Engineering & architecture",\n' +
+    '      "loads",\n' +
+    '      "Structural loads and analysis",\n' +
+    '      "Connect validated analysis for wind, gravity and lateral loads. Weather effects do not perform analysis.",\n' +
+    '      "Planned",\n' +
+    '      "model",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Engineering & architecture",\n' +
+    '      "ifc",\n' +
+    '      "IFC and CAD coordination",\n' +
+    '      "Import/export semantic BIM elements, coordinates, classifications and revisions.",\n' +
+    '      "Planned",\n' +
+    '      "model",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Materials & quantities",\n' +
+    '      "register",\n' +
+    '      "Actual materials register",\n' +
+    '      "Enter actual stock, packaging dimensions and specified weights in the Altitude source workflow.",\n' +
+    '      altitude ? "Available" : "Limited",\n' +
+    '      "components",\n' +
+    '    );\n' +
+    '    add(\n' +
+    '      "Materials & quantities",\n' +
+    '      "packed",\n' +
+    '      "Packed volume and specified weight",\n' +
+    '      "Totals include only rows with sufficient packaging and weight data;'... 6982 more characters
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/staleRecordGuardsScreens.test.ts:23:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'import { useEffect, useMemo, useState } from "react";\nimport { useStudio, type Pane } from "./store";\nimport { BUILDING_CATALOG } from "./sourceBuilding";\nimport { ALTITUDE_SHA } from "./construction/altitudeTakeoff";\nimport { WorkspaceDialog } from "./WorkspaceDialog";\nimport {\n  capabilitiesChecklistForProject,\n  readCapabilitiesChecklist,\n  saveCapabilitiesChecklist,\n  type CapabilityChecklistSnapshot,\n} from "./capabilitiesChecklistStorage";\ntype Status = "Available" | "Needs source" | "Limited" | "Planned";\ntype Capability = {\n  id: string;\n  group: string;\n  title: string;\n  detail: string;\n  status: Status;\n  pane: Pane;\n};\nexport function CapabilitiesChecklist({ onClose }: { onClose: () => void }) {\n  const s = useStudio(),\n    source = !!s.activePlanBinary,\n    model = BUILDING_CATALOG.find((c) => c.sha256 === s.activePlanBinary?.sha256),\n    altitude = s.activePlanBinary?.sha256 === ALTITUDE_SHA;\n  const [search, setSearch] = useState(""),\n    [filter, setFilter] = useState("all"),\n    [loadedChecklist, setLoadedChecklist] = useState<CapabilityChecklistSnapshot | null>(null);\n  const projectId = s.job.id;\n  const { ready, checks, error } = capabilitiesChecklistForProject(projectId, loadedChecklist);\n  useEffect(() => {\n    setLoadedChecklist(readCapabilitiesChecklist(projectId, typeof localStorage === "undefined" ? null : localStorage));\n  }, [projectId]);\n  const rows = useMemo(() => {\n    const result: Capability[] = [];\n    const add = (\n      group: string,\n      id: string,\n      title: string,\n      detail: string,\n      status: Status,\n      pane: Pane,\n    ) => result.push({ group, id, title, detail, status, pane });\n    add(\n      "Architectural sketch",\n      "architect-model",\n      "Layered walls, openings and levels",\n      "Sketch ? Architectural workspace. Millimetre geometry, hosted opening healing, levels, slabs and convex roof zones.",\n      "Available",\n      "sketch",\n    );\n    add(\n      "Architectural sketch",\n      "architect-cad",\n      "Precision drawing and schedules",\n      "Object snaps, exact lengths, polar/ortho tracking, reference-line fillets, trim/extend/mirror/offset, room areas and opening schedules.",\n      "Available",\n      "sketch",\n    );\n    add(\n      "Architectural sketch",\n      "architect-docs",\n      "Live drawings and scaled sheets",\n      "Plan, four elevations, modelled section, A1/A3 viewports and vector PDF. Print at 100%.",\n      "Available",\n      "sketch",\n    );\n    add(\n      "Architectural sketch",\n      "architect-exchange",\n      "DXF and IFC exchange",\n      "Unchanged X-Ray DXF round trips retain parametric IDs. External DXF imports reference geometry. IFC exports modelled building elements.",\n      "Available",\n      "sketch",\n    );\n    add(\n      "Architectural sketch",\n      "architect-dwg",\n      "Native DWG translation",\n      "Windows desktop: local DWG drawing import/export. External CAD becomes supported 2D reference geometry; use DXF or backup for parametric assemblies. Web uses DXF.",\n      "Limited",\n      "sketch",\n    );\n    add(\n      "Architectural sketch",\n      "architect-materials",\n      "Live design quantities and material sync",\n      "Net geometry, explicit supplier rates and densities. Sync saves a PDF evidence snapshot and updates existing design rows.",\n      "Available",\n      "sketch",\n    );\n    add(\n      "Architectural sketch",\n      "architect-ai",\n      "Reviewed Gemini layout proposals",\n      "Provider configuration required. Validates geometry before review and apply; no regulatory or structural certification.",\n      "Limited",\n      "sketch",\n    );\n    const drawing: Status = source ? "Available" : "Needs source",\n      geometry: Status = model ? "Available" : "Needs source";\n    add(\n      "Plans & evidence",\n      "import",\n      "Open original plans",\n      "Import PDF, DXF or SVG; keep the original bytes and source identity.",\n      "Available",\n      "sheets",\n    );\n    add(\n      "Plans & evidence",\n      "sheets",\n      "Browse drawing sheets",\n      "Navigate the pages of the active source without mixing document identities.",\n      drawing,\n      "sheets",\n    );\n    add(\n      "Plans & evidence",\n      "sources",\n      "Check source identity",\n      "Saved drawing hashes and restoration checks protect evidence links.",\n      drawing,\n      "overview",\n    );\n    add(\n      "Plans & evidence",\n      "photos",\n      "Attach photo evidence",\n      "Record photographs and evidence references for reviewed items.",\n      drawing,\n      "review",\n    );\n    add(\n      "Plans & evidence",\n      "proof",\n      "Export proof manifest",\n      "Export the current source, evidence and review state.",\n      drawing,\n      "proof",\n    );\n    add(\n      "Measure & specify",\n      "scale",\n      "Calibrate drawing scale",\n      "Set a known distance and lock the scale before relying on measured quantities.",\n      drawing,\n      "measure",\n    );\n    add(\n      "Measure & specify",\n      "length",\n      "Measure length",\n      "Trace source-bound runs and inspect their calibrated length.",\n      drawing,\n      "measure",\n    );\n    add(\n      "Measure & specify",\n      "area-volume",\n      "Strip area and rectangular volume",\n      "Enter width/depth for gross area or volume; missing inputs remain unknown.",\n      drawing,\n      "measure",\n    );\n    add(\n      "Measure & specify",\n      "specify",\n      "General construction specifications",\n      "Describe wall, slab, conduit and other runs with trade and reference details.",\n      drawing,\n      "measure",\n    );\n    add(\n      "Measure & specify",\n      "trace-edit",\n      "Edit traced geometry",\n      "Move points, split and merge runs with undo/redo and review invalidation.",\n      drawing,\n      "measure",\n    );\n    add(\n      "Measure & specify",\n      "sketch",\n      "Sketch and precision scope",\n      "Create manual marks and magnify a small source region. Sketches are not verified quantities.",\n      drawing,\n      "sketch",\n    );\n    add(\n      "Model & locate",\n      "prepared",\n      "Prepared source 3D",\n      "Crown Wharf, Caroline and Ruffles have curated source-linked reconstructions.",\n      "Available",\n      "model",\n    );\n    add(\n      "Model & locate",\n      "floors",\n      "Isolate floors and roof",\n      "Inspect a single storey, orbit, zoom, fit and switch to plan projection.",\n      geometry,\n      "model",\n    );\n    add(\n      "Model & locate",\n      "cutaway",\n      "Cutaway, wireframe and explode",\n      "Inspect internal model geometry and separate the floor stack.",\n      geometry,\n      "model",\n    );\n    add(\n      "Model & locate",\n      "fly",\n      "First-person flight",\n      "Use WASD and mouse look, Shift to accelerate, Space/Ctrl for altitude and Esc to exit. Desktop mouse capture required.",\n      geometry,\n      "model",\n    );\n    add(\n      "Model & locate",\n      "walk",\n      "Cinematic floor walkthrough",\n      "Smooth movement at eye height on the selected floor. Navigation does not include collision detection.",\n      geometry,\n      "model",\n    );\n    add(\n      "Model & locate",\n      "parts",\n      "Inspect source model parts",\n      "Browse the matching model parts by floor/category and inspect drawing references.",\n      geometry,\n      "components",\n    );\n    add(\n      "Model & locate",\n      "maps",\n      "Four location maps",\n      "Red highlights show floor, assigned room, selected part and source region.",\n      geometry,\n      "components",\n    );\n    add(\n      "Model & locate",\n      "room-notes",\n      "Room links and location notes",\n      "Mark a room area or choose a modeled room; your annotations stay separate from source evidence.",\n      geometry,\n      "components",\n    );\n    add(\n      "Model & locate",\n      "png",\n      "Export model images",\n      "Export the real model view as PNG with source and reconstruction information.",\n      geometry,\n      "model",\n    );\n    add(\n      "Model & locate",\n      "auto-bim",\n      "Automatic arbitrary-plan BIM",\n      "Automatic complete building reconstruction from any PDF is not implemented.",\n      "Planned",\n      "model",\n    );\n    add(\n      "Engineering & architecture",\n      "sections",\n      "Dimensioned sections and elevations",\n      "Generate source-aligned section cuts with dimensions and drawing exports.",\n      "Planned",\n      "model",\n    );\n    add(\n      "Engineering & architecture",\n      "levels",\n      "Editable levels and room schedules",\n      "Edit storey datums, room boundaries, areas and architectural room schedules.",\n      "Planned",\n      "model",\n    );\n    add(\n      "Engineering & architecture",\n      "materials",\n      "Engineering material specifications",\n      "Bind grades, profiles, densities and design properties to verified components.",\n      "Planned",\n      "model",\n    );\n    add(\n      "Engineering & architecture",\n      "clashes",\n      "Clash and clearance checks",\n      "Check structural and services intersections with recorded review decisions.",\n      "Planned",\n      "model",\n    );\n    add(\n      "Engineering & architecture",\n      "loads",\n      "Structural loads and analysis",\n      "Connect validated analysis for wind, gravity and lateral loads. Weather effects do not perform analysis.",\n      "Planned",\n      "model",\n    );\n    add(\n      "Engineering & architecture",\n      "ifc",\n      "IFC and CAD coordination",\n      "Import/export semantic BIM elements, coordinates, classifications and revisions.",\n      "Planned",\n      "model",\n    );\n    add(\n      "Materials & quantities",\n      "register",\n      "Actual materials register",\n      "Enter actual stock, packaging dimensions and specified weights in the Altitude source workflow.",\n      altitude ? "Available" : "Limited",\n      "components",\n    );\n    add(\n      "Materials & quantities",\n      "packed",\n      "Packed volume and specified weight",\n      "Totals include only rows with sufficient packaging and weight data;'... 6982 more characters,
+    expected: /applyCapabilityTick\(localStorage, projectId, checks, id, checked\)/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\studio\staleRecordGuardsScreens.test.ts:28:1
+✖ the location details dialog remembers what it read and saves only through writeUnlessChangedElsewhere (0.2954ms)
+  AssertionError [ERR_ASSERTION]: the read that fills the form is remembered
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/staleRecordGuardsScreens.test.ts:30:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'import { EvidenceGallery } from "./EvidenceGallery";\nimport { BuildingLocationPreview } from "./BuildingLocationPreview";\nimport { useEffect, useMemo, useRef, useState } from "react";\nimport { Expand, MapPin } from "lucide-react";\nimport type { BuildingPart, SourceBuilding } from "./sourceBuilding";\nimport {\n  emptyLocation,\n  floorKey,\n  locationKey,\n  planBounds,\n  partMapBounds,\n  readLocation,\n  writeLocation,\n  type LocationNote,\n  type PlanBounds,\n} from "./componentLocation";\nimport { WorkspaceDialog } from "./WorkspaceDialog";\n\ntype MapKind = "building" | "room" | "part" | "source";\nconst titles: Record<MapKind, string> = {\n  building: "Floor in building",\n  room: "Room on floor",\n  part: "Part location",\n  source: "Drawing evidence",\n};\n\nfunction GeometryMap({\n  model,\n  part,\n  kind,\n  location,\n  markRoom,\n  onMark,\n}: {\n  model: SourceBuilding;\n  part: BuildingPart;\n  kind: MapKind;\n  location: LocationNote;\n  markRoom?: boolean;\n  onMark?: (bounds: PlanBounds) => void;\n}) {\n  const canvas = useRef<HTMLCanvasElement>(null),\n    start = useRef<[number, number] | null>(null),\n    transform = useRef({ scale: 1, ox: 0, oz: 0, height: 1 });\n  const floor = useMemo(\n    () => model.objects.filter((p) => floorKey(p) === floorKey(part)),\n    [model, part],\n  );\n  useEffect(() => {\n    const node = canvas.current;\n    if (!node) return;\n    const draw = () => {\n      const width = node.clientWidth,\n        height = node.clientHeight,\n        dpr = Math.min(devicePixelRatio, 2);\n      if (!width || !height) return;\n      node.width = width * dpr;\n      node.height = height * dpr;\n      const ctx = node.getContext("2d")!;\n      ctx.scale(dpr, dpr);\n      const css = getComputedStyle(node),\n        ink = css.getPropertyValue("--map-ink").trim(),\n        fill = css.getPropertyValue("--map-fill").trim(),\n        red = css.getPropertyValue("--map-red").trim();\n      ctx.fillStyle = css.getPropertyValue("--map-paper").trim();\n      ctx.fillRect(0, 0, width, height);\n      const building = kind === "building";\n      let bounds: PlanBounds = building\n        ? [model.bounds.min[0], model.bounds.min[1], model.bounds.max[0], model.bounds.max[1]]\n        : planBounds(floor);\n      if (kind === "part") {\n        bounds = partMapBounds(part, location.roomBounds);\n      }\n      const scale = Math.min(\n        (width - 28) / Math.max(0.1, bounds[2] - bounds[0]),\n        (height - 28) / Math.max(0.1, bounds[3] - bounds[1]),\n      );\n      const ox = (width - (bounds[2] - bounds[0]) * scale) / 2 - bounds[0] * scale,\n        oz = (height - (bounds[3] - bounds[1]) * scale) / 2 - bounds[1] * scale;\n      transform.current = { scale, ox, oz, height };\n      const project = (x: number, z: number) => [\n        ox + x * scale,\n        building ? height - (oz + z * scale) : oz + z * scale,\n      ];\n      const paint = (p: BuildingPart, highlight: boolean) => {\n        ctx.strokeStyle = highlight ? red : ink;\n        ctx.fillStyle = highlight ? red : fill;\n        ctx.globalAlpha = highlight ? 0.86 : 0.32;\n        ctx.lineWidth = highlight ? 1.4 : 0.65;\n        for (let i = 0; i < p.indices.length; i += 3) {\n          ctx.beginPath();\n          for (let j = 0; j < 3; j++) {\n            const idx = p.indices[i + j] * 3;\n            const q = project(p.positions[idx], p.positions[idx + (building ? 1 : 2)]);\n            if (j === 0) ctx.moveTo(q[0], q[1]);\n            else ctx.lineTo(q[0], q[1]);\n          }\n          ctx.closePath();\n          ctx.fill();\n        }\n        // Boundaries remain readable without drawing every internal triangle edge.\n        const b = building ? null : planBounds([p]);\n        if (b && highlight) {\n          const a = project(b[0], b[1]),\n            z = project(b[2], b[3]);\n          ctx.globalAlpha = 1;\n          ctx.strokeRect(a[0], a[1], Math.max(2, z[0] - a[0]), Math.max(2, z[1] - a[1]));\n        }\n      };\n      const parts = building\n        ? model.objects.filter((p) => ["slab", "roof"].includes(p.category))\n        : floor.filter((p) => ["slab", "room", "wall", "column", "door"].includes(p.category));\n      for (const p of parts) paint(p, false);\n      if (building) {\n        const selectedFloor = model.objects.filter((p) => floorKey(p) === floorKey(part));\n        const slab = selectedFloor.filter((p) => ["slab", "roof", "room"].includes(p.category));\n        for (const p of slab.length ? slab : [part]) paint(p, true);\n        // Keep a thin slab identifiable even when a whole tower fits in a tiny tile.\n        const footprint = planBounds(selectedFloor);\n        let elevation = Infinity;\n        for (const p of slab.length ? slab : [part])\n          for (let i = 1; i < p.positions.length; i += 3)\n            elevation = Math.min(elevation, p.positions[i]);\n        const left = project(footprint[0], elevation),\n          right = project(footprint[2], elevation);\n        ctx.globalAlpha = 1;\n        ctx.strokeStyle = red;\n        ctx.lineWidth = 3;\n        ctx.beginPath();\n        ctx.moveTo(left[0], left[1]);\n        ctx.lineTo(right[0], right[1]);\n        ctx.stroke();\n      }\n      if (location.roomBounds && !building) {\n        const b = location.roomBounds,\n          a = project(b[0], b[1]),\n          z = project(b[2], b[3]);\n        ctx.globalAlpha = kind === "room" ? 0.32 : 0.1;\n        ctx.fillStyle = red;\n        ctx.fillRect(a[0], a[1], z[0] - a[0], z[1] - a[1]);\n        ctx.globalAlpha = 1;\n        ctx.strokeStyle = red;\n        ctx.lineWidth = 2;\n        ctx.strokeRect(a[0], a[1], z[0] - a[0], z[1] - a[1]);\n      }\n      if (kind === "part") paint(part, true);\n      ctx.globalAlpha = 1;\n      node.dataset.highlight = building\n        ? floorKey(part)\n        : kind === "room"\n          ? location.roomBounds\n            ? "manual-room"\n            : "unavailable"\n          : part.id;\n    };\n    const observer = new ResizeObserver(draw);\n    observer.observe(node);\n    draw();\n    return () => observer.disconnect();\n  }, [model, part, floor, kind, location]);\n  function world(e: React.PointerEvent<HTMLCanvasElement>): [number, number] {\n    const r = e.currentTarget.getBoundingClientRect(),\n      t = transform.current;\n    const f = planBounds(floor);\n    return [\n      Math.max(f[0], Math.min(f[2], (e.clientX - r.left - t.ox) / t.scale)),\n      Math.max(f[1], Math.min(f[3], (e.clientY - r.top - t.oz) / t.scale)),\n    ];\n  }\n  if (kind === "building") return <BuildingLocationPreview model={model} part={part} />;\n  return (\n    <canvas\n      ref={canvas}\n      className={`location-map ${markRoom ? "is-marking" : ""}`}\n      role="img"\n      aria-label={`${titles[kind]}: ${part.label}`}\n      data-map-kind={kind}\n      onPointerDown={(e) => {\n        if (!markRoom) return;\n        start.current = world(e);\n        e.currentTarget.setPointerCapture(e.pointerId);\n      }}\n      onPointerUp={(e) => {\n        if (!markRoom || !start.current) return;\n        const end = world(e),\n          a = start.current;\n        start.current = null;\n        e.currentTarget.releasePointerCapture(e.pointerId);\n        const b: PlanBounds = [\n          Math.min(a[0], end[0]),\n          Math.min(a[1], end[1]),\n          Math.max(a[0], end[0]),\n          Math.max(a[1], end[1]),\n        ];\n        if (b[2] - b[0] > 0.1 && b[3] - b[1] > 0.1) onMark?.(b);\n      }}\n    />\n  );\n}\n\nexport function ComponentLocationMaps({\n  projectId,\n  documentId,\n  model,\n  part,\n}: {\n  projectId: string;\n  documentId: string;\n  model: SourceBuilding;\n  part: BuildingPart;\n}) {\n  const [location, setLocation] = useState<LocationNote>(emptyLocation),\n    [draft, setDraft] = useState<LocationNote>(emptyLocation),\n    [open, setOpen] = useState<MapKind | null>(null),\n    [activeMap, setActiveMap] = useState<MapKind>("building"),\n    [marking, setMarking] = useState(false),\n    [error, setError] = useState("");\n  const key = locationKey(projectId, documentId, model, part);\n  useEffect(() => {\n    let next = emptyLocation();\n    try {\n      next = readLocation(localStorage, projectId, documentId, model, part);\n    } catch {\n      setError("Saved location could not be read. Original drawing evidence remains available.");\n    }\n    setLocation(next);\n    setDraft(next);\n    setOpen(null);\n  }, [key, model, part]);\n  const reference = part.sourceRefs[0],\n    sheet = model.sourceSheets.find((s) => s.page === reference.page)!;\n  const knownRooms = model.objects.filter(\n    (p) => p.category === "room" && floorKey(p) === floorKey(part),\n  );\n  const floorLabel =\n    model.storeys?.find((s) => s.id === part.storey)?.label ?? part.level ?? "Floor not assigned";\n  function sourceImage() {\n    if (!sheet.image) {\n      return (\n        <div className="location-source location-source-unavailable" role="img" aria-label={`Source page ${sheet.page}: ${sheet.title}`}>\n          <span>Source page {sheet.page}</span>\n          <strong>{sheet.title}</strong>\n          <small>Open this page in Drawing sheets to view the attached source.</small>\n        </div>\n      );\n    }\n    return (\n      <div className="location-source">\n        <img src={sheet.image} alt={`Source page ${sheet.page}: ${sheet.title}`} />\n        <span\n          className="location-source-highlight"\n          style={{\n            left: `${(reference.region[0] / sheet.width) * 100}%`,\n            top: `${(reference.region[1] / sheet.height) * 100}%`,\n            width: `${((reference.region[2] - reference.region[0]) / sheet.width) * 100}%`,\n            height: `${((reference.region[3] - reference.region[1]) / sheet.height) * 100}%`,\n          }}\n        />\n      </div>\n    );\n  }\n  function save() {\n    try {\n      const next = writeLocation(localStorage, projectId, documentId, model, part, {\n        ...draft,\n        updatedAt: new Date().toISOString(),\n      });\n      setLocation(next);\n      setDraft(next);\n      setError("");\n      setMarking(false);\n    } catch (e) {\n      setError(e instanceof Error ? e.message : String(e));\n    }\n  }\n  return (\n    <section className="component-'... 7768 more characters,
+    expected: /rememberRead\(localStorage, key\);\s*next = readLocation\(/,
+    operator: 'match',
+    diff: 'simple'
+  }

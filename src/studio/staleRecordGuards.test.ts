@@ -167,6 +167,17 @@ test("alignment: a refused plain write is not reported as a newer copy, and the 
   assert.deepEqual(writeUnlessChangedElsewhere(storage, key, () => writeFederationRecord(storage, alignment("one", "one"))), { saved: true });
 });
 
+test("a writer that throws lets its own error through and leaves the stored bytes as they were", () => {
+  const storage = memory();
+  const key = federationStorageKey(ID);
+  storage.setItem(key, "bytes");
+  rememberRead(storage, key);
+  storage.refuseNextWrite();
+  assert.throws(() => writeUnlessChangedElsewhere(storage, key, () => { storage.setItem(key, "new"); return true; }), /quota/i);
+  assert.equal(storage.getItem(key), "bytes");
+  assert.deepEqual(writeUnlessChangedElsewhere(storage, key, () => { storage.setItem(key, "new"); return true; }), { saved: true }, "the window may try again");
+});
+
 test("location details: a stale save is refused and the other window's details stay", () => {
   const storage = memory();
   const model = { source: { sha256: sha("c") } } as Parameters<typeof locationKey>[2];

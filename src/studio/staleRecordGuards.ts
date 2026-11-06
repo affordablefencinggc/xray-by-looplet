@@ -17,7 +17,7 @@ export const BCF_KEPT_OTHERS = "Another window saved changes to the BCF topics w
 export const BCF_TOPIC_GONE = "That BCF topic is no longer in the project store. Nothing was changed; the topics are shown as they are stored now.";
 export const CAPABILITIES_KEPT_OTHERS = "Another window ticked other items while this one was open. Those ticks were kept and are shown with yours.";
 export const FEDERATION_NEWER_COPY = "The saved alignment changed in another window, so this alignment was not saved and the newer one was kept. The newer saved alignment is shown now; calculate and save again if yours is still needed.";
-export const LOCATION_NEWER_COPY = "This part's location details changed in another window, so your details were not saved and the newer ones were kept. The newer details are shown now; make your change again if it is still needed.";
+export const LOCATION_NEWER_COPY = "This part's location details changed in another window, so yours were not saved and the newer ones were kept. The newer details are shown below. Save again to replace them with what is in the box.";
 export const CAMERA_NEWER_COPY = "The recorded camera for this drawing changed in another window, so this recording was not saved and the newer one was kept. The newer record is shown now; record again if you still want this view.";
 
 // ---- the single-record rule: refuse a write over bytes this window did not read ----------------------------------------------------------------
@@ -40,9 +40,8 @@ export function writeUnlessChangedElsewhere(storage: Store | null, key: string, 
   if (!storage) return { saved: false, newer: false };
   try { throwIfChangedInAnotherWindow(storage, key, "The stored record changed in another window."); }
   catch (error) { if (error instanceof ChangedInAnotherWindowError) return { saved: false, newer: true }; return { saved: false, newer: false }; }
-  let stored: boolean;
-  try { stored = write(); } catch { return { saved: false, newer: false }; }
-  if (!stored) return { saved: false, newer: false };
+  // A writer that throws (a full storage, a value over its limit) lets its own error through: the caller has the words for it.
+  if (!write()) return { saved: false, newer: false };
   try { rememberStoredBytes(storage, key, storage.getItem(key)); } catch { /* the save itself succeeded */ }
   return { saved: true };
 }

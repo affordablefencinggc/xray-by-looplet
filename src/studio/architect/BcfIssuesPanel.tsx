@@ -1,17 +1,16 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import type { ArchitectProject } from "./model.ts";
 import {
-  addBcfComment,
   createBcfIssue,
   exportBcf21,
   ifcComponentsForProject,
   importBcf21,
   loadBcfIssueStore,
-  mergeBcfIssues,
-  saveBcfIssueStore,
   type BcfIssue,
   type BcfIssueStore,
 } from "./bcfExchange.ts";
+// B-12: each change is applied to the store as it is stored now, so a topic another window saved is never replaced by this window's older copy.
+import { applyBcfChange, BCF_KEPT_OTHERS, type BcfChange, type BcfSave } from "../staleRecordGuards.ts";
 import "./bcfIssuesPanel.css";
 
 type Props = {
@@ -32,11 +31,6 @@ function downloadBcf(bytes: Uint8Array, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function mergeRootFiles(current: BcfIssueStore["rootFiles"], incoming: BcfIssueStore["rootFiles"]) {
-  const files = new Map(current.map((file) => [file.path.toLowerCase(), file]));
-  for (const file of incoming) if (!files.has(file.path.toLowerCase())) files.set(file.path.toLowerCase(), file);
-  return [...files.values()];
-}
 
 export function BcfIssuesPanel({ project, selectedElementIds }: Props) {
   const [store, setStore] = useState<BcfIssueStore | null>(null),
@@ -49,6 +43,7 @@ export function BcfIssuesPanel({ project, selectedElementIds }: Props) {
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
     [saving, setSaving] = useState(false),
+    [keptOthers, setKeptOthers] = useState(false),
     upload = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -64,6 +59,7 @@ export function BcfIssuesPanel({ project, selectedElementIds }: Props) {
     setSelectedParts(selectedElementIds);
     setActiveGuid("");
     setNotice("");
+    setKeptOthers(false);
   }, [project.id, selectedElementIds]);
 
   const components = useMemo(
@@ -75,15 +71,19 @@ export function BcfIssuesPanel({ project, selectedElementIds }: Props) {
   const selectedReferences = selectedParts.map((id) => componentById.get(id)).filter((item) => item !== undefined);
   const canWrite = !!store && !loadFailed && !saving;
 
-  function persist(next: BcfIssueStore, success: string) {
+  function persist(change: BcfChange, success: string): BcfSave | null {
+    if (!store) return null;
     setSaving(true);
     try {
-      saveBcfIssueStore(project.id, next, window.localStorage);
-      setStore(next);
+      const saved = applyBcfChange(window.localStorage, project.id, store, change);
+      setStore(saved.store);
+      setKeptOthers(saved.keptOthers);
       setError("");
       setNotice(success);
+      return saved;
     } catch (caught) {
       setError(`${safeMessage(caught)} Existing saved issues were left unchanged.`);
+      return null;
     } finally {
       setSaving(false);
     }
@@ -99,10 +99,11 @@ export function BcfIssuesPanel({ project, selectedElementIds }: Props) {
         createdBy: "X-Ray user",
         componentRefs: selectedReferences,
       });
-      persist({ ...store, issues: [issue, ...store.issues] }, `Created BCF topic ${issue.guid}.`);
-      setActiveGuid(issue.guid);
-      setTitle("");
-      setDescription("");
+      if (persist({ kind: "create", issue }, `Created BCF topic ${issue.guid}.`)) {
+        setActiveGuid(issue.guid);
+        setTitle("");
+        setDescription("");
+      }
     } catch (caught) {
       setError(safeMessage(caught));
     }
@@ -112,9 +113,7 @@ export function BcfIssuesPanel({ project, selectedElementIds }: Props) {
     event.preventDefault();
     if (!store || !activeIssue || !canWrite || !comment.trim()) return;
     try {
-      const nextIssue = addBcfComment(activeIssue, { author: "X-Ray user", text: comment.trim() });
-      persist({ ...store, issues: store.issues.map((issue) => issue.guid === activeIssue.guid ? nextIssue : issue) }, "Comment added to the BCF topic.");
-      setComment("");
+      if (persist({ kind: "comment", guid: activeIssue.guid, comment: { author: "X-Ray user", text: comment.trim() } }, "Comment added to the BCF topic.")) setComment("");
     } catch (caught) {
       setError(safeMessage(caught));
     }
@@ -138,13 +137,11 @@ export function BcfIssuesPanel({ project, selectedElementIds }: Props) {
     setSaving(true);
     try {
       const incoming = importBcf21(new Uint8Array(await file.arrayBuffer()), project),
-        issues = mergeBcfIssues(store.issues, incoming.issues),
-        rootFiles = mergeRootFiles(store.rootFiles, incoming.rootFiles),
-        added = issues.length - store.issues.length,
-        merged = incoming.issues.length - added,
-        next = { issues, rootFiles };
-      saveBcfIssueStore(project.id, next, window.localStorage);
-      setStore(next);
+        saved = applyBcfChange(window.localStorage, project.id, store, { kind: "import", incoming }),
+        added = saved.store.issues.length - saved.issuesBefore,
+        merged = incoming.issues.length - added;
+      setStore(saved.store);
+      setKeptOthers(saved.keptOthers);
       setLoadFailed(false);
       setError("");
       setActiveGuid(incoming.issues[0]?.guid ?? activeGuid);
@@ -173,6 +170,7 @@ export function BcfIssuesPanel({ project, selectedElementIds }: Props) {
 
       {error && <p role="alert" className="bcf-message bcf-error">{error}</p>}
       {notice && <p role="status" className="bcf-message bcf-notice">{notice}</p>}
+      {keptOthers && <p role="status" className="bcf-message bcf-notice" data-testid="bcf-kept-others">{BCF_KEPT_OTHERS}</p>}
 
       <div className="bcf-layout">
         <form className="bcf-card bcf-create" onSubmit={createIssue}>
