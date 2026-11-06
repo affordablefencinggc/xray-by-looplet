@@ -1,0 +1,68 @@
+FAIL a permit past its last day is named with how many days ago; its last day itself is not expired (1.5159ms)
+PASS each expired permit is named once, in the order entered, and a repeated permit id counts once (0.1319ms)
+PASS every open observation is named once: a high one and an overdue one already are, the rest are named here (0.1283ms)
+PASS the two new sentences, and a kind that is not theirs is left to the other sentences (0.6044ms)
+FAIL the worksheet names an expired permit that no work needs, and says nothing for a valid one (8.2869ms)
+PASS the worksheet names an expired permit alongside the work that can no longer rely on it (0.6645ms)
+PASS an expired permit whose document is not confirmed is still named expired, as well as covering no work (0.2983ms)
+PASS the worksheet names every open observation until it is closed with evidence (2.133ms)
+PASS an observation whose closing photo is no longer in the project stays named as open (0.3211ms)
+PASS a worksheet with a valid permit and a closed observation still reports nothing (0.3403ms)
+INFO tests 10
+INFO suites 0
+INFO pass 8
+INFO fail 2
+INFO cancelled 0
+INFO skipped 0
+INFO todo 0
+INFO duration_ms 240.5297
+
+FAIL failing tests:
+
+test at src\studio\industries\construction\safetyVisibility.test.ts:28:1
+FAIL a permit past its last day is named with how many days ago; its last day itself is not expired (1.5159ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   1
+  - ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/industries/construction/safetyVisibility.test.ts:32:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 1 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\construction\safetyVisibility.test.ts:69:1
+FAIL the worksheet names an expired permit that no work needs, and says nothing for a valid one (8.2869ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'Permit P1 (hot work) was valid to 2026-10-22 and has expired, 1 day before the as-of date.'
+  - ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/industries/construction/safetyVisibility.test.ts:72:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'Permit P1 (hot work) was valid to 2026-10-22 and has expired, 1 day before the as-of date.' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

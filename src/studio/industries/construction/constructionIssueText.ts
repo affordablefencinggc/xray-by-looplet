@@ -1,3 +1,5 @@
+import { safetyVisibilitySentence } from "./safetyVisibility.ts";
+
 type Issue = { kind: string } & Record<string, unknown>;
 
 const num = (value: unknown) => String(value);
@@ -14,6 +16,8 @@ const photoBytesWords = (bytes: unknown) => bytes === "missing" ? "is not in thi
  * still shown, by its kind and fields, so a new engine issue is never hidden.
  */
 export function constructionIssueSentence(issue: Issue): string {
+  const visibility = safetyVisibilitySentence(issue);
+  if (visibility !== null) return visibility;
   switch (issue.kind) {
     case "duplicate-rfi-id":
       return `RFI ${num(issue.rfiId)} is listed more than once. Only the first entry is counted.`;
