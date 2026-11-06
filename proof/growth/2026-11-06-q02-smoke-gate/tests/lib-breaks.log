@@ -1,0 +1,18 @@
+unbroken copy: exit 0, 12 passed, 0 failed
+RED  as predicted  isSafeToOpen forgets delete  -> failing: the crawler opens screens and never presses a button that changes or discards something
+RED  as predicted  isBenignConsole treats every line as harmless  -> failing: only known harmless console lines are ignored; a runtime error is never ignored
+RED  as predicted  screenProblem no longer flags a blank screen  -> failing: a blank screen and an error screen are problems, a populated screen is not
+RED  as predicted  screenProblem no longer recognises the error boundary text  -> failing: a blank screen and an error screen are problems, a populated screen is not
+RED  as predicted  newGroups returns the groups that were already known  -> failing: groups that appeared after a click are found, and one that only re-rendered is not visited again
+RED  as predicted  summarise passes a run with no screens  -> failing: a run with no screens, or any problem, fails the gate
+RED  as predicted  slug stops lower-casing  -> failing: screen paths become stable file names
+RED  as predicted  parseStates accepts an unknown state  -> failing: states are named, validated, de-duplicated in order, and the old one-state behaviour is the default
+RED  as predicted  DIALOG_OPENERS forgets Diagnostics  -> failing: every dialog the crawler opens is non-destructive, named once, and covers the header and the bottom drawers
+RED  as predicted  setupFailure changes its sentence  -> failing: a state that cannot be set up is a failure named after the state, never a skipped state
+RED  as predicted  summariseByState stops counting problems  -> failing: the summary counts screens and problems per viewport and state
+RED  as predicted  looseText requires a space where the DOM has none  -> failing: a tab with a count badge is found whether or not the DOM has a space before the count, and the label is matched whole
+RED  as predicted  gateArgs drops --dialogs  -> failing: the pipeline wrapper runs the gate in every state with the dialogs, and passes the drawing and sheets only when asked
+RED  as predicted  WRAPPER_STATES forgets the traced state  -> failing: the pipeline wrapper runs the gate in every state with the dialogs, and passes the drawing and sheets only when asked
+real files untouched: yes (lib b3385a849728, test 2b69880d74dd)
+every break turned its predicted test red
+breaks that failed more or fewer tests than the one predicted: 0
