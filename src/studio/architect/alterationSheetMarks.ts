@@ -85,11 +85,12 @@ export function planSheetMarks(model: ArchitectProject, sheet: { levelId: string
   }
 }
 
-/** What a sheet says when it is not drawn at the scale registered for it; null when it is. */
+/** What a sheet says when it is not drawn at the scale registered for it, or when the drawing is larger than the sheet even at the scale it is drawn at; null when it is drawn at its registered scale and fits. */
 export function scaleNote(scale: SheetScale): string | null {
-  if (!scale.changed) return null;
-  const was = scale.registered === null ? `Registered scale "${scale.registeredText}" is not a ratio such as 1:100` : `Registered 1:${scale.registered} does not fit this sheet`;
-  return `${was}; drawn at 1:${scale.denominator}${scale.fits ? "" : " and still larger than the sheet"}.`;
+  if (!scale.changed && scale.fits) return null;
+  const was = !scale.changed ? "" : scale.registered === null ? `Registered scale "${scale.registeredText}" is not a ratio such as 1:100; ` : `Registered 1:${scale.registered} does not fit this sheet; `;
+  const drawn = `drawn at 1:${scale.denominator}${scale.fits ? "" : " and still larger than the sheet"}.`;
+  return was + (was ? drawn : drawn.charAt(0).toUpperCase() + drawn.slice(1));
 }
 
 /** The scale column of the cover register: the registered scale, and the scale drawn when that is another. */

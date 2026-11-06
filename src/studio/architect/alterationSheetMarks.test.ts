@@ -9,7 +9,8 @@ import { primitives, type Primitive, type View } from "./drawing.ts";
 import { applyPlotStyles, describePlotStyles } from "./plotStyles.ts";
 import { pdfPageOperators, pdfTextRuns, type PdfTextRun } from "./pdfTestReader.ts";
 import { ALTERATION_PLOT, plottedAlterationProject } from "./alterationSheetMarks.fixture.ts";
-import { STANDARD_SCALES, fitSheetScale, registeredDenominator } from "./alterationSheetMarks.ts";
+import { drawingBounds } from "./sheets.ts";
+import { STANDARD_SCALES, fitSheetScale, registeredDenominator, scaleCell, scaleNote, type SheetScale } from "./alterationSheetMarks.ts";
 
 // C-13, the alteration issue-set PDF. A registered sheet of the set is a drawing: every kind of mark the screen draws (lines, circles, arcs, filled paths, text), the right way up, at the scale the sheet registers,
 // with the plot styles the design declares. The exporter used to draw only straight lines, at one fixed weight and colour, upside down, fitted to the page whatever the registered scale said, and no text at all.
@@ -77,6 +78,11 @@ function drawnMarks(project: Exported["project"], number: string, denominator: n
   return applyPlotStyles(primitives(res.model, sheet.levelId, sheet.view as View, denominator), res.model.plotStyles, denominator);
 }
 const pageOf = (e: Exported, number: string) => e.sheets.findIndex((s) => s.number === number) + 1;
+/** Whether the sheet's marks, made at drawing scale 1:`denominator`, fit the 380 x 227 mm of an A3 sheet's drawing frame (390 x 237 mm less a 5 mm inset all round). */
+function fitsFrame(project: Exported["project"], number: string, denominator: number) {
+  const b = drawingBounds(drawnMarks(project, number, denominator));
+  return (b.max[0] - b.min[0]) / denominator <= 380 && (b.max[1] - b.min[1]) / denominator <= 227;
+}
 
 let helvetica: Awaited<ReturnType<PDFDocument["embedFont"]>> | undefined;
 /** The left edge a string of Helvetica was drawn at, plus half its width: the point the drawing centred it on. */
@@ -197,6 +203,10 @@ test("a registered scale the drawing does not fit is replaced by the smallest st
   assert.ok(note, `the title block states the registered scale that did not fit: ${runs.map((r) => r.text).slice(-4).join(" // ")}`);
   const drawn = Number(/drawn at 1:(\d+)/i.exec(note.text)?.[1]);
   assert.ok(STANDARD_SCALES.includes(drawn) && drawn > 20, `the sheet is drawn at a standard scale above 1:20: 1:${drawn}`);
+  // The smallest scale that fits, read off the drawing's own marks and the frame's size written out here (A3 landscape: 390 x 237 mm less a 5 mm inset all round, 380 x 227 mm): it fits, and no standard scale between 1:20 and it does.
+  assert.ok(fitsFrame(e.project, "ALT-02", drawn), `the plan fits the frame at the scale drawn, 1:${drawn}`);
+  const between = STANDARD_SCALES.filter((d) => d > 20 && d < drawn);
+  assert.ok(between.length > 0 && between.every((d) => !fitsFrame(e.project, "ALT-02", d)), `none of the standard scales between 1:20 and 1:${drawn} (${between.join(", ")}) would have fitted, so the smallest that fits was taken`);
   assert.ok(runs.some((r) => r.text.includes(`Scale: 1:${drawn}`)), "the title block's scale is the scale drawn, not the one that did not fit");
   const studio = await centreOf(runNamed(runs, "STUDIO")), workshop = await centreOf(runNamed(runs, "WORKSHOP"));
   assert.ok(near(workshop.x - studio.x, 4500 / drawn * MM, 0.6), `the geometry is at the scale the title block states: 4500 mm at 1:${drawn} is ${(4500 / drawn * MM).toFixed(1)} pt, drawn ${(workshop.x - studio.x).toFixed(1)} pt`);
@@ -207,6 +217,35 @@ test("a registered scale the drawing does not fit is replaced by the smallest st
   const fitsRuns = await pdfTextRuns(fits.bytes, pageOf(fits, "ALT-02"));
   assert.ok(!fitsRuns.some((r) => /registered|drawn at/i.test(r.text)), "a drawing that fits at its registered scale carries no note");
   assert.ok(!(await pdfTextRuns(fits.bytes, 0)).some((r) => r.text.includes("drawn 1:")), "and the cover register lists the registered scale alone");
+});
+
+test("a registered scale that is not a ratio (NTS) is drawn at the largest standard scale that fits, and the sheet and the cover say so", async () => {
+  const e = await exported({ scale: "NTS" });
+  const runs = await pdfTextRuns(e.bytes, pageOf(e, "ALT-02"));
+  const note = runs.find((r) => /Registered scale "NTS" is not a ratio such as 1:100/.test(r.text));
+  assert.ok(note, `the title block says the registered scale is not a ratio: ${runs.map((r) => r.text).slice(-4).join(" // ")}`);
+  const drawn = Number(/drawn at 1:(\d+)/.exec(note.text)?.[1]);
+  assert.ok(STANDARD_SCALES.includes(drawn), `the sheet is drawn at a standard scale: 1:${drawn}`);
+  assert.ok(fitsFrame(e.project, "ALT-02", drawn), `the plan fits the frame at 1:${drawn}`);
+  const larger = STANDARD_SCALES.filter((d) => d < drawn);
+  assert.ok(larger.length > 0 && larger.every((d) => !fitsFrame(e.project, "ALT-02", d)), `no larger standard scale (${larger.join(", ")}) fits, so the largest that fits was taken`);
+  assert.ok(runs.some((r) => r.text.includes(`Scale: 1:${drawn}`)) && !runs.some((r) => r.text.includes("Scale: NTS")), "the title block states the scale drawn");
+  const studio = await centreOf(runNamed(runs, "STUDIO")), workshop = await centreOf(runNamed(runs, "WORKSHOP"));
+  assert.ok(near(workshop.x - studio.x, 4500 / drawn * MM, 0.6), `the geometry is at the scale stated: ${(workshop.x - studio.x).toFixed(1)} pt for 4500 mm at 1:${drawn}`);
+  const cover = (await pdfTextRuns(e.bytes, 0)).map((r) => r.text);
+  assert.ok(cover.some((t) => t.includes(`NTS (drawn 1:${drawn})`)), `the cover register lists NTS and the scale drawn: ${cover.filter((t) => t.includes("NTS")).join(" // ")}`);
+});
+
+test("scaleNote and scaleCell word what the sheet and the cover register say", () => {
+  const scale = (over: Partial<SheetScale>): SheetScale => ({ denominator: 100, registered: 100, registeredText: "1:100", changed: false, fits: true, ...over });
+  assert.equal(scaleNote(scale({})), null, "drawn at its registered scale and fitting: nothing is said");
+  assert.equal(scaleNote(scale({ denominator: 75, registered: 20, registeredText: "1:20", changed: true })), "Registered 1:20 does not fit this sheet; drawn at 1:75.");
+  assert.equal(scaleNote(scale({ registered: null, registeredText: "NTS", changed: true })), 'Registered scale "NTS" is not a ratio such as 1:100; drawn at 1:100.');
+  assert.equal(scaleNote(scale({ denominator: 5000, registered: 100, changed: true, fits: false })), "Registered 1:100 does not fit this sheet; drawn at 1:5000 and still larger than the sheet.");
+  assert.equal(scaleNote(scale({ denominator: 10000, registered: 10000, registeredText: "1:10000", fits: false })), "Drawn at 1:10000 and still larger than the sheet.", "a drawing larger than the sheet at its own registered scale is said so too");
+  assert.equal(scaleCell(undefined, "1:100"), "1:100", "a sheet whose stage did not resolve lists its registered scale");
+  assert.equal(scaleCell(scale({}), "1:100"), "1:100");
+  assert.equal(scaleCell(scale({ denominator: 75, registered: 20, registeredText: "1:20", changed: true }), "1:20"), "1:20 (drawn 1:75)");
 });
 
 test("the Download Issued PDF button is armed when React shows a hidden tree again: the issue history re-arms its mounted ref in the effect's setup, as every neighbouring component does", () => {
