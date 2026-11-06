@@ -1,0 +1,185 @@
+{
+  "schema": "xray.r14.export-a11y/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "mode": "red-site-download-name",
+  "startedAt": "2026-11-06T09:46:57.920Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "9cb3cd86c254056acdb4eeac13e5f9cc706c3312",
+    "subject": "feat(R-14): Looplet site preview takes the shared orbit keyboard; site visualisation file name follows the image type",
+    "changes": "M src/studio/SiteImport.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "E:site-preview-canvas-is-drawn",
+          "pass": true,
+          "text": "canvas 1226x360"
+        },
+        {
+          "id": "E:site-model-is-in-the-preview",
+          "pass": true,
+          "text": "32192 model pixels, box 449,124-776,318 in 1226x360"
+        },
+        {
+          "id": "E:site-preview-canvas-is-reached-by-tab",
+          "pass": true,
+          "text": "28 Tab presses from the top of the page"
+        },
+        {
+          "id": "E:site-preview-canvas-shows-a-focus-indicator",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "E:ax-site-preview-has-role-name-and-keyboard-description",
+          "pass": true,
+          "text": "role application; name \"Interactive 3D site preview\"; description \"Keyboard: arrow keys pan, Shift and arrow keys orbit, plus and minus zoom, Home \"; focusable true"
+        },
+        {
+          "id": "E:site-arrow-left-pans",
+          "pass": true,
+          "text": "centre x 613 -> 755"
+        },
+        {
+          "id": "E:site-shift-arrow-orbits",
+          "pass": true,
+          "text": "image hash 679563866 -> 687909859"
+        },
+        {
+          "id": "E:site-home-returns-to-the-opening-view",
+          "pass": true,
+          "text": "image hash 968507285 at opening, 968507285 after Home"
+        },
+        {
+          "id": "E:site-plus-zooms-in",
+          "pass": true,
+          "text": "box area 63960 -> 147204"
+        },
+        {
+          "id": "E:site-minus-zooms-out",
+          "pass": true,
+          "text": "box area 147204 -> 63960"
+        },
+        {
+          "id": "E:site-preview-is-not-a-keyboard-trap",
+          "pass": true,
+          "text": "Tab moves focus on from the canvas"
+        },
+        {
+          "id": "E:site-mouse-drag-still-orbits",
+          "pass": true,
+          "text": "image hash 968507285 -> 703967432 after a real pointer drag"
+        },
+        {
+          "id": "E:png:picture-decodes-and-is-visible",
+          "pass": true,
+          "text": "natural 640x480, shown 1226px wide, inside the screen true"
+        },
+        {
+          "id": "E:png:download-visualisation-is-reached-by-tab",
+          "pass": true,
+          "text": "29 Tab presses from the top of the page"
+        },
+        {
+          "id": "E:png:download-shows-a-focus-indicator-and-is-on-screen",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "E:png:ax-link-is-named-and-focusable",
+          "pass": true,
+          "text": "{\"role\":\"link\",\"name\":\"Download visualisation\",\"description\":\"\",\"ignored\":false,\"focusable\":true,\"disabled\":false}"
+        },
+        {
+          "id": "E:png:file-is-exactly-what-the-service-returned",
+          "pass": true,
+          "text": "site-visualisation.png, 8425 bytes, sha256 0bcb6b1b42057a6d vs provider 0bcb6b1b42057a6d"
+        },
+        {
+          "id": "E:png:pillow-reads-the-file",
+          "pass": true,
+          "text": "Pillow 12.3.0: PNG 640x480"
+        },
+        {
+          "id": "E:png:own-reader-accepts-the-png",
+          "pass": true,
+          "text": "every chunk CRC valid, 640x480"
+        },
+        {
+          "id": "E:png:file-name-matches-the-image-type",
+          "pass": true,
+          "text": "downloaded as site-visualisation.png; the bytes are a PNG file, so the name should end .png"
+        },
+        {
+          "id": "E:jpeg:picture-decodes-and-is-visible",
+          "pass": true,
+          "text": "natural 640x480, shown 1226px wide, inside the screen true"
+        },
+        {
+          "id": "E:jpeg:download-visualisation-is-reached-by-tab",
+          "pass": true,
+          "text": "29 Tab presses from the top of the page"
+        },
+        {
+          "id": "E:jpeg:download-shows-a-focus-indicator-and-is-on-screen",
+          "pass": true,
+          "text": "outline/shadow true, on screen true"
+        },
+        {
+          "id": "E:jpeg:ax-link-is-named-and-focusable",
+          "pass": true,
+          "text": "{\"role\":\"link\",\"name\":\"Download visualisation\",\"description\":\"\",\"ignored\":false,\"focusable\":true,\"disabled\":false}"
+        },
+        {
+          "id": "E:jpeg:file-is-exactly-what-the-service-returned",
+          "pass": true,
+          "text": "site-visualisation.png, 23160 bytes, sha256 21513df30a9a5f58 vs provider 21513df30a9a5f58"
+        },
+        {
+          "id": "E:jpeg:pillow-reads-the-file",
+          "pass": true,
+          "text": "Pillow 12.3.0: JPEG 640x480"
+        },
+        {
+          "id": "E:jpeg:file-name-matches-the-image-type",
+          "pass": false,
+          "text": "downloaded as site-visualisation.png; the bytes are a JPEG file, so the name should end .jpg"
+        },
+        {
+          "id": "site:no-browser-console-or-page-errors",
+          "pass": true,
+          "text": "0 errors"
+        }
+      ],
+      "observations": []
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "CHECKS-FAILED",
+  "summary": {
+    "total": 28,
+    "failed": 1,
+    "byViewport": {
+      "desktop-1280x800": {
+        "total": 28,
+        "failed": [
+          "E:jpeg:file-name-matches-the-image-type"
+        ]
+      }
+    }
+  },
+  "finishedAt": "2026-11-06T09:47:15.234Z"
+}

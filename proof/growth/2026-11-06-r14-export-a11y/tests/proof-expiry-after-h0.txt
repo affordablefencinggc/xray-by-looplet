@@ -1,0 +1,25 @@
+        e30c8b00a feat(C-06, C-05, C-01, C-02): the workspace hook-ins: the Layers and Coordinates panels, the polyline and spline tools and inspector, the cursor readout
+T-08  stale     changed since 9c8adefc: src/studio/TakeoffItemsView.tsx, src/studio/domain.ts, src/studio/takeoffAreaDuplicates.test.ts, src/studio/takeoffItems.ts, src/studio/takeoffOverlapReview.ts
+        c6f26bfe2 feat(i-09): export typed tabular XLSX workbooks
+        09cf7f18e feat(T-05): the Takeoff items measurement list prints each area's basis under its quantity (plan area, sloped roof surface with its pitch, or why it is not established), the item row says what its counted areas rest on, and an item that adds plan areas and sloped roof surfaces is flagged # checkpoint: t05-basis-h0
+        3d6035e15 feat(T-06): trade and work package on a takeoff item; totals by each with a check that they add up to the items; reclassify one item, several with a preview, or a whole group by renaming it, each one undo step that never adds or drops a measurement; Trade and WorkPackage CSV columns once used # checkpoint: t06-h0
+        4df60e414 Merge feature/takeoff-t15-classification (T-15 classification, T-14 bulk edit and undo); TakeoffItemsView.tsx conflict with U-11 units resolved by keeping both # checkpoint: merge-takeoff-t15-t14
+        62237c34a fix(t14): the measurement choose box sits in the Measurement cell, so the fixed column widths stay on their columns; render test for it # checkpoint: t14-h0-layout
+        6568f492c feat(t14): takeoff item and assignment changes are undoable; bulk assign and bulk classify with an affected-items preview, each one undo step
+R-01  current   code unchanged since c4e1208f
+R-02  current   code unchanged since c4e1208f
+R-14  stale     changed since b13d9c82: src/studio/SourceBuildingViewer.tsx, src/studio/SourceModelViewer.tsx, src/studio/architect/Architect3D.tsx
+        72676e5d2 Merge feature/proof-r04-1105 (136abc09d): R-04 recorded view of an authored design keeps its layer and phase filters, with independent-reading proof # checkpoint: merge-wave73
+        85b005cbb feat(R-04): a recorded view of an authored design keeps its layer and phase filters
+        249440386 fix(visualise): the two closed rows (parts, section box) sit under the 3D model, so the model is the first screen again
+        68470444e feat(R-09): the authored design can be measured in the 3D viewer: a Measure distance button in the design's evidence panel, two picks (a click within 14 px of a corner snaps to it; hits clipped by the section box or cut-away are not points of the displayed model; refused while Explode, Fly or Walk is on), markers and a line on the model, and a result with both points' X, Y (vertical) and Z in metres, the signed components, the distance and the accuracy basis; the viewer reports the measure on its canvas
+        2116ae6c0 Merge the integration branch at 9d7f6deb (wave 32) into feature/review3d-r09-design-measure
+        b37d1ec7f feat(R-09): a design's own scale for the 3D measure: an authored design is measured by construction (metres, vertices rounded to 0.1 mm), the accuracy bound is the Float32 bound plus that rounding at both endpoints, and a click can snap to the nearest corner of the face it hit; the scale source "authored-design" is named in the result
+R-08  current   code unchanged since c4e1208f
+R-07  current   code unchanged since c4e1208f
+
+24 verified rows: 24 current, 0 expired, 0 unpinned. 34 partial rows with a pinned proof: 2 fresh, 32 stale (they still say partial; what they were proved against has moved).
+
+Ticked rows outside the pricing-rows package (judged from the code commit and files their register text names):
+
+74 ticked rows outside the pricing-rows package: 74 current, 0 expired (a file they list changed since their proof: the behaviour may be fine, the proof is not current), 0 name no code commit, 0 list no files, 0 name a commit this repository does not have.
