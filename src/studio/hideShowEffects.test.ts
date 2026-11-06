@@ -183,9 +183,10 @@ describe("ProjectPortableArchive across a hide and a show", () => {
   });
   after(() => { (globalThis as { document?: unknown }).document = realDocument; });
   afterEach(() => { clicks.length = 0; });
-  // Wait for something to happen by turns of the event loop, not by a fixed time: a loaded machine can stall for longer than any fixed wait.
+  // Wait for something to happen by turns of the event loop, not by a fixed time: a loaded machine can stall for longer than any fixed wait. The wall-clock cap only bounds a test that is going to fail.
   async function until(condition: () => boolean, what: string) {
-    for (let turn = 0; turn < 1500; turn++) { if (condition()) return; await new Promise((resolve) => setTimeout(resolve, 1)); }
+    const deadline = Date.now() + 5000;
+    while (Date.now() < deadline) { if (condition()) return; await new Promise((resolve) => setImmediate(resolve)); }
     assert.fail(`still waiting for: ${what}`);
   }
   const exportOver = (view: { output: unknown }) => !/Exporting the archive|Preparing and verifying/.test(pageText(view.output));
