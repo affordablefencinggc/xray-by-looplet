@@ -470,12 +470,14 @@ caseOf("slackcommit", "storage with just too little room for the commit (the jou
   const give = async (n) => { freed += n; await page.evaluate((k) => { const key = "xray-proof-filler-0"; const v = localStorage.getItem(key); localStorage.setItem(key, v.slice(0, v.length - k)); }, n); };
   await give(1000);
   await addItem(page, "Item B");
-  let last = null, attempts = 1, stuck = false;
+  let last = null, attempts = 1, stuck = false, staleSeen = null;
   for (; attempts < 400; attempts += 1) {
     const chip = await readChip(page);
     if (chip.state === "saved") break;
     const banner = await bannerText(page);
     if (/already in flight/.test(banner)) { stuck = true; break; }
+    // a refused commit that left the new record behind makes the next attempt's compare-and-swap call the person's own stored record "a newer revision from another window"
+    if (/another window|newer revision/i.test(banner)) { stuck = true; staleSeen = banner; break; }
     last = { sets: await page.evaluate(() => { const s = window.__sets.slice(); window.__sets.length = 0; return s; }), job: await readJob(page), journal: await readJournal(page), banner, chip };
     await give(STEP);
     await page.getByRole("button", { name: "Retry saving project" }).click();
@@ -483,12 +485,12 @@ caseOf("slackcommit", "storage with just too little room for the commit (the jou
   }
   const savedAt = await readChip(page);
   note("sc-search", `${attempts} attempts, ${freed} characters given back before the save fitted (stuck: ${stuck})`, true);
-  check("sc-save-fitted-eventually", `chip after the search: ${savedAt.state}; stuck on an in-flight entry: ${stuck}`, !stuck && savedAt.state === "saved");
+  check("sc-save-fitted-eventually", `chip after the search: ${savedAt.state}; stuck on an in-flight entry or a false stale notice: ${stuck}`, !stuck && savedAt.state === "saved");
   check("sc-last-refusal-was-the-commit", `setItem outcomes of the last refused attempt (the commit is refused, then playback puts the record back and the journal without the entry): ${last ? last.sets.join(", ") : "none seen"}`, !!last && last.sets.join(",") === "journal ok,before ok,job ok,journal threw,job ok,journal ok");
   check("sc-record-as-before", `the stored record equals the one before the attempt: ${!!last && last.job.raw === baseJob.raw}`, !!last && last.job.raw === baseJob.raw);
   check("sc-journal-as-before", `journal exactly as before: ${!!last && last.journal.raw === baseJournal.raw}; before-image ${last && last.journal.before === null ? "absent" : "present"}`, !!last && last.journal.raw === baseJournal.raw && last.journal.before === baseJournal.before);
   check("sc-chip-error", `chip at the last refusal: ${last ? last.chip.state : "none"}`, !!last && last.chip.state === "error");
-  check("sc-no-false-newer-revision", `banner at the last refusal: ${last ? last.banner.slice(0, 160) : "none"}`, !!last && !/another window|newer revision/i.test(last.banner) && last.banner.includes(FULL_WORDS));
+  check("sc-no-false-newer-revision", `banner at the last refusal: ${last ? last.banner.slice(0, 160) : "none"}; stale notice on the following attempt: ${staleSeen ? staleSeen.slice(0, 120) : "none"}`, !!last && !staleSeen && !/another window|newer revision/i.test(last.banner) && last.banner.includes(FULL_WORDS));
   const j2 = await readJob(page), journal2 = await readJournal(page);
   check("sc-saved-after-room", `stored items ${j2.items.join(", ")}; in flight ${journal2.inFlight}, before-image ${journal2.before === null ? "absent" : "present"}`, j2.items.includes("Item B") && journal2.inFlight === 0 && journal2.before === null && savedAt.state === "saved");
   await shot(page, "11-slackcommit-saved", "after the last refusal (the commit step) the same save fitted once a little more room was given: header says Saved on this device");
