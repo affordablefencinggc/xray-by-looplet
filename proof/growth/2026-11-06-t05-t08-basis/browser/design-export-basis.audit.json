@@ -1,0 +1,754 @@
+{
+  "schema": "xray.t05.design-export-basis/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "mode": "green",
+  "startedAt": "2026-11-06T01:19:16.959Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "b6089584ca7821e26ee811e12796cf3af24fb053",
+    "subject": "feat(T-05): the Design quantities export says what each area rests on # checkpoint: T-05-h0",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "break": null,
+          "checks": [
+            {
+              "name": "empty design: the CSV is the header alone, with Area basis and Plan (projected) area (m2) as its last two columns",
+              "kind": "columns",
+              "ok": true,
+              "detail": "[\"Design material\",\"Net area (m2)\",\"Material volume (m3)\",\"Weight (kg)\",\"Order area (m2)\",\"Waste (%)\",\"Cost\",\"Rate reference\",\"Rate revision\",\"Area basis\",\"Plan (projected) area (m2)\"]"
+            },
+            {
+              "name": "the on-screen roof row reads the sloped arithmetic (plan over cos 22.5 deg) to 3 decimals",
+              "kind": "regression",
+              "ok": true,
+              "detail": "73.938 vs 73.938"
+            },
+            {
+              "name": "the file's first nine columns are the previous ones, in order",
+              "kind": "regression",
+              "ok": true,
+              "detail": "[\"Design material\",\"Net area (m2)\",\"Material volume (m3)\",\"Weight (kg)\",\"Order area (m2)\",\"Waste (%)\",\"Cost\",\"Rate reference\",\"Rate revision\"]"
+            },
+            {
+              "name": "the file has eleven columns, the last two Area basis and Plan (projected) area (m2)",
+              "kind": "columns",
+              "ok": true,
+              "detail": "[\"Area basis\",\"Plan (projected) area (m2)\"]"
+            },
+            {
+              "name": "the file's rows are the on-screen table's rows in order, each net area equal to the screen's to 3 decimals",
+              "kind": "regression",
+              "ok": true,
+              "detail": "9 vs 9"
+            },
+            {
+              "name": "roof covering: Net area is the sloped arithmetic (plan over cos 22.5 deg)",
+              "kind": "regression",
+              "ok": true,
+              "detail": "73.93821120197344 vs 73.93821120197343"
+            },
+            {
+              "name": "roof covering: Plan (projected) area is the plan arithmetic from the stored corners and eaves",
+              "kind": "roof-plan",
+              "ok": true,
+              "detail": "68.31 vs 68.31"
+            },
+            {
+              "name": "roof covering: Net area over Plan area is 1 / cos 22.5 deg",
+              "kind": "roof-plan",
+              "ok": true,
+              "detail": "1.082392200292394"
+            },
+            {
+              "name": "roof covering: Area basis says sloped surface at 22.5 deg, this is the quantity, the plan area is smaller and is not the quantity",
+              "kind": "roof-text",
+              "ok": true,
+              "detail": "sloped roof surface at 22.5 deg pitch (this is the quantity; the plan area is smaller and is not the quantity)"
+            },
+            {
+              "name": "each of the five wall rows says wall face, net of openings, and has no plan area",
+              "kind": "wall-text",
+              "ok": true,
+              "detail": "wall face, net of openings (a vertical surface) | wall face, net of openings (a vertical surface) | wall face, net of openings (a vertical surface) | wall face, net of openings (a vertical surface) | wall face, net of openings (a vertical surface)"
+            },
+            {
+              "name": "the slab row says plan area of a flat slab",
+              "kind": "slab-text",
+              "ok": true,
+              "detail": "plan area of a flat slab (the slab has no slope, so this is also its surface)"
+            },
+            {
+              "name": "the slab row's Plan area equals its Net area and the shoelace of its stored corners",
+              "kind": "slab-plan",
+              "ok": true,
+              "detail": "54 / 54 vs 54"
+            },
+            {
+              "name": "the fascia and gutter rows say trim face area from the authored profile, and have no plan area",
+              "kind": "trim-text",
+              "ok": true,
+              "detail": "trim face area from the authored profile (not the roof surface) | trim face area from the authored profile (not the roof surface)"
+            },
+            {
+              "name": "no numeric cell in the file is written with an exponent",
+              "kind": "regression",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "the XLSX sheet is Design quantities, with Area basis and Plan (projected) area (m2) as its tenth and eleventh headings",
+              "kind": "columns",
+              "ok": true,
+              "detail": "Design quantities | Area basis | Plan (projected) area (m2)"
+            },
+            {
+              "name": "the XLSX roof row's basis cell is the sloped-surface sentence, as a string cell",
+              "kind": "roof-text",
+              "ok": true,
+              "detail": "s:sloped roof surface at 22.5 deg pitch (this is the quantity; the plan area is smaller and is not the quantity)"
+            },
+            {
+              "name": "the XLSX roof row's plan area is a number cell equal to the plan arithmetic from the stored corners",
+              "kind": "roof-plan",
+              "ok": true,
+              "detail": "n:68.31 vs 68.31"
+            },
+            {
+              "name": "the XLSX wall row's basis cell says wall face and its plan area cell is empty",
+              "kind": "wall-text",
+              "ok": true,
+              "detail": "wall face, net of openings (a vertical surface) | undefined"
+            },
+            {
+              "name": "after a reload the CSV is byte for byte the same file",
+              "kind": "regression",
+              "ok": true,
+              "detail": "32022292ffac vs 32022292ffac"
+            },
+            {
+              "name": "flat roof: the four edge pitches are 0 in the stored design",
+              "kind": "regression",
+              "ok": true,
+              "detail": "[0,0,0,0]"
+            },
+            {
+              "name": "flat roof: the on-screen roof row reads the plan arithmetic (68.310 for this roof)",
+              "kind": "regression",
+              "ok": true,
+              "detail": "68.310 vs 68.310"
+            },
+            {
+              "name": "flat roof: Area basis says roof surface at 0 deg, flat, equal to the plan area, this is the quantity",
+              "kind": "roof-text",
+              "ok": true,
+              "detail": "roof surface at 0 deg pitch, flat, so equal to the plan area (this is the quantity)"
+            },
+            {
+              "name": "flat roof: Plan area equals Net area equals the plan arithmetic",
+              "kind": "roof-plan-flat",
+              "ok": true,
+              "detail": "68.31 / 68.31 vs 68.31"
+            },
+            {
+              "name": "mixed pitches: the stored edges are 20, 35, 35, 35",
+              "kind": "regression",
+              "ok": true,
+              "detail": "[20,35,35,35]"
+            },
+            {
+              "name": "mixed pitches: Area basis states the range 20 to 35 deg",
+              "kind": "roof-text",
+              "ok": true,
+              "detail": "sloped roof surface at 20 to 35 deg pitch (this is the quantity; the plan area is smaller and is not the quantity)"
+            },
+            {
+              "name": "mixed pitches: Plan area is still the plan arithmetic",
+              "kind": "roof-plan",
+              "ok": true,
+              "detail": "68.31 vs 68.31"
+            },
+            {
+              "name": "mixed pitches: Net area lies between plan over cos 35 deg and plan over cos 20 deg",
+              "kind": "regression",
+              "ok": true,
+              "detail": "78.44505694669314 within 72.69398363782956 .. 83.39111215829507"
+            },
+            {
+              "name": "second roof: it is stored as a second roof with an axis-aligned rectangle of four corners",
+              "kind": "regression",
+              "ok": true,
+              "detail": "[[[0,0],[9000,0],[9000,6000],[0,6000]],[[1000,1000],[3000,1000],[3000,2500],[1000,2500]]]"
+            },
+            {
+              "name": "second roof: twelve rows, a covering, a fascia and a gutter for each roof",
+              "kind": "regression",
+              "ok": true,
+              "detail": "12"
+            },
+            {
+              "name": "second roof: its covering row says 22.5 deg, this is the quantity",
+              "kind": "roof-text",
+              "ok": true,
+              "detail": "sloped roof surface at 22.5 deg pitch (this is the quantity; the plan area is smaller and is not the quantity)"
+            },
+            {
+              "name": "second roof: its Plan area is its own arithmetic and its Net area is that over cos 22.5 deg",
+              "kind": "roof-plan",
+              "ok": true,
+              "detail": "6.959999999999999 vs 6.96"
+            },
+            {
+              "name": "second roof: the first roof's covering row still says 20 to 35 deg",
+              "kind": "roof-text",
+              "ok": true,
+              "detail": "sloped roof surface at 20 to 35 deg pitch (this is the quantity; the plan area is smaller and is not the quantity)"
+            },
+            {
+              "name": "second roof: the first roof's Plan area is unchanged by the second roof",
+              "kind": "roof-plan",
+              "ok": true,
+              "detail": "68.31 vs 68.31"
+            },
+            {
+              "name": "steep roof: Area basis states 89.9 deg",
+              "kind": "roof-text",
+              "ok": true,
+              "detail": "sloped roof surface at 89.9 deg pitch (this is the quantity; the plan area is smaller and is not the quantity)"
+            },
+            {
+              "name": "steep roof: Plan area is unchanged and Net area is plan over cos 89.9 deg (about 573 times)",
+              "kind": "roof-plan",
+              "ok": true,
+              "detail": "39138.766855968184 vs 39138.76685596819"
+            },
+            {
+              "name": "steep roof: no numeric cell is written with an exponent",
+              "kind": "regression",
+              "ok": true,
+              "detail": "39138.766855968184"
+            },
+            {
+              "name": "steep roof: the second roof's row is unchanged",
+              "kind": "roof-text",
+              "ok": true,
+              "detail": "sloped roof surface at 22.5 deg pitch (this is the quantity; the plan area is smaller and is not the quantity)"
+            },
+            {
+              "name": "no browser errors",
+              "kind": "regression",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": [
+            "pageerror: $_TSR is not defined",
+            "pageerror: Invariant failed: Expected to find bootstrap data on window.$_TSR, but we did not. Please file an issue!"
+          ],
+          "failed": []
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "viewport": "desktop-1280x800",
+      "file": "runs/desktop-1280x800/design-materials-empty.csv",
+      "bytes": 184,
+      "sha256": "752edb103292892ccc905337cc1cebfaab0737ac84a4e624acd088a94208d372",
+      "raw": {
+        "bytes": 184,
+        "sha256": "752edb103292892ccc905337cc1cebfaab0737ac84a4e624acd088a94208d372"
+      }
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "file": "runs/desktop-1280x800/design-materials-demonstration.csv",
+      "bytes": 1402,
+      "sha256": "32022292ffac4cbb946139b9bb37116b7a4cbda6462de149a297e84966afbe7b",
+      "raw": {
+        "bytes": 1402,
+        "sha256": "32022292ffac4cbb946139b9bb37116b7a4cbda6462de149a297e84966afbe7b"
+      }
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "file": "runs/desktop-1280x800/design-materials-demonstration.xlsx",
+      "bytes": 10417,
+      "sha256": "5a3a188e6b47933b61346ec4277cc1e2e248eb3a19b4eb635799abba7be30749"
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "file": "runs/desktop-1280x800/design-materials-after-reload.csv",
+      "bytes": 1402,
+      "sha256": "32022292ffac4cbb946139b9bb37116b7a4cbda6462de149a297e84966afbe7b",
+      "raw": {
+        "bytes": 1402,
+        "sha256": "32022292ffac4cbb946139b9bb37116b7a4cbda6462de149a297e84966afbe7b"
+      }
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "file": "runs/desktop-1280x800/design-materials-flat.csv",
+      "bytes": 1351,
+      "sha256": "df5de611a279713f8a9fd2981ab77b39a4597d2563c6d60f645e357b54c07fe3",
+      "raw": {
+        "bytes": 1351,
+        "sha256": "df5de611a279713f8a9fd2981ab77b39a4597d2563c6d60f645e357b54c07fe3"
+      }
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "file": "runs/desktop-1280x800/design-materials-mixed.csv",
+      "bytes": 1406,
+      "sha256": "0a35eb277d5e889547e9aa7f3f760bd4f0b3961931dbd496d236450e6ebbfe5d",
+      "raw": {
+        "bytes": 1406,
+        "sha256": "0a35eb277d5e889547e9aa7f3f760bd4f0b3961931dbd496d236450e6ebbfe5d"
+      }
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "file": "runs/desktop-1280x800/design-materials-two-roofs.csv",
+      "bytes": 1969,
+      "sha256": "25b0d66c8b5780322fb48362cf6a36a7da35594fa9b69960dabde9867b83caa4",
+      "raw": {
+        "bytes": 1969,
+        "sha256": "25b0d66c8b5780322fb48362cf6a36a7da35594fa9b69960dabde9867b83caa4"
+      }
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "file": "runs/desktop-1280x800/design-materials-steep.csv",
+      "bytes": 1965,
+      "sha256": "b4743c0e26a937b0d43734efb02bd9ef529d41dd881c93482f1ef7158550bc4d",
+      "raw": {
+        "bytes": 1965,
+        "sha256": "b4743c0e26a937b0d43734efb02bd9ef529d41dd881c93482f1ef7158550bc4d"
+      }
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "Materials & cost: the Export quantities CSV and XLSX buttons above the quantities table",
+      "file": "runs/desktop-1280x800/01-materials-and-cost-export-buttons.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 96661,
+      "sha256": "9a581d4b8fe41be082f9389093293b450125827c07e49f9019ca9e7f674ddf6c"
+    },
+    {
+      "kind": "Materials & cost: the quantities table at the roof covering row",
+      "file": "runs/desktop-1280x800/01b-materials-and-cost-roof-row.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 97195,
+      "sha256": "ef69929dfeed9c01c5f0ec6fc1da3759d41bc073ee75962764372e68c3cf996d"
+    },
+    {
+      "kind": "design-materials.csv as downloaded (demonstration design)",
+      "file": "runs/desktop-1280x800/02-exported-csv-demonstration.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 38552,
+      "sha256": "b49e0b6428c50d78f569a5bf7461711f32c2e4485075ac0e4ad5bee782496e21"
+    },
+    {
+      "kind": "design-materials.csv as downloaded (the roof set flat in the inspector)",
+      "file": "runs/desktop-1280x800/03-exported-csv-flat-roof.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 37677,
+      "sha256": "6a51b48b9fedb094678ea19128fc9eb25e5ac4d9f9c0a780735f14d7b9a70c85"
+    },
+    {
+      "kind": "design-materials.csv as downloaded (two roofs: the first at 20 to 35 deg, the second at 22.5 deg)",
+      "file": "runs/desktop-1280x800/04-exported-csv-two-roofs.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 49459,
+      "sha256": "80fb6ea0b1c692eab6a8e2cf149a890e381fed5b8cd24e310425482a94e55aa2"
+    },
+    {
+      "kind": "design-materials.csv as downloaded (the first roof at 89.9 deg, the second at 22.5 deg)",
+      "file": "runs/desktop-1280x800/05-exported-csv-steep-roof.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 49664,
+      "sha256": "5364dc6a53a77b9dfb1e86c6992335c0b6839d2174ba03065d32732c04a049d0"
+    },
+    {
+      "kind": "multi-view audit (look-only): the device frame over the desktop page",
+      "file": "runs-audit/00-frame-over-the-desktop-page.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 93640,
+      "sha256": "749486584cd7f550efac544b82d2aa4d603b5de035790c15ea049dc489314a4f"
+    },
+    {
+      "kind": "multi-view audit (look-only): phone 390x844: Materials & cost with the two export buttons",
+      "file": "runs-audit/phone-export-buttons.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 55063,
+      "sha256": "ef0f0e350b60c3bea95b7f082a72365f87c8a53a9ebca7466516c05c7ddf02d3"
+    },
+    {
+      "kind": "multi-view audit (look-only): phone 390x844: the quantities table at the roof covering row",
+      "file": "runs-audit/phone-roof-row.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 50802,
+      "sha256": "5ac503aea1b9466f505bb9006c35ce27cf0e3fe37b1cef21d396ff94be44288b"
+    },
+    {
+      "kind": "multi-view audit (look-only): tablet 820x1180: Materials & cost with the two export buttons",
+      "file": "runs-audit/tablet-export-buttons.png",
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 123265,
+      "sha256": "2a7e2a3b3faac9d10974c885b4515615eaab4b618fa3279be6296a4c1d4d6830"
+    },
+    {
+      "kind": "multi-view audit (look-only): tablet 820x1180: the quantities table at the roof covering row",
+      "file": "runs-audit/tablet-roof-row.png",
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "bytes": 138937,
+      "sha256": "1ba3be2ffa7d811da547426423ce463142baa36691872307a6defc4b9aa1ad9f"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "breaks": [],
+  "audit": {
+    "injected": "multi-view audit on: Phone 390x844",
+    "frame": "",
+    "phone": {
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "exportButtons": [
+        {
+          "text": "Export quantities CSV",
+          "left": 24,
+          "right": 139,
+          "insideWidth": true
+        },
+        {
+          "text": "Export quantities XLSX",
+          "left": 139,
+          "right": 259,
+          "insideWidth": true
+        }
+      ],
+      "pageOverflow": false
+    },
+    "tablet": {
+      "size": {
+        "width": 820,
+        "height": 1180
+      },
+      "exportButtons": [
+        {
+          "text": "Export quantities CSV",
+          "left": 37,
+          "right": 166,
+          "insideWidth": true
+        },
+        {
+          "text": "Export quantities XLSX",
+          "left": 166,
+          "right": 300,
+          "insideWidth": true
+        }
+      ],
+      "pageOverflow": false
+    }
+  },
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "break": null,
+      "checks": [
+        {
+          "name": "empty design: the CSV is the header alone, with Area basis and Plan (projected) area (m2) as its last two columns",
+          "kind": "columns",
+          "ok": true,
+          "detail": "[\"Design material\",\"Net area (m2)\",\"Material volume (m3)\",\"Weight (kg)\",\"Order area (m2)\",\"Waste (%)\",\"Cost\",\"Rate reference\",\"Rate revision\",\"Area basis\",\"Plan (projected) area (m2)\"]"
+        },
+        {
+          "name": "the on-screen roof row reads the sloped arithmetic (plan over cos 22.5 deg) to 3 decimals",
+          "kind": "regression",
+          "ok": true,
+          "detail": "73.938 vs 73.938"
+        },
+        {
+          "name": "the file's first nine columns are the previous ones, in order",
+          "kind": "regression",
+          "ok": true,
+          "detail": "[\"Design material\",\"Net area (m2)\",\"Material volume (m3)\",\"Weight (kg)\",\"Order area (m2)\",\"Waste (%)\",\"Cost\",\"Rate reference\",\"Rate revision\"]"
+        },
+        {
+          "name": "the file has eleven columns, the last two Area basis and Plan (projected) area (m2)",
+          "kind": "columns",
+          "ok": true,
+          "detail": "[\"Area basis\",\"Plan (projected) area (m2)\"]"
+        },
+        {
+          "name": "the file's rows are the on-screen table's rows in order, each net area equal to the screen's to 3 decimals",
+          "kind": "regression",
+          "ok": true,
+          "detail": "9 vs 9"
+        },
+        {
+          "name": "roof covering: Net area is the sloped arithmetic (plan over cos 22.5 deg)",
+          "kind": "regression",
+          "ok": true,
+          "detail": "73.93821120197344 vs 73.93821120197343"
+        },
+        {
+          "name": "roof covering: Plan (projected) area is the plan arithmetic from the stored corners and eaves",
+          "kind": "roof-plan",
+          "ok": true,
+          "detail": "68.31 vs 68.31"
+        },
+        {
+          "name": "roof covering: Net area over Plan area is 1 / cos 22.5 deg",
+          "kind": "roof-plan",
+          "ok": true,
+          "detail": "1.082392200292394"
+        },
+        {
+          "name": "roof covering: Area basis says sloped surface at 22.5 deg, this is the quantity, the plan area is smaller and is not the quantity",
+          "kind": "roof-text",
+          "ok": true,
+          "detail": "sloped roof surface at 22.5 deg pitch (this is the quantity; the plan area is smaller and is not the quantity)"
+        },
+        {
+          "name": "each of the five wall rows says wall face, net of openings, and has no plan area",
+          "kind": "wall-text",
+          "ok": true,
+          "detail": "wall face, net of openings (a vertical surface) | wall face, net of openings (a vertical surface) | wall face, net of openings (a vertical surface) | wall face, net of openings (a vertical surface) | wall face, net of openings (a vertical surface)"
+        },
+        {
+          "name": "the slab row says plan area of a flat slab",
+          "kind": "slab-text",
+          "ok": true,
+          "detail": "plan area of a flat slab (the slab has no slope, so this is also its surface)"
+        },
+        {
+          "name": "the slab row's Plan area equals its Net area and the shoelace of its stored corners",
+          "kind": "slab-plan",
+          "ok": true,
+          "detail": "54 / 54 vs 54"
+        },
+        {
+          "name": "the fascia and gutter rows say trim face area from the authored profile, and have no plan area",
+          "kind": "trim-text",
+          "ok": true,
+          "detail": "trim face area from the authored profile (not the roof surface) | trim face area from the authored profile (not the roof surface)"
+        },
+        {
+          "name": "no numeric cell in the file is written with an exponent",
+          "kind": "regression",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the XLSX sheet is Design quantities, with Area basis and Plan (projected) area (m2) as its tenth and eleventh headings",
+          "kind": "columns",
+          "ok": true,
+          "detail": "Design quantities | Area basis | Plan (projected) area (m2)"
+        },
+        {
+          "name": "the XLSX roof row's basis cell is the sloped-surface sentence, as a string cell",
+          "kind": "roof-text",
+          "ok": true,
+          "detail": "s:sloped roof surface at 22.5 deg pitch (this is the quantity; the plan area is smaller and is not the quantity)"
+        },
+        {
+          "name": "the XLSX roof row's plan area is a number cell equal to the plan arithmetic from the stored corners",
+          "kind": "roof-plan",
+          "ok": true,
+          "detail": "n:68.31 vs 68.31"
+        },
+        {
+          "name": "the XLSX wall row's basis cell says wall face and its plan area cell is empty",
+          "kind": "wall-text",
+          "ok": true,
+          "detail": "wall face, net of openings (a vertical surface) | undefined"
+        },
+        {
+          "name": "after a reload the CSV is byte for byte the same file",
+          "kind": "regression",
+          "ok": true,
+          "detail": "32022292ffac vs 32022292ffac"
+        },
+        {
+          "name": "flat roof: the four edge pitches are 0 in the stored design",
+          "kind": "regression",
+          "ok": true,
+          "detail": "[0,0,0,0]"
+        },
+        {
+          "name": "flat roof: the on-screen roof row reads the plan arithmetic (68.310 for this roof)",
+          "kind": "regression",
+          "ok": true,
+          "detail": "68.310 vs 68.310"
+        },
+        {
+          "name": "flat roof: Area basis says roof surface at 0 deg, flat, equal to the plan area, this is the quantity",
+          "kind": "roof-text",
+          "ok": true,
+          "detail": "roof surface at 0 deg pitch, flat, so equal to the plan area (this is the quantity)"
+        },
+        {
+          "name": "flat roof: Plan area equals Net area equals the plan arithmetic",
+          "kind": "roof-plan-flat",
+          "ok": true,
+          "detail": "68.31 / 68.31 vs 68.31"
+        },
+        {
+          "name": "mixed pitches: the stored edges are 20, 35, 35, 35",
+          "kind": "regression",
+          "ok": true,
+          "detail": "[20,35,35,35]"
+        },
+        {
+          "name": "mixed pitches: Area basis states the range 20 to 35 deg",
+          "kind": "roof-text",
+          "ok": true,
+          "detail": "sloped roof surface at 20 to 35 deg pitch (this is the quantity; the plan area is smaller and is not the quantity)"
+        },
+        {
+          "name": "mixed pitches: Plan area is still the plan arithmetic",
+          "kind": "roof-plan",
+          "ok": true,
+          "detail": "68.31 vs 68.31"
+        },
+        {
+          "name": "mixed pitches: Net area lies between plan over cos 35 deg and plan over cos 20 deg",
+          "kind": "regression",
+          "ok": true,
+          "detail": "78.44505694669314 within 72.69398363782956 .. 83.39111215829507"
+        },
+        {
+          "name": "second roof: it is stored as a second roof with an axis-aligned rectangle of four corners",
+          "kind": "regression",
+          "ok": true,
+          "detail": "[[[0,0],[9000,0],[9000,6000],[0,6000]],[[1000,1000],[3000,1000],[3000,2500],[1000,2500]]]"
+        },
+        {
+          "name": "second roof: twelve rows, a covering, a fascia and a gutter for each roof",
+          "kind": "regression",
+          "ok": true,
+          "detail": "12"
+        },
+        {
+          "name": "second roof: its covering row says 22.5 deg, this is the quantity",
+          "kind": "roof-text",
+          "ok": true,
+          "detail": "sloped roof surface at 22.5 deg pitch (this is the quantity; the plan area is smaller and is not the quantity)"
+        },
+        {
+          "name": "second roof: its Plan area is its own arithmetic and its Net area is that over cos 22.5 deg",
+          "kind": "roof-plan",
+          "ok": true,
+          "detail": "6.959999999999999 vs 6.96"
+        },
+        {
+          "name": "second roof: the first roof's covering row still says 20 to 35 deg",
+          "kind": "roof-text",
+          "ok": true,
+          "detail": "sloped roof surface at 20 to 35 deg pitch (this is the quantity; the plan area is smaller and is not the quantity)"
+        },
+        {
+          "name": "second roof: the first roof's Plan area is unchanged by the second roof",
+          "kind": "roof-plan",
+          "ok": true,
+          "detail": "68.31 vs 68.31"
+        },
+        {
+          "name": "steep roof: Area basis states 89.9 deg",
+          "kind": "roof-text",
+          "ok": true,
+          "detail": "sloped roof surface at 89.9 deg pitch (this is the quantity; the plan area is smaller and is not the quantity)"
+        },
+        {
+          "name": "steep roof: Plan area is unchanged and Net area is plan over cos 89.9 deg (about 573 times)",
+          "kind": "roof-plan",
+          "ok": true,
+          "detail": "39138.766855968184 vs 39138.76685596819"
+        },
+        {
+          "name": "steep roof: no numeric cell is written with an exponent",
+          "kind": "regression",
+          "ok": true,
+          "detail": "39138.766855968184"
+        },
+        {
+          "name": "steep roof: the second roof's row is unchanged",
+          "kind": "roof-text",
+          "ok": true,
+          "detail": "sloped roof surface at 22.5 deg pitch (this is the quantity; the plan area is smaller and is not the quantity)"
+        },
+        {
+          "name": "no browser errors",
+          "kind": "regression",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": [
+        "pageerror: $_TSR is not defined",
+        "pageerror: Invariant failed: Expected to find bootstrap data on window.$_TSR, but we did not. Please file an issue!"
+      ],
+      "failed": []
+    }
+  ],
+  "finishedAt": "2026-11-06T01:20:36.605Z"
+}

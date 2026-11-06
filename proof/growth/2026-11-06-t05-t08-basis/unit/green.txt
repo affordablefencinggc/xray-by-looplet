@@ -1,0 +1,45 @@
+[pass] T-07: an element decomposes into material lines whose totals equal the design quantities (30.2399ms)
+[pass] T-07: a priced solid layer states thickness, density, waste and rate source with nothing unresolved (0.698ms)
+[pass] T-07: unspecified contents, density and rate are listed as unresolved rather than invented (0.2782ms)
+[pass] T-07: two loads of the same plan give identical per-wall areas whatever ids they generate (93.0886ms)
+[pass] T-05: the roof covering's basis is the sloped surface, with the plan area stated and said not to be the quantity (28.2759ms)
+[pass] T-05: a flat roof says its surface equals its plan area (6.1706ms)
+[pass] T-05: edges at different pitches state the range (5.2815ms)
+[pass] T-05: walls, the flat slab and the roof trims each say what their area is, and none claims a roof surface (6.9041ms)
+[pass] T-05: a row whose element is not in the design says its basis is not established, and gives no plan area (1.0973ms)
+[pass] T-05: the quantities table keeps its nine columns and values and adds the basis after them (6.394ms)
+[pass] T-05: the CSV of the quantities carries the roof's basis and its plan area as a plain number (4.1164ms)
+[pass] T-05: the table's plan-area and basis cells follow the design: a pitch change moves them (7.0164ms)
+[pass] C-06: an earlier design has the one default layer implied, round-trips byte for byte, and a design that adds a layer and removes it again is stored as it was (11.907ms)
+[pass] C-06: a layer needs a name that no other layer has (without regard to case), at most 60 characters and at most 100 layers; the default layer cannot be deleted and a layer that holds objects cannot either (16.493ms)
+[pass] C-06: an object is on the layer its record says; a door and a hosted dimension follow their wall until they are given a layer of their own (3.2665ms)
+[pass] C-06: hiding, showing, locking, unlocking, isolating and renaming a layer change no object: every record is byte for byte what it was, and so is every layer id (4.8535ms)
+[pass] C-06: the plan does not draw what is on a hidden layer, and nothing that is computed from the design changes: rooms, quantities and the schedule are the same (32.8461ms)
+[pass] C-06: isolate shows one layer and hides the rest, show all puts every layer back, and the locks are left as they were (2.9933ms)
+[pass] C-06: the marquee, a click and Select all of a kind do not take what is on a hidden layer, and a locked object is still taken; snaps do not land on a hidden wall (5.3849ms)
+[pass] C-06: an object on a locked layer cannot be changed, moved to another layer or deleted, the refusal names the object and the layer, and nothing else is refused (4.9893ms)
+[pass] C-06: validation refuses a layer id that is not in the table, a table without the default layer, a repeated id or name; objects keep their layer id through save and reload (4.6759ms)
+[pass] C-06: objects drawn with the tools go on the current layer, doors and hosted dimensions follow their wall, and a copy keeps the layer of what it was copied from (3.1793ms)
+[pass] C-06: a layer change is worded for undo and for the preview: 'change layers' when only the table changed, and a move to a layer names both layers (3.7837ms)
+[pass] C-06: the layers panel's rows count what each layer holds and what is selected on it, a hidden or locked current layer is warned about, and a move says how many objects changed layer (1.89ms)
+[pass] T-05: a pitched roof's sloped area exceeds its projected plan area by the pitch factor (10.936ms)
+[pass] T-05: a flat roof has the same sloped and projected area (0.7494ms)
+[pass] T-05: the register quantity is the sloped area and the breakdown states both bases on the roof line only (21.4008ms)
+[pass] I-09 takeoff, priced worksheet, quote and material register use typed tables for CSV and XLSX (42.537ms)
+[pass] I-09 CSV and XLSX keep a negative adjustment numeric (3.4005ms)
+[pass] text that a spreadsheet would run is neutralised, ordinary text is untouched (0.62ms)
+[pass] CSV: the header declares units, numbers stay numbers (negatives are not prefixed), a missing number is empty, text is quoted and neutralised (2.3634ms)
+[pass] a value of the wrong type in a typed column is refused in words, not written (0.361ms)
+[pass] XLSX: a real workbook with typed cells; formula-looking text is stored as text, exactly as typed, and the app's own reader reads it (21.4151ms)
+[pass] XLSX: control characters a workbook cannot hold are replaced, not dropped silently, and sheet names follow the 31-character rule (2.3699ms)
+[pass] the design opening schedule and quantities are typed tables: dimensions are numbers, an unknown weight is empty, not the word Unknown (23.2134ms)
+[pass] the electrical summary CSV neutralises text a spreadsheet would run (it did not) (5.8744ms)
+[pass] the Design workspace writes both schedules through the typed tables, as CSV and as XLSX (1.026ms)
+[info] tests 37
+[info] suites 0
+[info] pass 37
+[info] fail 0
+[info] cancelled 0
+[info] skipped 0
+[info] todo 0
+[info] duration_ms 667.9006

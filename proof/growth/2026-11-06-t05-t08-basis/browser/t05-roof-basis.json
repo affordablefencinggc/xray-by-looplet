@@ -1,0 +1,92 @@
+{
+  "schema": "xray.t05.roof-basis/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "startedAt": "2026-11-06T00:50:40.296Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the roof material line states the sloped surface as the quantity, the projected plan area, the pitch and the face count",
+      "file": "runs/desktop-1280x800/01-roof-line-states-both-areas.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 130991,
+      "sha256": "eb938349e682886dde62915cdedce4fff365d47150c862dc52f406d34dbd356a"
+    },
+    {
+      "kind": "with a flat pitch the sloped and projected areas are equal",
+      "file": "runs/desktop-1280x800/02-flat-roof-areas-equal.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 130669,
+      "sha256": "7027bb45153b819e84902ff681f347c36ba11440ec1c338b907868ba388cd311"
+    },
+    {
+      "kind": "the roof material line states the sloped surface as the quantity, the projected plan area, the pitch and the face count",
+      "file": "runs/tablet-834x1112/01-roof-line-states-both-areas.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 150182,
+      "sha256": "221001a4b7bcae8cd1547ddf7a011bbb45397b80a8d75dc0ec665d5feaf4e683"
+    },
+    {
+      "kind": "with a flat pitch the sloped and projected areas are equal",
+      "file": "runs/tablet-834x1112/02-flat-roof-areas-equal.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 149885,
+      "sha256": "4aa7de19394ab64f46fb97d45afd986a15b37f1a78954160c2b69a2a1ad62b26"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "b6089584ca7821e26ee811e12796cf3af24fb053",
+    "subject": "feat(T-05): the Design quantities export says what each area rests on # checkpoint: T-05-h0",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "roof line": "sloped 73.938 m2 (quantity), projected 68.31 m2, ratio 1.0824, pitch 22.5 deg",
+        "flat roof": "sloped 68.31 = projected 68.31"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "roof line": "sloped 73.938 m2 (quantity), projected 68.31 m2, ratio 1.0824, pitch 22.5 deg",
+        "flat roof": "sloped 68.31 = projected 68.31"
+      }
+    }
+  ],
+  "finishedAt": "2026-11-06T00:51:16.579Z"
+}
