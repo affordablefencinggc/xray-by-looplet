@@ -1,0 +1,180 @@
+{
+  "schema": "xray.z01.roundtrip/v1",
+  "mode": "red",
+  "break": "no-file",
+  "breakWhy": "the changes file is not written beside the record",
+  "startedAt": "2026-11-06T00:51:22.410Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "40b103a8411259cc620d7eb6c6304929a9cbd127",
+    "changes": ""
+  },
+  "commit": "72450bbb42a7c6cae3dbc682f24dda7923f5d1cf",
+  "independent": {
+    "changedFiles": 7,
+    "diffSha256": "0bb1cd7a8568c5b450f5c9c2255db65cc491d340854bca71678ed2d1e714b61d",
+    "entries": [
+      {
+        "code": " M",
+        "path": "fixtures/a.txt"
+      },
+      {
+        "code": " D",
+        "path": "fixtures/b.txt"
+      },
+      {
+        "code": "R ",
+        "path": "fixtures/d.txt"
+      },
+      {
+        "code": "A ",
+        "path": "fixtures/e.txt"
+      },
+      {
+        "code": " M",
+        "path": "fixtures/logo.bin"
+      },
+      {
+        "code": "??",
+        "path": "fixtures/new note.txt"
+      },
+      {
+        "code": "??",
+        "path": "fixtures/untracked.bin"
+      }
+    ]
+  },
+  "recordSource": {
+    "commit": "72450bbb42a7c6cae3dbc682f24dda7923f5d1cf",
+    "changedFiles": 7,
+    "diffSha256": "0bb1cd7a8568c5b450f5c9c2255db65cc491d340854bca71678ed2d1e714b61d",
+    "trackedDiffBytes": 1513,
+    "changesFile": "build-identity.changes",
+    "changeCount": 7
+  },
+  "keptBytes": null,
+  "keptSha256": null,
+  "recordCliOutput": "Build identity: 2 files, 46 bytes, artifacts SHA-256 053e27b093a7fc145201dcc27f74b2a2ae943c5fedb54aa76b3c2e334c811687; source 72450bbb42a7 with 7 changed files (changes SHA-256 0bb1cd7a8568). Written to ..\\record\\build-identity.json with the changes in ..\\record\\build-identity.changes.",
+  "restored": {
+    "scripts/build-identity.mjs": true
+  },
+  "checks": [
+    {
+      "id": "commit",
+      "name": "the record's commit is the scratch repository's HEAD",
+      "ok": true
+    },
+    {
+      "id": "count",
+      "name": "the record counts the changed files the independent measurer found",
+      "ok": true
+    },
+    {
+      "id": "hash",
+      "name": "the record's diff SHA-256 is the independent measurer's",
+      "ok": true
+    },
+    {
+      "id": "kept",
+      "name": "the changes file beside the record hashes to the recorded diff SHA-256",
+      "ok": false
+    },
+    {
+      "id": "paths",
+      "name": "the record names the same changed paths and statuses the independent measurer found",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "want": [
+          " D|fixtures/b.txt",
+          " M|fixtures/a.txt",
+          " M|fixtures/logo.bin",
+          "??|fixtures/new note.txt",
+          "??|fixtures/untracked.bin",
+          "A |fixtures/e.txt",
+          "R |fixtures/d.txt"
+        ],
+        "got": [
+          " D|fixtures/b.txt",
+          " M|fixtures/a.txt",
+          " M|fixtures/logo.bin",
+          "??|fixtures/new note.txt",
+          "??|fixtures/untracked.bin",
+          "A |fixtures/e.txt",
+          "R |fixtures/d.txt"
+        ]
+      }
+    },
+    {
+      "id": "diff",
+      "name": "the changes file starts with the tree's own git diff, byte for byte",
+      "ok": false
+    },
+    {
+      "id": "verify",
+      "name": "verify accepts the record and finds its changes file matching",
+      "ok": false,
+      "detail": {
+        "ok": false,
+        "exit": 0,
+        "changes": "missing"
+      }
+    },
+    {
+      "id": "clean",
+      "name": "a record of a clean checkout names no changes and leaves no changes file",
+      "ok": true,
+      "detail": {
+        "ok": true
+      }
+    },
+    {
+      "id": "rebuilt",
+      "name": "a clean checkout of the recorded commit plus the kept changes measures as the recorded identity",
+      "ok": false,
+      "error": "there is no changes file to rebuild from"
+    },
+    {
+      "id": "files",
+      "name": "every changed file in the rebuilt tree equals the original, and the deleted file is gone",
+      "ok": false,
+      "detail": {
+        "ok": false,
+        "problems": [
+          "differs: fixtures/a.txt",
+          "deleted file still present: fixtures/b.txt",
+          "differs: fixtures/d.txt",
+          "differs: fixtures/e.txt",
+          "differs: fixtures/logo.bin",
+          "differs: fixtures/new note.txt",
+          "differs: fixtures/untracked.bin",
+          "the rename's old path is still present"
+        ]
+      }
+    },
+    {
+      "id": "tamper",
+      "name": "one changed byte in the kept changes makes verify fail",
+      "ok": false,
+      "error": "there is no changes file to tamper with"
+    }
+  ],
+  "failed": [
+    "kept",
+    "diff",
+    "verify",
+    "rebuilt",
+    "files",
+    "tamper"
+  ],
+  "expectedRed": [
+    "kept",
+    "diff",
+    "verify",
+    "rebuilt",
+    "files",
+    "tamper"
+  ],
+  "result": "RED AS EXPECTED"
+}
