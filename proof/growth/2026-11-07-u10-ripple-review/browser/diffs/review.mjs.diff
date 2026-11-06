@@ -1,0 +1,10 @@
+--- a/proof/growth/2026-10-30-review-findings-15-17/browser/review.mjs
++++ b/proof/growth/2026-11-07-u10-ripple-review/browser/review.mjs
+@@ -186,6 +186,7 @@
+     await press(page, t.layers.getByRole("button", { name: "Add layer", exact: true }));
+     await t.pick(wall2.id);
+     await press(page, t.layers.getByRole("button", { name: "Move selection", exact: true }));
++    await press(page, page.getByTestId("affected-items-preview").getByRole("button", { name: "Move", exact: true }));
+     await press(page, t.layers.getByRole("button", { name: "Hide layer Existing", exact: true }));
+     let p = await t.stored();
+     const existing = p.drawingLayers?.find((l) => l.name === "Existing");
