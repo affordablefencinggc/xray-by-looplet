@@ -1,0 +1,630 @@
+{
+  "schema": "xray.t05.basis-on-screen/v1",
+  "baseUrl": "http://127.0.0.1:8121/",
+  "mode": "green",
+  "startedAt": "2026-11-06T01:01:44.228Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "sheet": {
+      "path": "proof/growth/2026-10-22-t08-area-duplicates/fixture/Synthetic-T08-Room.pdf",
+      "sha256": "5754c1ec73db6ce0b820183192717c1c5e5aeefa38e8ddc774427c52026b11e8"
+    }
+  },
+  "source": {
+    "commit": "b6089584ca7821e26ee811e12796cf3af24fb053",
+    "subject": "feat(T-05): the Design quantities export says what each area rests on # checkpoint: T-05-h0",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "checks": [
+            {
+              "name": "Room: the four corner taps were taken as corners",
+              "ok": true,
+              "detail": "4"
+            },
+            {
+              "name": "Roof 22.5: the four corner taps were taken as corners",
+              "ok": true,
+              "detail": "4"
+            },
+            {
+              "name": "Roof no pitch: the four corner taps were taken as corners",
+              "ok": true,
+              "detail": "4"
+            },
+            {
+              "name": "three areas are stored: a room area and two roof planes, one with pitch evidence",
+              "ok": true,
+              "detail": "[[\"Room\",\"room-area\",null],[\"Roof 22.5\",\"roof-plane\",{\"pitch\":22.5,\"azimuth\":90,\"reference\":\"Roof plan note 3\"}],[\"Roof no pitch\",\"roof-plane\",null]]"
+            },
+            {
+              "name": "the room's row says plan area under its quantity, which is its plan area",
+              "ok": true,
+              "detail": "[{\"basis\":\"plan\",\"text\":\"Plan area\",\"warning\":false}] 25.07 m?Plan area"
+            },
+            {
+              "name": "the pitched roof's row says sloped roof surface at its pitch, under its sloped quantity",
+              "ok": true,
+              "detail": "[{\"basis\":\"sloped-surface\",\"text\":\"Sloped roof surface at 22.5? pitch\",\"warning\":false}] 21.10 m?Sloped roof surface at 22.5? pitch"
+            },
+            {
+              "name": "the basis line wraps inside its quantity cell: nothing of it runs under the item column",
+              "ok": true,
+              "detail": "{\"inside\":true,\"scroll\":true}"
+            },
+            {
+              "name": "a basis that is not established is shown in the warning colour",
+              "ok": true,
+              "detail": "rgb(143, 53, 47) vs rgb(143, 53, 47)"
+            },
+            {
+              "name": "the roof without a pitch is not counted, and says its surface is not established and its plan area is not the quantity",
+              "ok": true,
+              "detail": "[{\"basis\":\"not-established\",\"text\":\"Roof surface not established: the plan area is not the quantity\",\"warning\":true}]"
+            },
+            {
+              "name": "Floors counts a plan area and says so",
+              "ok": true,
+              "detail": "[{\"basis\":\"plan\",\"text\":\"Basis: plan area\",\"warning\":false}]"
+            },
+            {
+              "name": "Roofing counts a sloped roof surface and says so; the roof without a pitch stays uncounted",
+              "ok": true,
+              "detail": "[{\"basis\":\"sloped-surface\",\"text\":\"Basis: sloped roof surface\",\"warning\":false}]"
+            },
+            {
+              "name": "Roofing, now adding the room's plan area and the roof's sloped surface, is flagged with both figures from the stored corners",
+              "ok": true,
+              "detail": "[{\"basis\":\"mixed\",\"text\":\"Adds 1 plan area (25.07 m?) and 1 sloped roof surface (21.10 m?). A plan area and a sloped roof surface are different measures: check that this item should add them.\",\"warning\":true}]"
+            },
+            {
+              "name": "Floors, left with no counted area, states no basis",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "after a reload the flag and the basis lines are the same",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "checks": [
+            {
+              "name": "Room: the four corner taps were taken as corners",
+              "ok": true,
+              "detail": "4"
+            },
+            {
+              "name": "Roof 22.5: the four corner taps were taken as corners",
+              "ok": true,
+              "detail": "4"
+            },
+            {
+              "name": "Roof no pitch: the four corner taps were taken as corners",
+              "ok": true,
+              "detail": "4"
+            },
+            {
+              "name": "three areas are stored: a room area and two roof planes, one with pitch evidence",
+              "ok": true,
+              "detail": "[[\"Room\",\"room-area\",null],[\"Roof 22.5\",\"roof-plane\",{\"pitch\":22.5,\"azimuth\":90,\"reference\":\"Roof plan note 3\"}],[\"Roof no pitch\",\"roof-plane\",null]]"
+            },
+            {
+              "name": "the room's row says plan area under its quantity, which is its plan area",
+              "ok": true,
+              "detail": "[{\"basis\":\"plan\",\"text\":\"Plan area\",\"warning\":false}] 13.62 m?Plan area"
+            },
+            {
+              "name": "the pitched roof's row says sloped roof surface at its pitch, under its sloped quantity",
+              "ok": true,
+              "detail": "[{\"basis\":\"sloped-surface\",\"text\":\"Sloped roof surface at 22.5? pitch\",\"warning\":false}] 11.46 m?Sloped roof surface at 22.5? pitch"
+            },
+            {
+              "name": "the basis line wraps inside its quantity cell: nothing of it runs under the item column",
+              "ok": true,
+              "detail": "{\"inside\":true,\"scroll\":true}"
+            },
+            {
+              "name": "a basis that is not established is shown in the warning colour",
+              "ok": true,
+              "detail": "rgb(143, 53, 47) vs rgb(143, 53, 47)"
+            },
+            {
+              "name": "the roof without a pitch is not counted, and says its surface is not established and its plan area is not the quantity",
+              "ok": true,
+              "detail": "[{\"basis\":\"not-established\",\"text\":\"Roof surface not established: the plan area is not the quantity\",\"warning\":true}]"
+            },
+            {
+              "name": "Floors counts a plan area and says so",
+              "ok": true,
+              "detail": "[{\"basis\":\"plan\",\"text\":\"Basis: plan area\",\"warning\":false}]"
+            },
+            {
+              "name": "Roofing counts a sloped roof surface and says so; the roof without a pitch stays uncounted",
+              "ok": true,
+              "detail": "[{\"basis\":\"sloped-surface\",\"text\":\"Basis: sloped roof surface\",\"warning\":false}]"
+            },
+            {
+              "name": "Roofing, now adding the room's plan area and the roof's sloped surface, is flagged with both figures from the stored corners",
+              "ok": true,
+              "detail": "[{\"basis\":\"mixed\",\"text\":\"Adds 1 plan area (13.62 m?) and 1 sloped roof surface (11.46 m?). A plan area and a sloped roof surface are different measures: check that this item should add them.\",\"warning\":true}]"
+            },
+            {
+              "name": "Floors, left with no counted area, states no basis",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "after a reload the flag and the basis lines are the same",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "no browser errors",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the measurement list: each area's basis printed under its quantity",
+      "file": "runs/desktop-1280x800/01-measurement-list-basis.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 159245,
+      "sha256": "00158ea4e05d6a8108f647a578ef9f038c78cb7b184d21e9f10ad32ad2240ea9"
+    },
+    {
+      "kind": "the item rows: Floors on plan area, Roofing on sloped roof surface",
+      "file": "runs/desktop-1280x800/02-item-rows-basis.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 129926,
+      "sha256": "3d441d86a640e93a7880f47abe84fae2d9297b074c847a0a10bf5967be62096d"
+    },
+    {
+      "kind": "the Roofing row flagged: it adds a plan area and a sloped roof surface",
+      "file": "runs/desktop-1280x800/03-mixed-item-flagged.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 134346,
+      "sha256": "aa3cb0547a8ac3b5e7e987ee3495208924b60aac3d91e6d59c979995a9b6af49"
+    },
+    {
+      "kind": "after a reload: the Roofing row is still flagged",
+      "file": "runs/desktop-1280x800/04-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 131097,
+      "sha256": "ddf282fc8897f95be1df6ad8a5951dd52cfc1cb795d3b9b2ba5e3dc25864448c"
+    },
+    {
+      "kind": "the measurement list: each area's basis printed under its quantity",
+      "file": "runs/tablet-834x1112/01-measurement-list-basis.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 160523,
+      "sha256": "b3559ee353118fabe8d74fb086976b8540cf28c98261d05ab50c7d7ebad1603b"
+    },
+    {
+      "kind": "the item rows: Floors on plan area, Roofing on sloped roof surface",
+      "file": "runs/tablet-834x1112/02-item-rows-basis.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 118510,
+      "sha256": "eeb72acdff36c63f4464c50a89d0b8689fa803a2f9db2ba2126fe29a9b81b29e"
+    },
+    {
+      "kind": "the Roofing row flagged: it adds a plan area and a sloped roof surface",
+      "file": "runs/tablet-834x1112/03-mixed-item-flagged.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 115057,
+      "sha256": "514f13d369cf9b5d4ad299c708559a70eb2cfea2855451b863761c788c85183c"
+    },
+    {
+      "kind": "after a reload: the Roofing row is still flagged",
+      "file": "runs/tablet-834x1112/04-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 115054,
+      "sha256": "b071eccc387ed8ba1a99d4688f637da72a406e6a1c9901efb0001ee0e34f4c0c"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "stored": {
+    "desktop-1280x800": {
+      "roomPlanM2": 25.066229315147364,
+      "roofSlopedM2": 21.102270856688047,
+      "slopeFactor": 1.082392200292394,
+      "areas": [
+        {
+          "label": "Room",
+          "family": "room-area",
+          "points": [
+            [
+              21.117021276595743,
+              42.1442536507407
+            ],
+            [
+              337.8723404255319,
+              42.1442536507407
+            ],
+            [
+              337.8723404255319,
+              168.75922893195528
+            ],
+            [
+              21.117021276595743,
+              168.75922893195528
+            ]
+          ],
+          "slope": null
+        },
+        {
+          "label": "Roof 22.5",
+          "family": "roof-plane",
+          "points": [
+            [
+              21.117021276595743,
+              284.8229562730687
+            ],
+            [
+              316.75531914893617,
+              284.8229562730687
+            ],
+            [
+              316.75531914893617,
+              390.3354356740808
+            ],
+            [
+              21.117021276595743,
+              390.3354356740808
+            ]
+          ],
+          "slope": {
+            "pitch": 22.5,
+            "azimuth": 90,
+            "reference": "Roof plan note 3"
+          }
+        },
+        {
+          "label": "Roof no pitch",
+          "family": "roof-plane",
+          "points": [
+            [
+              549.0425531914893,
+              94.9004933512468
+            ],
+            [
+              971.3829787234042,
+              94.9004933512468
+            ],
+            [
+              971.3829787234042,
+              305.9254521532711
+            ],
+            [
+              549.0425531914893,
+              305.9254521532711
+            ]
+          ],
+          "slope": null
+        }
+      ]
+    },
+    "tablet-834x1112": {
+      "roomPlanM2": 13.615096105740552,
+      "roofSlopedM2": 11.462012979732718,
+      "slopeFactor": 1.082392200292394,
+      "areas": [
+        {
+          "label": "Room",
+          "family": "room-area",
+          "points": [
+            [
+              15.554990757855823,
+              31.08479423008154
+            ],
+            [
+              249.0115526802218,
+              31.08479423008154
+            ],
+            [
+              249.0115526802218,
+              124.39617339974916
+            ],
+            [
+              15.554990757855823,
+              124.39617339974916
+            ]
+          ],
+          "slope": null
+        },
+        {
+          "label": "Roof 22.5",
+          "family": "roof-plane",
+          "points": [
+            [
+              15.554990757855823,
+              209.93160430527786
+            ],
+            [
+              233.4477818853974,
+              209.93160430527786
+            ],
+            [
+              233.4477818853974,
+              287.69108694666755
+            ],
+            [
+              15.554990757855823,
+              287.69108694666755
+            ]
+          ],
+          "slope": {
+            "pitch": 22.5,
+            "azimuth": 90,
+            "reference": "Roof plan note 3"
+          }
+        },
+        {
+          "label": "Roof no pitch",
+          "family": "roof-plane",
+          "points": [
+            [
+              404.6492606284658,
+              69.96453555077639
+            ],
+            [
+              715.9246765249537,
+              69.96453555077639
+            ],
+            [
+              715.9246765249537,
+              225.48350083355578
+            ],
+            [
+              404.6492606284658,
+              225.48350083355578
+            ]
+          ],
+          "slope": null
+        }
+      ]
+    }
+  },
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "name": "Room: the four corner taps were taken as corners",
+          "ok": true,
+          "detail": "4"
+        },
+        {
+          "name": "Roof 22.5: the four corner taps were taken as corners",
+          "ok": true,
+          "detail": "4"
+        },
+        {
+          "name": "Roof no pitch: the four corner taps were taken as corners",
+          "ok": true,
+          "detail": "4"
+        },
+        {
+          "name": "three areas are stored: a room area and two roof planes, one with pitch evidence",
+          "ok": true,
+          "detail": "[[\"Room\",\"room-area\",null],[\"Roof 22.5\",\"roof-plane\",{\"pitch\":22.5,\"azimuth\":90,\"reference\":\"Roof plan note 3\"}],[\"Roof no pitch\",\"roof-plane\",null]]"
+        },
+        {
+          "name": "the room's row says plan area under its quantity, which is its plan area",
+          "ok": true,
+          "detail": "[{\"basis\":\"plan\",\"text\":\"Plan area\",\"warning\":false}] 25.07 m?Plan area"
+        },
+        {
+          "name": "the pitched roof's row says sloped roof surface at its pitch, under its sloped quantity",
+          "ok": true,
+          "detail": "[{\"basis\":\"sloped-surface\",\"text\":\"Sloped roof surface at 22.5? pitch\",\"warning\":false}] 21.10 m?Sloped roof surface at 22.5? pitch"
+        },
+        {
+          "name": "the basis line wraps inside its quantity cell: nothing of it runs under the item column",
+          "ok": true,
+          "detail": "{\"inside\":true,\"scroll\":true}"
+        },
+        {
+          "name": "a basis that is not established is shown in the warning colour",
+          "ok": true,
+          "detail": "rgb(143, 53, 47) vs rgb(143, 53, 47)"
+        },
+        {
+          "name": "the roof without a pitch is not counted, and says its surface is not established and its plan area is not the quantity",
+          "ok": true,
+          "detail": "[{\"basis\":\"not-established\",\"text\":\"Roof surface not established: the plan area is not the quantity\",\"warning\":true}]"
+        },
+        {
+          "name": "Floors counts a plan area and says so",
+          "ok": true,
+          "detail": "[{\"basis\":\"plan\",\"text\":\"Basis: plan area\",\"warning\":false}]"
+        },
+        {
+          "name": "Roofing counts a sloped roof surface and says so; the roof without a pitch stays uncounted",
+          "ok": true,
+          "detail": "[{\"basis\":\"sloped-surface\",\"text\":\"Basis: sloped roof surface\",\"warning\":false}]"
+        },
+        {
+          "name": "Roofing, now adding the room's plan area and the roof's sloped surface, is flagged with both figures from the stored corners",
+          "ok": true,
+          "detail": "[{\"basis\":\"mixed\",\"text\":\"Adds 1 plan area (25.07 m?) and 1 sloped roof surface (21.10 m?). A plan area and a sloped roof surface are different measures: check that this item should add them.\",\"warning\":true}]"
+        },
+        {
+          "name": "Floors, left with no counted area, states no basis",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "after a reload the flag and the basis lines are the same",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "name": "Room: the four corner taps were taken as corners",
+          "ok": true,
+          "detail": "4"
+        },
+        {
+          "name": "Roof 22.5: the four corner taps were taken as corners",
+          "ok": true,
+          "detail": "4"
+        },
+        {
+          "name": "Roof no pitch: the four corner taps were taken as corners",
+          "ok": true,
+          "detail": "4"
+        },
+        {
+          "name": "three areas are stored: a room area and two roof planes, one with pitch evidence",
+          "ok": true,
+          "detail": "[[\"Room\",\"room-area\",null],[\"Roof 22.5\",\"roof-plane\",{\"pitch\":22.5,\"azimuth\":90,\"reference\":\"Roof plan note 3\"}],[\"Roof no pitch\",\"roof-plane\",null]]"
+        },
+        {
+          "name": "the room's row says plan area under its quantity, which is its plan area",
+          "ok": true,
+          "detail": "[{\"basis\":\"plan\",\"text\":\"Plan area\",\"warning\":false}] 13.62 m?Plan area"
+        },
+        {
+          "name": "the pitched roof's row says sloped roof surface at its pitch, under its sloped quantity",
+          "ok": true,
+          "detail": "[{\"basis\":\"sloped-surface\",\"text\":\"Sloped roof surface at 22.5? pitch\",\"warning\":false}] 11.46 m?Sloped roof surface at 22.5? pitch"
+        },
+        {
+          "name": "the basis line wraps inside its quantity cell: nothing of it runs under the item column",
+          "ok": true,
+          "detail": "{\"inside\":true,\"scroll\":true}"
+        },
+        {
+          "name": "a basis that is not established is shown in the warning colour",
+          "ok": true,
+          "detail": "rgb(143, 53, 47) vs rgb(143, 53, 47)"
+        },
+        {
+          "name": "the roof without a pitch is not counted, and says its surface is not established and its plan area is not the quantity",
+          "ok": true,
+          "detail": "[{\"basis\":\"not-established\",\"text\":\"Roof surface not established: the plan area is not the quantity\",\"warning\":true}]"
+        },
+        {
+          "name": "Floors counts a plan area and says so",
+          "ok": true,
+          "detail": "[{\"basis\":\"plan\",\"text\":\"Basis: plan area\",\"warning\":false}]"
+        },
+        {
+          "name": "Roofing counts a sloped roof surface and says so; the roof without a pitch stays uncounted",
+          "ok": true,
+          "detail": "[{\"basis\":\"sloped-surface\",\"text\":\"Basis: sloped roof surface\",\"warning\":false}]"
+        },
+        {
+          "name": "Roofing, now adding the room's plan area and the roof's sloped surface, is flagged with both figures from the stored corners",
+          "ok": true,
+          "detail": "[{\"basis\":\"mixed\",\"text\":\"Adds 1 plan area (13.62 m?) and 1 sloped roof surface (11.46 m?). A plan area and a sloped roof surface are different measures: check that this item should add them.\",\"warning\":true}]"
+        },
+        {
+          "name": "Floors, left with no counted area, states no basis",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "after a reload the flag and the basis lines are the same",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-11-06T01:02:30.918Z"
+}

@@ -1,0 +1,94 @@
+[pass] T-05: the roof covering's basis is the sloped surface, with the plan area stated and said not to be the quantity (22.8071ms)
+[pass] T-05: a flat roof says its surface equals its plan area (5.5875ms)
+[pass] T-05: edges at different pitches state the range (4.5968ms)
+[pass] T-05: walls, the flat slab and the roof trims each say what their area is, and none claims a roof surface (4.9043ms)
+[pass] T-05: a row whose element is not in the design says its basis is not established, and gives no plan area (1.2668ms)
+[FAIL] T-05: the quantities table keeps its nine columns and values and adds the basis after them (4.8622ms)
+[FAIL] T-05: the CSV of the quantities carries the roof's basis and its plan area as a plain number (3.2815ms)
+[FAIL] T-05: the table's plan-area and basis cells follow the design: a pitch change moves them (6.0068ms)
+[info] tests 8
+[info] suites 0
+[info] pass 5
+[info] fail 3
+[info] cancelled 0
+[info] skipped 0
+[info] todo 0
+[info] duration_ms 448.9248
+
+[FAIL] failing tests:
+
+test at src\studio\architect\designQuantityBasis.test.ts:77:1
+[FAIL] T-05: the quantities table keeps its nine columns and values and adds the basis after them (4.8622ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   [
+  -     'Area basis',
+  -     'text',
+  -     null
+  -   ],
+  -   [
+  -     'Plan (projected) area',
+  -     'number',
+  -     'm2'
+  -   ]
+  - ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/architect/designQuantityBasis.test.ts:81:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ [ 'Area basis', 'text', null ], [ 'Plan (projected) area', 'number', 'm2' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\designQuantityBasis.test.ts:92:1
+[FAIL] T-05: the CSV of the quantities carries the roof's basis and its plan area as a plain number (3.2815ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /"Area basis","Plan \(projected\) area \(m2\)"$/. Input:
+  
+  '"Design material","Net area (m2)","Material volume (m3)","Weight (kg)","Order area (m2)","Waste (%)","Cost","Rate reference","Rate revision"'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/architect/designQuantityBasis.test.ts:96:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '"Design material","Net area (m2)","Material volume (m3)","Weight (kg)","Order area (m2)","Waste (%)","Cost","Rate reference","Rate revision"',
+    expected: /"Area basis","Plan \(projected\) area \(m2\)"$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\studio\architect\designQuantityBasis.test.ts:104:1
+[FAIL] T-05: the table's plan-area and basis cells follow the design: a pitch change moves them (6.0068ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /at 30 deg pitch/. Input:
+  
+  'undefined'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-services/src/studio/architect/designQuantityBasis.test.ts:112:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: /at 30 deg pitch/,
+    operator: 'match',
+    diff: 'simple'
+  }
