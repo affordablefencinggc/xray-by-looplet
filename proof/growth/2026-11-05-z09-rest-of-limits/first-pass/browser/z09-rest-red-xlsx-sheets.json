@@ -1,0 +1,95 @@
+{
+  "schema": "xray.z09.rest-of-limits/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "red:xlsx-sheets",
+  "startedAt": "2026-11-05T10:39:31.047Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "8323ebc5184d881e698f32fd28787749622a5db7",
+    "subject": "docs(register): wave 63: B-13 updated (IndexedDB filled by a proof worker, 68 of 68 per size, eight breaks caught, two defects reported not fixed), stays partial # checkpoint: wave63-r1",
+    "changes": "M src/studio/pricing/priceWorkbook.ts"
+  },
+  "runs": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800",
+      "id": "long-task-observer-sees-a-130ms-block",
+      "pass": true,
+      "detail": {
+        "maxMs": 130,
+        "count": 1
+      }
+    }
+  ],
+  "result": "FAIL",
+  "build": "development (vite dev)",
+  "suites": [
+    "xlsx"
+  ],
+  "cases": [],
+  "observations": [],
+  "defects": [],
+  "files": {},
+  "harness": {
+    "sha256": "7850e8392a771cf9e698d777dad6e8e5ab8d41b2092f83650392c0495d5e02e0",
+    "files": "1473ecf05e6e749b471ba5b1ab3fed650c03ad3a002cae180a5be157a0c5e888"
+  },
+  "break": {
+    "name": "xlsx-sheets",
+    "suites": [
+      "xlsx"
+    ],
+    "edits": [
+      {
+        "file": "src/studio/pricing/priceWorkbook.ts",
+        "from": "MAX_SHEETS = 50;",
+        "to": "MAX_SHEETS = 5000;"
+      }
+    ],
+    "expectFail": [
+      "x-sheets-51-refused",
+      "x-sheets-51-words"
+    ]
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "summary": {
+    "checks": 1,
+    "passed": 1,
+    "failed": [],
+    "failedPerRun": {}
+  },
+  "redVerdict": {
+    "break": "xlsx-sheets",
+    "expected": [
+      "x-sheets-51-refused",
+      "x-sheets-51-words"
+    ],
+    "failed": [],
+    "failedNotJudged": [],
+    "exact": false,
+    "restore": {
+      "files": [
+        {
+          "file": "src/studio/pricing/priceWorkbook.ts",
+          "blobBefore": "12d170180925c24225b1e248ed6689dab0412d11",
+          "blobAfter": "12d170180925c24225b1e248ed6689dab0412d11",
+          "identical": true
+        }
+      ],
+      "srcChanges": "",
+      "srcClean": true,
+      "identical": true
+    },
+    "restored": true
+  },
+  "failure": "page.waitForSelector: Timeout 120000ms exceeded.\nCall log:\n?[2m  - waiting for locator('[data-hydration-status=\"ready\"]') to be visible?[22m\n @ lib.mjs:65:14) | z09-rest.mjs:312:33)",
+  "finishedAt": "2026-11-05T10:41:38.390Z"
+}

@@ -1,0 +1,1480 @@
+{
+  "schema": "xray.z09.rest-of-limits/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "red:design-dxf-first-layer-only",
+  "startedAt": "2026-11-05T11:09:28.786Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "8323ebc5184d881e698f32fd28787749622a5db7",
+    "subject": "docs(register): wave 63: B-13 updated (IndexedDB filled by a proof worker, 68 of 68 per size, eight breaks caught, two defects reported not fixed), stays partial # checkpoint: wave63-r1",
+    "changes": "M src/studio/architect/cadTransport.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "design-dxf-over-12mb",
+      "file": "runs-red-rest/design-dxf-first-layer-only/desktop-1280x800/08-design-dxf-12000001-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 116539,
+      "sha256": "7849b07dfeaef9b636b4747e38b226eeb25b91826f7de1c6cb8eba5577e92632"
+    },
+    {
+      "kind": "a DXF of exactly 12,000,000 bytes passes the size check and reaches the review screen (then cancelled)",
+      "file": "runs-red-rest/design-dxf-first-layer-only/desktop-1280x800/09-design-dxf-exactly-12000000-reaches-review.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 113484,
+      "sha256": "d0215f3634fa6d312784acb8c0f698ebd8dd598de8c7e0f377a2c55fcda64bd7"
+    },
+    {
+      "kind": "design-link-svg-over",
+      "file": "runs-red-rest/design-dxf-first-layer-only/desktop-1280x800/10-design-link-svg-100mib-plus-1-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 117634,
+      "sha256": "c5d30d2e92bb254dca12c6853f3be867148257c545b3469378cf44e0eb91e33e"
+    },
+    {
+      "kind": "design-link-dxf-over",
+      "file": "runs-red-rest/design-dxf-first-layer-only/desktop-1280x800/11-design-link-dxf-100mib-plus-1-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 117645,
+      "sha256": "573c81d481991a8728efd234ff6eac6020bd9e6494480f54193cdfd162cb4e06"
+    },
+    {
+      "kind": "design-dxf-over-12mb",
+      "file": "runs-red-rest/design-dxf-first-layer-only/tablet-834x1112/08-design-dxf-12000001-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 125925,
+      "sha256": "37ed92313237d340b30e66efb834774315473a7f3fd63ae91e0d8e97ce5ae8fb"
+    },
+    {
+      "kind": "a DXF of exactly 12,000,000 bytes passes the size check and reaches the review screen (then cancelled)",
+      "file": "runs-red-rest/design-dxf-first-layer-only/tablet-834x1112/09-design-dxf-exactly-12000000-reaches-review.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 92995,
+      "sha256": "758bd4bb8e4598cf873fc26e89fc588c597403bbc1ee2e4bccae9336381dac3a"
+    },
+    {
+      "kind": "design-link-svg-over",
+      "file": "runs-red-rest/design-dxf-first-layer-only/tablet-834x1112/10-design-link-svg-100mib-plus-1-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 126999,
+      "sha256": "92966416b3c5c07450f506fbdecf28f82bd21acd33ef32ba7ba2f21bb033e9a8"
+    },
+    {
+      "kind": "design-link-dxf-over",
+      "file": "runs-red-rest/design-dxf-first-layer-only/tablet-834x1112/11-design-link-dxf-100mib-plus-1-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 126999,
+      "sha256": "92966416b3c5c07450f506fbdecf28f82bd21acd33ef32ba7ba2f21bb033e9a8"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800",
+      "id": "long-task-observer-sees-a-130ms-block",
+      "pass": true,
+      "detail": {
+        "maxMs": 130,
+        "count": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "control-design-idle-storage-quiescent",
+      "pass": true,
+      "detail": {
+        "idle": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "ignoreLs": []
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "design-demonstration-loaded",
+      "pass": true,
+      "detail": {
+        "bytes": 5845
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "design-dxf-over-12mb-refused",
+      "pass": true,
+      "detail": {
+        "text": "Error: DXF exceeds 12 MB. x",
+        "settled": true,
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "design-dxf-over-12mb-words",
+      "pass": false,
+      "detail": {
+        "says": "Error: DXF exceeds 12 MB. x",
+        "expected": [
+          "CAD file is empty or exceeds 12 MB."
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "design-dxf-over-12mb-no-raw-text",
+      "pass": true,
+      "detail": {
+        "says": "Error: DXF exceeds 12 MB. x"
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "design-dxf-over-12mb-storage-unchanged",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "design-dxf-over-12mb-storage-unchanged-late",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "design-dxf-over-12mb-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          3,
+          3
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "design-dxf-over-12mb-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 148,
+        "tabError": null,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "design-dxf-over-12mb-design-bytes-unchanged",
+      "pass": true,
+      "detail": {
+        "sameBytes": true
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "design-dxf-exactly-12mb-reaches-review",
+      "pass": true,
+      "detail": {
+        "reached": true,
+        "review": "X-RAY WORKSPACE Review design change Close What this file holds and what was not imported are shown below. Replace the current design? Export a backup first if needed. Undo remains available. This DXF becomes reference geometry, not walls or rooms. Extent 4,000 x 3,000 mm. 4 lines 0 circles 0 arcs N"
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "design-dxf-exactly-12mb-cancel-storage-unchanged",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "design-link-svg-over-refused",
+      "pass": true,
+      "detail": {
+        "text": "Choose a non-empty external source no larger than 100 MB. x",
+        "settled": true,
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "design-link-svg-over-words",
+      "pass": true,
+      "detail": {
+        "says": "Choose a non-empty external source no larger than 100 MB. x",
+        "expected": [
+          "Choose a non-empty external source no larger than 100 MB."
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "design-link-svg-over-no-raw-text",
+      "pass": true,
+      "detail": {
+        "says": "Choose a non-empty external source no larger than 100 MB. x"
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "design-link-svg-over-storage-unchanged",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "design-link-svg-over-storage-unchanged-late",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "design-link-svg-over-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          3,
+          3
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "design-link-svg-over-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 124,
+        "tabError": null,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "design-link-svg-over-design-bytes-unchanged",
+      "pass": true,
+      "detail": {}
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "design-link-dxf-over-refused",
+      "pass": true,
+      "detail": {
+        "text": "Choose a non-empty external source no larger than 100 MB. x",
+        "settled": true,
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "design-link-dxf-over-words",
+      "pass": true,
+      "detail": {
+        "says": "Choose a non-empty external source no larger than 100 MB. x",
+        "expected": [
+          "Choose a non-empty external source no larger than 100 MB."
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "design-link-dxf-over-no-raw-text",
+      "pass": true,
+      "detail": {
+        "says": "Choose a non-empty external source no larger than 100 MB. x"
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "design-link-dxf-over-storage-unchanged",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "design-link-dxf-over-storage-unchanged-late",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "design-link-dxf-over-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          3,
+          3
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "design-link-dxf-over-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 135,
+        "tabError": null,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "design-link-dxf-over-design-bytes-unchanged",
+      "pass": true,
+      "detail": {}
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "long-task-observer-sees-a-130ms-block",
+      "pass": true,
+      "detail": {
+        "maxMs": 130,
+        "count": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "control-design-idle-storage-quiescent",
+      "pass": true,
+      "detail": {
+        "idle": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "ignoreLs": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-demonstration-loaded",
+      "pass": true,
+      "detail": {
+        "bytes": 5845
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-dxf-over-12mb-refused",
+      "pass": true,
+      "detail": {
+        "text": "Error: DXF exceeds 12 MB. x",
+        "settled": true,
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-dxf-over-12mb-words",
+      "pass": false,
+      "detail": {
+        "says": "Error: DXF exceeds 12 MB. x",
+        "expected": [
+          "CAD file is empty or exceeds 12 MB."
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-dxf-over-12mb-no-raw-text",
+      "pass": true,
+      "detail": {
+        "says": "Error: DXF exceeds 12 MB. x"
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-dxf-over-12mb-storage-unchanged",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-dxf-over-12mb-storage-unchanged-late",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-dxf-over-12mb-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          3,
+          3
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-dxf-over-12mb-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 121,
+        "tabError": null,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-dxf-over-12mb-design-bytes-unchanged",
+      "pass": true,
+      "detail": {
+        "sameBytes": true
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-dxf-exactly-12mb-reaches-review",
+      "pass": true,
+      "detail": {
+        "reached": true,
+        "review": "X-RAY WORKSPACE Review design change Close What this file holds and what was not imported are shown below. Replace the current design? Export a backup first if needed. Undo remains available. This DXF becomes reference geometry, not walls or rooms. Extent 4,000 x 3,000 mm. 4 lines 0 circles 0 arcs N"
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-dxf-exactly-12mb-cancel-storage-unchanged",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-link-svg-over-refused",
+      "pass": true,
+      "detail": {
+        "text": "Choose a non-empty external source no larger than 100 MB. x",
+        "settled": true,
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-link-svg-over-words",
+      "pass": true,
+      "detail": {
+        "says": "Choose a non-empty external source no larger than 100 MB. x",
+        "expected": [
+          "Choose a non-empty external source no larger than 100 MB."
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-link-svg-over-no-raw-text",
+      "pass": true,
+      "detail": {
+        "says": "Choose a non-empty external source no larger than 100 MB. x"
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-link-svg-over-storage-unchanged",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-link-svg-over-storage-unchanged-late",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-link-svg-over-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          3,
+          3
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-link-svg-over-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 120,
+        "tabError": null,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-link-svg-over-design-bytes-unchanged",
+      "pass": true,
+      "detail": {}
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-link-dxf-over-refused",
+      "pass": true,
+      "detail": {
+        "text": "Choose a non-empty external source no larger than 100 MB. x",
+        "settled": true,
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-link-dxf-over-words",
+      "pass": true,
+      "detail": {
+        "says": "Choose a non-empty external source no larger than 100 MB. x",
+        "expected": [
+          "Choose a non-empty external source no larger than 100 MB."
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-link-dxf-over-no-raw-text",
+      "pass": true,
+      "detail": {
+        "says": "Choose a non-empty external source no larger than 100 MB. x"
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-link-dxf-over-storage-unchanged",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-link-dxf-over-storage-unchanged-late",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-link-dxf-over-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          3,
+          3
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-link-dxf-over-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 152,
+        "tabError": null,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-link-dxf-over-design-bytes-unchanged",
+      "pass": true,
+      "detail": {}
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "result": "FAIL",
+  "build": "development (vite dev)",
+  "suites": [
+    "design"
+  ],
+  "cases": [
+    {
+      "run": "desktop-1280x800",
+      "id": "design-dxf-over-12mb",
+      "files": {
+        "name": "Z09-design-12000001.dxf",
+        "bytes": 12000001,
+        "sha256": "9be14d77ede9df406a49524bf9d818a6d7545e6c72767ea5858fa28e08d5c374"
+      },
+      "settled": true,
+      "ms": 134,
+      "text": "Error: DXF exceeds 12 MB. x",
+      "longTasks": {
+        "maxMs": 0,
+        "count": 0
+      },
+      "tabMs": 148,
+      "tabError": null,
+      "storage": {
+        "before": {
+          "idb": 2,
+          "ls": 21,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterRefusal": {
+          "idb": 2,
+          "ls": 21,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 2,
+          "ls": 22,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffRefusal": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "diffLate": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        },
+        "after": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "design-dxf-exactly-12mb",
+      "files": {
+        "name": "Z09-design-12000000.dxf",
+        "bytes": 12000000,
+        "sha256": "af4afdae99ee685a9adaf5e5931e2a346aca3287071c2223770def5c1e299dd6"
+      },
+      "reviewText": "X-RAY WORKSPACE Review design change Close What this file holds and what was not imported are shown below. Replace the current design? Export a backup first if needed. Undo remains available. This DXF becomes reference geometry, not walls or rooms. Extent 4,000 x 3,000 mm. 4 lines 0 circles 0 arcs Not imported External CAD vectors are references, not inferred wall assemblies. It replaces the curre",
+      "storage": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "design-link-svg-over",
+      "files": {
+        "name": "Z09-link-100MiB-plus-1.svg",
+        "bytes": 104857601,
+        "sha256": "5b72d0e4202af7c94e12623cc4dfcd3500e29e351ffabfc0dc9c162dba87d8de"
+      },
+      "settled": true,
+      "ms": 151,
+      "text": "Choose a non-empty external source no larger than 100 MB. x",
+      "longTasks": {
+        "maxMs": 0,
+        "count": 0
+      },
+      "tabMs": 124,
+      "tabError": null,
+      "storage": {
+        "before": {
+          "idb": 2,
+          "ls": 22,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterRefusal": {
+          "idb": 2,
+          "ls": 22,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 2,
+          "ls": 22,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffRefusal": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "diffLate": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        },
+        "after": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "design-link-dxf-over",
+      "files": {
+        "name": "Z09-link-100MiB-plus-1.dxf",
+        "bytes": 104857601,
+        "sha256": "c77836489daaf6864a24498b38ea7d76a7c6f0da23ecca0548febcc90e22fef6"
+      },
+      "settled": true,
+      "ms": 157,
+      "text": "Choose a non-empty external source no larger than 100 MB. x",
+      "longTasks": {
+        "maxMs": 0,
+        "count": 0
+      },
+      "tabMs": 135,
+      "tabError": null,
+      "storage": {
+        "before": {
+          "idb": 2,
+          "ls": 22,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterRefusal": {
+          "idb": 2,
+          "ls": 22,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 2,
+          "ls": 22,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffRefusal": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "diffLate": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        },
+        "after": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-dxf-over-12mb",
+      "files": {
+        "name": "Z09-design-12000001.dxf",
+        "bytes": 12000001,
+        "sha256": "9be14d77ede9df406a49524bf9d818a6d7545e6c72767ea5858fa28e08d5c374"
+      },
+      "settled": true,
+      "ms": 139,
+      "text": "Error: DXF exceeds 12 MB. x",
+      "longTasks": {
+        "maxMs": 0,
+        "count": 0
+      },
+      "tabMs": 121,
+      "tabError": null,
+      "storage": {
+        "before": {
+          "idb": 2,
+          "ls": 21,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterRefusal": {
+          "idb": 2,
+          "ls": 21,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 2,
+          "ls": 22,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffRefusal": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "diffLate": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        },
+        "after": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-dxf-exactly-12mb",
+      "files": {
+        "name": "Z09-design-12000000.dxf",
+        "bytes": 12000000,
+        "sha256": "af4afdae99ee685a9adaf5e5931e2a346aca3287071c2223770def5c1e299dd6"
+      },
+      "reviewText": "X-RAY WORKSPACE Review design change Close What this file holds and what was not imported are shown below. Replace the current design? Export a backup first if needed. Undo remains available. This DXF becomes reference geometry, not walls or rooms. Extent 4,000 x 3,000 mm. 4 lines 0 circles 0 arcs Not imported External CAD vectors are references, not inferred wall assemblies. It replaces the curre",
+      "storage": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-link-svg-over",
+      "files": {
+        "name": "Z09-link-100MiB-plus-1.svg",
+        "bytes": 104857601,
+        "sha256": "5b72d0e4202af7c94e12623cc4dfcd3500e29e351ffabfc0dc9c162dba87d8de"
+      },
+      "settled": true,
+      "ms": 157,
+      "text": "Choose a non-empty external source no larger than 100 MB. x",
+      "longTasks": {
+        "maxMs": 0,
+        "count": 0
+      },
+      "tabMs": 120,
+      "tabError": null,
+      "storage": {
+        "before": {
+          "idb": 2,
+          "ls": 22,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterRefusal": {
+          "idb": 2,
+          "ls": 22,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 2,
+          "ls": 22,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffRefusal": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "diffLate": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        },
+        "after": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-link-dxf-over",
+      "files": {
+        "name": "Z09-link-100MiB-plus-1.dxf",
+        "bytes": 104857601,
+        "sha256": "c77836489daaf6864a24498b38ea7d76a7c6f0da23ecca0548febcc90e22fef6"
+      },
+      "settled": true,
+      "ms": 158,
+      "text": "Choose a non-empty external source no larger than 100 MB. x",
+      "longTasks": {
+        "maxMs": 0,
+        "count": 0
+      },
+      "tabMs": 152,
+      "tabError": null,
+      "storage": {
+        "before": {
+          "idb": 2,
+          "ls": 22,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterRefusal": {
+          "idb": 2,
+          "ls": 22,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 2,
+          "ls": 22,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffRefusal": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "diffLate": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        },
+        "after": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        }
+      }
+    }
+  ],
+  "observations": [
+    {
+      "run": "desktop-1280x800",
+      "id": "design-dxf-over-12mb-error-prefix",
+      "text": "The refusal text on screen is: Error: DXF exceeds 12 MB. x | starts with 'Error: ' (raw String(error), src/studio/architect/ArchitectCadExchange.tsx reportError): true"
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "design-dxf-over-12mb-error-prefix",
+      "text": "The refusal text on screen is: Error: DXF exceeds 12 MB. x | starts with 'Error: ' (raw String(error), src/studio/architect/ArchitectCadExchange.tsx reportError): true"
+    }
+  ],
+  "defects": [],
+  "files": {
+    "storedSvg": [
+      {
+        "name": "Z09-already-stored.svg",
+        "bytes": 224,
+        "sha256": "1eb062b6524fd6f30bc50fac5433d56a1383afc891db7c8adf8d1ec7bb5529f9"
+      }
+    ],
+    "storedPng": [
+      {
+        "name": "Z09-already-stored.png",
+        "bytes": 694,
+        "sha256": "f51722aba7c817b9437da0f14d72033da424243d0fdc6d38a7443ff326ada132"
+      }
+    ],
+    "designDxfOver": [
+      {
+        "name": "Z09-design-12000001.dxf",
+        "bytes": 12000001,
+        "sha256": "9be14d77ede9df406a49524bf9d818a6d7545e6c72767ea5858fa28e08d5c374"
+      }
+    ],
+    "designDxfAt": [
+      {
+        "name": "Z09-design-12000000.dxf",
+        "bytes": 12000000,
+        "sha256": "af4afdae99ee685a9adaf5e5931e2a346aca3287071c2223770def5c1e299dd6"
+      }
+    ],
+    "linkSvgOver": [
+      {
+        "name": "Z09-link-100MiB-plus-1.svg",
+        "bytes": 104857601,
+        "sha256": "5b72d0e4202af7c94e12623cc4dfcd3500e29e351ffabfc0dc9c162dba87d8de"
+      }
+    ],
+    "linkDxfOver": [
+      {
+        "name": "Z09-link-100MiB-plus-1.dxf",
+        "bytes": 104857601,
+        "sha256": "c77836489daaf6864a24498b38ea7d76a7c6f0da23ecca0548febcc90e22fef6"
+      }
+    ]
+  },
+  "harness": {
+    "sha256": "6f8050dfd6f80dc40de59539b0dc0ca5db7ef38e188787bc15e96469055aa2df",
+    "files": "1473ecf05e6e749b471ba5b1ab3fed650c03ad3a002cae180a5be157a0c5e888"
+  },
+  "break": {
+    "name": "design-dxf-first-layer-only",
+    "suites": [
+      "design"
+    ],
+    "edits": [
+      {
+        "file": "src/studio/architect/cadTransport.ts",
+        "from": "export const CAD_LIMIT = 12_000_000;",
+        "to": "export const CAD_LIMIT = 1_200_000_000;"
+      }
+    ],
+    "expectFail": [
+      "design-dxf-over-12mb-words"
+    ]
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "summary": {
+    "checks": 60,
+    "passed": 58,
+    "failed": [
+      "design-dxf-over-12mb-words"
+    ],
+    "failedPerRun": {
+      "desktop-1280x800": [
+        "design-dxf-over-12mb-words"
+      ],
+      "tablet-834x1112": [
+        "design-dxf-over-12mb-words"
+      ]
+    }
+  },
+  "redVerdict": {
+    "break": "design-dxf-first-layer-only",
+    "expected": [
+      "design-dxf-over-12mb-words"
+    ],
+    "failed": [
+      "design-dxf-over-12mb-words"
+    ],
+    "failedNotJudged": [],
+    "exact": true,
+    "restore": {
+      "files": [
+        {
+          "file": "src/studio/architect/cadTransport.ts",
+          "blobBefore": "44796e7e65ab9d280839e89b62466edb4377c14b",
+          "blobAfter": "44796e7e65ab9d280839e89b62466edb4377c14b",
+          "identical": true
+        }
+      ],
+      "srcChanges": "",
+      "srcClean": true,
+      "identical": true
+    },
+    "restored": true
+  },
+  "failure": "red run (design-dxf-first-layer-only): failing checks = design-dxf-over-12mb-words @ z09-rest.mjs:696:43",
+  "finishedAt": "2026-11-05T11:10:50.151Z"
+}

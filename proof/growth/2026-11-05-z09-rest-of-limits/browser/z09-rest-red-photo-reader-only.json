@@ -1,0 +1,1312 @@
+{
+  "schema": "xray.z09.rest-of-limits/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "red:photo-reader-only",
+  "startedAt": "2026-11-05T11:16:37.057Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "8323ebc5184d881e698f32fd28787749622a5db7",
+    "subject": "docs(register): wave 63: B-13 updated (IndexedDB filled by a proof worker, 68 of 68 per size, eight breaks caught, two defects reported not fixed), stays partial # checkpoint: wave63-r1",
+    "changes": "M src/studio/evidence.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "photo-over-25mib",
+      "file": "runs-red-rest/photo-reader-only/desktop-1280x800/05-photo-25mib-plus-1-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 105545,
+      "sha256": "4b1318be37089ef17fcd21899bc47c0038ab7517e4a12c81199575ca60a44447"
+    },
+    {
+      "kind": "photo-empty",
+      "file": "runs-red-rest/photo-reader-only/desktop-1280x800/06-photo-empty-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 103558,
+      "sha256": "5cd1e59e0c682c866e5707eda0b8348838da9801f8c4a12718d71a5e9a101c26"
+    },
+    {
+      "kind": "photo-bad-signature",
+      "file": "runs-red-rest/photo-reader-only/desktop-1280x800/07-photo-text-named-png-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 105708,
+      "sha256": "08c4e95cf6b9530ceb0165668d9836be2c26073ebaad9fdc27cd10752be613b0"
+    },
+    {
+      "kind": "photo-over-25mib",
+      "file": "runs-red-rest/photo-reader-only/tablet-834x1112/05-photo-25mib-plus-1-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 96130,
+      "sha256": "e047460b52c8e6d663d91a637d4377790ce76027f02903997dab682ed7ff69a4"
+    },
+    {
+      "kind": "photo-empty",
+      "file": "runs-red-rest/photo-reader-only/tablet-834x1112/06-photo-empty-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93055,
+      "sha256": "c31713aad393ecee1aca2e8c6a24c5b52e10adb859787746d800f6dec6cffe60"
+    },
+    {
+      "kind": "photo-bad-signature",
+      "file": "runs-red-rest/photo-reader-only/tablet-834x1112/07-photo-text-named-png-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 95168,
+      "sha256": "570e1d133ec2c9a23785771bcb1feffc8e9c9c2f3befc4cbaf86e584ad58938c"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800",
+      "id": "long-task-observer-sees-a-130ms-block",
+      "pass": true,
+      "detail": {
+        "maxMs": 130,
+        "count": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "control-idle-storage-quiescent",
+      "pass": true,
+      "detail": {
+        "idle": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "ignoreLs": []
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "photo-over-25mib-refused",
+      "pass": true,
+      "detail": {
+        "text": "Photo evidence needs attention the photo content record is invalid",
+        "settled": true,
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "photo-over-25mib-words",
+      "pass": false,
+      "detail": {
+        "says": "Photo evidence needs attention the photo content record is invalid",
+        "expected": [
+          "Photo evidence needs attention Z09-photo-25MiB-plus-1.png exceeds the 25 MiB photo limit."
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "photo-over-25mib-no-raw-text",
+      "pass": true,
+      "detail": {
+        "says": "Photo evidence needs attention the photo content record is invalid"
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "photo-over-25mib-storage-unchanged",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "photo-over-25mib-storage-unchanged-late",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "photo-over-25mib-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          3,
+          3
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "photo-over-25mib-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 160,
+        "tabError": null,
+        "longestTaskMs": 68
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "photo-empty-refused",
+      "pass": true,
+      "detail": {
+        "text": "Photo evidence needs attention Z09-photo-empty.png is empty.",
+        "settled": true,
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "photo-empty-words",
+      "pass": true,
+      "detail": {
+        "says": "Photo evidence needs attention Z09-photo-empty.png is empty.",
+        "expected": [
+          "Photo evidence needs attention Z09-photo-empty.png is empty."
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "photo-empty-no-raw-text",
+      "pass": true,
+      "detail": {
+        "says": "Photo evidence needs attention Z09-photo-empty.png is empty."
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "photo-empty-storage-unchanged",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "photo-empty-storage-unchanged-late",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "photo-empty-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          3,
+          3
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "photo-empty-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 123,
+        "tabError": null,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "photo-bad-signature-refused",
+      "pass": true,
+      "detail": {
+        "text": "Photo evidence needs attention Z09-photo-is-text.png does not contain a valid JPEG, PNG, or WebP signature.",
+        "settled": true,
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "photo-bad-signature-words",
+      "pass": true,
+      "detail": {
+        "says": "Photo evidence needs attention Z09-photo-is-text.png does not contain a valid JPEG, PNG, or WebP signature.",
+        "expected": [
+          "Photo evidence needs attention Z09-photo-is-text.png does not contain a valid JPEG, PNG, or WebP signature."
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "photo-bad-signature-no-raw-text",
+      "pass": true,
+      "detail": {
+        "says": "Photo evidence needs attention Z09-photo-is-text.png does not contain a valid JPEG, PNG, or WebP signature."
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "photo-bad-signature-storage-unchanged",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "photo-bad-signature-storage-unchanged-late",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "photo-bad-signature-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          3,
+          3
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "photo-bad-signature-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 130,
+        "tabError": null,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "long-task-observer-sees-a-130ms-block",
+      "pass": true,
+      "detail": {
+        "maxMs": 130,
+        "count": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "control-idle-storage-quiescent",
+      "pass": true,
+      "detail": {
+        "idle": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "ignoreLs": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "photo-over-25mib-refused",
+      "pass": true,
+      "detail": {
+        "text": "Photo evidence needs attention the photo content record is invalid",
+        "settled": true,
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "photo-over-25mib-words",
+      "pass": false,
+      "detail": {
+        "says": "Photo evidence needs attention the photo content record is invalid",
+        "expected": [
+          "Photo evidence needs attention Z09-photo-25MiB-plus-1.png exceeds the 25 MiB photo limit."
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "photo-over-25mib-no-raw-text",
+      "pass": true,
+      "detail": {
+        "says": "Photo evidence needs attention the photo content record is invalid"
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "photo-over-25mib-storage-unchanged",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "photo-over-25mib-storage-unchanged-late",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "photo-over-25mib-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          3,
+          3
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "photo-over-25mib-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 184,
+        "tabError": null,
+        "longestTaskMs": 63
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "photo-empty-refused",
+      "pass": true,
+      "detail": {
+        "text": "Photo evidence needs attention Z09-photo-empty.png is empty.",
+        "settled": true,
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "photo-empty-words",
+      "pass": true,
+      "detail": {
+        "says": "Photo evidence needs attention Z09-photo-empty.png is empty.",
+        "expected": [
+          "Photo evidence needs attention Z09-photo-empty.png is empty."
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "photo-empty-no-raw-text",
+      "pass": true,
+      "detail": {
+        "says": "Photo evidence needs attention Z09-photo-empty.png is empty."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "photo-empty-storage-unchanged",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "photo-empty-storage-unchanged-late",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "photo-empty-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          3,
+          3
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "photo-empty-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 133,
+        "tabError": null,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "photo-bad-signature-refused",
+      "pass": true,
+      "detail": {
+        "text": "Photo evidence needs attention Z09-photo-is-text.png does not contain a valid JPEG, PNG, or WebP signature.",
+        "settled": true,
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "photo-bad-signature-words",
+      "pass": true,
+      "detail": {
+        "says": "Photo evidence needs attention Z09-photo-is-text.png does not contain a valid JPEG, PNG, or WebP signature.",
+        "expected": [
+          "Photo evidence needs attention Z09-photo-is-text.png does not contain a valid JPEG, PNG, or WebP signature."
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "photo-bad-signature-no-raw-text",
+      "pass": true,
+      "detail": {
+        "says": "Photo evidence needs attention Z09-photo-is-text.png does not contain a valid JPEG, PNG, or WebP signature."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "photo-bad-signature-storage-unchanged",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "photo-bad-signature-storage-unchanged-late",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "photo-bad-signature-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          3,
+          3
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "photo-bad-signature-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 138,
+        "tabError": null,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "result": "FAIL",
+  "build": "development (vite dev)",
+  "suites": [
+    "photo"
+  ],
+  "cases": [
+    {
+      "run": "desktop-1280x800",
+      "id": "photo-over-25mib",
+      "files": {
+        "name": "Z09-photo-25MiB-plus-1.png",
+        "bytes": 26214401,
+        "sha256": "d23efd1f27700de96fda15dad80c391b7fc7c8e2984cfd22cef2a44698130a8a",
+        "pixels": null
+      },
+      "settled": true,
+      "ms": 191,
+      "text": "Photo evidence needs attention the photo content record is invalid",
+      "longTasks": {
+        "maxMs": 68,
+        "count": 1
+      },
+      "tabMs": 160,
+      "tabError": null,
+      "storage": {
+        "before": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterRefusal": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 2,
+          "ls": 13,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffRefusal": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "diffLate": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        },
+        "after": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "photo-empty",
+      "files": {
+        "name": "Z09-photo-empty.png",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "pixels": null
+      },
+      "settled": true,
+      "ms": 133,
+      "text": "Photo evidence needs attention Z09-photo-empty.png is empty.",
+      "longTasks": {
+        "maxMs": 0,
+        "count": 0
+      },
+      "tabMs": 123,
+      "tabError": null,
+      "storage": {
+        "before": {
+          "idb": 2,
+          "ls": 13,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterRefusal": {
+          "idb": 2,
+          "ls": 13,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 2,
+          "ls": 13,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffRefusal": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "diffLate": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        },
+        "after": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "photo-bad-signature",
+      "files": {
+        "name": "Z09-photo-is-text.png",
+        "bytes": 53,
+        "sha256": "8517fd66bbe2bd3329ba46dd457d8127f934c3cf31dc78e7731f4fdebdb33ff7",
+        "pixels": null
+      },
+      "settled": true,
+      "ms": 137,
+      "text": "Photo evidence needs attention Z09-photo-is-text.png does not contain a valid JPEG, PNG, or WebP signature.",
+      "longTasks": {
+        "maxMs": 0,
+        "count": 0
+      },
+      "tabMs": 130,
+      "tabError": null,
+      "storage": {
+        "before": {
+          "idb": 2,
+          "ls": 13,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterRefusal": {
+          "idb": 2,
+          "ls": 13,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 2,
+          "ls": 13,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffRefusal": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "diffLate": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        },
+        "after": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "photo-over-25mib",
+      "files": {
+        "name": "Z09-photo-25MiB-plus-1.png",
+        "bytes": 26214401,
+        "sha256": "d23efd1f27700de96fda15dad80c391b7fc7c8e2984cfd22cef2a44698130a8a",
+        "pixels": null
+      },
+      "settled": true,
+      "ms": 146,
+      "text": "Photo evidence needs attention the photo content record is invalid",
+      "longTasks": {
+        "maxMs": 63,
+        "count": 1
+      },
+      "tabMs": 184,
+      "tabError": null,
+      "storage": {
+        "before": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterRefusal": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 2,
+          "ls": 13,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffRefusal": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "diffLate": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        },
+        "after": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "photo-empty",
+      "files": {
+        "name": "Z09-photo-empty.png",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "pixels": null
+      },
+      "settled": true,
+      "ms": 141,
+      "text": "Photo evidence needs attention Z09-photo-empty.png is empty.",
+      "longTasks": {
+        "maxMs": 0,
+        "count": 0
+      },
+      "tabMs": 133,
+      "tabError": null,
+      "storage": {
+        "before": {
+          "idb": 2,
+          "ls": 13,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterRefusal": {
+          "idb": 2,
+          "ls": 13,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 2,
+          "ls": 13,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffRefusal": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "diffLate": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        },
+        "after": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "photo-bad-signature",
+      "files": {
+        "name": "Z09-photo-is-text.png",
+        "bytes": 53,
+        "sha256": "8517fd66bbe2bd3329ba46dd457d8127f934c3cf31dc78e7731f4fdebdb33ff7",
+        "pixels": null
+      },
+      "settled": true,
+      "ms": 139,
+      "text": "Photo evidence needs attention Z09-photo-is-text.png does not contain a valid JPEG, PNG, or WebP signature.",
+      "longTasks": {
+        "maxMs": 0,
+        "count": 0
+      },
+      "tabMs": 138,
+      "tabError": null,
+      "storage": {
+        "before": {
+          "idb": 2,
+          "ls": 13,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterRefusal": {
+          "idb": 2,
+          "ls": 13,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 2,
+          "ls": 13,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffRefusal": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "diffLate": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        },
+        "after": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        }
+      }
+    }
+  ],
+  "observations": [],
+  "defects": [],
+  "files": {
+    "storedSvg": [
+      {
+        "name": "Z09-already-stored.svg",
+        "bytes": 224,
+        "sha256": "1eb062b6524fd6f30bc50fac5433d56a1383afc891db7c8adf8d1ec7bb5529f9"
+      }
+    ],
+    "storedPng": [
+      {
+        "name": "Z09-already-stored.png",
+        "bytes": 694,
+        "sha256": "f51722aba7c817b9437da0f14d72033da424243d0fdc6d38a7443ff326ada132"
+      }
+    ],
+    "photoOver": [
+      {
+        "name": "Z09-photo-25MiB-plus-1.png",
+        "bytes": 26214401,
+        "sha256": "d23efd1f27700de96fda15dad80c391b7fc7c8e2984cfd22cef2a44698130a8a"
+      }
+    ],
+    "photoEmpty": [
+      {
+        "name": "Z09-photo-empty.png",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "photoText": [
+      {
+        "name": "Z09-photo-is-text.png",
+        "bytes": 53,
+        "sha256": "8517fd66bbe2bd3329ba46dd457d8127f934c3cf31dc78e7731f4fdebdb33ff7"
+      }
+    ]
+  },
+  "harness": {
+    "sha256": "6f8050dfd6f80dc40de59539b0dc0ca5db7ef38e188787bc15e96469055aa2df",
+    "files": "1473ecf05e6e749b471ba5b1ab3fed650c03ad3a002cae180a5be157a0c5e888"
+  },
+  "break": {
+    "name": "photo-reader-only",
+    "suites": [
+      "photo"
+    ],
+    "edits": [
+      {
+        "file": "src/studio/evidence.ts",
+        "from": "if (file.size > MAX_PHOTO_BYTES) {",
+        "to": "if (false as boolean) {"
+      }
+    ],
+    "expectFail": [
+      "photo-over-25mib-words"
+    ]
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "summary": {
+    "checks": 48,
+    "passed": 46,
+    "failed": [
+      "photo-over-25mib-words"
+    ],
+    "failedPerRun": {
+      "desktop-1280x800": [
+        "photo-over-25mib-words"
+      ],
+      "tablet-834x1112": [
+        "photo-over-25mib-words"
+      ]
+    }
+  },
+  "redVerdict": {
+    "break": "photo-reader-only",
+    "expected": [
+      "photo-over-25mib-words"
+    ],
+    "failed": [
+      "photo-over-25mib-words"
+    ],
+    "failedNotJudged": [],
+    "exact": true,
+    "restore": {
+      "files": [
+        {
+          "file": "src/studio/evidence.ts",
+          "blobBefore": "20f4bdf2af3f1bca90050449a9458c1b9f2a49fb",
+          "blobAfter": "20f4bdf2af3f1bca90050449a9458c1b9f2a49fb",
+          "identical": true
+        }
+      ],
+      "srcChanges": "",
+      "srcClean": true,
+      "identical": true
+    },
+    "restored": true
+  },
+  "failure": "red run (photo-reader-only): failing checks = photo-over-25mib-words @ z09-rest.mjs:696:43",
+  "finishedAt": "2026-11-05T11:17:34.635Z"
+}

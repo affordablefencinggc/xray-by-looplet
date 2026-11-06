@@ -1,0 +1,953 @@
+{
+  "schema": "xray.z09.rest-of-limits/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "red:plan-bytes-first-layer-only",
+  "startedAt": "2026-11-05T11:01:31.450Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "8323ebc5184d881e698f32fd28787749622a5db7",
+    "subject": "docs(register): wave 63: B-13 updated (IndexedDB filled by a proof worker, 68 of 68 per size, eight breaks caught, two defects reported not fixed), stays partial # checkpoint: wave63-r1",
+    "changes": "M src/studio/engine.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "plan-svg-over",
+      "file": "runs-red-rest/plan-bytes-first-layer-only/desktop-1280x800/01-plan-svg-100mib-plus-1-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 75737,
+      "sha256": "c72c3d4e95ddf83c70c6cc50f565b803f8bf169c6536a104470f94916ab66871"
+    },
+    {
+      "kind": "plan-dxf-over",
+      "file": "runs-red-rest/plan-bytes-first-layer-only/desktop-1280x800/02-plan-dxf-100mib-plus-1-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 75389,
+      "sha256": "20b05ab393482fd751dc60aef34e7da34c38b2282f88d3bf1a55aaabcc5c51f3"
+    },
+    {
+      "kind": "plan-svg-over",
+      "file": "runs-red-rest/plan-bytes-first-layer-only/tablet-834x1112/01-plan-svg-100mib-plus-1-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 75088,
+      "sha256": "bd53d17ce99c6ec42030fcc01c11237d36c1ed5bd069c7eaa395b9d4c37e80b6"
+    },
+    {
+      "kind": "plan-dxf-over",
+      "file": "runs-red-rest/plan-bytes-first-layer-only/tablet-834x1112/02-plan-dxf-100mib-plus-1-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 74981,
+      "sha256": "cf293ae9eeb90afc3d8cac37649d56b3ef014f71c01a0319170304ea2d2dcec0"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800",
+      "id": "long-task-observer-sees-a-130ms-block",
+      "pass": true,
+      "detail": {
+        "maxMs": 130,
+        "count": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "control-idle-storage-quiescent",
+      "pass": true,
+      "detail": {
+        "idle": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "ignoreLs": []
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-svg-over-refused",
+      "pass": true,
+      "detail": {
+        "text": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Z09-plan-100MiB-plus-1.svg: Z09-plan-100MiB-plus-1.svg is larger than the 100 MB plan limit. Export a smaller plan set and try again.",
+        "settled": true,
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-svg-over-words",
+      "pass": true,
+      "detail": {
+        "says": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Z09-plan-100MiB-plus-1.svg: Z09-plan-100MiB-plus-1.svg is larger than the 100 MB plan limit. Export a smaller plan set and try again.",
+        "expected": [
+          "No plans were imported. 1 selected file needs attention:",
+          "Z09-plan-100MiB-plus-1.svg is larger than the 100 MB plan limit. Export a smaller plan set and try again."
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-svg-over-no-raw-text",
+      "pass": true,
+      "detail": {
+        "says": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Z09-plan-100MiB-plus-1.svg: Z09-plan-100MiB-plus-1.svg is larger than the 100 MB plan limit. Export a smaller plan set and try again."
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-svg-over-storage-unchanged",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-svg-over-storage-unchanged-late",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-svg-over-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          3,
+          3
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-svg-over-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 194,
+        "tabError": null,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "control-idle-storage-quiescent",
+      "pass": true,
+      "detail": {
+        "idle": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "ignoreLs": []
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-dxf-over-refused",
+      "pass": true,
+      "detail": {
+        "text": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Z09-plan-100MiB-plus-1.dxf: Z09-plan-100MiB-plus-1.dxf is larger than the 100 MB plan limit. Export a smaller plan set and try again.",
+        "settled": true,
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-dxf-over-words",
+      "pass": true,
+      "detail": {
+        "says": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Z09-plan-100MiB-plus-1.dxf: Z09-plan-100MiB-plus-1.dxf is larger than the 100 MB plan limit. Export a smaller plan set and try again.",
+        "expected": [
+          "No plans were imported. 1 selected file needs attention:",
+          "Z09-plan-100MiB-plus-1.dxf is larger than the 100 MB plan limit. Export a smaller plan set and try again."
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-dxf-over-no-raw-text",
+      "pass": true,
+      "detail": {
+        "says": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Z09-plan-100MiB-plus-1.dxf: Z09-plan-100MiB-plus-1.dxf is larger than the 100 MB plan limit. Export a smaller plan set and try again."
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-dxf-over-storage-unchanged",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-dxf-over-storage-unchanged-late",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-dxf-over-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          3,
+          3
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-dxf-over-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 188,
+        "tabError": null,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "long-task-observer-sees-a-130ms-block",
+      "pass": true,
+      "detail": {
+        "maxMs": 130,
+        "count": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "control-idle-storage-quiescent",
+      "pass": true,
+      "detail": {
+        "idle": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "ignoreLs": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-svg-over-refused",
+      "pass": true,
+      "detail": {
+        "text": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Z09-plan-100MiB-plus-1.svg: Z09-plan-100MiB-plus-1.svg is larger than the 100 MB plan limit. Export a smaller plan set and try again.",
+        "settled": true,
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-svg-over-words",
+      "pass": true,
+      "detail": {
+        "says": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Z09-plan-100MiB-plus-1.svg: Z09-plan-100MiB-plus-1.svg is larger than the 100 MB plan limit. Export a smaller plan set and try again.",
+        "expected": [
+          "No plans were imported. 1 selected file needs attention:",
+          "Z09-plan-100MiB-plus-1.svg is larger than the 100 MB plan limit. Export a smaller plan set and try again."
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-svg-over-no-raw-text",
+      "pass": true,
+      "detail": {
+        "says": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Z09-plan-100MiB-plus-1.svg: Z09-plan-100MiB-plus-1.svg is larger than the 100 MB plan limit. Export a smaller plan set and try again."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-svg-over-storage-unchanged",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-svg-over-storage-unchanged-late",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-svg-over-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          3,
+          3
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-svg-over-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 203,
+        "tabError": null,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "control-idle-storage-quiescent",
+      "pass": true,
+      "detail": {
+        "idle": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "ignoreLs": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-dxf-over-refused",
+      "pass": true,
+      "detail": {
+        "text": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Z09-plan-100MiB-plus-1.dxf: Z09-plan-100MiB-plus-1.dxf is larger than the 100 MB plan limit. Export a smaller plan set and try again.",
+        "settled": true,
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-dxf-over-words",
+      "pass": true,
+      "detail": {
+        "says": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Z09-plan-100MiB-plus-1.dxf: Z09-plan-100MiB-plus-1.dxf is larger than the 100 MB plan limit. Export a smaller plan set and try again.",
+        "expected": [
+          "No plans were imported. 1 selected file needs attention:",
+          "Z09-plan-100MiB-plus-1.dxf is larger than the 100 MB plan limit. Export a smaller plan set and try again."
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-dxf-over-no-raw-text",
+      "pass": true,
+      "detail": {
+        "says": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Z09-plan-100MiB-plus-1.dxf: Z09-plan-100MiB-plus-1.dxf is larger than the 100 MB plan limit. Export a smaller plan set and try again."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-dxf-over-storage-unchanged",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-dxf-over-storage-unchanged-late",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-dxf-over-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          3,
+          3
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-dxf-over-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 205,
+        "tabError": null,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "result": "FAIL",
+  "build": "development (vite dev)",
+  "suites": [
+    "plan-size"
+  ],
+  "cases": [
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-svg-over",
+      "files": {
+        "name": "Z09-plan-100MiB-plus-1.svg",
+        "bytes": 104857601,
+        "sha256": "5b72d0e4202af7c94e12623cc4dfcd3500e29e351ffabfc0dc9c162dba87d8de"
+      },
+      "settled": true,
+      "ms": 451,
+      "text": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Z09-plan-100MiB-plus-1.svg: Z09-plan-100MiB-plus-1.svg is larger than the 100 MB plan limit. Export a smaller plan set and try again.",
+      "longTasks": {
+        "maxMs": 0,
+        "count": 0
+      },
+      "tabMs": 194,
+      "tabError": null,
+      "storage": {
+        "before": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterRefusal": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 2,
+          "ls": 13,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffRefusal": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "diffLate": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        },
+        "after": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-dxf-over",
+      "files": {
+        "name": "Z09-plan-100MiB-plus-1.dxf",
+        "bytes": 104857601,
+        "sha256": "c77836489daaf6864a24498b38ea7d76a7c6f0da23ecca0548febcc90e22fef6"
+      },
+      "settled": true,
+      "ms": 240,
+      "text": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Z09-plan-100MiB-plus-1.dxf: Z09-plan-100MiB-plus-1.dxf is larger than the 100 MB plan limit. Export a smaller plan set and try again.",
+      "longTasks": {
+        "maxMs": 0,
+        "count": 0
+      },
+      "tabMs": 188,
+      "tabError": null,
+      "storage": {
+        "before": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterRefusal": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 2,
+          "ls": 13,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffRefusal": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "diffLate": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        },
+        "after": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-svg-over",
+      "files": {
+        "name": "Z09-plan-100MiB-plus-1.svg",
+        "bytes": 104857601,
+        "sha256": "5b72d0e4202af7c94e12623cc4dfcd3500e29e351ffabfc0dc9c162dba87d8de"
+      },
+      "settled": true,
+      "ms": 241,
+      "text": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Z09-plan-100MiB-plus-1.svg: Z09-plan-100MiB-plus-1.svg is larger than the 100 MB plan limit. Export a smaller plan set and try again.",
+      "longTasks": {
+        "maxMs": 0,
+        "count": 0
+      },
+      "tabMs": 203,
+      "tabError": null,
+      "storage": {
+        "before": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterRefusal": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 2,
+          "ls": 13,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffRefusal": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "diffLate": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        },
+        "after": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-dxf-over",
+      "files": {
+        "name": "Z09-plan-100MiB-plus-1.dxf",
+        "bytes": 104857601,
+        "sha256": "c77836489daaf6864a24498b38ea7d76a7c6f0da23ecca0548febcc90e22fef6"
+      },
+      "settled": true,
+      "ms": 258,
+      "text": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Z09-plan-100MiB-plus-1.dxf: Z09-plan-100MiB-plus-1.dxf is larger than the 100 MB plan limit. Export a smaller plan set and try again.",
+      "longTasks": {
+        "maxMs": 0,
+        "count": 0
+      },
+      "tabMs": 205,
+      "tabError": null,
+      "storage": {
+        "before": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterRefusal": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 2,
+          "ls": 13,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffRefusal": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "diffLate": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        },
+        "after": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        }
+      }
+    }
+  ],
+  "observations": [],
+  "defects": [],
+  "files": {
+    "svgOver": [
+      {
+        "name": "Z09-plan-100MiB-plus-1.svg",
+        "bytes": 104857601,
+        "sha256": "5b72d0e4202af7c94e12623cc4dfcd3500e29e351ffabfc0dc9c162dba87d8de"
+      }
+    ],
+    "storedSvg": [
+      {
+        "name": "Z09-already-stored.svg",
+        "bytes": 224,
+        "sha256": "1eb062b6524fd6f30bc50fac5433d56a1383afc891db7c8adf8d1ec7bb5529f9"
+      }
+    ],
+    "storedPng": [
+      {
+        "name": "Z09-already-stored.png",
+        "bytes": 694,
+        "sha256": "f51722aba7c817b9437da0f14d72033da424243d0fdc6d38a7443ff326ada132"
+      }
+    ],
+    "dxfOver": [
+      {
+        "name": "Z09-plan-100MiB-plus-1.dxf",
+        "bytes": 104857601,
+        "sha256": "c77836489daaf6864a24498b38ea7d76a7c6f0da23ecca0548febcc90e22fef6"
+      }
+    ]
+  },
+  "harness": {
+    "sha256": "6f8050dfd6f80dc40de59539b0dc0ca5db7ef38e188787bc15e96469055aa2df",
+    "files": "1473ecf05e6e749b471ba5b1ab3fed650c03ad3a002cae180a5be157a0c5e888"
+  },
+  "break": {
+    "name": "plan-bytes-first-layer-only",
+    "suites": [
+      "plan-size"
+    ],
+    "edits": [
+      {
+        "file": "src/studio/engine.ts",
+        "from": "if (file.size > MAX_PLAN_BYTES) {",
+        "to": "if (false as boolean) {"
+      }
+    ],
+    "expectFail": []
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "summary": {
+    "checks": 36,
+    "passed": 36,
+    "failed": [],
+    "failedPerRun": {
+      "desktop-1280x800": [],
+      "tablet-834x1112": []
+    }
+  },
+  "redVerdict": {
+    "break": "plan-bytes-first-layer-only",
+    "expected": [],
+    "failed": [],
+    "failedNotJudged": [],
+    "exact": true,
+    "restore": {
+      "files": [
+        {
+          "file": "src/studio/engine.ts",
+          "blobBefore": "1933ed65c8b3d8f235a68b56c91593d911328a4b",
+          "blobAfter": "1933ed65c8b3d8f235a68b56c91593d911328a4b",
+          "identical": true
+        }
+      ],
+      "srcChanges": "",
+      "srcClean": true,
+      "identical": true
+    },
+    "restored": true
+  },
+  "failure": "red run (plan-bytes-first-layer-only): failing checks = none @ z09-rest.mjs:696:43",
+  "finishedAt": "2026-11-05T11:02:40.161Z"
+}
