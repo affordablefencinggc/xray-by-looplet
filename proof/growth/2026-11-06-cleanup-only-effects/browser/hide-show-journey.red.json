@@ -1,0 +1,1312 @@
+{
+  "schema": "xray.hide-show-journey.v1",
+  "baseUrl": "http://127.0.0.1:8128/",
+  "mode": "expect-red",
+  "startedAt": "2026-11-06T03:37:57.987Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "89f1ead851dc07dabbb3f4787bb9b934d96b6c36",
+    "subject": "test(effects): the suite no longer lives 30 s after its last test (the export's 30 s release timer is unref'd) and only parses files that call an effect hook # checkpoint: cleanup-only-effects-h0d",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800/confirm (useDesignConfirmation: the cleanup answers the question but leaves its dialog open (the original code))",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "confirm",
+          "break": "useDesignConfirmation: the cleanup answers the question but leaves its dialog open (the original code)",
+          "checks": [
+            {
+              "name": "ctl: the question opens as a dialog with Confirm design change and Cancel change",
+              "ok": true
+            },
+            {
+              "name": "ctl: pressing Confirm design change answers yes and closes the dialog",
+              "ok": true,
+              "detail": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show confirm panel mode: visible The question: answered yes Ask a design question"
+            },
+            {
+              "name": "ctl: hiding the tree answered the open question no (the caller sees a cancelled change)",
+              "ok": true,
+              "detail": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show confirm panel mode: visible The question: answered no Ask a design question X-RAY WORKSPACE Review design change Close Replace the roof? (synthetic design question) Cancel change Confirm design change"
+            },
+            {
+              "name": "fix: no dialog is left open after the show",
+              "ok": false,
+              "detail": {
+                "dialogs": 1
+              }
+            },
+            {
+              "name": "fix: a question asked after the show is answered yes with Confirm design change",
+              "ok": false,
+              "detail": {
+                "asked": false,
+                "confirmed": false,
+                "text": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show "
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/takeoff (TakeoffTransferPanel: the cleanup only bumps the read ticket (the original code))",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "takeoff",
+          "break": "TakeoffTransferPanel: the cleanup only bumps the read ticket (the original code)",
+          "checks": [
+            {
+              "name": "ctl: a CSV picked shows Reading file... and raises the parent's busy flag",
+              "ok": true,
+              "detail": {
+                "reading": 1,
+                "busy": "true"
+              }
+            },
+            {
+              "name": "ctl: once read, the preview shows and the parent is still busy until the person applies or cancels",
+              "ok": true
+            },
+            {
+              "name": "ctl: Cancel import closes the preview and lowers the flag",
+              "ok": true
+            },
+            {
+              "name": "fix: nothing says Reading file... after the show and the release",
+              "ok": false,
+              "detail": {
+                "reading": 1
+              }
+            },
+            {
+              "name": "fix: the parent's busy flag is false after the show and the release",
+              "ok": false,
+              "detail": "true"
+            },
+            {
+              "name": "fix: Import materials CSV is enabled again",
+              "ok": false
+            },
+            {
+              "name": "fix: a CSV picked after the show is read and previewed",
+              "ok": false
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/archive (ProjectPortableArchive: the cleanup cancels the export and never lowers the busy flag it raised (the original code))",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "archive",
+          "break": "ProjectPortableArchive: the cleanup cancels the export and never lowers the busy flag it raised (the original code)",
+          "checks": [
+            {
+              "name": "ctl: Export Portable Archive downloads a .xray file and leaves the parent not busy",
+              "ok": true,
+              "detail": {
+                "first": {
+                  "name": "New project.xray",
+                  "bytes": 2476
+                },
+                "busy": "false"
+              }
+            },
+            {
+              "name": "ctl: an export held under way raises the parent's busy flag and says what it is doing",
+              "ok": true,
+              "detail": {
+                "busy": "true",
+                "text": "Harness: the real components under React Activity (Hide and Show buttons switch it). ProjectPortableArchive (export and import) Hide archive panel Show archive panel mode: visible The parent's busy fl"
+              }
+            },
+            {
+              "name": "ctl: the export the hide cancelled delivers nothing",
+              "ok": true,
+              "detail": {
+                "downloads": 1,
+                "before": 1
+              }
+            },
+            {
+              "name": "fix: the parent's busy flag is false after the show and the release",
+              "ok": false,
+              "detail": "true"
+            },
+            {
+              "name": "fix: Export and Import are enabled again",
+              "ok": false,
+              "detail": {
+                "exportEnabled": false,
+                "importEnabled": false
+              }
+            },
+            {
+              "name": "fix: a new export after the show downloads a .xray file",
+              "ok": false,
+              "detail": null
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "desktop-1280x800/ncc (NccLibrary: the setup does not drop a link whose object URL the hide released (the original behaviour))",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "scenario": "ncc",
+          "break": "NccLibrary: the setup does not drop a link whose object URL the hide released (the original behaviour)",
+          "checks": [
+            {
+              "name": "ctl: View original page shows a link to a live object URL of the uploaded PDF",
+              "ok": true,
+              "detail": {
+                "href": "blob:http://127.0.0.1:8128/0e57174a-0e50",
+                "first": {
+                  "ok": true,
+                  "size": 975
+                }
+              }
+            },
+            {
+              "name": "fix: no link on screen points at a released object URL after the show",
+              "ok": false,
+              "detail": {
+                "linkOnScreen": true,
+                "fetchedOk": false,
+                "error": "TypeError: Failed to fetch",
+                "topicBoxAfterShow": ""
+              }
+            },
+            {
+              "name": "ctl: viewing the page again after the show gives a live link",
+              "ok": true,
+              "detail": {
+                "again": "blob:http://127.0.0.1:8128/71d3e508-f35d",
+                "live2": {
+                  "ok": true,
+                  "size": 975
+                }
+              }
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112/confirm (useDesignConfirmation: the cleanup answers the question but leaves its dialog open (the original code))",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "confirm",
+          "break": "useDesignConfirmation: the cleanup answers the question but leaves its dialog open (the original code)",
+          "checks": [
+            {
+              "name": "ctl: the question opens as a dialog with Confirm design change and Cancel change",
+              "ok": true
+            },
+            {
+              "name": "ctl: pressing Confirm design change answers yes and closes the dialog",
+              "ok": true,
+              "detail": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show confirm panel mode: visible The question: answered yes Ask a design question"
+            },
+            {
+              "name": "ctl: hiding the tree answered the open question no (the caller sees a cancelled change)",
+              "ok": true,
+              "detail": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show confirm panel mode: visible The question: answered no Ask a design question X-RAY WORKSPACE Review design change Close Replace the roof? (synthetic design question) Cancel change Confirm design change"
+            },
+            {
+              "name": "fix: no dialog is left open after the show",
+              "ok": false,
+              "detail": {
+                "dialogs": 1
+              }
+            },
+            {
+              "name": "fix: a question asked after the show is answered yes with Confirm design change",
+              "ok": false,
+              "detail": {
+                "asked": false,
+                "confirmed": false,
+                "text": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show "
+              }
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/takeoff (TakeoffTransferPanel: the cleanup only bumps the read ticket (the original code))",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "takeoff",
+          "break": "TakeoffTransferPanel: the cleanup only bumps the read ticket (the original code)",
+          "checks": [
+            {
+              "name": "ctl: a CSV picked shows Reading file... and raises the parent's busy flag",
+              "ok": true,
+              "detail": {
+                "reading": 1,
+                "busy": "true"
+              }
+            },
+            {
+              "name": "ctl: once read, the preview shows and the parent is still busy until the person applies or cancels",
+              "ok": true
+            },
+            {
+              "name": "ctl: Cancel import closes the preview and lowers the flag",
+              "ok": true
+            },
+            {
+              "name": "fix: nothing says Reading file... after the show and the release",
+              "ok": false,
+              "detail": {
+                "reading": 1
+              }
+            },
+            {
+              "name": "fix: the parent's busy flag is false after the show and the release",
+              "ok": false,
+              "detail": "true"
+            },
+            {
+              "name": "fix: Import materials CSV is enabled again",
+              "ok": false
+            },
+            {
+              "name": "fix: a CSV picked after the show is read and previewed",
+              "ok": false
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/archive (ProjectPortableArchive: the cleanup cancels the export and never lowers the busy flag it raised (the original code))",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "archive",
+          "break": "ProjectPortableArchive: the cleanup cancels the export and never lowers the busy flag it raised (the original code)",
+          "checks": [
+            {
+              "name": "ctl: Export Portable Archive downloads a .xray file and leaves the parent not busy",
+              "ok": true,
+              "detail": {
+                "first": {
+                  "name": "New project.xray",
+                  "bytes": 2476
+                },
+                "busy": "false"
+              }
+            },
+            {
+              "name": "ctl: an export held under way raises the parent's busy flag and says what it is doing",
+              "ok": true,
+              "detail": {
+                "busy": "true",
+                "text": "Harness: the real components under React Activity (Hide and Show buttons switch it). ProjectPortableArchive (export and import) Hide archive panel Show archive panel mode: visible The parent's busy fl"
+              }
+            },
+            {
+              "name": "ctl: the export the hide cancelled delivers nothing",
+              "ok": true,
+              "detail": {
+                "downloads": 1,
+                "before": 1
+              }
+            },
+            {
+              "name": "fix: the parent's busy flag is false after the show and the release",
+              "ok": false,
+              "detail": "true"
+            },
+            {
+              "name": "fix: Export and Import are enabled again",
+              "ok": false,
+              "detail": {
+                "exportEnabled": false,
+                "importEnabled": false
+              }
+            },
+            {
+              "name": "fix: a new export after the show downloads a .xray file",
+              "ok": false,
+              "detail": null
+            }
+          ],
+          "browserErrors": []
+        },
+        {
+          "name": "tablet-834x1112/ncc (NccLibrary: the setup does not drop a link whose object URL the hide released (the original behaviour))",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "scenario": "ncc",
+          "break": "NccLibrary: the setup does not drop a link whose object URL the hide released (the original behaviour)",
+          "checks": [
+            {
+              "name": "ctl: View original page shows a link to a live object URL of the uploaded PDF",
+              "ok": true,
+              "detail": {
+                "href": "blob:http://127.0.0.1:8128/735828b2-f9d8",
+                "first": {
+                  "ok": true,
+                  "size": 975
+                }
+              }
+            },
+            {
+              "name": "fix: no link on screen points at a released object URL after the show",
+              "ok": false,
+              "detail": {
+                "linkOnScreen": true,
+                "fetchedOk": false,
+                "error": "TypeError: Failed to fetch",
+                "topicBoxAfterShow": ""
+              }
+            },
+            {
+              "name": "ctl: viewing the page again after the show gives a live link",
+              "ok": true,
+              "detail": {
+                "again": "blob:http://127.0.0.1:8128/9326b2dd-996b",
+                "live2": {
+                  "ok": true,
+                  "size": 975
+                }
+              }
+            }
+          ],
+          "browserErrors": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "the real design-change question open (synthetic text), before the tree is hidden",
+      "file": "runs-red/desktop-1280x800/01-confirm-question-open-before-hide.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 42585,
+      "sha256": "72b4562be07561232a8e225bedd881e3ad736de155296fcdbd01c613db748e1e"
+    },
+    {
+      "kind": "the same panel after the tree was hidden and shown again",
+      "file": "runs-red/desktop-1280x800/02-confirm-after-hide-and-show.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 42393,
+      "sha256": "b017f6625e6c346f8f56fd9488d6fed63dc19257651fd11d423068614504b1e1"
+    },
+    {
+      "kind": "the real design-change question open (synthetic text), before the tree is hidden",
+      "file": "runs-red/tablet-834x1112/01-confirm-question-open-before-hide.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 40855,
+      "sha256": "20d00f592a87453cc5ccbb00f4f5e1fdcb36de42264d7b0e4acc154d7c63c279"
+    },
+    {
+      "kind": "the same panel after the tree was hidden and shown again",
+      "file": "runs-red/tablet-834x1112/02-confirm-after-hide-and-show.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 40668,
+      "sha256": "ed5520c9f02ce2a8cb4047ef98002dfa34a31ebc1a182296880874adfe805601"
+    },
+    {
+      "kind": "the real transfer panel reading a CSV (held), before the tree is hidden",
+      "file": "runs-red/desktop-1280x800/03-takeoff-reading-before-hide.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 35460,
+      "sha256": "6d8763e4e52f3b9e3703cbe2d005b66a8e9b45d337f2232e56716a1afba08729"
+    },
+    {
+      "kind": "the transfer panel after hide, show and the held read finishing",
+      "file": "runs-red/desktop-1280x800/04-takeoff-after-hide-show-release.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 35460,
+      "sha256": "6d8763e4e52f3b9e3703cbe2d005b66a8e9b45d337f2232e56716a1afba08729"
+    },
+    {
+      "kind": "the real transfer panel reading a CSV (held), before the tree is hidden",
+      "file": "runs-red/tablet-834x1112/03-takeoff-reading-before-hide.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 35958,
+      "sha256": "e76d64e4cc428cb4b7560b14757d3a578def69a2117c6c7a48a3df9f4bd722fd"
+    },
+    {
+      "kind": "the transfer panel after hide, show and the held read finishing",
+      "file": "runs-red/tablet-834x1112/04-takeoff-after-hide-show-release.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 35958,
+      "sha256": "e76d64e4cc428cb4b7560b14757d3a578def69a2117c6c7a48a3df9f4bd722fd"
+    },
+    {
+      "kind": "the real archive panel with an export held under way, before the tree is hidden",
+      "file": "runs-red/desktop-1280x800/05-archive-export-under-way-before-hide.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 33540,
+      "sha256": "e1a25351677926fc9d8d142cc121c7f367f48a7789fc957197e8b5cd23cb5be1"
+    },
+    {
+      "kind": "the archive panel after hide, show and the held export finishing (cancelled)",
+      "file": "runs-red/desktop-1280x800/06-archive-after-hide-show-release.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 27319,
+      "sha256": "68cea67684b80204e0f69e9565d2200fecbc31b6cb377a3d6f58527880ff3f4e"
+    },
+    {
+      "kind": "the real archive panel with an export held under way, before the tree is hidden",
+      "file": "runs-red/tablet-834x1112/05-archive-export-under-way-before-hide.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 34045,
+      "sha256": "fca6896cc92a5000f73d4537afdd5cc4bdf2c15610485423c610b9846c8cd731"
+    },
+    {
+      "kind": "the archive panel after hide, show and the held export finishing (cancelled)",
+      "file": "runs-red/tablet-834x1112/06-archive-after-hide-show-release.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 27924,
+      "sha256": "2b69c3b38f97258ea85ed572da3b915ece16c919dac54516087e23778f86eb92"
+    },
+    {
+      "kind": "the real NCC library with a synthetic page link open, before the tree is hidden",
+      "file": "runs-red/desktop-1280x800/07-ncc-page-link-before-hide.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 51405,
+      "sha256": "89fd2d3a26315b878b487809237758407986193263180614c2d9cdaddce34823"
+    },
+    {
+      "kind": "the NCC library after the tree was hidden and shown again",
+      "file": "runs-red/desktop-1280x800/08-ncc-after-hide-and-show.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 38738,
+      "sha256": "8af22093997ef68440b114ff9ebab46440c213308d615c5183b4c0e68dd1ca23"
+    },
+    {
+      "kind": "the real NCC library with a synthetic page link open, before the tree is hidden",
+      "file": "runs-red/tablet-834x1112/07-ncc-page-link-before-hide.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 51914,
+      "sha256": "e80bd57a5702451da3dc0cab8625d349cbb62f6bdd421cf31e34a4023b733d3d"
+    },
+    {
+      "kind": "the NCC library after the tree was hidden and shown again",
+      "file": "runs-red/tablet-834x1112/08-ncc-after-hide-and-show.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 39386,
+      "sha256": "7c7b6239255157a04a087cada9173febd79ffd56efb0defb2811e873ec85be40"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800/confirm (useDesignConfirmation: the cleanup answers the question but leaves its dialog open (the original code))",
+      "name": "ctl: the question opens as a dialog with Confirm design change and Cancel change",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/confirm (useDesignConfirmation: the cleanup answers the question but leaves its dialog open (the original code))",
+      "name": "ctl: pressing Confirm design change answers yes and closes the dialog",
+      "ok": true,
+      "detail": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show confirm panel mode: visible The question: answered yes Ask a design question"
+    },
+    {
+      "run": "desktop-1280x800/confirm (useDesignConfirmation: the cleanup answers the question but leaves its dialog open (the original code))",
+      "name": "ctl: hiding the tree answered the open question no (the caller sees a cancelled change)",
+      "ok": true,
+      "detail": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show confirm panel mode: visible The question: answered no Ask a design question X-RAY WORKSPACE Review design change Close Replace the roof? (synthetic design question) Cancel change Confirm design change"
+    },
+    {
+      "run": "desktop-1280x800/confirm (useDesignConfirmation: the cleanup answers the question but leaves its dialog open (the original code))",
+      "name": "fix: no dialog is left open after the show",
+      "ok": false,
+      "detail": {
+        "dialogs": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/confirm (useDesignConfirmation: the cleanup answers the question but leaves its dialog open (the original code))",
+      "name": "fix: a question asked after the show is answered yes with Confirm design change",
+      "ok": false,
+      "detail": {
+        "asked": false,
+        "confirmed": false,
+        "text": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show "
+      }
+    },
+    {
+      "run": "tablet-834x1112/confirm (useDesignConfirmation: the cleanup answers the question but leaves its dialog open (the original code))",
+      "name": "ctl: the question opens as a dialog with Confirm design change and Cancel change",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/confirm (useDesignConfirmation: the cleanup answers the question but leaves its dialog open (the original code))",
+      "name": "ctl: pressing Confirm design change answers yes and closes the dialog",
+      "ok": true,
+      "detail": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show confirm panel mode: visible The question: answered yes Ask a design question"
+    },
+    {
+      "run": "tablet-834x1112/confirm (useDesignConfirmation: the cleanup answers the question but leaves its dialog open (the original code))",
+      "name": "ctl: hiding the tree answered the open question no (the caller sees a cancelled change)",
+      "ok": true,
+      "detail": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show confirm panel mode: visible The question: answered no Ask a design question X-RAY WORKSPACE Review design change Close Replace the roof? (synthetic design question) Cancel change Confirm design change"
+    },
+    {
+      "run": "tablet-834x1112/confirm (useDesignConfirmation: the cleanup answers the question but leaves its dialog open (the original code))",
+      "name": "fix: no dialog is left open after the show",
+      "ok": false,
+      "detail": {
+        "dialogs": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112/confirm (useDesignConfirmation: the cleanup answers the question but leaves its dialog open (the original code))",
+      "name": "fix: a question asked after the show is answered yes with Confirm design change",
+      "ok": false,
+      "detail": {
+        "asked": false,
+        "confirmed": false,
+        "text": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show "
+      }
+    },
+    {
+      "run": "desktop-1280x800/takeoff (TakeoffTransferPanel: the cleanup only bumps the read ticket (the original code))",
+      "name": "ctl: a CSV picked shows Reading file... and raises the parent's busy flag",
+      "ok": true,
+      "detail": {
+        "reading": 1,
+        "busy": "true"
+      }
+    },
+    {
+      "run": "desktop-1280x800/takeoff (TakeoffTransferPanel: the cleanup only bumps the read ticket (the original code))",
+      "name": "ctl: once read, the preview shows and the parent is still busy until the person applies or cancels",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/takeoff (TakeoffTransferPanel: the cleanup only bumps the read ticket (the original code))",
+      "name": "ctl: Cancel import closes the preview and lowers the flag",
+      "ok": true
+    },
+    {
+      "run": "desktop-1280x800/takeoff (TakeoffTransferPanel: the cleanup only bumps the read ticket (the original code))",
+      "name": "fix: nothing says Reading file... after the show and the release",
+      "ok": false,
+      "detail": {
+        "reading": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/takeoff (TakeoffTransferPanel: the cleanup only bumps the read ticket (the original code))",
+      "name": "fix: the parent's busy flag is false after the show and the release",
+      "ok": false,
+      "detail": "true"
+    },
+    {
+      "run": "desktop-1280x800/takeoff (TakeoffTransferPanel: the cleanup only bumps the read ticket (the original code))",
+      "name": "fix: Import materials CSV is enabled again",
+      "ok": false
+    },
+    {
+      "run": "desktop-1280x800/takeoff (TakeoffTransferPanel: the cleanup only bumps the read ticket (the original code))",
+      "name": "fix: a CSV picked after the show is read and previewed",
+      "ok": false
+    },
+    {
+      "run": "tablet-834x1112/takeoff (TakeoffTransferPanel: the cleanup only bumps the read ticket (the original code))",
+      "name": "ctl: a CSV picked shows Reading file... and raises the parent's busy flag",
+      "ok": true,
+      "detail": {
+        "reading": 1,
+        "busy": "true"
+      }
+    },
+    {
+      "run": "tablet-834x1112/takeoff (TakeoffTransferPanel: the cleanup only bumps the read ticket (the original code))",
+      "name": "ctl: once read, the preview shows and the parent is still busy until the person applies or cancels",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/takeoff (TakeoffTransferPanel: the cleanup only bumps the read ticket (the original code))",
+      "name": "ctl: Cancel import closes the preview and lowers the flag",
+      "ok": true
+    },
+    {
+      "run": "tablet-834x1112/takeoff (TakeoffTransferPanel: the cleanup only bumps the read ticket (the original code))",
+      "name": "fix: nothing says Reading file... after the show and the release",
+      "ok": false,
+      "detail": {
+        "reading": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112/takeoff (TakeoffTransferPanel: the cleanup only bumps the read ticket (the original code))",
+      "name": "fix: the parent's busy flag is false after the show and the release",
+      "ok": false,
+      "detail": "true"
+    },
+    {
+      "run": "tablet-834x1112/takeoff (TakeoffTransferPanel: the cleanup only bumps the read ticket (the original code))",
+      "name": "fix: Import materials CSV is enabled again",
+      "ok": false
+    },
+    {
+      "run": "tablet-834x1112/takeoff (TakeoffTransferPanel: the cleanup only bumps the read ticket (the original code))",
+      "name": "fix: a CSV picked after the show is read and previewed",
+      "ok": false
+    },
+    {
+      "run": "desktop-1280x800/archive (ProjectPortableArchive: the cleanup cancels the export and never lowers the busy flag it raised (the original code))",
+      "name": "ctl: Export Portable Archive downloads a .xray file and leaves the parent not busy",
+      "ok": true,
+      "detail": {
+        "first": {
+          "name": "New project.xray",
+          "bytes": 2476
+        },
+        "busy": "false"
+      }
+    },
+    {
+      "run": "desktop-1280x800/archive (ProjectPortableArchive: the cleanup cancels the export and never lowers the busy flag it raised (the original code))",
+      "name": "ctl: an export held under way raises the parent's busy flag and says what it is doing",
+      "ok": true,
+      "detail": {
+        "busy": "true",
+        "text": "Harness: the real components under React Activity (Hide and Show buttons switch it). ProjectPortableArchive (export and import) Hide archive panel Show archive panel mode: visible The parent's busy fl"
+      }
+    },
+    {
+      "run": "desktop-1280x800/archive (ProjectPortableArchive: the cleanup cancels the export and never lowers the busy flag it raised (the original code))",
+      "name": "ctl: the export the hide cancelled delivers nothing",
+      "ok": true,
+      "detail": {
+        "downloads": 1,
+        "before": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800/archive (ProjectPortableArchive: the cleanup cancels the export and never lowers the busy flag it raised (the original code))",
+      "name": "fix: the parent's busy flag is false after the show and the release",
+      "ok": false,
+      "detail": "true"
+    },
+    {
+      "run": "desktop-1280x800/archive (ProjectPortableArchive: the cleanup cancels the export and never lowers the busy flag it raised (the original code))",
+      "name": "fix: Export and Import are enabled again",
+      "ok": false,
+      "detail": {
+        "exportEnabled": false,
+        "importEnabled": false
+      }
+    },
+    {
+      "run": "desktop-1280x800/archive (ProjectPortableArchive: the cleanup cancels the export and never lowers the busy flag it raised (the original code))",
+      "name": "fix: a new export after the show downloads a .xray file",
+      "ok": false,
+      "detail": null
+    },
+    {
+      "run": "tablet-834x1112/archive (ProjectPortableArchive: the cleanup cancels the export and never lowers the busy flag it raised (the original code))",
+      "name": "ctl: Export Portable Archive downloads a .xray file and leaves the parent not busy",
+      "ok": true,
+      "detail": {
+        "first": {
+          "name": "New project.xray",
+          "bytes": 2476
+        },
+        "busy": "false"
+      }
+    },
+    {
+      "run": "tablet-834x1112/archive (ProjectPortableArchive: the cleanup cancels the export and never lowers the busy flag it raised (the original code))",
+      "name": "ctl: an export held under way raises the parent's busy flag and says what it is doing",
+      "ok": true,
+      "detail": {
+        "busy": "true",
+        "text": "Harness: the real components under React Activity (Hide and Show buttons switch it). ProjectPortableArchive (export and import) Hide archive panel Show archive panel mode: visible The parent's busy fl"
+      }
+    },
+    {
+      "run": "tablet-834x1112/archive (ProjectPortableArchive: the cleanup cancels the export and never lowers the busy flag it raised (the original code))",
+      "name": "ctl: the export the hide cancelled delivers nothing",
+      "ok": true,
+      "detail": {
+        "downloads": 1,
+        "before": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112/archive (ProjectPortableArchive: the cleanup cancels the export and never lowers the busy flag it raised (the original code))",
+      "name": "fix: the parent's busy flag is false after the show and the release",
+      "ok": false,
+      "detail": "true"
+    },
+    {
+      "run": "tablet-834x1112/archive (ProjectPortableArchive: the cleanup cancels the export and never lowers the busy flag it raised (the original code))",
+      "name": "fix: Export and Import are enabled again",
+      "ok": false,
+      "detail": {
+        "exportEnabled": false,
+        "importEnabled": false
+      }
+    },
+    {
+      "run": "tablet-834x1112/archive (ProjectPortableArchive: the cleanup cancels the export and never lowers the busy flag it raised (the original code))",
+      "name": "fix: a new export after the show downloads a .xray file",
+      "ok": false,
+      "detail": null
+    },
+    {
+      "run": "desktop-1280x800/ncc (NccLibrary: the setup does not drop a link whose object URL the hide released (the original behaviour))",
+      "name": "ctl: View original page shows a link to a live object URL of the uploaded PDF",
+      "ok": true,
+      "detail": {
+        "href": "blob:http://127.0.0.1:8128/0e57174a-0e50",
+        "first": {
+          "ok": true,
+          "size": 975
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800/ncc (NccLibrary: the setup does not drop a link whose object URL the hide released (the original behaviour))",
+      "name": "fix: no link on screen points at a released object URL after the show",
+      "ok": false,
+      "detail": {
+        "linkOnScreen": true,
+        "fetchedOk": false,
+        "error": "TypeError: Failed to fetch",
+        "topicBoxAfterShow": ""
+      }
+    },
+    {
+      "run": "desktop-1280x800/ncc (NccLibrary: the setup does not drop a link whose object URL the hide released (the original behaviour))",
+      "name": "ctl: viewing the page again after the show gives a live link",
+      "ok": true,
+      "detail": {
+        "again": "blob:http://127.0.0.1:8128/71d3e508-f35d",
+        "live2": {
+          "ok": true,
+          "size": 975
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/ncc (NccLibrary: the setup does not drop a link whose object URL the hide released (the original behaviour))",
+      "name": "ctl: View original page shows a link to a live object URL of the uploaded PDF",
+      "ok": true,
+      "detail": {
+        "href": "blob:http://127.0.0.1:8128/735828b2-f9d8",
+        "first": {
+          "ok": true,
+          "size": 975
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112/ncc (NccLibrary: the setup does not drop a link whose object URL the hide released (the original behaviour))",
+      "name": "fix: no link on screen points at a released object URL after the show",
+      "ok": false,
+      "detail": {
+        "linkOnScreen": true,
+        "fetchedOk": false,
+        "error": "TypeError: Failed to fetch",
+        "topicBoxAfterShow": ""
+      }
+    },
+    {
+      "run": "tablet-834x1112/ncc (NccLibrary: the setup does not drop a link whose object URL the hide released (the original behaviour))",
+      "name": "ctl: viewing the page again after the show gives a live link",
+      "ok": true,
+      "detail": {
+        "again": "blob:http://127.0.0.1:8128/9326b2dd-996b",
+        "live2": {
+          "ok": true,
+          "size": 975
+        }
+      }
+    }
+  ],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800/confirm (useDesignConfirmation: the cleanup answers the question but leaves its dialog open (the original code))",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "confirm",
+      "break": "useDesignConfirmation: the cleanup answers the question but leaves its dialog open (the original code)",
+      "checks": [
+        {
+          "name": "ctl: the question opens as a dialog with Confirm design change and Cancel change",
+          "ok": true
+        },
+        {
+          "name": "ctl: pressing Confirm design change answers yes and closes the dialog",
+          "ok": true,
+          "detail": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show confirm panel mode: visible The question: answered yes Ask a design question"
+        },
+        {
+          "name": "ctl: hiding the tree answered the open question no (the caller sees a cancelled change)",
+          "ok": true,
+          "detail": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show confirm panel mode: visible The question: answered no Ask a design question X-RAY WORKSPACE Review design change Close Replace the roof? (synthetic design question) Cancel change Confirm design change"
+        },
+        {
+          "name": "fix: no dialog is left open after the show",
+          "ok": false,
+          "detail": {
+            "dialogs": 1
+          }
+        },
+        {
+          "name": "fix: a question asked after the show is answered yes with Confirm design change",
+          "ok": false,
+          "detail": {
+            "asked": false,
+            "confirmed": false,
+            "text": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show "
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/confirm (useDesignConfirmation: the cleanup answers the question but leaves its dialog open (the original code))",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "confirm",
+      "break": "useDesignConfirmation: the cleanup answers the question but leaves its dialog open (the original code)",
+      "checks": [
+        {
+          "name": "ctl: the question opens as a dialog with Confirm design change and Cancel change",
+          "ok": true
+        },
+        {
+          "name": "ctl: pressing Confirm design change answers yes and closes the dialog",
+          "ok": true,
+          "detail": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show confirm panel mode: visible The question: answered yes Ask a design question"
+        },
+        {
+          "name": "ctl: hiding the tree answered the open question no (the caller sees a cancelled change)",
+          "ok": true,
+          "detail": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show confirm panel mode: visible The question: answered no Ask a design question X-RAY WORKSPACE Review design change Close Replace the roof? (synthetic design question) Cancel change Confirm design change"
+        },
+        {
+          "name": "fix: no dialog is left open after the show",
+          "ok": false,
+          "detail": {
+            "dialogs": 1
+          }
+        },
+        {
+          "name": "fix: a question asked after the show is answered yes with Confirm design change",
+          "ok": false,
+          "detail": {
+            "asked": false,
+            "confirmed": false,
+            "text": "Harness: the real components under React Activity (Hide and Show buttons switch it). useDesignConfirmation (the design-change question) Hide confirm panel Show "
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/takeoff (TakeoffTransferPanel: the cleanup only bumps the read ticket (the original code))",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "takeoff",
+      "break": "TakeoffTransferPanel: the cleanup only bumps the read ticket (the original code)",
+      "checks": [
+        {
+          "name": "ctl: a CSV picked shows Reading file... and raises the parent's busy flag",
+          "ok": true,
+          "detail": {
+            "reading": 1,
+            "busy": "true"
+          }
+        },
+        {
+          "name": "ctl: once read, the preview shows and the parent is still busy until the person applies or cancels",
+          "ok": true
+        },
+        {
+          "name": "ctl: Cancel import closes the preview and lowers the flag",
+          "ok": true
+        },
+        {
+          "name": "fix: nothing says Reading file... after the show and the release",
+          "ok": false,
+          "detail": {
+            "reading": 1
+          }
+        },
+        {
+          "name": "fix: the parent's busy flag is false after the show and the release",
+          "ok": false,
+          "detail": "true"
+        },
+        {
+          "name": "fix: Import materials CSV is enabled again",
+          "ok": false
+        },
+        {
+          "name": "fix: a CSV picked after the show is read and previewed",
+          "ok": false
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/takeoff (TakeoffTransferPanel: the cleanup only bumps the read ticket (the original code))",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "takeoff",
+      "break": "TakeoffTransferPanel: the cleanup only bumps the read ticket (the original code)",
+      "checks": [
+        {
+          "name": "ctl: a CSV picked shows Reading file... and raises the parent's busy flag",
+          "ok": true,
+          "detail": {
+            "reading": 1,
+            "busy": "true"
+          }
+        },
+        {
+          "name": "ctl: once read, the preview shows and the parent is still busy until the person applies or cancels",
+          "ok": true
+        },
+        {
+          "name": "ctl: Cancel import closes the preview and lowers the flag",
+          "ok": true
+        },
+        {
+          "name": "fix: nothing says Reading file... after the show and the release",
+          "ok": false,
+          "detail": {
+            "reading": 1
+          }
+        },
+        {
+          "name": "fix: the parent's busy flag is false after the show and the release",
+          "ok": false,
+          "detail": "true"
+        },
+        {
+          "name": "fix: Import materials CSV is enabled again",
+          "ok": false
+        },
+        {
+          "name": "fix: a CSV picked after the show is read and previewed",
+          "ok": false
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/archive (ProjectPortableArchive: the cleanup cancels the export and never lowers the busy flag it raised (the original code))",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "archive",
+      "break": "ProjectPortableArchive: the cleanup cancels the export and never lowers the busy flag it raised (the original code)",
+      "checks": [
+        {
+          "name": "ctl: Export Portable Archive downloads a .xray file and leaves the parent not busy",
+          "ok": true,
+          "detail": {
+            "first": {
+              "name": "New project.xray",
+              "bytes": 2476
+            },
+            "busy": "false"
+          }
+        },
+        {
+          "name": "ctl: an export held under way raises the parent's busy flag and says what it is doing",
+          "ok": true,
+          "detail": {
+            "busy": "true",
+            "text": "Harness: the real components under React Activity (Hide and Show buttons switch it). ProjectPortableArchive (export and import) Hide archive panel Show archive panel mode: visible The parent's busy fl"
+          }
+        },
+        {
+          "name": "ctl: the export the hide cancelled delivers nothing",
+          "ok": true,
+          "detail": {
+            "downloads": 1,
+            "before": 1
+          }
+        },
+        {
+          "name": "fix: the parent's busy flag is false after the show and the release",
+          "ok": false,
+          "detail": "true"
+        },
+        {
+          "name": "fix: Export and Import are enabled again",
+          "ok": false,
+          "detail": {
+            "exportEnabled": false,
+            "importEnabled": false
+          }
+        },
+        {
+          "name": "fix: a new export after the show downloads a .xray file",
+          "ok": false,
+          "detail": null
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/archive (ProjectPortableArchive: the cleanup cancels the export and never lowers the busy flag it raised (the original code))",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "archive",
+      "break": "ProjectPortableArchive: the cleanup cancels the export and never lowers the busy flag it raised (the original code)",
+      "checks": [
+        {
+          "name": "ctl: Export Portable Archive downloads a .xray file and leaves the parent not busy",
+          "ok": true,
+          "detail": {
+            "first": {
+              "name": "New project.xray",
+              "bytes": 2476
+            },
+            "busy": "false"
+          }
+        },
+        {
+          "name": "ctl: an export held under way raises the parent's busy flag and says what it is doing",
+          "ok": true,
+          "detail": {
+            "busy": "true",
+            "text": "Harness: the real components under React Activity (Hide and Show buttons switch it). ProjectPortableArchive (export and import) Hide archive panel Show archive panel mode: visible The parent's busy fl"
+          }
+        },
+        {
+          "name": "ctl: the export the hide cancelled delivers nothing",
+          "ok": true,
+          "detail": {
+            "downloads": 1,
+            "before": 1
+          }
+        },
+        {
+          "name": "fix: the parent's busy flag is false after the show and the release",
+          "ok": false,
+          "detail": "true"
+        },
+        {
+          "name": "fix: Export and Import are enabled again",
+          "ok": false,
+          "detail": {
+            "exportEnabled": false,
+            "importEnabled": false
+          }
+        },
+        {
+          "name": "fix: a new export after the show downloads a .xray file",
+          "ok": false,
+          "detail": null
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "desktop-1280x800/ncc (NccLibrary: the setup does not drop a link whose object URL the hide released (the original behaviour))",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "ncc",
+      "break": "NccLibrary: the setup does not drop a link whose object URL the hide released (the original behaviour)",
+      "checks": [
+        {
+          "name": "ctl: View original page shows a link to a live object URL of the uploaded PDF",
+          "ok": true,
+          "detail": {
+            "href": "blob:http://127.0.0.1:8128/0e57174a-0e50",
+            "first": {
+              "ok": true,
+              "size": 975
+            }
+          }
+        },
+        {
+          "name": "fix: no link on screen points at a released object URL after the show",
+          "ok": false,
+          "detail": {
+            "linkOnScreen": true,
+            "fetchedOk": false,
+            "error": "TypeError: Failed to fetch",
+            "topicBoxAfterShow": ""
+          }
+        },
+        {
+          "name": "ctl: viewing the page again after the show gives a live link",
+          "ok": true,
+          "detail": {
+            "again": "blob:http://127.0.0.1:8128/71d3e508-f35d",
+            "live2": {
+              "ok": true,
+              "size": 975
+            }
+          }
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112/ncc (NccLibrary: the setup does not drop a link whose object URL the hide released (the original behaviour))",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "scenario": "ncc",
+      "break": "NccLibrary: the setup does not drop a link whose object URL the hide released (the original behaviour)",
+      "checks": [
+        {
+          "name": "ctl: View original page shows a link to a live object URL of the uploaded PDF",
+          "ok": true,
+          "detail": {
+            "href": "blob:http://127.0.0.1:8128/735828b2-f9d8",
+            "first": {
+              "ok": true,
+              "size": 975
+            }
+          }
+        },
+        {
+          "name": "fix: no link on screen points at a released object URL after the show",
+          "ok": false,
+          "detail": {
+            "linkOnScreen": true,
+            "fetchedOk": false,
+            "error": "TypeError: Failed to fetch",
+            "topicBoxAfterShow": ""
+          }
+        },
+        {
+          "name": "ctl: viewing the page again after the show gives a live link",
+          "ok": true,
+          "detail": {
+            "again": "blob:http://127.0.0.1:8128/9326b2dd-996b",
+            "live2": {
+              "ok": true,
+              "size": 975
+            }
+          }
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "finishedAt": "2026-11-06T03:42:09.592Z"
+}

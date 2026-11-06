@@ -1,0 +1,982 @@
+{
+  "schema": "xray.z09.rest-of-limits/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "red:plan-bytes-two-layers",
+  "startedAt": "2026-11-05T11:02:40.928Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "8323ebc5184d881e698f32fd28787749622a5db7",
+    "subject": "docs(register): wave 63: B-13 updated (IndexedDB filled by a proof worker, 68 of 68 per size, eight breaks caught, two defects reported not fixed), stays partial # checkpoint: wave63-r1",
+    "changes": "M src/studio/documents.ts\n M src/studio/engine.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "plan-svg-over",
+      "file": "runs-red-rest/plan-bytes-two-layers/desktop-1280x800/01-plan-svg-100mib-plus-1-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 71045,
+      "sha256": "38fe381600cc9ee3955d3002ac8bae7321f816ebe095f49ccb7ebc0b09dfbd7f"
+    },
+    {
+      "kind": "plan-dxf-over",
+      "file": "runs-red-rest/plan-bytes-two-layers/desktop-1280x800/02-plan-dxf-100mib-plus-1-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 71018,
+      "sha256": "3a25e7479b6b9f6f43787fec571c036426c32371a6dfce5af6622d9e7a9ce1f5"
+    },
+    {
+      "kind": "plan-svg-over",
+      "file": "runs-red-rest/plan-bytes-two-layers/tablet-834x1112/01-plan-svg-100mib-plus-1-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 69734,
+      "sha256": "052bd3ea93aa9b5372de55aad14be4c50d81c7a8faace5bef8fb56ac066fbeb6"
+    },
+    {
+      "kind": "plan-dxf-over",
+      "file": "runs-red-rest/plan-bytes-two-layers/tablet-834x1112/02-plan-dxf-100mib-plus-1-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 69716,
+      "sha256": "8ad81a86a7223769c78f2ca51ea302b2643378604eac7230b4e20dbdc475116e"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800",
+      "id": "long-task-observer-sees-a-130ms-block",
+      "pass": true,
+      "detail": {
+        "maxMs": 130,
+        "count": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "control-idle-storage-quiescent",
+      "pass": true,
+      "detail": {
+        "idle": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "ignoreLs": []
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-svg-over-refused",
+      "pass": true,
+      "detail": {
+        "text": "Plan source needs attention The imported plan metadata does not match its source. The source was not saved.",
+        "settled": true,
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-svg-over-words",
+      "pass": false,
+      "detail": {
+        "says": "Plan source needs attention The imported plan metadata does not match its source. The source was not saved.",
+        "expected": [
+          "No plans were imported. 1 selected file needs attention:",
+          "Z09-plan-100MiB-plus-1.svg is larger than the 100 MB plan limit. Export a smaller plan set and try again."
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-svg-over-no-raw-text",
+      "pass": true,
+      "detail": {
+        "says": "Plan source needs attention The imported plan metadata does not match its source. The source was not saved."
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-svg-over-storage-unchanged",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-svg-over-storage-unchanged-late",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-svg-over-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          3,
+          3
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-svg-over-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 179,
+        "tabError": null,
+        "longestTaskMs": 207
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "control-idle-storage-quiescent",
+      "pass": true,
+      "detail": {
+        "idle": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "ignoreLs": []
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-dxf-over-refused",
+      "pass": true,
+      "detail": {
+        "text": "Plan source needs attention The imported plan metadata does not match its source. The source was not saved.",
+        "settled": true,
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-dxf-over-words",
+      "pass": false,
+      "detail": {
+        "says": "Plan source needs attention The imported plan metadata does not match its source. The source was not saved.",
+        "expected": [
+          "No plans were imported. 1 selected file needs attention:",
+          "Z09-plan-100MiB-plus-1.dxf is larger than the 100 MB plan limit. Export a smaller plan set and try again."
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-dxf-over-no-raw-text",
+      "pass": true,
+      "detail": {
+        "says": "Plan source needs attention The imported plan metadata does not match its source. The source was not saved."
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-dxf-over-storage-unchanged",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-dxf-over-storage-unchanged-late",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-dxf-over-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          3,
+          3
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-dxf-over-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 170,
+        "tabError": null,
+        "longestTaskMs": 4276
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "long-task-observer-sees-a-130ms-block",
+      "pass": true,
+      "detail": {
+        "maxMs": 130,
+        "count": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "control-idle-storage-quiescent",
+      "pass": true,
+      "detail": {
+        "idle": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "ignoreLs": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-svg-over-refused",
+      "pass": true,
+      "detail": {
+        "text": "Plan source needs attention The imported plan metadata does not match its source. The source was not saved.",
+        "settled": true,
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-svg-over-words",
+      "pass": false,
+      "detail": {
+        "says": "Plan source needs attention The imported plan metadata does not match its source. The source was not saved.",
+        "expected": [
+          "No plans were imported. 1 selected file needs attention:",
+          "Z09-plan-100MiB-plus-1.svg is larger than the 100 MB plan limit. Export a smaller plan set and try again."
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-svg-over-no-raw-text",
+      "pass": true,
+      "detail": {
+        "says": "Plan source needs attention The imported plan metadata does not match its source. The source was not saved."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-svg-over-storage-unchanged",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-svg-over-storage-unchanged-late",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-svg-over-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          3,
+          3
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-svg-over-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 178,
+        "tabError": null,
+        "longestTaskMs": 208
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "control-idle-storage-quiescent",
+      "pass": true,
+      "detail": {
+        "idle": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "ignoreLs": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-dxf-over-refused",
+      "pass": true,
+      "detail": {
+        "text": "Plan source needs attention The imported plan metadata does not match its source. The source was not saved.",
+        "settled": true,
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-dxf-over-words",
+      "pass": false,
+      "detail": {
+        "says": "Plan source needs attention The imported plan metadata does not match its source. The source was not saved.",
+        "expected": [
+          "No plans were imported. 1 selected file needs attention:",
+          "Z09-plan-100MiB-plus-1.dxf is larger than the 100 MB plan limit. Export a smaller plan set and try again."
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-dxf-over-no-raw-text",
+      "pass": true,
+      "detail": {
+        "says": "Plan source needs attention The imported plan metadata does not match its source. The source was not saved."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-dxf-over-storage-unchanged",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-dxf-over-storage-unchanged-late",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-dxf-over-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          3,
+          3
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-dxf-over-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 176,
+        "tabError": null,
+        "longestTaskMs": 4366
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "result": "FAIL",
+  "build": "development (vite dev)",
+  "suites": [
+    "plan-size"
+  ],
+  "cases": [
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-svg-over",
+      "files": {
+        "name": "Z09-plan-100MiB-plus-1.svg",
+        "bytes": 104857601,
+        "sha256": "5b72d0e4202af7c94e12623cc4dfcd3500e29e351ffabfc0dc9c162dba87d8de"
+      },
+      "settled": true,
+      "ms": 632,
+      "text": "Plan source needs attention The imported plan metadata does not match its source. The source was not saved.",
+      "longTasks": {
+        "maxMs": 207,
+        "count": 1
+      },
+      "tabMs": 179,
+      "tabError": null,
+      "storage": {
+        "before": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterRefusal": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 2,
+          "ls": 13,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffRefusal": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "diffLate": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        },
+        "after": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-dxf-over",
+      "files": {
+        "name": "Z09-plan-100MiB-plus-1.dxf",
+        "bytes": 104857601,
+        "sha256": "c77836489daaf6864a24498b38ea7d76a7c6f0da23ecca0548febcc90e22fef6"
+      },
+      "settled": true,
+      "ms": 10889,
+      "text": "Plan source needs attention The imported plan metadata does not match its source. The source was not saved.",
+      "longTasks": {
+        "maxMs": 4276,
+        "count": 2
+      },
+      "tabMs": 170,
+      "tabError": null,
+      "storage": {
+        "before": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterRefusal": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 2,
+          "ls": 13,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffRefusal": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "diffLate": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        },
+        "after": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-svg-over",
+      "files": {
+        "name": "Z09-plan-100MiB-plus-1.svg",
+        "bytes": 104857601,
+        "sha256": "5b72d0e4202af7c94e12623cc4dfcd3500e29e351ffabfc0dc9c162dba87d8de"
+      },
+      "settled": true,
+      "ms": 397,
+      "text": "Plan source needs attention The imported plan metadata does not match its source. The source was not saved.",
+      "longTasks": {
+        "maxMs": 208,
+        "count": 1
+      },
+      "tabMs": 178,
+      "tabError": null,
+      "storage": {
+        "before": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterRefusal": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 2,
+          "ls": 13,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffRefusal": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "diffLate": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        },
+        "after": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-dxf-over",
+      "files": {
+        "name": "Z09-plan-100MiB-plus-1.dxf",
+        "bytes": 104857601,
+        "sha256": "c77836489daaf6864a24498b38ea7d76a7c6f0da23ecca0548febcc90e22fef6"
+      },
+      "settled": true,
+      "ms": 10904,
+      "text": "Plan source needs attention The imported plan metadata does not match its source. The source was not saved.",
+      "longTasks": {
+        "maxMs": 4366,
+        "count": 3
+      },
+      "tabMs": 176,
+      "tabError": null,
+      "storage": {
+        "before": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterRefusal": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 2,
+          "ls": 13,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffRefusal": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "diffLate": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        },
+        "after": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        }
+      }
+    }
+  ],
+  "observations": [],
+  "defects": [],
+  "files": {
+    "svgOver": [
+      {
+        "name": "Z09-plan-100MiB-plus-1.svg",
+        "bytes": 104857601,
+        "sha256": "5b72d0e4202af7c94e12623cc4dfcd3500e29e351ffabfc0dc9c162dba87d8de"
+      }
+    ],
+    "storedSvg": [
+      {
+        "name": "Z09-already-stored.svg",
+        "bytes": 224,
+        "sha256": "1eb062b6524fd6f30bc50fac5433d56a1383afc891db7c8adf8d1ec7bb5529f9"
+      }
+    ],
+    "storedPng": [
+      {
+        "name": "Z09-already-stored.png",
+        "bytes": 694,
+        "sha256": "f51722aba7c817b9437da0f14d72033da424243d0fdc6d38a7443ff326ada132"
+      }
+    ],
+    "dxfOver": [
+      {
+        "name": "Z09-plan-100MiB-plus-1.dxf",
+        "bytes": 104857601,
+        "sha256": "c77836489daaf6864a24498b38ea7d76a7c6f0da23ecca0548febcc90e22fef6"
+      }
+    ]
+  },
+  "harness": {
+    "sha256": "6f8050dfd6f80dc40de59539b0dc0ca5db7ef38e188787bc15e96469055aa2df",
+    "files": "1473ecf05e6e749b471ba5b1ab3fed650c03ad3a002cae180a5be157a0c5e888"
+  },
+  "break": {
+    "name": "plan-bytes-two-layers",
+    "suites": [
+      "plan-size"
+    ],
+    "edits": [
+      {
+        "file": "src/studio/engine.ts",
+        "from": "if (file.size > MAX_PLAN_BYTES) {",
+        "to": "if (false as boolean) {"
+      },
+      {
+        "file": "src/studio/documents.ts",
+        "from": "if (input.bytes.byteLength > MAX_PLAN_BYTES) {",
+        "to": "if (false as boolean) {"
+      }
+    ],
+    "expectFail": [
+      "plan-svg-over-words",
+      "plan-dxf-over-words"
+    ]
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "summary": {
+    "checks": 36,
+    "passed": 32,
+    "failed": [
+      "plan-dxf-over-words",
+      "plan-svg-over-words"
+    ],
+    "failedPerRun": {
+      "desktop-1280x800": [
+        "plan-dxf-over-words",
+        "plan-svg-over-words"
+      ],
+      "tablet-834x1112": [
+        "plan-dxf-over-words",
+        "plan-svg-over-words"
+      ]
+    }
+  },
+  "redVerdict": {
+    "break": "plan-bytes-two-layers",
+    "expected": [
+      "plan-dxf-over-words",
+      "plan-svg-over-words"
+    ],
+    "failed": [
+      "plan-dxf-over-words",
+      "plan-svg-over-words"
+    ],
+    "failedNotJudged": [],
+    "exact": true,
+    "restore": {
+      "files": [
+        {
+          "file": "src/studio/engine.ts",
+          "blobBefore": "1933ed65c8b3d8f235a68b56c91593d911328a4b",
+          "blobAfter": "1933ed65c8b3d8f235a68b56c91593d911328a4b",
+          "identical": true
+        },
+        {
+          "file": "src/studio/documents.ts",
+          "blobBefore": "f0001113c822017b08c47f595692fc6c8d16c24e",
+          "blobAfter": "f0001113c822017b08c47f595692fc6c8d16c24e",
+          "identical": true
+        }
+      ],
+      "srcChanges": "",
+      "srcClean": true,
+      "identical": true
+    },
+    "restored": true
+  },
+  "failure": "red run (plan-bytes-two-layers): failing checks = plan-dxf-over-words, plan-svg-over-words @ z09-rest.mjs:696:43",
+  "finishedAt": "2026-11-05T11:04:10.313Z"
+}

@@ -1,0 +1,19 @@
+[9s] desktop-1280x800 suite photo
+  CHECK FAILED [desktop-1280x800] photo-over-25mib-refused: {"text":"","settled":true,"documents":[1,1],"photos":[1,2]}
+  CHECK FAILED [desktop-1280x800] photo-over-25mib-words: {"says":"","expected":["Photo evidence needs attention Z09-photo-25MiB-plus-1.png exceeds the 25 MiB photo limit."]}
+  CHECK FAILED [desktop-1280x800] photo-over-25mib-storage-unchanged: {"diff":{"added":["idb:xray-photo-content-v2/project-photo-content/[\"job-e3057e4f-cc9f-4d42-9a4a-41171a309f62\",\"photo-e9f4cfcf-f387-455e-8810-faccb55e47b0\"]"],"removed":[],"changed":["ls:xray.recovery-journal/v1","ls:xray:fencing-job:v2"],"same":false},"unreadable":[]}
+  CHECK FAILED [desktop-1280x800] photo-over-25mib-storage-unchanged-late: {"diff":{"added":["idb:xray-photo-content-v2/project-photo-content/[\"job-e3057e4f-cc9f-4d42-9a4a-41171a309f62\",\"photo-e9f4cfcf-f387-455e-8810-faccb55e47b0\"]"],"removed":[],"changed":["ls:xray.recovery-journal/v1","ls:xray:fencing-job:v2"],"same":false}}
+  CHECK FAILED [desktop-1280x800] photo-over-25mib-project-unchanged: {"revision":[3,4],"documents":[1,1],"photos":[1,2]}
+[23s] desktop-1280x800 photo-over-25mib refusal 498 ms, tab click 195 ms, longest task 79 ms, storage same false: 
+[28s] desktop-1280x800 photo-empty refusal 135 ms, tab click 154 ms, longest task 60 ms, storage same true: Photo evidence needs attention Z09-photo-empty.png is empty.
+[32s] desktop-1280x800 photo-bad-signature refusal 174 ms, tab click 134 ms, longest task 65 ms, storage same true: Photo evidence needs attention Z09-photo-is-text.png does not contain a valid JPEG, PNG, o
+[37s] tablet-834x1112 suite photo
+  CHECK FAILED [tablet-834x1112] photo-over-25mib-refused: {"text":"","settled":true,"documents":[1,1],"photos":[1,2]}
+  CHECK FAILED [tablet-834x1112] photo-over-25mib-words: {"says":"","expected":["Photo evidence needs attention Z09-photo-25MiB-plus-1.png exceeds the 25 MiB photo limit."]}
+  CHECK FAILED [tablet-834x1112] photo-over-25mib-storage-unchanged: {"diff":{"added":["idb:xray-photo-content-v2/project-photo-content/[\"job-7735f240-8f74-4d5f-bcb1-9c5af7969815\",\"photo-87b48b67-2b05-41d1-8bc9-1fccbad5cf43\"]"],"removed":[],"changed":["ls:xray.recovery-journal/v1","ls:xray:fencing-job:v2"],"same":false},"unreadable":[]}
+  CHECK FAILED [tablet-834x1112] photo-over-25mib-storage-unchanged-late: {"diff":{"added":["idb:xray-photo-content-v2/project-photo-content/[\"job-7735f240-8f74-4d5f-bcb1-9c5af7969815\",\"photo-87b48b67-2b05-41d1-8bc9-1fccbad5cf43\"]"],"removed":[],"changed":["ls:xray.recovery-journal/v1","ls:xray:fencing-job:v2"],"same":false}}
+  CHECK FAILED [tablet-834x1112] photo-over-25mib-project-unchanged: {"revision":[3,4],"documents":[1,1],"photos":[1,2]}
+[51s] tablet-834x1112 photo-over-25mib refusal 338 ms, tab click 206 ms, longest task 72 ms, storage same false: 
+[56s] tablet-834x1112 photo-empty refusal 155 ms, tab click 147 ms, longest task 60 ms, storage same true: Photo evidence needs attention Z09-photo-empty.png is empty.
+[61s] tablet-834x1112 photo-bad-signature refusal 148 ms, tab click 142 ms, longest task 56 ms, storage same true: Photo evidence needs attention Z09-photo-is-text.png does not contain a valid JPEG, PNG, o
+Z-09 red (photo-both-layers) AS EXPECTED: failed ["photo-over-25mib-project-unchanged","photo-over-25mib-refused","photo-over-25mib-storage-unchanged","photo-over-25mib-storage-unchanged-late","photo-over-25mib-words"]; expected ["photo-over-25mib-project-unchanged","photo-over-25mib-refused","photo-over-25mib-storage-unchanged","photo-over-25mib-storage-unchanged-late","photo-over-25mib-words"]; source restored byte for byte: true

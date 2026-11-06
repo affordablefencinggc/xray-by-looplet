@@ -1,0 +1,2462 @@
+{
+  "schema": "xray.field.f09-receiving-reconcile/v1",
+  "mode": "green",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "startedAt": "2026-11-06T06:35:55.313Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "e908bf3f52f2793f6c591382068b6e00d5c37315",
+    "subject": "proof(F-12): re-run after the F-11 hook-ins, PASS 29 and 6 checks per size, unchanged harnesses",
+    "changes": ""
+  },
+  "fixture": {
+    "order": {
+      "id": "PO-9",
+      "date": "2026-10-10"
+    },
+    "orderLines": [
+      {
+        "item": "TIMBER-90",
+        "unit": "lm",
+        "qty": "100.5"
+      },
+      {
+        "item": "NAIL-60",
+        "unit": "box",
+        "qty": "10"
+      },
+      {
+        "item": "GLASS-6",
+        "unit": "sheet",
+        "qty": "4"
+      }
+    ],
+    "dockets": {
+      "D1": {
+        "no": "D1",
+        "order": "PO-9",
+        "date": "2026-10-12",
+        "by": "Storeman",
+        "lines": [
+          {
+            "item": "TIMBER-90",
+            "unit": "lm",
+            "del": "40.007",
+            "rej": "2.007",
+            "why": "Water damaged ends"
+          },
+          {
+            "item": "NAIL-60",
+            "unit": "box",
+            "del": "10",
+            "rej": "0",
+            "why": ""
+          },
+          {
+            "item": "GLASS-6",
+            "unit": "sheet",
+            "del": "4",
+            "rej": "4",
+            "why": "Cracked in transit"
+          }
+        ]
+      },
+      "D2": {
+        "no": "D2",
+        "order": "PO-9",
+        "date": "2026-10-14",
+        "by": "Foreman",
+        "lines": [
+          {
+            "item": "TIMBER-90",
+            "unit": "lm",
+            "del": "62.5",
+            "rej": "0",
+            "why": ""
+          },
+          {
+            "item": "GLASS-6",
+            "unit": "sheet",
+            "del": "4",
+            "rej": "0",
+            "why": ""
+          }
+        ]
+      },
+      "D3": {
+        "no": "D3",
+        "order": "PO-9",
+        "date": "2026-10-16",
+        "by": "Storeman",
+        "lines": [
+          {
+            "item": "TIMBER-90",
+            "unit": "lm",
+            "del": "3.015",
+            "rej": "0.015",
+            "why": "Chipped corners"
+          }
+        ]
+      },
+      "D4": {
+        "no": "D4",
+        "order": "PO-9",
+        "date": "2026-10-17",
+        "by": "Foreman",
+        "lines": [
+          {
+            "item": "TIMBER-90",
+            "unit": "m",
+            "del": "500",
+            "rej": "5",
+            "why": "Wrong unit supplied"
+          },
+          {
+            "item": "NAIL-60",
+            "unit": "box",
+            "del": "2",
+            "rej": "0",
+            "why": ""
+          }
+        ]
+      }
+    },
+    "big": {
+      "order": {
+        "id": "PO-BIG",
+        "date": "2026-10-10"
+      },
+      "line": {
+        "order": "PO-BIG",
+        "item": "BIGITEM",
+        "unit": "lm",
+        "qty": "999999999.999"
+      },
+      "docket": {
+        "no": "D5",
+        "order": "PO-BIG",
+        "date": "2026-10-18",
+        "by": "Foreman"
+      },
+      "docketLine": {
+        "docket": "D5",
+        "item": "BIGITEM",
+        "unit": "lm",
+        "del": "999999999.999",
+        "rej": "0.001",
+        "why": "Chipped"
+      }
+    },
+    "note": "synthetic values typed through the screen; every expected figure is computed in the harness from these strings in integer thousandths"
+  },
+  "input": "Playwright locator clicks (trusted mouse events), typing and native select choice; installed Chrome, headless, a fresh browser context per size.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "empty-says-nothing-entered",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "order-without-lines-is-refused-in-words",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "docket-without-lines-is-refused-in-words",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "typed-fields-are-what-the-harness-typed-d1",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "d1-figures-match-the-hand-check",
+          "pass": true,
+          "red": [
+            "rejections-ignored",
+            "position-from-delivered"
+          ],
+          "redViewports": null,
+          "rows": {
+            "PO-9/TIMBER-90": [
+              "TIMBER-90",
+              "lm",
+              "100.5",
+              "40.007",
+              "2.007",
+              "38",
+              "0",
+              "38",
+              "Short by 62.5"
+            ],
+            "PO-9/NAIL-60": [
+              "NAIL-60",
+              "box",
+              "10",
+              "10",
+              "0",
+              "10",
+              "0",
+              "10",
+              "Complete"
+            ],
+            "PO-9/GLASS-6": [
+              "GLASS-6",
+              "sheet",
+              "4",
+              "4",
+              "4",
+              "0",
+              "0",
+              "0",
+              "Short by 4"
+            ]
+          }
+        },
+        {
+          "id": "d1-positions-short-short-complete",
+          "pass": true,
+          "red": [
+            "rejections-ignored",
+            "position-from-delivered"
+          ],
+          "redViewports": null
+        },
+        {
+          "id": "d1-rejections-listed-with-reason-docket-date-receiver",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "d1-no-issues-reported",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "d1-two-tables-agree-with-each-other",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "d2-result-clears-when-an-input-changes",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "d2-figures-match-the-hand-check",
+          "pass": true,
+          "red": [
+            "rejections-ignored",
+            "position-from-delivered"
+          ],
+          "redViewports": null,
+          "rows": {
+            "PO-9/TIMBER-90": [
+              "TIMBER-90",
+              "lm",
+              "100.5",
+              "102.507",
+              "2.007",
+              "100.5",
+              "0",
+              "100.5",
+              "Complete"
+            ],
+            "PO-9/NAIL-60": [
+              "NAIL-60",
+              "box",
+              "10",
+              "10",
+              "0",
+              "10",
+              "0",
+              "10",
+              "Complete"
+            ],
+            "PO-9/GLASS-6": [
+              "GLASS-6",
+              "sheet",
+              "4",
+              "8",
+              "4",
+              "4",
+              "0",
+              "4",
+              "Complete"
+            ]
+          }
+        },
+        {
+          "id": "d2-timber-complete-because-the-rejection-is-not-accepted",
+          "pass": true,
+          "red": [
+            "rejections-ignored",
+            "position-from-delivered"
+          ],
+          "redViewports": null
+        },
+        {
+          "id": "d2-glass-redelivered-after-a-full-rejection-is-complete",
+          "pass": true,
+          "red": [
+            "rejections-ignored",
+            "position-from-delivered"
+          ],
+          "redViewports": null
+        },
+        {
+          "id": "d2-no-issues-reported",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "d2-two-tables-agree-with-each-other",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "d3-figures-match-the-hand-check",
+          "pass": true,
+          "red": [
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "redViewports": null,
+          "rows": {
+            "PO-9/TIMBER-90": [
+              "TIMBER-90",
+              "lm",
+              "100.5",
+              "105.522",
+              "2.022",
+              "103.5",
+              "0",
+              "103.5",
+              "Over by 3"
+            ],
+            "PO-9/NAIL-60": [
+              "NAIL-60",
+              "box",
+              "10",
+              "10",
+              "0",
+              "10",
+              "0",
+              "10",
+              "Complete"
+            ],
+            "PO-9/GLASS-6": [
+              "GLASS-6",
+              "sheet",
+              "4",
+              "8",
+              "4",
+              "4",
+              "0",
+              "4",
+              "Complete"
+            ]
+          }
+        },
+        {
+          "id": "d3-timber-over-by-exactly-3",
+          "pass": true,
+          "red": [
+            "rejections-ignored",
+            "float-drift",
+            "display-over-from-delivered"
+          ],
+          "redViewports": null
+        },
+        {
+          "id": "d3-rejections-listed-with-reason-docket-date-receiver",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "d3-no-issues-reported-over-is-shown-not-judged",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "d3-two-tables-agree-with-each-other",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "d3b-rejection-without-reason-is-reported-and-listed",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "d3b-figures-unchanged-by-a-missing-reason",
+          "pass": true,
+          "red": [
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "redViewports": null,
+          "rows": {
+            "PO-9/TIMBER-90": [
+              "TIMBER-90",
+              "lm",
+              "100.5",
+              "105.522",
+              "2.022",
+              "103.5",
+              "0",
+              "103.5",
+              "Over by 3"
+            ],
+            "PO-9/NAIL-60": [
+              "NAIL-60",
+              "box",
+              "10",
+              "10",
+              "0",
+              "10",
+              "0",
+              "10",
+              "Complete"
+            ],
+            "PO-9/GLASS-6": [
+              "GLASS-6",
+              "sheet",
+              "4",
+              "8",
+              "4",
+              "4",
+              "0",
+              "4",
+              "Complete"
+            ]
+          }
+        },
+        {
+          "id": "d3c-reason-put-back-no-issues",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "typed-fields-are-what-the-harness-typed-d4",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "d4-figures-match-the-hand-check",
+          "pass": true,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "redViewports": null,
+          "rows": {
+            "PO-9/TIMBER-90": [
+              "TIMBER-90",
+              "lm",
+              "100.5",
+              "105.522",
+              "2.022",
+              "103.5",
+              "0",
+              "103.5",
+              "Over by 3"
+            ],
+            "PO-9/NAIL-60": [
+              "NAIL-60",
+              "box",
+              "10",
+              "12",
+              "0",
+              "12",
+              "0",
+              "12",
+              "Over by 2"
+            ],
+            "PO-9/GLASS-6": [
+              "GLASS-6",
+              "sheet",
+              "4",
+              "8",
+              "4",
+              "4",
+              "0",
+              "4",
+              "Complete"
+            ]
+          }
+        },
+        {
+          "id": "d4-timber-has-no-trace-of-the-500-m-docket-line",
+          "pass": true,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "display-over-from-delivered"
+          ],
+          "redViewports": null
+        },
+        {
+          "id": "d4-other-unit-line-reported-in-words-not-converted",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "d4-other-unit-rejection-is-not-listed",
+          "pass": true,
+          "red": [
+            "other-unit-counted"
+          ],
+          "redViewports": null
+        },
+        {
+          "id": "d4-good-line-on-the-same-docket-is-counted",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "d4-two-tables-agree-with-each-other",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "d4-both-tables-fit-their-column",
+          "pass": true,
+          "red": [
+            "float-drift"
+          ],
+          "redViewports": [
+            "desktop-1280x800"
+          ],
+          "fit": [
+            {
+              "client": 496,
+              "scroll": 496
+            },
+            {
+              "client": 496,
+              "scroll": 496
+            }
+          ]
+        },
+        {
+          "id": "stored-draft-holds-exactly-the-typed-strings",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "reload-every-field-is-what-was-typed",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "reload-stored-draft-unchanged",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "reload-figures-match-the-hand-check",
+          "pass": true,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "redViewports": null,
+          "rows": {
+            "PO-9/TIMBER-90": [
+              "TIMBER-90",
+              "lm",
+              "100.5",
+              "105.522",
+              "2.022",
+              "103.5",
+              "0",
+              "103.5",
+              "Over by 3"
+            ],
+            "PO-9/NAIL-60": [
+              "NAIL-60",
+              "box",
+              "10",
+              "12",
+              "0",
+              "12",
+              "0",
+              "12",
+              "Over by 2"
+            ],
+            "PO-9/GLASS-6": [
+              "GLASS-6",
+              "sheet",
+              "4",
+              "8",
+              "4",
+              "4",
+              "0",
+              "4",
+              "Complete"
+            ]
+          }
+        },
+        {
+          "id": "reload-other-unit-line-still-not-counted",
+          "pass": true,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "display-over-from-delivered"
+          ],
+          "redViewports": null
+        },
+        {
+          "id": "orderline-other-unit-conflict-is-reported",
+          "pass": true,
+          "red": [
+            "order-units-summed"
+          ],
+          "redViewports": null
+        },
+        {
+          "id": "orderline-second-unit-is-not-added-to-the-first",
+          "pass": true,
+          "red": [
+            "order-units-summed"
+          ],
+          "redViewports": null
+        },
+        {
+          "id": "orderline-figures-match-the-hand-check",
+          "pass": true,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "order-units-summed",
+            "display-over-from-delivered"
+          ],
+          "redViewports": null,
+          "rows": {
+            "PO-9/TIMBER-90": [
+              "TIMBER-90",
+              "lm",
+              "100.5",
+              "105.522",
+              "2.022",
+              "103.5",
+              "0",
+              "103.5",
+              "Over by 3"
+            ],
+            "PO-9/NAIL-60": [
+              "NAIL-60",
+              "box",
+              "10",
+              "12",
+              "0",
+              "12",
+              "0",
+              "12",
+              "Over by 2"
+            ],
+            "PO-9/GLASS-6": [
+              "GLASS-6",
+              "sheet",
+              "4",
+              "8",
+              "4",
+              "4",
+              "0",
+              "4",
+              "Complete"
+            ]
+          }
+        },
+        {
+          "id": "orderline-removed-figures-match-the-hand-check",
+          "pass": true,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "redViewports": null,
+          "rows": {
+            "PO-9/TIMBER-90": [
+              "TIMBER-90",
+              "lm",
+              "100.5",
+              "105.522",
+              "2.022",
+              "103.5",
+              "0",
+              "103.5",
+              "Over by 3"
+            ],
+            "PO-9/NAIL-60": [
+              "NAIL-60",
+              "box",
+              "10",
+              "12",
+              "0",
+              "12",
+              "0",
+              "12",
+              "Over by 2"
+            ],
+            "PO-9/GLASS-6": [
+              "GLASS-6",
+              "sheet",
+              "4",
+              "8",
+              "4",
+              "4",
+              "0",
+              "4",
+              "Complete"
+            ]
+          }
+        },
+        {
+          "id": "dupline-second-line-of-an-item-on-a-docket-is-not-counted",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "dupline-figures-match-the-hand-check",
+          "pass": true,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "redViewports": null,
+          "rows": {
+            "PO-9/TIMBER-90": [
+              "TIMBER-90",
+              "lm",
+              "100.5",
+              "105.522",
+              "2.022",
+              "103.5",
+              "0",
+              "103.5",
+              "Over by 3"
+            ],
+            "PO-9/NAIL-60": [
+              "NAIL-60",
+              "box",
+              "10",
+              "12",
+              "0",
+              "12",
+              "0",
+              "12",
+              "Over by 2"
+            ],
+            "PO-9/GLASS-6": [
+              "GLASS-6",
+              "sheet",
+              "4",
+              "8",
+              "4",
+              "4",
+              "0",
+              "4",
+              "Complete"
+            ]
+          }
+        },
+        {
+          "id": "refusal-blank-delivered-quantity",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "refusal-too-big-delivered-quantity",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "refusal-four-decimals",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "refusal-negative",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "refusal-rejected-more-than-delivered",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "dupline-removed-figures-match-the-hand-check",
+          "pass": true,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "redViewports": null,
+          "rows": {
+            "PO-9/TIMBER-90": [
+              "TIMBER-90",
+              "lm",
+              "100.5",
+              "105.522",
+              "2.022",
+              "103.5",
+              "0",
+              "103.5",
+              "Over by 3"
+            ],
+            "PO-9/NAIL-60": [
+              "NAIL-60",
+              "box",
+              "10",
+              "12",
+              "0",
+              "12",
+              "0",
+              "12",
+              "Over by 2"
+            ],
+            "PO-9/GLASS-6": [
+              "GLASS-6",
+              "sheet",
+              "4",
+              "8",
+              "4",
+              "4",
+              "0",
+              "4",
+              "Complete"
+            ]
+          }
+        },
+        {
+          "id": "duplicate-docket-number-is-refused-in-words",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "dupdocket-removed-figures-match-the-hand-check",
+          "pass": true,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "redViewports": null,
+          "rows": {
+            "PO-9/TIMBER-90": [
+              "TIMBER-90",
+              "lm",
+              "100.5",
+              "105.522",
+              "2.022",
+              "103.5",
+              "0",
+              "103.5",
+              "Over by 3"
+            ],
+            "PO-9/NAIL-60": [
+              "NAIL-60",
+              "box",
+              "10",
+              "12",
+              "0",
+              "12",
+              "0",
+              "12",
+              "Over by 2"
+            ],
+            "PO-9/GLASS-6": [
+              "GLASS-6",
+              "sheet",
+              "4",
+              "8",
+              "4",
+              "4",
+              "0",
+              "4",
+              "Complete"
+            ]
+          }
+        },
+        {
+          "id": "duplicate-order-id-is-refused-in-words",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "big-figures-match-the-hand-check",
+          "pass": true,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "redViewports": null,
+          "rows": {
+            "PO-9/TIMBER-90": [
+              "TIMBER-90",
+              "lm",
+              "100.5",
+              "105.522",
+              "2.022",
+              "103.5",
+              "0",
+              "103.5",
+              "Over by 3"
+            ],
+            "PO-9/NAIL-60": [
+              "NAIL-60",
+              "box",
+              "10",
+              "12",
+              "0",
+              "12",
+              "0",
+              "12",
+              "Over by 2"
+            ],
+            "PO-9/GLASS-6": [
+              "GLASS-6",
+              "sheet",
+              "4",
+              "8",
+              "4",
+              "4",
+              "0",
+              "4",
+              "Complete"
+            ],
+            "PO-BIG/BIGITEM": [
+              "BIGITEM",
+              "lm",
+              "999999999.999",
+              "999999999.999",
+              "0.001",
+              "999999999.998",
+              "0",
+              "999999999.998",
+              "Short by 0.001"
+            ]
+          }
+        },
+        {
+          "id": "big-limit-quantity-stays-exact-in-thousandths",
+          "pass": true,
+          "red": [
+            "rejections-ignored",
+            "position-from-delivered"
+          ],
+          "redViewports": null
+        },
+        {
+          "id": "big-second-order-does-not-change-po-9",
+          "pass": true,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "redViewports": null
+        },
+        {
+          "id": "big-removed-figures-match-the-hand-check",
+          "pass": true,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "redViewports": null,
+          "rows": {
+            "PO-9/TIMBER-90": [
+              "TIMBER-90",
+              "lm",
+              "100.5",
+              "105.522",
+              "2.022",
+              "103.5",
+              "0",
+              "103.5",
+              "Over by 3"
+            ],
+            "PO-9/NAIL-60": [
+              "NAIL-60",
+              "box",
+              "10",
+              "12",
+              "0",
+              "12",
+              "0",
+              "12",
+              "Over by 2"
+            ],
+            "PO-9/GLASS-6": [
+              "GLASS-6",
+              "sheet",
+              "4",
+              "8",
+              "4",
+              "4",
+              "0",
+              "4",
+              "Complete"
+            ]
+          }
+        },
+        {
+          "id": "final-reload-every-field-is-what-was-typed",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "final-reload-stored-draft-holds-exactly-the-typed-strings",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "final-reload-figures-match-the-hand-check",
+          "pass": true,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "redViewports": null,
+          "rows": {
+            "PO-9/TIMBER-90": [
+              "TIMBER-90",
+              "lm",
+              "100.5",
+              "105.522",
+              "2.022",
+              "103.5",
+              "0",
+              "103.5",
+              "Over by 3"
+            ],
+            "PO-9/NAIL-60": [
+              "NAIL-60",
+              "box",
+              "10",
+              "12",
+              "0",
+              "12",
+              "0",
+              "12",
+              "Over by 2"
+            ],
+            "PO-9/GLASS-6": [
+              "GLASS-6",
+              "sheet",
+              "4",
+              "8",
+              "4",
+              "4",
+              "0",
+              "4",
+              "Complete"
+            ]
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/00-order-and-d1-entered.png",
+          "label": "Order PO-9 with three lines and docket D1 with three lines entered",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 110830,
+          "sha256": "9946fd9c0f262b2e9065a12fead357d2d6fd3426fec4450c273932a66ed31992"
+        },
+        {
+          "file": "runs/desktop-1280x800/01-d1-short.png",
+          "label": "After docket D1: timber short by 62.5, nails complete, glass short by 4 (all 4 delivered were rejected); two rejections with reasons",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 151615,
+          "sha256": "3f8a3ef2f256e08a5037c2a96aaf50d88b0aa2fe8b70bc4a40cba506b3f17bc3"
+        },
+        {
+          "file": "runs/desktop-1280x800/02-d2-complete.png",
+          "label": "After docket D2: timber delivered 102.507 but accepted 100.5, Complete; glass redelivered, Complete",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 151998,
+          "sha256": "281e5ec3cc2d9a21a705fe687bdc5cf9807a9d2297f0c33e3a0d74094019f53d"
+        },
+        {
+          "file": "runs/desktop-1280x800/03-d3-over.png",
+          "label": "After docket D3: timber over by 3 (kept 103.5 against 100.5 ordered), three rejections each with its reason",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 155723,
+          "sha256": "8467c8b76c97bd6a5132cbd013371242f4aad07f9b0028726667b85000eae34f"
+        },
+        {
+          "file": "runs/desktop-1280x800/04-reason-missing.png",
+          "label": "Docket D3's reason cleared: the same figures, the rejection listed as no reason recorded, and the sentence",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 157165,
+          "sha256": "ab0d6d720d321bc0738bd0de14e3acb21d1f6e775405b0ff8c621af4a232fc73"
+        },
+        {
+          "file": "runs/desktop-1280x800/06-d4-other-unit-line-entered.png",
+          "label": "Docket D4 entered: its timber line is typed in m (500 delivered, 5 rejected) while the order is in lm; its nails line is box",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 111494,
+          "sha256": "b65051b0471fa30504436203bcc6cd9831298732eaabecf671b509b3d3467a88"
+        },
+        {
+          "file": "runs/desktop-1280x800/05-d4-other-unit-not-counted.png",
+          "label": "After docket D4: timber unchanged (500 m not counted, not converted); nails over by 2; the sentence names docket D4",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 158290,
+          "sha256": "f08f8aa1a01d647f264611d0b87dd9f9c03458d78eb98f1faa61b008a60cd303"
+        },
+        {
+          "file": "runs/desktop-1280x800/07-after-reload.png",
+          "label": "After a reload: the same fields and the same figures",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 158290,
+          "sha256": "f08f8aa1a01d647f264611d0b87dd9f9c03458d78eb98f1faa61b008a60cd303"
+        },
+        {
+          "file": "runs/desktop-1280x800/08-orderline-unit-conflict.png",
+          "label": "TIMBER-90 ordered again in m: reported, not added to the lm line",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 157712,
+          "sha256": "984201849d48b20fff96e55c250ad8bf2c62862d52074c9058369e9e72ee2175"
+        },
+        {
+          "file": "runs/desktop-1280x800/09-refusal-too-big.png",
+          "label": "A delivered quantity of 1000000001 is refused in words",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 113592,
+          "sha256": "00701ba4b42b521e015947eb22a195cc30583e23a83cd2cb1d3c0c723440bc7f"
+        },
+        {
+          "file": "runs/desktop-1280x800/10-big-order-beside-po-9.png",
+          "label": "A second order PO-BIG at the three-decimal limit (999999999.999) beside PO-9, both exact",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 141366,
+          "sha256": "025d004225a3e4524490c0c1fdba07e13ce0de875a9985eaf98464f77f2c349b"
+        },
+        {
+          "file": "runs/desktop-1280x800/10b-big-receiving-table-scrolled-to-its-end.png",
+          "label": "The PO-BIG receiving table scrolled to its right end: Kept 999999999.998 and Position Short by 0.001",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 153066,
+          "sha256": "aeec362f2948ecc3b345c5f15fdc82cabb384ad91a028e05288bd20857edde1e"
+        },
+        {
+          "file": "runs/desktop-1280x800/11-final-reload.png",
+          "label": "After the walk and a second reload: back to PO-9 with docket D4's other-unit line still not counted",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 158290,
+          "sha256": "f08f8aa1a01d647f264611d0b87dd9f9c03458d78eb98f1faa61b008a60cd303"
+        }
+      ],
+      "found": {
+        "projectId": "job-0c770e47-6b0b-4510-bfb7-4901cf902bd1",
+        "bigTablesFit": [
+          {
+            "client": 496,
+            "scroll": 496
+          },
+          {
+            "client": 496,
+            "scroll": 496
+          },
+          {
+            "client": 496,
+            "scroll": 649
+          },
+          {
+            "client": 496,
+            "scroll": 496
+          }
+        ]
+      }
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "empty-says-nothing-entered",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "order-without-lines-is-refused-in-words",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "docket-without-lines-is-refused-in-words",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "typed-fields-are-what-the-harness-typed-d1",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "d1-figures-match-the-hand-check",
+          "pass": true,
+          "red": [
+            "rejections-ignored",
+            "position-from-delivered"
+          ],
+          "redViewports": null,
+          "rows": {
+            "PO-9/TIMBER-90": [
+              "TIMBER-90",
+              "lm",
+              "100.5",
+              "40.007",
+              "2.007",
+              "38",
+              "0",
+              "38",
+              "Short by 62.5"
+            ],
+            "PO-9/NAIL-60": [
+              "NAIL-60",
+              "box",
+              "10",
+              "10",
+              "0",
+              "10",
+              "0",
+              "10",
+              "Complete"
+            ],
+            "PO-9/GLASS-6": [
+              "GLASS-6",
+              "sheet",
+              "4",
+              "4",
+              "4",
+              "0",
+              "0",
+              "0",
+              "Short by 4"
+            ]
+          }
+        },
+        {
+          "id": "d1-positions-short-short-complete",
+          "pass": true,
+          "red": [
+            "rejections-ignored",
+            "position-from-delivered"
+          ],
+          "redViewports": null
+        },
+        {
+          "id": "d1-rejections-listed-with-reason-docket-date-receiver",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "d1-no-issues-reported",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "d1-two-tables-agree-with-each-other",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "d2-result-clears-when-an-input-changes",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "d2-figures-match-the-hand-check",
+          "pass": true,
+          "red": [
+            "rejections-ignored",
+            "position-from-delivered"
+          ],
+          "redViewports": null,
+          "rows": {
+            "PO-9/TIMBER-90": [
+              "TIMBER-90",
+              "lm",
+              "100.5",
+              "102.507",
+              "2.007",
+              "100.5",
+              "0",
+              "100.5",
+              "Complete"
+            ],
+            "PO-9/NAIL-60": [
+              "NAIL-60",
+              "box",
+              "10",
+              "10",
+              "0",
+              "10",
+              "0",
+              "10",
+              "Complete"
+            ],
+            "PO-9/GLASS-6": [
+              "GLASS-6",
+              "sheet",
+              "4",
+              "8",
+              "4",
+              "4",
+              "0",
+              "4",
+              "Complete"
+            ]
+          }
+        },
+        {
+          "id": "d2-timber-complete-because-the-rejection-is-not-accepted",
+          "pass": true,
+          "red": [
+            "rejections-ignored",
+            "position-from-delivered"
+          ],
+          "redViewports": null
+        },
+        {
+          "id": "d2-glass-redelivered-after-a-full-rejection-is-complete",
+          "pass": true,
+          "red": [
+            "rejections-ignored",
+            "position-from-delivered"
+          ],
+          "redViewports": null
+        },
+        {
+          "id": "d2-no-issues-reported",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "d2-two-tables-agree-with-each-other",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "d3-figures-match-the-hand-check",
+          "pass": true,
+          "red": [
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "redViewports": null,
+          "rows": {
+            "PO-9/TIMBER-90": [
+              "TIMBER-90",
+              "lm",
+              "100.5",
+              "105.522",
+              "2.022",
+              "103.5",
+              "0",
+              "103.5",
+              "Over by 3"
+            ],
+            "PO-9/NAIL-60": [
+              "NAIL-60",
+              "box",
+              "10",
+              "10",
+              "0",
+              "10",
+              "0",
+              "10",
+              "Complete"
+            ],
+            "PO-9/GLASS-6": [
+              "GLASS-6",
+              "sheet",
+              "4",
+              "8",
+              "4",
+              "4",
+              "0",
+              "4",
+              "Complete"
+            ]
+          }
+        },
+        {
+          "id": "d3-timber-over-by-exactly-3",
+          "pass": true,
+          "red": [
+            "rejections-ignored",
+            "float-drift",
+            "display-over-from-delivered"
+          ],
+          "redViewports": null
+        },
+        {
+          "id": "d3-rejections-listed-with-reason-docket-date-receiver",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "d3-no-issues-reported-over-is-shown-not-judged",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "d3-two-tables-agree-with-each-other",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "d3b-rejection-without-reason-is-reported-and-listed",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "d3b-figures-unchanged-by-a-missing-reason",
+          "pass": true,
+          "red": [
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "redViewports": null,
+          "rows": {
+            "PO-9/TIMBER-90": [
+              "TIMBER-90",
+              "lm",
+              "100.5",
+              "105.522",
+              "2.022",
+              "103.5",
+              "0",
+              "103.5",
+              "Over by 3"
+            ],
+            "PO-9/NAIL-60": [
+              "NAIL-60",
+              "box",
+              "10",
+              "10",
+              "0",
+              "10",
+              "0",
+              "10",
+              "Complete"
+            ],
+            "PO-9/GLASS-6": [
+              "GLASS-6",
+              "sheet",
+              "4",
+              "8",
+              "4",
+              "4",
+              "0",
+              "4",
+              "Complete"
+            ]
+          }
+        },
+        {
+          "id": "d3c-reason-put-back-no-issues",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "typed-fields-are-what-the-harness-typed-d4",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "d4-figures-match-the-hand-check",
+          "pass": true,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "redViewports": null,
+          "rows": {
+            "PO-9/TIMBER-90": [
+              "TIMBER-90",
+              "lm",
+              "100.5",
+              "105.522",
+              "2.022",
+              "103.5",
+              "0",
+              "103.5",
+              "Over by 3"
+            ],
+            "PO-9/NAIL-60": [
+              "NAIL-60",
+              "box",
+              "10",
+              "12",
+              "0",
+              "12",
+              "0",
+              "12",
+              "Over by 2"
+            ],
+            "PO-9/GLASS-6": [
+              "GLASS-6",
+              "sheet",
+              "4",
+              "8",
+              "4",
+              "4",
+              "0",
+              "4",
+              "Complete"
+            ]
+          }
+        },
+        {
+          "id": "d4-timber-has-no-trace-of-the-500-m-docket-line",
+          "pass": true,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "display-over-from-delivered"
+          ],
+          "redViewports": null
+        },
+        {
+          "id": "d4-other-unit-line-reported-in-words-not-converted",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "d4-other-unit-rejection-is-not-listed",
+          "pass": true,
+          "red": [
+            "other-unit-counted"
+          ],
+          "redViewports": null
+        },
+        {
+          "id": "d4-good-line-on-the-same-docket-is-counted",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "d4-two-tables-agree-with-each-other",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "d4-both-tables-fit-their-column",
+          "pass": true,
+          "red": [
+            "float-drift"
+          ],
+          "redViewports": [
+            "desktop-1280x800"
+          ],
+          "fit": [
+            {
+              "client": 726,
+              "scroll": 726
+            },
+            {
+              "client": 726,
+              "scroll": 726
+            }
+          ]
+        },
+        {
+          "id": "stored-draft-holds-exactly-the-typed-strings",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "reload-every-field-is-what-was-typed",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "reload-stored-draft-unchanged",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "reload-figures-match-the-hand-check",
+          "pass": true,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "redViewports": null,
+          "rows": {
+            "PO-9/TIMBER-90": [
+              "TIMBER-90",
+              "lm",
+              "100.5",
+              "105.522",
+              "2.022",
+              "103.5",
+              "0",
+              "103.5",
+              "Over by 3"
+            ],
+            "PO-9/NAIL-60": [
+              "NAIL-60",
+              "box",
+              "10",
+              "12",
+              "0",
+              "12",
+              "0",
+              "12",
+              "Over by 2"
+            ],
+            "PO-9/GLASS-6": [
+              "GLASS-6",
+              "sheet",
+              "4",
+              "8",
+              "4",
+              "4",
+              "0",
+              "4",
+              "Complete"
+            ]
+          }
+        },
+        {
+          "id": "reload-other-unit-line-still-not-counted",
+          "pass": true,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "display-over-from-delivered"
+          ],
+          "redViewports": null
+        },
+        {
+          "id": "orderline-other-unit-conflict-is-reported",
+          "pass": true,
+          "red": [
+            "order-units-summed"
+          ],
+          "redViewports": null
+        },
+        {
+          "id": "orderline-second-unit-is-not-added-to-the-first",
+          "pass": true,
+          "red": [
+            "order-units-summed"
+          ],
+          "redViewports": null
+        },
+        {
+          "id": "orderline-figures-match-the-hand-check",
+          "pass": true,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "order-units-summed",
+            "display-over-from-delivered"
+          ],
+          "redViewports": null,
+          "rows": {
+            "PO-9/TIMBER-90": [
+              "TIMBER-90",
+              "lm",
+              "100.5",
+              "105.522",
+              "2.022",
+              "103.5",
+              "0",
+              "103.5",
+              "Over by 3"
+            ],
+            "PO-9/NAIL-60": [
+              "NAIL-60",
+              "box",
+              "10",
+              "12",
+              "0",
+              "12",
+              "0",
+              "12",
+              "Over by 2"
+            ],
+            "PO-9/GLASS-6": [
+              "GLASS-6",
+              "sheet",
+              "4",
+              "8",
+              "4",
+              "4",
+              "0",
+              "4",
+              "Complete"
+            ]
+          }
+        },
+        {
+          "id": "orderline-removed-figures-match-the-hand-check",
+          "pass": true,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "redViewports": null,
+          "rows": {
+            "PO-9/TIMBER-90": [
+              "TIMBER-90",
+              "lm",
+              "100.5",
+              "105.522",
+              "2.022",
+              "103.5",
+              "0",
+              "103.5",
+              "Over by 3"
+            ],
+            "PO-9/NAIL-60": [
+              "NAIL-60",
+              "box",
+              "10",
+              "12",
+              "0",
+              "12",
+              "0",
+              "12",
+              "Over by 2"
+            ],
+            "PO-9/GLASS-6": [
+              "GLASS-6",
+              "sheet",
+              "4",
+              "8",
+              "4",
+              "4",
+              "0",
+              "4",
+              "Complete"
+            ]
+          }
+        },
+        {
+          "id": "dupline-second-line-of-an-item-on-a-docket-is-not-counted",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "dupline-figures-match-the-hand-check",
+          "pass": true,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "redViewports": null,
+          "rows": {
+            "PO-9/TIMBER-90": [
+              "TIMBER-90",
+              "lm",
+              "100.5",
+              "105.522",
+              "2.022",
+              "103.5",
+              "0",
+              "103.5",
+              "Over by 3"
+            ],
+            "PO-9/NAIL-60": [
+              "NAIL-60",
+              "box",
+              "10",
+              "12",
+              "0",
+              "12",
+              "0",
+              "12",
+              "Over by 2"
+            ],
+            "PO-9/GLASS-6": [
+              "GLASS-6",
+              "sheet",
+              "4",
+              "8",
+              "4",
+              "4",
+              "0",
+              "4",
+              "Complete"
+            ]
+          }
+        },
+        {
+          "id": "refusal-blank-delivered-quantity",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "refusal-too-big-delivered-quantity",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "refusal-four-decimals",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "refusal-negative",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "refusal-rejected-more-than-delivered",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "dupline-removed-figures-match-the-hand-check",
+          "pass": true,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "redViewports": null,
+          "rows": {
+            "PO-9/TIMBER-90": [
+              "TIMBER-90",
+              "lm",
+              "100.5",
+              "105.522",
+              "2.022",
+              "103.5",
+              "0",
+              "103.5",
+              "Over by 3"
+            ],
+            "PO-9/NAIL-60": [
+              "NAIL-60",
+              "box",
+              "10",
+              "12",
+              "0",
+              "12",
+              "0",
+              "12",
+              "Over by 2"
+            ],
+            "PO-9/GLASS-6": [
+              "GLASS-6",
+              "sheet",
+              "4",
+              "8",
+              "4",
+              "4",
+              "0",
+              "4",
+              "Complete"
+            ]
+          }
+        },
+        {
+          "id": "duplicate-docket-number-is-refused-in-words",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "dupdocket-removed-figures-match-the-hand-check",
+          "pass": true,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "redViewports": null,
+          "rows": {
+            "PO-9/TIMBER-90": [
+              "TIMBER-90",
+              "lm",
+              "100.5",
+              "105.522",
+              "2.022",
+              "103.5",
+              "0",
+              "103.5",
+              "Over by 3"
+            ],
+            "PO-9/NAIL-60": [
+              "NAIL-60",
+              "box",
+              "10",
+              "12",
+              "0",
+              "12",
+              "0",
+              "12",
+              "Over by 2"
+            ],
+            "PO-9/GLASS-6": [
+              "GLASS-6",
+              "sheet",
+              "4",
+              "8",
+              "4",
+              "4",
+              "0",
+              "4",
+              "Complete"
+            ]
+          }
+        },
+        {
+          "id": "duplicate-order-id-is-refused-in-words",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "big-figures-match-the-hand-check",
+          "pass": true,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "redViewports": null,
+          "rows": {
+            "PO-9/TIMBER-90": [
+              "TIMBER-90",
+              "lm",
+              "100.5",
+              "105.522",
+              "2.022",
+              "103.5",
+              "0",
+              "103.5",
+              "Over by 3"
+            ],
+            "PO-9/NAIL-60": [
+              "NAIL-60",
+              "box",
+              "10",
+              "12",
+              "0",
+              "12",
+              "0",
+              "12",
+              "Over by 2"
+            ],
+            "PO-9/GLASS-6": [
+              "GLASS-6",
+              "sheet",
+              "4",
+              "8",
+              "4",
+              "4",
+              "0",
+              "4",
+              "Complete"
+            ],
+            "PO-BIG/BIGITEM": [
+              "BIGITEM",
+              "lm",
+              "999999999.999",
+              "999999999.999",
+              "0.001",
+              "999999999.998",
+              "0",
+              "999999999.998",
+              "Short by 0.001"
+            ]
+          }
+        },
+        {
+          "id": "big-limit-quantity-stays-exact-in-thousandths",
+          "pass": true,
+          "red": [
+            "rejections-ignored",
+            "position-from-delivered"
+          ],
+          "redViewports": null
+        },
+        {
+          "id": "big-second-order-does-not-change-po-9",
+          "pass": true,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "redViewports": null
+        },
+        {
+          "id": "big-removed-figures-match-the-hand-check",
+          "pass": true,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "redViewports": null,
+          "rows": {
+            "PO-9/TIMBER-90": [
+              "TIMBER-90",
+              "lm",
+              "100.5",
+              "105.522",
+              "2.022",
+              "103.5",
+              "0",
+              "103.5",
+              "Over by 3"
+            ],
+            "PO-9/NAIL-60": [
+              "NAIL-60",
+              "box",
+              "10",
+              "12",
+              "0",
+              "12",
+              "0",
+              "12",
+              "Over by 2"
+            ],
+            "PO-9/GLASS-6": [
+              "GLASS-6",
+              "sheet",
+              "4",
+              "8",
+              "4",
+              "4",
+              "0",
+              "4",
+              "Complete"
+            ]
+          }
+        },
+        {
+          "id": "final-reload-every-field-is-what-was-typed",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "final-reload-stored-draft-holds-exactly-the-typed-strings",
+          "pass": true,
+          "red": [],
+          "redViewports": null
+        },
+        {
+          "id": "final-reload-figures-match-the-hand-check",
+          "pass": true,
+          "red": [
+            "other-unit-counted",
+            "rejections-ignored",
+            "float-drift",
+            "position-from-delivered",
+            "display-over-from-delivered"
+          ],
+          "redViewports": null,
+          "rows": {
+            "PO-9/TIMBER-90": [
+              "TIMBER-90",
+              "lm",
+              "100.5",
+              "105.522",
+              "2.022",
+              "103.5",
+              "0",
+              "103.5",
+              "Over by 3"
+            ],
+            "PO-9/NAIL-60": [
+              "NAIL-60",
+              "box",
+              "10",
+              "12",
+              "0",
+              "12",
+              "0",
+              "12",
+              "Over by 2"
+            ],
+            "PO-9/GLASS-6": [
+              "GLASS-6",
+              "sheet",
+              "4",
+              "8",
+              "4",
+              "4",
+              "0",
+              "4",
+              "Complete"
+            ]
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/00-order-and-d1-entered.png",
+          "label": "Order PO-9 with three lines and docket D1 with three lines entered",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 55981,
+          "sha256": "68fdb113f1a85e3e2dcb1fbe76dbd8a0ba90c66d4c3e161e15ce954ec94f248b"
+        },
+        {
+          "file": "runs/tablet-834x1112/01-d1-short.png",
+          "label": "After docket D1: timber short by 62.5, nails complete, glass short by 4 (all 4 delivered were rejected); two rejections with reasons",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 113230,
+          "sha256": "c7b7b93aebedf6bb0148737b25cd935b1b113a87b2f526593bd951b028459d19"
+        },
+        {
+          "file": "runs/tablet-834x1112/02-d2-complete.png",
+          "label": "After docket D2: timber delivered 102.507 but accepted 100.5, Complete; glass redelivered, Complete",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 113303,
+          "sha256": "10b41ac23e8d764d3775c5504eb8856ac6f408c49396221d25ccb3b82708382c"
+        },
+        {
+          "file": "runs/tablet-834x1112/03-d3-over.png",
+          "label": "After docket D3: timber over by 3 (kept 103.5 against 100.5 ordered), three rejections each with its reason",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 119193,
+          "sha256": "be882812b65747b02dbaa72b05af9093fef7910043e0fef7e0dd5da9a677df34"
+        },
+        {
+          "file": "runs/tablet-834x1112/04-reason-missing.png",
+          "label": "Docket D3's reason cleared: the same figures, the rejection listed as no reason recorded, and the sentence",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 120575,
+          "sha256": "62f3a4ea5b1587a6aa5e91c242a029e470e1aca54c3c50d1db431902689080e4"
+        },
+        {
+          "file": "runs/tablet-834x1112/06-d4-other-unit-line-entered.png",
+          "label": "Docket D4 entered: its timber line is typed in m (500 delivered, 5 rejected) while the order is in lm; its nails line is box",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 55311,
+          "sha256": "9109f3a0bbbd605ac22c9a74398e2f070c380877110c3b03b7439c96e5d2b810"
+        },
+        {
+          "file": "runs/tablet-834x1112/05-d4-other-unit-not-counted.png",
+          "label": "After docket D4: timber unchanged (500 m not counted, not converted); nails over by 2; the sentence names docket D4",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 121544,
+          "sha256": "1fe58d08478326f9fb57fbf5e1b3bef4cc4085f4b3713b4fec1ceb2511941faf"
+        },
+        {
+          "file": "runs/tablet-834x1112/07-after-reload.png",
+          "label": "After a reload: the same fields and the same figures",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 121544,
+          "sha256": "1fe58d08478326f9fb57fbf5e1b3bef4cc4085f4b3713b4fec1ceb2511941faf"
+        },
+        {
+          "file": "runs/tablet-834x1112/08-orderline-unit-conflict.png",
+          "label": "TIMBER-90 ordered again in m: reported, not added to the lm line",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 125636,
+          "sha256": "3480ba13007aeb40ad32b69b97824243073566869fce3e34274c3245d88b8835"
+        },
+        {
+          "file": "runs/tablet-834x1112/09-refusal-too-big.png",
+          "label": "A delivered quantity of 1000000001 is refused in words",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 85935,
+          "sha256": "63520cfe1f9ca2dcaf9df1008f2c96715508bc29e0fab1479232b06708c1e632"
+        },
+        {
+          "file": "runs/tablet-834x1112/10-big-order-beside-po-9.png",
+          "label": "A second order PO-BIG at the three-decimal limit (999999999.999) beside PO-9, both exact",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 134080,
+          "sha256": "d465ca4dee9dd768a093bec0ec5dbc4b507a9c16e639c5bb95d89a7570cb26a2"
+        },
+        {
+          "file": "runs/tablet-834x1112/10b-big-receiving-table-scrolled-to-its-end.png",
+          "label": "The PO-BIG receiving table scrolled to its right end: Kept 999999999.998 and Position Short by 0.001",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 122222,
+          "sha256": "388b54cc8111c0cf83d52b3a7eb7cfc91d10a32e8a60a0120f05fca1a695ec0a"
+        },
+        {
+          "file": "runs/tablet-834x1112/11-final-reload.png",
+          "label": "After the walk and a second reload: back to PO-9 with docket D4's other-unit line still not counted",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 121544,
+          "sha256": "1fe58d08478326f9fb57fbf5e1b3bef4cc4085f4b3713b4fec1ceb2511941faf"
+        }
+      ],
+      "found": {
+        "projectId": "job-b20e817a-f59d-4e7e-ac35-1e097efd6777",
+        "bigTablesFit": [
+          {
+            "client": 726,
+            "scroll": 726
+          },
+          {
+            "client": 726,
+            "scroll": 726
+          },
+          {
+            "client": 726,
+            "scroll": 726
+          },
+          {
+            "client": 726,
+            "scroll": 726
+          }
+        ]
+      }
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "browser": {
+    "channel": "chrome",
+    "headless": true,
+    "version": "157.0.8103.38"
+  },
+  "summary": {
+    "checksPerRun": {
+      "desktop-1280x800": {
+        "total": 58,
+        "passed": 58,
+        "failed": 0
+      },
+      "tablet-834x1112": {
+        "total": 58,
+        "passed": 58,
+        "failed": 0
+      }
+    },
+    "failedChecks": [],
+    "fatal": [],
+    "screenshots": 26
+  },
+  "completedAt": "2026-11-06T06:37:30.108Z",
+  "browserErrorCount": 0
+}

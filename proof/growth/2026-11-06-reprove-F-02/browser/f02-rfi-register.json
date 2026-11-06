@@ -1,0 +1,396 @@
+{
+  "schema": "xray.field.f02-rfi-register/v1",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "startedAt": "2026-11-06T06:29:31.800Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "e908bf3f52f2793f6c591382068b6e00d5c37315",
+    "srcChanges": ""
+  },
+  "input": "Playwright locator clicks (trusted mouse events at the control's position), keyboard typing via fill, and selectOption on native selects; no touch events; installed Chrome, headless, a fresh on-disk profile per run.",
+  "fixture": "Two synthetic SVG drawings (Synthetic-A101-P1.svg, Synthetic-A101-P2.svg) written by this script and imported through the app's own import function; no customer plan, address or image.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "synthetic-fixture-imported",
+          "pass": true,
+          "files": [
+            "Synthetic-A101-P1.svg",
+            "Synthetic-A101-P2.svg"
+          ]
+        },
+        {
+          "id": "register-p1-p2-confirmed-no-current-selected",
+          "pass": true,
+          "p1": "Needs review",
+          "p2": "Needs review",
+          "why": "P1 is still the selected current issue but P2 supersedes it, so the register holds both in review"
+        },
+        {
+          "id": "worksheet-sees-project-register",
+          "pass": true,
+          "note": "An RFI can be linked to one of the 1 drawing in this project's drawing register; the register then decides that drawing's current issue. Other values are the ones you type. Dates are YYYY-MM-DD."
+        },
+        {
+          "id": "rfis-linked-by-choosing-project-issue",
+          "pass": true,
+          "options": [
+            "Typed below (not in the project's drawing register)",
+            "A-101 revision P1 (needs review) - Synthetic-A101-P1.svg",
+            "A-101 revision P2 (needs review) - Synthetic-A101-P2.svg"
+          ],
+          "rfi1": "A-101 P1",
+          "rfi2": "A-101 P2"
+        },
+        {
+          "id": "no-current-issue-is-not-guessed",
+          "pass": true,
+          "rfi1": "unconfirmed + 10 days overdue",
+          "rfi2": "unconfirmed"
+        },
+        {
+          "id": "register-p2-current-p1-superseded",
+          "pass": true
+        },
+        {
+          "id": "register-decides-current-without-retyping",
+          "pass": true,
+          "rfi1": "asked on P1, current P2, 10 days overdue",
+          "rfi2": "on the current issue P2, no finding",
+          "linkStatuses": [
+            [
+              "RFI-1",
+              "superseded"
+            ],
+            [
+              "RFI-2",
+              "current"
+            ]
+          ]
+        },
+        {
+          "id": "linked-issue-opens-in-measure",
+          "pass": true,
+          "pane": "measure",
+          "activeDocument": "Synthetic-A101-P1.svg",
+          "sourceRow": ""
+        },
+        {
+          "id": "link-survives-reload",
+          "pass": true,
+          "rfi1Link": "P1",
+          "result": "same superseded finding"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-register-before-current.png",
+          "label": "the project's drawing register: A-101 with P1 and P2 (P2 supersedes P1), both in review because no current issue is selected yet",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 79044,
+          "sha256": "ba635bad51197f7b61d3f559e7aa8e9f7593172561e7df06316eeff28f3dc938",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/01b-register-p2-before-current.png",
+          "label": "issue P2 of A-101 in the register: it explicitly supersedes P1 and is in review until a current issue is selected",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 82710,
+          "sha256": "7cdbc1b29ab55abb9a299550ceff45b608ce50d74eebe1a2eba238e08ecf2a67",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-rfis-linked.png",
+          "label": "two RFIs linked to the project's drawing issues by choosing them from the register list; the typed drawing fields are replaced by the linked issue",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 116863,
+          "sha256": "a81c89ba47589f64618d8d45c7425e2810285c516d742b836cd11257e9ed6347",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-result-unconfirmed.png",
+          "label": "before a current issue is selected: both linked RFIs are reported as unable to tell whether they are on the current revision; RFI-1 is 10 days overdue",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 151639,
+          "sha256": "e73e12e40ca2ef8c5a4b46eb7c5c3971e45935949380b8563fd456f13a01757c",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-register-p2-current.png",
+          "label": "the register after the operator selects P2 as current: P2 Current, P1 Superseded",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 83733,
+          "sha256": "6ef084e8c79128e544e057c365588af520dd3de3d6360b8fd52a61a3ff53b053",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04b-register-p2-current.png",
+          "label": "issue P2 after the operator selects it: Current, Selected as current issue",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 89602,
+          "sha256": "257a97887fff16ec7c906fb03a3b216165405a36aa23f61f3c29f67c6327c0aa",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/05-result-superseded.png",
+          "label": "after P2 is set current in the register: RFI-1 is reported as asked on superseded P1 (current P2) and 10 days overdue; RFI-2 is on the current issue",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 147053,
+          "sha256": "d89ba534e8acfe882473410101703652913e7ca0b5d25294b25ae6cd991497e1",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/06-measure-p1.png",
+          "label": "Open RFI 1 drawing issue in Measure: the Measure pane with the synthetic A-101 P1 drawing active",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 129878,
+          "sha256": "973b0055118d8c2686193411b4f9ced087e2c721783b6d3813df22c2605c644c",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/07-after-reload.png",
+          "label": "after a reload: RFI 1 is still linked to P1 and the result is the same",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 115937,
+          "sha256": "4a21d1525020f121436a7dadea68db75a28ebc98c931c38dac706e09f12bf7d4",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "synthetic-fixture-imported",
+          "pass": true,
+          "files": [
+            "Synthetic-A101-P1.svg",
+            "Synthetic-A101-P2.svg"
+          ]
+        },
+        {
+          "id": "register-p1-p2-confirmed-no-current-selected",
+          "pass": true,
+          "p1": "Needs review",
+          "p2": "Needs review",
+          "why": "P1 is still the selected current issue but P2 supersedes it, so the register holds both in review"
+        },
+        {
+          "id": "worksheet-sees-project-register",
+          "pass": true,
+          "note": "An RFI can be linked to one of the 1 drawing in this project's drawing register; the register then decides that drawing's current issue. Other values are the ones you type. Dates are YYYY-MM-DD."
+        },
+        {
+          "id": "rfis-linked-by-choosing-project-issue",
+          "pass": true,
+          "options": [
+            "Typed below (not in the project's drawing register)",
+            "A-101 revision P1 (needs review) - Synthetic-A101-P1.svg",
+            "A-101 revision P2 (needs review) - Synthetic-A101-P2.svg"
+          ],
+          "rfi1": "A-101 P1",
+          "rfi2": "A-101 P2"
+        },
+        {
+          "id": "no-current-issue-is-not-guessed",
+          "pass": true,
+          "rfi1": "unconfirmed + 10 days overdue",
+          "rfi2": "unconfirmed"
+        },
+        {
+          "id": "register-p2-current-p1-superseded",
+          "pass": true
+        },
+        {
+          "id": "register-decides-current-without-retyping",
+          "pass": true,
+          "rfi1": "asked on P1, current P2, 10 days overdue",
+          "rfi2": "on the current issue P2, no finding",
+          "linkStatuses": [
+            [
+              "RFI-1",
+              "superseded"
+            ],
+            [
+              "RFI-2",
+              "current"
+            ]
+          ]
+        },
+        {
+          "id": "linked-issue-opens-in-measure",
+          "pass": true,
+          "pane": "measure",
+          "activeDocument": "Synthetic-A101-P1.svg",
+          "sourceRow": ""
+        },
+        {
+          "id": "link-survives-reload",
+          "pass": true,
+          "rfi1Link": "P1",
+          "result": "same superseded finding"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-register-before-current.png",
+          "label": "the project's drawing register: A-101 with P1 and P2 (P2 supersedes P1), both in review because no current issue is selected yet",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 93800,
+          "sha256": "471af2fb7eb01530b5aa80a2ec96b51bc8ac78b97c2548cb2f678f443c001e26",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/01b-register-p2-before-current.png",
+          "label": "issue P2 of A-101 in the register: it explicitly supersedes P1 and is in review until a current issue is selected",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 113303,
+          "sha256": "515aaf0f96b715d66ff5abe40302425513d9de3cf2b6ab34eae19789a15e1ffe",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-rfis-linked.png",
+          "label": "two RFIs linked to the project's drawing issues by choosing them from the register list; the typed drawing fields are replaced by the linked issue",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 59466,
+          "sha256": "509c2de08b04779eaee70889b8c4571f8c83c1160b73eda656dc386c34742704",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-result-unconfirmed.png",
+          "label": "before a current issue is selected: both linked RFIs are reported as unable to tell whether they are on the current revision; RFI-1 is 10 days overdue",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 107598,
+          "sha256": "95156fec37ca4f3ba76144d75744cfca7ed6ad070dc456c0e0d64a1275497704",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-register-p2-current.png",
+          "label": "the register after the operator selects P2 as current: P2 Current, P1 Superseded",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 89991,
+          "sha256": "6b9fb26a2a0eb70ec7634efe9ae3273ef87886c696373bbfc41b4d5b43eb88aa",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04b-register-p2-current.png",
+          "label": "issue P2 after the operator selects it: Current, Selected as current issue",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 108783,
+          "sha256": "5eb2a5e6af5a7948ed8d47aa58e64f12ed2323d62a86aa2793b067e07da533c5",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/05-result-superseded.png",
+          "label": "after P2 is set current in the register: RFI-1 is reported as asked on superseded P1 (current P2) and 10 days overdue; RFI-2 is on the current issue",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 102334,
+          "sha256": "d94d804aac8d3b3ddbf4106b718ed2cb190073fb731e3fe42bdcfec9549bf06b",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/06-measure-p1.png",
+          "label": "Open RFI 1 drawing issue in Measure: the Measure pane with the synthetic A-101 P1 drawing active",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 94089,
+          "sha256": "f7b8c3895e4c364833d1c4fdfe8760f74af704da3718085d7cc51b8013a5ae46",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/07-after-reload.png",
+          "label": "after a reload: RFI 1 is still linked to P1 and the result is the same",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 59444,
+          "sha256": "68ad883f64cd312397cd517690378133093e9983a7fcd38258dd35eff09ad5f2",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-11-06T06:30:46.966Z",
+  "result": "PASS"
+}

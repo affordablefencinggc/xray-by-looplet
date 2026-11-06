@@ -1,0 +1,80 @@
+PASS a permit past its last day is named with how many days ago; its last day itself is not expired (1.0245ms)
+PASS each expired permit is named once, in the order entered, and a repeated permit id counts once (0.1157ms)
+FAIL every open observation is named once: a high one and an overdue one already are, the rest are named here (1.0445ms)
+PASS the two new sentences, and a kind that is not theirs is left to the other sentences (0.6267ms)
+PASS the worksheet names an expired permit that no work needs, and says nothing for a valid one (8.3948ms)
+PASS the worksheet names an expired permit alongside the work that can no longer rely on it (1.2477ms)
+PASS an expired permit whose document is not confirmed is still named expired, as well as covering no work (0.3764ms)
+FAIL the worksheet names every open observation until it is closed with evidence (2.3926ms)
+PASS an observation whose closing photo is no longer in the project stays named as open (0.2091ms)
+PASS a worksheet with a valid permit and a closed observation still reports nothing (0.2742ms)
+INFO tests 10
+INFO suites 0
+INFO pass 8
+INFO fail 2
+INFO cancelled 0
+INFO skipped 0
+INFO todo 0
+INFO duration_ms 202.1644
+
+FAIL failing tests:
+
+test at src\studio\industries\construction\safetyVisibility.test.ts:42:1
+FAIL every open observation is named once: a high one and an overdue one already are, the rest are named here (1.0445ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      {
+  +     dueOn: '2026-10-20',
+  +     kind: 'observation-still-open',
+  +     observationId: 'O2',
+  +     raisedOn: '2026-10-18',
+  +     severity: 'low'
+  +   },
+  +   {
+        dueOn: null,
+        kind: 'observation-still-open',
+        observationId: 'O3',
+        raisedOn: '2026-10-18',
+        severity: 'medium'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/industries/construction/safetyVisibility.test.ts:52:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { kind: 'observation-still-open', observationId: 'O2', severity: 'low', raisedOn: '2026-10-18', dueOn: '2026-10-20' }, { kind: 'observation-still-open', observationId: 'O3', severity: 'medium', raisedOn: '2026-10-18', dueOn: null }, { kind: 'observation-still-open', observationId: 'O4', severity: 'low', raisedOn: '2026-10-18', dueOn: '2026-10-25' }, { kind: 'observation-still-open', observationId: 'O5', severity: 'medium', raisedOn: '2026-10-18', dueOn: '2026-11-30' } ],
+    expected: [ { kind: 'observation-still-open', observationId: 'O3', severity: 'medium', raisedOn: '2026-10-18', dueOn: null }, { kind: 'observation-still-open', observationId: 'O4', severity: 'low', raisedOn: '2026-10-18', dueOn: '2026-10-25' }, { kind: 'observation-still-open', observationId: 'O5', severity: 'medium', raisedOn: '2026-10-18', dueOn: '2026-11-30' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\construction\safetyVisibility.test.ts:94:1
+FAIL the worksheet names every open observation until it is closed with evidence (2.3926ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'Observation O3 (low severity) had its corrective action due on 2026-11-30 and is still open, 5 days overdue.',
+  +   'Observation O3 (low severity) was raised on 2026-10-18 and is still open, with its corrective action due on 2026-11-30.'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-quality/src/studio/industries/construction/safetyVisibility.test.ts:109:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'Observation O3 (low severity) had its corrective action due on 2026-11-30 and is still open, 5 days overdue.', 'Observation O3 (low severity) was raised on 2026-10-18 and is still open, with its corrective action due on 2026-11-30.' ],
+    expected: [ 'Observation O3 (low severity) had its corrective action due on 2026-11-30 and is still open, 5 days overdue.' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

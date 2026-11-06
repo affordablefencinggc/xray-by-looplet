@@ -1,0 +1,166 @@
+{
+  "schema": "xray.t05.design-basis-unit-breaks/v1",
+  "head": "b6089584ca7821e26ee811e12796cf3af24fb053",
+  "baseline": {
+    "status": 0,
+    "tests": 8,
+    "pass": 8,
+    "failed": []
+  },
+  "breaks": [
+    {
+      "id": "A",
+      "file": "src/studio/architect/designQuantityBasis.ts",
+      "what": "a roof covering is described as a flat slab's plan area",
+      "red": true,
+      "restored": true,
+      "failedTests": [
+        "T-05: the roof covering's basis is the sloped surface, with the plan area stated and said not to be the quantity",
+        "T-05: a flat roof says its surface equals its plan area",
+        "T-05: edges at different pitches state the range",
+        "T-05: the CSV of the quantities carries the roof's basis and its plan area as a plain number",
+        "T-05: the table's plan-area and basis cells follow the design: a pitch change moves them"
+      ],
+      "pass": 3,
+      "tests": 8
+    },
+    {
+      "id": "B",
+      "file": "src/studio/architect/designQuantityBasis.ts",
+      "what": "the roof's plan area is given as its sloped surface",
+      "red": true,
+      "restored": true,
+      "failedTests": [
+        "T-05: the roof covering's basis is the sloped surface, with the plan area stated and said not to be the quantity",
+        "T-05: edges at different pitches state the range",
+        "T-05: the CSV of the quantities carries the roof's basis and its plan area as a plain number",
+        "T-05: the table's plan-area and basis cells follow the design: a pitch change moves them"
+      ],
+      "pass": 4,
+      "tests": 8
+    },
+    {
+      "id": "C",
+      "file": "src/studio/architect/designQuantityBasis.ts",
+      "what": "a roof with edges at different pitches states only its lowest pitch",
+      "red": true,
+      "restored": true,
+      "failedTests": [
+        "T-05: edges at different pitches state the range"
+      ],
+      "pass": 7,
+      "tests": 8
+    },
+    {
+      "id": "D",
+      "file": "src/studio/architect/designQuantityBasis.ts",
+      "what": "a flat roof is described as a pitched one with a smaller plan area",
+      "red": true,
+      "restored": true,
+      "failedTests": [
+        "T-05: a flat roof says its surface equals its plan area"
+      ],
+      "pass": 7,
+      "tests": 8
+    },
+    {
+      "id": "E",
+      "file": "src/studio/architect/designQuantityBasis.ts",
+      "what": "a wall's area is described as a roof surface",
+      "red": true,
+      "restored": true,
+      "failedTests": [
+        "T-05: walls, the flat slab and the roof trims each say what their area is, and none claims a roof surface",
+        "T-05: the CSV of the quantities carries the roof's basis and its plan area as a plain number"
+      ],
+      "pass": 6,
+      "tests": 8
+    },
+    {
+      "id": "F",
+      "file": "src/studio/architect/designQuantityBasis.ts",
+      "what": "a roof trim's area is described as the sloped roof surface",
+      "red": true,
+      "restored": true,
+      "failedTests": [
+        "T-05: walls, the flat slab and the roof trims each say what their area is, and none claims a roof surface"
+      ],
+      "pass": 7,
+      "tests": 8
+    },
+    {
+      "id": "G",
+      "file": "src/studio/architect/designQuantityBasis.ts",
+      "what": "a row whose element is missing from the design says nothing instead of that it is not established (roof case)",
+      "red": true,
+      "restored": true,
+      "failedTests": [
+        "T-05: a row whose element is not in the design says its basis is not established, and gives no plan area"
+      ],
+      "pass": 7,
+      "tests": 8
+    },
+    {
+      "id": "H",
+      "file": "src/studio/architect/designQuantityBasis.ts",
+      "what": "a slab's plan area is given as zero",
+      "red": true,
+      "restored": true,
+      "failedTests": [
+        "T-05: walls, the flat slab and the roof trims each say what their area is, and none claims a roof surface"
+      ],
+      "pass": 7,
+      "tests": 8
+    },
+    {
+      "id": "I",
+      "file": "src/studio/architect/designTables.ts",
+      "what": "the export drops the two new columns (the table is the previous one)",
+      "red": true,
+      "restored": true,
+      "failedTests": [
+        "T-05: the quantities table keeps its nine columns and values and adds the basis after them",
+        "T-05: the CSV of the quantities carries the roof's basis and its plan area as a plain number",
+        "T-05: the table's plan-area and basis cells follow the design: a pitch change moves them"
+      ],
+      "pass": 5,
+      "tests": 8
+    },
+    {
+      "id": "J",
+      "file": "src/studio/architect/designTables.ts",
+      "what": "the export writes the basis text but leaves the plan area empty",
+      "red": true,
+      "restored": true,
+      "failedTests": [
+        "T-05: the quantities table keeps its nine columns and values and adds the basis after them",
+        "T-05: the CSV of the quantities carries the roof's basis and its plan area as a plain number"
+      ],
+      "pass": 6,
+      "tests": 8
+    },
+    {
+      "id": "K",
+      "file": "src/studio/architect/designTables.ts",
+      "what": "the export writes the plan area but leaves the basis text empty",
+      "red": true,
+      "restored": true,
+      "failedTests": [
+        "T-05: the quantities table keeps its nine columns and values and adds the basis after them",
+        "T-05: the CSV of the quantities carries the roof's basis and its plan area as a plain number",
+        "T-05: the table's plan-area and basis cells follow the design: a pitch change moves them"
+      ],
+      "pass": 5,
+      "tests": 8
+    }
+  ],
+  "sourcesRestoredByteForByte": true,
+  "gitStatusOfTheTwoFiles": "",
+  "afterSuite": {
+    "status": 0,
+    "tests": 8,
+    "pass": 8,
+    "failed": []
+  },
+  "allBreaksRed": true
+}

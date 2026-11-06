@@ -1,0 +1,44 @@
+break applied to src/studio/modelReviewConcurrency.ts: the saved history keeps only the newest option, so saving Option B drops Option A and saving Option C drops Option B
+{
+  "result": "RED-AS-EXPECTED",
+  "expectedFailing": [
+    "b-saved-next-to-a",
+    "back-to-baseline-shows-no-change",
+    "c-saved-three-options",
+    "c-vs-a",
+    "reload-current-vs-a",
+    "reload-current-vs-b",
+    "reload-keeps-the-three-options"
+  ],
+  "perViewport": [
+    {
+      "name": "desktop-1280x800",
+      "passed": 7,
+      "failed": [
+        "b-saved-next-to-a",
+        "back-to-baseline-shows-no-change",
+        "c-saved-three-options",
+        "c-vs-a",
+        "reload-current-vs-a",
+        "reload-current-vs-b",
+        "reload-keeps-the-three-options"
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "passed": 7,
+      "failed": [
+        "b-saved-next-to-a",
+        "back-to-baseline-shows-no-change",
+        "c-saved-three-options",
+        "c-vs-a",
+        "reload-current-vs-a",
+        "reload-current-vs-b",
+        "reload-keeps-the-three-options"
+      ]
+    }
+  ],
+  "browserErrors": []
+}
+
+restored src/studio/modelReviewConcurrency.ts: blob 0770efe3c8ccce92d8350ace572f287548b07369 before, 0770efe3c8ccce92d8350ace572f287548b07369 after, bytes equal true, git status of src: clean

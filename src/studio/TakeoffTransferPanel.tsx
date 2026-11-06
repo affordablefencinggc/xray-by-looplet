@@ -17,7 +17,10 @@ export function TakeoffTransferPanel({ session, disabled, sourceReady, onBusyCha
   const [selection, setSelection] = useState<Selection | null>(null), [reading, setReading] = useState(false), [error, setError] = useState("");
   const [updateMatches, setUpdateMatches] = useState(false), [page, setPage] = useState(0), [status, setStatus] = useState("");
   const [previous, setPrevious] = useState<string | null>(null);
-  useEffect(() => () => { generation.current++; }, []);
+  // React also runs this when it hides the tree (and only the setup when it shows it again, with the state kept). A file still being read cannot report back then (its token is stale), so end the read here as Cancel import does:
+  // otherwise "Reading file…" stays on screen and the parent stays busy until the person finds Cancel import.
+  const leave = useRef<() => void>(() => {});
+  useEffect(() => () => { leave.current(); }, []);
   useEffect(() => {
     try {
       const prefix = takeoffKey(session.value.projectId) + ":recovery:";
@@ -27,6 +30,7 @@ export function TakeoffTransferPanel({ session, disabled, sourceReady, onBusyCha
   }, [session.raw, session.value.projectId]);
   const busy = selection !== null || reading;
   function cancel() { generation.current++; setSelection(null); setReading(false); setError(""); onBusyChange(false); }
+  leave.current = cancel;
   async function select(file: File | undefined, kind: "csv" | "backup") {
     if (!file) return;
     const token = ++generation.current; setReading(true); setSelection(null); setError(""); setStatus(""); setUpdateMatches(false); setPage(0); onBusyChange(true);

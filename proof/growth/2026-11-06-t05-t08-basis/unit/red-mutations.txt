@@ -1,0 +1,38 @@
+baseline: 8/8 pass
+break A (a roof covering is described as a flat slab's plan area): RED; 5 test(s) fail; restored true
+    - T-05: the roof covering's basis is the sloped surface, with the plan area stated and said not to be the quantity
+    - T-05: a flat roof says its surface equals its plan area
+    - T-05: edges at different pitches state the range
+    - T-05: the CSV of the quantities carries the roof's basis and its plan area as a plain number
+    - T-05: the table's plan-area and basis cells follow the design: a pitch change moves them
+break B (the roof's plan area is given as its sloped surface): RED; 4 test(s) fail; restored true
+    - T-05: the roof covering's basis is the sloped surface, with the plan area stated and said not to be the quantity
+    - T-05: edges at different pitches state the range
+    - T-05: the CSV of the quantities carries the roof's basis and its plan area as a plain number
+    - T-05: the table's plan-area and basis cells follow the design: a pitch change moves them
+break C (a roof with edges at different pitches states only its lowest pitch): RED; 1 test(s) fail; restored true
+    - T-05: edges at different pitches state the range
+break D (a flat roof is described as a pitched one with a smaller plan area): RED; 1 test(s) fail; restored true
+    - T-05: a flat roof says its surface equals its plan area
+break E (a wall's area is described as a roof surface): RED; 2 test(s) fail; restored true
+    - T-05: walls, the flat slab and the roof trims each say what their area is, and none claims a roof surface
+    - T-05: the CSV of the quantities carries the roof's basis and its plan area as a plain number
+break F (a roof trim's area is described as the sloped roof surface): RED; 1 test(s) fail; restored true
+    - T-05: walls, the flat slab and the roof trims each say what their area is, and none claims a roof surface
+break G (a row whose element is missing from the design says nothing instead of that it is not established (roof case)): RED; 1 test(s) fail; restored true
+    - T-05: a row whose element is not in the design says its basis is not established, and gives no plan area
+break H (a slab's plan area is given as zero): RED; 1 test(s) fail; restored true
+    - T-05: walls, the flat slab and the roof trims each say what their area is, and none claims a roof surface
+break I (the export drops the two new columns (the table is the previous one)): RED; 3 test(s) fail; restored true
+    - T-05: the quantities table keeps its nine columns and values and adds the basis after them
+    - T-05: the CSV of the quantities carries the roof's basis and its plan area as a plain number
+    - T-05: the table's plan-area and basis cells follow the design: a pitch change moves them
+break J (the export writes the basis text but leaves the plan area empty): RED; 2 test(s) fail; restored true
+    - T-05: the quantities table keeps its nine columns and values and adds the basis after them
+    - T-05: the CSV of the quantities carries the roof's basis and its plan area as a plain number
+break K (the export writes the plan area but leaves the basis text empty): RED; 3 test(s) fail; restored true
+    - T-05: the quantities table keeps its nine columns and values and adds the basis after them
+    - T-05: the CSV of the quantities carries the roof's basis and its plan area as a plain number
+    - T-05: the table's plan-area and basis cells follow the design: a pitch change moves them
+after the breaks: sources identical to before: true; suite 8/8 pass
+exit=0

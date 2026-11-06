@@ -1,0 +1,13 @@
+diff --git a/src/studio/ModelFederationControls.tsx b/src/studio/ModelFederationControls.tsx
+index d12025c48..9ca05fa9b 100644
+--- a/src/studio/ModelFederationControls.tsx
++++ b/src/studio/ModelFederationControls.tsx
+@@ -211,7 +211,7 @@ export function ModelFederationControls({ projectId, currentId, current }: { pro
+   function saveAlignment() {
+     if (!summary || !other || !currentIdentity) return;
+     const member = (placed: FederationMember, model: { source: { sha256: string } }, sceneSha256: string): FederationRecordMember => ({
+-      modelId: placed.id, title: placed.name, sourceSha256: model.source.sha256, sceneSha256, version: placed.version.trim(), discipline: placed.discipline.trim(),
++      modelId: placed.id, title: placed.name, sourceSha256: model.source.sha256, sceneSha256, version: placed.version.trim(), discipline: summary.members[0].discipline.trim(),
+       units: placed.units, origin: [...placed.origin] as [number, number, number], rotationDeg: [...placed.rotationDeg] as [number, number, number],
+     });
+     try {

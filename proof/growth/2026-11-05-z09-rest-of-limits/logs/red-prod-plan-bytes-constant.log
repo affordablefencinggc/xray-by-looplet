@@ -1,0 +1,44 @@
+(node:61448) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[21s] desktop-1280x800 suite plan-size
+  CHECK FAILED [desktop-1280x800] plan-svg-over-refused: {"text":"","settled":true,"documents":[1,2],"photos":[1,0]}
+  CHECK FAILED [desktop-1280x800] plan-svg-over-words: {"says":"","expected":["No plans were imported. 1 selected file needs attention:","Z09-plan-100MiB-plus-1.svg is larger than the 100 MB plan limit. Export a smaller plan set and try again."]}
+  CHECK FAILED [desktop-1280x800] plan-svg-over-storage-unchanged: {"diff":{"added":["idb:xray-plan-content-v1/projectDocuments/[\"job-ce7af29c-4ce9-4ecc-a58c-159937a80de1\",\"document-8cf007af-2050-408d-821c-556d566e4bbc\"]"],"removed":[],"changed":["ls:xray.recovery-journal/v1","ls:xray:fencing-job:v2"],"same":false},"unreadable":[]}
+  CHECK FAILED [desktop-1280x800] plan-svg-over-storage-unchanged-late: {"diff":{"added":["idb:xray-plan-content-v1/projectDocuments/[\"job-ce7af29c-4ce9-4ecc-a58c-159937a80de1\",\"document-8cf007af-2050-408d-821c-556d566e4bbc\"]"],"removed":[],"changed":["ls:xray.recovery-journal/v1","ls:xray:fencing-job:v2"],"same":false}}
+  CHECK FAILED [desktop-1280x800] plan-svg-over-project-unchanged: {"revision":[3,4],"documents":[1,2],"photos":[1,0]}
+[96s] desktop-1280x800 plan-svg-over refusal 1499 ms, tab click 815 ms, longest task 627 ms, storage same false: 
+  CHECK FAILED [desktop-1280x800] plan-dxf-over-refused: {"text":"","settled":true,"documents":[1,2],"photos":[1,0]}
+  CHECK FAILED [desktop-1280x800] plan-dxf-over-words: {"says":"","expected":["No plans were imported. 1 selected file needs attention:","Z09-plan-100MiB-plus-1.dxf is larger than the 100 MB plan limit. Export a smaller plan set and try again."]}
+  CHECK FAILED [desktop-1280x800] plan-dxf-over-storage-unchanged: {"diff":{"added":["idb:xray-plan-content-v1/projectDocuments/[\"job-02ee5f6a-0189-4e8b-9a60-a1061a2bec48\",\"document-06f5587f-c874-4a80-a54a-c2bd94f9f5ef\"]"],"removed":[],"changed":["ls:xray.recovery-journal/v1","ls:xray:fencing-job:v2"],"same":false},"unreadable":[]}
+  CHECK FAILED [desktop-1280x800] plan-dxf-over-storage-unchanged-late: {"diff":{"added":["idb:xray-plan-content-v1/projectDocuments/[\"job-02ee5f6a-0189-4e8b-9a60-a1061a2bec48\",\"document-06f5587f-c874-4a80-a54a-c2bd94f9f5ef\"]"],"removed":[],"changed":["ls:xray.recovery-journal/v1","ls:xray:fencing-job:v2"],"same":false}}
+  CHECK FAILED [desktop-1280x800] plan-dxf-over-project-unchanged: {"revision":[3,4],"documents":[1,2],"photos":[1,0]}
+[177s] desktop-1280x800 plan-dxf-over refusal 8948 ms, tab click 211 ms, longest task 4777 ms, storage same false: 
+[177s] desktop-1280x800 suite design
+[196s] desktop-1280x800 design-dxf-over-12mb refusal 167 ms, tab click 104 ms, longest task 0 ms, storage same true: Error: CAD file is empty or exceeds 12 MB.x
+[201s] desktop-1280x800 design-dxf-exactly-12mb review reached true, storage same true
+  CHECK FAILED [desktop-1280x800] design-link-svg-over-words: {"says":"The external reference was not saved. The stored design is unchanged.x","expected":["Choose a non-empty external source no larger than 100 MB."]}
+[206s] desktop-1280x800 design-link-svg-over refusal 1019 ms, tab click 97 ms, longest task 362 ms, storage same true: The external reference was not saved. The stored design is unchanged.x
+  CHECK FAILED [desktop-1280x800] design-link-dxf-over-words: {"says":"The external reference was not saved. The stored design is unchanged.x","expected":["Choose a non-empty external source no larger than 100 MB."]}
+[212s] desktop-1280x800 design-link-dxf-over refusal 949 ms, tab click 94 ms, longest task 417 ms, storage same true: The external reference was not saved. The stored design is unchanged.x
+[216s] tablet-834x1112 suite plan-size
+  CHECK FAILED [tablet-834x1112] plan-svg-over-refused: {"text":"","settled":true,"documents":[1,2],"photos":[1,0]}
+  CHECK FAILED [tablet-834x1112] plan-svg-over-words: {"says":"","expected":["No plans were imported. 1 selected file needs attention:","Z09-plan-100MiB-plus-1.svg is larger than the 100 MB plan limit. Export a smaller plan set and try again."]}
+  CHECK FAILED [tablet-834x1112] plan-svg-over-storage-unchanged: {"diff":{"added":["idb:xray-plan-content-v1/projectDocuments/[\"job-7653264f-1549-4fa6-b678-1822e5e16930\",\"document-19261728-40b7-44c7-a596-8882f289fa2b\"]"],"removed":[],"changed":["ls:xray.recovery-journal/v1","ls:xray:fencing-job:v2"],"same":false},"unreadable":[]}
+  CHECK FAILED [tablet-834x1112] plan-svg-over-storage-unchanged-late: {"diff":{"added":["idb:xray-plan-content-v1/projectDocuments/[\"job-7653264f-1549-4fa6-b678-1822e5e16930\",\"document-19261728-40b7-44c7-a596-8882f289fa2b\"]"],"removed":[],"changed":["ls:xray.recovery-journal/v1","ls:xray:fencing-job:v2"],"same":false}}
+  CHECK FAILED [tablet-834x1112] plan-svg-over-project-unchanged: {"revision":[3,4],"documents":[1,2],"photos":[1,0]}
+  CHECK FAILED [tablet-834x1112] plan-svg-over-responsive: {"tabClickMs":1402,"tabError":null,"longestTaskMs":696}
+[290s] tablet-834x1112 plan-svg-over refusal 1414 ms, tab click 1402 ms, longest task 696 ms, storage same false: 
+  CHECK FAILED [tablet-834x1112] plan-dxf-over-refused: {"text":"","settled":true,"documents":[1,2],"photos":[1,0]}
+  CHECK FAILED [tablet-834x1112] plan-dxf-over-words: {"says":"","expected":["No plans were imported. 1 selected file needs attention:","Z09-plan-100MiB-plus-1.dxf is larger than the 100 MB plan limit. Export a smaller plan set and try again."]}
+  CHECK FAILED [tablet-834x1112] plan-dxf-over-storage-unchanged: {"diff":{"added":["idb:xray-plan-content-v1/projectDocuments/[\"job-a4bc934b-9938-4dc1-b31a-37593176bef5\",\"document-66359108-fd3b-4ac2-b539-db46a249fb8e\"]"],"removed":[],"changed":["ls:xray.recovery-journal/v1","ls:xray:fencing-job:v2"],"same":false},"unreadable":[]}
+  CHECK FAILED [tablet-834x1112] plan-dxf-over-storage-unchanged-late: {"diff":{"added":["idb:xray-plan-content-v1/projectDocuments/[\"job-a4bc934b-9938-4dc1-b31a-37593176bef5\",\"document-66359108-fd3b-4ac2-b539-db46a249fb8e\"]"],"removed":[],"changed":["ls:xray.recovery-journal/v1","ls:xray:fencing-job:v2"],"same":false}}
+  CHECK FAILED [tablet-834x1112] plan-dxf-over-project-unchanged: {"revision":[3,4],"documents":[1,2],"photos":[1,0]}
+[371s] tablet-834x1112 plan-dxf-over refusal 8973 ms, tab click 208 ms, longest task 4701 ms, storage same false: 
+[371s] tablet-834x1112 suite design
+[391s] tablet-834x1112 design-dxf-over-12mb refusal 138 ms, tab click 115 ms, longest task 0 ms, storage same true: Error: CAD file is empty or exceeds 12 MB. x
+[395s] tablet-834x1112 design-dxf-exactly-12mb review reached true, storage same true
+  CHECK FAILED [tablet-834x1112] design-link-svg-over-words: {"says":"The external reference was not saved. The stored design is unchanged. x","expected":["Choose a non-empty external source no larger than 100 MB."]}
+[400s] tablet-834x1112 design-link-svg-over refusal 869 ms, tab click 102 ms, longest task 483 ms, storage same true: The external reference was not saved. The stored design is unchanged. x
+  CHECK FAILED [tablet-834x1112] design-link-dxf-over-words: {"says":"The external reference was not saved. The stored design is unchanged. x","expected":["Choose a non-empty external source no larger than 100 MB."]}
+[406s] tablet-834x1112 design-link-dxf-over refusal 863 ms, tab click 89 ms, longest task 471 ms, storage same true: The external reference was not saved. The stored design is unchanged. x
+Z-09 red (plan-bytes-constant) AS EXPECTED: failed ["design-link-dxf-over-words","design-link-svg-over-words","plan-dxf-over-project-unchanged","plan-dxf-over-refused","plan-dxf-over-storage-unchanged","plan-dxf-over-storage-unchanged-late","plan-dxf-over-words","plan-svg-over-project-unchanged","plan-svg-over-refused","plan-svg-over-responsive","plan-svg-over-storage-unchanged","plan-svg-over-storage-unchanged-late","plan-svg-over-words"]; expected ["design-link-dxf-over-words","design-link-svg-over-words","plan-dxf-over-project-unchanged","plan-dxf-over-refused","plan-dxf-over-storage-unchanged","plan-dxf-over-storage-unchanged-late","plan-dxf-over-words","plan-svg-over-project-unchanged","plan-svg-over-refused","plan-svg-over-storage-unchanged","plan-svg-over-storage-unchanged-late","plan-svg-over-words"]; source restored byte for byte: true

@@ -1,0 +1,591 @@
+{
+  "schema": "xray.r11.three-options-against-baseline/v1",
+  "baseUrl": "http://127.0.0.1:8124/",
+  "mode": "expected-red:r11-history-keeps-only-newest",
+  "expectedFailingChecks": [
+    "b-saved-next-to-a",
+    "back-to-baseline-shows-no-change",
+    "c-saved-three-options",
+    "c-vs-a",
+    "reload-current-vs-a",
+    "reload-current-vs-b",
+    "reload-keeps-the-three-options"
+  ],
+  "startedAt": "2026-11-06T01:32:47.256Z",
+  "source": {
+    "commit": "77b3fc60c9f74c78c5f3a0f485b78d9f93e7227e",
+    "srcChanges": "M src/studio/modelReviewConcurrency.ts",
+    "srcDiff": "diff --git a/src/studio/modelReviewConcurrency.ts b/src/studio/modelReviewConcurrency.ts\nindex 0770efe3c..8bd7eb336 100644\n--- a/src/studio/modelReviewConcurrency.ts\n+++ b/src/studio/modelReviewConcurrency.ts\n@@ -14,7 +14,7 @@ import { modelRevisionArchive, modelRevisionStorageKey, parseModelRevisionArchiv\n import { modelPresentationArchive, modelPresentationStorageKey, parseModelPresentation, type ModelPresentation } from \"./modelPresentation.ts\";\n \n type Store = Pick<Storage, \"getItem\" | \"setItem\">;\n-const KEEP_REVISIONS = 20; // the history cap the screen has always used\n+const KEEP_REVISIONS = 1; // the history cap the screen has always used\n \n export const ISSUES_NOT_SAVED = \"This browser could not save the issue. Existing issue data is unchanged.\";\n export const REVISION_NOT_SAVED = \"This browser could not save the model revision.\";"
+  },
+  "input": "Playwright bundled Chromium headless, fresh context per viewport; real clicks, typing and two pointer clicks on the plan; the design is shown with the Show my design button; a download and a file chooser for the backup",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "a-baseline-saved",
+          "pass": true,
+          "detail": {
+            "objects": 15,
+            "sceneSha256": "c2c7faf857c6"
+          }
+        },
+        {
+          "id": "b-vs-a",
+          "pass": true,
+          "detail": {
+            "added": 3,
+            "removed": 0,
+            "changed": 1,
+            "geometryOnly": 0,
+            "unchanged": 14,
+            "ids": {
+              "added": [
+                "wall-d7c7ac77-f147-4af8-921a-4ff0aad087ba-brick",
+                "wall-d7c7ac77-f147-4af8-921a-4ff0aad087ba-none",
+                "wall-d7c7ac77-f147-4af8-921a-4ff0aad087ba-timber"
+              ],
+              "removed": [],
+              "changed": [
+                "wall-44a92011-b0c7-4b4e-b5e7-aed488a46a49-brick"
+              ]
+            }
+          }
+        },
+        {
+          "id": "b-highlight-added-wall",
+          "pass": true,
+          "detail": {
+            "selectedPart": "wall-d7c7ac77-f147-4af8-921a-4ff0aad087ba-brick",
+            "beforeHash": 458336417,
+            "afterHash": 923441858
+          }
+        },
+        {
+          "id": "b-saved-next-to-a",
+          "pass": false,
+          "error": "stored labels [\"Option B\"]"
+        },
+        {
+          "id": "back-to-baseline-shows-no-change",
+          "pass": false,
+          "error": "no saved option labelled \"Option A\" in the baseline list: Option B | 56bc4d8a7d69 | 2026-11-06T01:33:24.740Z"
+        },
+        {
+          "id": "c-vs-a",
+          "pass": false,
+          "error": "no saved option labelled \"Option A\" in the baseline list: Option B | 56bc4d8a7d69 | 2026-11-06T01:33:24.740Z"
+        },
+        {
+          "id": "c-vs-b",
+          "pass": true,
+          "detail": {
+            "added": 0,
+            "removed": 4,
+            "changed": 2,
+            "geometryOnly": 0,
+            "unchanged": 12,
+            "ids": {
+              "added": [],
+              "removed": [
+                "wall-1cdfb67b-c8c5-4fdb-b2b9-52a727582705-brick",
+                "wall-d7c7ac77-f147-4af8-921a-4ff0aad087ba-brick",
+                "wall-d7c7ac77-f147-4af8-921a-4ff0aad087ba-none",
+                "wall-d7c7ac77-f147-4af8-921a-4ff0aad087ba-timber"
+              ],
+              "changed": [
+                "wall-44a92011-b0c7-4b4e-b5e7-aed488a46a49-brick",
+                "wall-7afda510-bd30-42ed-8697-db9028bf453e-brick"
+              ]
+            }
+          }
+        },
+        {
+          "id": "c-saved-three-options",
+          "pass": false,
+          "error": "stored labels [\"Option C\"]"
+        },
+        {
+          "id": "edit-after-compare-clears-the-old-result",
+          "pass": true,
+          "detail": {
+            "diffShown": 0
+          }
+        },
+        {
+          "id": "c2-vs-c",
+          "pass": true,
+          "detail": {
+            "added": 0,
+            "removed": 0,
+            "changed": 2,
+            "geometryOnly": 1,
+            "unchanged": 12,
+            "ids": {
+              "added": [],
+              "removed": [],
+              "changed": [
+                "wall-7afda510-bd30-42ed-8697-db9028bf453e-brick",
+                "wall-89516d8a-16aa-4ff3-8237-801139bfc1c6-brick"
+              ]
+            }
+          }
+        },
+        {
+          "id": "reload-keeps-the-three-options",
+          "pass": false,
+          "error": "stored labels after reload [\"Option C\"]"
+        },
+        {
+          "id": "reload-design-is-still-c2",
+          "pass": true,
+          "detail": [
+            "Wall 1:3300",
+            "Wall 3:2700",
+            "Wall 4:2900",
+            "Wall 5:2700"
+          ]
+        },
+        {
+          "id": "reload-current-vs-b",
+          "pass": false,
+          "error": "no saved option labelled \"Option B\" in the baseline list: Option C | 79adef970d91 | 2026-11-06T01:33:51.257Z"
+        },
+        {
+          "id": "reload-current-vs-a",
+          "pass": false,
+          "error": "no saved option labelled \"Option A\" in the baseline list: Option C | 79adef970d91 | 2026-11-06T01:33:51.257Z"
+        }
+      ],
+      "boundary": [
+        {
+          "id": "backup-carries-the-saved-options",
+          "sentSavedLists": [
+            [
+              "Option C"
+            ]
+          ],
+          "packageRecordKeys": [
+            "architecture",
+            "bom",
+            "components",
+            "recipes",
+            "sourceTakeoff",
+            "connectionReview",
+            "materials",
+            "referenceRates",
+            "sheetMetadata",
+            "priceBooks",
+            "industryDrafts",
+            "modelViews",
+            "modelIssues",
+            "modelFederation"
+          ],
+          "packageMentionsRevisionFormat": false,
+          "restoreReviewListsSavedOptions": false,
+          "restoreReviewText": "Review restoration Check what this snapshot would replace and whether original files conflict with this device. This review does not change the editing workspace. Restore this project's reference rates from this snapshot Recheck current workspace Start a fresh review Integrity review complete. Workspace unchanged. Current: New project | revision 1 Snapshot: New project | revision 2 Snapshot project: New project (what this backup restores) Architectural design add No saved value exists at this exact target address. BOM and review add No saved value exists at this exact target address. Component inventory add No saved value exists at this exact target address. Saved recipes nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Source-bound takeoff nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Source-bound connection review nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Supplier price books and worksheet nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Industry drafts nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Model review issues nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Saved model alignment nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Project materials nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Sheet organi",
+          "restoredStoredLists": [],
+          "restoredPanelSummary": "Model revision comparison | 0 saved",
+          "restoredDesignIsC2": true,
+          "carried": false
+        }
+      ],
+      "notes": {
+        "firstButton": "Show my design",
+        "wallsA": [
+          "Wall 1:2700",
+          "Wall 2:2700",
+          "Wall 3:2700",
+          "Wall 4:2700",
+          "Wall 5:2700"
+        ],
+        "wallsB": [
+          "Wall 1:2700",
+          "Wall 2:2700",
+          "Wall 3:3000",
+          "Wall 4:2700",
+          "Wall 5:2700",
+          "Wall 6:2700"
+        ],
+        "designEditsB": {
+          "addedWalls": [
+            "Wall 6"
+          ],
+          "wall3": 3000
+        },
+        "buttonB": "Show my latest design",
+        "undoPresses": 2,
+        "deleteReview": "X-RAY WORKSPACE Review design change Close Delete Wall 2? This also removes 1 dimension. The room boundary or area on this level will also change. Undo remains available. Continue? Cancel change Confirm design change",
+        "wallsC": [
+          "Wall 1:3300",
+          "Wall 3:2700",
+          "Wall 4:2700",
+          "Wall 5:2700"
+        ],
+        "wallsC2": [
+          "Wall 1:3300",
+          "Wall 3:2700",
+          "Wall 4:2900",
+          "Wall 5:2700"
+        ],
+        "buttonAfterReload": "Show my design"
+      },
+      "failedChecks": [
+        "b-saved-next-to-a",
+        "back-to-baseline-shows-no-change",
+        "c-saved-three-options",
+        "c-vs-a",
+        "reload-current-vs-a",
+        "reload-current-vs-b",
+        "reload-keeps-the-three-options"
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "checks": [
+        {
+          "id": "a-baseline-saved",
+          "pass": true,
+          "detail": {
+            "objects": 15,
+            "sceneSha256": "38b6e97221cd"
+          }
+        },
+        {
+          "id": "b-vs-a",
+          "pass": true,
+          "detail": {
+            "added": 3,
+            "removed": 0,
+            "changed": 1,
+            "geometryOnly": 0,
+            "unchanged": 14,
+            "ids": {
+              "added": [
+                "wall-4343c3d5-fff5-44bb-94d2-0b4d3fe23081-brick",
+                "wall-4343c3d5-fff5-44bb-94d2-0b4d3fe23081-none",
+                "wall-4343c3d5-fff5-44bb-94d2-0b4d3fe23081-timber"
+              ],
+              "removed": [],
+              "changed": [
+                "wall-9ebf5d34-2f54-4a20-ac14-aadcfde168d9-brick"
+              ]
+            }
+          }
+        },
+        {
+          "id": "b-highlight-added-wall",
+          "pass": true,
+          "detail": {
+            "selectedPart": "wall-4343c3d5-fff5-44bb-94d2-0b4d3fe23081-brick",
+            "beforeHash": 684750349,
+            "afterHash": 743111200
+          }
+        },
+        {
+          "id": "b-saved-next-to-a",
+          "pass": false,
+          "error": "stored labels [\"Option B\"]"
+        },
+        {
+          "id": "back-to-baseline-shows-no-change",
+          "pass": false,
+          "error": "no saved option labelled \"Option A\" in the baseline list: Option B | 06b9c7afa0b9 | 2026-11-06T01:35:09.587Z"
+        },
+        {
+          "id": "c-vs-a",
+          "pass": false,
+          "error": "no saved option labelled \"Option A\" in the baseline list: Option B | 06b9c7afa0b9 | 2026-11-06T01:35:09.587Z"
+        },
+        {
+          "id": "c-vs-b",
+          "pass": true,
+          "detail": {
+            "added": 0,
+            "removed": 4,
+            "changed": 2,
+            "geometryOnly": 0,
+            "unchanged": 12,
+            "ids": {
+              "added": [],
+              "removed": [
+                "wall-4343c3d5-fff5-44bb-94d2-0b4d3fe23081-brick",
+                "wall-4343c3d5-fff5-44bb-94d2-0b4d3fe23081-none",
+                "wall-4343c3d5-fff5-44bb-94d2-0b4d3fe23081-timber",
+                "wall-dd6c2ed7-8ce2-4a8d-a20d-c2da57fdb9d0-brick"
+              ],
+              "changed": [
+                "wall-9453298f-509f-400a-97a3-b8480fc1c696-brick",
+                "wall-9ebf5d34-2f54-4a20-ac14-aadcfde168d9-brick"
+              ]
+            }
+          }
+        },
+        {
+          "id": "c-saved-three-options",
+          "pass": false,
+          "error": "stored labels [\"Option C\"]"
+        },
+        {
+          "id": "edit-after-compare-clears-the-old-result",
+          "pass": true,
+          "detail": {
+            "diffShown": 0
+          }
+        },
+        {
+          "id": "c2-vs-c",
+          "pass": true,
+          "detail": {
+            "added": 0,
+            "removed": 0,
+            "changed": 2,
+            "geometryOnly": 1,
+            "unchanged": 12,
+            "ids": {
+              "added": [],
+              "removed": [],
+              "changed": [
+                "wall-0aea2161-ad6c-4036-bcf9-73ff510558a6-brick",
+                "wall-9453298f-509f-400a-97a3-b8480fc1c696-brick"
+              ]
+            }
+          }
+        },
+        {
+          "id": "reload-keeps-the-three-options",
+          "pass": false,
+          "error": "stored labels after reload [\"Option C\"]"
+        },
+        {
+          "id": "reload-design-is-still-c2",
+          "pass": true,
+          "detail": [
+            "Wall 1:3300",
+            "Wall 3:2700",
+            "Wall 4:2900",
+            "Wall 5:2700"
+          ]
+        },
+        {
+          "id": "reload-current-vs-b",
+          "pass": false,
+          "error": "no saved option labelled \"Option B\" in the baseline list: Option C | 2947d59b5e7a | 2026-11-06T01:35:38.151Z"
+        },
+        {
+          "id": "reload-current-vs-a",
+          "pass": false,
+          "error": "no saved option labelled \"Option A\" in the baseline list: Option C | 2947d59b5e7a | 2026-11-06T01:35:38.151Z"
+        }
+      ],
+      "boundary": [
+        {
+          "id": "backup-carries-the-saved-options",
+          "sentSavedLists": [
+            [
+              "Option C"
+            ]
+          ],
+          "packageRecordKeys": [
+            "architecture",
+            "bom",
+            "components",
+            "recipes",
+            "sourceTakeoff",
+            "connectionReview",
+            "materials",
+            "referenceRates",
+            "sheetMetadata",
+            "priceBooks",
+            "industryDrafts",
+            "modelViews",
+            "modelIssues",
+            "modelFederation"
+          ],
+          "packageMentionsRevisionFormat": false,
+          "restoreReviewListsSavedOptions": false,
+          "restoreReviewText": "Review restoration Check what this snapshot would replace and whether original files conflict with this device. This review does not change the editing workspace. Restore this project's reference rates from this snapshot Recheck current workspace Start a fresh review Integrity review complete. Workspace unchanged. Current: New project | revision 1 Snapshot: New project | revision 2 Snapshot project: New project (what this backup restores) Architectural design add No saved value exists at this exact target address. BOM and review add No saved value exists at this exact target address. Component inventory add No saved value exists at this exact target address. Saved recipes nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Source-bound takeoff nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Source-bound connection review nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Supplier price books and worksheet nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Industry drafts nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Model review issues nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Saved model alignment nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Project materials nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Sheet organi",
+          "restoredStoredLists": [],
+          "restoredPanelSummary": "Model revision comparison | 0 saved",
+          "restoredDesignIsC2": true,
+          "carried": false
+        }
+      ],
+      "notes": {
+        "firstButton": "Show my design",
+        "wallsA": [
+          "Wall 1:2700",
+          "Wall 2:2700",
+          "Wall 3:2700",
+          "Wall 4:2700",
+          "Wall 5:2700"
+        ],
+        "wallsB": [
+          "Wall 1:2700",
+          "Wall 2:2700",
+          "Wall 3:3000",
+          "Wall 4:2700",
+          "Wall 5:2700",
+          "Wall 6:2700"
+        ],
+        "designEditsB": {
+          "addedWalls": [
+            "Wall 6"
+          ],
+          "wall3": 3000
+        },
+        "buttonB": "Show my latest design",
+        "undoPresses": 2,
+        "deleteReview": "X-RAY WORKSPACE Review design change Close Delete Wall 2? This also removes 1 dimension. The room boundary or area on this level will also change. Undo remains available. Continue? Cancel change Confirm design change",
+        "wallsC": [
+          "Wall 1:3300",
+          "Wall 3:2700",
+          "Wall 4:2700",
+          "Wall 5:2700"
+        ],
+        "wallsC2": [
+          "Wall 1:3300",
+          "Wall 3:2700",
+          "Wall 4:2900",
+          "Wall 5:2700"
+        ],
+        "buttonAfterReload": "Show my design"
+      },
+      "failedChecks": [
+        "b-saved-next-to-a",
+        "back-to-baseline-shows-no-change",
+        "c-saved-three-options",
+        "c-vs-a",
+        "reload-current-vs-a",
+        "reload-current-vs-b",
+        "reload-keeps-the-three-options"
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs-r11-red-r11-history-keeps-only-newest/desktop-1280x800/01-option-a-baseline-saved.png",
+      "label": "Option A saved as the baseline",
+      "bytes": 147867,
+      "sha256": "ac4811a1fe1c8b7ba604cbed84fc37fa1a0eb3754a9cdaff6b18b11f70a2f40e"
+    },
+    {
+      "file": "runs-r11-red-r11-history-keeps-only-newest/desktop-1280x800/02-option-b-compared-with-a.png",
+      "label": "Option B compared with Option A",
+      "bytes": 145888,
+      "sha256": "3dfe47d9fdbb5753eb95dfaa177c43f728928ba99d30725da51aa852cbbc24fa"
+    },
+    {
+      "file": "runs-r11-red-r11-history-keeps-only-newest/desktop-1280x800/02b-option-b-added-wall-highlighted.png",
+      "label": "Option B: the added wall highlighted in the model, roof off",
+      "bytes": 184239,
+      "sha256": "3a3006432d90333c270964a2ef6299bd55f41dfe73494a86e24577097f4cfb3e"
+    },
+    {
+      "file": "runs-r11-red-r11-history-keeps-only-newest/desktop-1280x800/03-undone-design-compared-with-a.png",
+      "label": "Design undone to Option A's walls, compared with Option A",
+      "bytes": 149779,
+      "sha256": "55f9769716902ce7145ad500c7be10caf88a03b129a8a8969507442f0fa41edf"
+    },
+    {
+      "file": "runs-r11-red-r11-history-keeps-only-newest/desktop-1280x800/04-option-c-compared-with-a.png",
+      "label": "Option C compared with Option A",
+      "bytes": 149791,
+      "sha256": "e74c54c944fd03e1d6e93061a65fb4a4d4842df31f5592c44bf0110768a49ce1"
+    },
+    {
+      "file": "runs-r11-red-r11-history-keeps-only-newest/desktop-1280x800/05-option-c-compared-with-b.png",
+      "label": "Option C compared with Option B (one option against another)",
+      "bytes": 148484,
+      "sha256": "14914a1a930cf28427fd88de71d811e9fa98c9d9480a5e35312b5e01032c5f43"
+    },
+    {
+      "file": "runs-r11-red-r11-history-keeps-only-newest/desktop-1280x800/06-edited-c2-compared-with-c.png",
+      "label": "Option C edited afterwards (Wall 4 raised), compared with Option C",
+      "bytes": 144251,
+      "sha256": "3b393f9bd2a28383e4148db8b9c89406715ab858d98538b2abc868f0be0d6f0d"
+    },
+    {
+      "file": "runs-r11-red-r11-history-keeps-only-newest/desktop-1280x800/07-after-reload-c2-compared-with-b.png",
+      "label": "After a reload: the current design compared with Option B",
+      "bytes": 149759,
+      "sha256": "01c508451c30202286a08e39a5fc08362e1fcd16db835ff7ad4a755f677a13a3"
+    },
+    {
+      "file": "runs-r11-red-r11-history-keeps-only-newest/desktop-1280x800/08-after-reload-c2-compared-with-a.png",
+      "label": "After a reload: the current design compared with Option A",
+      "bytes": 152092,
+      "sha256": "b2741681e1600c6772ade5234a91334d8c640e1df730a15749515f1090231787"
+    },
+    {
+      "file": "runs-r11-red-r11-history-keeps-only-newest/desktop-1280x800/09-restored-profile-revision-panel.png",
+      "label": "A fresh profile after restoring the project backup: the revision panel",
+      "bytes": 146370,
+      "sha256": "4ec2ea79c344b42fa32574ea3e6a15bc6177ba2d737ddac06d21277d421ba74f"
+    },
+    {
+      "file": "runs-r11-red-r11-history-keeps-only-newest/tablet-834x1112/01-option-a-baseline-saved.png",
+      "label": "Option A saved as the baseline",
+      "bytes": 132194,
+      "sha256": "a932a276209170ebcfc88adbd871677cde79554ac34d918d5585f6f9a8d2a203"
+    },
+    {
+      "file": "runs-r11-red-r11-history-keeps-only-newest/tablet-834x1112/02-option-b-compared-with-a.png",
+      "label": "Option B compared with Option A",
+      "bytes": 143165,
+      "sha256": "99524b579e66b40e07e5719892aa8e88c253ff67a753ffcb66c4dd792f2005f6"
+    },
+    {
+      "file": "runs-r11-red-r11-history-keeps-only-newest/tablet-834x1112/02b-option-b-added-wall-highlighted.png",
+      "label": "Option B: the added wall highlighted in the model, roof off",
+      "bytes": 155326,
+      "sha256": "f3cbb9d92b90e2fb544032a20113c0a734f50edaaa8e42b17e15e71b0a18e611"
+    },
+    {
+      "file": "runs-r11-red-r11-history-keeps-only-newest/tablet-834x1112/03-undone-design-compared-with-a.png",
+      "label": "Design undone to Option A's walls, compared with Option A",
+      "bytes": 131960,
+      "sha256": "f75026cdf29205c7c81e255a22a0b182eeecabbd7adf5f821553a04f030c6006"
+    },
+    {
+      "file": "runs-r11-red-r11-history-keeps-only-newest/tablet-834x1112/04-option-c-compared-with-a.png",
+      "label": "Option C compared with Option A",
+      "bytes": 131960,
+      "sha256": "f75026cdf29205c7c81e255a22a0b182eeecabbd7adf5f821553a04f030c6006"
+    },
+    {
+      "file": "runs-r11-red-r11-history-keeps-only-newest/tablet-834x1112/05-option-c-compared-with-b.png",
+      "label": "Option C compared with Option B (one option against another)",
+      "bytes": 157249,
+      "sha256": "f69162c69ad451af8e929d1c56b5c4a6cf4a7dbc1df5f28a0b4680832d3b774f"
+    },
+    {
+      "file": "runs-r11-red-r11-history-keeps-only-newest/tablet-834x1112/06-edited-c2-compared-with-c.png",
+      "label": "Option C edited afterwards (Wall 4 raised), compared with Option C",
+      "bytes": 132697,
+      "sha256": "55a0687e5bc8613029214c186b9db14c569a7877a0318ad0c4af3e799a20ebdd"
+    },
+    {
+      "file": "runs-r11-red-r11-history-keeps-only-newest/tablet-834x1112/07-after-reload-c2-compared-with-b.png",
+      "label": "After a reload: the current design compared with Option B",
+      "bytes": 132030,
+      "sha256": "eadb81bb7184956d9cf9013432416b1f79198c253dc282f919ceee796b30e0ba"
+    },
+    {
+      "file": "runs-r11-red-r11-history-keeps-only-newest/tablet-834x1112/08-after-reload-c2-compared-with-a.png",
+      "label": "After a reload: the current design compared with Option A",
+      "bytes": 132030,
+      "sha256": "eadb81bb7184956d9cf9013432416b1f79198c253dc282f919ceee796b30e0ba"
+    },
+    {
+      "file": "runs-r11-red-r11-history-keeps-only-newest/tablet-834x1112/09-restored-profile-revision-panel.png",
+      "label": "A fresh profile after restoring the project backup: the revision panel",
+      "bytes": 125591,
+      "sha256": "d5b467a67adca26c940570d745112f77b6013299b6eabd65bd2f4521efe8aed7"
+    }
+  ],
+  "failures": [],
+  "browserErrors": [],
+  "finishedAt": "2026-11-06T01:36:19.941Z",
+  "result": "RED-AS-EXPECTED"
+}

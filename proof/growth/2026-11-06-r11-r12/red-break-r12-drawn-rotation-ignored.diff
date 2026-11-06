@@ -1,0 +1,13 @@
+diff --git a/src/studio/federatedScene.ts b/src/studio/federatedScene.ts
+index 20675a27e..211885da4 100644
+--- a/src/studio/federatedScene.ts
++++ b/src/studio/federatedScene.ts
+@@ -21,7 +21,7 @@ export function federatedMeshData(model: MeshSource, member: FederationMember):
+     }
+     vertexOffset += object.positions.length; indexOffset += object.indices.length;
+   }
+-  const positions = placeFederatedPositions(local, member);
++  const positions = placeFederatedPositions(local, { ...member, rotationDeg: [0, 0, 0] });
+   const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+   for (let i = 0; i < positions.length; i += 3) for (let axis = 0; axis < 3; axis++) {
+     const value = positions[i + axis]!;

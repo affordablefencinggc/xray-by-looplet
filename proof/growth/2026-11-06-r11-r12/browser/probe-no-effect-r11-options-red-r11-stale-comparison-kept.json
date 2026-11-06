@@ -1,0 +1,727 @@
+{
+  "schema": "xray.r11.three-options-against-baseline/v1",
+  "baseUrl": "http://127.0.0.1:8124/",
+  "mode": "expected-red:r11-stale-comparison-kept",
+  "expectedFailingChecks": [
+    "edit-after-compare-clears-the-old-result"
+  ],
+  "startedAt": "2026-11-06T01:38:52.918Z",
+  "source": {
+    "commit": "77b3fc60c9f74c78c5f3a0f485b78d9f93e7227e",
+    "srcChanges": "M src/studio/ModelReviewControls.tsx",
+    "srcDiff": "diff --git a/src/studio/ModelReviewControls.tsx b/src/studio/ModelReviewControls.tsx\nindex 7c2f8c195..b35ed96ae 100644\n--- a/src/studio/ModelReviewControls.tsx\n+++ b/src/studio/ModelReviewControls.tsx\n@@ -91,7 +91,7 @@ export function ModelReviewControls({ projectId, identity, objectIds, modelObjec\n   }, [projectId, identity?.sceneId]);\n   useEffect(() => {\n     setRevisionDiff(null);\n-  }, [identity?.sceneSha256]);\n+  }, []);\n   useEffect(() => {\n     if (!identity) { setPresentation(null); setPresentationError(null); return; }\n     try { setPresentation(readModelPresentation(deviceStorage(), identity)); setPresentationError(null); }"
+  },
+  "input": "Playwright bundled Chromium headless, fresh context per viewport; real clicks, typing and two pointer clicks on the plan; the design is shown with the Show my design button; a download and a file chooser for the backup",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "a-baseline-saved",
+          "pass": true,
+          "detail": {
+            "objects": 15,
+            "sceneSha256": "b69d4f4410b0"
+          }
+        },
+        {
+          "id": "b-vs-a",
+          "pass": true,
+          "detail": {
+            "added": 3,
+            "removed": 0,
+            "changed": 1,
+            "geometryOnly": 0,
+            "unchanged": 14,
+            "ids": {
+              "added": [
+                "wall-f01a6b89-82f6-4187-bd5e-8b5175f24bbf-brick",
+                "wall-f01a6b89-82f6-4187-bd5e-8b5175f24bbf-none",
+                "wall-f01a6b89-82f6-4187-bd5e-8b5175f24bbf-timber"
+              ],
+              "removed": [],
+              "changed": [
+                "wall-a7ad4001-5018-425e-8cd4-81c1975c3c7d-brick"
+              ]
+            }
+          }
+        },
+        {
+          "id": "b-highlight-added-wall",
+          "pass": true,
+          "detail": {
+            "selectedPart": "wall-f01a6b89-82f6-4187-bd5e-8b5175f24bbf-brick",
+            "beforeHash": 458336417,
+            "afterHash": 923441858
+          }
+        },
+        {
+          "id": "b-saved-next-to-a",
+          "pass": true,
+          "detail": [
+            "Option B",
+            "Option A"
+          ]
+        },
+        {
+          "id": "back-to-baseline-shows-no-change",
+          "pass": true,
+          "detail": {
+            "added": 0,
+            "removed": 0,
+            "changed": 0,
+            "geometryOnly": 0,
+            "unchanged": 15,
+            "ids": {
+              "added": [],
+              "removed": [],
+              "changed": []
+            },
+            "designRevisionA": 2,
+            "designRevisionNow": 6
+          }
+        },
+        {
+          "id": "c-vs-a",
+          "pass": true,
+          "detail": {
+            "added": 0,
+            "removed": 1,
+            "changed": 2,
+            "geometryOnly": 1,
+            "unchanged": 12,
+            "ids": {
+              "added": [],
+              "removed": [
+                "wall-637f56ba-6e76-41ab-8fad-25504ecb64d8-brick"
+              ],
+              "changed": [
+                "wall-63e31c56-e587-425a-bab4-213c322e0cb7-brick",
+                "wall-a7ad4001-5018-425e-8cd4-81c1975c3c7d-brick"
+              ]
+            }
+          }
+        },
+        {
+          "id": "c-vs-b",
+          "pass": true,
+          "detail": {
+            "added": 0,
+            "removed": 4,
+            "changed": 2,
+            "geometryOnly": 0,
+            "unchanged": 12,
+            "ids": {
+              "added": [],
+              "removed": [
+                "wall-637f56ba-6e76-41ab-8fad-25504ecb64d8-brick",
+                "wall-f01a6b89-82f6-4187-bd5e-8b5175f24bbf-brick",
+                "wall-f01a6b89-82f6-4187-bd5e-8b5175f24bbf-none",
+                "wall-f01a6b89-82f6-4187-bd5e-8b5175f24bbf-timber"
+              ],
+              "changed": [
+                "wall-63e31c56-e587-425a-bab4-213c322e0cb7-brick",
+                "wall-a7ad4001-5018-425e-8cd4-81c1975c3c7d-brick"
+              ]
+            }
+          }
+        },
+        {
+          "id": "c-saved-three-options",
+          "pass": true,
+          "detail": [
+            "Option C",
+            "Option B",
+            "Option A"
+          ]
+        },
+        {
+          "id": "edit-after-compare-clears-the-old-result",
+          "pass": true,
+          "detail": {
+            "diffShown": 0
+          }
+        },
+        {
+          "id": "c2-vs-c",
+          "pass": true,
+          "detail": {
+            "added": 0,
+            "removed": 0,
+            "changed": 2,
+            "geometryOnly": 1,
+            "unchanged": 12,
+            "ids": {
+              "added": [],
+              "removed": [],
+              "changed": [
+                "wall-523653a5-33d5-406e-a52e-b7503c722387-brick",
+                "wall-63e31c56-e587-425a-bab4-213c322e0cb7-brick"
+              ]
+            }
+          }
+        },
+        {
+          "id": "reload-keeps-the-three-options",
+          "pass": true,
+          "detail": [
+            "Option C",
+            "Option B",
+            "Option A"
+          ]
+        },
+        {
+          "id": "reload-design-is-still-c2",
+          "pass": true,
+          "detail": [
+            "Wall 1:3300",
+            "Wall 3:2700",
+            "Wall 4:2900",
+            "Wall 5:2700"
+          ]
+        },
+        {
+          "id": "reload-current-vs-b",
+          "pass": true,
+          "detail": {
+            "added": 0,
+            "removed": 4,
+            "changed": 3,
+            "geometryOnly": 0,
+            "unchanged": 11,
+            "ids": {
+              "added": [],
+              "removed": [
+                "wall-637f56ba-6e76-41ab-8fad-25504ecb64d8-brick",
+                "wall-f01a6b89-82f6-4187-bd5e-8b5175f24bbf-brick",
+                "wall-f01a6b89-82f6-4187-bd5e-8b5175f24bbf-none",
+                "wall-f01a6b89-82f6-4187-bd5e-8b5175f24bbf-timber"
+              ],
+              "changed": [
+                "wall-523653a5-33d5-406e-a52e-b7503c722387-brick",
+                "wall-63e31c56-e587-425a-bab4-213c322e0cb7-brick",
+                "wall-a7ad4001-5018-425e-8cd4-81c1975c3c7d-brick"
+              ]
+            }
+          }
+        },
+        {
+          "id": "reload-current-vs-a",
+          "pass": true,
+          "detail": {
+            "added": 0,
+            "removed": 1,
+            "changed": 3,
+            "geometryOnly": 1,
+            "unchanged": 11,
+            "ids": {
+              "added": [],
+              "removed": [
+                "wall-637f56ba-6e76-41ab-8fad-25504ecb64d8-brick"
+              ],
+              "changed": [
+                "wall-523653a5-33d5-406e-a52e-b7503c722387-brick",
+                "wall-63e31c56-e587-425a-bab4-213c322e0cb7-brick",
+                "wall-a7ad4001-5018-425e-8cd4-81c1975c3c7d-brick"
+              ]
+            }
+          }
+        }
+      ],
+      "boundary": [
+        {
+          "id": "backup-carries-the-saved-options",
+          "sentSavedLists": [
+            [
+              "Option C",
+              "Option B",
+              "Option A"
+            ]
+          ],
+          "packageRecordKeys": [
+            "architecture",
+            "bom",
+            "components",
+            "recipes",
+            "sourceTakeoff",
+            "connectionReview",
+            "materials",
+            "referenceRates",
+            "sheetMetadata",
+            "priceBooks",
+            "industryDrafts",
+            "modelViews",
+            "modelIssues",
+            "modelFederation"
+          ],
+          "packageMentionsRevisionFormat": false,
+          "restoreReviewListsSavedOptions": false,
+          "restoreReviewText": "Review restoration Check what this snapshot would replace and whether original files conflict with this device. This review does not change the editing workspace. Restore this project's reference rates from this snapshot Recheck current workspace Start a fresh review Integrity review complete. Workspace unchanged. Current: New project | revision 1 Snapshot: New project | revision 2 Snapshot project: New project (what this backup restores) Architectural design add No saved value exists at this exact target address. BOM and review add No saved value exists at this exact target address. Component inventory add No saved value exists at this exact target address. Saved recipes nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Source-bound takeoff nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Source-bound connection review nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Supplier price books and worksheet nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Industry drafts nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Model review issues nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Saved model alignment nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Project materials nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Sheet organi",
+          "restoredStoredLists": [],
+          "restoredPanelSummary": "Model revision comparison | 0 saved",
+          "restoredDesignIsC2": true,
+          "carried": false
+        }
+      ],
+      "notes": {
+        "firstButton": "Show my design",
+        "wallsA": [
+          "Wall 1:2700",
+          "Wall 2:2700",
+          "Wall 3:2700",
+          "Wall 4:2700",
+          "Wall 5:2700"
+        ],
+        "wallsB": [
+          "Wall 1:2700",
+          "Wall 2:2700",
+          "Wall 3:3000",
+          "Wall 4:2700",
+          "Wall 5:2700",
+          "Wall 6:2700"
+        ],
+        "designEditsB": {
+          "addedWalls": [
+            "Wall 6"
+          ],
+          "wall3": 3000
+        },
+        "buttonB": "Show my latest design",
+        "undoPresses": 2,
+        "deleteReview": "X-RAY WORKSPACE Review design change Close Delete Wall 2? This also removes 1 dimension. The room boundary or area on this level will also change. Undo remains available. Continue? Cancel change Confirm design change",
+        "wallsC": [
+          "Wall 1:3300",
+          "Wall 3:2700",
+          "Wall 4:2700",
+          "Wall 5:2700"
+        ],
+        "wallsC2": [
+          "Wall 1:3300",
+          "Wall 3:2700",
+          "Wall 4:2900",
+          "Wall 5:2700"
+        ],
+        "buttonAfterReload": "Show my design"
+      },
+      "failedChecks": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "checks": [
+        {
+          "id": "a-baseline-saved",
+          "pass": true,
+          "detail": {
+            "objects": 15,
+            "sceneSha256": "0fc352b2ab40"
+          }
+        },
+        {
+          "id": "b-vs-a",
+          "pass": true,
+          "detail": {
+            "added": 3,
+            "removed": 0,
+            "changed": 1,
+            "geometryOnly": 0,
+            "unchanged": 14,
+            "ids": {
+              "added": [
+                "wall-46aa9450-d420-4de1-8b4d-2fe8d3557cf1-brick",
+                "wall-46aa9450-d420-4de1-8b4d-2fe8d3557cf1-none",
+                "wall-46aa9450-d420-4de1-8b4d-2fe8d3557cf1-timber"
+              ],
+              "removed": [],
+              "changed": [
+                "wall-c859f108-331d-421a-a3a6-e32e14a714d6-brick"
+              ]
+            }
+          }
+        },
+        {
+          "id": "b-highlight-added-wall",
+          "pass": true,
+          "detail": {
+            "selectedPart": "wall-46aa9450-d420-4de1-8b4d-2fe8d3557cf1-brick",
+            "beforeHash": 684750349,
+            "afterHash": 743111200
+          }
+        },
+        {
+          "id": "b-saved-next-to-a",
+          "pass": true,
+          "detail": [
+            "Option B",
+            "Option A"
+          ]
+        },
+        {
+          "id": "back-to-baseline-shows-no-change",
+          "pass": true,
+          "detail": {
+            "added": 0,
+            "removed": 0,
+            "changed": 0,
+            "geometryOnly": 0,
+            "unchanged": 15,
+            "ids": {
+              "added": [],
+              "removed": [],
+              "changed": []
+            },
+            "designRevisionA": 2,
+            "designRevisionNow": 6
+          }
+        },
+        {
+          "id": "c-vs-a",
+          "pass": true,
+          "detail": {
+            "added": 0,
+            "removed": 1,
+            "changed": 2,
+            "geometryOnly": 1,
+            "unchanged": 12,
+            "ids": {
+              "added": [],
+              "removed": [
+                "wall-e81440af-7cb5-400c-9ce9-f4d8e6b23889-brick"
+              ],
+              "changed": [
+                "wall-0ae1f408-3790-424a-9456-f985da6ccb36-brick",
+                "wall-c859f108-331d-421a-a3a6-e32e14a714d6-brick"
+              ]
+            }
+          }
+        },
+        {
+          "id": "c-vs-b",
+          "pass": true,
+          "detail": {
+            "added": 0,
+            "removed": 4,
+            "changed": 2,
+            "geometryOnly": 0,
+            "unchanged": 12,
+            "ids": {
+              "added": [],
+              "removed": [
+                "wall-46aa9450-d420-4de1-8b4d-2fe8d3557cf1-brick",
+                "wall-46aa9450-d420-4de1-8b4d-2fe8d3557cf1-none",
+                "wall-46aa9450-d420-4de1-8b4d-2fe8d3557cf1-timber",
+                "wall-e81440af-7cb5-400c-9ce9-f4d8e6b23889-brick"
+              ],
+              "changed": [
+                "wall-0ae1f408-3790-424a-9456-f985da6ccb36-brick",
+                "wall-c859f108-331d-421a-a3a6-e32e14a714d6-brick"
+              ]
+            }
+          }
+        },
+        {
+          "id": "c-saved-three-options",
+          "pass": true,
+          "detail": [
+            "Option C",
+            "Option B",
+            "Option A"
+          ]
+        },
+        {
+          "id": "edit-after-compare-clears-the-old-result",
+          "pass": true,
+          "detail": {
+            "diffShown": 0
+          }
+        },
+        {
+          "id": "c2-vs-c",
+          "pass": true,
+          "detail": {
+            "added": 0,
+            "removed": 0,
+            "changed": 2,
+            "geometryOnly": 1,
+            "unchanged": 12,
+            "ids": {
+              "added": [],
+              "removed": [],
+              "changed": [
+                "wall-0ae1f408-3790-424a-9456-f985da6ccb36-brick",
+                "wall-17d668e9-15cb-4cb8-bff9-15308d94e6b7-brick"
+              ]
+            }
+          }
+        },
+        {
+          "id": "reload-keeps-the-three-options",
+          "pass": true,
+          "detail": [
+            "Option C",
+            "Option B",
+            "Option A"
+          ]
+        },
+        {
+          "id": "reload-design-is-still-c2",
+          "pass": true,
+          "detail": [
+            "Wall 1:3300",
+            "Wall 3:2700",
+            "Wall 4:2900",
+            "Wall 5:2700"
+          ]
+        },
+        {
+          "id": "reload-current-vs-b",
+          "pass": true,
+          "detail": {
+            "added": 0,
+            "removed": 4,
+            "changed": 3,
+            "geometryOnly": 0,
+            "unchanged": 11,
+            "ids": {
+              "added": [],
+              "removed": [
+                "wall-46aa9450-d420-4de1-8b4d-2fe8d3557cf1-brick",
+                "wall-46aa9450-d420-4de1-8b4d-2fe8d3557cf1-none",
+                "wall-46aa9450-d420-4de1-8b4d-2fe8d3557cf1-timber",
+                "wall-e81440af-7cb5-400c-9ce9-f4d8e6b23889-brick"
+              ],
+              "changed": [
+                "wall-0ae1f408-3790-424a-9456-f985da6ccb36-brick",
+                "wall-17d668e9-15cb-4cb8-bff9-15308d94e6b7-brick",
+                "wall-c859f108-331d-421a-a3a6-e32e14a714d6-brick"
+              ]
+            }
+          }
+        },
+        {
+          "id": "reload-current-vs-a",
+          "pass": true,
+          "detail": {
+            "added": 0,
+            "removed": 1,
+            "changed": 3,
+            "geometryOnly": 1,
+            "unchanged": 11,
+            "ids": {
+              "added": [],
+              "removed": [
+                "wall-e81440af-7cb5-400c-9ce9-f4d8e6b23889-brick"
+              ],
+              "changed": [
+                "wall-0ae1f408-3790-424a-9456-f985da6ccb36-brick",
+                "wall-17d668e9-15cb-4cb8-bff9-15308d94e6b7-brick",
+                "wall-c859f108-331d-421a-a3a6-e32e14a714d6-brick"
+              ]
+            }
+          }
+        }
+      ],
+      "boundary": [
+        {
+          "id": "backup-carries-the-saved-options",
+          "sentSavedLists": [
+            [
+              "Option C",
+              "Option B",
+              "Option A"
+            ]
+          ],
+          "packageRecordKeys": [
+            "architecture",
+            "bom",
+            "components",
+            "recipes",
+            "sourceTakeoff",
+            "connectionReview",
+            "materials",
+            "referenceRates",
+            "sheetMetadata",
+            "priceBooks",
+            "industryDrafts",
+            "modelViews",
+            "modelIssues",
+            "modelFederation"
+          ],
+          "packageMentionsRevisionFormat": false,
+          "restoreReviewListsSavedOptions": false,
+          "restoreReviewText": "Review restoration Check what this snapshot would replace and whether original files conflict with this device. This review does not change the editing workspace. Restore this project's reference rates from this snapshot Recheck current workspace Start a fresh review Integrity review complete. Workspace unchanged. Current: New project | revision 1 Snapshot: New project | revision 2 Snapshot project: New project (what this backup restores) Architectural design add No saved value exists at this exact target address. BOM and review add No saved value exists at this exact target address. Component inventory add No saved value exists at this exact target address. Saved recipes nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Source-bound takeoff nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Source-bound connection review nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Supplier price books and worksheet nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Industry drafts nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Model review issues nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Saved model alignment nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Project materials nothing saved Nothing is saved here and the package has none; a restore writes nothing here. Sheet organi",
+          "restoredStoredLists": [],
+          "restoredPanelSummary": "Model revision comparison | 0 saved",
+          "restoredDesignIsC2": true,
+          "carried": false
+        }
+      ],
+      "notes": {
+        "firstButton": "Show my design",
+        "wallsA": [
+          "Wall 1:2700",
+          "Wall 2:2700",
+          "Wall 3:2700",
+          "Wall 4:2700",
+          "Wall 5:2700"
+        ],
+        "wallsB": [
+          "Wall 1:2700",
+          "Wall 2:2700",
+          "Wall 3:3000",
+          "Wall 4:2700",
+          "Wall 5:2700",
+          "Wall 6:2700"
+        ],
+        "designEditsB": {
+          "addedWalls": [
+            "Wall 6"
+          ],
+          "wall3": 3000
+        },
+        "buttonB": "Show my latest design",
+        "undoPresses": 2,
+        "deleteReview": "X-RAY WORKSPACE Review design change Close Delete Wall 2? This also removes 1 dimension. The room boundary or area on this level will also change. Undo remains available. Continue? Cancel change Confirm design change",
+        "wallsC": [
+          "Wall 1:3300",
+          "Wall 3:2700",
+          "Wall 4:2700",
+          "Wall 5:2700"
+        ],
+        "wallsC2": [
+          "Wall 1:3300",
+          "Wall 3:2700",
+          "Wall 4:2900",
+          "Wall 5:2700"
+        ],
+        "buttonAfterReload": "Show my design"
+      },
+      "failedChecks": []
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs-r11-red-r11-stale-comparison-kept/desktop-1280x800/01-option-a-baseline-saved.png",
+      "label": "Option A saved as the baseline",
+      "bytes": 147772,
+      "sha256": "314a3a72db81e6d317f8e11ab5c4f474f0003f1b92af07a8d1bfab8ceddeb123"
+    },
+    {
+      "file": "runs-r11-red-r11-stale-comparison-kept/desktop-1280x800/02-option-b-compared-with-a.png",
+      "label": "Option B compared with Option A",
+      "bytes": 146754,
+      "sha256": "3e78f730387c4d43d02237f0804d32a0850a2066fcbb68194fb69ef582a46e59"
+    },
+    {
+      "file": "runs-r11-red-r11-stale-comparison-kept/desktop-1280x800/02b-option-b-added-wall-highlighted.png",
+      "label": "Option B: the added wall highlighted in the model, roof off",
+      "bytes": 184950,
+      "sha256": "d0420c34afbdf6ffa84f013ad509c73463eb727d792324fc1d3d1c2bfebca118"
+    },
+    {
+      "file": "runs-r11-red-r11-stale-comparison-kept/desktop-1280x800/03-undone-design-compared-with-a.png",
+      "label": "Design undone to Option A's walls, compared with Option A",
+      "bytes": 140949,
+      "sha256": "6d222b23bdc2760101504555f35bd8231699e26487794c3ade0c30a5786d6705"
+    },
+    {
+      "file": "runs-r11-red-r11-stale-comparison-kept/desktop-1280x800/04-option-c-compared-with-a.png",
+      "label": "Option C compared with Option A",
+      "bytes": 147614,
+      "sha256": "68e5e36e1d425551415cb692adf29d1b49ad998cda3c218f40c858b0290ce5c2"
+    },
+    {
+      "file": "runs-r11-red-r11-stale-comparison-kept/desktop-1280x800/05-option-c-compared-with-b.png",
+      "label": "Option C compared with Option B (one option against another)",
+      "bytes": 151569,
+      "sha256": "dc7f01110e5482f1a0b17c77e3797f85ea5aa266eb419503cd7f0d98bb74f2d5"
+    },
+    {
+      "file": "runs-r11-red-r11-stale-comparison-kept/desktop-1280x800/06-edited-c2-compared-with-c.png",
+      "label": "Option C edited afterwards (Wall 4 raised), compared with Option C",
+      "bytes": 146672,
+      "sha256": "51c410ec871df872d2c4755f14cebff2693a90aa5169e08938a3f92e90b6b30c"
+    },
+    {
+      "file": "runs-r11-red-r11-stale-comparison-kept/desktop-1280x800/07-after-reload-c2-compared-with-b.png",
+      "label": "After a reload: the current design compared with Option B",
+      "bytes": 148933,
+      "sha256": "e796cc6a142650b027a1244575eb32ab9c3ee016b4c825fd39e78a0f3bedbc1d"
+    },
+    {
+      "file": "runs-r11-red-r11-stale-comparison-kept/desktop-1280x800/08-after-reload-c2-compared-with-a.png",
+      "label": "After a reload: the current design compared with Option A",
+      "bytes": 147694,
+      "sha256": "4a2cde4e9b449b4528a1203bea81c0bd8c4ab4313703824783fcbfd2e41ee82f"
+    },
+    {
+      "file": "runs-r11-red-r11-stale-comparison-kept/desktop-1280x800/09-restored-profile-revision-panel.png",
+      "label": "A fresh profile after restoring the project backup: the revision panel",
+      "bytes": 146370,
+      "sha256": "4ec2ea79c344b42fa32574ea3e6a15bc6177ba2d737ddac06d21277d421ba74f"
+    },
+    {
+      "file": "runs-r11-red-r11-stale-comparison-kept/tablet-834x1112/01-option-a-baseline-saved.png",
+      "label": "Option A saved as the baseline",
+      "bytes": 131631,
+      "sha256": "c4ce41173672eaa62b4dab9133b1677c2d7fc9d176c8a4a43a805762ca9701e8"
+    },
+    {
+      "file": "runs-r11-red-r11-stale-comparison-kept/tablet-834x1112/02-option-b-compared-with-a.png",
+      "label": "Option B compared with Option A",
+      "bytes": 143578,
+      "sha256": "4e4885dddc5b478fde7389f1a8e55ef6f64bf6483a6cd210ec105e73c78e9fe2"
+    },
+    {
+      "file": "runs-r11-red-r11-stale-comparison-kept/tablet-834x1112/02b-option-b-added-wall-highlighted.png",
+      "label": "Option B: the added wall highlighted in the model, roof off",
+      "bytes": 155326,
+      "sha256": "f3cbb9d92b90e2fb544032a20113c0a734f50edaaa8e42b17e15e71b0a18e611"
+    },
+    {
+      "file": "runs-r11-red-r11-stale-comparison-kept/tablet-834x1112/03-undone-design-compared-with-a.png",
+      "label": "Design undone to Option A's walls, compared with Option A",
+      "bytes": 130583,
+      "sha256": "e5d5284157f90860190c9816fa1261f837768cbbc9dd0b9c3a00acc4b4a0a186"
+    },
+    {
+      "file": "runs-r11-red-r11-stale-comparison-kept/tablet-834x1112/04-option-c-compared-with-a.png",
+      "label": "Option C compared with Option A",
+      "bytes": 138466,
+      "sha256": "08fd657caa35e1675f01a4a2a0af0d5de4d0d6cbfd2a4a4ee35c55a7b7db9ae3"
+    },
+    {
+      "file": "runs-r11-red-r11-stale-comparison-kept/tablet-834x1112/05-option-c-compared-with-b.png",
+      "label": "Option C compared with Option B (one option against another)",
+      "bytes": 152355,
+      "sha256": "157c38d3b449c239f62335d858bf1e824532fc12b1f4eac17a0ecc284dbd9295"
+    },
+    {
+      "file": "runs-r11-red-r11-stale-comparison-kept/tablet-834x1112/06-edited-c2-compared-with-c.png",
+      "label": "Option C edited afterwards (Wall 4 raised), compared with Option C",
+      "bytes": 131846,
+      "sha256": "9ff0d5d4b2726fbc2bfa3074fc5e0e734b9b569a700da73520667ff38305c2c3"
+    },
+    {
+      "file": "runs-r11-red-r11-stale-comparison-kept/tablet-834x1112/07-after-reload-c2-compared-with-b.png",
+      "label": "After a reload: the current design compared with Option B",
+      "bytes": 162366,
+      "sha256": "34ca62b06046d1f3afd04ad3e09e4880bcf864a95c2c6da46f0e2bf6b8dddb52"
+    },
+    {
+      "file": "runs-r11-red-r11-stale-comparison-kept/tablet-834x1112/08-after-reload-c2-compared-with-a.png",
+      "label": "After a reload: the current design compared with Option A",
+      "bytes": 146055,
+      "sha256": "4337b3ddf47a404ed60a822c4aa155aca6c1f36721b06d231703443ef6d78346"
+    },
+    {
+      "file": "runs-r11-red-r11-stale-comparison-kept/tablet-834x1112/09-restored-profile-revision-panel.png",
+      "label": "A fresh profile after restoring the project backup: the revision panel",
+      "bytes": 125591,
+      "sha256": "d5b467a67adca26c940570d745112f77b6013299b6eabd65bd2f4521efe8aed7"
+    }
+  ],
+  "failures": [],
+  "browserErrors": [],
+  "finishedAt": "2026-11-06T01:42:22.366Z",
+  "result": "NOT-AS-EXPECTED"
+}

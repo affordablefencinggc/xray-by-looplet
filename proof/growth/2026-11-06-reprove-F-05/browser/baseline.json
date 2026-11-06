@@ -1,0 +1,300 @@
+{
+  "schema": "xray.field.f05-f04-photos/v1",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "startedAt": "2026-11-06T06:24:21.034Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "9e7c9774439dffde43b33c2a3b71d03227b7d772",
+    "srcChanges": ""
+  },
+  "fixture": {
+    "drawing": "Synthetic-L1-Plan.svg, written by this script and imported through the app's own import function",
+    "photo": {
+      "name": "Synthetic-door-fixed.png",
+      "bytes": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77",
+      "note": "a 1 x 1 synthetic PNG added through the app's photo file picker"
+    }
+  },
+  "input": "Playwright page.mouse (trusted pointer events) on the drawing; locator clicks, typing, native select choice and the photo file chooser; installed Chrome, headless, a fresh on-disk profile per run.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "defect-marked-on-a201-p1",
+          "pass": true,
+          "marker": {
+            "id": "rik1qbg",
+            "label": "Mark 01",
+            "first": {
+              "x": 260.00002597240695,
+              "y": 240.23032605524432
+            }
+          }
+        },
+        {
+          "id": "photo-stored-in-project",
+          "pass": true,
+          "name": "Synthetic-door-fixed.png",
+          "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77",
+          "capturedAt": null
+        },
+        {
+          "id": "task-evidence-and-attachment-linked",
+          "pass": true,
+          "photoOptions": [
+            "Typed (no photo stored in the project)",
+            "Synthetic-door-fixed.png"
+          ]
+        },
+        {
+          "id": "located-and-photographed",
+          "pass": true,
+          "where": "Task T9 is on drawing A-201 revision P1 (Synthetic-L1-Plan.svg) at (260, 240.2), as marked by Mark 01.",
+          "closedWith": "Task T9 was closed with stored photo Synthetic-door-fixed.png (fingerprint c414cd0e204d...), captured 2026-10-20T14:50:00+10:00.",
+          "attached": "Report DSR-1: stored photo Synthetic-door-fixed.png (fingerprint c414cd0e204d...), captured 2026-10-20T14:50:00+10:00."
+        },
+        {
+          "id": "photo-removed-is-said",
+          "pass": true
+        },
+        {
+          "id": "survives-reload",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-baseline/desktop-1280x800/01-defect-marked.png",
+          "label": "A-201 P1 in Measure: scale locked and a marker placed in the room where the defect is",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 104350,
+          "sha256": "2ea05191ba8a7823851a10e6ab891fd7b6ba0cefddb9f51950ed1cad329ce96d",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-baseline/desktop-1280x800/02-photo-stored.png",
+          "label": "Checks > Evidence & exports: the synthetic photo stored in the project, its SHA-256 shown",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 89796,
+          "sha256": "3dac3577a90328fcda9adc53289892e22d5b3710668b792c1389976c6a7ce8c3",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-baseline/desktop-1280x800/03-task-and-evidence.png",
+          "label": "Task T9 located by the mark on A-201 P1 and its evidence chosen from the photos stored in the project",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 111944,
+          "sha256": "57553f60beeb987bf6a1d52f9ecaaccabc3fc63898b22441499aeaee3afd764b",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-baseline/desktop-1280x800/04-punch-result.png",
+          "label": "Punch list: T9 located on A-201 P1 by the mark and closed with the stored photo, fingerprint matching the bytes",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 148424,
+          "sha256": "427a64d457c62b5a5891f5ee5fb2e039cbc78f69b75e1fef3cd97d10b880fa64",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-baseline/desktop-1280x800/05-dsr-result.png",
+          "label": "Daily site report DSR-1 with the stored photo as its attachment",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 172087,
+          "sha256": "ca576b3805353b07227da52d34986d62cb046981c767cb46647ba1013e9ec90c",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-baseline/desktop-1280x800/06-photo-removed.png",
+          "label": "After the photo is removed from the project: the task and the report say so, with nothing retyped, and T9 is counted open",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 147771,
+          "sha256": "c958937a00892cc59ef32e427ae02f8a5cc09765df2ec8eddfdac6f1b5097ba8",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-baseline/desktop-1280x800/07-after-reload.png",
+          "label": "After a reload: the location and the missing-photo sentence are the same",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 147771,
+          "sha256": "c958937a00892cc59ef32e427ae02f8a5cc09765df2ec8eddfdac6f1b5097ba8",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "defect-marked-on-a201-p1",
+          "pass": true,
+          "marker": {
+            "id": "7hc4et2",
+            "label": "Mark 01",
+            "first": {
+              "x": 259.9999984309729,
+              "y": 239.98712770123714
+            }
+          }
+        },
+        {
+          "id": "photo-stored-in-project",
+          "pass": true,
+          "name": "Synthetic-door-fixed.png",
+          "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77",
+          "capturedAt": null
+        },
+        {
+          "id": "task-evidence-and-attachment-linked",
+          "pass": true,
+          "photoOptions": [
+            "Typed (no photo stored in the project)",
+            "Synthetic-door-fixed.png"
+          ]
+        },
+        {
+          "id": "located-and-photographed",
+          "pass": true,
+          "where": "Task T9 is on drawing A-201 revision P1 (Synthetic-L1-Plan.svg) at (260, 240), as marked by Mark 01.",
+          "closedWith": "Task T9 was closed with stored photo Synthetic-door-fixed.png (fingerprint c414cd0e204d...), captured 2026-10-20T14:50:00+10:00.",
+          "attached": "Report DSR-1: stored photo Synthetic-door-fixed.png (fingerprint c414cd0e204d...), captured 2026-10-20T14:50:00+10:00."
+        },
+        {
+          "id": "photo-removed-is-said",
+          "pass": true
+        },
+        {
+          "id": "survives-reload",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-baseline/tablet-834x1112/01-defect-marked.png",
+          "label": "A-201 P1 in Measure: scale locked and a marker placed in the room where the defect is",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 73777,
+          "sha256": "64e9aee99301837d59eaf38d79c199d305a9b14d2221fa4654dc21045267e698",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-baseline/tablet-834x1112/02-photo-stored.png",
+          "label": "Checks > Evidence & exports: the synthetic photo stored in the project, its SHA-256 shown",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 87903,
+          "sha256": "6b58f38ddc0cbb1e6f50ac05f23ab4ff57754e3b2aa6258799ce5b65372fdcb2",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-baseline/tablet-834x1112/03-task-and-evidence.png",
+          "label": "Task T9 located by the mark on A-201 P1 and its evidence chosen from the photos stored in the project",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 63120,
+          "sha256": "a9928a733dabc88e427622f56afcbb6d3e4fae3ed4c3920f47d989cd77069a94",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-baseline/tablet-834x1112/04-punch-result.png",
+          "label": "Punch list: T9 located on A-201 P1 by the mark and closed with the stored photo, fingerprint matching the bytes",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 106600,
+          "sha256": "60a742f3e6aef569829bf905f38f2f3d9e0362ae9bbaa78553485370d1e22a90",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-baseline/tablet-834x1112/05-dsr-result.png",
+          "label": "Daily site report DSR-1 with the stored photo as its attachment",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 133977,
+          "sha256": "f6d1d2ff1b9530db01b276fd79946dc4df218fa837e46b1b094c7745d0faefb8",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-baseline/tablet-834x1112/06-photo-removed.png",
+          "label": "After the photo is removed from the project: the task and the report say so, with nothing retyped, and T9 is counted open",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 106973,
+          "sha256": "fd383e1ffae2d4d0bda91bd15f16cd10c640c197a46ead570fc4f8b5824d62bc",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-baseline/tablet-834x1112/07-after-reload.png",
+          "label": "After a reload: the location and the missing-photo sentence are the same",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 106973,
+          "sha256": "fd383e1ffae2d4d0bda91bd15f16cd10c640c197a46ead570fc4f8b5824d62bc",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-11-06T06:25:01.501Z",
+  "result": "PASS"
+}

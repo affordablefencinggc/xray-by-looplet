@@ -1,0 +1,1303 @@
+{
+  "schema": "xray.z09.rest-of-limits/v1",
+  "baseUrl": "http://127.0.0.1:8126/",
+  "mode": "red:batch-bytes-first-layer-only",
+  "startedAt": "2026-11-05T11:08:23.492Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "8323ebc5184d881e698f32fd28787749622a5db7",
+    "subject": "docs(register): wave 63: B-13 updated (IndexedDB filled by a proof worker, 68 of 68 per size, eight breaks caught, two defects reported not fixed), stays partial # checkpoint: wave63-r1",
+    "changes": "M src/studio/engine.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "plan-batch-21-files",
+      "file": "runs-red-rest/batch-bytes-first-layer-only/desktop-1280x800/03-plan-21-drawings-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 72442,
+      "sha256": "368f05c9d4458106ec2e34f7d3bff53e7d11018416fd88f5974ab792f05d12ec"
+    },
+    {
+      "kind": "plan-batch-over-250mb",
+      "file": "runs-red-rest/batch-bytes-first-layer-only/desktop-1280x800/04-plan-three-84mib-drawings-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 71616,
+      "sha256": "a5a187c24b70e853035f38a63bc6a8d9dafff5c1ab84ec6b35a5d419b31b7bfb"
+    },
+    {
+      "kind": "plan-batch-21-files",
+      "file": "runs-red-rest/batch-bytes-first-layer-only/tablet-834x1112/03-plan-21-drawings-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 71195,
+      "sha256": "18f2ed3e7729c862eab0058659692448284216220c36896f6a0556481cd3094a"
+    },
+    {
+      "kind": "plan-batch-over-250mb",
+      "file": "runs-red-rest/batch-bytes-first-layer-only/tablet-834x1112/04-plan-three-84mib-drawings-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 70340,
+      "sha256": "2ec96778c1ce42203a7728cfa7668b6938fd117e7b903ad6f5895aefb011d886"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [
+    {
+      "run": "desktop-1280x800",
+      "id": "long-task-observer-sees-a-130ms-block",
+      "pass": true,
+      "detail": {
+        "maxMs": 130,
+        "count": 1
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "control-idle-storage-quiescent",
+      "pass": true,
+      "detail": {
+        "idle": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "ignoreLs": []
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-batch-21-files-refused",
+      "pass": true,
+      "detail": {
+        "text": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Selected batch: Choose no more than 20 drawings in one import.",
+        "settled": true,
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-batch-21-files-words",
+      "pass": true,
+      "detail": {
+        "says": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Selected batch: Choose no more than 20 drawings in one import.",
+        "expected": [
+          "No plans were imported. 1 selected file needs attention:",
+          "Selected batch: Choose no more than 20 drawings in one import."
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-batch-21-files-no-raw-text",
+      "pass": true,
+      "detail": {
+        "says": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Selected batch: Choose no more than 20 drawings in one import."
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-batch-21-files-storage-unchanged",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-batch-21-files-storage-unchanged-late",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-batch-21-files-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          3,
+          3
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-batch-21-files-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 142,
+        "tabError": null,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "control-idle-storage-quiescent",
+      "pass": true,
+      "detail": {
+        "idle": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "ignoreLs": []
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-batch-over-250mb-refused",
+      "pass": true,
+      "detail": {
+        "text": "Plan source needs attention The selected drawings exceed the 250 MB batch limit. No drawings were saved.",
+        "settled": true,
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-batch-over-250mb-words",
+      "pass": false,
+      "detail": {
+        "says": "Plan source needs attention The selected drawings exceed the 250 MB batch limit. No drawings were saved.",
+        "expected": [
+          "No plans were imported. 1 selected file needs attention:",
+          "Selected batch: The selected drawings exceed the 250 MB batch limit."
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-batch-over-250mb-no-raw-text",
+      "pass": true,
+      "detail": {
+        "says": "Plan source needs attention The selected drawings exceed the 250 MB batch limit. No drawings were saved."
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-batch-over-250mb-storage-unchanged",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-batch-over-250mb-storage-unchanged-late",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-batch-over-250mb-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          3,
+          3
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-batch-over-250mb-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 160,
+        "tabError": null,
+        "longestTaskMs": 436
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "long-task-observer-sees-a-130ms-block",
+      "pass": true,
+      "detail": {
+        "maxMs": 130,
+        "count": 1
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "control-idle-storage-quiescent",
+      "pass": true,
+      "detail": {
+        "idle": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "ignoreLs": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-batch-21-files-refused",
+      "pass": true,
+      "detail": {
+        "text": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Selected batch: Choose no more than 20 drawings in one import.",
+        "settled": true,
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-batch-21-files-words",
+      "pass": true,
+      "detail": {
+        "says": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Selected batch: Choose no more than 20 drawings in one import.",
+        "expected": [
+          "No plans were imported. 1 selected file needs attention:",
+          "Selected batch: Choose no more than 20 drawings in one import."
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-batch-21-files-no-raw-text",
+      "pass": true,
+      "detail": {
+        "says": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Selected batch: Choose no more than 20 drawings in one import."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-batch-21-files-storage-unchanged",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-batch-21-files-storage-unchanged-late",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-batch-21-files-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          3,
+          3
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-batch-21-files-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 188,
+        "tabError": null,
+        "longestTaskMs": 0
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "control-idle-storage-quiescent",
+      "pass": true,
+      "detail": {
+        "idle": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "ignoreLs": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-batch-over-250mb-refused",
+      "pass": true,
+      "detail": {
+        "text": "Plan source needs attention The selected drawings exceed the 250 MB batch limit. No drawings were saved.",
+        "settled": true,
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-batch-over-250mb-words",
+      "pass": false,
+      "detail": {
+        "says": "Plan source needs attention The selected drawings exceed the 250 MB batch limit. No drawings were saved.",
+        "expected": [
+          "No plans were imported. 1 selected file needs attention:",
+          "Selected batch: The selected drawings exceed the 250 MB batch limit."
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-batch-over-250mb-no-raw-text",
+      "pass": true,
+      "detail": {
+        "says": "Plan source needs attention The selected drawings exceed the 250 MB batch limit. No drawings were saved."
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-batch-over-250mb-storage-unchanged",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-batch-over-250mb-storage-unchanged-late",
+      "pass": true,
+      "detail": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-batch-over-250mb-project-unchanged",
+      "pass": true,
+      "detail": {
+        "revision": [
+          3,
+          3
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "photos": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-batch-over-250mb-responsive",
+      "pass": true,
+      "detail": {
+        "tabClickMs": 105,
+        "tabError": null,
+        "longestTaskMs": 442
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "no-browser-errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "result": "FAIL",
+  "build": "development (vite dev)",
+  "suites": [
+    "batch"
+  ],
+  "cases": [
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-batch-21-files",
+      "files": [
+        {
+          "name": "Z09-batch-small-01.svg",
+          "bytes": 209,
+          "sha256": "701a0fb77cd11f0c675ea346c5c4acc08741bf73da94d1ad0793b8be38bb9b3a"
+        },
+        {
+          "name": "Z09-batch-small-02.svg",
+          "bytes": 209,
+          "sha256": "37cd1bafd5b042e84ef5f5b00cec09f044701921145bbb03d4e404ab0aaa387c"
+        },
+        {
+          "name": "Z09-batch-small-03.svg",
+          "bytes": 209,
+          "sha256": "7eb2b62921633d576e6aa9e93b0cf83edc860073bb73abcd5ac7613d072d8a82"
+        },
+        {
+          "name": "Z09-batch-small-04.svg",
+          "bytes": 209,
+          "sha256": "f2b2ae2ff7eeae32b6822f18fa25bcc76aa79367dba47d2cbd83fb74acce7659"
+        },
+        {
+          "name": "Z09-batch-small-05.svg",
+          "bytes": 209,
+          "sha256": "5c6bc389de7d8ed716099740b909083d30abfec0ee2199c9f166d7a8407a701a"
+        },
+        {
+          "name": "Z09-batch-small-06.svg",
+          "bytes": 209,
+          "sha256": "b0a1be2d498b959885d075afc9a7f1881a4cfe00ce46107eceefe34ac48815be"
+        },
+        {
+          "name": "Z09-batch-small-07.svg",
+          "bytes": 209,
+          "sha256": "8fb92304bc8458eefc781175db425886140fdb0acd52f56596d45fcd5626dc13"
+        },
+        {
+          "name": "Z09-batch-small-08.svg",
+          "bytes": 209,
+          "sha256": "78a5af3cac15dc5dd86bca62be049d2477483708210a11ce7a3d5e4f9b31a9ab"
+        },
+        {
+          "name": "Z09-batch-small-09.svg",
+          "bytes": 209,
+          "sha256": "bfb610766db052484a72f66b9bd0ee78346e6c48793b7bb2af6902453076d23f"
+        },
+        {
+          "name": "Z09-batch-small-10.svg",
+          "bytes": 210,
+          "sha256": "b2c1558e95d8339b8f5c6926ef1a731551543ab932da36e38ef94ed9644a1eb9"
+        },
+        {
+          "name": "Z09-batch-small-11.svg",
+          "bytes": 210,
+          "sha256": "ef94b2ae50607a46cef1c5998de811a1aeee8ef8c2e84cd225e9cbb451061b2d"
+        },
+        {
+          "name": "Z09-batch-small-12.svg",
+          "bytes": 210,
+          "sha256": "3bb6027ed9d885cb5351530b610f2d4790db99b06f45ee09c6182b893638b612"
+        },
+        {
+          "name": "Z09-batch-small-13.svg",
+          "bytes": 210,
+          "sha256": "3845da8e5e9cdd2a85b048eecbb103bd35eb83ed869889ad86544205b74fe695"
+        },
+        {
+          "name": "Z09-batch-small-14.svg",
+          "bytes": 210,
+          "sha256": "df4ecd9654a36b0123a8d14cfb54ecc4b4a3432161956a86aa5dbfaf74d281f5"
+        },
+        {
+          "name": "Z09-batch-small-15.svg",
+          "bytes": 210,
+          "sha256": "85b211e4da0baec29248c7dbcbc73a7f717ddfa0f99d3f40f877ddb14c38acda"
+        },
+        {
+          "name": "Z09-batch-small-16.svg",
+          "bytes": 210,
+          "sha256": "96fc31a0189408c72fb5fc803224d30e55345f3b197e2f178aeeaa2ffdfe496d"
+        },
+        {
+          "name": "Z09-batch-small-17.svg",
+          "bytes": 210,
+          "sha256": "08cd8a92b517e0f8aa7bffb17fd84533ca507b979d377abe64fe95c56a1a423f"
+        },
+        {
+          "name": "Z09-batch-small-18.svg",
+          "bytes": 210,
+          "sha256": "072fe66141294e2ee4c77ae00f1f10d4b2b99ea8f3bbe805c0149be5cd4a5498"
+        },
+        {
+          "name": "Z09-batch-small-19.svg",
+          "bytes": 210,
+          "sha256": "f89a9d47c76261c11c5044fefcb99b110864fb425d8da34fd9e4c0236c403ede"
+        },
+        {
+          "name": "Z09-batch-small-20.svg",
+          "bytes": 210,
+          "sha256": "47497a775948a1400a71c45b9e35c579656c282640ab406aab018df0513e6fb7"
+        },
+        {
+          "name": "Z09-batch-small-21.svg",
+          "bytes": 210,
+          "sha256": "75740b8417185af163f3cd04a46488825b39fc890509a6b0bd1fad3be610dd81"
+        }
+      ],
+      "settled": true,
+      "ms": 163,
+      "text": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Selected batch: Choose no more than 20 drawings in one import.",
+      "longTasks": {
+        "maxMs": 0,
+        "count": 0
+      },
+      "tabMs": 142,
+      "tabError": null,
+      "storage": {
+        "before": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterRefusal": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 2,
+          "ls": 13,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffRefusal": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "diffLate": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        },
+        "after": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        }
+      }
+    },
+    {
+      "run": "desktop-1280x800",
+      "id": "plan-batch-over-250mb",
+      "files": [
+        {
+          "name": "Z09-batch-84MiB-1.svg",
+          "bytes": 88080384,
+          "sha256": "fc35653bb5122419387586746772acfc844982a6b04792e80cca0b5bc5f4f17e"
+        },
+        {
+          "name": "Z09-batch-84MiB-2.svg",
+          "bytes": 88080384,
+          "sha256": "fc35653bb5122419387586746772acfc844982a6b04792e80cca0b5bc5f4f17e"
+        },
+        {
+          "name": "Z09-batch-84MiB-3.svg",
+          "bytes": 88080384,
+          "sha256": "fc35653bb5122419387586746772acfc844982a6b04792e80cca0b5bc5f4f17e"
+        }
+      ],
+      "settled": true,
+      "ms": 1719,
+      "text": "Plan source needs attention The selected drawings exceed the 250 MB batch limit. No drawings were saved.",
+      "longTasks": {
+        "maxMs": 436,
+        "count": 3
+      },
+      "tabMs": 160,
+      "tabError": null,
+      "storage": {
+        "before": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterRefusal": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 2,
+          "ls": 13,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffRefusal": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "diffLate": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        },
+        "after": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-batch-21-files",
+      "files": [
+        {
+          "name": "Z09-batch-small-01.svg",
+          "bytes": 209,
+          "sha256": "701a0fb77cd11f0c675ea346c5c4acc08741bf73da94d1ad0793b8be38bb9b3a"
+        },
+        {
+          "name": "Z09-batch-small-02.svg",
+          "bytes": 209,
+          "sha256": "37cd1bafd5b042e84ef5f5b00cec09f044701921145bbb03d4e404ab0aaa387c"
+        },
+        {
+          "name": "Z09-batch-small-03.svg",
+          "bytes": 209,
+          "sha256": "7eb2b62921633d576e6aa9e93b0cf83edc860073bb73abcd5ac7613d072d8a82"
+        },
+        {
+          "name": "Z09-batch-small-04.svg",
+          "bytes": 209,
+          "sha256": "f2b2ae2ff7eeae32b6822f18fa25bcc76aa79367dba47d2cbd83fb74acce7659"
+        },
+        {
+          "name": "Z09-batch-small-05.svg",
+          "bytes": 209,
+          "sha256": "5c6bc389de7d8ed716099740b909083d30abfec0ee2199c9f166d7a8407a701a"
+        },
+        {
+          "name": "Z09-batch-small-06.svg",
+          "bytes": 209,
+          "sha256": "b0a1be2d498b959885d075afc9a7f1881a4cfe00ce46107eceefe34ac48815be"
+        },
+        {
+          "name": "Z09-batch-small-07.svg",
+          "bytes": 209,
+          "sha256": "8fb92304bc8458eefc781175db425886140fdb0acd52f56596d45fcd5626dc13"
+        },
+        {
+          "name": "Z09-batch-small-08.svg",
+          "bytes": 209,
+          "sha256": "78a5af3cac15dc5dd86bca62be049d2477483708210a11ce7a3d5e4f9b31a9ab"
+        },
+        {
+          "name": "Z09-batch-small-09.svg",
+          "bytes": 209,
+          "sha256": "bfb610766db052484a72f66b9bd0ee78346e6c48793b7bb2af6902453076d23f"
+        },
+        {
+          "name": "Z09-batch-small-10.svg",
+          "bytes": 210,
+          "sha256": "b2c1558e95d8339b8f5c6926ef1a731551543ab932da36e38ef94ed9644a1eb9"
+        },
+        {
+          "name": "Z09-batch-small-11.svg",
+          "bytes": 210,
+          "sha256": "ef94b2ae50607a46cef1c5998de811a1aeee8ef8c2e84cd225e9cbb451061b2d"
+        },
+        {
+          "name": "Z09-batch-small-12.svg",
+          "bytes": 210,
+          "sha256": "3bb6027ed9d885cb5351530b610f2d4790db99b06f45ee09c6182b893638b612"
+        },
+        {
+          "name": "Z09-batch-small-13.svg",
+          "bytes": 210,
+          "sha256": "3845da8e5e9cdd2a85b048eecbb103bd35eb83ed869889ad86544205b74fe695"
+        },
+        {
+          "name": "Z09-batch-small-14.svg",
+          "bytes": 210,
+          "sha256": "df4ecd9654a36b0123a8d14cfb54ecc4b4a3432161956a86aa5dbfaf74d281f5"
+        },
+        {
+          "name": "Z09-batch-small-15.svg",
+          "bytes": 210,
+          "sha256": "85b211e4da0baec29248c7dbcbc73a7f717ddfa0f99d3f40f877ddb14c38acda"
+        },
+        {
+          "name": "Z09-batch-small-16.svg",
+          "bytes": 210,
+          "sha256": "96fc31a0189408c72fb5fc803224d30e55345f3b197e2f178aeeaa2ffdfe496d"
+        },
+        {
+          "name": "Z09-batch-small-17.svg",
+          "bytes": 210,
+          "sha256": "08cd8a92b517e0f8aa7bffb17fd84533ca507b979d377abe64fe95c56a1a423f"
+        },
+        {
+          "name": "Z09-batch-small-18.svg",
+          "bytes": 210,
+          "sha256": "072fe66141294e2ee4c77ae00f1f10d4b2b99ea8f3bbe805c0149be5cd4a5498"
+        },
+        {
+          "name": "Z09-batch-small-19.svg",
+          "bytes": 210,
+          "sha256": "f89a9d47c76261c11c5044fefcb99b110864fb425d8da34fd9e4c0236c403ede"
+        },
+        {
+          "name": "Z09-batch-small-20.svg",
+          "bytes": 210,
+          "sha256": "47497a775948a1400a71c45b9e35c579656c282640ab406aab018df0513e6fb7"
+        },
+        {
+          "name": "Z09-batch-small-21.svg",
+          "bytes": 210,
+          "sha256": "75740b8417185af163f3cd04a46488825b39fc890509a6b0bd1fad3be610dd81"
+        }
+      ],
+      "settled": true,
+      "ms": 146,
+      "text": "Plan source needs attention No plans were imported. 1 selected file needs attention: ? Selected batch: Choose no more than 20 drawings in one import.",
+      "longTasks": {
+        "maxMs": 0,
+        "count": 0
+      },
+      "tabMs": 188,
+      "tabError": null,
+      "storage": {
+        "before": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterRefusal": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 2,
+          "ls": 13,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffRefusal": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "diffLate": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        },
+        "after": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        }
+      }
+    },
+    {
+      "run": "tablet-834x1112",
+      "id": "plan-batch-over-250mb",
+      "files": [
+        {
+          "name": "Z09-batch-84MiB-1.svg",
+          "bytes": 88080384,
+          "sha256": "fc35653bb5122419387586746772acfc844982a6b04792e80cca0b5bc5f4f17e"
+        },
+        {
+          "name": "Z09-batch-84MiB-2.svg",
+          "bytes": 88080384,
+          "sha256": "fc35653bb5122419387586746772acfc844982a6b04792e80cca0b5bc5f4f17e"
+        },
+        {
+          "name": "Z09-batch-84MiB-3.svg",
+          "bytes": 88080384,
+          "sha256": "fc35653bb5122419387586746772acfc844982a6b04792e80cca0b5bc5f4f17e"
+        }
+      ],
+      "settled": true,
+      "ms": 942,
+      "text": "Plan source needs attention The selected drawings exceed the 250 MB batch limit. No drawings were saved.",
+      "longTasks": {
+        "maxMs": 442,
+        "count": 3
+      },
+      "tabMs": 105,
+      "tabError": null,
+      "storage": {
+        "before": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterRefusal": {
+          "idb": 2,
+          "ls": 12,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "afterLate": {
+          "idb": 2,
+          "ls": 13,
+          "databases": [
+            "xray-chat-history-v1@1",
+            "xray-governed-work-v1@1",
+            "xray-photo-content-v2@1",
+            "xray-plan-content-v1@2",
+            "xray-project-materials-v1@1",
+            "xray-workspace-restore-v1@1"
+          ]
+        },
+        "diffRefusal": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "diffLate": {
+          "added": [],
+          "removed": [],
+          "changed": [],
+          "same": true
+        },
+        "unreadable": []
+      },
+      "project": {
+        "before": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        },
+        "after": {
+          "revision": 3,
+          "documents": 1,
+          "photos": 1
+        }
+      }
+    }
+  ],
+  "observations": [],
+  "defects": [],
+  "files": {
+    "storedSvg": [
+      {
+        "name": "Z09-already-stored.svg",
+        "bytes": 224,
+        "sha256": "1eb062b6524fd6f30bc50fac5433d56a1383afc891db7c8adf8d1ec7bb5529f9"
+      }
+    ],
+    "storedPng": [
+      {
+        "name": "Z09-already-stored.png",
+        "bytes": 694,
+        "sha256": "f51722aba7c817b9437da0f14d72033da424243d0fdc6d38a7443ff326ada132"
+      }
+    ],
+    "batch21": [
+      {
+        "name": "Z09-batch-small-01.svg",
+        "bytes": 209,
+        "sha256": "701a0fb77cd11f0c675ea346c5c4acc08741bf73da94d1ad0793b8be38bb9b3a"
+      },
+      {
+        "name": "Z09-batch-small-02.svg",
+        "bytes": 209,
+        "sha256": "37cd1bafd5b042e84ef5f5b00cec09f044701921145bbb03d4e404ab0aaa387c"
+      },
+      {
+        "name": "Z09-batch-small-03.svg",
+        "bytes": 209,
+        "sha256": "7eb2b62921633d576e6aa9e93b0cf83edc860073bb73abcd5ac7613d072d8a82"
+      },
+      {
+        "name": "Z09-batch-small-04.svg",
+        "bytes": 209,
+        "sha256": "f2b2ae2ff7eeae32b6822f18fa25bcc76aa79367dba47d2cbd83fb74acce7659"
+      },
+      {
+        "name": "Z09-batch-small-05.svg",
+        "bytes": 209,
+        "sha256": "5c6bc389de7d8ed716099740b909083d30abfec0ee2199c9f166d7a8407a701a"
+      },
+      {
+        "name": "Z09-batch-small-06.svg",
+        "bytes": 209,
+        "sha256": "b0a1be2d498b959885d075afc9a7f1881a4cfe00ce46107eceefe34ac48815be"
+      },
+      {
+        "name": "Z09-batch-small-07.svg",
+        "bytes": 209,
+        "sha256": "8fb92304bc8458eefc781175db425886140fdb0acd52f56596d45fcd5626dc13"
+      },
+      {
+        "name": "Z09-batch-small-08.svg",
+        "bytes": 209,
+        "sha256": "78a5af3cac15dc5dd86bca62be049d2477483708210a11ce7a3d5e4f9b31a9ab"
+      },
+      {
+        "name": "Z09-batch-small-09.svg",
+        "bytes": 209,
+        "sha256": "bfb610766db052484a72f66b9bd0ee78346e6c48793b7bb2af6902453076d23f"
+      },
+      {
+        "name": "Z09-batch-small-10.svg",
+        "bytes": 210,
+        "sha256": "b2c1558e95d8339b8f5c6926ef1a731551543ab932da36e38ef94ed9644a1eb9"
+      },
+      {
+        "name": "Z09-batch-small-11.svg",
+        "bytes": 210,
+        "sha256": "ef94b2ae50607a46cef1c5998de811a1aeee8ef8c2e84cd225e9cbb451061b2d"
+      },
+      {
+        "name": "Z09-batch-small-12.svg",
+        "bytes": 210,
+        "sha256": "3bb6027ed9d885cb5351530b610f2d4790db99b06f45ee09c6182b893638b612"
+      },
+      {
+        "name": "Z09-batch-small-13.svg",
+        "bytes": 210,
+        "sha256": "3845da8e5e9cdd2a85b048eecbb103bd35eb83ed869889ad86544205b74fe695"
+      },
+      {
+        "name": "Z09-batch-small-14.svg",
+        "bytes": 210,
+        "sha256": "df4ecd9654a36b0123a8d14cfb54ecc4b4a3432161956a86aa5dbfaf74d281f5"
+      },
+      {
+        "name": "Z09-batch-small-15.svg",
+        "bytes": 210,
+        "sha256": "85b211e4da0baec29248c7dbcbc73a7f717ddfa0f99d3f40f877ddb14c38acda"
+      },
+      {
+        "name": "Z09-batch-small-16.svg",
+        "bytes": 210,
+        "sha256": "96fc31a0189408c72fb5fc803224d30e55345f3b197e2f178aeeaa2ffdfe496d"
+      },
+      {
+        "name": "Z09-batch-small-17.svg",
+        "bytes": 210,
+        "sha256": "08cd8a92b517e0f8aa7bffb17fd84533ca507b979d377abe64fe95c56a1a423f"
+      },
+      {
+        "name": "Z09-batch-small-18.svg",
+        "bytes": 210,
+        "sha256": "072fe66141294e2ee4c77ae00f1f10d4b2b99ea8f3bbe805c0149be5cd4a5498"
+      },
+      {
+        "name": "Z09-batch-small-19.svg",
+        "bytes": 210,
+        "sha256": "f89a9d47c76261c11c5044fefcb99b110864fb425d8da34fd9e4c0236c403ede"
+      },
+      {
+        "name": "Z09-batch-small-20.svg",
+        "bytes": 210,
+        "sha256": "47497a775948a1400a71c45b9e35c579656c282640ab406aab018df0513e6fb7"
+      },
+      {
+        "name": "Z09-batch-small-21.svg",
+        "bytes": 210,
+        "sha256": "75740b8417185af163f3cd04a46488825b39fc890509a6b0bd1fad3be610dd81"
+      }
+    ],
+    "batchBig": [
+      {
+        "name": "Z09-batch-84MiB-1.svg",
+        "bytes": 88080384,
+        "sha256": "fc35653bb5122419387586746772acfc844982a6b04792e80cca0b5bc5f4f17e"
+      },
+      {
+        "name": "Z09-batch-84MiB-2.svg",
+        "bytes": 88080384,
+        "sha256": "fc35653bb5122419387586746772acfc844982a6b04792e80cca0b5bc5f4f17e"
+      },
+      {
+        "name": "Z09-batch-84MiB-3.svg",
+        "bytes": 88080384,
+        "sha256": "fc35653bb5122419387586746772acfc844982a6b04792e80cca0b5bc5f4f17e"
+      }
+    ]
+  },
+  "harness": {
+    "sha256": "6f8050dfd6f80dc40de59539b0dc0ca5db7ef38e188787bc15e96469055aa2df",
+    "files": "1473ecf05e6e749b471ba5b1ab3fed650c03ad3a002cae180a5be157a0c5e888"
+  },
+  "break": {
+    "name": "batch-bytes-first-layer-only",
+    "suites": [
+      "batch"
+    ],
+    "edits": [
+      {
+        "file": "src/studio/engine.ts",
+        "from": "if (!Number.isSafeInteger(selectedBytes) || selectedBytes > MAX_PLAN_BATCH_BYTES) {",
+        "to": "if (false as boolean) {"
+      }
+    ],
+    "expectFail": [
+      "plan-batch-over-250mb-words"
+    ]
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "summary": {
+    "checks": 36,
+    "passed": 34,
+    "failed": [
+      "plan-batch-over-250mb-words"
+    ],
+    "failedPerRun": {
+      "desktop-1280x800": [
+        "plan-batch-over-250mb-words"
+      ],
+      "tablet-834x1112": [
+        "plan-batch-over-250mb-words"
+      ]
+    }
+  },
+  "redVerdict": {
+    "break": "batch-bytes-first-layer-only",
+    "expected": [
+      "plan-batch-over-250mb-words"
+    ],
+    "failed": [
+      "plan-batch-over-250mb-words"
+    ],
+    "failedNotJudged": [],
+    "exact": true,
+    "restore": {
+      "files": [
+        {
+          "file": "src/studio/engine.ts",
+          "blobBefore": "1933ed65c8b3d8f235a68b56c91593d911328a4b",
+          "blobAfter": "1933ed65c8b3d8f235a68b56c91593d911328a4b",
+          "identical": true
+        }
+      ],
+      "srcChanges": "",
+      "srcClean": true,
+      "identical": true
+    },
+    "restored": true
+  },
+  "failure": "red run (batch-bytes-first-layer-only): failing checks = plan-batch-over-250mb-words @ z09-rest.mjs:696:43",
+  "finishedAt": "2026-11-05T11:09:28.191Z"
+}

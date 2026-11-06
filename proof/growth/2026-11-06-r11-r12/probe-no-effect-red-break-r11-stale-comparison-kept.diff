@@ -1,0 +1,13 @@
+diff --git a/src/studio/ModelReviewControls.tsx b/src/studio/ModelReviewControls.tsx
+index 7c2f8c195..b35ed96ae 100644
+--- a/src/studio/ModelReviewControls.tsx
++++ b/src/studio/ModelReviewControls.tsx
+@@ -91,7 +91,7 @@ export function ModelReviewControls({ projectId, identity, objectIds, modelObjec
+   }, [projectId, identity?.sceneId]);
+   useEffect(() => {
+     setRevisionDiff(null);
+-  }, [identity?.sceneSha256]);
++  }, []);
+   useEffect(() => {
+     if (!identity) { setPresentation(null); setPresentationError(null); return; }
+     try { setPresentation(readModelPresentation(deviceStorage(), identity)); setPresentationError(null); }

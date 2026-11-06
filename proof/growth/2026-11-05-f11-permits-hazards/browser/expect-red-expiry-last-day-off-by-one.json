@@ -1,0 +1,1164 @@
+{
+  "schema": "xray.f11.permits-hazards/v1",
+  "mode": "expect-red:expiry-last-day-off-by-one",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "startedAt": "2026-11-06T00:37:55.691Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "e468325170af5a14c9b499b04d26529cf9429821",
+    "branch": "feature/proof-f11-1105",
+    "changes": "",
+    "changesAfterRun": ""
+  },
+  "harness": {
+    "file": "browser/f11-permits-hazards.mjs",
+    "sha256": "bb94ffc235a35e6afd5cdc42957d78e0832aa2a18b02c7fe12d850ecc6b86c09"
+  },
+  "fixture": {
+    "asOf": "2026-10-25",
+    "evidenceNote": "synthetic corrective action note, typed fingerprint",
+    "evidenceSha256": "f68cd719db99e7b0315dfdc31859edde26fe64b60a659f5cebf20ceda72b0d5a",
+    "fieldLimit": 2000,
+    "note": "all names, dates and permits are synthetic; the 200-permit case is seeded into the saved draft (said in the README), everything else is typed"
+  },
+  "input": "Playwright locator clicks (trusted pointer events), typing, native select choice, the app's own Backups dialog; installed Chrome, headless, a fresh on-disk profile per run.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "empty-worksheet-refused",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "summary-counts-permits-and-hazards",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "expired-permit-named-with-days",
+          "tags": [
+            "expiry-named",
+            "new-line"
+          ],
+          "pass": true
+        },
+        {
+          "id": "expired-permit-no-work-needs-it-named",
+          "tags": [
+            "expiry-named",
+            "new-line"
+          ],
+          "pass": true
+        },
+        {
+          "id": "permit-valid-through-as-of-date-not-expired",
+          "tags": [
+            "valid-not-named",
+            "last-day"
+          ],
+          "pass": false,
+          "message": "P2 is valid to the as-of date itself\n\n1 !== 0\n"
+        },
+        {
+          "id": "work-after-expiry-reported-work-before-not",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "open-high-hazard-named-once",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "open-hazard-with-no-date-named",
+          "tags": [
+            "open-named",
+            "new-line"
+          ],
+          "pass": true
+        },
+        {
+          "id": "open-hazard-with-future-date-named",
+          "tags": [
+            "open-named",
+            "new-line"
+          ],
+          "pass": true
+        },
+        {
+          "id": "overdue-hazard-named-once",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "closed-hazard-not-listed-as-open",
+          "tags": [
+            "closed-not-open"
+          ],
+          "pass": true
+        },
+        {
+          "id": "never-reads-as-no-issues",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "full-list-at-25-october",
+          "tags": [
+            "list",
+            "last-day"
+          ],
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'Work W2 needs a hot work permit, but none of that type covers its date.',\n    'Observation O1 is high severity and still open.',\n    'Observation O4 (low severity) had its corrective action due on 2026-10-20 and is still open, 5 days overdue.',\n    'Permit P1 (hot work) was valid to 2026-10-22 and has expired, 3 days before the as-of date.',\n+   'Permit P2 (height) was valid to 2026-10-25 and has expired, 0 days before the as-of date.',\n    'Permit P4 (scaffold) was valid to 2026-09-30 and has expired, 25 days before the as-of date.',\n    'Observation O2 (medium severity) was raised on 2026-10-19 and is still open, with no corrective action date.',\n    'Observation O3 (low severity) was raised on 2026-10-20 and is still open, with its corrective action due on 2026-11-30.'\n  ]\n"
+        },
+        {
+          "id": "no-filter-sort-or-hide-control",
+          "tags": [],
+          "pass": true,
+          "buttons": 14
+        },
+        {
+          "id": "expired-permit-and-open-hazard-in-view",
+          "tags": [
+            "expiry-named",
+            "open-named",
+            "new-line"
+          ],
+          "pass": true,
+          "views": [
+            {
+              "text": "Permit P1 (hot work) was valid to 2026-10-22 and has expired, 3 days before the as-of date.",
+              "found": true,
+              "inside": true,
+              "uncovered": true,
+              "top": 415,
+              "bottom": 449,
+              "innerHeight": 800
+            },
+            {
+              "text": "Observation O2 (medium severity) was raised on 2026-10-19 and is still open, with no corrective action date.",
+              "found": true,
+              "inside": true,
+              "uncovered": true,
+              "top": 519,
+              "bottom": 554,
+              "innerHeight": 800
+            }
+          ]
+        },
+        {
+          "id": "closed-without-evidence-refused",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "closed-with-evidence-leaves-the-list",
+          "tags": [
+            "closed-not-open",
+            "list",
+            "last-day"
+          ],
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'Work W2 needs a hot work permit, but none of that type covers its date.',\n    'Observation O1 is high severity and still open.',\n    'Observation O4 (low severity) had its corrective action due on 2026-10-20 and is still open, 5 days overdue.',\n    'Permit P1 (hot work) was valid to 2026-10-22 and has expired, 3 days before the as-of date.',\n+   'Permit P2 (height) was valid to 2026-10-25 and has expired, 0 days before the as-of date.',\n    'Permit P4 (scaffold) was valid to 2026-09-30 and has expired, 25 days before the as-of date.',\n    'Observation O2 (medium severity) was raised on 2026-10-19 and is still open, with no corrective action date.',\n    'Observation O3 (low severity) was raised on 2026-10-20 and is still open, with its corrective action due on 2026-11-30.'\n  ]\n"
+        },
+        {
+          "id": "as-of-on-a-permits-last-day-it-is-not-expired",
+          "tags": [
+            "last-day",
+            "list"
+          ],
+          "pass": false,
+          "message": "P1 is valid through 2026-10-22\n\n1 !== 0\n"
+        },
+        {
+          "id": "as-of-forward-names-the-newly-expired",
+          "tags": [
+            "expiry-named",
+            "valid-not-named",
+            "new-line"
+          ],
+          "pass": true
+        },
+        {
+          "id": "as-of-forward-hazard-once-and-open-one-still-named",
+          "tags": [
+            "open-named",
+            "new-line"
+          ],
+          "pass": true
+        },
+        {
+          "id": "full-list-at-5-december",
+          "tags": [
+            "list"
+          ],
+          "pass": true
+        },
+        {
+          "id": "as-of-wrong-format-refused",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "as-of-back-restores-the-same-list",
+          "tags": [
+            "list",
+            "last-day"
+          ],
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'Work W2 needs a hot work permit, but none of that type covers its date.',\n    'Observation O1 is high severity and still open.',\n    'Observation O4 (low severity) had its corrective action due on 2026-10-20 and is still open, 5 days overdue.',\n    'Permit P1 (hot work) was valid to 2026-10-22 and has expired, 3 days before the as-of date.',\n+   'Permit P2 (height) was valid to 2026-10-25 and has expired, 0 days before the as-of date.',\n    'Permit P4 (scaffold) was valid to 2026-09-30 and has expired, 25 days before the as-of date.',\n    'Observation O2 (medium severity) was raised on 2026-10-19 and is still open, with no corrective action date.',\n    'Observation O3 (low severity) was raised on 2026-10-20 and is still open, with its corrective action due on 2026-11-30.'\n  ]\n"
+        },
+        {
+          "id": "unrelated-edit-keeps-the-marks",
+          "tags": [
+            "list",
+            "last-day"
+          ],
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'Work W2 needs a hot work permit, but none of that type covers its date.',\n    'Observation O1 is high severity and still open.',\n    'Observation O4 (low severity) had its corrective action due on 2026-10-20 and is still open, 5 days overdue.',\n    'Permit P1 (hot work) was valid to 2026-10-22 and has expired, 3 days before the as-of date.',\n+   'Permit P2 (height) was valid to 2026-10-25 and has expired, 0 days before the as-of date.',\n    'Permit P4 (scaffold) was valid to 2026-09-30 and has expired, 25 days before the as-of date.',\n    'Observation O2 (medium severity) was raised on 2026-10-19 and is still open, with no corrective action date.',\n    'Observation O3 (low severity) was raised on 2026-10-20 and is still open, with its corrective action due on 2026-11-30.'\n  ]\n"
+        },
+        {
+          "id": "renewing-a-permit-removes-only-its-own-mark",
+          "tags": [
+            "list",
+            "last-day"
+          ],
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'Observation O1 is high severity and still open.',\n    'Observation O4 (low severity) had its corrective action due on 2026-10-20 and is still open, 5 days overdue.',\n+   'Permit P2 (height) was valid to 2026-10-25 and has expired, 0 days before the as-of date.',\n    'Permit P4 (scaffold) was valid to 2026-09-30 and has expired, 25 days before the as-of date.',\n    'Observation O2 (medium severity) was raised on 2026-10-19 and is still open, with no corrective action date.',\n    'Observation O3 (low severity) was raised on 2026-10-20 and is still open, with its corrective action due on 2026-11-30.'\n  ]\n"
+        },
+        {
+          "id": "renewal-undone-mark-is-back",
+          "tags": [
+            "list",
+            "last-day"
+          ],
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'Work W2 needs a hot work permit, but none of that type covers its date.',\n    'Observation O1 is high severity and still open.',\n    'Observation O4 (low severity) had its corrective action due on 2026-10-20 and is still open, 5 days overdue.',\n    'Permit P1 (hot work) was valid to 2026-10-22 and has expired, 3 days before the as-of date.',\n+   'Permit P2 (height) was valid to 2026-10-25 and has expired, 0 days before the as-of date.',\n    'Permit P4 (scaffold) was valid to 2026-09-30 and has expired, 25 days before the as-of date.',\n    'Observation O2 (medium severity) was raised on 2026-10-19 and is still open, with no corrective action date.',\n    'Observation O3 (low severity) was raised on 2026-10-20 and is still open, with its corrective action due on 2026-11-30.'\n  ]\n"
+        },
+        {
+          "id": "permit-without-expiry-refused",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "permit-expiry-in-another-format-refused",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "permit-expiry-impossible-date-refused",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "permit-expired-years-ago-named",
+          "tags": [
+            "expiry-named",
+            "new-line"
+          ],
+          "pass": true
+        },
+        {
+          "id": "back-to-the-baseline-after-removing-p5",
+          "tags": [
+            "list",
+            "last-day"
+          ],
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'Work W2 needs a hot work permit, but none of that type covers its date.',\n    'Observation O1 is high severity and still open.',\n    'Observation O4 (low severity) had its corrective action due on 2026-10-20 and is still open, 5 days overdue.',\n    'Permit P1 (hot work) was valid to 2026-10-22 and has expired, 3 days before the as-of date.',\n+   'Permit P2 (height) was valid to 2026-10-25 and has expired, 0 days before the as-of date.',\n    'Permit P4 (scaffold) was valid to 2026-09-30 and has expired, 25 days before the as-of date.',\n    'Observation O2 (medium severity) was raised on 2026-10-19 and is still open, with no corrective action date.',\n    'Observation O3 (low severity) was raised on 2026-10-20 and is still open, with its corrective action due on 2026-11-30.'\n  ]\n"
+        },
+        {
+          "id": "stored-draft-holds-the-permits-and-hazards",
+          "tags": [
+            "persist"
+          ],
+          "pass": true,
+          "permitsBeforeReload": 4
+        },
+        {
+          "id": "after-reload-same-list",
+          "tags": [
+            "list",
+            "last-day",
+            "persist"
+          ],
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'Work W2 needs a hot work permit, but none of that type covers its date.',\n    'Observation O1 is high severity and still open.',\n    'Observation O4 (low severity) had its corrective action due on 2026-10-20 and is still open, 5 days overdue.',\n    'Permit P1 (hot work) was valid to 2026-10-22 and has expired, 3 days before the as-of date.',\n+   'Permit P2 (height) was valid to 2026-10-25 and has expired, 0 days before the as-of date.',\n    'Permit P4 (scaffold) was valid to 2026-09-30 and has expired, 25 days before the as-of date.',\n    'Observation O2 (medium severity) was raised on 2026-10-19 and is still open, with no corrective action date.',\n    'Observation O3 (low severity) was raised on 2026-10-20 and is still open, with its corrective action due on 2026-11-30.'\n  ]\n"
+        },
+        {
+          "id": "second-window-opens-read-only-and-changes-nothing",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "backup-saved-and-verified",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "removing-a-record-removes-its-mark",
+          "tags": [
+            "persist"
+          ],
+          "pass": true
+        },
+        {
+          "id": "restore-brings-the-marks-back",
+          "tags": [
+            "list",
+            "last-day",
+            "restore",
+            "persist"
+          ],
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'Work W2 needs a hot work permit, but none of that type covers its date.',\n    'Observation O1 is high severity and still open.',\n    'Observation O4 (low severity) had its corrective action due on 2026-10-20 and is still open, 5 days overdue.',\n    'Permit P1 (hot work) was valid to 2026-10-22 and has expired, 3 days before the as-of date.',\n+   'Permit P2 (height) was valid to 2026-10-25 and has expired, 0 days before the as-of date.',\n    'Permit P4 (scaffold) was valid to 2026-09-30 and has expired, 25 days before the as-of date.',\n    'Observation O2 (medium severity) was raised on 2026-10-19 and is still open, with no corrective action date.',\n    'Observation O3 (low severity) was raised on 2026-10-20 and is still open, with its corrective action due on 2026-11-30.'\n  ]\n"
+        },
+        {
+          "id": "stored-draft-after-restore",
+          "tags": [
+            "restore",
+            "persist"
+          ],
+          "pass": true
+        },
+        {
+          "id": "over-limit-input-refused-not-saved",
+          "tags": [],
+          "pass": true,
+          "alertText": "[ { \"origin\": \"string\", \"code\": \"too_big\", \"maximum\": 2000, \"inclusive\": true, \"path\": [ \"safetyAsOf\" ], \"message\": \"Too big: expected string to have <=2000 characters\" } ] Download unsaved inputs"
+        },
+        {
+          "id": "after-the-defect-and-its-reload-same-list",
+          "tags": [
+            "list",
+            "last-day",
+            "restore",
+            "persist"
+          ],
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'Work W2 needs a hot work permit, but none of that type covers its date.',\n    'Observation O1 is high severity and still open.',\n    'Observation O4 (low severity) had its corrective action due on 2026-10-20 and is still open, 5 days overdue.',\n    'Permit P1 (hot work) was valid to 2026-10-22 and has expired, 3 days before the as-of date.',\n+   'Permit P2 (height) was valid to 2026-10-25 and has expired, 0 days before the as-of date.',\n    'Permit P4 (scaffold) was valid to 2026-09-30 and has expired, 25 days before the as-of date.',\n    'Observation O2 (medium severity) was raised on 2026-10-19 and is still open, with no corrective action date.',\n    'Observation O3 (low severity) was raised on 2026-10-20 and is still open, with its corrective action due on 2026-11-30.'\n  ]\n"
+        },
+        {
+          "id": "two-hundred-permits-all-named",
+          "tags": [
+            "expiry-named",
+            "new-line",
+            "persist"
+          ],
+          "pass": true,
+          "calculateMs": 1224,
+          "lines": 208
+        },
+        {
+          "id": "two-hundred-permits-stored-and-fit-the-page",
+          "tags": [],
+          "pass": true,
+          "docWidth": 1280,
+          "innerWidth": 1280,
+          "sectionRight": 818
+        },
+        {
+          "id": "new-window-reads-the-same-list",
+          "tags": [],
+          "pass": true,
+          "lines": 208
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-expect-red-expiry-last-day-off-by-one/desktop-1280x800/01-empty-refused.png",
+          "label": "Empty: an as-of date and no permit, work or observation is refused in one sentence",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 113111,
+          "sha256": "bf71af8189ef29cb9ff3d45e4f68048a23640b5485e6c2c8c34dab275d1f6061",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-expiry-last-day-off-by-one/desktop-1280x800/02-expired-and-open-in-view.png",
+          "label": "At 2026-10-25: the expired permits, the work they no longer cover and every open observation, named in the safety result",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 165935,
+          "sha256": "6e4a06191790e981f12779863671db1e9c4dd52883de552828ac14c3241fd7e3",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-expiry-last-day-off-by-one/desktop-1280x800/03-closed-without-evidence-refused.png",
+          "label": "O6 given a closing date and name but no evidence: refused in a sentence, nothing is counted closed",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 117677,
+          "sha256": "2cb4e4a8f6f2886be5df4079fd09a504f54b99fb8f43b26e68fb33c6193c6925",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-expiry-last-day-off-by-one/desktop-1280x800/04-as-of-forward.png",
+          "label": "As-of date moved to 2026-12-05: P1, P2 and P4 are named as expired, O3 is now overdue, O2 is still open",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 164624,
+          "sha256": "34c7711f2dc297d1953bdade10a099a58eb2616fc96356cb3eb89bf1c93b897e",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-expiry-last-day-off-by-one/desktop-1280x800/05-permit-without-expiry-refused.png",
+          "label": "A permit with no expiry date cannot sit in the list unnoticed: it is refused and nothing is calculated",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 112374,
+          "sha256": "0b34945c1785830d91bf67c754701f86b99a3fe2c9536e93cc33eefe1c7f6c3e",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-expiry-last-day-off-by-one/desktop-1280x800/06-expired-years-ago.png",
+          "label": "P5 valid to 2019-01-01: named as expired, 2854 days before the as-of date",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 170991,
+          "sha256": "2984062bd3d197e7e5188c45d46b7dac2808d9476437876d7a57db2344376ed8",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-expiry-last-day-off-by-one/desktop-1280x800/07-after-reload.png",
+          "label": "After a reload, nothing retyped: the expired permits and the open observations are named again",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 165709,
+          "sha256": "cb59d47779c79d521ce8a4f6bfa6fea4e89b926c73558fa2a824f68bcbc58fd5",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-expiry-last-day-off-by-one/desktop-1280x800/07b-second-window-read-only.png",
+          "label": "A second window on the same project opens read-only: no worksheet, nothing to hide or change",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 24813,
+          "sha256": "fa069c70cb371aaf745887f9573959cec8d5edc03757ee24e65ddc4385e6ac9b",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-expiry-last-day-off-by-one/desktop-1280x800/08-records-removed-before-restore.png",
+          "label": "Four records removed after the backup: P1, P4, O2 and O3 are no longer listed (the state the restore must undo)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 149543,
+          "sha256": "c2a67bc0165aadb4444626c5736180a2ebfbd08cb1f49b72b1be30d3daf20a2d",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-expiry-last-day-off-by-one/desktop-1280x800/09-after-restore.png",
+          "label": "After restoring the backup: the removed records and their marks are back",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 165709,
+          "sha256": "cb59d47779c79d521ce8a4f6bfa6fea4e89b926c73558fa2a824f68bcbc58fd5",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-expiry-last-day-off-by-one/desktop-1280x800/10-over-limit-refused.png",
+          "label": "Known defect: 2001 characters in a text field give a raw validation alert and lock the worksheet until a reload; the saved draft is not changed",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 139045,
+          "sha256": "055c0ba7f426c0011ceec2030c98570e4b332817441c5fd30ca135cc34df4f04",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-expiry-last-day-off-by-one/desktop-1280x800/11-two-hundred-permits.png",
+          "label": "200 more expired permits: each is named (the list is long, the page does not overflow sideways)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 183326,
+          "sha256": "d66d048fb3d93cf12ec7aa4c8e8f62c066ece9365e0e42876a6d67cd265ada45",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-expect-red-expiry-last-day-off-by-one/desktop-1280x800/12-new-window-same-marks.png",
+          "label": "A new window of the same project, first window closed: the same marks, read from the saved draft",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 183559,
+          "sha256": "d877dd174b25ecdf0b0b28d623aad274a2d2a1519bb1290e98cf13245d120a22",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "failure": null
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "empty-worksheet-refused",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "summary-counts-permits-and-hazards",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "expired-permit-named-with-days",
+          "tags": [
+            "expiry-named",
+            "new-line"
+          ],
+          "pass": true
+        },
+        {
+          "id": "expired-permit-no-work-needs-it-named",
+          "tags": [
+            "expiry-named",
+            "new-line"
+          ],
+          "pass": true
+        },
+        {
+          "id": "permit-valid-through-as-of-date-not-expired",
+          "tags": [
+            "valid-not-named",
+            "last-day"
+          ],
+          "pass": false,
+          "message": "P2 is valid to the as-of date itself\n\n1 !== 0\n"
+        },
+        {
+          "id": "work-after-expiry-reported-work-before-not",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "open-high-hazard-named-once",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "open-hazard-with-no-date-named",
+          "tags": [
+            "open-named",
+            "new-line"
+          ],
+          "pass": true
+        },
+        {
+          "id": "open-hazard-with-future-date-named",
+          "tags": [
+            "open-named",
+            "new-line"
+          ],
+          "pass": true
+        },
+        {
+          "id": "overdue-hazard-named-once",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "closed-hazard-not-listed-as-open",
+          "tags": [
+            "closed-not-open"
+          ],
+          "pass": true
+        },
+        {
+          "id": "never-reads-as-no-issues",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "full-list-at-25-october",
+          "tags": [
+            "list",
+            "last-day"
+          ],
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'Work W2 needs a hot work permit, but none of that type covers its date.',\n    'Observation O1 is high severity and still open.',\n    'Observation O4 (low severity) had its corrective action due on 2026-10-20 and is still open, 5 days overdue.',\n    'Permit P1 (hot work) was valid to 2026-10-22 and has expired, 3 days before the as-of date.',\n+   'Permit P2 (height) was valid to 2026-10-25 and has expired, 0 days before the as-of date.',\n    'Permit P4 (scaffold) was valid to 2026-09-30 and has expired, 25 days before the as-of date.',\n    'Observation O2 (medium severity) was raised on 2026-10-19 and is still open, with no corrective action date.',\n    'Observation O3 (low severity) was raised on 2026-10-20 and is still open, with its corrective action due on 2026-11-30.'\n  ]\n"
+        },
+        {
+          "id": "no-filter-sort-or-hide-control",
+          "tags": [],
+          "pass": true,
+          "buttons": 14
+        },
+        {
+          "id": "expired-permit-and-open-hazard-in-view",
+          "tags": [
+            "expiry-named",
+            "open-named",
+            "new-line"
+          ],
+          "pass": true,
+          "views": [
+            {
+              "text": "Permit P1 (hot work) was valid to 2026-10-22 and has expired, 3 days before the as-of date.",
+              "found": true,
+              "inside": true,
+              "uncovered": true,
+              "top": 605,
+              "bottom": 623,
+              "innerHeight": 1112
+            },
+            {
+              "text": "Observation O2 (medium severity) was raised on 2026-10-19 and is still open, with no corrective action date.",
+              "found": true,
+              "inside": true,
+              "uncovered": true,
+              "top": 658,
+              "bottom": 675,
+              "innerHeight": 1112
+            }
+          ]
+        },
+        {
+          "id": "closed-without-evidence-refused",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "closed-with-evidence-leaves-the-list",
+          "tags": [
+            "closed-not-open",
+            "list",
+            "last-day"
+          ],
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'Work W2 needs a hot work permit, but none of that type covers its date.',\n    'Observation O1 is high severity and still open.',\n    'Observation O4 (low severity) had its corrective action due on 2026-10-20 and is still open, 5 days overdue.',\n    'Permit P1 (hot work) was valid to 2026-10-22 and has expired, 3 days before the as-of date.',\n+   'Permit P2 (height) was valid to 2026-10-25 and has expired, 0 days before the as-of date.',\n    'Permit P4 (scaffold) was valid to 2026-09-30 and has expired, 25 days before the as-of date.',\n    'Observation O2 (medium severity) was raised on 2026-10-19 and is still open, with no corrective action date.',\n    'Observation O3 (low severity) was raised on 2026-10-20 and is still open, with its corrective action due on 2026-11-30.'\n  ]\n"
+        },
+        {
+          "id": "as-of-on-a-permits-last-day-it-is-not-expired",
+          "tags": [
+            "last-day",
+            "list"
+          ],
+          "pass": false,
+          "message": "P1 is valid through 2026-10-22\n\n1 !== 0\n"
+        },
+        {
+          "id": "as-of-forward-names-the-newly-expired",
+          "tags": [
+            "expiry-named",
+            "valid-not-named",
+            "new-line"
+          ],
+          "pass": true
+        },
+        {
+          "id": "as-of-forward-hazard-once-and-open-one-still-named",
+          "tags": [
+            "open-named",
+            "new-line"
+          ],
+          "pass": true
+        },
+        {
+          "id": "full-list-at-5-december",
+          "tags": [
+            "list"
+          ],
+          "pass": true
+        },
+        {
+          "id": "as-of-wrong-format-refused",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "as-of-back-restores-the-same-list",
+          "tags": [
+            "list",
+            "last-day"
+          ],
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'Work W2 needs a hot work permit, but none of that type covers its date.',\n    'Observation O1 is high severity and still open.',\n    'Observation O4 (low severity) had its corrective action due on 2026-10-20 and is still open, 5 days overdue.',\n    'Permit P1 (hot work) was valid to 2026-10-22 and has expired, 3 days before the as-of date.',\n+   'Permit P2 (height) was valid to 2026-10-25 and has expired, 0 days before the as-of date.',\n    'Permit P4 (scaffold) was valid to 2026-09-30 and has expired, 25 days before the as-of date.',\n    'Observation O2 (medium severity) was raised on 2026-10-19 and is still open, with no corrective action date.',\n    'Observation O3 (low severity) was raised on 2026-10-20 and is still open, with its corrective action due on 2026-11-30.'\n  ]\n"
+        },
+        {
+          "id": "unrelated-edit-keeps-the-marks",
+          "tags": [
+            "list",
+            "last-day"
+          ],
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'Work W2 needs a hot work permit, but none of that type covers its date.',\n    'Observation O1 is high severity and still open.',\n    'Observation O4 (low severity) had its corrective action due on 2026-10-20 and is still open, 5 days overdue.',\n    'Permit P1 (hot work) was valid to 2026-10-22 and has expired, 3 days before the as-of date.',\n+   'Permit P2 (height) was valid to 2026-10-25 and has expired, 0 days before the as-of date.',\n    'Permit P4 (scaffold) was valid to 2026-09-30 and has expired, 25 days before the as-of date.',\n    'Observation O2 (medium severity) was raised on 2026-10-19 and is still open, with no corrective action date.',\n    'Observation O3 (low severity) was raised on 2026-10-20 and is still open, with its corrective action due on 2026-11-30.'\n  ]\n"
+        },
+        {
+          "id": "renewing-a-permit-removes-only-its-own-mark",
+          "tags": [
+            "list",
+            "last-day"
+          ],
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'Observation O1 is high severity and still open.',\n    'Observation O4 (low severity) had its corrective action due on 2026-10-20 and is still open, 5 days overdue.',\n+   'Permit P2 (height) was valid to 2026-10-25 and has expired, 0 days before the as-of date.',\n    'Permit P4 (scaffold) was valid to 2026-09-30 and has expired, 25 days before the as-of date.',\n    'Observation O2 (medium severity) was raised on 2026-10-19 and is still open, with no corrective action date.',\n    'Observation O3 (low severity) was raised on 2026-10-20 and is still open, with its corrective action due on 2026-11-30.'\n  ]\n"
+        },
+        {
+          "id": "renewal-undone-mark-is-back",
+          "tags": [
+            "list",
+            "last-day"
+          ],
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'Work W2 needs a hot work permit, but none of that type covers its date.',\n    'Observation O1 is high severity and still open.',\n    'Observation O4 (low severity) had its corrective action due on 2026-10-20 and is still open, 5 days overdue.',\n    'Permit P1 (hot work) was valid to 2026-10-22 and has expired, 3 days before the as-of date.',\n+   'Permit P2 (height) was valid to 2026-10-25 and has expired, 0 days before the as-of date.',\n    'Permit P4 (scaffold) was valid to 2026-09-30 and has expired, 25 days before the as-of date.',\n    'Observation O2 (medium severity) was raised on 2026-10-19 and is still open, with no corrective action date.',\n    'Observation O3 (low severity) was raised on 2026-10-20 and is still open, with its corrective action due on 2026-11-30.'\n  ]\n"
+        },
+        {
+          "id": "permit-without-expiry-refused",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "permit-expiry-in-another-format-refused",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "permit-expiry-impossible-date-refused",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "permit-expired-years-ago-named",
+          "tags": [
+            "expiry-named",
+            "new-line"
+          ],
+          "pass": true
+        },
+        {
+          "id": "back-to-the-baseline-after-removing-p5",
+          "tags": [
+            "list",
+            "last-day"
+          ],
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'Work W2 needs a hot work permit, but none of that type covers its date.',\n    'Observation O1 is high severity and still open.',\n    'Observation O4 (low severity) had its corrective action due on 2026-10-20 and is still open, 5 days overdue.',\n    'Permit P1 (hot work) was valid to 2026-10-22 and has expired, 3 days before the as-of date.',\n+   'Permit P2 (height) was valid to 2026-10-25 and has expired, 0 days before the as-of date.',\n    'Permit P4 (scaffold) was valid to 2026-09-30 and has expired, 25 days before the as-of date.',\n    'Observation O2 (medium severity) was raised on 2026-10-19 and is still open, with no corrective action date.',\n    'Observation O3 (low severity) was raised on 2026-10-20 and is still open, with its corrective action due on 2026-11-30.'\n  ]\n"
+        },
+        {
+          "id": "stored-draft-holds-the-permits-and-hazards",
+          "tags": [
+            "persist"
+          ],
+          "pass": true,
+          "permitsBeforeReload": 4
+        },
+        {
+          "id": "after-reload-same-list",
+          "tags": [
+            "list",
+            "last-day",
+            "persist"
+          ],
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'Work W2 needs a hot work permit, but none of that type covers its date.',\n    'Observation O1 is high severity and still open.',\n    'Observation O4 (low severity) had its corrective action due on 2026-10-20 and is still open, 5 days overdue.',\n    'Permit P1 (hot work) was valid to 2026-10-22 and has expired, 3 days before the as-of date.',\n+   'Permit P2 (height) was valid to 2026-10-25 and has expired, 0 days before the as-of date.',\n    'Permit P4 (scaffold) was valid to 2026-09-30 and has expired, 25 days before the as-of date.',\n    'Observation O2 (medium severity) was raised on 2026-10-19 and is still open, with no corrective action date.',\n    'Observation O3 (low severity) was raised on 2026-10-20 and is still open, with its corrective action due on 2026-11-30.'\n  ]\n"
+        },
+        {
+          "id": "second-window-opens-read-only-and-changes-nothing",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "backup-saved-and-verified",
+          "tags": [],
+          "pass": true
+        },
+        {
+          "id": "removing-a-record-removes-its-mark",
+          "tags": [
+            "persist"
+          ],
+          "pass": true
+        },
+        {
+          "id": "restore-brings-the-marks-back",
+          "tags": [
+            "list",
+            "last-day",
+            "restore",
+            "persist"
+          ],
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'Work W2 needs a hot work permit, but none of that type covers its date.',\n    'Observation O1 is high severity and still open.',\n    'Observation O4 (low severity) had its corrective action due on 2026-10-20 and is still open, 5 days overdue.',\n    'Permit P1 (hot work) was valid to 2026-10-22 and has expired, 3 days before the as-of date.',\n+   'Permit P2 (height) was valid to 2026-10-25 and has expired, 0 days before the as-of date.',\n    'Permit P4 (scaffold) was valid to 2026-09-30 and has expired, 25 days before the as-of date.',\n    'Observation O2 (medium severity) was raised on 2026-10-19 and is still open, with no corrective action date.',\n    'Observation O3 (low severity) was raised on 2026-10-20 and is still open, with its corrective action due on 2026-11-30.'\n  ]\n"
+        },
+        {
+          "id": "stored-draft-after-restore",
+          "tags": [
+            "restore",
+            "persist"
+          ],
+          "pass": true
+        },
+        {
+          "id": "over-limit-input-refused-not-saved",
+          "tags": [],
+          "pass": true,
+          "alertText": "[ { \"origin\": \"string\", \"code\": \"too_big\", \"maximum\": 2000, \"inclusive\": true, \"path\": [ \"safetyAsOf\" ], \"message\": \"Too big: expected string to have <=2000 characters\" } ] Download unsaved inputs"
+        },
+        {
+          "id": "after-the-defect-and-its-reload-same-list",
+          "tags": [
+            "list",
+            "last-day",
+            "restore",
+            "persist"
+          ],
+          "pass": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'Work W2 needs a hot work permit, but none of that type covers its date.',\n    'Observation O1 is high severity and still open.',\n    'Observation O4 (low severity) had its corrective action due on 2026-10-20 and is still open, 5 days overdue.',\n    'Permit P1 (hot work) was valid to 2026-10-22 and has expired, 3 days before the as-of date.',\n+   'Permit P2 (height) was valid to 2026-10-25 and has expired, 0 days before the as-of date.',\n    'Permit P4 (scaffold) was valid to 2026-09-30 and has expired, 25 days before the as-of date.',\n    'Observation O2 (medium severity) was raised on 2026-10-19 and is still open, with no corrective action date.',\n    'Observation O3 (low severity) was raised on 2026-10-20 and is still open, with its corrective action due on 2026-11-30.'\n  ]\n"
+        },
+        {
+          "id": "two-hundred-permits-all-named",
+          "tags": [
+            "expiry-named",
+            "new-line",
+            "persist"
+          ],
+          "pass": true,
+          "calculateMs": 1081,
+          "lines": 208
+        },
+        {
+          "id": "two-hundred-permits-stored-and-fit-the-page",
+          "tags": [],
+          "pass": true,
+          "docWidth": 834,
+          "innerWidth": 834,
+          "sectionRight": 780
+        },
+        {
+          "id": "new-window-reads-the-same-list",
+          "tags": [],
+          "pass": true,
+          "lines": 208
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-expect-red-expiry-last-day-off-by-one/tablet-834x1112/01-empty-refused.png",
+          "label": "Empty: an as-of date and no permit, work or observation is refused in one sentence",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 85500,
+          "sha256": "a240660bd851fcc97ca14aaf7a3f7a558fb3ba541fcf2ea3e67109d082c5425a",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-expiry-last-day-off-by-one/tablet-834x1112/02-expired-and-open-in-view.png",
+          "label": "At 2026-10-25: the expired permits, the work they no longer cover and every open observation, named in the safety result",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 118957,
+          "sha256": "4bef17924a97632c4a96bd1ae70b4e2ae62dd294ffaf94b5495b06c876db9f99",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-expiry-last-day-off-by-one/tablet-834x1112/03-closed-without-evidence-refused.png",
+          "label": "O6 given a closing date and name but no evidence: refused in a sentence, nothing is counted closed",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 87599,
+          "sha256": "7cdc6c55125fc57f6879f39c6a935f4f0898b764dc1881c75d6cbe693c74d2d1",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-expiry-last-day-off-by-one/tablet-834x1112/04-as-of-forward.png",
+          "label": "As-of date moved to 2026-12-05: P1, P2 and P4 are named as expired, O3 is now overdue, O2 is still open",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 118430,
+          "sha256": "ac44b718168d019e0662a1b0d5e4f2a22a104a3a90dd5f02b4282bfa5b828e43",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-expiry-last-day-off-by-one/tablet-834x1112/05-permit-without-expiry-refused.png",
+          "label": "A permit with no expiry date cannot sit in the list unnoticed: it is refused and nothing is calculated",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 84738,
+          "sha256": "9e2af2d48f666b2d70f0b39c317bd45d6394401e664deae6a279b4956c608ea7",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-expiry-last-day-off-by-one/tablet-834x1112/06-expired-years-ago.png",
+          "label": "P5 valid to 2019-01-01: named as expired, 2854 days before the as-of date",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 123196,
+          "sha256": "0154c74759ce35fbd1694f2eea0360d19e0a7fa9dd021a7556458ee2098caf66",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-expiry-last-day-off-by-one/tablet-834x1112/07-after-reload.png",
+          "label": "After a reload, nothing retyped: the expired permits and the open observations are named again",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 119062,
+          "sha256": "022ab115f7d120976568092e90d30c886492637fc566c9bcf6331ba67774751f",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-expiry-last-day-off-by-one/tablet-834x1112/07b-second-window-read-only.png",
+          "label": "A second window on the same project opens read-only: no worksheet, nothing to hide or change",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 25253,
+          "sha256": "4b49035780467d7695755738d91ac3c567336e50d405bc00e79588cb5d3b70b7",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-expiry-last-day-off-by-one/tablet-834x1112/08-records-removed-before-restore.png",
+          "label": "Four records removed after the backup: P1, P4, O2 and O3 are no longer listed (the state the restore must undo)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 109852,
+          "sha256": "b4b2c878a0a13c226e365bd759d33028c170481309ecdd08e3d39bec4fc29d50",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-expiry-last-day-off-by-one/tablet-834x1112/09-after-restore.png",
+          "label": "After restoring the backup: the removed records and their marks are back",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 119062,
+          "sha256": "022ab115f7d120976568092e90d30c886492637fc566c9bcf6331ba67774751f",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-expiry-last-day-off-by-one/tablet-834x1112/10-over-limit-refused.png",
+          "label": "Known defect: 2001 characters in a text field give a raw validation alert and lock the worksheet until a reload; the saved draft is not changed",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 102058,
+          "sha256": "2d3c8f9e75e0093a2a9e9189cea97b9091a28505d60ffa7dea11cf8c1216f34d",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-expiry-last-day-off-by-one/tablet-834x1112/11-two-hundred-permits.png",
+          "label": "200 more expired permits: each is named (the list is long, the page does not overflow sideways)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 271232,
+          "sha256": "43edd7a5a45176db5565d744cc49049d50bceadf2e1e2f2e0bb160587fbb1e81",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-expect-red-expiry-last-day-off-by-one/tablet-834x1112/12-new-window-same-marks.png",
+          "label": "A new window of the same project, first window closed: the same marks, read from the saved draft",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 271466,
+          "sha256": "8b23903309437d65b07c012a07fe4a58f5d73f3263fc8519aec0f1da3f5317ac",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "failure": null
+    }
+  ],
+  "browserErrors": [],
+  "observations": [
+    {
+      "run": "desktop-1280x800",
+      "defect": "a text field over 2000 characters",
+      "alertText": "[ { \"origin\": \"string\", \"code\": \"too_big\", \"maximum\": 2000, \"inclusive\": true, \"path\": [ \"safetyAsOf\" ], \"message\": \"Too big: expected string to have <=2000 characters\" } ] Download unsaved inputs",
+      "fieldLockedUntilReload": true,
+      "calculateDisabled": true,
+      "draftSaveState": "error",
+      "savedAsOf": "2026-10-25"
+    },
+    {
+      "run": "tablet-834x1112",
+      "defect": "a text field over 2000 characters",
+      "alertText": "[ { \"origin\": \"string\", \"code\": \"too_big\", \"maximum\": 2000, \"inclusive\": true, \"path\": [ \"safetyAsOf\" ], \"message\": \"Too big: expected string to have <=2000 characters\" } ] Download unsaved inputs",
+      "fieldLockedUntilReload": true,
+      "calculateDisabled": true,
+      "draftSaveState": "error",
+      "savedAsOf": "2026-10-25"
+    }
+  ],
+  "break": {
+    "variant": "expiry-last-day-off-by-one",
+    "layer": "the expiry boundary (safetyVisibility.ts)",
+    "why": "a permit counts as expired on its last day (>= 0 instead of > 0), although a permit covers its last day",
+    "tags": [
+      "last-day"
+    ],
+    "edits": [
+      {
+        "file": "src/studio/industries/construction/safetyVisibility.ts",
+        "find": "if (daysExpired > 0) issues.push",
+        "replace": "if (daysExpired >= 0) issues.push"
+      }
+    ],
+    "servedModuleChangedBeforeFirstPageLoad": true,
+    "diffWhileBroken": "diff --git a/src/studio/industries/construction/safetyVisibility.ts b/src/studio/industries/construction/safetyVisibility.ts\nindex ccf293cf8..d5a093fbf 100644\n--- a/src/studio/industries/construction/safetyVisibility.ts\n+++ b/src/studio/industries/construction/safetyVisibility.ts\n@@ -22,7 +22,7 @@ export function safetyVisibilityIssues(input: { asOf: string; permits: readonly\n     if (permitIds.has(permit.permitId)) continue;\n     permitIds.add(permit.permitId);\n     const daysExpired = dayNumber(input.asOf) - dayNumber(permit.validTo);\n-    if (daysExpired > 0) issues.push({ kind: \"permit-expired\", permitId: permit.permitId, permitType: permit.permitType, validTo: permit.validTo, daysExpired });\n+    if (daysExpired >= 0) issues.push({ kind: \"permit-expired\", permitId: permit.permitId, permitType: permit.permitType, validTo: permit.validTo, daysExpired });\n   }\n   const observationIds = new Set<string>();\n   for (const observation of input.observations) {",
+    "restored": [
+      {
+        "file": "src/studio/industries/construction/safetyVisibility.ts",
+        "originalSha256": "6d9b75b9a656ece8676d5b5f365e26d89e08619f7b76429be90244cdd7c5b2a4",
+        "restoredSha256": "6d9b75b9a656ece8676d5b5f365e26d89e08619f7b76429be90244cdd7c5b2a4",
+        "identical": true
+      }
+    ],
+    "perRun": [
+      {
+        "name": "desktop-1280x800",
+        "predictedToFail": [
+          "permit-valid-through-as-of-date-not-expired",
+          "full-list-at-25-october",
+          "closed-with-evidence-leaves-the-list",
+          "as-of-on-a-permits-last-day-it-is-not-expired",
+          "as-of-back-restores-the-same-list",
+          "unrelated-edit-keeps-the-marks",
+          "renewing-a-permit-removes-only-its-own-mark",
+          "renewal-undone-mark-is-back",
+          "back-to-the-baseline-after-removing-p5",
+          "after-reload-same-list",
+          "restore-brings-the-marks-back",
+          "after-the-defect-and-its-reload-same-list"
+        ],
+        "failedChecks": [
+          "permit-valid-through-as-of-date-not-expired",
+          "full-list-at-25-october",
+          "closed-with-evidence-leaves-the-list",
+          "as-of-on-a-permits-last-day-it-is-not-expired",
+          "as-of-back-restores-the-same-list",
+          "unrelated-edit-keeps-the-marks",
+          "renewing-a-permit-removes-only-its-own-mark",
+          "renewal-undone-mark-is-back",
+          "back-to-the-baseline-after-removing-p5",
+          "after-reload-same-list",
+          "restore-brings-the-marks-back",
+          "after-the-defect-and-its-reload-same-list"
+        ],
+        "missing": [],
+        "unexpected": [],
+        "passedChecks": 31,
+        "totalChecks": 43,
+        "threw": null
+      },
+      {
+        "name": "tablet-834x1112",
+        "predictedToFail": [
+          "permit-valid-through-as-of-date-not-expired",
+          "full-list-at-25-october",
+          "closed-with-evidence-leaves-the-list",
+          "as-of-on-a-permits-last-day-it-is-not-expired",
+          "as-of-back-restores-the-same-list",
+          "unrelated-edit-keeps-the-marks",
+          "renewing-a-permit-removes-only-its-own-mark",
+          "renewal-undone-mark-is-back",
+          "back-to-the-baseline-after-removing-p5",
+          "after-reload-same-list",
+          "restore-brings-the-marks-back",
+          "after-the-defect-and-its-reload-same-list"
+        ],
+        "failedChecks": [
+          "permit-valid-through-as-of-date-not-expired",
+          "full-list-at-25-october",
+          "closed-with-evidence-leaves-the-list",
+          "as-of-on-a-permits-last-day-it-is-not-expired",
+          "as-of-back-restores-the-same-list",
+          "unrelated-edit-keeps-the-marks",
+          "renewing-a-permit-removes-only-its-own-mark",
+          "renewal-undone-mark-is-back",
+          "back-to-the-baseline-after-removing-p5",
+          "after-reload-same-list",
+          "restore-brings-the-marks-back",
+          "after-the-defect-and-its-reload-same-list"
+        ],
+        "missing": [],
+        "unexpected": [],
+        "passedChecks": 31,
+        "totalChecks": 43,
+        "threw": null
+      }
+    ]
+  },
+  "completedAt": "2026-11-06T00:40:22.007Z",
+  "result": "EXPECTED-RED-CONFIRMED"
+}
