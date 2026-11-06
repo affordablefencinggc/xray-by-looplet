@@ -14,7 +14,8 @@ import { WORKSHEET_PLACE, classificationFor, classificationReport, classificatio
 import "./takeoffClassification.css";
 import "./takeoffAreaBasis.css";
 import { industryDraftKey } from "./industries/draftStorage.ts";
-import { previewBulkAssign, previewBulkClassify } from "./takeoffBulk.ts";
+import { previewBulkClassify } from "./takeoffBulk.ts";
+import { previewBulkAssignCounted } from "./takeoffBulkCounted.ts";
 import { groupBreakdown, groupNames, previewReclassify } from "./takeoffTrades.ts";
 import type { TakeoffCsvClassification } from "./takeoffItems.ts";
 import type { TakeoffItem } from "./domain.ts";
@@ -342,7 +343,7 @@ export function TakeoffItemsPanel() {
       classification={classification}
       onClassify={classify}
       onRefreshClassification={() => setClassificationTick((tick) => tick + 1)}
-      previewBulkAssign={(targets, itemId) => previewBulkAssign(job.takeoffItems ?? [], measurements, targets, itemId)}
+      previewBulkAssign={(targets, itemId) => previewBulkAssignCounted({ job, measurements, totals, sourceReady }, targets, itemId)}
       onBulkAssign={(targets, itemId) => bulkAssignTakeoff(targets, itemId)}
       previewBulkClassify={(itemIds, nodeKey) => previewBulkClassify(job.takeoffItems ?? [], itemIds,
         nodeKey && classificationNodes?.get(nodeKey) ? { nodeKey, path: classificationNodes.get(nodeKey)!.path } : null)}
