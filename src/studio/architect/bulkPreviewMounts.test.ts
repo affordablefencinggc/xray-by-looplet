@@ -28,3 +28,8 @@ test("the preview component is the shared AffectedItemsPreview with a pending st
   assert.match(source, /export function usePending/);
   assert.match(source, /useEffect\(\(\) => setValue\(null\), \[resetKey\]\)/, "a preview describes one design and one selection: when either changes it is stale, so it goes");
 });
+
+test("the component hands the shared preview everything the preview module built: the title, the items, the notes, the design's refusal and the label of the button", () => {
+  const source = read("BulkActionPreview.tsx");
+  for (const prop of ["title={preview.title}", "items={preview.items}", "notes={preview.notes}", "refusal={preview.refusal}", "applyLabel={preview.applyLabel}", "onApply={onApply}", "onCancel={onCancel}"]) assert.ok(source.includes(prop), prop);
+});

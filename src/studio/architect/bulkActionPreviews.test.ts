@@ -37,6 +37,7 @@ test("Move selection to a layer: the preview lists exactly the objects that woul
   assert.equal(preview.applyLabel, "Move");
   assert.equal(preview.refusal, null);
   assert.deepEqual(preview.notes, []);
+  assert.equal(preview.selectAfter, null, "the selection is left as it is");
   assert.equal(JSON.stringify(p), before, "the design that was given is untouched");
 });
 
@@ -88,6 +89,7 @@ test("Make block: the preview lists the shapes that would be replaced, the block
   assert.equal(preview.refusal, null);
   assert.equal(preview.definitionId, "def-1");
   assert.equal(preview.instanceId, "inst-1");
+  assert.deepEqual(preview.selectAfter, ["inst-1"], "the instance is the selection once the block is made");
   assert.deepEqual(ids(preview.items), [...shapes, "def-1", "inst-1"].sort());
   assert.equal(preview.items.find((i) => i.id === BATCH.arcA)!.detail, "removed");
   assert.equal(preview.items.find((i) => i.id === "def-1")!.label, "Block Marker");
@@ -104,6 +106,7 @@ test("Make block keeping the original shapes: only the block is added, and the p
   const p = unlocked(), preview = previewMakeBlock(p, () => ({ name: "Marker", ids: shapes, base: [20000, 1000], attributes: [], keepOriginals: true }), seq(["def-1"]));
   assert.equal(preview.refusal, null);
   assert.equal(preview.instanceId, null);
+  assert.equal(preview.selectAfter, null, "no instance, so the selection is left as it is");
   assert.deepEqual(ids(preview.items), ["def-1"]);
   assert.equal(preview.items[0]!.detail, "added to this design's blocks: 4 shapes, base point 20000, 1000, no attributes");
   assert.deepEqual(preview.notes, ["The original shapes stay in the drawing; the block has no instance until you insert one."]);
@@ -136,6 +139,7 @@ test("Redefine from the selection: the preview lists the block, every instance t
   const preview = previewRedefineBlock(p, () => input);
   assert.equal(preview.refusal, null);
   assert.deepEqual(preview.instanceIds, ["inst-1", "inst-2"]);
+  assert.deepEqual(preview.selectAfter, ["inst-1", "inst-2"], "the instances are the selection once the block is redefined");
   assert.deepEqual(ids(preview.items), [BATCH.circleB, "def-1", "inst-1", "inst-2"].sort());
   assert.equal(preview.items.find((i) => i.id === "def-1")!.detail, "redefined: 2 shapes to 1 shape, no attributes (was TAG)");
   assert.match(preview.items.find((i) => i.id === "inst-2")!.detail, /^draws the new shapes at its own place; values /, "an instance that loses a tag says so");
@@ -160,6 +164,7 @@ test("Redefine refusals: an unknown block, a shape a block cannot hold and a blo
   const none = previewRedefineBlock(without, () => ({ definitionId: "def-9", ids: [BATCH.circleB], base: [0, 0], attributes: [] }));
   assert.equal(none.refusal, null);
   assert.deepEqual(none.instanceIds, []);
+  assert.deepEqual(none.selectAfter, [], "with no instance the selection becomes empty, as it did when the shapes were taken out");
   assert.deepEqual(none.notes, ["No instance of the block is in the design yet.", "The 1 selected shape is taken out of the drawing."]);
 });
 
