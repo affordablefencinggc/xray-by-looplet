@@ -1,0 +1,171 @@
+[
+  {
+    "name": "notice-dropped",
+    "layer": "the notice that says the loaded design is a demonstration, not the person's PDF",
+    "file": "src/studio/architect/ArchitectWorkspace.tsx",
+    "old": "setNotice(\"Demonstration design loaded · not your PDF\");",
+    "neu": "setNotice(\"Design loaded\");",
+    "predicted": [
+      "b1a-demo-loaded-with-notice"
+    ],
+    "sha256Before": "3ace760000ea0b58d6ade9517623acdb5c89770a1fbf6abe5c8fc9d91f1b9508",
+    "runs": [
+      {
+        "viewport": "desktop",
+        "exitCode": 1,
+        "failedChecks": [
+          "desktop-1280x800:b1a-demo-loaded-with-notice"
+        ],
+        "matchesPrediction": true
+      },
+      {
+        "viewport": "tablet",
+        "exitCode": 1,
+        "failedChecks": [
+          "tablet-834x1112:b1a-demo-loaded-with-notice"
+        ],
+        "matchesPrediction": true
+      }
+    ],
+    "sha256Broken": "f99057fc417b5da265990258a1a78c9924a787385aa18bde2dd343ece8f7bb1e",
+    "sha256AfterRestore": "3ace760000ea0b58d6ade9517623acdb5c89770a1fbf6abe5c8fc9d91f1b9508",
+    "restoredByteForByte": true
+  },
+  {
+    "name": "replace-without-asking",
+    "layer": "the confirmation before the demonstration replaces a real design",
+    "file": "src/studio/architect/ArchitectWorkspace.tsx",
+    "old": "(p.walls.length || p.lines.length) &&",
+    "neu": "false &&",
+    "predicted": [
+      "d3a-replace-asks-first",
+      "d3b-nothing-written-while-the-review-is-open",
+      "d3c-cancel-changes-nothing",
+      "d4b-undo-restores-the-real-design"
+    ],
+    "sha256Before": "3ace760000ea0b58d6ade9517623acdb5c89770a1fbf6abe5c8fc9d91f1b9508",
+    "runs": [
+      {
+        "viewport": "desktop",
+        "exitCode": 1,
+        "failedChecks": [
+          "desktop-1280x800:d3a-replace-asks-first",
+          "desktop-1280x800:d3b-nothing-written-while-the-review-is-open",
+          "desktop-1280x800:d3c-cancel-changes-nothing",
+          "desktop-1280x800:d4b-undo-restores-the-real-design"
+        ],
+        "matchesPrediction": true
+      },
+      {
+        "viewport": "tablet",
+        "exitCode": 1,
+        "failedChecks": [
+          "tablet-834x1112:d3a-replace-asks-first",
+          "tablet-834x1112:d3b-nothing-written-while-the-review-is-open",
+          "tablet-834x1112:d3c-cancel-changes-nothing",
+          "tablet-834x1112:d4b-undo-restores-the-real-design"
+        ],
+        "matchesPrediction": true
+      }
+    ],
+    "sha256Broken": "a233c28e5e5bc2587ce4944ab4b5caca53367a5d23d5b825c301524fb92a76cc",
+    "sha256AfterRestore": "3ace760000ea0b58d6ade9517623acdb5c89770a1fbf6abe5c8fc9d91f1b9508",
+    "restoredByteForByte": true
+  },
+  {
+    "name": "delete-takes-other-projects",
+    "layer": "which stored records belong to one project (permanent delete)",
+    "file": "src/studio/projectData.ts",
+    "old": "return place.id === projectId || place.id === encodeURIComponent(projectId);",
+    "neu": "return place.id === projectId || place.id.startsWith(\"job-\");",
+    "predicted": [
+      "g2c-delete-leaves-the-real-project-byte-for-byte"
+    ],
+    "sha256Before": "4d604e5f2f3b99cb7120d83244a22e19b157806103b719e6802d90bde1c71504",
+    "runs": [
+      {
+        "viewport": "desktop",
+        "exitCode": 1,
+        "failedChecks": [
+          "desktop-1280x800:g2c-delete-leaves-the-real-project-byte-for-byte"
+        ],
+        "matchesPrediction": true
+      },
+      {
+        "viewport": "tablet",
+        "exitCode": 1,
+        "failedChecks": [
+          "tablet-834x1112:g2c-delete-leaves-the-real-project-byte-for-byte"
+        ],
+        "matchesPrediction": true
+      }
+    ],
+    "sha256Broken": "9b25a80d130f282693852ce1fb86c12e2515646b77f6e2c20a0b68271138684b",
+    "sha256AfterRestore": "4d604e5f2f3b99cb7120d83244a22e19b157806103b719e6802d90bde1c71504",
+    "restoredByteForByte": true
+  },
+  {
+    "name": "card-statement-removed",
+    "layer": "the Getting started card's statement that nothing is an example",
+    "file": "src/studio/GettingStarted.tsx",
+    "old": "Nothing you see is an example: every quantity and price",
+    "neu": "Every quantity and price",
+    "predicted": [
+      "a1-first-run-card"
+    ],
+    "sha256Before": "7a998d6cf379f915e9026b4efbdd5f20f32560ff74c3d56f4a97cb12beeff1b1",
+    "runs": [
+      {
+        "viewport": "desktop",
+        "exitCode": 1,
+        "failedChecks": [
+          "desktop-1280x800:a1-first-run-card"
+        ],
+        "matchesPrediction": true
+      },
+      {
+        "viewport": "tablet",
+        "exitCode": 1,
+        "failedChecks": [
+          "tablet-834x1112:a1-first-run-card"
+        ],
+        "matchesPrediction": true
+      }
+    ],
+    "sha256Broken": "822d8889b3aabf924ecb470017a141297bbe94f296152c9993109ac4b6834ddd",
+    "sha256AfterRestore": "7a998d6cf379f915e9026b4efbdd5f20f32560ff74c3d56f4a97cb12beeff1b1",
+    "restoredByteForByte": true
+  },
+  {
+    "name": "placeholder-label-changed",
+    "layer": "the label of the placeholder document",
+    "file": "src/studio/CalibrationPanel.tsx",
+    "old": "sample: \"sample\",",
+    "neu": "sample: \"source\",",
+    "predicted": [
+      "a3-placeholder-says-sample"
+    ],
+    "sha256Before": "72115ceb378ee93019061a5a94b0db17b069c201438640e6db190c240185bae7",
+    "runs": [
+      {
+        "viewport": "desktop",
+        "exitCode": 1,
+        "failedChecks": [
+          "desktop-1280x800:a3-placeholder-says-sample"
+        ],
+        "matchesPrediction": true
+      },
+      {
+        "viewport": "tablet",
+        "exitCode": 1,
+        "failedChecks": [
+          "tablet-834x1112:a3-placeholder-says-sample"
+        ],
+        "matchesPrediction": true
+      }
+    ],
+    "sha256Broken": "c77f4ed0568d4c9764340528b7469e72feb65ad8fe344ae79497e02583711d71",
+    "sha256AfterRestore": "72115ceb378ee93019061a5a94b0db17b069c201438640e6db190c240185bae7",
+    "restoredByteForByte": true
+  }
+]
