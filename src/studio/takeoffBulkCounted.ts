@@ -41,7 +41,8 @@ export function countedNote(before: ItemTotal, after: ItemTotal): string[] {
 export function previewBulkAssignCounted(context: CountedPreviewContext, targets: readonly MeasurementRef[], itemId: string | null): BulkAssignPreview {
   const { job, measurements, totals, sourceReady } = context;
   const base = previewBulkAssign(job.takeoffItems ?? [], measurements, targets, itemId);
-  if (base.problems.length) return base;
+  // A refused batch changes nothing, so it has no totals to show: the plain sum would claim, for example, 5.00 m going into an area item.
+  if (base.problems.length) return { ...base, itemTotals: [] };
   let after: TakeoffTotals;
   try {
     // The store refuses an empty or doubled choice with these messages; the preview says so before Apply instead of offering it.
@@ -50,7 +51,7 @@ export function previewBulkAssignCounted(context: CountedPreviewContext, targets
     const applied: FencingJob = { ...changed, takeoffAssignments: pruneAssignments(changed) };
     after = computeTakeoffTotals(applied, listTakeoffMeasurements(applied, { sourceReady }));
   } catch (error) {
-    return { ...base, problems: [error instanceof Error ? error.message : "That assignment cannot be applied."] };
+    return { ...base, itemTotals: [], problems: [error instanceof Error ? error.message : "That assignment cannot be applied."] };
   }
   if (!base.itemTotals.length) return base;
   // The same items, in the same order, that previewBulkAssign reports: the one each changed measurement leaves, then the one it joins.

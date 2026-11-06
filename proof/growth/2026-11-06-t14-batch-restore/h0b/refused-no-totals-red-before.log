@@ -1,0 +1,49 @@
+▶ T-14: the bulk-assign preview says what the takeoff will count
+  ✔ two overlapping runs and a separate one: 150 m chosen, 50 m counted, 100 m held for overlap review, said in words (19.7682ms)
+  ✔ runs that do not overlap keep exactly the old line: 'Fence 0 m -> 90 m' with no words added (2.578ms)
+  ✔ taking one of two held runs away lifts the hold: the other is counted, said in words (2.9778ms)
+  ✔ moving a run between two items reports both items as the takeoff will count them (4.7021ms)
+  ✖ a refused batch is still reported as a problem, and the preview changes nothing (2.6013ms)
+  ✔ whatever is chosen, the preview's 'after' for each item equals the quantity the takeoff shows after Apply (random runs, items, overlaps) (509.7744ms)
+  ✔ the words: more held, fewer held, excluded as duplicates, not counted yet; nothing to say when nothing but the quantity moves (0.7949ms)
+✖ T-14: the bulk-assign preview says what the takeoff will count (544.2766ms)
+▶ T-14: the Takeoff items panel previews a bulk assignment through it
+  ✔ the panel hands the screen the counted preview, built from the job, measurements and totals it already shows (1.2957ms)
+✔ T-14: the Takeoff items panel previews a bulk assignment through it (1.58ms)
+ℹ tests 8
+ℹ suites 2
+ℹ pass 7
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1092.4514
+
+✖ failing tests:
+
+test at src\studio\takeoffBulkCounted.test.ts:91:3
+✖ a refused batch is still reported as a problem, and the preview changes nothing (2.6013ms)
+  AssertionError [ERR_ASSERTION]: a refused batch shows no total that will never happen
+  + actual - expected
+  
+  + [
+  +   {
+  +     after: 50,
+  +     before: 0,
+  +     name: 'Slab',
+  +     unit: 'm'
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-lifecycle/src/studio/takeoffBulkCounted.test.ts:98:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ { name: 'Slab', unit: 'm', before: 0, after: 50 } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
