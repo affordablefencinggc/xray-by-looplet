@@ -1,0 +1,2144 @@
+{
+  "schema": "xray.field.f08-redline-cases/v1",
+  "baseUrl": "http://127.0.0.1:8122/",
+  "startedAt": "2026-11-06T06:33:27.446Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "label": "green",
+  "source": {
+    "commit": "e908bf3f52f2793f6c591382068b6e00d5c37315",
+    "changes": ""
+  },
+  "harness": {
+    "file": "proof/growth/2026-11-04-f08-redlines/browser/f08-redline-cases.mjs",
+    "sha256": "06d97edee682da6bc46513595d898301cc3534490bf3eac8172b788f61adfc41"
+  },
+  "fixture": "Three synthetic SVG issues written by this script (S-101 P1, S-101 P2, S-102 A: a scale bar and a room outline each), imported through the app's own import function; no customer plan.",
+  "input": "Playwright page.mouse (trusted pointer events) on the drawing for the scale, runs and marker; locator clicks, typing and native select choice for the forms; the app's own Remove button (and its confirmation) to delete drawn items; installed Chrome, headless, a fresh on-disk profile per run.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "empty-worksheet-says-nothing-entered",
+          "pass": true,
+          "tags": []
+        },
+        {
+          "id": "blank-redline-row-is-ignored",
+          "pass": true,
+          "tags": []
+        },
+        {
+          "id": "p1-is-current-while-it-is-the-only-issue",
+          "pass": true,
+          "tags": [],
+          "status": "Revision status: Current"
+        },
+        {
+          "id": "register-p2-current-p1-superseded-s102-needs-review",
+          "pass": true,
+          "tags": [],
+          "statuses": {
+            "p1": "Revision status: Superseded",
+            "p2": "Revision status: Current",
+            "s102": "Revision status: Needs review"
+          }
+        },
+        {
+          "id": "objects-recorded-on-each-issue",
+          "pass": true,
+          "tags": [],
+          "labels": {
+            "p2run1": "Run 01",
+            "p2run2": "Run 02",
+            "mark": "Mark 01",
+            "p1run": "Run 01",
+            "s102run": "Run 01"
+          }
+        },
+        {
+          "id": "issue-picker-names-status-of-each-issue",
+          "pass": true,
+          "tags": [],
+          "issueOptions": [
+            "Typed (not in the project's drawing register)",
+            "S-101 revision P1 (superseded) - Synthetic-S101-P1.svg",
+            "S-101 revision P2 (current) - Synthetic-S101-P2.svg",
+            "S-102 revision A (needs review) - Synthetic-S102-A.svg"
+          ]
+        },
+        {
+          "id": "superseded-issue-offers-only-its-own-objects",
+          "pass": true,
+          "tags": [],
+          "r3Objects": [
+            "None (a new object)",
+            "Run 01 (run, sheet 1)"
+          ]
+        },
+        {
+          "id": "stored-draft-holds-every-link-before-reload",
+          "pass": true,
+          "tags": [],
+          "stored1": [
+            {
+              "id": "R1",
+              "issue": "document-69afeca2-5772-4b73-ad45-b2f22b9c1b7b",
+              "change": "move",
+              "object": "run:run-72eb5f5a-0b10-4e8f-87b4-d84c6f030f55",
+              "mark": "marker:4zm2wdy"
+            },
+            {
+              "id": "R3",
+              "issue": "document-d6821c7e-4b9e-4cff-9493-0a74a92cf285",
+              "change": "remove",
+              "object": "run:run-b72f57e1-e45f-4ea6-ae01-f494ab2720da",
+              "mark": ""
+            },
+            {
+              "id": "R4",
+              "issue": "document-656561e7-d37c-4e75-9e23-c4a8a6bcd387",
+              "change": "remove",
+              "object": "run:run-4d6c2020-564b-43c9-893c-b3bbe9567fb8",
+              "mark": ""
+            },
+            {
+              "id": "R5",
+              "issue": "document-69afeca2-5772-4b73-ad45-b2f22b9c1b7b",
+              "change": "remove",
+              "object": "run:run-5dd8fa34-8d8b-4faa-9fb5-b149477626aa",
+              "mark": ""
+            }
+          ]
+        },
+        {
+          "id": "r1-moves-run-to-marker-on-current-issue",
+          "pass": true,
+          "tags": [],
+          "got": [
+            "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120.1) to (300, 200.2), as marked by Mark 01.",
+            "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+            "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01.",
+            "Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02."
+          ]
+        },
+        {
+          "id": "r5-removes-second-run-on-current-issue",
+          "pass": true,
+          "tags": [],
+          "got": [
+            "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120.1) to (300, 200.2), as marked by Mark 01.",
+            "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+            "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01.",
+            "Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02."
+          ]
+        },
+        {
+          "id": "r3-superseded-issue-is-named-superseded",
+          "pass": true,
+          "tags": [],
+          "got": [
+            "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120.1) to (300, 200.2), as marked by Mark 01.",
+            "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+            "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01.",
+            "Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02."
+          ]
+        },
+        {
+          "id": "r4-unconfirmed-issue-is-named-not-confirmed",
+          "pass": true,
+          "tags": [],
+          "got": [
+            "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120.1) to (300, 200.2), as marked by Mark 01.",
+            "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+            "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01.",
+            "Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02."
+          ]
+        },
+        {
+          "id": "r3-sentence-superseded-revision-not-linked",
+          "pass": true,
+          "tags": [
+            "superseded",
+            "superseded-layer1-only"
+          ],
+          "got": [
+            "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked.",
+            "Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked."
+          ]
+        },
+        {
+          "id": "r4-sentence-no-confirmed-current-issue-not-linked",
+          "pass": true,
+          "tags": [
+            "unconfirmed"
+          ],
+          "got": [
+            "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked.",
+            "Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked."
+          ]
+        },
+        {
+          "id": "only-those-two-sentences-are-reported",
+          "pass": true,
+          "tags": [
+            "superseded",
+            "unconfirmed",
+            "superseded-layer1-only"
+          ],
+          "got": [
+            "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked.",
+            "Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked."
+          ]
+        },
+        {
+          "id": "count-4-redlines-2-linked",
+          "pass": true,
+          "tags": [
+            "superseded",
+            "unconfirmed"
+          ],
+          "got": "4 redlines, 2 linked to a current drawing and object."
+        },
+        {
+          "id": "no-internal-key-or-json-in-result",
+          "pass": true,
+          "tags": [
+            "superseded-layer1-only"
+          ],
+          "text": "As-built redlines 4 redlines, 2 linked to a current drawing and object. Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120.1) to (300, 200.2), as marked by Mark 01. Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01. Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01. Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02. Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked. Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked. A redline is a proposed change, not an approved drawing change, and never edits the drawing. A linked redline takes its drawing, revision, object and positions from the project (positions in the drawing's own page units); a typed one is matched exactly as typed."
+        },
+        {
+          "id": "reload-every-link-is-kept",
+          "pass": true,
+          "tags": [],
+          "gotChoices": {
+            "r1": {
+              "id": "R1",
+              "issue": "document-69afeca2-5772-4b73-ad45-b2f22b9c1b7b",
+              "change": "move",
+              "object": "run:run-72eb5f5a-0b10-4e8f-87b4-d84c6f030f55",
+              "mark": "marker:4zm2wdy"
+            },
+            "r3": {
+              "id": "R3",
+              "issue": "document-d6821c7e-4b9e-4cff-9493-0a74a92cf285",
+              "change": "remove",
+              "object": "run:run-b72f57e1-e45f-4ea6-ae01-f494ab2720da",
+              "mark": ""
+            },
+            "r4": {
+              "id": "R4",
+              "issue": "document-656561e7-d37c-4e75-9e23-c4a8a6bcd387",
+              "change": "remove",
+              "object": "run:run-4d6c2020-564b-43c9-893c-b3bbe9567fb8",
+              "mark": ""
+            },
+            "r5": {
+              "id": "R5",
+              "issue": "document-69afeca2-5772-4b73-ad45-b2f22b9c1b7b",
+              "change": "remove",
+              "object": "run:run-5dd8fa34-8d8b-4faa-9fb5-b149477626aa",
+              "mark": ""
+            }
+          }
+        },
+        {
+          "id": "reload-r1-moves-run-to-marker-on-current-issue",
+          "pass": true,
+          "tags": [],
+          "got": [
+            "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120.1) to (300, 200.2), as marked by Mark 01.",
+            "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+            "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01.",
+            "Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02."
+          ]
+        },
+        {
+          "id": "reload-r5-removes-second-run-on-current-issue",
+          "pass": true,
+          "tags": [],
+          "got": [
+            "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120.1) to (300, 200.2), as marked by Mark 01.",
+            "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+            "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01.",
+            "Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02."
+          ]
+        },
+        {
+          "id": "reload-r3-superseded-issue-is-named-superseded",
+          "pass": true,
+          "tags": [],
+          "got": [
+            "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120.1) to (300, 200.2), as marked by Mark 01.",
+            "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+            "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01.",
+            "Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02."
+          ]
+        },
+        {
+          "id": "reload-r4-unconfirmed-issue-is-named-not-confirmed",
+          "pass": true,
+          "tags": [],
+          "got": [
+            "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120.1) to (300, 200.2), as marked by Mark 01.",
+            "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+            "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01.",
+            "Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02."
+          ]
+        },
+        {
+          "id": "reload-r3-sentence-superseded-revision-not-linked",
+          "pass": true,
+          "tags": [
+            "superseded",
+            "superseded-layer1-only"
+          ],
+          "got": [
+            "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked.",
+            "Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked."
+          ]
+        },
+        {
+          "id": "reload-r4-sentence-no-confirmed-current-issue-not-linked",
+          "pass": true,
+          "tags": [
+            "unconfirmed"
+          ],
+          "got": [
+            "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked.",
+            "Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked."
+          ]
+        },
+        {
+          "id": "reload-only-those-two-sentences-are-reported",
+          "pass": true,
+          "tags": [
+            "superseded",
+            "unconfirmed",
+            "superseded-layer1-only"
+          ],
+          "got": [
+            "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked.",
+            "Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked."
+          ]
+        },
+        {
+          "id": "reload-count-4-redlines-2-linked",
+          "pass": true,
+          "tags": [
+            "superseded",
+            "unconfirmed"
+          ],
+          "got": "4 redlines, 2 linked to a current drawing and object."
+        },
+        {
+          "id": "reload-no-internal-key-or-json-in-result",
+          "pass": true,
+          "tags": [
+            "superseded-layer1-only"
+          ],
+          "text": "As-built redlines 4 redlines, 2 linked to a current drawing and object. Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120.1) to (300, 200.2), as marked by Mark 01. Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01. Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01. Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02. Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked. Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked. A redline is a proposed change, not an approved drawing change, and never edits the drawing. A linked redline takes its drawing, revision, object and positions from the project (positions in the drawing's own page units); a typed one is matched exactly as typed."
+        },
+        {
+          "id": "confirming-s102-makes-r4-linked",
+          "pass": true,
+          "tags": [
+            "superseded"
+          ],
+          "status": "Revision status: Current",
+          "got": {
+            "summary": "4 redlines, 3 linked to a current drawing and object.",
+            "links": [
+              "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120.1) to (300, 200.2), as marked by Mark 01.",
+              "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+              "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), the current issue: removes Run 01.",
+              "Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02."
+            ],
+            "issues": [
+              "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked."
+            ],
+            "text": "As-built redlines 4 redlines, 3 linked to a current drawing and object. Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120.1) to (300, 200.2), as marked by Mark 01. Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01. Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), the current issue: removes Run 01. Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02. Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked. A redline is a proposed change, not an approved drawing change, and never edits the drawing. A linked redline takes its drawing, revision, object and positions from the project (positions in the drawing's own page units); a typed one is matched exactly as typed."
+          }
+        },
+        {
+          "id": "reopening-review-puts-r4-back-to-unconfirmed",
+          "pass": true,
+          "tags": [
+            "unconfirmed",
+            "superseded"
+          ],
+          "got": {
+            "summary": "4 redlines, 2 linked to a current drawing and object.",
+            "links": [
+              "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120.1) to (300, 200.2), as marked by Mark 01.",
+              "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+              "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01.",
+              "Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02."
+            ],
+            "issues": [
+              "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked.",
+              "Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked."
+            ],
+            "text": "As-built redlines 4 redlines, 2 linked to a current drawing and object. Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120.1) to (300, 200.2), as marked by Mark 01. Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01. Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01. Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02. Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked. Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked. A redline is a proposed change, not an approved drawing change, and never edits the drawing. A linked redline takes its drawing, revision, object and positions from the project (positions in the drawing's own page units); a typed one is matched exactly as typed."
+          }
+        },
+        {
+          "id": "p2-still-has-both-runs-and-the-marker-before-deleting",
+          "pass": true,
+          "tags": [],
+          "before": {
+            "runs": [
+              {
+                "id": "run-72eb5f5a-0b10-4e8f-87b4-d84c6f030f55",
+                "label": "Run 01",
+                "first": {
+                  "x": 150,
+                  "y": 120.13821139598575
+                },
+                "documentId": "document-69afeca2-5772-4b73-ad45-b2f22b9c1b7b"
+              },
+              {
+                "id": "run-5dd8fa34-8d8b-4faa-9fb5-b149477626aa",
+                "label": "Run 02",
+                "first": {
+                  "x": 150,
+                  "y": 320.2917033376588
+                },
+                "documentId": "document-69afeca2-5772-4b73-ad45-b2f22b9c1b7b"
+              }
+            ],
+            "markers": [
+              {
+                "id": "4zm2wdy",
+                "label": "Mark 01",
+                "first": {
+                  "x": 300,
+                  "y": 200.19962116882482
+                },
+                "documentId": "document-69afeca2-5772-4b73-ad45-b2f22b9c1b7b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "run-2-is-gone-from-the-plan",
+          "pass": true,
+          "tags": [],
+          "afterRun": {
+            "runs": [
+              {
+                "id": "run-72eb5f5a-0b10-4e8f-87b4-d84c6f030f55",
+                "label": "Run 01",
+                "first": {
+                  "x": 150,
+                  "y": 120.13821139598575
+                },
+                "documentId": "document-69afeca2-5772-4b73-ad45-b2f22b9c1b7b"
+              }
+            ],
+            "markers": [
+              {
+                "id": "4zm2wdy",
+                "label": "Mark 01",
+                "first": {
+                  "x": 300,
+                  "y": 200.19962116882482
+                },
+                "documentId": "document-69afeca2-5772-4b73-ad45-b2f22b9c1b7b"
+              }
+            ]
+          }
+        },
+        {
+          "id": "object-removed-select-says-no-longer-on-this-issue",
+          "pass": true,
+          "tags": [],
+          "removedOptionText": "An object no longer on this issue"
+        },
+        {
+          "id": "object-removed-r5-sentence-not-linked",
+          "pass": true,
+          "tags": [
+            "removed"
+          ],
+          "got": [
+            "Redline R5 changes an object that is no longer recorded on that drawing issue, so it is not linked.",
+            "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked.",
+            "Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked."
+          ]
+        },
+        {
+          "id": "object-removed-r5-has-no-link-line",
+          "pass": true,
+          "tags": [
+            "removed"
+          ],
+          "got": [
+            "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120.1) to (300, 200.2), as marked by Mark 01.",
+            "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+            "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01."
+          ]
+        },
+        {
+          "id": "object-removed-r1-stays-linked",
+          "pass": true,
+          "tags": [],
+          "got": [
+            "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120.1) to (300, 200.2), as marked by Mark 01.",
+            "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+            "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01."
+          ]
+        },
+        {
+          "id": "object-removed-the-three-sentences-only",
+          "pass": true,
+          "tags": [
+            "removed",
+            "superseded",
+            "unconfirmed",
+            "superseded-layer1-only"
+          ],
+          "got": [
+            "Redline R5 changes an object that is no longer recorded on that drawing issue, so it is not linked.",
+            "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked.",
+            "Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked."
+          ]
+        },
+        {
+          "id": "object-removed-count-4-redlines-1-linked",
+          "pass": true,
+          "tags": [
+            "removed",
+            "superseded",
+            "unconfirmed"
+          ],
+          "got": "4 redlines, 1 linked to a current drawing and object."
+        },
+        {
+          "id": "object-removed-no-internal-key-or-json",
+          "pass": true,
+          "tags": [
+            "superseded-layer1-only"
+          ],
+          "text": "As-built redlines 4 redlines, 1 linked to a current drawing and object. Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120.1) to (300, 200.2), as marked by Mark 01. Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01. Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01. Redline R5 changes an object that is no longer recorded on that drawing issue, so it is not linked. Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked. Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked. A redline is a proposed change, not an approved drawing change, and never edits the drawing. A linked redline takes its drawing, revision, object and positions from the project (positions in the drawing's own page units); a typed one is matched exactly as typed."
+        },
+        {
+          "id": "reload-after-removal-link-and-sentence-kept",
+          "pass": true,
+          "tags": [
+            "removed",
+            "superseded",
+            "unconfirmed"
+          ],
+          "optionAfterReload": "An object no longer on this issue",
+          "got": {
+            "summary": "4 redlines, 1 linked to a current drawing and object.",
+            "links": [
+              "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120.1) to (300, 200.2), as marked by Mark 01.",
+              "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+              "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01."
+            ],
+            "issues": [
+              "Redline R5 changes an object that is no longer recorded on that drawing issue, so it is not linked.",
+              "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked.",
+              "Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked."
+            ],
+            "text": "As-built redlines 4 redlines, 1 linked to a current drawing and object. Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120.1) to (300, 200.2), as marked by Mark 01. Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01. Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01. Redline R5 changes an object that is no longer recorded on that drawing issue, so it is not linked. Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked. Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked. A redline is a proposed change, not an approved drawing change, and never edits the drawing. A linked redline takes its drawing, revision, object and positions from the project (positions in the drawing's own page units); a typed one is matched exactly as typed."
+          }
+        },
+        {
+          "id": "stored-draft-still-points-at-the-deleted-run",
+          "pass": true,
+          "tags": [],
+          "stored2": [
+            {
+              "id": "R1",
+              "issue": "document-69afeca2-5772-4b73-ad45-b2f22b9c1b7b",
+              "change": "move",
+              "object": "run:run-72eb5f5a-0b10-4e8f-87b4-d84c6f030f55",
+              "mark": "marker:4zm2wdy"
+            },
+            {
+              "id": "R3",
+              "issue": "document-d6821c7e-4b9e-4cff-9493-0a74a92cf285",
+              "change": "remove",
+              "object": "run:run-b72f57e1-e45f-4ea6-ae01-f494ab2720da",
+              "mark": ""
+            },
+            {
+              "id": "R4",
+              "issue": "document-656561e7-d37c-4e75-9e23-c4a8a6bcd387",
+              "change": "remove",
+              "object": "run:run-4d6c2020-564b-43c9-893c-b3bbe9567fb8",
+              "mark": ""
+            },
+            {
+              "id": "R5",
+              "issue": "document-69afeca2-5772-4b73-ad45-b2f22b9c1b7b",
+              "change": "remove",
+              "object": "run:run-5dd8fa34-8d8b-4faa-9fb5-b149477626aa",
+              "mark": ""
+            }
+          ]
+        },
+        {
+          "id": "mark-removed-r1-sentence-not-linked",
+          "pass": true,
+          "tags": [
+            "removed"
+          ],
+          "got": [
+            "Redline R1 takes its position from a mark that is no longer on that drawing issue, so it is not linked.",
+            "Redline R5 changes an object that is no longer recorded on that drawing issue, so it is not linked.",
+            "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked.",
+            "Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked."
+          ]
+        },
+        {
+          "id": "mark-removed-r1-has-no-link-line",
+          "pass": true,
+          "tags": [
+            "removed"
+          ],
+          "got": [
+            "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+            "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01."
+          ]
+        },
+        {
+          "id": "mark-removed-count-4-redlines-0-linked",
+          "pass": true,
+          "tags": [
+            "removed",
+            "superseded",
+            "unconfirmed"
+          ],
+          "got": "4 redlines, 0 linked to a current drawing and object."
+        },
+        {
+          "id": "duplicate-id-logs-only-a-duplicate-key-warning",
+          "pass": true,
+          "tags": [],
+          "messages": [
+            "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted \u2014 the behavior is unsupported and could change in a future version. R3",
+            "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted \u2014 the behavior is unsupported and could change in a future version. R3"
+          ]
+        },
+        {
+          "id": "duplicate-redline-id-is-reported",
+          "pass": true,
+          "tags": [],
+          "got": [
+            "Redline R1 takes its position from a mark that is no longer on that drawing issue, so it is not linked.",
+            "Redline R5 changes an object that is no longer recorded on that drawing issue, so it is not linked.",
+            "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked.",
+            "Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked.",
+            "Redline R3 is listed more than once. Only the first entry is counted."
+          ]
+        },
+        {
+          "id": "duplicate-redline-id-is-not-counted-twice",
+          "pass": true,
+          "tags": [
+            "superseded",
+            "unconfirmed",
+            "removed"
+          ],
+          "got": "4 redlines, 0 linked to a current drawing and object."
+        },
+        {
+          "id": "linked-redline-with-no-id-is-refused-in-words",
+          "pass": true,
+          "tags": [],
+          "noIdMessage": "Redline 5 id: enter the identifier."
+        },
+        {
+          "id": "note-of-2000-characters-is-accepted",
+          "pass": true,
+          "tags": [
+            "removed"
+          ],
+          "got": [
+            "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+            "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01.",
+            "Redline R6 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 01."
+          ]
+        },
+        {
+          "id": "reload-2000-character-note-is-kept",
+          "pass": true,
+          "tags": [],
+          "length": 2000
+        },
+        {
+          "id": "final-reload-sentences-kept",
+          "pass": true,
+          "tags": [
+            "removed",
+            "superseded",
+            "unconfirmed",
+            "superseded-layer1-only"
+          ],
+          "got": [
+            "Redline R1 takes its position from a mark that is no longer on that drawing issue, so it is not linked.",
+            "Redline R5 changes an object that is no longer recorded on that drawing issue, so it is not linked.",
+            "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked.",
+            "Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked."
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-measure-p1-run-while-current.png",
+          "label": "S-101 P1 in Measure while it is the current issue: scale locked, one run along the top wall",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 103257,
+          "sha256": "8485f45611127fa45ee6df6458e9dbd18ebb6d11abb3af3376511c5f3bc36954",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-measure-s102-run-while-confirmed.png",
+          "label": "S-102 A in Measure while its metadata is confirmed: scale locked, one run",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 103321,
+          "sha256": "2dcdb78431a1d1f26d2621d06d063e595ba8719f4ef77dbb996195f8b045588b",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03a-register-p1-superseded.png",
+          "label": "The project's drawing register: the S-101 P1 issue card reads Superseded",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 79202,
+          "sha256": "421a5dc2f8614ff6904bec1b21734b23ca81556062528fb12c549da380be0e3d",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03b-register-s102-needs-review.png",
+          "label": "The project's drawing register: the S-102 A issue card reads Needs review (metadata not confirmed)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 76661,
+          "sha256": "0b839597a4c99d5f217722c0f31f273a23e31846795ad7fdac45eb92640451af",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-measure-p2-two-runs-and-marker.png",
+          "label": "S-101 P2 (current) in Measure: scale locked, two runs along the walls and a marker where the wall was built",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 104040,
+          "sha256": "f256a7cde42444ede20da985f16afc895a7dc6cca8647d556bf3ad8c8ecee1a0",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04a-redline-r3-on-the-superseded-issue.png",
+          "label": "Redline R3 linked to S-101 revision P1 (superseded), the object chosen from what is recorded on P1",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 108836,
+          "sha256": "4cd24e11ac47666851a66193a6c9fbcee6a6939c9e511cd87960c2051e136ce3",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04b-redline-r4-on-the-needs-review-issue.png",
+          "label": "Redline R4 linked to S-102 revision A (needs review), the object chosen from what is recorded on it",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 108848,
+          "sha256": "beac63603b5fdf546ab676c95cd40e9d48e14881f55d5a928cb894870dcde32b",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/05-result-superseded-and-unconfirmed.png",
+          "label": "Result: R1 and R5 linked on the current issue; R3 (superseded) and R4 (no confirmed current issue) each said in a sentence and not linked; 2 of 4 linked",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 153473,
+          "sha256": "b8b165c0313eba943c7d0f902bb499bd236bb0f0a35937b93289b0c4d17083d6",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/06-result-after-reload.png",
+          "label": "After a reload: the same links and the same two sentences",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 153473,
+          "sha256": "b8b165c0313eba943c7d0f902bb499bd236bb0f0a35937b93289b0c4d17083d6",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/07-s102-confirmed-r4-linked.png",
+          "label": "S-102 A confirmed in the register: R4 is now linked on the current issue (3 of 4 linked); R3 still superseded",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 147393,
+          "sha256": "8874f395f4d9c83d8b7f7c3c53548328a04772ab60d010ac5fb409bed57c6e5d",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/08-measure-run-2-removed.png",
+          "label": "P2 in Measure after Run 02 was removed with its Remove button",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 100390,
+          "sha256": "3b2eb6d9b88064810b49fb83c3693767b391aa843ab60c74d48cd39fbbc38e7b",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/09-result-object-removed.png",
+          "label": "Result after Run 02 was deleted from the plan: R5 is said to change an object no longer on the issue and is not linked; 1 of 4 linked",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 152035,
+          "sha256": "61ed67b97f89f8636800b77227972ecc43cab7f236cb4921d8a08c79d7ed58cc",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/10-after-reload-object-removed.png",
+          "label": "After a reload: R5 still points at the deleted run and is still said not to be linked",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 152035,
+          "sha256": "61ed67b97f89f8636800b77227972ecc43cab7f236cb4921d8a08c79d7ed58cc",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/11-result-mark-removed.png",
+          "label": "Result after the marker was deleted: R1 is said to take its position from a mark no longer on the issue; 0 of 4 linked",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 147639,
+          "sha256": "c82118769b6311322cf7a271a77f792587c3a8479ffa8dbcdc258cd20cd775b7",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/13-linked-redline-with-no-id-refused.png",
+          "label": "A linked redline with no id is refused in words: Redline 5 id: enter the identifier.",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 108116,
+          "sha256": "842701ac118db30394c05213b6b8ce77e0d51b816dfe57706523ef977058e2e6",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/12-final-reload-all-four-sentences.png",
+          "label": "Final reload: the superseded, unconfirmed, object-removed and mark-removed sentences are all still there",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 151216,
+          "sha256": "1eb5468da69ccac2afaf9e2f89bc1b1bd50b9558fd3b8d7c5ce7f9aca8a03859",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "found": {
+        "documentIds": {
+          "p1": "document-d6821c7e-4b9e-4cff-9493-0a74a92cf285",
+          "p2": "document-69afeca2-5772-4b73-ad45-b2f22b9c1b7b",
+          "s102": "document-656561e7-d37c-4e75-9e23-c4a8a6bcd387"
+        },
+        "registerStatuses": {
+          "p1": "Revision status: Superseded",
+          "p2": "Revision status: Current",
+          "s102": "Revision status: Needs review"
+        },
+        "drawn": {
+          "p2": {
+            "runs": [
+              {
+                "id": "run-72eb5f5a-0b10-4e8f-87b4-d84c6f030f55",
+                "label": "Run 01",
+                "first": {
+                  "x": 150,
+                  "y": 120.13821139598575
+                },
+                "documentId": "document-69afeca2-5772-4b73-ad45-b2f22b9c1b7b"
+              },
+              {
+                "id": "run-5dd8fa34-8d8b-4faa-9fb5-b149477626aa",
+                "label": "Run 02",
+                "first": {
+                  "x": 150,
+                  "y": 320.2917033376588
+                },
+                "documentId": "document-69afeca2-5772-4b73-ad45-b2f22b9c1b7b"
+              }
+            ],
+            "markers": [
+              {
+                "id": "4zm2wdy",
+                "label": "Mark 01",
+                "first": {
+                  "x": 300,
+                  "y": 200.19962116882482
+                },
+                "documentId": "document-69afeca2-5772-4b73-ad45-b2f22b9c1b7b"
+              }
+            ]
+          },
+          "p1": {
+            "runs": [
+              {
+                "id": "run-b72f57e1-e45f-4ea6-ae01-f494ab2720da",
+                "label": "Run 01",
+                "first": {
+                  "x": 150,
+                  "y": 120.13821139598575
+                },
+                "documentId": "document-d6821c7e-4b9e-4cff-9493-0a74a92cf285"
+              }
+            ],
+            "markers": []
+          },
+          "s102": {
+            "runs": [
+              {
+                "id": "run-4d6c2020-564b-43c9-893c-b3bbe9567fb8",
+                "label": "Run 01",
+                "first": {
+                  "x": 150,
+                  "y": 120.13821139598575
+                },
+                "documentId": "document-656561e7-d37c-4e75-9e23-c4a8a6bcd387"
+              }
+            ],
+            "markers": []
+          }
+        },
+        "labels": {
+          "p2run1": "Run 01",
+          "p2run2": "Run 02",
+          "mark": "Mark 01",
+          "p1run": "Run 01",
+          "s102run": "Run 01"
+        },
+        "issueOptions": [
+          "Typed (not in the project's drawing register)",
+          "S-101 revision P1 (superseded) - Synthetic-S101-P1.svg",
+          "S-101 revision P2 (current) - Synthetic-S101-P2.svg",
+          "S-102 revision A (needs review) - Synthetic-S102-A.svg"
+        ],
+        "storedRedlinesBeforeReload": [
+          {
+            "id": "R1",
+            "issue": "document-69afeca2-5772-4b73-ad45-b2f22b9c1b7b",
+            "change": "move",
+            "object": "run:run-72eb5f5a-0b10-4e8f-87b4-d84c6f030f55",
+            "mark": "marker:4zm2wdy"
+          },
+          {
+            "id": "R3",
+            "issue": "document-d6821c7e-4b9e-4cff-9493-0a74a92cf285",
+            "change": "remove",
+            "object": "run:run-b72f57e1-e45f-4ea6-ae01-f494ab2720da",
+            "mark": ""
+          },
+          {
+            "id": "R4",
+            "issue": "document-656561e7-d37c-4e75-9e23-c4a8a6bcd387",
+            "change": "remove",
+            "object": "run:run-4d6c2020-564b-43c9-893c-b3bbe9567fb8",
+            "mark": ""
+          },
+          {
+            "id": "R5",
+            "issue": "document-69afeca2-5772-4b73-ad45-b2f22b9c1b7b",
+            "change": "remove",
+            "object": "run:run-5dd8fa34-8d8b-4faa-9fb5-b149477626aa",
+            "mark": ""
+          }
+        ],
+        "firstResult": {
+          "summary": "4 redlines, 2 linked to a current drawing and object.",
+          "links": [
+            "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120.1) to (300, 200.2), as marked by Mark 01.",
+            "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+            "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01.",
+            "Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02."
+          ],
+          "issues": [
+            "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked.",
+            "Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked."
+          ],
+          "text": "As-built redlines 4 redlines, 2 linked to a current drawing and object. Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120.1) to (300, 200.2), as marked by Mark 01. Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01. Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01. Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02. Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked. Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked. A redline is a proposed change, not an approved drawing change, and never edits the drawing. A linked redline takes its drawing, revision, object and positions from the project (positions in the drawing's own page units); a typed one is matched exactly as typed."
+        },
+        "storedDrafts": [
+          [
+            "xray.industry-drafts.v1:job-8e48da3d-794c-47c3-9079-d6eb80778960",
+            2583
+          ]
+        ],
+        "s102StatusConfirmed": "Revision status: Current",
+        "confirmedResult": {
+          "summary": "4 redlines, 3 linked to a current drawing and object.",
+          "links": [
+            "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120.1) to (300, 200.2), as marked by Mark 01.",
+            "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+            "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), the current issue: removes Run 01.",
+            "Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02."
+          ],
+          "issues": [
+            "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked."
+          ],
+          "text": "As-built redlines 4 redlines, 3 linked to a current drawing and object. Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120.1) to (300, 200.2), as marked by Mark 01. Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01. Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), the current issue: removes Run 01. Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02. Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked. A redline is a proposed change, not an approved drawing change, and never edits the drawing. A linked redline takes its drawing, revision, object and positions from the project (positions in the drawing's own page units); a typed one is matched exactly as typed."
+        },
+        "dialogs": [
+          "Remove Run 02 from sheet 1? Its measurement and any linked gate or review decision go with it.",
+          "Remove Mark 01 from sheet 1? Its measurement and any linked gate or review decision go with it."
+        ],
+        "removedResult": {
+          "summary": "4 redlines, 1 linked to a current drawing and object.",
+          "links": [
+            "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120.1) to (300, 200.2), as marked by Mark 01.",
+            "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+            "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01."
+          ],
+          "issues": [
+            "Redline R5 changes an object that is no longer recorded on that drawing issue, so it is not linked.",
+            "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked.",
+            "Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked."
+          ],
+          "text": "As-built redlines 4 redlines, 1 linked to a current drawing and object. Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120.1) to (300, 200.2), as marked by Mark 01. Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01. Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01. Redline R5 changes an object that is no longer recorded on that drawing issue, so it is not linked. Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked. Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked. A redline is a proposed change, not an approved drawing change, and never edits the drawing. A linked redline takes its drawing, revision, object and positions from the project (positions in the drawing's own page units); a typed one is matched exactly as typed."
+        },
+        "markResult": {
+          "summary": "4 redlines, 0 linked to a current drawing and object.",
+          "links": [
+            "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+            "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01."
+          ],
+          "issues": [
+            "Redline R1 takes its position from a mark that is no longer on that drawing issue, so it is not linked.",
+            "Redline R5 changes an object that is no longer recorded on that drawing issue, so it is not linked.",
+            "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked.",
+            "Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked."
+          ],
+          "text": "As-built redlines 4 redlines, 0 linked to a current drawing and object. Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01. Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01. Redline R1 takes its position from a mark that is no longer on that drawing issue, so it is not linked. Redline R5 changes an object that is no longer recorded on that drawing issue, so it is not linked. Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked. Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked. A redline is a proposed change, not an approved drawing change, and never edits the drawing. A linked redline takes its drawing, revision, object and positions from the project (positions in the drawing's own page units); a typed one is matched exactly as typed."
+        },
+        "duplicateStepConsoleErrors": [
+          "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted \u2014 the behavior is unsupported and could change in a future version. R3",
+          "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted \u2014 the behavior is unsupported and could change in a future version. R3"
+        ]
+      }
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "empty-worksheet-says-nothing-entered",
+          "pass": true,
+          "tags": []
+        },
+        {
+          "id": "blank-redline-row-is-ignored",
+          "pass": true,
+          "tags": []
+        },
+        {
+          "id": "p1-is-current-while-it-is-the-only-issue",
+          "pass": true,
+          "tags": [],
+          "status": "Revision status: Current"
+        },
+        {
+          "id": "register-p2-current-p1-superseded-s102-needs-review",
+          "pass": true,
+          "tags": [],
+          "statuses": {
+            "p1": "Revision status: Superseded",
+            "p2": "Revision status: Current",
+            "s102": "Revision status: Needs review"
+          }
+        },
+        {
+          "id": "objects-recorded-on-each-issue",
+          "pass": true,
+          "tags": [],
+          "labels": {
+            "p2run1": "Run 01",
+            "p2run2": "Run 02",
+            "mark": "Mark 01",
+            "p1run": "Run 01",
+            "s102run": "Run 01"
+          }
+        },
+        {
+          "id": "issue-picker-names-status-of-each-issue",
+          "pass": true,
+          "tags": [],
+          "issueOptions": [
+            "Typed (not in the project's drawing register)",
+            "S-101 revision P1 (superseded) - Synthetic-S101-P1.svg",
+            "S-101 revision P2 (current) - Synthetic-S101-P2.svg",
+            "S-102 revision A (needs review) - Synthetic-S102-A.svg"
+          ]
+        },
+        {
+          "id": "superseded-issue-offers-only-its-own-objects",
+          "pass": true,
+          "tags": [],
+          "r3Objects": [
+            "None (a new object)",
+            "Run 01 (run, sheet 1)"
+          ]
+        },
+        {
+          "id": "stored-draft-holds-every-link-before-reload",
+          "pass": true,
+          "tags": [],
+          "stored1": [
+            {
+              "id": "R1",
+              "issue": "document-213d6866-e73c-4552-96e4-5b892845b11e",
+              "change": "move",
+              "object": "run:run-75817df3-bbf0-4d66-9e86-c4a4b412eb2b",
+              "mark": "marker:4n1kr8e"
+            },
+            {
+              "id": "R3",
+              "issue": "document-7f7d784d-f3f9-45dc-aeb6-0a66fa1238d4",
+              "change": "remove",
+              "object": "run:run-739a3c49-9b27-48e6-b6fd-2f7d6d365f10",
+              "mark": ""
+            },
+            {
+              "id": "R4",
+              "issue": "document-372578b8-f3d4-4387-ac81-70375fe70e37",
+              "change": "remove",
+              "object": "run:run-d95d01b6-f53b-4800-88b7-58eb460ea0b6",
+              "mark": ""
+            },
+            {
+              "id": "R5",
+              "issue": "document-213d6866-e73c-4552-96e4-5b892845b11e",
+              "change": "remove",
+              "object": "run:run-ef5e6d5f-6aed-4120-942d-17f577de1a8b",
+              "mark": ""
+            }
+          ]
+        },
+        {
+          "id": "r1-moves-run-to-marker-on-current-issue",
+          "pass": true,
+          "tags": [],
+          "got": [
+            "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120) to (300, 200), as marked by Mark 01.",
+            "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+            "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01.",
+            "Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02."
+          ]
+        },
+        {
+          "id": "r5-removes-second-run-on-current-issue",
+          "pass": true,
+          "tags": [],
+          "got": [
+            "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120) to (300, 200), as marked by Mark 01.",
+            "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+            "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01.",
+            "Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02."
+          ]
+        },
+        {
+          "id": "r3-superseded-issue-is-named-superseded",
+          "pass": true,
+          "tags": [],
+          "got": [
+            "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120) to (300, 200), as marked by Mark 01.",
+            "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+            "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01.",
+            "Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02."
+          ]
+        },
+        {
+          "id": "r4-unconfirmed-issue-is-named-not-confirmed",
+          "pass": true,
+          "tags": [],
+          "got": [
+            "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120) to (300, 200), as marked by Mark 01.",
+            "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+            "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01.",
+            "Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02."
+          ]
+        },
+        {
+          "id": "r3-sentence-superseded-revision-not-linked",
+          "pass": true,
+          "tags": [
+            "superseded",
+            "superseded-layer1-only"
+          ],
+          "got": [
+            "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked.",
+            "Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked."
+          ]
+        },
+        {
+          "id": "r4-sentence-no-confirmed-current-issue-not-linked",
+          "pass": true,
+          "tags": [
+            "unconfirmed"
+          ],
+          "got": [
+            "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked.",
+            "Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked."
+          ]
+        },
+        {
+          "id": "only-those-two-sentences-are-reported",
+          "pass": true,
+          "tags": [
+            "superseded",
+            "unconfirmed",
+            "superseded-layer1-only"
+          ],
+          "got": [
+            "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked.",
+            "Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked."
+          ]
+        },
+        {
+          "id": "count-4-redlines-2-linked",
+          "pass": true,
+          "tags": [
+            "superseded",
+            "unconfirmed"
+          ],
+          "got": "4 redlines, 2 linked to a current drawing and object."
+        },
+        {
+          "id": "no-internal-key-or-json-in-result",
+          "pass": true,
+          "tags": [
+            "superseded-layer1-only"
+          ],
+          "text": "As-built redlines 4 redlines, 2 linked to a current drawing and object. Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120) to (300, 200), as marked by Mark 01. Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01. Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01. Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02. Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked. Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked. A redline is a proposed change, not an approved drawing change, and never edits the drawing. A linked redline takes its drawing, revision, object and positions from the project (positions in the drawing's own page units); a typed one is matched exactly as typed."
+        },
+        {
+          "id": "reload-every-link-is-kept",
+          "pass": true,
+          "tags": [],
+          "gotChoices": {
+            "r1": {
+              "id": "R1",
+              "issue": "document-213d6866-e73c-4552-96e4-5b892845b11e",
+              "change": "move",
+              "object": "run:run-75817df3-bbf0-4d66-9e86-c4a4b412eb2b",
+              "mark": "marker:4n1kr8e"
+            },
+            "r3": {
+              "id": "R3",
+              "issue": "document-7f7d784d-f3f9-45dc-aeb6-0a66fa1238d4",
+              "change": "remove",
+              "object": "run:run-739a3c49-9b27-48e6-b6fd-2f7d6d365f10",
+              "mark": ""
+            },
+            "r4": {
+              "id": "R4",
+              "issue": "document-372578b8-f3d4-4387-ac81-70375fe70e37",
+              "change": "remove",
+              "object": "run:run-d95d01b6-f53b-4800-88b7-58eb460ea0b6",
+              "mark": ""
+            },
+            "r5": {
+              "id": "R5",
+              "issue": "document-213d6866-e73c-4552-96e4-5b892845b11e",
+              "change": "remove",
+              "object": "run:run-ef5e6d5f-6aed-4120-942d-17f577de1a8b",
+              "mark": ""
+            }
+          }
+        },
+        {
+          "id": "reload-r1-moves-run-to-marker-on-current-issue",
+          "pass": true,
+          "tags": [],
+          "got": [
+            "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120) to (300, 200), as marked by Mark 01.",
+            "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+            "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01.",
+            "Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02."
+          ]
+        },
+        {
+          "id": "reload-r5-removes-second-run-on-current-issue",
+          "pass": true,
+          "tags": [],
+          "got": [
+            "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120) to (300, 200), as marked by Mark 01.",
+            "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+            "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01.",
+            "Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02."
+          ]
+        },
+        {
+          "id": "reload-r3-superseded-issue-is-named-superseded",
+          "pass": true,
+          "tags": [],
+          "got": [
+            "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120) to (300, 200), as marked by Mark 01.",
+            "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+            "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01.",
+            "Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02."
+          ]
+        },
+        {
+          "id": "reload-r4-unconfirmed-issue-is-named-not-confirmed",
+          "pass": true,
+          "tags": [],
+          "got": [
+            "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120) to (300, 200), as marked by Mark 01.",
+            "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+            "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01.",
+            "Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02."
+          ]
+        },
+        {
+          "id": "reload-r3-sentence-superseded-revision-not-linked",
+          "pass": true,
+          "tags": [
+            "superseded",
+            "superseded-layer1-only"
+          ],
+          "got": [
+            "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked.",
+            "Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked."
+          ]
+        },
+        {
+          "id": "reload-r4-sentence-no-confirmed-current-issue-not-linked",
+          "pass": true,
+          "tags": [
+            "unconfirmed"
+          ],
+          "got": [
+            "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked.",
+            "Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked."
+          ]
+        },
+        {
+          "id": "reload-only-those-two-sentences-are-reported",
+          "pass": true,
+          "tags": [
+            "superseded",
+            "unconfirmed",
+            "superseded-layer1-only"
+          ],
+          "got": [
+            "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked.",
+            "Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked."
+          ]
+        },
+        {
+          "id": "reload-count-4-redlines-2-linked",
+          "pass": true,
+          "tags": [
+            "superseded",
+            "unconfirmed"
+          ],
+          "got": "4 redlines, 2 linked to a current drawing and object."
+        },
+        {
+          "id": "reload-no-internal-key-or-json-in-result",
+          "pass": true,
+          "tags": [
+            "superseded-layer1-only"
+          ],
+          "text": "As-built redlines 4 redlines, 2 linked to a current drawing and object. Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120) to (300, 200), as marked by Mark 01. Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01. Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01. Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02. Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked. Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked. A redline is a proposed change, not an approved drawing change, and never edits the drawing. A linked redline takes its drawing, revision, object and positions from the project (positions in the drawing's own page units); a typed one is matched exactly as typed."
+        },
+        {
+          "id": "confirming-s102-makes-r4-linked",
+          "pass": true,
+          "tags": [
+            "superseded"
+          ],
+          "status": "Revision status: Current",
+          "got": {
+            "summary": "4 redlines, 3 linked to a current drawing and object.",
+            "links": [
+              "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120) to (300, 200), as marked by Mark 01.",
+              "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+              "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), the current issue: removes Run 01.",
+              "Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02."
+            ],
+            "issues": [
+              "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked."
+            ],
+            "text": "As-built redlines 4 redlines, 3 linked to a current drawing and object. Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120) to (300, 200), as marked by Mark 01. Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01. Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), the current issue: removes Run 01. Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02. Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked. A redline is a proposed change, not an approved drawing change, and never edits the drawing. A linked redline takes its drawing, revision, object and positions from the project (positions in the drawing's own page units); a typed one is matched exactly as typed."
+          }
+        },
+        {
+          "id": "reopening-review-puts-r4-back-to-unconfirmed",
+          "pass": true,
+          "tags": [
+            "unconfirmed",
+            "superseded"
+          ],
+          "got": {
+            "summary": "4 redlines, 2 linked to a current drawing and object.",
+            "links": [
+              "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120) to (300, 200), as marked by Mark 01.",
+              "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+              "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01.",
+              "Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02."
+            ],
+            "issues": [
+              "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked.",
+              "Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked."
+            ],
+            "text": "As-built redlines 4 redlines, 2 linked to a current drawing and object. Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120) to (300, 200), as marked by Mark 01. Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01. Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01. Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02. Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked. Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked. A redline is a proposed change, not an approved drawing change, and never edits the drawing. A linked redline takes its drawing, revision, object and positions from the project (positions in the drawing's own page units); a typed one is matched exactly as typed."
+          }
+        },
+        {
+          "id": "p2-still-has-both-runs-and-the-marker-before-deleting",
+          "pass": true,
+          "tags": [],
+          "before": {
+            "runs": [
+              {
+                "id": "run-75817df3-bbf0-4d66-9e86-c4a4b412eb2b",
+                "label": "Run 01",
+                "first": {
+                  "x": 150,
+                  "y": 119.989547141107
+                },
+                "documentId": "document-213d6866-e73c-4552-96e4-5b892845b11e"
+              },
+              {
+                "id": "run-ef5e6d5f-6aed-4120-942d-17f577de1a8b",
+                "label": "Run 02",
+                "first": {
+                  "x": 150,
+                  "y": 319.9855304315954
+                },
+                "documentId": "document-213d6866-e73c-4552-96e4-5b892845b11e"
+              }
+            ],
+            "markers": [
+              {
+                "id": "4n1kr8e",
+                "label": "Mark 01",
+                "first": {
+                  "x": 300,
+                  "y": 199.98794987146528
+                },
+                "documentId": "document-213d6866-e73c-4552-96e4-5b892845b11e"
+              }
+            ]
+          }
+        },
+        {
+          "id": "run-2-is-gone-from-the-plan",
+          "pass": true,
+          "tags": [],
+          "afterRun": {
+            "runs": [
+              {
+                "id": "run-75817df3-bbf0-4d66-9e86-c4a4b412eb2b",
+                "label": "Run 01",
+                "first": {
+                  "x": 150,
+                  "y": 119.989547141107
+                },
+                "documentId": "document-213d6866-e73c-4552-96e4-5b892845b11e"
+              }
+            ],
+            "markers": [
+              {
+                "id": "4n1kr8e",
+                "label": "Mark 01",
+                "first": {
+                  "x": 300,
+                  "y": 199.98794987146528
+                },
+                "documentId": "document-213d6866-e73c-4552-96e4-5b892845b11e"
+              }
+            ]
+          }
+        },
+        {
+          "id": "object-removed-select-says-no-longer-on-this-issue",
+          "pass": true,
+          "tags": [],
+          "removedOptionText": "An object no longer on this issue"
+        },
+        {
+          "id": "object-removed-r5-sentence-not-linked",
+          "pass": true,
+          "tags": [
+            "removed"
+          ],
+          "got": [
+            "Redline R5 changes an object that is no longer recorded on that drawing issue, so it is not linked.",
+            "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked.",
+            "Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked."
+          ]
+        },
+        {
+          "id": "object-removed-r5-has-no-link-line",
+          "pass": true,
+          "tags": [
+            "removed"
+          ],
+          "got": [
+            "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120) to (300, 200), as marked by Mark 01.",
+            "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+            "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01."
+          ]
+        },
+        {
+          "id": "object-removed-r1-stays-linked",
+          "pass": true,
+          "tags": [],
+          "got": [
+            "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120) to (300, 200), as marked by Mark 01.",
+            "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+            "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01."
+          ]
+        },
+        {
+          "id": "object-removed-the-three-sentences-only",
+          "pass": true,
+          "tags": [
+            "removed",
+            "superseded",
+            "unconfirmed",
+            "superseded-layer1-only"
+          ],
+          "got": [
+            "Redline R5 changes an object that is no longer recorded on that drawing issue, so it is not linked.",
+            "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked.",
+            "Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked."
+          ]
+        },
+        {
+          "id": "object-removed-count-4-redlines-1-linked",
+          "pass": true,
+          "tags": [
+            "removed",
+            "superseded",
+            "unconfirmed"
+          ],
+          "got": "4 redlines, 1 linked to a current drawing and object."
+        },
+        {
+          "id": "object-removed-no-internal-key-or-json",
+          "pass": true,
+          "tags": [
+            "superseded-layer1-only"
+          ],
+          "text": "As-built redlines 4 redlines, 1 linked to a current drawing and object. Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120) to (300, 200), as marked by Mark 01. Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01. Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01. Redline R5 changes an object that is no longer recorded on that drawing issue, so it is not linked. Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked. Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked. A redline is a proposed change, not an approved drawing change, and never edits the drawing. A linked redline takes its drawing, revision, object and positions from the project (positions in the drawing's own page units); a typed one is matched exactly as typed."
+        },
+        {
+          "id": "reload-after-removal-link-and-sentence-kept",
+          "pass": true,
+          "tags": [
+            "removed",
+            "superseded",
+            "unconfirmed"
+          ],
+          "optionAfterReload": "An object no longer on this issue",
+          "got": {
+            "summary": "4 redlines, 1 linked to a current drawing and object.",
+            "links": [
+              "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120) to (300, 200), as marked by Mark 01.",
+              "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+              "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01."
+            ],
+            "issues": [
+              "Redline R5 changes an object that is no longer recorded on that drawing issue, so it is not linked.",
+              "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked.",
+              "Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked."
+            ],
+            "text": "As-built redlines 4 redlines, 1 linked to a current drawing and object. Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120) to (300, 200), as marked by Mark 01. Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01. Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01. Redline R5 changes an object that is no longer recorded on that drawing issue, so it is not linked. Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked. Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked. A redline is a proposed change, not an approved drawing change, and never edits the drawing. A linked redline takes its drawing, revision, object and positions from the project (positions in the drawing's own page units); a typed one is matched exactly as typed."
+          }
+        },
+        {
+          "id": "stored-draft-still-points-at-the-deleted-run",
+          "pass": true,
+          "tags": [],
+          "stored2": [
+            {
+              "id": "R1",
+              "issue": "document-213d6866-e73c-4552-96e4-5b892845b11e",
+              "change": "move",
+              "object": "run:run-75817df3-bbf0-4d66-9e86-c4a4b412eb2b",
+              "mark": "marker:4n1kr8e"
+            },
+            {
+              "id": "R3",
+              "issue": "document-7f7d784d-f3f9-45dc-aeb6-0a66fa1238d4",
+              "change": "remove",
+              "object": "run:run-739a3c49-9b27-48e6-b6fd-2f7d6d365f10",
+              "mark": ""
+            },
+            {
+              "id": "R4",
+              "issue": "document-372578b8-f3d4-4387-ac81-70375fe70e37",
+              "change": "remove",
+              "object": "run:run-d95d01b6-f53b-4800-88b7-58eb460ea0b6",
+              "mark": ""
+            },
+            {
+              "id": "R5",
+              "issue": "document-213d6866-e73c-4552-96e4-5b892845b11e",
+              "change": "remove",
+              "object": "run:run-ef5e6d5f-6aed-4120-942d-17f577de1a8b",
+              "mark": ""
+            }
+          ]
+        },
+        {
+          "id": "mark-removed-r1-sentence-not-linked",
+          "pass": true,
+          "tags": [
+            "removed"
+          ],
+          "got": [
+            "Redline R1 takes its position from a mark that is no longer on that drawing issue, so it is not linked.",
+            "Redline R5 changes an object that is no longer recorded on that drawing issue, so it is not linked.",
+            "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked.",
+            "Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked."
+          ]
+        },
+        {
+          "id": "mark-removed-r1-has-no-link-line",
+          "pass": true,
+          "tags": [
+            "removed"
+          ],
+          "got": [
+            "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+            "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01."
+          ]
+        },
+        {
+          "id": "mark-removed-count-4-redlines-0-linked",
+          "pass": true,
+          "tags": [
+            "removed",
+            "superseded",
+            "unconfirmed"
+          ],
+          "got": "4 redlines, 0 linked to a current drawing and object."
+        },
+        {
+          "id": "duplicate-id-logs-only-a-duplicate-key-warning",
+          "pass": true,
+          "tags": [],
+          "messages": [
+            "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted \u2014 the behavior is unsupported and could change in a future version. R3",
+            "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted \u2014 the behavior is unsupported and could change in a future version. R3"
+          ]
+        },
+        {
+          "id": "duplicate-redline-id-is-reported",
+          "pass": true,
+          "tags": [],
+          "got": [
+            "Redline R1 takes its position from a mark that is no longer on that drawing issue, so it is not linked.",
+            "Redline R5 changes an object that is no longer recorded on that drawing issue, so it is not linked.",
+            "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked.",
+            "Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked.",
+            "Redline R3 is listed more than once. Only the first entry is counted."
+          ]
+        },
+        {
+          "id": "duplicate-redline-id-is-not-counted-twice",
+          "pass": true,
+          "tags": [
+            "superseded",
+            "unconfirmed",
+            "removed"
+          ],
+          "got": "4 redlines, 0 linked to a current drawing and object."
+        },
+        {
+          "id": "linked-redline-with-no-id-is-refused-in-words",
+          "pass": true,
+          "tags": [],
+          "noIdMessage": "Redline 5 id: enter the identifier."
+        },
+        {
+          "id": "note-of-2000-characters-is-accepted",
+          "pass": true,
+          "tags": [
+            "removed"
+          ],
+          "got": [
+            "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+            "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01.",
+            "Redline R6 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 01."
+          ]
+        },
+        {
+          "id": "reload-2000-character-note-is-kept",
+          "pass": true,
+          "tags": [],
+          "length": 2000
+        },
+        {
+          "id": "final-reload-sentences-kept",
+          "pass": true,
+          "tags": [
+            "removed",
+            "superseded",
+            "unconfirmed",
+            "superseded-layer1-only"
+          ],
+          "got": [
+            "Redline R1 takes its position from a mark that is no longer on that drawing issue, so it is not linked.",
+            "Redline R5 changes an object that is no longer recorded on that drawing issue, so it is not linked.",
+            "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked.",
+            "Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked."
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-measure-p1-run-while-current.png",
+          "label": "S-101 P1 in Measure while it is the current issue: scale locked, one run along the top wall",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 73134,
+          "sha256": "3629b98dd87ee9d509ea1ec39304e8c0d9a9955f8b5ba9cc6bfccbe1ea08bb9b",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-measure-s102-run-while-confirmed.png",
+          "label": "S-102 A in Measure while its metadata is confirmed: scale locked, one run",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 73329,
+          "sha256": "5da5ac8f4d5b5ae3c70702bdc3922118fcfdb131845aee5a958104f39ce759b2",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03a-register-p1-superseded.png",
+          "label": "The project's drawing register: the S-101 P1 issue card reads Superseded",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 97875,
+          "sha256": "74a83b450313e1c91e521c30c7823c97b2b8259771d5c6a81b992f2717160577",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03b-register-s102-needs-review.png",
+          "label": "The project's drawing register: the S-102 A issue card reads Needs review (metadata not confirmed)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 87172,
+          "sha256": "9b47ba528c72daeb52d80cfa5174c68fe46d29daa2023b52d83ea18bf3427c82",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-measure-p2-two-runs-and-marker.png",
+          "label": "S-101 P2 (current) in Measure: scale locked, two runs along the walls and a marker where the wall was built",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 70615,
+          "sha256": "e85a823ba9c4dc3cea13bd032c1e7e234b16e7d8a983ae11cf122af6803f3805",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04a-redline-r3-on-the-superseded-issue.png",
+          "label": "Redline R3 linked to S-101 revision P1 (superseded), the object chosen from what is recorded on P1",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 60406,
+          "sha256": "402488a547a9e4a0efb10a3083cbec88d88a2fd77b97ba1884a4117a739850f4",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04b-redline-r4-on-the-needs-review-issue.png",
+          "label": "Redline R4 linked to S-102 revision A (needs review), the object chosen from what is recorded on it",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 60571,
+          "sha256": "17b8d0269a68e8b6eeec3ad80fa1e69a340a06717d83b6851d1e93671e69f326",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/05-result-superseded-and-unconfirmed.png",
+          "label": "Result: R1 and R5 linked on the current issue; R3 (superseded) and R4 (no confirmed current issue) each said in a sentence and not linked; 2 of 4 linked",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 111968,
+          "sha256": "50bee37b4f2589f0c44a61c4c370c843b50006ef4edd1d446930406e7360378a",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/06-result-after-reload.png",
+          "label": "After a reload: the same links and the same two sentences",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 111968,
+          "sha256": "50bee37b4f2589f0c44a61c4c370c843b50006ef4edd1d446930406e7360378a",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/07-s102-confirmed-r4-linked.png",
+          "label": "S-102 A confirmed in the register: R4 is now linked on the current issue (3 of 4 linked); R3 still superseded",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 107880,
+          "sha256": "ce6253e1737fd07282b03b1b298fec8e41462e6cb87a3690fb81ae7696da92de",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/08-measure-run-2-removed.png",
+          "label": "P2 in Measure after Run 02 was removed with its Remove button",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 70068,
+          "sha256": "37afc0e60f1efe655ee6ce9cd174406a4476e9cf1291d8de58771abba46cb815",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/09-result-object-removed.png",
+          "label": "Result after Run 02 was deleted from the plan: R5 is said to change an object no longer on the issue and is not linked; 1 of 4 linked",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 110804,
+          "sha256": "6aecce4c7f90c1a795777c47a3a0f570e270fb83a11a512950ee227032e637d9",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/10-after-reload-object-removed.png",
+          "label": "After a reload: R5 still points at the deleted run and is still said not to be linked",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 110804,
+          "sha256": "6aecce4c7f90c1a795777c47a3a0f570e270fb83a11a512950ee227032e637d9",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/11-result-mark-removed.png",
+          "label": "Result after the marker was deleted: R1 is said to take its position from a mark no longer on the issue; 0 of 4 linked",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 108522,
+          "sha256": "e8126a29676a7a0f2fd11230729105f3bb1e1b1ce58a9c64c580870140d644ae",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/13-linked-redline-with-no-id-refused.png",
+          "label": "A linked redline with no id is refused in words: Redline 5 id: enter the identifier.",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 84219,
+          "sha256": "85afabd973ff1d260807b008419ec8c9799914fc5f083d5d68b5778eabcb3a68",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/12-final-reload-all-four-sentences.png",
+          "label": "Final reload: the superseded, unconfirmed, object-removed and mark-removed sentences are all still there",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 112510,
+          "sha256": "5e659452ab4dcba309d0cb0d002be87a96b7c7d928c1c29abb2a77ca72fcab0d",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "found": {
+        "documentIds": {
+          "p1": "document-7f7d784d-f3f9-45dc-aeb6-0a66fa1238d4",
+          "p2": "document-213d6866-e73c-4552-96e4-5b892845b11e",
+          "s102": "document-372578b8-f3d4-4387-ac81-70375fe70e37"
+        },
+        "registerStatuses": {
+          "p1": "Revision status: Superseded",
+          "p2": "Revision status: Current",
+          "s102": "Revision status: Needs review"
+        },
+        "drawn": {
+          "p2": {
+            "runs": [
+              {
+                "id": "run-75817df3-bbf0-4d66-9e86-c4a4b412eb2b",
+                "label": "Run 01",
+                "first": {
+                  "x": 150,
+                  "y": 119.989547141107
+                },
+                "documentId": "document-213d6866-e73c-4552-96e4-5b892845b11e"
+              },
+              {
+                "id": "run-ef5e6d5f-6aed-4120-942d-17f577de1a8b",
+                "label": "Run 02",
+                "first": {
+                  "x": 150,
+                  "y": 319.9855304315954
+                },
+                "documentId": "document-213d6866-e73c-4552-96e4-5b892845b11e"
+              }
+            ],
+            "markers": [
+              {
+                "id": "4n1kr8e",
+                "label": "Mark 01",
+                "first": {
+                  "x": 300,
+                  "y": 199.98794987146528
+                },
+                "documentId": "document-213d6866-e73c-4552-96e4-5b892845b11e"
+              }
+            ]
+          },
+          "p1": {
+            "runs": [
+              {
+                "id": "run-739a3c49-9b27-48e6-b6fd-2f7d6d365f10",
+                "label": "Run 01",
+                "first": {
+                  "x": 150,
+                  "y": 119.989547141107
+                },
+                "documentId": "document-7f7d784d-f3f9-45dc-aeb6-0a66fa1238d4"
+              }
+            ],
+            "markers": []
+          },
+          "s102": {
+            "runs": [
+              {
+                "id": "run-d95d01b6-f53b-4800-88b7-58eb460ea0b6",
+                "label": "Run 01",
+                "first": {
+                  "x": 150,
+                  "y": 119.989547141107
+                },
+                "documentId": "document-372578b8-f3d4-4387-ac81-70375fe70e37"
+              }
+            ],
+            "markers": []
+          }
+        },
+        "labels": {
+          "p2run1": "Run 01",
+          "p2run2": "Run 02",
+          "mark": "Mark 01",
+          "p1run": "Run 01",
+          "s102run": "Run 01"
+        },
+        "issueOptions": [
+          "Typed (not in the project's drawing register)",
+          "S-101 revision P1 (superseded) - Synthetic-S101-P1.svg",
+          "S-101 revision P2 (current) - Synthetic-S101-P2.svg",
+          "S-102 revision A (needs review) - Synthetic-S102-A.svg"
+        ],
+        "storedRedlinesBeforeReload": [
+          {
+            "id": "R1",
+            "issue": "document-213d6866-e73c-4552-96e4-5b892845b11e",
+            "change": "move",
+            "object": "run:run-75817df3-bbf0-4d66-9e86-c4a4b412eb2b",
+            "mark": "marker:4n1kr8e"
+          },
+          {
+            "id": "R3",
+            "issue": "document-7f7d784d-f3f9-45dc-aeb6-0a66fa1238d4",
+            "change": "remove",
+            "object": "run:run-739a3c49-9b27-48e6-b6fd-2f7d6d365f10",
+            "mark": ""
+          },
+          {
+            "id": "R4",
+            "issue": "document-372578b8-f3d4-4387-ac81-70375fe70e37",
+            "change": "remove",
+            "object": "run:run-d95d01b6-f53b-4800-88b7-58eb460ea0b6",
+            "mark": ""
+          },
+          {
+            "id": "R5",
+            "issue": "document-213d6866-e73c-4552-96e4-5b892845b11e",
+            "change": "remove",
+            "object": "run:run-ef5e6d5f-6aed-4120-942d-17f577de1a8b",
+            "mark": ""
+          }
+        ],
+        "firstResult": {
+          "summary": "4 redlines, 2 linked to a current drawing and object.",
+          "links": [
+            "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120) to (300, 200), as marked by Mark 01.",
+            "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+            "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01.",
+            "Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02."
+          ],
+          "issues": [
+            "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked.",
+            "Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked."
+          ],
+          "text": "As-built redlines 4 redlines, 2 linked to a current drawing and object. Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120) to (300, 200), as marked by Mark 01. Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01. Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01. Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02. Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked. Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked. A redline is a proposed change, not an approved drawing change, and never edits the drawing. A linked redline takes its drawing, revision, object and positions from the project (positions in the drawing's own page units); a typed one is matched exactly as typed."
+        },
+        "storedDrafts": [
+          [
+            "xray.industry-drafts.v1:job-50c0460f-40fc-4f5a-8db7-19bc604381fd",
+            2583
+          ]
+        ],
+        "s102StatusConfirmed": "Revision status: Current",
+        "confirmedResult": {
+          "summary": "4 redlines, 3 linked to a current drawing and object.",
+          "links": [
+            "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120) to (300, 200), as marked by Mark 01.",
+            "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+            "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), the current issue: removes Run 01.",
+            "Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02."
+          ],
+          "issues": [
+            "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked."
+          ],
+          "text": "As-built redlines 4 redlines, 3 linked to a current drawing and object. Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120) to (300, 200), as marked by Mark 01. Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01. Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), the current issue: removes Run 01. Redline R5 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: removes Run 02. Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked. A redline is a proposed change, not an approved drawing change, and never edits the drawing. A linked redline takes its drawing, revision, object and positions from the project (positions in the drawing's own page units); a typed one is matched exactly as typed."
+        },
+        "dialogs": [
+          "Remove Run 02 from sheet 1? Its measurement and any linked gate or review decision go with it.",
+          "Remove Mark 01 from sheet 1? Its measurement and any linked gate or review decision go with it."
+        ],
+        "removedResult": {
+          "summary": "4 redlines, 1 linked to a current drawing and object.",
+          "links": [
+            "Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120) to (300, 200), as marked by Mark 01.",
+            "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+            "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01."
+          ],
+          "issues": [
+            "Redline R5 changes an object that is no longer recorded on that drawing issue, so it is not linked.",
+            "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked.",
+            "Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked."
+          ],
+          "text": "As-built redlines 4 redlines, 1 linked to a current drawing and object. Redline R1 on drawing S-101 revision P2 (Synthetic-S101-P2.svg), the current issue: moves Run 01 from (150, 120) to (300, 200), as marked by Mark 01. Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01. Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01. Redline R5 changes an object that is no longer recorded on that drawing issue, so it is not linked. Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked. Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked. A redline is a proposed change, not an approved drawing change, and never edits the drawing. A linked redline takes its drawing, revision, object and positions from the project (positions in the drawing's own page units); a typed one is matched exactly as typed."
+        },
+        "markResult": {
+          "summary": "4 redlines, 0 linked to a current drawing and object.",
+          "links": [
+            "Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01.",
+            "Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01."
+          ],
+          "issues": [
+            "Redline R1 takes its position from a mark that is no longer on that drawing issue, so it is not linked.",
+            "Redline R5 changes an object that is no longer recorded on that drawing issue, so it is not linked.",
+            "Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked.",
+            "Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked."
+          ],
+          "text": "As-built redlines 4 redlines, 0 linked to a current drawing and object. Redline R3 on drawing S-101 revision P1 (Synthetic-S101-P1.svg), superseded in the register: removes Run 01. Redline R4 on drawing S-102 revision A (Synthetic-S102-A.svg), not confirmed in the register: removes Run 01. Redline R1 takes its position from a mark that is no longer on that drawing issue, so it is not linked. Redline R5 changes an object that is no longer recorded on that drawing issue, so it is not linked. Redline R3 marks up drawing S-101 revision P1, but the current revision is P2. It is not linked. Redline R4 marks up drawing S-102, which has no confirmed current issue in the project's drawing register, so it is not linked. A redline is a proposed change, not an approved drawing change, and never edits the drawing. A linked redline takes its drawing, revision, object and positions from the project (positions in the drawing's own page units); a typed one is matched exactly as typed."
+        },
+        "duplicateStepConsoleErrors": [
+          "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted \u2014 the behavior is unsupported and could change in a future version. R3",
+          "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted \u2014 the behavior is unsupported and could change in a future version. R3"
+        ]
+      }
+    }
+  ],
+  "browserErrors": [],
+  "completedAt": "2026-11-06T06:35:21.318Z",
+  "result": "PASS",
+  "failing": []
+}
