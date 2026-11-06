@@ -17,6 +17,8 @@ import {
 import { WorkspaceDialog } from "./WorkspaceDialog";
 // B-12: a save is refused when another window saved this part's details after this window read them.
 import { LOCATION_NEWER_COPY, rememberRead, writeUnlessChangedElsewhere } from "./staleRecordGuards";
+// B-13: a browser with no room left says so in plain words, never the raw exception (it names the API and the storage key).
+import { plainStorageMessage } from "../lib/storageFailure";
 
 type MapKind = "building" | "room" | "part" | "source";
 const titles: Record<MapKind, string> = {
@@ -290,7 +292,7 @@ export function ComponentLocationMaps({
       setError("");
       setMarking(false);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(plainStorageMessage(e instanceof Error ? e.message : String(e), "The location details could not be saved."));
     }
   }
   return (
