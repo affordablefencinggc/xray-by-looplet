@@ -1,0 +1,79 @@
+{
+  "journal-readback": [
+    "drop:drop-journal-restored",
+    "drop:drop-retry-stores-it",
+    "drop:drop-retry-chip-saved",
+    "drop:drop-retry-journal-committed"
+  ],
+  "journal-undo": [
+    "slack:slack-journal-restored",
+    "slack:slack-retry-stores-it",
+    "slack:slack-retry-chip-saved",
+    "slack:slack-retry-journal-committed",
+    "slackcommit:sc-save-fitted-eventually",
+    "slackcommit:sc-last-refusal-was-the-commit",
+    "slackcommit:sc-journal-as-before",
+    "slackcommit:sc-saved-after-room"
+  ],
+  "journal-commit-rollback": [
+    "slackcommit:sc-save-fitted-eventually",
+    "slackcommit:sc-last-refusal-was-the-commit",
+    "slackcommit:sc-record-as-before",
+    "slackcommit:sc-journal-as-before",
+    "slackcommit:sc-saved-after-room"
+  ],
+  "store-marks-saved": [
+    "full:full-chip-error",
+    "full:full-banner-words",
+    "full:full-dialog-unconfirmed",
+    "full:full-second-edit-refused",
+    "full:full-recorder-aligned",
+    "full:full-recorder-saw-error",
+    "full:case-error",
+    "drop:drop-chip-error",
+    "drop:drop-banner-unverified",
+    "drop:case-error",
+    "dropreload:dropreload-chip-error-first",
+    "droprename:droprename-chip-error",
+    "droprename:droprename-recorder-aligned",
+    "slack:slack-precondition",
+    "slack:slack-chip-error",
+    "slack:slack-banner-words",
+    "slack:case-error",
+    "slackcommit:sc-last-refusal-was-the-commit",
+    "slackcommit:sc-record-as-before",
+    "slackcommit:sc-journal-as-before",
+    "slackcommit:sc-chip-error",
+    "slackcommit:sc-no-false-newer-revision",
+    "slackcommit:sc-saved-after-room",
+    "slackcommit:slackcommit-recorder-aligned"
+  ],
+  "chip-ignores-error": [
+    "full:full-chip-error",
+    "full:full-second-edit-refused",
+    "full:full-recorder-saw-error",
+    "drop:drop-chip-error",
+    "dropreload:dropreload-chip-error-first",
+    "droprename:droprename-chip-error",
+    "slack:slack-precondition",
+    "slack:slack-chip-error",
+    "slackcommit:sc-chip-error",
+    "window:window-chip-error",
+    "window:window-recorder-aligned"
+  ],
+  "dialog-status": [
+    "full:full-dialog-unconfirmed",
+    "full:full-recorder-aligned",
+    "droprename:droprename-recorder-aligned"
+  ],
+  "banner-hidden": [
+    "full:full-banner-words",
+    "full:case-error",
+    "drop:drop-banner-unverified",
+    "drop:case-error",
+    "slack:slack-banner-words",
+    "slack:case-error",
+    "slackcommit:case-error"
+  ],
+  "writer-readback": []
+}
