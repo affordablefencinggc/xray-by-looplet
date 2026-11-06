@@ -164,9 +164,43 @@ export function recoverStoredJournal(storage: JournalStorage): PlaybackResult {
 
 export type StagedWrite =
   | { status: "staged"; journal: RecoveryJournal }
-  | { status: "quarantined"; reason: string };
+  | { status: "quarantined"; reason: string }
+  /** B-02: the record write returned but the record is not in storage (the browser dropped it, or another writer's bytes are there). Nothing is recorded as saved. */
+  | { status: "not-stored"; reason: string };
 
-/** Persist the in-flight entry and the target write. Commit is a separate step so a crash in between is recoverable. */
+const NOT_VERIFIED_REASON = "The save could not be verified: storage did not keep what was written. Keep this window open and retry saving; the open work has been retained.";
+
+/**
+ * B-02: put back what this call staged, when this call is sure the record was not replaced. The journal goes first, so a crash between the two steps leaves an orphan
+ * before-image that startup removes (a clean journal with a before-image is read as clean), never an in-flight entry without its before-image. Each key is put back only if
+ * it still holds exactly the text this call wrote: a journal another window changed in the meantime is not overwritten. If an undo step itself fails, what is left is what a
+ * crash would leave and startup playback handles it as before.
+ */
+function undoStaging(
+  storage: JournalStorage,
+  wrote: { journal: string; before: string },
+  previous: { journal: string | null; before: string | null },
+): void {
+  try {
+    if (storage.getItem(RECOVERY_JOURNAL_STORAGE_KEY) === wrote.journal) {
+      if (previous.journal === null) storage.removeItem(RECOVERY_JOURNAL_STORAGE_KEY);
+      else storage.setItem(RECOVERY_JOURNAL_STORAGE_KEY, previous.journal);
+    }
+    if (storage.getItem(RECOVERY_BEFORE_STORAGE_KEY) === wrote.before) {
+      if (previous.before === null) storage.removeItem(RECOVERY_BEFORE_STORAGE_KEY);
+      else storage.setItem(RECOVERY_BEFORE_STORAGE_KEY, previous.before);
+    }
+  } catch {
+    /* best effort, see above */
+  }
+}
+
+/**
+ * Persist the in-flight entry and the target write. Commit is a separate step so a crash in between is recoverable.
+ * B-02: a step that is refused (storage full) or a record write that did not land is undone here when the record is still exactly as it was, so the same save can be
+ * repeated; before, the in-flight entry stayed and every retry answered "A journalled save is already in flight". A record that may hold the new bytes (the read-back
+ * failed, or shows other bytes) keeps its in-flight entry, so startup playback decides exactly as it does after a crash.
+ */
 export function stageJournalledWrite(input: {
   storage: JournalStorage;
   projectId: string;
@@ -211,9 +245,25 @@ export function stageJournalledWrite(input: {
     targetKey: entry.targetKey,
     text: previous,
   });
-  input.storage.setItem(RECOVERY_JOURNAL_STORAGE_KEY, JSON.stringify(journal));
-  input.storage.setItem(RECOVERY_BEFORE_STORAGE_KEY, JSON.stringify(before));
-  input.storage.setItem(input.targetKey, input.next);
+  const wrote = { journal: JSON.stringify(journal), before: JSON.stringify(before) };
+  const earlier = { journal: input.storage.getItem(RECOVERY_JOURNAL_STORAGE_KEY), before: input.storage.getItem(RECOVERY_BEFORE_STORAGE_KEY) };
+  try {
+    input.storage.setItem(RECOVERY_JOURNAL_STORAGE_KEY, wrote.journal);
+    input.storage.setItem(RECOVERY_BEFORE_STORAGE_KEY, wrote.before);
+    input.storage.setItem(input.targetKey, input.next);
+  } catch (error) {
+    // setItem is all or nothing, so a refused step left its own key as it was. Undo only when the record is verifiably still the one read before staging.
+    let unchanged = false;
+    try { unchanged = input.storage.getItem(input.targetKey) === previous; } catch { /* cannot tell: leave the entry for playback */ }
+    if (unchanged) undoStaging(input.storage, wrote, earlier);
+    throw error;
+  }
+  // A read that fails here is not caught: the record may hold the new bytes, so the entry stays in flight.
+  const landed = input.storage.getItem(input.targetKey);
+  if (landed !== input.next) {
+    if (landed === previous) undoStaging(input.storage, wrote, earlier);
+    return { status: "not-stored", reason: NOT_VERIFIED_REASON };
+  }
   return { status: "staged", journal };
 }
 
@@ -225,7 +275,15 @@ export function commitStagedWrite(storage: JournalStorage, committedAt: Date): R
     ...journal,
     entries: journal.entries.map((entry) => entry.committedAt === null ? { ...entry, committedAt: committedAt.toISOString() } : entry),
   });
-  storage.setItem(RECOVERY_JOURNAL_STORAGE_KEY, JSON.stringify(next));
+  try {
+    storage.setItem(RECOVERY_JOURNAL_STORAGE_KEY, JSON.stringify(next));
+  } catch (error) {
+    // B-02: the journal could not be rewritten as committed (the entry grows by its commit time and storage was full) while the record already holds the new bytes and the save
+    // is reported as not done. Put the record back through the same playback startup uses, instead of leaving an in-flight entry that blocks every retry and a record that the
+    // writer's compare-and-swap would call "newer". Playback never throws and, if it cannot decide, changes nothing: what is left is what a crash would leave.
+    try { recoverStoredJournal(storage); } catch { /* best effort */ }
+    throw error;
+  }
   storage.removeItem(RECOVERY_BEFORE_STORAGE_KEY);
   return next;
 }
