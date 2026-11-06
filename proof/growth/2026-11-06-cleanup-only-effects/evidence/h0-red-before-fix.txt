@@ -1,0 +1,175 @@
+# hideShowEffects.test.ts against the four source files as they were at 094598cf5334a49474f0824b203bad96e8b3cc03 (before the fixes)
+# git diff --stat 094598cf5 -- <the four files> while it ran: empty (they are the unfixed files)
+# node v24.19.0
+> the hide and show model matches what React 19.2.8 did in a browser
+  ok mount, hide, show: cleanups in declaration order (layout first), then only the setups; the cleanup-only guard stays false, the re-armed one comes back (1.0887ms)
+  ok StrictMode in development, at mount: setup, cleanup, setup (the production build does not do this) (0.1519ms)
+  ok unmount runs the cleanups once (0.1226ms)
+ok the hide and show model matches what React 19.2.8 did in a browser (1.9286ms)
+> useDesignConfirmation across a hide and a show
+  ok control: a question is answered yes with Confirm design change and no with Cancel change (31.32ms)
+  ok control: removing the component while a question is open answers it no (15.4416ms)
+  FAIL a question open while the tree is hidden is not left on screen with a Confirm that can no longer confirm (31.2697ms)
+FAIL useDesignConfirmation across a hide and a show (78.84ms)
+> TakeoffTransferPanel across a hide and a show
+  ok control: a CSV chosen and read shows its preview; the panel stays busy (the person must apply or cancel) and Cancel import ends it (45.8366ms)
+  FAIL a file still being read when the tree is hidden does not leave Reading file... on screen, and the parent's busy flag on, for good (30.9835ms)
+  ok control: the panel mounted fresh, with nothing in flight, is idle and a hide and show leaves it idle without telling the parent anything is busy (15.1475ms)
+FAIL TakeoffTransferPanel across a hide and a show (92.3435ms)
+> ProjectPortableArchive across a hide and a show
+  ok control: an export that is not interrupted raises the parent's busy flag, delivers the file and lowers the flag (3.6852ms)
+  FAIL an export under way when the tree is hidden does not leave the parent busy, and the Export and Import buttons disabled, for good (11.5795ms)
+  FAIL after that hide and show a new export works end to end (5052.0411ms)
+  ok control: hiding and showing with no export under way tells the parent nothing (0.8501ms)
+FAIL ProjectPortableArchive across a hide and a show (5068.7202ms)
+> NccLibrary across a hide and a show
+  ok control: View original page on an uploaded document shows a live link to that page; closing it, or viewing another page, revokes the old object URL (63.1326ms)
+  FAIL an uploaded page's link open when the tree is hidden is not left on screen pointing at an object URL that was released (46.1531ms)
+  ok control: a library page's link (a server URL, nothing to release) stays on screen across a hide and a show (62.6854ms)
+FAIL NccLibrary across a hide and a show (172.3421ms)
+> BackupRestoreReview across a hide and a show
+  ok control: Review restore impact shows the integrity review (32.0351ms)
+  ok a review still being made when the tree is hidden is dropped, and the panel is not left busy: its other effect resets it when the tree is shown, and a new review works (77.558ms)
+ok BackupRestoreReview across a hide and a show (109.8124ms)
+> AssistantFiles across a hide and a show
+  ok the file list is read again when the tree is shown and Attach works afterwards (60.8821ms)
+ok AssistantFiles across a hide and a show (61.0486ms)
+> WorkPacketPanel across a hide and a show
+  ok the task records are read again when the tree is shown and Export task record works afterwards (62.3506ms)
+ok WorkPacketPanel across a hide and a show (62.8333ms)
+> every cleanup-only effect in src is classified
+  ok scans the whole source tree (a sanity floor, so an empty scan cannot pass) (0.1392ms)
+  FAIL the cleanup-only effects are exactly the classified ones, once per file (1.0128ms)
+  ok the guards cleared in a cleanup without being set in the setup are exactly the classified ones (the C-13 pattern: `mounted.current = false` with nothing arming it) (0.0684ms)
+FAIL every cleanup-only effect in src is classified (1.3159ms)
+i tests 23
+i suites 9
+i pass 17
+i fail 6
+i cancelled 0
+i skipped 0
+i todo 0
+i duration_ms 6411.2447
+
+FAIL failing tests:
+
+test at src\studio\hideShowEffects.test.ts:89:3
+FAIL a question open while the tree is hidden is not left on screen with a Confirm that can no longer confirm (31.2697ms)
+  AssertionError [ERR_ASSERTION]: so the dialog is gone: a Confirm shown now would resolve nothing and the change would silently not be made
+  + actual - expected
+  
+  + {
+  +   key: undefined,
+  +   props: {
+  +     children: 'Confirm design change',
+  +     onClick: [Function: onClick]
+  +   },
+  +   type: 'button'
+  + }
+  - undefined
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/hideShowEffects.test.ts:95:12)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [Object],
+    expected: undefined,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\hideShowEffects.test.ts:138:3
+FAIL a file still being read when the tree is hidden does not leave Reading file... on screen, and the parent's busy flag on, for good (30.9835ms)
+  AssertionError [ERR_ASSERTION]: the read was cancelled by the hide and can no longer report back: nothing may keep saying it is reading
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/hideShowEffects.test.ts:144:12)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'Import materials CSVDownload CSV templateDownload backupRestore backupCSV: UTF-8, comma-separated, up to 5 MB / 5,000 lines. Use the template or a materials CSV export. Blank quantities stay unknown. JSON backups: up to 25 MB, containing counts, notes and materials; original drawing files are separate.Reading file? Cancel import',
+    expected: /Reading file/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+
+test at src\studio\hideShowEffects.test.ts:219:3
+FAIL an export under way when the tree is hidden does not leave the parent busy, and the Export and Import buttons disabled, for good (11.5795ms)
+  AssertionError [ERR_ASSERTION]: nothing else would ever lower the flag the cancelled export raised
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/hideShowEffects.test.ts:226:12)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\hideShowEffects.test.ts:230:3
+FAIL after that hide and show a new export works end to end (5052.0411ms)
+  AssertionError [ERR_ASSERTION]: still waiting for: the second export is delivered and its status line is gone
+      at until (file:///C:/repos/xray-engine-w-reprove/src/studio/hideShowEffects.test.ts:197:12)
+      at async TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/hideShowEffects.test.ts:236:50)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at src\studio\hideShowEffects.test.ts:290:3
+FAIL an uploaded page's link open when the tree is hidden is not left on screen pointing at an object URL that was released (46.1531ms)
+  AssertionError [ERR_ASSERTION]: the link on screen points at blob:nodedata:ed89385e-948f-4cc4-8a88-b32e0b472ee3, which the hide released: opening it shows nothing
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/hideShowEffects.test.ts:297:12)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\studio\hideShowEffects.test.ts:479:3
+FAIL the cleanup-only effects are exactly the classified ones, once per file (1.0128ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      'src/studio/BackupRestoreReview.tsx': 1,
+      'src/studio/TakeoffTransferPanel.tsx': 1,
+      'src/studio/WorkspaceRails.tsx': 1,
+      'src/studio/architect/useDesignConfirmation.tsx': 1,
+      'src/studio/assistant/AssistantFiles.tsx': 1,
+  +   'src/studio/assistant/NccLibraryPanel.tsx': 1,
+      'src/studio/assistant/WorkPacketPanel.tsx': 1,
+      'src/studio/persistence/ProjectPortableArchive.tsx': 1
+    }
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-w-reprove/src/studio/hideShowEffects.test.ts:480:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1869:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { 'src/studio/BackupRestoreReview.tsx': 1, 'src/studio/TakeoffTransferPanel.tsx': 1, 'src/studio/WorkspaceRails.tsx': 1, 'src/studio/architect/useDesignConfirmation.tsx': 1, 'src/studio/assistant/AssistantFiles.tsx': 1, 'src/studio/assistant/NccLibraryPanel.tsx': 1, 'src/studio/assistant/WorkPacketPanel.tsx': 1, 'src/studio/persistence/ProjectPortableArchive.tsx': 1 },
+    expected: { 'src/studio/BackupRestoreReview.tsx': 1, 'src/studio/TakeoffTransferPanel.tsx': 1, 'src/studio/WorkspaceRails.tsx': 1, 'src/studio/architect/useDesignConfirmation.tsx': 1, 'src/studio/assistant/AssistantFiles.tsx': 1, 'src/studio/assistant/WorkPacketPanel.tsx': 1, 'src/studio/persistence/ProjectPortableArchive.tsx': 1 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+# the four fixed files were put back byte for byte: true

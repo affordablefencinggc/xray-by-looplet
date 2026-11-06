@@ -1,0 +1,28 @@
+expect-red on 89f1ead851dc07dabbb3f4787bb9b934d96b6c36: 11 deliberate breaks, one at a time; each must fail exactly the tests named, and the file is restored byte for byte
+
+CAUGHT  baseline: no break (23 of 23 pass)
+CAUGHT  confirm-no-close: the cleanup answers the open question but leaves its dialog on screen (the original code)
+    failed: a question open while the tree is hidden is not left on screen with a Confirm that can no longer confirm
+CAUGHT  takeoff-original-cleanup: the cleanup only bumps the read ticket (the original code)
+    failed: a file still being read when the tree is hidden does not leave Reading file... on screen, and the parent's busy flag on, for good
+CAUGHT  takeoff-cancel-not-wired: the cleanup runs a function that was never set to Cancel import's
+    failed: a file still being read when the tree is hidden does not leave Reading file... on screen, and the parent's busy flag on, for good
+CAUGHT  takeoff-cancel-keeps-parent-busy: Cancel import no longer tells the parent it is not busy
+    failed: control: a CSV chosen and read shows its preview; the panel stays busy (the person must apply or cancel) and Cancel import ends it | a file still being read when the tree is hidden does not leave Reading file... on screen, and the parent's busy flag on, for good
+CAUGHT  archive-original-cleanup: the cleanup cancels the operation and never lowers the busy flag it raised (the original code)
+    failed: an export under way when the tree is hidden does not leave the parent busy, and the Export and Import buttons disabled, for good | after that hide and show a new export works end to end
+CAUGHT  archive-always-lowers-busy: the cleanup tells the parent 'not busy' even when nothing was under way
+    failed: control: hiding and showing with no export under way tells the parent nothing
+CAUGHT  ncc-no-drop-on-show: the setup does not drop the link whose object URL the hide released (the original behaviour); the effect is cleanup-only again, so the classification table notices too
+    failed: an uploaded page's link open when the tree is hidden is not left on screen pointing at an object URL that was released | the cleanup-only effects are exactly the classified ones, once per file
+CAUGHT  ncc-drops-library-links: a library page's link (a server address, nothing released) is dropped as if its URL had been
+    failed: control: a library page's link (a server URL, nothing to release) stays on screen across a hide and a show
+CAUGHT  review-sibling-no-reset: the [backup] effect no longer resets busy on show: this is what keeps BackupRestoreReview's cleanup-only effect harmless
+    failed: a review still being made when the tree is hidden is dropped, and the panel is not left busy: its other effect resets it when the tree is shown, and a new review works
+CAUGHT  c13-history-not-rearmed: AlterationIssueHistory's mounted guard is cleared in the cleanup and nothing arms it (the C-13 defect): the scan finds it (and the effect is cleanup-only again, which the classification table notices too)
+    failed: the cleanup-only effects are exactly the classified ones, once per file | the guards cleared in a cleanup without being set in the setup are exactly the classified ones (the C-13 pattern: `mounted.current = false` with nothing arming it)
+CAUGHT  classification-stale: a classified cleanup-only effect changes shape: the table of classified effects no longer matches the source
+    failed: the cleanup-only effects are exactly the classified ones, once per file
+
+green again after every file was restored: true (23 of 23)
+RESULT: every break caught
