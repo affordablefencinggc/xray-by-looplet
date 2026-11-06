@@ -18,6 +18,8 @@ Result: **PASS** at desktop 1280x800 and tablet 834x1112, 0 browser errors, 0 fa
   - `node proof/growth/2026-11-06-reprove-F-12/browser/f12-calc-package-baseline.mjs http://127.0.0.1:8122/ baseline` -> `browser/baseline.json`, log `browser/baseline.log`, captures `runs-baseline/`.
 - One thing about the harness and the folder: `f12-temp-works.mjs` hard-codes its OWN old folder (`packageRel = "proof/growth/2026-11-04-f12-temp-works"`) in the cleanliness check that refuses to run if anything outside the package is changed. In a copied folder that check would count my own output folder as a change. I kept the harness byte for byte and, for the length of the run only, hid this one new folder from `git status` with a local line in my clone's `.git/info/exclude` (never committed; removed again afterwards). `src/**` was never excluded.
 
+- One edit to a harness output, not to a harness: `browser/green.json` carried React's own em dash inside the duplicate-key warning text it records (4 places). To keep the proof text ASCII I rewrote each as the JSON escape `—`, which the earlier pin's file already shows; `JSON.parse` of the file before and after gives identical content. (The first commit of this folder, `e908bf3f5`, still holds the literal dash; the escape is in the commit that follows it.)
+
 Result per harness:
 
 | Harness | Last pinned run (e2de7e438) | This run (5a8271ddd) |
