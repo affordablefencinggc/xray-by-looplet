@@ -1,0 +1,447 @@
+{
+  "schema": "xray.b03.copy-isolation/v1",
+  "mode": "expect-red",
+  "variant": "module-identity-kept",
+  "tag": "green",
+  "baseUrl": "http://127.0.0.1:8124/",
+  "startedAt": "2026-11-06T23:30:13.810Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "harness": {
+    "file": "browser/b03-copy-isolation.mjs",
+    "sha256": "d6f874f1e8fefab8c6c7008c45e142760d5f2c95f67b0983da1afccb577b7ba7"
+  },
+  "source": {
+    "commit": "626d05ba9b56c274926a8c5398aeee8cdcb74eab",
+    "subject": "proof(B-03): isolation journey harness, declared red predictions and the green run (136 checks, 0 red, both sizes)",
+    "changes": "",
+    "codeChanges": "",
+    "changesAfterRun": ""
+  },
+  "fixtures": {
+    "plan": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198",
+    "rates": "ec7e6a50031093d7a69efed645ad8007f375b28732fd11eb4b0adb578631d807"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "cases": [
+        {
+          "id": "isolation",
+          "title": "a copy has its own identity and shares no record: duplicate, edit each side, copy of a copy, delete in both directions, odd names and a full browser",
+          "steps": [
+            {
+              "id": "setup-source-has-real-work",
+              "pass": true,
+              "text": "source job-490d29b9 named \"Isolation source\": {\"id\":\"job-490d29b9-c165-4f5b-843d-708bb9cc4248\",\"name\":\"Isolation source\",\"imported\":1,\"photos\":1,\"items\":[\"Source item\"]}"
+            },
+            {
+              "id": "setup-source-families",
+              "pass": true,
+              "text": "11 stored record families for the source: x.model-section/v1:<ID>:1 x.model-section/v1:<ID>:2 x.model-visibility/v1:<ID>:1 x.model-visibility/v1:<ID>:2 x.sheet-lifecycle.v1:[\"<ID>\",\"document-69506029-2485-4ec4-9184-a946166070d5\",\"c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198\",\"2026-11-06T23:30:22.200Z\",1] x:architect:history:v1:<ID> x:architect:v1:<ID"
+            },
+            {
+              "id": "setup-source-idb",
+              "pass": true,
+              "text": "IndexedDB records of the source: plan content 1, photo content 1"
+            },
+            {
+              "id": "review-starts-as-name-copy",
+              "pass": true,
+              "text": "the name starts as \"Isolation source copy\""
+            },
+            {
+              "id": "review-empty-name-blocked",
+              "pass": true,
+              "text": "Create copy disabled for an empty name: true"
+            },
+            {
+              "id": "review-blank-name-blocked",
+              "pass": true,
+              "text": "Create copy disabled for a blank name: true"
+            },
+            {
+              "id": "review-cancel-creates-nothing",
+              "pass": true,
+              "text": "registry ids unchanged true; every record of the source untouched: yes"
+            },
+            {
+              "id": "review-reload-creates-nothing",
+              "pass": true,
+              "text": "after a reload with the review open: registry ids unchanged true; source untouched: yes; open project true"
+            },
+            {
+              "id": "full-precondition",
+              "pass": true,
+              "text": "storage filled: slack left false"
+            },
+            {
+              "id": "full-refused-with-a-reason",
+              "pass": true,
+              "text": "alert: Failed to execute 'setItem' on 'Storage': Setting the value of 'xray:price-books:v1:job-6a985116-6b00-40dc-a4c6-171003d5892f' exceeded the quota."
+            },
+            {
+              "id": "observe-full-raw-exception",
+              "pass": true,
+              "text": "OBSERVATION: the refusal shows the browser's own exception text instead of a sentence (the same family as B-13 defect D2): true"
+            },
+            {
+              "id": "full-source-still-open",
+              "pass": true,
+              "text": "the source is still the open project: true; registry ids unchanged true"
+            },
+            {
+              "id": "full-nothing-left-behind",
+              "pass": true,
+              "text": "records added, removed or changed anywhere (localStorage and IndexedDB, filler and screen preferences left out): none"
+            },
+            {
+              "id": "copy-new-identity",
+              "pass": true,
+              "text": "copy job-90b72196 named \"Isolation copy\"; new id true; exactly one new registry entry after a double click (the open project is listed once it has been switched away from): true"
+            },
+            {
+              "id": "src-untouched-after-duplicate",
+              "pass": false,
+              "text": "every record of the source (localStorage, IndexedDB; registry, active slot, journal and screen preferences left out) as before: added local|xray:project-workspace-settings:v1:job-90b72196-c9e2-4dcc-bf1e-61e86634adbf"
+            }
+          ],
+          "shots": [
+            "01-save-a-copy-review-blank.png",
+            "02-full-refused.png",
+            "03-copy-open.png"
+          ],
+          "seconds": 45,
+          "stoppedAtGate": "src-untouched-after-duplicate"
+        },
+        {
+          "id": "refusal",
+          "title": "a copy refused because a record fails its checks says so in one plain sentence, never the raw JSON, and writes nothing",
+          "steps": [
+            {
+              "id": "refusal-fixture-served",
+              "pass": true,
+              "text": "the page was served the registry module without the history line 1 time(s)"
+            },
+            {
+              "id": "refusal-alert-shown",
+              "pass": true,
+              "text": "alert: The copy was not made. This project's saved record did not pass its checks, so nothing was written and the original is unchanged."
+            },
+            {
+              "id": "refusal-plain-sentence",
+              "pass": true,
+              "text": "the alert is exactly the plain sentence for a refused copy: true"
+            },
+            {
+              "id": "refusal-no-raw-json",
+              "pass": true,
+              "text": "no JSON characters or issue words on the screen: brackets/braces/quotes false, issue words false"
+            },
+            {
+              "id": "refusal-nothing-written",
+              "pass": true,
+              "text": "records added, removed or changed anywhere (registry, active slot, journal and screen preferences left out): none"
+            },
+            {
+              "id": "refusal-source-still-open",
+              "pass": true,
+              "text": "the source is still the open project: true; registry ids true"
+            }
+          ],
+          "shots": [
+            "08-refused-copy-plain-sentence.png"
+          ],
+          "seconds": 16
+        }
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "cases": [
+        {
+          "id": "isolation",
+          "title": "a copy has its own identity and shares no record: duplicate, edit each side, copy of a copy, delete in both directions, odd names and a full browser",
+          "steps": [
+            {
+              "id": "setup-source-has-real-work",
+              "pass": true,
+              "text": "source job-d5901d73 named \"Isolation source\": {\"id\":\"job-d5901d73-8d81-451b-8196-f17288156f61\",\"name\":\"Isolation source\",\"imported\":1,\"photos\":1,\"items\":[\"Source item\"]}"
+            },
+            {
+              "id": "setup-source-families",
+              "pass": true,
+              "text": "11 stored record families for the source: x.model-section/v1:<ID>:1 x.model-section/v1:<ID>:2 x.model-visibility/v1:<ID>:1 x.model-visibility/v1:<ID>:2 x.sheet-lifecycle.v1:[\"<ID>\",\"document-47e87c2f-0e58-4f1b-803d-07d137b42cd9\",\"c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198\",\"2026-11-06T23:30:22.268Z\",1] x:architect:history:v1:<ID> x:architect:v1:<ID"
+            },
+            {
+              "id": "setup-source-idb",
+              "pass": true,
+              "text": "IndexedDB records of the source: plan content 1, photo content 1"
+            },
+            {
+              "id": "review-starts-as-name-copy",
+              "pass": true,
+              "text": "the name starts as \"Isolation source copy\""
+            },
+            {
+              "id": "review-empty-name-blocked",
+              "pass": true,
+              "text": "Create copy disabled for an empty name: true"
+            },
+            {
+              "id": "review-blank-name-blocked",
+              "pass": true,
+              "text": "Create copy disabled for a blank name: true"
+            },
+            {
+              "id": "review-cancel-creates-nothing",
+              "pass": true,
+              "text": "registry ids unchanged true; every record of the source untouched: yes"
+            },
+            {
+              "id": "review-reload-creates-nothing",
+              "pass": true,
+              "text": "after a reload with the review open: registry ids unchanged true; source untouched: yes; open project true"
+            },
+            {
+              "id": "full-precondition",
+              "pass": true,
+              "text": "storage filled: slack left false"
+            },
+            {
+              "id": "full-refused-with-a-reason",
+              "pass": true,
+              "text": "alert: Failed to execute 'setItem' on 'Storage': Setting the value of 'xray:price-books:v1:job-fadb83fb-ecfe-4bab-9c5b-d9aad09ab26e' exceeded the quota."
+            },
+            {
+              "id": "observe-full-raw-exception",
+              "pass": true,
+              "text": "OBSERVATION: the refusal shows the browser's own exception text instead of a sentence (the same family as B-13 defect D2): true"
+            },
+            {
+              "id": "full-source-still-open",
+              "pass": true,
+              "text": "the source is still the open project: true; registry ids unchanged true"
+            },
+            {
+              "id": "full-nothing-left-behind",
+              "pass": true,
+              "text": "records added, removed or changed anywhere (localStorage and IndexedDB, filler and screen preferences left out): none"
+            },
+            {
+              "id": "copy-new-identity",
+              "pass": true,
+              "text": "copy job-04bc7ce0 named \"Isolation copy\"; new id true; exactly one new registry entry after a double click (the open project is listed once it has been switched away from): true"
+            },
+            {
+              "id": "src-untouched-after-duplicate",
+              "pass": false,
+              "text": "every record of the source (localStorage, IndexedDB; registry, active slot, journal and screen preferences left out) as before: added local|xray:project-workspace-settings:v1:job-04bc7ce0-d02c-46b5-892b-edac9372fa12"
+            }
+          ],
+          "shots": [
+            "01-save-a-copy-review-blank.png",
+            "02-full-refused.png",
+            "03-copy-open.png"
+          ],
+          "seconds": 45,
+          "stoppedAtGate": "src-untouched-after-duplicate"
+        },
+        {
+          "id": "refusal",
+          "title": "a copy refused because a record fails its checks says so in one plain sentence, never the raw JSON, and writes nothing",
+          "steps": [
+            {
+              "id": "refusal-fixture-served",
+              "pass": true,
+              "text": "the page was served the registry module without the history line 1 time(s)"
+            },
+            {
+              "id": "refusal-alert-shown",
+              "pass": true,
+              "text": "alert: The copy was not made. This project's saved record did not pass its checks, so nothing was written and the original is unchanged."
+            },
+            {
+              "id": "refusal-plain-sentence",
+              "pass": true,
+              "text": "the alert is exactly the plain sentence for a refused copy: true"
+            },
+            {
+              "id": "refusal-no-raw-json",
+              "pass": true,
+              "text": "no JSON characters or issue words on the screen: brackets/braces/quotes false, issue words false"
+            },
+            {
+              "id": "refusal-nothing-written",
+              "pass": true,
+              "text": "records added, removed or changed anywhere (registry, active slot, journal and screen preferences left out): none"
+            },
+            {
+              "id": "refusal-source-still-open",
+              "pass": true,
+              "text": "the source is still the open project: true; registry ids true"
+            }
+          ],
+          "shots": [
+            "08-refused-copy-plain-sentence.png"
+          ],
+          "seconds": 16
+        }
+      ],
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "caption": "Save a copy review with a blank name: Create copy is disabled",
+      "file": "runs-expect-red-module-identity-kept/desktop-1280x800/01-save-a-copy-review-blank.png",
+      "case": "isolation",
+      "viewport": "desktop-1280x800",
+      "bytes": 59232,
+      "sha256": "f9daa7e00cb902777d77f860bda9c821a8ffa71dfc7508bff20b4954b0e59dd5"
+    },
+    {
+      "caption": "Save a copy review with a blank name: Create copy is disabled",
+      "file": "runs-expect-red-module-identity-kept/tablet-834x1112/01-save-a-copy-review-blank.png",
+      "case": "isolation",
+      "viewport": "tablet-834x1112",
+      "bytes": 90554,
+      "sha256": "1803bcd90bef9a17e880e6b525a397174d4b46f69fe08a50a3ccdb5085d0ffd2"
+    },
+    {
+      "caption": "storage full: the copy is refused in words, the source stays open",
+      "file": "runs-expect-red-module-identity-kept/tablet-834x1112/02-full-refused.png",
+      "case": "isolation",
+      "viewport": "tablet-834x1112",
+      "bytes": 92300,
+      "sha256": "85059e3d33bbf7fa2706bfc171e32f1fc4397287806f9a97d7f845c45ad4c968"
+    },
+    {
+      "caption": "storage full: the copy is refused in words, the source stays open",
+      "file": "runs-expect-red-module-identity-kept/desktop-1280x800/02-full-refused.png",
+      "case": "isolation",
+      "viewport": "desktop-1280x800",
+      "bytes": 77265,
+      "sha256": "439263d9ecbd60dc14dce060b3ad563e7540887d1bb13a77764b7d5cf7a9e1cf"
+    },
+    {
+      "caption": "the copy is open (a note says what was copied)",
+      "file": "runs-expect-red-module-identity-kept/tablet-834x1112/03-copy-open.png",
+      "case": "isolation",
+      "viewport": "tablet-834x1112",
+      "bytes": 78423,
+      "sha256": "943864bf8262f0bed72ec49d540b23a7916db91d8bde29e4c22f66fea2745095"
+    },
+    {
+      "caption": "the copy is open (a note says what was copied)",
+      "file": "runs-expect-red-module-identity-kept/desktop-1280x800/03-copy-open.png",
+      "case": "isolation",
+      "viewport": "desktop-1280x800",
+      "bytes": 130769,
+      "sha256": "dd5841f28521ffc37f05af5805e3d4c7f2aa53eada518123b825852bc7214a0e"
+    },
+    {
+      "caption": "a copy refused because a record fails its checks: one plain sentence, no raw JSON",
+      "file": "runs-expect-red-module-identity-kept/tablet-834x1112/08-refused-copy-plain-sentence.png",
+      "case": "refusal",
+      "viewport": "tablet-834x1112",
+      "bytes": 105400,
+      "sha256": "e477b01bbf72027514564e51e9fc9878ce5c35bd0793b033a08ca0d0976cb18f"
+    },
+    {
+      "caption": "a copy refused because a record fails its checks: one plain sentence, no raw JSON",
+      "file": "runs-expect-red-module-identity-kept/desktop-1280x800/08-refused-copy-plain-sentence.png",
+      "case": "refusal",
+      "viewport": "desktop-1280x800",
+      "bytes": 84115,
+      "sha256": "1dfdf0764a8e4761ede456db323258f0205f430991a0aef549c11fa7a4764088"
+    }
+  ],
+  "browserErrors": [],
+  "result": "EXPECTED-RED-NOT-AS-DECLARED",
+  "break": {
+    "variant": "module-identity-kept",
+    "what": "src/studio/projectDuplicateModules.ts: the rewritten record keeps the source's identity",
+    "edits": [
+      {
+        "file": "src/studio/projectDuplicateModules.ts",
+        "replaced": "    const text = JSON.stringify({ ...record, [field]: target.id });",
+        "with": "    globalThis.B03_BREAK = true; const text = JSON.stringify({ ...record });"
+      }
+    ],
+    "diffWhileBroken": "src/studio/projectDuplicateModules.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+    "servedBroken": true,
+    "restore": [
+      {
+        "file": "src/studio/projectDuplicateModules.ts",
+        "sha256Before": "77ffb8acc95f0f2b912122c0defb4da7e45aae50a3f3edaae597883668cf998a",
+        "sha256After": "77ffb8acc95f0f2b912122c0defb4da7e45aae50a3f3edaae597883668cf998a",
+        "restored": true
+      }
+    ],
+    "servedRestored": true,
+    "diffAfterRestore": ""
+  },
+  "finishedAt": "2026-11-06T23:31:16.145Z",
+  "summary": [
+    {
+      "run": "desktop-1280x800",
+      "checks": 21,
+      "failed": [
+        "isolation:src-untouched-after-duplicate"
+      ],
+      "stoppedAtGate": [
+        "src-untouched-after-duplicate"
+      ]
+    },
+    {
+      "run": "tablet-834x1112",
+      "checks": 21,
+      "failed": [
+        "isolation:src-untouched-after-duplicate"
+      ],
+      "stoppedAtGate": [
+        "src-untouched-after-duplicate"
+      ]
+    }
+  ],
+  "expectedRed": [
+    "isolation:copy-has-each-carried-family"
+  ],
+  "verdicts": [
+    {
+      "run": "desktop-1280x800",
+      "failed": [
+        "isolation:src-untouched-after-duplicate"
+      ],
+      "missed": [
+        "isolation:copy-has-each-carried-family"
+      ],
+      "unexpected": [
+        "isolation:src-untouched-after-duplicate"
+      ]
+    },
+    {
+      "run": "tablet-834x1112",
+      "failed": [
+        "isolation:src-untouched-after-duplicate"
+      ],
+      "missed": [
+        "isolation:copy-has-each-carried-family"
+      ],
+      "unexpected": [
+        "isolation:src-untouched-after-duplicate"
+      ]
+    }
+  ],
+  "failure": "{\"declared\":1,\"verdicts\":[{\"run\":\"desktop-1280x800\",\"failed\":[\"isolation:src-untouched-after-duplicate\"],\"missed\":[\"isolation:copy-has-each-carried-family\"],\"unexpected\":[\"isolation:src-untouched-after-duplicate\"]},{\"run\":\"tablet-834x1112\",\"failed\":[\"isolation:src-untouched-after-duplicate\"],\"missed\":[\"isolation:copy-has-each-carried-family\"],\"unexpected\":[\"isolation:src-untouched-after-duplicate\"]}],\"restoredOk\":true}"
+}

@@ -520,12 +520,12 @@ caseOf("refusal", "a copy refused because a record fails its checks says so in o
   // Fixture: the page is given projectRegistry.ts WITHOUT the line that restarts the kept document workspaces' histories (the fix of commit 256dcb98c), by a route override in this
   // browser context only (no source file is touched, the committed fix is not weakened). A project that was renamed before its first drawing was opened then fails its record
   // checks on the copy (a ZodError) exactly as it did before that fix, which is the refusal this case needs.
-  let served = 0;
+  let served = 0, alreadyAbsent = 0;
   await page.route(/\/src\/studio\/projectRegistry\.ts(\?.*)?$/, async (route) => {
     const response = await route.fetch();
     const body = await response.text();
     const line = "workspace.revisionHistory = [];";
-    if (!body.includes(line)) throw new Error("the served projectRegistry module no longer contains the line to remove: " + line);
+    if (!body.includes(line)) { alreadyAbsent += 1; await route.fulfill({ response, body }); return; }
     served += 1;
     await route.fulfill({ response, body: body.replace(line, "/* line removed by the harness fixture */") });
   });
@@ -550,7 +550,7 @@ caseOf("refusal", "a copy refused because a record fails its checks says so in o
   const alertText = squash((await page.locator(".project-library [role=alert]").allInnerTexts()).join(" | "));
   const after = await dumpAll(page);
   const changed = diffRecords(before, after, (r) => !special(r));
-  check("refusal-fixture-served", `the page was served the registry module without the history line ${served} time(s)`, served >= 1);
+  check("refusal-fixture-served", `the page was served the registry module without the history line: removed by the fixture ${served} time(s), already absent from the source ${alreadyAbsent} time(s)`, served + alreadyAbsent >= 1);
   check("refusal-alert-shown", `alert: ${alertText.slice(0, 260)}`, alertText.length > 0);
   check("refusal-plain-sentence", `the alert is exactly the plain sentence for a refused copy: ${alertText === "The copy was not made. This project's saved record did not pass its checks, so nothing was written and the original is unchanged."}`, alertText === "The copy was not made. This project's saved record did not pass its checks, so nothing was written and the original is unchanged.");
   check("refusal-no-raw-json", `no JSON characters or issue words on the screen: brackets/braces/quotes ${/[\[\]{}"]/.test(alertText)}, issue words ${/revisionHistory|"code"|custom|path/.test(alertText)}`, !/[\[\]{}"]/.test(alertText) && !/revisionHistory|custom|documentWorkspaces/.test(alertText));
@@ -623,6 +623,7 @@ async function runViewport(browser, vp) {
 let saved = [], restore = null, browser = null;
 const restoreNow = () => { if (saved.length && !restore) restore = restoreBreaks(saved); };
 process.on("SIGINT", () => { restoreNow(); process.exit(130); });
+for (const kind of ["uncaughtException", "unhandledRejection"]) process.on(kind, (error) => { restoreNow(); console.error(kind, error); process.exit(1); });
 try {
   if (!lookDir && evidence.source.changes !== "") throw new Error("refusing to start: the working tree has changes outside this proof folder:\n" + evidence.source.changes);
   const variant = variantName ? VARIANTS[variantName] : null;
